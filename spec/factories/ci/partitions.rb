@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
 FactoryBot.define do
-  sequence(:ci_partition_id, 100)
-
   factory :ci_partition, class: 'Ci::Partition' do
-    id { generate(:ci_partition_id) }
+    sequence(:id, 100)
     status { 0 }
 
     trait :ready do

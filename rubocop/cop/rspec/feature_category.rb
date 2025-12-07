@@ -27,9 +27,6 @@ module RuboCop
       #   RSpec.describe 'foo', feature_category: :not_owned do
       #   end
       #
-      #   RSpec.describe 'foo', feature_category: :shared do
-      #   end
-      #
       #   # good
       #
       #   RSpec.describe 'foo', feature_category: :wiki do
@@ -108,7 +105,7 @@ module RuboCop
 
         def feature_categories
           @feature_categories ||=
-            FeatureCategories.new(FeatureCategories.available_for_rspec)
+            FeatureCategories.new(FeatureCategories.available_with_custom)
         end
       end
     end

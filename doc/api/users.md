@@ -3,7 +3,6 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Users API
-description: The GitLab Users API can create, modify, search and delete user accounts. It also supports admin operations and SCIM provisioning.
 ---
 
 {{< details >}}
@@ -1278,16 +1277,7 @@ Lists all projects and groups a user is a member of.
 
 Returns the `source_id`, `source_name`, `source_type`, and `access_level` of a membership.
 Source can be of type `Namespace` (representing a group) or `Project`. The response represents only direct memberships. Inherited memberships, for example in subgroups, are not included.
-Access levels are represented by an integer value:
-
-- `0`: No access
-- `5`: Minimal access
-- `10`: Guest
-- `15`: Planner
-- `20`: Reporter
-- `30`: Developer
-- `40`: Maintainer
-- `50`: Owner
+Access levels are represented by an integer value. For more details, read about the meaning of [access level values](access_requests.md#valid-access-levels).
 
 ```plaintext
 GET /users/:id/memberships

@@ -1,7 +1,7 @@
 <script>
 import { GlModal, GlSprintf, GlLink } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 
 export default {
   i18n: {
@@ -22,7 +22,7 @@ export default {
     GlModal,
     GlSprintf,
     GlLink,
-    SimpleCopyButton,
+    ModalCopyButton,
   },
   inject: ['accessTokensPath', 'terraformApiUrl', 'username', 'projectPath'],
   props: {
@@ -91,10 +91,11 @@ terraform init \\
         data-testid="glab-command"
         >{{ getModalInfoGlabCopyStr() }}</pre
       >
-      <simple-copy-button
+      <modal-copy-button
         :title="$options.i18n.copyToClipboardText"
         :text="getModalInfoGlabCopyStr()"
-        class="gl-ml-2 gl-self-start"
+        :modal-id="$options.modalId"
+        css-classes="gl-self-start gl-ml-2"
         data-testid="glab-command-copy-button"
       />
     </div>
@@ -111,10 +112,11 @@ terraform init \\
       <pre class="gl-bg-gray gl-whitespace-pre-wrap" data-testid="terraform-init-command">{{
         getModalInfoPlainCopyStr()
       }}</pre>
-      <simple-copy-button
+      <modal-copy-button
         :title="$options.i18n.copyToClipboardText"
         :text="getModalInfoPlainCopyStr()"
-        class="gl-ml-2 gl-self-start"
+        :modal-id="$options.modalId"
+        css-classes="gl-self-start gl-ml-2"
         data-testid="terraform-init-command-copy-button"
       />
     </div>

@@ -53,11 +53,11 @@ module API
     end
 
     def self.mr_update?(request)
-      request.put? && request.path.match?(%r{/api/v\d+/projects/[^/]+/merge_requests/\d+$})
+      request.put? && request.path.match?(%r{/api/v\d+/projects/\d+/merge_requests/\d+$})
     end
 
     def self.mr_create?(request)
-      request.post? && request.path.match?(%r{/api/v\d+/projects/[^/]+/merge_requests$})
+      request.post? && request.path.match?(%r{/api/v\d+/projects/\d+/merge_requests$})
     end
 
     def self.update_params_at_least_one_of
@@ -189,7 +189,6 @@ module API
       desc 'List merge requests' do
         detail 'Get all merge requests the authenticated user has access to. By default it returns only merge requests created by the current user. To get all merge requests, use parameter `scope=all`.'
         success Entities::MergeRequestBasic
-        is_array true
         failure [
           { code: 401, message: 'Unauthorized' },
           { code: 422, message: 'Unprocessable entity' }
@@ -216,7 +215,6 @@ module API
       desc 'List group merge requests' do
         detail 'Get all merge requests for this group and its subgroups.'
         success Entities::MergeRequestBasic
-        is_array true
         failure [
           { code: 401, message: 'Unauthorized' },
           { code: 404, message: 'Not found' },
@@ -295,7 +293,6 @@ module API
       desc 'List project merge requests' do
         detail 'Get all merge requests for this project.'
         success Entities::MergeRequestBasic
-        is_array true
         failure [
           { code: 401, message: 'Unauthorized' },
           { code: 404, message: 'Not found' },
@@ -358,7 +355,7 @@ module API
 
         authorize! :create_merge_request_from, user_project
 
-        Labkit::UserExperienceSli.start(:create_merge_request)
+        Gitlab::CoveredExperience.start_covered_experience_create_merge_request(user_project)
 
         mr_params = declared_params(include_missing: false)
         mr_params[:force_remove_source_branch] = mr_params.delete(:remove_source_branch)
@@ -618,13 +615,7 @@ module API
       get ':id/merge_requests/:merge_request_iid/diffs', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
 
-        diffs = paginate(
-          merge_request.merge_request_diff.paginated_diffs(params[:page], params[:per_page]),
-          skip_pagination_check: true
-        ).diffs
-        filtered_diffs = filter_diffs_for_mcp(diffs, user_project)
-
-        present filtered_diffs, with: Entities::Diff, enable_unidiff: declared_params[:unidiff]
+        present paginate(merge_request.merge_request_diff.paginated_diffs(params[:page], params[:per_page]), skip_pagination_check: true).diffs, with: Entities::Diff, enable_unidiff: declared_params[:unidiff]
       end
 
       desc 'Get the merge request raw diffs' do
@@ -686,18 +677,19 @@ module API
 
         if params[:async]
           service.execute_async(merge_request)
-
-          status :accepted
         else
           pipeline = service.execute(merge_request).payload
-          if pipeline.nil?
-            not_allowed!
-          elsif pipeline.persisted?
-            status :ok
-            present pipeline, with: ::API::Entities::Ci::Pipeline
-          else
-            render_validation_error!(pipeline)
-          end
+        end
+
+        if params[:async]
+          status :accepted
+        elsif pipeline.nil?
+          not_allowed!
+        elsif pipeline.persisted?
+          status :ok
+          present pipeline, with: ::API::Entities::Ci::Pipeline
+        else
+          render_validation_error!(pipeline)
         end
       end
 

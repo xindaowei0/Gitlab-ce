@@ -68,10 +68,6 @@ export default {
       required: false,
       default: null,
     },
-    showFeedbackWidget: {
-      type: Boolean,
-      required: true,
-    },
   },
   data() {
     return {
@@ -113,7 +109,7 @@ export default {
   },
   computed: {
     shouldShowPickUpWidget() {
-      if (!this.lastPushEvent?.create_mr_path) return false;
+      if (!this.lastPushEvent) return false;
 
       // Show widget if we have a push event and either backend says show OR we have valid data
       return Boolean(this.lastPushEvent.show_widget || this.lastPushEvent.branch_name);
@@ -206,8 +202,7 @@ export default {
             data-testid="review-requested-widget"
             :has-error="mergeRequestsHaveError"
             :error-text="$options.i18n.mergeRequestsErrorText"
-            :card-text="s__('HomePageMergeRequestsWidget|Merge requests')"
-            :link-text="s__('HomePageMergeRequestsWidget|Waiting for your review')"
+            :link-text="s__('HomePageMergeRequestsWidget|Merge requests waiting for your review')"
             :path="reviewRequestedPath"
             :user-items="reviewRequestedData"
             :icon-name="'merge-request'"
@@ -217,8 +212,7 @@ export default {
             data-testid="assigned-merge-requests-widget"
             :has-error="mergeRequestsHaveError"
             :error-text="$options.i18n.mergeRequestsErrorText"
-            :card-text="s__('HomePageMergeRequestsWidget|Merge requests')"
-            :link-text="s__('HomePageMergeRequestsWidget|Assigned to you')"
+            :link-text="s__('HomePageMergeRequestsWidget|Merge requests assigned to you')"
             :path="assignedMergeRequestsPath"
             :user-items="assignedMergeRequestsData"
             :icon-name="'merge-request'"
@@ -228,8 +222,7 @@ export default {
             data-testid="assigned-work-items-widget"
             :has-error="workItemsHaveError"
             :error-text="$options.i18n.workItemsErrorText"
-            :card-text="s__('HomePageWorkItemsWidget|Issues')"
-            :link-text="s__('HomePageWorkItemsWidget|Assigned to you')"
+            :link-text="s__('HomePageWorkItemsWidget|Issues assigned to you')"
             :path="assignedWorkItemsPath"
             :user-items="assignedWorkItemsData"
             :icon-name="'work-item-issue'"
@@ -239,8 +232,7 @@ export default {
             data-testid="authored-work-items-widget"
             :has-error="workItemsHaveError"
             :error-text="$options.i18n.workItemsErrorText"
-            :card-text="s__('HomePageWorkItemsWidget|Issues')"
-            :link-text="s__('HomePageWorkItemsWidget|Authored by you')"
+            :link-text="s__('HomePageWorkItemsWidget|Issues authored by you')"
             :path="authoredWorkItemsPath"
             :user-items="authoredWorkItemsData"
             :icon-name="'work-item-issue'"
@@ -253,7 +245,7 @@ export default {
       </section>
       <aside class="gl-flex gl-flex-col gl-gap-6">
         <recently-viewed-widget />
-        <feedback-widget v-if="showFeedbackWidget" />
+        <feedback-widget />
       </aside>
     </div>
   </div>

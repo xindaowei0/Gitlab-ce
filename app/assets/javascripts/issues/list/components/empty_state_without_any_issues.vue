@@ -1,11 +1,11 @@
 <script>
 import emptyStateSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-issues-add-md.svg';
 import jiraCloudAppLogo from '@gitlab/svgs/dist/illustrations/third-party-logos/integrations-logos/jira_cloud_app.svg?raw';
-import { GlButton, GlEmptyState, GlLink } from '@gitlab/ui';
+import { GlButton, GlDisclosureDropdown, GlEmptyState, GlLink } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import CsvImportExportButtons from '~/issuable/components/csv_import_export_buttons.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { s__ } from '~/locale';
 import { hasNewIssueDropdown } from '../has_new_issue_dropdown_mixin';
 
 export default {
@@ -13,7 +13,9 @@ export default {
   issuesHelpPagePath: helpPagePath('user/project/issues/_index'),
   jiraIntegrationPath: helpPagePath('integration/jira/_index'),
   components: {
+    CsvImportExportButtons,
     GlButton,
+    GlDisclosureDropdown,
     GlEmptyState,
     GlLink,
     NewResourceDropdown,
@@ -31,16 +33,24 @@ export default {
     'signInPath',
     'groupId',
     'isProject',
-    'workItemPlanningViewEnabled',
-    'hasEpicsFeature',
   ],
   props: {
-    showNewIssueDropdown: {
+    currentTabCount: {
+      type: Number,
+      required: false,
+      default: undefined,
+    },
+    exportCsvPathWithQuery: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    showCsvButtons: {
       type: Boolean,
       required: false,
       default: false,
     },
-    hasProjects: {
+    showNewIssueDropdown: {
       type: Boolean,
       required: false,
       default: false,
@@ -48,23 +58,7 @@ export default {
   },
   computed: {
     showNewProjectButton() {
-      return (
-        this.canCreateProjects && !this.isProject && !this.hasProjects && !this.hasEpicsFeature
-      );
-    },
-    title() {
-      return this.workItemPlanningViewEnabled
-        ? s__('WorkItem|Track bugs, plan features, and organize your efforts with work items')
-        : s__('Issues|Track bugs, plan features, and organize your work with issues');
-    },
-    description() {
-      return this.workItemPlanningViewEnabled
-        ? s__(
-            'WorkItem|Use work items (also known as tickets or stories on other platforms) to collaborate on ideas, solve problems, and plan your project.',
-          )
-        : s__(
-            'Issues|Use issues (also known as tickets or stories on other platforms) to collaborate on ideas, solve problems, and plan your project.',
-          );
+      return this.canCreateProjects && !this.isProject;
     },
   },
   jiraCloudAppLogo,
@@ -80,8 +74,12 @@ export default {
   >
     <div>
       <gl-empty-state
-        :title="title"
-        :description="description"
+        :title="s__('Issues|Track bugs, plan features, and organize your work with issues')"
+        :description="
+          s__(
+            'Issues|Use issues (also known as tickets or stories on other platforms) to collaborate on ideas, solve problems, and plan your project.',
+          )
+        "
         :svg-path="$options.emptyStateSvg"
         data-testid="issuable-empty-state"
       >
@@ -96,14 +94,7 @@ export default {
               :extract-projects="extractProjects"
               :group-id="groupId"
             />
-            <gl-button
-              v-else-if="showNewProjectButton"
-              :href="newProjectPath"
-              :variant="showNewIssueDropdown ? 'default' : 'confirm'"
-            >
-              {{ __('New project') }}
-            </gl-button>
-            <slot v-else name="new-issue-button">
+            <slot name="new-issue-button">
               <gl-button
                 v-if="showNewIssueLink"
                 :href="newIssuePath"
@@ -113,6 +104,26 @@ export default {
               >
                 {{ __('Create issue') }}
               </gl-button>
+            </slot>
+            <gl-button
+              v-if="showNewProjectButton"
+              :href="newProjectPath"
+              :variant="showNewIssueDropdown ? 'default' : 'confirm'"
+            >
+              {{ __('New project') }}
+            </gl-button>
+
+            <slot name="import-export-buttons">
+              <gl-disclosure-dropdown
+                v-if="showCsvButtons"
+                :toggle-text="__('Import issues')"
+                data-testid="import-issues-dropdown"
+              >
+                <csv-import-export-buttons
+                  :export-csv-path="exportCsvPathWithQuery"
+                  :issuable-count="currentTabCount"
+                />
+              </gl-disclosure-dropdown>
             </slot>
           </div>
         </template>

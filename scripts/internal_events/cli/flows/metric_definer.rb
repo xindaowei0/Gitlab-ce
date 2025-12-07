@@ -243,15 +243,16 @@ module InternalEventsCli
 
         outcome ||= '  No files saved.'
 
-        event_metric_message = "\n  Have you instrumented the application code to trigger the event yet? " \
-          "View usage examples to easily copy/paste implementation!\n"
+        # TODO: change this message for database metrics https://gitlab.com/gitlab-org/gitlab/-/issues/464066
         cli.say <<~TEXT
           #{divider}
           #{format_info('Done with metric definitions!')}
 
           #{outcome}
           #{divider}
-            #{event_metric_message if metric.event_metric?}
+
+            Have you instrumented the application code to trigger the event yet? View usage examples to easily copy/paste implementation!
+
             Want to verify the metrics? Check out the group::#{metric[:product_group]} Metrics Exploration Dashboard in Tableau
               Note: The Metrics Exploration Dashboard data would be available ~1 week after deploy for Gitlab.com, ~1 week after next release for self-managed
               Link: #{format_info(metric_exploration_group_path(metric[:product_group], find_stage(metric.product_group)))}
@@ -297,38 +298,28 @@ module InternalEventsCli
       def prompt_for_description
         new_page!(on_step: 'Description', steps: STEPS)
 
-        if metric.event_metric?
-          cli.say EVENT_METRIC_DESCRIPTION_INTRO
-          cli.say selected_event_descriptions.join
-        else
-          cli.say DATABASE_METRIC_DESCRIPTION_INTRO
-        end
+        cli.say DESCRIPTION_INTRO
+        cli.say selected_event_descriptions.join if metric.event_metric?
+
+        description_start = format_info("#{metric.description_prefix}...")
 
         cli.say <<~TEXT
 
           #{input_opts[:prefix]} How would you describe this metric to a non-technical person? #{input_required_text}
 
+          #{format_info('Technical description:')} #{metric.technical_description}
+
         TEXT
 
-        if metric.technical_description
-          cli.say <<~TEXT
-            #{format_info('Technical description:')} #{metric.technical_description}
+        # TODO: make the prompt more user friendly for db metrics https://gitlab.com/gitlab-org/gitlab/-/issues/464066
 
-          TEXT
-        end
-
-        has_prefix = !!metric.description_prefix
-
-        description_start = format_info("#{metric.description_prefix}...") if has_prefix
-        command = has_prefix ? 'Finish' : 'Write'
-
-        description = prompt_for_text("  #{command} the description: #{description_start}", multiline: true) do |q|
+        description = prompt_for_text("  Finish the description: #{description_start}", multiline: true) do |q|
           q.required true
           q.modify :trim
           q.messages[:required?] = DESCRIPTION_HELP
         end
 
-        metric.description = has_prefix ? "#{metric.description_prefix} #{description}" : description
+        metric.description = "#{metric.description_prefix} #{description}"
       end
 
       def prompt_for_metric_name
@@ -371,8 +362,6 @@ module InternalEventsCli
           NAME_REQUIREMENT_REASONS[:length]
         elsif conflicting_key_path?(metric.key_path)
           NAME_REQUIREMENT_REASONS[:conflict]
-        elsif !metric.event_metric?
-          NAME_REQUIREMENT_REASONS[:database_metric]
         end
       end
 

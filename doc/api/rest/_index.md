@@ -54,7 +54,8 @@ REST API requests are subject to rate limit settings. These settings reduce the 
 instance being overloaded.
 
 - For details, see [Rate limits](../../security/rate_limits.md).
-- For details of the rate limit settings used by GitLab.com, see
+- For details of the rate limit settings used by
+GitLab.com, see
   [GitLab.com-specific rate limits](../../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
 
 ## Response format
@@ -313,7 +314,7 @@ pass the following parameters:
 | `page`     | Page number (default: `1`).                                   |
 | `per_page` | Number of items to list per page (default: `20`, max: `100`). |
 
-The following example lists 50 [namespaces](../namespaces.md) per page:
+In the following example, we list 50 [namespaces](../namespaces.md) per page:
 
 ```shell
 curl --request GET \
@@ -335,8 +336,8 @@ the relevant URL. Be sure to use these links instead of generating your own URLs
 
 For GitLab.com users, [some pagination headers may not be returned](../../user/gitlab_com/_index.md#pagination-response-headers).
 
-The following cURL example limits the output to three items per page
-(`per_page=3`), and requests the second page (`page=2`) of [comments](../notes.md)
+In the following cURL example, we limit the output to three items per page
+(`per_page=3`) and we request the second page (`page=2`) of [comments](../notes.md)
 of the issue with ID `8` which belongs to the project with ID `9`:
 
 ```shell
@@ -397,7 +398,7 @@ This method is controlled by the following parameters. `order_by` and `sort` are
 | `order_by`   | yes      | Column by which to order by. |
 | `sort`       | yes      | Sort order (`asc` or `desc`) |
 
-The following example lists 50 [projects](../projects.md) per page, ordered
+In the following example, we list 50 [projects](../projects.md) per page, ordered
 by `id` ascending.
 
 ```shell
@@ -441,12 +442,8 @@ Status: 200 OK
 The link to the next page contains an additional filter `cursor=eyJuYW1lIjoiRmxpZ2h0anMiLCJpZCI6IjI2IiwiX2tkIjoibiJ9` that
 excludes already-retrieved records.
 
-The `X-NEXT-CURSOR` header contains the cursor value for retrieving the next page's records,
-while the `X-PREV-CURSOR` header contains the cursor value for retrieving the previous page's,
-when available.
-
 The type of filter depends on the
-`order_by` option used, and you can have more than one additional filter.
+`order_by` option used, and we can have more than one additional filter.
 
 {{< alert type="warning" >}}
 
@@ -461,8 +458,8 @@ records to retrieve, the `Link` header is absent and the resulting array is
 empty.
 
 You should use only the given link to retrieve the next page instead of
-building your own URL. Apart from the headers shown, no additional pagination headers
-are exposed.
+building your own URL. Apart from the headers shown, we don't expose additional
+pagination headers.
 
 #### Supported resources
 
@@ -510,4 +507,4 @@ notice:
   [experimental or beta](../../policy/development_stages_support.md).
 - Fields behind a feature flag and disabled by default.
 
-For GitLab Self-Managed, [reverting](../../update/convert_to_ee/revert.md) from an EE instance to CE causes breaking changes.
+For GitLab Self-Managed, [downgrading](../../downgrade_ee_to_ce/_index.md) from an EE instance to CE causes breaking changes.

@@ -88,13 +88,11 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
           group_archive_unarchive_api_limit
           group_invited_groups_api_limit
           project_invited_groups_api_limit
-          project_members_api_limit
           create_organization_api_limit
           top_level_group_creation_enabled
           runner_jobs_request_api_limit
           runner_jobs_patch_trace_api_limit
           runner_jobs_endpoints_api_limit
-          pipeline_limit_per_user
         ])
     end
 
@@ -106,7 +104,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
         global_search_merge_requests_enabled
         global_search_block_anonymous_searches_enabled
         anonymous_searches_allowed
-        default_search_scope
       ]
       expect(helper.visible_attributes).to include(*expected_fields)
     end
@@ -249,8 +246,7 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
 
     before do
       helper.instance_variable_set(:@application_setting, application_setting)
-      stub_application_setting(kroki_formats: { 'blockdiag' => true, 'bpmn' => false, 'excalidraw' => false,
-                                                'mermaid' => true })
+      stub_application_setting(kroki_formats: { 'blockdiag' => true, 'bpmn' => false, 'excalidraw' => false })
     end
 
     it 'returns available formats correctly' do
@@ -270,11 +266,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
             name: 'kroki_formats_excalidraw',
             label: 'Excalidraw',
             value: false
-          },
-          {
-            name: 'kroki_formats_mermaid',
-            label: 'Mermaid',
-            value: true
           }
         ])
     end

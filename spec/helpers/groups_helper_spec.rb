@@ -507,6 +507,41 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
+  describe '#group_overview_tabs_app_data' do
+    let_it_be(:group) { create(:group) }
+    let_it_be(:user) { create(:user) }
+    let_it_be(:initial_sort) { 'created_asc' }
+
+    before do
+      allow(helper).to receive(:current_user).and_return(user)
+
+      allow(helper).to receive(:can?).with(user, :create_subgroup, group) { true }
+      allow(helper).to receive(:can?).with(user, :create_projects, group) { true }
+      allow(helper).to receive(:project_list_sort_by).and_return(initial_sort)
+    end
+
+    it 'returns expected hash' do
+      expect(helper.group_overview_tabs_app_data(group)).to match(
+        {
+          group_id: group.id,
+          subgroups_and_projects_endpoint:
+            including("/groups/#{group.path}/-/children.json?active=true"),
+          shared_projects_endpoint: including("/groups/#{group.path}/-/shared_projects.json"),
+          inactive_subgroups_and_projects_endpoint: including("/groups/#{group.path}/-/children.json?active=false"),
+          current_group_visibility: group.visibility,
+          initial_sort: initial_sort,
+          show_schema_markup: 'true',
+          new_subgroup_path: including("groups/new?parent_id=#{group.id}#create-group-pane"),
+          new_project_path: including("/projects/new?namespace_id=#{group.id}"),
+          empty_projects_illustration: including('illustrations/empty-state/empty-projects-md'),
+          render_empty_state: 'true',
+          can_create_subgroups: 'true',
+          can_create_projects: 'true'
+        }
+      )
+    end
+  end
+
   describe '#groups_show_app_data' do
     let_it_be(:group) { create(:group) }
     let_it_be(:user) { create(:user) }
@@ -601,7 +636,7 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
     context 'when ancestor is archived' do
       before do
-        ancestor.namespace_settings.update!(archived: true)
+        ancestor.archive
       end
 
       it 'returns correct data' do
@@ -674,6 +709,107 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
       end
 
       it { is_expected.to eq(new_group_custom_emoji_path(group)) }
+    end
+  end
+
+  describe '#access_level_roles_user_can_assign' do
+    subject { helper.access_level_roles_user_can_assign(group, group.access_level_roles) }
+
+    let_it_be(:group) { create(:group) }
+    let_it_be_with_reload(:user) { create(:user) }
+
+    context 'when user is provided' do
+      before do
+        allow(helper).to receive(:current_user).and_return(user)
+      end
+
+      context 'when a user is a group member' do
+        before do
+          group.add_developer(user)
+        end
+
+        it 'returns only the roles the provided user can assign' do
+          expect(subject).to eq(
+            {
+              'Guest' => 10,
+              'Planner' => 15,
+              'Reporter' => 20,
+              'Developer' => 30
+            }
+          )
+        end
+      end
+
+      context 'when a user is an admin', :enable_admin_mode do
+        before do
+          user.update!(admin: true)
+        end
+
+        it 'returns all roles' do
+          expect(subject).to eq(
+            {
+              'Guest' => 10,
+              'Planner' => 15,
+              'Reporter' => 20,
+              'Developer' => 30,
+              'Maintainer' => 40,
+              'Owner' => 50
+            }
+          )
+        end
+      end
+
+      context 'when a user is not a group member' do
+        it 'returns the empty array' do
+          expect(subject).to be_empty
+        end
+      end
+
+      context 'when a user has different access for different groups in the hierarchy' do
+        let_it_be(:grand_parent) { create(:group) }
+        let_it_be(:parent) { create(:group, parent: grand_parent) }
+        let_it_be(:child) { create(:group, parent: parent) }
+        let_it_be(:grand_child) { create(:group, parent: child) }
+
+        before_all do
+          parent.add_developer(user)
+          child.add_maintainer(user)
+          grand_child.add_owner(user)
+        end
+
+        it 'returns the access levels that are peers or lower' do
+          expect(helper.access_level_roles_user_can_assign(grand_parent, group.access_level_roles)).to be_empty
+          expect(helper.access_level_roles_user_can_assign(parent, group.access_level_roles)).to eq({
+            'Guest' => ::Gitlab::Access::GUEST,
+            'Planner' => ::Gitlab::Access::PLANNER,
+            'Reporter' => ::Gitlab::Access::REPORTER,
+            'Developer' => ::Gitlab::Access::DEVELOPER
+          })
+          expect(helper.access_level_roles_user_can_assign(child, group.access_level_roles)).to eq(::Gitlab::Access.options)
+          expect(helper.access_level_roles_user_can_assign(grand_child, group.access_level_roles)).to eq(::Gitlab::Access.options_with_owner)
+        end
+      end
+
+      context 'when a group is linked to another' do
+        let_it_be(:other_group) { create(:group) }
+        let_it_be(:group_link) { create(:group_group_link, shared_group: group, shared_with_group: other_group, group_access: Gitlab::Access::MAINTAINER) }
+
+        before_all do
+          other_group.add_owner(user)
+        end
+
+        it { is_expected.to eq(::Gitlab::Access.options) }
+      end
+
+      context 'when user is not provided' do
+        before do
+          allow(helper).to receive(:current_user).and_return(nil)
+        end
+
+        it 'returns the empty array' do
+          expect(subject).to be_empty
+        end
+      end
     end
   end
 
