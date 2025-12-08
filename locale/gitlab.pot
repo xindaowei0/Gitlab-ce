@@ -13898,9 +13898,6 @@ msgstr ""
 msgid "Choose a template"
 msgstr ""
 
-msgid "Choose an agent"
-msgstr ""
-
 msgid "Choose an option"
 msgstr ""
 
@@ -18487,9 +18484,6 @@ msgstr ""
 msgid "ComplianceViolation|Related issues"
 msgstr ""
 
-msgid "ComplianceViolation|Reply to comment"
-msgstr ""
-
 msgid "ComplianceViolation|Requirement"
 msgstr ""
 
@@ -18497,9 +18491,6 @@ msgid "ComplianceViolation|Resolved"
 msgstr ""
 
 msgid "ComplianceViolation|Something went wrong when creating the comment. Please try again."
-msgstr ""
-
-msgid "ComplianceViolation|Something went wrong when creating the reply. Please try again."
 msgstr ""
 
 msgid "ComplianceViolation|Something went wrong when deleting the comment. Please try again."
@@ -47372,9 +47363,6 @@ msgstr ""
 msgid "Package type must be NuGet"
 msgstr ""
 
-msgid "Package type must be PyPI"
-msgstr ""
-
 msgid "PackageRegistry|%{count} selected"
 msgid_plural "PackageRegistry|%{count} selected"
 msgstr[0] ""
@@ -64028,9 +64016,6 @@ msgid "Show all %{issuable_type}."
 msgstr ""
 
 msgid "Show all activity"
-msgstr ""
-
-msgid "Show all assignees"
 msgstr ""
 
 msgid "Show all comments"

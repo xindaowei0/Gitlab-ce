@@ -21454,25 +21454,6 @@ CREATE TABLE namespace_details (
     CONSTRAINT check_namespace_details_state_metadata_is_hash CHECK ((jsonb_typeof(state_metadata) = 'object'::text))
 );
 
-CREATE TABLE namespace_foundational_agent_statuses (
-    id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    reference text NOT NULL,
-    enabled boolean NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT check_6c51d38425 CHECK ((char_length(reference) <= 255))
-);
-
-CREATE SEQUENCE namespace_foundational_agent_statuses_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE namespace_foundational_agent_statuses_id_seq OWNED BY namespace_foundational_agent_statuses.id;
-
 CREATE TABLE namespace_import_users (
     id bigint NOT NULL,
     user_id bigint NOT NULL,
@@ -23418,15 +23399,6 @@ CREATE SEQUENCE packages_protection_rules_id_seq
 
 ALTER SEQUENCE packages_protection_rules_id_seq OWNED BY packages_protection_rules.id;
 
-CREATE TABLE packages_pypi_file_metadata (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    package_file_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    required_python text DEFAULT ''::text NOT NULL,
-    CONSTRAINT check_a5d85e7cff CHECK ((char_length(required_python) <= 255))
-);
-
 CREATE TABLE packages_pypi_metadata (
     package_id bigint NOT NULL,
     required_python text DEFAULT ''::text,
@@ -23782,7 +23754,7 @@ ALTER SEQUENCE personal_access_tokens_id_seq OWNED BY personal_access_tokens.id;
 
 CREATE TABLE snippet_repositories (
     snippet_id bigint NOT NULL,
-    shard_id bigint,
+    shard_id bigint NOT NULL,
     disk_path character varying(80) NOT NULL,
     verification_retry_count smallint,
     verification_retry_at timestamp with time zone,
@@ -32655,8 +32627,6 @@ ALTER TABLE ONLY namespace_cluster_agent_mappings ALTER COLUMN id SET DEFAULT ne
 
 ALTER TABLE ONLY namespace_commit_emails ALTER COLUMN id SET DEFAULT nextval('namespace_commit_emails_id_seq'::regclass);
 
-ALTER TABLE ONLY namespace_foundational_agent_statuses ALTER COLUMN id SET DEFAULT nextval('namespace_foundational_agent_statuses_id_seq'::regclass);
-
 ALTER TABLE ONLY namespace_import_users ALTER COLUMN id SET DEFAULT nextval('namespace_import_users_id_seq'::regclass);
 
 ALTER TABLE ONLY namespace_isolations ALTER COLUMN id SET DEFAULT nextval('namespace_isolations_id_seq'::regclass);
@@ -36028,9 +35998,6 @@ ALTER TABLE ONLY namespace_commit_emails
 ALTER TABLE ONLY namespace_details
     ADD CONSTRAINT namespace_details_pkey PRIMARY KEY (namespace_id);
 
-ALTER TABLE ONLY namespace_foundational_agent_statuses
-    ADD CONSTRAINT namespace_foundational_agent_statuses_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY namespace_import_users
     ADD CONSTRAINT namespace_import_users_pkey PRIMARY KEY (id);
 
@@ -36378,9 +36345,6 @@ ALTER TABLE ONLY packages_packages
 
 ALTER TABLE ONLY packages_protection_rules
     ADD CONSTRAINT packages_protection_rules_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY packages_pypi_file_metadata
-    ADD CONSTRAINT packages_pypi_file_metadata_pkey PRIMARY KEY (package_file_id);
 
 ALTER TABLE ONLY packages_pypi_metadata
     ADD CONSTRAINT packages_pypi_metadata_pkey PRIMARY KEY (package_id);
@@ -42917,8 +42881,6 @@ CREATE INDEX index_namespaces_public_groups_name_id ON namespaces USING btree (n
 
 CREATE INDEX index_namespaces_sync_events_on_namespace_id ON namespaces_sync_events USING btree (namespace_id);
 
-CREATE UNIQUE INDEX index_nfas_on_namespaced_id_on_reference ON namespace_foundational_agent_statuses USING btree (namespace_id, reference);
-
 CREATE INDEX index_non_requested_project_members_on_source_id_and_type ON members USING btree (source_id, source_type) WHERE ((requested_at IS NULL) AND ((type)::text = 'ProjectMember'::text));
 
 CREATE INDEX index_non_sql_service_pings_on_organization_id ON non_sql_service_pings USING btree (organization_id);
@@ -43404,8 +43366,6 @@ CREATE INDEX index_packages_packages_on_project_id_and_status_and_id ON packages
 CREATE INDEX index_packages_packages_on_project_id_and_version ON packages_packages USING btree (project_id, version);
 
 CREATE INDEX index_packages_project_id_name_partial_for_nuget ON packages_packages USING btree (project_id, name) WHERE (((name)::text <> 'NuGet.Temporary.Package'::text) AND (version IS NOT NULL) AND (package_type = 4));
-
-CREATE INDEX index_packages_pypi_file_metadata_on_project_id ON packages_pypi_file_metadata USING btree (project_id);
 
 CREATE INDEX index_packages_pypi_metadata_on_project_id ON packages_pypi_metadata USING btree (project_id);
 
@@ -50376,9 +50336,6 @@ ALTER TABLE p_ci_pipelines
 ALTER TABLE ONLY scan_result_policy_violations
     ADD CONSTRAINT fk_3d58aa6aee FOREIGN KEY (approval_policy_rule_id) REFERENCES approval_policy_rules(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY packages_pypi_file_metadata
-    ADD CONSTRAINT fk_3d6d18d93f FOREIGN KEY (package_file_id) REFERENCES packages_package_files(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY wiki_page_slugs
     ADD CONSTRAINT fk_3d71295ac9 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -51032,9 +50989,6 @@ ALTER TABLE ONLY sprints
 
 ALTER TABLE ONLY alert_management_alert_metric_images
     ADD CONSTRAINT fk_80b75a6094 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY packages_pypi_file_metadata
-    ADD CONSTRAINT fk_8132a1caac FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY work_item_weights_sources
     ADD CONSTRAINT fk_815ba3b395 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -53195,9 +53149,6 @@ ALTER TABLE ONLY group_ssh_certificates
 
 ALTER TABLE ONLY events
     ADD CONSTRAINT fk_rails_61fbf6ca48 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY namespace_foundational_agent_statuses
-    ADD CONSTRAINT fk_rails_62ffd76883 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY container_repository_states
     ADD CONSTRAINT fk_rails_63436c99ce FOREIGN KEY (container_repository_id) REFERENCES container_repositories(id) ON DELETE CASCADE;
