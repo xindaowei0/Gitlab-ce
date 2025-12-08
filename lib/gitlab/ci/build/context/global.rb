@@ -8,7 +8,7 @@ module Gitlab
           include Gitlab::Utils::StrongMemoize
 
           def initialize(pipeline, yaml_variables:)
-            super(pipeline)
+            super(pipeline, logger: nil)
 
             @yaml_variables = yaml_variables.to_a
           end
