@@ -274,7 +274,7 @@ To modify the maximum decompressed file size for imports in GitLab:
 You can specify the maximum number of import jobs that are executed simultaneously for:
 
 - [GitHub importer](../../user/project/import/github.md)
-- [Bitbucket Cloud importer](../../user/import/bitbucket_cloud.md)
+- [Bitbucket Cloud importer](../../user/project/import/bitbucket.md)
 - [Bitbucket Server importer](../../user/project/import/bitbucket_server.md)
 
 The job limit is not applied when importing merge requests because there is a hard-coded limit for merge requests to
@@ -342,7 +342,7 @@ error. To work around this error:
 
 ## Related topics
 
-- [Import and migrate to GitLab](../../user/import/_index.md).
+- [Import and migrate to GitLab](../../user/project/import/_index.md).
 - [Sidekiq configuration imports](../sidekiq/configuration_for_imports.md).
 - [Running multiple Sidekiq processes](../sidekiq/extra_sidekiq_processes.md).
 - [Processing specific job classes](../sidekiq/processing_specific_job_classes.md).

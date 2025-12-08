@@ -8348,9 +8348,7 @@ paths:
         '200':
           description: List group merge requests
           schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_MergeRequestBasic"
+            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
         '401':
           description: Unauthorized
         '404':
@@ -8613,7 +8611,6 @@ paths:
         example: k813f89485474661234z7109cve5709eFFFFFFFF
       - in: query
         name: same_file_name
-        description: The symbol file name
         type: string
         required: true
       responses:
@@ -11033,13 +11030,6 @@ paths:
         description: To be used with triggers for multi-project pipelines, available
           only on Premium and Ultimate tiers.
         type: string
-        required: false
-      - in: query
-        name: search_recent_successful_pipelines
-        description: Search across recent successful pipelines instead of just the
-          latest one.
-        type: boolean
-        default: false
         required: false
       responses:
         '200':
@@ -27286,9 +27276,7 @@ paths:
         '200':
           description: List project merge requests
           schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_MergeRequestBasic"
+            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
         '401':
           description: Unauthorized
         '404':
@@ -28771,7 +28759,6 @@ paths:
         example: k813f89485474661234z7109cve5709eFFFFFFFF
       - in: query
         name: same_file_name
-        description: The symbol file name
         type: string
         required: true
       responses:
@@ -30289,34 +30276,6 @@ paths:
       tags:
       - projects
       operationId: deleteApiV4ProjectsIdRegistryProtectionRepositoryRulesProtectionRuleId
-  "/api/v4/projects/{id}/registry/protection/tag/rules":
-    get:
-      summary: Gets a list of container protection tag rules for a project
-      description: This feature was introduced in GitLab 18.7.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project.
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Gets a list of container protection tag rules for a project
-          schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_Projects_ContainerRegistry_Protection_TagRule"
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdRegistryProtectionTagRules
   "/api/v4/projects/{id}/debian_distributions":
     post:
       summary: Create a Debian Distribution
@@ -40691,25 +40650,6 @@ paths:
       tags:
       - runners
       operationId: postApiV4RunnersResetAuthenticationToken
-  "/api/v4/runners/router/discovery":
-    get:
-      summary: Discover Job Router information
-      description: This endpoint can be used by the runner to retrieve information
-        about the Job Router.
-      produces:
-      - application/json
-      responses:
-        '200':
-          description: Discover Job Router information
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_JobRouter_DiscoveryInformation"
-        '403':
-          description: 403 Forbidden
-        '501':
-          description: 501 Not Implemented
-      tags:
-      - runners
-      operationId: getApiV4RunnersRouterDiscovery
   "/api/v4/runners/all":
     get:
       summary: List all runners
@@ -44937,9 +44877,7 @@ paths:
         '200':
           description: List merge requests
           schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_MergeRequestBasic"
+            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
         '401':
           description: Unauthorized
         '422':
@@ -48207,11 +48145,6 @@ definitions:
             format: int32
             description: The minimum access level required to execute Duo Agent Platform.
               This field is behind a feature flag.
-          minimum_access_level_execute_async:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform
-              features in CI/CD. This field is behind a feature flag.
           minimum_access_level_manage:
             type: integer
             format: int32
@@ -48436,11 +48369,6 @@ definitions:
             format: int32
             description: The minimum access level required to execute Duo Agent Platform.
               This field is behind a feature flag.
-          minimum_access_level_execute_async:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform
-              features in CI/CD. This field is behind a feature flag.
           minimum_access_level_manage:
             type: integer
             format: int32
@@ -63041,27 +62969,6 @@ definitions:
         - admin
         - ''
     description: Update a container protection rule for a project
-  API_Entities_Projects_ContainerRegistry_Protection_TagRule:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      project_id:
-        type: integer
-        format: int32
-        example: 123
-      tag_name_pattern:
-        type: string
-        example: v*-release
-      minimum_access_level_for_push:
-        type: string
-        example: maintainer
-      minimum_access_level_for_delete:
-        type: string
-        example: maintainer
-    description: API_Entities_Projects_ContainerRegistry_Protection_TagRule model
   postApiV4ProjectsIdDebianDistributions:
     type: object
     properties:
@@ -68143,13 +68050,6 @@ definitions:
     required:
     - token
     description: Reset runner authentication token with current token
-  API_Entities_Ci_JobRouter_DiscoveryInformation:
-    type: object
-    properties:
-      server_url:
-        type: string
-        example: wss://kas.example.com
-    description: API_Entities_Ci_JobRouter_DiscoveryInformation model
   API_Entities_Ci_RunnerDetails:
     type: object
     properties:
@@ -68679,8 +68579,6 @@ definitions:
       group:
         type: string
       default_enabled:
-        type: string
-      observed:
         type: string
       intended_to_rollout_by:
         type: string

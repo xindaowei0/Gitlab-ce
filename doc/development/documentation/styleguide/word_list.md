@@ -109,9 +109,9 @@ Capitalize these words when you refer to the UI. Otherwise use lowercase.
 
 When a specific access level is required, use one of these patterns:
 
-- You must have **at least** the administrator access level.
-- You must have the administrator access level **or higher**.
-- You must be an administrator.
+- You must have **at least** the Administrator access level.
+- You must have the Administrator access level **or higher**.
+- You must be an Administrator.
 
 When there is no specific access level, use **minimum** access level as a noun phrase. For example:
 
@@ -120,8 +120,8 @@ When there is no specific access level, use **minimum** access level as a noun p
 Use **higher** and **lower** to describe the hierarchy:
 
 - **Higher** access levels have more permissions.
-- Administrator is a **higher** access level than regular.
-- Regular is a **lower** access level than administrator.
+- Administrator is a **higher** access level than Regular.
+- Regular is a **lower** access level than Administrator.
 
 ## add
 
@@ -1114,7 +1114,7 @@ Filtering is different from [searching](#search).
 
 GitLab provides multiple **flows** that are run by [agents](#ai-agent).
 
-Use lowercase for **flow** on its own. Use title case for the flow name, for example, **Convert to CI/CD Pipeline Flow**.
+Use lowercase for **flow** on its own. Use title case for the flow name, for example, **Issue to Merge Request Flow**.
 
 Do not use **agent flow**.
 

@@ -41,8 +41,7 @@ module Mcp
       }.freeze
 
       GRAPHQL_TOOLS = {
-        'create_workitem_note' => ::Mcp::Tools::WorkItems::GraphqlCreateWorkItemNoteService,
-        'get_workitem_notes' => ::Mcp::Tools::WorkItems::GraphqlGetWorkItemNotesService
+        'create_workitem_note' => ::Mcp::Tools::WorkItems::GraphqlCreateWorkItemNoteService
       }.freeze
 
       attr_reader :tools

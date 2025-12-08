@@ -907,7 +907,7 @@ or
 
 #### Expandable tables
 
-Expandable tables have an **Expand table** button that, when selected, opens the table in a dialog.
+Expandable tables have an **Expand table** button that, when selected, opens the table in a dialog. 
 To create an expandable table, use the `expandable` class attribute.
 
 To make a table both condensed and expandable, use both attributes. For example:
@@ -968,7 +968,7 @@ Use sentence case for table headers. For example, `Keyword value` or `Project na
 ### Feature tables
 
 When creating tables of lists of features (such the features
-available to each role on the [Permissions](../../../user/permissions.md#project-permissions)
+available to each role on the [Permissions](../../../user/permissions.md#project-members-permissions)
 page), use these phrases:
 
 | Option | Markdown                                          | Displayed result |
@@ -1611,17 +1611,6 @@ To convert image files to PNG format:
 
 If the original was a JPEG file, the converted PNG file might appear larger
 because PNG uses lossless compression while JPEG uses lossy compression.
-
-##### Deleting images
-
-Do not delete image files when you remove references to them from English documentation.
-Localized documentation (for example, Japanese pages) uses the same image files as the English docs.
-Even if an image is no longer referenced in English docs, it might still be in use by translated pages.
-
-The docs site build process checks image paths. If you delete an image that's still in use,
-the `hugo_build` job in your merge request pipeline will fail.
-
-The images not used anywhere are cleaned up as part of the [monthly maintenance](https://handbook.gitlab.com/handbook/product/ux/technical-writing/#regularly-scheduled-tasks).
 
 #### Animated images
 
