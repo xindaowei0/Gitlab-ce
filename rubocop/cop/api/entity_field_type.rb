@@ -101,7 +101,7 @@ module RuboCop
         def valid_using_type?(node)
           # using: must be a constant that points to an API::Entities class
           # the value is used to introsepct
-          node.const_type? && node.source.match?(/\A(::)?API::Entities::/)
+          node.const_type? && node.source.start_with?('::API::Entities::')
         end
 
         def invalid_type?(node)
@@ -135,7 +135,13 @@ module RuboCop
         end
 
         def corrected_using_value(node)
-          return node.value if node.str_type? && node.value.match?(/\A(::)?API::Entities::/)
+          if node.str_type? && node.value.match?(/\A(::)?API::Entities::/)
+            value = node.value
+            return value.start_with?('::') ? value : "::#{value}"
+          elsif node.const_type? && node.source.start_with?('API::Entities::')
+            # Add leading :: to constant without it
+            return "::#{node.source}"
+          end
 
           nil
         end

@@ -4,10 +4,10 @@ module API
   module Entities
     module Ci
       class RunnerController < Grape::Entity
-        expose :id, documentation: { type: 'integer', example: 1 }
-        expose :description, documentation: { type: 'string', example: 'Controller for managing runner' }
-        expose :created_at, documentation: { type: 'dateTime' }
-        expose :updated_at, documentation: { type: 'dateTime' }
+        expose :id, documentation: { type: 'Integer', example: 1 }
+        expose :description, documentation: { type: 'String', example: 'Controller for managing runner' }
+        expose :created_at, documentation: { type: 'DateTime' }
+        expose :updated_at, documentation: { type: 'DateTime' }
       end
     end
   end
