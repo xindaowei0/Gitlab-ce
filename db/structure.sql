@@ -192,21 +192,6 @@ RETURN NEW;
 END
 $$;
 
-CREATE FUNCTION bulk_import_batch_trackers_sharding_key() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-  IF num_nonnulls(NEW.organization_id, NEW.namespace_id, NEW.project_id) != 1 THEN
-    SELECT "organization_id", "namespace_id", "project_id"
-    INTO NEW."organization_id", NEW."namespace_id", NEW."project_id"
-    FROM "bulk_import_trackers"
-    WHERE "bulk_import_trackers"."id" = NEW."tracker_id";
-  END IF;
-
-  RETURN NEW;
-END
-$$;
-
 CREATE FUNCTION bulk_import_trackers_sharding_key() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -13940,9 +13925,6 @@ CREATE TABLE bulk_import_batch_trackers (
     fetched_objects_count integer DEFAULT 0 NOT NULL,
     imported_objects_count integer DEFAULT 0 NOT NULL,
     error text,
-    organization_id bigint,
-    namespace_id bigint,
-    project_id bigint,
     CONSTRAINT check_3d6963a51f CHECK ((char_length(error) <= 255))
 );
 
@@ -21454,6 +21436,25 @@ CREATE TABLE namespace_details (
     CONSTRAINT check_namespace_details_state_metadata_is_hash CHECK ((jsonb_typeof(state_metadata) = 'object'::text))
 );
 
+CREATE TABLE namespace_foundational_agent_statuses (
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    reference text NOT NULL,
+    enabled boolean NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_6c51d38425 CHECK ((char_length(reference) <= 255))
+);
+
+CREATE SEQUENCE namespace_foundational_agent_statuses_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE namespace_foundational_agent_statuses_id_seq OWNED BY namespace_foundational_agent_statuses.id;
+
 CREATE TABLE namespace_import_users (
     id bigint NOT NULL,
     user_id bigint NOT NULL,
@@ -22315,6 +22316,25 @@ CREATE TABLE organization_details (
     CONSTRAINT check_71dfb7807f CHECK ((char_length(description) <= 1024)),
     CONSTRAINT check_9fbd483b51 CHECK ((char_length(avatar) <= 255))
 );
+
+CREATE TABLE organization_foundational_agent_statuses (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    reference text NOT NULL,
+    enabled boolean NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_81fef9b9a6 CHECK ((char_length(reference) <= 255))
+);
+
+CREATE SEQUENCE organization_foundational_agent_statuses_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE organization_foundational_agent_statuses_id_seq OWNED BY organization_foundational_agent_statuses.id;
 
 CREATE TABLE organization_isolations (
     id bigint NOT NULL,
@@ -32627,6 +32647,8 @@ ALTER TABLE ONLY namespace_cluster_agent_mappings ALTER COLUMN id SET DEFAULT ne
 
 ALTER TABLE ONLY namespace_commit_emails ALTER COLUMN id SET DEFAULT nextval('namespace_commit_emails_id_seq'::regclass);
 
+ALTER TABLE ONLY namespace_foundational_agent_statuses ALTER COLUMN id SET DEFAULT nextval('namespace_foundational_agent_statuses_id_seq'::regclass);
+
 ALTER TABLE ONLY namespace_import_users ALTER COLUMN id SET DEFAULT nextval('namespace_import_users_id_seq'::regclass);
 
 ALTER TABLE ONLY namespace_isolations ALTER COLUMN id SET DEFAULT nextval('namespace_isolations_id_seq'::regclass);
@@ -32684,6 +32706,8 @@ ALTER TABLE ONLY operations_strategies_user_lists ALTER COLUMN id SET DEFAULT ne
 ALTER TABLE ONLY operations_user_lists ALTER COLUMN id SET DEFAULT nextval('operations_user_lists_id_seq'::regclass);
 
 ALTER TABLE ONLY organization_cluster_agent_mappings ALTER COLUMN id SET DEFAULT nextval('organization_cluster_agent_mappings_id_seq'::regclass);
+
+ALTER TABLE ONLY organization_foundational_agent_statuses ALTER COLUMN id SET DEFAULT nextval('organization_foundational_agent_statuses_id_seq'::regclass);
 
 ALTER TABLE ONLY organization_isolations ALTER COLUMN id SET DEFAULT nextval('organization_isolations_id_seq'::regclass);
 
@@ -34891,9 +34915,6 @@ ALTER TABLE ONLY chat_teams
 ALTER TABLE epic_issues
     ADD CONSTRAINT check_048dce81f3 CHECK ((work_item_parent_link_id IS NOT NULL)) NOT VALID;
 
-ALTER TABLE bulk_import_batch_trackers
-    ADD CONSTRAINT check_13004cd9a8 CHECK ((num_nonnulls(namespace_id, organization_id, project_id) = 1)) NOT VALID;
-
 ALTER TABLE workspaces
     ADD CONSTRAINT check_2a89035b04 CHECK ((personal_access_token_id IS NOT NULL)) NOT VALID;
 
@@ -35998,6 +36019,9 @@ ALTER TABLE ONLY namespace_commit_emails
 ALTER TABLE ONLY namespace_details
     ADD CONSTRAINT namespace_details_pkey PRIMARY KEY (namespace_id);
 
+ALTER TABLE ONLY namespace_foundational_agent_statuses
+    ADD CONSTRAINT namespace_foundational_agent_statuses_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY namespace_import_users
     ADD CONSTRAINT namespace_import_users_pkey PRIMARY KEY (id);
 
@@ -36114,6 +36138,9 @@ ALTER TABLE ONLY organization_detail_uploads
 
 ALTER TABLE ONLY organization_details
     ADD CONSTRAINT organization_details_pkey PRIMARY KEY (organization_id);
+
+ALTER TABLE ONLY organization_foundational_agent_statuses
+    ADD CONSTRAINT organization_foundational_agent_statuses_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY organization_isolations
     ADD CONSTRAINT organization_isolations_pkey PRIMARY KEY (id);
@@ -39579,12 +39606,6 @@ CREATE UNIQUE INDEX idx_branch_rules_mr_approval_settings_on_protected_branch_id
 
 CREATE INDEX idx_build_artifacts_size_refreshes_state_updated_at ON project_build_artifacts_size_refreshes USING btree (state, updated_at);
 
-CREATE INDEX idx_bulk_import_batch_trackers_on_namespace_id ON bulk_import_batch_trackers USING btree (namespace_id);
-
-CREATE INDEX idx_bulk_import_batch_trackers_on_organization_id ON bulk_import_batch_trackers USING btree (organization_id);
-
-CREATE INDEX idx_bulk_import_batch_trackers_on_project_id ON bulk_import_batch_trackers USING btree (project_id);
-
 CREATE INDEX idx_catalog_resource_cpmt_last_usages_on_cpmt_project_id ON catalog_resource_component_last_usages USING btree (component_project_id);
 
 CREATE UNIQUE INDEX idx_ci_job_token_authorizations_on_accessed_and_origin_project ON ci_job_token_authorizations USING btree (accessed_project_id, origin_project_id);
@@ -42881,6 +42902,8 @@ CREATE INDEX index_namespaces_public_groups_name_id ON namespaces USING btree (n
 
 CREATE INDEX index_namespaces_sync_events_on_namespace_id ON namespaces_sync_events USING btree (namespace_id);
 
+CREATE UNIQUE INDEX index_nfas_on_namespaced_id_on_reference ON namespace_foundational_agent_statuses USING btree (namespace_id, reference);
+
 CREATE INDEX index_non_requested_project_members_on_source_id_and_type ON members USING btree (source_id, source_type) WHERE ((requested_at IS NULL) AND ((type)::text = 'ProjectMember'::text));
 
 CREATE INDEX index_non_sql_service_pings_on_organization_id ON non_sql_service_pings USING btree (organization_id);
@@ -42978,6 +43001,8 @@ CREATE INDEX index_observability_metrics_issues_connections_on_namespace_id ON o
 CREATE INDEX index_observability_metrics_issues_connections_on_project_id ON observability_metrics_issues_connections USING btree (project_id);
 
 CREATE INDEX index_observability_traces_issues_connections_on_project_id ON observability_traces_issues_connections USING btree (project_id);
+
+CREATE UNIQUE INDEX index_ofas_organization_id_on_reference ON organization_foundational_agent_statuses USING btree (organization_id, reference);
 
 CREATE UNIQUE INDEX index_on_deploy_keys_id_and_type_and_public ON keys USING btree (id, type) WHERE (public = true);
 
@@ -49417,8 +49442,6 @@ CREATE TRIGGER trigger_b83b7e51e2f5 BEFORE INSERT OR UPDATE ON scan_result_polic
 
 CREATE TRIGGER trigger_b8eecea7f351 BEFORE INSERT OR UPDATE ON dependency_proxy_manifest_states FOR EACH ROW EXECUTE FUNCTION trigger_b8eecea7f351();
 
-CREATE TRIGGER trigger_bulk_import_batch_trackers_sharding_key BEFORE INSERT OR UPDATE ON bulk_import_batch_trackers FOR EACH ROW EXECUTE FUNCTION bulk_import_batch_trackers_sharding_key();
-
 CREATE TRIGGER trigger_bulk_import_trackers_sharding_key BEFORE INSERT OR UPDATE ON bulk_import_trackers FOR EACH ROW EXECUTE FUNCTION bulk_import_trackers_sharding_key();
 
 CREATE TRIGGER trigger_c17a166692a2 BEFORE INSERT OR UPDATE ON audit_events_streaming_headers FOR EACH ROW EXECUTE FUNCTION trigger_c17a166692a2();
@@ -50444,9 +50467,6 @@ ALTER TABLE ONLY issue_assignees
 ALTER TABLE ONLY import_offline_configurations
     ADD CONSTRAINT fk_4c2f23efc7 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY bulk_import_batch_trackers
-    ADD CONSTRAINT fk_4cd59701d0 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE NOT VALID;
-
 ALTER TABLE ONLY packages_conan_recipe_revisions
     ADD CONSTRAINT fk_4d18bd6f82 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -50638,9 +50658,6 @@ ALTER TABLE ONLY project_access_tokens
 
 ALTER TABLE ONLY issue_metrics
     ADD CONSTRAINT fk_5fc5653bb3 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY bulk_import_batch_trackers
-    ADD CONSTRAINT fk_607aa73b9b FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY resource_label_events
     ADD CONSTRAINT fk_60a3881b58 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -50941,9 +50958,6 @@ ALTER TABLE ONLY issue_customer_relations_contacts
 
 ALTER TABLE ONLY personal_access_tokens
     ADD CONSTRAINT fk_7cea2c7262 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY bulk_import_batch_trackers
-    ADD CONSTRAINT fk_7d065b6ad0 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY slack_integrations
     ADD CONSTRAINT fk_7d173ade7f FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -53150,6 +53164,9 @@ ALTER TABLE ONLY group_ssh_certificates
 ALTER TABLE ONLY events
     ADD CONSTRAINT fk_rails_61fbf6ca48 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY namespace_foundational_agent_statuses
+    ADD CONSTRAINT fk_rails_62ffd76883 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY container_repository_states
     ADD CONSTRAINT fk_rails_63436c99ce FOREIGN KEY (container_repository_id) REFERENCES container_repositories(id) ON DELETE CASCADE;
 
@@ -54013,6 +54030,9 @@ ALTER TABLE ONLY vulnerability_finding_links
 
 ALTER TABLE ONLY namespace_details
     ADD CONSTRAINT fk_rails_cc11a451f8 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY organization_foundational_agent_statuses
+    ADD CONSTRAINT fk_rails_cc4ca0090e FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY operations_strategies_user_lists
     ADD CONSTRAINT fk_rails_ccb7e4bc0b FOREIGN KEY (user_list_id) REFERENCES operations_user_lists(id) ON DELETE CASCADE;

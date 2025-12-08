@@ -37,12 +37,6 @@ class User < ApplicationRecord
   include Ci::PipelineScheduleOwnershipValidator
   include Users::DependentAssociations
   include Users::EmailOtpEnrollment
-  include Cells::Claimable
-
-  cells_claims_attribute :id, type: CLAIMS_BUCKET_TYPE::USER_IDS
-  cells_claims_attribute :username, type: CLAIMS_BUCKET_TYPE::USERNAMES
-
-  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::USER, subject_key: :id
 
   ignore_column :skype, remove_after: '2025-09-18', remove_with: '18.4'
 
@@ -78,8 +72,6 @@ class User < ApplicationRecord
 
   CI_PROJECT_RUNNERS_BATCH_SIZE = 15_000
   CI_RUNNERS_PROJECT_COUNT_LIMIT = 10_000
-
-  RESERVED_AI_USERNAME_PREFIXES = %w[duo- duo_ ai- ai_].freeze
 
   # lib/tasks/tokens.rake needs to be updated when changing mail and feed tokens
   add_authentication_token_field :incoming_email_token, insecure: true, token_generator: -> { self.generate_incoming_mail_token } # rubocop:disable Gitlab/TokenWithoutPrefix -- wontfix: the prefix is in the generator
@@ -148,7 +140,7 @@ class User < ApplicationRecord
   end
   # rubocop: enable CodeReuse/ServiceClass
 
-  attr_accessor :force_random_password, :skip_ai_prefix_validation
+  attr_accessor :force_random_password
 
   # Virtual attribute for authenticating by either username or email
   attr_accessor :login
@@ -174,9 +166,9 @@ class User < ApplicationRecord
   has_many :expired_today_and_unnotified_keys, -> { expired_today_and_not_notified }, class_name: 'Key'
   has_many :expiring_soon_and_unnotified_keys, -> { expiring_soon_and_not_notified }, class_name: 'Key'
   has_many :deploy_keys, -> { where(type: 'DeployKey') }, dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
-  has_many :gpg_keys, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- needed to unclaim
+  has_many :gpg_keys
 
-  has_many :emails, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- needed to unclaim
+  has_many :emails
   has_many :personal_access_tokens, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :expiring_soon_and_unnotified_personal_access_tokens, -> { expiring_and_not_notified_without_impersonation }, class_name: 'PersonalAccessToken'
 
@@ -338,7 +330,6 @@ class User < ApplicationRecord
     presence: true,
     exclusion: { in: Gitlab::PathRegex::TOP_LEVEL_ROUTES, message: N_('%{value} is a reserved name') }
   validates :username, uniqueness: true, unless: :namespace
-  validate :username_not_reserved_ai_prefix, if: :username_changed?
   validate :username_not_assigned_to_pages_unique_domain, if: :username_changed?
   validates :name, presence: true, length: { maximum: 255 }
   validates :first_name, length: { maximum: 127 }
@@ -3118,15 +3109,6 @@ class User < ApplicationRecord
       # We cannot disclose the Pages unique domain, hence returning generic error message
       errors.add(:username, _('has already been taken'))
     end
-  end
-
-  def username_not_reserved_ai_prefix
-    return if skip_ai_prefix_validation
-    return if internal?
-
-    return unless RESERVED_AI_USERNAME_PREFIXES.any? { |prefix| username.downcase.start_with?(prefix) }
-
-    errors.add(:username, _("starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."))
   end
 
   def groups_allowing_project_creation

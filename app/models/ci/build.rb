@@ -39,7 +39,7 @@ module Ci
 
     RUNNER_FEATURES = {
       upload_multiple_artifacts: ->(build) { build.publishes_artifacts_reports? },
-      refspecs: ->(build) { build.merge_request_ref? || build.workload? },
+      refspecs: ->(build) { build.merge_request_ref? },
       artifacts_exclude: ->(build) { build.supports_artifacts_exclude? },
       multi_build_steps: ->(build) { build.multi_build_steps? },
       return_exit_code: ->(build) { build.exit_codes_defined? },
@@ -49,7 +49,6 @@ module Ci
     DEGRADATION_THRESHOLD_VARIABLE_NAME = 'DEGRADATION_THRESHOLD'
     RUNNERS_STATUS_CACHE_EXPIRATION = 1.minute
     DEPLOYMENT_NAMES = %w[deploy release rollout].freeze
-    MAX_PIPELINES_TO_SEARCH = 100
 
     TOKEN_PREFIX = 'glcbt-'
 
@@ -292,27 +291,6 @@ module Ci
 
       def supported_keyset_orderings
         { id: [:desc] }
-      end
-
-      def latest_with_artifacts_for_ref(project, job_name, ref_name, limit: MAX_PIPELINES_TO_SEARCH)
-        joins(:pipeline)
-          .joins(:job_artifacts)
-          .where(
-            pipeline: {
-              id: Ci::Pipeline
-                .where(project_id: project.id)
-                .for_ref(ref_name)
-                .success
-                .order(id: :desc)
-                .limit(limit)
-                .select(:id)
-            }
-          )
-          .by_name(job_name)
-          .success
-          .where(job_artifacts: { file_type: Ci::JobArtifact.file_types[:archive] })
-          .order('pipeline.id DESC')
-          .first
       end
     end
 
@@ -1361,11 +1339,7 @@ module Ci
     end
 
     def cache_suffix_for(entry)
-      return 'non_protected' if entry[:unprotect]
-      return 'protected' if uses_protected_cache?
-      return 'protected' if pipeline&.protected_ref?
-
-      'non_protected'
+      entry[:unprotect] || !uses_protected_cache? ? 'non_protected' : 'protected'
     end
 
     def reports_definitions

@@ -672,13 +672,13 @@ For more information, see [Wiki-specific Markdown](project/wiki/markdown.md).
 Use heading ID anchors to link to a specific section in a page:
 
 ```markdown
-- This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-permissions)
+- This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-members-permissions)
 - This line links to [a different section on the same page, using a `#` and the heading ID](#heading-ids-and-links)
 ```
 
 When rendered, the examples look similar to:
 
-> - This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-permissions)
+> - This line links to [a section on a different Markdown page, using a `#` and the heading ID](permissions.md#project-members-permissions)
 > - This line links to [a different section on the same page, using a `#` and the heading ID](#heading-ids-and-links)
 
 Using link references:
@@ -2034,7 +2034,6 @@ The syntax is `%{PLACEHOLDER}`.
 | `%{project_title}`        | `GitLab`            | Title of a project |
 | `%{group_name}`           | `gitlab-org`        | Group of a project |
 | `%{default_branch}`       | `main`              | Default branch name configured for a project's repository |
-| `%{current_ref}`          | `feature-branch`    | Current ref (branch, tag, or commit SHA) being viewed |
 | `%{commit_sha}`           | `ad10e011ce65492322037633ebc054efde37b143` | ID of the most recent commit to the default branch of a project's repository |
 | `%{latest_tag}`           | `v17.10.7-ee`       | Latest tag added to the project's repository |
 
