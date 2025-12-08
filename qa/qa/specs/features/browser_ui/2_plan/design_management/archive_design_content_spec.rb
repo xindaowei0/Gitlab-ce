@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', feature_category: :portfolio_management do
+  RSpec.describe 'Plan', feature_category: :portfolio_management, feature_flag: {
+    name: :work_item_view_for_issues
+  } do
     describe 'Design Management' do
       let(:first_design) { Resource::Design.fabricate! }
 
@@ -20,6 +22,7 @@ module QA
       end
 
       before do
+        Runtime::Feature.enable(:work_item_view_for_issues)
         Flow::Login.sign_in
       end
 
@@ -27,7 +30,7 @@ module QA
         'user archives a design',
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347713'
       ) do
-        third_design.issue.visit!
+        third_design.issue.visit!(skip_spinner_check: false)
 
         Page::Project::WorkItem::Show.perform do |issue|
           issue.select_design(third_design.filename)

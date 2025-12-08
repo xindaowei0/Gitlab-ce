@@ -10,6 +10,7 @@ RSpec.describe 'User paginates issue designs', :js, feature_category: :design_ma
 
   before do
     enable_design_management
+    stub_feature_flags(work_item_view_for_issues: true)
     create_list(:design, 2, :with_file, issue: issue)
     visit project_issue_path(project, issue)
     find('.js-design-list-item', match: :first).click

@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', feature_category: :portfolio_management do
+  RSpec.describe 'Plan', feature_category: :portfolio_management, feature_flag: {
+    name: :work_item_view_for_issues
+  } do
     describe 'Design Management' do
       let(:design) do
         Resource::Design.fabricate_via_browser_ui! do |design|
@@ -10,6 +12,7 @@ module QA
       end
 
       before do
+        Runtime::Feature.enable(:work_item_view_for_issues)
         Flow::Login.sign_in
       end
 
@@ -17,7 +20,7 @@ module QA
         'user adds a design and modifies it',
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347712'
       ) do
-        design.issue.visit!
+        design.issue.visit!(skip_spinner_check: false)
 
         Page::Project::WorkItem::Show.perform do |issue|
           expect(issue).to have_created_icon

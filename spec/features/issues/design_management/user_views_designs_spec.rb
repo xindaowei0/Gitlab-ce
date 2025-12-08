@@ -11,6 +11,7 @@ RSpec.describe 'User views issue designs', :js, feature_category: :design_manage
 
   before do
     enable_design_management
+    stub_feature_flags(work_item_view_for_issues: true)
   end
 
   context 'navigates from the issue view' do

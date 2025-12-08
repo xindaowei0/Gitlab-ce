@@ -8,6 +8,7 @@ module QA
           include Page::Component::DesignManagement
           include Page::Component::WorkItem::Note
           include Page::Component::WorkItem::Widgets
+          include Page::Component::DesignManagement
 
           view 'app/assets/javascripts/vue_shared/components/crud_component.vue' do
             element 'crud-loading'
