@@ -48,18 +48,45 @@ RSpec.describe UsersStatistics do
     end
 
     context 'when successful' do
-      it 'creates an entry with the current statistics values' do
-        expect(described_class.create_current_stats!).to have_attributes(
-          without_groups_and_projects: 1,
-          with_highest_role_guest: 2,
-          with_highest_role_planner: 2,
-          with_highest_role_reporter: 2,
-          with_highest_role_developer: 2,
-          with_highest_role_maintainer: 2,
-          with_highest_role_owner: 2,
-          bots: 2,
-          blocked: 1
-        )
+      context 'when security manager role is disabled' do
+        it 'creates an entry with security manager count as 0' do
+          stats = described_class.create_current_stats!
+
+          expect(stats).to have_attributes(
+            without_groups_and_projects: 1,
+            with_highest_role_guest: 2,
+            with_highest_role_planner: 2,
+            with_highest_role_reporter: 2,
+            with_highest_role_security_manager: 0,
+            with_highest_role_developer: 2,
+            with_highest_role_maintainer: 2,
+            with_highest_role_owner: 2,
+            bots: 2,
+            blocked: 1
+          )
+        end
+      end
+
+      context 'when security manager role is enabled' do
+        before do
+          allow(::Gitlab::Security::SecurityManagerConfig).to receive(:enabled?).and_return(true)
+          create_list(:user_highest_role, 2, :security_manager)
+        end
+
+        it 'creates an entry with security manager statistics counted' do
+          expect(described_class.create_current_stats!).to have_attributes(
+            without_groups_and_projects: 1,
+            with_highest_role_guest: 2,
+            with_highest_role_planner: 2,
+            with_highest_role_reporter: 2,
+            with_highest_role_security_manager: 2,
+            with_highest_role_developer: 2,
+            with_highest_role_maintainer: 2,
+            with_highest_role_owner: 2,
+            bots: 2,
+            blocked: 1
+          )
+        end
       end
     end
 
@@ -73,14 +100,38 @@ RSpec.describe UsersStatistics do
   end
 
   describe '#active' do
-    it 'sums users statistics values without the value for blocked' do
-      expect(users_statistics.active).to eq(78)
+    context 'when security manager role is disabled' do
+      it 'sums users statistics values without security manager and blocked' do
+        expect(users_statistics.active).to eq(78)
+      end
+    end
+
+    context 'when security manager role is enabled' do
+      before do
+        allow(::Gitlab::Security::SecurityManagerConfig).to receive(:enabled?).and_return(true)
+      end
+
+      it 'sums users statistics values including security manager without blocked' do
+        expect(users_statistics.active).to eq(82)
+      end
     end
   end
 
   describe '#total' do
-    it 'sums all users statistics values' do
-      expect(users_statistics.total).to eq(85)
+    context 'when security manager role is disabled' do
+      it 'sums all users statistics values without security manager' do
+        expect(users_statistics.total).to eq(85)
+      end
+    end
+
+    context 'when security manager role is enabled' do
+      before do
+        allow(::Gitlab::Security::SecurityManagerConfig).to receive(:enabled?).and_return(true)
+      end
+
+      it 'sums all users statistics values including security manager' do
+        expect(users_statistics.total).to eq(89)
+      end
     end
   end
 end
