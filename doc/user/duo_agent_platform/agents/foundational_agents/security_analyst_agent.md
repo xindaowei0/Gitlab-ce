@@ -48,7 +48,7 @@ Prerequisites:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 
-   If you've [turned the new navigation on](../../../interface_redesign.md),
+   If you've [turned the new navigation on](../../../interface_redesign.md#turn-new-navigation-on-or-off),
    this field is on the top bar.
 
 1. Open GitLab Duo Chat:
