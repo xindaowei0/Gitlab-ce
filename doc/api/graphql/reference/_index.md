@@ -507,17 +507,6 @@ Returns [`[SlashCommand!]`](#slashcommand).
 | ---- | ---- | ----------- |
 | <a id="queryaislashcommandsurl"></a>`url` | [`String!`](#string) | URL of the page the user is currently on. |
 
-### `Query.aiUsageData`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Instance level AI-related data. Admins only.
-
-Returns [`AiInstanceUsageData`](#aiinstanceusagedata).
-
 ### `Query.auditEventDefinitions`
 
 Definitions for all audit events available on the instance.
@@ -1033,27 +1022,6 @@ Returns [`GroupSecretsManager`](#groupsecretsmanager).
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="querygroupsecretsmanagergrouppath"></a>`groupPath` | [`ID!`](#id) | Group of the secrets manager. |
-
-### `Query.groupSecretsPermissions`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-List group secrets permissions.
-
-Returns [`GroupSecretsPermissionConnection`](#groupsecretspermissionconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="querygroupsecretspermissionsgrouppath"></a>`groupPath` | [`ID!`](#id) | Group the secrets permission belong to. |
 
 ### `Query.groups`
 
@@ -6704,10 +6672,9 @@ Input type: `DuoSettingsUpdateInput`
 | <a id="mutationduosettingsupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationduosettingsupdateduoagentplatformserviceurl"></a>`duoAgentPlatformServiceUrl` | [`String`](#string) | URL for the local Duo Agent Platform service. |
 | <a id="mutationduosettingsupdateduocorefeaturesenabled"></a>`duoCoreFeaturesEnabled` | [`Boolean`](#boolean) | Indicates whether GitLab Duo Core features are enabled. |
-| <a id="mutationduosettingsupdateminimumaccesslevelenableonprojects"></a>`minimumAccessLevelEnableOnProjects` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
-| <a id="mutationduosettingsupdateminimumaccesslevelexecute"></a>`minimumAccessLevelExecute` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
-| <a id="mutationduosettingsupdateminimumaccesslevelexecuteasync"></a>`minimumAccessLevelExecuteAsync` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
-| <a id="mutationduosettingsupdateminimumaccesslevelmanage"></a>`minimumAccessLevelManage` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
+| <a id="mutationduosettingsupdateminimumaccesslevelenableonprojects"></a>`minimumAccessLevelEnableOnProjects` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
+| <a id="mutationduosettingsupdateminimumaccesslevelexecute"></a>`minimumAccessLevelExecute` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
+| <a id="mutationduosettingsupdateminimumaccesslevelmanage"></a>`minimumAccessLevelManage` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
 
 #### Fields
 
@@ -7660,26 +7627,6 @@ Input type: `GroupSecretsManagerInitializeInput`
 | <a id="mutationgroupsecretsmanagerinitializeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationgroupsecretsmanagerinitializeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationgroupsecretsmanagerinitializegroupsecretsmanager"></a>`groupSecretsManager` | [`GroupSecretsManager`](#groupsecretsmanager) | Group secrets manager. |
-
-### `Mutation.groupSecretsPermissionDelete`
-
-Input type: `GroupSecretsPermissionDeleteInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationgroupsecretspermissiondeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationgroupsecretspermissiondeletegrouppath"></a>`groupPath` | [`ID!`](#id) | Group permissions for the secret. |
-| <a id="mutationgroupsecretspermissiondeleteprincipal"></a>`principal` | [`PrincipalInput!`](#principalinput) | Whose permission to be deleted. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationgroupsecretspermissiondeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationgroupsecretspermissiondeleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationgroupsecretspermissiondeletesecretspermission"></a>`secretsPermission` | [`GroupSecretsPermission`](#groupsecretspermission) | Deleted Secrets Permission. |
 
 ### `Mutation.groupSecretsPermissionUpdate`
 
@@ -15811,29 +15758,6 @@ The edge type for [`AiFoundationalChatAgent`](#aifoundationalchatagent).
 | <a id="aifoundationalchatagentedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="aifoundationalchatagentedgenode"></a>`node` | [`AiFoundationalChatAgent`](#aifoundationalchatagent) | The item at the end of the edge. |
 
-#### `AiInstanceUsageEventConnection`
-
-The connection type for [`AiInstanceUsageEvent`](#aiinstanceusageevent).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aiinstanceusageeventconnectionedges"></a>`edges` | [`[AiInstanceUsageEventEdge]`](#aiinstanceusageeventedge) | A list of edges. |
-| <a id="aiinstanceusageeventconnectionnodes"></a>`nodes` | [`[AiInstanceUsageEvent]`](#aiinstanceusageevent) | A list of nodes. |
-| <a id="aiinstanceusageeventconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `AiInstanceUsageEventEdge`
-
-The edge type for [`AiInstanceUsageEvent`](#aiinstanceusageevent).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aiinstanceusageeventedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="aiinstanceusageeventedgenode"></a>`node` | [`AiInstanceUsageEvent`](#aiinstanceusageevent) | The item at the end of the edge. |
-
 #### `AiMessageConnection`
 
 The connection type for [`AiMessage`](#aimessage).
@@ -17968,43 +17892,6 @@ The edge type for [`ContainerRepositoryTag`](#containerrepositorytag).
 | <a id="containerrepositorytagedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="containerrepositorytagedgenode"></a>`node` | [`ContainerRepositoryTag`](#containerrepositorytag) | The item at the end of the edge. |
 
-#### `ContainerUpstreamConnection`
-
-The connection type for [`ContainerUpstream`](#containerupstream).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerupstreamconnectionedges"></a>`edges` | [`[ContainerUpstreamEdge]`](#containerupstreamedge) | A list of edges. |
-| <a id="containerupstreamconnectionnodes"></a>`nodes` | [`[ContainerUpstream]`](#containerupstream) | A list of nodes. |
-| <a id="containerupstreamconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-##### Fields with arguments
-
-###### `ContainerUpstreamConnection.count`
-
-Total count of collection. Returns limit + 1 for counts greater than the limit.
-
-Returns [`Int!`](#int).
-
-####### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerupstreamconnectioncountlimit"></a>`limit` | [`Int`](#int) | Limit applied to the count query, returns limit + 1. When not provided, returns the exact count. |
-
-#### `ContainerUpstreamEdge`
-
-The edge type for [`ContainerUpstream`](#containerupstream).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerupstreamedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="containerupstreamedgenode"></a>`node` | [`ContainerUpstream`](#containerupstream) | The item at the end of the edge. |
-
 #### `ContributionAnalyticsContributionConnection`
 
 The connection type for [`ContributionAnalyticsContribution`](#contributionanalyticscontribution).
@@ -19511,29 +19398,6 @@ The edge type for [`GroupSavedReply`](#groupsavedreply).
 | ---- | ---- | ----------- |
 | <a id="groupsavedreplyedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="groupsavedreplyedgenode"></a>`node` | [`GroupSavedReply`](#groupsavedreply) | The item at the end of the edge. |
-
-#### `GroupSecretsPermissionConnection`
-
-The connection type for [`GroupSecretsPermission`](#groupsecretspermission).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="groupsecretspermissionconnectionedges"></a>`edges` | [`[GroupSecretsPermissionEdge]`](#groupsecretspermissionedge) | A list of edges. |
-| <a id="groupsecretspermissionconnectionnodes"></a>`nodes` | [`[GroupSecretsPermission]`](#groupsecretspermission) | A list of nodes. |
-| <a id="groupsecretspermissionconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `GroupSecretsPermissionEdge`
-
-The edge type for [`GroupSecretsPermission`](#groupsecretspermission).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="groupsecretspermissionedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="groupsecretspermissionedgenode"></a>`node` | [`GroupSecretsPermission`](#groupsecretspermission) | The item at the end of the edge. |
 
 #### `GroupWikiRepositoryRegistryConnection`
 
@@ -24972,20 +24836,6 @@ Information about a connected Agent.
 | <a id="agentmetadatapodnamespace"></a>`podNamespace` | [`String`](#string) | Namespace of the pod running the Agent. |
 | <a id="agentmetadataversion"></a>`version` | [`String`](#string) | Agent version tag. |
 
-### `AgentPlatformFlowMetric`
-
-Agent platform aggregated metrics by flow type.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="agentplatformflowmetriccompletionrate"></a>`completionRate` | [`Float`](#float) | Completion rate as a percentage. |
-| <a id="agentplatformflowmetricflowtype"></a>`flowType` | [`String!`](#string) | Type of the flow. |
-| <a id="agentplatformflowmetricmedianexecutiontime"></a>`medianExecutionTime` | [`Float`](#float) | Median flow execution time in seconds. |
-| <a id="agentplatformflowmetricsessionscount"></a>`sessionsCount` | [`Int!`](#int) | Total number of sessions. |
-| <a id="agentplatformflowmetricuserscount"></a>`usersCount` | [`Int!`](#int) | Number of unique users. |
-
 ### `AgentVersionWarning`
 
 Version-related warning for a connected Agent.
@@ -25459,43 +25309,6 @@ Core Agent available for GitLab features.
 | <a id="aifoundationalchatagentreferencewithversion"></a>`referenceWithVersion` | [`String`](#string) | Versioned reference of the agent. |
 | <a id="aifoundationalchatagentversion"></a>`version` | [`String`](#string) | Version of the agent. |
 
-### `AiInstanceUsageData`
-
-Instance wide usage data for events stored in either PostgreSQL (default) or ClickHouse (when configured). Data retention: three months in PostgreSQL, indefinite in ClickHouse. Premium and Ultimate only.
-
-#### Fields with arguments
-
-##### `AiInstanceUsageData.all`
-
-All Duo usage events.
-
-Returns [`AiInstanceUsageEventConnection`](#aiinstanceusageeventconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aiinstanceusagedataallenddate"></a>`endDate` | [`Date`](#date) | End date for the date range. Default is the current day. |
-| <a id="aiinstanceusagedataallevents"></a>`events` | [`[AiUsageEventType!]`](#aiusageeventtype) | Filters by events. |
-| <a id="aiinstanceusagedataallstartdate"></a>`startDate` | [`Date`](#date) | Start date for the date range. Default is 7 days before the current date. |
-| <a id="aiinstanceusagedataalluserids"></a>`userIds` | [`[UserID!]`](#userid) | Filters by users. |
-
-### `AiInstanceUsageEvent`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aiinstanceusageeventevent"></a>`event` | [`AiUsageEventType!`](#aiusageeventtype) | Type of the event. |
-| <a id="aiinstanceusageeventextras"></a>`extras` | [`JSON`](#json) | Associated event context data. |
-| <a id="aiinstanceusageeventnamespacepath"></a>`namespacePath` | [`String`](#string) | Namespace hierarchy for Namespace or ProjectNamespace associated with the event. |
-| <a id="aiinstanceusageeventtimestamp"></a>`timestamp` | [`Time!`](#time) | When the event happened. |
-| <a id="aiinstanceusageeventuser"></a>`user` | [`UserCore!`](#usercore) | User associated with the event. |
-
 ### `AiMessage`
 
 AI features communication message.
@@ -25537,7 +25350,6 @@ Requires ClickHouse. Premium and Ultimate only.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="aimetricsagentplatform"></a>`agentPlatform` | [`agentPlatformMetrics`](#agentplatformmetrics) | Agent platform metrics. |
 | <a id="aimetricscodecontributorscount"></a>`codeContributorsCount` | [`Int`](#int) | Number of code contributors. |
 | <a id="aimetricscodereview"></a>`codeReview` | [`codeReviewMetrics`](#codereviewmetrics) | Code review metrics. |
 | <a id="aimetricscodesuggestionsacceptedcount"></a>`codeSuggestionsAcceptedCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated** in GitLab 18.0. moved to codeSuggestions field. |
@@ -29214,22 +29026,6 @@ A tag expiration policy using regex patterns to control which images to keep or 
 | <a id="containertagsexpirationpolicyolderthan"></a>`olderThan` | [`ContainerExpirationPolicyOlderThanEnum`](#containerexpirationpolicyolderthanenum) | Tags older than the given age will expire. |
 | <a id="containertagsexpirationpolicyupdatedat"></a>`updatedAt` | [`Time`](#time) | Timestamp of when the container expiration policy was updated. |
 
-### `ContainerUpstream`
-
-Represents a container upstream registry.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerupstreamcachevalidityhours"></a>`cacheValidityHours` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Time before the cache expires for the upstream registry. |
-| <a id="containerupstreamdescription"></a>`description` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Description of the upstream registry. |
-| <a id="containerupstreamid"></a>`id` {{< icon name="warning-solid" >}} | [`ID!`](#id) | **Introduced** in GitLab 18.7. **Status**: Experiment. ID of the upstream registry. |
-| <a id="containerupstreamname"></a>`name` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Name of the upstream registry. |
-| <a id="containerupstreamregistriescount"></a>`registriesCount` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Number of registries using the upstream. |
-| <a id="containerupstreamurl"></a>`url` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. URL of the upstream registry. |
-| <a id="containerupstreamusername"></a>`username` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Username to sign in to the upstream registry. |
-
 ### `ContextPreset`
 
 Presets for GitLab Duo Chat window based on current context.
@@ -31362,10 +31158,9 @@ GitLab Duo settings.
 | <a id="duosettingsaigatewayurl"></a>`aiGatewayUrl` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 17.9. **Status**: Experiment. URL for local AI gateway server. |
 | <a id="duosettingsduoagentplatformserviceurl"></a>`duoAgentPlatformServiceUrl` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.4. **Status**: Experiment. URL for local Duo Agent Platform service. |
 | <a id="duosettingsduocorefeaturesenabled"></a>`duoCoreFeaturesEnabled` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.0. **Status**: Experiment. Indicates whether GitLab Duo Core features are enabled. |
-| <a id="duosettingsminimumaccesslevelenableonprojects"></a>`minimumAccessLevelEnableOnProjects` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to enable Duo Agent Platform. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
-| <a id="duosettingsminimumaccesslevelexecute"></a>`minimumAccessLevelExecute` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to execute Duo Agent Platform. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
-| <a id="duosettingsminimumaccesslevelexecuteasync"></a>`minimumAccessLevelExecuteAsync` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to execute Duo Agent Platform features in CI/CD. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
-| <a id="duosettingsminimumaccesslevelmanage"></a>`minimumAccessLevelManage` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to manage Duo Agent Platform. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
+| <a id="duosettingsminimumaccesslevelenableonprojects"></a>`minimumAccessLevelEnableOnProjects` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to enable Duo Agent Platform. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
+| <a id="duosettingsminimumaccesslevelexecute"></a>`minimumAccessLevelExecute` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to execute Duo Agent Platform. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
+| <a id="duosettingsminimumaccesslevelmanage"></a>`minimumAccessLevelManage` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to manage Duo Agent Platform. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
 | <a id="duosettingsupdatedat"></a>`updatedAt` {{< icon name="warning-solid" >}} | [`Time!`](#time) | **Introduced** in GitLab 17.9. **Status**: Experiment. Timestamp of last GitLab Duo setting update. |
 
 ### `DuoWorkflow`
@@ -34628,27 +34423,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="groupvaluestreamsid"></a>`id` | [`ID`](#id) | Value stream id. |
-
-##### `Group.virtualRegistriesContainerUpstreams`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Container upstreams registered to the group. Returns null if the `container_virtual_registry` feature flag is disabled.
-
-Returns [`ContainerUpstreamConnection`](#containerupstreamconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="groupvirtualregistriescontainerupstreamsupstreamname"></a>`upstreamName` | [`String`](#string) | Search upstreams by name. |
 
 ##### `Group.virtualRegistriesPackagesMavenUpstreams`
 
@@ -40819,7 +40593,6 @@ Personal access token.
 | <a id="pipelineenabledpartialsecurityscans"></a>`enabledPartialSecurityScans` {{< icon name="warning-solid" >}} | [`EnabledSecurityScans!`](#enabledsecurityscans) | **Introduced** in GitLab 18.3. **Status**: Experiment. Partial scans present in the pipeline and its descendents for each report type. |
 | <a id="pipelineenabledsecurityscans"></a>`enabledSecurityScans` {{< icon name="warning-solid" >}} | [`EnabledSecurityScans!`](#enabledsecurityscans) | **Introduced** in GitLab 18.3. **Status**: Experiment. Security scans present in the pipeline and its descendents for each report type. |
 | <a id="pipelineerrormessages"></a>`errorMessages` | [`PipelineMessageConnection`](#pipelinemessageconnection) | Pipeline error messages. (see [Connections](#connections)) |
-| <a id="pipelinefailedjobscount"></a>`failedJobsCount` | [`Int!`](#int) | Number of failed jobs in the pipeline, including trigger jobs and external jobs. |
 | <a id="pipelinefailurereason"></a>`failureReason` | [`String`](#string) | Reason why the pipeline failed. |
 | <a id="pipelinefinishedat"></a>`finishedAt` | [`Time`](#time) | Timestamp of the pipeline's completion. |
 | <a id="pipelinehasmanualactions"></a>`hasManualActions` | [`Boolean!`](#boolean) | Indicates if the pipeline has manual actions. |
@@ -45780,7 +45553,7 @@ JSON structure of each line in a matched chunk.
 
 ### `SecretPermission`
 
-Representation of a secret permission.
+Representation of a secrets permission.
 
 #### Fields
 
@@ -49943,16 +49716,6 @@ X.509 signature for a signed commit.
 | <a id="x509signatureverificationstatus"></a>`verificationStatus` | [`VerificationStatus`](#verificationstatus) | Indicates verification status of the associated key or certificate. |
 | <a id="x509signaturex509certificate"></a>`x509Certificate` | [`X509Certificate`](#x509certificate) | Certificate used for the signature. |
 
-### `agentPlatformMetrics`
-
-Requires ClickHouse. Premium and Ultimate only.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="agentplatformmetricsflowmetrics"></a>`flowMetrics` | [`[AgentPlatformFlowMetric!]`](#agentplatformflowmetric) | Aggregated flow metrics for agent platform. |
-
 ### `agentPlatformUserMetrics`
 
 Agent Platform user metrics for a user. Requires ClickHouse. Premium and Ultimate with GitLab Duo Enterprise only.
@@ -50271,7 +50034,6 @@ AI features that can be configured through the Duo self-hosted feature settings.
 | <a id="aifeaturescode_completions"></a>`CODE_COMPLETIONS` | Code completion feature setting. |
 | <a id="aifeaturescode_generations"></a>`CODE_GENERATIONS` | Code generation feature setting. |
 | <a id="aifeaturesduo_agent_platform"></a>`DUO_AGENT_PLATFORM` | Duo agent platform feature setting. |
-| <a id="aifeaturesduo_agent_platform_agentic_chat"></a>`DUO_AGENT_PLATFORM_AGENTIC_CHAT` | Duo agent platform agentic chat feature setting. |
 | <a id="aifeaturesduo_chat"></a>`DUO_CHAT` | Duo Chat feature setting. |
 | <a id="aifeaturesduo_chat_explain_code"></a>`DUO_CHAT_EXPLAIN_CODE` | Duo chat explain code feature setting. |
 | <a id="aifeaturesduo_chat_explain_vulnerability"></a>`DUO_CHAT_EXPLAIN_VULNERABILITY` | Duo chat explain vulnerability feature setting. |
@@ -50314,7 +50076,6 @@ AI features that can be configured through the Model Selection feature settings.
 | <a id="aimodelselectionfeaturescode_completions"></a>`CODE_COMPLETIONS` | Code completion feature setting. |
 | <a id="aimodelselectionfeaturescode_generations"></a>`CODE_GENERATIONS` | Code generation feature setting. |
 | <a id="aimodelselectionfeaturesduo_agent_platform"></a>`DUO_AGENT_PLATFORM` | Duo agent platform feature setting. |
-| <a id="aimodelselectionfeaturesduo_agent_platform_agentic_chat"></a>`DUO_AGENT_PLATFORM_AGENTIC_CHAT` | Duo agent platform agentic chat feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat"></a>`DUO_CHAT` | Duo Chat feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat_explain_code"></a>`DUO_CHAT_EXPLAIN_CODE` | Duo chat explain code feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat_explain_vulnerability"></a>`DUO_CHAT_EXPLAIN_VULNERABILITY` | Duo chat explain vulnerability feature setting. |
