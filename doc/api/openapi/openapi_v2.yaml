@@ -48192,6 +48192,21 @@ definitions:
       model_prompt_cache_enabled:
         type: boolean
         description: Enable model prompt cache for this group
+      foundational_agents_statuses:
+        type: array
+        description: Whether each foundational agent has been enabled or disabled.
+        items:
+          type: object
+          properties:
+            reference:
+              type: string
+              description: Reference of the foundational agent.
+            enabled:
+              type: boolean
+              description: Whether foundational agent has been enabled or disabled.
+          required:
+          - reference
+          - enabled
       ai_settings_attributes:
         type: object
         description: AI-related settings
@@ -48421,6 +48436,21 @@ definitions:
       model_prompt_cache_enabled:
         type: boolean
         description: Enable model prompt cache for this group
+      foundational_agents_statuses:
+        type: array
+        description: Whether each foundational agent has been enabled or disabled.
+        items:
+          type: object
+          properties:
+            reference:
+              type: string
+              description: Reference of the foundational agent.
+            enabled:
+              type: boolean
+              description: Whether foundational agent has been enabled or disabled.
+          required:
+          - reference
+          - enabled
       ai_settings_attributes:
         type: object
         description: AI-related settings
@@ -48538,6 +48568,12 @@ definitions:
       only_allow_merge_if_all_discussions_are_resolved:
         type: boolean
         description: Only allow to merge if all threads are resolved
+      enabled_foundational_flows:
+        type: array
+        description: IDs of enabled foundational flows
+        items:
+          type: integer
+          format: int32
     description: Update a group. Available only for users who can administrate groups.
   API_Entities_GroupDetail:
     type: object
