@@ -539,51 +539,181 @@ RSpec.describe UserDetail, feature_category: :system_access do
     it_behaves_like 'prevents `nil` value', :website_url
   end
 
-  describe '#sanitize_attrs' do
+  describe 'sanitization' do
     shared_examples 'sanitizes html' do |attr|
       it 'sanitizes html tags' do
         details = build_stubbed(:user_detail, attr => '<a href="//evil.com">https://example.com<a>')
-        expect { details.sanitize_attrs }.to change { details[attr] }.to('https://example.com')
+        details.valid?
+        expect(details[attr]).to eq('https://example.com')
       end
 
       it 'sanitizes iframe scripts' do
         details = build_stubbed(:user_detail, attr => '<iframe src=javascript:alert()><iframe>')
-        expect { details.sanitize_attrs }.to change { details[attr] }.to('')
+        details.valid?
+        expect(details[attr]).to eq('')
       end
 
       it 'sanitizes js scripts' do
         details = build_stubbed(:user_detail, attr => '<script>alert("Test")</script>')
-        expect { details.sanitize_attrs }.to change { details[attr] }.to('')
+        details.valid?
+        expect(details[attr]).to eq('')
       end
     end
 
-    %i[linkedin twitter website_url].each do |attr|
-      it_behaves_like 'sanitizes html', attr
-
-      it 'encodes HTML entities' do
+    shared_examples 'does not encode HTML entities' do |attr|
+      it "does not encode HTML entities for #{attr}" do
         details = build_stubbed(:user_detail, attr => 'test&attr')
-        expect { details.sanitize_attrs }.to change { details[attr] }.to('test&amp;attr')
+        details.valid?
+        expect(details[attr]).to eq('test&attr')
       end
+    end
+
+    shared_examples 'encodes HTML entities for legacy sanitization' do |attr|
+      it "encodes HTML entities for #{attr}" do
+        details = build_stubbed(:user_detail, attr => 'test&attr')
+        details.valid?
+        expect(details[attr]).to eq('test&amp;attr')
+      end
+    end
+
+    context 'when feature flag :validate_sanitizable_user_details is disabled' do
+      before do
+        stub_feature_flags(validate_sanitizable_user_details: false)
+      end
+
+      %i[linkedin twitter website_url bluesky discord mastodon orcid github].each do |attr|
+        it_behaves_like 'sanitizes html', attr
+        it_behaves_like 'encodes HTML entities for legacy sanitization', attr
+      end
+
+      %i[location organization].each do |attr|
+        it_behaves_like 'sanitizes html', attr
+        it_behaves_like 'does not encode HTML entities', attr
+      end
+
+      it 'sanitizes on validation' do
+        details = build(:user_detail)
+
+        expect(details)
+          .to receive(:sanitize_attrs)
+          .at_least(:once)
+          .and_call_original
+
+        details.valid?
+      end
+
+      it 'does not raise validation errors for malicious input' do
+        details = build(:user_detail,
+          twitter: '&lt;a href="evil.com"&gt;Click me&lt;/a&gt;',
+          website_url: 'http://example.com/../../../etc/passwd')
+
+        expect(details).to be_valid
+        # Pre-escaped HTML stays escaped with legacy sanitization
+        expect(details.twitter).to eq('&lt;a href="evil.com"&gt;Click me&lt;/a&gt;')
+        expect(details.website_url).to eq('http://example.com/../../../etc/passwd')
+      end
+    end
+
+    %i[linkedin twitter website_url bluesky discord mastodon orcid github].each do |attr|
+      it_behaves_like 'sanitizes html', attr
+      it_behaves_like 'does not encode HTML entities', attr
     end
 
     %i[location organization].each do |attr|
       it_behaves_like 'sanitizes html', attr
+      it_behaves_like 'does not encode HTML entities', attr
+    end
+  end
 
-      it 'does not encode HTML entities' do
-        details = build_stubbed(:user_detail, attr => 'test&attr')
-        expect { details.sanitize_attrs }.not_to change { details[attr] }
+  describe 'Sanitizable concern validations' do
+    let_it_be(:user_detail) { build(:user_detail) }
+
+    shared_examples 'sanitizable validation' do |attr|
+      context 'when input contains pre-escaped HTML entities' do
+        before do
+          user_detail.send(:"#{attr}=", '&lt;script&gt;alert(1)&lt;/script&gt;')
+        end
+
+        it 'is not valid' do
+          expect(user_detail).not_to be_valid
+          expect(user_detail.errors[attr]).to include('cannot contain escaped HTML entities')
+        end
+      end
+
+      context 'when input contains double-encoded data' do
+        before do
+          user_detail.send(:"#{attr}=", '%2526lt%253Bscript%2526gt%253B')
+        end
+
+        it 'is not valid' do
+          expect(user_detail).not_to be_valid
+          expect(user_detail.errors[attr]).to include('cannot contain escaped components')
+        end
+      end
+
+      context 'when input contains path traversal attempt' do
+        before do
+          user_detail.send(:"#{attr}=", 'main../../../../../../api/v4/projects/1')
+        end
+
+        it 'is not valid' do
+          expect(user_detail).not_to be_valid
+          expect(user_detail.errors[attr]).to include('cannot contain a path traversal component')
+        end
       end
     end
 
-    it 'sanitizes on validation' do
-      details = build(:user_detail)
+    %i[bluesky discord linkedin mastodon orcid twitter website_url github].each do |attr|
+      it_behaves_like 'sanitizable validation', attr
+    end
 
-      expect(details)
-        .to receive(:sanitize_attrs)
-        .at_least(:once)
-        .and_call_original
+    describe 'legitimate edge cases' do
+      it 'allows properly encoded URLs' do
+        user_detail = build(:user_detail,
+          website_url: 'https://example.com/search?q=hello%20world',
+          twitter: 'https://twitter.com/user')
 
-      details.valid?
+        expect(user_detail).to be_valid
+      end
+
+      it 'allows special characters in social profile URLs' do
+        user_detail = build(:user_detail,
+          linkedin: 'https://linkedin.com/in/user-name',
+          twitter: '@user_name',
+          discord: '123456789012345678')
+
+        expect(user_detail).to be_valid
+      end
+
+      it 'allows ampersands in URLs' do
+        user_detail = build(:user_detail,
+          website_url: 'https://example.com?foo=bar&baz=qux')
+
+        expect(user_detail).to be_valid
+      end
+
+      it 'allows valid GitHub and website URLs' do
+        user_detail = build(:user_detail,
+          github: 'https://github.com/user/repo',
+          website_url: 'https://example.com/path/to/page')
+
+        expect(user_detail).to be_valid
+      end
+    end
+
+    context 'when validate_sanitizable_user_details feature flag is disabled' do
+      before do
+        stub_feature_flags(validate_sanitizable_user_details: false)
+      end
+
+      it 'does not apply Sanitizable validations' do
+        user_detail = build(:user_detail,
+          twitter: '&lt;script&gt;alert(1)&lt;/script&gt;',
+          linkedin: '%2526lt%253Bscript%2526gt%253B',
+          github: 'main../../../../../../api/v4/projects/1')
+
+        expect(user_detail).to be_valid
+      end
     end
   end
 
