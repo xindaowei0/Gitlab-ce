@@ -14,6 +14,7 @@ describe('WorkItemBreadcrumb', () => {
     listPath = '/epics',
     isGroup = true,
     workItemPlanningView = false,
+    workItemViewForIssues = false,
     props = {},
   } = {}) => {
     wrapper = shallowMount(WorkItemBreadcrumb, {
@@ -21,6 +22,7 @@ describe('WorkItemBreadcrumb', () => {
         workItemType,
         glFeatures: {
           workItemPlanningView,
+          workItemViewForIssues,
         },
         listPath,
         isGroup,
@@ -78,8 +80,23 @@ describe('WorkItemBreadcrumb', () => {
 
   describe('when the workspace is a project', () => {
     describe('when in issues mode', () => {
-      it('renders root breadcrumb with router link if on work item project issues list', () => {
+      it('renders root `Issues` breadcrumb with href on work items list page', () => {
         createComponent({ isGroup: false, listPath: '/issues' });
+
+        expect(findBreadcrumb().props('items')).toEqual([
+          {
+            text: 'Issues',
+            href: '/issues',
+          },
+        ]);
+      });
+
+      it('renders root breadcrumb with router link if user turned work item view on and is on work item project issues list', () => {
+        createComponent({
+          isGroup: false,
+          listPath: '/issues',
+          workItemViewForIssues: true,
+        });
 
         expect(findBreadcrumb().props('items')).toEqual([
           {
@@ -88,24 +105,6 @@ describe('WorkItemBreadcrumb', () => {
               name: 'workItemList',
               query: undefined,
             },
-          },
-        ]);
-      });
-    });
-
-    describe('when task is on work_items path with feature flag off', () => {
-      it('renders root `Issues` breadcrumb with href to respect feature flag state', () => {
-        createComponent({
-          isGroup: false,
-          listPath: '/issues',
-          workItemViewForIssues: true,
-          $route: { path: '/work_items/123' },
-        });
-
-        expect(findBreadcrumb().props('items')).toEqual([
-          {
-            text: 'Issues',
-            href: '/issues',
           },
         ]);
       });

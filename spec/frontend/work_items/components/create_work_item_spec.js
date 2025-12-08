@@ -85,8 +85,6 @@ describe('Create work item component', () => {
     webUrl: '/full-path/-/issues/22',
   };
 
-  let namespaceWorkItemTypesHandler;
-
   const findFormTitle = () => wrapper.find('h1');
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findTitleInput = () => wrapper.findComponent(WorkItemTitle);
@@ -124,7 +122,7 @@ describe('Create work item component', () => {
     namespaceResponseCopy.data.workspace.id = 'gid://gitlab/Group/33';
     const namespaceResponse = isGroupWorkItem ? namespaceResponseCopy : namespaceQueryResponse;
 
-    namespaceWorkItemTypesHandler = jest.fn().mockResolvedValue(namespaceResponse);
+    const namespaceWorkItemTypesHandler = jest.fn().mockResolvedValue(namespaceResponse);
 
     mockApollo = createMockApollo(
       [
@@ -367,7 +365,7 @@ describe('Create work item component', () => {
     it('renders with the current namespace selected by default', async () => {
       createComponent({
         props: { isGroup: true },
-        provide: { workItemPlanningViewEnabled: true, hasEpicsFeature: true },
+        provide: { workItemPlanningViewEnabled: true },
       });
       await waitForPromises();
 
@@ -376,46 +374,23 @@ describe('Create work item component', () => {
     });
 
     it.each`
-      scenario                   | isGroup  | fromGlobalMenu | hasEpicsFeature | workItemPlanningViewEnabled | expected
-      ${'group list page'}       | ${true}  | ${false}       | ${true}         | ${true}                     | ${true}
-      ${'project global menu'}   | ${false} | ${true}        | ${false}        | ${true}                     | ${true}
-      ${'EE with epics'}         | ${true}  | ${false}       | ${true}         | ${true}                     | ${true}
-      ${'disabled feature flag'} | ${true}  | ${false}       | ${false}        | ${false}                    | ${false}
+      scenario                   | isGroup  | fromGlobalMenu | isEpicsList | workItemPlanningViewEnabled | expected
+      ${'group list page'}       | ${true}  | ${false}       | ${false}    | ${true}                     | ${true}
+      ${'project global menu'}   | ${false} | ${true}        | ${false}    | ${true}                     | ${true}
+      ${'legacy epics list'}     | ${true}  | ${false}       | ${true}     | ${false}                    | ${false}
+      ${'disabled feature flag'} | ${true}  | ${false}       | ${false}    | ${false}                    | ${false}
     `(
       '$scenario shows selector: $expected',
-      async ({
-        isGroup,
-        fromGlobalMenu,
-        hasEpicsFeature,
-        workItemPlanningViewEnabled,
-        expected,
-      }) => {
+      async ({ isGroup, fromGlobalMenu, isEpicsList, workItemPlanningViewEnabled, expected }) => {
         createComponent({
-          props: { isGroup, fromGlobalMenu },
-          provide: { workItemPlanningViewEnabled, hasEpicsFeature },
+          props: { isGroup, fromGlobalMenu, isEpicsList },
+          provide: { workItemPlanningViewEnabled },
         });
 
         await waitForPromises();
         expect(findGroupProjectSelector().exists()).toBe(expected);
       },
     );
-
-    it('updates available work item types when new namespace is selected', async () => {
-      createComponent({
-        props: { isGroup: true },
-        provide: { workItemPlanningViewEnabled: true, hasEpicsFeature: true },
-      });
-      await waitForPromises();
-
-      findGroupProjectSelector().vm.$emit('selectNamespace', 'other-namespace/path');
-
-      await waitForPromises();
-
-      expect(namespaceWorkItemTypesHandler).toHaveBeenCalledWith({
-        onlyAvailable: true,
-        fullPath: 'other-namespace/path',
-      });
-    });
   });
 
   describe('Work item types dropdown', () => {
@@ -472,6 +447,20 @@ describe('Create work item component', () => {
       );
     });
 
+    it('restricts the type selector to types provided by allowedWorkItemTypes', async () => {
+      const allowedWorkItemTypes = [
+        WORK_ITEM_TYPE_NAME_INCIDENT,
+        WORK_ITEM_TYPE_NAME_ISSUE,
+        WORK_ITEM_TYPE_NAME_TASK,
+      ];
+      createComponent({ props: { preselectedWorkItemType: null, allowedWorkItemTypes } });
+      await waitForPromises();
+      // +1 for the "Select type" option
+      const expectedOptions = allowedWorkItemTypes.length + 1;
+
+      expect(findSelect().attributes('options').split(',')).toHaveLength(expectedOptions);
+    });
+
     it('selects a work item type on click', async () => {
       createComponent({ props: { preselectedWorkItemType: null } });
       await waitForPromises();
@@ -497,7 +486,7 @@ describe('Create work item component', () => {
         widgetDefinitions: expect.any(Array),
         workItemType: mockId,
         workItemTypeId: 'gid://gitlab/WorkItems::Type/1',
-        workItemTypeIconName: 'work-item-issue',
+        workItemTypeIconName: 'issue-type-issue',
         relatedItemId: mockRelatedItem.id,
       });
 
@@ -519,7 +508,7 @@ describe('Create work item component', () => {
         workItemType: {
           id: 'gid://gitlab/WorkItems::Type/1',
           name: mockId,
-          iconName: 'work-item-issue',
+          iconName: 'issue-type-issue',
         },
       });
     });
