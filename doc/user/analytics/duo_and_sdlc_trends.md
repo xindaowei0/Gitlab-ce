@@ -147,6 +147,23 @@ The **Code Suggestions acceptance rate by language** chart displays the acceptan
 
 The acceptance rate for each language is calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
 
+## GitLab Duo Code Suggestions acceptance by IDE
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/550064) in GitLab 18.7.
+
+{{< /history >}}
+
+The **GitLab Duo Code Suggestions acceptance by IDE** chart displays the number of Code Suggestions accepted by IDE for the last 30 days.
+
+Hover over a bar to view for each IDE:
+
+- **Suggestions accepted**: Number of suggestions accepted by users.
+- **Suggestions shown**: Number of suggestions shown to users.
+- **Acceptance rate**: Percentage of suggestions accepted.
+  Calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
+
 ## Code generation volume trends
 
 {{< history >}}
@@ -188,7 +205,7 @@ Prerequisites:
 - [Code Suggestions](../project/repository/code_suggestions/_index.md) must be enabled.
 - For GitLab Self-Managed, [ClickHouse for contribution analytics](../group/contribution_analytics/_index.md#contribution-analytics-with-clickhouse) must be configured.
 
-1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Analyze** > **Analytics Dashboards**.
 1. Select **GitLab Duo and SDLC trends**.
 
