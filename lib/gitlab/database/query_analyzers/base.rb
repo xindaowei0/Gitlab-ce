@@ -11,6 +11,11 @@ module Gitlab
           Thread.current[self.suppress_key] || @suppress_in_rspec
         end
 
+        # By default, cached queries are not analyzed even if they'd require tracking.
+        def self.skip_cached?(parsed)
+          parsed.cached?
+        end
+
         def self.requires_tracking?(parsed)
           false
         end
