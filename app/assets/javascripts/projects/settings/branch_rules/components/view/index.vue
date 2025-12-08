@@ -1,15 +1,7 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
 import { mapActions } from 'vuex';
-import {
-  GlSprintf,
-  GlLink,
-  GlLoadingIcon,
-  GlButton,
-  GlModal,
-  GlModalDirective,
-  GlPopover,
-} from '@gitlab/ui';
+import { GlSprintf, GlLink, GlLoadingIcon, GlButton, GlModal, GlModalDirective } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { sprintf, n__, s__ } from '~/locale';
 import {
@@ -79,7 +71,6 @@ export default {
     GlLoadingIcon,
     GlModal,
     GlButton,
-    GlPopover,
     BranchRuleModal,
     AccessLevelsDrawer,
     SquashSettingsDrawer,
@@ -181,11 +172,9 @@ export default {
     };
   },
   computed: {
-    allowForcePush() {
-      return this.branchProtection?.allowForcePush;
-    },
     forcePushAttributes() {
-      const title = this.allowForcePush
+      const { allowForcePush } = this.branchProtection || {};
+      const title = allowForcePush
         ? this.$options.i18n.allowForcePushTitle
         : this.$options.i18n.doesNotAllowForcePushTitle;
 
@@ -221,14 +210,6 @@ export default {
       const { mergeAccessLevels } = this.branchProtection || {};
       return this.getAccessLevels(mergeAccessLevels);
     },
-    // needed to override EE component
-    modificationBlockedByPolicy() {
-      return false;
-    },
-    // needed to override EE component
-    protectedFromPushBySecurityPolicy() {
-      return false;
-    },
     pushAccessLevels() {
       const { pushAccessLevels } = this.branchProtection || {};
       return this.getAccessLevels(pushAccessLevels);
@@ -257,9 +238,6 @@ export default {
     },
     isAllProtectedBranchesRule() {
       return this.branch === this.$options.i18n.allProtectedBranches;
-    },
-    isDeleteButtonDisabled() {
-      return this.$apollo.loading || this.modificationBlockedByPolicy;
     },
     isPredefinedRule() {
       return this.isAllBranchesRule || this.isAllProtectedBranchesRule;
@@ -463,7 +441,7 @@ export default {
               id: this.branchRule.id,
               name,
               branchProtection: {
-                allowForcePush: this.allowForcePush,
+                allowForcePush: this.branchProtection.allowForcePush,
                 codeOwnerApprovalRequired: this.branchProtection.codeOwnerApprovalRequired,
                 pushAccessLevels: this.getAccessLevelInputFromEdges(
                   this.branchProtection.pushAccessLevels.edges,
@@ -511,7 +489,6 @@ export default {
         });
     },
   },
-  deleteButtonId: 'delete-button',
 };
 </script>
 
@@ -519,30 +496,15 @@ export default {
   <div>
     <page-heading :heading="$options.i18n.pageTitle">
       <template #actions>
-        <span :id="$options.deleteButtonId">
-          <gl-button
-            v-if="showDeleteRuleBtn"
-            v-gl-modal="$options.deleteModalId"
-            data-testid="delete-rule-button"
-            category="secondary"
-            variant="danger"
-            :disabled="isDeleteButtonDisabled"
-            >{{ $options.i18n.deleteRule }}
-          </gl-button>
-        </span>
-        <!-- EE only-->
-        <gl-popover v-if="modificationBlockedByPolicy" :target="$options.deleteButtonId">
-          <gl-sprintf :message="$options.i18n.disabledDeleteTooltip">
-            <template #securityPoliciesPath="{ content }">
-              <gl-link :href="securityPoliciesPath">{{ content }}</gl-link>
-            </template>
-            <template #link="{ content }">
-              <gl-link :href="$options.policiesDocumentationLink" target="_blank">{{
-                content
-              }}</gl-link>
-            </template>
-          </gl-sprintf>
-        </gl-popover>
+        <gl-button
+          v-if="showDeleteRuleBtn"
+          v-gl-modal="$options.deleteModalId"
+          data-testid="delete-rule-button"
+          category="secondary"
+          variant="danger"
+          :disabled="$apollo.loading"
+          >{{ $options.i18n.deleteRule }}
+        </gl-button>
       </template>
     </page-heading>
 
@@ -623,7 +585,6 @@ export default {
           :count="pushAccessLevels.total"
           :header-link-title="$options.i18n.manageProtectionsLinkTitle"
           :header-link-href="protectedBranchesPath"
-          :is-protected-by-policy="protectedFromPushBySecurityPolicy"
           :roles="pushAccessLevels.roles"
           :users="pushAccessLevels.users"
           :groups="pushAccessLevels.groups"
@@ -642,8 +603,7 @@ export default {
           class="gl-mt-6"
           data-testid="force-push-content"
           data-test-id-prefix="force-push"
-          :is-protected="allowForcePush"
-          :is-protected-by-policy="protectedFromPushBySecurityPolicy"
+          :is-protected="branchProtection.allowForcePush"
           :label="$options.i18n.allowForcePushLabel"
           :icon-title="forcePushAttributes.title"
           :description="forcePushAttributes.description"

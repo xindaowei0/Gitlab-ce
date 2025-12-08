@@ -34,7 +34,6 @@ RSpec.describe Authn::Passkey::RegisterService, feature_category: :system_access
       it 'returns a Service.error' do
         expect(register_service).to be_a(ServiceResponse)
         expect(register_service).to be_error
-        expect(register_service.message).to be_present
       end
     end
 
@@ -46,7 +45,7 @@ RSpec.describe Authn::Passkey::RegisterService, feature_category: :system_access
     end
 
     context 'with valid registrations' do
-      let(:webauthn_credential) { WebAuthn::Credential.from_create(Gitlab::Json.safe_parse(params[:device_response])) }
+      let(:webauthn_credential) { WebAuthn::Credential.from_create(Gitlab::Json.parse(params[:device_response])) }
 
       it_behaves_like 'returns registration success'
 

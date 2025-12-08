@@ -346,7 +346,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
 
     context 'when group is archived' do
       before do
-        subgroup.namespace_settings.update!(archived: true)
+        subgroup.archive
 
         visit edit_group_path(subgroup)
       end
@@ -364,7 +364,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
 
     context 'when ancestor is archived' do
       before do
-        ancestor.namespace_settings.update!(archived: true)
+        ancestor.archive
 
         visit edit_group_path(subgroup)
       end
