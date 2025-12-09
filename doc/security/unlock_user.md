@@ -52,42 +52,43 @@ Prerequisites
 
 To unlock an account from the Admin area:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Use the search bar to find the locked user.
 1. From the **User administration** dropdown list, select **Unlock**.
 
 The user can now sign in.
 
-### Unlock user accounts from a Rails console
+### Unlock user accounts from the command line
 
 Prerequisites
 
 - You must be an administrator of GitLab Self-Managed.
-- You must know the associated username, user ID, or email address.
 
-To unlock a user account from a Rails console:
+To unlock an account from the command line:
 
-1. Start a [Rails console session](../administration/operations/rails_console.md#starting-a-rails-console-session).
-1. Find the user to unlock:
+1. SSH into your GitLab server.
+1. Start a Ruby on Rails console:
 
-   - By username:
+   ```shell
+   ## For Omnibus GitLab
+   sudo gitlab-rails console -e production
 
-     ```ruby
-     user = User.find_by_username('exampleuser')
-     ```
+   ## For installations from source
+   sudo -u git -H bundle exec rails console -e production
+   ```
 
-   - By user ID:
+1. Find the user to unlock. You can search by email:
 
-     ```ruby
-     user = User.find(123)
-     ```
+   ```ruby
+   user = User.find_by(email: 'admin@local.host')
+   ```
 
-   - By email address:
+   Or you can search by ID:
 
-     ```ruby
-     user = User.find_by(email: 'user@example.com')
-     ```
+   ```ruby
+   user = User.where(id: 1).first
+   ```
 
 1. Unlock the user:
 
@@ -95,10 +96,6 @@ To unlock a user account from a Rails console:
    user.unlock_access!
    ```
 
-1. Exit the console:
-
-   ```ruby
-   exit
-   ```
+1. Exit the console with <kbd>Control</kbd>+<kbd>d</kbd>.
 
 The user can now sign in.

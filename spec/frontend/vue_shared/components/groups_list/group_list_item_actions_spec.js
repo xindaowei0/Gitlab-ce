@@ -4,10 +4,9 @@ import MockAdapter from 'axios-mock-adapter';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
-import GroupDeleteModal from '~/groups/components/delete_modal.vue';
+import GroupListItemDeleteModal from '~/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
 import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
 import {
-  ACTION_COPY_ID,
   ACTION_ARCHIVE,
   ACTION_DELETE,
   ACTION_DELETE_IMMEDIATELY,
@@ -15,13 +14,9 @@ import {
   ACTION_LEAVE,
   ACTION_RESTORE,
   ACTION_UNARCHIVE,
-  ACTION_REQUEST_ACCESS,
-  ACTION_WITHDRAW_ACCESS_REQUEST,
 } from '~/vue_shared/components/list_actions/constants';
 import { groups } from 'jest/vue_shared/components/groups_list/mock_data';
 import { archiveGroup, restoreGroup, unarchiveGroup } from '~/api/groups_api';
-import { copyToClipboard } from '~/lib/utils/copy_to_clipboard';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
   renderArchiveSuccessToast,
@@ -39,10 +34,6 @@ const MOCK_DELETE_PARAMS = {
   testParam: true,
 };
 
-const mockToast = {
-  show: jest.fn(),
-};
-
 jest.mock('~/vue_shared/components/groups_list/utils', () => ({
   ...jest.requireActual('~/vue_shared/components/groups_list/utils'),
   renderRestoreSuccessToast: jest.fn(),
@@ -53,8 +44,6 @@ jest.mock('~/vue_shared/components/groups_list/utils', () => ({
 }));
 jest.mock('~/alert');
 jest.mock('~/api/groups_api');
-jest.mock('~/lib/utils/copy_to_clipboard');
-jest.mock('~/sentry/sentry_browser_wrapper');
 
 describe('GroupListItemActions', () => {
   let wrapper;
@@ -66,15 +55,12 @@ describe('GroupListItemActions', () => {
   const createComponent = ({ propsData = {} } = {}) => {
     wrapper = shallowMountExtended(GroupListItemActions, {
       propsData: { ...defaultProps, ...propsData },
-      mocks: {
-        $toast: mockToast,
-      },
     });
   };
 
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findListActions = () => wrapper.findComponent(ListActions);
-  const findGroupDeleteModal = () => wrapper.findComponent(GroupDeleteModal);
+  const findDeleteConfirmationModal = () => wrapper.findComponent(GroupListItemDeleteModal);
   const findPreventDeleteModal = () => wrapper.findComponent(GroupListItemPreventDeleteModal);
   const findLeaveModal = () => wrapper.findComponent(GroupListItemLeaveModal);
 
@@ -82,8 +68,10 @@ describe('GroupListItemActions', () => {
     findListActions().props('actions')[action].action();
     await nextTick();
   };
-  const deleteModalFirePrimaryEvent = async () => {
-    findGroupDeleteModal().vm.$emit('primary');
+  const deleteModalFireConfirmEvent = async () => {
+    findDeleteConfirmationModal().vm.$emit('confirm', {
+      preventDefault: jest.fn(),
+    });
     await nextTick();
   };
 
@@ -103,10 +91,6 @@ describe('GroupListItemActions', () => {
     it('displays actions dropdown', () => {
       expect(findListActions().props()).toMatchObject({
         actions: {
-          [ACTION_COPY_ID]: {
-            text: `Copy group ID: ${defaultProps.group.id}`,
-            action: expect.any(Function),
-          },
           [ACTION_EDIT]: {
             href: group.editPath,
           },
@@ -126,48 +110,7 @@ describe('GroupListItemActions', () => {
             action: expect.any(Function),
           },
         },
-        availableActions: [ACTION_COPY_ID, ACTION_EDIT, ACTION_LEAVE, ACTION_DELETE],
-      });
-    });
-  });
-
-  describe('when copy ID action is fired', () => {
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
-
-    it('tracks event', async () => {
-      copyToClipboard.mockResolvedValueOnce();
-      createComponent();
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      await fireAction(ACTION_COPY_ID);
-
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'click_copy_id_in_group_quick_actions',
-        {},
-        undefined,
-      );
-    });
-
-    describe('when copy to clipboard is successful', () => {
-      it('shows toast', async () => {
-        copyToClipboard.mockResolvedValueOnce();
-        createComponent();
-        await fireAction(ACTION_COPY_ID);
-        await waitForPromises();
-
-        expect(copyToClipboard).toHaveBeenCalledWith(defaultProps.group.id);
-        expect(mockToast.show).toHaveBeenCalledWith('Group ID copied to clipboard.');
-      });
-    });
-
-    describe('when copy to clipboard is not successful', () => {
-      it('logs error in Sentry', async () => {
-        const error = new Error('Copy command failed');
-        copyToClipboard.mockRejectedValueOnce(error);
-        createComponent();
-        await fireAction(ACTION_COPY_ID);
-        await waitForPromises();
-
-        expect(Sentry.captureException).toHaveBeenCalledWith(error);
+        availableActions: [ACTION_EDIT, ACTION_LEAVE, ACTION_DELETE],
       });
     });
   });
@@ -400,15 +343,10 @@ describe('GroupListItemActions', () => {
       });
 
       it('displays confirmation modal with correct props', () => {
-        expect(findGroupDeleteModal().props()).toMatchObject({
+        expect(findDeleteConfirmationModal().props()).toMatchObject({
           visible: true,
-          confirmPhrase: group.fullPath,
+          phrase: group.fullName,
           confirmLoading: false,
-          fullName: group.fullName,
-          subgroupsCount: group.descendantGroupsCount,
-          projectsCount: group.projectsCount,
-          markedForDeletion: group.markedForDeletion,
-          permanentDeletionDate: group.permanentDeletionDate,
         });
       });
 
@@ -417,13 +355,13 @@ describe('GroupListItemActions', () => {
           it('calls DELETE on group path, properly sets loading state, and emits refetch event', async () => {
             axiosMock.onDelete(group.relativeWebUrl).reply(200);
 
-            await deleteModalFirePrimaryEvent();
-            expect(findGroupDeleteModal().props('confirmLoading')).toBe(true);
+            await deleteModalFireConfirmEvent();
+            expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
 
             await waitForPromises();
 
             expect(axiosMock.history.delete[0].params).toEqual(MOCK_DELETE_PARAMS);
-            expect(findGroupDeleteModal().props('confirmLoading')).toBe(false);
+            expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(false);
             expect(wrapper.emitted('refetch')).toEqual([[]]);
             expect(renderDeleteSuccessToast).toHaveBeenCalledWith(group);
             expect(createAlert).not.toHaveBeenCalled();
@@ -434,13 +372,13 @@ describe('GroupListItemActions', () => {
           it('calls DELETE on group path, properly sets loading state, and shows error alert', async () => {
             axiosMock.onDelete(group.relativeWebUrl).networkError();
 
-            await deleteModalFirePrimaryEvent();
-            expect(findGroupDeleteModal().props('confirmLoading')).toBe(true);
+            await deleteModalFireConfirmEvent();
+            expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
 
             await waitForPromises();
 
             expect(axiosMock.history.delete[0].params).toEqual(MOCK_DELETE_PARAMS);
-            expect(findGroupDeleteModal().props('confirmLoading')).toBe(false);
+            expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(false);
             expect(wrapper.emitted('refetch')).toBeUndefined();
             expect(createAlert).toHaveBeenCalledWith({
               message:
@@ -455,11 +393,11 @@ describe('GroupListItemActions', () => {
 
       describe('when change is fired', () => {
         beforeEach(() => {
-          findGroupDeleteModal().vm.$emit('change', false);
+          findDeleteConfirmationModal().vm.$emit('change', false);
         });
 
         it('updates visibility prop', () => {
-          expect(findGroupDeleteModal().props('visible')).toBe(false);
+          expect(findDeleteConfirmationModal().props('visible')).toBe(false);
         });
       });
     });
@@ -472,15 +410,10 @@ describe('GroupListItemActions', () => {
     });
 
     it('displays confirmation modal with correct props', () => {
-      expect(findGroupDeleteModal().props()).toMatchObject({
+      expect(findDeleteConfirmationModal().props()).toMatchObject({
         visible: true,
-        confirmPhrase: group.fullPath,
+        phrase: group.fullName,
         confirmLoading: false,
-        fullName: group.fullName,
-        subgroupsCount: group.descendantGroupsCount,
-        projectsCount: group.projectsCount,
-        markedForDeletion: group.markedForDeletion,
-        permanentDeletionDate: group.permanentDeletionDate,
       });
     });
   });
@@ -510,61 +443,6 @@ describe('GroupListItemActions', () => {
         findLeaveModal().vm.$emit('success');
 
         expect(wrapper.emitted('refetch')).toEqual([[]]);
-      });
-    });
-  });
-
-  describe('when group does not have requestAccessPath', () => {
-    it('does not display Request access action', () => {
-      createComponent();
-
-      expect(findListActions().props('actions')[ACTION_REQUEST_ACCESS]).toBeUndefined();
-    });
-  });
-
-  describe('when group has requestAccessPath', () => {
-    it('displays Request access action', () => {
-      const requestAccessPath = '/request_access';
-
-      createComponent({
-        propsData: { group: { ...group, requestAccessPath } },
-      });
-
-      expect(findListActions().props('actions')[ACTION_REQUEST_ACCESS]).toEqual({
-        href: requestAccessPath,
-        extraAttrs: {
-          'data-method': 'post',
-          'data-testid': 'request-access-link',
-          rel: 'nofollow',
-        },
-      });
-    });
-  });
-
-  describe('when group does not have withdrawAccessRequestPath', () => {
-    it('does not display Withdraw access request action', () => {
-      createComponent();
-
-      expect(findListActions().props('actions')[ACTION_WITHDRAW_ACCESS_REQUEST]).toBeUndefined();
-    });
-  });
-
-  describe('when group has withdrawAccessRequestPath', () => {
-    it('displays Withdraw access request action', () => {
-      const withdrawAccessRequestPath = '/withdraw_access_request';
-
-      createComponent({
-        propsData: { group: { ...group, withdrawAccessRequestPath } },
-      });
-
-      expect(findListActions().props('actions')[ACTION_WITHDRAW_ACCESS_REQUEST]).toEqual({
-        href: withdrawAccessRequestPath,
-        extraAttrs: {
-          'data-method': 'delete',
-          'data-testid': 'withdraw-access-link',
-          'data-confirm': `Are you sure you want to withdraw your access request for the ${group.fullName} group?`,
-          rel: 'nofollow',
-        },
       });
     });
   });

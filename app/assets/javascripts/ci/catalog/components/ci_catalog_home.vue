@@ -1,7 +1,5 @@
 <script>
-export default {
-  name: 'CiCatalogHome',
-};
+export default {};
 </script>
 <template>
   <div>

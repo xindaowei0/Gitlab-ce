@@ -20,25 +20,17 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
 
   describe 'basic functionality' do
     it 'shows and hides the file tree browser' do
-      if Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
-        expect(page).to have_css('.file-tree-browser-peek')
-      else
-        expect(page).to have_css('.file-tree-browser-expanded')
-      end
+      expect(page).to have_css('.file-tree-browser-expanded')
 
       click_button 'Hide file tree browser'
       wait_for_requests
 
-      if Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
-        expect(page).not_to have_css('.file-tree-browser-peek')
-      else
-        expect(page).not_to have_css('.file-tree-browser-expanded')
-      end
+      expect(page).not_to have_css('.file-tree-browser-expanded')
     end
 
     it 'displays files and directories' do
       within('.file-tree-browser') do
-        expect(page).to have_file('CONTRIBUTING.md')
+        expect(page).to have_file('README.md')
         expect(page).to have_file('files')
       end
     end
@@ -49,18 +41,18 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
 
     it 'navigates to a file' do
       within('.file-tree-browser') do
-        click_file('CONTRIBUTING.md')
+        click_file('README.md')
       end
 
-      expect(page).to have_current_path(project_blob_path(project, "#{project.default_branch}/CONTRIBUTING.md"))
+      expect(page).to have_current_path(project_blob_path(project, "#{project.default_branch}/README.md"))
     end
 
     it 'expands and collapses directories' do
       within('.file-tree-browser') do
-        click_button('Expand files directory')
+        click_file('files')
         expect(page).to have_file('ruby')
 
-        click_button('Collapse files directory')
+        click_file('files')
         expect(page).not_to have_file('ruby')
       end
     end
@@ -68,8 +60,6 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
     it 'expands parent directories when navigating directly to a nested file' do
       visit project_blob_path(project, "#{project.default_branch}/files/ruby/popen.rb")
       wait_for_requests
-      # File tree starts collapsed in Project Studio
-      click_button('Show file tree browser') if Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
 
       within('.file-tree-browser') do
         # Should auto-expand parent directories
@@ -80,30 +70,37 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
         expect(ruby_folder[:class]).to include('is-open')
 
         # Should highlight the current file
-        expect(find('[aria-current="true"]')).to be_present
+        popen_row = find_button('popen.rb')
+        expect(popen_row['aria-current']).to eq('true')
       end
     end
   end
 
-  describe 'global search integration' do
-    it 'opens global search modal when search button is clicked' do
+  describe 'filtering' do
+    it 'filters files by name' do
       within('.file-tree-browser') do
-        click_button 'Search files (*.vue, *.rb...)'
+        fill_in 'Filter input', with: 'README'
+
+        expect(page).to have_file('README.md')
+        expect(page).not_to have_file('files')
       end
+    end
 
-      expect(page.find('#super-sidebar-search-modal')).to be_visible
+    it 'shows no results message when nothing matches' do
+      within('.file-tree-browser') do
+        fill_in 'Filter input', with: 'nonexistent'
 
-      within('#super-sidebar-search-modal') do
-        expect(find('#search').value).to eq('~')
+        expect(page).to have_content('No files found')
       end
     end
   end
 
   describe 'keyboard shortcuts' do
-    it 'opens global search with f key' do
+    it 'focuses filter with f key' do
+      # This key is registered as a shortcut for focusing the filter bar
       send_keys('f')
 
-      expect(page.find('#super-sidebar-search-modal')).to be_visible
+      expect(page).to have_css('input[aria-label="Filter input"]:focus')
     end
 
     it 'toggles visibility with Shift+f' do

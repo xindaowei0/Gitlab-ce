@@ -28,12 +28,10 @@ title: Merge requests API
 
 {{< /history >}}
 
-Use this API to manage [merge requests](../user/project/merge_requests/_index.md). You can:
-
-- Automate any part of the code review process.
-- Connect code changes to external tools.
-- Send merge request information to non-GitLab systems in your preferred format.
-- Update, approve, merge, or block merge requests based on data from external systems.
+Use the merge requests API to automate any part of the code review process, and connect your code
+changes to external tools. Use this API to send information about merge requests to non-GitLab systems,
+including tools you've built yourself, in your preferred format. Based on data returned from those systems,
+use this API to update, approve, merge, or block those merge requests.
 
 All API calls to non-public information require authentication.
 
@@ -2563,7 +2561,7 @@ POST /projects/:id/merge_requests
 | `milestone_id`             | integer           | No       | The global ID of a milestone. |
 | `remove_source_branch`     | boolean           | No       | Flag indicating if a merge request should remove the source branch when merging. |
 | `reviewer_ids`             | integer array     | No       | The ID of the users added as a reviewer to the merge request. If set to `0` or left empty, no reviewers are added. |
-| `squash`                   | boolean           | No       | If `true`, squash all commits into a single commit on merge. When not provided, defaults to the [project's squash option setting](../user/project/merge_requests/squash_and_merge.md#configure-squash-options-for-a-project). Project settings might override this value at merge time. |
+| `squash`                   | boolean           | No       | If `true`, squash all commits into a single commit on merge. [Project settings](../user/project/merge_requests/squash_and_merge.md#configure-squash-options-for-a-project) might override this value. |
 | `target_project_id`        | integer           | No       | Numeric ID of the target project. |
 
 Example response:

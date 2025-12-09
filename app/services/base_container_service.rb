@@ -48,10 +48,12 @@ class BaseContainerService
 
   def handle_container_type(container)
     case container
-    when Project, Namespaces::ProjectNamespace
-      @project = container.owner_entity
+    when Project
+      @project = container
     when Group
       @group = container
+    when Namespaces::ProjectNamespace
+      @project = container.project
     end
   end
 end

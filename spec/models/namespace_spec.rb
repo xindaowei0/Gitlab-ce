@@ -45,60 +45,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:value_streams) }
     it { is_expected.to have_many(:non_archived_projects).class_name('Project') }
     it { is_expected.to have_many(:bot_users).through(:bot_user_details).source(:user) }
-
-    describe '#non_archived_projects' do
-      let_it_be_with_reload(:parent_group) { create(:group) }
-      let_it_be_with_reload(:child_group) { create(:group, parent: parent_group) }
-      let_it_be_with_reload(:grandchild_group) { create(:group, parent: child_group) }
-
-      let_it_be_with_reload(:parent_project) { create(:project, namespace: parent_group) }
-      let_it_be_with_reload(:child_project) { create(:project, namespace: child_group) }
-      let_it_be_with_reload(:grandchild_project) { create(:project, namespace: grandchild_group) }
-
-      context 'when namespace is not archived' do
-        it 'includes all projects in the namespace hierarchy' do
-          expect(parent_group.non_archived_projects).to contain_exactly(parent_project)
-          expect(child_group.non_archived_projects).to contain_exactly(child_project)
-          expect(grandchild_group.non_archived_projects).to contain_exactly(grandchild_project)
-        end
-      end
-
-      context 'when namespace itself is archived' do
-        before do
-          child_group.update!(archived: true)
-        end
-
-        it 'excludes projects from archived namespace and its descendants' do
-          expect(parent_group.non_archived_projects).to contain_exactly(parent_project)
-          expect(child_group.non_archived_projects).to be_empty
-          expect(grandchild_group.non_archived_projects).to be_empty
-        end
-      end
-
-      context 'when parent namespace is archived' do
-        before do
-          parent_group.update!(archived: true)
-        end
-
-        it 'excludes all projects in the hierarchy' do
-          expect(parent_group.non_archived_projects).to be_empty
-          expect(child_group.non_archived_projects).to be_empty
-          expect(grandchild_group.non_archived_projects).to be_empty
-        end
-      end
-
-      context 'when only grandchild namespace is archived' do
-        before do
-          grandchild_group.update!(archived: true)
-        end
-
-        it 'excludes only grandchild projects' do
-          expect(parent_group.non_archived_projects).to contain_exactly(parent_project)
-          expect(child_group.non_archived_projects).to contain_exactly(child_project)
-          expect(grandchild_group.non_archived_projects).to be_empty
-        end
-      end
-    end
+    it { is_expected.to have_one(:deletion_schedule).class_name('Namespaces::DeletionSchedule') }
 
     it do
       is_expected.to have_one(:namespace_settings_with_ancestors_inherited_settings)
@@ -745,7 +692,31 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
     end
 
-    shared_examples 'ancestor aware archived scope' do
+    describe '.archived' do
+      let_it_be(:non_archived) { create(:group) }
+      let_it_be(:archived) { create(:group, :archived) }
+
+      subject { described_class.archived }
+
+      it 'returns archived groups', :aggregate_failures do
+        is_expected.to include(archived)
+        is_expected.not_to include(non_archived)
+      end
+    end
+
+    describe '.non_archived' do
+      let_it_be(:non_archived) { create(:group) }
+      let_it_be(:archived) { create(:group, :archived) }
+
+      subject { described_class.non_archived }
+
+      it 'returns non-archived groups', :aggregate_failures do
+        is_expected.to include(non_archived)
+        is_expected.not_to include(archived)
+      end
+    end
+
+    describe '.self_or_ancestors_archived' do
       let_it_be(:non_archived) { create(:group) }
       let_it_be(:non_archived_subgroup) { create(:group, parent: non_archived) }
 
@@ -753,6 +724,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
       let_it_be(:archived_subgroup_with_non_archived_parent) { create(:group, :archived, parent: non_archived) }
       let_it_be(:non_archived_subgroup_with_archived_parent) { create(:group, parent: archived) }
+
+      subject { described_class.self_or_ancestors_archived }
 
       it 'returns archived groups' do
         is_expected.to include(archived)
@@ -775,7 +748,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
     end
 
-    shared_examples 'ancestor aware unarchived scope' do
+    describe '.self_and_ancestors_non_archived' do
       let_it_be(:non_archived) { create(:group) }
       let_it_be(:non_archived_subgroup) { create(:group, parent: non_archived) }
 
@@ -783,6 +756,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
       let_it_be(:archived_subgroup_with_non_archived_parent) { create(:group, :archived, parent: non_archived) }
       let_it_be(:non_archived_subgroup_with_archived_parent) { create(:group, parent: archived) }
+
+      subject { described_class.self_and_ancestors_non_archived }
 
       it 'returns non-archived groups' do
         is_expected.to include(non_archived)
@@ -805,30 +780,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.archived' do
-      subject { described_class.archived }
-
-      it_behaves_like 'ancestor aware archived scope'
-    end
-
-    describe '.non_archived' do
-      subject { described_class.non_archived }
-
-      it_behaves_like 'ancestor aware unarchived scope'
-    end
-
-    describe '.self_or_ancestors_archived' do
-      subject { described_class.self_or_ancestors_archived }
-
-      it_behaves_like 'ancestor aware archived scope'
-    end
-
-    describe '.self_and_ancestors_non_archived' do
-      subject { described_class.self_and_ancestors_non_archived }
-
-      it_behaves_like 'ancestor aware unarchived scope'
-    end
-
     describe '.with_visibility_level_greater_than' do
       let_it_be(:private_namespace) { create(:group, visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
       let_it_be(:internal_namespace) { create(:group, visibility_level: Gitlab::VisibilityLevel::INTERNAL) }
@@ -849,30 +800,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       it 'returns no namespaces when level is public' do
         result = described_class.with_visibility_level_greater_than(Gitlab::VisibilityLevel::PUBLIC)
         expect(result).not_to include(private_namespace, internal_namespace, public_namespace)
-      end
-    end
-
-    describe '.for_owner' do
-      let_it_be(:user1) { create(:user, :with_namespace) }
-      let_it_be(:user2) { create(:user, :with_namespace) }
-      let_it_be(:user3) { create(:user, :with_namespace) }
-
-      it 'returns namespaces that match for a single user' do
-        results = described_class.for_owner(user2)
-
-        expect(results.size).to eq(1)
-        expect(results.first).to eq(user2.namespace)
-      end
-
-      it 'returns namespaces that match any of the given owner ids when passed as array' do
-        results = described_class.for_owner([user1.id, user3.id])
-
-        expect(results.size).to eq(2)
-        expect(results).to match_array([user1.namespace, user3.namespace])
-      end
-
-      it 'returns an empty array if no matches are found' do
-        expect(described_class.for_owner(non_existing_record_id)).to be_empty
       end
     end
   end
@@ -906,6 +833,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:web_based_commit_signing_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled?).to(:namespace_settings) }
+    it { is_expected.to delegate_method(:deleting_user).to(:deletion_schedule) }
+    it { is_expected.to delegate_method(:marked_for_deletion_at).to(:deletion_schedule) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -1038,13 +967,115 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
   end
 
-  it_behaves_like 'an isolatable', :namespace
-
-  describe '#self_archived?' do
+  describe 'archive and unarchive' do
     let_it_be(:namespace) { create(:group) }
 
-    it 'is an alias of #archived?' do
-      expect(namespace.method(:self_archived?).original_name).to eq(:archived?)
+    describe '#archive' do
+      context 'when namespace is not archived' do
+        before do
+          namespace.namespace_settings.update!(archived: false)
+        end
+
+        it 'archives the namespace' do
+          expect(namespace.archive).to be true
+          expect(namespace.namespace_settings.reload.archived).to eq(true)
+        end
+      end
+
+      context 'when namespace is already archived' do
+        before do
+          namespace.namespace_settings.update!(archived: true)
+        end
+
+        it 'returns false' do
+          expect(namespace.archive).to be false
+        end
+      end
+    end
+
+    describe '#unarchive' do
+      context 'when namespace is archived' do
+        before do
+          namespace.namespace_settings.update!(archived: true)
+        end
+
+        it 'unarchives the namespace' do
+          expect(namespace.unarchive).to be true
+          expect(namespace.namespace_settings.reload.archived).to eq(false)
+        end
+      end
+
+      context 'when namespace is not archived' do
+        before do
+          namespace.namespace_settings.update!(archived: false)
+        end
+
+        it 'returns false' do
+          expect(namespace.unarchive).to be false
+        end
+      end
+    end
+  end
+
+  describe '#archived_ancestor' do
+    let_it_be_with_reload(:root_namespace) { create(:group) }
+    let_it_be_with_reload(:parent_namespace) { create(:group, parent: root_namespace) }
+    let_it_be_with_reload(:child_namespace) { create(:group, parent: parent_namespace) }
+    let_it_be_with_reload(:grandchild_namespace) { create(:group, parent: child_namespace) }
+
+    context 'when no ancestors are archived' do
+      it 'returns nil' do
+        expect(grandchild_namespace.archived_ancestor).to be_nil
+      end
+    end
+
+    context 'when one ancestor is archived' do
+      before do
+        parent_namespace.update!(archived: true)
+      end
+
+      it 'returns the archived ancestor' do
+        expect(grandchild_namespace.archived_ancestor).to eq(parent_namespace)
+      end
+    end
+
+    context 'when multiple ancestors are archived' do
+      before do
+        root_namespace.update!(archived: true)
+        parent_namespace.update!(archived: true)
+      end
+
+      it 'returns the first archived ancestor closest to the descendant' do
+        expect(grandchild_namespace.archived_ancestor).to eq(parent_namespace)
+      end
+    end
+
+    context 'when the namespace itself is archived' do
+      before do
+        grandchild_namespace.update!(archived: true)
+      end
+
+      it 'does not return itself, only ancestors' do
+        expect(grandchild_namespace.archived_ancestor).to be_nil
+      end
+    end
+
+    context 'when namespace has no ancestors' do
+      it 'returns nil for root namespace' do
+        expect(root_namespace.archived_ancestor).to be_nil
+      end
+    end
+
+    context 'with mixed archived and non-archived ancestors' do
+      before do
+        root_namespace.update!(archived: true)
+        # parent_namespace remains non-archived
+        child_namespace.update!(archived: true)
+      end
+
+      it 'returns the first archived ancestor closest to the descendant' do
+        expect(grandchild_namespace.archived_ancestor).to eq(child_namespace)
+      end
     end
   end
 
@@ -1347,6 +1378,55 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(subgroup.traversal_path(with_organization: true)).to eq("1111/1/2/3/")
         end
       end
+    end
+  end
+
+  describe "after_commit :expire_child_caches" do
+    let(:namespace) { create(:group, organization: organization) }
+
+    it "expires the child caches when updated" do
+      child_1 = create(:group, parent: namespace, updated_at: 1.week.ago)
+      child_2 = create(:group, parent: namespace, updated_at: 1.day.ago)
+      grandchild = create(:group, parent: child_1, updated_at: 1.week.ago)
+      project_1 = create(:project, namespace: namespace, updated_at: 2.days.ago)
+      project_2 = create(:project, namespace: child_1, updated_at: 3.days.ago)
+      project_3 = create(:project, namespace: grandchild, updated_at: 4.years.ago)
+
+      freeze_time do
+        namespace.update!(path: "foo")
+
+        [namespace, child_1, child_2, grandchild, project_1, project_2, project_3].each do |record|
+          expect(record.reload.updated_at).to eq(Time.zone.now)
+        end
+      end
+    end
+
+    it "expires on name changes" do
+      expect(namespace).to receive(:expire_child_caches).once
+
+      namespace.update!(name: "Foo")
+    end
+
+    it "expires on path changes" do
+      expect(namespace).to receive(:expire_child_caches).once
+
+      namespace.update!(path: "bar")
+    end
+
+    it "expires on parent changes" do
+      expect(namespace).to receive(:expire_child_caches).once
+
+      new_parent = create(:group, organization: organization)
+      namespace.update!(parent: new_parent)
+    end
+
+    it "doesn't expire on other field changes" do
+      expect(namespace).not_to receive(:expire_child_caches)
+
+      namespace.update!(
+        description: "Foo bar",
+        max_artifacts_size: 10
+      )
     end
   end
 
@@ -3130,11 +3210,11 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     using RSpec::Parameterized::TableSyntax
 
     where(:role, :expected_name) do
-      :guest      | 'Guest'
-      :reporter   | 'Reporter'
-      :developer  | 'Developer'
-      :maintainer | 'Maintainer'
-      :owner      | 'Owner'
+      :guest      | 'guest'
+      :reporter   | 'reporter'
+      :developer  | 'developer'
+      :maintainer | 'maintainer'
+      :owner      | 'owner'
     end
 
     with_them do
@@ -3178,89 +3258,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
 
       it 'returns the role from the project' do
-        expect(project_namespace.user_role(user)).to eq('Developer')
+        expect(project_namespace.user_role(user)).to eq('developer')
       end
-    end
-  end
-
-  context 'about owner entity methods' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:user_namespace) { user.namespace }
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, group: group) }
-    let_it_be(:project_namespace) { project.project_namespace }
-
-    where(:namespace, :owner_entity, :owner_entity_name) do
-      ref(:group) | ref(:group) | :group
-      ref(:project_namespace) | ref(:project) | :project
-      ref(:user_namespace) | ref(:user) | :user
-    end
-
-    with_them do
-      describe '#owner_entity' do
-        it 'returns itself' do
-          expect(namespace.owner_entity).to be(owner_entity)
-        end
-      end
-
-      describe '#owner_entity_name' do
-        it 'returns :namespace' do
-          expect(namespace.owner_entity_name).to be(owner_entity_name)
-        end
-      end
-    end
-  end
-
-  describe '#allowed_work_item_types' do
-    before do
-      namespace.clear_memoization(:allowed_work_item_types)
-    end
-
-    it 'uses WorkItems::TypesFilter and memoizes the result' do
-      expect_next_instance_of(::WorkItems::TypesFilter) do |types_filter|
-        expect(types_filter).to receive(:allowed_types).once.and_call_original
-      end
-
-      2.times { namespace.allowed_work_item_types }
-    end
-  end
-
-  describe '#allowed_work_item_type?' do
-    it 'returns boolean when work item type exists' do
-      ::WorkItems::Type.base_types.each_key do |name|
-        expect(namespace.allowed_work_item_type?(name))
-          .to be(true).or(be(false))
-      end
-    end
-
-    it 'raises an exception when work item type not exist' do
-      expect { namespace.allowed_work_item_type?(:unknown) }
-        .to raise_error(
-          ArgumentError,
-          '"unknown" is not a valid WorkItems::Type.base_types'
-        )
-    end
-  end
-
-  describe '#supports_work_items?' do
-    before do
-      namespace.clear_memoization(:supports_work_items?)
-    end
-
-    it 'returns true when ::WorkItems::TyepsFilter has non-empty allowed_types and memoizes the result' do
-      expect_next_instance_of(::WorkItems::TypesFilter) do |types_filter|
-        expect(types_filter).to receive(:allowed_types).once.and_return([:issue])
-      end
-
-      2.times { expect(namespace.supports_work_items?).to be true }
-    end
-
-    it 'returns false when ::WorkItems::TyepsFilter has an empty allowed_types and memoizes the result' do
-      expect_next_instance_of(::WorkItems::TypesFilter) do |types_filter|
-        expect(types_filter).to receive(:allowed_types).once.and_return([])
-      end
-
-      2.times { expect(namespace.supports_work_items?).to be false }
     end
   end
 end

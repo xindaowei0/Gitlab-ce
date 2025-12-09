@@ -143,13 +143,6 @@ As we are using [Amazon S3 object storage](#amazon-s3-object-storage), our EC2 i
 
 We use this role when we [create a launch template](#create-a-launch-template) later on.
 
-{{< alert type="note" >}}
-
-GitLab supports AWS Instance Metadata Service Version 2 (IMDSv2). GitLab automatically uses IMDSv2 when available and falls back to IMDSv1 if needed. You can safely require
-IMDSv2 on your EC2 instances for enhanced security.
-
-{{< /alert >}}
-
 ## Configuring the network
 
 We start by creating a VPC for our GitLab cloud infrastructure, then
@@ -538,7 +531,7 @@ We need a preconfigured, custom GitLab AMI to use in our launch configuration la
 
 From the EC2 dashboard:
 
-1. Use the following section titled [Find official GitLab-created AMI IDs on AWS](#find-official-gitlab-created-ami-ids-on-aws) to find the correct AMI and select **Launch**.
+1. Use the following section titled "[Find official GitLab-created AMI IDs on AWS](#find-official-gitlab-created-ami-ids-on-aws)" to find the correct AMI and select **Launch**.
 1. In the **Name and tags** section, set the **Name** to `GitLab`.
 1. In the **Instance type** dropdown list, select an instance type based on your workload. Consult the [hardware requirements](../requirements.md) to choose one that fits your needs (at least `c5.2xlarge`, which is sufficient to accommodate 100 users).
 1. In the **Key pair** section, select **Create new key pair**.
@@ -761,8 +754,6 @@ Because we're not using NFS for shared storage, we use [Amazon S3](https://aws.a
 {{< alert type="note" >}}
 
 Because we are using the [AWS IAM profile](#create-an-iam-role) we created earlier, be sure to omit the AWS access key and secret access key/value pairs when configuring object storage. Instead, use `'use_iam_profile' => true` in your configuration as shown in the object storage documentation linked previously.
-
-When using IAM roles for S3 access, GitLab supports both IMDSv1 and IMDSv2 and automatically uses IMDSv2 when available.
 
 {{< /alert >}}
 
@@ -999,7 +990,7 @@ If your instances are failing the load balancer's health checks, verify that the
 
 You may have to set a password on the `root` user to prevent automatic redirects on the sign-in endpoint before health checks pass.
 
-### Message: `The change you requested was rejected (422)`
+### "The change you requested was rejected (422)"
 
 If you see this page when trying to set a password via the web interface, make sure `external_url` in `gitlab.rb` matches the domain you are making a request from, and run `sudo gitlab-ctl reconfigure` after making any changes to it.
 

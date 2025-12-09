@@ -122,8 +122,7 @@ module QA
         def production_domain(tld)
           return 'gitlab' unless GitlabEdition.jh?
           return 'gitlab' if tld == 'hk' || tld == 'cn'
-
-          'jihulab' if tld == 'com'
+          return 'jihulab' if tld == 'com'
         end
 
         def opts_tld
