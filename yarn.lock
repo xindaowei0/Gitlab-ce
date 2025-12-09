@@ -1460,10 +1460,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.151.0.tgz#61f6b3b132273b7dd39572f27924c82b6569e73c"
   integrity sha512-GrOaRaYfBAcMhuQfGvvMoxR1piDZqyFbEwA3YtohrzXsYICDDXkwO0X4qk1yRDgDRRafs+Om+TWp5m2ZHWKEAw==
 
-"@gitlab/ui@126.3.2":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/12376617633/artifacts/raw/packages/gitlab-ui/gitlab-ui.tpierce-3168-glcollabsiblelistbox.tgz":
   version "126.3.2"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-126.3.2.tgz#17526d0c010507861cb76b8b79779316cf630834"
-  integrity sha512-vVE+B6ZByFh+h/ScAGUhEts+0i68aHAHZRXFBhmWH4zoZWd6LOrO1m2NyljrHbNfsoL/iBQgq8DJO9P11e5hpA==
+  resolved "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/12376617633/artifacts/raw/packages/gitlab-ui/gitlab-ui.tpierce-3168-glcollabsiblelistbox.tgz#2696fa8d98a8fc49d8f425d95d46966e0cd6e7a0"
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
