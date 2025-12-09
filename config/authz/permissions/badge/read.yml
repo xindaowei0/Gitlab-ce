@@ -5,3 +5,4 @@ feature_category: groups_and_projects
 boundaries:
   - project
   - group
+available_for_tokens: true

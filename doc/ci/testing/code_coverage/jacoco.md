@@ -75,15 +75,12 @@ test-jdk11:
         path: target/site/jacoco/jacoco.xml
 ```
 
-In this example:
+In this example, the `mvn` command generates the JaCoCo coverage report. The `path`
+points to the generated report.
 
-- The `mvn` command generates the JaCoCo coverage report.
-- The `path` points to the generated report.
+If the job generates multiple reports, [use a wildcard in the artifact path](_index.md#configure-coverage-visualization).
 
-If the job generates multiple reports,
-use a [wildcard in the artifact path](../../jobs/job_artifacts.md#with-wildcards).
-
-## Relative file path correction
+## Relative File Paths Correction
 
 ## File path conversion
 
