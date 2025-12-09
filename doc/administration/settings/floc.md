@@ -1,6 +1,6 @@
 ---
-stage: None - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
-group: Unassigned - Facilitated functionality, see https://handbook.gitlab.com/handbook/product/categories/#facilitated-functionality
+stage: none
+group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Federated Learning of Cohorts (FLoC)
 ---
@@ -29,8 +29,8 @@ The header is compatible with the Topics API and the deprecated FLoC system.
 
 To enable user tracking for interest-based advertising:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md), in the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Federated Learning of Cohorts (FLoC)**.
 1. Select the **Participate in FLoC** checkbox.
 1. Select **Save changes**.

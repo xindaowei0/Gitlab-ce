@@ -8,7 +8,8 @@ RSpec.shared_examples 'multiple reviewers merge request' do |action, save_button
       click_link user2.name
     end
 
-    find('.dropdown-menu-close-icon').click
+    # Extra click needed in order to toggle the dropdown
+    find('.js-reviewer-search').click
 
     expect(all('input[name="merge_request[reviewer_ids][]"]', visible: false).map(&:value))
       .to match_array([user.id.to_s, user2.id.to_s])

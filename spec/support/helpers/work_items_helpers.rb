@@ -8,41 +8,12 @@ module WorkItemsHelpers
     select type.to_s.capitalize, from: 'Type'
   end
 
-  def select_namespace(default_namespace, namespace)
-    click_button default_namespace
-    select_listbox_item namespace
-  end
-
   def add_labels_on_bulk_edit(items = [])
     select_items_from_dropdown(items, 'Select labels', 'bulk-edit-add-labels')
   end
 
   def remove_labels_on_bulk_edit(items = [])
     select_items_from_dropdown(items,  'Select labels', 'bulk-edit-remove-labels')
-  end
-
-  def select_parent_on_bulk_edit(parent_title)
-    select_items_from_dropdown([parent_title], 'Select parent', 'bulk-edit-parent')
-  end
-
-  def select_no_parent_on_bulk_edit
-    select_items_from_dropdown(['No parent'], 'Select parent', 'bulk-edit-parent')
-  end
-
-  def search_parent_on_bulk_edit(search_term)
-    within_testid('bulk-edit-parent') do
-      click_button 'Select parent'
-      wait_for_requests
-      fill_in 'Search', with: search_term
-      wait_for_requests
-    end
-  end
-
-  def click_parent_bulk_edit_dropdown
-    within_testid('bulk-edit-parent') do
-      click_button 'Select parent'
-      wait_for_requests
-    end
   end
 
   def select_items_from_dropdown(items, listbox_name, testid)

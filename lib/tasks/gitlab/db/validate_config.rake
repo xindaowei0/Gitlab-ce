@@ -126,8 +126,6 @@ namespace :gitlab do
     Rake::Task['db:schema:dump'].enhance(['gitlab:db:validate_config'])
 
     ActiveRecord::Tasks::DatabaseTasks.for_each(databases) do |name|
-      next if name == "geo"
-
       Rake::Task["db:migrate:#{name}"].enhance(['gitlab:db:validate_config'])
       Rake::Task["db:schema:load:#{name}"].enhance(['gitlab:db:validate_config'])
       Rake::Task["db:schema:dump:#{name}"].enhance(['gitlab:db:validate_config'])
@@ -136,7 +134,12 @@ namespace :gitlab do
     def insert_db_identifier(db_config)
       ActiveRecord::Base.establish_connection(db_config) # rubocop: disable Database/EstablishConnection
 
-      internal_metadata = ActiveRecord::Base.connection_pool.internal_metadata # rubocop: disable Database/MultipleDatabases
+      internal_metadata =
+        if ::Gitlab.next_rails?
+          ActiveRecord::Base.connection_pool.internal_metadata # rubocop: disable Database/MultipleDatabases
+        else
+          ActiveRecord::Base.connection.internal_metadata # rubocop: disable Database/MultipleDatabases
+        end
 
       internal_metadata[DB_CONFIG_NAME_KEY] = db_config.name if internal_metadata.table_exists?
     rescue ActiveRecord::ConnectionNotEstablished, PG::ConnectionBad => err
@@ -151,7 +154,12 @@ namespace :gitlab do
     def get_db_identifier(db_config)
       ActiveRecord::Base.establish_connection(db_config) # rubocop: disable Database/EstablishConnection
 
-      internal_metadata = ActiveRecord::Base.connection_pool.internal_metadata # rubocop: disable Database/MultipleDatabases
+      internal_metadata =
+        if ::Gitlab.next_rails?
+          ActiveRecord::Base.connection_pool.internal_metadata # rubocop: disable Database/MultipleDatabases
+        else
+          ActiveRecord::Base.connection.internal_metadata # rubocop: disable Database/MultipleDatabases
+        end
 
       # rubocop:disable Database/MultipleDatabases
       if internal_metadata.table_exists?

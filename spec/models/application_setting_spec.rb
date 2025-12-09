@@ -24,7 +24,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         admin_mode: false,
         ai_action_api_rate_limit: 160,
         akismet_enabled: false,
-        allow_immediate_namespaces_deletion: true,
         allow_account_deletion: true,
         allow_bypass_placeholder_confirmation: false,
         allow_contribution_mapping_to_admins: false,
@@ -34,14 +33,11 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         allow_project_creation_for_guest_and_below: true,
         allow_runner_registration_token: true,
         anonymous_searches_allowed: true,
-        default_search_scope: described_class::SEARCH_SCOPE_SYSTEM_DEFAULT,
         asset_proxy_enabled: false,
         asciidoc_max_includes: 32,
-        authn_data_retention_cleanup_enabled: false,
         authorized_keys_enabled: true,
         autocomplete_users_limit: 300,
         autocomplete_users_unauthenticated_limit: 100,
-        background_operations_max_jobs: 10,
         bulk_import_concurrent_pipeline_batch_limit: 25,
         bulk_import_enabled: false,
         bulk_import_max_download_file_size: 5120,
@@ -160,7 +156,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         invisible_captcha_enabled: false,
         issues_create_limit: 300,
         jira_connect_public_key_storage_enabled: false,
-        kroki_formats: { 'blockdiag' => false, 'bpmn' => false, 'excalidraw' => false, 'mermaid' => false },
+        kroki_formats: { 'blockdiag' => false, 'bpmn' => false, 'excalidraw' => false },
         local_markdown_version: 0,
         lock_maven_package_requests_forwarding: false,
         lock_npm_package_requests_forwarding: false,
@@ -202,7 +198,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         personal_access_token_prefix: 'glpat-',
         plantuml_enabled: false,
         project_api_limit: 400,
-        project_members_api_limit: 200,
         project_download_export_limit: 1,
         project_export_enabled: true,
         project_export_limit: 6,
@@ -237,16 +232,12 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         root_moved_permanently_redirection: false,
         ropc_without_client_credentials: true,
         rsa_key_restriction: 0,
-        runner_jobs_request_api_limit: 2000,
-        runner_jobs_patch_trace_api_limit: 200,
-        runner_jobs_endpoints_api_limit: 200,
         search_rate_limit: 30,
         search_rate_limit_allowlist: [],
         search_rate_limit_unauthenticated: 10,
         security_approval_policies_limit: 5,
         session_expire_delay: Settings.gitlab['session_expire_delay'],
         session_expire_from_init: false,
-        require_minimum_email_based_otp_for_users_with_passwords: false,
         shared_runners_enabled: Settings.gitlab_ci['shared_runners_enabled'],
         shared_runners_text: nil,
         show_migrate_from_jenkins_banner: true,
@@ -257,8 +248,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         sign_in_restrictions: {
           'disable_password_authentication_for_users_with_sso_identities' => false,
           'root_moved_permanently_redirection' => false,
-          'session_expire_from_init' => false,
-          'require_minimum_email_based_otp_for_users_with_passwords' => false
+          'session_expire_from_init' => false
         },
         signup_enabled: Settings.gitlab['signup_enabled'],
         silent_admin_exports_enabled: false,
@@ -305,17 +295,11 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         users_get_by_id_limit: 300,
         users_get_by_id_limit_allowlist: [],
         valid_runner_registrars: ApplicationSettingImplementation::VALID_RUNNER_REGISTRAR_TYPES,
-        vscode_extension_marketplace: {
-          'enabled' => false,
-          'extension_host_domain' => ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN
-        },
+        vscode_extension_marketplace: { 'enabled' => false },
         vscode_extension_marketplace_enabled?: false,
-        vscode_extension_marketplace_extension_host_domain:
-          ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN,
         whats_new_variant: 'all_tiers', # changed from 0 to "all_tiers" due to enum conversion
         wiki_asciidoc_allow_uri_includes: false,
-        wiki_page_max_content_bytes: 5.megabytes,
-        pipeline_limit_per_user: 0
+        wiki_page_max_content_bytes: 5.megabytes
       )
     end
   end
@@ -513,8 +497,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { is_expected.to allow_values([true, false]).for(:pages_unique_domain_default_enabled) }
     it { is_expected.not_to allow_value(nil).for(:pages_unique_domain_default_enabled) }
 
-    it { is_expected.to allow_values([true, false]).for(:terraform_state_encryption_enabled) }
-
     context 'for validating the group_settings jsonb_column`s atrributes' do
       it { is_expected.to allow_values([true, false]).for(:top_level_group_creation_enabled) }
     end
@@ -557,9 +539,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           projects_api_limit
           projects_api_rate_limit_unauthenticated
           raw_blob_request_limit
-          runner_jobs_request_api_limit
-          runner_jobs_patch_trace_api_limit
-          runner_jobs_endpoints_api_limit
           search_rate_limit
           search_rate_limit_unauthenticated
           sidekiq_job_limiter_compression_threshold_bytes
@@ -577,7 +556,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           users_api_limit_gpg_keys
           users_api_limit_gpg_key
           git_push_pipeline_limit
-          pipeline_limit_per_user
         ]
       end
 
@@ -781,59 +759,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
                 'Grafana URL setting in ' \
                 'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
             ])
-        end
-      end
-    end
-
-    describe 'default_search_scope validations' do
-      it 'allows blank value' do
-        setting.default_search_scope = ''
-
-        expect(setting).to be_valid
-      end
-
-      it 'allows system default' do
-        setting.default_search_scope = described_class::SEARCH_SCOPE_SYSTEM_DEFAULT
-
-        expect(setting).to be_valid
-      end
-
-      it 'allows valid scopes' do
-        %w[projects issues merge_requests blobs users milestones snippet_titles wiki_blobs commits
-          notes].each do |scope|
-          setting.default_search_scope = scope
-
-          expect(setting).to be_valid, "expected #{scope} to be valid"
-        end
-      end
-
-      it 'rejects invalid scopes' do
-        setting.default_search_scope = 'invalid_scope'
-
-        expect(setting).not_to be_valid
-        expect(setting.errors[:default_search_scope]).to be_present
-        expect(setting.errors[:default_search_scope].first).to include('invalid scope selected')
-      end
-
-      context 'when search_scope_registry feature flag is disabled' do
-        before do
-          stub_feature_flags(search_scope_registry: false)
-        end
-
-        it 'allows legacy scopes' do
-          %w[blobs code commits epics issues merge_requests milestones notes projects snippet_titles
-            users wiki_blobs].each do |scope|
-            setting.default_search_scope = scope
-
-            expect(setting).to be_valid, "expected #{scope} to be valid with feature flag disabled"
-          end
-        end
-
-        it 'rejects invalid scopes' do
-          setting.default_search_scope = 'invalid_scope'
-
-          expect(setting).not_to be_valid
-          expect(setting.errors[:default_search_scope]).to be_present
         end
       end
     end
@@ -1219,63 +1144,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
         it 'keeps existing key restrictions' do
           expect(setting.repository_storages_with_default_weight).to eq({ 'default' => 100, 'custom' => 0 })
-        end
-      end
-    end
-
-    describe '#allow_immediate_namespaces_deletion_for_user?' do
-      let(:user) { build_stubbed(:user) }
-      let(:admin) { build_stubbed(:admin) }
-
-      before do
-        stub_application_setting(admin_mode: false)
-      end
-
-      context 'with allow_immediate_namespaces_deletion disabled in database' do
-        before do
-          setting.update!(allow_immediate_namespaces_deletion: false)
-        end
-
-        it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(false) }
-
-        context 'when user is an admin' do
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-        end
-
-        context 'when the :allow_immediate_namespaces_deletion feature flag is disabled' do
-          before do
-            stub_feature_flags(allow_immediate_namespaces_deletion: false)
-          end
-
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(true) }
-
-          context 'when user is an admin' do
-            it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-          end
-        end
-      end
-
-      context 'with allow_immediate_namespaces_deletion enabled in database' do
-        before do
-          setting.update!(allow_immediate_namespaces_deletion: true)
-        end
-
-        it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(true) }
-
-        context 'when user is an admin' do
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-        end
-
-        context 'when the :allow_immediate_namespaces_deletion feature flag is disabled' do
-          before do
-            stub_feature_flags(allow_immediate_namespaces_deletion: false)
-          end
-
-          it { expect(setting.allow_immediate_namespaces_deletion_for_user?(user)).to be(true) }
-
-          context 'when user is an admin' do
-            it { expect(setting.allow_immediate_namespaces_deletion_for_user?(admin)).to be(true) }
-          end
         end
       end
     end
@@ -1714,20 +1582,20 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
       end
     end
 
-    context 'with ona settings' do
-      it 'is invalid if ona is enabled and no url is provided' do
+    context 'with gitpod settings' do
+      it 'is invalid if gitpod is enabled and no url is provided' do
         allow(setting).to receive_messages(gitpod_enabled: true, gitpod_url: nil)
 
         is_expected.to be_invalid
       end
 
-      it 'is invalid if ona is enabled and an empty url is provided' do
+      it 'is invalid if gitpod is enabled and an empty url is provided' do
         allow(setting).to receive_messages(gitpod_enabled: true, gitpod_url: '')
 
         is_expected.to be_invalid
       end
 
-      it 'is invalid if ona is enabled and an invalid url is provided' do
+      it 'is invalid if gitpod is enabled and an invalid url is provided' do
         allow(setting).to receive_messages(gitpod_enabled: true, gitpod_url: 'javascript:alert("test")//')
 
         is_expected.to be_invalid
@@ -1936,46 +1804,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         is_expected.not_to allow_value(
           { inactive_resource_access_tokens_delete_after_days: Gitlab::Database::MAX_INT_VALUE + 1 }
         ).for(:resource_access_tokens_settings)
-      end
-
-      it 'allows authn_data_retention_cleanup_enabled with true' do
-        is_expected.to allow_value({ authn_data_retention_cleanup_enabled: true })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'allows authn_data_retention_cleanup_enabled with false' do
-        is_expected.to allow_value({ authn_data_retention_cleanup_enabled: false })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow authn_data_retention_cleanup_enabled with string' do
-        is_expected.not_to allow_value({ authn_data_retention_cleanup_enabled: "true" })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow authn_data_retention_cleanup_enabled with integer' do
-        is_expected.not_to allow_value({ authn_data_retention_cleanup_enabled: 1 })
-          .for(:resource_access_tokens_settings)
-      end
-    end
-
-    describe 'for allow_immediate_namespaces_deletion' do
-      context 'when on Dedicated' do
-        before do
-          stub_application_setting(gitlab_dedicated_instance: true)
-        end
-
-        it { is_expected.to allow_value(false).for(:allow_immediate_namespaces_deletion) }
-        it { is_expected.not_to allow_value(true).for(:allow_immediate_namespaces_deletion) }
-      end
-
-      context 'when not on Dedicated' do
-        before do
-          stub_application_setting(gitlab_dedicated_instance: false)
-        end
-
-        it { is_expected.to allow_value(false).for(:allow_immediate_namespaces_deletion) }
-        it { is_expected.to allow_value(true).for(:allow_immediate_namespaces_deletion) }
       end
     end
   end
@@ -2409,7 +2237,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
     it 'returns false when the diagram type is optional and not enabled' do
       expect(setting.kroki_format_supported?('bpmn')).to be(false)
-      expect(setting.kroki_format_supported?('mermaid')).to be(false)
     end
 
     it 'returns true when the diagram type is enabled by default' do
@@ -2425,11 +2252,10 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
   describe 'kroki_formats' do
     it 'returns the value for kroki_formats' do
-      setting.kroki_formats = { blockdiag: true, bpmn: false, excalidraw: true, mermaid: true }
+      setting.kroki_formats = { blockdiag: true, bpmn: false, excalidraw: true }
       expect(setting.kroki_formats_blockdiag).to be(true)
       expect(setting.kroki_formats_bpmn).to be(false)
       expect(setting.kroki_formats_excalidraw).to be(true)
-      expect(setting.kroki_formats_mermaid).to be(true)
     end
   end
 
@@ -2558,34 +2384,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
       setting.vscode_extension_marketplace_enabled = false
 
       expect(setting.vscode_extension_marketplace).to eq({ "enabled" => false, "preset" => "open_vsx" })
-    end
-  end
-
-  describe '#vscode_extension_marketplace_extension_host_domain' do
-    context 'with valid domain' do
-      it { is_expected.to allow_value({ extension_host_domain: 'foo.net' }).for(:vscode_extension_marketplace) }
-      it { is_expected.to allow_value({ extension_host_domain: 'cdn.foo.net' }).for(:vscode_extension_marketplace) }
-    end
-
-    context "with invalid domain" do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:domain) do
-        %w[
-          foo
-          invalid domain
-          http://foo.com
-          example..com
-          -example.com
-          example.com-
-          .example.com
-          example.com.
-        ]
-      end
-
-      with_them do
-        it { is_expected.not_to allow_value({ extension_host_domain: domain }).for(:vscode_extension_marketplace) }
-      end
     end
   end
 
@@ -2748,82 +2546,5 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
   describe '#ci_delete_pipelines_in_seconds_limit_human_readable_long' do
     it { expect(setting.ci_delete_pipelines_in_seconds_limit_human_readable_long).to eq('1 year') }
-  end
-
-  describe '#database_settings' do
-    let(:valid_settings) do
-      {
-        background_operations_max_jobs: 10
-      }
-    end
-
-    # valid json
-    it { is_expected.to allow_value({}).for(:database_settings) }
-    it { is_expected.to allow_value(valid_settings).for(:database_settings) }
-
-    # invalid json
-    it { is_expected.not_to allow_value({ background_operations_max_jobs: 0 }).for(:database_settings) }
-    it { is_expected.not_to allow_value({ background_operations_max_jobs: -1 }).for(:database_settings) }
-    it { is_expected.not_to allow_value({ invalid_key: 10 }).for(:database_settings) }
-
-    it 'sets the correct default value' do
-      expect(setting.background_operations_max_jobs).to eq(10)
-    end
-  end
-
-  describe '#custom_default_search_scope_set?' do
-    context 'when it is set to empty string' do
-      it 'returns false' do
-        setting.update!(default_search_scope: '')
-
-        expect(setting.custom_default_search_scope_set?).to be(false)
-      end
-    end
-
-    context 'when no default is set' do
-      it 'returns false' do
-        setting.update!(default_search_scope: described_class::SEARCH_SCOPE_SYSTEM_DEFAULT)
-
-        expect(setting.custom_default_search_scope_set?).to be(false)
-      end
-    end
-
-    context 'when a default is set' do
-      it 'returns true' do
-        setting.update!(default_search_scope: 'users')
-
-        expect(setting.custom_default_search_scope_set?).to be(true)
-      end
-    end
-
-    context 'when search_scope_registry feature flag is disabled' do
-      before do
-        stub_feature_flags(search_scope_registry: false)
-      end
-
-      it 'returns false for empty string' do
-        setting.update!(default_search_scope: '')
-
-        expect(setting.custom_default_search_scope_set?).to be(false)
-      end
-
-      it 'returns false for system default' do
-        setting.update!(default_search_scope: described_class::SEARCH_SCOPE_SYSTEM_DEFAULT)
-
-        expect(setting.custom_default_search_scope_set?).to be(false)
-      end
-
-      it 'returns true for valid legacy scope' do
-        setting.update!(default_search_scope: 'users')
-
-        expect(setting.custom_default_search_scope_set?).to be(true)
-      end
-
-      it 'returns false for invalid scope' do
-        setting.default_search_scope = 'invalid_scope'
-
-        expect(setting.custom_default_search_scope_set?).to be(false)
-      end
-    end
   end
 end

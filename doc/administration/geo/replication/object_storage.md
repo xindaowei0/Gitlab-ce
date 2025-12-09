@@ -42,20 +42,6 @@ To have:
 
 [Read more about using object storage with GitLab](../../object_storage.md).
 
-## Object storage verification
-
-Geo verifies files stored in object storage to ensure data integrity between primary and secondary sites.
-
-{{< alert type="warning" >}}
-Disabling object storage verification is not recommended.
-When you disable the `geo_object_storage_verification` feature flag, GitLab asynchronously deletes all existing verification state records.
-{{< /alert >}}
-
-When the `geo_object_storage_verification` feature flag is disabled:
-
-- Geo verification workers (`Geo::VerificationBatchWorker`) can still appear in Sidekiq logs, but verification does not take place.
-- During cleanup of verification records, workers may be enqueued to process remaining records.
-
 ## Enabling GitLab-managed object storage replication
 
 {{< history >}}
@@ -75,10 +61,10 @@ whether they are stored on the local file system or in object storage.
 
 To enable GitLab replication:
 
-1. In the upper-right corner, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Geo** > **Nodes**.
 1. Select **Edit** on the **secondary** site.
-1. In the **Synchronization Settings** section, find the **Allow this secondary site to replicate content on Object Storage**
+1. In the **Synchronization Settings** section, find the **Allow this secondary node to replicate content on Object Storage**
    checkbox to enable it.
 
 For LFS, follow the documentation to
@@ -95,16 +81,16 @@ configure the **secondary** in a few ways:
 - Use the exact same object storage.
 - Use a separate object store but leverage your object storage solution's built-in
   replication.
-- Use a separate object store and enable the **Allow this secondary site to replicate
+- Use a separate object store and enable the **Allow this secondary node to replicate
   content on Object Storage** setting.
 
-If the **Allow this secondary site to replicate content on Object Storage** setting
+If the **Allow this secondary node to replicate content on Object Storage** setting
 is disabled, and if you have migrated all your files from local storage to object storage,
 then many **Admin** > **Geo** > **Sites** progress bars display **Nothing to synchronize**.
 
 {{< alert type="warning" >}}
 
-To avoid data loss, you should only enable the **Allow this secondary site to replicate content on
+To avoid data loss, you should only enable the **Allow this secondary node to replicate content on
 Object Storage** setting if you are using separate object stores for the Primary and Secondary
 sites.
 

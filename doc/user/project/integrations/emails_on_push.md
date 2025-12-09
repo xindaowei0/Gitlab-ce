@@ -19,14 +19,10 @@ With emails on push, you can specify a list of email addresses to receive commit
 
 ## Set up the integration
 
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-
 To set up emails on push:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Integrations**.
 1. Select **Emails on push**.
 1. Under **Enable integration**, select the **Active** checkbox.
 1. In **Recipients**, enter a list of email addresses separated by spaces or newlines.

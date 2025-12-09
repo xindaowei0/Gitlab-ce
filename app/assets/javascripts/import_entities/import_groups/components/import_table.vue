@@ -152,13 +152,14 @@ export default {
       key: 'selected',
       label: '',
       thClass: 'gl-w-3 !gl-pr-3',
-      tdClass: '!gl-flex @lg/panel:!gl-table-cell @lg/panel:!gl-pr-3',
+      tdClass: '!gl-flex lg:!gl-table-cell lg:!gl-pr-3',
     },
     {
       key: 'webUrl',
       label: s__('BulkImport|Source group'),
-      thClass: '@lg/panel:!gl-pl-0 gl-w-1/2',
-      tdClass: '@lg/panel:!gl-pl-0',
+      // eslint-disable-next-line @gitlab/require-i18n-strings
+      thClass: 'lg:!gl-pl-0 gl-w-1/2',
+      tdClass: 'lg:!gl-pl-0',
     },
     {
       key: 'importTarget',
@@ -173,7 +174,7 @@ export default {
     {
       key: 'actions',
       label: '',
-      tdClass: '!gl-flex @lg/panel:!gl-table-cell',
+      tdClass: '!gl-flex lg:!gl-table-cell',
     },
   ],
 
@@ -461,21 +462,15 @@ export default {
     },
 
     importSelectedGroups(extraArgs = {}) {
-      const selectedGroups = this.groupsTableData.filter((group) =>
-        this.selectedGroupsIds.includes(group.id),
-      );
-
-      if (!this.hasSelectedAllTargetNamespaces(selectedGroups)) {
-        return;
-      }
-
-      const importRequests = selectedGroups.map((group) => ({
-        sourceGroupId: group.id,
-        targetNamespace: group.importTarget.targetNamespace.fullPath,
-        newName: group.importTarget.newName,
-        migrateMemberships: this.shouldMigrateMemberships,
-        ...extraArgs,
-      }));
+      const importRequests = this.groupsTableData
+        .filter((group) => this.selectedGroupsIds.includes(group.id))
+        .map((group) => ({
+          sourceGroupId: group.id,
+          targetNamespace: group.importTarget.targetNamespace.fullPath,
+          newName: group.importTarget.newName,
+          migrateMemberships: this.shouldMigrateMemberships,
+          ...extraArgs,
+        }));
 
       this.requestGroupsImport(importRequests);
     },
@@ -514,12 +509,6 @@ export default {
         return false;
       }
       return true;
-    },
-
-    hasSelectedAllTargetNamespaces(selectedGroups) {
-      return selectedGroups
-        .map((group) => this.validateImportTargetNamespace(group.importTarget))
-        .every(Boolean);
     },
 
     validateImportTarget: debounce(async function validate(importTarget) {
@@ -641,8 +630,8 @@ export default {
   },
 
   PAGE_SIZES,
-  permissionsHelpPath: helpPagePath('user/permissions', { anchor: 'group-permissions' }),
-  placeholderUserLimitsHelpPath: helpPagePath('user/import/mapping', {
+  permissionsHelpPath: helpPagePath('user/permissions', { anchor: 'group-members-permissions' }),
+  placeholderUserLimitsHelpPath: helpPagePath('user/project/import/_index', {
     anchor: 'placeholder-user-limits',
   }),
   visibilityRulesHelpPath: helpPagePath('user/group/import/_index', {
@@ -785,7 +774,7 @@ export default {
           />
         </div>
         <div
-          class="import-table-bar gl-sticky gl-z-3 gl-flex-col gl-bg-subtle gl-px-5 @md/panel:gl-flex @md/panel:gl-flex-row @md/panel:gl-items-center @md/panel:gl-justify-between"
+          class="import-table-bar gl-sticky gl-z-3 gl-flex-col gl-bg-subtle gl-px-5 md:gl-flex md:gl-flex-row md:gl-items-center md:gl-justify-between"
         >
           <div class="gl-flex gl-w-full gl-items-center gl-gap-4 gl-pb-4">
             <span data-testid="selection-count">
@@ -883,7 +872,7 @@ export default {
           <template #cell(progress)="{ item: group }">
             <div class="gl-mt-2 gl-pt-1">
               <import-status-cell
-                class="gl-items-end @lg/panel:gl-items-start"
+                class="gl-items-end lg:gl-items-start"
                 :status="group.visibleStatus"
                 :has-failures="hasFailures(group)"
               />
@@ -895,13 +884,13 @@ export default {
               :is-available-for-import="group.flags.isAvailableForImport"
               :is-invalid="group.flags.isInvalid"
               :is-project-creation-allowed="group.flags.isProjectCreationAllowed"
-              class="gl-mb-3"
               @import-group="importGroup({ group, extraArgs: $event, index })"
             />
             <import-history-link
               v-if="showHistoryLink(group)"
               :id="group.progress.id"
               :history-path="historyShowPath"
+              class="gl-mt-3"
             />
           </template>
         </gl-table>

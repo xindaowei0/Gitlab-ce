@@ -6,7 +6,7 @@ module Packages
       extend ::Gitlab::Utils::Override
 
       def execute
-        packages
+        packages.preload_composer
       end
 
       private
@@ -28,7 +28,7 @@ module Packages
 
       override :packages_class
       def packages_class
-        ::Packages::Composer::Package
+        ::Packages::Composer::Sti::Package
       end
     end
   end

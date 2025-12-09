@@ -8,7 +8,7 @@ title: ジョブアーティファクトの管理
 {{< details >}}
 
 - プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed
+- 製品: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -16,21 +16,21 @@ title: ジョブアーティファクトの管理
 
 アーティファクトとは、ジョブの完了後にジョブにアタッチされるファイルやディレクトリのリストです。この機能は、すべてのGitLabインストールにおいてデフォルトで有効になっています。
 
-## ジョブアーティファクトを無効にする {#disabling-job-artifacts}
+## ジョブアーティファクトを無効にする
 
-アーティファクトをサイト全体で無効にするには、次の手順に従います:
+アーティファクトをサイト全体で無効にするには、次の手順に従います。
 
 {{< tabs >}}
 
 {{< tab title="Linuxパッケージ（Omnibus）" >}}
 
-1. `/etc/gitlab/gitlab.rb`を編集します: 
+1. `/etc/gitlab/gitlab.rb`を編集します。
 
    ```ruby
    gitlab_rails['artifacts_enabled'] = false
    ```
 
-1. ファイルを保存して、GitLabを再設定します:
+1. ファイルを保存して、GitLabを再設定します。
 
    ```shell
    sudo gitlab-ctl reconfigure
@@ -40,13 +40,13 @@ title: ジョブアーティファクトの管理
 
 {{< tab title="Helmチャート（Kubernetes）" >}}
 
-1. Helmの値をエクスポートします: 
+1. Helm値をエクスポートします。
 
    ```shell
    helm get values gitlab > gitlab_values.yaml
    ```
 
-1. `gitlab_values.yaml`を編集します: 
+1. `gitlab_values.yaml`を編集します。
 
    ```yaml
    global:
@@ -55,7 +55,7 @@ title: ジョブアーティファクトの管理
          enabled: false
    ```
 
-1. ファイルを保存して、新しい値を適用します: 
+1. ファイルを保存して、新しい値を適用します。
 
    ```shell
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
@@ -65,7 +65,7 @@ title: ジョブアーティファクトの管理
 
 {{< tab title="Docker" >}}
 
-1. `docker-compose.yml`を編集します: 
+1. `docker-compose.yml`を編集します。
 
    ```yaml
    version: "3.6"
@@ -76,7 +76,7 @@ title: ジョブアーティファクトの管理
            gitlab_rails['artifacts_enabled'] = false
    ```
 
-1. ファイルを保存して、GitLabを再起動します: 
+1. ファイルを保存して、GitLabを再起動します。
 
    ```shell
    docker compose up -d
@@ -86,7 +86,7 @@ title: ジョブアーティファクトの管理
 
 {{< tab title="自己コンパイル（ソース）" >}}
 
-1. `/home/git/gitlab/config/gitlab.yml`を編集します: 
+1. `/home/git/gitlab/config/gitlab.yml`を編集します。
 
    ```yaml
    production: &base
@@ -94,7 +94,7 @@ title: ジョブアーティファクトの管理
        enabled: false
    ```
 
-1. ファイルを保存して、GitLabを再起動します: 
+1. ファイルを保存して、GitLabを再起動します。
 
    ```shell
    # For systems running systemd
@@ -108,19 +108,19 @@ title: ジョブアーティファクトの管理
 
 {{< /tabs >}}
 
-## ジョブアーティファクトを保存する {#storing-job-artifacts}
+## ジョブアーティファクトを保存する
 
-GitLab Runnerは、ジョブアーティファクトを含むアーカイブをGitLabにアップロードできます。これは、デフォルトではジョブが成功した場合に実行されます。しかし、[`artifacts:when`](../../ci/yaml/_index.md#artifactswhen)パラメータを使用することで、失敗時または常にアップロードするように設定することもできます。
+GitLab Runnerは、ジョブアーティファクトを含むアーカイブをGitLabにアップロードできます。デフォルトでは、これはジョブが成功した場合に実行されますが、[`artifacts:when`](../../ci/yaml/_index.md#artifactswhen)パラメーターを使用することで、失敗時または常にアップロードするように設定することもできます。
 
 ほとんどのアーティファクトは、コーディネーターに送信される前にGitLab Runnerによって圧縮されます。ただし、[レポートアーティファクト](../../ci/yaml/_index.md#artifactsreports)は例外で、アップロード後に圧縮されます。
 
-### ローカルストレージを使用する {#using-local-storage}
+### ローカルストレージを使用する
 
 Linuxパッケージまたは自己コンパイルでインストールしている場合は、アーティファクトをローカルに保存する場所を変更できます。
 
 {{< alert type="note" >}}
 
-Dockerインストールの場合、データがマウントされるパスを変更できます。Helmチャートの場合は、[オブジェクトストレージ](https://docs.gitlab.com/charts/advanced/external-object-storage/)を使用します。
+Dockerインストールの場合は、データがマウントされるパスを変更できます。Helmチャートの場合は、[オブジェクトストレージ](https://docs.gitlab.com/charts/advanced/external-object-storage/)を使用します。
 
 {{< /alert >}}
 
@@ -130,13 +130,13 @@ Dockerインストールの場合、データがマウントされるパスを�
 
 アーティファクトはデフォルトで`/var/opt/gitlab/gitlab-rails/shared/artifacts`に保存されます。
 
-1. ストレージパスを`/mnt/storage/artifacts`に変更するには、`/etc/gitlab/gitlab.rb`を編集し、次の行を追加します:
+1. ストレージパスを`/mnt/storage/artifacts`に変更するには、`/etc/gitlab/gitlab.rb`を編集し、次の行を追加します。
 
    ```ruby
    gitlab_rails['artifacts_path'] = "/mnt/storage/artifacts"
    ```
 
-1. ファイルを保存して、GitLabを再設定します:
+1. ファイルを保存して、GitLabを再設定します。
 
    ```shell
    sudo gitlab-ctl reconfigure
@@ -148,7 +148,7 @@ Dockerインストールの場合、データがマウントされるパスを�
 
 アーティファクトはデフォルトで`/home/git/gitlab/shared/artifacts`に保存されます。
 
-1. たとえば、ストレージパスを`/mnt/storage/artifacts`に変更するには、`/home/git/gitlab/config/gitlab.yml`を編集し、次の行を追加または修正します:
+1. たとえば、ストレージパスを`/mnt/storage/artifacts`に変更するには、`/home/git/gitlab/config/gitlab.yml`を編集し、次の行を追加または修正します。
 
    ```yaml
    production: &base
@@ -157,7 +157,7 @@ Dockerインストールの場合、データがマウントされるパスを�
        path: /mnt/storage/artifacts
    ```
 
-1. ファイルを保存して、GitLabを再起動します: 
+1. ファイルを保存して、GitLabを再起動します。
 
    ```shell
    # For systems running systemd
@@ -171,7 +171,7 @@ Dockerインストールの場合、データがマウントされるパスを�
 
 {{< /tabs >}}
 
-### オブジェクトストレージを使用する {#using-object-storage}
+### オブジェクトストレージを使用する
 
 GitLabがインストールされているローカルディスクにアーティファクトを保存したくない場合は、代わりにAWS S3などのオブジェクトストレージを使用できます。
 
@@ -185,12 +185,12 @@ GitLabがインストールされているローカルディスクにアーテ�
 
 [統合されたオブジェクトストレージ設定](../object_storage.md#configure-a-single-storage-connection-for-all-object-types-consolidated-form)を使用する必要があります。
 
-### オブジェクトストレージに移行する {#migrating-to-object-storage}
+### オブジェクトストレージに移行する
 
-ジョブアーティファクトをローカルストレージからオブジェクトストレージに移行できます。この処理はバックグラウンドワーカーで実行され、**no downtime**（ダウンタイムは不要）です。
+ジョブアーティファクトをローカルストレージからオブジェクトストレージに移行できます。この処理はバックグラウンドワーカーで実行され、**ダウンタイムは不要**です。
 
 1. [オブジェクトストレージを設定](#using-object-storage)します。
-1. アーティファクトを移行します:
+1. アーティファクトを移行します。
 
    {{< tabs >}}
 
@@ -220,8 +220,8 @@ GitLabがインストールされているローカルディスクにアーテ�
 
    {{< /tabs >}}
 
-1. オプション。PostgreSQLコンソールを使用して、進行状況を追跡し、すべてのジョブアーティファクトを正常に移行したことを確認します。
-   1. PostgreSQLコンソールを開きます:
+1. （オプション）PostgreSQLコンソールを使用して、進行状況を追跡し、すべてのジョブアーティファクトを正常に移行したことを確認します。
+   1. PostgreSQLコンソールを開きます。
 
       {{< tabs >}}
 
@@ -252,17 +252,17 @@ GitLabがインストールされているローカルディスクにアーテ�
 
       {{< /tabs >}}
 
-   1. 次のSQLクエリを使用して、すべてのアーティファクトをオブジェクトストレージに移行したことを確認します。`objectstg`の数が`total`と同じである必要があります:
+   1. 次のSQLクエリを使用して、すべてのアーティファクトをオブジェクトストレージに移行したことを確認します。`objectstg`の数が`total`と同じである必要があります。
 
       ```shell
-      gitlabhq_production=# SELECT count(*) AS total, sum(case when file_store = '1' then 1 else 0 end) AS filesystem, sum(case when file_store = '2' then 1 else 0 end) AS objectstg FROM p_ci_job_artifacts;
+      gitlabhq_production=# SELECT count(*) AS total, sum(case when file_store = '1' then 1 else 0 end) AS filesystem, sum(case when file_store = '2' then 1 else 0 end) AS objectstg FROM ci_job_artifacts;
 
       total | filesystem | objectstg
       ------+------------+-----------
          19 |          0 |        19
       ```
 
-1. ディスク上の`artifacts`ディレクトリにファイルがないことを確認します: 
+1. ディスク上の`artifacts`ディレクトリにファイルがないことを確認します。
 
    {{< tabs >}}
 
@@ -276,7 +276,7 @@ GitLabがインストールされているローカルディスクにアーテ�
 
    {{< tab title="Docker" >}}
 
-   `/var/opt/gitlab`を`/srv/gitlab`にマウントしている場合は、次のようになります: 
+   `/var/opt/gitlab`を`/srv/gitlab`にマウントしている場合は、次のようになります。
 
    ```shell
    sudo find /srv/gitlab/gitlab-rails/shared/artifacts -type f | grep -v tmp | wc -l
@@ -296,35 +296,35 @@ GitLabがインストールされているローカルディスクにアーテ�
 
 1. [Geo](../geo/_index.md)が有効になっている場合は、[すべてのジョブアーティファクトを再検証](../geo/replication/troubleshooting/synchronization_verification.md#reverify-one-component-on-all-sites)してください。
 
-場合によっては、[孤立したアーティファクトファイルのクリーンアップ用Rakeタスク](../raketasks/cleanup.md#remove-orphan-artifact-files)を実行して、孤立したアーティファクトのクリーンアップが必要となることがあります。
+場合によっては、[孤立したアーティファクトファイルのクリーンアップ用Rakeタスク](../raketasks/cleanup.md#remove-orphan-artifact-files)を実行して、孤立したアーティファクトをクリーンアップする必要があります。
 
-### オブジェクトストレージからローカルストレージに移行する {#migrating-from-object-storage-to-local-storage}
+### オブジェクトストレージからローカルストレージに移行する
 
-アーティファクトをローカルストレージに戻すには、次の手順に従います:
+アーティファクトをローカルストレージに戻すには、次の手順に従います。
 
 1. `gitlab-rake gitlab:artifacts:migrate_to_local`を実行します。
 1. `gitlab.rb`で、[必要に応じてアーティファクトのストレージを無効にします](../object_storage.md#disable-object-storage-for-specific-features)。
 1. [GitLabを再設定します](../restart_gitlab.md#reconfigure-a-linux-package-installation)。
 
-## アーティファクトの有効期限を設定する {#expiring-artifacts}
+## アーティファクトの有効期限を設定する
 
-[`artifacts:expire_in`](../../ci/yaml/_index.md#artifactsexpire_in)を使用してアーティファクトの有効期限を設定した場合、その期限を過ぎるとすぐに削除対象としてマークされます。設定していない場合は、[デフォルトのアーティファクトの有効期限設定](../settings/continuous_integration.md#set-default-artifacts-expiration)に従って期限切れとなります。
+[`artifacts:expire_in`](../../ci/yaml/_index.md#artifactsexpire_in)を使用してアーティファクトの有効期限を設定した場合、その期限を過ぎるとすぐに削除対象としてマークされます。設定していない場合は、[デフォルトのアーティファクトの有効期限設定](../settings/continuous_integration.md#default-artifacts-expiration)に従って期限切れとなります。
 
-Sidekiqが7分ごとに実行する`expire_build_artifacts_worker` cronジョブが、アーティファクトを削除します（[Cron](../../topics/cron/_index.md)構文`*/7 * * * *`）。
+Sidekiqが7分ごとに実行する`expire_build_artifacts_worker` cronジョブが、アーティファクトを削除します（[Cron](../../topics/cron/_index.md)の構文では`*/7 * * * *`）。
 
-期限切れのアーティファクトを削除するデフォルトのスケジュールを変更するには、次の手順に従います:
+期限切れのアーティファクトを削除するデフォルトのスケジュールを変更するには、次の手順に従います。
 
 {{< tabs >}}
 
 {{< tab title="Linuxパッケージ（Omnibus）" >}}
 
-1. `/etc/gitlab/gitlab.rb`を編集し、次の行を追加します（すでに存在しておりコメントアウトされている場合は、コメントを解除します）。スケジュールはCron構文で変更してください:
+1. `/etc/gitlab/gitlab.rb`を編集し、次の行を追加します（すでに存在しておりコメントアウトされている場合は、コメントを解除します）。スケジュールはCronの構文で変更してください。
 
    ```ruby
    gitlab_rails['expire_build_artifacts_worker_cron'] = "*/7 * * * *"
    ```
 
-1. ファイルを保存して、GitLabを再設定します:
+1. ファイルを保存して、GitLabを再設定します。
 
    ```shell
    sudo gitlab-ctl reconfigure
@@ -334,13 +334,13 @@ Sidekiqが7分ごとに実行する`expire_build_artifacts_worker` cronジョブ
 
 {{< tab title="Helmチャート（Kubernetes）" >}}
 
-1. Helmの値をエクスポートします: 
+1. Helm値をエクスポートします。
 
    ```shell
    helm get values gitlab > gitlab_values.yaml
    ```
 
-1. `gitlab_values.yaml`を編集します: 
+1. `gitlab_values.yaml`を編集します。
 
    ```yaml
    global:
@@ -350,7 +350,7 @@ Sidekiqが7分ごとに実行する`expire_build_artifacts_worker` cronジョブ
            cron: "*/7 * * * *"
    ```
 
-1. ファイルを保存して、新しい値を適用します: 
+1. ファイルを保存して、新しい値を適用します。
 
    ```shell
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
@@ -360,7 +360,7 @@ Sidekiqが7分ごとに実行する`expire_build_artifacts_worker` cronジョブ
 
 {{< tab title="Docker" >}}
 
-1. `docker-compose.yml`を編集します: 
+1. `docker-compose.yml`を編集します。
 
    ```yaml
    version: "3.6"
@@ -371,7 +371,7 @@ Sidekiqが7分ごとに実行する`expire_build_artifacts_worker` cronジョブ
            gitlab_rails['expire_build_artifacts_worker_cron'] = "*/7 * * * *"
    ```
 
-1. ファイルを保存して、GitLabを再起動します: 
+1. ファイルを保存して、GitLabを再起動します。
 
    ```shell
    docker compose up -d
@@ -381,7 +381,7 @@ Sidekiqが7分ごとに実行する`expire_build_artifacts_worker` cronジョブ
 
 {{< tab title="自己コンパイル（ソース）" >}}
 
-1. `/home/git/gitlab/config/gitlab.yml`を編集します: 
+1. `/home/git/gitlab/config/gitlab.yml`を編集します。
 
    ```yaml
    production: &base
@@ -390,7 +390,7 @@ Sidekiqが7分ごとに実行する`expire_build_artifacts_worker` cronジョブ
          cron: "*/7 * * * *"
    ```
 
-1. ファイルを保存して、GitLabを再起動します: 
+1. ファイルを保存して、GitLabを再起動します。
 
    ```shell
    # For systems running systemd
@@ -404,18 +404,18 @@ Sidekiqが7分ごとに実行する`expire_build_artifacts_worker` cronジョブ
 
 {{< /tabs >}}
 
-## アーティファクトの最大ファイルサイズを設定する {#set-the-maximum-file-size-of-the-artifacts}
+## アーティファクトの最大ファイルサイズを設定する
 
-アーティファクトが有効になっている場合は、[**管理者**エリアの設定](../settings/continuous_integration.md#set-maximum-artifacts-size)からアーティファクトの最大ファイルサイズを変更できます。
+アーティファクトが有効になっている場合は、[**管理者**エリアの設定](../settings/continuous_integration.md#maximum-artifacts-size)からアーティファクトの最大ファイルサイズを変更できます。
 
-## ストレージ統計 {#storage-statistics}
+## ストレージ統計
 
-グループおよびプロジェクトごとのジョブアーティファクトの合計ストレージ使用量は、次の手段で確認できます:
+グループおよびプロジェクトごとのジョブアーティファクトの合計ストレージ使用量は、次の手段で確認できます。
 
 - **管理者**エリア
-- [グループ](../../api/groups.md) APIおよび[プロジェクト](../../api/projects.md) API
+- [Groups](../../api/groups.md) APIおよび[Projects](../../api/projects.md) API
 
-## 実装の詳細 {#implementation-details}
+## 実装の詳細
 
 GitLabがアーティファクトのアーカイブを受信すると、[GitLab Workhorse](https://gitlab.com/gitlab-org/gitlab-workhorse)によってアーカイブメタデータファイルも生成されます。このメタデータファイルには、アーティファクトアーカイブ内のすべてのエントリに関する情報が含まれています。メタデータファイルはバイナリ形式で、さらにGzip圧縮が施されています。
 

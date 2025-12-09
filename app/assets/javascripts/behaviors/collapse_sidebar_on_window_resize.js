@@ -1,5 +1,5 @@
+import { GlBreakpointInstance as bp } from '@gitlab/ui/src/utils';
 import $ from 'jquery';
-import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 
 /**
  * This behavior collapses the right sidebar
@@ -8,11 +8,11 @@ import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
  * @sentrify
  */
 export default () => {
-  let bootstrapBreakpoint = PanelBreakpointInstance.getBreakpointSize();
+  let bootstrapBreakpoint = bp.getBreakpointSize();
 
-  PanelBreakpointInstance.addResizeListener(() => {
+  $(window).on('resize.app', () => {
     const oldBootstrapBreakpoint = bootstrapBreakpoint;
-    bootstrapBreakpoint = PanelBreakpointInstance.getBreakpointSize();
+    bootstrapBreakpoint = bp.getBreakpointSize();
 
     if (bootstrapBreakpoint !== oldBootstrapBreakpoint) {
       const breakpointSizes = ['md', 'sm', 'xs'];

@@ -11,7 +11,6 @@ module Ci
           self.primary_key = :id
 
           scope :older_than_30_days, -> { where(last_used_date: ...30.days.ago.to_date) }
-          scope :within_last_30_days, -> { where(last_used_date: 30.days.ago.to_date..) }
 
           belongs_to :component, class_name: 'Ci::Catalog::Resources::Component', inverse_of: :last_usages
           belongs_to :catalog_resource, class_name: 'Ci::Catalog::Resource', inverse_of: :component_last_usages
@@ -22,13 +21,12 @@ module Ci
           validates :last_used_date, uniqueness: { scope: [:component_id, :used_by_project_id] }, presence: true
 
           def self.get_usage_for(component, used_by_project)
-            find_or_initialize_by(
-              component_id: component.id,
+            Ci::Catalog::Resources::Components::LastUsage.find_or_initialize_by(
+              component: component,
+              catalog_resource: component.catalog_resource,
+              component_project: component.project,
               used_by_project_id: used_by_project.id
-            ) do |last_usage|
-              last_usage.catalog_resource_id = component.catalog_resource_id
-              last_usage.component_project_id = component.project_id
-            end
+            )
           end
 
           def self.by_project_ids(project_ids)

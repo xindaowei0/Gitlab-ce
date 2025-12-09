@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Code Suggestions helps you write code in GitLab more efficiently by using AI to suggest code as you type.
@@ -11,22 +11,16 @@ title: Code Suggestions
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- LLMs: **Code completion**: [Fireworks Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) (default), [Vertex AI-hosted Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) | **Code generation**: [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4) | **Amazon Q**: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
-- LLM for code completion: [Fireworks Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) (default), [Vertex AI-hosted Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) For code generation: [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible >}}
 
 {{< history >}}
 
 - [Introduced support for Google Vertex AI Codey APIs](https://gitlab.com/groups/gitlab-org/-/epics/10562) in GitLab 16.1.
 - [Removed support for GitLab native model](https://gitlab.com/groups/gitlab-org/-/epics/10752) in GitLab 16.2.
-- [Introduced support for code generation](https://gitlab.com/gitlab-org/gitlab/-/issues/415583) in GitLab 16.3.
+- [Introduced support for Code Generation](https://gitlab.com/gitlab-org/gitlab/-/issues/415583) in GitLab 16.3.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435271) in GitLab 16.7.
 - [Changed](https://gitlab.com/gitlab-org/fulfillment/meta/-/issues/2031) to require the GitLab Duo Pro add-on on February 15, 2024. Previously, this feature was included with Premium and Ultimate subscriptions.
 - [Changed](https://gitlab.com/gitlab-org/fulfillment/meta/-/issues/2031) to require the GitLab Duo Pro or GitLab Duo Enterprise add-on for all supported GitLab versions starting October 17, 2024.
@@ -36,8 +30,7 @@ title: Code Suggestions
 - Changed to include GitLab Duo Core in GitLab 18.0.
 - Enabled Fireworks hosted `Codestral` as the default model in GitLab 18.1.
 - To opt out of Fireworks for a group, the feature flag `code_completion_opt_out_fireworks` is available.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/545489) the default model for code generation to Claude Sonnet 4 in GitLab 18.2.
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) feature flag `code_suggestions_context` in GitLab 18.6.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/545489) the default model for Code Generation to Claude Sonnet 4 in GitLab 18.2.
 
 {{< /history >}}
 
@@ -50,10 +43,12 @@ Use GitLab Duo Code Suggestions to write code more efficiently by using generati
 
 ## Prerequisites
 
-To use Code Suggestions:
+To use Code Suggestions, you need:
 
-- If you have the GitLab Duo Core add-on, [turn on IDE features](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-core-on-or-off).
-- [Set up Code Suggestions](set_up.md).
+- A GitLab Duo Core, Pro, or Enterprise add-on.
+- A Premium or Ultimate subscription.
+- If you have GitLab Duo Pro or Enterprise, an assigned seat.
+- If you have GitLab Duo Core, [IDE features turned on](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-core-on-or-off).
 
 {{< alert type="note" >}}
 
@@ -63,6 +58,10 @@ GitLab Duo requires GitLab 17.2 or later. For GitLab Duo Core access, and for th
 {{< /alert >}}
 
 ## Use Code Suggestions
+
+Prerequisites:
+
+- You must have [set up Code Suggestions](set_up.md).
 
 To use Code Suggestions:
 
@@ -97,10 +96,10 @@ might be available. To view all available suggestions:
 1. Hover over the code completion suggestion.
 1. Scroll through the alternatives. Either:
    - Use keyboard shortcuts:
-     - On a Mac, press <kbd>Option</kbd>+<kbd>\[</kbd> to view the previous suggestion,
-       and press <kbd>Option</kbd>+<kbd>]</kbd> to view the next suggestion.
-     - On Linux and Windows, press <kbd>Alt</kbd>+<kbd>\[</kbd> to view the previous suggestion,
-       and press <kbd>Alt</kbd>+<kbd>]</kbd> to view the next suggestion.
+     - On a Mac, press <kbd>Option</kbd> + <kbd>\[</kbd> to view the previous suggestion,
+       and press <kbd>Option</kbd> + <kbd>]</kbd> to view the next suggestion.
+     - On Linux and Windows, press <kbd>Alt</kbd> + <kbd>\[</kbd> to view the previous suggestion,
+       and press <kbd>Alt</kbd> + <kbd>]</kbd> to view the next suggestion.
    - On the dialog that's displayed, select the right or left arrow to see next or previous options.
 1. Press <kbd>Tab</kbd> to apply the suggestion you prefer.
 
@@ -134,7 +133,9 @@ To get the best results from code generation:
 - Add additional information, like the framework or library you want to use.
 - Add a space or new line after each comment.
   This space tells the code generator that you have completed your instructions.
-- Review and adjust the [context available to Code Suggestions](../../../gitlab_duo/context.md#code-suggestions).
+- In GitLab 17.2 and later, when the `advanced_context_resolver` and `code_suggestions_context`
+  feature flags are enabled, open related files in other tabs to expand the
+  [context that Code Suggestions is aware of](../../../gitlab_duo/context.md#code-suggestions).
 
 For example, to create a Python web service with some specific requirements,
 you might write something like:
@@ -178,7 +179,7 @@ However, Code Suggestions might generate suggestions that are:
 
 - Irrelevant.
 - Incomplete.
-- Likely to result in failed pipelines.
+- Results in failed pipelines.
 - Potentially insecure.
 - Offensive or insensitive.
 
@@ -216,14 +217,13 @@ To learn about the code that builds the prompt, see these files:
 
 Prompt caching is enabled by default to improve Code Suggestions latency. When prompt caching is enabled, code completion prompt data is temporarily stored in memory by the model vendor. Prompt caching significantly improves latency by avoiding the re-processing of cached prompt and input data. The cached data is never logged to any persistent storage.
 
-### Turn off prompt caching
+### Disable prompt caching
 
-You can turn off prompt caching for top-level groups in the GitLab Duo settings.
-This also turns off prompt caching for [GitLab Duo Chat (Agentic)](../../../gitlab_duo_chat/agentic_chat.md#prompt-caching).
+You can disable prompt caching for top-level groups in the GitLab Duo settings.
 
 On GitLab.com:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Disable the **Prompt caching** toggle.
@@ -231,10 +231,10 @@ On GitLab.com:
 
 On GitLab Self-Managed:
 
-1. In the upper-right corner, select **Admin**.
-1. Select **GitLab Duo**.
-1. Select **Change Configuration**.
-1. Under **Prompt Cache**, clear the **Turn on prompt caching** checkbox.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings** > **General**.
+1. Expand **GitLab Duo features**.
+1. Disable the **Prompt caching** toggle.
 1. Select **Save changes**.
 
 ## Response time
@@ -249,7 +249,7 @@ This API connection securely transmits a context window from your IDE/editor to 
 
 ### Streaming
 
-Streaming of code generation responses is supported in JetBrains and Visual Studio, leading to
+Streaming of Code Generation responses is supported in JetBrains and Visual Studio, leading to
 perceived faster response times.
 Other supported IDEs will return the generated code in a single block.
 
@@ -279,7 +279,7 @@ Prerequisites:
 
 {{< tab title="In 17.4 and later" >}}
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Under **Connection method**, choose an option:
@@ -291,7 +291,7 @@ Prerequisites:
 
 {{< tab title="In 17.3 and earlier" >}}
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **AI-native features**.
 1. Choose an option:

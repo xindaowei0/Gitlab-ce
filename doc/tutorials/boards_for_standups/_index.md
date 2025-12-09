@@ -52,7 +52,7 @@ Groups let you manage member access and share settings across projects.
 
 To create a group:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../user/interface_redesign.md), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
 1. Select **Create group**.
 1. Complete the fields:
    - In **Group name**, enter `Paperclip Software Factory`.
@@ -84,8 +84,8 @@ workflows across teams.
 
 To create a workflow label:
 
-1. On the left sidebar, select **Search or go to** and find your **Paperclip Software Factory** group. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your **Paperclip Software Factory** group.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter the label name.
 1. Optional. Select a background color or enter a hex color value.
@@ -108,8 +108,8 @@ Create your board in the group so you can manage issues from any project in the 
 
 To create a group issue board:
 
-1. On the left sidebar, select **Search or go to** and find your **Paperclip Software Factory** group. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Issue boards**.
+1. On the left sidebar, select **Search or go to** and find your **Paperclip Software Factory** group.
+1. Select **Plan > Issue boards**.
 1. In the upper-left corner, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. Complete the fields:

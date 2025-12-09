@@ -1247,9 +1247,10 @@ describe('GfmAutoComplete', () => {
     });
   });
 
-  describe('[issue: and [work_item:', () => {
+  describe('Extensible reference filters', () => {
     const dataSources = {
-      issues: `${TEST_HOST}/autocomplete_sources/issues`,
+      issuesAlternative: `${TEST_HOST}/autocomplete_sources/issues`,
+      workItems: `${TEST_HOST}/autocomplete_sources/issues`,
     };
 
     let autocomplete;
@@ -1274,27 +1275,48 @@ describe('GfmAutoComplete', () => {
       };
     };
 
-    beforeEach(() => {
-      setup();
-    });
-
     afterEach(() => {
       autocomplete.destroy();
       resetHTMLFixture();
     });
 
-    it('[issue: shows issues', () => {
-      triggerDropdown($textarea, '[issue:');
-      const issues = getIssueDropdownItems();
-      expect(issues).toHaveLength(mockIssues.length);
-      expect(issues).toEqual(mockIssues.map(issueMatcher));
+    describe('when extensible_reference_filters feature flag enabled', () => {
+      beforeEach(() => {
+        gon.features = { extensibleReferenceFilters: true };
+        setup();
+      });
+
+      it('[issue: shows issues', () => {
+        triggerDropdown($textarea, '[issue:');
+        const issues = getIssueDropdownItems();
+        expect(issues).toHaveLength(mockIssues.length);
+        expect(issues).toEqual(mockIssues.map(issueMatcher));
+      });
+
+      it('[work_item: shows work items', () => {
+        triggerDropdown($textarea, '[work_item:');
+        const workItems = getWorkItemDropdownItems();
+        expect(workItems).toHaveLength(mockIssues.length);
+        expect(workItems).toEqual(mockIssues.map(issueMatcher));
+      });
     });
 
-    it('[work_item: shows work items', () => {
-      triggerDropdown($textarea, '[work_item:');
-      const workItems = getWorkItemDropdownItems();
-      expect(workItems).toHaveLength(mockIssues.length);
-      expect(workItems).toEqual(mockIssues.map(issueMatcher));
+    describe('when extensible_reference_filters feature flag disabled', () => {
+      beforeEach(() => {
+        gon.features = { extensibleReferenceFilters: false };
+        setup();
+      });
+
+      it('[issue: does not show issues', () => {
+        triggerDropdown($textarea, '[issue:');
+        const dropdownElement = document.getElementById(issueDropdownElementId);
+        expect(dropdownElement).toBe(null);
+      });
+
+      it('[work_item: does not show work items', () => {
+        const dropdownElement = document.getElementById(workItemDropdownElementId);
+        expect(dropdownElement).toBe(null);
+      });
     });
   });
 
@@ -1304,12 +1326,18 @@ describe('GfmAutoComplete', () => {
     const mockWorkItemId = 'gid://gitlab/WorkItem/1';
     const mockWorkItemFullPath = 'gitlab-test';
     const mockWorkItemIid = '1';
+    const originalGon = window.gon;
     const dataSources = {
       issues: `${TEST_HOST}/autocomplete_sources/issues`,
       members: `${TEST_HOST}/autocomplete_sources/members`,
     };
 
     beforeEach(() => {
+      window.gon = {
+        features: {
+          workItemViewForIssues: true,
+        },
+      };
       document.body.dataset.page = 'projects:issues:show';
       setHTMLFixture(`
         <section>
@@ -1328,6 +1356,7 @@ describe('GfmAutoComplete', () => {
     afterEach(() => {
       autocomplete.destroy();
       resetHTMLFixture();
+      window.gon = originalGon;
     });
 
     describe('unlink', () => {

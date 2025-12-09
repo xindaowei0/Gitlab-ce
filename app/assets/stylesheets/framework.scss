@@ -11,7 +11,7 @@
 // Project Studio
 @import 'framework/application-chrome';
 @import 'framework/ds_experiments';
-@import 'framework/dap_welcome_modal';
+@import 'framework/ds_experiments_tokens';
 
 @import 'framework/animations';
 @import 'framework/vue_transitions';
@@ -62,6 +62,5 @@
 @import 'framework/diffs';
 @import 'framework/duo_chat';
 @import 'framework/crud';
-@import 'framework/severity';
 
 @include make-container-grid-columns;

@@ -13,79 +13,74 @@ title: GitLab Dedicated network access and security
 
 {{< /details >}}
 
-## Custom domains
+## Bring your own domain (BYOD)
 
-You can configure a custom domain to access your GitLab Dedicated
-instance instead of the default `your-tenant.gitlab-dedicated.com`.
+You can use a [custom hostname](../../../subscriptions/gitlab_dedicated/_index.md#bring-your-own-domain) to access your GitLab Dedicated instance. You can also provide a custom hostname for the bundled container registry and Kubernetes Agent Server (KAS) services.
 
-When you add a custom domain:
+### Let's Encrypt certificates
 
-- The domain is included in the external URL used to access your instance.
-- Any connections to your instance using the default `tenant.gitlab-dedicated.com` domain are no longer available.
+GitLab Dedicated integrates with [Let's Encrypt](https://letsencrypt.org/), a free, automated, and open source certificate authority. When you use a custom hostname, Let's Encrypt automatically issues and renews SSL/TLS certificates for your domain.
 
-GitLab automatically manages SSL/TLS certificates for your custom domain using [Let's Encrypt](https://letsencrypt.org/).
-Let's Encrypt uses the [HTTP-01 challenge](https://letsencrypt.org/docs/challenge-types/#http-01-challenge)
-to verify domain ownership, which requires:
+This integration uses the [`http-01` challenge](https://letsencrypt.org/docs/challenge-types/#http-01-challenge) to obtain certificates through Let's Encrypt.
 
-- The CNAME record to be publicly resolvable through DNS.
-- The same public validation process for automatic certificate renewal every 90 days.
+### Set up DNS records
 
-For instances configured with private networking (such as AWS PrivateLink), public DNS resolution
-ensures certificate management works properly, even when all other access is restricted to private networks.
-
-### Configure DNS records
-
-To use a custom domain, first update your domain's DNS records.
+To use a custom hostname with GitLab Dedicated, you must update your domain's DNS records.
 
 Prerequisites:
 
 - Access to your domain host's DNS settings.
 
-To set up DNS records for a custom domain with GitLab Dedicated:
+To set up DNS records for a custom hostname with GitLab Dedicated:
 
 1. Sign in to your domain host's website.
+
 1. Go to the DNS settings.
-1. Add a `CNAME` record that points your custom domain to your GitLab Dedicated tenant. For example:
+
+1. Add a `CNAME` record that points your custom hostname to your GitLab Dedicated tenant. For example:
 
    ```plaintext
-   gitlab.my-company.com.  CNAME  my-tenant.gitlab-dedicated.com
+    gitlab.my-company.com.  CNAME  my-tenant.gitlab-dedicated.com
    ```
 
-1. Optional. If your domain has an existing `CAA` record, update it to include
-   [Let's Encrypt](https://letsencrypt.org/docs/caa/) as a valid certificate authority.
-   If your domain does not have any `CAA` records, you can skip this step. For example:
+1. Optional. If your domain has an existing `CAA` record, update it to include [Let's Encrypt](https://letsencrypt.org/docs/caa/) as a valid certificate authority. If your domain does not have any `CAA` records, you can skip this step. For example:
 
    ```plaintext
    example.com.  IN  CAA 0 issue "pki.goog"
    example.com.  IN  CAA 0 issue "letsencrypt.org"
    ```
 
-   In this example, the `CAA` record defines Google Trust Services (`pki.goog`) and
-   Let's Encrypt (`letsencrypt.org`) as certificate authorities that are allowed to issue certificates for your domain.
+   In this example, the `CAA` record defines Google Trust Services (`pki.goog`) and Let's Encrypt (`letsencrypt.org`) as certificate authorities that are allowed to issue certificates for your domain.
 
 1. Save your changes and wait for the DNS changes to propagate.
 
-Keep these DNS records in place as long as you use a custom domain with your GitLab Dedicated instance.
-
 {{< alert type="note" >}}
 
-Your custom domain must be publicly resolvable through DNS for SSL certificate management,
-even if you access your instance through private networks.
+DNS records must stay in place as long as you use the BYOD feature.
 
 {{< /alert >}}
 
-### Request a custom domain
+### DNS requirements for Let's Encrypt certificates
 
-After you configure DNS records, submit a
-[support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650)
-to enable your custom domain.
+When using custom hostnames with GitLab Dedicated, your domain must be publicly resolvable
+through DNS, even if you plan to access your instance through private networks only.
 
-In your support ticket, specify:
+This public DNS requirement exists because:
 
-- Your custom domain name.
-- Whether you need a custom domain for the bundled [container registry](../../packages/container_registry.md)
-  and [GitLab agent server for Kubernetes](../../clusters/kas.md).
-  For example, `registry.company.com` and `kas.company.com`.
+- Let's Encrypt uses the HTTP-01 challenge, which requires public internet access to verify
+  domain ownership.
+- The validation process must reach your custom hostname from the public internet through
+  the CNAME record that points to your GitLab Dedicated tenant.
+- Certificate renewal happens automatically every 90 days and uses the same public
+  validation process as the initial issuance.
+
+For instances configured with private networking (such as AWS PrivateLink), maintaining public
+DNS resolution ensures certificate renewal works properly, even when all other access is
+restricted to private networks.
+
+### Add your custom hostname
+
+To use a custom hostname with the [container registry](../../packages/container_registry.md) or the [GitLab agent server for Kubernetes](../../clusters/kas.md) on your existing GitLab Dedicated instance, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
 
 ## Custom certificate authority
 
@@ -103,7 +98,7 @@ For example, you might need to add a certificate authority to connect to:
 
 1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
 1. At the top of the page, select **Configuration**.
-1. Expand **Custom certificates**.
+1. Expand **Custom Certificate Authorities**.
 1. Select **+ Add Certificate**.
 1. Paste the certificate into the text box.
 1. Select **Save**.
@@ -119,46 +114,22 @@ If you are unable to use Switchboard to add a custom certificate, you can open a
 
 [AWS Private Link](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html) allows users and applications in your VPC on AWS to securely connect to the GitLab Dedicated endpoint without network traffic going over the public internet.
 
-You can create private links only in your primary and secondary AWS regions where your
-GitLab Dedicated instance is deployed.
+Consider the following:
 
-When you create a private link, you specify IAM principals that control access.
-Only the IAM principals you specify can create VPC endpoints to connect to your instance.
+- You can only create private links within the same AWS region. Make sure your VPC is in the same region where your GitLab Dedicated instance is deployed.
 
-The endpoint service is available in two availability zones that are either chosen
-during onboarding or randomly selected.
+To enable the Inbound Private Link:
 
-Prerequisites:
+1. Open a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650). In the body of your support ticket, include the IAM principals for the AWS users or roles in your AWS organization that are establishing the VPC endpoints in your AWS account. The IAM principals must be [IAM role principals](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html#principal-roles) or [IAM user principals](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html#principal-users). GitLab Dedicated uses these IAM Principals for access-control. These IAM principals are the only ones able to set up an endpoint to the service.
+1. After your IAM Principals have been allowlisted, GitLab [creates the Endpoint Service](https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html) and communicates the `Service Endpoint Name` on the support ticket. The service name is generated by AWS upon creation of the service endpoint.
+   - GitLab handles the domain verification for the Private DNS name, so that DNS resolution of the tenant instance domain name in your VPC resolves to the PrivateLink endpoint.
+   - The endpoint service is available in two Availability Zones. These Availability Zones are either the zones you chose during onboarding, or if you did not specify any, two randomly selected zones.
+1. In your own AWS account, create an [Endpoint Interface](https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html) in your VPC, with the following settings:
+   - Service Endpoint Name: use the name provided by GitLab on the support ticket.
+   - Private DNS names enabled: yes.
+   - Subnets: choose all matching subnets.
 
-- Your VPC must be in the same region as your GitLab Dedicated instance.
-- Use IAM principals with role names only. Do not include role paths.
-  - Valid: `arn:aws:iam::AWS_ACCOUNT_ID:role/RoleName`
-  - Invalid: `arn:aws:iam::AWS_ACCOUNT_ID:role/somepath/AnotherRoleName`
-
-To create an inbound private link:
-
-1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
-1. At the top of the page, select **Configuration**.
-1. Expand **Inbound private link**.
-1. Select **Add endpoint service**. This button is not available if all your available regions already have private links.
-1. Select a region.
-1. Add IAM principals for the AWS users or roles in your AWS organization that are establishing
-   the VPC endpoints. The IAM principals must be
-   [IAM role principals](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html#principal-roles)
-   or [IAM user principals](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html#principal-users).
-1. Select **Save**.
-1. GitLab creates the endpoint service and handles domain verification for private DNS.
-   The service endpoint name becomes available on the **Configuration** page.
-1. In your AWS account, create an
-   [endpoint interface](https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html) in your VPC.
-1. Configure the endpoint interface with these settings:
-
-   - **Service endpoint name**: Use the name from the **Configuration** page in Switchboard.
-   - **Private DNS names enabled**: Select **Yes**.
-   - **Subnets**: Select all matching subnets.
-
-1. Use the instance URL provided during onboarding to connect to your GitLab Dedicated
-   instance from your VPC.
+1. After you create the endpoint, use the instance URL provided to you during onboarding to securely connect to your GitLab Dedicated instance from your VPC, without the traffic going over the public internet.
 
 #### Enable KAS and registry for Inbound Private Link
 
@@ -200,19 +171,6 @@ To enable KAS and registry through your private network:
    All commands should resolve to private IP addresses within your VPC.
 
 This configuration is robust to IP address changes because it uses the VPC endpoint interface rather than specific IP addresses.
-
-##### Enable Pages for Inbound Private Link
-
-Access GitLab Pages through your private network by creating additional DNS
-configuration in your VPC, similar to the KAS and registry configuration.
-
-To enable Pages through your private network:
-
-1. In your AWS console, create a private hosted zone for `<your_instance_name>.gitlab-pages.site`
-   and associate it with the VPC that contains your private link connection.
-1. After you create the private hosted zone, add the following DNS records:
-   1. Create an apex `A` alias record for the VPC endpoint.
-   1. Create a wildcard `CNAME` for `*.<your_instance_name>.gitlab-pages.site` that points to `<your_instance_name>.gitlab-pages.site`.
 
 #### Troubleshooting
 
@@ -419,7 +377,7 @@ To add a private hosted zone:
      Only links with the `Available` or `Pending Acceptance` status are shown.
      - For other PHZ entries, provide a list of DNS aliases.
 1. Select **Save**.
-   Your PHZ entry and any aliases should appear in the list.
+Your PHZ entry and any aliases should appear in the list.
 1. Scroll to the top of the page, and select whether to apply the changes immediately or during the next maintenance window.
 
 ### Add a private hosted zone with a support request
@@ -428,65 +386,32 @@ If you are unable to use Switchboard to add a private hosted zone, you can open 
 
 ## IP allowlist
 
-Control which IP addresses can access your instance with an IP allowlist.
-When you enable the IP allowlist, IP addresses not on the allowlist are blocked
-and receive an `HTTP 403 Forbidden` response when they try to access your instance.
+GitLab Dedicated allows you to control which IP addresses can access your instance through an IP allowlist. Once the IP allowlist has been enabled, when an IP not on the allowlist tries to access your instance an `HTTP 403 Forbidden` response is returned.
 
-Use Switchboard to configure and manage your IP allowlist, or submit a support request if Switchboard is unavailable.
+IP addresses that have been added to your IP allowlist can be viewed on the Configuration page in Switchboard. You can add or remove IP addresses from your allowlist with Switchboard.
 
-### Add IP addresses to the allowlist with Switchboard
-
-To add IP addresses to the allowlist:
+### Add an IP to the allowlist with Switchboard
 
 1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
 1. At the top of the page, select **Configuration**.
-1. Expand **IP allowlist**, then select **IP allowlist** to go to the IP allowlist page.
-1. To enable the IP allowlist, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Enabled**.
-1. Do one of the following:
+1. Expand **Allowed Source List Config / IP allowlist**.
+1. Turn on the **Enable** toggle.
+1. To add an IP address:
 
-   - To add a single IP address:
-
-   1. Select **Add IP address**.
-   1. In the **IP address** text box, enter either:
+   1. Select **Add Item**.
+   1. In the **Address** text box, enter either:
       - A single IPv4 address (for example, `192.168.1.1`).
       - An IPv4 address range in CIDR notation (for example, `192.168.1.0/24`).
    1. In the **Description** text box, enter a description.
-   1. Select **Add**.
 
-   - To import multiple IP addresses:
+   To add another address or range, repeat this step. IPv6 addresses are not supported.
 
-   1. Select **Import**.
-   1. Upload a CSV file or paste a list of IP addresses.
-   1. Select **Continue**.
-   1. Fix any invalid or duplicate entries, then select **Continue**.
-   1. Review the changes, then select **Import**.
+1. Select **Save**.
+1. Scroll up to the top of the page and select whether to apply the changes immediately or during the next maintenance window. After the changes are applied, the IP addresses are added to the IP allowlist for your instance.
 
-1. At the top of the page, choose whether to apply the changes immediately or during the next maintenance window.
+### Add an IP to the allowlist with a Support Request
 
-### Delete IP addresses from the allowlist with Switchboard
-
-1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
-1. At the top of the page, select **Configuration**.
-1. Expand **IP allowlist**, then select **IP allowlist** to go to the IP allowlist page.
-1. Do one of the following:
-
-   - To delete a single IP address:
-
-   1. Next to the IP address you want to remove, select the trash icon ({{< icon name="remove" >}}).
-   1. Select **Delete IP address**.
-
-   - To delete multiple IP addresses:
-
-   1. Select the checkboxes for the IP addresses you want to delete.
-   1. To select all IP addresses on the current page, select the checkbox in the header row.
-   1. Above the IP addresses table, select **Delete**.
-   1. Select **Delete** to confirm.
-
-1. At the top of the page, choose whether to apply the changes immediately or during the next maintenance window.
-
-### Add an IP to the allowlist with a support request
-
-If you are unable to use Switchboard to update your IP allowlist, open a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650) and specify a comma-separated list of IP addresses that can access your instance.
+If you are unable to use Switchboard to update your IP allowlist, you can open a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650) and specify a comma separated list of IP addresses that can access your GitLab Dedicated instance.
 
 ### Enable OpenID Connect for your IP allowlist
 

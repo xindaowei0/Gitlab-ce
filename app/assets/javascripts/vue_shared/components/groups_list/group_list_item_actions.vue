@@ -1,16 +1,9 @@
 <script>
 import { GlLoadingIcon } from '@gitlab/ui';
-import uniqueId from 'lodash/uniqueId';
-import { s__, __, sprintf } from '~/locale';
-import { copyToClipboard } from '~/lib/utils/copy_to_clipboard';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
-import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
-import GroupDeleteModal from '~/groups/components/delete_modal.vue';
-import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
 import {
-  ACTION_COPY_ID,
   ACTION_ARCHIVE,
   ACTION_DELETE,
   ACTION_DELETE_IMMEDIATELY,
@@ -18,19 +11,14 @@ import {
   ACTION_LEAVE,
   ACTION_RESTORE,
   ACTION_UNARCHIVE,
-  ACTION_REQUEST_ACCESS,
-  ACTION_WITHDRAW_ACCESS_REQUEST,
 } from '~/vue_shared/components/list_actions/constants';
 import { archiveGroup, restoreGroup, unarchiveGroup } from '~/api/groups_api';
 import { InternalEvents } from '~/tracking';
 import { RESOURCE_TYPES } from '~/groups_projects/constants';
-import axios from '~/lib/utils/axios_utils';
 import {
   renderArchiveSuccessToast,
   renderRestoreSuccessToast,
   renderUnarchiveSuccessToast,
-  renderDeleteSuccessToast,
-  deleteParams,
 } from './utils';
 
 export default {
@@ -38,9 +26,6 @@ export default {
   components: {
     GlLoadingIcon,
     ListActions,
-    GroupListItemLeaveModal,
-    GroupListItemPreventDeleteModal,
-    GroupDeleteModal,
   },
   mixins: [InternalEvents.mixin()],
   props: {
@@ -52,11 +37,6 @@ export default {
   data() {
     return {
       actionsLoading: false,
-      isDeleteModalVisible: false,
-      isDeleteModalLoading: false,
-      isLeaveModalVisible: false,
-      leaveModalId: uniqueId('groups-list-item-leave-modal-id-'),
-      deleteModalId: uniqueId('groups-list-item-delete-modal-id-'),
     };
   },
   computed: {
@@ -64,11 +44,7 @@ export default {
       return this.group.availableActions ?? [];
     },
     actions() {
-      const baseActions = {
-        [ACTION_COPY_ID]: {
-          text: sprintf(s__('Groups|Copy group ID: %{id}'), { id: this.group.id }),
-          action: this.onCopyId,
-        },
+      return {
         [ACTION_EDIT]: {
           href: this.group.editPath,
         },
@@ -106,58 +82,15 @@ export default {
           action: this.onActionDelete,
         },
         [ACTION_LEAVE]: {
-          text: __('Leave group'),
           action: this.onActionLeave,
         },
       };
-
-      if (this.group.requestAccessPath) {
-        baseActions[ACTION_REQUEST_ACCESS] = {
-          href: this.group.requestAccessPath,
-          extraAttrs: {
-            'data-method': 'post',
-            'data-testid': 'request-access-link',
-            rel: 'nofollow',
-          },
-        };
-      }
-
-      if (this.group.withdrawAccessRequestPath) {
-        baseActions[ACTION_WITHDRAW_ACCESS_REQUEST] = {
-          href: this.group.withdrawAccessRequestPath,
-          extraAttrs: {
-            'data-method': 'delete',
-            'data-testid': 'withdraw-access-link',
-            'data-confirm': sprintf(
-              s__(
-                'Groups|Are you sure you want to withdraw your access request for the %{fullName} group?',
-              ),
-              { fullName: this.group.fullName },
-            ),
-            rel: 'nofollow',
-          },
-        };
-      }
-
-      return baseActions;
-    },
-    hasActionDelete() {
-      return (
-        this.group.availableActions?.includes(ACTION_DELETE) ||
-        this.group.availableActions?.includes(ACTION_DELETE_IMMEDIATELY)
-      );
-    },
-    hasActionLeave() {
-      return this.group.availableActions?.includes(ACTION_LEAVE);
     },
   },
   methods: {
-    refetch() {
-      this.$emit('refetch');
-    },
     async archive() {
       await archiveGroup(this.group.id);
-      this.refetch();
+      this.$emit('refetch');
       renderArchiveSuccessToast(this.group);
 
       this.trackEvent('archive_namespace_in_quick_action', {
@@ -167,7 +100,7 @@ export default {
     },
     async unarchive() {
       await unarchiveGroup(this.group.id);
-      this.refetch();
+      this.$emit('refetch');
       renderUnarchiveSuccessToast(this.group);
 
       this.trackEvent('archive_namespace_in_quick_action', {
@@ -177,7 +110,7 @@ export default {
     },
     async restore() {
       await restoreGroup(this.group.id);
-      this.refetch();
+      this.$emit('refetch');
       renderRestoreSuccessToast(this.group);
     },
     async onActionWithLoading({ action, errorMessage }) {
@@ -191,87 +124,22 @@ export default {
         this.actionsLoading = false;
       }
     },
-    async onCopyId() {
-      this.trackEvent('click_copy_id_in_group_quick_actions');
-
-      try {
-        await copyToClipboard(this.group.id);
-        this.$toast.show(s__('Groups|Group ID copied to clipboard.'));
-      } catch (error) {
-        Sentry.captureException(error);
-      }
-    },
     onActionDelete() {
-      this.isDeleteModalVisible = true;
-    },
-    onDeleteModalChange(isVisible) {
-      this.isDeleteModalVisible = isVisible;
-    },
-    async onDeleteModalPrimary() {
-      this.isDeleteModalLoading = true;
-
-      try {
-        await axios.delete(this.group.relativeWebUrl, {
-          params: deleteParams(this.group),
-        });
-        this.refetch();
-        renderDeleteSuccessToast(this.group);
-      } catch (error) {
-        createAlert({
-          message: __(
-            'An error occurred deleting the group. Please refresh the page to try again.',
-          ),
-          error,
-          captureError: true,
-        });
-      } finally {
-        this.isDeleteModalLoading = false;
-      }
+      this.$emit('delete');
     },
     onActionLeave() {
-      this.isLeaveModalVisible = true;
+      this.$emit('leave');
     },
   },
 };
 </script>
 
 <template>
-  <div>
-    <gl-loading-icon v-if="actionsLoading" size="sm" class="gl-p-3" />
-    <list-actions
-      v-else
-      data-testid="groups-list-item-actions"
-      :actions="actions"
-      :available-actions="availableActions"
-    />
-    <template v-if="hasActionDelete">
-      <group-list-item-prevent-delete-modal
-        v-if="group.isLinkedToSubscription"
-        :visible="isDeleteModalVisible"
-        :modal-id="deleteModalId"
-        @change="onDeleteModalChange"
-      />
-      <group-delete-modal
-        v-else
-        v-model="isDeleteModalVisible"
-        :confirm-phrase="group.fullPath"
-        :full-name="group.fullName"
-        :confirm-loading="isDeleteModalLoading"
-        :subgroups-count="group.descendantGroupsCount"
-        :projects-count="group.projectsCount"
-        :marked-for-deletion="group.markedForDeletion"
-        :permanent-deletion-date="group.permanentDeletionDate"
-        @primary="onDeleteModalPrimary"
-      />
-    </template>
-
-    <template v-if="hasActionLeave">
-      <group-list-item-leave-modal
-        v-model="isLeaveModalVisible"
-        :modal-id="leaveModalId"
-        :group="group"
-        @success="refetch"
-      />
-    </template>
-  </div>
+  <gl-loading-icon v-if="actionsLoading" size="sm" class="gl-p-3" />
+  <list-actions
+    v-else
+    data-testid="groups-projects-more-actions-dropdown"
+    :actions="actions"
+    :available-actions="availableActions"
+  />
 </template>

@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Get started connecting a Kubernetes cluster to GitLab
 ---
@@ -45,9 +45,9 @@ flux -v
 To authenticate with the Flux CLI, create a personal access token with
 the `api` scope:
 
-1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../interface_redesign.md), this button is in the upper-right corner.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. Select **Personal access tokens**.
+1. On the left sidebar, select **Access tokens**.
 1. Enter a name and optional expiry date for the token.
 1. Select the `api` scope.
 1. Select **Create personal access token**.
@@ -75,13 +75,13 @@ To bootstrap a Flux installation:
 
 The arguments of `bootstrap` are:
 
-| Argument     | Description |
+| Argument | Description |
 |--------------|-------------|
-| `hostname`   | Hostname of your GitLab instance. |
-| `owner`      | GitLab group containing the Flux repository. |
-| `repository` | GitLab project containing the Flux repository. |
-| `branch`     | Git branch the changes are committed to. |
-| `path`       | File path to a folder where the Flux configuration is stored. |
+|`hostname` | Hostname of your GitLab instance. |
+|`owner` | GitLab group containing the Flux repository. |
+|`repository` | GitLab project containing the Flux repository. |
+|`branch` | Git branch the changes are committed to. |
+|`path` | File path to a folder where the Flux configuration is stored. |
 
 The bootstrap script does the following:
 
@@ -135,8 +135,8 @@ The `glab cluster agent bootstrap` created an environment within GitLab and [con
 
 To view your dashboard:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Operate** > **Environments**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Operate > Environments**.
 1. Select your environment. For example, `flux-system/gitlab-agent`.
 1. Select the **Kubernetes overview** tab.
 
@@ -148,7 +148,7 @@ To view your dashboard:
 
 {{< /details >}}
 
-So far, you have deployed an agent using the `.gitlab/agents/testing/config.yaml` file.
+So far, we've deployed an agent using the `.gitlab/agents/testing/config.yaml` file.
 This configuration enables user access using the service account configured for the agent deployment. User access is used by the dashboard for Kubernetes, and for local access.
 
 To keep your deployments secure, you should change this setup to impersonate a GitLab user.

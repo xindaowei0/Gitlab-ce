@@ -6,8 +6,6 @@ import AccessorUtilities from '~/lib/utils/accessor';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { getDraft, updateDraft } from '~/lib/utils/autosave';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
-import Tracking from '~/tracking';
-
 import {
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
   NAME_TO_ENUM_MAP,
@@ -183,6 +181,12 @@ export const autocompleteDataSources = (autocompleteSourcesPaths = {}) => {
   // TODO - remove in %18.5. Adding this temporarily for multi-version compatibility
   if (autocompleteSourcesPaths.merge_requests) {
     sources.mergeRequests = autocompleteSourcesPaths.merge_requests;
+  }
+
+  if (gon.features?.extensibleReferenceFilters) {
+    sources.epicsAlternative = autocompleteSourcesPaths.epics;
+    sources.issuesAlternative = autocompleteSourcesPaths.issues;
+    sources.workItems = autocompleteSourcesPaths.issues;
   }
 
   return sources;
@@ -416,7 +420,8 @@ export const canRouterNav = ({ fullPath, webUrl, isGroup, issueAsWorkItem }) => 
   const escapedFullPath = escapeRegExp(fullPath);
   // eslint-disable-next-line no-useless-escape
   const groupRegex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
-  const projectRegex = new RegExp(`${escapedFullPath}/-/(work_items|issues)(/\\d+)?/?$`);
+  // eslint-disable-next-line no-useless-escape
+  const projectRegex = new RegExp(`${escapedFullPath}\/-\/(work_items|issues)\/\\d+`);
   const canGroupNavigate = groupRegex.test(webUrl) && isGroup;
   const canProjectNavigate = projectRegex.test(webUrl) && issueAsWorkItem;
   return canGroupNavigate || canProjectNavigate;
@@ -485,27 +490,3 @@ export const preserveDetailsState = (element, descriptionHtml) => {
 };
 
 export const activeWorkItemIds = ref([]);
-
-export const getWorkItemTypeAllowedStatusMap = (workItemTypeNodes) => {
-  const workItemTypeAllowedStatusMap = {};
-
-  workItemTypeNodes.forEach((workItemType) => {
-    const statuses = workItemType.widgetDefinitions?.find(isStatusWidget)?.allowedStatuses;
-    if (statuses) {
-      workItemTypeAllowedStatusMap[workItemType.name.toUpperCase()] = statuses;
-    }
-  });
-
-  return workItemTypeAllowedStatusMap;
-};
-
-/**
- * Unified method for sending tracking events for work item CRUD component collapse/expand toggles
- * @param {string} action
- */
-export function trackCrudCollapse(action) {
-  // eslint-disable-next-line @gitlab/require-i18n-strings
-  const category = 'Work item widget collapse';
-
-  Tracking.event(category, action);
-}

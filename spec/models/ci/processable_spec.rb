@@ -6,6 +6,10 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
   let_it_be(:project) { create(:project) }
   let_it_be_with_refind(:pipeline) { create(:ci_pipeline, project: project) }
 
+  before do
+    stub_feature_flags(ci_validate_config_options: false)
+  end
+
   describe 'associations' do
     it { is_expected.to have_one(:trigger).through(:pipeline) }
     it { is_expected.to have_one(:job_environment).class_name('Environments::Job').inverse_of(:job) }
@@ -124,21 +128,8 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
     end
   end
 
-  describe '.fabricate' do
-    let(:build_attributes) { { options: { script: ['echo'] }, project_id: 1, partition_id: 99 } }
-
-    subject(:fabricate) { described_class.fabricate(build_attributes) }
-
-    it 'initializes with temp_job_definition' do
-      expect(fabricate.metadata&.config_options).to be_nil
-      expect(fabricate).to have_attributes(
-        temp_job_definition: instance_of(Ci::JobDefinition),
-        job_definition: nil
-      )
-      expect(fabricate.temp_job_definition.config).to eq({ options: build_attributes[:options] })
-      expect(fabricate.temp_job_definition.project_id).to eq(build_attributes[:project_id])
-      expect(fabricate.temp_job_definition.partition_id).to eq(build_attributes[:partition_id])
-    end
+  it_behaves_like 'a degenerable job' do
+    subject(:job) { create(:ci_bridge, pipeline: pipeline) }
   end
 
   describe '#archived?' do
@@ -561,32 +552,6 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
     it 'changes enqueue_immediately to true' do
       expect { processable.set_enqueue_immediately! }
         .to change { processable.enqueue_immediately? }.to(true)
-    end
-  end
-
-  describe '#source' do
-    shared_examples_for 'build_source processable' do
-      it 'defaults to the pipeline source name' do
-        expect(processable.source).to eq(processable.pipeline.source)
-      end
-
-      it 'returns the associated source name when present' do
-        create(:ci_build_source, build: processable, source: 'scan_execution_policy')
-
-        expect(processable.source).to eq('scan_execution_policy')
-      end
-    end
-
-    context 'when the processable is a bridge' do
-      let(:processable) { create(:ci_bridge, pipeline: pipeline) }
-
-      it_behaves_like 'build_source processable'
-    end
-
-    context 'when the processable is a build' do
-      let(:processable) { create(:ci_build, pipeline: pipeline) }
-
-      it_behaves_like 'build_source processable'
     end
   end
 end

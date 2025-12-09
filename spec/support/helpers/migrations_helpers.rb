@@ -109,7 +109,11 @@ ERROR
   end
 
   def migrations_paths
-    active_record_base.connection_pool.migrations_paths
+    if ::Gitlab.next_rails?
+      active_record_base.connection_pool.migrations_paths
+    else
+      active_record_base.connection.migrations_paths
+    end
   end
 
   def migration_context
@@ -209,26 +213,22 @@ ERROR
   end
 
   def schema_migrate_down!
-    with_db_config do
-      disable_migrations_output do
-        migration_context.down(migration_schema_version)
-      end
+    disable_migrations_output do
+      migration_context.down(migration_schema_version)
     end
 
     reset_column_in_all_models
   end
 
-  def schema_migrate_up!(skip_refresh_attribute_methods: false)
+  def schema_migrate_up!
     reset_column_in_all_models
 
-    with_db_config do
-      disable_migrations_output do
-        migration_context.up
-      end
+    disable_migrations_output do
+      migration_context.up
     end
 
     reset_column_in_all_models
-    refresh_attribute_methods unless skip_refresh_attribute_methods
+    refresh_attribute_methods
   end
 
   def disable_migrations_output
@@ -240,23 +240,16 @@ ERROR
   end
 
   def migrate!
-    with_db_config do
-      open_transactions = Gitlab::Database::Migration::V1_0::MigrationRecord.connection.open_transactions
-      allow_next_instance_of(described_class) do |migration|
-        allow(migration).to receive(:transaction_open?) do
-          Gitlab::Database::Migration::V1_0::MigrationRecord.connection.open_transactions > open_transactions
-        end
-      end
-
-      migration_context.up do |migration|
-        migration.name == described_class.name
+    open_transactions = Gitlab::Database::Migration::V1_0::MigrationRecord.connection.open_transactions
+    allow_next_instance_of(described_class) do |migration|
+      allow(migration).to receive(:transaction_open?) do
+        Gitlab::Database::Migration::V1_0::MigrationRecord.connection.open_transactions > open_transactions
       end
     end
-  end
 
-  # Overridden in EE to use custom connections
-  def with_db_config(&block)
-    yield
+    migration_context.up do |migration|
+      migration.name == described_class.name
+    end
   end
 
   class ReversibleMigrationTest

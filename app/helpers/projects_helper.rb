@@ -462,7 +462,7 @@ module ProjectsHelper
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
       pagesAccessControlForced: project.pages_access_control_forced_by_ancestor?,
       pagesHelpPath: help_page_path('user/project/pages/pages_access_control.md'),
-      issuesHelpPath: issues_help_page_path(project),
+      issuesHelpPath: help_page_path('user/project/issues/_index.md'),
       membersPagePath: project_project_members_path(project),
       environmentsHelpPath: help_page_path('ci/environments/_index.md'),
       featureFlagsHelpPath: help_page_path('operations/feature_flags.md'),
@@ -710,8 +710,7 @@ module ProjectsHelper
   def dashboard_projects_app_data
     {
       initial_sort: project_list_sort_by,
-      programming_languages: programming_languages,
-      base_path: root_path
+      programming_languages: programming_languages
     }.to_json
   end
 
@@ -758,18 +757,12 @@ module ProjectsHelper
   end
 
   def show_archived_badge?(project)
-    project.self_or_ancestors_archived?
+    return true if project.archived?
+
+    Feature.enabled?(:archive_group, project.root_ancestor) && project.ancestors_archived?
   end
 
   private
-
-  def issues_help_page_path(project)
-    if project.work_items_consolidated_list_enabled?(current_user)
-      help_page_path('user/work_items/_index.md')
-    else
-      help_page_path('user/project/issues/_index.md')
-    end
-  end
 
   def can_admin_project_clusters?(project)
     project.clusters.any? && can?(current_user, :admin_cluster, project)
@@ -1041,16 +1034,6 @@ module ProjectsHelper
       ),
       duo_remote_flows_cascading_settings: project_cascading_namespace_settings_tooltip_data(
         :duo_remote_flows_enabled,
-        project,
-        method(:edit_group_path)
-      ),
-      duo_foundational_flows_cascading_settings: project_cascading_namespace_settings_tooltip_data(
-        :duo_foundational_flows_enabled,
-        project,
-        method(:edit_group_path)
-      ),
-      duo_sast_fp_detection_cascading_settings: project_cascading_namespace_settings_tooltip_data(
-        :duo_sast_fp_detection_enabled,
         project,
         method(:edit_group_path)
       )

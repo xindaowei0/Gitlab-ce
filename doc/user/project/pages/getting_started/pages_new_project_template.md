@@ -18,15 +18,15 @@ You can create a new project from a template and run the CI/CD pipeline to gener
 Use a template when you want to test GitLab Pages or start a new project that's already
 configured to generate a Pages site.
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../../interface_redesign.md), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create from Template**.
 1. Next to one of the templates starting with **Pages**, select **Use template**.
 1. Complete the form and select **Create project**.
-1. On the left sidebar, select **Build** > **Pipelines**
+1. On the left sidebar, select **Build > Pipelines**
    and select **New pipeline** to trigger GitLab CI/CD to build and deploy your
    site.
 
-When the pipeline is finished, go to **Deploy** > **Pages** to find the link to
+When the pipeline is finished, go to **Deploy > Pages** to find the link to
 your Pages website.
 
 For every change pushed to your repository, GitLab CI/CD runs a new pipeline

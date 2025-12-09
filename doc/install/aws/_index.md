@@ -2,7 +2,7 @@
 stage: GitLab Delivery
 group: Operate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Install GitLab on AWS using community AMIs provided by GitLab.
+description: Read through the GitLab installation methods.
 title: Installing a GitLab POC on Amazon Web Services (AWS)
 ---
 
@@ -143,13 +143,6 @@ As we are using [Amazon S3 object storage](#amazon-s3-object-storage), our EC2 i
 
 We use this role when we [create a launch template](#create-a-launch-template) later on.
 
-{{< alert type="note" >}}
-
-GitLab supports AWS Instance Metadata Service Version 2 (IMDSv2). GitLab automatically uses IMDSv2 when available and falls back to IMDSv1 if needed. You can safely require
-IMDSv2 on your EC2 instances for enhanced security.
-
-{{< /alert >}}
-
 ## Configuring the network
 
 We start by creating a VPC for our GitLab cloud infrastructure, then
@@ -246,7 +239,7 @@ it receive traffic from any destination.
 
 1. Select **Route Tables** from the left menu and select the `gitlab-public`
    route to show the options at the bottom.
-1. Select the **Routes** tab, select **Edit routes** > **Add route** and set `0.0.0.0/0`
+1. Select the **Routes** tab, select **Edit routes > Add route** and set `0.0.0.0/0`
    as the destination. In the target column, select the **Internet Gateway** and select the `gitlab-gateway` we created previously.
    Select **Save changes** when done.
 
@@ -479,7 +472,7 @@ If you do not want to maintain bastion hosts, you can set up [AWS Systems Manage
 
 1. Go to the EC2 Dashboard and select **Launch instance**.
 1. In the **Name and tags** section, set the **Name** to `Bastion Host A`.
-1. Select the latest **Ubuntu Server LTS (HVM)** AMI. Check the GitLab documentation for the [latest supported OS version](../../install/package/_index.md).
+1. Select the latest **Ubuntu Server LTS (HVM)** AMI. Check the GitLab documentation for the [latest supported OS version](../../administration/package_information/supported_os.md).
 1. Choose an instance type. We use a `t2.micro` as we only use the bastion host to SSH into our other instances.
 1. In the **Key pair** section, select **Create new key pair**.
    1. Give the key pair a name (we use `bastion-host-a`) and save the `bastion-host-a.pem` file for later use.
@@ -538,7 +531,7 @@ We need a preconfigured, custom GitLab AMI to use in our launch configuration la
 
 From the EC2 dashboard:
 
-1. Use the following section titled [Find official GitLab-created AMI IDs on AWS](#find-official-gitlab-created-ami-ids-on-aws) to find the correct AMI and select **Launch**.
+1. Use the following section titled "[Find official GitLab-created AMI IDs on AWS](#find-official-gitlab-created-ami-ids-on-aws)" to find the correct AMI and select **Launch**.
 1. In the **Name and tags** section, set the **Name** to `GitLab`.
 1. In the **Instance type** dropdown list, select an instance type based on your workload. Consult the [hardware requirements](../requirements.md) to choose one that fits your needs (at least `c5.2xlarge`, which is sufficient to accommodate 100 users).
 1. In the **Key pair** section, select **Create new key pair**.
@@ -575,7 +568,7 @@ Because we're adding our SSL certificate at the load balancer, we do not need th
 
 From your GitLab instance, connect to the RDS instance to verify access and to install the required `pg_trgm` and `btree_gist` extensions.
 
-To find the host or endpoint, go to **Amazon RDS** > **Databases** and select the database you created earlier. Look for the endpoint under the **Connectivity & security** tab.
+To find the host or endpoint, go to **Amazon RDS > Databases** and select the database you created earlier. Look for the endpoint under the **Connectivity & security** tab.
 
 Do not to include the colon and port number:
 
@@ -659,7 +652,7 @@ Let's create an EC2 instance where we install Gitaly:
 
 1. From the EC2 dashboard, select **Launch instance**.
 1. In the **Name and tags** section, set the **Name** to `Gitaly`.
-1. Choose an AMI. In this example, we select the latest **Ubuntu Server LTS (HVM), SSD Volume Type**. Check the GitLab documentation for the [latest supported OS version](../../install/package/_index.md).
+1. Choose an AMI. In this example, we select the latest **Ubuntu Server LTS (HVM), SSD Volume Type**. Check the GitLab documentation for the [latest supported OS version](../../administration/package_information/supported_os.md).
 1. Choose an instance type. We pick a `m5.xlarge`.
 1. In the **Key pair** section, select **Create new key pair**.
    1. Give the key pair a name (we use `gitaly`) and save the `gitaly.pem` file for later use.
@@ -761,8 +754,6 @@ Because we're not using NFS for shared storage, we use [Amazon S3](https://aws.a
 {{< alert type="note" >}}
 
 Because we are using the [AWS IAM profile](#create-an-iam-role) we created earlier, be sure to omit the AWS access key and secret access key/value pairs when configuring object storage. Instead, use `'use_iam_profile' => true` in your configuration as shown in the object storage documentation linked previously.
-
-When using IAM roles for S3 access, GitLab supports both IMDSv1 and IMDSv2 and automatically uses IMDSv2 when available.
 
 {{< /alert >}}
 
@@ -999,7 +990,7 @@ If your instances are failing the load balancer's health checks, verify that the
 
 You may have to set a password on the `root` user to prevent automatic redirects on the sign-in endpoint before health checks pass.
 
-### Message: `The change you requested was rejected (422)`
+### "The change you requested was rejected (422)"
 
 If you see this page when trying to set a password via the web interface, make sure `external_url` in `gitlab.rb` matches the domain you are making a request from, and run `sudo gitlab-ctl reconfigure` after making any changes to it.
 

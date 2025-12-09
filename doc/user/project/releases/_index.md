@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Releases
 description: Releases, versioning, assets, tags, milestones, and evidence.
@@ -43,7 +43,7 @@ When you create a release, or after, you can:
 
 To view a list of releases:
 
-- On the left sidebar, select **Deploy** > **Releases**, or
+- On the left sidebar, select **Deploy > Releases**, or
 
 - On the project's overview page, if at least one release exists, select the number of releases.
 
@@ -51,7 +51,7 @@ To view a list of releases:
 
   - On public projects, this number is visible to all users.
   - On private projects, this number is visible to users with at least the Reporter
-    [role](../../permissions.md#project-permissions).
+    [role](../../permissions.md#project-members-permissions).
 
 ### Sort releases
 
@@ -94,8 +94,8 @@ By default, GitLab fetches the release using `released_at` time. The use of the 
 GitLab provides an RSS feed of a project's releases, in Atom format. To view the feed:
 
 1. For projects you are a member of:
-   1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-   1. Select **Deploy** > **Releases**.
+   1. On the left sidebar, select **Search or go to** and find your project.
+   1. Select **Deploy > Releases**.
 1. For all projects:
    1. Go to the **Project overview** page.
    1. On the right sidebar, select **Releases** ({{< icon name="rocket-launch" >}}).
@@ -118,8 +118,8 @@ Prerequisites:
 
 To create a release in the Releases page:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Deploy** > **Releases** and select **New release**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Releases** and select **New release**.
 1. From the [**Tag name**](release_fields.md#tag-name) dropdown list, either:
    - Select an existing Git tag. Selecting an existing tag that is already associated with a release
      results in a validation error.
@@ -261,7 +261,7 @@ Prerequisites:
 
 In the UI:
 
-1. On the left sidebar, select **Deploy** > **Releases**.
+1. On the left sidebar, select **Deploy > Releases**.
 1. In the upper-right corner of the release you want to modify, select **Edit this release** (the pencil icon).
 1. On the **Edit Release** page, change the release's details.
 1. Select **Save changes**.
@@ -287,8 +287,8 @@ To delete a release, use either the
 
 In the UI:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Deploy** > **Releases**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Releases**.
 1. In the upper-right corner of the release you want to delete, select **Edit this release**
    ({{< icon name="pencil" >}}).
 1. On the **Edit Release** page, select **Delete**.
@@ -305,17 +305,17 @@ the [Releases API](../../../api/releases/_index.md#create-a-release).
 
 In the user interface, to associate milestones to a release:
 
-1. On the left sidebar, select **Deploy** > **Releases**.
+1. On the left sidebar, select **Deploy > Releases**.
 1. In the upper-right corner of the release you want to modify, select **Edit this release** (the pencil icon).
 1. From the **Milestones** list, select each milestone you want to associate. You can select multiple milestones.
 1. Select **Save changes**.
 
-On the **Deploy** > **Releases** page, the **Milestone** is listed in the top
+On the **Deploy > Releases** page, the **Milestone** is listed in the top
 section, along with statistics about the issues in the milestones.
 
 ![A Release with one associated milestone](img/release_with_milestone_v12_9.png)
 
-Releases are also visible on the **Plan** > **Milestones** page, and when you select a milestone
+Releases are also visible on the **Plan > Milestones** page, and when you select a milestone
 on this page.
 
 Here is an example of milestones with no releases, one release, and two releases.
@@ -387,8 +387,8 @@ This approach offers deployment control during critical maintenance, and ensures
 To set a deploy freeze window in the UI, complete these steps:
 
 1. Sign in to GitLab as a user with the Maintainer role.
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Scroll to **Deploy freezes**.
 1. Select **Expand** to see the deploy freeze table.
 1. Select **Add deploy freeze** to open the deploy freeze modal.
@@ -458,7 +458,7 @@ and set **Maintainer** in the **Allowed to create** column.
 
 {{< /history >}}
 
-Group-level release metrics are available by navigating to **Group** > **Analytics** > **CI/CD**.
+Group-level release metrics are available by navigating to **Group > Analytics > CI/CD**.
 These metrics include:
 
 - Total number of releases in the group
@@ -504,7 +504,7 @@ You must use GitLab CLI tool `v1.58.0` or higher, or you could receive one of th
 
 - `Error: glab command not found. Please install glab v1.58.0 or higher.`
 - `Error: Please use glab v1.58.0 or higher.`
-- `Warning: release-cli will not be supported after 20.0. Please use glab version >= 1.58.0.`
+- `Warning: release-cli will not be supported after 19.0. Please use glab version >= 1.58.0.`
 
 There are two ways to have the GitLab CLI tool:
 

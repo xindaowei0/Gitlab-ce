@@ -1,22 +1,15 @@
 <script>
 import { GlLoadingIcon } from '@gitlab/ui';
-import { __, s__, sprintf } from '~/locale';
-import { copyToClipboard } from '~/lib/utils/copy_to_clipboard';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
-import { archiveProject, restoreProject, unarchiveProject, deleteProject } from '~/rest_api';
+import { archiveProject, restoreProject, unarchiveProject } from '~/rest_api';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
-import DeleteModal from '~/projects/components/shared/delete_modal.vue';
 import {
-  ACTION_COPY_ID,
   ACTION_ARCHIVE,
   ACTION_DELETE,
-  ACTION_DELETE_IMMEDIATELY,
   ACTION_EDIT,
   ACTION_RESTORE,
   ACTION_UNARCHIVE,
-  ACTION_REQUEST_ACCESS,
-  ACTION_WITHDRAW_ACCESS_REQUEST,
 } from '~/vue_shared/components/list_actions/constants';
 import { RESOURCE_TYPES } from '~/groups_projects/constants';
 import { InternalEvents } from '~/tracking';
@@ -24,8 +17,6 @@ import {
   renderArchiveSuccessToast,
   renderRestoreSuccessToast,
   renderUnarchiveSuccessToast,
-  renderDeleteSuccessToast,
-  deleteParams,
 } from './utils';
 
 export default {
@@ -33,7 +24,6 @@ export default {
   components: {
     GlLoadingIcon,
     ListActions,
-    DeleteModal,
   },
   mixins: [InternalEvents.mixin()],
   i18n: {
@@ -48,17 +38,11 @@ export default {
   data() {
     return {
       actionsLoading: false,
-      isDeleteModalVisible: false,
-      isDeleteLoading: false,
     };
   },
   computed: {
     actions() {
-      const baseActions = {
-        [ACTION_COPY_ID]: {
-          text: sprintf(s__('Projects|Copy project ID: %{id}'), { id: this.project.id }),
-          action: this.onCopyId,
-        },
+      return {
         [ACTION_EDIT]: {
           href: this.project.editPath,
         },
@@ -92,46 +76,7 @@ export default {
         [ACTION_DELETE]: {
           action: this.onActionDelete,
         },
-        [ACTION_DELETE_IMMEDIATELY]: {
-          action: this.onActionDelete,
-        },
       };
-
-      if (this.project.requestAccessPath) {
-        baseActions[ACTION_REQUEST_ACCESS] = {
-          href: this.project.requestAccessPath,
-          extraAttrs: {
-            'data-method': 'post',
-            'data-testid': 'request-access-link',
-            rel: 'nofollow',
-          },
-        };
-      }
-
-      if (this.project.withdrawAccessRequestPath) {
-        baseActions[ACTION_WITHDRAW_ACCESS_REQUEST] = {
-          href: this.project.withdrawAccessRequestPath,
-          extraAttrs: {
-            'data-method': 'delete',
-            'data-testid': 'withdraw-access-link',
-            'data-confirm': sprintf(
-              s__(
-                'Projects|Are you sure you want to withdraw your access request for the %{nameWithNamespace} project?',
-              ),
-              { nameWithNamespace: this.project.nameWithNamespace },
-            ),
-            rel: 'nofollow',
-          },
-        };
-      }
-
-      return baseActions;
-    },
-    hasActionDelete() {
-      return (
-        this.project.availableActions?.includes(ACTION_DELETE) ||
-        this.project.availableActions?.includes(ACTION_DELETE_IMMEDIATELY)
-      );
     },
   },
   methods: {
@@ -171,65 +116,19 @@ export default {
         this.actionsLoading = false;
       }
     },
-    async onCopyId() {
-      this.trackEvent('click_copy_id_in_project_quick_actions');
-
-      try {
-        await copyToClipboard(this.project.id);
-        this.$toast.show(s__('Projects|Project ID copied to clipboard.'));
-      } catch (error) {
-        Sentry.captureException(error);
-      }
-    },
     onActionDelete() {
-      this.isDeleteModalVisible = true;
-    },
-    async onDeleteModalPrimary() {
-      this.isDeleteLoading = true;
-
-      try {
-        await deleteProject(this.project.id, deleteParams(this.project));
-        this.$emit('refetch');
-        renderDeleteSuccessToast(this.project);
-      } catch (error) {
-        createAlert({
-          message: s__(
-            'Projects|An error occurred deleting the project. Please refresh the page to try again.',
-          ),
-          error,
-          captureError: true,
-        });
-      } finally {
-        this.isDeleteLoading = false;
-      }
+      this.$emit('delete');
     },
   },
 };
 </script>
 
 <template>
-  <div>
-    <gl-loading-icon v-if="actionsLoading" size="sm" class="gl-px-3" />
-    <list-actions
-      v-else
-      data-testid="projects-list-item-actions"
-      :actions="actions"
-      :available-actions="project.availableActions"
-    />
-    <delete-modal
-      v-if="hasActionDelete"
-      v-model="isDeleteModalVisible"
-      :confirm-phrase="project.fullPath"
-      :name-with-namespace="project.nameWithNamespace"
-      :is-fork="project.isForked"
-      :confirm-loading="isDeleteLoading"
-      :merge-requests-count="project.openMergeRequestsCount"
-      :issues-count="project.openIssuesCount"
-      :forks-count="project.forksCount"
-      :stars-count="project.starCount"
-      :marked-for-deletion="project.markedForDeletion"
-      :permanent-deletion-date="project.permanentDeletionDate"
-      @primary="onDeleteModalPrimary"
-    />
-  </div>
+  <gl-loading-icon v-if="actionsLoading" size="sm" class="gl-px-3" />
+  <list-actions
+    v-else
+    data-testid="groups-projects-more-actions-dropdown"
+    :actions="actions"
+    :available-actions="project.availableActions"
+  />
 </template>

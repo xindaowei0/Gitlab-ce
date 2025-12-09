@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Data Access
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project repository storage moves API
@@ -249,7 +249,8 @@ Example response:
 ## Schedule repository storage moves for all projects on a storage shard
 
 Schedules repository storage moves for each project repository stored on the source storage shard.
-This endpoint migrates all projects at once.
+This endpoint migrates all projects at once. For more information, see
+[Move all projects](../administration/operations/moving_repositories.md#move-all-projects).
 
 ```plaintext
 POST /project_repository_storage_moves
@@ -279,7 +280,3 @@ Example response:
   "message": "202 Accepted"
 }
 ```
-
-## Related topics
-
-- [Moving repositories managed by GitLab](../administration/operations/moving_repositories.md)

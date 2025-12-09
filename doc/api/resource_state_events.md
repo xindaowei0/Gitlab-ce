@@ -12,9 +12,12 @@ title: Resource state events API
 
 {{< /details >}}
 
-Use this API to interact with state change events for issues, merge requests, and epics.
+Resource state events keep track of what happens to GitLab [issues](../user/project/issues/_index.md)
+[merge requests](../user/project/merge_requests/_index.md) and [epics starting with GitLab 15.4](../user/group/epics/_index.md)
 
-This API does not track the initial state ("create" or "open") of resources.
+Use them to track which state was set, who did it, and when it happened.
+
+Resource state events API does not track the initial state ("create" or "open") of resources.
 For a resource that was not closed or re-opened, an empty list is returned.
 
 ## Issues
@@ -55,8 +58,6 @@ Example response:
     "created_at": "2018-08-20T13:38:20.077Z",
     "resource_type": "Issue",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "opened"
   },
   {
@@ -72,8 +73,6 @@ Example response:
     "created_at": "2018-08-21T14:38:20.077Z",
     "resource_type": "Issue",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "closed"
   }
 ]
@@ -117,8 +116,6 @@ Example response:
   "created_at": "2018-08-21T14:38:20.077Z",
   "resource_type": "Issue",
   "resource_id": 11,
-  "source_commit": null,
-  "source_merge_request_id": null,
   "state": "closed"
 }
 ```
@@ -161,8 +158,6 @@ Example response:
     "created_at": "2018-08-20T13:38:20.077Z",
     "resource_type": "MergeRequest",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "opened"
   },
   {
@@ -178,8 +173,6 @@ Example response:
     "created_at": "2018-08-21T14:38:20.077Z",
     "resource_type": "MergeRequest",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "closed"
   }
 ]
@@ -223,8 +216,6 @@ Example response:
   "created_at": "2018-08-21T14:38:20.077Z",
   "resource_type": "MergeRequest",
   "resource_id": 11,
-  "source_commit": null,
-  "source_merge_request_id": null,
   "state": "closed"
 }
 ```
@@ -283,8 +274,6 @@ Example response:
     "created_at": "2018-08-20T13:38:20.077Z",
     "resource_type": "Epic",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "opened"
   },
   {
@@ -300,8 +289,6 @@ Example response:
     "created_at": "2018-08-21T14:38:20.077Z",
     "resource_type": "Epic",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "closed"
   }
 ]
@@ -345,8 +332,6 @@ Example response:
   "created_at": "2018-08-21T14:38:20.077Z",
   "resource_type": "Epic",
   "resource_id": 11,
-  "source_commit": null,
-  "source_merge_request_id": null,
   "state": "closed"
 }
 ```

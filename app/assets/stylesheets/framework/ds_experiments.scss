@@ -4,11 +4,18 @@
 
  // Increased border radii
 
- .application-chrome {
-  // Remove input border radius if next to button
-  .input-group:not(.has-validation) > .form-control:not(:last-child) {
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
+ :where(.application-chrome) {
+
+  // Form elements and buttons
+  .gl-button,
+  .gl-button.gl-button,
+  .form-control:not(.gl-search-box-by-type-input-borderless),
+  .gl-form-input,
+  .gl-form-input.form-control:not(.gl-search-box-by-type-input-borderless):not(.input-group-prepend + .gl-form-input):not(.gl-search-box-by-click-input),
+  .gl-form-select,
+  .input-group-text,
+  &.application-chrome .filtered-search-box {
+    @apply gl-rounded-lg;
   }
 
   // Decrease spacing between buttons
@@ -19,19 +26,13 @@
 
   // Filtered search button
   .input-group-prepend > div,
-  .filtered-search-box,
   .filtered-search-history-dropdown-toggle-button.gl-button,
-  .input-group-prepend .btn:not([class*="emoji-picker-"]) {
+  .input-group-prepend .btn {
     @apply gl-rounded-l-lg #{!important};
   }
 
-  .input-group-append .btn:not(.gl-rounded-full):not(.\!gl-rounded-full) {
+  .input-group-append .btn {
     @apply gl-rounded-r-lg #{!important};
-
-    // Only add border radius to last child in input/button group
-    &:not(:last-child) {
-      @apply gl-rounded-none #{!important};
-    }
   }
 
   // Increased border radii for GlModal
@@ -150,7 +151,7 @@
         }
       }
 
-      .diff-grid-right .diff-td:last-child,
+      .diff-td:last-child:not(.left-side.parallel),
       td:last-child:not(.left-side.parallel) {
         border-bottom-right-radius: $gl-border-radius-lg-inner !important;
       }
@@ -161,7 +162,6 @@
   // Profile readme
   // User calendar
   .board > .gl-rounded-base,
-  .board-card.gl-rounded-base,
   .profile-readme.read-more-container.gl-rounded-base,
   .read-more-trigger.gl-rounded-base,
   .user-calendar.gl-rounded-base {
@@ -171,6 +171,24 @@
   // Readme
   .read-more-trigger.gl-rounded-b-base {
     @apply gl-rounded-b-lg;
+  }
+
+}
+
+// GlBadge within GlButton variants
+
+:where(.application-chrome) {
+
+  // Primary confirm variant
+
+  .gl-button.btn-confirm:not(.btn-confirm-secondary) .gl-badge {
+    @apply gl-text-default gl-bg-default;
+  }
+
+  // Secondary confirm variant
+
+  .gl-button.btn-confirm.btn-confirm-secondary .gl-badge {
+    @apply gl-text-default gl-bg-neutral-100 dark:gl-bg-neutral-800;
   }
 
 }

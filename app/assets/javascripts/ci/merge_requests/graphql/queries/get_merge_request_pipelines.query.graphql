@@ -1,14 +1,4 @@
-#import "~/graphql_shared/fragments/page_info.fragment.graphql"
-#import "~/ci/pipelines_page/graphql/fragments/pipeline_details.fragment.graphql"
-
-query getMergeRequestPipelines(
-  $mergeRequestIid: String!
-  $fullPath: ID!
-  $first: Int
-  $last: Int
-  $after: String
-  $before: String
-) {
+query getMergeRequestPipelines($mergeRequestIid: String!, $fullPath: ID!) {
   project(fullPath: $fullPath) {
     id
     fullPath
@@ -17,13 +7,49 @@ query getMergeRequestPipelines(
       iid
       title
       webPath
-      pipelines(first: $first, last: $last, after: $after, before: $before) {
+      pipelines {
         count
         nodes {
-          ...PipelineDetails
-        }
-        pageInfo {
-          ...PageInfo
+          id
+          iid
+          name
+          duration
+          finishedAt
+          path
+          configSource
+          stuck
+          mergeRequestEventType
+          failureReason
+          yamlErrors
+          retryable
+          cancelable
+          commit {
+            id
+            title
+            webPath
+            shortId
+            authorGravatar
+            author {
+              id
+              avatarUrl
+              commitEmail
+              name
+              webUrl
+            }
+          }
+          detailedStatus {
+            id
+            hasDetails
+            detailsPath
+            label
+            name
+          }
+          user {
+            id
+            avatar_url: avatarUrl
+            name
+            path: webPath
+          }
         }
       }
     }

@@ -27,7 +27,7 @@ Use contribution analytics to get insights into team activity and individual per
 - Training opportunities: Identify areas where team members may benefit from mentorship or training, such as low merge request approval or issue resolution rates.
 - Retrospective evaluation: Incorporate contribution analytics into retrospectives to assess how effectively the team met objectives and where adjustments may be needed.
 
-## Tracking
+### Tracking
 
 Contribution analytics are based on push events, because they provide a more reliable view of contributions than unique commits.
 Counting unique commits may lead to duplication when commits are pushed across multiple branches.
@@ -41,8 +41,8 @@ GitLab records five commits, though the user made three unique commits.
 
 To view contribution analytics:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Analyze** > **Contribution analytics**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Analyze > Contribution analytics**.
 1. Optional. Filter the results:
 
    - To view contribution analytics for last week, month, or three months, select one of the three tabs.

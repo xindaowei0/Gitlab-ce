@@ -1,7 +1,6 @@
 @import 'mixins_and_variables_and_functions';
 
 $bottom-padding: $gl-spacing-scale-6;
-$file-tree-browser-z-index: 500;
 
 .content-wrapper:has(.navigation-root) {
   padding-bottom: $bottom-padding;
@@ -11,50 +10,23 @@ $file-tree-browser-z-index: 500;
   min-height: calc(100dvh - var(--application-header-height) - #{$bottom-padding});
 }
 
-.file-tree-browser-overlay {
-  @apply gl-bg-overlay;
-  z-index: $file-tree-browser-z-index - 1;
-}
-
-// Remove the below after the UI has been fully migrated to paneled views
-html:not(.page-with-panels) .file-tree-browser  {
-  top: calc(var(--application-header-height) + 1px); // header + 1px border
-}
-
-.file-tree-browser {
+.repository-tree-list {
   --file-row-level-padding: #{$gl-spacing-scale-5};
   --file-tree-min-height: 300px;
   --file-tree-bottom-padding: #{rem-to-px($bottom-padding)};
-  top: var(--application-header-height);
-  bottom: $calc-application-footer-height;
-  background: var(--gl-background-color-default);
+  position: sticky;
+  top: calc(var(--application-header-height) + #{$gl-spacing-scale-4});
   min-height: var(--file-tree-min-height);
-  z-index: $file-tree-browser-z-index;
-
-  @media (prefers-reduced-motion: no-preference) {
-    @apply gl-transition-transform;
-  }
+  flex: none;
 
   .file-row {
     @apply gl-border-none;
     @apply gl-bg-transparent;
     @apply gl-w-full;
   }
-
-  &.file-tree-browser-peek {
-    @apply gl-shadow;
-    @apply gl-rounded-base;
-    bottom: 0;
-  }
 }
 
-// Vue transition classes
-.file-tree-browser-slide-enter,
-.file-tree-browser-slide-leave-to {
-  transform: translate3d(-100%, 0, 0);
-}
-
-.file-tree-browser-responsive {
+.repository-tree-list-responsive {
   width: var(--tree-width);
 
   @include gl-container-width-down(lg) {
@@ -64,7 +36,7 @@ html:not(.page-with-panels) .file-tree-browser  {
 
 .tree-holder {
   .nav-block {
-    margin: $gl-spacing-scale-5 0 $gl-spacing-scale-5;
+    margin: $gl-spacing-scale-2 0 $gl-spacing-scale-5;
 
     .tree-ref-holder {
       margin-right: 15px;
@@ -104,7 +76,7 @@ html:not(.page-with-panels) .file-tree-browser  {
     }
   }
 
-  @include gl-container-width-down(sm, panel) {
+  @include media-breakpoint-down(xs) {
     .tree-ref-container {
       justify-content: space-between;
     }
@@ -148,17 +120,14 @@ html:not(.page-with-panels) .file-tree-browser  {
   }
 
   table.tree-table {
-    @apply dark:gl-bg-neutral-900;
-    @apply gl-mb-0;
+    @apply dark:gl-bg-neutral-900 gl-mb-0;
 
     thead tr th[scope="col"] {
-      @apply gl-bg-subtle;
-      @apply dark:gl-bg-neutral-800;
-      @apply gl-border-t-0;
+      @apply gl-bg-subtle dark:gl-bg-neutral-800 gl-border-t-0;
     }
 
     tbody tr {
-      @apply gl-border-b-section;
+      @apply gl-border-b gl-border-b-section;
 
       td,
       th {
@@ -168,13 +137,10 @@ html:not(.page-with-panels) .file-tree-browser  {
       td, th {
         @apply gl-border-section;
       }
-    }
 
-    tbody tr.tree-item {
       &:hover:not(.tree-truncated-warning) {
         td, th {
-          @apply gl-bg-blue-50;
-          @apply dark:gl-bg-neutral-800;
+          @apply gl-bg-blue-50 dark:gl-bg-neutral-800;
           border-top: 1px solid var(--gl-action-selected-border-color-default);
           border-bottom: 1px solid var(--gl-action-selected-border-color-default);
 
@@ -214,10 +180,7 @@ html:not(.page-with-panels) .file-tree-browser  {
 
       &.selected {
         td {
-          @apply gl-bg-strong;
-          @apply dark:gl-bg-neutral-800;
-          @apply gl-border-t;
-          @apply gl-border-b;
+          @apply gl-bg-strong dark:gl-bg-neutral-800 gl-border-t gl-border-b;
         }
       }
 

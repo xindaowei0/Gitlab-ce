@@ -68,7 +68,7 @@ Prerequisites:
 
 - You must have at least the Developer role for the project.
 - If your project configuration requires it, all threads in the
-  merge request must be resolved.
+  merge request [must be resolved](_index.md#resolve-a-thread).
 - The merge request must have received all required approvals.
 
 To do this when pushing from the command line, use the `merge_request.merge_when_pipeline_succeeds`
@@ -76,22 +76,21 @@ To do this when pushing from the command line, use the `merge_request.merge_when
 
 To do this from the GitLab user interface:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Code** > **Merge requests**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Merge requests**.
 1. Select the merge request to edit.
 1. Scroll to the merge request reports section.
 1. Optional. Select your desired merge options, such as **Delete source branch**,
    **Squash commits**, or **Edit commit message**.
-1. Review the contents of the merge request reports section. If it contains an
-   [issue closing pattern](../issues/managing_issues.md#closing-issues-automatically),
-   confirm that the issue should close when the merge request merges:
+1. Review the contents of the merge request widget. If it contains an
+   [issue closing pattern](../issues/managing_issues.md#closing-issues-automatically), confirm
+   that the issue should close when this work merges:
+   ![This merge request closes issue #2754.](img/closing_pattern_v17_4.png)
+1. Select **Auto-merge**.
 
-   ![This merge request closes issue #2754.](img/closing_pattern_v18_5.png)
-
-1. Select **Set to auto-merge**.
-
-If you comment on the merge request after setting it to auto-merge,
-but before the pipeline completes, the merge is blocked until you resolve all existing threads.
+Commenting on a merge request after you select **Auto-merge**,
+but before the pipeline completes, blocks the merge until you
+resolve all existing threads.
 
 ## Cancel an auto-merge
 
@@ -105,9 +104,9 @@ Prerequisites:
 
 To do this:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Code** > **Merge requests**.
-1. Select your desired merge request.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Merge requests**.
+1. Select the merge request to edit.
 1. Scroll to the merge request reports section.
 1. Select **Cancel auto-merge**.
 
@@ -146,8 +145,8 @@ Prerequisites:
 
 To enable this setting:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Settings** > **Merge requests**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Merge requests**.
 1. Scroll to **Merge checks**, and select **Pipelines must succeed**.
    This setting also prevents merge requests from merging if there is no pipeline,
    which can [conflict with some rules](#merge-request-cant-merge-despite-no-failed-pipeline).
@@ -170,8 +169,8 @@ Prerequisites:
 
 To change this behavior:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Settings** > **Merge requests**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Merge requests**.
 1. Under **Merge checks**:
    - Select **Pipelines must succeed**.
    - Select **Skipped pipelines are considered successful**.
@@ -195,8 +194,8 @@ Prerequisites:
 
 To do this:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Code** > **Merge requests**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Code > Merge requests**.
 1. Select the merge request to edit.
 1. Select **Edit**.
 1. From the **Merge can start** dropdown list, select `After scheduled date`, then select a date and time.

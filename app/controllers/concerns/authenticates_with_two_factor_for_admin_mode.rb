@@ -49,12 +49,10 @@ module AuthenticatesWithTwoFactorForAdminMode
   end
 
   def admin_mode_authenticate_with_two_factor_via_webauthn(user)
-    result = Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
-
-    if result.success?
+    if Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
       admin_handle_two_factor_success
     else
-      admin_handle_two_factor_failure(user, 'WebAuthn', result.message)
+      admin_handle_two_factor_failure(user, 'WebAuthn', _('Authentication via WebAuthn device failed.'))
     end
   end
 

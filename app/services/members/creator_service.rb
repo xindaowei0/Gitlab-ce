@@ -79,25 +79,8 @@ module Members
         members
       end
 
-      # NOTE: `immediately_sync_authorizations` can be expensive to run in the foreground. This should only be used in
-      # rare cases where asynchronous authorization does not work (e.g. user is created and used immediately in the same
-      # request).
       def add_member(source, invitee, access_level, **args)
-        # We delete the immediately_sync_authorizations option as we don't want to support that for adding multiple
-        # members
-        sync_immediately = args.delete(:immediately_sync_authorizations)
-
-        result = add_members(source, [invitee], access_level, **args).first
-
-        # Some code paths really need the member to exist straight away as the user will be used straight away. Async
-        # refresh will almost always lead to bugs for these cases.
-        if sync_immediately && source.is_a?(Project)
-          ::AuthorizedProjectUpdate::ProjectRecalculatePerUserService
-            .new(source, invitee)
-            .execute
-        end
-
-        result
+        add_members(source, [invitee], access_level, **args).first
       end
 
       private
@@ -197,7 +180,7 @@ module Members
 
       assign_member_attributes
 
-      return add_authorization_error if role_too_high?
+      return add_member_role_error if member_role_too_high?
 
       commit_changes
     end
@@ -213,7 +196,7 @@ module Members
       end
     end
 
-    def role_too_high?
+    def member_role_too_high?
       return false if skip_authorization?
       return false if member_attributes[:access_level].blank?
 
@@ -282,7 +265,7 @@ module Members
       member.errors.add(:base, :unauthorized, message: msg)
     end
 
-    def add_authorization_error
+    def add_member_role_error
       msg = _("the member access level can't be higher than the current user's one")
 
       member.errors.add(:base, msg)

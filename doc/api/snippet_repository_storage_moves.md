@@ -12,9 +12,9 @@ title: Snippet repository storage moves API
 
 {{< /details >}}
 
-Use this API to manage [snippet repository storage moves](../administration/operations/moving_repositories.md).
-This API can help you, for example,
-[migrate to Gitaly Cluster (Praefect)](../administration/gitaly/praefect/_index.md#migrate-to-gitaly-cluster-praefect).
+Snippet repositories can be moved between storages. This API can help you when
+[migrating to Gitaly Cluster (Praefect)](../administration/gitaly/praefect/_index.md#migrate-to-gitaly-cluster-praefect), for
+example.
 
 As snippet repository storage moves are processed, they transition through different states. Values
 of `state` are:
@@ -269,7 +269,8 @@ Example response:
 ## Schedule repository storage moves for all snippets on a storage shard
 
 Schedules repository storage moves for each snippet repository stored on the source storage shard.
-This endpoint migrates all snippets at once.
+This endpoint migrates all snippets at once. For more information, see
+[Move all snippets](../administration/operations/moving_repositories.md#move-all-snippets).
 
 ```plaintext
 POST /snippet_repository_storage_moves
@@ -298,7 +299,3 @@ Example response:
   "message": "202 Accepted"
 }
 ```
-
-## Related topics
-
-- [Moving repositories managed by GitLab](../administration/operations/moving_repositories.md)

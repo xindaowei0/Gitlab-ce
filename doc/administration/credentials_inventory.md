@@ -4,159 +4,79 @@ group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
 title: Credentials inventory
-description: Monitor credentials through a comprehensive access inventory.
 ---
 
 {{< details >}}
 
 - Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/297441) on GitLab.com in GitLab 17.5.
-- [Added](https://gitlab.com/gitlab-org/gitlab/-/work_items/498333) group and project token support to GitLab.com in GitLab 17.7.
+- Group access tokens [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102959) in GitLab 15.6.
 
 {{< /history >}}
 
-Use the credentials inventory to monitor and control access to your organization.
+{{< alert type="note" >}}
 
-- On GitLab.com, the credentials inventory monitors enterprise users and service
-accounts in a top-level group.
-- On GitLab Self-Managed and GitLab Dedicated, the credentials inventory monitors
-all human users and service accounts across the entire instance.
+For GitLab.com, see [Credentials inventory for GitLab.com](../user/group/credentials_inventory.md).
 
-Prerequisites:
+{{< /alert >}}
 
-- On GitLab.com, you must have the Owner role for a group.
-- On GitLab Self-Managed and GitLab Dedicated, you must be an administrator.
+Use the credentials inventory to monitor and control access to your instance.
 
-## View the credentials inventory
+As an administrator, you can:
 
-You can use the credentials inventory to view:
-
-- Personal access tokens.
-- Group access tokens.
-- Project access tokens.
-- SSH keys.
-- GPG keys (GitLab Self-Managed and GitLab Dedicated only).
-
-To view the credentials inventory:
-
-{{< tabs >}}
-
-{{< tab title="For an instance" >}}
-
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md), in the upper-right corner, select **Admin**.
-1. Select **Credentials**.
-
-{{< /tab >}}
-
-{{< tab title="For a group" >}}
-
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md), this field is on the top bar.
-1. On the left sidebar, select **Secure**.
-1. Select **Credentials**.
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-You can use the inventory to review credential details including:
-
-- Ownership.
-- Access scopes.
-- Usage patterns.
-- Expiration dates.
-- Revocation dates.
+- Revoke personal, project, or group access tokens.
+- Delete SSH keys.
+- Review credential details including:
+  - Ownership.
+  - Access scopes.
+  - Usage patterns.
+  - Expiration dates.
+  - Revocation dates.
 
 ## Revoke personal access tokens
 
-To revoke a personal access token:
+To revoke a personal access token in your instance:
 
-{{< tabs >}}
-
-{{< tab title="For an instance" >}}
-
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
 1. Next to the personal access token, select **Revoke**.
-   If the token was previously expired or revoked, the associated date is displayed.
+   If the token was previously expired or revoked, you'll see the date this happened instead.
 
 The access token is revoked and the user is notified by email.
-
-{{< /tab >}}
-
-{{< tab title="For a group" >}}
-
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md), this field is on the top bar.
-1. On the left sidebar, select **Secure**.
-1. Select **Credentials**.
-1. Next to the personal access token, select **Revoke**.
-   If the token was previously expired or revoked, the associated date is displayed.
-
-The access token is revoked and the user is notified by email.
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 ## Revoke project or group access tokens
 
-To revoke a project or group access token:
+To revoke a project access token in your instance:
 
-{{< tabs >}}
-
-{{< tab title="For an instance" >}}
-
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
 1. Select the **Project and group access tokens** tab.
 1. Next to the project access token, select **Revoke**.
 
-{{< /tab >}}
-
-{{< tab title="For a group" >}}
-
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md), this field is on the top bar.
-1. On the left sidebar, select **Secure**.
-1. Select **Credentials**.
-1. Select the **Project and group access tokens** tab.
-1. Next to the project access token, select **Revoke**.
-
-{{< /tab >}}
-
-{{< /tabs >}}
+The access token is revoked and a background process begins to delete the associated project bot user.
 
 ## Delete SSH keys
 
-To delete an SSH key:
+To delete an SSH key in your instance:
 
-{{< tabs >}}
-
-{{< tab title="For an instance" >}}
-
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
 1. Select the **SSH Keys** tab.
 1. Next to the SSH key, select **Delete**.
 
 The SSH key is deleted and the user is notified.
 
-{{< /tab >}}
+## View GPG keys
 
-{{< tab title="For a group" >}}
+You can see details for each GPG key including the owner, ID, and [verification status](../user/project/repository/signed_commits/gpg.md).
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md), this field is on the top bar.
-1. On the left sidebar, select **Secure**.
+To view information about GPG keys in your instance:
+
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
-1. Select the **SSH Keys** tab.
-1. Next to the SSH key, select **Delete**.
-
-The SSH key is deleted and the user is notified.
-
-{{< /tab >}}
-
-{{< /tabs >}}
+1. Select the **GPG keys** tab.

@@ -27,10 +27,7 @@ query getProjectMergeRequests(
   $deployedAfter: Time
   $environmentName: String
   $subscribed: SubscriptionStatus
-  $mergedBefore: Time
-  $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
-  $or: UnionedMergeRequestFilterInput
   $beforeCursor: String
   $afterCursor: String
   $firstPageSize: Int
@@ -61,10 +58,7 @@ query getProjectMergeRequests(
       deployedAfter: $deployedAfter
       environmentName: $environmentName
       subscribed: $subscribed
-      mergedBefore: $mergedBefore
-      mergedAfter: $mergedAfter
       not: $not
-      or: $or
       before: $beforeCursor
       after: $afterCursor
       first: $firstPageSize

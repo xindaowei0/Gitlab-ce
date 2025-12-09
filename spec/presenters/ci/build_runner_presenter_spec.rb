@@ -42,6 +42,10 @@ RSpec.describe Ci::BuildRunnerPresenter, feature_category: :continuous_integrati
   end
 
   describe '#artifacts' do
+    before do
+      stub_feature_flags(ci_validate_config_options: false)
+    end
+
     context "when option contains archive-type artifacts" do
       let(:build) { create(:ci_build, options: { artifacts: archive }) }
 
@@ -349,17 +353,6 @@ RSpec.describe Ci::BuildRunnerPresenter, feature_category: :continuous_integrati
       end
     end
 
-    context 'when pipeline is a workload pipeline' do
-      let_it_be(:workload_ref) { 'refs/workloads/abc123' }
-      let(:build) { create(:ci_build, ref: workload_ref, tag: false) }
-
-      it 'returns the correct refspecs' do
-        is_expected.to contain_exactly(
-          "+refs/pipelines/#{pipeline.id}:refs/pipelines/#{pipeline.id}"
-        )
-      end
-    end
-
     context 'when persistent pipeline ref exists' do
       let(:project) { create(:project, :repository) }
       let(:sha) { project.repository.commit.sha }
@@ -385,25 +378,26 @@ RSpec.describe Ci::BuildRunnerPresenter, feature_category: :continuous_integrati
     let(:inputs_spec) do
       {
         string_input: {
-          type: 'string',
+          input_type: 'string',
           default: 'default value one'
         },
         array_input: {
-          type: 'array',
+          input_type: 'array',
           default: ['default array']
         },
         boolean_input: {
-          type: 'boolean',
+          input_type: 'boolean',
           default: false
         },
         number_input: {
-          type: 'number',
+          input_type: 'number',
           default: 666
         }
       }
     end
 
     before do
+      stub_feature_flags(ci_validate_config_options: false)
       create(:ci_job_input, job: build, project: build.project, name: 'string_input', value: 'not default')
     end
 

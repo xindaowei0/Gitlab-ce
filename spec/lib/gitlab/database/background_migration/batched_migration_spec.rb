@@ -279,7 +279,7 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
       create(:batched_background_migration, :finished)
       # migration put on hold
       create(:batched_background_migration, :active, on_hold_until: 10.minutes.from_now)
-      # migration not available for the current connection
+      # migration not availab for the current connection
       create(:batched_background_migration, :active, gitlab_schema: :gitlab_not_existing)
       # active migration that is no longer on hold
       migration_1 = create(:batched_background_migration, :active, table_name: :users, on_hold_until: 10.minutes.ago)
@@ -295,7 +295,7 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
       expect(actual).to eq([migration_1, migration_2])
     end
 
-    it 'returns an empty collection when there are no pending executable migrations' do
+    it 'returns epmty collection when there are no pending executable migrations' do
       actual = described_class.active_migrations_distinct_on_table(connection: connection, limit: 2)
 
       expect(actual).to be_empty
@@ -674,17 +674,17 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
     let_it_be(:migration) { create(:batched_background_migration, interval: 120.seconds) }
     let_it_be(:end_time) { Time.zone.now }
 
+    around do |example|
+      freeze_time do
+        example.run
+      end
+    end
+
     let_it_be(:common_attrs) do
       {
         batched_migration: migration,
         finished_at: end_time
       }
-    end
-
-    around do |example|
-      freeze_time do
-        example.run
-      end
     end
 
     context 'when there are not enough jobs' do
@@ -700,13 +700,14 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
     context 'when there are enough jobs' do
       let_it_be(:number_of_jobs) { 10 }
       let_it_be(:jobs) { create_list(:batched_background_migration_job, number_of_jobs, **common_attrs.merge(batched_migration: migration)) }
-      let!(:jobs) { create_list(:batched_background_migration_job, number_of_jobs, :succeeded, **common_attrs.merge(batched_migration: migration)) }
 
       subject { migration.smoothed_time_efficiency(number_of_jobs: number_of_jobs) }
 
+      let!(:jobs) { create_list(:batched_background_migration_job, number_of_jobs, :succeeded, **common_attrs.merge(batched_migration: migration)) }
+
       before do
         expect(migration).to receive_message_chain(:batched_jobs, :successful_in_execution_order, :reverse_order, :limit, :with_preloads)
-          .and_return(jobs)
+                               .and_return(jobs)
       end
 
       def mock_efficiencies(*effs)
@@ -762,37 +763,16 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
   end
 
   describe '#optimize!' do
-    subject(:optimize) { batched_migration.optimize! }
+    subject { batched_migration.optimize! }
 
-    let(:batch_size) { 10_000 }
-    let(:batched_migration) { create(:batched_background_migration, batch_size: batch_size) }
+    let(:batched_migration) { create(:batched_background_migration) }
+    let(:optimizer) { instance_double('Gitlab::Database::BackgroundMigration::BatchOptimizer') }
 
-    it 'does not update batch_size when efficiency is nil' do
-      expect { optimize }.not_to change { batched_migration.reload.batch_size }
-    end
+    it 'calls the BatchOptimizer' do
+      expect(Gitlab::Database::BackgroundMigration::BatchOptimizer).to receive(:new).with(batched_migration).and_return(optimizer)
+      expect(optimizer).to receive(:optimize!)
 
-    context 'when efficiency is low' do
-      before do
-        allow(batched_migration).to receive(:smoothed_time_efficiency).and_return(0.7)
-      end
-
-      it 'updates batch_size' do
-        # With efficiency 0.7: multiplier = 0.95/0.7 = 1.357, capped at 1.2
-        # New size = 10,000 * 1.2 = 12,000
-        expect { optimize }.to change { batched_migration.reload.batch_size }.from(batch_size).to(12_000)
-      end
-    end
-
-    context 'when efficiency is high' do
-      before do
-        allow(batched_migration).to receive(:smoothed_time_efficiency).and_return(1.5)
-      end
-
-      it 'updates batch_size' do
-        # With efficiency 1.5: multiplier = 0.95/1.5 = 0.633
-        # New size = 10,000 * 0.633 = 6,333
-        expect { optimize }.to change { batched_migration.reload.batch_size }.from(batch_size).to(6_333)
-      end
+      subject
     end
   end
 
@@ -1030,33 +1010,6 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedMigration, type: :m
 
     it 'generates the correct finalize command' do
       expect(migration.finalize_command).to eq("sudo gitlab-rake gitlab:background_migrations:finalize[CopyColumnUsingBackgroundMigrationJob,events,id,'[[\"column_1\"]\\,[\"column_1_convert_to_bigint\"]]']")
-    end
-  end
-
-  describe '#health_context_tables' do
-    let(:job_class_name) { 'CopyColumnUsingBackgroundMigrationJob' }
-    let(:batched_migration) { create(:batched_background_migration, table_name: :users, job_class_name: job_class_name) }
-
-    context 'when tables to check for vacuum are not specifed' do
-      it 'defaults to [table_name]' do
-        expect(batched_migration.health_context_tables).to match_array(['users'])
-      end
-    end
-
-    context 'when tables to check for vacuum are specified' do
-      let(:job_class) do
-        Class.new(Gitlab::BackgroundMigration::CopyColumnUsingBackgroundMigrationJob) do
-          tables_to_check_for_vacuum :foo, :bar
-        end
-      end
-
-      before do
-        expect(batched_migration).to receive(:job_class).at_least(:once).and_return(job_class)
-      end
-
-      it 'returns list of specified tables' do
-        expect(batched_migration.health_context_tables).to match_array(%w[foo bar])
-      end
     end
   end
 end

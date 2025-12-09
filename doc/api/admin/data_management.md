@@ -42,33 +42,23 @@ GET /admin/data_management/:model_name
 
 The `:model_name` parameter must be one of:
 
-- `ci_job_artifacts`
-- `ci_pipeline_artifacts`
-- `ci_secure_files`
-- `container_repositories`
-- `dependency_proxy_blobs`
-- `dependency_proxy_manifests`
-- `design_management_repositories`
-- `group_wiki_repositories`
-- `lfs_objects`
-- `merge_request_diffs`
-- `packages_package_files`
-- `pages_deployments`
-- `projects`
-- `projects_wiki_repositories`
-- `snippet_repositories`
-- `terraform_state_versions`
-- `uploads`
-
-Supported attributes:
-
-| Attribute        | Type   | Required | Description                                                                                                                 |
-|------------------|--------|----------|-----------------------------------------------------------------------------------------------------------------------------|
-| `model_name`     | string | Yes      | The pluralized name of the requested model. Must belong to the `:model_name` list above.                                    |
-| `checksum_state` | string | No       | Search by checksum status. Allowed values: pending, started, succeeded, failed, disabled.                                   |
-| `identifiers`    | array  | No       | Filter results with an array of unique identifiers of the requested model, which can be integers or base64 encoded strings. |
-
-This endpoint supports [keyset pagination](../rest/_index.md#keyset-based-pagination) on the model's primary key, with sorting in ascending or descending order. To use keyset pagination, add the `pagination=keyset` parameter to the request. By default, keyset pagination loads 20 records per page sorted in ascending order. You can modify the sorting order with the query parameter `sort`, and values `asc` or `desc`. To select a number of records per page, use the parameter `per_page`.
+- `ci_job_artifact`
+- `ci_pipeline_artifact`
+- `ci_secure_file`
+- `container_repository`
+- `dependency_proxy_blob`
+- `dependency_proxy_manifest`
+- `design_management_repository`
+- `group_wiki_repository`
+- `lfs_object`
+- `merge_request_diff`
+- `packages_package_file`
+- `pages_deployment`
+- `project`
+- `projects_wiki_repository`
+- `snippet_repository`
+- `terraform_state_version`
+- `upload`
 
 If successful, returns [`200`](../rest/troubleshooting.md#status-codes) and information about the model. It includes the following
 response attributes:
@@ -82,7 +72,7 @@ response attributes:
 | `record_identifier`    | string or integer | Unique identifier of the record. Can be an integer or a base64 encoded string. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/admin/data_management/projects?pagination=keyset"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/admin/data_management/project"
 ```
 
 Example response:
@@ -97,7 +87,7 @@ Example response:
     "checksum_information": {
       "checksum": "<object checksum>",
       "last_checksum": "2025-07-24T14:22:18.643Z",
-      "checksum_state": "succeeded",
+      "checksum_state": 2,
       "checksum_retry_count": 0,
       "checksum_retry_at": null,
       "checksum_failure": null
@@ -111,45 +101,13 @@ Example response:
     "checksum_information": {
       "checksum": "<object checksum>",
       "last_checksum": "2025-07-24T14:22:18.214Z",
-      "checksum_state": "succeeded",
+      "checksum_state": 2,
       "checksum_retry_count": 0,
       "checksum_retry_at": null,
       "checksum_failure": null
     }
   }
 ]
-```
-
-## Recalculate the checksum of selected model records
-
-```plaintext
-PUT /admin/data_management/:model_name/checksum
-```
-
-| Attribute          | Type    | Required | Description                                                                                                                 |
-|--------------------|---------|----------|-----------------------------------------------------------------------------------------------------------------------------|
-| `model_name`       | string  | Yes      | The pluralized name of the requested model. Must belong to the `:model_name` list above.                                    |
-| `checksum_state`   | string  | No       | Filter by checksum status. Allowed values: pending, started, succeeded, failed, disabled.                                   |
-| `identifiers`      | array   | No       | Filter records with an array of unique identifiers of the requested model, which can be integers or base64 encoded strings. |
-
-This endpoint marks all selected records from the model for checksum recalculation, filtered by `checksum_state` and `identifiers` parameters if provided. It enqueues a background job to do so. If successful, returns [`200`](../rest/troubleshooting.md#status-codes) and a JSON response containing the following information:
-
-| Attribute | Type   | Description                                       |
-|-----------|--------|---------------------------------------------------|
-| `message` | string | A information message about the success or error. |
-| `status`  | string | Can be "success" or "error".                      |
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/admin/data_management/projects/checksum"
-```
-
-Example response:
-
-```json
-{
-  "status": "success",
-  "message": "Batch update job has been successfully enqueued."
-}
 ```
 
 ## Get information about a specific model record
@@ -160,7 +118,7 @@ GET /admin/data_management/:model_name/:id
 
 | Attribute           | Type              | Required | Description                                                                                 |
 |---------------------|-------------------|----------|---------------------------------------------------------------------------------------------|
-| `model_name`        | string            | Yes      | The pluralized name of the requested model. Must belong to the `:model_name` list above.    |
+| `model_name`        | string            | Yes      | The name of the requested model. Must belong to the `:model_name` list above.               |
 | `record_identifier` | string or integer | Yes      | The unique identifier of the requested model. Can be an integer or a base64 encoded string. |
 
 If successful, returns [`200`](../rest/troubleshooting.md#status-codes) and information about the specific model record. It includes the following
@@ -175,7 +133,7 @@ response attributes:
 | `record_identifier`    | string or integer | Unique identifier of the record. Can be an integer or a base64 encoded string. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/admin/data_management/projects/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/admin/data_management/project/1"
 ```
 
 Example response:
@@ -189,7 +147,7 @@ Example response:
   "checksum_information": {
     "checksum": "<object checksum>",
     "last_checksum": "2025-07-24T14:22:18.643Z",
-    "checksum_state": "succeeded",
+    "checksum_state": 2,
     "checksum_retry_count": 0,
     "checksum_retry_at": null,
     "checksum_failure": null
@@ -203,16 +161,12 @@ Example response:
 PUT /admin/data_management/:model_name/:record_identifier/checksum
 ```
 
-| Attribute           | Type              | Required | Description                                                                                                               |
-|---------------------|-------------------|----------|---------------------------------------------------------------------------------------------------------------------------|
-| `model_name`        | string            | Yes      | The pluralized name of the requested model. Must belong to the `:model_name` list above.                                  |
-| `record_identifier` | string or integer | Yes      | Unique identifier of the record. Can be an integer or a base64 encoded string (taken from the response of the GET query). |
+| Attribute           | Type    | Required | Description                                                                     |
+|---------------------|---------|----------|---------------------------------------------------------------------------------|
+| `model_name`        | string  | Yes      | The name of the requested model. Must belong to the `:model_name` list above.   |
+| `record_identifier` | integer | Yes      | Unique identifier of the record. Can be an integer or a base64 encoded string.  |
 
 If successful, returns [`200`](../rest/troubleshooting.md#status-codes) and information about the specific model record. The checksum value is a representation of the queried model hashed with the md5 or sha256 algorithm.
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/admin/data_management/projects/1/checksum"
-```
 
 Example response:
 
@@ -225,7 +179,7 @@ Example response:
   "checksum_information": {
     "checksum": "<sha256 or md5 string>",
     "last_checksum": "2025-07-24T14:22:18.643Z",
-    "checksum_state": "succeeded",
+    "checksum_state": 2,
     "checksum_retry_count": 0,
     "checksum_retry_at": null,
     "checksum_failure": null

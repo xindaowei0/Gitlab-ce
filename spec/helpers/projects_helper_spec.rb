@@ -8,7 +8,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
   let_it_be_with_reload(:project) { create(:project, :repository) }
   let_it_be_with_refind(:project_with_repo) { create(:project, :repository) }
-  let_it_be_with_reload(:user) { create(:user) }
+  let_it_be(:user) { create(:user) }
 
   before do
     allow(helper).to receive(:current_user).and_return(user)
@@ -977,26 +977,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       allow(helper).to receive(:can?) { false }
 
       expect(subject).to include(canAddCatalogResource: false)
-    end
-
-    context 'when work_items_consolidated_list is disabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: false)
-      end
-
-      it 'includes issuesHelpPath pointing to the issues documentation' do
-        expect(subject).to include(issuesHelpPath: '/help/user/project/issues/_index.md')
-      end
-    end
-
-    context 'when work_items_consolidated_list is enabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      it 'includes issuesHelpPath pointing to work items documentation' do
-        expect(subject).to include(issuesHelpPath: '/help/user/work_items/_index.md')
-      end
     end
   end
 
@@ -1969,8 +1949,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       expect(Gitlab::Json.parse(helper.dashboard_projects_app_data)).to eq(
         {
           'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular,
-          'base_path' => '/'
+          'programming_languages' => ProgrammingLanguage.most_popular
         }
       )
     end
@@ -2075,7 +2054,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when ancestor is archived' do
       before do
-        ancestor.namespace_settings.update!(archived: true)
+        ancestor.archive
       end
 
       it 'returns correct data' do
@@ -2106,10 +2085,18 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when ancestor is archived' do
       before do
-        group.namespace_settings.update!(archived: true)
+        group.archive
       end
 
       it { is_expected.to be(true) }
+
+      context 'when `archive_group` flag is disabled' do
+        before do
+          stub_feature_flags(archive_group: false)
+        end
+
+        it { is_expected.to be(false) }
+      end
     end
 
     context 'when project and ancestor is not archived' do

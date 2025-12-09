@@ -102,7 +102,7 @@ and adapt for your own needs:
 - [Posting to your GitLab Pages blog from iOS](https://about.gitlab.com/blog/2016/08/19/posting-to-your-gitlab-pages-blog-from-ios/).
 - [GitLab CI: Run jobs sequentially, in parallel, or build a custom pipeline](https://about.gitlab.com/blog/2020/12/10/basics-of-gitlab-ci-updated/).
 - [GitLab CI: Deployment & environments](https://about.gitlab.com/blog/2021/02/05/ci-deployment-and-environments/).
-- [Building a new GitLab documentation site with Nanoc, GitLab CI, and GitLab Pages](https://about.gitlab.com/blog/2016/12/07/building-a-new-gitlab-docs-site-with-nanoc-gitlab-ci-and-gitlab-pages/).
+- [Building a new GitLab docs site with Nanoc, GitLab CI, and GitLab Pages](https://about.gitlab.com/blog/2016/12/07/building-a-new-gitlab-docs-site-with-nanoc-gitlab-ci-and-gitlab-pages/).
 - [Publish code coverage reports with GitLab Pages](https://about.gitlab.com/blog/2016/11/03/publish-code-coverage-report-with-gitlab-pages/).
 
 ## Administer GitLab Pages for GitLab Self-Managed instances
@@ -159,13 +159,13 @@ To ensure each project uses different cookies, enable the Pages [unique domains]
 
 {{< /history >}}
 
-By default, every new project uses pages unique domains to avoid projects on the same group
+By default, every new project uses pages unique domain. This is to avoid projects on the same group
 to share cookies.
 
 The project maintainer can disable this feature on:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. Clear the **Use unique domain** checkbox.
 1. Select **Save changes**.
 
@@ -188,8 +188,8 @@ Prerequisites:
 - You must have at least the Maintainer role for the project.
 - A [custom domain](custom_domains_ssl_tls_certification/_index.md#set-up-a-custom-domain) must be set up.
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. From the **Primary domain** dropdown list, select the domain to redirect to.
 1. Select **Save changes**.
 
@@ -233,8 +233,8 @@ Prerequisites:
 
 To recover a stopped deployment that has not yet been deleted:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. Near **Deployments** turn on the **Include stopped deployments** toggle.
    If your deployment has not been deleted yet, it should be included in the
    list.
@@ -244,8 +244,8 @@ To recover a stopped deployment that has not yet been deleted:
 
 To delete a deployment:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. Under **Deployments**, select any area on the deployment you wish to delete.
    The deployment details expand.
 1. Select **Delete**.
@@ -300,7 +300,7 @@ pages:
 {{< alert type="warning" >}}
 
 If you have multiple Pages jobs in your pipeline with the same value for
-`path_prefix`, the last one to be completed is deployed with Pages.
+`path_prefix`, the last one to be completed will be deployed with Pages.
 
 {{< /alert >}}
 

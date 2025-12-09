@@ -4,6 +4,7 @@ import { createTestingPinia } from '@pinia/testing';
 import { shallowMount } from '@vue/test-utils';
 import { stubComponent } from 'helpers/stub_component';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
+import { createStore } from '~/batch_comments/stores';
 import NoteableNote from '~/notes/components/noteable_note.vue';
 import { clearDraft } from '~/lib/utils/autosave';
 import * as types from '~/batch_comments/stores/modules/batch_comments/mutation_types';
@@ -26,7 +27,7 @@ const NoteableNoteStub = stubComponent(NoteableNote, {
 });
 
 describe('Batch comments draft note component', () => {
-  let pinia;
+  let store;
   let wrapper;
   let draft;
   const LINE_RANGE = {};
@@ -38,20 +39,24 @@ describe('Batch comments draft note component', () => {
 
   const createComponent = (propsData = { draft }) => {
     wrapper = shallowMount(DraftNote, {
-      pinia,
+      store,
       propsData,
       stubs: {
         NoteableNote: NoteableNoteStub,
       },
     });
+
+    jest.spyOn(store, 'dispatch').mockImplementation();
+    jest.spyOn(store, 'commit').mockImplementation();
   };
 
   const findNoteableNote = () => wrapper.findComponent(NoteableNote);
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
+    createTestingPinia({ plugins: [globalAccessorPlugin] });
     useLegacyDiffs();
     useNotes();
+    store = createStore();
     draft = createDraft();
   });
 
@@ -123,14 +128,14 @@ describe('Batch comments draft note component', () => {
       createComponent({ draft: { ...draft, ...draftWithLineRange } });
       findNoteableNote().trigger('mouseenter');
 
-      expect(useNotes().setSelectedCommentPositionHover).toHaveBeenCalledWith(LINE_RANGE);
+      expect(store.dispatch).toHaveBeenCalledWith('setSelectedCommentPositionHover', LINE_RANGE);
     });
 
     it(`calls store with draft.position and mouseleave`, () => {
       createComponent({ draft: { ...draft, ...draftWithLineRange } });
       findNoteableNote().trigger('mouseleave');
 
-      expect(useNotes().setSelectedCommentPositionHover).toHaveBeenCalledWith();
+      expect(store.dispatch).toHaveBeenCalledWith('setSelectedCommentPositionHover');
     });
 
     it(`does not call store without draft position`, () => {
@@ -139,7 +144,7 @@ describe('Batch comments draft note component', () => {
       findNoteableNote().trigger('mouseenter');
       findNoteableNote().trigger('mouseleave');
 
-      expect(useNotes().setSelectedCommentPositionHover).not.toHaveBeenCalled();
+      expect(store.dispatch).not.toHaveBeenCalled();
     });
   });
 

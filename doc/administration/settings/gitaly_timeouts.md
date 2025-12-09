@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Data Access
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Gitaly timeouts
@@ -22,8 +22,8 @@ title: Gitaly timeouts
 Configure the following call timeouts to make sure that long-running Gitaly calls don't needlessly take up resources. To
 configure the call timeouts:
 
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **Preferences**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Preferences**.
 1. Expand the **Gitaly timeouts** section.
 1. Set each timeout as required.
 

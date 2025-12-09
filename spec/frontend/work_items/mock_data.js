@@ -266,7 +266,7 @@ export const workItemQueryResponse = {
         __typename: 'WorkItemType',
         id: 'gid://gitlab/WorkItems::Type/5',
         name: 'Task',
-        iconName: 'work-item-task',
+        iconName: 'issue-type-task',
       },
       userPermissions: {
         adminParentLink: false,
@@ -336,7 +336,7 @@ export const workItemQueryResponse = {
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/1',
               name: 'Issue',
-              iconName: 'work-item-issue',
+              iconName: 'issue-type-issue',
             },
           },
           children: {
@@ -360,7 +360,7 @@ export const workItemQueryResponse = {
                 workItemType: {
                   id: '1',
                   name: 'Task',
-                  iconName: 'work-item-task',
+                  iconName: 'issue-type-task',
                 },
                 widgets: [
                   {
@@ -422,7 +422,7 @@ export const workItemWithEpicParentQueryResponse = {
         __typename: 'WorkItemType',
         id: 'gid://gitlab/WorkItems::Type/5',
         name: 'Task',
-        iconName: 'work-item-task',
+        iconName: 'issue-type-task',
       },
       userPermissions: {
         adminParentLink: false,
@@ -450,7 +450,7 @@ export const workItemWithEpicParentQueryResponse = {
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/6',
               name: 'Epic',
-              iconName: 'work-item-epic',
+              iconName: 'issue-type-epic',
               __typename: 'WorkItemType',
             },
           },
@@ -485,7 +485,6 @@ export const updateWorkItemMutationResponse = {
         createdAt: '2022-08-03T12:41:54Z',
         updatedAt: '2022-08-08T12:41:54Z',
         closedAt: null,
-        userDiscussionsCount: 0,
         author: {
           ...mockAssignees[0],
         },
@@ -505,7 +504,7 @@ export const updateWorkItemMutationResponse = {
           __typename: 'WorkItemType',
           id: 'gid://gitlab/WorkItems::Type/5',
           name: 'Task',
-          iconName: 'work-item-task',
+          iconName: 'issue-type-task',
         },
         userPermissions: {
           adminParentLink: false,
@@ -542,7 +541,7 @@ export const updateWorkItemMutationResponse = {
                   workItemType: {
                     id: '1',
                     name: 'Task',
-                    iconName: 'work-item-task',
+                    iconName: 'issue-type-task',
                   },
                 },
               ],
@@ -599,7 +598,7 @@ export const mockWorkItemReferenceQueryResponse = {
             __typename: 'Namespace',
           },
           workItemType: {
-            iconName: 'work-item-objective',
+            iconName: 'issue-type-objective',
             id: 'gid://gitlab/WorkItems::Type/6',
             name: 'Objective',
             __typename: 'WorkItemType',
@@ -647,7 +646,6 @@ export const convertWorkItemMutationResponse = {
         createdAt: '2022-08-03T12:41:54Z',
         updatedAt: '2022-08-08T12:41:54Z',
         closedAt: null,
-        userDiscussionsCount: 0,
         author: {
           ...mockAssignees[0],
         },
@@ -667,7 +665,7 @@ export const convertWorkItemMutationResponse = {
           __typename: 'WorkItemType',
           id: 'gid://gitlab/WorkItems::Type/4',
           name: 'Objective',
-          iconName: 'work-item-objective',
+          iconName: 'issue-type-objective',
         },
         userPermissions: {
           adminParentLink: false,
@@ -704,7 +702,7 @@ export const convertWorkItemMutationResponse = {
                   workItemType: {
                     id: '1',
                     name: 'Task',
-                    iconName: 'work-item-task',
+                    iconName: 'issue-type-task',
                   },
                 },
               ],
@@ -749,7 +747,7 @@ export const mockParent = {
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/1',
       name: 'Issue',
-      iconName: 'work-item-issue',
+      iconName: 'issue-type-issue',
     },
   },
 };
@@ -790,28 +788,28 @@ export const taskType = {
   __typename: 'WorkItemType',
   id: 'gid://gitlab/WorkItems::Type/5',
   name: 'Task',
-  iconName: 'work-item-task',
+  iconName: 'issue-type-task',
 };
 
 export const objectiveType = {
   __typename: 'WorkItemType',
   id: 'gid://gitlab/WorkItems::Type/2411',
   name: 'Objective',
-  iconName: 'work-item-objective',
+  iconName: 'issue-type-objective',
 };
 
 export const issueType = {
   __typename: 'WorkItemType',
   id: 'gid://gitlab/WorkItems::Type/2411',
   name: 'Issue',
-  iconName: 'work-item-issue',
+  iconName: 'issue-type-issue',
 };
 
 export const epicType = {
   __typename: 'WorkItemType',
   id: 'gid://gitlab/WorkItems::Type/2411',
   name: 'Epic',
-  iconName: 'work-item-epic',
+  iconName: 'issue-type-epic',
 };
 
 export const mockEmptyLinkedItems = {
@@ -841,7 +839,7 @@ export const mockBlockingLinkedItem = {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
-            iconName: 'work-item-task',
+            iconName: 'issue-type-task',
             __typename: 'WorkItemType',
           },
           namespace: {
@@ -883,7 +881,7 @@ export const mockBlockedByLinkedItem = {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
-            iconName: 'work-item-task',
+            iconName: 'issue-type-task',
             __typename: 'WorkItemType',
           },
           namespace: {
@@ -913,7 +911,7 @@ export const mockBlockedByLinkedItem = {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
-            iconName: 'work-item-task',
+            iconName: 'issue-type-task',
             __typename: 'WorkItemType',
           },
           namespace: {
@@ -955,7 +953,7 @@ export const mockBlockedByOpenAndClosedLinkedItems = {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
-            iconName: 'work-item-task',
+            iconName: 'issue-type-task',
             __typename: 'WorkItemType',
           },
           namespace: {
@@ -985,7 +983,7 @@ export const mockBlockedByOpenAndClosedLinkedItems = {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
-            iconName: 'work-item-task',
+            iconName: 'issue-type-task',
             __typename: 'WorkItemType',
           },
           namespace: {
@@ -1034,7 +1032,7 @@ export const mockLinkedItems = {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
-            iconName: 'work-item-task',
+            iconName: 'issue-type-task',
             __typename: 'WorkItemType',
           },
           namespace: {
@@ -1064,7 +1062,7 @@ export const mockLinkedItems = {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/6',
             name: 'Objective',
-            iconName: 'work-item-objective',
+            iconName: 'issue-type-objective',
             __typename: 'WorkItemType',
           },
           namespace: {
@@ -1094,7 +1092,7 @@ export const mockLinkedItems = {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/6',
             name: 'Objective',
-            iconName: 'work-item-objective',
+            iconName: 'issue-type-objective',
             __typename: 'WorkItemType',
           },
           namespace: {
@@ -1183,7 +1181,7 @@ export const workItemSingleLinkedItemResponse = {
                     workItemType: {
                       id: 'gid://gitlab/WorkItems::Type/5',
                       name: 'Task',
-                      iconName: 'work-item-task',
+                      iconName: 'issue-type-task',
                       __typename: 'WorkItemType',
                     },
                     namespace: {
@@ -1573,7 +1571,7 @@ export const mockRolledUpCountsByType = [
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/8',
       name: 'Epic',
-      iconName: 'work-item-epic',
+      iconName: 'issue-type-epic',
       __typename: 'WorkItemType',
     },
     __typename: 'WorkItemTypeCountsByState',
@@ -1588,7 +1586,7 @@ export const mockRolledUpCountsByType = [
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/1',
       name: 'Issue',
-      iconName: 'work-item-issue',
+      iconName: 'issue-type-issue',
       __typename: 'WorkItemType',
     },
     __typename: 'WorkItemTypeCountsByState',
@@ -1603,7 +1601,7 @@ export const mockRolledUpCountsByType = [
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/5',
       name: 'Task',
-      iconName: 'work-item-task',
+      iconName: 'issue-type-task',
       __typename: 'WorkItemType',
     },
     __typename: 'WorkItemTypeCountsByState',
@@ -1783,14 +1781,13 @@ export const workItemResponseFactory = ({
   commentTemplatesPaths = null,
   hidden = false,
   imported = false,
-  archived = false,
 } = {}) => ({
   data: {
     workItem: {
       __typename: 'WorkItem',
       id,
       iid,
-      archived,
+      archived: false,
       hidden,
       imported,
       title: 'Updated _title_',
@@ -1807,7 +1804,6 @@ export const workItemResponseFactory = ({
       duplicatedToWorkItemUrl,
       promotedToEpicUrl,
       showPlanUpgradePromotion,
-      userDiscussionsCount: 0,
       project: {
         id: 'gid://gitlab/Project/7',
         __typename: 'Project',
@@ -2044,7 +2040,7 @@ export const workItemResponseFactory = ({
                     workItemType: {
                       id: '1',
                       name: 'Task',
-                      iconName: 'work-item-task',
+                      iconName: 'issue-type-task',
                     },
                     widgets: [
                       {
@@ -2223,7 +2219,6 @@ export const createWorkItemMutationResponse = {
         createdAt: '2022-08-03T12:41:54Z',
         closedAt: null,
         webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
-        userDiscussionsCount: 0,
         author: {
           ...mockAssignees[0],
         },
@@ -2243,7 +2238,7 @@ export const createWorkItemMutationResponse = {
           __typename: 'WorkItemType',
           id: 'gid://gitlab/WorkItems::Type/5',
           name: 'Task',
-          iconName: 'work-item-task',
+          iconName: 'issue-type-task',
         },
         userPermissions: {
           adminParentLink: false,
@@ -2319,7 +2314,7 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
       workItemType: {
         id: 'gid://gitlab/WorkItems::Type/6',
         name: 'Issue',
-        iconName: 'work-item-issue',
+        iconName: 'issue-type-issue',
         __typename: 'WorkItemType',
       },
       title: 'New title',
@@ -2376,7 +2371,7 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/5',
                   name: 'Task',
-                  iconName: 'work-item-task',
+                  iconName: 'issue-type-task',
                   __typename: 'WorkItemType',
                 },
                 title: 'xyz',
@@ -2520,7 +2515,7 @@ export const confidentialWorkItemTask = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/5',
     name: 'Task',
-    iconName: 'work-item-task',
+    iconName: 'issue-type-task',
     __typename: 'WorkItemType',
   },
   title: 'xyz',
@@ -2546,7 +2541,7 @@ export const closedWorkItemTask = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/5',
     name: 'Task',
-    iconName: 'work-item-task',
+    iconName: 'issue-type-task',
     __typename: 'WorkItemType',
   },
   title: 'abc',
@@ -2572,7 +2567,7 @@ export const workItemTask = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/5',
     name: 'Task',
-    iconName: 'work-item-task',
+    iconName: 'issue-type-task',
     __typename: 'WorkItemType',
   },
   title: 'bar',
@@ -2608,7 +2603,7 @@ export const workItemEpic = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/6',
     name: 'Epic',
-    iconName: 'work-item-epic',
+    iconName: 'issue-type-epic',
     __typename: 'WorkItemType',
   },
   title: 'bar',
@@ -2642,7 +2637,7 @@ export const otherNamespaceChild = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/5',
     name: 'Task',
-    iconName: 'work-item-task',
+    iconName: 'issue-type-task',
     __typename: 'WorkItemType',
   },
   title: 'baz',
@@ -2672,7 +2667,7 @@ export const childrenWorkItems = [
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/5',
       name: 'Task',
-      iconName: 'work-item-task',
+      iconName: 'issue-type-task',
       __typename: 'WorkItemType',
     },
     title: 'foobar',
@@ -2762,7 +2757,7 @@ export const workItemHierarchyResponse = {
         workItemType: {
           id: 'gid://gitlab/WorkItems::Type/1',
           name: 'Issue',
-          iconName: 'work-item-issue',
+          iconName: 'issue-type-issue',
           __typename: 'WorkItemType',
         },
         title: 'New title',
@@ -2827,7 +2822,7 @@ export const workItemObjectiveWithChild = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/2411',
     name: 'Objective',
-    iconName: 'work-item-objective',
+    iconName: 'issue-type-objective',
     __typename: 'WorkItemType',
   },
   webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
@@ -2896,7 +2891,7 @@ export const workItemWithParentAsChild = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/2411',
     name: 'Objective',
-    iconName: 'work-item-objective',
+    iconName: 'issue-type-objective',
     __typename: 'WorkItemType',
   },
   widgets: [
@@ -2921,7 +2916,7 @@ export const workItemObjectiveWithoutChild = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/2411',
     name: 'Objective',
-    iconName: 'work-item-objective',
+    iconName: 'issue-type-objective',
     __typename: 'WorkItemType',
   },
   webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
@@ -2985,7 +2980,7 @@ export const workItemHierarchyTreeEmptyResponse = {
       workItemType: {
         id: 'gid://gitlab/WorkItems::Type/2411',
         name: 'Objective',
-        iconName: 'work-item-objective',
+        iconName: 'issue-type-objective',
         __typename: 'WorkItemType',
       },
       title: 'New title',
@@ -3052,7 +3047,7 @@ export const mockHierarchyChildren = [
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/2411',
       name: 'Objective',
-      iconName: 'work-item-objective',
+      iconName: 'issue-type-objective',
       __typename: 'WorkItemType',
     },
     namespace: {
@@ -3134,7 +3129,7 @@ export const mockOpenChildrenCount = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/8',
                   name: 'Epic',
-                  iconName: 'work-item-epic',
+                  iconName: 'issue-type-epic',
                   __typename: 'WorkItemType',
                 },
                 __typename: 'WorkItemTypeCountsByState',
@@ -3149,7 +3144,7 @@ export const mockOpenChildrenCount = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/1',
                   name: 'Issue',
-                  iconName: 'work-item-issue',
+                  iconName: 'issue-type-issue',
                   __typename: 'WorkItemType',
                 },
                 __typename: 'WorkItemTypeCountsByState',
@@ -3164,7 +3159,7 @@ export const mockOpenChildrenCount = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/5',
                   name: 'Task',
-                  iconName: 'work-item-task',
+                  iconName: 'issue-type-task',
                   __typename: 'WorkItemType',
                 },
                 __typename: 'WorkItemTypeCountsByState',
@@ -3200,7 +3195,7 @@ export const mockNoOpenChildrenCount = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/8',
                   name: 'Epic',
-                  iconName: 'work-item-epic',
+                  iconName: 'issue-type-epic',
                   __typename: 'WorkItemType',
                 },
                 __typename: 'WorkItemTypeCountsByState',
@@ -3215,7 +3210,7 @@ export const mockNoOpenChildrenCount = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/1',
                   name: 'Issue',
-                  iconName: 'work-item-issue',
+                  iconName: 'issue-type-issue',
                   __typename: 'WorkItemType',
                 },
                 __typename: 'WorkItemTypeCountsByState',
@@ -3230,7 +3225,7 @@ export const mockNoOpenChildrenCount = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/5',
                   name: 'Task',
-                  iconName: 'work-item-task',
+                  iconName: 'issue-type-task',
                   __typename: 'WorkItemType',
                 },
                 __typename: 'WorkItemTypeCountsByState',
@@ -3255,7 +3250,7 @@ export const workItemHierarchyTreeResponse = {
       workItemType: {
         id: 'gid://gitlab/WorkItems::Type/2411',
         name: 'Objective',
-        iconName: 'work-item-objective',
+        iconName: 'issue-type-objective',
         __typename: 'WorkItemType',
       },
       title: 'New title',
@@ -3304,7 +3299,7 @@ export const workItemHierarchyTreeSingleClosedItemResponse = {
       workItemType: {
         id: 'gid://gitlab/WorkItems::Type/2411',
         name: 'Objective',
-        iconName: 'work-item-objective',
+        iconName: 'issue-type-objective',
         __typename: 'WorkItemType',
       },
       title: 'New title',
@@ -3360,7 +3355,7 @@ export const workItemHierarchyTreeSingleClosedItemResponse = {
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/2411',
                   name: 'Objective',
-                  iconName: 'work-item-objective',
+                  iconName: 'issue-type-objective',
                   __typename: 'WorkItemType',
                 },
                 namespace: {
@@ -3442,7 +3437,7 @@ export const workItemObjectiveWithClosedChild = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/2411',
     name: 'Objective',
-    iconName: 'work-item-objective',
+    iconName: 'issue-type-objective',
     __typename: 'WorkItemType',
   },
   namespace: {
@@ -3490,7 +3485,7 @@ export const workItemObjectiveWithClosedChild = {
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/1',
             name: 'Issue',
-            iconName: 'work-item-issue',
+            iconName: 'issue-type-issue',
             __typename: 'WorkItemType',
           },
           __typename: 'WorkItemTypeCountsByState',
@@ -3518,7 +3513,7 @@ export const changeWorkItemParentMutationResponse = {
           __typename: 'WorkItemType',
           id: 'gid://gitlab/WorkItems::Type/1',
           name: 'Issue',
-          iconName: 'work-item-issue',
+          iconName: 'issue-type-issue',
         },
         userPermissions: {
           adminParentLink: true,
@@ -3552,7 +3547,6 @@ export const changeWorkItemParentMutationResponse = {
         createdAt: '2022-08-03T12:41:54Z',
         updatedAt: null,
         closedAt: null,
-        userDiscussionsCount: 0,
         author: {
           ...mockAssignees[0],
         },
@@ -3604,7 +3598,7 @@ export const availableWorkItemsResponse = {
             title: 'Task 1',
             confidential: false,
             workItemType: {
-              iconName: 'work-item-task',
+              iconName: 'issue-type-task',
               id: 'gid://gitlab/WorkItems::Type/5',
               name: 'Task',
               __typename: 'WorkItemType',
@@ -3617,7 +3611,7 @@ export const availableWorkItemsResponse = {
             title: 'Task 2',
             confidential: false,
             workItemType: {
-              iconName: 'work-item-task',
+              iconName: 'issue-type-task',
               id: 'gid://gitlab/WorkItems::Type/5',
               name: 'Task',
               __typename: 'WorkItemType',
@@ -3630,7 +3624,7 @@ export const availableWorkItemsResponse = {
             title: 'Task 3',
             confidential: false,
             workItemType: {
-              iconName: 'work-item-task',
+              iconName: 'issue-type-task',
               id: 'gid://gitlab/WorkItems::Type/5',
               name: 'Task',
               __typename: 'WorkItemType',
@@ -3662,7 +3656,7 @@ export const availableObjectivesResponse = {
               __typename: 'Namespace',
             },
             workItemType: {
-              iconName: 'work-item-objective',
+              iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
               name: 'Objective',
               __typename: 'WorkItemType',
@@ -3681,7 +3675,7 @@ export const availableObjectivesResponse = {
               __typename: 'Namespace',
             },
             workItemType: {
-              iconName: 'work-item-objective',
+              iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
               name: 'Objective',
               __typename: 'WorkItemType',
@@ -3700,7 +3694,7 @@ export const availableObjectivesResponse = {
               __typename: 'Namespace',
             },
             workItemType: {
-              iconName: 'work-item-objective',
+              iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
               name: 'Objective',
               __typename: 'WorkItemType',
@@ -3732,7 +3726,7 @@ export const searchedObjectiveResponse = {
               __typename: 'Namespace',
             },
             workItemType: {
-              iconName: 'work-item-objective',
+              iconName: 'issue-type-objective',
               id: 'gid://gitlab/WorkItems::Type/6',
               name: 'Objective',
               __typename: 'WorkItemType',
@@ -4004,7 +3998,7 @@ export const mockParentWidgetResponse = {
   workItemType: {
     id: 'gid://gitlab/WorkItems::Type/6',
     name: 'Objective',
-    iconName: 'work-item-objective',
+    iconName: 'issue-type-objective',
     __typename: 'WorkItemType',
   },
   __typename: 'WorkItem',
@@ -4034,7 +4028,7 @@ export const mockAncestorWidgetResponse = {
               workItemType: {
                 id: 'gid://gitlab/WorkItems::Type/6',
                 name: 'Objective',
-                iconName: 'work-item-objective',
+                iconName: 'issue-type-objective',
                 __typename: 'WorkItemType',
               },
               __typename: 'WorkItem',
@@ -4048,7 +4042,7 @@ export const mockAncestorWidgetResponse = {
                   workItemType: {
                     id: 'gid://gitlab/WorkItems::Type/6',
                     name: 'Objective',
-                    iconName: 'work-item-objective',
+                    iconName: 'issue-type-objective',
                     __typename: 'WorkItemType',
                   },
                   title: 'Objective 3',
@@ -4074,7 +4068,7 @@ export const mockAncestorWidgetResponse = {
                   workItemType: {
                     id: 'gid://gitlab/WorkItems::Type/6',
                     name: 'Objective',
-                    iconName: 'work-item-objective',
+                    iconName: 'issue-type-objective',
                     __typename: 'WorkItemType',
                   },
                   title: 'Objective 333',
@@ -5425,8 +5419,8 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                         internal: false,
                         imported: false,
                         systemNoteIconName: 'pencil',
-                        createdAt: '2023-05-10T05:41:08Z',
-                        lastEditedAt: '2023-05-10T05:41:08Z',
+                        createdAt: '2023-05-10T05:21:08Z',
+                        lastEditedAt: '2023-05-10T05:21:08Z',
                         url: 'https://gdk.test:3443/gnuwget/Wget2/-/work_items/79#note_1689',
                         lastEditedBy: null,
                         maxAccessLevelOfAuthor: 'Owner',
@@ -5587,7 +5581,7 @@ export const groupEpicsWithMilestonesQueryResponse = {
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/8',
               name: 'Epic',
-              iconName: 'work-item-epic',
+              iconName: 'issue-type-epic',
               __typename: 'WorkItemType',
             },
           },
@@ -5607,7 +5601,7 @@ export const groupEpicsWithMilestonesQueryResponse = {
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/8',
               name: 'Epic',
-              iconName: 'work-item-epic',
+              iconName: 'issue-type-epic',
               __typename: 'WorkItemType',
             },
           },
@@ -5786,8 +5780,7 @@ export const workItemsWithSubChildQueryResponse = {
             state: 'OPEN',
             title: 'a group level work item 103',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/33',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/33',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -5833,8 +5826,7 @@ export const workItemsWithSubChildQueryResponse = {
             state: 'OPEN',
             title: 'a group level work item 102',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/34',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/34',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -5901,8 +5893,7 @@ export const workItemsQueryResponseNoLabels = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/32',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/32',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -5942,8 +5933,7 @@ export const workItemsQueryResponseNoLabels = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/33',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/33',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -6004,8 +5994,7 @@ export const workItemsQueryResponseNoAssignees = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/2',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/2',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -6055,8 +6044,7 @@ export const workItemsQueryResponseNoAssignees = {
             state: 'OPEN',
             title: 'a group level work item',
             updatedAt: '',
-            webPath: '/toolbox/gitlab-smoke-tests/-/issues/3',
-            webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/3',
+            webUrl: 'web/url',
             userDiscussionsCount: 0,
             widgets: [
               {
@@ -6113,8 +6101,7 @@ export const combinedQueryResultExample = [
     state: 'OPEN',
     title: 'a group level work item',
     updatedAt: '',
-    webPath: '/toolbox/gitlab-smoke-tests/-/issues/32',
-    webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/32',
+    webUrl: 'web/url',
     userDiscussionsCount: 0,
     widgets: [
       {
@@ -6171,8 +6158,7 @@ export const combinedQueryResultExample = [
     state: 'OPEN',
     title: 'a group level work item',
     updatedAt: '',
-    webPath: '/toolbox/gitlab-smoke-tests/-/issues/33',
-    webUrl: 'http://127.0.0.1:3000/toolbox/gitlab-smoke-tests/-/issues/33',
+    webUrl: 'web/url',
     userDiscussionsCount: 0,
     widgets: [
       {
@@ -6421,78 +6407,6 @@ export const namespaceProjectsList = {
   },
 };
 
-export const searchUserProjectsResponse = {
-  data: {
-    projects: {
-      nodes: [
-        {
-          id: 'gid://gitlab/Project/1',
-          name: 'Example project A',
-          nameWithNamespace: 'Group A / Example project A',
-          webUrl: 'https://gitlab.com/group-a/example-project-a',
-          fullPath: 'group-a/example-project-a',
-          __typename: 'Project',
-        },
-        {
-          id: 'gid://gitlab/Project/2',
-          name: 'Example project B',
-          nameWithNamespace: 'Group A / Example project B',
-          webUrl: 'https://gitlab.com/group-a/example-project-b',
-          fullPath: 'group-a/example-project-b',
-          __typename: 'Project',
-        },
-        {
-          id: 'gid://gitlab/Project/3',
-          name: 'Example project C',
-          nameWithNamespace: 'Group A / Example project C',
-          webUrl: 'https://gitlab.com/group-a/example-project-c',
-          fullPath: 'group-a/example-project-c',
-          __typename: 'Project',
-        },
-      ],
-      __typename: 'ProjectConnection',
-    },
-  },
-};
-
-export const searchOrganizationProjectsResponse = {
-  data: {
-    organization: {
-      id: 'gid://gitlab/Organizations::Organization/1',
-      projects: {
-        nodes: [
-          {
-            id: 'gid://gitlab/Project/1',
-            name: 'Example project A',
-            nameWithNamespace: 'Group A / Example project A',
-            webUrl: 'https://gitlab.com/group-a/example-project-a',
-            fullPath: 'group-a/example-project-a',
-            __typename: 'Project',
-          },
-          {
-            id: 'gid://gitlab/Project/2',
-            name: 'Example project B',
-            nameWithNamespace: 'Group A / Example project B',
-            webUrl: 'https://gitlab.com/group-a/example-project-b',
-            fullPath: 'group-a/example-project-b',
-            __typename: 'Project',
-          },
-          {
-            id: 'gid://gitlab/Project/3',
-            name: 'Example project C',
-            nameWithNamespace: 'Group A / Example project C',
-            webUrl: 'https://gitlab.com/group-a/example-project-c',
-            fullPath: 'group-a/example-project-c',
-            __typename: 'Project',
-          },
-        ],
-        __typename: 'ProjectConnection',
-      },
-      __typename: 'Organization',
-    },
-  },
-};
-
 export const mockFrequentlyUsedProjects = [
   {
     id: 1,
@@ -6574,7 +6488,6 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
         reference: 'gitlab-org#56',
         createNoteEmail: null,
         project: null,
-        userDiscussionsCount: 0,
         namespace: {
           id: 'full-path-epic-id',
           fullPath: 'full-path',
@@ -6596,7 +6509,7 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
         workItemType: {
           id: 'gid://gitlab/WorkItems::Type/8',
           name: 'Epic',
-          iconName: 'work-item-epic',
+          iconName: 'issue-type-epic',
           __typename: 'WorkItemType',
         },
         userPermissions: {
@@ -7061,7 +6974,7 @@ export const workItemHierarchyNoChildrenTreeResponse = {
       workItemType: {
         id: 'gid://gitlab/WorkItems::Type/2411',
         name: 'Objective',
-        iconName: 'work-item-objective',
+        iconName: 'issue-type-objective',
         __typename: 'WorkItemType',
       },
       title: 'New title without children',
@@ -7279,7 +7192,7 @@ export const mockCreateWorkItemDraftData = {
         __typename: 'WorkItemType',
         id: 'gid://gitlab/WorkItems::Type/8',
         name: 'Epic',
-        iconName: 'work-item-epic',
+        iconName: 'issue-type-epic',
       },
       userPermissions: {
         __typename: 'WorkItemPermissions',
@@ -7348,8 +7261,8 @@ export const mockCreateWorkItemDraftData = {
           __typename: 'WorkItemWidgetWeight',
           type: 'WEIGHT',
           weight: 5,
-          rolledUpWeight: null,
-          rolledUpCompletedWeight: null,
+          rolledUpWeight: 0,
+          rolledUpCompletedWeight: 0,
           widgetDefinition: { editable: false, rollUp: true },
         },
         {
@@ -7399,7 +7312,7 @@ export const mockCreateWorkItemDraftData = {
               __typename: 'WorkItemType',
               id: 'gid://gitlab/WorkItems::Type/8',
               name: 'Epic',
-              iconName: 'work-item-epic',
+              iconName: 'issue-type-epic',
             },
           },
         },
@@ -7531,7 +7444,7 @@ export const mockNewWorkItemCache = {
   ],
   workItemType: 'Epic',
   workItemTypeId: 'gid://gitlab/WorkItems::Type/8',
-  workItemTypeIconName: 'work-item-epic',
+  workItemTypeIconName: 'issue-type-epic',
 };
 
 export const restoredDraftDataWidgets = [
@@ -7566,8 +7479,8 @@ export const restoredDraftDataWidgets = [
   {
     type: 'WEIGHT',
     weight: 5,
-    rolledUpWeight: null,
-    rolledUpCompletedWeight: null,
+    rolledUpWeight: 0,
+    rolledUpCompletedWeight: 0,
     widgetDefinition: { editable: false, rollUp: true },
     __typename: 'WorkItemWidgetWeight',
   },
@@ -7614,7 +7527,7 @@ export const restoredDraftDataWidgets = [
         __typename: 'WorkItemType',
         id: 'gid://gitlab/WorkItems::Type/8',
         name: 'Epic',
-        iconName: 'work-item-epic',
+        iconName: 'issue-type-epic',
       },
     },
     depthLimitReachedByType: [],
@@ -7660,8 +7573,8 @@ export const restoredDraftDataWidgetsEmpty = [
   {
     type: 'WEIGHT',
     weight: null,
-    rolledUpWeight: null,
-    rolledUpCompletedWeight: null,
+    rolledUpWeight: 0,
+    rolledUpCompletedWeight: 0,
     widgetDefinition: {
       editable: false,
       rollUp: true,
@@ -7730,99 +7643,6 @@ export const restoredDraftDataWidgetsEmpty = [
   },
 ];
 
-export const getAllStatusesQueryResponse = [
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/1',
-    category: 'to_do',
-    name: 'To do',
-    description: null,
-    iconName: 'status-waiting',
-    color: '#737278',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/2',
-    category: 'in_progress',
-    name: 'In progress',
-    description: null,
-    iconName: 'status-running',
-    color: '#1f75cb',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/3',
-    category: 'done',
-    name: 'Done',
-    description: null,
-    iconName: 'status-success',
-    color: '#108548',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/4',
-    category: 'canceled',
-    name: "Won't do",
-    description: null,
-    iconName: 'status-cancelled',
-    color: '#DD2B0E',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/5',
-    category: 'canceled',
-    name: 'Duplicate',
-    description: null,
-    iconName: 'status-cancelled',
-    color: '#DD2B0E',
-    position: 10,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/1',
-    category: 'to_do',
-    name: 'To do',
-    description: null,
-    iconName: 'status-waiting',
-    color: '#737278',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/7',
-    category: 'in_progress',
-    name: 'In dev',
-    description: null,
-    iconName: 'status-running',
-    color: '#1f75cb',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/8',
-    category: 'in_progress',
-    name: 'In review',
-    description: null,
-    iconName: 'status-running',
-    color: '#1f75cb',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/9',
-    category: 'done',
-    name: 'Complete',
-    description: null,
-    iconName: 'status-success',
-    color: '#108548',
-    position: 0,
-    __typename: 'WorkItemStatus',
-  },
-];
-
 export const namespaceWorkItemTypesQueryResponse = {
   data: {
     workspace: {
@@ -7836,7 +7656,7 @@ export const namespaceWorkItemTypesQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/8',
             name: 'Epic',
-            iconName: 'work-item-epic',
+            iconName: 'issue-type-epic',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/2',
@@ -7957,7 +7777,7 @@ export const namespaceWorkItemTypesQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/2',
             name: 'Incident',
-            iconName: 'work-item-incident',
+            iconName: 'issue-type-incident',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -8067,7 +7887,7 @@ export const namespaceWorkItemTypesQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/1',
             name: 'Issue',
-            iconName: 'work-item-issue',
+            iconName: 'issue-type-issue',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -8273,7 +8093,7 @@ export const namespaceWorkItemTypesQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/7',
             name: 'Key Result',
-            iconName: 'work-item-keyresult',
+            iconName: 'issue-type-keyresult',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -8372,7 +8192,7 @@ export const namespaceWorkItemTypesQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/6',
             name: 'Objective',
-            iconName: 'work-item-objective',
+            iconName: 'issue-type-objective',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -8485,7 +8305,7 @@ export const namespaceWorkItemTypesQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/4',
             name: 'Requirement',
-            iconName: 'work-item-requirements',
+            iconName: 'issue-type-requirements',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -8554,7 +8374,7 @@ export const namespaceWorkItemTypesQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
-            iconName: 'work-item-task',
+            iconName: 'issue-type-task',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -8739,7 +8559,7 @@ export const namespaceWorkItemTypesQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/3',
             name: 'Test Case',
-            iconName: 'work-item-test-case',
+            iconName: 'issue-type-test-case',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -8803,7 +8623,7 @@ export const namespaceWorkItemTypesQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/9',
             name: 'Ticket',
-            iconName: 'work-item-issue',
+            iconName: 'issue-type-issue',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -8948,7 +8768,7 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/8',
             name: 'Epic',
-            iconName: 'work-item-epic',
+            iconName: 'issue-type-epic',
             supportedConversionTypes: [],
             widgetDefinitions: [],
             __typename: 'WorkItemType',
@@ -8956,7 +8776,7 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/2',
             name: 'Incident',
-            iconName: 'work-item-incident',
+            iconName: 'issue-type-incident',
             supportedConversionTypes: [],
             widgetDefinitions: [],
             __typename: 'WorkItemType',
@@ -8964,7 +8784,7 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/1',
             name: 'Issue',
-            iconName: 'work-item-issue',
+            iconName: 'issue-type-issue',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -9114,7 +8934,7 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/7',
             name: 'Key Result',
-            iconName: 'work-item-keyresult',
+            iconName: 'issue-type-keyresult',
             supportedConversionTypes: [
               {
                 id: 'gid://gitlab/WorkItems::Type/8',
@@ -9218,7 +9038,7 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/6',
             name: 'Objective',
-            iconName: 'work-item-objective',
+            iconName: 'issue-type-objective',
             supportedConversionTypes: [],
             widgetDefinitions: [],
             __typename: 'WorkItemType',
@@ -9226,7 +9046,7 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/4',
             name: 'Requirement',
-            iconName: 'work-item-requirements',
+            iconName: 'issue-type-requirements',
             supportedConversionTypes: [],
             widgetDefinitions: [],
             __typename: 'WorkItemType',
@@ -9234,7 +9054,7 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
-            iconName: 'work-item-task',
+            iconName: 'issue-type-task',
             supportedConversionTypes: [],
             widgetDefinitions: [],
             __typename: 'WorkItemType',
@@ -9242,7 +9062,7 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/3',
             name: 'Test Case',
-            iconName: 'work-item-test-case',
+            iconName: 'issue-type-test-case',
             supportedConversionTypes: [],
             widgetDefinitions: [],
             __typename: 'WorkItemType',
@@ -9250,7 +9070,7 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
           {
             id: 'gid://gitlab/WorkItems::Type/9',
             name: 'Ticket',
-            iconName: 'work-item-issue',
+            iconName: 'issue-type-issue',
             supportedConversionTypes: [],
             widgetDefinitions: [],
             __typename: 'WorkItemType',
@@ -9309,10 +9129,6 @@ export const namespacePathsQueryResponse = {
             '/flightjs/Flight/-/autocomplete_sources/members?type=WorkItem&work_item_type_id=1',
           issues:
             '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
-          issuesAlternative:
-            '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
-          workItems:
-            '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
           mergeRequests:
             '/flightjs/Flight/-/autocomplete_sources/merge_requests?type=WorkItem&work_item_type_id=1',
           labels:
@@ -9361,167 +9177,4 @@ export const workItemsCsvExportFailureResponse = {
       path: ['workItemsCsvExport'],
     },
   ],
-};
-
-export const workItemMetadataProviderResponse = {
-  data: {
-    namespace: {
-      id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-      availableFeatures: {
-        hasDesignManagementFeature: true,
-        hasIssueWeightsFeature: true,
-        hasIterationsFeature: true,
-        hasOkrsFeature: true,
-        hasSubepicsFeature: true,
-        hasIssuableHealthStatusFeature: true,
-        hasEpicsFeature: true,
-        hasScopedLabelsFeature: true,
-        hasQualityManagementFeature: true,
-        hasLinkedItemsEpicsFeature: true,
-        hasIssueDateFilterFeature: false,
-        hasWorkItemStatusFeature: true,
-        __typename: 'NamespaceAvailableFeatures',
-      },
-      linkPaths: {
-        issuesList: '/flightjs/Flight/-/issues',
-        contributionGuidePath: '/flightjs/Flight/-/blob/master/CONTRIBUTING.md',
-        epicsList: '/groups/flightjs/-/epics',
-        groupIssues: '/groups/flightjs/-/issues',
-        labelsFetch:
-          '/flightjs/Flight/-/labels.json?include_ancestor_groups=true\u0026only_group_labels=true',
-        labelsManage: '/flightjs/Flight/-/labels',
-        newProject: '/projects/new?namespace_id=33',
-        register: '/users/sign_up?redirect_to_referer=yes',
-        reportAbuse: '/-/abuse_reports/add_category',
-        signIn: '/users/sign_in?redirect_to_referer=yes',
-        issuesSettings: '/groups/flightjs/-/settings/issues',
-        userExportEmail: 'admin@example.com',
-        emailsHelpPagePath: '/help/development/emails.md#email-namespace',
-        markdownHelpPath: '/help/user/markdown.md',
-        quickActionsHelpPath: '/help/user/project/quick_actions.md',
-        newWorkItemEmailAddress: null,
-        __typename: 'ProjectNamespaceLinks',
-      },
-      userPermissions: {
-        createWorkItem: true,
-        adminLabel: true,
-        __typename: 'NamespacePermissions',
-      },
-      __typename: 'Namespace',
-    },
-  },
-};
-
-export const userPreferenceQueryResponse = {
-  data: {
-    currentUser: {
-      id: 'gid://gitlab/User/1',
-      workItemPreferencesWithType: {
-        sort: 'RELATIVE_POSITION_ASC',
-        __typename: 'WorkItemTypesUserPreference',
-      },
-      __typename: 'CurrentUser',
-    },
-  },
-};
-
-export const workItemUserPreferenceUpdateMutationResponse = {
-  workItemUserPreferenceUpdate: {
-    errors: [],
-    userPreferences: {
-      displaySettings: {
-        hiddenMetadataKeys: ['assignee', 'labels'],
-      },
-      sort: 'MILESTONE_DUE_ASC',
-      __typename: 'WorkItemTypesUserPreference',
-    },
-    __typename: 'WorkItemUserPreferenceUpdatePayload',
-  },
-};
-
-export const workItemUserPreferenceUpdateMutationResponseWithErrors = {
-  data: {
-    workItemUserPreferenceUpdate: {
-      errors: ['oh no!'],
-      userPreferences: null,
-      __typename: 'WorkItemUserPreferenceUpdatePayload',
-    },
-  },
-};
-
-export const workItemCountsOnlyResponse = {
-  data: {
-    namespace: {
-      id: 'gid://gitlab/Group/3',
-      __typename: 'Group',
-      name: 'Test',
-      workItems: {
-        count: 3,
-      },
-    },
-  },
-};
-
-export const mockIssueSuggestionResponse = {
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/278964',
-      issues: {
-        edges: [
-          {
-            node: {
-              id: 'gid://gitlab/Issue/123725957',
-              iid: '696',
-              title: 'Remove unused MR widget extension expand success, failed, warning events',
-              confidential: false,
-              userNotesCount: 16,
-              upvotes: 0,
-              webUrl: 'https://gitlab.com/gitlab-org/gitlab/-/issues/696',
-              state: 'opened',
-              closedAt: null,
-              createdAt: '2023-02-15T12:29:59Z',
-              updatedAt: '2023-03-01T19:38:22Z',
-              author: {
-                id: 'gid://gitlab/User/325',
-                name: 'User Name',
-                username: 'user-name',
-                avatarUrl: '/uploads/-/system/user/avatar/325/avatar.png',
-                webUrl: 'https://gitlab.com/user-name',
-                __typename: 'UserCore',
-              },
-              __typename: 'Issue',
-            },
-            __typename: 'IssueEdge',
-          },
-          {
-            node: {
-              id: 'gid://gitlab/Issue/123',
-              iid: '391',
-              title: 'Remove unused MR widget extension expand success, failed, warning events',
-              confidential: false,
-              userNotesCount: 16,
-              upvotes: 0,
-              webUrl: 'https://gitlab.com/gitlab-org/gitlab/-/issues/391',
-              state: 'opened',
-              closedAt: null,
-              createdAt: '2023-02-15T12:29:59Z',
-              updatedAt: '2023-03-01T19:38:22Z',
-              author: {
-                id: 'gid://gitlab/User/2080',
-                name: 'User Name',
-                username: 'user-name',
-                avatarUrl: '/uploads/-/system/user/avatar/2080/avatar.png',
-                webUrl: 'https://gitlab.com/user-name',
-                __typename: 'UserCore',
-              },
-              __typename: 'Issue',
-            },
-            __typename: 'IssueEdge',
-          },
-        ],
-        __typename: 'IssueConnection',
-      },
-      __typename: 'Project',
-    },
-  },
 };

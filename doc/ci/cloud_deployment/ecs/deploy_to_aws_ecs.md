@@ -1,8 +1,7 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Deploy a GitLab project to Amazon ECS. Containerize the application and set up continuous deployment, review apps, and security testing.
 title: Deploy to Amazon Elastic Container Service
 ---
 
@@ -46,7 +45,7 @@ For the first step here, you create a demo application from a project template.
 Use a GitLab project template to get started. As the name suggests, these projects provide a
 bare-bones application built on some well-known frameworks.
 
-1. In GitLab on the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../../user/interface_redesign.md), this button is in the upper-right corner.
+1. In GitLab on the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create from template**, where you can choose from a Ruby on Rails, Spring, or
    NodeJS Express project. For this guide, use the Ruby on Rails template.
 1. Give your project a name. In this example, it's named `ecs-demo`. Make it public so that you can
@@ -64,7 +63,7 @@ provide a containerized application image during the infrastructure build. To do
 GitLab [Auto Build](../../../topics/autodevops/stages.md#auto-build)
 and [Container Registry](../../../user/packages/container_registry/_index.md).
 
-1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project. If you've [turned on the new navigation](../../../user/interface_redesign.md), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project.
 1. Select **Set up CI/CD**. It brings you to a `.gitlab-ci.yml`
    creation form.
 1. Copy and paste the following content into the empty `.gitlab-ci.yml`. This defines
@@ -78,7 +77,7 @@ and [Container Registry](../../../user/packages/container_registry/_index.md).
 1. Select **Commit Changes**. It automatically triggers a new pipeline. In this pipeline, the `build`
    job containerizes the application and pushes the image to [GitLab container registry](../../../user/packages/container_registry/_index.md).
 
-1. Visit **Deploy** > **Container Registry**. Make sure the application image has been
+1. Visit **Deploy > Container Registry**. Make sure the application image has been
    pushed.
 
    ![A containerized application image in the GitLab container registry.](img/registry_v13_10.png)
@@ -94,15 +93,15 @@ later.
 [ECS Task definitions](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html)
 is a specification about how the application image is started by an [ECS service](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html).
 
-1. Go to **ECS** > **Task Definitions** on [AWS console](https://aws.amazon.com/).
+1. Go to **ECS > Task Definitions** on [AWS console](https://aws.amazon.com/).
 1. Select **Create new Task Definition**.
 
    ![Task definitions page with a 'Create new task definition' button.](img/ecs-task-definitions_v13_10.png)
 
 1. Choose **EC2** as the launch type. Select **Next Step**.
 1. Set `ecs_demo` to **Task Definition Name**.
-1. Set `512` to **Task Size** > **Task memory** and **Task CPU**.
-1. Select **Container Definitions** > **Add container**. This opens a container registration form.
+1. Set `512` to **Task Size > Task memory** and **Task CPU**.
+1. Select **Container Definitions > Add container**. This opens a container registration form.
 1. Set `web` to **Container name**.
 1. Set `registry.gitlab.com/<your-namespace>/ecs-demo/master:latest` to **Image**.
    Alternatively, you can copy and paste the image path from the [GitLab container registry page](#push-a-containerized-application-image-to-gitlab-container-registry).
@@ -124,7 +123,7 @@ An [ECS cluster](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/clu
 is a virtual group of [ECS services](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html).
 It's also associated with EC2 or Fargate as the computation resource.
 
-1. Go to **ECS** > **Clusters** on [AWS console](https://aws.amazon.com/).
+1. Go to **ECS > Clusters** on [AWS console](https://aws.amazon.com/).
 1. Select **Create Cluster**.
 1. Select **EC2 Linux + Networking** as the cluster template. Select **Next Step**.
 1. Set `ecs-demo` to **Cluster Name**.
@@ -151,7 +150,7 @@ Note the following:
 [ECS service](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html)
 is a daemon to create an application container based on the [ECS task definition](#create-an-ecs-task-definition).
 
-1. Go to **ECS** > **Clusters** > **ecs-demo** > **Services** on the [AWS console](https://aws.amazon.com/)
+1. Go to **ECS > Clusters > ecs-demo > Services** on the [AWS console](https://aws.amazon.com/)
 1. Select **Deploy**. This opens a service creation form.
 1. Select `EC2` in **Launch Type**.
 1. Set `ecs_demo` to **Task definition**. This corresponds to [the task definition you created previously](#create-an-ecs-task-definition).
@@ -172,7 +171,7 @@ instructions, select the closest one.
 
 Now, the demo application is accessible from the internet.
 
-1. Go to **EC2** > **Instances** on the [AWS console](https://aws.amazon.com/)
+1. Go to **EC2 > Instances** on the [AWS console](https://aws.amazon.com/)
 1. Search by `ECS Instance` to find the corresponding EC2 instance that [the ECS cluster created](#create-an-ecs-cluster).
 1. Select the ID of the EC2 instance. This brings you to the instance detail page.
 1. Copy **Public IPv4 address** and paste it in the browser. Now you can see the demo application
@@ -192,7 +191,7 @@ Now that you have an application running on ECS, you can set up continuous deplo
 For GitLab to access the ECS cluster, service, and task definition that you previously created, you must
 create a deployer user on AWS:
 
-1. Go to **IAM** > **Users** on [AWS console](https://aws.amazon.com/).
+1. Go to **IAM > Users** on [AWS console](https://aws.amazon.com/).
 1. Select **Add user**.
 1. Set `ecs_demo` to **User name**.
 1. Enable **Programmatic access** checkbox. Select **Next: Permissions**.
@@ -215,8 +214,8 @@ Do not share the secret access key in a public place. You must save it in a secu
 You can register the access information in [GitLab CI/CD Variables](../../variables/_index.md).
 These variables are injected into the pipeline jobs and can access the ECS API.
 
-1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project. If you've [turned on the new navigation](../../../user/interface_redesign.md), this field is on the top bar.
-1. Go to **Settings** > **CI/CD** > **Variables**.
+1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project.
+1. Go to **Settings > CI/CD > Variables**.
 1. Select **Add Variable** and set the following key-value pairs.
 
    | Key                          | Value                                 | Note |
@@ -232,7 +231,7 @@ These variables are injected into the pipeline jobs and can access the ECS API.
 
 Change a file in the project and see if it's reflected in the demo application on ECS:
 
-1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project. If you've [turned on the new navigation](../../../user/interface_redesign.md), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project.
 1. Open the `app/views/welcome/index.html.erb` file.
 1. Select **Edit**.
 1. Change the text to `You're on ECS!`.

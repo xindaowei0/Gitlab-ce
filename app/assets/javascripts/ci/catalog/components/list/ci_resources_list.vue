@@ -4,12 +4,15 @@ import { GlKeysetPagination } from '@gitlab/ui';
 import CiResourcesListItem from './ci_resources_list_item.vue';
 
 export default {
-  name: 'CiResourcesList',
   components: {
     CiResourcesListItem,
     GlKeysetPagination,
   },
   props: {
+    currentPage: {
+      type: Number,
+      required: true,
+    },
     pageInfo: {
       type: Object,
       required: true,
@@ -19,7 +22,6 @@ export default {
       required: true,
     },
   },
-  emits: ['onNextPage', 'onPrevPage'],
 };
 </script>
 <template>

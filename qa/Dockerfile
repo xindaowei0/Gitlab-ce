@@ -1,5 +1,5 @@
 ARG BUILD_OS=debian
-ARG CHROME_VERSION=138
+ARG CHROME_VERSION=123
 ARG DOCKER_VERSION=24.0.5
 ARG GCLOUD_VERSION=413
 ARG GIT_VERSION=2.51
@@ -59,7 +59,6 @@ COPY ./config/feature_flags /home/gitlab/config/feature_flags
 COPY ./config/bundler_setup.rb /home/gitlab/config/
 COPY ./lib/gitlab_edition.rb /home/gitlab/lib/
 COPY ./spec/support/fast_quarantine.rb /home/gitlab/spec/support/
-COPY ./spec/support/helpers/test_metrics_helper.rb /home/gitlab/spec/support/helpers/
 COPY ./tooling/lib/tooling/fast_quarantine.rb /home/gitlab/tooling/lib/tooling/
 COPY ./INSTALLATION_TYPE ./VERSION /home/gitlab/
 

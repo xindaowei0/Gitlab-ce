@@ -8,7 +8,9 @@ module Types
 
     field :assignee_or_reviewer_merge_requests,
       resolver: Resolvers::MergeRequests::AssigneeOrReviewerMergeRequestsResolver,
-      description: 'Merge requests the current user is an assignee or a reviewer of.'
+      description: 'Merge requests the current user is an assignee or a reviewer of.' \
+        'Ignored if `merge_request_dashboard` feature flag is disabled.',
+      experiment: { milestone: '17.4' }
 
     field :recently_viewed_issues,
       resolver: Resolvers::Users::RecentlyViewedIssuesResolver,
@@ -38,6 +40,11 @@ module Types
       experiment: { milestone: '17.10' },
       description: 'User preferences for the given work item type and namespace.'
 
+    field :activity,
+      Users::ActivityStreamType,
+      description: 'Recent user activity.',
+      experiment: { milestone: '17.10' }
+
     field :runners,
       Types::Ci::RunnerType.connection_type,
       null: true,
@@ -45,26 +52,9 @@ module Types
       experiment: { milestone: '18.3' },
       description: 'List all runners the current user manages.'
 
-    # Override id field to add ai_workflows scope
-    field :id,
-      type: Types::GlobalIDType[::User],
-      null: false,
-      scopes: [:api, :read_api, :ai_workflows],
-      description: 'Global ID of the user.'
-
-    # Override web_url field to add ai_workflows scope
-    field :web_url,
-      type: GraphQL::Types::String,
-      null: false,
-      scopes: [:api, :read_api, :ai_workflows],
-      description: 'Web URL of the user.'
-
-    # Override web_path field to add ai_workflows scope
-    field :web_path, # rubocop:disable GraphQL/ExtractType -- This field is overridden from the superclass
-      type: GraphQL::Types::String,
-      null: false,
-      scopes: [:api, :read_api, :ai_workflows],
-      description: 'Web path of the user.'
+    def activity
+      object if Feature.enabled?(:activity_stream_graphql, current_user)
+    end
   end
   # rubocop:enable Graphql/AuthorizeTypes
 end

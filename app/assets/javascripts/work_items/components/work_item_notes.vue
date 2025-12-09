@@ -1,13 +1,13 @@
 <script>
 import { GlModal } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
-
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { __ } from '~/locale';
 import {
   TYPENAME_DISCUSSION,
   TYPENAME_DISCUSSION_NOTE,
   TYPENAME_NOTE,
+  TYPENAME_GROUP,
   TYPENAME_USER,
 } from '~/graphql_shared/constants';
 import { Mousetrap } from '~/lib/mousetrap';
@@ -23,10 +23,9 @@ import {
   WORK_ITEM_NOTES_FILTER_ALL_NOTES,
   WORK_ITEM_NOTES_FILTER_ONLY_COMMENTS,
   WORK_ITEM_NOTES_FILTER_ONLY_HISTORY,
-  WORK_ITEM_NOTES_SORT_ORDER_KEY,
   NEW_WORK_ITEM_IID,
 } from '~/work_items/constants';
-import { ASC, DESC, DISCUSSIONS_SORT_ENUM } from '~/notes/constants';
+import { ASC, DESC } from '~/notes/constants';
 import { autocompleteDataSources, findNotesWidget } from '~/work_items/utils';
 import {
   updateCacheAfterCreatingNote,
@@ -57,7 +56,6 @@ export default {
     WorkItemHistoryOnlyFilterNote,
     WorkItemNotesLoading,
   },
-  inject: ['isGroup'],
   props: {
     fullPath: {
       type: String,
@@ -149,7 +147,6 @@ export default {
   data() {
     return {
       isLoadingMore: false,
-      initialSortOrder: localStorage.getItem(WORK_ITEM_NOTES_SORT_ORDER_KEY) || ASC,
       sortOrder: ASC,
       noteToDelete: null,
       discussionFilter: WORK_ITEM_NOTES_FILTER_ALL_NOTES,
@@ -188,6 +185,9 @@ export default {
     uploadsPath() {
       return this.markdownPaths.uploadsPath;
     },
+    isGroupWorkItem() {
+      return this.workItemNamespace?.id?.includes?.(TYPENAME_GROUP);
+    },
     autocompleteDataSources() {
       return autocompleteDataSources(this.markdownPaths.autocompleteSourcesPath);
     },
@@ -215,7 +215,7 @@ export default {
     notesArray() {
       const notes = this.notesSource.nodes || [];
 
-      let visibleNotes = collapseSystemNotes(notes, this.initialSortOrder);
+      let visibleNotes = collapseSystemNotes(notes);
 
       visibleNotes = visibleNotes.filter((note) => {
         const isSystemNote = this.isSystemNote(note);
@@ -239,7 +239,7 @@ export default {
         visibleNotes = [...visibleNotes, this.previewNote];
       }
 
-      if (this.sortOrder !== this.initialSortOrder) {
+      if (this.sortOrder === DESC) {
         return [...visibleNotes].reverse();
       }
 
@@ -334,7 +334,6 @@ export default {
           iid: this.workItemIid,
           after: this.after,
           pageSize: DEFAULT_PAGE_SIZE_NOTES,
-          sort: DISCUSSIONS_SORT_ENUM[this.initialSortOrder],
         };
       },
       update(data) {
@@ -360,9 +359,7 @@ export default {
         {
           document: workItemNoteCreatedSubscription,
           updateQuery(previousResult, { subscriptionData: { data } }) {
-            return updateCacheAfterCreatingNote(previousResult, data?.workItemNoteCreated, {
-              prepend: this.initialSortOrder === DESC,
-            });
+            return updateCacheAfterCreatingNote(previousResult, data?.workItemNoteCreated);
           },
           variables() {
             return {
@@ -497,9 +494,7 @@ export default {
       return discussionId.split('/')[discussionId.split('/').length - 1];
     },
     isSystemNote(note) {
-      // Only treat notes with only ONE node as system node
-      // Some legacy system notes are part of a thread and user notes attached
-      return note.notes.nodes.length === 1 && note.notes.nodes[0].system;
+      return note.notes.nodes[0].system;
     },
     setSort(direction) {
       this.sortOrder = direction;
@@ -542,24 +537,9 @@ export default {
     cancelDeletingNote() {
       this.noteToDelete = null;
     },
-    updateDiscussionsCount(value) {
-      if (typeof value !== 'number') return;
-
-      const { cache } = this.$apollo.provider.defaultClient;
-
-      cache.modify({
-        id: cache.identify({ __typename: 'WorkItem', id: this.workItemId }),
-        fields: {
-          userDiscussionsCount(existingCount = 0) {
-            return Math.max(0, existingCount + value);
-          },
-        },
-      });
-    },
     async deleteNote() {
       try {
         const { id, isLastNote, discussionId } = this.noteToDelete;
-        const { updateDiscussionsCount } = this;
         await this.$apollo.mutate({
           mutation: deleteNoteMutation,
           variables: {
@@ -575,7 +555,6 @@ export default {
               id: cache.identify(deletedObject),
               fields: (_, { DELETE }) => DELETE,
             });
-            if (!discussionId || isLastNote) updateDiscussionsCount(-1);
           },
           optimisticResponse: {
             destroyNote: {
@@ -614,16 +593,17 @@ export default {
             ref="addNoteTop"
             v-bind="workItemCommentFormProps"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :is-group-work-item="isGroup"
+            :is-group-work-item="isGroupWorkItem"
             :uploads-path="uploadsPath"
-            :discussions-sort-order="initialSortOrder"
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"
             @error="$emit('error', $event)"
-            @updateCount="updateDiscussionsCount"
           />
         </ul>
       </div>
+      <work-item-notes-loading
+        v-if="initialLoading || (formAtTop && isLoadingMore && !notesCached)"
+      />
       <ul class="notes main-notes-list timeline">
         <template v-for="discussion in notesArray">
           <system-note
@@ -662,21 +642,20 @@ export default {
 
         <work-item-history-only-filter-note v-if="commentsDisabled" @changeFilter="setFilter" />
       </ul>
-      <work-item-notes-loading v-if="initialLoading || (isLoadingMore && !notesCached)" />
+      <work-item-notes-loading v-if="!formAtTop && isLoadingMore && !notesCached" />
       <div v-if="!formAtTop && !commentsDisabled && markdownPathsLoaded" class="js-comment-form">
         <ul class="notes notes-form timeline">
           <work-item-add-note
             ref="addNoteBottom"
             v-bind="workItemCommentFormProps"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :is-group-work-item="isGroup"
+            :is-group-work-item="isGroupWorkItem"
             :uploads-path="uploadsPath"
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"
             @error="$emit('error', $event)"
             @focus="$emit('focus')"
             @blur="$emit('blur')"
-            @updateCount="updateDiscussionsCount"
           />
         </ul>
       </div>
@@ -684,6 +663,7 @@ export default {
     <gl-modal
       ref="deleteNoteModal"
       modal-id="delete-note-modal"
+      modal-class="gl-@container"
       :title="__('Delete comment?')"
       :ok-title="__('Delete comment')"
       ok-variant="danger"
@@ -695,4 +675,3 @@ export default {
     </gl-modal>
   </div>
 </template>
-Use cache.modify instead of writeQuery to update userDiscussionsCount
