@@ -62,6 +62,14 @@ module Ci
       transition.within_transaction do
         result = ::Ci::RunningBuild.upsert_build!(build)
 
+        # The runner_manager join record is created immediately, since it is marked as `autosave: true` to avoid race
+        # conditions when one runner manager is assigned the job, and others are competing for the same job,
+        # which would cause duplicate key constraint failures.
+        # By only assigning the runner manager once the job starts running, we avoid the problem.
+        transition.args.first.try do |runner_manager|
+          build.runner_manager = runner_manager if runner_manager
+        end
+
         unless result.empty?
           metrics.increment_queue_operation(:shared_runner_build_new) if build.shared_runner_build?
 

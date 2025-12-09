@@ -421,14 +421,9 @@ module Ci
     def assign_job_to_running_state(build, runner_manager)
       # The runner does not support two-phase commit. Let's move the job to `running` state immediately.
       @logger.instrument(:assign_runner_run) do
-        build.run!
+        build.run!(runner_manager)
       end
 
-      # The runner_manager join record is created immediately, since it is marked as `autosave: true` to avoid race
-      # conditions when one runner manager is assigned the job, and others are competing for the same job,
-      # which would cause duplicate key constraint failures.
-      # By only assigning the runner manager once the job starts running, we avoid the problem.
-      build.runner_manager = runner_manager if runner_manager
       @metrics.increment_queue_operation(:runner_assigned_run)
     end
   end

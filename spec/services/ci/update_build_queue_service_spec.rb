@@ -145,7 +145,10 @@ RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integr
       subject(:build_id) { described_class.new.track(build, transition) }
 
       before do
-        allow(transition).to receive(:to).and_return('running')
+        allow(transition).to receive_messages(
+          to: 'running',
+          args: [runner.runner_managers.first]
+        )
         allow(transition).to receive(:within_transaction).and_yield
       end
 
@@ -168,7 +171,7 @@ RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integr
       end
 
       context 'when a project runner build can be tracked' do
-        let_it_be(:runner) { create(:ci_runner, :project, projects: [project]) }
+        let_it_be(:runner) { create(:ci_runner, :with_runner_manager, :project, projects: [project]) }
 
         it 'creates a new project runner build tracking entry' do
           expect { build_id }.to change { Ci::RunningBuild.count }.from(0).to(1)
@@ -184,6 +187,24 @@ RSpec.describe Ci::UpdateBuildQueueService, feature_category: :continuous_integr
           expect(metrics)
             .not_to have_received(:increment_queue_operation)
             .with(:shared_runner_build_new)
+        end
+
+        it 'sets job runner manager' do
+          expect { build_id }.to change { build.runner_manager }.from(nil).to(runner.runner_managers.sole)
+
+          expect(build_id).to eq build.id
+        end
+
+        context 'when runner manager argument is nil' do
+          before do
+            allow(transition).to receive(:args).and_return([nil])
+          end
+
+          it 'does not set job runner manager' do
+            expect(build).not_to receive(:runner_manager=)
+
+            expect { build_id }.not_to change { build.runner_manager }.from(nil)
+          end
         end
       end
 
