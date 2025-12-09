@@ -94,14 +94,14 @@ Prerequisites:
   - The **Help** menu.
 
 Instructions are provided for the new navigation and classic navigation.
-Select the tab for your navigation type, or [learn how to switch](../interface_redesign.md).
+Select the tab for your navigation type, or [learn how to switch](../interface_redesign.md#turn-new-navigation-on-or-off).
 
 {{< tabs >}}
 
 {{< tab title="New navigation" >}}
 
 1. On the top bar, select **Search or go to** and find your project.
-1. On the GitLab Duo sidebar, select either **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+1. On the GitLab Duo sidebar, select either **Current GitLab Duo Chat** ({{< icon name="comment" >}}) or **New GitLab Duo Chat** ({{< icon name="plus" >}}).
    A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
 1. Enter your question in the message box and press <kbd>Enter</kbd> or select **Send**.
    - You can provide additional [context](../gitlab_duo/context.md#gitlab-duo-chat) for your chat.
@@ -167,7 +167,7 @@ In GitLab 17.10 and later, you can have an unlimited number of simultaneous conv
 {{< tab title="New navigation" >}}
 
 1. Create a new Chat conversation by doing either of the following:
-   - On the GitLab Duo sidebar, select **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}).
+   - On the GitLab Duo sidebar, select **New GitLab Duo Chat** ({{< icon name="plus" >}}).
    - In the message box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
    A new Chat conversation replaces the previous one.
 1. To view all of your conversations, view the [Chat history](#view-the-chat-history).
@@ -433,7 +433,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **GitLab Duo**.
 1. In the lower-right corner, select **Change configuration**.
 1. In the **GitLab Duo Chat conversation expiration** section, select either of the following options:

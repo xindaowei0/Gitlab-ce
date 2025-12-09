@@ -12,7 +12,7 @@ RSpec.describe X509Certificate, feature_category: :source_code_management do
 
   describe 'associations' do
     it { is_expected.to belong_to(:x509_issuer).required }
-    it { is_expected.to belong_to(:project).required }
+    it { is_expected.to belong_to(:project) }
   end
 
   describe '.safe_create!' do

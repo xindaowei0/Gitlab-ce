@@ -49,14 +49,7 @@ module Import
     end
 
     def source_user
-      if params[:namespace_id].present?
-        Import::SourceUser.find_by_namespace_and_token(
-          namespace_id: params[:namespace_id],
-          reassignment_token: params[:reassignment_token]
-        )
-      else
-        Import::SourceUser.find_by_reassignment_token(params[:reassignment_token])
-      end
+      Import::SourceUser.find_by_reassignment_token(params[:reassignment_token])
     end
     strong_memoize_attr :source_user
 

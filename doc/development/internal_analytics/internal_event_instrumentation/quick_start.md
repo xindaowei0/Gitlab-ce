@@ -590,7 +590,7 @@ This asserts that no tracking attributes are in use.
 ### Using Internal Events API
 
 You can also use our API to track events from other systems connected to a GitLab instance.
-For more information, see [Usage Data API documentation](../../../api/usage_data.md#track-internal-events).
+See the [Usage Data API documentation](../../../api/usage_data.md#events-tracking-api) for more information.
 
 ### Internal Events on other systems
 
