@@ -18,6 +18,11 @@ RSpec.describe 'Dashboard - Home', :js, feature_category: :notifications do
     end
   end
 
+  it_behaves_like 'dashboard SAML reauthentication banner' do
+    let_it_be(:page_path) { home_dashboard_path }
+    let_it_be(:match_filter_params) { false }
+  end
+
   describe 'visiting the root route' do
     context 'when using the default homepage (with flipped mapping)' do
       it 'shows the personal homepage' do
