@@ -26,9 +26,9 @@ If you cannot install a browser plugin, you can [manually generate and capture a
 
 Pay specific attention to:
 
-- The `NameID`, which identifies the user signing in. If the user has previously
-  signed in, this must match the value that [GitLab stored](#verify-nameid).
-- The presence of a `X509Certificate`, which is required to verify the response signature.
+- The `NameID`, which we use to identify which user is signing in. If the user has previously signed in, this
+  [must match the value we have stored](#verify-nameid).
+- The presence of a `X509Certificate`, which we require to verify the response signature.
 - The `SubjectConfirmation` and `Conditions`, which can cause errors if misconfigured.
 
 ### Generate a SAML response
@@ -216,9 +216,7 @@ You can use one of the following to troubleshoot SAML:
 
 ## Verify configuration
 
-For convenience, some [example resources](example_saml_config.md) used by the GitLab
-Support Team are included. While they may help you verify the SAML app configuration,
-they are not guaranteed to reflect the current state of third-party products.
+For convenience, we've included some [example resources](example_saml_config.md) used by our Support Team. While they may help you verify the SAML app configuration, they are not guaranteed to reflect the current state of third-party products.
 
 ### Calculate the fingerprint
 
@@ -422,9 +420,7 @@ For GitLab Self-Managed, administrators can use the [users API](../../../api/use
 
 When using SAML for groups, group members of a role with the appropriate permissions can make use of the [members API](../../../api/members.md) to view group SAML identity information for members of the group.
 
-This can then be compared to the `NameID` sent by the identity provider by decoding the
-message with a [SAML debugging tool](#saml-debugging-tools). These values must match to
-identify users.
+This can then be compared to the `NameID` being sent by the identity provider by decoding the message with a [SAML debugging tool](#saml-debugging-tools). We require that these match to identify users.
 
 ### Stuck in a login "loop"
 
@@ -536,7 +532,7 @@ This message might indicate that you must add or remove a domain from your domai
 
 To implement this workaround:
 
-1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md), in the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. Add or remove a domain as appropriate to **Allowed domains for sign-ups** and **Denied domains for sign-ups**.

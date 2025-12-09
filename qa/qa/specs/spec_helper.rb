@@ -28,7 +28,6 @@ RSpec.configure(&:disable_monkey_patching!)
 require_relative('../../../jh/qa/qa/specs/spec_helper') if GitlabEdition.jh?
 
 front_end_coverage_by_example = {}
-front_end_full_coverage_by_example = {}
 
 def save_front_end_coverage_mapping(map_to_save)
   return if map_to_save.empty?
@@ -40,17 +39,6 @@ def save_front_end_coverage_mapping(map_to_save)
   QA::Runtime::Logger.info("Saved test coverage mapping data to #{file}")
 rescue StandardError => e
   QA::Runtime::Logger.error("Failed to save JS coverage mapping data, error: #{e}")
-end
-
-def save_front_end_full_coverage(coverage_to_save)
-  return if coverage_to_save.empty?
-
-  file = "tmp/js-istanbul-coverage-#{ENV['CI_JOB_NAME_SLUG'] || 'local'}-#{SecureRandom.hex(6)}.json"
-
-  File.write(file, coverage_to_save.to_json)
-  QA::Runtime::Logger.info("Saved Istanbul E2E coverage data to #{file}")
-rescue StandardError => e
-  QA::Runtime::Logger.error("Failed to save Istanbul coverage data, error: #{e}")
 end
 
 RSpec.configure do |config|
@@ -66,12 +54,67 @@ RSpec.configure do |config|
   config.add_formatter QA::Support::Formatters::FeatureFlagFormatter
 
   unless QA::Runtime::Env.dry_run || config.dry_run?
+    config.add_formatter QA::Support::Formatters::TestMetricsFormatter if QA::Runtime::Env.running_in_ci?
     config.add_formatter QA::Support::Formatters::CoverbandFormatter if QA::Runtime::Env.coverband_enabled?
 
-    TestMetricsHelper.configure_exporter!(config, QA::Runtime::Env.run_type) do |exporter_config|
-      exporter_config.test_retried_proc = ->(_example) { QA::Runtime::Env.rspec_retried? }
-      exporter_config.logger = QA::Runtime::Logger.logger
-      exporter_config.spec_file_path_prefix = "qa/"
+    if QA::Runtime::Env.running_in_ci? && QA::Runtime::Env.export_metrics?
+      clickhouse_url = ENV["GLCI_CLICKHOUSE_METRICS_URL"]
+      clickhouse_username = ENV["GLCI_CLICKHOUSE_METRICS_USERNAME"]
+      clickhouse_password = ENV["GLCI_CLICKHOUSE_METRICS_PASSWORD"]
+
+      owners_table = GitlabQuality::TestTooling::CodeCoverage::ClickHouse::CategoryOwnersTable.new(
+        database: ENV["GLCI_CLICKHOUSE_TEST_COVERAGE_DB"],
+        url: clickhouse_url,
+        username: clickhouse_username,
+        password: clickhouse_password
+      )
+
+      GitlabQuality::TestTooling::TestMetricsExporter::Config.configure do |exporter_config|
+        exporter_config.run_type = QA::Runtime::Env.run_type
+        exporter_config.test_retried_proc = ->(_example) { QA::Runtime::Env.rspec_retried? }
+        exporter_config.logger = QA::Runtime::Logger.logger
+
+        exporter_config.custom_metrics_proc = ->(example) {
+          default_branch = ENV["CI_COMMIT_REF_NAME"] == ENV["CI_DEFAULT_BRANCH"]
+          feature_category = example.metadata[:feature_category]
+
+          owners = begin
+            feature_category ? owners_table.owners(feature_category.to_s) : {}
+          rescue GitlabQuality::TestTooling::CodeCoverage::ClickHouse::CategoryOwnersTable::MissingMappingError
+            QA::Runtime::Logger.logger.error(
+              "Example '#{example.location}' contains unknown feature_category '#{feature_category}'"
+            )
+            {}
+          rescue StandardError => e
+            QA::Runtime::Logger.logger.error("Failed to fetch owners for feature category '#{feature_category}'")
+            QA::Runtime::Logger.logger.error(e.message)
+            {}
+          end
+
+          {
+            default_branch_pipeline: default_branch,
+            default_branch_scheduled_pipeline: default_branch && ENV["SCHEDULE_TYPE"].present?,
+            merge_request_pipeline: ENV["CI_MERGE_REQUEST_IID"].present?,
+            **owners
+          }
+        }
+
+        exporter_config.clickhouse_config = GitlabQuality::TestTooling::TestMetricsExporter::Config::ClickHouse.new(
+          database: ENV["GLCI_CLICKHOUSE_METRICS_DB"],
+          table_name: ENV["GLCI_CLICKHOUSE_METRICS_TABLE"],
+          url: clickhouse_url,
+          username: clickhouse_username,
+          password: clickhouse_password
+        )
+
+        if clickhouse_url && clickhouse_username && clickhouse_password
+          config.add_formatter GitlabQuality::TestTooling::TestMetricsExporter::Formatter
+        else
+          QA::Runtime::Logger.logger.warn(
+            "Test metrics export is enabled but clickhouse environment variables are not set!"
+          )
+        end
+      end
     end
   end
 
@@ -88,16 +131,9 @@ RSpec.configure do |config|
     # Reset coverage persistence at the start of each test
     if Capybara::Session.instance_created? && QA::Runtime::Env.istanbul_coverage_enabled?
       begin
-        # Visit GitLab page first to ensure coverage bundle is loaded
-        Capybara.current_session.visit(QA::Runtime::Scenario.gitlab_address)
-
-        has_persistence = Capybara.current_session.evaluate_script(
-          "typeof window.__coveragePathsPersistence !== 'undefined'"
-        )
-
-        Capybara.current_session.execute_script("window.__coveragePathsPersistence.reset()") if has_persistence
+        Capybara.current_session.execute_script("window.__coveragePathsPersistence.reset()")
       rescue StandardError => e
-        QA::Runtime::Logger.warn("Failed to reset coverage paths: #{e.message}")
+        QA::Runtime::Logger.warn("Failed to reset coverage paths, check if it is an api spec: #{e.message}")
       end
     end
 
@@ -126,29 +162,17 @@ RSpec.configure do |config|
       QA::Support::PageErrorChecker.log_request_errors(page)
       QA::Support::PageErrorChecker.check_page_for_error_code(page) if example.exception
     end
-
+    # Get coverage paths and store in metadata
     if Capybara::Session.instance_created? && QA::Runtime::Env.istanbul_coverage_enabled?
       begin
-        has_persistence = Capybara.current_session.evaluate_script(
-          "typeof window.__coveragePathsPersistence !== 'undefined'"
-        )
+        Capybara.current_session.execute_script("window.__coveragePathsPersistence.update()")
+        coverage_paths = Capybara.current_session.evaluate_script("window.__coveragePathsPersistence.getPaths()")
+        QA::Runtime::Logger.debug("Coverage paths count: #{coverage_paths.length}")
 
-        Capybara.current_session.execute_script("window.__coveragePathsPersistence.update()") if has_persistence
-
-        has_coverage = Capybara.current_session.evaluate_script(
-          "typeof window.__coverage__ !== 'undefined' && window.__coverage__ !== null"
-        )
-
-        if has_coverage
-          full_coverage_data = Capybara.current_session.evaluate_script("window.__coverage__")
-          coverage_paths = Capybara.current_session.evaluate_script("Object.keys(window.__coverage__ || {})")
-
-          example.metadata[:coverage_paths] = coverage_paths
-          front_end_coverage_by_example[example.metadata[:location]] = coverage_paths
-          front_end_full_coverage_by_example[example.metadata[:location]] = full_coverage_data
-        end
+        example.metadata[:coverage_paths] = coverage_paths
+        front_end_coverage_by_example[example.metadata[:location]] = coverage_paths
       rescue StandardError => e
-        QA::Runtime::Logger.warn("Failed to collect coverage data: #{e.message}")
+        QA::Runtime::Logger.warn("Failed to collect coverage paths, check if it is an api spec: #{e.message}")
       end
     end
   end
@@ -172,10 +196,7 @@ RSpec.configure do |config|
     # Write all test created resources to JSON file
     QA::Tools::TestResourceDataProcessor.write_to_file(suite.reporter.failed_examples.any?)
 
-    if QA::Runtime::Env.istanbul_coverage_enabled?
-      save_front_end_coverage_mapping(front_end_coverage_by_example)
-      save_front_end_full_coverage(front_end_full_coverage_by_example)
-    end
+    save_front_end_coverage_mapping(front_end_coverage_by_example) if QA::Runtime::Env.istanbul_coverage_enabled?
   end
 
   config.expect_with :rspec do |expectations|

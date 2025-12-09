@@ -139,7 +139,7 @@ RSpec.describe GroupsController, feature_category: :groups_and_projects do
             sign_in(user)
           end
 
-          it_behaves_like 'enforces step-up authentication (request spec)'
+          it_behaves_like 'enforces step-up authentication'
         end
       end
 
@@ -152,7 +152,7 @@ RSpec.describe GroupsController, feature_category: :groups_and_projects do
             sign_in(user)
           end
 
-          it_behaves_like 'enforces step-up authentication (request spec)'
+          it_behaves_like 'enforces step-up authentication'
         end
 
         context 'when user unauthenticated' do
@@ -306,7 +306,7 @@ RSpec.describe GroupsController, feature_category: :groups_and_projects do
         sign_in(user)
       end
 
-      it_behaves_like 'enforces step-up authentication (request spec)'
+      it_behaves_like 'enforces step-up authentication'
     end
   end
 
@@ -323,7 +323,7 @@ RSpec.describe GroupsController, feature_category: :groups_and_projects do
         sign_in(user)
       end
 
-      it_behaves_like 'enforces step-up authentication (request spec)'
+      it_behaves_like 'enforces step-up authentication'
     end
   end
 
@@ -339,7 +339,7 @@ RSpec.describe GroupsController, feature_category: :groups_and_projects do
         sign_in(user)
       end
 
-      it_behaves_like 'enforces step-up authentication (request spec)'
+      it_behaves_like 'enforces step-up authentication'
     end
   end
 
@@ -387,7 +387,7 @@ RSpec.describe GroupsController, feature_category: :groups_and_projects do
         sign_in(user)
       end
 
-      it_behaves_like 'enforces step-up authentication (request spec)'
+      it_behaves_like 'enforces step-up authentication'
     end
   end
 
@@ -407,12 +407,12 @@ RSpec.describe GroupsController, feature_category: :groups_and_projects do
         parent_group.add_owner(user)
       end
 
-      it_behaves_like 'enforces step-up authentication (request spec)'
+      it_behaves_like 'enforces step-up authentication'
     end
   end
 
   describe 'POST #export' do
-    context 'step-up authentication enforcement', :clean_gitlab_redis_rate_limiting do
+    context 'step-up authentication enforcement' do
       let_it_be(:group, reload: true) { create(:group) }
       let_it_be(:user, reload: true) { create(:user, owner_of: group) }
       let(:expected_success_status) { :found }
@@ -423,7 +423,7 @@ RSpec.describe GroupsController, feature_category: :groups_and_projects do
         sign_in(user)
       end
 
-      it_behaves_like 'enforces step-up authentication (request spec)'
+      it_behaves_like 'enforces step-up authentication'
     end
   end
 end

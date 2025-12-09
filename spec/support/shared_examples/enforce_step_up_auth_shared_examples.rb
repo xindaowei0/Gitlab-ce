@@ -34,6 +34,17 @@ RSpec.shared_examples 'enforces step-up authentication' do
   before do
     stub_omniauth_setting(enabled: true, providers: [oidc_provider_config])
     allow(Devise).to receive(:omniauth_providers).and_return([oidc_provider_name])
+
+    # Handle session stubbing centrally
+    if session_data
+      test_session = ActionController::TestSession.new({
+        'warden.user.user.key' => [[user.id], user.authenticatable_salt]
+      }.merge(session_data))
+
+      allow_next_instance_of(ActionDispatch::Request) do |instance|
+        allow(instance).to receive(:session).and_return(test_session)
+      end
+    end
   end
 
   context 'when group requires step-up auth' do
@@ -104,80 +115,6 @@ RSpec.shared_examples 'enforces step-up authentication' do
       expect(response).not_to redirect_to(new_group_step_up_auth_path(group))
     end
   end
-
-  context 'when parent group has step-up auth enabled' do
-    let_it_be_with_reload(:parent_group) { create(:group) }
-
-    before do
-      # Configure parent group to require step-up auth
-      parent_group.namespace_settings.update!(step_up_auth_required_oauth_provider: oidc_provider_name)
-
-      # Assign the parent to the existing group
-      group.update!(parent: parent_group)
-      group.namespace_settings.update!(step_up_auth_required_oauth_provider: nil)
-    end
-
-    context 'when step-up auth has not been completed' do
-      it 'redirects to step-up auth page with flash notice' do
-        subject
-
-        expect(response).to redirect_to(new_group_step_up_auth_path(group))
-        expect(response).to have_gitlab_http_status(:found)
-        expect(flash[:notice]).to include('Step-up authentication required')
-      end
-    end
-
-    context 'when step-up auth session is failed' do
-      let(:session_data) { session_step_up_failed }
-
-      it 'redirects to step-up auth page for the child group' do
-        subject
-
-        expect(response).to redirect_to(new_group_step_up_auth_path(group))
-        expect(response).to have_gitlab_http_status(:found)
-      end
-    end
-
-    context 'when step-up auth session is succeeded' do
-      let(:session_data) { session_step_up_succeeded }
-
-      it 'allows access when parent requirement is satisfied' do
-        subject
-
-        expect(response).to have_gitlab_http_status(expected_success_status)
-        expect(response).not_to redirect_to(new_group_step_up_auth_path(group))
-      end
-    end
-
-    context 'when feature flag is disabled' do
-      before do
-        stub_feature_flags(omniauth_step_up_auth_for_namespace: false)
-      end
-
-      it 'allows access without step-up auth even with parent requirement' do
-        subject
-
-        expect(response).to have_gitlab_http_status(expected_success_status)
-        expect(response).not_to redirect_to(new_group_step_up_auth_path(group))
-      end
-    end
-  end
-end
-
-RSpec.shared_examples 'enforces step-up authentication (request spec)' do
-  before do
-    if session_data
-      test_session = ActionController::TestSession.new({
-        Warden::SessionSerializer.new(session_data).key_for('user') => [[user.id], user.authenticatable_salt]
-      }.merge(session_data))
-
-      allow_next_instance_of(ActionDispatch::Request) do |instance|
-        allow(instance).to receive(:session).and_return(test_session)
-      end
-    end
-  end
-
-  it_behaves_like 'enforces step-up authentication'
 end
 
 RSpec.shared_examples 'does not enforce step-up authentication' do
@@ -199,7 +136,6 @@ RSpec.shared_examples 'does not enforce step-up authentication' do
   before do
     stub_omniauth_setting(enabled: true, providers: [oidc_provider_config])
     allow(Devise).to receive(:omniauth_providers).and_return([oidc_provider_name])
-
     group.namespace_settings.update!(step_up_auth_required_oauth_provider: oidc_provider_name)
   end
 

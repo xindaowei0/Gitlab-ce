@@ -5,12 +5,12 @@ require 'spec_helper'
 RSpec.describe 'User edit profile', feature_category: :user_profile do
   include Features::NotesHelpers
   include ListboxHelpers
-  include EmailHelpers
 
   let_it_be_with_reload(:user) { create(:user) }
 
   before do
     stub_feature_flags(edit_user_profile_vue: false)
+    stub_feature_flags(work_item_view_for_issues: true)
     sign_in(user)
     visit(user_settings_profile_path)
   end
@@ -138,44 +138,9 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
       end
 
       it 'with the correct password successfully updates' do
-        perform_enqueued_jobs do
-          confirm_password(user.password)
-          expect(page).to have_text("Profile was successfully updated")
-        end
+        confirm_password(user.password)
 
-        mail = find_email_for('new-email@example.com')
-        expect(mail.subject).to eq('Confirmation instructions')
-
-        body = Nokogiri::HTML::DocumentFragment.parse(mail.body.parts.last.to_s)
-        confirmation_link = body.css('#cta a').attribute('href').value
-
-        # for some reason, the flash message about email confirmation does not appear reliably
-        # here, but the confirmed_at seems to update reliably
-        expect { visit confirmation_link }.to change { user.reload.confirmed_at }
-      end
-
-      context 'when devise_email_organization_routes FF is disabled' do
-        before do
-          stub_feature_flags(devise_email_organization_routes: false)
-        end
-
-        it 'sends email with working email link' do
-          perform_enqueued_jobs do
-            confirm_password(user.password)
-            expect(page).to have_text("Profile was successfully updated")
-          end
-
-          mail = find_email_for('new-email@example.com')
-          expect(mail.subject).to eq('Confirmation instructions')
-
-          body = Nokogiri::HTML::DocumentFragment.parse(mail.body.parts.last.to_s)
-          confirmation_link = body.css('#cta a').attribute('href').value
-          expect(confirmation_link).not_to include("/o/#{user.organization.path}")
-
-          # for some reason, the flash message about email confirmation does not appear reliably
-          # here, but the confirmed_at seems to update reliably
-          expect { visit confirmation_link }.to change { user.reload.confirmed_at }
-        end
+        expect(page).to have_text("Profile was successfully updated")
       end
 
       it 'with the incorrect password fails to update' do

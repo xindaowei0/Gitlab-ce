@@ -17,14 +17,8 @@ export const DOCS_URL = `https://docs.${DOMAIN}`; // docs.gitlab.com
 // About GitLab default host
 export const PROMO_HOST = `about.${DOMAIN}`; // about.gitlab.com
 
-// GitLab Customers Portal host
-export const CUSTOMERS_PORTAL_HOST = `customers.${DOMAIN}`; // customers.gitlab.com
-
 // About Gitlab default url
 export const PROMO_URL = `https://${PROMO_HOST}`;
-
-// GitLab Customers Portal URL
-export const CUSTOMERS_PORTAL_URL = `https://${CUSTOMERS_PORTAL_HOST}`;
 
 // eslint-disable-next-line no-restricted-syntax
 export const DOCS_URL_IN_EE_DIR = `${DOCS_URL}/ee`;
@@ -876,31 +870,4 @@ export function appendLineRangeHashToUrl(url, hash = window.location.hash) {
     return url + hash;
   }
   return url;
-}
-
-/**
- * Performs basic sanity checks on a URL before attempting connection:
- * - is not empty
- * - has no spaces
- * - has http, git or https protocol
- * - has a domain with at least one dot
- *
- * Does not guarantee the URL is fully valid or reachable.
- *
- * @param {String} url that will be checked
- * @returns {Boolean}
- */
-
-export function isReasonableGitUrl(url) {
-  if (!url || typeof url !== 'string') {
-    return false;
-  }
-
-  if (/\s/.test(url)) {
-    return false;
-  }
-
-  const pattern = /^(https?|git):\/\/[a-zA-Z0-9.-]+\.[a-zA-Z0-9.-]+/;
-
-  return pattern.test(url);
 }

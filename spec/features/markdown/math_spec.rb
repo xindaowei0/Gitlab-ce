@@ -5,6 +5,10 @@ require 'spec_helper'
 RSpec.describe 'Math rendering', :js, feature_category: :markdown do
   let_it_be(:project) { create(:project, :public) }
 
+  before do
+    stub_feature_flags(work_item_view_for_issues: true)
+  end
+
   it 'renders inline and display math correctly' do
     description = <<~MATH
       This math is inline $`a^2+b^2=c^2`$.
@@ -211,7 +215,7 @@ RSpec.describe 'Math rendering', :js, feature_category: :markdown do
       page.within '.description.md' do
         click_link 'test link'
 
-        expect(page).to have_current_path(project_work_item_path(project, issue))
+        expect(page).to have_current_path(project_issue_path(project, issue))
       end
     end
 
@@ -225,7 +229,7 @@ RSpec.describe 'Math rendering', :js, feature_category: :markdown do
       page.within '.description.md' do
         click_link 'test link'
 
-        expect(page).to have_current_path(project_work_item_path(project, issue))
+        expect(page).to have_current_path(project_issue_path(project, issue))
       end
     end
   end

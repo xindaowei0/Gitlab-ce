@@ -15,12 +15,13 @@ RSpec.describe 'Project issue boards sidebar', :js, feature_category: :portfolio
   let_it_be(:issue, reload: true) { create(:issue, project: project, relative_position: 1) }
 
   before do
+    stub_feature_flags(work_item_view_for_issues: true)
     project.add_maintainer(user)
   end
 
   context 'when project studio is enabled' do
     before do
-      skip 'Test not applicable in classic UI' unless Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
+      enable_project_studio!(user)
       sign_in(user)
 
       visit project_board_path(project, board)

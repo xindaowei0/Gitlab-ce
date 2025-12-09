@@ -14,7 +14,6 @@ class Repository
   REF_ENVIRONMENTS = 'environments'
   REF_PIPELINES = 'pipelines'
   REF_TMP = 'tmp'
-  REF_WORKLOADS = 'workloads'
 
   ARCHIVE_CACHE_TIME = 60 # Cache archives referred to by a (mutable) ref for 1 minute
   ARCHIVE_CACHE_TIME_IMMUTABLE = 3600 # Cache archives referred to by an immutable reference for 1 hour
@@ -971,8 +970,7 @@ class Repository
         source_sha: source_sha,
         target_branch: target_branch,
         message: message,
-        target_sha: target_sha,
-        sign: sign_commits?
+        target_sha: target_sha
       ) do |commit_id|
         yield commit_id if block_given?
       end
@@ -981,17 +979,6 @@ class Repository
 
   def delete_refs(...)
     raw.delete_refs(...)
-  end
-
-  def merge_to_ref(user, source_sha:, branch:, target_ref:, message:, first_parent_ref:, expected_old_oid: '')
-    raw.merge_to_ref(user,
-      source_sha: source_sha,
-      branch: branch,
-      target_ref: target_ref,
-      message: message,
-      first_parent_ref: first_parent_ref,
-      expected_old_oid: expected_old_oid,
-      sign: sign_commits?)
   end
 
   def ff_merge(user, source, target_branch, target_sha: nil, merge_request: nil)
@@ -1047,8 +1034,7 @@ class Repository
         author_name: author_name,
         author_email: author_email,
         dry_run: dry_run,
-        target_sha: target_sha,
-        sign: sign_commits?
+        target_sha: target_sha
       )
     end
   end
@@ -1157,13 +1143,10 @@ class Repository
     # We need to use RE2 to match Gitaly's regexp engine
     regexp_string = RE2::Regexp.escape(path)
 
-    any_directories_or_root = '(.*?\/)?'
-    any_characters = '.*?'
-    any_characters_except_slash = '([^\/])*?'
-
-    regexp_string.gsub!('\*\*\/', any_directories_or_root)
-    regexp_string.gsub!('\*\*', any_characters)
-    regexp_string.gsub!('\*', any_characters_except_slash)
+    anything = '.*?'
+    anything_but_not_slash = '([^\/])*?'
+    regexp_string.gsub!('\*\*', anything)
+    regexp_string.gsub!('\*', anything_but_not_slash)
 
     raw_repository.search_files_by_regexp("^#{regexp_string}$", ref)
   end
@@ -1490,7 +1473,7 @@ class Repository
   end
 
   def sign_commits?
-    ::Repositories::WebBasedCommitSigningSetting.new(self).sign_commits?
+    true
   end
 end
 

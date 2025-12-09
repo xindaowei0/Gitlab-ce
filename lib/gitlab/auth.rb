@@ -287,6 +287,7 @@ module Gitlab
             return if identity && !identity.valid?
 
             user = User.id_in(token.resource_owner_id).first
+
             return unless user && (user.can_log_in_with_non_expired_password? || valid_composite_identity?(user))
 
             Gitlab::Auth::Result.new(user, nil, :oauth, abilities_for_scopes(token.scopes))
@@ -480,8 +481,7 @@ module Gitlab
 
       # Other available scopes
       def optional_scopes
-        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES + AI_WORKFLOW_SCOPES + DYNAMIC_SCOPES - DEFAULT_SCOPES -
-          [GRANULAR_SCOPE]
+        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES + AI_WORKFLOW_SCOPES + DYNAMIC_SCOPES - DEFAULT_SCOPES
       end
 
       def registry_scopes
@@ -531,7 +531,7 @@ module Gitlab
       end
 
       def unavailable_ai_features_scopes
-        AI_WORKFLOW_SCOPES + [MCP_SCOPE]
+        AI_WORKFLOW_SCOPES
       end
 
       def unavailable_observability_scopes_for_resource(resource)

@@ -217,12 +217,6 @@ $command-palette-spacing: px-to-rem(14px);
   --theme-notification-color: var(--gl-color-blue-500);
 }
 
-html:not(.application-chrome) .super-sidebar {
-  @media (forced-colors: active) {
-    border-right: 1px solid;
-  }
-}
-
 .super-sidebar {
   display: flex;
   flex-direction: column;
@@ -236,6 +230,10 @@ html:not(.application-chrome) .super-sidebar {
 
   &:not(.super-sidebar-is-icon-only) {
     width: $super-sidebar-width;
+  }
+
+  @media (forced-colors: active) {
+    border-right: 1px solid;
   }
 
   &.super-sidebar-loading {
@@ -340,9 +338,6 @@ html:not(.application-chrome) .super-sidebar {
   }
 
   .super-sidebar-nav-item {
-    font-weight: 425;
-    min-height: 1.75rem;
-
     &:hover,
     &:focus,
     &.with-mouse-over-flyout {

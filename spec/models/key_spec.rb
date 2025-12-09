@@ -5,12 +5,6 @@ require 'spec_helper'
 RSpec.describe Key, :mailer, feature_category: :system_access do
   it_behaves_like 'having unique enum values'
 
-  it_behaves_like 'cells claimable model',
-    subject_type: Cells::Claimable::CLAIMS_SUBJECT_TYPE::ORGANIZATION,
-    subject_key: :organization_id,
-    source_type: Cells::Claimable::CLAIMS_SOURCE_TYPE::RAILS_TABLE_KEYS,
-    claiming_attributes: [:key, :fingerprint_sha256]
-
   describe "Associations" do
     it { is_expected.to belong_to(:user) }
     it { is_expected.to belong_to(:organization) }
@@ -435,23 +429,6 @@ RSpec.describe Key, :mailer, feature_category: :system_access do
     subject { build(:key) }
 
     it_behaves_like 'meets ssh key restrictions'
-
-    context 'when OpenSSL::OpenSSLError is raised' do
-      let(:key) { build(:key) }
-      let(:error_message) { 'OpenSSL error occurred' }
-
-      before do
-        allow_next_instance_of(Gitlab::SSHPublicKey) do |instance|
-          allow(instance).to receive(:bits).and_raise(OpenSSL::OpenSSLError, error_message)
-        end
-      end
-
-      it 'adds the error to the key attribute' do
-        key.valid?
-
-        expect(key.errors[:key]).to eq(['is not a valid SSH key'])
-      end
-    end
   end
 
   context 'callbacks' do

@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Geo client and HTTP response code errors
@@ -131,7 +131,7 @@ The bug causes all wildcard domains (`.example.com`) to be ignored except for th
 
    ```ruby
    gitaly['env'] = {
-     "no_proxy" => "server.yourdomain.org, .yourdomain.com",
+     "no_proxy" => "sever.yourdomain.org, .yourdomain.com",
    }
    ```
 

@@ -7,9 +7,9 @@ import NO_PIPELINES_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-
 import ERROR_STATE_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-job-failed-md.svg?url';
 import { GlCollapsibleListbox, GlEmptyState, GlKeysetPagination, GlLoadingIcon } from '@gitlab/ui';
 import { createAlert, VARIANT_INFO, VARIANT_WARNING } from '~/alert';
+import { fetchPolicies } from '~/lib/graphql';
 import { s__, __ } from '~/locale';
 import Tracking from '~/tracking';
-import { limitedCounterWithDelimiter } from '~/lib/utils/text_utility';
 import { getParameterByName, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -23,7 +23,7 @@ import {
   RAW_TEXT_WARNING,
   TRACKING_CATEGORIES,
 } from '~/ci/constants';
-import setSortPreferenceMutation from '~/issues/dashboard/queries/set_sort_preference.mutation.graphql';
+import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import ExternalConfigEmptyState from '~/ci/common/empty_state/external_config_empty_state.vue';
 import PipelinesFilteredSearch from './components/pipelines_filtered_search.vue';
 import NoCiEmptyState from './components/empty_state/no_ci_empty_state.vue';
@@ -94,9 +94,6 @@ export default {
     usesExternalConfig: {
       default: false,
     },
-    hasGitlabCi: {
-      default: false,
-    },
   },
   props: {
     params: {
@@ -112,6 +109,8 @@ export default {
   apollo: {
     pipelines: {
       query: getPipelinesQuery,
+      // Use cache-and-network to get refetches when scope is null
+      fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
       variables() {
         // Map frontend scope to GraphQL scope
         const scopeMap = {
@@ -141,11 +140,6 @@ export default {
           list: data?.project?.pipelines?.nodes || [],
           pageInfo: data?.project?.pipelines?.pageInfo || {},
         };
-      },
-      result() {
-        if (!this.hasInitiallyLoaded) {
-          this.hasInitiallyLoaded = true;
-        }
       },
       error() {
         this.pipelinesError = true;
@@ -216,7 +210,6 @@ export default {
         list: [],
         pageInfo: {},
       },
-      hasInitiallyLoaded: false,
       pipelinesCount: 0,
       pipelinesError: false,
       clearCacheLoading: false,
@@ -232,9 +225,6 @@ export default {
     isLoading() {
       return this.$apollo.queries.pipelines.loading;
     },
-    isCountLoading() {
-      return this.$apollo.queries.pipelinesCount.loading;
-    },
     hasPipelines() {
       return this.pipelines.list.length > 0;
     },
@@ -245,16 +235,13 @@ export default {
       return (
         this.isEmptyState &&
         this.scope === this.$options.scopes.all &&
-        Object.keys(this.filterParams).length === 0 &&
-        !this.hasGitlabCi
+        Object.keys(this.filterParams).length === 0
       );
     },
     showEmptyTab() {
       return (
         this.isEmptyState &&
-        (this.scope !== this.$options.scopes.all ||
-          Object.keys(this.filterParams).length > 0 ||
-          this.hasGitlabCi)
+        (this.scope !== this.$options.scopes.all || Object.keys(this.filterParams).length > 0)
       );
     },
     showTable() {
@@ -277,9 +264,8 @@ export default {
         {
           name: __('All'),
           scope: scopes.all,
-          count: limitedCounterWithDelimiter(this.pipelinesCount),
+          count: this.pipelinesCount,
           isActive: this.scope === scopes.all,
-          isLoading: this.isCountLoading,
         },
         {
           name: __('Finished'),
@@ -314,9 +300,6 @@ export default {
     },
     showExternalConfigEmptyState() {
       return this.usesExternalConfig && this.showEmptyState;
-    },
-    showControls() {
-      return this.hasInitiallyLoaded && !this.showEmptyState;
     },
   },
   methods: {
@@ -491,7 +474,7 @@ export default {
     },
     transformFilterParams(filterParams) {
       // Transform filter params to be GraphQL compatible
-      const upperCaseFields = ['status'];
+      const upperCaseFields = ['status', 'source'];
 
       return Object.keys(filterParams).reduce((acc, key) => {
         acc[key] = upperCaseFields.includes(key)
@@ -508,42 +491,40 @@ export default {
   <div class="pipelines-container gl-mt-2">
     <pipeline-account-verification-alert class="gl-mt-5" />
 
-    <div v-if="showControls">
+    <div
+      v-if="shouldRenderButtons"
+      class="top-area scrolling-tabs-container inner-page-scroll-tabs gl-border-none"
+    >
+      <!-- Navigation -->
+      <navigation-tabs :tabs="tabs" scope="pipelines" @onChangeTab="onChangeTab" />
+
+      <navigation-controls
+        :new-pipeline-path="newPipelinePath"
+        :reset-cache-path="resetCachePath"
+        :is-reset-cache-button-loading="clearCacheLoading"
+        @resetRunnersCache="clearRunnerCache"
+      />
+    </div>
+
+    <div class="gl-flex">
       <div
-        v-if="shouldRenderButtons"
-        class="top-area scrolling-tabs-container inner-page-scroll-tabs gl-border-none"
+        class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 @sm/panel:gl-flex-nowrap"
       >
-        <!-- Navigation -->
-        <navigation-tabs :tabs="tabs" scope="pipelines" @onChangeTab="onChangeTab" />
-
-        <navigation-controls
-          :new-pipeline-path="newPipelinePath"
-          :reset-cache-path="resetCachePath"
-          :is-reset-cache-button-loading="clearCacheLoading"
-          @resetRunnersCache="clearRunnerCache"
+        <!-- Filtered search -->
+        <pipelines-filtered-search
+          class="gl-flex gl-max-w-full gl-flex-grow"
+          :params="filterParams"
+          @filterPipelines="filterPipelines"
         />
-      </div>
 
-      <div class="gl-flex">
-        <div
-          class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 @sm/panel:gl-flex-nowrap"
-        >
-          <!-- Filtered search -->
-          <pipelines-filtered-search
-            class="gl-flex gl-max-w-full gl-flex-grow"
-            :params="filterParams"
-            @filterPipelines="filterPipelines"
-          />
-
-          <gl-collapsible-listbox
-            v-model="visibilityPipelineIdType"
-            class="gl-grow @sm/panel:gl-grow-0"
-            toggle-class="gl-grow"
-            :toggle-text="selectedPipelineKeyOption.text"
-            :items="$options.pipelineKeyOptions"
-            @select="changeVisibilityPipelineIDType"
-          />
-        </div>
+        <gl-collapsible-listbox
+          v-model="visibilityPipelineIdType"
+          class="gl-grow @sm/panel:gl-grow-0"
+          toggle-class="gl-grow"
+          :toggle-text="selectedPipelineKeyOption.text"
+          :items="$options.pipelineKeyOptions"
+          @select="changeVisibilityPipelineIDType"
+        />
       </div>
     </div>
 

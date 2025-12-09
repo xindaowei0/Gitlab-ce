@@ -2,7 +2,6 @@
 import { GlSkeletonLoader } from '@gitlab/ui';
 
 export default {
-  name: 'JobsSkeletonLoader',
   components: {
     GlSkeletonLoader,
   },

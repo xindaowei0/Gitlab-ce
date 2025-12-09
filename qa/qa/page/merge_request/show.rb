@@ -4,6 +4,7 @@ module QA
   module Page
     module MergeRequest
       class Show < Page::Base
+        include Page::Component::Note
         include Page::Component::Issuable::Sidebar
 
         view 'app/assets/javascripts/batch_comments/components/review_drawer.vue' do
@@ -46,27 +47,9 @@ module QA
           element 'left-line-number'
         end
 
-        view 'app/assets/javascripts/notes/components/comment_form.vue' do
-          element 'comment-field'
-          element 'add-to-review-button'
-          element 'start-review-button'
-        end
-
-        view 'app/assets/javascripts/notes/components/discussion_actions.vue' do
-          element 'resolve-discussion-button'
-        end
-
         view 'app/assets/javascripts/notes/components/note_form.vue' do
           element 'start-review-button'
           element 'comment-now-button'
-        end
-
-        view 'app/assets/javascripts/notes/components/noteable_discussion.vue' do
-          element 'discussion-content'
-        end
-
-        view 'app/assets/javascripts/notes/components/noteable_note.vue' do
-          element 'noteable-note-container'
         end
 
         view 'app/views/projects/merge_requests/_code_dropdown.html.haml' do
@@ -171,38 +154,6 @@ module QA
           element 'author-link'
         end
 
-        def has_comment?(comment_text, wait: QA::Support::Repeater::DEFAULT_MAX_WAIT_TIME)
-          has_element?(
-            'noteable-note-container',
-            text: comment_text,
-            wait: wait
-          )
-        end
-
-        def has_comment_author?(author_username)
-          within_element('noteable-note-container') do
-            has_element?('author-name', text: author_username, wait: QA::Support::Repeater::DEFAULT_MAX_WAIT_TIME)
-          end
-        end
-
-        def resolve_discussion_at_index(index)
-          within_element_by_index('discussion-content', index) do
-            click_element 'resolve-discussion-button'
-          end
-        end
-
-        def start_review_with_comment(text)
-          fill_editor_element('comment-field', text)
-          click_element('start-review-button')
-          has_comment?(text, wait: 3)
-        end
-
-        def add_comment_to_review(text)
-          fill_editor_element('comment-field', text)
-          click_element('add-to-review-button')
-          has_comment?(text, wait: 3)
-        end
-
         def start_review
           has_active_element?('start-review-button', wait: 0.5)
           click_element('start-review-button')
@@ -271,11 +222,6 @@ module QA
 
         def click_diffs_tab
           click_element('diffs-tab')
-
-          # We check for the file-tree-button as sometimes the MR takes some time to be built
-          wait_until(message: 'Wait for file tree button to load') do
-            has_element?('file-tree-button')
-          end
         end
 
         def has_reports_tab?

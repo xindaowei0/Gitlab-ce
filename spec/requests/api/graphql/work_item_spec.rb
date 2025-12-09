@@ -5,7 +5,6 @@ require 'spec_helper'
 RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_category: :team_planning do
   include_context 'with work item request context'
 
-  let_it_be(:user) { create(:user) }
   let(:current_user) { developer }
 
   let_it_be(:child_item1) { create(:work_item, :task, project: project, id: 1200) }
@@ -74,7 +73,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         'description' => work_item.description,
         'id' => work_item.to_gid.to_s,
         'iid' => work_item.iid.to_s,
-        'webPath' => Gitlab::Routing.url_helpers.project_work_item_path(work_item.project, work_item.iid).to_s,
+        'webPath' => Gitlab::UrlBuilder.build(work_item, only_path: true).to_s,
         'lockVersion' => work_item.lock_version,
         'state' => "OPEN",
         'title' => work_item.title,
@@ -102,29 +101,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         ),
         'project' => hash_including('id' => project.to_gid.to_s, 'fullPath' => project.full_path)
       )
-    end
-
-    context 'when work_item_planning_view is disabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: false)
-        post_graphql(query, current_user: current_user)
-      end
-
-      it 'uses the issues path for webPath and webUrl' do
-        expect(work_item_data).to include(
-          'webPath' => Gitlab::UrlBuilder.build(work_item, only_path: true).to_s,
-          'webUrl' => Gitlab::UrlBuilder.build(work_item, only_path: false).to_s
-        )
-      end
-    end
-
-    context 'when work_item_planning_view is enabled' do
-      it 'uses the work items path for webPath and webUrl' do
-        expect(work_item_data).to include(
-          'webPath' => Gitlab::Routing.url_helpers.project_work_item_path(work_item.project, work_item.iid).to_s,
-          'webUrl' => Gitlab::Routing.url_helpers.project_work_item_url(work_item.project, work_item.iid).to_s
-        )
-      end
     end
 
     context 'when querying work item type information' do
@@ -569,7 +545,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         end
 
         let_it_be(:other_user_todo) do
-          create(:todo, state: :pending, target: work_item, target_type: work_item.class.name, user: user)
+          create(:todo, state: :pending, target: work_item, target_type: work_item.class.name, user: create(:user))
         end
 
         let(:work_item_fields) do
@@ -684,22 +660,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
               )
             )
           )
-        end
-
-        it 'does not perform read_emoji authorization checks' do
-          expect(Ability).not_to receive(:allowed?).with(
-            current_user, :read_emoji, anything
-          )
-
-          post_graphql(query, current_user: current_user)
-        end
-
-        context 'when user does not have access' do
-          let(:current_user) { user }
-
-          it 'does not return widget information' do
-            expect(work_item_data).to be_nil
-          end
         end
       end
 
@@ -1218,7 +1178,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           end
 
           context 'when the user is unauthorized' do
-            let(:current_user) { user }
+            let(:current_user) { create(:user) }
 
             it_behaves_like 'a failure to find anything'
           end
@@ -1797,7 +1757,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
   end
 
   context 'when the user can not read the work item' do
-    let(:current_user) { user }
+    let(:current_user) { create(:user) }
 
     before do
       post_graphql(query)

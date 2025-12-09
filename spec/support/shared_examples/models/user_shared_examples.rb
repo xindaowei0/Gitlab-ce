@@ -12,7 +12,6 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       gpg_keys
       emails
       expiring_soon_and_unnotified_personal_access_tokens
-      webauthn_registrations
       second_factor_webauthn_registrations
       passkeys
       saved_replies
@@ -105,7 +104,9 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
 
   let(:tables_with_known_missing_associations) do
     %w[
+      abuse_report_notes
       abuse_report_uploads
+      abuse_trust_scores
       achievement_uploads
       ai_vectorizable_file_uploads
       alert_management_alert_metric_image_uploads
@@ -122,6 +123,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       design_management_action_uploads
       import_export_upload_uploads
       ml_experiments
+      merge_requests_compliance_violations
       merge_requests_merge_data
       namespace_uploads
       organization_detail_uploads
@@ -143,6 +145,7 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       catalog_resource_versions
       cluster_agent_tokens
       cluster_agent_url_configurations
+      design_management_versions
       incident_management_timeline_events
       merge_trains
       ml_candidates
@@ -155,9 +158,6 @@ RSpec.shared_examples 'associations with defined deletion strategies', :aggregat
       terraform_states
       user_namespace_callouts
       uploads_9ba88c4165
-      custom_dashboards
-      custom_dashboard_search_data
-      custom_dashboard_versions
     ]
   end
 

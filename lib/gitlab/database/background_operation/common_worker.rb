@@ -15,6 +15,8 @@ module Gitlab
         BATCH_CLASS_MODULE = 'Gitlab::Database::Batch::Strategies'
         MINIMUM_JOBS_FOR_FAILURE_CHECK = 50
         MAXIMUM_FAILURE_RATIO = 0.5
+        DEFAULT_NUMBER_OF_JOBS = 20
+        DEFAULT_EMA_ALPHA = 0.4
         RETRY_DELAY = 10.minutes
 
         REQUIRED_COLUMNS = %i[
@@ -51,7 +53,7 @@ module Gitlab
           scope :not_on_hold, -> { where('on_hold_until IS NULL OR on_hold_until < NOW()') }
 
           scope :executable, -> do
-            with_statuses(:queued, :active, :paused).not_on_hold
+            with_statuses(:queued, :paused).not_on_hold
           end
 
           scope :unfinished_with_config, ->(job_class_name, table_name, column_name, job_arguments, org_id: nil) do
@@ -93,19 +95,15 @@ module Gitlab
             state :failed, value: 4
 
             event :finish do
-              transition [:paused, :finished, :active] => :finished
+              transition [:paused, :finished, :active, :finalizing] => :finished
             end
 
             event :failure do
-              transition [:failed, :active] => :failed
+              transition [:failed, :finalizing, :active] => :failed
             end
 
             event :hold do
               transition any => :paused
-            end
-
-            event :execute do
-              transition any => :active
             end
 
             before_transition any => [:paused] do |worker|
@@ -154,13 +152,6 @@ module Gitlab
             last_job&.max_cursor || min_cursor
           end
 
-          def interval_elapsed?(variance: 0)
-            return true unless last_job
-
-            interval_with_variance = interval - variance
-            last_job.created_at <= Time.current - interval_with_variance
-          end
-
           def health_context
             Gitlab::Database::HealthStatus::Context.new(
               self,
@@ -177,12 +168,26 @@ module Gitlab
           end
 
           def optimize!
-            return false unless optimizer.should_optimize?
+            return false unless batch_optimizer.should_optimize?
 
-            new_batch_size = optimizer.optimized_batch_size
+            new_batch_size = batch_optimizer.optimized_batch_size
             return false if new_batch_size == batch_size
 
             update!(batch_size: new_batch_size)
+          end
+
+          def smoothed_time_efficiency(number_of_jobs: 10, alpha: 0.2)
+            job_records = jobs.successful_in_execution_order.reverse_order.limit(number_of_jobs).with_preloads
+
+            return if job_records.size < number_of_jobs
+
+            efficiencies = extract_valid_efficiencies(job_records)
+            return if efficiencies.empty?
+
+            dividend, divisor = calculate_weighted_sums(efficiencies, alpha)
+            return if divisor == 0
+
+            (dividend / divisor).round(2)
           end
 
           private
@@ -203,10 +208,30 @@ module Gitlab
             end
           end
 
-          def optimizer
-            Gitlab::Database::Batch::EfficiencyCalculator.new(record: self).optimizer
+          def batch_optimizer
+            time_efficiency = smoothed_time_efficiency(
+              number_of_jobs: DEFAULT_NUMBER_OF_JOBS,
+              alpha: DEFAULT_EMA_ALPHA
+            )
+
+            Gitlab::Database::Batch::Optimizer.new(
+              current_batch_size: batch_size,
+              max_batch_size: max_batch_size,
+              time_efficiency: time_efficiency
+            )
           end
-          strong_memoize_attr :optimizer
+
+          def extract_valid_efficiencies(jobs)
+            jobs.map(&:time_efficiency).reject(&:nil?).each_with_index
+          end
+
+          def calculate_weighted_sums(efficiencies, alpha)
+            efficiencies.each_with_object([0, 0]) do |(_job_eff, i), (_dividend, divisor)|
+              weight = (1 - alpha)**i
+
+              divisor + weight
+            end
+          end
         end
 
         class_methods do

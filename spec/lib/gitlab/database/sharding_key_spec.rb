@@ -9,33 +9,14 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_sharding_key) do
     [
-      'ai_settings', # https://gitlab.com/gitlab-org/gitlab/-/issues/531356
+      'abuse_report_uploads', # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
       'web_hook_logs_daily', # temporary copy of web_hook_logs
       'uploads_9ba88c4165', # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
-      'award_emoji_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/issues/580326
-      'authentication_event_archived_records' # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202447
-    ]
-  end
-
-  # The following tables have a `desired_sharding_key` but are missing a `sharding_key_issue_url`.
-  # This list serves as a temporary exemption for existing tables to prevent spec failures.
-  # DO NOT ADD new tables to this list. New tables must have a `sharding_key_issue_url`.
-  let(:allowed_to_be_missing_sharding_key_issue_url) do
-    %w[
-      cluster_providers_aws
-      cluster_providers_gcp
-      clusters_kubernetes_namespaces
-      deployment_clusters
-      deployment_merge_requests
-      gpg_key_subkeys
-      merge_request_context_commit_diff_files
-      merge_request_diff_commits
-      merge_request_diff_files
-      merge_request_diff_files_99208b8fac
-      p_ci_build_trace_metadata
-      security_findings
-      spam_logs
+      'notes_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/191155
+      'label_links_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206448
+      'authentication_event_archived_records', # temp table: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202447
+      'user_permission_export_upload_uploads' # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
     ]
   end
 
@@ -44,14 +25,39 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   let(:allowed_to_be_missing_not_null) do
     [
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
-      *%w[
-        bulk_import_batch_trackers.organization_id
-        bulk_import_batch_trackers.namespace_id
-        bulk_import_batch_trackers.project_id
-      ], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213933
+      'abuse_trust_scores.user_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/553436
+      *uploads_and_partitions,
       'security_scans.project_id', # NOT NULL constraint NOT VALID
       'keys.organization_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/577246
       'oauth_applications.organization_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/579291
+    ]
+  end
+
+  # The following tables are work in progress as part of
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
+  # TODO: Remove these exceptions once the issue is closed.
+  let(:uploads_and_partitions) do
+    %w[
+      achievement_uploads.namespace_id
+      ai_vectorizable_file_uploads.project_id
+      alert_management_alert_metric_image_uploads.project_id
+      bulk_import_export_upload_uploads.project_id bulk_import_export_upload_uploads.namespace_id
+      dependency_list_export_part_uploads.organization_id
+      dependency_list_export_uploads.organization_id dependency_list_export_uploads.namespace_id
+      dependency_list_export_uploads.project_id
+      design_management_action_uploads.namespace_id
+      import_export_upload_uploads.project_id import_export_upload_uploads.namespace_id
+      issuable_metric_image_uploads.namespace_id
+      namespace_uploads.namespace_id
+      organization_detail_uploads.organization_id
+      project_import_export_relation_export_upload_uploads.project_id
+      project_topic_uploads.organization_id
+      project_uploads.project_id
+      snippet_uploads.organization_id
+      vulnerability_export_part_uploads.organization_id
+      vulnerability_export_uploads.organization_id
+      vulnerability_archive_export_uploads.project_id
+      vulnerability_remediation_uploads.project_id
     ]
   end
 
@@ -244,8 +250,9 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
     # Step 3: Check foreign keys using Rails schema introspection
     work_in_progress = {
       "authentication_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/561359",
+      "web_hooks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524812",
       "snippet_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517825",
-      "bulk_import_batch_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213933",
+      "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/560846",
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
       "push_rules" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476212',
       "topics" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/463254',
@@ -294,14 +301,16 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "ci_runner_taggings" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
       "ci_runner_taggings_instance_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
       "customer_relations_contacts" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549029",
+      "abuse_reports" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553435",
       "abuse_report_labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
+      "abuse_report_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553429",
       "abuse_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553427",
       "spam_logs" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553470",
       "user_agent_details" => "https://gitlab.com/gitlab-org/gitlab/-/work_items/574387",
       "abuse_report_assignees" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553428",
       "labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/563889",
       "member_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/567738",
-      "award_emoji_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/580326",
+      "notes_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/569521",
       "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215",
       "note_diff_files" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550694",
       "keys" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553463",
@@ -311,8 +320,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "slack_integrations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524680",
       "diff_note_positions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550693",
       'award_emoji' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/514604',
-      "oauth_applications" => "https://gitlab.com/gitlab-org/gitlab/-/issues/579291",
-      "scim_oauth_access_tokens" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553107"
+      "oauth_applications" => "https://gitlab.com/gitlab-org/gitlab/-/issues/579291"
     }
 
     columns_to_check = organization_id_columns.reject { |column| work_in_progress[column[0]] }
@@ -395,22 +403,12 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   it 'does not allow invalid follow-up issue URLs', :aggregate_failures do
     issue_url_regex = %r{\Ahttps://gitlab\.com/gitlab-org/gitlab/-/issues/\d+\z}
 
-    ::Gitlab::Database::Dictionary.entries.each do |entry|
-      if entry.sharding_key.present?
+    entries_with_issue_link.each do |entry|
+      if entry.sharding_key.present? || entry.desired_sharding_key.present?
         expect(entry.sharding_key_issue_url).not_to be_present,
           "You must remove `sharding_key_issue_url` from #{entry.table_name} now that it " \
-            "has a valid sharding key."
-      elsif entry.desired_sharding_key.present?
-        if allowed_to_be_missing_sharding_key_issue_url.include?(entry.table_name)
-          expect(entry.sharding_key_issue_url).to be_blank,
-            "The table #{entry.table_name} has a `sharding_key_issue_url` but is listed in " \
-              "`allowed_to_be_missing_sharding_key_issue_url`. Please remove it from the exemption list."
-        else
-          expect(entry.sharding_key_issue_url).to match(issue_url_regex),
-            "The table #{entry.table_name} has a `desired_sharding_key` which indicates work is in progress. " \
-              "Please add a valid `sharding_key_issue_url` (https://gitlab.com/gitlab-org/gitlab/-/issues/XXX)."
-        end
-      elsif entry.sharding_key_issue_url.present?
+            "has a valid sharding key/desired sharding key."
+      else
         expect(entry.sharding_key_issue_url).to match(issue_url_regex),
           "Invalid `sharding_key_issue_url` url for #{entry.table_name}. Please use the following format: " \
             "https://gitlab.com/gitlab-org/gitlab/-/issues/XXX"

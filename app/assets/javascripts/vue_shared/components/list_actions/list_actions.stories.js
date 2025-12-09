@@ -1,8 +1,6 @@
 import { makeContainer } from 'storybook_addons/make_container';
-import { copyToClipboard } from '~/lib/utils/copy_to_clipboard';
 import ListActions from './list_actions.vue';
 import {
-  ACTION_COPY_ID,
   ACTION_ARCHIVE,
   ACTION_DELETE,
   ACTION_DELETE_IMMEDIATELY,
@@ -10,8 +8,6 @@ import {
   ACTION_LEAVE,
   ACTION_RESTORE,
   ACTION_UNARCHIVE,
-  ACTION_REQUEST_ACCESS,
-  ACTION_WITHDRAW_ACCESS_REQUEST,
 } from './constants';
 
 export default {
@@ -43,18 +39,6 @@ const Template = (args, { argTypes }) => ({
 export const Default = Template.bind({});
 Default.args = {
   actions: {
-    [ACTION_COPY_ID]: {
-      action: async () => {
-        try {
-          await copyToClipboard('1');
-          // eslint-disable-next-line no-alert
-          alert('ID copied to clipboard.');
-        } catch (error) {
-          // eslint-disable-next-line no-console
-          console.log(error);
-        }
-      },
-    },
     [ACTION_EDIT]: {
       href: '/?path=/story/vue-shared-list-actions--default',
     },
@@ -83,17 +67,8 @@ Default.args = {
       // eslint-disable-next-line no-alert
       action: () => alert('Group left'),
     },
-    [ACTION_REQUEST_ACCESS]: {
-      // eslint-disable-next-line no-alert
-      action: () => alert('Access requested'),
-    },
-    [ACTION_WITHDRAW_ACCESS_REQUEST]: {
-      // eslint-disable-next-line no-alert
-      action: () => alert('Access request withdrawn'),
-    },
   },
   availableActions: [
-    ACTION_COPY_ID,
     ACTION_ARCHIVE,
     ACTION_DELETE,
     ACTION_DELETE_IMMEDIATELY,
@@ -101,7 +76,5 @@ Default.args = {
     ACTION_LEAVE,
     ACTION_RESTORE,
     ACTION_UNARCHIVE,
-    ACTION_REQUEST_ACCESS,
-    ACTION_WITHDRAW_ACCESS_REQUEST,
   ],
 };

@@ -9,7 +9,7 @@ import { helpPagePath } from '~/helpers/help_page_helper';
 import SidebarResizer from './components/sidebar_resizer.vue';
 import Wikis from './wikis';
 import WikiContentApp from './app.vue';
-import WikiSidebar from './components/wiki_sidebar.vue';
+import WikiSidebarEntries from './components/wiki_sidebar_entries.vue';
 import initCache from './wiki_notes/graphql/cache_init';
 import resolvers from './wiki_notes/graphql/resolvers';
 import typeDefs from './wiki_notes/graphql/typedefs.graphql';
@@ -34,12 +34,9 @@ const mountWikiApp = () => {
     pageHeading,
     contentApi,
     showEditButton,
-    canCreateNewPage,
-    showRestoreVersionButton,
     pageInfo,
     isPageTemplate,
     isPageHistorical,
-    createFromTemplateUrl,
     editButtonUrl,
     lastVersion,
     pageVersion,
@@ -93,14 +90,11 @@ const mountWikiApp = () => {
       isEditingPath: false,
       pageHeading,
       contentApi,
-      canCreateNewPage: parseBoolean(canCreateNewPage),
       showEditButton: parseBoolean(showEditButton),
-      showRestoreVersionButton: parseBoolean(showRestoreVersionButton),
       pageInfo: pageInfoData,
       queryVariables,
       isPageTemplate: parseBoolean(isPageTemplate),
       isPageHistorical: parseBoolean(isPageHistorical),
-      createFromTemplateUrl,
       editButtonUrl,
       lastVersion,
       pageVersion: JSON.parse(pageVersion),
@@ -138,20 +132,11 @@ const mountWikiApp = () => {
   });
 };
 
-export const mountWikiSidebar = () => {
-  const el = document.querySelector('#js-wiki-sidebar');
+export const mountWikiSidebarEntries = () => {
+  const el = document.querySelector('#js-wiki-sidebar-entries');
   if (!el) return false;
 
-  const {
-    hasCustomSidebar,
-    canCreate,
-    viewAllPagesPath,
-    editing,
-    customSidebarContent,
-    hasWikiPages,
-    editSidebarUrl,
-    isEditingSidebar,
-  } = el.dataset;
+  const { hasCustomSidebar, canCreate, viewAllPagesPath, editing } = el.dataset;
 
   return new Vue({
     el,
@@ -161,13 +146,9 @@ export const mountWikiSidebar = () => {
       sidebarPagesApi: gl.GfmAutoComplete.dataSources.wikis,
       viewAllPagesPath,
       editing,
-      customSidebarContent,
-      hasWikiPages: parseBoolean(hasWikiPages),
-      editSidebarUrl,
-      isEditingSidebar: parseBoolean(isEditingSidebar),
     },
     render(createElement) {
-      return createElement(WikiSidebar);
+      return createElement(WikiSidebarEntries);
     },
   });
 };

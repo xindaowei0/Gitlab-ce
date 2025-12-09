@@ -36,11 +36,12 @@ For more information, see the history.
 
 The AI Catalog is a central list of agents and flows.
 Add these agents and flows to your project to get started orchestrating agentic AI tasks.
+Agents perform tasks for you, like creating merge requests, and can answer complex questions.
 
 Use the AI Catalog to:
 
 - Discover agents and flows created by the GitLab team and community members.
-- Create custom agents and flows, and share them with other users.
+- Create agents and flows, and share them with other users.
 - Enable agents and flows in your projects to use them across the GitLab Duo Agent Platform.
 
 ## View the AI Catalog
@@ -48,13 +49,11 @@ Use the AI Catalog to:
 Prerequisites:
 
 - You must meet the [prerequisites](_index.md#prerequisites).
-- On GitLab.com, you must be a member of a top-level group that has
-  [turned on GitLab Duo experiment and beta features](../../user/gitlab_duo/turn_on_off.md#on-gitlabcom-2).
 - To use agents and flows from the AI Catalog, you must have at least the Maintainer role for a project.
 
 To view the AI Catalog:
 
-1. On the top bar, select **Search or go to** > **Explore**.
+1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **AI Catalog**.
 
 A list of agents is displayed. To view available flows, select the **Flows** tab.

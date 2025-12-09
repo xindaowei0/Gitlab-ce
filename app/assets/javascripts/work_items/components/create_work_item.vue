@@ -12,6 +12,7 @@ import {
 } from '@gitlab/ui';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
+import { createAlert } from '~/alert';
 import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair, parseBoolean } from '~/lib/utils/common_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
@@ -20,6 +21,7 @@ import { s__, sprintf, __ } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
+import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ZenMode from '~/zen_mode';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
@@ -68,7 +70,6 @@ import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
-import TitleSuggestions from './title_suggestions.vue';
 import WorkItemProjectsListbox from './work_item_links/work_item_projects_listbox.vue';
 import WorkItemNamespaceListbox from './shared/work_item_namespace_listbox.vue';
 import WorkItemTitle from './work_item_title.vue';
@@ -128,9 +129,6 @@ export default {
     workItemPlanningViewEnabled: {
       default: false,
     },
-    hasEpicsFeature: {
-      default: false,
-    },
   },
   i18n: {
     contributionGuidelinesText: s__(
@@ -146,6 +144,11 @@ export default {
     ),
   },
   props: {
+    allowedWorkItemTypes: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     alwaysShowWorkItemTypeSelect: {
       type: Boolean,
       required: false,
@@ -215,6 +218,11 @@ export default {
       required: false,
       default: '',
     },
+    isEpicsList: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     fromGlobalMenu: {
       type: Boolean,
       required: false,
@@ -237,7 +245,7 @@ export default {
       loading: false,
       initialLoadingWorkItem: true,
       initialLoadingWorkItemTypes: true,
-      selectedNamespacePath: this.initialSelectedProject(),
+      selectedNamespacePath: null,
       showWorkItemTypeSelect: false,
       discussionToResolve: getParameterByName('discussion_to_resolve'),
       mergeRequestToResolveDiscussionsOf: getParameterByName('merge_request_id'),
@@ -274,8 +282,7 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.inputNamespacePath,
-          onlyAvailable: true,
+          fullPath: this.selectedProjectFullPath,
         };
       },
       update(data) {
@@ -296,9 +303,9 @@ export default {
           .querySelector('.params-description')
           ?.textContent.trim();
 
-        for (const workItemType of this.workItemTypes) {
-          setNewWorkItemCache({
-            fullPath: this.inputNamespacePath,
+        for await (const workItemType of this.workItemTypes) {
+          await setNewWorkItemCache({
+            fullPath: this.selectedProjectFullPath,
             context: this.creationContext,
             widgetDefinitions: workItemType?.widgetDefinitions,
             workItemType: workItemType.name,
@@ -315,7 +322,7 @@ export default {
 
         if (selectedWorkItemType) {
           updateDraftWorkItemType({
-            fullPath: this.inputNamespacePath,
+            fullPath: this.selectedProjectFullPath,
             context: this.creationContext,
             relatedItemId: this.relatedItemId,
             workItemType: {
@@ -348,7 +355,7 @@ export default {
       return this.namespace?.workItemTypes?.nodes ?? [];
     },
     newWorkItemPath() {
-      return newWorkItemFullPath(this.inputNamespacePath, this.selectedWorkItemTypeName);
+      return newWorkItemFullPath(this.selectedProjectFullPath, this.selectedWorkItemTypeName);
     },
     canSetNewWorkItemMetadata() {
       return this.namespace?.userPermissions.setNewWorkItemMetadata;
@@ -429,7 +436,15 @@ export default {
       return findWidget(WIDGET_TYPE_CRM_CONTACTS, this.workItem);
     },
     workItemTypesForSelect() {
-      return this.workItemTypes.map((workItemType) => ({
+      let workItemTypes = this.workItemTypes ?? [];
+
+      if (this.allowedWorkItemTypes.length) {
+        workItemTypes = workItemTypes.filter((workItemType) =>
+          this.allowedWorkItemTypes.includes(workItemType.name),
+        );
+      }
+
+      return workItemTypes.map((workItemType) => ({
         value: workItemType.id,
         text: NAME_TO_TEXT_MAP[workItemType.name],
       }));
@@ -632,7 +647,7 @@ export default {
     },
     shouldShowNamespaceSelector() {
       if (this.workItemPlanningViewEnabled) {
-        return this.fromGlobalMenu || (this.isGroup && this.hasEpicsFeature);
+        return this.fromGlobalMenu || (this.isGroup && !this.isEpicsList);
       }
       return false;
     },
@@ -931,8 +946,14 @@ export default {
           },
         });
 
+        // We can get user-facing errors here. Show them in page alert
+        // because if we're in a modal the modal closes after submission.
         if (data.workItemCreate.errors.length) {
-          throw new Error(data.workItemCreate.errors);
+          createAlert({
+            message: data.workItemCreate.errors.join(' '),
+            error: data.workItemCreate.errors,
+            captureError: true,
+          });
         }
 
         this.$emit('workItemCreated', {
@@ -941,10 +962,9 @@ export default {
         });
 
         this.clearAutosaveDraft();
-      } catch (error) {
-        this.error = error.message || this.createErrorText;
+      } catch {
+        this.error = this.createErrorText;
         this.loading = false;
-        Sentry.captureException(error);
       }
     },
     async handleUpdateWidgetDraft(input) {
@@ -953,7 +973,7 @@ export default {
           mutation: updateNewWorkItemMutation,
           variables: {
             input: {
-              fullPath: this.inputNamespacePath,
+              fullPath: this.selectedProjectFullPath,
               context: this.creationContext,
               workItemType: this.selectedWorkItemTypeName,
               relatedItemId: this.relatedItemId,
@@ -1333,11 +1353,11 @@ export default {
               {{ __('Cancel') }}
             </gl-button>
             <gl-button
-              type="submit"
               variant="confirm"
               :disabled="!isTitleValid"
               :loading="loading"
               data-testid="create-button"
+              @click="createWorkItem"
             >
               {{ createWorkItemText }}
             </gl-button>

@@ -1,7 +1,7 @@
 import { produce } from 'immer';
 import { map, isEqual } from 'lodash';
+import { getApolloProvider } from '~/issues/list/issue_client';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
-import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { getBaseURL } from '~/lib/utils/url_utility';
 import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
@@ -207,44 +207,40 @@ export const addHierarchyChild = ({ cache, id, workItem, atIndex = null }) => {
 };
 
 export const addHierarchyChildren = ({ cache, id, workItem, childrenIds }) => {
-  const hierarchyWidget = findHierarchyWidget(workItem);
-  if (!hierarchyWidget) return;
-
-  const cacheId = cache.identify({ __typename: 'WorkItem', id });
-  if (!cacheId) return;
-
-  const newChildren =
-    hierarchyWidget.children?.nodes?.filter((child) => childrenIds.includes(child.id)) || [];
+  const newChildren = findHierarchyWidgetChildren(workItem);
 
   cache.modify({
-    id: cacheId,
+    id: cache.identify({ __typename: 'WorkItem', id }),
     fields: {
-      widgets(existing = []) {
-        return existing.map((widget) => {
-          if (widget.type !== WIDGET_TYPE_HIERARCHY) return widget;
+      widgets(existingWidgets = [], { readField, toReference }) {
+        return existingWidgets.map((widgetRef) => {
+          if (readField('__typename', widgetRef) !== 'WorkItemWidgetHierarchy') {
+            return widgetRef;
+          }
 
-          const existingChildren = widget.children || {};
-          const existingNodes = existingChildren.nodes || [];
+          const existingChildrenConnection = readField('children', widgetRef) || {};
+          const existingNodes = existingChildrenConnection.nodes || [];
 
-          const existingIds = existingNodes.map((n) => n.id);
+          const childrenToAdd = newChildren.filter((child) => childrenIds.includes(child.id));
 
-          // Avoid duplicates
-          const uniqueNewChildren = newChildren.filter((child) => !existingIds.includes(child.id));
+          const openRefs = [];
+          const closedRefs = [];
 
-          // Separate open/closed
-          const openChildren = uniqueNewChildren.filter((child) => child.state !== STATE_CLOSED);
-          const closedChildren = uniqueNewChildren.filter((child) => child.state === STATE_CLOSED);
+          for (const child of childrenToAdd) {
+            // eslint-disable-next-line no-underscore-dangle
+            const ref = toReference({ __typename: child.__typename || 'WorkItem', id: child.id });
+            // eslint-disable-next-line no-continue
+            if (!ref) continue;
+            (child.state === STATE_CLOSED ? closedRefs : openRefs).push(ref);
+          }
 
-          // Open first, then existing, then closed
-          const mergedNodes = [...openChildren, ...existingNodes, ...closedChildren];
+          const mergedNodes = [...openRefs, ...existingNodes, ...closedRefs];
+
           return {
-            ...widget,
-            children: {
-              ...existingChildren,
-              nodes: mergedNodes,
-            },
-            count: mergedNodes.length,
-            hasChildren: mergedNodes.length > 0,
+            ...widgetRef,
+            children: { ...existingChildrenConnection, nodes: mergedNodes },
+            hasChildren: readField('hasChildren', widgetRef) || mergedNodes.length > 0,
+            count: (readField('count', widgetRef) || 0) + childrenToAdd.length,
           };
         });
       },
@@ -632,7 +628,7 @@ export const getNewWorkItemSharedCache = ({
   };
 };
 
-export const setNewWorkItemCache = ({
+export const setNewWorkItemCache = async ({
   fullPath,
   context,
   widgetDefinitions,
@@ -693,6 +689,8 @@ export const setNewWorkItemCache = ({
   const { draftTitle } = sharedCache;
   widgets.push(...sharedCache.widgets);
 
+  const cacheProvider = await getApolloProvider();
+
   const newWorkItemPath = newWorkItemFullPath(fullPath, workItemType);
 
   // get the widgets stored in draft data
@@ -717,7 +715,7 @@ export const setNewWorkItemCache = ({
     clearDraft(autosaveKey);
   }
 
-  apolloProvider.clients.defaultClient.cache.writeQuery({
+  cacheProvider.clients.defaultClient.cache.writeQuery({
     query: workItemByIidQuery,
     variables: {
       fullPath: newWorkItemPath,

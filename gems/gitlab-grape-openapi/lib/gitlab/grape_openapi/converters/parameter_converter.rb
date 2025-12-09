@@ -4,21 +4,21 @@ module Gitlab
   module GrapeOpenapi
     module Converters
       class ParameterConverter
-        attr_reader :name, :options, :validations, :route
+        attr_reader :name, :options, :validations, :route_path
 
-        def self.convert(name, options:, route:, validations: [])
-          new(name, options: options, validations: validations, route: route).convert
+        def self.convert(name, options:, route_path:, validations: [])
+          new(name, options: options, validations: validations, route_path: route_path).convert
         end
 
-        def initialize(name, options:, validations:, route:)
+        def initialize(name, options:, validations:, route_path:)
           @name = name
           @options = options
           @validations = validations
-          @route = route # Useful for detecting `in` value.
+          @route_path = route_path # Useful for detecting `in` value.
         end
 
         def in_value
-          route.path.gsub('version', '').include?("/:#{name}") ? 'path' : 'query'
+          route_path.include?("/:#{name}") ? 'path' : 'query'
         end
 
         def example
@@ -30,7 +30,6 @@ module Gitlab
           object_format = resolve_object_format
 
           return build_union_schema(object_type) if options[:type]&.start_with?('[')
-          return build_range_schema(object_type) if options[:values].is_a?(Range)
           return build_enum_schema(object_type) if options[:values]
           return build_array_schema if array_type?(object_type)
 
@@ -38,13 +37,11 @@ module Gitlab
         end
 
         def resolve_object_format
-          return 'date-time' if options[:type] == 'DateTime'
-
-          'date' if options[:type] == 'Date'
+          'date-time' if options[:type] == 'DateTime'
         end
 
         def resolve_object_type
-          return 'string' if options[:type] == 'DateTime' || options[:type] == 'Date'
+          return 'string' if options[:type] == 'DateTime'
 
           TypeResolver.resolve_type(options[:type]) || 'string'
         end
@@ -52,16 +49,6 @@ module Gitlab
         def build_union_schema(object_type)
           types = object_type[1..-2].split(", ")
           { oneOf: types.map { |type| { type: TypeResolver.resolve_type(type) } } }
-        end
-
-        def build_range_schema(object_type)
-          range = options[:values]
-          schema = { type: object_type }
-
-          schema[:minimum] = range.begin if range.begin
-          schema[:maximum] = range.end if range.end
-
-          schema
         end
 
         def build_enum_schema(object_type)
@@ -93,19 +80,13 @@ module Gitlab
           return unless validations
 
           # Only support one Regex validation per attribute
-          validation = validations&.find { |v| v[:validator_class] == Grape::Validations::Validators::RegexpValidator }
+          validation = validations.find { |v| v[:validator_class] == Grape::Validations::Validators::RegexpValidator }
           return unless validation
 
           schema[:pattern] = validation[:options].inspect.delete("/")
         end
 
         def convert
-          # For requests that can have a request body (POST, PUT, PATCH, etc.), only return a param if it's in the path,
-          # otherwise it'll be a body parameter and shouldn't be included as a query parameter.
-          # GET and DELETE requests don't have request bodies, so all their parameters are included.
-          method = route.instance_variable_get(:@options)[:method]
-          return nil if method != 'GET' && method != 'DELETE' && in_value != 'path'
-
           Gitlab::GrapeOpenapi::Models::Parameter.new(name, options: options, schema: schema, in_value: in_value,
             example: example)
         end

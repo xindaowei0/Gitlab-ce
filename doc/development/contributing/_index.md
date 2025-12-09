@@ -59,7 +59,7 @@ If it doesn't, open a [new issue](https://gitlab.com/gitlab-org/gitlab/-/issues/
 Select the appropriate template and add all the necessary information about the work you plan to do.
 Tag a [merge request coach](merge_request_coaches.md)
 with `@gitlab-bot help` on the issue or through the contributors platform to help [validate the issue](issue_workflow.md#clarifyingvalidating-an-issue).
-You do not need to be assigned to the issue to get started.
+You do not need to be assigned to the issue to get started.    
 If the issue already has an assignee, ask if they are still working on the issue or if they would like to collaborate.
 
 For details, see [the issues workflow](issue_workflow.md).
@@ -81,12 +81,12 @@ and offer support for making contributions.
 To write and test your code locally, choose a local development environment.
 
 - [GitLab Development Kit (GDK)](https://gitlab.com/gitlab-org/gitlab-development-kit), is a local
-  development environment that includes an installation of GitLab Self-Managed, sample projects,
-  and administrator access with which you can test functionality.
+development environment that includes an installation of GitLab Self-Managed, sample projects,
+and administrator access with which you can test functionality.
 
 - [GDK-in-a-box](first_contribution/configure-dev-env-gdk-in-a-box.md),
-  packages GDK into a pre-configured container image that you can connect to with VS Code.
-  Follow [Configure GDK-in-a-box](first_contribution/configure-dev-env-gdk-in-a-box.md) to set up GDK-in-a-box.
+packages GDK into a pre-configured container image that you can connect to with VS Code.
+Follow [Configure GDK-in-a-box](first_contribution/configure-dev-env-gdk-in-a-box.md) to set up GDK-in-a-box.
 
   To install GDK and its dependencies, follow the steps in [Install the GDK development environment](first_contribution/configure-dev-env-gdk.md).
 

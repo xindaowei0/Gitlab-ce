@@ -5,9 +5,8 @@ require 'spec_helper'
 RSpec.describe 'unsupported work item types use legacy issue views', :js, feature_category: :team_planning do
   let_it_be(:project) { create(:project, :private) }
   let_it_be(:incident)  { create(:work_item, :incident, project: project) }
-  let_it_be(:support_bot) { create(:support_bot) }
   let_it_be(:service_desk_issue) do
-    create(:issue, author: support_bot, external_author: 'user@example.com', project: project)
+    create(:issue, author: Users::Internal.support_bot, external_author: 'user@example.com', project: project)
   end
 
   let_it_be(:user) { create(:user) }
@@ -17,6 +16,10 @@ RSpec.describe 'unsupported work item types use legacy issue views', :js, featur
 
   before_all do
     project.add_developer(user)
+  end
+
+  before do
+    stub_feature_flags(work_item_view_for_issues: true)
   end
 
   shared_examples 'a work item that renders using the legacy issue view' do

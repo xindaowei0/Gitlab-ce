@@ -46,11 +46,6 @@
   contain-intrinsic-size:
     auto 0 auto
     calc(var(--rd-diff-file-header-height) + #{constants.$diff-file-border-width * 3} + var(--rd-body-intrinsic-height));
-
-  @media (max-resolution: 1x) {
-    // prevent pixel shifts on non-retina displays when hovering a line
-    will-change: transform;
-  }
 }
 
 .rd-diff-file[data-collapsed] {
@@ -65,9 +60,7 @@
 .rd-diff-file[data-virtual]:has(button[aria-controls*='base-dropdown'][aria-expanded='true']),
 // discussions change the dimensions of a diff file, virtual dimensions are no longer relevant,
 // switch into Fine-grained mode
-.rd-diff-file[data-virtual]:has([data-new-discussion-toggle]),
-.rd-diff-file[data-virtual]:has([data-discussion-row]),
-.rd-diff-file[data-virtual]:has(.zen-backdrop.fullscreen) {
+.rd-diff-file[data-virtual]:has([data-discussion-row]) {
   --rd-content-visibility-auto: visible;
 }
 
@@ -207,8 +200,7 @@
 
 .rd-diff-file-body {
   --rd-content-border-radius: 0 0 var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius);
-  --rd-content-border-color: var(--gl-border-color-default);
-  border: constants.$diff-file-border-width solid var(--rd-content-border-color);
+  border: constants.$diff-file-border-width solid var(--gl-border-color-default);
   border-top: 0;
   border-radius: var(--rd-content-border-radius);
 }

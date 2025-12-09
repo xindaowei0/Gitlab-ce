@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting Geo synchronization and verification errors
@@ -52,7 +52,6 @@ This procedure provides detailed status information for all Geo registry types a
        puts "Failed: #{klass.failed.count}"
        puts "Synced: #{klass.synced.count}"
        puts "Pending: #{klass.pending.count}"
-       puts "Started: #{klass.with_state(:started).count}"
 
        if klass.failed.count > 0
           puts "\nSample failed records:"
@@ -316,15 +315,15 @@ replication or verification.
 
 #### Resync all resources of one component
 
+You can schedule a full resync of all resources of one component from the UI:
+
 {{< alert type="warning" >}}
 
-This operation triggers a full synchronization of data, regardless of whether it is already synced or not. For large systems this can take many days to complete. It is not recommended to execute this operation on data types that can have a large number of objects such as CI Job Artifacts.
+This operation triggers a synchronization of all resources, regardless of whether they are already synced or not. It should not be executed when there are thousands of an object type in the instance.
 
 {{< /alert >}}
 
-You can schedule a full resync of all resources of one component from the UI:
-
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Geo** > **Sites**.
 1. Under **Replication details**, select the desired component.
 1. Select **Resync all**.
@@ -405,18 +404,18 @@ reverification sooner:
    end
    ```
 
-#### Reverify all resources of one component
+#### Reverify one component on one secondary site
 
 {{< alert type="warning" >}}
 
-This operation triggers a verification of all resources, regardless of whether they are already verified or not. It should not be executed when there are thousands of an object type in the instance (for example, CI Job Artifacts).
+This operation triggers a verification of all resources, regardless of whether they are already verified or not. It should not be executed when there are thousands of an object type in the instance.
 
 {{< /alert >}}
 
 If you believe the **primary** site checksums are correct, you can schedule a reverification of one
 component on one **secondary** site from the UI:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Geo** > **Sites**.
 1. Under **Replication details**, select the desired component.
 1. Select **Reverify all**.
@@ -943,7 +942,7 @@ end
 
 ```ruby
 failed_container_repos = Geo::ContainerRepositoryRegistry.failed.limit(100)
-failed_container_repos.each do |repo|
+failed_repos.each do |repo|
   puts "Container Repo Id: #{repo.model_record_id}"
   puts "Primary checksum: #{repo.verification_checksum_mismatched}"
   puts "Secondary checksum: #{repo.verification_checksum}"

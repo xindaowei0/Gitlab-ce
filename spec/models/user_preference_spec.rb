@@ -65,6 +65,11 @@ RSpec.describe UserPreference, feature_category: :user_profile do
       it { is_expected.not_to allow_value("").for(:pass_user_identities_to_ci_jwt) }
     end
 
+    describe 'project_studio_enabled' do
+      it { is_expected.to validate_inclusion_of(:project_studio_enabled).in_array([true, false]) }
+      it { is_expected.not_to allow_value(nil).for(:project_studio_enabled) }
+    end
+
     describe 'new_ui_enabled' do
       it { is_expected.to validate_inclusion_of(:new_ui_enabled).in_array([true, false]) }
       it { is_expected.to allow_value(nil).for(:new_ui_enabled) }
@@ -251,6 +256,30 @@ RSpec.describe UserPreference, feature_category: :user_profile do
     end
   end
 
+  describe '#early_access_event_tracking?' do
+    let(:participant) { true }
+    let(:tracking) { true }
+    let(:user_preference) do
+      build(:user_preference, early_access_program_participant: participant, early_access_program_tracking: tracking)
+    end
+
+    context 'when user participate in beta and agreed on tracking' do
+      it { expect(user_preference.early_access_event_tracking?).to be true }
+    end
+
+    context 'when user does not participate' do
+      let(:participant) { false }
+
+      it { expect(user_preference.early_access_event_tracking?).to be false }
+    end
+
+    context 'when user did not agree on tracking' do
+      let(:tracking) { false }
+
+      it { expect(user_preference.early_access_event_tracking?).to be false }
+    end
+  end
+
   describe '#extensions_marketplace_opt_in_url' do
     where(:opt_in_url, :expectation) do
       [
@@ -364,6 +393,40 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         expect(user_preference).to be_valid
         expect(user_preference.timezone).to be_nil
       end
+    end
+  end
+
+  describe '#project_studio_enabled' do
+    it 'is set to false by default' do
+      pref = described_class.new
+
+      expect(pref.project_studio_enabled).to eq(false)
+    end
+
+    it 'returns assigned value' do
+      pref = described_class.new(project_studio_enabled: true)
+
+      expect(pref.project_studio_enabled).to eq(true)
+    end
+
+    it 'validates inclusion of boolean values' do
+      expect(user_preference).to be_valid
+
+      user_preference.project_studio_enabled = true
+      expect(user_preference).to be_valid
+
+      user_preference.project_studio_enabled = false
+      expect(user_preference).to be_valid
+    end
+
+    it 'persists changes correctly' do
+      user_preference.update!(project_studio_enabled: true)
+
+      expect(user_preference.reload.project_studio_enabled).to eq(true)
+
+      user_preference.update!(project_studio_enabled: false)
+
+      expect(user_preference.reload.project_studio_enabled).to eq(false)
     end
   end
 

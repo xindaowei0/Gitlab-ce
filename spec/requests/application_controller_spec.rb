@@ -92,6 +92,32 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
           expect(response.cookies['studio']).not_to be_present
         end
       end
+
+      context 'when user is not logged in' do
+        context 'when the force_studio_true_for_anonymous cookie is set to true' do
+          before do
+            cookies['force_studio_true_for_anonymous'] = 'true'
+          end
+
+          it 'sets the studio cookie to true' do
+            get root_path
+
+            expect(response.cookies['studio']).to eq('true')
+          end
+        end
+
+        context 'when the force_studio_true_for_anonymous cookie is not set to true' do
+          before do
+            cookies['force_studio_true_for_anonymous'] = 'false'
+          end
+
+          it 'sets the studio cookie to the default value for anonymous users' do
+            get root_path
+
+            expect(response.cookies['studio']).to eq(default_value_for_anonymous_users)
+          end
+        end
+      end
     end
   end
 
@@ -312,45 +338,6 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
         )
 
         expect(context).to include({ 'meta.feature_category' => 'team_planning' })
-      end
-    end
-  end
-
-  describe 'content security policy' do
-    before do
-      sign_in(user)
-    end
-
-    context 'when configuring iframes in Markdown' do
-      let(:iframe_rendering_allowlist) { ['www.youtube.com', 'embed.figma.com', 'www.figma.com'] }
-
-      before do
-        allow(Gitlab::CurrentSettings).to receive_messages(
-          iframe_rendering_enabled?: iframe_rendering_enabled?,
-          iframe_rendering_allowlist: iframe_rendering_allowlist)
-      end
-
-      context 'when disabled' do
-        let(:iframe_rendering_enabled?) { false }
-
-        it 'does not modify frame-src' do
-          get root_path
-
-          expect(response.headers['Content-Security-Policy']).not_to include('www.youtube.com')
-          expect(response.headers['Content-Security-Policy']).not_to include('figma.com')
-        end
-      end
-
-      context 'when enabled' do
-        let(:iframe_rendering_enabled?) { true }
-
-        it 'adds the domains to frame-src' do
-          get root_path
-
-          expect(response.headers['Content-Security-Policy']).to include('https://www.youtube.com')
-          expect(response.headers['Content-Security-Policy']).to include('https://embed.figma.com')
-          expect(response.headers['Content-Security-Policy']).to include('https://www.figma.com')
-        end
       end
     end
   end

@@ -271,10 +271,6 @@ ci_running_builds:
   - table: ci_runners
     column: runner_id
     on_delete: async_delete
-ci_secure_file_states:
-  - table: ci_secure_files
-    column: ci_secure_file_id
-    on_delete: async_delete
 ci_secure_files:
   - table: projects
     column: project_id
@@ -416,13 +412,6 @@ dependency_list_exports:
     on_delete: async_delete
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-dependency_proxy_blob_states:
-  - table: dependency_proxy_blobs
-    column: dependency_proxy_blob_id
-    on_delete: async_delete
-  - table: namespaces
-    column: group_id
     on_delete: async_delete
 deployment_approvals:
   - table: p_ci_builds
@@ -643,10 +632,6 @@ p_ci_pipeline_artifact_states:
   - table: ci_pipeline_artifacts
     column: pipeline_artifact_id
     on_delete: async_delete
-p_ci_pipeline_iids:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_pipelines:
   - table: merge_requests
     column: merge_request_id
@@ -853,17 +838,9 @@ security_project_tracked_contexts:
   - table: projects
     column: project_id
     on_delete: async_delete
-security_scan_profile_triggers:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
 security_scan_profiles:
   - table: namespaces
     column: namespace_id
-    on_delete: async_delete
-security_scan_profiles_projects:
-  - table: projects
-    column: project_id
     on_delete: async_delete
 security_scans:
   - table: p_ci_builds
@@ -885,10 +862,6 @@ slsa_attestations:
 snippets:
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-supply_chain_attestation_states:
-  - table: slsa_attestations
-    column: supply_chain_attestation_id
     on_delete: async_delete
 terraform_state_version_states:
   - table: projects
@@ -949,10 +922,6 @@ vulnerability_archived_records:
     column: project_id
     on_delete: async_delete
 vulnerability_archives:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_detection_transitions:
   - table: projects
     column: project_id
     on_delete: async_delete
