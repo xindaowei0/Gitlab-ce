@@ -978,26 +978,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
       expect(subject).to include(canAddCatalogResource: false)
     end
-
-    context 'when work_items_consolidated_list is disabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: false)
-      end
-
-      it 'includes issuesHelpPath pointing to the issues documentation' do
-        expect(subject).to include(issuesHelpPath: '/help/user/project/issues/_index.md')
-      end
-    end
-
-    context 'when work_items_consolidated_list is enabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      it 'includes issuesHelpPath pointing to work items documentation' do
-        expect(subject).to include(issuesHelpPath: '/help/user/work_items/_index.md')
-      end
-    end
   end
 
   describe '#project_classes' do
@@ -2075,7 +2055,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when ancestor is archived' do
       before do
-        ancestor.namespace_settings.update!(archived: true)
+        ancestor.archive
       end
 
       it 'returns correct data' do
@@ -2106,7 +2086,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when ancestor is archived' do
       before do
-        group.namespace_settings.update!(archived: true)
+        group.archive
       end
 
       it { is_expected.to be(true) }

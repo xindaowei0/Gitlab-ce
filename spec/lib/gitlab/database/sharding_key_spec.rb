@@ -9,7 +9,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_sharding_key) do
     [
-      'ai_settings', # https://gitlab.com/gitlab-org/gitlab/-/issues/531356
       'web_hook_logs_daily', # temporary copy of web_hook_logs
       'uploads_9ba88c4165', # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
@@ -23,6 +22,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # DO NOT ADD new tables to this list. New tables must have a `sharding_key_issue_url`.
   let(:allowed_to_be_missing_sharding_key_issue_url) do
     %w[
+      bulk_import_batch_trackers
+      cluster_platforms_kubernetes
       cluster_providers_aws
       cluster_providers_gcp
       clusters_kubernetes_namespaces
@@ -44,14 +45,41 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   let(:allowed_to_be_missing_not_null) do
     [
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
-      *%w[
-        bulk_import_batch_trackers.organization_id
-        bulk_import_batch_trackers.namespace_id
-        bulk_import_batch_trackers.project_id
-      ], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213933
+      *uploads_and_partitions,
       'security_scans.project_id', # NOT NULL constraint NOT VALID
       'keys.organization_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/577246
       'oauth_applications.organization_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/579291
+    ]
+  end
+
+  # The following tables are work in progress as part of
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
+  # TODO: Remove these exceptions once the issue is closed.
+  let(:uploads_and_partitions) do
+    %w[
+      abuse_report_uploads.organization_id
+      achievement_uploads.namespace_id
+      ai_vectorizable_file_uploads.project_id
+      alert_management_alert_metric_image_uploads.project_id
+      bulk_import_export_upload_uploads.project_id bulk_import_export_upload_uploads.namespace_id
+      dependency_list_export_part_uploads.organization_id
+      dependency_list_export_uploads.organization_id dependency_list_export_uploads.namespace_id
+      dependency_list_export_uploads.project_id
+      design_management_action_uploads.namespace_id
+      import_export_upload_uploads.project_id import_export_upload_uploads.namespace_id
+      issuable_metric_image_uploads.namespace_id
+      namespace_uploads.namespace_id
+      organization_detail_uploads.organization_id
+      project_import_export_relation_export_upload_uploads.project_id
+      project_topic_uploads.organization_id
+      project_uploads.project_id
+      snippet_uploads.organization_id
+      user_permission_export_upload_uploads.uploaded_by_user_id
+      user_uploads.organization_id
+      vulnerability_export_part_uploads.organization_id
+      vulnerability_export_uploads.organization_id
+      vulnerability_archive_export_uploads.project_id
+      vulnerability_remediation_uploads.project_id
     ]
   end
 
@@ -245,7 +273,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
     work_in_progress = {
       "authentication_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/561359",
       "snippet_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517825",
-      "bulk_import_batch_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213933",
+      "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/560846",
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
       "push_rules" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476212',
       "topics" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/463254',

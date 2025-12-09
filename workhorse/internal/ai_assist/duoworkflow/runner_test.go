@@ -16,8 +16,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	pb "gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/clients/gopb/contract"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 )
@@ -203,8 +201,7 @@ func Test_newRunner(t *testing.T) {
 			"Authorization":        "Bearer test-token",
 			"x-gitlab-oauth-token": "oauth-token-123",
 		},
-		Secure:             false,
-		LockConcurrentFlow: true,
+		Secure: false,
 	}
 
 	runner, err := newRunner(mockConn, apiClient, req, cfg, initRdb(t))
@@ -217,37 +214,6 @@ func Test_newRunner(t *testing.T) {
 	require.NotNil(t, runner.wf)
 	require.NotNil(t, runner.client)
 	require.Equal(t, apiClient, runner.rails)
-
-	runner.Close()
-}
-
-func Test_newRunner_WithoutRedis(t *testing.T) {
-	server := setupTestServer(t)
-	mockConn := &mockWebSocketConn{}
-
-	apiServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", api.ResponseContentType)
-		w.WriteHeader(http.StatusOK)
-	}))
-	defer apiServer.Close()
-
-	apiURL, err := url.Parse(apiServer.URL)
-	require.NoError(t, err)
-
-	apiClient := api.NewAPI(apiURL, "test-version", http.DefaultTransport)
-
-	req := httptest.NewRequest("GET", "/duo", nil)
-	cfg := &api.DuoWorkflow{
-		ServiceURI:         server.Addr,
-		Headers:            map[string]string{},
-		LockConcurrentFlow: true,
-	}
-
-	runner, err := newRunner(mockConn, apiClient, req, cfg, nil)
-
-	require.NoError(t, err)
-	require.False(t, runner.lockFlow)
-	require.Nil(t, runner.lockManager)
 
 	runner.Close()
 }
@@ -436,13 +402,12 @@ func TestRunner_Execute_with_close_errors(t *testing.T) {
 
 func TestRunner_handleWebSocketMessage(t *testing.T) {
 	tests := []struct {
-		name               string
-		message            []byte
-		clientCapabilities []string
-		sendError          error
-		mcpManager         *mockMcpManager
-		expectedErrMsg     string
-		expectMcpTools     bool
+		name           string
+		message        []byte
+		sendError      error
+		mcpManager     *mockMcpManager
+		expectedErrMsg string
+		expectMcpTools bool
 	}{
 		{
 			name:           "invalid json",
@@ -467,9 +432,8 @@ func TestRunner_handleWebSocketMessage(t *testing.T) {
 			expectedErrMsg: "",
 		},
 		{
-			name:               "start request with mcp tools",
-			message:            []byte(`{"startRequest": {"workflowID": "id-123", "goal": "test goal", "mcpTools": [{"name": "get_issue"}]}}`),
-			clientCapabilities: []string{},
+			name:    "start request with mcp tools",
+			message: []byte(`{"startRequest": {"workflowID": "id-123", "goal": "test goal", "mcpTools": [{"name": "get_issue"}]}}`),
 			mcpManager: &mockMcpManager{
 				tools: []*pb.McpTool{
 					{Name: "test_tool", Description: "A test tool"},
@@ -479,18 +443,11 @@ func TestRunner_handleWebSocketMessage(t *testing.T) {
 			expectedErrMsg: "",
 		},
 		{
-			name:               "start request without mcp manager",
-			message:            []byte(`{"startRequest": {"workflowID": "id-123", "goal": "test goal"}}`),
-			clientCapabilities: []string{},
-			mcpManager:         nil,
-			expectMcpTools:     false,
-			expectedErrMsg:     "",
-		},
-		{
-			name:               "start request with supported and unsupported ClientCapabilities",
-			message:            []byte(`{"startRequest": {"workflowID": "id-123", "goal": "test goal", "clientCapabilities": ["shell_command", "incremental_streaming", "unsupported_capability"]}}`),
-			clientCapabilities: []string{"shell_command", "incremental_streaming"},
-			expectedErrMsg:     "",
+			name:           "start request without mcp manager",
+			message:        []byte(`{"startRequest": {"workflowID": "id-123", "goal": "test goal"}}`),
+			mcpManager:     nil,
+			expectMcpTools: false,
+			expectedErrMsg: "",
 		},
 	}
 
@@ -532,13 +489,6 @@ func TestRunner_handleWebSocketMessage(t *testing.T) {
 					assert.Equal(t, "get_issue", startReq.McpTools[0].Name)
 					assert.Equal(t, "test_tool", startReq.McpTools[1].Name)
 					assert.Equal(t, "A test tool", startReq.McpTools[1].Description)
-				}
-
-				if tt.clientCapabilities != nil {
-					require.Len(t, mockWf.sendEvents, 1)
-					startReq := mockWf.sendEvents[0].GetStartRequest()
-					require.NotNil(t, startReq)
-					assert.Equal(t, tt.clientCapabilities, startReq.ClientCapabilities)
 				}
 			}
 		})
@@ -1111,51 +1061,4 @@ func TestRunner_Execute_ReleasesLock(t *testing.T) {
 	mutex, err := r.lockManager.acquireLock(ctx, "execute-test-123")
 	require.NoError(t, err)
 	require.NotNil(t, mutex)
-}
-
-func TestRunner_isUsageQuotaExceededError(t *testing.T) {
-	tests := []struct {
-		name     string
-		err      error
-		expected bool
-	}{
-		{
-			name:     "resource exhausted with quota exceeded message",
-			err:      status.Error(codes.ResourceExhausted, "USAGE_QUOTA_EXCEEDED: consumer has exceeded their quota"),
-			expected: true,
-		},
-		{
-			name:     "resource exhausted without quota exceeded message",
-			err:      status.Error(codes.ResourceExhausted, "some other resource exhausted error"),
-			expected: false,
-		},
-		{
-			name:     "different error code with quota exceeded message",
-			err:      status.Error(codes.Internal, "USAGE_QUOTA_EXCEEDED: consumer has exceeded their quota"),
-			expected: false,
-		},
-		{
-			name:     "non-gRPC error",
-			err:      errors.New("regular error"),
-			expected: false,
-		},
-		{
-			name:     "nil error",
-			err:      nil,
-			expected: false,
-		},
-		{
-			name:     "OK status",
-			err:      status.Error(codes.OK, "success"),
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			r := &runner{}
-			result := r.isUsageQuotaExceededError(tt.err)
-			require.Equal(t, tt.expected, result)
-		})
-	}
 }

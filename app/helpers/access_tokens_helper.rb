@@ -56,8 +56,8 @@ module AccessTokensHelper
         name: token[:name],
         description: token[:description],
         scopes: token[:scopes].to_json,
-        create: user_settings_personal_access_tokens_url,
-        new: new_user_settings_personal_access_token_path,
+        create: user_settings_personal_access_tokens_path,
+        granular_new: granular_new_user_settings_personal_access_tokens_path,
         revoke: expose_url(api_v4_personal_access_tokens_path),
         rotate: expose_url(api_v4_personal_access_tokens_path),
         show: "#{expose_url(api_v4_personal_access_tokens_path)}?user_id=:id"

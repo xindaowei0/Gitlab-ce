@@ -60,20 +60,13 @@ use [GitLab Duo Chat (Agentic)](../../gitlab_duo_chat/agentic_chat.md).
 To use flows:
 
 - You must meet the [prerequisites](../_index.md#prerequisites).
-
-To execute flows in the GitLab UI:
-
 - You must turn on flows with [the GitLab Duo settings](../../gitlab_duo/turn_on_off.md).
-- Before you add or execute a flow for the first time, you must
-  [allow members to be added to the group your project is in](../troubleshooting.md#allow-members-to-be-added-to-projects).
-- To use flows that create code, you must
-  [configure push rules to allow a service account](../troubleshooting.md#configure-push-rules-to-allow-a-service-account).
 
 ## Monitor running flows in the GitLab UI
 
 To view flows that are running for your project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Automate** > **Sessions**.
 
 ## View flow history in the IDEs

@@ -10,13 +10,13 @@ title: Security Analyst Agent
 - Tier: Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com
+- Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19659) in GitLab 18.6.
-- Generally available in GitLab 18.7.
 
 {{< /history >}}
 
@@ -46,7 +46,11 @@ Prerequisites:
 - You must be working in a GitLab project with security scanning enabled.
 - Foundational agents must be [turned on](_index.md#turn-foundational-agents-on-or-off).
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
+
+   If you've [turned the new navigation on](../../../interface_redesign.md#turn-new-navigation-on-or-off),
+   this field is on the top bar.
+
 1. Open GitLab Duo Chat:
 
    {{< tabs >}}

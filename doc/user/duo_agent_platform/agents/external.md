@@ -95,7 +95,7 @@ This way, you do not have to manage and rotate API keys yourself.
 
 When you use GitLab-managed credentials:
 
-- Set `injectGatewayToken: true` in your external agent configuration.
+- Set `injectGatewayToken: true` in your flow configuration file.
 - Remove the API key variables (for example, `ANTHROPIC_API_KEY`) from your CI/CD variables.
 - Configure the external agent to use the GitLab AI gateway proxy endpoints.
 
@@ -104,27 +104,7 @@ The following environment variables are automatically injected when `injectGatew
 - `AI_FLOW_AI_GATEWAY_TOKEN`: the authentication token for AI Gateway
 - `AI_FLOW_AI_GATEWAY_HEADERS`: formatted headers for API requests
 
-GitLab-managed credentials are available only for Anthropic Claude and OpenAI Codex.
-
-#### Supported models
-
-For GitLab-managed credentials, the following AI models are supported:
-
-Anthropic Claude:
-
-- `claude-3-sonnet-20240229`
-- `claude-3-5-sonnet-20240620`
-- `claude-3-haiku-20240307`
-- `claude-3-5-haiku-20241022`
-- `claude-3-5-sonnet-20241022`
-- `claude-3-7-sonnet-20250219`
-- `claude-sonnet-4-20250514`
-- `claude-sonnet-4-5-20250929`
-
-OpenAI Codex:
-
-- `gpt-5`
-- `gpt-5-codex`
+GitLab-managed credentials are available only for Anthropic Claude and Codex.
 
 ## Create a service account
 
@@ -183,7 +163,7 @@ Add the following CI/CD variables to your project's settings:
 
 To add or update a variable in the project settings:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Variables**.
 1. Select **Add variable** and complete the fields:
@@ -205,7 +185,7 @@ For more information, see how to [add CI/CD variables to a project's settings](.
 
 ## Create an external agent
 
-Create an external agent and configure it to run on your environment.
+Create an external agent and configure it to run on your environment with a flow configuration.
 
 ### By using the UI
 
@@ -232,7 +212,7 @@ Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Automate** > **Flows**.
 1. Select **New flow**.
 1. Under **Basic information**:
@@ -241,25 +221,25 @@ Prerequisites:
 1. Under **Visibility & access**, for **Visibility**, select **Private** or **Public**.
 1. Under **Configuration**:
    1. Select **External**.
-   1. Enter your external agent configuration.
-      You can write your own YAML, or edit an example configuration.
+   1. Enter your flow configuration.
+      You can write your own configuration, or edit one of the templates below.
 1. Select **Create flow**.
 
 The external agent appears in the AI Catalog.
 
-### By using a configuration file
+### By using a flow configuration file
 
-If you create external agents by manually adding configuration files,
-you must create a different configuration file for each external agent.
+If you create external agents by manually adding flow configuration files,
+you must create a different AI flow configuration file for each external agent.
 
 Prerequisites:
 
 - You must have at least the Developer role for the project.
 
-To create a configuration file:
+To create a flow configuration file:
 
 1. In your project, create a YAML file, for example: `.gitlab/duo/flows/claude.yaml`
-1. Populate the file by using [one of the configuration file examples](external_examples.md).
+1. Populate the file by using [one of the flow configuration file examples](flow_examples.md).
 
 ## Enable an external agent
 
@@ -295,11 +275,11 @@ Prerequisites:
 - To allow the agent to push to workload branches (`workloads/*`), you might have to create [branch rules](../../project/repository/branches/branch_rules.md).
 
 1. In your project, open an issue, merge request, or epic.
-1. Mention, assign, or request a review from the service account user.
+1. Mention, assign, or request a review from the flow service account user.
    For example:
 
-   ```plaintext
-   @service-account-username Can you help analyze this code change?
+   ```markdown
+   @service-account-username can you help analyze this code change?
    ```
 
 1. After the external agent has completed the task, you see a confirmation, and either a

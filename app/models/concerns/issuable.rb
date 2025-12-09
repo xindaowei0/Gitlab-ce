@@ -64,16 +64,6 @@ module Issuable
         # We check first if we're loaded to not load unnecessarily.
         loaded? && to_a.all? { |note| note.association(:award_emoji).loaded? }
       end
-
-      def projects_loaded?
-        # We check first if we're loaded to not load unnecessarily.
-        loaded? && to_a.all? { |note| note.association(:project).loaded? }
-      end
-
-      def system_note_metadata_loaded?
-        # We check first if we're loaded to not load unnecessarily.
-        loaded? && to_a.all? { |note| note.association(:system_note_metadata).loaded? }
-      end
     end
 
     has_many :note_authors, -> { distinct }, through: :notes, source: :author
@@ -141,13 +131,7 @@ module Issuable
     scope :join_project, -> { joins(:project) }
     scope :inc_notes_with_associations, -> { includes(notes: [:project, :author, :award_emoji]) }
     scope :references_project, -> { references(:project) }
-    scope :non_archived, -> do
-      if Feature.enabled?(:optimize_issuable_non_archived_scope, Feature.current_request, type: :gitlab_com_derisk)
-        join_project.merge(Project.self_and_ancestors_non_archived)
-      else
-        join_project.where(projects: { archived: false })
-      end
-    end
+    scope :non_archived, -> { join_project.where(projects: { archived: false }) }
 
     scope :includes_for_bulk_update, -> do
       associations = %i[
@@ -284,7 +268,7 @@ module Issuable
 
   class_methods do
     def participant_includes
-      [:author, :award_emoji, { notes: [:author, :award_emoji, :system_note_metadata] }]
+      [:author, :award_emoji, { notes: [:author, :award_emoji] }]
     end
 
     # Searches for records with a matching title.
@@ -681,8 +665,6 @@ module Issuable
     includes = []
     includes << :author unless notes.authors_loaded?
     includes << :award_emoji unless notes.award_emojis_loaded?
-    includes << :project unless notes.projects_loaded?
-    includes << :system_note_metadata unless notes.system_note_metadata_loaded?
 
     if persisted? && includes.any?
       notes.includes(includes)
@@ -719,15 +701,6 @@ module Issuable
   #
   def draftless_title_changed(old_title)
     old_title != title
-  end
-
-  def read_ability_for(participable_source)
-    return super if participable_source == self
-    return super if participable_source.is_a?(Note) && participable_source.system?
-
-    name =  participable_source.try(:issuable_ability_name) || :read_issuable_participables
-
-    { name: name, subject: self }
   end
 
   def supports_health_status?

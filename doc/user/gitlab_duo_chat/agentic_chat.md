@@ -16,7 +16,7 @@ title: GitLab Duo Chat (Agentic)
 
 {{< collapsible title="Model information" >}}
 
-- Default LLM: Anthropic [Claude Haiku 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-haiku-4-5)
+- Default LLM: Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
 {{< /collapsible >}}
@@ -36,7 +36,6 @@ title: GitLab Duo Chat (Agentic)
 - GitLab Duo Agent Platform on GitLab Self-Managed changed from experiment to [beta](https://gitlab.com/groups/gitlab-org/-/epics/19402) in GitLab 18.5.
 - [Updated default LLM](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/1541) to Claude Sonnet 4.5 in GitLab 18.6.
 - Feature flag `self_hosted_agent_platform` [enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208951) in GitLab 18.7.
-- [Updated default LLM](https://gitlab.com/groups/gitlab-org/-/epics/19998) to Claude Haiku 4.5 in GitLab 18.7.
 
 {{< /history >}}
 
@@ -101,7 +100,7 @@ Prerequisites:
 - Ensure you meet [the prerequisites](../duo_agent_platform/_index.md#prerequisites).
 
 Instructions are provided for the new navigation and classic navigation.
-Select the tab for your navigation type, or [learn how to switch](../interface_redesign.md).
+Select the tab for your navigation type, or [learn how to switch](../interface_redesign.md#turn-new-navigation-on-or-off).
 
 {{< tabs >}}
 
@@ -399,19 +398,21 @@ To manage who must approve any changes to custom rules, use [Code Owners](../pro
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19251) in GitLab 18.4 as a [beta](../../policy/development_stages_support.md#beta) feature with a [flag](../../administration/feature_flags/_index.md) called `ai_user_model_switching`. Disabled by default.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
 - [Available on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/19344) in GitLab 18.6.
-- [Added](https://gitlab.com/groups/gitlab-org/-/epics/19345) to VS Code and JetBrains IDEs in GitLab 18.6.
 - Feature flag `ai_user_model_switching` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214042) in GitLab 18.7.
 
 {{< /history >}}
 
-When you use Chat in the GitLab UI, VS Code, or a JetBrains IDE, you can select
-the model to use for conversations.
+{{< alert type="flag" >}}
 
-If you open a previous chat from the chat history and continue that conversation,
-Chat uses the model that you previously selected.
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
-If you select a new model when in an existing conversation, Chat creates a new
-conversation.
+{{< /alert >}}
+
+When you use Chat in the GitLab UI, you can select the model to use for conversations. If you open a previous chat from the chat history and continue the conversation,
+Chat uses the currently selected model.
+
+Model selection in the IDE is not supported.
 
 Prerequisites:
 
@@ -436,16 +437,8 @@ Prerequisites:
 
 To select a model:
 
-- In the GitLab UI:
-  1. Under the chat text box, ensure that the **Agentic mode (Beta)** toggle
-     is turned on.
-  1. Select a model from the dropdown list.
-
-- In your IDE:
-  1. On the left sidebar, select **GitLab Duo Agent Platform (Beta)**
-     ({{< icon name="duo-agentic-chat" >}}).
-  1. Select the **Chat** tab.
-  1. Select a model from the dropdown list.
+1. Under the chat text box, turn on the **Agentic mode (Beta)** toggle.
+1. Select a model from the dropdown list.
 
 ### Select an agent
 
@@ -461,8 +454,8 @@ you can select a specific agent for Chat to use.
 
 Prerequisites:
 
-- In your project, [an agent from the AI Catalog must be enabled](../duo_agent_platform/agents/custom.md#enable-an-agent).
-- You must be a member of the project the agent is enabled in.
+- You must [enable an agent in your project](../duo_agent_platform/agents/custom.md#enable-an-agent)
+  from the AI Catalog.
 - For VS Code, [install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version 6.49.12 or later.
 - For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.22.0 or later.
 
