@@ -163,7 +163,6 @@ export default {
         directoryList.push({
           id: `${treePath}-${tree.id}-${index}`,
           path: treePath,
-          parentPath: path,
           routerPath: buildURLwithRefType({
             path: joinPaths(
               '/-/tree',
@@ -199,7 +198,6 @@ export default {
           id: `${blobPath}-${blob.id}-${index}`,
           fileHash: blob.sha,
           path: blobPath,
-          parentPath: path,
           routerPath: buildURLwithRefType({
             path: joinPaths(
               '/-/blob',
@@ -228,7 +226,6 @@ export default {
           id: `${submodulePath}-${submodule.id}-${index}`,
           fileHash: submodule.sha,
           path: submodulePath,
-          parentPath: path,
           webUrl: submodule.webUrl,
           name: submodule.name,
           submodule: true,
@@ -410,58 +407,6 @@ export default {
         if (item?.type === 'tree') this.toggleDirectory(item.path, { toggleClose: false });
         if (item?.submodule && item?.webUrl) visitUrl(item.webUrl);
         if (item?.routerPath && !this.isCurrentPath(item?.path)) this.$router.push(item.routerPath);
-        return;
-      }
-
-      // Home/End
-      if (event.key === 'Home' || event.key === 'End') {
-        event.preventDefault();
-        const index = event.key === 'Home' ? 0 : items.length - 1;
-        if (items.length) {
-          this.activeItemId = items[index].id;
-          this.$nextTick(() => this.$refs.activeItem?.[0]?.focus());
-        }
-        return;
-      }
-
-      // Asterisk (*)
-      if (event.key === '*' && item) {
-        event.preventDefault();
-        items
-          .filter((i) => i.type === 'tree' && !i.opened && i.parentPath === item.parentPath)
-          .forEach((i) => this.toggleDirectory(i.path, { toggleClose: false }));
-      }
-
-      // Right Arrow
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        if (item?.type === 'tree' && !item.opened) {
-          this.toggleDirectory(item.path, { toggleClose: false });
-          return;
-        }
-        const child = items[current + 1];
-        if (item?.type === 'tree' && child?.level > item.level) {
-          this.activeItemId = child.id;
-          this.$nextTick(() => this.$refs.activeItem?.[0]?.focus());
-        }
-        return;
-      }
-
-      // Left Arrow
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        if (item?.type === 'tree' && item.opened) {
-          this.toggleDirectory(item.path);
-          return;
-        }
-        const parent = items
-          .slice(0, current)
-          .reverse()
-          .find((i) => i.level === item.level - 1);
-        if (parent) {
-          this.activeItemId = parent.id;
-          this.$nextTick(() => this.$refs.activeItem?.[0]?.focus());
-        }
         return;
       }
 

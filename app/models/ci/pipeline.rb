@@ -143,8 +143,6 @@ module Ci
       inverse_of: :pipeline
     has_many :limited_failed_builds, ->(pipeline) { in_partition(pipeline).latest.failed.limit(COUNT_FAILED_JOBS_LIMIT) }, foreign_key: :commit_id, class_name: 'Ci::Build',
       inverse_of: :pipeline
-    has_many :limited_failed_jobs, ->(pipeline) { in_partition(pipeline).latest.failed.limit(COUNT_FAILED_JOBS_LIMIT) }, foreign_key: :commit_id, class_name: 'CommitStatus',
-      inverse_of: :pipeline
     has_many :retryable_builds, ->(pipeline) { in_partition(pipeline).latest.failed_or_canceled.includes(:project) }, foreign_key: :commit_id, class_name: 'Ci::Build', inverse_of: :pipeline
     has_many :cancelable_statuses, ->(pipeline) { in_partition(pipeline).cancelable }, foreign_key: :commit_id, class_name: 'CommitStatus',
       inverse_of: :pipeline
@@ -407,15 +405,6 @@ module Ci
               label: pipeline.status
             }
           )
-        end
-      end
-
-      after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
-        pipeline.run_after_commit do
-          # If this pipeline is not configured to export to observability, skip the export
-          next unless ::Observability::GroupO11ySetting.observability_setting_for(pipeline.project).present?
-
-          Ci::Observability::ExportWorker.perform_async(pipeline.id)
         end
       end
 
@@ -1475,10 +1464,6 @@ module Ci
       merge_request_id.present? && merge_request.present?
     end
 
-    def workload?
-      ::Ci::Workloads::Workload.workload_ref?(ref)
-    end
-
     def merge_request_from_forked_project?
       merge_request? && merge_request.for_fork?
     end
@@ -1578,8 +1563,6 @@ module Ci
         Gitlab::Git::BRANCH_REF_PREFIX + source_ref.to_s
       elsif tag?
         Gitlab::Git::TAG_REF_PREFIX + source_ref.to_s
-      elsif workload?
-        ref
       end
     end
 

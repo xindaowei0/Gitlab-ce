@@ -39,7 +39,7 @@ module Ci
 
     RUNNER_FEATURES = {
       upload_multiple_artifacts: ->(build) { build.publishes_artifacts_reports? },
-      refspecs: ->(build) { build.merge_request_ref? || build.workload? },
+      refspecs: ->(build) { build.merge_request_ref? },
       artifacts_exclude: ->(build) { build.supports_artifacts_exclude? },
       multi_build_steps: ->(build) { build.multi_build_steps? },
       return_exit_code: ->(build) { build.exit_codes_defined? },
@@ -52,13 +52,6 @@ module Ci
     MAX_PIPELINES_TO_SEARCH = 100
 
     TOKEN_PREFIX = 'glcbt-'
-
-    INTEGRATION_TYPES = %w[
-      Integrations::Harbor
-      Integrations::AppleAppStore
-      Integrations::GooglePlay
-      Integrations::DiffblueCover
-    ].freeze
 
     has_one :pending_state, class_name: 'Ci::BuildPendingState', foreign_key: :build_id, inverse_of: :build
     has_one :queuing_entry, class_name: 'Ci::PendingBuild', foreign_key: :build_id, inverse_of: :build
@@ -146,6 +139,10 @@ module Ci
     delegate :terminal_specification, to: :runner_session, allow_nil: true
     delegate :service_specification, to: :runner_session, allow_nil: true
     delegate :gitlab_deploy_token, to: :project
+    delegate :harbor_integration, to: :project
+    delegate :apple_app_store_integration, to: :project
+    delegate :google_play_integration, to: :project
+    delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
@@ -459,7 +456,6 @@ module Ci
         build.run_after_commit do
           trigger_job_status_change_subscription
           trigger_job_processed_subscriptions
-          trigger_stage_subscription
         end
       end
     end
@@ -544,12 +540,6 @@ module Ci
 
     def trigger_job_status_change_subscription
       GraphqlTriggers.ci_job_status_updated(self)
-    end
-
-    def trigger_stage_subscription
-      return unless Feature.enabled?(:ci_stage_subscription, project)
-
-      GraphqlTriggers.ci_stage_updated(self)
     end
 
     def ci_job_processed_rate_limited?
@@ -1337,22 +1327,6 @@ module Ci
       project.team.max_member_access(user.id) >= Gitlab::Access::MAINTAINER
     end
 
-    def harbor_integration
-      project_integrations['Integrations::Harbor']
-    end
-
-    def apple_app_store_integration
-      project_integrations['Integrations::AppleAppStore']
-    end
-
-    def google_play_integration
-      project_integrations['Integrations::GooglePlay']
-    end
-
-    def diffblue_cover_integration
-      project_integrations['Integrations::DiffblueCover']
-    end
-
     protected
 
     def run_status_commit_hooks!
@@ -1540,15 +1514,6 @@ module Ci
     def runner_ack_queue
       @runner_ack_queue ||= Gitlab::Ci::Build::RunnerAckQueue.new(self)
     end
-
-    def project_integrations
-      return {} unless project
-
-      project.integrations
-        .where(type_new: INTEGRATION_TYPES)
-        .index_by(&:type_new)
-    end
-    strong_memoize_attr :project_integrations
   end
 end
 

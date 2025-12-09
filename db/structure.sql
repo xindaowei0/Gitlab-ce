@@ -10618,7 +10618,6 @@ CREATE TABLE abuse_report_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_2db09e0e37 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -10702,7 +10701,6 @@ CREATE TABLE achievement_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_9dac0178ee CHECK ((namespace_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -11397,7 +11395,6 @@ CREATE TABLE ai_vectorizable_file_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_73db12226b CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -11456,7 +11453,6 @@ CREATE TABLE alert_management_alert_metric_image_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_49e9003aa6 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -12475,7 +12471,6 @@ CREATE TABLE application_settings (
     iframe_rendering_enabled boolean DEFAULT false NOT NULL,
     iframe_rendering_allowlist text,
     database_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    usage_billing jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -12549,7 +12544,6 @@ CREATE TABLE application_settings (
     CONSTRAINT check_application_settings_sign_in_restrictions_is_hash CHECK ((jsonb_typeof(sign_in_restrictions) = 'object'::text)),
     CONSTRAINT check_application_settings_token_prefixes_is_hash CHECK ((jsonb_typeof(token_prefixes) = 'object'::text)),
     CONSTRAINT check_application_settings_transactional_emails_is_hash CHECK ((jsonb_typeof(transactional_emails) = 'object'::text)),
-    CONSTRAINT check_application_settings_usage_billing_is_hash CHECK ((jsonb_typeof(usage_billing) = 'object'::text)),
     CONSTRAINT check_application_settings_vscode_extension_marketplace_is_hash CHECK ((jsonb_typeof(vscode_extension_marketplace) = 'object'::text)),
     CONSTRAINT check_b8c74ea5b3 CHECK ((char_length(deactivation_email_additional_text) <= 1000)),
     CONSTRAINT check_babd774f3c CHECK ((char_length(secret_detection_service_url) <= 255)),
@@ -14060,8 +14054,7 @@ CREATE TABLE bulk_import_export_upload_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_fd3aa31edf CHECK ((num_nonnulls(namespace_id, project_id) = 1))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE bulk_import_export_uploads (
@@ -16756,7 +16749,6 @@ CREATE TABLE dependency_list_export_part_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_86a96d8348 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -16800,7 +16792,6 @@ CREATE TABLE dependency_list_export_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_889220aa2d CHECK ((num_nonnulls(namespace_id, organization_id, project_id) > 0)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -17124,7 +17115,6 @@ CREATE TABLE design_management_action_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_63456653da CHECK ((namespace_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -18921,7 +18911,6 @@ CREATE TABLE import_export_upload_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_5c88ee613c CHECK ((num_nonnulls(namespace_id, project_id) = 1)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -19583,7 +19572,6 @@ CREATE TABLE issuable_metric_image_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_5bfdc76f5c CHECK ((namespace_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -21466,25 +21454,6 @@ CREATE TABLE namespace_details (
     CONSTRAINT check_namespace_details_state_metadata_is_hash CHECK ((jsonb_typeof(state_metadata) = 'object'::text))
 );
 
-CREATE TABLE namespace_foundational_agent_statuses (
-    id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    reference text NOT NULL,
-    enabled boolean NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT check_6c51d38425 CHECK ((char_length(reference) <= 255))
-);
-
-CREATE SEQUENCE namespace_foundational_agent_statuses_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE namespace_foundational_agent_statuses_id_seq OWNED BY namespace_foundational_agent_statuses.id;
-
 CREATE TABLE namespace_import_users (
     id bigint NOT NULL,
     user_id bigint NOT NULL,
@@ -21668,11 +21637,9 @@ CREATE TABLE namespace_settings (
     lock_duo_foundational_flows_enabled boolean DEFAULT false NOT NULL,
     duo_sast_fp_detection_enabled boolean,
     lock_duo_sast_fp_detection_enabled boolean DEFAULT false NOT NULL,
-    usage_billing jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_d9644d516f CHECK ((char_length(step_up_auth_required_oauth_provider) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
-    CONSTRAINT check_namespace_settings_usage_billing_is_hash CHECK ((jsonb_typeof(usage_billing) = 'object'::text)),
     CONSTRAINT namespace_settings_unique_project_download_limit_alertlist_size CHECK ((cardinality(unique_project_download_limit_alertlist) <= 100)),
     CONSTRAINT namespace_settings_unique_project_download_limit_allowlist_size CHECK ((cardinality(unique_project_download_limit_allowlist) <= 100))
 );
@@ -21714,8 +21681,7 @@ CREATE TABLE namespace_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_dff00b5115 CHECK ((namespace_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE SEQUENCE namespaces_id_seq
@@ -22335,7 +22301,6 @@ CREATE TABLE organization_detail_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_8c86d5dff9 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -22350,25 +22315,6 @@ CREATE TABLE organization_details (
     CONSTRAINT check_71dfb7807f CHECK ((char_length(description) <= 1024)),
     CONSTRAINT check_9fbd483b51 CHECK ((char_length(avatar) <= 255))
 );
-
-CREATE TABLE organization_foundational_agent_statuses (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    reference text NOT NULL,
-    enabled boolean NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT check_81fef9b9a6 CHECK ((char_length(reference) <= 255))
-);
-
-CREATE SEQUENCE organization_foundational_agent_statuses_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE organization_foundational_agent_statuses_id_seq OWNED BY organization_foundational_agent_statuses.id;
 
 CREATE TABLE organization_isolations (
     id bigint NOT NULL,
@@ -23453,15 +23399,6 @@ CREATE SEQUENCE packages_protection_rules_id_seq
 
 ALTER SEQUENCE packages_protection_rules_id_seq OWNED BY packages_protection_rules.id;
 
-CREATE TABLE packages_pypi_file_metadata (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    package_file_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    required_python text DEFAULT ''::text NOT NULL,
-    CONSTRAINT check_a5d85e7cff CHECK ((char_length(required_python) <= 255))
-);
-
 CREATE TABLE packages_pypi_metadata (
     package_id bigint NOT NULL,
     required_python text DEFAULT ''::text,
@@ -23817,7 +23754,7 @@ ALTER SEQUENCE personal_access_tokens_id_seq OWNED BY personal_access_tokens.id;
 
 CREATE TABLE snippet_repositories (
     snippet_id bigint NOT NULL,
-    shard_id bigint,
+    shard_id bigint NOT NULL,
     disk_path character varying(80) NOT NULL,
     verification_retry_count smallint,
     verification_retry_at timestamp with time zone,
@@ -25017,7 +24954,6 @@ CREATE TABLE project_import_export_relation_export_upload_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_3802d7ee83 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -25507,8 +25443,7 @@ CREATE TABLE project_topic_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_d6cd4bbec3 CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE project_topics (
@@ -25606,8 +25541,7 @@ CREATE TABLE project_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_d5b2a170a1 CHECK ((project_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE project_wiki_repositories (
@@ -26549,7 +26483,6 @@ CREATE TABLE sbom_occurrences (
     traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     ancestors jsonb DEFAULT '[]'::jsonb NOT NULL,
     reachability smallint DEFAULT 0,
-    partition_id bigint DEFAULT 1,
     CONSTRAINT check_3f2d2c7ffc CHECK ((char_length(package_manager) <= 255)),
     CONSTRAINT check_9b29021fa8 CHECK ((char_length(component_name) <= 255)),
     CONSTRAINT check_e6b8437cfe CHECK ((char_length(input_file_path) <= 1024))
@@ -27561,8 +27494,7 @@ CREATE TABLE snippet_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_f1b1b6e769 CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE snippet_user_mentions (
@@ -28799,7 +28731,6 @@ CREATE TABLE user_permission_export_upload_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_824c448850 CHECK ((uploaded_by_user_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -29018,8 +28949,7 @@ CREATE TABLE user_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_fa16e4c6ff CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE SEQUENCE users_id_seq
@@ -29355,7 +29285,6 @@ CREATE TABLE vulnerabilities (
     auto_resolved boolean DEFAULT false NOT NULL,
     uuid uuid,
     solution text,
-    partition_id bigint DEFAULT 1,
     CONSTRAINT check_4d8a873f1f CHECK ((finding_id IS NOT NULL))
 );
 
@@ -29386,7 +29315,6 @@ CREATE TABLE vulnerability_archive_export_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_7bfde94300 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -29453,8 +29381,7 @@ CREATE TABLE vulnerability_export_part_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_fafd5f387b CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE vulnerability_export_parts (
@@ -29496,7 +29423,6 @@ CREATE TABLE vulnerability_export_uploads (
     uploader text NOT NULL,
     mount_point text,
     secret text,
-    CONSTRAINT check_1bc83211e7 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
@@ -29744,8 +29670,7 @@ CREATE TABLE vulnerability_identifiers (
     external_type character varying NOT NULL,
     external_id character varying NOT NULL,
     name character varying NOT NULL,
-    url text,
-    partition_id bigint DEFAULT 1
+    url text
 );
 
 CREATE SEQUENCE vulnerability_identifiers_id_seq
@@ -29916,7 +29841,6 @@ CREATE TABLE vulnerability_occurrences (
     security_project_tracked_context_id bigint,
     detected_at timestamp with time zone DEFAULT now(),
     new_uuid uuid,
-    partition_id bigint DEFAULT 1,
     CONSTRAINT check_4a3a60f2ba CHECK ((char_length(solution) <= 7000)),
     CONSTRAINT check_ade261da6b CHECK ((char_length(description) <= 15000)),
     CONSTRAINT check_f602da68dd CHECK ((char_length(cve) <= 48400))
@@ -29966,7 +29890,6 @@ CREATE TABLE vulnerability_reads (
     auto_resolved boolean DEFAULT false NOT NULL,
     security_project_tracked_context_id bigint,
     vulnerability_occurrence_id bigint,
-    partition_id bigint DEFAULT 1,
     CONSTRAINT check_380451bdbe CHECK ((char_length(location_image) <= 2048)),
     CONSTRAINT check_4b1a1bf5ea CHECK ((has_merge_request IS NOT NULL)),
     CONSTRAINT check_a105eb825a CHECK ((char_length(cluster_agent_id) <= 10)),
@@ -29999,7 +29922,6 @@ CREATE TABLE vulnerability_remediation_uploads (
     uploader text NOT NULL,
     mount_point text,
     secret text,
-    CONSTRAINT check_23cba26410 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
@@ -32705,8 +32627,6 @@ ALTER TABLE ONLY namespace_cluster_agent_mappings ALTER COLUMN id SET DEFAULT ne
 
 ALTER TABLE ONLY namespace_commit_emails ALTER COLUMN id SET DEFAULT nextval('namespace_commit_emails_id_seq'::regclass);
 
-ALTER TABLE ONLY namespace_foundational_agent_statuses ALTER COLUMN id SET DEFAULT nextval('namespace_foundational_agent_statuses_id_seq'::regclass);
-
 ALTER TABLE ONLY namespace_import_users ALTER COLUMN id SET DEFAULT nextval('namespace_import_users_id_seq'::regclass);
 
 ALTER TABLE ONLY namespace_isolations ALTER COLUMN id SET DEFAULT nextval('namespace_isolations_id_seq'::regclass);
@@ -32764,8 +32684,6 @@ ALTER TABLE ONLY operations_strategies_user_lists ALTER COLUMN id SET DEFAULT ne
 ALTER TABLE ONLY operations_user_lists ALTER COLUMN id SET DEFAULT nextval('operations_user_lists_id_seq'::regclass);
 
 ALTER TABLE ONLY organization_cluster_agent_mappings ALTER COLUMN id SET DEFAULT nextval('organization_cluster_agent_mappings_id_seq'::regclass);
-
-ALTER TABLE ONLY organization_foundational_agent_statuses ALTER COLUMN id SET DEFAULT nextval('organization_foundational_agent_statuses_id_seq'::regclass);
 
 ALTER TABLE ONLY organization_isolations ALTER COLUMN id SET DEFAULT nextval('organization_isolations_id_seq'::regclass);
 
@@ -36080,9 +35998,6 @@ ALTER TABLE ONLY namespace_commit_emails
 ALTER TABLE ONLY namespace_details
     ADD CONSTRAINT namespace_details_pkey PRIMARY KEY (namespace_id);
 
-ALTER TABLE ONLY namespace_foundational_agent_statuses
-    ADD CONSTRAINT namespace_foundational_agent_statuses_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY namespace_import_users
     ADD CONSTRAINT namespace_import_users_pkey PRIMARY KEY (id);
 
@@ -36199,9 +36114,6 @@ ALTER TABLE ONLY organization_detail_uploads
 
 ALTER TABLE ONLY organization_details
     ADD CONSTRAINT organization_details_pkey PRIMARY KEY (organization_id);
-
-ALTER TABLE ONLY organization_foundational_agent_statuses
-    ADD CONSTRAINT organization_foundational_agent_statuses_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY organization_isolations
     ADD CONSTRAINT organization_isolations_pkey PRIMARY KEY (id);
@@ -36433,9 +36345,6 @@ ALTER TABLE ONLY packages_packages
 
 ALTER TABLE ONLY packages_protection_rules
     ADD CONSTRAINT packages_protection_rules_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY packages_pypi_file_metadata
-    ADD CONSTRAINT packages_pypi_file_metadata_pkey PRIMARY KEY (package_file_id);
 
 ALTER TABLE ONLY packages_pypi_metadata
     ADD CONSTRAINT packages_pypi_metadata_pkey PRIMARY KEY (package_id);
@@ -42972,8 +42881,6 @@ CREATE INDEX index_namespaces_public_groups_name_id ON namespaces USING btree (n
 
 CREATE INDEX index_namespaces_sync_events_on_namespace_id ON namespaces_sync_events USING btree (namespace_id);
 
-CREATE UNIQUE INDEX index_nfas_on_namespaced_id_on_reference ON namespace_foundational_agent_statuses USING btree (namespace_id, reference);
-
 CREATE INDEX index_non_requested_project_members_on_source_id_and_type ON members USING btree (source_id, source_type) WHERE ((requested_at IS NULL) AND ((type)::text = 'ProjectMember'::text));
 
 CREATE INDEX index_non_sql_service_pings_on_organization_id ON non_sql_service_pings USING btree (organization_id);
@@ -43071,8 +42978,6 @@ CREATE INDEX index_observability_metrics_issues_connections_on_namespace_id ON o
 CREATE INDEX index_observability_metrics_issues_connections_on_project_id ON observability_metrics_issues_connections USING btree (project_id);
 
 CREATE INDEX index_observability_traces_issues_connections_on_project_id ON observability_traces_issues_connections USING btree (project_id);
-
-CREATE UNIQUE INDEX index_ofas_organization_id_on_reference ON organization_foundational_agent_statuses USING btree (organization_id, reference);
 
 CREATE UNIQUE INDEX index_on_deploy_keys_id_and_type_and_public ON keys USING btree (id, type) WHERE (public = true);
 
@@ -43461,8 +43366,6 @@ CREATE INDEX index_packages_packages_on_project_id_and_status_and_id ON packages
 CREATE INDEX index_packages_packages_on_project_id_and_version ON packages_packages USING btree (project_id, version);
 
 CREATE INDEX index_packages_project_id_name_partial_for_nuget ON packages_packages USING btree (project_id, name) WHERE (((name)::text <> 'NuGet.Temporary.Package'::text) AND (version IS NOT NULL) AND (package_type = 4));
-
-CREATE INDEX index_packages_pypi_file_metadata_on_project_id ON packages_pypi_file_metadata USING btree (project_id);
 
 CREATE INDEX index_packages_pypi_metadata_on_project_id ON packages_pypi_metadata USING btree (project_id);
 
@@ -50433,9 +50336,6 @@ ALTER TABLE p_ci_pipelines
 ALTER TABLE ONLY scan_result_policy_violations
     ADD CONSTRAINT fk_3d58aa6aee FOREIGN KEY (approval_policy_rule_id) REFERENCES approval_policy_rules(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY packages_pypi_file_metadata
-    ADD CONSTRAINT fk_3d6d18d93f FOREIGN KEY (package_file_id) REFERENCES packages_package_files(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY wiki_page_slugs
     ADD CONSTRAINT fk_3d71295ac9 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -51089,9 +50989,6 @@ ALTER TABLE ONLY sprints
 
 ALTER TABLE ONLY alert_management_alert_metric_images
     ADD CONSTRAINT fk_80b75a6094 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY packages_pypi_file_metadata
-    ADD CONSTRAINT fk_8132a1caac FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY work_item_weights_sources
     ADD CONSTRAINT fk_815ba3b395 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -53253,9 +53150,6 @@ ALTER TABLE ONLY group_ssh_certificates
 ALTER TABLE ONLY events
     ADD CONSTRAINT fk_rails_61fbf6ca48 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY namespace_foundational_agent_statuses
-    ADD CONSTRAINT fk_rails_62ffd76883 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY container_repository_states
     ADD CONSTRAINT fk_rails_63436c99ce FOREIGN KEY (container_repository_id) REFERENCES container_repositories(id) ON DELETE CASCADE;
 
@@ -54119,9 +54013,6 @@ ALTER TABLE ONLY vulnerability_finding_links
 
 ALTER TABLE ONLY namespace_details
     ADD CONSTRAINT fk_rails_cc11a451f8 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY organization_foundational_agent_statuses
-    ADD CONSTRAINT fk_rails_cc4ca0090e FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY operations_strategies_user_lists
     ADD CONSTRAINT fk_rails_ccb7e4bc0b FOREIGN KEY (user_list_id) REFERENCES operations_user_lists(id) ON DELETE CASCADE;
