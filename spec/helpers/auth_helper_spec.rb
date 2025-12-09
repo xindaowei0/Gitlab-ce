@@ -3,6 +3,7 @@
 require "spec_helper"
 
 RSpec.describe AuthHelper, feature_category: :system_access do
+  include Devise::Test::ControllerHelpers
   include LoginHelpers
 
   describe "#enabled_button_based_providers_for_signup" do
@@ -173,6 +174,25 @@ RSpec.describe AuthHelper, feature_category: :system_access do
 
         expect(helper.button_based_providers_enabled?).to be false
       end
+    end
+  end
+
+  describe 'passkeys_available?' do
+    before do
+      allow(Gitlab::CurrentSettings).to receive(:password_authentication_enabled_for_web?) {
+        password_authentication_enabled_for_web
+      }
+      stub_feature_flags(passkeys: passkeys)
+    end
+
+    subject { helper.passkeys_available? }
+
+    where password_authentication_enabled_for_web: [true, false],
+      passkeys: [true, false]
+
+    with_them do
+      let(:result) { password_authentication_enabled_for_web && passkeys }
+      it { is_expected.to eq(result) }
     end
   end
 

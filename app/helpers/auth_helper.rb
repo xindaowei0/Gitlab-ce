@@ -165,6 +165,10 @@ module AuthHelper
     enabled_button_based_providers.any?
   end
 
+  def passkeys_available?
+    Gitlab::CurrentSettings.password_authentication_enabled_for_web? && Feature.enabled?(:passkeys, current_user)
+  end
+
   def step_up_auth_params(provider_name, step_up_auth_scope)
     return {} if step_up_auth_scope.blank?
 

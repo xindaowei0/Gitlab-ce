@@ -4,7 +4,7 @@
 - @hide_search_settings = true
 - passkey_tracking_entry_point = 2
 
-- if Feature.enabled?(:passkeys, @user)
+- if passkeys_available?
   - if @user.passkeys_enabled?
     = render Pajamas::AlertComponent.new(dismissible: false, alert_options: { class: 'gl-my-5' }) do |c|
       = c.with_body do
