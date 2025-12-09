@@ -42,7 +42,7 @@ export const expandLinesAdapter = {
           expandDirection,
           surroundingLines: getSurroundingLines(hunkHeaderRow),
           diffLinesPath,
-          view: viewer === 'text_parallel' ? 'parallel' : 'inline',
+          view: viewer === 'text_parallel' ? 'parallel' : undefined,
         });
       } catch (error) {
         createAlert({

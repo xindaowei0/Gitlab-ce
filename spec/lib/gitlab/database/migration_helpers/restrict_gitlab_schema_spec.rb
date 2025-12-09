@@ -235,23 +235,23 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
             }
           }
         },
-        "does insert into features" => {
+        "does insert into software_licenses" => {
           migration: ->(klass) do
             def up
-              features_class.create!(key: 'aaa')
+              software_license_class.create!(name: 'aaa')
             end
 
             def down
-              features_class.where(key: 'aaa').delete_all
+              software_license_class.where(name: 'aaa').delete_all
             end
 
-            def features_class
+            def software_license_class
               Class.new(Gitlab::Database::Migration[2.0]::MigrationRecord) do
-                self.table_name = 'features'
+                self.table_name = 'software_licenses'
               end
             end
           end,
-          query_matcher: /INSERT INTO "features"/,
+          query_matcher: /INSERT INTO "software_licenses"/,
           expected: {
             no_gitlab_schema: {
               main: :dml_not_allowed,
