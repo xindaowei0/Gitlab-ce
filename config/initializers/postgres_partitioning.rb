@@ -34,6 +34,7 @@ Gitlab::Application.config.to_prepare do
       Ci::JobInput,
       Ci::JobMessage,
       Ci::Pipeline,
+      Geo::PipelineArtifactState,
       Ci::PipelineVariable,
       Ci::RunnerManagerBuild,
       Ci::Stage,

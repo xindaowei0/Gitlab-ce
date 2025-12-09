@@ -28,7 +28,7 @@ module Packages
       def package_files
         package.installable_package_files.preload_pipelines_with_user_project_namespace_route.map do |package_file|
           package_file
-            .as_json(methods: :download_path)
+            .as_json(methods: :download_path, only: [:id, :file_name])
             .merge('pipelines' => pipelines(package_file))
         end
       end
