@@ -114,7 +114,7 @@ module API
       ::Current.organization = Gitlab::Current::Organization.new(
         params: {},
         user: user,
-        rack_env: request.env
+        headers: request.headers
       ).organization
     end
 

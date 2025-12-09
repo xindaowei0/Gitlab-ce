@@ -1,7 +1,5 @@
 <script>
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
-
-export default normalizeRender({
+export default {
   name: 'OrderedLayout',
   props: {
     slotKeys: {
@@ -25,5 +23,5 @@ export default normalizeRender({
         .filter((slot) => slot),
     );
   },
-});
+};
 </script>
