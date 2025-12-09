@@ -132,7 +132,7 @@ class IssuableBaseService < ::BaseContainerService
   def user_can_read?(issuable, user)
     ability_name = :"read_#{issuable.to_ability_name}"
 
-    can?(user, ability_name, issuable.resource_parent)
+    can?(user, ability_name, issuable.resource_parent, composite_identity_check: false)
   end
 
   def filter_severity(issuable)

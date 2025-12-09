@@ -110,6 +110,16 @@ RSpec.describe WorkItems::Callbacks::Assignees, :freeze_time, feature_category: 
       end
     end
 
+    context 'when assignee is a service account with composite_identity_enforced' do
+      let_it_be(:new_assignee) { create(:service_account, composite_identity_enforced: true, developer_of: project) }
+
+      it 'sets the service account as an assignee' do
+        assignees_callback
+
+        expect(work_item.assignee_ids).to contain_exactly(new_assignee.id)
+      end
+    end
+
     context 'when widget does not exist in new type' do
       let(:params) { {} }
 

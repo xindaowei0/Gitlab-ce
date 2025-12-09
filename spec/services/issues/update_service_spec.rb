@@ -1268,6 +1268,16 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
         expect(issue.reload.assignees).to eq([user3])
       end
 
+      context 'when assignee is a service account with composite_identity_enforced' do
+        let_it_be(:new_assignee) { create(:service_account, composite_identity_enforced: true, developer_of: project) }
+
+        it 'assigns the user' do
+          update_issue(assignee_ids: [new_assignee.id])
+
+          expect(issue.reload.assignees).to eq([new_assignee])
+        end
+      end
+
       context "when issuable feature is private" do
         levels = [Gitlab::VisibilityLevel::INTERNAL, Gitlab::VisibilityLevel::PUBLIC]
 

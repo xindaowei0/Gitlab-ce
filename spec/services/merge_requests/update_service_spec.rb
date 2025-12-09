@@ -10,6 +10,7 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
   let_it_be(:user) { create(:user) }
   let_it_be(:user2) { create(:user) }
   let_it_be(:user3) { create(:user) }
+  let_it_be(:service_account) { create(:service_account, composite_identity_enforced: true) }
   let_it_be(:label) { create(:label, title: 'a', project: project) }
   let_it_be(:label2) { create(:label) }
   let_it_be(:milestone) { create(:milestone, project: project) }
@@ -33,6 +34,7 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
     project.add_maintainer(user)
     project.add_developer(user2)
     project.add_developer(user3)
+    project.add_developer(service_account)
   end
 
   describe 'execute' do
@@ -314,6 +316,13 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
           update_merge_request(reviewer_ids: [user.id])
 
           expect(merge_request.find_reviewer(user)).to be_approved
+        end
+
+        context 'when the reviewer is a service account with composite_identity_enforced' do
+          it 'assigns the reviewer' do
+            update_merge_request(reviewer_ids: [service_account.id], use_specialized_service: true)
+            expect(merge_request.reviewers).to eq([service_account])
+          end
         end
       end
 
@@ -875,6 +884,13 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
           ]
 
           expect(merge_request.assignment_events).to match_array(expected_events)
+        end
+
+        context 'when the assignee is a service account with composite_identity_enforced' do
+          it 'assigns the assignee' do
+            update_merge_request(assignee_ids: [service_account.id], use_specialized_service: true)
+            expect(merge_request.assignees).to eq([service_account])
+          end
         end
       end
 

@@ -361,7 +361,7 @@ module MergeRequests
 
       merge_request.project.team.max_member_access_for_user_ids(user_ids)
       User.id_in(user_ids).map do |user|
-        if user.can?(:read_merge_request, merge_request)
+        if user.can?(:read_merge_request, merge_request, composite_identity_check: false)
           user.id
         else
           merge_request.errors.add(

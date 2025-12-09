@@ -27,7 +27,9 @@ module WorkItems
         assignee_ids = assignee_ids.first(1) unless work_item.allows_multiple_assignees?
 
         assignees = User.id_in(assignee_ids)
-        assignees.select { |assignee| assignee.can?(:read_work_item, work_item.resource_parent) }.map(&:id)
+        assignees.select do |assignee|
+          assignee.can?(:read_work_item, work_item.resource_parent, composite_identity_check: false)
+        end.map(&:id)
       end
     end
   end
