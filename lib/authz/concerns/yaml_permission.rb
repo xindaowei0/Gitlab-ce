@@ -61,14 +61,17 @@ module Authz
       end
 
       def action
-        File.basename(source_file, '.yml')
+        return definition[:action] if definition[:action]
+        return name.delete_suffix("_#{resource}") if definition[:resource]
+
+        name.split('_')[0]
       end
 
       def resource
-        # return nil if file is not under a directory
-        return unless File.fnmatch(self.class.config_path.to_s, source_file)
+        return definition[:resource] if definition[:resource]
+        return name.delete_prefix("#{action}_") if definition[:action]
 
-        File.basename(File.dirname(source_file))
+        name.split('_', 2)[1]
       end
 
       def feature_category

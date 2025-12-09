@@ -2482,12 +2482,6 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
-msgid "AICatalog|A new version is available"
-msgstr ""
-
-msgid "AICatalog|A new version is available. If you have at least the Maintainer role, you can update this item."
-msgstr ""
-
 msgid "AICatalog|A private %{itemType}:"
 msgstr ""
 
@@ -2537,9 +2531,6 @@ msgid "AICatalog|Agent does not exist"
 msgstr ""
 
 msgid "AICatalog|Agent enabled in %{name}."
-msgstr ""
-
-msgid "AICatalog|Agent is now at version %{newVersion}."
 msgstr ""
 
 msgid "AICatalog|Agent is required."
@@ -2653,19 +2644,7 @@ msgstr ""
 msgid "AICatalog|Could not enable flow in the %{target}. Check that the %{target} meets the %{linkStart}prerequisites%{linkEnd} and try again."
 msgstr ""
 
-msgid "AICatalog|Could not update agent in the %{target}."
-msgstr ""
-
-msgid "AICatalog|Could not update agent."
-msgstr ""
-
 msgid "AICatalog|Could not update agent. Try again."
-msgstr ""
-
-msgid "AICatalog|Could not update flow in the %{target}."
-msgstr ""
-
-msgid "AICatalog|Could not update flow."
 msgstr ""
 
 msgid "AICatalog|Could not update flow. Try again."
@@ -2821,9 +2800,6 @@ msgstr ""
 msgid "AICatalog|Flow enabled in %{name}."
 msgstr ""
 
-msgid "AICatalog|Flow is now at version %{newVersion}."
-msgstr ""
-
 msgid "AICatalog|Flow is required."
 msgstr ""
 
@@ -2921,12 +2897,6 @@ msgid "AICatalog|Only members of this project can edit or delete this agent."
 msgstr ""
 
 msgid "AICatalog|Only members of this project can edit or delete this flow."
-msgstr ""
-
-msgid "AICatalog|Only this agent in this project will be updated. Other projects using this agent will not be affected."
-msgstr ""
-
-msgid "AICatalog|Only this flow in this project will be updated. Other projects using this flow will not be affected."
 msgstr ""
 
 msgid "AICatalog|Open source projects."
@@ -3076,12 +3046,6 @@ msgstr ""
 msgid "AICatalog|Trigger this flow when the service account user is mentioned in an issue or merge request."
 msgstr ""
 
-msgid "AICatalog|Update available"
-msgstr ""
-
-msgid "AICatalog|Update to %{version}"
-msgstr ""
-
 msgid "AICatalog|Use agents in your %{namespaceType}."
 msgstr ""
 
@@ -3092,12 +3056,6 @@ msgid "AICatalog|Use agents with GitLab Duo Chat to complete tasks and answer co
 msgstr ""
 
 msgid "AICatalog|Use flows in your %{namespaceType}."
-msgstr ""
-
-msgid "AICatalog|View enabled version"
-msgstr ""
-
-msgid "AICatalog|View latest version"
 msgstr ""
 
 msgid "AICatalog|Visibility"
@@ -4380,9 +4338,6 @@ msgstr ""
 msgid "Add %{linkStart}assets%{linkEnd} to your Release. GitLab automatically includes read-only assets, like source code and release evidence."
 msgstr ""
 
-msgid "Add %{name} to favorites"
-msgstr ""
-
 msgid "Add %{shrug}"
 msgstr ""
 
@@ -4708,9 +4663,6 @@ msgid "Add time entry"
 msgstr ""
 
 msgid "Add to board"
-msgstr ""
-
-msgid "Add to favorites"
 msgstr ""
 
 msgid "Add to merge train"
@@ -10348,6 +10300,9 @@ msgstr ""
 msgid "Available ID"
 msgstr ""
 
+msgid "Available on demand"
+msgstr ""
+
 msgid "Avatar for %{assigneeName}"
 msgstr ""
 
@@ -13531,6 +13486,9 @@ msgid "Cannot push to source branch"
 msgstr ""
 
 msgid "Cannot refer to a group milestone by an internal id!"
+msgstr ""
+
+msgid "Cannot set both system defined status and custom status"
 msgstr ""
 
 msgid "Cannot show preview. For previews on sketch files, they must have the file format introduced by Sketch version 43 and above."
@@ -20796,9 +20754,6 @@ msgid "Created at"
 msgstr ""
 
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
-msgstr ""
-
-msgid "Created by"
 msgstr ""
 
 msgid "Created by:"
@@ -39082,9 +39037,6 @@ msgstr ""
 msgid "Last contact"
 msgstr ""
 
-msgid "Last edited"
-msgstr ""
-
 msgid "Last event"
 msgstr ""
 
@@ -40102,9 +40054,6 @@ msgid "MaintenanceMode|By disabling maintenance mode your banner message will be
 msgstr ""
 
 msgid "MaintenanceMode|There was an error updating the Maintenance Mode Settings"
-msgstr ""
-
-msgid "Make a copy"
 msgstr ""
 
 msgid "Make adjustments to how your GitLab instance is set up."
@@ -46182,6 +46131,9 @@ msgid "On-call Schedules"
 msgstr ""
 
 msgid "On-call schedules"
+msgstr ""
+
+msgid "On-demand scans run outside of the DevOps cycle and find vulnerabilities in your projects"
 msgstr ""
 
 msgid "OnCallScheduless|Any escalation rules that are using this schedule will also be deleted."
@@ -55274,9 +55226,6 @@ msgstr ""
 msgid "Remove %{namespace}"
 msgstr ""
 
-msgid "Remove %{name} from favorites"
-msgstr ""
-
 msgid "Remove %{parent_ref} as this item's parent item."
 msgstr ""
 
@@ -55377,9 +55326,6 @@ msgid "Remove from batch"
 msgstr ""
 
 msgid "Remove from epic"
-msgstr ""
-
-msgid "Remove from favorites"
 msgstr ""
 
 msgid "Remove header logo"
@@ -59255,9 +59201,6 @@ msgstr ""
 msgid "SecretDetection|Configure Secret Detection"
 msgstr ""
 
-msgid "SecretDetection|Learn more about validity checks"
-msgstr ""
-
 msgid "SecretDetection|No exclusions yet"
 msgstr ""
 
@@ -59300,6 +59243,9 @@ msgid "SecretDetection|Warning: Potential secret detected"
 msgid_plural "SecretDetection|Warning: Potential secrets detected"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "SecretDetection|What are validity checks?"
+msgstr ""
 
 msgid "SecretRotation|%d secret has not been rotated after the configured rotation reminder intervals"
 msgid_plural "SecretRotation|%d secrets have not been rotated after the configured rotation reminder intervals"
@@ -59954,13 +59900,13 @@ msgstr ""
 msgid "SecurityConfiguration|Learn more about vulnerability training"
 msgstr ""
 
-msgid "SecurityConfiguration|Manage DAST profiles"
-msgstr ""
-
 msgid "SecurityConfiguration|Manage corpus"
 msgstr ""
 
 msgid "SecurityConfiguration|Manage corpus files used as seed inputs with coverage-guided fuzzing."
+msgstr ""
+
+msgid "SecurityConfiguration|Manage profiles"
 msgstr ""
 
 msgid "SecurityConfiguration|Manage profiles for use by DAST scans."
@@ -60485,12 +60431,6 @@ msgstr ""
 msgid "SecurityOrchestration|A scan execution policy exceeds the limit of %{maxScanExecutionPolicySchedules} scheduled rules per policy. Remove or consolidate rules across policies to reduce the total number of rules."
 msgstr ""
 
-msgid "SecurityOrchestration|A vulnerability management policy can contain only one action."
-msgstr ""
-
-msgid "SecurityOrchestration|A vulnerability management policy can contain only rules of same type."
-msgstr ""
-
 msgid "SecurityOrchestration|API request"
 msgstr ""
 
@@ -60504,9 +60444,6 @@ msgid "SecurityOrchestration|Accounts exceptions (%{count})"
 msgstr ""
 
 msgid "SecurityOrchestration|Actions"
-msgstr ""
-
-msgid "SecurityOrchestration|Actions and rules must be an array."
 msgstr ""
 
 msgid "SecurityOrchestration|Add a numeric suffix to ensure unique job names."
@@ -61811,12 +61748,6 @@ msgid "SecurityOrchestration|You can add a maximum of 3 criteria."
 msgstr ""
 
 msgid "SecurityOrchestration|You can select this option only once."
-msgstr ""
-
-msgid "SecurityOrchestration|You can use auto-dismiss actions only with detected rules."
-msgstr ""
-
-msgid "SecurityOrchestration|You can use auto-resolve actions only with no longer detected rules."
 msgstr ""
 
 msgid "SecurityOrchestration|You can't change the default branch because its protection is enforced by one or more %{security_policies_link_start}security policies%{security_policies_link_end}. %{learn_more_link_start}Learn more%{learn_more_link_end}."
@@ -65547,6 +65478,9 @@ msgid "Status checks"
 msgstr ""
 
 msgid "Status checks must pass."
+msgstr ""
+
+msgid "Status list requires either a system defined status or custom status"
 msgstr ""
 
 msgid "Status lists not available with your current license"
