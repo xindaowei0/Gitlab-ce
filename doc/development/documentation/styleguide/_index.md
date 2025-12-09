@@ -967,17 +967,17 @@ Use sentence case for table headers. For example, `Keyword value` or `Project na
 
 ### Feature tables
 
-When creating tables of lists of features (such as the features
+When creating tables of lists of features (such the features
 available to each role on the [Permissions](../../../user/permissions.md#project-permissions)
-page), use these shortcodes:
+page), use these phrases:
 
-| Option | Markdown          | Renders     | Notes |
-|--------|-------------------|-------------|-------|
-| No     | `{{</* no */>}}`  | {{< no >}}  | Renders a hidden `span` for screen readers: `<span class="gl-sr-only">no</span>` |
-| Yes    | `{{</* yes */>}}` | {{< yes >}} | Renders a visible checkmark icon and a hidden `span` for screen readers: `<span class="gl-sr-only">yes</span>` |
+| Option | Markdown                                          | Displayed result |
+|--------|---------------------------------------------------|------------------|
+| No     | `{{</* no */>}}`          |  Hidden `span` for accessibility: `<span class="gl-sr-only">no</span>` |
+| Yes    | `{{</* yes */>}}` | {{< yes >}} |
 
-Do not use these shortcodes in API documentation or inline text. For API documentation, follow
-the [API topic template](../restful_api_styleguide.md#api-topic-template).
+Do not use these SVG icons in API documentation.
+Instead, follow the [API topic template](../restful_api_styleguide.md#api-topic-template).
 
 ### Footnotes
 
@@ -1301,7 +1301,7 @@ use these steps instead.
 To open project settings:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1309,7 +1309,7 @@ To open project settings:
 To open group settings:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1317,7 +1317,7 @@ To open group settings:
 To open settings for a top-level group:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
@@ -1326,7 +1326,7 @@ To open settings for a top-level group:
 To open either project or group settings:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1334,19 +1334,19 @@ To open either project or group settings:
 To create a project:
 
 ```markdown
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 ```
 
 To create a group:
 
 ```markdown
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New group**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 ```
 
 To open the **Admin** area:
 
 ```markdown
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 ```
 
@@ -1355,14 +1355,14 @@ You do not have to repeat `On the left sidebar` in your second step.
 To open the **Your work** menu item:
 
 ```markdown
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Your work**.
 ```
 
 To select your avatar:
 
 ```markdown
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 ```
 
 To save the selection in some dropdown lists:
@@ -1377,14 +1377,14 @@ To save the selection in some dropdown lists:
 To view all your projects:
 
 ```markdown
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my projects**.
 ```
 
 To view all your groups:
 
 ```markdown
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my groups**.
 ```
 
@@ -1424,7 +1424,7 @@ Use the phrase **Complete the fields**.
 
 For example:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Push rules**.
 1. Complete the fields.
