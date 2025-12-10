@@ -16,7 +16,11 @@ module Projects
         return items.none
       end
 
-      items.optionally_search(params[:search], include_namespace: params[:search_namespaces].present?)
+      items.optionally_search(
+        params[:search],
+        include_namespace: ::Gitlab::Utils.to_boolean(params[:search_namespaces]),
+        exclude_description: ::Gitlab::Utils.to_boolean(params[:exclude_description])
+      )
     end
   end
   # rubocop: enable Search/NamespacedClass
