@@ -5506,6 +5506,9 @@ msgstr ""
 msgid "AdminSettings|By default, set a limit to 0 to have no limit."
 msgstr ""
 
+msgid "AdminSettings|CI/CD Catalog publishing restrictions"
+msgstr ""
+
 msgid "AdminSettings|CI/CD limits"
 msgstr ""
 
@@ -5804,6 +5807,9 @@ msgid "AdminSettings|Requires %{linkStart}email notifications%{linkEnd}"
 msgstr ""
 
 msgid "AdminSettings|Restore default domain"
+msgstr ""
+
+msgid "AdminSettings|Restrict which projects can publish components to the CI/CD Catalog. Enter one path pattern per line using regular expressions. Examples: %{code_start}gitlab-org/my-project%{code_end} (exact match), %{code_start}gitlab-org/.*%{code_end} (all projects in namespace), %{code_start}gitlab-org/security-.*%{code_end} (projects starting with \"security-\"). If empty, all projects can publish."
 msgstr ""
 
 msgid "AdminSettings|Restricted visibility levels"
@@ -13626,6 +13632,9 @@ msgstr ""
 msgid "CascadingSettings|cannot be nil when locking the attribute"
 msgstr ""
 
+msgid "Catalog"
+msgstr ""
+
 msgid "Catalog item: %{itemLinkStart}%{name}%{itemLinkEnd} (ID: %{id})"
 msgstr ""
 
@@ -16017,6 +16026,12 @@ msgid "CodeReviewRequestsByRoleChart|Requests by non-authors"
 msgstr ""
 
 msgid "CodeReviewRequestsByRoleChart|Tracks users who initiated GitLab Duo Code Review. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "CodeSuggestionsAcceptanceByIdeChart|Failed to load code suggestions data by IDE."
+msgstr ""
+
+msgid "CodeSuggestionsAcceptanceByIdeChart|Failed to load metrics for: %{ideNames}"
 msgstr ""
 
 msgid "CodeSuggestionsAcceptanceByLanguageChart|Acceptance rate"
@@ -18687,6 +18702,9 @@ msgid "Configure %{snowplow_link_start}Snowplow%{snowplow_link_end} to track eve
 msgstr ""
 
 msgid "Configure CAPTCHAs, IP address limits, and other anti-spam measures."
+msgstr ""
+
+msgid "Configure CI/CD Catalog settings, including publishing restrictions."
 msgstr ""
 
 msgid "Configure Container Scanning in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings) to customize Container Scanning settings."
@@ -66351,6 +66369,9 @@ msgid "Suggestion(s)"
 msgstr ""
 
 msgid "Suggestions"
+msgstr ""
+
+msgid "Suggestions accepted"
 msgstr ""
 
 msgid "Suggestions are not applicable as one or more suggestions were not found."
