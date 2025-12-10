@@ -2584,15 +2584,15 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
       expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
         .to receive(:track_unique_action)
-        .with('shrug', args: 'test', user: developer, project: project, additional_properties: nil)
+        .with('shrug', args: 'test', user: developer, project: project)
 
       expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
         .to receive(:track_unique_action)
-        .with('assign', args: 'me', user: developer, project: project, additional_properties: nil)
+        .with('assign', args: 'me', user: developer, project: project)
 
       expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
         .to receive(:track_unique_action)
-        .with('milestone', args: '%4', user: developer, project: project, additional_properties: nil)
+        .with('milestone', args: '%4', user: developer, project: project)
 
       service.execute(content, issue)
     end
@@ -3305,23 +3305,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           expect(message).to eq("Approved the current merge request.")
         end
 
-        it 'sends additional properties to internal tracking' do
-          merge_request.reviewers << developer
-
-          create(:draft_note, merge_request: merge_request, author: developer)
-
-          expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
-            .to receive(:track_unique_action)
-            .with(
-              'approve',
-              args: nil,
-              user: developer,
-              project: project,
-              additional_properties: { is_reviewer: 'true', pending_comments: 1 })
-
-          service.execute(content, merge_request)
-        end
-
         context 'when the draft note has /approve quick action' do
           it 'submits the users current review' do
             draft_note = create(:draft_note, merge_request: merge_request, author: developer, note: 'Test\n/approve')
@@ -3458,91 +3441,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           expect(result).to eq(
             ['', {}, 'Actions to ship this merge request have been scheduled.', ['ship']]
           )
-        end
-      end
-    end
-
-    describe 'run_pipeline command' do
-      let_it_be(:merge_request) { create(:merge_request, source_project: project) }
-
-      let(:content) { '/run_pipeline' }
-      let(:create_pipeline_service) do
-        instance_double(
-          ::MergeRequests::CreatePipelineService,
-          allowed?: service_allowed,
-          execute_async: service_result
-        )
-      end
-
-      before do
-        allow(::MergeRequests::CreatePipelineService)
-          .to receive(:new)
-          .with(
-            project: merge_request.project,
-            current_user: current_user,
-            params: { allow_duplicate: true }
-          )
-          .and_return(create_pipeline_service)
-      end
-
-      context 'when user is allowed to create pipeline' do
-        let(:service_allowed) { true }
-        let(:service_result) { { status: :success } }
-
-        it 'executes the pipeline creation asynchronously' do
-          expect(create_pipeline_service).to receive(:execute_async).with(merge_request)
-
-          _, _, message = service.execute(content, merge_request)
-
-          expect(message).to eq(_('New pipeline has been triggered and will appear shortly.'))
-        end
-
-        it 'tracks the quick action usage' do
-          expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
-            .to receive(:track_unique_action)
-            .with('run_pipeline', args: nil, user: current_user, project: project, additional_properties: nil)
-
-          service.execute(content, merge_request)
-        end
-      end
-
-      context 'when user is not allowed to create pipeline' do
-        let(:service_allowed) { false }
-        let(:service_result) { nil }
-
-        it 'does not execute the pipeline creation' do
-          expect(create_pipeline_service).not_to receive(:execute_async)
-
-          _, _, message = service.execute(content, merge_request)
-
-          expect(message).to eq('Could not apply run_pipeline command.')
-        end
-      end
-
-      context 'when target is an issue' do
-        let(:service_allowed) { false }
-        let(:service_result) { nil }
-
-        it 'does not execute the command' do
-          expect(create_pipeline_service).not_to receive(:execute_async)
-
-          _, _, message = service.execute(content, issue)
-
-          expect(message).to eq('Could not apply run_pipeline command.')
-        end
-      end
-
-      context 'when merge request is not persisted' do
-        let(:merge_request) { build(:merge_request, source_project: project) }
-        let(:service_allowed) { false }
-        let(:service_result) { nil }
-
-        it 'does not execute the command' do
-          expect(create_pipeline_service).not_to receive(:execute_async)
-
-          _, _, message = service.execute(content, merge_request)
-
-          expect(message).to eq('Could not apply run_pipeline command.')
         end
       end
     end

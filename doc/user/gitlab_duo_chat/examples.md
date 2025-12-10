@@ -16,7 +16,6 @@ title: Ask GitLab Duo Chat
 {{< history >}}
 
 - Updated default LLM to Claude Sonnet 4.5 for Chat (Classic) and Chat (Agentic) in GitLab 18.6.
-- [Updated default LLM](https://gitlab.com/groups/gitlab-org/-/epics/19998) for Chat (Agentic) to Claude Haiku 4.5 in GitLab 18.7.
 
 {{< /history >}}
 
@@ -32,10 +31,7 @@ The following examples provide more information on Chat capabilities.
 
 {{< alert type="note" >}}
 
-Unless stated otherwise, the default LLM for:
-
-- Chat (Agentic) is Anthropic [Claude Haiku 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-haiku-4-5).
-- Chat (Classic) is Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5).
+Unless stated otherwise, the default LLM for Chat is Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5) for both GitLab Duo Chat (Classic) and GitLab Duo Chat (Agentic).
 
 {{< /alert >}}
 
@@ -51,8 +47,7 @@ The example questions on this page, including the [slash commands](#gitlab-duo-c
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, and JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -89,8 +84,7 @@ To keep Chat up to date with the documentation, its knowledge base is updated da
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -130,8 +124,7 @@ For tips on how GitLab Duo Chat can improve your productivity with issues and ep
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -258,8 +251,7 @@ You can ask about a specific GitLab pipeline job. For example:
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -291,8 +283,7 @@ If the work item contains a large amount of text (more than 40,000 words), GitLa
 
 {{< collapsible title="Editor and model information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -347,8 +338,7 @@ In the GitLab UI, you can also explain code in:
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -389,8 +379,7 @@ You can also ask Chat to generate code. For example:
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -423,8 +412,7 @@ A follow-up to the question `How to start a C# project?` could be:
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, the Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -453,8 +441,7 @@ Programming languages that require compiling the source code may throw cryptic e
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -504,8 +491,7 @@ You cannot use [Quick Chat](_index.md#in-an-editor-window) to add files or ask q
 
 {{< collapsible title="Editor and model information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: Web IDE, VS Code, JetBrains IDEs
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -553,8 +539,7 @@ For more information, see:
 
 {{< collapsible title="Editor and model information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: Web IDE, VS Code, JetBrains IDEs
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -594,8 +579,7 @@ You can include additional instructions to be considered. For example:
 
 {{< collapsible title="Editor and model information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: Web IDE, VS Code, JetBrains IDEs
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -639,8 +623,7 @@ For more information, see [Use GitLab Duo Chat in VS Code](_index.md#use-gitlab-
 
 {{< collapsible title="Editor information" >}}
 
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /collapsible >}}
 
@@ -720,7 +703,7 @@ Prerequisites:
 
 To troubleshoot a failed CI/CD job from a merge request:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Go to your merge request.
 1. Select the **Pipelines** tab.
 1. From the Failed jobs widget, either:
@@ -731,7 +714,7 @@ To troubleshoot a failed CI/CD job from a merge request:
 
 To troubleshoot a failed CI/CD job from the job log:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Build** > **Jobs**.
 1. Select the failed CI/CD job.
 1. Below the job log, either:
@@ -810,15 +793,9 @@ Use the commands to quickly accomplish specific tasks.
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise
+- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors - GitLab Duo Chat (Agentic): GitLab UI, VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): GitLab UI, Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
-
-{{< /collapsible >}}
 
 {{< history >}}
 
@@ -867,15 +844,9 @@ These commands are dynamic and are available only in the GitLab UI when using Gi
 {{< details >}}
 
 - Add-on: GitLab Duo Core, Pro, or Enterprise
+- Editors: Web IDE, VS Code, JetBrains IDEs
 
 {{< /details >}}
-
-{{< collapsible title="Editor information" >}}
-
-- Editors - GitLab Duo Chat (Agentic): VS Code, JetBrains IDEs, and Visual Studio
-- Editors - GitLab Duo Chat (Classic): Web IDE, VS Code, JetBrains IDEs, Visual Studio, and Eclipse
-
-{{< /collapsible >}}
 
 {{< history >}}
 

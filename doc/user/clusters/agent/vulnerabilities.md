@@ -109,7 +109,7 @@ Operational container scanning operates independently of GitLab pipelines. It is
 Here is an example of a policy which enables operational container scanning within the cluster the Kubernetes agent is attached to:
 
 ```yaml
-- name: Enforce container scanning in cluster connected through my-gitlab-agent for default and kube-system namespaces
+- name: Enforce Container Scanning in cluster connected through my-gitlab-agent for default and kube-system namespaces
   enabled: true
   rules:
   - type: schedule
@@ -326,7 +326,7 @@ container_scanning:
 
 To view vulnerability information in GitLab:
 
-1. On the top bar, select **Search or go to** and find the project that contains the agent configuration file.
+1. On the left sidebar, select **Search or go to** and find the project that contains the agent configuration file. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Operate** > **Kubernetes clusters**.
 1. Select the **Agent** tab.
 1. Select an agent to view the cluster vulnerabilities.

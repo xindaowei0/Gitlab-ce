@@ -20,6 +20,7 @@ import { s__, sprintf, __ } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
+import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ZenMode from '~/zen_mode';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
@@ -68,7 +69,6 @@ import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
-import TitleSuggestions from './title_suggestions.vue';
 import WorkItemProjectsListbox from './work_item_links/work_item_projects_listbox.vue';
 import WorkItemNamespaceListbox from './shared/work_item_namespace_listbox.vue';
 import WorkItemTitle from './work_item_title.vue';
@@ -126,9 +126,6 @@ export default {
       default: '',
     },
     workItemPlanningViewEnabled: {
-      default: false,
-    },
-    hasEpicsFeature: {
       default: false,
     },
   },
@@ -215,6 +212,11 @@ export default {
       required: false,
       default: '',
     },
+    isEpicsList: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     fromGlobalMenu: {
       type: Boolean,
       required: false,
@@ -296,8 +298,8 @@ export default {
           .querySelector('.params-description')
           ?.textContent.trim();
 
-        for (const workItemType of this.workItemTypes) {
-          setNewWorkItemCache({
+        for await (const workItemType of this.workItemTypes) {
+          await setNewWorkItemCache({
             fullPath: this.inputNamespacePath,
             context: this.creationContext,
             widgetDefinitions: workItemType?.widgetDefinitions,
@@ -415,9 +417,13 @@ export default {
         return false;
       }
 
-      // Hide Parent widget on work item creation according to license permissions
-
-      if (!this.validateAllowedParentTypes(this.selectedWorkItemTypeName).length) return false;
+      // Hide Parent widget on Epic or Issue creation according to license permissions
+      if (
+        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_ISSUE ||
+        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC
+      ) {
+        if (!this.validateAllowedParentTypes(this.selectedWorkItemTypeName).length) return false;
+      }
 
       return Boolean(this.workItemHierarchy);
     },
@@ -628,7 +634,7 @@ export default {
     },
     shouldShowNamespaceSelector() {
       if (this.workItemPlanningViewEnabled) {
-        return this.fromGlobalMenu || (this.isGroup && this.hasEpicsFeature);
+        return this.fromGlobalMenu || (this.isGroup && !this.isEpicsList);
       }
       return false;
     },
@@ -695,7 +701,7 @@ export default {
         this.workItemTypes
           ?.find((type) => type.name === selectedWorkItemType)
           ?.widgetDefinitions.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY)
-          ?.allowedParentTypes?.nodes || []
+          .allowedParentTypes?.nodes || []
       );
     },
     isWidgetSupported(widgetType) {

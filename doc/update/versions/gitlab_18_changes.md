@@ -33,9 +33,7 @@ required upgrade stops occur at versions:
 
 ## Issues to be aware of when upgrading from 17.11
 
-- [PostgreSQL 14 is not supported starting from GitLab 18](../deprecations.md#postgresql-14-and-15-no-longer-supported).
-  Upgrade PostgreSQL to at least version 16.5 before upgrading to GitLab 18.0 or later. For more information, see
-  [installation requirements](../../install/requirements.md#postgresql).
+- [PostgreSQL 14 is not supported starting from GitLab 18](../deprecations.md#postgresql-14-and-15-no-longer-supported). Upgrade PostgreSQL to at least version 16.8 before upgrading to GitLab 18.0 or later.
 
   {{< alert type="warning" >}}
 
@@ -64,21 +62,6 @@ required upgrade stops occur at versions:
   $ sudo gitlab-rails console
   Rails.cache.delete_matched("pipeline:*:create_persistent_ref_service")
   ```
-
-## 18.7.0
-
-### Geo installations 18.7.0
-
-- Added a new `action_cable_allowed_origins` setting to configure allowed origins for ActionCable websocket requests.
-  Specify the allowed URLs when configuring the primary site to ensure proper cross-site WebSocket connectivity:
-
-  - [Geo documentation for the Linux package](../../administration/geo/replication/configuration.md#add-primary-and-secondary-urls-as-allowed-actioncable-origins)
-  - [Geo documentation for the Helm chart](https://docs.gitlab.com/charts/advanced/geo/#configure-primary-database)
-
-### Duo Agent Platform
-
-- Some [runner restrictions](../../user/duo_agent_platform/flows/execution.md#configure-runners)
-  have been introduced relating to which runners can be used with Duo Agent Platform.
 
 ## Geo installations 18.5.2
 
@@ -141,8 +124,8 @@ For more information, see [HTTP request limits](../../administration/instance_li
 ### GitLab Duo
 
 - A new worker `LdapAddOnSeatSyncWorker` was introduced, which could unintentionally remove all users from
-  GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0 and 18.3.2. See
-  [issue 565064](https://gitlab.com/gitlab-org/gitlab/-/issues/565064) for details.
+GitLab Duo seats nightly when LDAP is enabled. This was fixed in GitLab 18.4.0 and 18.3.2. See
+[issue 565064](https://gitlab.com/gitlab-org/gitlab/-/issues/565064) for details.
 
 ### Geo installations 18.3.0
 

@@ -16,9 +16,7 @@ import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_
 import paginatedTreeQuery from 'shared_queries/repository/paginated_tree.query.graphql';
 import { Mousetrap } from '~/lib/mousetrap';
 import { waitForElement } from '~/lib/utils/dom_utils';
-import refQuery from '~/repository/queries/ref.query.graphql';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
-import { visitUrl } from '~/lib/utils/url_utility';
 import { mockResponse } from '../mock_data';
 
 Vue.use(VueApollo);
@@ -27,10 +25,6 @@ Vue.use(PiniaVuePlugin);
 jest.mock('~/repository/utils/ref_type', () => ({ getRefType: jest.fn(() => 'MOCK_REF_TYPE') }));
 jest.mock('~/lib/utils/url_utility', () => ({
   joinPaths: jest.fn((...args) => args.join('/').replace(/\/+/g, '/')),
-  buildURLwithRefType: jest.fn(({ path, refType }) =>
-    refType ? `${path}?ref_type=${refType.toLowerCase()}` : path,
-  ),
-  visitUrl: jest.fn(),
 }));
 jest.mock('~/behaviors/shortcuts/shortcuts_toggle');
 jest.mock('~/lib/utils/dom_utils');
@@ -49,27 +43,18 @@ describe('Tree List', () => {
     });
   };
 
-  const createComponent = async (apiResponse = mockResponse, options = {}) => {
-    const currentRef = 'main';
+  const createComponent = async (apiResponse = mockResponse) => {
     getQueryHandlerSuccess = jest.fn().mockResolvedValue(apiResponse);
 
     apolloProvider = createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]);
-    apolloProvider.defaultClient.cache.writeQuery({
-      query: refQuery,
-      data: { ref: currentRef, escapedRef: currentRef },
-    });
+
     wrapper = shallowMountExtended(TreeList, {
       apolloProvider,
       pinia,
-      propsData: {
-        projectPath: 'group/project',
-        currentRef: 'main',
-        refType: 'heads',
-        ...options.propsData,
-      },
+      propsData: { projectPath: 'group/project', currentRef: 'main', refType: 'branch' },
       mocks: {
         $router: { push: jest.fn() },
-        $route: { params: {}, $apollo: { query: jest.fn() }, ...options.mocks?.$route },
+        $route: { params: {}, $apollo: { query: jest.fn() } },
       },
     });
 
@@ -121,10 +106,10 @@ describe('Tree List', () => {
         level: 0,
         name: 'dir_2',
         path: '/dir_1/dir_2',
-        routerPath: '/-/tree/main/dir_1/dir_2?ref_type=heads',
+        routerPath: '/-/tree/main/dir_1/dir_2',
         type: 'tree',
       },
-      fileUrl: '/-/tree/main/dir_1/dir_2?ref_type=heads',
+      fileUrl: '/-/tree/main/dir_1/dir_2',
       level: 0,
     });
 
@@ -137,9 +122,9 @@ describe('Tree List', () => {
         mode: '100644',
         name: 'file.txt',
         path: '/dir_1/file.txt',
-        routerPath: '/-/blob/main/dir_1/file.txt?ref_type=heads',
+        routerPath: '/-/blob/main/dir_1/file.txt',
       },
-      fileUrl: '/-/blob/main/dir_1/file.txt?ref_type=heads',
+      fileUrl: '/-/blob/main/dir_1/file.txt',
       level: 0,
     });
   });
@@ -494,47 +479,9 @@ describe('Tree List', () => {
       await waitForPromises();
       expect(getQueryHandlerSuccess).toHaveBeenCalledTimes(2); // root + dir_0
     });
-
-    it('expands path ancestors when route changes', async () => {
-      const treeNode = mockResponse.data.project.repository.paginatedTree.nodes[0];
-      const response = cloneDeep(mockResponse);
-      response.data.project.repository.paginatedTree.nodes[0].trees.nodes = [
-        { ...treeNode.trees.nodes[0], name: 'test_dir', path: 'test_dir', flatPath: 'test_dir' },
-      ];
-
-      getQueryHandlerSuccess = jest.fn().mockResolvedValueOnce(response);
-
-      const route = Vue.observable({ params: {} });
-      wrapper = shallowMountExtended(TreeList, {
-        apolloProvider: createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]),
-        pinia,
-        propsData: { projectPath: 'group/project', currentRef: 'main' },
-        mocks: { $router: { push: jest.fn() }, $route: route },
-      });
-      await waitForPromises();
-
-      route.params = { path: 'test_dir/file.txt' };
-      await nextTick();
-      await waitForPromises();
-
-      expect(getQueryHandlerSuccess).toHaveBeenCalledWith(
-        expect.objectContaining({ path: 'test_dir' }),
-      );
-    });
   });
 
   describe('keyboard navigation', () => {
-    const mockDir = (items = []) => {
-      const response = cloneDeep(mockResponse);
-      response.data.project.repository.paginatedTree.nodes[0].trees.nodes = items.filter(
-        (i) => !i.sha,
-      );
-      response.data.project.repository.paginatedTree.nodes[0].blobs.nodes = items.filter(
-        (i) => i.sha,
-      );
-      return response;
-    };
-
     it.each([
       ['ArrowDown', 1],
       ['ArrowUp', 0],
@@ -597,9 +544,7 @@ describe('Tree List', () => {
       findTree().trigger('keydown', { key });
       await nextTick();
 
-      expect(wrapper.vm.$router.push).toHaveBeenCalledWith(
-        '/-/blob/main/dir_1/file.txt?ref_type=heads',
-      );
+      expect(wrapper.vm.$router.push).toHaveBeenCalledWith('/-/blob/main/dir_1/file.txt');
     });
 
     it('does not move focus beyond list boundaries', async () => {
@@ -618,170 +563,6 @@ describe('Tree List', () => {
       await nextTick();
 
       expect(items.at(1).attributes('tabindex')).toBe('0');
-    });
-
-    it.each([
-      ['Home', 'dir_2'],
-      ['End', 'file.txt'],
-    ])('moves focus to %s item with %s key', async (key, expectedName) => {
-      await createComponent();
-
-      findTree().trigger('keydown', { key });
-      await nextTick();
-
-      const items = findTreeItems();
-      const focusedItem = items.wrappers.find((item) => item.attributes('tabindex') === '0');
-      const fileRow = focusedItem.findComponent(FileRow);
-      expect(fileRow.props('file').name).toBe(expectedName);
-    });
-
-    it('expands sibling directories at same level with * key', async () => {
-      const response = cloneDeep(mockResponse);
-      const treeNode = response.data.project.repository.paginatedTree.nodes[0];
-      const baseTree = treeNode.trees.nodes[0];
-      treeNode.trees.nodes = [
-        {
-          ...baseTree,
-          id: 'gid://gitlab/Tree/1',
-          name: 'dir_1',
-          path: 'dir_1',
-          flatPath: 'dir_1',
-          webPath: '/dir_1',
-        },
-        {
-          ...baseTree,
-          id: 'gid://gitlab/Tree/2',
-          name: 'dir_2',
-          path: 'dir_2',
-          flatPath: 'dir_2',
-          webPath: '/dir_2',
-        },
-      ];
-      treeNode.blobs.nodes = [];
-      await createComponent(response);
-
-      const emptyResponse = cloneDeep(mockResponse);
-      emptyResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes = [];
-      emptyResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [];
-      getQueryHandlerSuccess.mockResolvedValue(emptyResponse);
-
-      findTree().trigger('keydown', { key: '*' });
-      await waitForPromises();
-
-      const fileRows = findFileRows();
-      expect(fileRows.at(0).props('file').opened).toBe(true);
-      expect(fileRows.at(1).props('file').opened).toBe(true);
-      expect(findTreeItems().at(0).attributes('tabindex')).toBe('0');
-    });
-
-    describe('ArrowRight', () => {
-      it('opens closed node', async () => {
-        await createComponent();
-        getQueryHandlerSuccess.mockResolvedValueOnce(mockDir());
-        findTree().trigger('keydown', { key: 'ArrowRight' });
-        await waitForPromises();
-
-        expect(findFileRows().at(0).props('file').opened).toBe(true);
-      });
-
-      it('moves to first child on open node', async () => {
-        await createComponent();
-        getQueryHandlerSuccess.mockResolvedValueOnce(
-          mockDir([
-            { id: 'gid://child', name: 'child_dir', path: 'dir_1/dir_2/child_dir', webPath: '...' },
-          ]),
-        );
-        findTree().trigger('keydown', { key: 'ArrowRight' });
-        await waitForPromises();
-        triggerIntersectionForAll();
-        await nextTick();
-
-        findTree().trigger('keydown', { key: 'ArrowRight' });
-        await nextTick();
-
-        expect(findTreeItems().at(1).attributes('tabindex')).toBe('0');
-      });
-
-      it('does nothing on end node', async () => {
-        await createComponent();
-        findTree().trigger('keydown', { key: 'ArrowDown' });
-        findTree().trigger('keydown', { key: 'ArrowRight' });
-        await nextTick();
-
-        expect(findTreeItems().at(1).attributes('tabindex')).toBe('0');
-      });
-    });
-
-    describe('ArrowLeft', () => {
-      it('closes open node', async () => {
-        await createComponent();
-        getQueryHandlerSuccess.mockResolvedValueOnce(mockDir());
-        findTree().trigger('keydown', { key: 'ArrowRight' });
-        await waitForPromises();
-
-        findTree().trigger('keydown', { key: 'ArrowLeft' });
-        await nextTick();
-
-        expect(findFileRows().at(0).props('file').opened).toBe(false);
-      });
-
-      it('moves to parent from child node', async () => {
-        await createComponent();
-        getQueryHandlerSuccess.mockResolvedValueOnce(
-          mockDir([
-            { id: 'gid://child', name: 'child_dir', path: 'dir_1/dir_2/child_dir', webPath: '...' },
-          ]),
-        );
-        findTree().trigger('keydown', { key: 'ArrowRight' });
-        await waitForPromises();
-        triggerIntersectionForAll();
-        await nextTick();
-
-        findTree().trigger('keydown', { key: 'ArrowRight' });
-        await nextTick();
-
-        expect(findTreeItems().at(1).attributes('tabindex')).toBe('0'); // Verify we're on child
-
-        findTree().trigger('keydown', { key: 'ArrowLeft' });
-        await nextTick();
-
-        expect(findTreeItems().at(0).attributes('tabindex')).toBe('0'); // Should be back on parent
-      });
-
-      it('does nothing on root node', async () => {
-        await createComponent();
-        findTree().trigger('keydown', { key: 'ArrowLeft' });
-        await nextTick();
-
-        expect(findTreeItems().at(0).attributes('tabindex')).toBe('0');
-      });
-    });
-
-    describe('letter navigation', () => {
-      it.each([
-        ['f', 'file.txt', 'moves to next match'],
-        ['F', 'file.txt', 'is case-insensitive'],
-      ])('pressing "%s" %s', async (key, expectedName) => {
-        await createComponent();
-
-        findTree().trigger('keydown', { key });
-        await nextTick();
-
-        const focusedItem = findTreeItems().wrappers.find((w) => w.attributes('tabindex') === '0');
-        expect(focusedItem.findComponent(FileRow).props('file').name).toBe(expectedName);
-      });
-
-      it('wraps around to find match from beginning', async () => {
-        await createComponent();
-
-        findTree().trigger('keydown', { key: 'ArrowDown' });
-        await nextTick();
-        findTree().trigger('keydown', { key: 'd' });
-        await nextTick();
-
-        const focusedItem = findTreeItems().wrappers.find((w) => w.attributes('tabindex') === '0');
-        expect(focusedItem.findComponent(FileRow).props('file').name).toBe('dir_2');
-      });
     });
   });
 
@@ -841,126 +622,6 @@ describe('Tree List', () => {
 
       expect(findFileRows()).toHaveLength(2);
       expect(findFileRowPlaceholders()).toHaveLength(0);
-    });
-  });
-
-  describe('special character encoding', () => {
-    it('correctly encodes special characters in file paths', async () => {
-      const specialCharResponse = cloneDeep(mockResponse);
-      specialCharResponse.data.project.repository.paginatedTree.nodes[0].blobs.nodes.push({
-        __typename: 'Blob',
-        id: 'gid://special',
-        sha: 'xyz789',
-        name: 'file with spaces & special#chars.txt',
-        path: 'dir_1/file with spaces & special#chars.txt',
-        mode: '100644',
-        webPath: '/dir_1/file with spaces & special#chars.txt',
-        flatPath: 'dir_1/file with spaces & special#chars.txt',
-        type: 'text',
-        lfsOid: null,
-      });
-
-      await createComponent(specialCharResponse);
-
-      const fileRows = findFileRows();
-      expect(fileRows.at(2).props('file')).toMatchObject({
-        name: 'file with spaces & special#chars.txt',
-        path: '/dir_1/file with spaces & special#chars.txt',
-        routerPath:
-          '/-/blob/main/dir_1/file%20with%20spaces%20%26%20special%23chars.txt?ref_type=heads',
-      });
-    });
-
-    it('correctly encodes special characters in directory paths', async () => {
-      const specialCharResponse = cloneDeep(mockResponse);
-      specialCharResponse.data.project.repository.paginatedTree.nodes[0].trees.nodes.push({
-        __typename: 'TreeEntry',
-        id: 'gid://special-dir',
-        sha: 'def456',
-        name: 'dir with spaces & special#chars',
-        path: 'dir_1/dir with spaces & special#chars',
-        flatPath: 'dir_1/dir with spaces & special#chars',
-        type: 'tree',
-        webPath: '/root/jerasmus-test-project/-/tree/master/dir_1/dir with spaces & special#chars',
-      });
-
-      await createComponent(specialCharResponse);
-
-      expect(findFileRows().at(1).props('file')).toMatchObject({
-        name: 'dir with spaces & special#chars',
-        path: '/dir_1/dir with spaces & special#chars',
-        routerPath: '/-/tree/main/dir_1/dir%20with%20spaces%20%26%20special%23chars?ref_type=heads',
-      });
-    });
-  });
-
-  describe('ref_type preservation in URLs', () => {
-    it('includes ref_type in router paths when refType prop is provided', async () => {
-      await createComponent();
-
-      const fileRows = findFileRows();
-
-      expect(fileRows.at(0).props('file').routerPath).toBe(
-        '/-/tree/main/dir_1/dir_2?ref_type=heads',
-      );
-      expect(fileRows.at(1).props('file').routerPath).toBe(
-        '/-/blob/main/dir_1/file.txt?ref_type=heads',
-      );
-    });
-
-    it('excludes ref_type when refType prop is empty', async () => {
-      await createComponent(mockResponse, { propsData: { refType: '' } });
-
-      const fileRows = findFileRows();
-
-      expect(fileRows.at(0).props('file').routerPath).toBe('/-/tree/main/dir_1/dir_2');
-      expect(fileRows.at(1).props('file').routerPath).toBe('/-/blob/main/dir_1/file.txt');
-    });
-  });
-
-  describe('submodule handling', () => {
-    const webUrl = 'https://example.com/submodule-project';
-    beforeEach(async () => {
-      const response = cloneDeep(mockResponse);
-      response.data.project.repository.paginatedTree.nodes[0].submodules.nodes.push({
-        __typename: 'Submodule',
-        id: 'gid://Submodule123',
-        sha: '1234567890abcdef',
-        name: 'submodule-project',
-        flatPath: 'submodule-project',
-        type: 'commit',
-        path: 'submodule-project',
-        treeUrl: webUrl,
-        webUrl,
-      });
-
-      await createComponent(response);
-    });
-
-    it('renders submodules with correct properties', () => {
-      expect(findFileRows().at(1).props('file')).toMatchObject({ webUrl, submodule: true });
-    });
-
-    it('navigates to submodule when clicked', () => {
-      findFileRows().at(1).vm.$emit('clickSubmodule', webUrl);
-
-      expect(visitUrl).toHaveBeenCalledWith(webUrl);
-    });
-
-    it.each(['Enter', ' '])('navigates to submodule with %s key', async (key) => {
-      findTree().trigger('keydown', { key: 'ArrowDown' });
-      await nextTick();
-      findTree().trigger('keydown', { key });
-
-      expect(visitUrl).toHaveBeenCalledWith(webUrl);
-    });
-
-    it('sorts content in correct order: directories, submodules, then files', () => {
-      const fileRows = findFileRows();
-
-      expect(fileRows.at(0).props('file').path).toBe('/dir_1/dir_2');
-      expect(fileRows.at(1).props('file').path).toBe('/submodule-project');
-      expect(fileRows.at(2).props('file').path).toBe('/dir_1/file.txt');
     });
   });
 });

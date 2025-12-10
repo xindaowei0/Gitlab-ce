@@ -31,13 +31,9 @@
   - 1
 - - ai_active_context_code_ad_hoc_indexing
   - 1
-- - ai_active_context_code_create_enabled_namespace_event
-  - 1
 - - ai_active_context_code_mark_repository_as_pending_deletion_event
   - 1
 - - ai_active_context_code_mark_repository_as_ready_event
-  - 1
-- - ai_active_context_code_process_invalid_enabled_namespace_event
   - 1
 - - ai_active_context_code_process_pending_enabled_namespace_event
   - 1
@@ -46,8 +42,6 @@
 - - ai_active_context_code_repository_index
   - 1
 - - ai_active_context_code_saas_initial_indexing_event
-  - 1
-- - ai_catalog_flows_cascade_sync_foundational_flows
   - 1
 - - ai_duo_workflows_code_review_timeout
   - 1
@@ -139,8 +133,6 @@
   - 2
 - - auto_merge
   - 3
-- - background_operations
-  - 1
 - - batched_background_migrations
   - 1
 - - batched_git_ref_updates_project_cleanup
@@ -242,6 +234,8 @@
 - - ci_low_urgency_cancel_redundant_pipelines
   - 1
 - - ci_parse_secure_file_metadata
+  - 1
+- - ci_retry_stuck_waiting_job
   - 1
 - - ci_runners_export_usage_csv
   - 1
@@ -464,8 +458,6 @@
 - - geo
   - 1
 - - geo_bulk_primary_verification
-  - 1
-- - geo_bulk_registry_resync
   - 1
 - - github_gists_importer
   - 1
@@ -1059,11 +1051,7 @@
   - 1
 - - security_scan_execution_policies_rule_schedule
   - 1
-- - security_scan_profiles_process_project_transfer_events
-  - 1
 - - security_scan_result_policies_add_approvers_to_rules
-  - 1
-- - security_scan_result_policies_audit_warn_mode_merge_request_approval_settings
   - 1
 - - security_scan_result_policies_cleanup_merge_request_violations
   - 1
@@ -1118,8 +1106,6 @@
 - - security_sync_project_policy
   - 1
 - - security_sync_scan_policies
-  - 1
-- - security_unassign_policy_configurations_for_expired_namespace
   - 1
 - - security_unassign_redundant_policy_configurations
   - 1
@@ -1183,8 +1169,6 @@
   - 1
 - - vulnerabilities_archival_export_purge
   - 1
-- - vulnerabilities_auto_dismiss
-  - 1
 - - vulnerabilities_mark_dropped_as_resolved
   - 1
 - - vulnerabilities_namespace_historical_statistics_process_transfer_events
@@ -1218,8 +1202,6 @@
 - - vulnerabilities_statistics_adjustment
   - 1
 - - vulnerabilities_trigger_false_positive_detection_workflow
-  - 1
-- - vulnerabilities_trigger_resolution_workflow
   - 1
 - - vulnerabilities_update_archived_attribute_of_vulnerability_reads
   - 1

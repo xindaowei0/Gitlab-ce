@@ -1,6 +1,4 @@
 <script>
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
-
 /**
  * A utility component that attaches event listeners to DOM elements matching a CSS selector.
  *
@@ -20,7 +18,7 @@ import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
  *   @click="handleClick"
  * />
  */
-export default normalizeRender({
+export default {
   props: {
     /**
      * CSS selector string to target DOM elements.
@@ -97,5 +95,5 @@ export default normalizeRender({
   render() {
     return this.$scopedSlots.default?.();
   },
-});
+};
 </script>

@@ -13,7 +13,7 @@ export const initRecoveryCodes = () => {
     return false;
   }
 
-  const { codes, redirectPath } = el.dataset;
+  const { codes = '[]', profileAccountPath = '' } = el.dataset;
 
   return new Vue({
     el,
@@ -21,7 +21,7 @@ export const initRecoveryCodes = () => {
       return createElement(RecoveryCodes, {
         props: {
           codes: JSON.parse(codes),
-          redirectPath,
+          profileAccountPath,
         },
       });
     },

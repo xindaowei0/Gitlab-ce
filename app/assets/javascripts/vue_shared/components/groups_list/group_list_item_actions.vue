@@ -7,7 +7,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
-import GroupDeleteModal from '~/groups/components/delete_modal.vue';
+import GroupListItemDeleteModal from '~/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
 import {
   ACTION_COPY_ID,
@@ -40,7 +40,7 @@ export default {
     ListActions,
     GroupListItemLeaveModal,
     GroupListItemPreventDeleteModal,
-    GroupDeleteModal,
+    GroupListItemDeleteModal,
   },
   mixins: [InternalEvents.mixin()],
   props: {
@@ -207,7 +207,7 @@ export default {
     onDeleteModalChange(isVisible) {
       this.isDeleteModalVisible = isVisible;
     },
-    async onDeleteModalPrimary() {
+    async onDeleteModalConfirm() {
       this.isDeleteModalLoading = true;
 
       try {
@@ -251,17 +251,15 @@ export default {
         :modal-id="deleteModalId"
         @change="onDeleteModalChange"
       />
-      <group-delete-modal
+      <group-list-item-delete-modal
         v-else
-        v-model="isDeleteModalVisible"
-        :confirm-phrase="group.fullPath"
-        :full-name="group.fullName"
+        :visible="isDeleteModalVisible"
+        :modal-id="deleteModalId"
+        :phrase="group.fullName"
         :confirm-loading="isDeleteModalLoading"
-        :subgroups-count="group.descendantGroupsCount"
-        :projects-count="group.projectsCount"
-        :marked-for-deletion="group.markedForDeletion"
-        :permanent-deletion-date="group.permanentDeletionDate"
-        @primary="onDeleteModalPrimary"
+        :group="group"
+        @confirm.prevent="onDeleteModalConfirm"
+        @change="onDeleteModalChange"
       />
     </template>
 

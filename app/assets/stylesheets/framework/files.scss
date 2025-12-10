@@ -476,7 +476,7 @@ span.idiff {
   position: absolute;
   z-index: 1;
   pointer-events: none;
-  top: 0;
+  top: -4px;
   left: 14px;
   width: calc(var(--level) * var(--file-row-level-padding));
   bottom: 0;

@@ -49,11 +49,6 @@ class Project < ApplicationRecord
   include SafelyChangeColumnDefault
   include Todoable
   include Namespaces::AdjournedDeletable
-  include Cells::Claimable
-
-  cells_claims_attribute :id, type: CLAIMS_BUCKET_TYPE::PROJECT_IDS
-
-  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::PROJECT, subject_key: :id
 
   columns_changing_default :organization_id
 
@@ -205,7 +200,7 @@ class Project < ApplicationRecord
   belongs_to :namespace
   # Sync deletion via DB Trigger to ensure we do not have
   # a project without a project_namespace (or vice-versa)
-  belongs_to :project_namespace, autosave: true, class_name: 'Namespaces::ProjectNamespace', foreign_key: 'project_namespace_id', inverse_of: :project, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- needed to unclaim
+  belongs_to :project_namespace, autosave: true, class_name: 'Namespaces::ProjectNamespace', foreign_key: 'project_namespace_id', inverse_of: :project
   alias_method :parent, :namespace
   alias_attribute :parent_id, :namespace_id
 
@@ -544,11 +539,7 @@ class Project < ApplicationRecord
 
   with_options to: :project_namespace, allow_nil: true do
     delegate :deletion_schedule
-    delegate :allowed_work_item_types
-    delegate :allowed_work_item_type?
-    delegate :supports_work_items?
   end
-
   delegate :merge_requests_access_level, :forking_access_level, :issues_access_level, :wiki_access_level, :snippets_access_level, :builds_access_level, :repository_access_level, :package_registry_access_level, :pages_access_level, :metrics_dashboard_access_level, :analytics_access_level, :operations_access_level, :security_and_compliance_access_level, :container_registry_access_level, :environments_access_level, :feature_flags_access_level, :monitor_access_level, :releases_access_level, :infrastructure_access_level, :model_experiments_access_level, :model_registry_access_level, to: :project_feature, allow_nil: true
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :jira_dvcs_server_last_sync_at, to: :feature_usage
@@ -1656,10 +1647,6 @@ class Project < ApplicationRecord
 
   def latest_pipeline(ref = default_branch, sha = nil, source = nil)
     latest_pipelines(ref: ref, sha: sha, source: source).take
-  end
-
-  def latest_pipeline_for_ci_and_security_orchestration(ref = default_branch)
-    all_pipelines.ci_and_security_orchestration_sources.newest_first(ref: ref).take
   end
 
   def merge_base_commit(first_commit_id, second_commit_id)
@@ -3558,12 +3545,6 @@ class Project < ApplicationRecord
 
   def allow_iframes_in_markdown_feature_flag_enabled?
     group&.allow_iframes_in_markdown_feature_flag_enabled? || Feature.enabled?(:allow_iframes_in_markdown, self, type: :wip)
-  end
-
-  def work_items_saved_views_enabled?(user = nil)
-    return true if group&.work_items_saved_views_enabled?(user) || Feature.enabled?(:work_items_saved_views, type: :wip)
-
-    user.present? && Feature.enabled?(:work_items_saved_views_user, user)
   end
 
   def work_items_consolidated_list_enabled?(user = nil)

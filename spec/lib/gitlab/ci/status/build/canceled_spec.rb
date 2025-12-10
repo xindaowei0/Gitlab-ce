@@ -4,12 +4,13 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Status::Build::Canceled, feature_category: :continuous_integration do
   let(:user) { build_stubbed(:user) }
-  let(:core_status) { instance_double(Gitlab::Ci::Status::Core) }
 
-  subject(:status) { described_class.new(core_status) }
+  subject do
+    described_class.new(double('subject'))
+  end
 
   describe '#illustration' do
-    it { expect(status.illustration).to include(:image, :size, :title) }
+    it { expect(subject.illustration).to include(:image, :size, :title) }
   end
 
   describe '.matches?' do
@@ -19,7 +20,7 @@ RSpec.describe Gitlab::Ci::Status::Build::Canceled, feature_category: :continuou
       let(:build) { build_stubbed(:ci_build, :canceled) }
 
       it 'is a correct match' do
-        is_expected.to be true
+        expect(subject).to be true
       end
     end
 
@@ -27,7 +28,7 @@ RSpec.describe Gitlab::Ci::Status::Build::Canceled, feature_category: :continuou
       let(:build) { build_stubbed(:ci_build) }
 
       it 'does not match' do
-        is_expected.to be false
+        expect(subject).to be false
       end
     end
   end

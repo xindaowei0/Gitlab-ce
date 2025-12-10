@@ -1842,7 +1842,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     let(:user) { create(:user) }
 
     before do
-      allow(Members::AccessGrantedMailer).to receive_message_chain(:with, :email, :deliver_later)
+      allow(Notify).to receive(:member_access_granted_email).and_call_original
     end
 
     it 'adds the user' do
@@ -1856,9 +1856,11 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     it 'notifies the user of membership' do
-      expect(Members::AccessGrantedMailer).to receive_message_chain(:with, :email, :deliver_later)
+      member = group.add_member(user, GroupMember::MAINTAINER)
 
-      group.add_member(user, GroupMember::MAINTAINER)
+      expect(Notify)
+        .to have_received(:member_access_granted_email)
+        .with(member.real_source_type, member.id)
     end
 
     context 'when importing' do
@@ -1869,15 +1871,19 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
 
       it 'does not notify the user of membership' do
-        expect(Members::AccessGrantedMailer).not_to receive(:with)
+        member = group.add_member(user, GroupMember::MAINTAINER)
 
-        group.add_member(user, GroupMember::MAINTAINER)
+        expect(Notify)
+          .not_to have_received(:member_access_granted_email)
+          .with(member.real_source_type, member.id)
       end
 
       it 'notifies the user when invited by a user regardless of importing status' do
-        expect(Members::AccessGrantedMailer).to receive_message_chain(:with, :email, :deliver_later)
+        member = group.add_member(user, GroupMember::MAINTAINER, current_user: owner)
 
-        group.add_member(user, GroupMember::MAINTAINER, current_user: owner)
+        expect(Notify)
+          .to have_received(:member_access_granted_email)
+          .with(member.real_source_type, member.id)
       end
     end
   end
@@ -4287,52 +4293,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#work_items_saved_views_enabled?' do
-    let_it_be(:user) { create(:user) }
-
-    context 'when work_items_saved_views is enabled for the group' do
-      before do
-        stub_feature_flags(work_items_saved_views: group)
-      end
-
-      it 'returns true regardless of user' do
-        expect(group.work_items_saved_views_enabled?).to eq(true)
-        expect(group.work_items_saved_views_enabled?(user)).to eq(true)
-      end
-    end
-
-    context 'when work_items_saved_views is disabled for the group' do
-      before do
-        stub_feature_flags(work_items_saved_views: false)
-      end
-
-      context 'when work_items_saved_views_user is enabled for the user' do
-        before do
-          stub_feature_flags(work_items_saved_views_user: user)
-        end
-
-        it 'returns true when user is provided' do
-          expect(group.work_items_saved_views_enabled?(user)).to eq(true)
-        end
-
-        it 'returns false when no user is provided' do
-          expect(group.work_items_saved_views_enabled?).to eq(false)
-        end
-      end
-
-      context 'when work_items_saved_views_user feature flag is disabled' do
-        before do
-          stub_feature_flags(work_items_saved_views_user: false)
-        end
-
-        it 'returns false' do
-          expect(group.work_items_saved_views_enabled?(user)).to eq(false)
-          expect(group.work_items_saved_views_enabled?).to eq(false)
-        end
-      end
-    end
-  end
-
   describe '#has_active_hooks?' do
     let(:group) { build(:group) }
 
@@ -4619,13 +4579,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       let_it_be(:group_with_inactive_ancestor) { create(:group, parent: inactive_group) }
 
       specify { expect(group_with_inactive_ancestor.active?).to be(false) }
-    end
-  end
-
-  describe '#roles_user_can_assign' do
-    it_behaves_like 'roles_user_can_assign' do
-      let(:resource) { group }
-      let(:membership) { create(:group_member, user: user, group: resource) }
     end
   end
 end

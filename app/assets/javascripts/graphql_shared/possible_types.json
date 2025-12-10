@@ -265,12 +265,6 @@
     "TerraformStateVersionRegistry",
     "UploadRegistry"
   ],
-  "RegistryInterface": [
-    "ContainerRegistry",
-    "ContainerRegistryDetails",
-    "MavenRegistry",
-    "MavenRegistryDetails"
-  ],
   "ResolvableInterface": [
     "Discussion",
     "Note"

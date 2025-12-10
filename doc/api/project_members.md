@@ -67,8 +67,7 @@ Example response:
     },
     "expires_at": "2012-10-22",
     "access_level": 30,
-    "group_saml_identity": null,
-    "is_using_seat": true
+    "group_saml_identity": null
   },
   {
     "id": 2,
@@ -337,8 +336,6 @@ Example response:
 ## Add a member to a project
 
 Adds a member to a project.
-
-To give a group access to a project, see [share a project with group](projects.md#share-a-project-with-a-group).
 
 ```plaintext
 POST /projects/:id/members

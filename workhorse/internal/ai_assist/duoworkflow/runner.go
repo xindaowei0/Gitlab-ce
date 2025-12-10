@@ -7,7 +7,6 @@ import (
 	"io"
 	"net/http"
 	"slices"
-	"strings"
 	"sync"
 	"time"
 
@@ -19,30 +18,14 @@ import (
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/log"
 
 	"github.com/gorilla/websocket"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
-const wsWriteDeadline = 60 * time.Second
 const wsCloseTimeout = 5 * time.Second
 const wsStopWorkflowTimeout = 10 * time.Second
 
-// ClientCapabilities is how gitlab-lsp -> workhorse -> Duo Workflow Service communicates
-// capabilities that can be used by Duo Workflow Service without breaking
-// backwards compatibility. We intersect the capabilities of all parties and
-// then new behavior can only depend on that behavior if it makes it all the
-// way through. Whenever you add to this list you must also update the constant in
-// ee/app/assets/javascripts/ai/duo_agentic_chat/utils/workflow_socket_utils.js
-// and gitlab-lsp .
-var ClientCapabilities = []string{
-	"shell_command",
-	"incremental_streaming",
-}
-
 var errFailedToAcquireLockError = errors.New("handleWebSocketMessages: failed to acquire lock")
-var errUsageQuotaExceededError = errors.New("handleWebSocketMessages: usage quota exceeded")
 
 var normalClosureErrCodes = []int{websocket.CloseGoingAway, websocket.CloseNormalClosure}
 
@@ -60,7 +43,6 @@ type websocketConn interface {
 	WriteMessage(int, []byte) error
 	WriteControl(int, []byte, time.Time) error
 	SetReadDeadline(time.Time) error
-	SetWriteDeadline(time.Time) error
 	Close() error
 }
 
@@ -105,13 +87,6 @@ func newRunner(conn websocketConn, rails *api.API, r *http.Request, cfg *api.Duo
 		log.WithRequest(r).WithError(err).Info("failed to initialize MCP server(s)")
 	}
 
-	lockFlow := cfg.LockConcurrentFlow
-
-	if lockFlow && rdb == nil {
-		log.WithRequest(r).Info("Workflow locking will be skipped as redis is not configured")
-		lockFlow = false
-	}
-
 	return &runner{
 		rails:       rails,
 		token:       cfg.Headers["x-gitlab-oauth-token"],
@@ -122,7 +97,7 @@ func newRunner(conn websocketConn, rails *api.API, r *http.Request, cfg *api.Duo
 		client:      client,
 		mcpManager:  mcpManager,
 		lockManager: newWorkflowLockManager(rdb),
-		lockFlow:    lockFlow,
+		lockFlow:    cfg.LockConcurrentFlow,
 	}, nil
 }
 
@@ -138,7 +113,9 @@ func (r *runner) Execute(ctx context.Context) error {
 	// we release it here instead.
 	defer func() {
 		if r.lockFlow {
-			log.WithRequest(r.originalReq).Info("Releasing lock for workflow")
+			log.WithContextFields(ctx, log.Fields{
+				"workflowID": r.workflowID,
+			}).Info("Releasing lock for workflow")
 			r.lockManager.releaseLock(ctx, r.mutex, r.workflowID)
 		}
 	}()
@@ -175,11 +152,7 @@ func (r *runner) handleAgentMessages(ctx context.Context, errCh chan<- error) {
 			if err == io.EOF {
 				errCh <- nil // Expected error when a workflow ends
 			} else {
-				// Check if this is a RESOURCE_EXHAUSTED error indicating quota exceeded
-				if r.isUsageQuotaExceededError(err) {
-					err = errUsageQuotaExceededError
-				}
-				errCh <- fmt.Errorf("handleAgentMessages: failed to read a gRPC message: %w", err)
+				errCh <- fmt.Errorf("handleAgentMessages: failed to read a gRPC message: %v", err)
 			}
 			return
 		}
@@ -240,10 +213,6 @@ func (r *runner) handleWebSocketMessage(message []byte) error {
 
 		startReq.McpTools = append(startReq.McpTools, r.mcpManager.Tools()...)
 		startReq.PreapprovedTools = append(startReq.PreapprovedTools, r.mcpManager.PreApprovedTools()...)
-		startReq.ClientCapabilities = intersectClientCapabilities(startReq.ClientCapabilities)
-		log.WithRequest(r.originalReq).WithFields(log.Fields{
-			"client_capabilities": startReq.ClientCapabilities,
-		}).Info("Sending startRequest")
 	}
 
 	log.WithContextFields(r.originalReq.Context(), log.Fields{
@@ -264,20 +233,6 @@ func (r *runner) handleWebSocketMessage(message []byte) error {
 	return nil
 }
 
-// Returns the intersection of what gitlab-lsp passed in and what workhorse
-// supports.
-func intersectClientCapabilities(fromClient []string) []string {
-	var result = []string{}
-
-	for _, cap := range ClientCapabilities {
-		if slices.Contains(fromClient, cap) {
-			result = append(result, cap)
-		}
-	}
-
-	return result
-}
-
 func (r *runner) acquireWorkflowLock(startReq *pb.StartWorkflowRequest) error {
 	r.workflowID = startReq.WorkflowID
 
@@ -288,6 +243,7 @@ func (r *runner) acquireWorkflowLock(startReq *pb.StartWorkflowRequest) error {
 
 	mutex, err := r.lockManager.acquireLock(r.originalReq.Context(), r.workflowID)
 	if err != nil {
+		log.WithRequest(r.originalReq).WithError(err).Error("Failed to acquire workflow lock")
 		return errFailedToAcquireLockError
 	}
 
@@ -367,11 +323,6 @@ func (r *runner) sendActionToWs(action *pb.Action) error {
 		return fmt.Errorf("sendActionToWs: failed to unmarshal action: %v", err)
 	}
 
-	deadline := time.Now().Add(wsWriteDeadline)
-	if deadlineErr := r.conn.SetWriteDeadline(deadline); deadlineErr != nil {
-		return fmt.Errorf("sendActionToWs: failed to set write deadline: %v", deadlineErr)
-	}
-
 	if err = r.conn.WriteMessage(websocket.BinaryMessage, r.marshalBuf); err != nil {
 		if err != websocket.ErrCloseSent {
 			return fmt.Errorf("sendActionToWs: failed to send WS message: %v", err)
@@ -385,23 +336,6 @@ func (r *runner) threadSafeSend(event *pb.ClientEvent) error {
 	r.sendMu.Lock()
 	defer r.sendMu.Unlock()
 	return r.wf.Send(event)
-}
-
-// isUsageQuotaExceededError checks if the error is a gRPC RESOURCE_EXHAUSTED error
-// indicating that the consumer has exceeded their usage quota.
-func (r *runner) isUsageQuotaExceededError(err error) bool {
-	// Extract gRPC status from the error
-	st, ok := status.FromError(err)
-	if !ok {
-		return false
-	}
-
-	// Check if the error code is RESOURCE_EXHAUSTED and contains the quota exceeded message
-	if st.Code() == codes.ResourceExhausted {
-		return strings.Contains(st.Message(), "USAGE_QUOTA_EXCEEDED")
-	}
-
-	return false
 }
 
 func (r *runner) stopWorkflow(reason string, closeErr error) error {
