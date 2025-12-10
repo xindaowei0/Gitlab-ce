@@ -6,22 +6,10 @@
       "type": "date-time"
     },
     "last_changed_by_user_id": {
-      "type": [
-        "number",
-        "null"
-      ]
+      "type": "number"
     },
     "last_error": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "correlation_id": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     }
   },
   "additionalProperties": false

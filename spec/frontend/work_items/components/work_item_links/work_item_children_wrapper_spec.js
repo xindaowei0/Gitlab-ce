@@ -148,19 +148,24 @@ describe('WorkItemChildrenWrapper', () => {
   });
 
   it.each`
-    description     | workItemType
-    ${'prefetches'} | ${'Issue'}
-    ${'prefetches'} | ${'Epic'}
+    description            | workItemType   | prefetch
+    ${'prefetches'}        | ${'Issue'}     | ${true}
+    ${'does not prefetch'} | ${'Objective'} | ${false}
   `(
     '$description work-item-link-child on mouseover when workItemType is "$workItemType"',
-    async ({ workItemType }) => {
+    async ({ workItemType, prefetch }) => {
       createComponent({ workItemType });
       findFirstWorkItemLinkChildItem().vm.$emit('mouseover', childrenWorkItems[0]);
       await nextTick();
       await waitForPromises();
 
       jest.advanceTimersByTime(DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
-      expect(getWorkItemQueryHandler).toHaveBeenCalled();
+
+      if (prefetch) {
+        expect(getWorkItemQueryHandler).toHaveBeenCalled();
+      } else {
+        expect(getWorkItemQueryHandler).not.toHaveBeenCalled();
+      }
     },
   );
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Namespaces::Traversal::TrieNode, feature_category: :global_search do
   describe '.new' do

@@ -341,10 +341,7 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:read_all_resources) }.enable :read_confidential_issues
 
-  rule { guest }.policy do
-    enable :member_access
-    enable :guest_access
-  end
+  rule { guest }.enable :guest_access
   rule { planner }.enable :planner_access
   rule { reporter }.enable :reporter_access
   rule { developer }.enable :developer_access
@@ -352,8 +349,6 @@ class ProjectPolicy < BasePolicy
   rule { owner | admin | organization_owner }.enable :owner_access
 
   rule { project_pipeline_override_role_owner & ~can?(:owner_access) }.prevent :change_restrict_user_defined_variables
-
-  rule { ~can?(:guest_access) }.prevent :member_access
 
   rule { can?(:owner_access) }.policy do
     enable :guest_access
@@ -401,6 +396,7 @@ class ProjectPolicy < BasePolicy
     enable :read_snippet
     enable :read_project_member
     enable :read_note
+    enable :create_project
     enable :create_issue
     enable :create_note
     enable :upload_file
@@ -410,7 +406,6 @@ class ProjectPolicy < BasePolicy
     enable :read_analytics
     enable :read_insights
     enable :read_upload
-    enable :export_work_items
   end
 
   rule { internal_pages & ~anonymous & ~external_user }.policy do
@@ -442,12 +437,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_wiki
     enable :read_internal_note
     enable :read_merge_request
-    enable :read_code
-    enable :download_code
-  end
-
-  rule { private_project & planner }.policy do
-    prevent :create_merge_request_in
+    enable :export_work_items
   end
 
   rule { can?(:reporter_access) & can?(:create_issue) }.enable :create_incident
@@ -506,6 +496,7 @@ class ProjectPolicy < BasePolicy
     enable :read_external_emails
     enable :read_internal_note
     enable :read_grafana
+    enable :export_work_items
     enable :create_design
     enable :update_design
     enable :move_design

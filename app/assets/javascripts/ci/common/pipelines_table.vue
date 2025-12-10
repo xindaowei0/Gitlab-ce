@@ -77,7 +77,6 @@ export default {
       },
     },
   },
-  emits: ['cancel-pipeline', 'refresh-pipelines-table', 'retry-pipeline'],
   computed: {
     tableFields() {
       return [
@@ -144,12 +143,11 @@ export default {
       return pipeline?.failed_builds_count || 0;
     },
     getDownstreamPipelines(pipeline) {
-      const downstream = pipeline.triggered || pipeline?.downstream?.nodes;
-
+      const downstream = pipeline.triggered;
       return keepLatestDownstreamPipelines(downstream);
     },
     getProjectPath(item) {
-      return cleanLeadingSeparator(item.project.full_path || item.project.fullPath);
+      return cleanLeadingSeparator(item.project.full_path);
     },
     getStages(item) {
       return item?.details?.stages || item?.stages?.nodes || [];
@@ -181,10 +179,7 @@ export default {
       return null;
     },
     currentBranch(item) {
-      const mergeRequestSourceBranch =
-        item.merge_request?.source_branch || item.mergeRequest?.sourceBranch;
-      const refName = item.ref?.name || item.ref;
-      return mergeRequestSourceBranch || refName || null;
+      return item.merge_request?.source_branch || item.ref?.name || null;
     },
     showDuoWorkflowAction(item) {
       return this.isFailed(item) && this.mergeRequestPath && this.currentBranch(item);
