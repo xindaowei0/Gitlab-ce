@@ -2584,9 +2584,6 @@ msgstr ""
 msgid "AICatalog|Basic information"
 msgstr ""
 
-msgid "AICatalog|Build a custom agent in GitLab or connect to an AI model provider you already use."
-msgstr ""
-
 msgid "AICatalog|Build agents and flows to automate tasks and solve complex problems."
 msgstr ""
 
@@ -2602,7 +2599,7 @@ msgstr ""
 msgid "AICatalog|Can't be shared, even within your organization."
 msgstr ""
 
-msgid "AICatalog|Choose what events in this project trigger the %{itemType}. You can change this later."
+msgid "AICatalog|Choose what events in this project trigger the flow. You can change this later."
 msgstr ""
 
 msgid "AICatalog|Choose who can view and interact with this agent."
@@ -2687,9 +2684,6 @@ msgid "AICatalog|Created and maintained by %{boldStart}GitLab%{boldEnd}"
 msgstr ""
 
 msgid "AICatalog|Creating proprietary business logic."
-msgstr ""
-
-msgid "AICatalog|Custom"
 msgstr ""
 
 msgid "AICatalog|Define the agent's personality, expertise, and behavior. This changes how the agent solves problems and responds to requests."
@@ -3007,6 +3001,9 @@ msgstr ""
 msgid "AICatalog|Select at least one trigger."
 msgstr ""
 
+msgid "AICatalog|Select the type of your flow."
+msgstr ""
+
 msgid "AICatalog|Select which tools this agent can use."
 msgstr ""
 
@@ -3070,16 +3067,13 @@ msgstr ""
 msgid "AICatalog|Tools"
 msgstr ""
 
-msgid "AICatalog|Trigger this %{itemType} when the service account user is assigned as a reviewer to a merge request."
+msgid "AICatalog|Trigger this flow when the service account user is assigned as a reviewer to a merge request."
 msgstr ""
 
-msgid "AICatalog|Trigger this %{itemType} when the service account user is assigned to issue or merge request."
+msgid "AICatalog|Trigger this flow when the service account user is assigned to issue or merge request."
 msgstr ""
 
-msgid "AICatalog|Trigger this %{itemType} when the service account user is mentioned in an issue or merge request."
-msgstr ""
-
-msgid "AICatalog|Type"
+msgid "AICatalog|Trigger this flow when the service account user is mentioned in an issue or merge request."
 msgstr ""
 
 msgid "AICatalog|Update available"
@@ -16019,12 +16013,6 @@ msgstr ""
 msgid "CodeReviewRequestsByRoleChart|Tracks users who initiated GitLab Duo Code Review. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "CodeSuggestionsAcceptanceByIdeChart|Failed to load code suggestions data by IDE."
-msgstr ""
-
-msgid "CodeSuggestionsAcceptanceByIdeChart|Failed to load metrics for: %{ideNames}"
-msgstr ""
-
 msgid "CodeSuggestionsAcceptanceByLanguageChart|Acceptance rate"
 msgstr ""
 
@@ -25361,10 +25349,19 @@ msgstr ""
 msgid "DuoAgentsPlatform|An error occurred while fetching users."
 msgstr ""
 
+msgid "DuoAgentsPlatform|Are you sure you want to cancel this session? This action cannot be undone."
+msgstr ""
+
 msgid "DuoAgentsPlatform|Are you sure you want to delete this trigger? This action cannot be undone."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Automate"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Cancel session"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Cancel session?"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Concise view"
@@ -25421,6 +25418,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Edit trigger"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Edit trigger."
+msgstr ""
+
 msgid "DuoAgentsPlatform|Enter a description for this trigger"
 msgstr ""
 
@@ -25431,6 +25431,9 @@ msgid "DuoAgentsPlatform|Event Type"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Event types"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Failed to cancel session. Please try again."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Failed to delete trigger."
@@ -25473,9 +25476,6 @@ msgid "DuoAgentsPlatform|List files"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Manage automated flows within your project."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Manage trigger settings."
 msgstr ""
 
 msgid "DuoAgentsPlatform|New agent sessions will appear here."
@@ -25538,6 +25538,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Service account user"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Session has been cancelled successfully."
+msgstr ""
+
 msgid "DuoAgentsPlatform|Sessions"
 msgstr ""
 
@@ -25581,6 +25584,9 @@ msgid "DuoAgentsPlatform|Unknown"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Write file"
+msgstr ""
+
+msgid "DuoAgentsPlatform|You do not have permission to cancel this session."
 msgstr ""
 
 msgid "DuoAgentsPlatform|⚠️ Create a unique service account for each project."
@@ -66359,9 +66365,6 @@ msgstr ""
 msgid "Suggestions"
 msgstr ""
 
-msgid "Suggestions accepted"
-msgstr ""
-
 msgid "Suggestions are not applicable as one or more suggestions were not found."
 msgstr ""
 
@@ -76388,9 +76391,6 @@ msgid "WorkItem|All activity"
 msgstr ""
 
 msgid "WorkItem|All current statuses must be mapped to a new value."
-msgstr ""
-
-msgid "WorkItem|All items"
 msgstr ""
 
 msgid "WorkItem|An error occurred updating the RSS link. Please refresh the page to try again."
