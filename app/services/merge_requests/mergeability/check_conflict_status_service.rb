@@ -7,13 +7,17 @@ module MergeRequests
       description 'Checks whether the merge request has a conflict'
 
       def execute
-        if merge_request.can_be_merged?
+        # rubocop:disable Lint/DuplicateBranch -- Need to check this first
+        if merge_request.source_branch_sha != merge_request.diff_head_sha
+          checking
+        elsif merge_request.can_be_merged?
           success
         elsif merge_request.cannot_be_merged?
           failure
         else
           checking
         end
+        # rubocop:enable Lint/DuplicateBranch
       end
 
       def skip?
