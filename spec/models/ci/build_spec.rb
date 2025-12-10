@@ -2414,6 +2414,47 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
+  describe '#tags_ids' do
+    let_it_be(:tag_names) { %w[tag1 tag2 tag3] }
+    let_it_be(:tags) { tag_names.map { |name| create(:ci_tag, name: name) } }
+
+    subject(:tags_ids) { build.tags_ids }
+
+    context 'when build has job_definition' do
+      let_it_be(:build) { create(:ci_build, tag_list: tag_names, pipeline: pipeline) }
+
+      it 'returns tag IDs from the tag_list' do
+        is_expected.to match_array(tags.map(&:id))
+      end
+
+      it 'returns tags in ascending ID order' do
+        is_expected.to be_sorted
+      end
+
+      context 'when tag_list has more tags than MAX_TAGS_IDS' do
+        before do
+          stub_const("#{described_class}::MAX_TAGS_IDS", tag_names.count - 1)
+        end
+
+        it 'raises TooManyTagsError' do
+          expect { tags_ids }.to raise_error(described_class::TooManyTagsError)
+        end
+      end
+    end
+
+    context 'when build has no job_definition' do
+      let_it_be(:build) { create(:ci_build, :without_job_definition, tag_list: tag_names, pipeline: pipeline) }
+
+      specify { expect(build.taggings.count).to eq(tag_names.count) }
+
+      it 'falls back to super and returns tag IDs from tags relation' do
+        expected_ids = build.tags.order('id ASC').pluck(:id)
+
+        is_expected.to eq(expected_ids)
+      end
+    end
+  end
+
   describe 'build auto retry feature' do
     context 'with deployment job' do
       let(:build) do
