@@ -69,8 +69,8 @@ RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning 
 
   describe 'fields with :ai_workflows scope' do
     expected_scoped_fields = %w[
-      author closedAt confidential createdAt description id iid imported namespace project
-      state title updatedAt userDiscussionsCount widgets workItemType archived
+      author closedAt createdAt description id iid namespace project
+      state title updatedAt userDiscussionsCount widgets workItemType
     ]
 
     expected_scoped_fields.each do |field_name|

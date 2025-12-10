@@ -17,7 +17,7 @@ module Types
     field :id, Types::GlobalIDType[::Label],
       null: false,
       description: 'Global ID of the label.',
-      scopes: [:api, :read_api, :ai_workflows]
+      scopes: [:api, :read_api]
 
     field :archived, GraphQL::Types::Boolean, null: false, description: 'Indicates the label is archived.'
 

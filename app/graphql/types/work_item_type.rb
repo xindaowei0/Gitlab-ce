@@ -26,7 +26,7 @@ module Types
       scopes: [:api, :read_api, :ai_workflows],
       description: 'Timestamp of when the work item was closed.'
     field :confidential, GraphQL::Types::Boolean, null: false,
-      scopes: [:api, :read_api, :ai_workflows],
+      scopes: [:api, :read_api],
       description: 'Indicates the work item is confidential.'
     field :created_at, Types::TimeType, null: false,
       scopes: [:api, :read_api, :ai_workflows],
@@ -41,7 +41,7 @@ module Types
       scopes: [:api, :read_api, :ai_workflows],
       description: 'Internal ID of the work item.'
     field :imported, GraphQL::Types::Boolean, null: false,
-      scopes: [:api, :read_api, :ai_workflows],
+      scopes: [:api, :read_api],
       method: :imported?,
       description: 'Indicates whether the work item was imported.'
     field :lock_version,
@@ -105,7 +105,7 @@ module Types
       description: 'Type assigned to the work item.'
 
     field :archived, GraphQL::Types::Boolean, null: false,
-      scopes: [:api, :read_api, :ai_workflows],
+      scopes: [:api, :read_api],
       description: 'Whether the work item belongs to an archived project or group.',
       experiment: { milestone: '16.5' }
 
