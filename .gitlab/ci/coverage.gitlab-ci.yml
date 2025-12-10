@@ -26,7 +26,7 @@ test-coverage:export-rspec-and-e2e:
     - job: rspec:coverage
     - job: update-tests-metadata
   script:
-    - ruby scripts/coverage/download_e2e_coverage_from_child_pipeline.rb
+    - ruby scripts/coverage/download_e2e_artifacts_from_child_pipeline.rb
     - ruby scripts/coverage/merge_backend_coverage.rb
     - echo "Merging E2E test mappings with Crystalball mappings..."
     - ruby scripts/coverage/merge_e2e_backend_test_mapping.rb
@@ -41,6 +41,7 @@ test-coverage:export-rspec-and-e2e:
         --test-reports 'rspec/rspec-*.json,e2e-test-reports/rspec-*.json' \
         --coverage-report 'coverage-backend/coverage.lcov' \
         --test-map 'crystalball/merged-mapping.json.gz' \
+        --responsibility-patterns '.gitlab/coverage/responsibility_patterns.yml' \
         --clickhouse-url "${CLICKHOUSE_URL}" \
         --clickhouse-database "${CLICKHOUSE_DATABASE}" \
         --clickhouse-username "${CLICKHOUSE_USERNAME}"
@@ -54,10 +55,7 @@ test-coverage:export-rspec-and-e2e:
       - e2e-test-reports/
     expire_in: 7d
 
-# Job is temporary disabled as it relies on `process-frontend-coverage` job that
-# was causing master pipeline failures.
-# Example https://gitlab.com/gitlab-org/gitlab/-/jobs/12319670339
-.test-coverage:export-jest-and-e2e:
+test-coverage:export-jest-and-e2e:
   extends:
     - .coverage-export-base
     - .with-ci-node-image
@@ -73,7 +71,7 @@ test-coverage:export-rspec-and-e2e:
     - source scripts/utils.sh
     - yarn_install_script
   script:
-    - ruby scripts/coverage/download_e2e_frontend_coverage_from_child_pipeline.rb
+    - ruby scripts/coverage/download_e2e_artifacts_from_child_pipeline.rb
     - |
       echo "Merging Jest + E2E coverage..."
       node scripts/frontend/merge_coverage_frontend.js
@@ -91,6 +89,7 @@ test-coverage:export-rspec-and-e2e:
         --test-reports 'jest-reports/**/*.json,e2e-test-reports/rspec-*.json' \
         --coverage-report 'coverage-frontend/lcov.info' \
         --test-map 'jest-test-mapping/merged-source-to-test.json' \
+        --responsibility-patterns '.gitlab/coverage/responsibility_patterns.yml' \
         --clickhouse-url "${CLICKHOUSE_URL}" \
         --clickhouse-database "${CLICKHOUSE_DATABASE}" \
         --clickhouse-username "${CLICKHOUSE_USERNAME}"
@@ -115,6 +114,7 @@ test-coverage:export-workhorse:
         --test-reports 'workhorse-test-reports/workhorse-tests.json'
         --coverage-report 'workhorse/coverage.lcov'
         --test-map 'workhorse-test-mapping/workhorse-source-to-test.json'
+        --responsibility-patterns '.gitlab/coverage/responsibility_patterns.yml'
         --clickhouse-url "${CLICKHOUSE_URL}"
         --clickhouse-database "${CLICKHOUSE_DATABASE}"
         --clickhouse-username "${CLICKHOUSE_USERNAME}"
