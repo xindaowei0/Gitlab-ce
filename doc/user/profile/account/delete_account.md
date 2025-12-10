@@ -68,7 +68,7 @@ another user takes the username, you cannot reclaim it.
 
 To delete your own account:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Select **Delete account**.
@@ -91,7 +91,7 @@ Prerequisites:
 
 To delete a user:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Select a user.
 1. Under the **Account** tab, select:
@@ -212,7 +212,7 @@ To delete the root account, in the Rails console:
      # This needs to be a current admin user
      current_user = User.find(username: 'Username')
 
-     # This is the root user to block
+     # This is the root user we want to block
      user = User.find(username: 'Username')
 
      ::Users::BlockService.new(current_user).execute(user)
@@ -224,7 +224,7 @@ To delete the root account, in the Rails console:
      # This needs to be a current admin user
      current_user = User.find(username: 'Username')
 
-     # This is the root user to deactivate
+     # This is the root user we want to deactivate
      user = User.find(username: 'Username')
 
      ::Users::DeactivateService.new(current_user, skip_authorization: true).execute(user)

@@ -104,7 +104,7 @@ export default {
     downloadUrl() {
       return setUrlParams(
         { inline: false },
-        { url: relativePathToAbsolute(this.blobInfo.rawPath, getBaseURL()) },
+        relativePathToAbsolute(this.blobInfo.rawPath, getBaseURL()),
       );
     },
     showEnvironmentItem() {

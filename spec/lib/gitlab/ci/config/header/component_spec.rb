@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Config::Header::Component, feature_category: :pipeline_composition do
   let(:component) { described_class.new(config) }
 
   describe 'validations' do
     context 'when config is an array of valid strings' do
-      let(:config) { %w[name sha version reference] }
+      let(:config) { %w[name sha] }
 
       it 'passes validations' do
         expect(component).to be_valid
@@ -25,7 +25,7 @@ RSpec.describe Gitlab::Ci::Config::Header::Component, feature_category: :pipelin
     end
 
     context 'when config contains invalid values' do
-      let(:config) { %w[name invalid_key version] }
+      let(:config) { %w[name invalid_key] }
 
       it 'fails validations' do
         expect(component).not_to be_valid
@@ -52,7 +52,7 @@ RSpec.describe Gitlab::Ci::Config::Header::Component, feature_category: :pipelin
     end
 
     context 'when config contains non-string values' do
-      let(:config) { ['name', 123, 'version'] }
+      let(:config) { ['name', 123] }
 
       it 'fails validations' do
         expect(component).not_to be_valid
@@ -65,19 +65,19 @@ RSpec.describe Gitlab::Ci::Config::Header::Component, feature_category: :pipelin
     subject(:value) { component.value }
 
     context 'when config is valid' do
-      let(:config) { %w[name sha version reference] }
+      let(:config) { %w[name sha] }
 
-      it { is_expected.to match_array([:name, :sha, :version, :reference]) }
+      it { is_expected.to match_array([:name, :sha]) }
     end
 
     context 'when config has duplicate values' do
-      let(:config) { %w[name version name sha] }
+      let(:config) { %w[name name sha] }
 
-      it { is_expected.to match_array([:name, :version, :sha]) }
+      it { is_expected.to match_array([:name, :sha]) }
     end
 
     context 'when config has invalid values' do
-      let(:config) { %w[name version invalid] }
+      let(:config) { %w[name invalid] }
 
       it { is_expected.to be_empty }
     end

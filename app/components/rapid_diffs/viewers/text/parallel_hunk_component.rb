@@ -23,14 +23,15 @@ module RapidDiffs
               sides: [
                 {
                   line: pair[:left],
-                  position: :old
+                  position: :old,
+                  border: :right
                 },
                 {
                   line: pair[:right],
-                  position: :new
+                  position: :new,
+                  border: :both
                 }
-              ],
-              expanded: pair[:left]&.expanded? || pair[:right]&.expanded?
+              ]
             }
           end
         end

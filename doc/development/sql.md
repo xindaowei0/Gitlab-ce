@@ -243,10 +243,10 @@ which will make PostgreSQL pluck the values into an internal array.
 Some pluck-related mistakes that you should avoid:
 
 - Passing too many integers into a query. While not explicitly limited, PostgreSQL has a
-  practical arity limit of a couple thousand IDs. We don't want to run up against this limit.
+practical arity limit of a couple thousand IDs. We don't want to run up against this limit.
 - Generating gigantic query text that can cause problems for our logging infrastructure.
 - Accidentally scanning an entire table. For example, this executes an
-  extra unnecessary database query and load a lot of unnecessary data into memory:
+extra unnecessary database query and load a lot of unnecessary data into memory:
 
 ```ruby
 projects = Project.all.pluck(:id)
@@ -434,16 +434,6 @@ User.connection.execute(Gitlab::SQL::Union.new([scope1, scope2]).to_sql)
 ```
 
 ## Ordering by Creation Date (`created_at`)
-
-{{< alert type="warning" >}}
-
-With the [Cells architecture](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/),
-ordering by `id` no longer reliably reflects creation order. Each Cell has a [provisioned database sequence range](cells/_index.md#database-sequences).
-When data moves between Cells, records retain their original IDs from the source Cell.
-
-For accurate sorting by creation date, use `ORDER BY created_at, id` with appropriate indexing.
-
-{{< /alert >}}
 
 In short, you should prefer `ORDER BY id` over `ORDER BY created_at` unless you
 are sure it is going to cause problems for your feature.

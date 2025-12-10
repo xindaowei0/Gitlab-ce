@@ -265,7 +265,7 @@ Resources:
 
 ### Explain, test, and refactor a Kotlin application
 
-In this example, the adventure application from the [Kotlin code generation prompts](use_cases.md#kotlin-code-generation-prompts)
+In this example, the adventure application from the [Kotlin Code Generation prompts](use_cases.md#kotlin-code-generation-prompts)
 must be analyzed, and improved with refactoring and tests.
 
 The current source code looks like this:
@@ -347,7 +347,7 @@ fun main() {
    ```markdown
    /tests
 
-   To test the code, you can use JUnit for Kotlin. Here are some tests you can write:
+   To test the code, we can use JUnit for Kotlin. Here are some tests you can write:
 
      import org.junit.jupiter.api.Test
      import java.io.ByteArrayInputStream
@@ -476,7 +476,7 @@ PowerShell support is [experimental](../project/repository/code_suggestions/supp
    ```
 
 1. Wait for Code Suggestions to complete the prompt, and then add the following prompts to
-   experiment with different output formats:
+experiment with different output formats:
 
    ```powershell
    # Collect the files in a directory and print their size
@@ -492,49 +492,49 @@ PowerShell support is [experimental](../project/repository/code_suggestions/supp
    ```
 
 1. Repeat the steps with prompts for different export formats,
-   or use Code Suggestions auto-complete. For example:
+or use Code Suggestions auto-complete. For example:
 
-   ```powershell
-   # Collect the files in a directory and print their size
+```powershell
+# Collect the files in a directory and print their size
 
-   $directory = Read-Host -Prompt "Enter the directory path to get file sizes"
-   $files = Get-ChildItem -Path $directory -File
-   foreach ($file in $files) {
-       $fileSize = [Math]::Round(($file.Length / 1KB), 2)
-       Write-Host "$($file.Name) - $fileSize KB"
-   }
+$directory = Read-Host -Prompt "Enter the directory path to get file sizes"
+$files = Get-ChildItem -Path $directory -File
+foreach ($file in $files) {
+    $fileSize = [Math]::Round(($file.Length / 1KB), 2)
+    Write-Host "$($file.Name) - $fileSize KB"
+}
 
-   # Repeat the code above but store the results in a CSV file
-   $csvFile = "$directory\file-sizes.csv"
-   $fileData = foreach ($file in $files) {
-       [PSCustomObject]@{
-           FileName = $file.Name
-           FileSize = [Math]::Round(($file.Length / 1KB), 2)
-       }
-   }
-   $fileData | Export-Csv -Path $csvFile -NoTypeInformation
-   Write-Host "File sizes saved to $csvFile"
+# Repeat the code above but store the results in a CSV file
+$csvFile = "$directory\file-sizes.csv"
+$fileData = foreach ($file in $files) {
+    [PSCustomObject]@{
+        FileName = $file.Name
+        FileSize = [Math]::Round(($file.Length / 1KB), 2)
+    }
+}
+$fileData | Export-Csv -Path $csvFile -NoTypeInformation
+Write-Host "File sizes saved to $csvFile"
 
-   # Repeat the code above but store the results in a JSON file
-   $jsonFile = "$directory\file-sizes.json"
-   $fileData | ConvertTo-Json | Out-File -FilePath $jsonFile
-   Write-Host "File sizes saved to $jsonFile"
+# Repeat the code above but store the results in a JSON file
+$jsonFile = "$directory\file-sizes.json"
+$fileData | ConvertTo-Json | Out-File -FilePath $jsonFile
+Write-Host "File sizes saved to $jsonFile"
 
-   # Repeat the code above but store the results in a XML file
-   $xmlFile = "$directory\file-sizes.xml"
-   $fileData | ConvertTo-Xml -NoTypeInformation | Out-File -FilePath $xmlFile
-   Write-Host "File sizes saved to $xmlFile"
+# Repeat the code above but store the results in a XML file
+$xmlFile = "$directory\file-sizes.xml"
+$fileData | ConvertTo-Xml -NoTypeInformation | Out-File -FilePath $xmlFile
+Write-Host "File sizes saved to $xmlFile"
 
-   # Repeat the code above but store the results in a HTML file
-   $htmlFile = "$directory\file-sizes.html"
-   $fileData | ConvertTo-Html -Property FileName, FileSize | Out-File -FilePath $htmlFile
-   Write-Host "File sizes saved to $htmlFile"
+# Repeat the code above but store the results in a HTML file
+$htmlFile = "$directory\file-sizes.html"
+$fileData | ConvertTo-Html -Property FileName, FileSize | Out-File -FilePath $htmlFile
+Write-Host "File sizes saved to $htmlFile"
 
-   # Repeat the code above but store the results in a TXT file
-   $txtFile = "$directory\file-sizes.txt"
-   $fileData | Out-File -FilePath $txtFile
-   Write-Host "File sizes saved to $txtFile"
-   ```
+# Repeat the code above but store the results in a TXT file
+$txtFile = "$directory\file-sizes.txt"
+$fileData | Out-File -FilePath $txtFile
+Write-Host "File sizes saved to $txtFile"
+```
 
 ## Explain and resolve vulnerabilities
 
@@ -644,11 +644,12 @@ and fixed. If the `go` command is not found in the container's runtime context,
 it might be due to multiple reasons:
 
 - The job uses a minimal container image like `alpine`, and the Go language
-  runtime was not installed.
+runtime was not installed.
 - The job uses the wrong default container image specified in
-  the CI/CD configuration, or uses the `default` keyword.
+the CI/CD configuration, or uses the `default` keyword.
 - The job uses the shell executor instead of the container image. The host operating
-  system is broken, doesn't have the Go language runtime installed, or is not configured.
+system is broken, doesn't have the Go language runtime installed, or is not
+configured.
 
 The project [Challenge: Root Cause Analysis - Go GitLab Release Fetcher](https://gitlab.com/gitlab-da/use-cases/ai/ai-workflows/gitlab-duo-challenges/root-cause-analysis/challenge-root-cause-analysis-go-gitlab-release-fetcher)
 provides an exercise to analyze and fix CI/CD problems with a Go Tanuki app. In this exercise,

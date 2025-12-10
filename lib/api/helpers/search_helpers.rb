@@ -27,7 +27,7 @@ module API
       end
 
       def self.gitlab_search_mcp_params
-        search_param_keys + [:id]
+        search_param_keys
       end
     end
   end

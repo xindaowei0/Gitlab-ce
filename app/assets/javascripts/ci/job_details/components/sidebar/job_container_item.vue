@@ -5,7 +5,6 @@ import { sprintf } from '~/locale';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 
 export default {
-  name: 'JobContainerItem',
   components: {
     CiIcon,
     GlIcon,
@@ -72,7 +71,7 @@ export default {
 
       <span class="gl-w-full gl-truncate">{{ jobName }}</span>
 
-      <gl-icon v-if="job.retried" name="retry" class="gl-mx-2" />
+      <gl-icon v-if="job.retried" name="retry" class="gl-mr-4" />
     </gl-link>
   </div>
 </template>

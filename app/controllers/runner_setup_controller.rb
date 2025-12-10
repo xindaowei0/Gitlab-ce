@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class RunnerSetupController < ApplicationController
-  feature_category :runner_core
+  feature_category :runner
   urgency :low
 
   def platforms
