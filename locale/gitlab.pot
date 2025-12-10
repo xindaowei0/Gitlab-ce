@@ -10714,12 +10714,6 @@ msgstr ""
 msgid "BetaBadge|A %{link_start}beta%{link_end} feature is not yet production-ready, but is ready for testing and unlikely to change significantly before it's released."
 msgstr ""
 
-msgid "BetaBadge|A beta feature is not yet production-ready, but is ready for testing and unlikely to change significantly before it's released."
-msgstr ""
-
-msgid "BetaBadge|Are subject to the GitLab Testing Agreement."
-msgstr ""
-
 msgid "BetaBadge|Are supported on a commercially-reasonable effort basis."
 msgstr ""
 
@@ -22906,6 +22900,9 @@ msgid "Default projects limit"
 msgstr ""
 
 msgid "Default role"
+msgstr ""
+
+msgid "Default search scope"
 msgstr ""
 
 msgid "Default timeout"
@@ -63011,6 +63008,9 @@ msgstr ""
 msgid "Select a day"
 msgstr ""
 
+msgid "Select a default search scope. For the system default, a scope is selected automatically based on context and availability."
+msgstr ""
+
 msgid "Select a group"
 msgstr ""
 
@@ -66636,6 +66636,9 @@ msgid "SynthaxHighlightingTheme|Solarized Light"
 msgstr ""
 
 msgid "System default (%{default})"
+msgstr ""
+
+msgid "System default (automatic)"
 msgstr ""
 
 msgid "System exchange"
@@ -74828,6 +74831,9 @@ msgstr ""
 msgid "Vulnerability|Assert:"
 msgstr ""
 
+msgid "Vulnerability|Auto-dismissed by a security policy"
+msgstr ""
+
 msgid "Vulnerability|Bug Bounty"
 msgstr ""
 
@@ -75054,6 +75060,9 @@ msgid "Vulnerability|The scanner determined this vulnerability to be a false pos
 msgstr ""
 
 msgid "Vulnerability|The unmodified response is the original response that had no mutations done to the request"
+msgstr ""
+
+msgid "Vulnerability|This vulnerability was auto-dismissed by a security policy."
 msgstr ""
 
 msgid "Vulnerability|This vulnerability was bypassed by a user in a merge request. The user accepted the risk in a security policy configured to use warn mode."
