@@ -204,7 +204,7 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
       it 'do not create new backup codes if exists' do
         expect(user).to receive(:otp_backup_codes?).and_return(true)
         go
-        expect(response).to redirect_to(profile_two_factor_auth_url)
+        expect(response).to redirect_to(profile_two_factor_auth_path)
       end
 
       it 'calls to delete other sessions when backup codes already exist' do
@@ -315,18 +315,9 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
     def challenge
       @_challenge ||= begin
         options_for_create = WebAuthn::Credential.options_for_create(
-          user: {
-            id: user.webauthn_xid,
-            name: user.username,
-            display_name: user.name
-          },
-          exclude: user.get_all_webauthn_credential_ids,
-          authenticator_selection: {
-            user_verification: 'discouraged',
-            resident_key: 'preferred'
-          },
-          rp: { name: 'GitLab' },
-          extensions: { credProps: true }
+          user: { id: user.webauthn_xid, name: user.username },
+          authenticator_selection: { user_verification: 'discouraged' },
+          rp: { name: 'GitLab' }
         )
         options_for_create.challenge
       end
@@ -341,35 +332,6 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
       expect(user.failed_attempts).to be_eql(1)
     end
 
-    context 'when it sets ups its view form' do
-      it 'renders relevant view variables (2FA & Passkeys)', :freeze_time do
-        stored_second_factor_webauthn_registration = create(:webauthn_registration, user: user)
-        stored_passkey = create(:webauthn_registration, :passkey, user: user)
-
-        go
-
-        rendered_second_factor_webauthn_registration = assigns[:registrations].first
-        rendered_passkey = assigns[:passkeys].first
-
-        expect(assigns[:registrations].count).to eq(user.second_factor_webauthn_registrations.count)
-        expect(rendered_second_factor_webauthn_registration[:name]).to eq(
-          stored_second_factor_webauthn_registration.name
-        )
-        expect(rendered_second_factor_webauthn_registration[:created_at]).to eq(
-          stored_second_factor_webauthn_registration.created_at
-        )
-        expect(rendered_second_factor_webauthn_registration[:delete_path]).to eq(
-          destroy_webauthn_profile_two_factor_auth_path(stored_second_factor_webauthn_registration)
-        )
-
-        expect(assigns[:passkeys].count).to eq(user.passkeys.count)
-        expect(rendered_passkey[:name]).to eq(stored_passkey.name)
-        expect(rendered_passkey[:created_at]).to eq(stored_passkey.created_at)
-        expect(rendered_passkey[:last_used_at]).to eq(stored_passkey.last_used_at)
-        expect(rendered_passkey[:delete_path]).to eq(profile_passkey_path(stored_passkey))
-      end
-    end
-
     context "when valid password is given" do
       it "registers and render OTP backup codes" do
         post :create_webauthn, params: params_with_password
@@ -380,7 +342,7 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
       it 'registers and redirects back if user is already having backup codes' do
         expect(user).to receive(:otp_backup_codes?).and_return(true)
         post :create_webauthn, params: params_with_password
-        expect(response).to redirect_to(profile_two_factor_auth_url)
+        expect(response).to redirect_to(profile_two_factor_auth_path)
         expect(flash[:notice]).to match(/Your WebAuthn device was registered!/)
       end
 
@@ -390,25 +352,6 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
         end
 
         post :create_webauthn, params: params_with_password
-      end
-
-      context 'when registration fails' do
-        context "with a service error" do
-          let(:device_response) { 'invalid_response' }
-          let(:perform_request) { post :create_webauthn, params: params_with_password }
-
-          it "renders the 2FA profile page with a flash alert from the registration service" do
-            perform_request
-
-            expect(flash[:alert]).to be_present
-          end
-
-          it 'does not change the WebAuthn authenticator count' do
-            perform_request
-
-            expect { response }.not_to change { user.second_factor_webauthn_registrations.count }
-          end
-        end
       end
     end
 
@@ -440,10 +383,10 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
         expect(user.reload.two_factor_enabled?).to eq(false)
       end
 
-      it 'redirects to profile_two_factor_auth_url' do
+      it 'redirects to profile_account_path' do
         go
 
-        expect(response).to redirect_to(profile_two_factor_auth_url)
+        expect(response).to redirect_to(profile_account_path)
       end
 
       it 'displays a notice on success' do
@@ -459,10 +402,10 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
     context 'for a user that does not have 2FA enabled' do
       let_it_be_with_reload(:user) { create(:user) }
 
-      it 'redirects to profile_two_factor_auth_url' do
+      it 'redirects to profile_account_path' do
         go
 
-        expect(response).to redirect_to(profile_two_factor_auth_url)
+        expect(response).to redirect_to(profile_account_path)
       end
 
       it 'displays an alert on failure' do
@@ -501,10 +444,10 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
         expect(user.two_factor_webauthn_enabled?).to eq(true)
       end
 
-      it 'redirects to profile_two_factor_auth_url' do
+      it 'redirects to profile_two_factor_auth_path' do
         go
 
-        expect(response).to redirect_to(profile_two_factor_auth_url)
+        expect(response).to redirect_to(profile_two_factor_auth_path)
       end
 
       it 'displays a notice on success' do
@@ -552,10 +495,10 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
         expect(user.two_factor_webauthn_enabled?).to eq(true)
       end
 
-      it 'redirects to profile_two_factor_auth_url' do
+      it 'redirects to profile_two_factor_auth_path' do
         go
 
-        expect(response).to redirect_to(profile_two_factor_auth_url)
+        expect(response).to redirect_to(profile_two_factor_auth_path)
       end
 
       it 'displays a alert on failure' do
@@ -574,7 +517,7 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
       create(:user, :two_factor_via_webauthn)
     end
 
-    let(:webauthn_registration) { user.second_factor_webauthn_registrations.first }
+    let(:webauthn_registration) { user.webauthn_registrations.first }
     let(:webauthn_id) { webauthn_registration.id }
     let(:webauthn_name) { webauthn_registration.name }
     let(:current_password) { user.password }
@@ -587,17 +530,17 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
     end
 
     it 'destroys the webauthn device' do
-      count = user.second_factor_webauthn_registrations.count
+      count = user.webauthn_registrations.count
       go
 
       user.reload
-      expect(user.second_factor_webauthn_registrations.count).to eq(count - 1)
+      expect(user.webauthn_registrations.count).to eq(count - 1)
     end
 
     it 'redirects to the profile two factor authentication page' do
       go
 
-      expect(response).to redirect_to profile_two_factor_auth_url
+      expect(response).to redirect_to profile_two_factor_auth_path
     end
 
     it 'displays a notice on success' do
@@ -646,7 +589,7 @@ RSpec.describe Profiles::TwoFactorAuthsController, feature_category: :system_acc
 
         go
 
-        expect(response).to redirect_to(profile_two_factor_auth_url)
+        expect(response).to redirect_to(profile_two_factor_auth_path)
         expect(flash[:alert]).to eq('an error occurred')
       end
     end

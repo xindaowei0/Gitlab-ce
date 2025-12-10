@@ -63,10 +63,6 @@ set-pipeline-name:
     - .predictive-job
     - .setup:rules:set-pipeline-name
     - .fast-no-clone-job
-  needs:
-    # Wait for danger-review to complete so we can fetch labels it adds
-    - job: danger-review
-      optional: true
   variables:
     # We use > instead of | because we want the files to be space-separated.
     FILES_TO_DOWNLOAD: >
@@ -111,31 +107,6 @@ verify-approvals:
     - source scripts/utils.sh
     - install_gitlab_gem
     - tooling/bin/find_app_sec_approval
-
-validate-fe-islands-ci:
-  extends:
-    - .predictive-job
-    - .frontend:rules:fe-islands
-  stage: preflight
-  variables:
-    USE_BUNDLE_INSTALL: "false"
-  script:
-    - ruby scripts/validate_fe_islands_ci.rb
-
-type-check-fe-islands:
-  extends:
-    - .predictive-job
-    - .frontend:rules:fe-islands
-    - .fe-islands-parallel
-  stage: preflight
-  variables:
-    USE_BUNDLE_INSTALL: "false"
-  needs: ["cache:fe-islands-node-modules"]
-  cache:
-    - !reference [.fe-islands-yarn-cache, cache]
-  script:
-    - cd ee/frontend_islands/apps/${FE_APP_DIR}
-    - yarn run lint:types
 
 generate-frontend-fixtures-mapping:
   extends:

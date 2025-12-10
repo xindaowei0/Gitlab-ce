@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Create an Azure AKS cluster
 ---
@@ -33,7 +33,7 @@ Start by [importing the example project by URL](../../../project/import/repo_by_
 
 To import the project:
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Import project**.
 1. Select **Repository by URL**.
 1. For the **Git repository URL**, enter `https://gitlab.com/gitlab-org/ci-cd/deploy-stage/environments-group/examples/gitlab-terraform-aks.git`.
@@ -92,7 +92,7 @@ After configuring your project, manually trigger the provisioning of your cluste
 
 When the pipeline finishes successfully, you can view the new cluster:
 
-- In Azure: From the [Azure portal](https://portal.azure.com/#home), select **Kubernetes services** > **View**.
+- In Azure: From the [Azure portal](https://portal.azure.com/#home), select **Kubernetes services > View**.
 - In GitLab: On the left sidebar, select **Operate** > **Kubernetes clusters**.
 
 ## Use your cluster

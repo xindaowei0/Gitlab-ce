@@ -1,5 +1,5 @@
 <script>
-import { GlBreakpointInstance, breakpoints } from '@gitlab/ui/src/utils'; // eslint-disable-line no-restricted-syntax -- GlBreakpointInstance is used intentionally here. In this case we must obtain viewport breakpoints
+import { GlBreakpointInstance, breakpoints } from '@gitlab/ui/src/utils';
 import superSidebarDataQuery from '~/super_sidebar/graphql/queries/super_sidebar.query.graphql';
 import { s__, sprintf } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -255,12 +255,7 @@ export default {
       @pin-remove="destroyPin"
       @pin-reorder="movePin"
     />
-    <hr
-      v-if="supportsPins"
-      aria-hidden="true"
-      class="super-sidebar-main-separator gl-my-4"
-      data-testid="main-menu-separator"
-    />
+    <hr v-if="supportsPins" aria-hidden="true" class="gl-my-4" data-testid="main-menu-separator" />
     <ul
       aria-labelledby="super-sidebar-context-header"
       class="gl-mb-0 gl-list-none gl-p-0"

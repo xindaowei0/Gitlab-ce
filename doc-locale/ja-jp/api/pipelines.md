@@ -7,26 +7,31 @@ title: パイプラインAPI
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
-このAPIを使用して、[CI/CDパイプライン](../ci/pipelines/_index.md)を操作します。
+## パイプラインのページネーション
 
-## プロジェクトパイプラインのリストを取得する {#list-project-pipelines}
+APIの結果はページネーションされるため、デフォルトでは、`GET`リクエストは一度に20件の結果を返します。
+
+詳細については、[ページネーション](rest/_index.md#pagination)を参照してください。
+
+## プロジェクトパイプラインをリストする
 
 {{< history >}}
 
-- 応答の`name`は、GitLab 15.11で`pipeline_name_in_api`[フラグ](../administration/feature_flags/_index.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115310)されました。デフォルトでは無効になっています。
-- リクエストの`name`は、GitLab 15.11で`pipeline_name_search`[フラグ](../administration/feature_flags/_index.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115310)されました。デフォルトでは無効になっています。
-- 応答の`name`は、GitLab 16.3で[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/398131)になりました。機能フラグ`pipeline_name_in_api`は削除されました。
-- リクエストの`name`は、GitLab 16.9で[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/385864)になりました。機能フラグ`pipeline_name_search`は削除されました。
-- `source`が`parent_pipeline`に設定された子パイプラインを返す機能のサポートは、GitLab 17.0で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/39503)されました。
+- 応答の`iid`は、GitLab 14.6で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/342223)されました。
+- GitLab 15.11で、応答の`name`が`pipeline_name_in_api`という名前の[フラグ](../administration/feature_flags.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115310)されました。デフォルトでは無効になっています。
+- 15.11で、リクエストの`name`が`pipeline_name_search`という名前の[フラグ](../administration/feature_flags.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115310)されました。デフォルトでは無効になっています。
+- GitLab 16.3で応答の`name`が[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/398131)になりました。機能フラグ`pipeline_name_in_api`が削除されました。
+- GitLab 16.9で、リクエストの`name`が[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/385864)になりました。機能フラグ`pipeline_name_search`が削除されました。
+- `source`が`parent_pipeline`に設定された子パイプラインを返す操作のサポートは、GitLab 17.0で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/39503)されました。
 
 {{< /history >}}
 
-プロジェクト内のパイプラインのリストを取得します。
+プロジェクト内のパイプラインをリストします。
 
 デフォルトでは、[子パイプライン](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines)は結果に含まれません。子パイプラインを返すには、`source`を`parent_pipeline`に設定します。
 
@@ -34,33 +39,29 @@ title: パイプラインAPI
 GET /projects/:id/pipelines
 ```
 
-結果のページネーションを制御するには、`page`および`per_page`[ページネーション](rest/_index.md#offset-based-pagination)パラメータを使用します。
-
 | 属性        | 型           | 必須 | 説明 |
 |------------------|----------------|----------|-------------|
-| `id`             | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`             | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `name`           | 文字列         | いいえ       | 指定された名前のパイプラインを返します。 |
-| `order_by`       | 文字列         | いいえ       | パイプラインを、`id`、`status`、`ref`、`updated_at`、または`user_id`で並べ替えます（デフォルト: `id`）。 |
+| `order_by`       | 文字列         | いいえ       | パイプラインを`id`、`status`、`ref`、`updated_at`、`user_id`で並べ替えます（デフォルトは`id`です） |
 | `ref`            | 文字列         | いいえ       | パイプラインのref |
-| `scope`          | 文字列         | いいえ       | パイプラインのスコープ。`running`、`pending`、`finished`、`branches`、`tags`のいずれか。 |
+| `scope`          | 文字列         | いいえ       | パイプラインのスコープ。`running`、`pending`、`finished`、`branches`、`tags`のいずれかです。 |
 | `sha`            | 文字列         | いいえ       | パイプラインのSHA |
-| `sort`           | 文字列         | いいえ       | パイプラインを`asc`または`desc`の順にソートします（デフォルト: `desc`）。 |
+| `sort`           | 文字列         | いいえ       | `asc`または`desc`順にパイプラインを並べ替えます（デフォルトは`desc`です）。 |
 | `source`         | 文字列         | いいえ       | [パイプラインソース](../ci/jobs/job_rules.md#ci_pipeline_source-predefined-variable)。 |
-| `status`         | 文字列         | いいえ       | パイプラインのステータス。`created`、`waiting_for_resource`、`preparing`、`pending`、`running`、`success`、`failed`、`canceled`、`skipped`、`manual`、`scheduled`のいずれか。 |
-| `updated_after`  | 日時       | いいえ       | 指定された日付より後に更新されたパイプラインを返します。ISO 8601形式（`2019-03-15T08:00:00Z`）で指定します。 |
-| `updated_before` | 日時       | いいえ       | 指定された日付より前に更新されたパイプラインを返します。ISO 8601形式（`2019-03-15T08:00:00Z`）で指定します。 |
-| `created_after`  | 日時       | いいえ       | 指定された日付より後に作成されたパイプラインを返します。ISO 8601形式（`2019-03-15T08:00:00Z`）で指定します。 |
-| `created_before` | 日時       | いいえ       | 指定された日付より前に作成されたパイプラインを返します。ISO 8601形式（`2019-03-15T08:00:00Z`）で指定します。 |
+| `status`         | 文字列         | いいえ       | パイプラインのステータス。`created`、`waiting_for_resource`、`preparing`、`pending`、`running`、`success`、`failed`、`canceled`、`skipped`、`manual`、`scheduled`のいずれかです。 |
+| `updated_after`  | 日時       | いいえ       | 指定された日付より後に更新されたパイプラインを返します。ISO 8601形式で指定します（`2019-03-15T08:00:00Z`）。 |
+| `updated_before` | 日時       | いいえ       | 指定された日付より前に更新されたパイプラインを返します。ISO 8601形式で指定します（`2019-03-15T08:00:00Z`）。 |
+| `created_after`  | 日時       | いいえ       | 指定された日付より後に作成されたパイプラインを返します。ISO 8601形式で指定します（`2019-03-15T08:00:00Z`）。 |
+| `created_before` | 日時       | いいえ       | 指定された日付より前に作成されたパイプラインを返します。ISO 8601形式で指定します（`2019-03-15T08:00:00Z`）。 |
 | `username`       | 文字列         | いいえ       | パイプラインをトリガーしたユーザーのユーザー名 |
 | `yaml_errors`    | ブール値        | いいえ       | 無効な設定のパイプラインを返します。 |
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/pipelines"
 ```
 
-レスポンス例
+応答の例
 
 ```json
 [
@@ -93,37 +94,34 @@ curl \
 ]
 ```
 
-## 単一のパイプラインを取得する {#get-a-single-pipeline}
+## 1つのパイプラインを取得する
 
 {{< history >}}
 
-- 応答の`name`は、GitLab 15.11で`pipeline_name_in_api`[フラグ](../administration/feature_flags/_index.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115310)されました。デフォルトでは無効になっています。
-- 応答の`name`は、GitLab 16.3で[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/398131)になりました。機能フラグ`pipeline_name_in_api`は削除されました。
+- 応答の`iid`は、GitLab 14.6で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/342223)されました。
+- GitLab 15.11で、応答の`name`が`pipeline_name_in_api`という名前の[フラグ](../administration/feature_flags.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115310)されました。デフォルトでは無効になっています。
+- GitLab 16.3で応答の`name`が[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/398131)になりました。機能フラグ`pipeline_name_in_api`が削除されました。
 
 {{< /history >}}
 
 プロジェクトから1つのパイプラインを取得します。
 
-単一の[子パイプライン](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines)を取得することもできます。
+1つの[子パイプライン](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines)を取得することもできます。
 
 ```plaintext
 GET /projects/:id/pipelines/:pipeline_id
 ```
 
-結果のページネーションを制御するには、`page`および`per_page`[ページネーション](rest/_index.md#offset-based-pagination)パラメータを使用します。
-
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `pipeline_id` | 整数        | はい      | パイプラインのID |
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines/46"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/pipelines/46"
 ```
 
-レスポンス例
+応答の例
 
 ```json
 {
@@ -165,39 +163,34 @@ curl \
     "details_path": "/test-group/test-project/-/pipelines/287",
     "illustration": null,
     "favicon": "/assets/ci_favicons/favicon_status_success-8451333011eee8ce9f2ab25dc487fe24a8758c694827a582f17f42b0a90446a2.png"
-  },
-  "archived": false
+  }
 }
 ```
 
-## 最新のパイプラインを取得する {#get-the-latest-pipeline}
+### 最新のパイプラインを取得する
 
 {{< history >}}
 
-- 応答の`name`は、GitLab 15.11で`pipeline_name_in_api`[フラグ](../administration/feature_flags/_index.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115310)されました。デフォルトでは無効になっています。
-- 応答の`name`は、GitLab 16.3で[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/398131)になりました。機能フラグ`pipeline_name_in_api`は削除されました。
+- GitLab 15.11で、応答の`name`が`pipeline_name_in_api`という名前の[フラグ](../administration/feature_flags.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115310)されました。デフォルトでは無効になっています。
+- GitLab 16.3で応答の`name`が[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/398131)になりました。機能フラグ`pipeline_name_in_api`が削除されました。
 
 {{< /history >}}
 
-プロジェクト内の特定のrefにおける最新のコミット用の最新パイプラインを取得します。コミット用のパイプラインが存在しない場合、`403`ステータスコードが返されます。
+プロジェクト内の特定のrefでの最新コミットの最新パイプラインを取得します。コミットのパイプラインが存在しない場合、`403`ステータスコードが返されます。
 
 ```plaintext
 GET /projects/:id/pipelines/latest
 ```
 
-結果のページネーションを制御するには、`page`および`per_page`[ページネーション](rest/_index.md#offset-based-pagination)パラメータを使用します。
-
 | 属性 | 型   | 必須 | 説明 |
 |-----------|--------|----------|-------------|
-| `ref`     | 文字列 | いいえ       | 最新のパイプラインを確認するブランチまたはタグ。指定しない場合、デフォルトのブランチがデフォルトになります。 |
+| `ref`     | 文字列 | いいえ       | 最新のパイプラインを確認するブランチまたはタグ。指定しない場合、デフォルトはデフォルトブランチです。 |
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines/latest"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/pipelines/latest"
 ```
 
-レスポンス例
+応答の例
 
 ```json
 {
@@ -239,33 +232,28 @@ curl \
         "details_path": "/test-group/test-project/-/pipelines/287",
         "illustration": null,
         "favicon": "/assets/ci_favicons/favicon_status_success-8451333011eee8ce9f2ab25dc487fe24a8758c694827a582f17f42b0a90446a2.png"
-    },
-    "archived": false
+    }
 }
 ```
 
-## パイプライン用の変数を取得する {#get-variables-for-a-pipeline}
+### パイプラインの変数を取得する
 
-パイプラインの[パイプライン変数](../ci/variables/_index.md#use-pipeline-variables)を取得します。
+パイプラインの変数を取得します。パイプラインスケジュールからの変数は含まれません。詳細については、[イシュー250850](https://gitlab.com/gitlab-org/gitlab/-/issues/250850)を参照してください。
 
 ```plaintext
 GET /projects/:id/pipelines/:pipeline_id/variables
 ```
 
-結果のページネーションを制御するには、`page`および`per_page`[ページネーション](rest/_index.md#offset-based-pagination)パラメータを使用します。
-
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `pipeline_id` | 整数        | はい      | パイプラインのID |
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines/46/variables"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/pipelines/46/variables"
 ```
 
-レスポンス例
+応答の例
 
 ```json
 [
@@ -281,11 +269,11 @@ curl \
 ]
 ```
 
-## パイプライン用のテストレポートを取得する {#get-a-test-report-for-a-pipeline}
+### パイプラインのテストレポートを取得する
 
 {{< alert type="note" >}}
 
-このAPIルートは、[単体テストレポート](../ci/testing/unit_test_reports.md)機能の一部です。
+このAPIルートは、[ユニットテストレポート](../ci/testing/unit_test_reports.md)機能の一部です。
 
 {{< /alert >}}
 
@@ -293,22 +281,18 @@ curl \
 GET /projects/:id/pipelines/:pipeline_id/test_report
 ```
 
-結果のページネーションを制御するには、`page`および`per_page`[ページネーション](rest/_index.md#offset-based-pagination)パラメータを使用します。
-
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `pipeline_id` | 整数        | はい      | パイプラインのID |
 
-リクエストのサンプル:
+リクエストの例:
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines/46/test_report"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/pipelines/46/test_report"
 ```
 
-応答のサンプル:
+応答の例:
 
 ```json
 {
@@ -342,11 +326,11 @@ curl \
 }
 ```
 
-## パイプライン用のテストレポート概要を取得する {#get-a-test-report-summary-for-a-pipeline}
+### パイプラインのテストレポートの概要を取得する
 
 {{< alert type="note" >}}
 
-このAPIルートは、[単体テストレポート](../ci/testing/unit_test_reports.md)機能の一部です。
+このAPIルートは、[ユニットテストレポート](../ci/testing/unit_test_reports.md)機能の一部です。
 
 {{< /alert >}}
 
@@ -354,22 +338,18 @@ curl \
 GET /projects/:id/pipelines/:pipeline_id/test_report_summary
 ```
 
-結果のページネーションを制御するには、`page`および`per_page`[ページネーション](rest/_index.md#offset-based-pagination)パラメータを使用します。
-
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `pipeline_id` | 整数        | はい      | パイプラインのID |
 
-リクエストのサンプル:
+リクエストの例:
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines/46/test_report_summary"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/pipelines/46/test_report_summary"
 ```
 
-応答のサンプル:
+応答の例:
 
 ```json
 {
@@ -400,13 +380,12 @@ curl \
 }
 ```
 
-## パイプラインを新規作成 {#create-a-new-pipeline}
+## 新しいパイプラインを作成する
 
 {{< history >}}
 
 - 応答の`iid`は、GitLab 14.6で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/342223)されました。
-- `inputs`属性は、GitLab 17.10で`ci_inputs_for_pipelines`[フラグ](../administration/feature_flags/_index.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/519958)されました。デフォルトでは有効になっています。
-- `inputs`属性は、GitLab 18.1で[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/536548)になりました。機能フラグ`ci_inputs_for_pipelines`は削除されました。
+- GitLab 17.10で、`inputs`属性が`ci_inputs_for_pipelines`という名前の[フラグ](../administration/feature_flags.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/519958)されました。デフォルトでは無効になっています。
 
 {{< /history >}}
 
@@ -416,20 +395,18 @@ POST /projects/:id/pipeline
 
 | 属性   | 型           | 必須 | 説明 |
 |-------------|----------------|----------|-------------|
-| `id`        | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`        | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `ref`       | 文字列         | はい      | パイプラインを実行するブランチまたはタグ。マージリクエストパイプラインの場合は、[マージリクエストエンドポイント](merge_requests.md#create-merge-request-pipeline)を使用します。 |
-| `variables` | 配列          | いいえ       | 構造`[{ 'key': 'UPLOAD_TO_S3', 'variable_type': 'file', 'value': 'true' }, {'key': 'TEST', 'value': 'test variable'}]`と一致する、パイプライン使用可能な変数を含む[ハッシュの配列](rest/_index.md#array-of-hashes)。`variable_type`が除外されている場合、デフォルトは`env_var`になります。 |
-| `inputs`    | ハッシュ           | いいえ       | パイプラインの作成時に使用するインプットが、キーと値のペアとして含まれている[ハッシュ](rest/_index.md#hash)。 |
+| `variables` | 配列          | いいえ       | `[{ 'key': 'UPLOAD_TO_S3', 'variable_type': 'file', 'value': 'true' }, {'key': 'TEST', 'value': 'test variable'}]`構造に一致する、パイプラインで使用可能な変数を含む[ハッシュの配列](rest/_index.md#array-of-hashes)。`variable_type`が除外されている場合は、デフォルトで`env_var`になります。 |
+| `inputs`    | ハッシュ           | いいえ       | パイプラインの作成時に使用するインプットがキーと値のペアとして含まれている[ハッシュ](rest/_index.md#hash)。 |
 
 基本的な例:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipeline?ref=main"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/pipeline?ref=main"
 ```
 
-[インプット](../ci/inputs/_index.md)を使用したリクエストの例:
+[inputs](../ci/yaml/inputs.md)を使用したリクエストの例:
 
 ```shell
 curl --request POST \
@@ -439,7 +416,7 @@ curl --request POST \
   "https://gitlab.example.com/api/v4/projects/1/pipeline?ref=main"
 ```
 
-レスポンス例
+応答の例
 
 ```json
 {
@@ -468,12 +445,11 @@ curl --request POST \
   "duration": null,
   "queued_duration": 0.010,
   "coverage": null,
-  "web_url": "https://example.com/foo/bar/pipelines/61",
-  "archived": false
+  "web_url": "https://example.com/foo/bar/pipelines/61"
 }
 ```
 
-## パイプラインでジョブを再試行する {#retry-jobs-in-a-pipeline}
+## パイプラインのジョブを再試行する
 
 {{< history >}}
 
@@ -481,7 +457,7 @@ curl --request POST \
 
 {{< /history >}}
 
-失敗した、またはキャンセルされたジョブをパイプラインで再試行します。失敗した、またはキャンセルされたジョブがパイプラインにない場合、このエンドポイントを呼び出しても効果はありません。
+パイプラインで失敗またはキャンセルされたジョブを再試行します。失敗またはキャンセルされたジョブがパイプラインにない場合、このエンドポイントを呼び出しても効果はありません。
 
 ```plaintext
 POST /projects/:id/pipelines/:pipeline_id/retry
@@ -489,13 +465,11 @@ POST /projects/:id/pipelines/:pipeline_id/retry
 
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `pipeline_id` | 整数        | はい      | パイプラインのID |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines/46/retry"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/pipelines/46/retry"
 ```
 
 応答:
@@ -527,12 +501,11 @@ curl --request POST \
   "duration": null,
   "queued_duration": 0.010,
   "coverage": null,
-  "web_url": "https://example.com/foo/bar/pipelines/46",
-  "archived": false
+  "web_url": "https://example.com/foo/bar/pipelines/46"
 }
 ```
 
-## パイプライン用のすべてのジョブをキャンセルする {#cancel-all-jobs-for-a-pipeline}
+## パイプラインのジョブをキャンセルする
 
 ```plaintext
 POST /projects/:id/pipelines/:pipeline_id/cancel
@@ -546,13 +519,11 @@ POST /projects/:id/pipelines/:pipeline_id/cancel
 
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `pipeline_id` | 整数        | はい      | パイプラインのID |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines/46/cancel"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/pipelines/46/cancel"
 ```
 
 応答:
@@ -584,16 +555,15 @@ curl --request POST \
   "duration": null,
   "queued_duration": 0.010,
   "coverage": null,
-  "web_url": "https://example.com/foo/bar/pipelines/46",
-  "archived": false
+  "web_url": "https://example.com/foo/bar/pipelines/46"
 }
 ```
 
-## パイプラインを削除する {#delete-a-pipeline}
+## パイプラインを削除する
 
-パイプラインを削除すると、すべてのパイプラインキャッシュが期限切れになり、ビルド、ログ、アーティファクト、トリガーなど、直接関連するすべてのオブジェクトが削除されます。**This action cannot be undone**（この操作は元に戻すことができません。）
+パイプラインを削除すると、すべてのパイプラインキャッシュが期限切れになり、ビルド、ログ、アーティファクト、トリガーなど、直接関連するすべてのオブジェクトが削除されます。**この操作は元に戻すことができません。**
 
-パイプラインを削除しても、[子パイプライン](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines)は自動的に削除されません。詳細については、[関連イシュー](https://gitlab.com/gitlab-org/gitlab/-/issues/39503)を参照してください。
+パイプラインを削除しても、[子パイプライン](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines)が自動的に削除されることはありません。詳細については、[関連イシュー](https://gitlab.com/gitlab-org/gitlab/-/issues/39503)を参照してください。
 
 ```plaintext
 DELETE /projects/:id/pipelines/:pipeline_id
@@ -601,16 +571,14 @@ DELETE /projects/:id/pipelines/:pipeline_id
 
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `pipeline_id` | 整数        | はい      | パイプラインのID |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines/46"
+curl --header "PRIVATE-TOKEN: <your_access_token>" --request "DELETE" "https://gitlab.example.com/api/v4/projects/1/pipelines/46"
 ```
 
-## パイプラインのメタデータを更新する {#update-pipeline-metadata}
+## パイプラインメタデータを更新する
 
 パイプラインのメタデータを更新できます。メタデータには、パイプラインの名前が含まれています。
 
@@ -620,17 +588,17 @@ PUT /projects/:id/pipelines/:pipeline_id/metadata
 
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `name`        | 文字列         | はい      | パイプラインの新しい名前 |
 | `pipeline_id` | 整数        | はい      | パイプラインのID |
 
-リクエストのサンプル:
+リクエストの例:
 
 ```shell
 curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --data "name=Some new pipeline name" "https://gitlab.example.com/api/v4/projects/1/pipelines/46/metadata"
 ```
 
-応答のサンプル:
+応答の例:
 
 ```json
 {
@@ -660,7 +628,6 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --data "name=So
   "queued_duration": 0.010,
   "coverage": null,
   "web_url": "https://example.com/foo/bar/pipelines/46",
-  "name": "Some new pipeline name",
-  "archived": false
+  "name": "Some new pipeline name"
 }
 ```

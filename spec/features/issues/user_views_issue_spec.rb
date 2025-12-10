@@ -3,6 +3,10 @@
 require "spec_helper"
 
 RSpec.describe "User views issue", :js, feature_category: :team_planning do
+  before do
+    stub_feature_flags(work_item_view_for_issues: true)
+  end
+
   context 'with a public project' do
     let_it_be(:project) { create(:project_empty_repo, :public) }
     let_it_be(:user) { create(:user, developer_of: project) }
@@ -16,7 +20,7 @@ RSpec.describe "User views issue", :js, feature_category: :team_planning do
 
     it { expect(page).to have_header_with_correct_id_and_link(1, "Description header", "description-header") }
 
-    it_behaves_like 'page meta description', 'Description header  Lorem ipsum dolor sit amet'
+    it_behaves_like 'page meta description', ' Description header Lorem ipsum dolor sit amet'
 
     it 'shows the merge request and issue actions', :aggregate_failures do
       click_button 'More actions', match: :first

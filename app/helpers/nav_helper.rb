@@ -43,7 +43,7 @@ module NavHelper
       %w[page-gutter build-sidebar right-sidebar-expanded]
     elsif current_controller?('wikis') &&
         current_action?('show', 'create', 'edit', 'update', 'history', 'git_access', 'destroy', 'diff')
-      %w[page-gutter has-wiki-sidebar]
+      %w[page-gutter wiki-sidebar right-sidebar-expanded]
     else
       []
     end
@@ -99,7 +99,10 @@ module NavHelper
   end
 
   def new_issue_look?
-    current_controller?('issues') && @issue&.show_as_work_item?
+    current_controller?('issues') &&
+      Feature.enabled?(:work_item_view_for_issues, @project&.group) &&
+      !@issue&.work_item_type&.incident? &&
+      !@issue&.from_service_desk?
   end
 
   def skip_right_sidebar_classes?

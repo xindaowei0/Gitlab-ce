@@ -3,7 +3,7 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
 import axios from '~/lib/utils/axios_utils';
-import { HTTP_STATUS_OK, HTTP_STATUS_SERVICE_UNAVAILABLE } from '~/lib/utils/http_status';
+import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -35,8 +35,6 @@ import {
   TOKEN_TYPE_DEPLOYED_BEFORE,
   TOKEN_TYPE_SUBSCRIBED,
   TOKEN_TYPE_SEARCH_WITHIN,
-  TOKEN_TYPE_MERGED_BEFORE,
-  TOKEN_TYPE_MERGED_AFTER,
   OPERATOR_IS,
   OPERATOR_NOT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
@@ -48,8 +46,8 @@ import getMergeRequestsQuery from 'ee_else_ce/merge_requests/list/queries/projec
 import getMergeRequestsCountsQuery from 'ee_else_ce/merge_requests/list/queries/project/get_merge_requests_counts.query.graphql';
 import getMergeRequestsApprovalsQuery from 'ee_else_ce/merge_requests/list/queries/group/get_merge_requests_approvals.query.graphql';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
-import MergeRequestReviewers from '~/merge_requests/list/components/merge_request_reviewers.vue';
-import issuableEventHub from '~/merge_requests/list/eventhub';
+import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
+import issuableEventHub from '~/issues/list/eventhub';
 
 Vue.use(VueApollo);
 Vue.use(VueRouter);
@@ -139,42 +137,6 @@ describe('Merge requests list app', () => {
     expect(findIssuableList().exists()).toBe(false);
   });
 
-  it('renders issuable list with showPageSizeSelector as false when there are no merge requests', async () => {
-    const emptyResponse = {
-      data: {
-        namespace: {
-          id: 'gid://gitlab/Group/1',
-          mergeRequests: {
-            nodes: [],
-            pageInfo: {
-              hasNextPage: false,
-              hasPreviousPage: false,
-              startCursor: null,
-              endCursor: null,
-            },
-          },
-        },
-      },
-    };
-
-    createComponent({ response: emptyResponse });
-
-    await waitForPromises();
-
-    expect(findIssuableList().props('showPageSizeSelector')).toBe(false);
-  });
-
-  it('updates url params on handlePageSizeChange', () => {
-    createComponent();
-
-    const pageSize = 100;
-    findIssuableList().vm.$emit('page-size-change', pageSize);
-
-    expect(router.push).toHaveBeenCalledWith({
-      query: expect.objectContaining({ ...wrapper.vm.urlParams, first_page_size: pageSize }),
-    });
-  });
-
   it('shows "New merge request" button', () => {
     createComponent({ provide: { newMergeRequestPath: '/new-mr-path' } });
 
@@ -205,7 +167,6 @@ describe('Merge requests list app', () => {
       isManualOrdering: false,
       showBulkEditSidebar: false,
       showPaginationControls: true,
-      showPageSizeSelector: true,
       useKeysetPagination: true,
       hasPreviousPage: false,
       hasNextPage: true,
@@ -469,45 +430,6 @@ describe('Merge requests list app', () => {
           { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
-    });
-  });
-
-  describe('when on merged tab', () => {
-    beforeEach(async () => {
-      setWindowLocation(`?state=merged`);
-
-      createComponent();
-
-      await waitForPromises();
-    });
-
-    afterEach(() => {
-      setWindowLocation('?');
-    });
-
-    it('renders merged before & after when on merged tab', () => {
-      expect(findIssuableList().props('searchTokens')).toMatchObject([
-        { type: TOKEN_TYPE_AUTHOR },
-        { type: TOKEN_TYPE_ASSIGNEE },
-        { type: TOKEN_TYPE_REVIEWER },
-        { type: TOKEN_TYPE_MERGE_USER },
-        { type: TOKEN_TYPE_APPROVER },
-        { type: TOKEN_TYPE_APPROVED_BY },
-        { type: TOKEN_TYPE_MILESTONE },
-        { type: TOKEN_TYPE_LABEL },
-        { type: TOKEN_TYPE_RELEASE },
-        { type: TOKEN_TYPE_MY_REACTION },
-        { type: TOKEN_TYPE_DRAFT },
-        { type: TOKEN_TYPE_TARGET_BRANCH },
-        { type: TOKEN_TYPE_SOURCE_BRANCH },
-        { type: TOKEN_TYPE_ENVIRONMENT },
-        { type: TOKEN_TYPE_MERGED_BEFORE },
-        { type: TOKEN_TYPE_MERGED_AFTER },
-        { type: TOKEN_TYPE_DEPLOYED_BEFORE },
-        { type: TOKEN_TYPE_DEPLOYED_AFTER },
-        { type: TOKEN_TYPE_SUBSCRIBED },
-        { type: TOKEN_TYPE_SEARCH_WITHIN },
-      ]);
     });
   });
 
@@ -802,28 +724,6 @@ describe('Merge requests list app', () => {
       await nextTick();
 
       expect(findIssuableList().props('error')).toBeNull();
-    });
-  });
-
-  describe('when search times out', () => {
-    it('renders search timeout empty state', async () => {
-      const error503 = {
-        statusCode: HTTP_STATUS_SERVICE_UNAVAILABLE,
-        result: {
-          errors: [{ message: 'Service temporarily unavailable' }],
-        },
-      };
-
-      createComponent({
-        mountFn: mountExtended,
-        queryResponse: jest.fn().mockRejectedValue(error503),
-      });
-
-      await waitForPromises();
-
-      expect(findIssuableList().props('searchTimeout')).toBe(true);
-      expect(wrapper.html()).toContain('Too many results to display');
-      expect(wrapper.html()).toContain('Edit your search or add a filter.');
     });
   });
 });

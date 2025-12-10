@@ -32,15 +32,17 @@ RSpec.shared_examples 'User views wiki templates' do
     visit(wiki_path(wiki, action: :templates))
   end
 
-  it 'shows a link to create a new template' do
+  it 'shows a link to create a new template', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
     expect(page).to have_link('New template')
   end
 
-  it 'shows an edit button to each template listed' do
+  # rubocop:disable Layout/LineLength -- short lived quarantine link
+  it 'shows an edit button to each template listed', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
     expect(templates_li).to all have_link(title: 'Edit template')
   end
+  # rubocop:enable Layout/LineLength
 
-  context 'when ordered by title' do
+  context 'when ordered by title', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
     let(:pages_ordered_by_title) { [wiki_template2, wiki_template3, wiki_template1] }
 
     context 'when asc' do
@@ -66,7 +68,8 @@ RSpec.shared_examples 'User views wiki templates' do
     end
   end
 
-  context 'when listing more templates than allowed items per page' do
+  # rubocop:disable Layout/LineLength -- short lived quarantine link
+  context 'when listing more templates than allowed items per page', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
     let(:items_per_page) { 1 }
 
     before do
@@ -77,12 +80,13 @@ RSpec.shared_examples 'User views wiki templates' do
 
     it 'shows pagination controls' do
       page.within('.gl-pagination') do
-        expect(page).to have_testid('kaminari-pagination-prev')
+        expect(page).to have_text("Prev")
         expect(page).to have_link("1")
         expect(page).to have_link("2")
         expect(page).to have_link("3")
-        expect(page).to have_testid('kaminari-pagination-next')
+        expect(page).to have_link("Next")
       end
     end
   end
+  # rubocop:enable Layout/LineLength
 end

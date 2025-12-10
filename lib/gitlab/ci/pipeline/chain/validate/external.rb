@@ -18,7 +18,7 @@ module Gitlab
               pipeline_authorized = validate_external
 
               log_message = pipeline_authorized ? 'authorized' : 'not authorized'
-              Gitlab::AppLogger.info(message: "Pipeline #{log_message}", project_id: project.id)
+              Gitlab::AppLogger.info(message: "Pipeline #{log_message}", project_id: project.id, user_id: current_user.id)
 
               return if pipeline_authorized
 
@@ -58,18 +58,12 @@ module Gitlab
                 'X-Gitlab-Token' => validation_service_token
               }.compact
 
-              request_body = logger.instrument(:pipeline_validate_external_payload, once: true) do
-                validation_service_payload.to_json
-              end
-
-              logger.instrument(:pipeline_validate_external_request, once: true) do
-                Gitlab::HTTP.post(
-                  validation_service_url,
-                  timeout: validation_service_timeout,
-                  headers: headers,
-                  body: request_body
-                )
-              end
+              Gitlab::HTTP.post(
+                validation_service_url,
+                timeout: validation_service_timeout,
+                headers: headers,
+                body: validation_service_payload.to_json
+              )
             end
 
             def validation_service_timeout
@@ -115,17 +109,8 @@ module Gitlab
                   type: pipeline.source
                 },
                 builds: builds_validation_payload,
-                total_builds_count: total_builds_count
+                total_builds_count: current_user.pipelines.builds_count_in_alive_pipelines
               }
-            end
-
-            # Remove when `ci_refactor_jobs_count_in_alive_pipelines` is removed.
-            def total_builds_count
-              if command.ci_refactor_jobs_count_in_alive_pipelines_enabled?
-                current_user.pipelines.jobs_count_in_alive_pipelines
-              else
-                current_user.pipelines.legacy_builds_count_in_alive_pipelines
-              end
             end
 
             def builds_validation_payload

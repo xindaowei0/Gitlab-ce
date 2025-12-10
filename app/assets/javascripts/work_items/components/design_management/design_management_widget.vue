@@ -1,20 +1,17 @@
 <script>
 import { GlAlert, GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
+import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
 import VueDraggable from 'vuedraggable';
-import { hasTouchCapability } from '~/lib/utils/touch_detection';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { validateImageName } from '~/lib/utils/file_upload';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { findDesignsWidget, canRouterNav, trackCrudCollapse } from '~/work_items/utils';
+import { findDesignsWidget, canRouterNav } from '~/work_items/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
-import {
-  WORK_ITEM_DESIGN_COLLAPSE_TRACKING_ACTION_EXPANDED,
-  WORK_ITEM_DESIGN_COLLAPSE_TRACKING_ACTION_COLLAPSED,
-} from '../../constants';
 import {
   designArchiveError,
   VALID_DESIGN_FILE_MIMETYPE,
@@ -47,6 +44,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagMixin()],
   inject: ['fullPath'],
   props: {
     workItemId: {
@@ -157,7 +155,7 @@ export default {
   },
   computed: {
     isMobile() {
-      return hasTouchCapability();
+      return ['sm', 'xs'].includes(GlBreakpointInstance.getBreakpointSize());
     },
     designs() {
       return this.designCollection?.designs || [];
@@ -227,13 +225,16 @@ export default {
         ? s__('DesignManagement|Deselect all')
         : s__('DesignManagement|Select all');
     },
+    issueAsWorkItem() {
+      return Boolean(!this.isGroup && this.glFeatures.workItemViewForIssues);
+    },
     canUseRouter() {
       return (
         canRouterNav({
           fullPath: this.fullPath,
           webUrl: this.workItemWebUrl,
           isGroup: this.isGroup,
-          issueAsWorkItem: !this.isGroup,
+          issueAsWorkItem: this.issueAsWorkItem,
         }) && !this.isBoard
       );
     },
@@ -454,13 +455,6 @@ export default {
     toggleOffPasteListener() {
       document.removeEventListener('paste', this.onDesignPaste);
     },
-    handleCrudCollapsed(collapsed) {
-      trackCrudCollapse(
-        collapsed
-          ? WORK_ITEM_DESIGN_COLLAPSE_TRACKING_ACTION_COLLAPSED
-          : WORK_ITEM_DESIGN_COLLAPSE_TRACKING_ACTION_EXPANDED,
-      );
-    },
   },
   dragOptions: {
     animation: 200,
@@ -501,8 +495,6 @@ export default {
       :body-class="crudBodyClass"
       is-collapsible
       persist-collapsed-state
-      @click-collapsed="handleCrudCollapsed(true)"
-      @click-expanded="handleCrudCollapsed(false)"
     >
       <template #count>
         <design-version-dropdown :all-versions="allVersions" />

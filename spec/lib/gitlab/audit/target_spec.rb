@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Audit::Target do
   let(:object) { double('object') } # rubocop:disable RSpec/VerifiedDoubles

@@ -10,7 +10,7 @@ export default {
   inject: ['isIconOnly'],
   computed: {
     icon() {
-      return this.isIconOnly ? 'collapse-right' : 'collapse-left';
+      return 'sidebar';
     },
     text() {
       return this.isIconOnly
@@ -30,14 +30,12 @@ export default {
   <gl-button
     v-gl-tooltip.right="isIconOnly ? text : ''"
     :class="[
-      'super-sidebar-nav-item !gl-mx-3 !-gl-mt-2 !gl-mb-2 !gl-justify-start !gl-px-[0.375rem] !gl-py-2',
+      'super-sidebar-nav-item !gl-mx-3 !-gl-mt-2 !gl-mb-2 !gl-justify-start !gl-px-[0.375rem] !gl-py-2 gl-font-semibold',
       { 'gl-gap-3': !isIconOnly },
     ]"
     :button-text-classes="isIconOnly ? 'gl-hidden' : null"
     :icon="icon"
-    :aria-label="text"
     category="tertiary"
-    data-testid="super-sidebar-collapse-button"
     @click="emitToggle"
     >{{ text }}</gl-button
   >

@@ -7,10 +7,9 @@ module RapidDiffs
 
     renders_one :header
 
-    def initialize(diff_file:, parallel_view: false, environment: nil)
+    def initialize(diff_file:, parallel_view: false)
       @diff_file = diff_file
       @parallel_view = parallel_view
-      @environment = environment
     end
 
     def id
@@ -22,9 +21,7 @@ module RapidDiffs
       params = tree_join(@diff_file.content_sha, @diff_file.file_path)
       {
         viewer: viewer_component.viewer_name,
-        diff_lines_path: project_blob_diff_lines_path(project, params),
-        old_path: @diff_file.old_path,
-        new_path: @diff_file.new_path
+        diff_lines_path: project_blob_diff_lines_path(project, params)
       }
     end
 
@@ -47,10 +44,7 @@ module RapidDiffs
     end
 
     def default_header
-      render RapidDiffs::DiffFileHeaderComponent.new(
-        diff_file: @diff_file,
-        environment: @environment
-      )
+      render RapidDiffs::DiffFileHeaderComponent.new(diff_file: @diff_file)
     end
 
     # enables virtual rendering through content-visibility: auto, significantly boosts client performance

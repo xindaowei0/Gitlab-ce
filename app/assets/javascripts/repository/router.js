@@ -33,7 +33,7 @@ export default function createRouter(base, baseRef, fullName) {
     component: BlobPage,
     props: (route) => {
       return {
-        path: normalizePathParam(route.params.path),
+        path: route.params.path,
         projectPath: base,
         refType: getRefType(route.query.ref_type || null),
       };
