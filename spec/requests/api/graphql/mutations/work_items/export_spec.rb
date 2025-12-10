@@ -6,6 +6,7 @@ RSpec.describe 'Export work items', feature_category: :team_planning do
   include GraphqlHelpers
 
   let_it_be(:project) { create(:project) }
+  let_it_be(:reporter) { create(:user, reporter_of: project) }
   let_it_be(:guest) { create(:user, guest_of: project) }
   let_it_be(:work_item) { create(:work_item, project: project) }
 
@@ -13,8 +14,25 @@ RSpec.describe 'Export work items', feature_category: :team_planning do
   let(:mutation) { graphql_mutation(:workItemsCsvExport, input) }
   let(:mutation_response) { graphql_mutation_response(:work_items_csv_export) }
 
-  context 'when user has permissions to export work items' do
+  context 'when user is not allowed to export work items' do
     let(:current_user) { guest }
+
+    it_behaves_like 'a mutation that returns a top-level access error'
+  end
+
+  context 'when work_items_project_issues_list feature flag is disabled' do
+    let(:current_user) { reporter }
+
+    before do
+      stub_feature_flags(work_items_project_issues_list: false)
+    end
+
+    it_behaves_like 'a mutation that returns top-level errors',
+      errors: ['`work_items_project_issues_list` feature flag is disabled.']
+  end
+
+  context 'when user has permissions to export work items' do
+    let(:current_user) { reporter }
     let(:input) do
       super().merge(
         'selectedFields' => %w[TITLE DESCRIPTION AUTHOR TYPE AUTHOR_USERNAME CREATED_AT],
@@ -45,7 +63,7 @@ RSpec.describe 'Export work items', feature_category: :team_planning do
 
       expect(mutation_response['message']).to eq(
         'Your CSV export request has succeeded. The result will be emailed to ' \
-        "#{guest.notification_email_or_default}."
+        "#{reporter.notification_email_or_default}."
       )
       expect(mutation_response['errors']).to be_empty
     end

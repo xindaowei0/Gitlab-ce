@@ -8,30 +8,23 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"sync"
 	"testing"
-	"time"
 
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	pb "gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/clients/gopb/contract"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 )
 
 type mockWebSocketConn struct {
-	readMessages      [][]byte
-	writeMessages     [][]byte
-	readIndex         int
-	readError         error
-	writeError        error
-	closeError        error
-	writeControlError error
-	setDeadlineError  error
-	blockCh           chan bool
+	readMessages  [][]byte
+	writeMessages [][]byte
+	readIndex     int
+	readError     error
+	writeError    error
+	blockCh       chan bool
 }
 
 func (m *mockWebSocketConn) ReadMessage() (int, []byte, error) {
@@ -58,25 +51,8 @@ func (m *mockWebSocketConn) WriteMessage(_ int, data []byte) error {
 	return nil
 }
 
-func (m *mockWebSocketConn) Close() error {
-	return m.closeError
-}
-
-func (m *mockWebSocketConn) WriteControl(_ int, _ []byte, _ time.Time) error {
-	return m.writeControlError
-}
-
-func (m *mockWebSocketConn) SetReadDeadline(_ time.Time) error {
-	return m.setDeadlineError
-}
-
-func (m *mockWebSocketConn) SetWriteDeadline(_ time.Time) error {
-	return m.setDeadlineError
-}
-
 type mockWorkflowStream struct {
 	sendEvents  []*pb.ClientEvent
-	sendMu      sync.Mutex
 	recvActions []*pb.Action
 	recvIndex   int
 	sendError   error
@@ -84,17 +60,7 @@ type mockWorkflowStream struct {
 	blockCh     chan bool
 }
 
-func (m *mockWorkflowStream) getSendEvents() []*pb.ClientEvent {
-	m.sendMu.Lock()
-	defer m.sendMu.Unlock()
-
-	return m.sendEvents
-}
-
 func (m *mockWorkflowStream) Send(event *pb.ClientEvent) error {
-	m.sendMu.Lock()
-	defer m.sendMu.Unlock()
-
 	if m.sendError != nil {
 		return m.sendError
 	}
@@ -122,65 +88,6 @@ func (m *mockWorkflowStream) CloseSend() error {
 	return nil
 }
 
-type mockMcpManager struct {
-	tools               []*pb.McpTool
-	preApprovedTools    []string
-	hasToolResult       bool
-	callToolResult      *pb.ClientEvent
-	callToolError       error
-	closeError          error
-	callToolInvocations []struct {
-		name string
-		args string
-	}
-}
-
-func (m *mockMcpManager) HasTool(_ string) bool {
-	if m == nil {
-		return false
-	}
-
-	return m.hasToolResult
-}
-
-func (m *mockMcpManager) Tools() []*pb.McpTool {
-	if m == nil {
-		return nil
-	}
-
-	return m.tools
-}
-
-func (m *mockMcpManager) PreApprovedTools() []string {
-	if m == nil {
-		return nil
-	}
-
-	return m.preApprovedTools
-}
-
-func (m *mockMcpManager) CallTool(_ context.Context, action *pb.Action) (*pb.ClientEvent, error) {
-	mcpTool := action.GetRunMCPTool()
-
-	m.callToolInvocations = append(m.callToolInvocations, struct {
-		name string
-		args string
-	}{name: mcpTool.Name, args: mcpTool.Args})
-
-	if m.callToolError != nil {
-		return nil, m.callToolError
-	}
-	return m.callToolResult, nil
-}
-
-func (m *mockMcpManager) Close() error {
-	if m == nil {
-		return nil
-	}
-
-	return m.closeError
-}
-
 func Test_newRunner(t *testing.T) {
 	server := setupTestServer(t)
 	mockConn := &mockWebSocketConn{}
@@ -203,11 +110,10 @@ func Test_newRunner(t *testing.T) {
 			"Authorization":        "Bearer test-token",
 			"x-gitlab-oauth-token": "oauth-token-123",
 		},
-		Secure:             false,
-		LockConcurrentFlow: true,
+		Secure: false,
 	}
 
-	runner, err := newRunner(mockConn, apiClient, req, cfg, initRdb(t))
+	runner, err := newRunner(mockConn, apiClient, req, cfg)
 
 	require.NoError(t, err)
 	require.NotNil(t, runner)
@@ -217,37 +123,6 @@ func Test_newRunner(t *testing.T) {
 	require.NotNil(t, runner.wf)
 	require.NotNil(t, runner.client)
 	require.Equal(t, apiClient, runner.rails)
-
-	runner.Close()
-}
-
-func Test_newRunner_WithoutRedis(t *testing.T) {
-	server := setupTestServer(t)
-	mockConn := &mockWebSocketConn{}
-
-	apiServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", api.ResponseContentType)
-		w.WriteHeader(http.StatusOK)
-	}))
-	defer apiServer.Close()
-
-	apiURL, err := url.Parse(apiServer.URL)
-	require.NoError(t, err)
-
-	apiClient := api.NewAPI(apiURL, "test-version", http.DefaultTransport)
-
-	req := httptest.NewRequest("GET", "/duo", nil)
-	cfg := &api.DuoWorkflow{
-		ServiceURI:         server.Addr,
-		Headers:            map[string]string{},
-		LockConcurrentFlow: true,
-	}
-
-	runner, err := newRunner(mockConn, apiClient, req, cfg, nil)
-
-	require.NoError(t, err)
-	require.False(t, runner.lockFlow)
-	require.Nil(t, runner.lockManager)
 
 	runner.Close()
 }
@@ -268,7 +143,7 @@ func TestRunner_Execute(t *testing.T) {
 			wsMessages:      [][]byte{[]byte(`{"type": "test"}`), []byte(`{"type": "test2"}`)},
 			wfBlockCh:       make(chan bool),
 			sendEventsCount: 2,
-			expectedErrMsg:  "handleWebSocketMessages: failed to read a WS message: EOF",
+			expectedErrMsg:  "handleWebSocketMessage: failed to read a WS message: EOF",
 		},
 		{
 			name: "wf actions",
@@ -323,7 +198,7 @@ func TestRunner_Execute(t *testing.T) {
 				require.NoError(t, err)
 			}
 
-			require.Len(t, mockWf.getSendEvents(), tt.sendEventsCount)
+			require.Len(t, mockWf.sendEvents, tt.sendEventsCount)
 			require.Len(t, mockConn.writeMessages, tt.writeMsgCount)
 		})
 	}
@@ -342,13 +217,13 @@ func TestRunner_Execute_with_errors(t *testing.T) {
 			name:           "websocket read error",
 			wsReadError:    errors.New("read error"),
 			wfBlockCh:      make(chan bool),
-			expectedErrMsg: "handleWebSocketMessages: failed to read a WS message: read error",
+			expectedErrMsg: "handleWebSocketMessage: failed to read a WS message: read error",
 		},
 		{
 			name:           "workflow recv error",
 			wfRecvError:    errors.New("recv error"),
 			wsBlockCh:      make(chan bool),
-			expectedErrMsg: "handleAgentMessages: failed to read a gRPC message: recv error",
+			expectedErrMsg: "duoworkflow: failed to read a gRPC message: recv error",
 		},
 		{
 			name:           "workflow EOF error",
@@ -369,8 +244,20 @@ func TestRunner_Execute_with_errors(t *testing.T) {
 				blockCh:   tt.wfBlockCh,
 			}
 
-			r := &runner{conn: mockConn, wf: mockWf}
-			err := r.Execute(context.Background())
+			testURL, _ := url.Parse("http://example.com")
+			r := &runner{
+				rails: &api.API{
+					Client: &http.Client{},
+					URL:    testURL,
+				},
+				token:       "test-token",
+				originalReq: &http.Request{},
+				conn:        mockConn,
+				wf:          mockWf,
+			}
+
+			ctx := context.Background()
+			err := r.Execute(ctx)
 
 			if tt.expectedErrMsg != "" {
 				require.EqualError(t, err, tt.expectedErrMsg)
@@ -381,69 +268,19 @@ func TestRunner_Execute_with_errors(t *testing.T) {
 	}
 }
 
-func TestRunner_Execute_with_close_errors(t *testing.T) {
-	tests := []struct {
-		name           string
-		wsReadError    error
-		expectedReason string
-	}{
-		{
-			name:           "websocket normal closure",
-			wsReadError:    &websocket.CloseError{Code: websocket.CloseNormalClosure},
-			expectedReason: "WORKHORSE_WEBSOCKET_CLOSE_1000",
-		},
-		{
-			name:           "websocket going away",
-			wsReadError:    &websocket.CloseError{Code: websocket.CloseGoingAway},
-			expectedReason: "WORKHORSE_WEBSOCKET_CLOSE_1001",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			blockCh := make(chan bool)
-			mockConn := &mockWebSocketConn{
-				readError: tt.wsReadError,
-			}
-			mockWf := &mockWorkflowStream{
-				recvError: io.EOF,
-				blockCh:   blockCh,
-			}
-
-			req := httptest.NewRequest("GET", "/duo", nil)
-			r := &runner{
-				conn:        mockConn,
-				wf:          mockWf,
-				originalReq: req,
-			}
-
-			errCh := make(chan error, 1)
-			go func() { errCh <- r.Execute(context.Background()) }()
-
-			require.Eventually(t, func() bool {
-				return len(mockWf.getSendEvents()) == 1
-			}, 2*time.Second, 50*time.Millisecond)
-
-			blockCh <- true // Unblock WF stream
-			require.NoError(t, <-errCh)
-
-			stopEvent := mockWf.getSendEvents()[0].GetStopWorkflow()
-			require.NotNil(t, stopEvent)
-			require.Equal(t, tt.expectedReason, stopEvent.Reason)
-		})
-	}
-}
-
 func TestRunner_handleWebSocketMessage(t *testing.T) {
 	tests := []struct {
-		name               string
-		message            []byte
-		clientCapabilities []string
-		sendError          error
-		mcpManager         *mockMcpManager
-		expectedErrMsg     string
-		expectMcpTools     bool
+		name           string
+		message        []byte
+		readError      error
+		sendError      error
+		expectedErrMsg string
 	}{
+		{
+			name:           "read error",
+			readError:      errors.New("read error"),
+			expectedErrMsg: "handleWebSocketMessage: failed to read a WS message: read error",
+		},
 		{
 			name:           "invalid json",
 			message:        []byte("invalid json"),
@@ -466,41 +303,17 @@ func TestRunner_handleWebSocketMessage(t *testing.T) {
 			message:        []byte(`{"type": "test"}`),
 			expectedErrMsg: "",
 		},
-		{
-			name:               "start request with mcp tools",
-			message:            []byte(`{"startRequest": {"workflowID": "id-123", "goal": "test goal", "mcpTools": [{"name": "get_issue"}]}}`),
-			clientCapabilities: []string{},
-			mcpManager: &mockMcpManager{
-				tools: []*pb.McpTool{
-					{Name: "test_tool", Description: "A test tool"},
-				},
-			},
-			expectMcpTools: true,
-			expectedErrMsg: "",
-		},
-		{
-			name:               "start request without mcp manager",
-			message:            []byte(`{"startRequest": {"workflowID": "id-123", "goal": "test goal"}}`),
-			clientCapabilities: []string{},
-			mcpManager:         nil,
-			expectMcpTools:     false,
-			expectedErrMsg:     "",
-		},
-		{
-			name:               "start request with supported and unsupported ClientCapabilities",
-			message:            []byte(`{"startRequest": {"workflowID": "id-123", "goal": "test goal", "clientCapabilities": ["shell_command", "incremental_streaming", "unsupported_capability"]}}`),
-			clientCapabilities: []string{"shell_command", "incremental_streaming"},
-			expectedErrMsg:     "",
-		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			mockConn := &mockWebSocketConn{
+				readMessages: [][]byte{tt.message},
+				readError:    tt.readError,
+			}
 			mockWf := &mockWorkflowStream{
 				sendError: tt.sendError,
 			}
-
-			rdb := initRdb(t)
 
 			testURL, _ := url.Parse("http://example.com")
 			r := &runner{
@@ -510,36 +323,17 @@ func TestRunner_handleWebSocketMessage(t *testing.T) {
 				},
 				token:       "test-token",
 				originalReq: &http.Request{},
-				conn:        &mockWebSocketConn{},
+				conn:        mockConn,
 				wf:          mockWf,
-				mcpManager:  tt.mcpManager,
-				lockManager: newWorkflowLockManager(rdb),
 			}
 
-			err := r.handleWebSocketMessage(tt.message)
+			err := r.handleWebSocketMessage()
 
 			if tt.expectedErrMsg != "" {
 				require.Error(t, err)
 				require.Contains(t, err.Error(), tt.expectedErrMsg)
 			} else {
 				require.NoError(t, err)
-
-				if tt.expectMcpTools {
-					require.Len(t, mockWf.sendEvents, 1)
-					startReq := mockWf.sendEvents[0].GetStartRequest()
-					require.NotNil(t, startReq)
-					require.Len(t, startReq.McpTools, 2)
-					assert.Equal(t, "get_issue", startReq.McpTools[0].Name)
-					assert.Equal(t, "test_tool", startReq.McpTools[1].Name)
-					assert.Equal(t, "A test tool", startReq.McpTools[1].Description)
-				}
-
-				if tt.clientCapabilities != nil {
-					require.Len(t, mockWf.sendEvents, 1)
-					startReq := mockWf.sendEvents[0].GetStartRequest()
-					require.NotNil(t, startReq)
-					assert.Equal(t, tt.clientCapabilities, startReq.ClientCapabilities)
-				}
 			}
 		})
 	}
@@ -551,11 +345,9 @@ func TestRunner_handleAgentAction(t *testing.T) {
 		action         *pb.Action
 		wsWriteError   error
 		wfSendError    error
-		mcpManager     *mockMcpManager
 		expectedErrMsg string
 		shouldCallWS   bool
 		shouldCallWF   bool
-		shouldCallMcp  bool
 	}{
 		{
 			name: "successful HTTP request action",
@@ -607,19 +399,7 @@ func TestRunner_handleAgentAction(t *testing.T) {
 				},
 			},
 			wsWriteError:   errors.New("websocket write failed"),
-			expectedErrMsg: "sendActionToWs: failed to send WS message: websocket write failed",
-		},
-		{
-			name: "non-HTTP action with websocket write close sent error",
-			action: &pb.Action{
-				RequestID: "req-error",
-				Action: &pb.Action_RunCommand{
-					RunCommand: &pb.RunCommandAction{
-						Program: "ls",
-					},
-				},
-			},
-			wsWriteError: websocket.ErrCloseSent,
+			expectedErrMsg: "handleAgentAction: failed to send WS message: websocket write failed",
 		},
 		{
 			name: "action with nil action type",
@@ -628,82 +408,6 @@ func TestRunner_handleAgentAction(t *testing.T) {
 				Action:    nil,
 			},
 			shouldCallWS: true,
-		},
-		{
-			name: "MCP tool action with mcp manager",
-			action: &pb.Action{
-				RequestID: "req-mcp-123",
-				Action: &pb.Action_RunMCPTool{
-					RunMCPTool: &pb.RunMCPTool{
-						Name: "gitlab_get_issue",
-						Args: `{"issue_id": "123"}`,
-					},
-				},
-			},
-			mcpManager: &mockMcpManager{
-				hasToolResult: true,
-				callToolResult: &pb.ClientEvent{
-					Response: &pb.ClientEvent_ActionResponse{
-						ActionResponse: &pb.ActionResponse{
-							ResponseType: &pb.ActionResponse_PlainTextResponse{
-								PlainTextResponse: &pb.PlainTextResponse{
-									Response: `{"id": 123, "title": "Test Issue"}`,
-								},
-							},
-						},
-					},
-				},
-			},
-			shouldCallMcp: true,
-			shouldCallWF:  true,
-		},
-		{
-			name: "MCP tool action without mcp manager",
-			action: &pb.Action{
-				RequestID: "req-mcp-no-manager",
-				Action: &pb.Action_RunMCPTool{
-					RunMCPTool: &pb.RunMCPTool{
-						Name: "gitlab_get_issue",
-						Args: `{"issue_id": "123"}`,
-					},
-				},
-			},
-			mcpManager:   nil,
-			shouldCallWS: true,
-		},
-		{
-			name: "MCP tool action with tool not recognized",
-			action: &pb.Action{
-				RequestID: "req-mcp-unknown",
-				Action: &pb.Action_RunMCPTool{
-					RunMCPTool: &pb.RunMCPTool{
-						Name: "unknown_tool",
-						Args: `{"param": "value"}`,
-					},
-				},
-			},
-			mcpManager: &mockMcpManager{
-				hasToolResult: false,
-			},
-			shouldCallWS: true,
-		},
-		{
-			name: "MCP tool action with call error",
-			action: &pb.Action{
-				RequestID: "req-mcp-error",
-				Action: &pb.Action_RunMCPTool{
-					RunMCPTool: &pb.RunMCPTool{
-						Name: "gitlab_get_issue",
-						Args: `{"issue_id": "123"}`,
-					},
-				},
-			},
-			mcpManager: &mockMcpManager{
-				hasToolResult: true,
-				callToolError: errors.New("mcp call failed"),
-			},
-			shouldCallMcp:  true,
-			expectedErrMsg: "handleAgentAction: failed to call MCP tool: mcp call failed",
 		},
 	}
 
@@ -737,7 +441,6 @@ func TestRunner_handleAgentAction(t *testing.T) {
 				originalReq: &http.Request{},
 				conn:        mockConn,
 				wf:          mockWf,
-				mcpManager:  tt.mcpManager,
 			}
 
 			ctx := context.Background()
@@ -755,407 +458,15 @@ func TestRunner_handleAgentAction(t *testing.T) {
 				require.Empty(t, mockConn.writeMessages)
 			}
 
-			sendEvents := mockWf.getSendEvents()
 			if tt.shouldCallWF {
-				require.Len(t, sendEvents, 1, "Expected one workflow event to be sent")
+				require.Len(t, mockWf.sendEvents, 1, "Expected one workflow event to be sent")
 
-				if tt.action.GetRunHTTPRequest() != nil {
-					response := mockWf.sendEvents[0].Response.(*pb.ClientEvent_ActionResponse).ActionResponse
-					responseBody := response.ResponseType.(*pb.ActionResponse_HttpResponse).HttpResponse.Body
-					require.JSONEq(t, `[{"id": 123, "name": "test-project"}]`, responseBody)
-				}
+				response := mockWf.sendEvents[0].Response.(*pb.ClientEvent_ActionResponse).ActionResponse
+				responseBody := response.ResponseType.(*pb.ActionResponse_HttpResponse).HttpResponse.Body
+				require.JSONEq(t, `[{"id": 123, "name": "test-project"}]`, responseBody)
 			} else {
-				require.Empty(t, sendEvents)
+				require.Empty(t, mockWf.sendEvents)
 			}
-
-			if tt.shouldCallMcp {
-				require.Len(t, tt.mcpManager.callToolInvocations, 1, "Expected MCP tool to be called")
-				mcpAction := tt.action.GetRunMCPTool()
-				require.Equal(t, mcpAction.Name, tt.mcpManager.callToolInvocations[0].name)
-				require.Equal(t, mcpAction.Args, tt.mcpManager.callToolInvocations[0].args)
-			}
-		})
-	}
-}
-
-func TestRunner_closeWebSocketConnection(t *testing.T) {
-	tests := []struct {
-		name              string
-		writeControlError error
-		setDeadlineError  error
-		closeError        error
-		expectedErrMsg    string
-	}{
-		{
-			name:           "successful close",
-			expectedErrMsg: "",
-		},
-		{
-			name:              "write control error followed by successful close",
-			writeControlError: errors.New("write control failed"),
-			expectedErrMsg:    "failed to send close message: write control failed",
-		},
-		{
-			name:              "write control error followed by close error",
-			writeControlError: errors.New("write control failed"),
-			closeError:        errors.New("close failed"),
-			expectedErrMsg:    "failed to send close message and failed to close connection: close failed",
-		},
-		{
-			name:             "set deadline error followed by successful close",
-			setDeadlineError: errors.New("set deadline failed"),
-			expectedErrMsg:   "failed to set read deadline: set deadline failed",
-		},
-		{
-			name:             "set deadline error followed by close error",
-			setDeadlineError: errors.New("set deadline failed"),
-			closeError:       errors.New("close failed"),
-			expectedErrMsg:   "failed to set read deadline and failed to close connection: close failed",
-		},
-		{
-			name:           "close error after successful control operations",
-			closeError:     errors.New("close failed"),
-			expectedErrMsg: "failed to close connection: close failed",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			mockConn := &mockWebSocketConn{
-				writeControlError: tt.writeControlError,
-				setDeadlineError:  tt.setDeadlineError,
-				closeError:        tt.closeError,
-			}
-
-			r := &runner{
-				conn: mockConn,
-			}
-
-			err := r.closeWebSocketConnection()
-
-			if tt.expectedErrMsg != "" {
-				require.EqualError(t, err, tt.expectedErrMsg)
-			} else {
-				require.NoError(t, err)
-			}
-		})
-	}
-}
-
-func TestRunner_sendActionToWs(t *testing.T) {
-	tests := []struct {
-		name             string
-		action           *pb.Action
-		writeError       error
-		setDeadlineError error
-		expectedErrMsg   string
-	}{
-		{
-			name: "successful send",
-			action: &pb.Action{
-				RequestID: "req-123",
-				Action: &pb.Action_RunCommand{
-					RunCommand: &pb.RunCommandAction{
-						Program: "ls",
-					},
-				},
-			},
-			expectedErrMsg: "",
-		},
-		{
-			name: "write error",
-			action: &pb.Action{
-				RequestID: "req-456",
-				Action: &pb.Action_RunCommand{
-					RunCommand: &pb.RunCommandAction{
-						Program: "ls",
-					},
-				},
-			},
-			writeError:     errors.New("write failed"),
-			expectedErrMsg: "sendActionToWs: failed to send WS message: write failed",
-		},
-		{
-			name: "set write deadline error",
-			action: &pb.Action{
-				RequestID: "req-789",
-				Action: &pb.Action_RunCommand{
-					RunCommand: &pb.RunCommandAction{
-						Program: "ls",
-					},
-				},
-			},
-			setDeadlineError: errors.New("set write deadline failed"),
-			expectedErrMsg:   "sendActionToWs: failed to set write deadline: set write deadline failed",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			mockConn := &mockWebSocketConn{
-				writeError:       tt.writeError,
-				setDeadlineError: tt.setDeadlineError,
-			}
-
-			testURL, _ := url.Parse("http://example.com")
-			r := &runner{
-				rails: &api.API{
-					Client: &http.Client{},
-					URL:    testURL,
-				},
-				conn: mockConn,
-			}
-
-			err := r.sendActionToWs(tt.action)
-
-			if tt.expectedErrMsg != "" {
-				require.EqualError(t, err, tt.expectedErrMsg)
-			} else {
-				require.NoError(t, err)
-				require.Len(t, mockConn.writeMessages, 1)
-			}
-		})
-	}
-}
-
-func TestRunner_Shutdown(t *testing.T) {
-	t.Run("shutdown with canceled request context", func(t *testing.T) {
-		ctx, cancel := context.WithCancel(context.Background())
-		cancel()
-
-		req := httptest.NewRequest("GET", "/duo", nil)
-		req = req.WithContext(ctx)
-
-		r := &runner{
-			originalReq: req,
-		}
-
-		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 1*time.Second)
-		defer shutdownCancel()
-
-		err := r.Shutdown(shutdownCtx)
-		require.NoError(t, err)
-	})
-
-	t.Run("shutdown sends stop workflow", func(t *testing.T) {
-		mockWf := &mockWorkflowStream{}
-		ctx, cancel := context.WithCancel(context.Background())
-		defer cancel()
-		req := httptest.NewRequest("GET", "/duo", nil)
-		req = req.WithContext(ctx)
-
-		r := &runner{
-			originalReq: req,
-			wf:          mockWf,
-		}
-
-		shutdownCtx, shutdownCancel := context.WithCancel(context.Background())
-		defer shutdownCancel()
-
-		shutdownDone := make(chan error, 1)
-		go func() {
-			shutdownDone <- r.Shutdown(shutdownCtx)
-		}()
-
-		shutdownCancel()
-
-		require.Eventually(t, func() bool {
-			return len(mockWf.getSendEvents()) > 0
-		}, 100*time.Millisecond, 10*time.Millisecond)
-
-		cancel()
-
-		err := <-shutdownDone
-		require.NoError(t, err)
-
-		sendEvents := mockWf.getSendEvents()
-		require.Len(t, sendEvents, 1)
-		stopEvent := sendEvents[0].GetStopWorkflow()
-		require.NotNil(t, stopEvent)
-		require.Equal(t, "WORKHORSE_SERVER_SHUTDOWN", stopEvent.Reason)
-	})
-}
-
-func TestRunner_AcquireWorkflowLock_ConcurrentAttempts(t *testing.T) {
-	rdb := initRdb(t)
-	mockConn1 := &mockWebSocketConn{}
-	mockWf1 := &mockWorkflowStream{}
-
-	// We only mock websocket connection 2 as we are calling
-	// handleWorkflowMessage directly for the first runner. The second runner
-	// we want to call Execute on so we need to mock it properly.
-	mockConn2 := &mockWebSocketConn{
-		readMessages: [][]byte{
-			[]byte(`{"startRequest": {"goal": "test", "workflowID": "concurrent-test-123"}}`),
-		},
-	}
-	mockWf2 := &mockWorkflowStream{
-		blockCh: make(chan bool),
-	}
-
-	testURL, _ := url.Parse("http://example.com")
-
-	r1 := &runner{
-		rails: &api.API{
-			Client: &http.Client{},
-			URL:    testURL,
-		},
-		originalReq: httptest.NewRequest("GET", "/", nil),
-		conn:        mockConn1,
-		wf:          mockWf1,
-		lockManager: newWorkflowLockManager(rdb),
-		mcpManager:  &mockMcpManager{},
-		lockFlow:    true,
-	}
-
-	r2 := &runner{
-		rails: &api.API{
-			Client: &http.Client{},
-			URL:    testURL,
-		},
-		originalReq: httptest.NewRequest("GET", "/", nil),
-		conn:        mockConn2,
-		wf:          mockWf2,
-		lockManager: newWorkflowLockManager(rdb),
-		mcpManager:  &mockMcpManager{},
-		lockFlow:    true,
-	}
-
-	startReq := &pb.StartWorkflowRequest{
-		Goal:       "test workflow",
-		WorkflowID: "concurrent-test-123",
-		McpTools:   []*pb.McpTool{},
-	}
-
-	// First runner acquires the lock
-	err := r1.acquireWorkflowLock(startReq)
-	require.NoError(t, err)
-	assert.NotNil(t, r1.mutex)
-
-	// Second runner should fail to acquire the same lock. This uses the full
-	// Execute() code path to be closer to an integration test.
-	err = r2.Execute(context.Background())
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "failed to acquire lock")
-	assert.Nil(t, r2.mutex)
-
-	// Clean up
-	r1.lockManager.releaseLock(context.Background(), r1.mutex, r1.workflowID)
-}
-
-func TestRunner_HandleWebSocketMessage_AcquiresLock(t *testing.T) {
-	rdb := initRdb(t)
-	mockConn := &mockWebSocketConn{}
-	mockWf := &mockWorkflowStream{}
-
-	testURL, _ := url.Parse("http://example.com")
-	r := &runner{
-		rails: &api.API{
-			Client: &http.Client{},
-			URL:    testURL,
-		},
-		originalReq: httptest.NewRequest("GET", "/", nil),
-		conn:        mockConn,
-		wf:          mockWf,
-		lockManager: newWorkflowLockManager(rdb),
-		mcpManager:  &mockMcpManager{},
-		lockFlow:    true,
-	}
-
-	message := []byte(`{"startRequest": {"goal": "test", "workflowID": "msg-test-123"}}`)
-	err := r.handleWebSocketMessage(message)
-	require.NoError(t, err)
-
-	// Verify lock was acquired
-	assert.Equal(t, "msg-test-123", r.workflowID)
-	assert.NotNil(t, r.mutex)
-
-	// Clean up
-	r.lockManager.releaseLock(context.Background(), r.mutex, r.workflowID)
-}
-
-func TestRunner_Execute_ReleasesLock(t *testing.T) {
-	rdb := initRdb(t)
-
-	mockConn := &mockWebSocketConn{
-		readMessages: [][]byte{
-			[]byte(`{"startRequest": {"goal": "test", "workflowID": "execute-test-123"}}`),
-		},
-	}
-
-	mockWf := &mockWorkflowStream{
-		blockCh: make(chan bool),
-	}
-
-	testURL, _ := url.Parse("http://example.com")
-	r := &runner{
-		rails: &api.API{
-			Client: &http.Client{},
-			URL:    testURL,
-		},
-		originalReq: httptest.NewRequest("GET", "/", nil),
-		conn:        mockConn,
-		wf:          mockWf,
-		lockManager: newWorkflowLockManager(rdb),
-		mcpManager:  &mockMcpManager{},
-		lockFlow:    true,
-	}
-
-	ctx := context.Background()
-	err := r.Execute(ctx)
-
-	// since we block gRPC stream we expect websockets to end with EOF
-	require.Equal(t, "handleWebSocketMessages: failed to read a WS message: EOF", err.Error())
-
-	// Verify lock was released (we can acquire it again)
-	mutex, err := r.lockManager.acquireLock(ctx, "execute-test-123")
-	require.NoError(t, err)
-	require.NotNil(t, mutex)
-}
-
-func TestRunner_isUsageQuotaExceededError(t *testing.T) {
-	tests := []struct {
-		name     string
-		err      error
-		expected bool
-	}{
-		{
-			name:     "resource exhausted with quota exceeded message",
-			err:      status.Error(codes.ResourceExhausted, "USAGE_QUOTA_EXCEEDED: consumer has exceeded their quota"),
-			expected: true,
-		},
-		{
-			name:     "resource exhausted without quota exceeded message",
-			err:      status.Error(codes.ResourceExhausted, "some other resource exhausted error"),
-			expected: false,
-		},
-		{
-			name:     "different error code with quota exceeded message",
-			err:      status.Error(codes.Internal, "USAGE_QUOTA_EXCEEDED: consumer has exceeded their quota"),
-			expected: false,
-		},
-		{
-			name:     "non-gRPC error",
-			err:      errors.New("regular error"),
-			expected: false,
-		},
-		{
-			name:     "nil error",
-			err:      nil,
-			expected: false,
-		},
-		{
-			name:     "OK status",
-			err:      status.Error(codes.OK, "success"),
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			r := &runner{}
-			result := r.isUsageQuotaExceededError(tt.err)
-			require.Equal(t, tt.expected, result)
 		})
 	}
 }

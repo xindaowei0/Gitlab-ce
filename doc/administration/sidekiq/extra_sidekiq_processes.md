@@ -53,8 +53,8 @@ to all available queues:
 
 To view the Sidekiq processes in GitLab:
 
-1. In the upper-right corner, select **Admin**.
-1. Select **Monitoring** > **Background jobs**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Monitoring > Background jobs**.
 
 ## Concurrency
 

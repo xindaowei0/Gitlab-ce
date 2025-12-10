@@ -1253,6 +1253,36 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
+  describe "#move_dir_files" do
+    it 'move directory files successfully' do
+      expect do
+        repository.move_dir_files(
+          user, 'files/new_js', 'files/js',
+          branch_name: 'master',
+          message: 'move directory images to new_images',
+          author_email: author_email,
+          author_name: author_name
+        )
+      end.to change { repository.count_commits(ref: 'master') }.by(1)
+      files = repository.ls_files('master')
+
+      expect(files).not_to include('files/js/application.js')
+      expect(files).to include('files/new_js/application.js')
+    end
+
+    it 'skips commit with same path' do
+      expect do
+        repository.move_dir_files(
+          user, 'files/js', 'files/js',
+          branch_name: 'master',
+          message: 'no commit',
+          author_email: author_email,
+          author_name: author_name
+        )
+      end.to change { repository.count_commits(ref: 'master') }.by(0)
+    end
+  end
+
   describe "#delete_file" do
     let(:project) { create(:project, :repository) }
 
@@ -1449,18 +1479,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
           'files/ruby/popen.rb',
           'files/ruby/regex.rb',
           'files/ruby/version_info.rb'
-        )
-      end
-    end
-
-    context 'when specifying a wildcard path with **/ that should match root level files' do
-      let(:path) { '**/*.md' }
-
-      it 'returns all matched files including those at root level' do
-        expect(result).to include(
-          'README.md',
-          'CONTRIBUTING.md',
-          'files/markdown/ruby-style-guide.md'
         )
       end
     end
@@ -1914,16 +1932,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
         end
       end
     end
-
-    context 'when raise_on_invalid_ref is true' do
-      let(:branch_name) { 'master/123' }
-
-      subject { repository.add_branch(user, branch_name, target, raise_on_invalid_ref: true) }
-
-      it 'raises invalid ref exception' do
-        expect { subject }.to raise_error(Gitlab::Git::Repository::InvalidRef)
-      end
-    end
   end
 
   shared_examples 'asymmetric cached method' do |method|
@@ -2032,17 +2040,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
     end
 
-    context 'when the branch name is in Japanise' do
-      let_it_be(:project) { create(:project, :repository) }
-      let(:branch) { '日本' }
-
-      before do
-        repository.add_branch(user, branch, 'master')
-      end
-
-      it { is_expected.to be_truthy }
-    end
-
     context 'when "ref_existence_check_gitaly" is disabled' do
       before do
         stub_feature_flags(ref_existence_check_gitaly: false)
@@ -2106,202 +2103,19 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
   describe '#branch_names', :clean_gitlab_redis_cache do
     let_it_be(:project) { create(:project, :repository) }
-    let(:repository) { project.repository }
-    let(:branch_names) { %w[main develop] }
 
-    it 'bypasses cache and calls the uncached method directly' do
-      expect(repository).not_to receive(:cache_method_output_as_redis_set)
-      allow(repository.raw_repository).to receive(:branch_names).and_return(branch_names)
+    let(:fake_branch_names) { ['foobar'] }
 
-      result = repository.branch_names
-      expect(result).to match_array(branch_names)
-    end
+    it 'gets cached across Repository instances' do
+      allow(repository.raw_repository).to receive(:branch_names).once.and_return(fake_branch_names)
 
-    it 'does not use caching mechanism' do
-      allow(repository.raw_repository).to receive(:branch_names).and_return(branch_names)
+      expect(repository.branch_names).to match_array(fake_branch_names)
 
-      # Call multiple times to verify no caching
-      first_call = repository.branch_names
-      second_call = repository.branch_names
+      fresh_repository = Project.find(project.id).repository
+      expect(fresh_repository.object_id).not_to eq(repository.object_id)
 
-      # Should call raw repository each time (no caching)
-      expect(repository.raw_repository).to have_received(:branch_names).twice
-      expect(first_call).to match_array(branch_names)
-      expect(second_call).to match_array(branch_names)
-    end
-
-    context 'when avoid_branch_names_cache feature flag is disabled' do
-      before do
-        stub_feature_flags(avoid_branch_names_cache: false)
-        repository.expire_branches_cache
-      end
-
-      it 'uses caching mechanism' do
-        expect(repository).to receive(:cache_method_output_as_redis_set).and_call_original
-        allow(repository.raw_repository).to receive(:branch_names).and_return(branch_names)
-
-        repository.branch_names
-      end
-
-      it 'returns cached result on subsequent calls' do
-        allow(repository.raw_repository).to receive(:branch_names).and_return(branch_names)
-
-        first_result = repository.branch_names
-        second_result = repository.branch_names
-
-        expect(first_result).to eq(second_result)
-        # Should only call the raw repository once due to caching
-        expect(repository.raw_repository).to have_received(:branch_names).once
-      end
-    end
-
-    context 'fallback behavior' do
-      it 'returns empty array when no branches exist' do
-        allow(repository.raw_repository).to receive(:branch_names).and_return([])
-
-        result = repository.branch_names
-        expect(result).to eq([])
-      end
-    end
-  end
-
-  context 'branch_names_include? method' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:repository) { project.repository }
-    let(:branch_names) { %w[main develop] }
-
-    it 'bypasses cache for include check' do
-      allow(repository.raw_repository).to receive(:branch_names).and_return(branch_names)
-
-      expect(repository.branch_names_include?('main')).to be(true)
-      expect(repository.branch_names_include?('feature')).to be(false)
-
-      # Should call branch_names for each include check when cache is bypassed
-      expect(repository.raw_repository).to have_received(:branch_names).at_least(:twice)
-    end
-
-    context 'when avoid_branch_names_cache feature flag is disabled' do
-      before do
-        stub_feature_flags(avoid_branch_names_cache: false)
-        # Stub ref_existence_check_gitaly to ensure consistent test behavior
-        # This prevents the ref existence check from interfering with our cache testing
-        # by forcing include? method to use the branch_names cache path
-        stub_feature_flags(ref_existence_check_gitaly: false)
-      end
-
-      it 'uses caching for include check' do
-        allow(repository.raw_repository).to receive(:branch_names).and_return(branch_names)
-
-        # First call should populate cache
-        repository.branch_names
-
-        # Include check should use cached data
-        expect(repository.branch_names_include?('main')).to be(true)
-        expect(repository.branch_names_include?('feature')).to be(false)
-
-        # Should only call raw repository once due to caching
-        expect(repository.raw_repository).to have_received(:branch_names).once
-      end
-    end
-  end
-
-  describe '#tag_names', :clean_gitlab_redis_cache do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:repository) { project.repository }
-    let(:tag_names) { %w[v1.0.0 v1.1.0] }
-
-    it 'bypasses cache and calls the uncached method directly' do
-      expect(repository).not_to receive(:cache_method_output_as_redis_set)
-      allow(repository.raw_repository).to receive(:tag_names).and_return(tag_names)
-
-      result = repository.tag_names
-      expect(result).to match_array(tag_names)
-    end
-
-    it 'does not use caching mechanism' do
-      allow(repository.raw_repository).to receive(:tag_names).and_return(tag_names)
-
-      first_call = repository.tag_names
-      second_call = repository.tag_names
-
-      # Should call raw repository each time (no caching)
-      expect(repository.raw_repository).to have_received(:tag_names).twice
-      expect(first_call).to match_array(tag_names)
-      expect(second_call).to match_array(tag_names)
-    end
-
-    context 'when avoid_tag_names_cache feature flag is disabled' do
-      before do
-        stub_feature_flags(avoid_tag_names_cache: false)
-        repository.expire_tags_cache
-      end
-
-      it 'uses caching mechanism' do
-        expect(repository).to receive(:cache_method_output_as_redis_set).and_call_original
-        allow(repository.raw_repository).to receive(:tag_names).and_return(tag_names)
-
-        repository.tag_names
-      end
-
-      it 'returns cached result on subsequent calls' do
-        allow(repository.raw_repository).to receive(:tag_names).and_return(tag_names)
-
-        first_result = repository.tag_names
-        second_result = repository.tag_names
-
-        expect(first_result).to eq(second_result)
-        # Should only call the raw repository once due to caching
-        expect(repository.raw_repository).to have_received(:tag_names).once
-      end
-    end
-
-    context 'fallback behavior' do
-      it 'returns empty array when no tags exist' do
-        allow(repository.raw_repository).to receive(:tag_names).and_return([])
-
-        result = repository.tag_names
-        expect(result).to eq([])
-      end
-    end
-  end
-
-  context 'tag_names_include? method' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:repository) { project.repository }
-    let(:tag_names) { %w[v1.0.0 v1.1.0] }
-
-    it 'bypasses cache for include check' do
-      allow(repository.raw_repository).to receive(:tag_names).and_return(tag_names)
-
-      expect(repository.tag_names_include?('v1.0.0')).to be(true)
-      expect(repository.tag_names_include?('v2.0.0')).to be(false)
-
-      # Should call tag_names for each include check when cache is bypassed
-      expect(repository.raw_repository).to have_received(:tag_names).at_least(:twice)
-    end
-
-    context 'when avoid_tag_names_cache feature flag is disabled' do
-      before do
-        stub_feature_flags(avoid_tag_names_cache: false)
-        # Stub ref_existence_check_gitaly to ensure consistent test behavior
-        # This prevents the ref existence check from interfering with our cache testing
-        # by forcing include? method to use the tag_names cache path
-        stub_feature_flags(ref_existence_check_gitaly: false)
-      end
-
-      it 'uses caching for include check' do
-        allow(repository.raw_repository).to receive(:tag_names).and_return(tag_names)
-
-        # First call should populate cache
-        repository.tag_names
-
-        # Include check should use cached data
-        expect(repository.tag_names_include?('v1.0.0')).to be(true)
-        expect(repository.tag_names_include?('v2.0.0')).to be(false)
-
-        # Should only call raw repository once due to caching
-        expect(repository.raw_repository).to have_received(:tag_names).once
-      end
+      expect(fresh_repository.raw_repository).not_to receive(:branch_names)
+      expect(fresh_repository.branch_names).to match_array(fake_branch_names)
     end
   end
 
@@ -2526,52 +2340,22 @@ RSpec.describe Repository, feature_category: :source_code_management do
       )
     end
 
-    let(:params) do
-      {
+    it 'writes merge of source SHA and first parent ref to MR merge_ref_path' do
+      merge_commit_id = repository.merge_to_ref(
+        user,
         source_sha: merge_request.diff_head_sha,
         branch: merge_request.target_branch,
         target_ref: merge_request.merge_ref_path,
         message: 'Custom message',
         first_parent_ref: merge_request.target_branch_ref
-      }
-    end
-
-    subject(:merge_to_ref) do
-      repository.merge_to_ref(
-        user,
-        **params
       )
-    end
 
-    it 'writes merge of source SHA and first parent ref to MR merge_ref_path' do
-      merge_commit = repository.commit(merge_to_ref)
+      merge_commit = repository.commit(merge_commit_id)
 
       expect(merge_commit.message).to eq('Custom message')
       expect(merge_commit.author_name).to eq(user.name)
       expect(merge_commit.author_email).to eq(user.commit_email_or_default)
       expect(repository.blob_at(merge_commit.id, 'files/ruby/feature.rb')).to be_present
-    end
-
-    describe 'delegating to Repositories::WebBasedCommitSigningSetting for sign' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:expected_sign) { [true, false] }
-
-      with_them do
-        before do
-          allow_next_instance_of(Repositories::WebBasedCommitSigningSetting) do |instance|
-            allow(instance).to receive(:sign_commits?).and_return(expected_sign)
-          end
-        end
-
-        it 'calls UserMergeToRef with the expected value for sign' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_merge_to_ref).with(user, **params, expected_old_oid: '', sign: expected_sign)
-          end
-
-          subject
-        end
-      end
     end
   end
 
@@ -2748,92 +2532,40 @@ RSpec.describe Repository, feature_category: :source_code_management do
     let(:new_image_commit) { repository.commit('33f3729a45c02fc67d00adb1b8bca394b0e761d9') }
     let(:update_image_commit) { repository.commit('2f63565e7aac07bcdadb654e253078b727143ec4') }
     let(:message) { 'revert message' }
-    let(:branch_name) { 'master' }
-    let(:commit) { update_image_commit }
-
-    subject(:revert) { repository.revert(user, commit, branch_name, message) }
 
     context 'when there is a conflict' do
-      let(:commit) { new_image_commit }
-
       it 'raises an error' do
-        expect { revert }.to raise_error(Gitlab::Git::Repository::CreateTreeError)
+        expect { repository.revert(user, new_image_commit, 'master', message) }.to raise_error(Gitlab::Git::Repository::CreateTreeError)
       end
     end
 
     context 'when commit was already reverted' do
-      before do
-        repository.revert(user, update_image_commit, branch_name, message)
-      end
-
       it 'raises an error' do
-        expect { revert }.to raise_error(Gitlab::Git::Repository::CreateTreeError)
+        repository.revert(user, update_image_commit, 'master', message)
+
+        expect { repository.revert(user, update_image_commit, 'master', message) }.to raise_error(Gitlab::Git::Repository::CreateTreeError)
       end
     end
 
     context 'when commit can be reverted' do
       it 'reverts the changes' do
-        expect(revert).to be_truthy
-      end
-
-      it 'sets target_sha to prevent race conditions' do
-        target_sha = repository.commit('master').id
-        expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: target_sha))
-
-        revert
+        expect(repository.revert(user, update_image_commit, 'master', message)).to be_truthy
       end
     end
 
     context 'reverting a merge commit' do
-      before do
-        merge_commit
-      end
-
-      let(:commit) { merge_commit }
-
       it 'reverts the changes' do
-        expect do
-          revert
-        end.to change {
-          repository.blob_at_branch('master', 'files/ruby/feature.rb').present?
-        }.from(true).to(false)
-      end
+        merge_commit
+        expect(repository.blob_at_branch('master', 'files/ruby/feature.rb')).to be_present
 
-      it 'sets target_sha to prevent race conditions' do
-        target_sha = repository.commit('master').id
-        expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: target_sha))
-
-        revert
-      end
-    end
-
-    describe 'target_sha automatic detection' do
-      it 'automatically detects current branch SHA when branch_name is provided' do
-        branch = repository.find_branch('master')
-        expected_sha = branch.dereferenced_target.id
-
-        expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: expected_sha))
-        revert
-      end
-
-      context 'when the branch does not exist' do
-        using RSpec::Parameterized::TableSyntax
-        where(:branch_name) { [nil, 'non-existent-branch', ''] }
-
-        with_them do
-          it 'sets target_sha to nil' do
-            expect(repository.raw_repository).to receive(:revert).with(a_hash_including(target_sha: nil))
-
-            revert
-          end
-        end
+        repository.revert(user, merge_commit, 'master', message)
+        expect(repository.blob_at_branch('master', 'files/ruby/feature.rb')).not_to be_present
       end
     end
   end
 
   describe '#cherry_pick' do
     let(:project) { create(:project, :repository) }
-    let(:commit) { repository.commit('7d3b0f7cff5f37573aea97cebfd5692ea1689924') }
     let(:target_sha) { repository.commit(branch_name).id }
     let(:message) { 'cherry-pick message' }
     let(:branch_name) { 'master' }
@@ -2854,6 +2586,8 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
 
     context 'when the commit is pickable' do
+      let(:commit) { repository.commit('7d3b0f7cff5f37573aea97cebfd5692ea1689924') }
+
       context 'when commit was already cherry-picked' do
         before do
           repository.cherry_pick(user, commit, 'master', message)
@@ -2894,28 +2628,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       it 'sets target_sha' do
         expect(repository.raw_repository).to receive(:cherry_pick).with(a_hash_including(target_sha: target_sha))
         cherry_pick
-      end
-    end
-
-    describe 'delegating to Repositories::WebBasedCommitSigningSetting for sign' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:expected_sign) { [true, false] }
-
-      with_them do
-        before do
-          allow_next_instance_of(Repositories::WebBasedCommitSigningSetting) do |instance|
-            allow(instance).to receive(:sign_commits?).and_return(expected_sign)
-          end
-        end
-
-        it 'calls UserCherryPick with the expected value for sign' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_cherry_pick).with(a_hash_including(sign: expected_sign))
-          end
-
-          subject
-        end
       end
     end
   end
@@ -4119,6 +3831,34 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
+  describe "#blobs_metadata" do
+    let_it_be(:project) { create(:project, :repository) }
+
+    def expect_metadata_blob(thing)
+      expect(thing).to be_a(Blob)
+      expect(thing.data).to be_empty
+    end
+
+    it "returns blob metadata in batch for HEAD" do
+      result = repository.blobs_metadata(["bar/branch-test.txt", "README.md", "does/not/exist"])
+
+      expect_metadata_blob(result.first)
+      expect_metadata_blob(result.second)
+      expect(result.size).to eq(2)
+    end
+
+    it "returns blob metadata for a specified ref" do
+      result = repository.blobs_metadata(["files/ruby/feature.rb"], "feature")
+
+      expect_metadata_blob(result.first)
+    end
+
+    it "performs a single gitaly call", :request_store do
+      expect { repository.blobs_metadata(["bar/branch-test.txt", "readme.txt", "does/not/exist"]) }
+        .to change { Gitlab::GitalyClient.get_request_count }.by(1)
+    end
+  end
+
   describe '#project' do
     it 'returns the project for a project snippet' do
       snippet = create(:project_snippet)
@@ -4793,7 +4533,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
   end
 
   describe '#commit_files' do
-    let_it_be_with_refind(:project) { create(:project, :repository) }
+    let_it_be(:project) { create(:project, :repository) }
     let(:target_sha) { repository.commit('master').sha }
     let(:expected_params) do
       [
@@ -4807,7 +4547,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
        nil, # start_repository
        true, # force
        nil, # start_sha
-       expected_sign, # sign
+       true, # sign
        target_sha # target_sha
       ]
     end
@@ -4870,28 +4610,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
           end
 
           commit_files
-        end
-      end
-    end
-
-    describe 'delegating to Repositories::WebBasedCommitSigningSetting for sign' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:expected_sign) { [true, false] }
-
-      with_them do
-        before do
-          allow_next_instance_of(Repositories::WebBasedCommitSigningSetting) do |instance|
-            allow(instance).to receive(:sign_commits?).and_return(expected_sign)
-          end
-        end
-
-        it 'calls UserCommitFiles with the expected value for sign' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_commit_files).with(*expected_params)
-          end
-
-          subject
         end
       end
     end
@@ -5018,23 +4736,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
         repository.granular_ref_name_update('invalid-ref-format')
       end
-    end
-  end
-
-  describe '#squash' do
-    let(:merge_request) { build(:merge_request, source_project: project) }
-
-    subject(:squash) { repository.squash(user, merge_request, message) }
-
-    it 'delegates to raw repository' do
-      expect(repository.raw).to receive(:squash).with(user, {
-        start_sha: merge_request.diff_start_sha,
-        end_sha: merge_request.diff_head_sha,
-        author: merge_request.author,
-        message: message
-      })
-
-      squash
     end
   end
 end

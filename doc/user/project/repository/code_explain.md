@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Explain code in a file
@@ -10,22 +10,17 @@ title: Explain code in a file
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Pro or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- LLM for GitLab.com: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
+- LLM for Amazon Q: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /details >}}
-
-{{< collapsible title="Model information" >}}
-
-- Default LLM: Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
-- LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible >}}
 
 {{< history >}}
 
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/429915) in GitLab 16.8.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- [Updated default LLM](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/1541) to Claude Sonnet 4.5 in GitLab 18.6.
 
 {{< /history >}}
 
@@ -41,15 +36,15 @@ Prerequisites:
 
 To explain the code in a file:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select a file that contains code.
 1. Select the lines you want explained.
 1. On the left side, select the question mark ({{< icon name="question" >}}).
    You might have to scroll to the first line of your selection to view it.
 
-   ![File view showing selected lines and the question mark icon which you can use to explain the code.](img/explain_code_v17_1.png)
+   ![explain code in a file](img/explain_code_v17_1.png)
 
-GitLab Duo Chat explains the code. It might take a moment for the explanation to be generated.
+Duo Chat explains the code. It might take a moment for the explanation to be generated.
 
 If you'd like, you can provide feedback about the quality of the explanation.
 

@@ -2,8 +2,7 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate from Jira
-description: "Import your Jira project issues to GitLab."
+title: Import your Jira project issues to GitLab
 ---
 
 {{< details >}}
@@ -55,7 +54,7 @@ Importing large projects may take several minutes depending on the size of the i
 
 To import Jira issues to a GitLab project:
 
-1. On the {{< icon name="issues" >}} **Issues** page, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Import from Jira**.
+1. On the {{< icon name="issues" >}} **Issues** page, select **Actions** ({{< icon name="ellipsis_v" >}}) **> Import from Jira**.
 
    ![Import issues from Jira button](img/jira/import_issues_from_jira_button_v16_3.png)
 
@@ -85,10 +84,3 @@ To import Jira issues to a GitLab project:
    to the **Issues** page to see the new issues appearing in the list.
 
 1. To check the status of your import, go to the Jira import page again.
-
-## Related topics
-
-- [Import and export settings](../../../administration/settings/import_and_export_settings.md).
-- [Sidekiq configuration for imports](../../../administration/sidekiq/configuration_for_imports.md).
-- [Running multiple Sidekiq processes](../../../administration/sidekiq/extra_sidekiq_processes.md).
-- [Processing specific job classes](../../../administration/sidekiq/processing_specific_job_classes.md).

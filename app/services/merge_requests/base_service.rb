@@ -17,25 +17,22 @@ module MergeRequests
       SystemNoteService.change_status(merge_request, merge_request.target_project, current_user, state, nil)
     end
 
-    def hook_data(merge_request, action, old_rev: nil, old_associations: {}, system: false, system_action: nil)
+    def hook_data(merge_request, action, old_rev: nil, old_associations: {})
       hook_data = merge_request.to_hook_data(current_user, old_associations: old_associations, action: action)
 
       if old_rev && !Gitlab::Git.blank_ref?(old_rev)
         hook_data[:object_attributes][:oldrev] = old_rev
       end
 
-      hook_data[:object_attributes][:system] = system
-      hook_data[:object_attributes][:system_action] = system_action if system && system_action
-
       hook_data
     end
 
-    def execute_hooks(merge_request, action = 'open', old_rev: nil, old_associations: {}, system: false, system_action: nil)
+    def execute_hooks(merge_request, action = 'open', old_rev: nil, old_associations: {})
       # NOTE: Due to the async merge request diffs generation, we need to skip this for CreateService and execute it in
       #   AfterCreateService instead so that the webhook consumers receive the update when diffs are ready.
       return if merge_request.skip_ensure_merge_request_diff
 
-      merge_data = Gitlab::Lazy.new { hook_data(merge_request, action, old_rev: old_rev, old_associations: old_associations, system: system, system_action: system_action) }
+      merge_data = Gitlab::Lazy.new { hook_data(merge_request, action, old_rev: old_rev, old_associations: old_associations) }
       merge_request.project.execute_hooks(merge_data, :merge_request_hooks)
       merge_request.project.execute_integrations(merge_data, :merge_request_hooks)
 
@@ -205,8 +202,6 @@ module MergeRequests
       end
 
       reviewer_ids = User.id_in(params[:reviewer_ids]).select do |reviewer|
-        link_composite_identity(reviewer) if reviewer.composite_identity_enforced? && reviewer.service_account?
-
         user_can_read?(merge_request, reviewer)
       end.map(&:id)
 
@@ -331,25 +326,6 @@ module MergeRequests
 
     def invalidate_all_users_cache_count(merge_request)
       invalidate_cache_counts(merge_request, users: [*merge_request.assignees, *merge_request.reviewers, merge_request.author].uniq)
-    end
-
-    override :change_state
-    def change_state(merge_request, state_event)
-      case state_event
-      when 'close'
-        close_service.new(**close_service.constructor_container_arg(project), current_user: current_user)
-                     .execute(merge_request, skip_reset: true)
-      else
-        super
-      end
-    end
-
-    def reopen_service
-      MergeRequests::ReopenService
-    end
-
-    def close_service
-      MergeRequests::CloseService
     end
   end
 end

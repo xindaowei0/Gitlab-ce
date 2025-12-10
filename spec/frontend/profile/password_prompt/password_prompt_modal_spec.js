@@ -20,6 +20,7 @@ describe('Password prompt modal', () => {
 
   const mockPassword = 'not+fake+shady+password';
   const mockEvent = { preventDefault: jest.fn() };
+  const handleConfirmPasswordSpy = jest.fn();
 
   const findField = () => wrapper.findByTestId('password-prompt-field');
   const findModal = () => wrapper.findComponent(GlModal);
@@ -33,7 +34,9 @@ describe('Password prompt modal', () => {
 
   beforeEach(() => {
     wrapper = createComponent({
-      props: {},
+      props: {
+        handleConfirmPassword: handleConfirmPasswordSpy,
+      },
     });
   });
 
@@ -51,13 +54,14 @@ describe('Password prompt modal', () => {
 
   describe('confirm button', () => {
     describe('with a valid password', () => {
-      it('emits submit event with password when clicked', async () => {
+      it('calls the `handleConfirmPassword` method when clicked', async () => {
         setPassword(mockPassword);
         submitModal();
 
         await nextTick();
 
-        expect(wrapper.emitted('submit')).toMatchObject([[mockPassword]]);
+        expect(handleConfirmPasswordSpy).toHaveBeenCalledTimes(1);
+        expect(handleConfirmPasswordSpy).toHaveBeenCalledWith(mockPassword);
       });
 
       it('enables the confirm button', async () => {

@@ -81,11 +81,11 @@ and changing the `8k` size, for example by doubling it to `16k`.
 If using a load balancer, ensure that the load balancer's URL is set as the `external_url` in the
 `/etc/gitlab/gitlab.rb` of the nodes behind the load balancer.
 
-On the primary site, go to **Admin** > **Geo** > **Settings** and find the **Allowed Geo IP** field. Ensure the IP address of the secondary site is listed.
+On the primary site, go to **Admin > Geo > Settings** and find the **Allowed Geo IP** field. Ensure the IP address of the secondary site is listed.
 
 ### Primary site returns 500 error when accessing `/admin/geo/replication/projects`
 
-Navigating to **Admin** > **Geo** > **Replication** (or `/admin/geo/replication/projects`) on a primary Geo site, shows a 500 error, while that same link on the secondary works fine. The primary's `production.log` has a similar entry to the following:
+Navigating to **Admin > Geo > Replication** (or `/admin/geo/replication/projects`) on a primary Geo site, shows a 500 error, while that same link on the secondary works fine. The primary's `production.log` has a similar entry to the following:
 
 ```plaintext
 Geo::TrackingBase::SecondaryNotConfigured: Geo secondary database is not configured
@@ -98,7 +98,7 @@ On a Geo primary site this error can be ignored.
 
 This happens because GitLab is attempting to display registries from the [Geo tracking database](../../_index.md#geo-tracking-database) which doesn't exist on the primary site (only the original projects exist on the primary; no replicated projects are present, therefore no tracking database exists).
 
-### Secondary site returns 400 error `Request header or cookie too large`
+### Secondary site returns 400 error "Request header or cookie too large"
 
 This error can happen when the internal URL of the primary site is incorrect.
 
@@ -131,7 +131,7 @@ The bug causes all wildcard domains (`.example.com`) to be ignored except for th
 
    ```ruby
    gitaly['env'] = {
-     "no_proxy" => "server.yourdomain.org, .yourdomain.com",
+     "no_proxy" => "sever.yourdomain.org, .yourdomain.com",
    }
    ```
 
@@ -156,14 +156,3 @@ To resolve this issue:
   using IPv6 to send its status to the **primary** site. If it is, add an entry to
   the **primary** site using IPv4 in the `/etc/hosts` file. Alternatively, you should
   [enable IPv6 on the **primary** site](https://docs.gitlab.com/omnibus/settings/nginx.html#setting-the-nginx-listen-address-or-addresses).
-
-## WebSocket requests fail on Geo secondary sites
-
-When using features that rely on WebSockets (such as GitLab Duo Chat, live issue updates, or other real-time features), connections may fail with 404 errors on Geo secondary sites.
-
-This occurs because WebSocket requests are proxied from the secondary to the primary. On the primary site, ActionCable must be configured to allow WebSocket requests from all Geo sites. By default, ActionCable only allows requests from the local site.
-
-To fix this issue, configure `action_cable_allowed_origins` according to your installation type:
-
-- [Geo documentation for the Linux package](../configuration.md#add-primary-and-secondary-urls-as-allowed-actioncable-origins)
-- [Geo documentation for the Helm chart](https://docs.gitlab.com/charts/advanced/geo/#configure-primary-database)

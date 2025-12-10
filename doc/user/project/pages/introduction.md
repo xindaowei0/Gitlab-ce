@@ -72,17 +72,12 @@ You can configure redirects for your site using a `_redirects` file. For more in
 ## Delete a Pages site
 
 Permanently delete all Pages deployments for a project.
-
-{{< alert type="note" >}}
-
-The change cannot be undone.
-
-{{< /alert >}}
+This is permanent and cannot be undone.
 
 To delete your pages:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Deploy** > **Pages**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deploy > Pages**.
 1. Select **Delete pages**.
 
 Your Pages site is no longer deployed.
@@ -148,7 +143,7 @@ See this document for a [step-by-step guide](getting_started/pages_from_scratch.
 
 ### `.gitlab-ci.yml` for a repository with code
 
-Remember that GitLab Pages are by default branch/tag independent, and their
+Remember that GitLab Pages are by default branch/tag agnostic and their
 deployment relies solely on what you specify in `.gitlab-ci.yml`. You can limit
 the `pages` job with [`rules:if`](../../../ci/yaml/_index.md#rulesif),
 whenever a new commit is pushed to a branch used specifically for your
@@ -340,7 +335,7 @@ The top-level `publish` keyword was [deprecated](https://gitlab.com/gitlab-org/g
 You can regenerate the unique domain for your GitLab Pages site.
 
 After the domain is regenerated, the previous URL is no longer active.
-If anyone tries to access the old URL, they receive a `404` error.
+If anyone tries to access the old URL, they'll receive a `404` error.
 
 Prerequisites
 
@@ -349,7 +344,7 @@ Prerequisites
 
 To regenerate a unique domain for your GitLab Pages site:
 
-1. On the left sidebar, select  **Deploy** > **Pages**.
+1. On the left sidebar, select  **Deploy > Pages**.
 1. Next to **Access pages**, press **Regenerate unique domain**.
 1. GitLab generates a new unique domain for your Pages site.
 

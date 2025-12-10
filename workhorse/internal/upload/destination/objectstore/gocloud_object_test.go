@@ -39,7 +39,7 @@ func TestGoCloudObjectUpload(t *testing.T) {
 
 	attr, err := bucket.Attributes(ctx, objectName)
 	require.NoError(t, err)
-	require.Empty(t, attr.ContentType)
+	require.Equal(t, "", attr.ContentType)
 
 	cancel()
 

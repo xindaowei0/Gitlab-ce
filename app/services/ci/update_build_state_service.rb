@@ -10,13 +10,12 @@ module Ci
 
     ACCEPT_TIMEOUT = 5.minutes.freeze
 
-    attr_reader :build, :params, :metrics, :logger
+    attr_reader :build, :params, :metrics
 
-    def initialize(build, params, metrics = ::Gitlab::Ci::Trace::Metrics.new, logger = Gitlab::AppLogger)
+    def initialize(build, params, metrics = ::Gitlab::Ci::Trace::Metrics.new)
       @build = build
       @params = params
       @metrics = metrics
-      @logger = logger
     end
 
     def execute

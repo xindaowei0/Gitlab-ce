@@ -31,6 +31,11 @@ module Members
 
     def validate_access!(access_requester)
       raise Gitlab::Access::AccessDeniedError unless can_approve_access_requester?(access_requester)
+
+      if approving_member_with_owner_access_level?(access_requester) &&
+          cannot_assign_owner_responsibilities_to_member_in_project?(access_requester)
+        raise Gitlab::Access::AccessDeniedError
+      end
     end
 
     def limit_to_guest_if_billable_promotion_restricted(access_requester)
@@ -38,8 +43,13 @@ module Members
     end
 
     def can_approve_access_requester?(access_requester)
-      can?(current_user, :admin_member_access_request, access_requester.source) &&
-        !access_requester.prevent_role_assignement?(current_user, params)
+      can?(current_user, :admin_member_access_request, access_requester.source)
+    end
+
+    def approving_member_with_owner_access_level?(access_requester)
+      access_level_value = params[:access_level] || access_requester.access_level
+
+      access_level_value == Gitlab::Access::OWNER
     end
   end
 end

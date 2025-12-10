@@ -12,6 +12,10 @@ sidebar.
 These guidelines reflect the current state of the navigation sidebar. However,
 the sidebar is a work in progress, and so is this documentation.
 
+## Enable the new navigation sidebar
+
+To enable the new navigation sidebar, select your avatar, then turn on the **New navigation** toggle.
+
 ## Adding items to the sidebar
 
 Before adding an item to the sidebar, ensure you review and follow the
@@ -46,7 +50,7 @@ Do not use the `SidebarPortalTarget` component. It is internal to the sidebar.
 
 All clicks on the nav items should be automatically tracked in Snowplow, but may require additional input.
 We use `data-tracking` attributes on all the elements in the nav to send the data up to Snowplow.
-You can test that they're working by [setting up snowplow on your GDK](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/snowplow_micro/).
+You can test that they're working by [setting up snowplow on your GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md).
 
 | Field    | Data attribute           | Example            | Notes |
 |----------|--------------------------|--------------------|-------|

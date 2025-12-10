@@ -72,8 +72,8 @@ Prerequisites:
 
 {{< tab title="From a project" >}}
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Edit** > **New workspace**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Edit > New workspace**.
 1. From the **Cluster agent** dropdown list, select a cluster agent owned by the group the project belongs to.
 1. From the **Git reference** dropdown list, select the branch, tag, or commit hash
    GitLab uses to create the workspace. By default, this is the branch you're viewing.
@@ -88,10 +88,10 @@ Prerequisites:
 
 {{< tab title="From a merge request" >}}
 
-1. On the top bar, select **Search or go to** and find your project.
-1. On the left sidebar, select **Code** > **Merge requests**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Code > Merge requests**.
 1. Select the merge request you want to create a workspace for.
-1. Select **Code** > **Open in Workspace**.
+1. Select **Code > Open in Workspace**.
 1. From the **Cluster agent** dropdown list, select a cluster agent owned by the group the project belongs to.
 1. From the **Git reference** dropdown list, select the branch, tag, or commit hash
    GitLab uses to create the workspace. By default, this is the source branch of the merge request.
@@ -245,7 +245,7 @@ To connect to a workspace with an SSH client:
 
 1. Get the name of the workspace:
 
-   1. On the top bar, select **Search or go to**.
+   1. On the left sidebar, select **Search or go to**.
    1. Select **Your work**.
    1. Select **Workspaces**.
    1. Copy the name of the workspace you want to connect to.

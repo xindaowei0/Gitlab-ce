@@ -72,8 +72,8 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sourcegraph**.
 1. Select **Enable Sourcegraph**.
 1. Optional. Select **Block on private and internal projects**.
@@ -94,7 +94,7 @@ Prerequisites:
 
 To enable this feature in your GitLab user preferences:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. Scroll to the **Integrations** section. Under **Sourcegraph**, select **Enable integrated code intelligence on code views**.
 1. Select **Save changes**.

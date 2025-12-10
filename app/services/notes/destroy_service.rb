@@ -2,29 +2,15 @@
 
 module Notes
   class DestroyService < ::Notes::BaseService
-    def execute(note, old_note_body: nil) # rubocop:disable Lint/UnusedMethodArgument -- used in EE override
+    def execute(note)
       TodoService.new.destroy_target(note) do |note|
         note.destroy
       end
 
-      if note.for_merge_request?
-        track_note_removal_usage_for_merge_requests(note)
-
-        GraphqlTriggers.merge_request_merge_status_updated(note.noteable) if note.to_be_resolved?
-      end
-
       clear_noteable_diffs_cache(note)
-
-      if note.for_issue?
-        track_note_removal_usage_for_issues(note)
-        track_note_removal(note.noteable, Gitlab::WorkItems::Instrumentation::EventActions::NOTE_DESTROY)
-      end
-
-      if note.for_design?
-        track_note_removal_usage_for_design(note)
-        track_note_removal(note.noteable.issue, Gitlab::WorkItems::Instrumentation::EventActions::DESIGN_NOTE_DESTROY)
-      end
-
+      track_note_removal_usage_for_issues(note) if note.for_issue?
+      track_note_removal_usage_for_merge_requests(note) if note.for_merge_request?
+      track_note_removal_usage_for_design(note) if note.for_design?
       track_note_removal_usage_for_wiki(note) if note.for_wiki_page?
     end
 
@@ -46,19 +32,6 @@ module Notes
         author: note.author,
         project: project
       )
-    end
-
-    def track_note_removal(work_item, event)
-      return unless [
-        Gitlab::WorkItems::Instrumentation::EventActions::NOTE_DESTROY,
-        Gitlab::WorkItems::Instrumentation::EventActions::DESIGN_NOTE_DESTROY
-      ].include?(event)
-
-      ::Gitlab::WorkItems::Instrumentation::TrackingService.new(
-        work_item: work_item,
-        current_user: current_user,
-        event: event
-      ).execute
     end
 
     def track_note_removal_usage_for_wiki(note)

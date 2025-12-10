@@ -2,7 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate from Gitea
+title: Import your project from Gitea to GitLab
 description: "Import projects from Gitea to GitLab."
 ---
 
@@ -62,7 +62,7 @@ When importing:
 
 The Gitea importer page is visible when you create a new project. To begin a Gitea import:
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Gitea** to start the import authorization process.
 
 ### Authorize access to your repositories using a personal access token
@@ -104,27 +104,19 @@ You also can:
 
 {{< history >}}
 
-- [Changed on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14667) to [user contribution and membership mapping](../../import/mapping.md) in GitLab 17.8.
+- [Changed on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14667) to [user contribution and membership mapping](_index.md#user-contribution-and-membership-mapping) in GitLab 17.8.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176675) in GitLab 17.8.
 
 {{< /history >}}
 
-The Gitea importer uses an [improved method](../../import/mapping.md)
+The Gitea importer uses an [improved method](_index.md#user-contribution-and-membership-mapping)
 of mapping user contributions for GitLab.com and GitLab Self-Managed.
 
 ### Old method of user contribution mapping
 
-In GitLab 18.5 and earlier, you can disable the `gitea_user_mapping` feature flag to use the legacy
-user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
-
+You can use the old user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
+To use this method, `gitea_user_mapping` must be disabled.
 For imports to GitLab.com, you must
-use the [improved method](../../import/mapping.md) instead.
+use the [improved method](_index.md#user-contribution-and-membership-mapping) instead.
 
 Using the old method, user contributions are assigned to the project creator (usually the user who started the import process) by default.
-
-## Related topics
-
-- [Import and export settings](../../../administration/settings/import_and_export_settings.md).
-- [Sidekiq configuration for imports](../../../administration/sidekiq/configuration_for_imports.md).
-- [Running multiple Sidekiq processes](../../../administration/sidekiq/extra_sidekiq_processes.md).
-- [Processing specific job classes](../../../administration/sidekiq/processing_specific_job_classes.md).

@@ -200,6 +200,17 @@ class NotifyPreview < ActionMailer::Preview
     Notify.changed_milestone_merge_request_email(user.id, merge_request.id, milestone, user.id)
   end
 
+  def member_access_granted_email
+    Notify.member_access_granted_email(member.source_type, member.id).message
+  end
+
+  def member_about_to_expire_email
+    cleanup do
+      member = project.add_member(user, Gitlab::Access::GUEST, expires_at: 7.days.from_now.to_date)
+      Notify.member_about_to_expire_email('project', member.id).message
+    end
+  end
+
   def pages_domain_enabled_email
     cleanup do
       Notify.pages_domain_enabled_email(pages_domain, user).message
@@ -278,32 +289,8 @@ class NotifyPreview < ActionMailer::Preview
     Notify.two_factor_otp_attempt_failed_email(user, '127.0.0.1').message
   end
 
-  def enabled_two_factor_passkey_email
-    Notify.enabled_two_factor_webauthn_email(user, 'MacBook Touch ID', :passkey).message
-  end
-
-  def enabled_two_factor_otp_email
-    Notify.enabled_two_factor_otp_email(user).message
-  end
-
-  def enabled_two_factor_webauthn_email
-    Notify.enabled_two_factor_webauthn_email(user, 'MacBook Touch ID').message
-  end
-
   def disabled_two_factor_email
     Notify.disabled_two_factor_email(user).message
-  end
-
-  def disabled_two_factor_passkey_email
-    Notify.disabled_two_factor_webauthn_email(user, 'MacBook Touch ID', :passkey).message
-  end
-
-  def disabled_two_factor_otp_email
-    Notify.disabled_two_factor_otp_email(user).message
-  end
-
-  def disabled_two_factor_webauthn_email
-    Notify.disabled_two_factor_webauthn_email(user, 'MacBook Touch ID').message
   end
 
   def new_email_address_added_email
@@ -656,7 +643,7 @@ class NotifyPreview < ActionMailer::Preview
     # will obtain an exclusive lease.
     # The `cleanup` method wraps the email-generating-block in a transaction.
     # See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/441523
-    Users::Internal.for_organization(project.organization_id).support_bot
+    Users::Internal.support_bot
   end
 
   def ensure_visual_review_bot_exists

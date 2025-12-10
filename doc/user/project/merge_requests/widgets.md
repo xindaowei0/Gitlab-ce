@@ -46,7 +46,7 @@ for environments. If it's the first deployment of the branch, the link
 returns a `404` error until done. During the deployment, GitLab disables the
 stop button. If the pipeline fails to deploy, GitLab hides the deployment information.
 
-![Merge request widgets showing the post-merge pipeline status](img/post_merge_pipeline_v16_0.png)
+![Merge request pipeline](img/post_merge_pipeline_v16_0.png)
 
 For more information, [read about pipelines](../../../ci/pipelines/_index.md).
 
@@ -82,17 +82,6 @@ configure [License Compliance](../../compliance/license_scanning_of_cyclonedx_fi
 for your project.
 
 ![Example of the license compliance information shown on a merge request.](img/license_compliance_widget_v15_3.png)
-
-## Security policies
-
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-To prevent developers from merging vulnerabilities and unsupported licenses, or to enforce required approvals in merge requests, configure [security policies](../../application_security/policies/merge_request_approval_policies.md). You can configure security policies for a project, group, or instance. Optionally, you can set security policies to warn mode to raise awareness of findings without preventing developers from merging.
 
 ## External status checks
 

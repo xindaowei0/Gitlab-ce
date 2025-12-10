@@ -46,32 +46,10 @@ class NotificationService
     @async ||= Async.new(self)
   end
 
-  def enabled_two_factor(user, type, options = {})
+  def disabled_two_factor(user)
     return unless user.can?(:receive_notifications)
 
-    case type
-    when :passkey
-      mailer.enabled_two_factor_webauthn_email(user, options[:device_name], :passkey).deliver_later
-    when :webauthn
-      mailer.enabled_two_factor_webauthn_email(user, options[:device_name]).deliver_later
-    else
-      mailer.enabled_two_factor_otp_email(user).deliver_later
-    end
-  end
-
-  def disabled_two_factor(user, type = :two_factor, options = {})
-    return unless user.can?(:receive_notifications)
-
-    case type
-    when :passkey
-      mailer.disabled_two_factor_webauthn_email(user, options[:device_name], :passkey).deliver_later
-    when :webauthn
-      mailer.disabled_two_factor_webauthn_email(user, options[:device_name]).deliver_later
-    when :otp
-      mailer.disabled_two_factor_otp_email(user).deliver_later
-    else
-      mailer.disabled_two_factor_email(user).deliver_later
-    end
+    mailer.disabled_two_factor_email(user).deliver_later
   end
 
   # Always notify user about ssh key added
@@ -508,6 +486,38 @@ class NotificationService
 
   def user_deactivated(name, email)
     mailer.user_deactivated_email(name, email).deliver_later
+  end
+
+  def new_member(member)
+    notifiable_options = case member.source
+                         when Group
+                           {}
+                         when Project
+                           { skip_read_ability: true }
+                         end
+
+    return true unless member.notifiable?(:mention, notifiable_options)
+
+    mailer.member_access_granted_email(member.real_source_type, member.id).deliver_later
+  end
+
+  def updated_member_access_level(member)
+    return true unless member.notifiable?(:mention)
+
+    mailer.member_access_granted_email(member.real_source_type, member.id).deliver_later
+  end
+
+  def updated_member_expiration(member)
+    return true unless member.source.is_a?(Group)
+    return true unless member.notifiable?(:mention)
+
+    mailer.member_expiration_date_updated_email(member.real_source_type, member.id).deliver_later
+  end
+
+  def member_about_to_expire(member)
+    return true unless member.notifiable?(:mention)
+
+    mailer.member_about_to_expire_email(member.real_source_type, member.id).deliver_later
   end
 
   def project_was_moved(project, old_path_with_namespace)

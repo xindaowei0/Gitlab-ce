@@ -17,8 +17,7 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
         .values
 
       database_connections.permutation(2) do |db, other_db|
-        gitlab_schemas = db.gitlab_schemas -
-          [:gitlab_shared, :gitlab_internal, :gitlab_shared_org, :gitlab_shared_cell_local]
+        gitlab_schemas = db.gitlab_schemas - [:gitlab_shared, :gitlab_internal]
 
         expect(other_db.lock_gitlab_schemas).to include(*gitlab_schemas),
           "Expected `#{other_db.name}` lock_gitlab_schemas to include `#{db.name}` gitlab_schemas:"
@@ -43,8 +42,6 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
       '_test_gitlab_main_org_table'                  | :gitlab_main_org
       '_test_gitlab_pm_table'                        | :gitlab_pm
       '_test_gitlab_sec_table'                       | :gitlab_sec
-      '_test_gitlab_shared_org_table'                | :gitlab_shared_org
-      '_test_gitlab_shared_cell_local_table'         | :gitlab_shared_cell_local
       '_test_my_table'                               | :gitlab_shared
       'pg_attribute'                                 | :gitlab_internal
     end
@@ -85,8 +82,7 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
                 "Missing table/view(s) #{missing_data_sources.to_a} not found in " \
                 "#{described_class}.views_and_tables_to_schema. " \
                 "Any new tables or views must be added to the database dictionary. " \
-                "More info: https://docs.gitlab.com/ee/development/database/database_dictionary.html " \
-                "Use `bin/rake gitlab:db:dictionary:generate` to create a new dictionary file."
+                "More info: https://docs.gitlab.com/ee/development/database/database_dictionary.html"
             end
 
             it 'non-existing data sources are removed' do
@@ -184,8 +180,7 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
         expect { subject }.to raise_error(
           Gitlab::Database::GitlabSchema::UnknownSchemaError,
           "Could not find gitlab schema for table #{name}: " \
-          "Any new or deleted tables must be added to the database dictionary. " \
-          "Use `bin/rake gitlab:db:dictionary:generate` to create a new dictionary file. " \
+          "Any new or deleted tables must be added to the database dictionary " \
           "See https://docs.gitlab.com/ee/development/database/database_dictionary.html"
         )
       end
@@ -220,22 +215,6 @@ RSpec.describe Gitlab::Database::GitlabSchema, feature_category: :database do
 
         expect(tables).to be_empty,
           "Cross database modifications are allowed for all gitlab_main_clusterwide and gitlab_main_org by default"
-      end
-    end
-  end
-
-  describe 'disallow_sequences' do
-    let(:gitlab_schemas) do
-      Gitlab::Database.all_gitlab_schemas.select { |_, schema| schema.disallow_sequences }.keys
-    end
-
-    it 'does not allow auto-incrementing sequences for schemas marked as disallow_sequences', :aggregate_failures do
-      Gitlab::Database::Dictionary.entries.each do |entry|
-        next unless gitlab_schemas.include?(entry.gitlab_schema)
-
-        sequences = Gitlab::Database::PostgresSequence.where(table_name: entry.table_name).to_a
-        expect(sequences).to be_empty,
-          "Expected table `#{entry.table_name}` to have no auto-incrementing sequences: #{sequences}"
       end
     end
   end

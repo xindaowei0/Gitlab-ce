@@ -11,8 +11,6 @@ const USE_VUE3 = EXPLICIT_VUE_VERSION === '3';
 
 if (USE_VUE3) {
   console.log('[V] Using Vue.js 3');
-} else {
-  console.log('[V] Using Vue.js 2');
 }
 const VUE_LOADER_MODULE = USE_VUE3 ? 'vue-loader-vue3' : 'vue-loader';
 
@@ -131,12 +129,6 @@ const alias = {
     'app/assets/javascripts/lib/utils/icons_path.js',
   ),
 
-  // override loader path for illustrations.svg so we do not duplicate this asset
-  '@gitlab/svgs/dist/illustrations.svg': path.join(
-    ROOT_PATH,
-    'app/assets/javascripts/lib/utils/illustrations_path.js',
-  ),
-
   // prevent loading of index.js to avoid duplicate instances of classes
   graphql: path.join(ROOT_PATH, 'node_modules/graphql/index.mjs'),
 
@@ -164,7 +156,6 @@ if (IS_EE) {
     ee_else_ce: path.join(ROOT_PATH, 'ee/app/assets/javascripts'),
     jh_else_ee: path.join(ROOT_PATH, 'ee/app/assets/javascripts'),
     any_else_ce: path.join(ROOT_PATH, 'ee/app/assets/javascripts'),
-    fe_islands: path.join(ROOT_PATH, 'ee/frontend_islands/apps'),
 
     // test-environment-only aliases duplicated from Jest config
     ee_else_ce_jest: path.join(ROOT_PATH, 'ee/spec/frontend'),
@@ -258,19 +249,13 @@ const shouldExcludeFromCompiling = (modulePath) => {
 if (USE_VUE3) {
   Object.assign(alias, {
     // ensure we always use the same type of module for Vue
-    '@vue/compat': '@vue/compat/dist/vue.runtime.esm-bundler.js',
-    vue: path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vue.js'),
-
+    vue$: '@vue/compat/dist/vue.runtime.esm-bundler.js',
     vuex: path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vuex.js'),
     'vue-apollo': path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vue_apollo.js'),
     'vue-router': path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vue_router.js'),
-    'portal-vue': path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/portal_vue.js'),
-    // 'pinia' uses 'vue-demi' to locate the current active version of Vue.
-    // use an alias to ensure vue-demi finds the right version
-    'vue-demi': path.join(ROOT_PATH, 'node_modules/vue-demi/lib/v3/index.mjs'),
   });
 
-  vueLoaderOptions.compiler = path.join(ROOT_PATH, 'config/vue3migration/compiler.js');
+  vueLoaderOptions.compiler = require.resolve('./vue3migration/compiler');
 }
 
 const entriesState = {

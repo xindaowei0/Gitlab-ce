@@ -20,7 +20,7 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
   end
 
   def expect_replaces_placeholder(markdown, expected)
-    result = run_pipeline(markdown, project: project, current_user: user, ref: current_ref_name, group: group)
+    result = run_pipeline(markdown, project: project, current_user: user)
 
     if expected
       expect(result).to eq "<p dir=\"auto\">#{expected}</p>"
@@ -34,22 +34,20 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
     "<span data-placeholder=\"%{gitlab_pages_domain}\">#{Gitlab.config.pages.host}</span>"
   end
 
-  let(:project_path) { "<span data-placeholder=\"%{project_path}\">#{project.full_path}</span>" }
-  let(:project_name) { "<span data-placeholder=\"%{project_name}\">#{project.path}</span>" }
-  let(:project_id) { "<span data-placeholder=\"%{project_id}\">#{project.id}</span>" }
-  let(:project_namespace) do
+  let!(:project_path) { "<span data-placeholder=\"%{project_path}\">#{project.full_path}</span>" }
+  let!(:project_name) { "<span data-placeholder=\"%{project_name}\">#{project.path}</span>" }
+  let!(:project_id) { "<span data-placeholder=\"%{project_id}\">#{project.id}</span>" }
+  let!(:project_namespace) do
     "<span data-placeholder=\"%{project_namespace}\">#{project.project_namespace.to_param}</span>"
   end
 
-  let(:project_title) { "<span data-placeholder=\"%{project_title}\">#{project.title}</span>" }
-  let(:group_name) { "<span data-placeholder=\"%{group_name}\">#{project.group.name}</span>" }
-  let(:default_branch) { "<span data-placeholder=\"%{default_branch}\">#{project.default_branch}</span>" }
-  let!(:current_ref) { "<span data-placeholder=\"%{current_ref}\">#{current_ref_name}</span>" }
-  let(:commit_sha) { "<span data-placeholder=\"%{commit_sha}\">#{project.commit.sha}</span>" }
-  let(:latest_tag) { "<span data-placeholder=\"%{latest_tag}\">#{project_tag}</span>" }
+  let!(:project_title) { "<span data-placeholder=\"%{project_title}\">#{project.title}</span>" }
+  let!(:group_name) { "<span data-placeholder=\"%{group_name}\">#{project.group&.name}</span>" }
+  let!(:default_branch) { "<span data-placeholder=\"%{default_branch}\">#{project.default_branch}</span>" }
+  let!(:commit_sha) { "<span data-placeholder=\"%{commit_sha}\">#{project.commit&.sha}</span>" }
+  let!(:latest_tag) { "<span data-placeholder=\"%{latest_tag}\">#{project_tag}</span>" }
   let!(:empty_span) { "<span data-placeholder=\"%{empty_span}\"></span>" }
-  let!(:current_ref_name) { 'feature-branch' }
-  let(:project_tag) do
+  let!(:project_tag) do
     if project.repository_exists?
       TagsFinder.new(project.repository, per_page: 1, sort: 'updated_desc')&.execute&.first&.name
     end
@@ -66,7 +64,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       '%{project_namespace}'   | nil
       '%{group_name}'          | ref(:group_name)
       '%{default_branch}'      | nil
-      '%{current_ref}'         | nil
       '%{commit_sha}'          | nil
       '%{latest_tag}'          | nil
     end
@@ -89,7 +86,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       '%{project_namespace}'   | nil
       '%{group_name}'          | nil
       '%{default_branch}'      | nil
-      '%{current_ref}'         | nil
       '%{commit_sha}'          | nil
       '%{latest_tag}'          | nil
     end
@@ -112,7 +108,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       '%{project_namespace}'   | ref(:project_namespace)
       '%{group_name}'          | ref(:group_name)
       '%{default_branch}'      | ref(:default_branch)
-      '%{current_ref}'         | ref(:current_ref)
       '%{commit_sha}'          | ref(:commit_sha)
       '%{latest_tag}'          | ref(:latest_tag)
     end
@@ -135,7 +130,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       '%{project_namespace}'   | ref(:project_namespace)
       '%{group_name}'          | ref(:group_name)
       '%{default_branch}'      | nil
-      '%{current_ref}'         | nil
       '%{commit_sha}'          | nil
       '%{latest_tag}'          | nil
     end
@@ -264,15 +258,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
     it_behaves_like 'placeholders with access, no code access'
   end
 
-  context 'when project is nil' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { nil }
-    let_it_be(:group_name) { "<span data-placeholder=\"%{group_name}\">#{group.name}</span>" }
-
-    it_behaves_like 'placeholders with no access'
-  end
-
   context 'when placeholders in text' do
     let_it_be(:user) { create(:user) }
     let_it_be(:group) { create(:group) }
@@ -299,25 +284,28 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
     it 'does not allow project_title in a link href' do
       markdown = '[test](%{gitlab_server}/%{project_title}/foo.png)'
       expected = '<p dir="auto"><a href="localhost/%{project_title}/foo.png" ' \
-        'data-placeholder="%25%7Bgitlab_server%7D/%25%7Bproject_title%7D/foo.png" ' \
-        'data-canonical-src="%25%7Bgitlab_server%7D/%25%7Bproject_title%7D/foo.png">test</a></p>'
+        'data-placeholder="%%7Bgitlab_server%7D/%%7Bproject_title%7D/foo.png" ' \
+        'rel="nofollow noreferrer noopener" target="_blank" ' \
+        'data-canonical-src="%%7Bgitlab_server%7D/%%7Bproject_title%7D/foo.png">test</a></p>'
 
       expect(run_pipeline(markdown)).to eq expected
     end
 
     it 'does not recognize unknown placeholder in a link href' do
       markdown = '[test](%{gitlab_server}/%{foo}/foo.png)'
-      expected = '<p dir="auto"><a href="localhost/%25%7Bfoo%7D/foo.png" ' \
-        'data-placeholder="%25%7Bgitlab_server%7D/%25%7Bfoo%7D/foo.png" ' \
-        'data-canonical-src="%25%7Bgitlab_server%7D/%25%7Bfoo%7D/foo.png">test</a></p>'
+      expected = '<p dir="auto"><a href="localhost/%%7Bfoo%7D/foo.png" ' \
+        'data-placeholder="%%7Bgitlab_server%7D/%%7Bfoo%7D/foo.png" ' \
+        'rel="nofollow noreferrer noopener" target="_blank" ' \
+        'data-canonical-src="%%7Bgitlab_server%7D/%%7Bfoo%7D/foo.png">test</a></p>'
 
       expect(run_pipeline(markdown)).to eq expected
     end
 
-    it 'allows placeholders in link text' do
+    it 'does not allow placeholders in link text (parser limitation)' do
       markdown = '[%{gitlab_server}](%{gitlab_server})'
-      expected = '<p dir="auto"><a href="localhost" data-placeholder="%25%7Bgitlab_server%7D" ' \
-        'data-canonical-src="%25%7Bgitlab_server%7D"><span data-placeholder="%{gitlab_server}">localhost</span></a></p>'
+      expected = '<p dir="auto"><a href="localhost" data-placeholder="%%7Bgitlab_server%7D" ' \
+        'rel="nofollow noreferrer noopener" target="_blank" ' \
+        'data-canonical-src="%%7Bgitlab_server%7D">%{gitlab_server}</a></p>'
 
       expect(run_pipeline(markdown)).to eq expected
     end
@@ -348,9 +336,9 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       it 'generates the correct attributes' do
         markdown = '![](https://%{gitlab_server}/%{project_name}/foo.png)'
         expected = "<p><img src=\"https://#{Gitlab.config.gitlab.host}/#{project.path}/foo.png\" " \
-          'data-placeholder="https://%25%7Bgitlab_server%7D/%25%7Bproject_name%7D/foo.png" alt="" ' \
+          'data-placeholder="https://%%7Bgitlab_server%7D/%%7Bproject_name%7D/foo.png" alt="" ' \
           "data-src=\"https://#{Gitlab.config.gitlab.host}/#{project.path}/foo.png\" " \
-          'data-canonical-src="https://%25%7Bgitlab_server%7D/%25%7Bproject_name%7D/foo.png"></p>'
+          'data-canonical-src="https://%%7Bgitlab_server%7D/%%7Bproject_name%7D/foo.png"></p>'
 
         # can't use the pipeline because the image_link_filter modifies `src`
         expect(run_filter(markdown)).to eq expected
@@ -359,9 +347,9 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       it 'does not allow project_title in a src' do
         markdown = '![](https://%{gitlab_server}/%{project_title}/foo.png)'
         expected = "<p><img src=\"https://#{Gitlab.config.gitlab.host}/%{project_title}/foo.png\" " \
-          'data-placeholder="https://%25%7Bgitlab_server%7D/%25%7Bproject_title%7D/foo.png" alt="" ' \
+          'data-placeholder="https://%%7Bgitlab_server%7D/%%7Bproject_title%7D/foo.png" alt="" ' \
           "data-src=\"https://#{Gitlab.config.gitlab.host}/%{project_title}/foo.png\" " \
-          'data-canonical-src="https://%25%7Bgitlab_server%7D/%25%7Bproject_title%7D/foo.png"></p>'
+          'data-canonical-src="https://%%7Bgitlab_server%7D/%%7Bproject_title%7D/foo.png"></p>'
 
         expect(run_filter(markdown)).to eq expected
       end
@@ -371,9 +359,9 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
 
         markdown = '![](https://%{gitlab_server}/%{project_name}/foo.png)'
         expected = "<p><img src=\"https:///#{project.path}/foo.png\" " \
-          'data-placeholder="https://%25%7Bgitlab_server%7D/%25%7Bproject_name%7D/foo.png" alt="" ' \
+          'data-placeholder="https://%%7Bgitlab_server%7D/%%7Bproject_name%7D/foo.png" alt="" ' \
           "data-src=\"https:///#{project.path}/foo.png\" " \
-          'data-canonical-src="https://%25%7Bgitlab_server%7D/%25%7Bproject_name%7D/foo.png"></p>'
+          'data-canonical-src="https://%%7Bgitlab_server%7D/%%7Bproject_name%7D/foo.png"></p>'
 
         expect(run_filter(markdown)).to eq expected
       end
@@ -391,7 +379,7 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
 
         expect(result).to include "href=\"https://#{Gitlab.config.gitlab.host}/#{project.path}/foo.png\""
         expect(result).to include "data-src=\"https://#{Gitlab.config.gitlab.host}/#{project.path}/foo.png\""
-        expect(result).to include 'data-canonical-src="https://%25%7Bgitlab_server%7D/%25%7Bproject_name%7D/foo.png"'
+        expect(result).to include 'data-canonical-src="https://%%7Bgitlab_server%7D/%%7Bproject_name%7D/foo.png"'
         expect(result)
           .to include '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="'
       end
@@ -411,7 +399,7 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
         result = run_pipeline(markdown)
 
         expect(result).to include 'href="https://assets.example.com/8641679ca136e7fe8cf9415852374bbe4595f929/68747470733a2f2f6578616d706c652e636f6d2f70726f6a6563742d696d672f666f6f2e706e67"'
-        expect(result).to include 'f6f2e706e67" data-canonical-src="https://example.com/%25%7Bproject_name%7D/foo.png"'
+        expect(result).to include 'f6f2e706e67" data-canonical-src="https://example.com/%%7Bproject_name%7D/foo.png"'
         expect(result).to include 'data-src="https://assets.example.com/8641679ca136e7fe8cf9415852374bbe4595f929/68747470733a2f2f6578616d706c652e636f6d2f70726f6a6563742d696d672f666f6f2e706e67"'
         expect(result)
           .to include '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="'

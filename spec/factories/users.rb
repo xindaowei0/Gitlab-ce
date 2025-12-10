@@ -131,8 +131,16 @@ FactoryBot.define do
       email { "#{User::SERVICE_ACCOUNT_PREFIX}_#{generate(:username)}@#{User::NOREPLY_EMAIL_DOMAIN}" }
     end
 
+    trait :migration_bot do
+      user_type { :migration_bot }
+    end
+
     trait :security_bot do
       user_type { :security_bot }
+    end
+
+    trait :llm_bot do
+      user_type { :llm_bot }
     end
 
     trait :duo_code_review_bot do
@@ -174,14 +182,6 @@ FactoryBot.define do
       last_sign_in_at { FFaker::Time.between(10.days.ago, 1.day.ago) }
       current_sign_in_ip { '127.0.0.1' }
       last_sign_in_ip { '127.0.0.1' }
-    end
-
-    trait :with_passkey do
-      transient { registrations_count { 1 } }
-
-      after(:create) do |user, evaluator|
-        create_list(:webauthn_registration, evaluator.registrations_count, :passkey, user: user)
-      end
     end
 
     trait :two_factor_via_otp do
@@ -284,10 +284,5 @@ FactoryBot.define do
     end
 
     factory :admin, traits: [:admin]
-
-    factory :support_bot do
-      user_type { :support_bot }
-      username { 'support-bot' }
-    end
   end
 end

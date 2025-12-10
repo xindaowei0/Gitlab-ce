@@ -14,7 +14,6 @@ import {
   REQUEST_REVIEW_SIMPLE,
   SEARCH_SELECT_REVIEWER_EVENT,
   SELECT_REVIEWER_EVENT,
-  REMOVE_REVIEWER_EVENT,
 } from '../../constants';
 import {
   getReviewersForList,
@@ -114,14 +113,15 @@ export default {
           options: this.visibleReviewers.map((user) => this.mapUser(user)),
         });
       }
-      const filteredUsers = users
-        .filter((u) => (this.search ? true : !this.selectedReviewers.find(({ id }) => u.id === id)))
-        .map((user) => this.mapUser(user));
 
       items.push({
         textSrOnly: true,
         text: __('Users'),
-        options: this.moveCurrentUserToStart(filteredUsers),
+        options: users
+          .filter((u) =>
+            this.search ? true : !this.selectedReviewers.find(({ id }) => u.id === id),
+          )
+          .map((user) => this.mapUser(user)),
       });
 
       return items;
@@ -146,19 +146,6 @@ export default {
     },
     unassignLabel() {
       return this.multipleSelectionEnabled ? __('Unassign all') : __('Unassign');
-    },
-    currentUser() {
-      return {
-        username: gon?.current_username,
-        name: gon?.current_user_fullname,
-        avatarUrl: gon?.current_user_avatar_url,
-        mergeRequestInteraction: {
-          canMerge: Boolean(this.userPermissions?.canMerge),
-        },
-      };
-    },
-    isSearchEmpty() {
-      return this.search === '';
     },
   },
   watch: {
@@ -223,7 +210,7 @@ export default {
     removeAllReviewers() {
       this.currentSelectedReviewers = [];
     },
-    trackReviewersChangeEvent() {
+    trackReviewersSelectEvent() {
       const telemetryEvent = this.search ? SEARCH_SELECT_REVIEWER_EVENT : SELECT_REVIEWER_EVENT;
       const previousUsernames = toUsernames(this.selectedReviewers);
       const listUsernames = toUsernames(this.usersForList);
@@ -235,7 +222,6 @@ export default {
       // so we should exclude them for when we check the position
       const selectableList = difference(listUsernames, previousUsernames);
       const additions = difference(this.currentSelectedReviewers, previousUsernames);
-      const removals = difference(previousUsernames, this.currentSelectedReviewers);
 
       additions.forEach((added) => {
         // Convert from 0- to 1-index
@@ -248,19 +234,12 @@ export default {
           selectable_reviewers_count: selectableList.length,
         });
       });
-      removals.forEach(() => {
-        this.trackEvent(REMOVE_REVIEWER_EVENT, {
-          via: `ui_${this.usage}`,
-        });
-      });
-
-      return additions.length;
     },
     processReviewers() {
-      const additions = this.trackReviewersChangeEvent();
+      this.trackReviewersSelectEvent();
       this.updateReviewers();
 
-      if (additions > 0 && this.usage === 'simple') {
+      if (this.usage === 'simple') {
         this.trackEvent(REQUEST_REVIEW_SIMPLE);
       }
     },
@@ -277,23 +256,6 @@ export default {
       });
 
       this.loading = false;
-    },
-    moveCurrentUserToStart(users = []) {
-      const currentUsername = this.currentUser.username;
-
-      const isSelected = this.selectedReviewers.some(
-        (reviewer) => reviewer.username === currentUsername,
-      );
-
-      if (!currentUsername || isSelected || !this.isSearchEmpty) return users;
-
-      const currentUserInList = users.find((user) => user.username === currentUsername);
-
-      if (currentUserInList) {
-        return [currentUserInList, ...users.filter((user) => user.username !== currentUsername)];
-      }
-
-      return [this.mapUser(this.currentUser), ...users];
     },
   },
   i18n: {

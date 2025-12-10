@@ -66,6 +66,7 @@ RSpec.describe Gitlab::UrlBuilder do
       :package                             | ->(package) { "/#{package.project.full_path}/-/packages/#{package.id}" }
       :user_namespace                      | ->(user_namespace) { "/#{user_namespace.owner.full_path}" }
       :project_namespace                   | ->(project_namespace) { "/#{project_namespace.project.full_path}" }
+      :abuse_report_note                   | ->(note) { "/admin/abuse_reports/#{note.abuse_report_id}#anti_abuse_reports_note_#{note.id}" }
     end
 
     with_them do
@@ -82,7 +83,7 @@ RSpec.describe Gitlab::UrlBuilder do
     end
 
     context 'when passing a Service Desk issue', feature_category: :service_desk do
-      let(:service_desk_issue) { create(:work_item, :issue, author: create(:support_bot)) }
+      let(:service_desk_issue) { create(:work_item, :issue, author: Users::Internal.support_bot) }
 
       subject { described_class.build(service_desk_issue, only_path: true) }
 
@@ -122,17 +123,8 @@ RSpec.describe Gitlab::UrlBuilder do
       let_it_be(:compare) { create(:compare) }
       let_it_be(:project) { compare.project }
 
-      it 'returns the full URL with three dots' do
+      it 'returns the full URL' do
         expect(subject.build(compare)).to eq("#{Gitlab.config.gitlab.url}/#{project.full_path}/-/compare/#{compare.base_commit_sha}...#{compare.head_commit_sha}")
-      end
-
-      context 'when compare is straight' do
-        let(:compare) { create(:compare, straight: true) }
-        let(:project) { compare.project }
-
-        it 'returns the URL with two dots' do
-          expect(subject.build(compare)).to eq("#{Gitlab.config.gitlab.url}/#{project.full_path}/-/compare/#{compare.start_commit_sha}..#{compare.head_commit_sha}")
-        end
       end
 
       it 'returns only the path if only_path is given' do

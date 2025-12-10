@@ -33,12 +33,12 @@ module API
             include ::Gitlab::Utils::StrongMemoize
 
             params :module_name do
-              requires :module_name, type: String, desc: 'Name of the module', regexp: API::NO_SLASH_URL_PART_REGEX
-              requires :module_system, type: String, desc: 'System of the module', regexp: API::NO_SLASH_URL_PART_REGEX
+              requires :module_name, type: String, desc: '', regexp: API::NO_SLASH_URL_PART_REGEX
+              requires :module_system, type: String, regexp: API::NO_SLASH_URL_PART_REGEX
             end
 
             params :module_version do
-              requires :module_version, type: String, desc: 'Version of the module', regexp: SEMVER_REGEX
+              requires :module_version, type: String, desc: 'Module version', regexp: SEMVER_REGEX
             end
 
             def module_namespace
@@ -46,20 +46,9 @@ module API
             end
             strong_memoize_attr :module_namespace
 
-            def projects
-              ::Packages::ProjectsFinder.new(
-                current_user: current_user,
-                group: module_namespace,
-                params: { within_public_package_registry: true }
-              ).execute
-            end
-
-            # TODO: remove `within_public_package_registry` with the rollout
-            # of FF packages_projects_finder since it won't be used anymore.
-            # https://gitlab.com/gitlab-org/gitlab/-/issues/582301
             def finder_params
               {
-                package_type: :terraform_module,
+                packages_class: ::Packages::TerraformModule::Package,
                 package_name: "#{params[:module_name]}/#{params[:module_system]}",
                 package_version: params[:module_version],
                 exact_name: true,
@@ -68,15 +57,11 @@ module API
             end
 
             def packages
-              if Feature.enabled?(:packages_projects_finder, module_namespace)
-                ::Packages::PackagesFinder.new(projects, finder_params).execute
-              else
-                ::Packages::GroupPackagesFinder.new(
-                  current_user,
-                  module_namespace,
-                  finder_params
-                ).execute
-              end
+              ::Packages::GroupPackagesFinder.new(
+                current_user,
+                module_namespace,
+                finder_params
+              ).execute
             end
             strong_memoize_attr :packages
 

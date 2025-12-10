@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# TODO: remove with the rollout of FF packages_projects_finder
-# https://gitlab.com/gitlab-org/gitlab/-/issues/582301
 module Packages
   class GroupPackagesFinder
     include ::Packages::FinderHelper
@@ -10,7 +8,8 @@ module Packages
       current_user, group, params = { exclude_subgroups: false,
                                       exact_name: false,
                                       order_by: 'created_at',
-                                      sort: 'asc' }
+                                      sort: 'asc',
+                                      packages_class: ::Packages::Package }
     )
       @current_user = current_user
       @group = group
@@ -18,7 +17,7 @@ module Packages
     end
 
     def execute
-      return ::Packages::Package.none unless group
+      return packages_class.none unless group
 
       packages_for_group_projects
     end
@@ -27,18 +26,19 @@ module Packages
 
     attr_reader :current_user, :group, :params
 
-    def packages_for_group_projects
+    def packages_for_group_projects(installable_only: false)
       packages = packages_class
         .including_project_namespace_route
         .including_tags
         .for_projects(group_projects_visible_to_current_user.select(:id))
         .sort_by_attribute("#{params[:order_by]}_#{params[:sort]}")
       packages = packages.preload_pipelines if preload_pipelines
+
       packages = filter_with_version(packages)
-      packages = packages.without_package_type(:terraform_module) unless package_type
+      packages = filter_by_package_type(packages)
       packages = (params[:exact_name] ? filter_by_exact_package_name(packages) : filter_by_package_name(packages))
       packages = filter_by_package_version(packages)
-      filter_by_status(packages)
+      installable_only ? packages.installable : filter_by_status(packages)
     end
 
     def group_projects_visible_to_current_user
@@ -92,9 +92,7 @@ module Packages
     end
 
     def packages_class
-      return ::Packages::Package unless package_type
-
-      ::Packages::Package.package_type_to_class!(package_type.to_sym)
+      params.fetch(:packages_class, ::Packages::Package)
     end
   end
 end

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Issues::UpdateService, :mailer, :request_store, feature_category: :team_planning do
+RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning do
   let_it_be(:user) { create(:user) }
   let_it_be(:user2) { create(:user) }
   let_it_be(:user3) { create(:user) }
@@ -112,65 +112,6 @@ RSpec.describe Issues::UpdateService, :mailer, :request_store, feature_category:
             namespace_id: issue.namespace_id,
             updated_attributes: %w[title updated_at description milestone_id updated_by_id due_date lock_version title_html description_html last_edited_at last_edited_by_id discussion_locked]
           )
-      end
-
-      context 'for work_item_description' do
-        let_it_be_with_reload(:issue) { create(:issue, :with_work_item_description, description: "old") }
-
-        context 'when the issue already has a work item description record' do
-          it_behaves_like 'syncs successfully to work_item_description' do
-            subject { update_issue(opts) }
-          end
-        end
-
-        context 'when the issue has no work item description record' do
-          let_it_be_with_reload(:issue) { create(:issue) }
-
-          it_behaves_like 'syncs successfully to work_item_description' do
-            subject { update_issue(opts) }
-          end
-        end
-
-        context 'when title changes' do
-          let(:opts) { { title: "change" } }
-
-          it 'upserts to sync lock_version' do
-            expect(WorkItems::Description).to receive(:upsert).and_call_original
-
-            update_issue(opts)
-
-            expect(issue.reload.lock_version).to eq(issue.work_item_description.lock_version)
-          end
-        end
-
-        context 'when no description related data changes' do
-          let(:opts) { { state_event: "close" } }
-
-          it 'does not upsert' do
-            expect(WorkItems::Description).not_to receive(:upsert)
-
-            update_issue(opts)
-          end
-        end
-
-        context 'when upserting has no effect' do
-          before do
-            allow(WorkItems::Description).to receive(:upsert).and_return(ActiveRecord::Result.new([], []))
-          end
-
-          it 'does not save the updates on the record and tracks the error' do
-            expect(Gitlab::AppLogger).to receive(:info).with(
-              hash_including(
-                issue_id: issue.id,
-                message: /^Failed to upsert work_item_description/i
-              )
-            )
-            expect(Gitlab::AppLogger).to receive(:info).and_call_original
-
-            expect { update_issue(opts) }.to not_change { issue.reload.description }
-              .and not_change { issue.state_id }
-          end
-        end
       end
 
       context 'with lock_version' do
@@ -1059,25 +1000,6 @@ RSpec.describe Issues::UpdateService, :mailer, :request_store, feature_category:
           service.execute(issue)
         end
 
-        it_behaves_like 'syncs successfully to work_item_description' do
-          before do
-            update_issue(description: "- [x] Task 1\n- [X] Task 2")
-          end
-
-          let(:params) do
-            {
-              update_task: {
-                index: 1,
-                checked: false,
-                line_source: '- [x] Task 1',
-                line_number: 1
-              }
-            }
-          end
-
-          subject { described_class.new(container: project, current_user: user, params: params).execute(issue) }
-        end
-
         # At the moment of writting old associations are not necessary for update_task
         # and doing this will prevent fetching associations from the DB and comparing old and new labels
         it 'does not pass old_associations to the after_update method' do
@@ -1266,32 +1188,6 @@ RSpec.describe Issues::UpdateService, :mailer, :request_store, feature_category:
         update_issue(assignee_ids: [create(:user).id])
 
         expect(issue.reload.assignees).to eq([user3])
-      end
-
-      context 'when assignee is a service account with composite_identity_enforced' do
-        let_it_be(:new_assignee) { create(:user, :service_account, composite_identity_enforced: true, developer_of: project) }
-
-        it 'assigns the user' do
-          expect(::Gitlab::Auth::Identity).to receive(:link_from_scoped_user).and_call_original
-
-          update_issue(assignee_ids: [new_assignee.id])
-
-          expect(issue.reload.assignees).to eq([new_assignee])
-        end
-      end
-
-      context 'when assignee is a regular user account with composite_identity_enforced' do
-        let_it_be(:new_assignee) { create(:user, developer_of: project) }
-
-        before do
-          new_assignee.composite_identity_enforced!
-          allow(User).to receive(:id_in).and_return([new_assignee])
-        end
-
-        it 'does not link the identities' do
-          expect(::Gitlab::Auth::Identity).not_to receive(:link_from_scoped_user)
-          update_issue(assignee_ids: [new_assignee.id])
-        end
       end
 
       context "when issuable feature is private" do

@@ -8,7 +8,7 @@ import {
   GlTooltipDirective,
   GlPopover,
   GlBadge,
-  GlKeysetPagination,
+  GlPagination,
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
   GlModalDirective,
@@ -42,7 +42,7 @@ export default {
     GlTooltip,
     GlPopover,
     GlBadge,
-    GlKeysetPagination,
+    GlPagination,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     TimeAgoTooltip,
@@ -77,7 +77,7 @@ export default {
   },
   data() {
     return {
-      currentStartIndex: 0,
+      currentPage: 1,
       limit: this.maxAgents ?? MAX_LIST_COUNT,
       selectedAgent: null,
     };
@@ -143,31 +143,25 @@ export default {
         },
       ];
     },
-    paginatedAgents() {
+    agentsList() {
       if (!this.agents.length) {
         return [];
       }
 
-      const endIndex = this.currentStartIndex + this.limit;
-      return this.agents.slice(this.currentStartIndex, endIndex);
-    },
-    agentsList() {
-      return this.paginatedAgents.map((agent) => {
+      return this.agents.map((agent) => {
         const { versions, warnings } = this.getAgentVersions(agent);
         return { ...agent, versions, warnings };
       });
     },
-    pageInfo() {
-      const totalAgents = this.agents.length;
-      const endIndex = this.currentStartIndex + this.limit;
-
-      return {
-        hasPreviousPage: this.currentStartIndex > 0,
-        hasNextPage: endIndex < totalAgents,
-      };
-    },
     showPagination() {
-      return !this.maxAgents && (this.pageInfo.hasPreviousPage || this.pageInfo.hasNextPage);
+      return !this.maxAgents && this.agents.length > this.limit;
+    },
+    prevPage() {
+      return Math.max(this.currentPage - 1, 0);
+    },
+    nextPage() {
+      const nextPage = this.currentPage + 1;
+      return nextPage > Math.ceil(this.agents.length / this.limit) ? null : nextPage;
     },
     isUserAccessConfigured() {
       return Boolean(this.selectedAgent?.userAccessAuthorizations);
@@ -258,12 +252,6 @@ export default {
 
       return actions;
     },
-    handlePrevPage() {
-      this.currentStartIndex = Math.max(0, this.currentStartIndex - this.limit);
-    },
-    handleNextPage() {
-      this.currentStartIndex += this.limit;
-    },
   },
 };
 </script>
@@ -273,13 +261,15 @@ export default {
     <gl-table
       :items="agentsList"
       :fields="fields"
+      :per-page="limit"
+      :current-page="currentPage"
       stacked="md"
       class="!gl-mb-4"
       data-testid="cluster-agent-list-table"
     >
       <template #cell(name)="{ item }">
         <div
-          class="gl-flex gl-flex-wrap gl-justify-end gl-gap-3 gl-font-normal @md/panel:gl-justify-start"
+          class="gl-flex gl-flex-wrap gl-justify-end gl-gap-3 gl-font-normal md:gl-justify-start"
         >
           <gl-link :href="item.webPath" data-testid="cluster-agent-name-link">{{
             item.name
@@ -299,7 +289,7 @@ export default {
       <template #cell(status)="{ item }">
         <span
           :id="getStatusCellId(item)"
-          class="@md/panel:gl-pr-5"
+          class="md:gl-pr-5"
           data-testid="cluster-agent-connection-status"
         >
           <span :class="$options.AGENT_STATUSES[item.status].class" class="gl-mr-3">
@@ -444,12 +434,13 @@ export default {
       </template>
     </gl-table>
 
-    <gl-keyset-pagination
+    <gl-pagination
       v-if="showPagination"
-      v-bind="pageInfo"
-      class="gl-my-6 gl-flex gl-justify-center"
-      @prev="handlePrevPage"
-      @next="handleNextPage"
+      v-model="currentPage"
+      :prev-page="prevPage"
+      :next-page="nextPage"
+      align="center"
+      class="gl-mt-5"
     />
 
     <connect-to-agent-modal

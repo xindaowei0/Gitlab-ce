@@ -13,7 +13,7 @@ title: GitLab Dedicated users and notifications
 
 {{< /details >}}
 
-Manage users who can access Switchboard and configure notifications for your GitLab Dedicated instance.
+Manage users who can access Switchboard and configure email notifications for your GitLab Dedicated instance.
 
 ## Switchboard user management
 
@@ -62,31 +62,28 @@ If multi-factor authentication (MFA) is set up for your account, you're prompted
 
 ### Reset multi-factor authentication
 
-To reset your MFA for Switchboard, [submit a support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
+To reset your MFA for Switchboard, [submit a support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650). 
 The support team will help you regain access to your account.
 
-## Notifications
+## Email notifications
 
-GitLab sends notifications about instance incidents, maintenance,
-performance issues, and security updates through Switchboard.
+Switchboard sends email notifications about instance incidents, maintenance, performance issues, and security updates.
 
 Notifications are sent to:
 
-- Switchboard users: Users who can access Switchboard. They receive notifications based on their notification settings.
-- Operational contacts: Designated individuals or groups who serve as the primary point of communication for operational matters.
-  They receive notifications for important instance events and service updates, regardless of their notification settings.
+- Switchboard users: Receive notifications based on their notification settings.
+- Operational email addresses: Receive notifications for important instance events and service updates,
+  regardless of their notification settings.
 
-Operational contacts receive notifications, even if recipients:
+Operational email addresses receive customer notifications, even if recipients:
 
 - Are not Switchboard users.
 - Have not signed in to Switchboard.
-- Turn off notifications.
+- Turn off email notifications.
 
-### Manage email addresses for operational contacts
+### Manage operational email addresses
 
-Add multiple email addresses or a distribution list as operational contacts.
-
-To manage email addresses for operational contacts:
+To update the list of operational email addresses:
 
 1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
 1. At the top of the page, select **Configuration**.
@@ -104,19 +101,19 @@ To manage email addresses for operational contacts:
      1. Select the trash can ({{< icon name="remove" >}}) next to the address.
      1. On the confirmation dialog, select **Delete**.
 
-### Manage notification settings
+### Manage notification preferences
 
-Switchboard users can control their personal notification settings.
+To receive email notifications, you must first:
 
-To receive notifications, you must first:
-
-- Receive an invitation and sign in to Switchboard.
+- Receive an email invitation and sign in to Switchboard.
 - Set up a password and two-factor authentication (2FA).
 
 To turn your personal notifications on or off:
 
 1. Select the dropdown list next to your user name.
 1. Select **Toggle email notifications off** or **Toggle email notifications on**.
+
+An alert confirms that your notification preferences have been updated.
 
 ## SMTP email service
 

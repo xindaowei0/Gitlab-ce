@@ -1,11 +1,5 @@
 <script>
-import {
-  GlBadge,
-  GlButton,
-  GlDisclosureDropdown,
-  GlDisclosureDropdownGroup,
-  GlTooltipDirective,
-} from '@gitlab/ui';
+import { GlBadge, GlButton, GlDisclosureDropdown, GlDisclosureDropdownGroup } from '@gitlab/ui';
 import GitlabVersionCheckBadge from 'jh_else_ce/gitlab_version_check/components/gitlab_version_check_badge.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { FORUM_URL, PROMO_URL, CONTRIBUTE_URL } from '~/constants';
@@ -20,9 +14,6 @@ export default {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
     GitlabVersionCheckBadge,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   mixins: [Tracking.mixin({ property: 'nav_help_menu' })],
   i18n: {
@@ -245,17 +236,16 @@ export default {
   <div class="gl-flex gl-flex-col gl-gap-2">
     <gl-button
       v-if="showWhatsNewNotification"
-      v-gl-tooltip.right="isIconOnly ? $options.i18n.whatsnew : ''"
-      class="super-sidebar-whats-new super-sidebar-nav-item gl-w-full !gl-justify-start gl-gap-3 !gl-px-[0.375rem]"
+      class="super-sidebar-nav-item gl-w-full !gl-justify-start gl-gap-3 !gl-px-[0.375rem]"
       category="tertiary"
       icon="compass"
       data-testid="sidebar-whatsnew-button"
       data-track-action="click_button"
       data-track-label="whats_new"
       data-track-property="nav_whats_new"
-      :aria-label="$options.i18n.whatsnew"
       :button-text-classes="{
-        'gl-w-full gl-flex gl-items-center gl-justify-between !gl-text-default': !isIconOnly,
+        'gl-w-full gl-flex gl-items-center gl-justify-between gl-font-semibold !gl-text-default':
+          !isIconOnly,
         'gl-hidden': isIconOnly,
       }"
       @click="showWhatsNew"
@@ -283,12 +273,10 @@ export default {
     >
       <template #toggle>
         <gl-button
-          v-gl-tooltip.right="isIconOnly ? $options.i18n.help : ''"
           category="tertiary"
           icon="question-o"
-          class="super-sidebar-help-center-toggle super-sidebar-nav-item gl-w-full !gl-justify-start gl-gap-3 !gl-px-[0.375rem] !gl-py-2"
+          class="super-sidebar-help-center-toggle super-sidebar-nav-item gl-w-full !gl-justify-start gl-gap-3 !gl-px-[0.375rem] !gl-py-2 gl-font-semibold"
           :button-text-classes="{ '!gl-text-default': !isIconOnly, 'gl-hidden': isIconOnly }"
-          :aria-label="$options.i18n.help"
           data-testid="sidebar-help-button"
         >
           {{ $options.i18n.help }}

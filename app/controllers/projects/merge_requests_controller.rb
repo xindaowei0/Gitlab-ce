@@ -40,13 +40,8 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   before_action only: [:show, :diffs, :rapid_diffs, :reports] do
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
-    push_frontend_feature_flag(:ci_pipeline_creation_requests_realtime, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
     push_frontend_feature_flag(:mr_review_batch_submit, current_user)
-  end
-
-  before_action do
-    push_frontend_feature_flag(:merge_widget_stop_polling, current_user)
   end
 
   around_action :allow_gitaly_ref_name_caching, only: [:index, :show, :diffs, :rapid_diffs, :discussions]
@@ -104,6 +99,8 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def show
+    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/571075', new_threshold: 110)
+
     show_merge_request
   end
 
@@ -424,6 +421,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
     respond_to do |format|
       format.html do
+        # use next to appease Rubocop
+        next render('invalid') if target_branch_missing?
+
         render_html_page
       end
 
@@ -470,13 +470,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     @note = @project.notes.new(noteable: @merge_request)
 
     @noteable = @merge_request
-
-    @commits_count = if @merge_request.preparing?
-                       0
-                     else
-                       @merge_request.commits_count.to_i + @merge_request.context_commits_count.to_i
-                     end
-
+    @commits_count = @merge_request.commits_count + @merge_request.context_commits_count
     @diffs_count = get_diffs_count
     @issuable_sidebar = serializer.represent(@merge_request, serializer: 'sidebar')
     @current_user_data = Gitlab::Json
@@ -721,7 +715,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   def skipped_checks
     if auto_merge_requested?
-      @merge_request.skipped_auto_merge_checks(
+      @merge_request.skipped_mergeable_checks(
         auto_merge_strategy: auto_merge_strategy
       )
     else

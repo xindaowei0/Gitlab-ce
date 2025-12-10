@@ -32,8 +32,8 @@ The epic roadmap offers the following benefits:
 
 To view the roadmap in a group:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Roadmap**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Roadmap**.
 
 The roadmap shows the epics and milestones in a
 group, one of its subgroups, or a project in one of the groups.
@@ -162,7 +162,7 @@ these layout presets:
 
 ### Quarters
 
-![Timeline header showing quarters and months for 6 quarters, highlighting the time scale.](img/roadmap_timeline_quarters_v11_10.png)
+![roadmap date range in quarters](img/roadmap_timeline_quarters_v11_10.png)
 
 In the **Quarters** preset, roadmap shows epics and milestones which have start or due dates
 **falling within** currently selected date range preset,
@@ -172,7 +172,7 @@ the timeline header represent the month of the quarter.
 
 ### Months
 
-![Timeline header showing months with weekly date markers beneath each month.](img/roadmap_timeline_months_v11_10.png)
+![roadmap date range in months](img/roadmap_timeline_months_v11_10.png)
 
 In the **Months** preset, roadmap shows epics and milestones which have start or
 due dates **falling within** or **going through** currently selected date range

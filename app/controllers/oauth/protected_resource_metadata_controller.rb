@@ -17,10 +17,11 @@ module Oauth
     def resource_metadata
       {
         resource: [
-          Gitlab::Utils.append_path(Gitlab.config.gitlab.url, '/api/v4/mcp')
+          "#{request.base_url}/api/v4/mcp",
+          "#{request.base_url}/api/v4/mcp_server"
         ],
         authorization_servers: [
-          Gitlab.config.gitlab.url
+          request.base_url
         ]
       }
     end

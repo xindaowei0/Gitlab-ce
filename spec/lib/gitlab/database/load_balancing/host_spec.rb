@@ -32,7 +32,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
 
   describe '#connection' do
     it 'returns a connection from the pool' do
-      expect(host.pool).to receive(:lease_connection)
+      expect(host.pool).to receive(:connection)
 
       host.connection
     end
@@ -209,13 +209,6 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
 
         expect(host).not_to be_online
       end
-
-      it 'returns false when the pool is discarded' do
-        pool = double(:pool, discarded?: true)
-        allow(host).to receive(:pool).and_return(pool)
-
-        expect(host).not_to be_online
-      end
     end
   end
 
@@ -255,7 +248,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
       # Clear the cache for latest_lsn_query
       host.refresh_status
 
-      # Should receive LATEST_LSN_WITHOUT_LOGICAL_QUERY since we received 'f'
+      # Should recieve LATEST_LSN_WITHOUT_LOGICAL_QUERY since we received 'f'
       # after clearing the cache
       expect(host)
         .to receive(:query_and_release)

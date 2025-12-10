@@ -37,8 +37,6 @@ module Gitlab
         '_test_gitlab_embedding_' => :gitlab_embedding,
         '_test_gitlab_geo_' => :gitlab_geo,
         '_test_gitlab_pm_' => :gitlab_pm,
-        '_test_gitlab_shared_org_' => :gitlab_shared_org,
-        '_test_gitlab_shared_cell_local_' => :gitlab_shared_cell_local,
         '_test_' => :gitlab_shared,
         'pg_' => :gitlab_internal
       }.freeze
@@ -84,8 +82,7 @@ module Gitlab
         # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl
         self.table_schema(name) || raise(
           UnknownSchemaError,
-          "Could not find gitlab schema for table #{name}: Any new or deleted tables must be added to the database dictionary. " \
-          "Use `bin/rake gitlab:db:dictionary:generate` to create a new dictionary file. " \
+          "Could not find gitlab schema for table #{name}: Any new or deleted tables must be added to the database dictionary " \
           "See https://docs.gitlab.com/ee/development/database/database_dictionary.html"
         )
         # rubocop:enable Gitlab/DocumentationLinks/HardcodedUrl

@@ -47,11 +47,9 @@ export default {
 
       await this.$nextTick();
 
-      if (this.handleLocationHashTimeout) clearTimeout(this.handleLocationHashTimeout);
-
-      this.handleLocationHashTimeout = setTimeout(() => {
+      setTimeout(() => {
         handleLocationHash();
-      }, 1);
+      });
     },
   },
   render(h) {

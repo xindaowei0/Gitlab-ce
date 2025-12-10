@@ -63,7 +63,7 @@ Prerequisites:
 
 To install the GitLab for Jira Cloud app:
 
-1. In Jira, on the top bar, select **Apps** > **Explore more apps** and search for `GitLab for Jira Cloud`.
+1. In Jira, on the top bar, select **Apps > Explore more apps** and search for `GitLab for Jira Cloud`.
 1. Select **GitLab for Jira Cloud**, then select **Get it now**.
 
 Alternatively, [get the app directly from the Atlassian Marketplace](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud).
@@ -107,20 +107,20 @@ To configure the GitLab for Jira Cloud app:
 
 1. Navigate to the app using one of these methods:
 
-   - For instances with centralized app management:
+   **For instances with centralized app management:**
 
-     1. If you see "App management has moved to Administration", select **Take me there**. Otherwise follow the **For instances with legacy app management** instructions below.
-     1. In the **Installed apps** tab, locate **GitLab for Jira**. Depending on how you installed the app, the name of the app is:
-        - **GitLab for Jira (gitlab.com)** if you [installed the app from the Atlassian Marketplace](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud).
-        - **GitLab for Jira (`<gitlab.example.com>`)** if you [installed the app manually](../../administration/settings/jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-manually).
-     1. Select the horizontal ellipsis ({{< icon name="ellipsis_h" >}}) and then select **Get started** to configure the integration.
+   1. If you see "App management has moved to Administration", select **Take me there**. Otherwise follow the **For instances with legacy app management** instructions below.
+   1. In the **Installed apps** tab, locate **GitLab for Jira**. Depending on how you installed the app, the name of the app is:
+      - **GitLab for Jira (gitlab.com)** if you [installed the app from the Atlassian Marketplace](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud).
+      - **GitLab for Jira (`<gitlab.example.com>`)** if you [installed the app manually](../../administration/settings/jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-manually).
+   1. Select the horizontal ellipsis ({{< icon name="ellipsis_h" >}}) and then select **Get started** to configure the integration.
 
-   - For instances with legacy app management:
+   **For instances with legacy app management:**
 
-     1. Expand **GitLab for Jira**. Depending on how you installed the app, the name of the app is:
-        - **GitLab for Jira (gitlab.com)** if you [installed the app from the Atlassian Marketplace](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud).
-        - **GitLab for Jira (`<gitlab.example.com>`)** if you [installed the app manually](../../administration/settings/jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-manually).
-     1. Select **Get started** to configure the integration.
+   1. Expand **GitLab for Jira**. Depending on how you installed the app, the name of the app is:
+      - **GitLab for Jira (gitlab.com)** if you [installed the app from the Atlassian Marketplace](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud).
+      - **GitLab for Jira (`<gitlab.example.com>`)** if you [installed the app manually](../../administration/settings/jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-manually).
+   1. Select **Get started** to configure the integration.
 
 1. Optional. To link GitLab Self-Managed with Jira, select **Change GitLab version**.
    1. Select all checkboxes, then select **Next**.
@@ -131,13 +131,6 @@ To configure the GitLab for Jira Cloud app:
 
    [Enterprise users](../../user/enterprise_user/_index.md) with [disabled password authentication for their group](../../user/group/saml_sso/_index.md#disable-password-authentication-for-enterprise-users)
    must first sign in to GitLab with their group's single sign-on URL.
-
-   {{< /alert >}}
-   {{< alert type="note" >}}
-
-   GitLab requires you to sign in to link groups, but does not tie the configuration to a
-   specific user. The GitLab instance receives a token from Jira that is used to update information in Jira.
-   For more information, see [GitLab access to Jira](#gitlab-access-to-jira).
 
    {{< /alert >}}
 
@@ -184,13 +177,13 @@ and not through the GitLab integrations form or API.
 
 In Jira Service Management:
 
-1. In your service project, go to **Project settings** > **Change management**.
-1. Select **Connect Pipeline** > **GitLab**, then copy the **Service ID** at the end of the setup flow.
+1. In your service project, go to **Project settings > Change management**.
+1. Select **Connect Pipeline > GitLab**, then copy the **Service ID** at the end of the setup flow.
 
 In GitLab:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
-1. Select **Settings** > **Integrations**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Integrations**.
 1. Select **GitLab for Jira Cloud app**. If the integration is disabled, first [link a GitLab group](#configure-the-gitlab-for-jira-cloud-app)
    which enables the GitLab for Jira Cloud app integration for the group, its subgroups, and projects.
 1. In the **Service ID** field, enter the service ID that you want to map into this project. To use multiple service IDs,
@@ -233,7 +226,7 @@ This token authenticates the service account token used to manage GitLab deploym
 To create the service account token:
 
 1. [Create a service account user](../../api/service_accounts.md#create-an-instance-service-account).
-1. [Add the service account to a group or project](../../api/group_members.md#add-a-member-to-a-group)
+1. [Add the service account to a group or project](../../api/members.md#add-a-member-to-a-group-or-project)
    by using your personal access token.
 1. [Add the service account to protected environments](../../ci/environments/protected_environments.md#protecting-environments).
 1. [Generate a service account token](../../api/service_accounts.md#create-a-personal-access-token-for-a-group-service-account)
@@ -246,8 +239,8 @@ To enable deployment gating:
 
 - In GitLab:
 
-  1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
-  1. Select **Settings** > **Integrations**.
+  1. On the left sidebar, select **Search or go to** and find your project.
+  1. Select **Settings > Integrations**.
   1. Select **GitLab for Jira Cloud app**.
   1. Under **Deployment gating**, select the **Enable deployment gating** checkbox.
   1. In the **Environment tiers** text box, enter the names of the environments you want to enable deployment gating for.
@@ -264,8 +257,8 @@ To enable deployment gating:
 
 To add the service account to your protected environments in GitLab:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
 1. Expand **Protected environments** and select **Protect an environment**.
 1. From the **Select environment** dropdown list, select an environment to protect (for example, **staging**).
 1. From the **Allowed to deploy** dropdown list, select who can deploy to this environment (for example, **Developers + Maintainers**).
@@ -380,8 +373,8 @@ In Bitbucket:
 In Jira:
 
 1. In **Projects**, select your project.
-1. Select **Development** > **Code**.
-1. Select **Connect Bitbucket** > **Link Bitbucket Cloud workspace**.
+1. Select **Development > Code**.
+1. Select **Connect Bitbucket > Link Bitbucket Cloud workspace**.
 1. Select the workspace you created in Bitbucket.
 1. Select **Grant access**.
 

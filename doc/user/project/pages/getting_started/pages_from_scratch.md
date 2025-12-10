@@ -22,13 +22,6 @@ This example uses Jekyll, but other SSGs follow similar steps.
 You do not need to be familiar with Jekyll or SSGs
 to complete this tutorial.
 
-{{< alert type="note" >}}
-
-To create a Pages site with plain HTML, see the [create a GitLab Pages website from a CI/CD template](pages_ci_cd_template.md)
-tutorial. For a list of available templates, see [project templates](pages_new_project_template.md#project-templates).
-
-{{< /alert >}}
-
 To create a GitLab Pages website:
 
 - [Step 1: Create the project files](#create-the-project-files)
@@ -197,8 +190,8 @@ After you have completed the preceding steps,
 deploy your website:
 
 1. Save and commit the `.gitlab-ci.yml` file.
-1. Go to **Build** > **Pipelines** to watch the pipeline.
-1. When the pipeline is finished, go to **Deploy** > **Pages** to find the link to
+1. Go to **Build > Pipelines** to watch the pipeline.
+1. When the pipeline is finished, go to **Deploy > Pages** to find the link to
    your Pages website.
 
 When this `pages` job completes successfully, a special `pages:deploy` job
@@ -259,7 +252,7 @@ create-pages:
 
 ### Specify a stage to deploy
 
-The three default stages for GitLab CI/CD are build, test,
+There are three default stages for GitLab CI/CD: build, test,
 and deploy.
 
 If you want to test your script and check the built site before deploying

@@ -81,7 +81,7 @@ To publish the package with a deploy token:
   - `<tag>` is the Git tag name of the version you want to publish.
     To publish a branch, use `branch=<branch>` instead of `tag=<tag>`.
 
-You can view the published package by going to **Deploy** > **Package registry** and
+You can view the published package by going to **Deploy > Package registry** and
 selecting the **Composer** tab.
 
 ## Publish a Composer package by using CI/CD
@@ -104,7 +104,7 @@ You can publish a Composer package to the package registry as part of your CI/CD
 
 1. Run the pipeline.
 
-To view the published package, go to **Deploy** > **Package registry** and select the **Composer** tab.
+To view the published package, go to **Deploy > Package registry** and select the **Composer** tab.
 
 ### Use a CI/CD template
 
@@ -371,20 +371,6 @@ used to access them:
 - A group deploy token has access to all packages published to projects in that group or its
   subgroups.
 - A project deploy token only has access to packages published to that particular project.
-
-## Delete a Composer package
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).
 
 ## Troubleshooting
 

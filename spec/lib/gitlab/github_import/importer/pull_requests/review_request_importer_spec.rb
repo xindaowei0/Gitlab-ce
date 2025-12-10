@@ -8,12 +8,12 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewRequestImport
   let_it_be_with_reload(:project) do
     create(
       :project, :in_group, :github_import,
-      :import_user_mapping_enabled
+      :import_user_mapping_enabled, :user_mapping_to_personal_namespace_owner_enabled
     )
   end
 
   let_it_be(:reviewer) { create(:user, username: 'alice') }
-  let_it_be(:source_user) { generate_source_user(project, 1, placeholder_user: create(:user, :placeholder)) }
+  let_it_be(:source_user) { generate_source_user(project, 1) }
 
   let(:client) { instance_double('Gitlab::GithubImport::Client') }
   let(:merge_request) { create(:merge_request) }
@@ -46,8 +46,6 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewRequestImport
   end
 
   it 'pushes placeholder references for unique merge request reviewers' do
-    allow(Import::DirectReassignService).to receive(:supported?).and_return(false)
-
     expect { 2.times { importer.execute } }.not_to raise_error
 
     # The existing placeholder will always have a lower id than the one created during import
@@ -79,6 +77,32 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewRequestImport
 
       expect(merge_request.reviewers.size).to eq(1)
       expect(merge_request.reviewers.last.id).to eq(user_namespace.owner_id)
+    end
+
+    context 'when user_mapping_to_personal_namespace_owner is disabled' do
+      before_all do
+        project.build_or_assign_import_data(
+          data: { user_mapping_to_personal_namespace_owner_enabled: false }
+        ).save!
+      end
+
+      it 'pushes placeholder references' do
+        expect { 2.times { importer.execute } }.not_to raise_error
+
+        created_reviewers = merge_request.merge_request_reviewers.sort_by(&:user_id)
+
+        expect(user_references).to match_array([
+          ['MergeRequestReviewer', created_reviewers.first.id, 'user_id', instance_of(Integer)]
+        ])
+      end
+
+      it 'imports reviewers mapped to the import user' do
+        expect { 2.times { importer.execute } }.not_to raise_error
+
+        reviewers = merge_request.reviewers
+        expect(reviewers.size).to eq(1)
+        expect(reviewers).to all(be_import_user)
+      end
     end
   end
 

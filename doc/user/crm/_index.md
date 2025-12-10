@@ -63,8 +63,8 @@ CRM features must also be enabled for the subgroup.
 
 To enable customer relations management in a group or subgroup:
 
-1. On the left sidebar, select **Search or go to** and find your group or subgroup. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group or subgroup.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. Select **Customer relations is enabled**.
 1. Select **Save changes**.
@@ -84,10 +84,10 @@ unless they have a contact source configured.
 
 To configure the contact source for a group or subgroup:
 
-1. On the left sidebar, select **Search or go to** and find your group or subgroup. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group or subgroup.
+1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
-1. Select **Contact source** > **Search for a group**.
+1. Select **Contact source > Search for a group**.
 1. Select the group from which you wish to source contacts.
 1. Select **Save changes**.
 
@@ -101,8 +101,8 @@ Prerequisites:
 
 To view a group's contacts:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Customer relations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Customer relations**.
 
 ![Contacts list](crm_contacts_v14_10.png)
 
@@ -114,8 +114,8 @@ Prerequisites:
 
 To create a contact:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Customer relations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Customer relations**.
 1. Select **New contact**.
 1. Complete all required fields.
 1. Select **Create new contact**.
@@ -131,8 +131,8 @@ Prerequisites:
 
 To edit an existing contact:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Customer relations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Customer relations**.
 1. Next to the contact you wish to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Edit the required fields.
 1. Select **Save changes**.
@@ -149,8 +149,8 @@ Each contact can be in one of two states:
 
 To change the state of a contact:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Customer relations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Customer relations**.
 1. Next to the contact you wish to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Select or clear the **Active** checkbox.
 1. Select **Save changes**.
@@ -165,8 +165,8 @@ Prerequisites:
 
 To view a group's organizations:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Customer relations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Customer relations**.
 1. In the upper right, select **Organizations**.
 
 ![Organizations list](crm_organizations_v14_10.png)
@@ -179,8 +179,8 @@ Prerequisites:
 
 To create an organization:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Customer relations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Customer relations**.
 1. In the upper right, select **Organizations**.
 1. Select **New organization**.
 1. Complete all required fields.
@@ -197,8 +197,8 @@ Prerequisites:
 
 To edit an existing organization:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Customer relations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Customer relations**.
 1. In the upper right, select **Organizations**.
 1. Next to the organization you wish to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Edit the required fields.
@@ -220,8 +220,8 @@ Prerequisites:
 
 To view a contact's issues, select a contact from the issue sidebar, or:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Customer relations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Customer relations**.
 1. Next to the contact whose issues you wish to view, select **View issues** ({{< icon name="issues" >}}).
 
 ### View issues linked to an organization
@@ -232,8 +232,8 @@ Prerequisites:
 
 To view an organization's issues:
 
-1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Customer relations**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Plan > Customer relations**.
 1. In the upper right, select **Organizations**.
 1. Next to the organization whose issues you wish to view, select **View issues** ({{< icon name="issues" >}}).
 

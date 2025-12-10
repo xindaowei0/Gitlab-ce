@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: CI Platform
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Datadog
 ---
@@ -28,8 +28,8 @@ or for a specific project or group:
 1. *For integrations for a specific project or group:* In GitLab, go to your project or group.
 1. *For integrations for the entire instance:*
    1. Sign in to GitLab as a user with administrator access.
-   1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **Integrations**.
+   1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Integrations**.
 1. Scroll to **Add an integration**, and select **Datadog**.
 1. Select **Active** to enable the integration.
 1. Specify the [**Datadog site**](https://docs.datadoghq.com/getting_started/site/) to send data to.

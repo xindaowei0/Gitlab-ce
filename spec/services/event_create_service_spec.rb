@@ -31,52 +31,6 @@ RSpec.describe EventCreateService, :clean_gitlab_redis_cache, :clean_gitlab_redi
     end
   end
 
-  describe 'manage event tracking' do
-    context 'when event is for a project' do
-      let(:issue) { create(:issue, project: project) }
-
-      context 'when user is human' do
-        subject { service.open_issue(issue, user) }
-
-        it 'tracks both manage_event and manage_event_human_users with project and namespace' do
-          expect { subject }
-            .to trigger_internal_events('manage_event')
-            .with(user: user, project: project, namespace: project.namespace)
-            .and trigger_internal_events('manage_event_human_users')
-            .with(user: user, project: project, namespace: project.namespace)
-        end
-      end
-
-      context 'when user is a bot' do
-        let(:bot_user) { create(:user, :project_bot) }
-
-        subject { service.open_issue(issue, bot_user) }
-
-        it 'tracks manage_event but not manage_event_human_users' do
-          expect { subject }
-            .to trigger_internal_events('manage_event')
-            .with(user: bot_user, project: project, namespace: project.namespace)
-            .and not_trigger_internal_events('manage_event_human_users')
-        end
-      end
-    end
-
-    context 'when event is for a group' do
-      let(:group) { create(:group) }
-      let(:group_milestone) { create(:milestone, group: group) }
-
-      subject { service.close_milestone(group_milestone, user) }
-
-      it 'tracks both manage_event and manage_event_human_users with namespace only' do
-        expect { subject }
-          .to trigger_internal_events('manage_event')
-          .with(user: user, namespace: group)
-          .and trigger_internal_events('manage_event_human_users')
-          .with(user: user, namespace: group)
-      end
-    end
-  end
-
   describe 'no project or group' do
     it 'links the event to the personal namespace of the author' do
       author = create(:user, :with_namespace)
@@ -350,6 +304,13 @@ RSpec.describe EventCreateService, :clean_gitlab_redis_cache, :clean_gitlab_redi
         expect(duplicate).to eq(event)
       end
 
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'performed_wiki_action' }
+        let(:category) { described_class.name }
+        let(:project) { meta.project }
+        let(:additional_properties) { { label: action.to_s } }
+      end
+
       it_behaves_like "it records a git write event"
     end
 
@@ -424,35 +385,6 @@ RSpec.describe EventCreateService, :clean_gitlab_redis_cache, :clean_gitlab_redi
       let(:namespace) { project.namespace }
       let(:label) { 'usage_activity_by_stage_monthly.create.action_monthly_active_users_project_repo' }
       let(:property) { 'project_action' }
-    end
-
-    context 'when user is human' do
-      it 'tracks project_action_human_users event' do
-        tracking_params = { event_names: 'project_action_human_users', **dates }
-
-        expect { subject }
-          .to change { Gitlab::UsageDataCounters::HLLRedisCounter.unique_events(**tracking_params) }
-          .by(1)
-      end
-    end
-
-    context 'when user is a bot' do
-      let(:user) { create(:user, :project_bot) }
-
-      it 'does not track project_action_human_users event' do
-        tracking_params = { event_names: 'project_action_human_users', **dates }
-
-        expect { subject }
-          .not_to change { Gitlab::UsageDataCounters::HLLRedisCounter.unique_events(**tracking_params) }
-      end
-
-      it 'still tracks the regular project_action event' do
-        tracking_params = { event_names: 'project_action', **dates }
-
-        expect { subject }
-          .to change { Gitlab::UsageDataCounters::HLLRedisCounter.unique_events(**tracking_params) }
-          .by(1)
-      end
     end
   end
 

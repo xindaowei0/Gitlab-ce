@@ -88,13 +88,8 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
           group_archive_unarchive_api_limit
           group_invited_groups_api_limit
           project_invited_groups_api_limit
-          project_members_api_limit
           create_organization_api_limit
           top_level_group_creation_enabled
-          runner_jobs_request_api_limit
-          runner_jobs_patch_trace_api_limit
-          runner_jobs_endpoints_api_limit
-          pipeline_limit_per_user
         ])
     end
 
@@ -106,7 +101,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
         global_search_merge_requests_enabled
         global_search_block_anonymous_searches_enabled
         anonymous_searches_allowed
-        default_search_scope
       ]
       expect(helper.visible_attributes).to include(*expected_fields)
     end
@@ -249,8 +243,7 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
 
     before do
       helper.instance_variable_set(:@application_setting, application_setting)
-      stub_application_setting(kroki_formats: { 'blockdiag' => true, 'bpmn' => false, 'excalidraw' => false,
-                                                'mermaid' => true })
+      stub_application_setting(kroki_formats: { 'blockdiag' => true, 'bpmn' => false, 'excalidraw' => false })
     end
 
     it 'returns available formats correctly' do
@@ -270,11 +263,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
             name: 'kroki_formats_excalidraw',
             label: 'Excalidraw',
             value: false
-          },
-          {
-            name: 'kroki_formats_mermaid',
-            label: 'Mermaid',
-            value: true
           }
         ])
     end
@@ -511,45 +499,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
           ]
         }
       })
-    end
-  end
-
-  describe '#default_search_scope_options_for_select' do
-    it 'returns options formatted for options_for_select' do
-      options = helper.default_search_scope_options_for_select
-
-      expect(options).to be_an(Array)
-      expect(options).to all(be_an(Array))
-      expect(options).to all(have_attributes(size: 2))
-    end
-
-    it 'includes System default option as first element' do
-      options = helper.default_search_scope_options_for_select
-
-      expect(options.first).to match_array(['System default (automatic)', 'system default'])
-    end
-
-    it 'includes all scope definitions in sorted order' do
-      options = helper.default_search_scope_options_for_select
-
-      # Extract values (second element of each pair), excluding the first "system default"
-      values = options[1..].map(&:last)
-
-      expected_order = %w[projects blobs epics issues merge_requests wiki_blobs commits notes milestones users
-        snippet_titles]
-      expected_order.delete('epics') unless Gitlab.ee?
-
-      expect(values).to eq(expected_order)
-    end
-
-    it 'returns human-readable labels' do
-      options = helper.default_search_scope_options_for_select
-
-      projects_option = options.find { |_label, value| value == 'projects' }
-      expect(projects_option.first).to eq('Projects')
-
-      issues_option = options.find { |_label, value| value == 'issues' }
-      expect(issues_option.first).to eq('Issues')
     end
   end
 end
