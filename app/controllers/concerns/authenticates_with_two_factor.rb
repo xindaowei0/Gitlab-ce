@@ -5,7 +5,6 @@
 # Controller concern to handle two-factor authentication
 module AuthenticatesWithTwoFactor
   extend ActiveSupport::Concern
-  include Authn::WebauthnInstrumentation
 
   # Store the user's ID in the session for later retrieval and render the
   # two factor code prompt
@@ -57,8 +56,16 @@ module AuthenticatesWithTwoFactor
 
   def authenticate_with_two_factor
     user = self.resource = find_user
+
+    # If user does not complete two-factor authentication and authenticates as
+    # another user within the same session, we should reset-two factor data
+    # in the session, see
+    #   - https://gitlab.com/gitlab-org/gitlab-foss/-/issues/14900
+    #   - https://gitlab.com/gitlab-org/gitlab/-/issues/20302
+    clear_two_factor_attempt! if session[:otp_user_id] != user.id
+
     return handle_locked_user(user) unless user.can?(:log_in)
-    return handle_changed_user(user) if user_password_changed?(user)
+    return handle_changed_user_password(user) if user_password_changed?(user)
 
     if user_params[:otp_attempt].present? && session[:otp_user_id]
       authenticate_with_two_factor_via_otp(user)
@@ -110,32 +117,14 @@ module AuthenticatesWithTwoFactor
   end
 
   def authenticate_with_two_factor_via_webauthn(user)
-    if passkey_via_2fa_enabled?(user)
-      # Passkeys would be the default 2FA option so we can reasonably assume it'll be used
-      track_passkey_internal_event(
-        event_name: 'authenticate_passkey',
-        status: 0,
-        entry_point: 3,
-        user: current_user
-      )
-    end
-
-    result = Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
-
-    if result.success?
+    if Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
       handle_two_factor_success(user)
     else
-      handle_two_factor_failure(user, 'WebAuthn', result.message)
+      handle_two_factor_failure(user, 'WebAuthn', _('Authentication via WebAuthn device failed.'))
     end
   end
 
   def authenticate_with_passwordless_authentication_via_passkey
-    track_passkey_internal_event(
-      event_name: 'authenticate_passkey',
-      status: 0,
-      entry_point: 4
-    )
-
     result = Authn::Passkey::AuthenticateService.new(
       passwordless_passkey_params[:device_response],
       session[:challenge]
@@ -180,15 +169,6 @@ module AuthenticatesWithTwoFactor
   end
 
   def handle_two_factor_success(user)
-    if passkey_via_2fa_enabled?(user)
-      # Passkeys would be the default 2FA option so we can reasonably assume it'll be used
-      track_passkey_internal_event(
-        event_name: 'authenticate_passkey',
-        status: 1,
-        user: current_user
-      )
-    end
-
     # Remove any lingering user data from login
     clear_two_factor_attempt!
 
@@ -197,15 +177,6 @@ module AuthenticatesWithTwoFactor
   end
 
   def handle_two_factor_failure(user, method, message)
-    if passkey_via_2fa_enabled?(user)
-      # Passkeys would be the default 2FA option so we can reasonably assume it'll be used
-      track_passkey_internal_event(
-        event_name: 'authenticate_passkey',
-        status: 2,
-        user: current_user
-      )
-    end
-
     user.increment_failed_attempts!
     log_failed_two_factor(user, method)
 
@@ -215,12 +186,6 @@ module AuthenticatesWithTwoFactor
   end
 
   def handle_passwordless_auth_with_passkey_success(user)
-    track_passkey_internal_event(
-      event_name: 'authenticate_passkey',
-      status: 1,
-      user: current_user
-    )
-
     clear_two_factor_attempt!
 
     remember_me(user) if passwordless_passkey_params[:remember_me] == '1'
@@ -230,11 +195,6 @@ module AuthenticatesWithTwoFactor
   end
 
   def handle_passwordless_auth_with_passkey_failure(method, message)
-    track_passkey_internal_event(
-      event_name: 'authenticate_passkey',
-      status: 2
-    )
-
     Gitlab::AppLogger.info(
       message: "Failed Login",
       login_method: method,
@@ -253,7 +213,7 @@ module AuthenticatesWithTwoFactor
     # overridden in EE
   end
 
-  def handle_changed_user(user)
+  def handle_changed_user_password(user)
     clear_two_factor_attempt!
 
     redirect_to new_user_session_path, alert: _('An error occurred. Please sign in again.')
@@ -269,10 +229,6 @@ module AuthenticatesWithTwoFactor
 
   def passkey_via_2fa_enabled?(user)
     Feature.enabled?(:passkeys, user) && user.two_factor_enabled? && user.passkeys_enabled?
-  end
-
-  def destroy_all_but_current_user_session!(user, session)
-    ActiveSession.destroy_all_but_current(user, session)
   end
 end
 

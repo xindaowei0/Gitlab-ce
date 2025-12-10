@@ -40,6 +40,11 @@ export default {
       required: false,
       default: false,
     },
+    workItemType: {
+      type: String,
+      required: false,
+      default: '',
+    },
     workItemId: {
       type: String,
       required: true,
@@ -224,27 +229,25 @@ export default {
         this.updateInProgress = false;
       }
     },
-    fetchChildWorkItem({ iid }) {
-      this.$apollo
-        .query({
-          query: workItemByIidQuery,
-          variables: {
-            fullPath: this.fullPath,
-            iid,
-          },
-          update(data) {
-            return data.workspace?.workItem;
-          },
-        })
-        .catch((error) => {
-          Sentry.captureException(error);
-        });
+    addWorkItemQuery({ iid }) {
+      this.$apollo.addSmartQuery('prefetchedWorkItem', {
+        query: workItemByIidQuery,
+        variables: {
+          fullPath: this.fullPath,
+          iid,
+        },
+        update(data) {
+          return data.workspace?.workItem;
+        },
+      });
     },
     prefetchWorkItem({ iid }) {
-      this.prefetch = setTimeout(
-        () => this.fetchChildWorkItem({ iid }),
-        DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
-      );
+      if (this.workItemType !== WORK_ITEM_TYPE_NAME_OBJECTIVE) {
+        this.prefetch = setTimeout(
+          () => this.addWorkItemQuery({ iid }),
+          DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
+        );
+      }
     },
     clearPrefetching() {
       if (this.prefetch) {

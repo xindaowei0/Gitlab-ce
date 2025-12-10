@@ -2,6 +2,32 @@
 documentation](doc/development/changelog.md) for instructions on adding your own
 entry.
 
+## 18.6.2 (2025-12-10)
+
+### Fixed (3 changes)
+
+- [Handle 429s during github LFS import](https://gitlab.com/gitlab-org/security/gitlab/-/commit/de982c5ce9f7cb3d68b487aef4d5770d1ae32fed)
+- [Fix partition missing error in project_daily_statistics backfill](https://gitlab.com/gitlab-org/security/gitlab/-/commit/a9a2a6f278f822d1fb73336a55696fcf94dca055)
+- [Update diff note representation](https://gitlab.com/gitlab-org/security/gitlab/-/commit/2ad30bf915c8adf50c1ddb56441a61a7a48a9279)
+
+### Changed (2 changes)
+
+- [Fix: Restore branch protection check in cache_suffix_for](https://gitlab.com/gitlab-org/security/gitlab/-/commit/c30a088a7d553805e9c4e7afda52c563c47eb8e6)
+- [Ensure LFS imports work correctly with nil revisions](https://gitlab.com/gitlab-org/security/gitlab/-/commit/b32e678fe2ddecefd70a9a9823753847a09c20cf)
+
+### Security (10 changes)
+
+- [Hide private project name to unauthorized users](https://gitlab.com/gitlab-org/security/gitlab/-/commit/7060745b8ada531cc1445df9afc9fef3d3aef24a) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5550))
+- [Reflected External Path Injection in Swagger UI at /-/sandbox/swagger via...](https://gitlab.com/gitlab-org/security/gitlab/-/commit/d9abe4b48fa7afd2cfc278b1dbb28e7c83ae9c59) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5568))
+- [Apply requestBodyUploader to commit creation endpoints](https://gitlab.com/gitlab-org/security/gitlab/-/commit/3bd577e0ee92c19cb9e48d370e215eae6458ebdc) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5581))
+- [Fix "Total 2FA Bypass for Users"](https://gitlab.com/gitlab-org/security/gitlab/-/commit/887505e8fcfa67bd4f483b68bbdf541e6c1139fc) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5573))
+- [Add strict validations for dismissal path input](https://gitlab.com/gitlab-org/security/gitlab/-/commit/39a07480e84bf59c161c618e8f2f6d637905596a) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5585))
+- [Fix merge request delete modal not escaping title](https://gitlab.com/gitlab-org/security/gitlab/-/commit/9fba70dae46e2330d0ff509c6a708c5dd3bd627d) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5570))
+- [Correct text/HTML confusion in AbstractReferenceFilter#object_link_text](https://gitlab.com/gitlab-org/security/gitlab/-/commit/437d7e5696f19a3780a50c5a778bb8e0afc086dc) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5546))
+- [Fixes the logical bug present in the complexity_multiplier method](https://gitlab.com/gitlab-org/security/gitlab/-/commit/2648233caf6d0d58a28c32678d0058c53d0e9a6c) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5529))
+- [Require correct permissions to access frameworks](https://gitlab.com/gitlab-org/security/gitlab/-/commit/daecb53efb85e3f5a77872f66916aca49971b2c0) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5540))
+- [Stop preserving various exif tags](https://gitlab.com/gitlab-org/security/gitlab/-/commit/83c482c7395eb687001daa4e7a2856acd30cef82) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5532))
+
 ## 18.6.1 (2025-11-25)
 
 ### Fixed (3 changes)
@@ -970,25 +996,6 @@ entry.
 - [Finalize BBM DeleteExpiredVulnerabilityExports](https://gitlab.com/gitlab-org/gitlab/-/commit/7a36276fe0a36b9e1a3080f25a66258e6ffa667b) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203408))
 - [Finalize BBM RemoveOrphanedVulnerabilityNotesBatchedMigration](https://gitlab.com/gitlab-org/gitlab/-/commit/017bb7f2ba173211a05137f575a0ba8e83d0ee55) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197721))
 
-## 18.5.3 (2025-11-25)
-
-### Fixed (6 changes)
-
-- [Fix custom role approvers lookup for inherited users](https://gitlab.com/gitlab-org/security/gitlab/-/commit/72d4caccc77ed4ab55936353f8ed5f1c8fd8f35e) **GitLab Enterprise Edition**
-- [Revert "Support nested variables expention in rules:if"](https://gitlab.com/gitlab-org/security/gitlab/-/commit/49c0aa322da8a85508a98f0657cf046bbead1a1b)
-- [Fix /admin/sidekiq not loading CSS assets in Cloud Native GitLab](https://gitlab.com/gitlab-org/security/gitlab/-/commit/7627f8b8b2437092c47126761d887810d1b8740f)
-- [Relax blobs complexity in favor of limiting data](https://gitlab.com/gitlab-org/security/gitlab/-/commit/26a7f1e8fc314e4a31631c1070e21113fd5750e1)
-- [Fix missing gitaly_context forward in BranchPushService](https://gitlab.com/gitlab-org/security/gitlab/-/commit/54b93a422709b4087e0e06d3cbf061e082e05a7a)
-- [Fix the Planningservice bug when there is a single node available](https://gitlab.com/gitlab-org/security/gitlab/-/commit/08a57cb55aee64ab46112f6322a5922261e15485) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211774)) **GitLab Enterprise Edition**
-
-### Security (5 changes)
-
-- [Override organization of signup users](https://gitlab.com/gitlab-org/security/gitlab/-/commit/5ed73cbb59f02d20ff64f94b517b016f37ddab42) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5521))
-- [Redact vulnerability references when Security and Compliance is disabled](https://gitlab.com/gitlab-org/security/gitlab/-/commit/1d27402d580b9ad4b5d67eaa64c01c47a41c80a9) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5472))
-- [Use Gitlab::Json.safe_parse to prevent parsing of large JSON objects](https://gitlab.com/gitlab-org/security/gitlab/-/commit/b9618017c50858a8d6c61a42c34bdb8eaf8e9ead) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5496))
-- [Limit JSON parsing depth, size, and elements in HTTParty](https://gitlab.com/gitlab-org/security/gitlab/-/commit/f21cb314c598233d34d4fb2764cf39cd4aefe495) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5503))
-- [Add protection suffix to cache depending on role](https://gitlab.com/gitlab-org/security/gitlab/-/commit/e0b72775b7e3f08aa5153df6d7576e7ff9632ec8) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5481))
-
 ## 18.5.2 (2025-11-11)
 
 ### Fixed (10 changes)
@@ -1734,22 +1741,6 @@ entry.
 - [Quarantine a flaky test](https://gitlab.com/gitlab-org/gitlab/-/commit/505585ad714f2af919f53a2c8f5c3a9c577abad9) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/204086))
 - [Quarantine a flaky test](https://gitlab.com/gitlab-org/gitlab/-/commit/9b431513405bf1d72c77a0c544d3f7f5e6041568) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202165))
 - [Remove all references to the skip_committer_email_check](https://gitlab.com/gitlab-org/gitlab/-/commit/ed8314ccb8527799595effa96bdbf2c66ba10548) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203920))
-
-## 18.4.5 (2025-11-25)
-
-### Fixed (3 changes)
-
-- [Fix /admin/sidekiq not loading CSS assets in Cloud Native GitLab](https://gitlab.com/gitlab-org/security/gitlab/-/commit/97c8878813e680f9d285b5594f393f0a29273b76)
-- [Relax blobs complexity in favor of limiting data](https://gitlab.com/gitlab-org/security/gitlab/-/commit/a4f51be0757c3fe921d7cafb2b7ba5927fbd51dd)
-- [Fix the Planningservice bug when there is a single node available](https://gitlab.com/gitlab-org/security/gitlab/-/commit/d6395811e890b00887990fbe8bfff7fd0c4cd173) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211778)) **GitLab Enterprise Edition**
-
-### Security (5 changes)
-
-- [Override organization of signup users](https://gitlab.com/gitlab-org/security/gitlab/-/commit/424642a8c5f052808361585a40575c184a02821e) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5522))
-- [Redact vulnerability references when Security and Compliance is disabled](https://gitlab.com/gitlab-org/security/gitlab/-/commit/f971a62e1625e4eda22e44fb4652d93e7ca6e8e9) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5471))
-- [Use Gitlab::Json.safe_parse to prevent parsing of large JSON objects](https://gitlab.com/gitlab-org/security/gitlab/-/commit/000b956fd416240c636593943fd7fa81faabad07) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5497))
-- [Limit JSON parsing depth, size, and elements in HTTParty](https://gitlab.com/gitlab-org/security/gitlab/-/commit/b8704d0dbc8336178407c0c1ac12d1c3f03cea0c) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5505))
-- [Add protection suffix to cache depending on role](https://gitlab.com/gitlab-org/security/gitlab/-/commit/7ecfa32e474da0a15bcdb8ff7e86b16a6dc68f70) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5482))
 
 ## 18.4.4 (2025-11-11)
 

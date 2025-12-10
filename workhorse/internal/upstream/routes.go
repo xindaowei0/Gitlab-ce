@@ -293,7 +293,7 @@ func configureRoutes(u *upstream) {
 	api := u.APIClient
 	static := &staticpages.Static{DocumentRoot: u.DocumentRoot, Exclude: staticExclude, API: u.APIClient}
 	dependencyProxyInjector := dependencyproxy.NewInjector()
-	dwHandler := duoworkflow.NewHandler(api, u.rdb)
+	dwHandler := duoworkflow.NewHandler(api)
 
 	if u.upgradedConnsManager != nil {
 		u.upgradedConnsManager.Register(dwHandler)
@@ -546,6 +546,13 @@ func configureRoutes(u *upstream) {
 		// SBOM Vulnerability Scans
 		u.route("POST",
 			newRoute(apiPattern+`v4/jobs/[0-9]+/sbom_scans\z`, "api_jobs_sbom_scans", railsBackend), mimeMultipartUploader),
+
+		// Commits
+		u.route("POST", newRoute(apiProjectPattern+`/repository/commits\z`, "api_projects_repository_commits", railsBackend), requestBodyUploader),
+
+		// Files
+		u.route("POST", newRoute(apiProjectPattern+`/repository/files/[^/]+\z`, "api_projects_repository_files", railsBackend), requestBodyUploader),
+		u.route("PUT", newRoute(apiProjectPattern+`/repository/files/[^/]+\z`, "api_projects_repository_files", railsBackend), requestBodyUploader),
 
 		// GitLab Observability Backend (GOB). Write paths are versioned with v1 to align with
 		// OpenTelemetry compatibility, where SDKs POST to /v1/traces, /v1/logs and /v1/metrics.

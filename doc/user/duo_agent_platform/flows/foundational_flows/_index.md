@@ -20,17 +20,18 @@ title: Foundational flows
 
 {{< /collapsible >}}
 
-Foundational flows are built and maintained by GitLab and display a GitLab-maintained badge ({{< icon name="tanuki-verified" >}}).
+Foundational flows are built and maintained by GitLab.
 
 Each flow is designed to solve a specific problem or help you with a development task.
 
 The following foundational flows are available:
 
-- [Software Development](software_development.md): Create AI-generated solutions for work across the software development lifecycle.
-- [Developer](developer.md): Create actionable merge requests from issues.
-- [Fix CI/CD Pipeline](fix_pipeline.md): Diagnose and repair failed jobs.
-- [Convert to GitLab CI/CD](convert_to_gitlab_ci.md): Migrate Jenkins pipelines to CI/CD.
-- [Code Review](code_review.md): Automate code review with AI-native analysis and feedback.
+- [Fix your CI/CD pipeline](fix_pipeline.md).
+- [Convert a Jenkinsfile to `.gitlab-ci.yml` file](convert_to_gitlab_ci.md).
+- [Convert an issue to a merge request](issue_to_mr.md).
+- Work with any aspect of [software development](software_development.md). In this flow,
+  you describe your needs and GitLab Duo understands your repository, the codebase,
+  and its structure.
 
 ## Supported APIs and permissions
 

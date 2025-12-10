@@ -1,36 +1,35 @@
 import Vue from 'vue';
-import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import EmailVerification from './components/email_verification.vue';
 import TwoFactorEmailFallback from './components/two_factor_email_fallback.vue';
 
-export const initTwoFactorEmailOTP = () => {
+export default () => {
   const twoFactorFallbackElement = document.querySelector('#js-2fa-email-verification-data');
 
-  if (!twoFactorFallbackElement) {
-    return null;
-  }
+  if (twoFactorFallbackElement) {
+    const { sendEmailOtpPath, username, emailVerificationData } = twoFactorFallbackElement.dataset;
 
-  const { sendEmailOtpPath, username, emailVerificationData } = twoFactorFallbackElement.dataset;
+    // Only mount if the 2FA form is actually visible
+    const twoFaForm = document.querySelector('.js-2fa-form');
+    const shouldMount = twoFaForm && !twoFaForm.classList.contains('hidden');
 
-  return new Vue({
-    el: twoFactorFallbackElement,
-    name: 'TwoFactorEmailFallbackRoot',
-    render(createElement) {
-      const parsedEmailVerificationData =
-        emailVerificationData && convertObjectPropsToCamelCase(JSON.parse(emailVerificationData));
-
-      return createElement(TwoFactorEmailFallback, {
-        props: {
-          sendEmailOtpPath,
-          username,
-          emailVerificationData: parsedEmailVerificationData,
+    if (shouldMount) {
+      // eslint-disable-next-line no-new
+      new Vue({
+        el: twoFactorFallbackElement,
+        name: 'TwoFactorEmailFallbackRoot',
+        render(createElement) {
+          return createElement(TwoFactorEmailFallback, {
+            props: {
+              sendEmailOtpPath,
+              username,
+              emailVerificationData: emailVerificationData && JSON.parse(emailVerificationData),
+            },
+          });
         },
       });
-    },
-  });
-};
+    }
+  }
 
-export const initEmailVerification = () => {
   const emailVerificationElement = document.querySelector('.js-email-verification');
 
   if (!emailVerificationElement) {
