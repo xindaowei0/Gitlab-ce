@@ -149,7 +149,7 @@ module API
         render_api_error!('ref_name is invalid', 400)
       end
 
-      desc 'Commit multiple file changes as one commit' do
+      desc 'Create a new commit' do
         success code: 200, model: Entities::CommitDetail
         tags %w[commits]
         failure [
@@ -170,8 +170,9 @@ module API
           type: String,
           desc: 'Commit message',
           documentation: { example: 'initial commit' }
-        requires :actions,
+        optional :actions,
           type: Array,
+          default: [],
           desc: 'Actions to perform in commit' do
           requires :action,
             type: String,
@@ -210,6 +211,7 @@ module API
             requires :execute_filemode, type: Boolean, desc: 'When `true/false` enables/disables the execute flag on the file.'
           end
         end
+        optional :allow_empty, type: Boolean, default: false, desc: 'Allow creating an empty commit'
 
         optional :start_branch,
           type: String,
@@ -243,6 +245,10 @@ module API
           unless can?(current_user, :read_code, start_project) && user_project.forked_from?(start_project)
             forbidden!("Project is not included in the fork network for #{start_project.full_name}")
           end
+        end
+
+        if params[:actions].blank? && !params[:allow_empty]
+          render_api_error!('Provide at least one action, or set allow_empty to true', 400)
         end
 
         authorize_push_to_branch!(params[:branch])

@@ -14100,7 +14100,7 @@ paths:
       - commits
       operationId: getApiV4ProjectsIdRepositoryCommits
     post:
-      summary: Commit multiple file changes as one commit
+      summary: Create a new commit
       description: This feature was introduced in GitLab 8.13
       produces:
       - application/json
@@ -14119,7 +14119,7 @@ paths:
           "$ref": "#/definitions/postApiV4ProjectsIdRepositoryCommits"
       responses:
         '200':
-          description: Commit multiple file changes as one commit
+          description: Create a new commit
           schema:
             "$ref": "#/definitions/API_Entities_CommitDetail"
         '400':
@@ -55668,6 +55668,10 @@ definitions:
           - previous_path
           - content
           - execute_filemode
+      allow_empty:
+        type: boolean
+        description: Allow creating an empty commit
+        default: false
       start_branch:
         type: string
         description: Name of the branch to start the new branch from
@@ -55701,8 +55705,7 @@ definitions:
     required:
     - branch
     - commit_message
-    - actions
-    description: Commit multiple file changes as one commit
+    description: Create a new commit
   API_Entities_CommitDetail:
     type: object
     properties:
@@ -68624,7 +68627,7 @@ definitions:
         description: Job's authentication token
       state:
         type: string
-        description: 'Job''s status: pending, running, success, failed'
+        description: 'Job''s status: running, success, failed'
       checksum:
         type: string
         description: Job's trace CRC32 checksum
