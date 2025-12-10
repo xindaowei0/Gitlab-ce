@@ -25510,7 +25510,7 @@ Requires ClickHouse. Premium and Ultimate only.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="aimetricsagentplatform"></a>`agentPlatform` | [`agentPlatformMetrics`](#agentplatformmetrics) | Agent platform metrics. |
+| <a id="aimetricsagentplatform"></a>`agentPlatform` | [`agentPlatformMetrics`](#agentplatformmetrics) | Duo Agent Platform metrics. |
 | <a id="aimetricscodecontributorscount"></a>`codeContributorsCount` | [`Int`](#int) | Number of code contributors. |
 | <a id="aimetricscodereview"></a>`codeReview` | [`codeReviewMetrics`](#codereviewmetrics) | Code review metrics. |
 | <a id="aimetricscodesuggestionsacceptedcount"></a>`codeSuggestionsAcceptedCount` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Deprecated** in GitLab 18.0. moved to codeSuggestions field. |
@@ -49978,11 +49978,19 @@ X.509 signature for a signed commit.
 
 Requires ClickHouse. Premium and Ultimate only.
 
-#### Fields
+#### Fields with arguments
+
+##### `agentPlatformMetrics.flowMetrics`
+
+Aggregated flow metrics for Duo Agent Platform.
+
+Returns [`[AgentPlatformFlowMetric!]`](#agentplatformflowmetric).
+
+###### Arguments
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="agentplatformmetricsflowmetrics"></a>`flowMetrics` | [`[AgentPlatformFlowMetric!]`](#agentplatformflowmetric) | Aggregated flow metrics for agent platform. |
+| <a id="agentplatformmetricsflowmetricssort"></a>`sort` | [`FlowTypeSort`](#flowtypesort) | Sort results by the criteria. |
 
 ### `agentPlatformUserMetrics`
 
@@ -51870,6 +51878,19 @@ Report comparison status.
 | <a id="findingreportscomparerstatuserror"></a>`ERROR` | An error happened while generating the report. |
 | <a id="findingreportscomparerstatusparsed"></a>`PARSED` | Report was generated. |
 | <a id="findingreportscomparerstatusparsing"></a>`PARSING` | Report is being generated. |
+
+### `FlowTypeSort`
+
+Values for Duo Agent Platform flow type sorting.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="flowtypesortmedian_time_asc"></a>`MEDIAN_TIME_ASC` | Median execution time by ascending order. |
+| <a id="flowtypesortmedian_time_desc"></a>`MEDIAN_TIME_DESC` | Median execution time by descending order. |
+| <a id="flowtypesortsessions_count_asc"></a>`SESSIONS_COUNT_ASC` | Sessions count by ascending order. |
+| <a id="flowtypesortsessions_count_desc"></a>`SESSIONS_COUNT_DESC` | Sessions count by descending order. |
+| <a id="flowtypesortusers_count_asc"></a>`USERS_COUNT_ASC` | Unique users count by ascending order. |
+| <a id="flowtypesortusers_count_desc"></a>`USERS_COUNT_DESC` | Unique users count by descending order. |
 
 ### `GeoRegistriesBulkAction`
 
