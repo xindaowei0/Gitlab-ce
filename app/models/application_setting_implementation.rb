@@ -45,7 +45,6 @@ module ApplicationSettingImplementation
         allow_local_requests_from_web_hooks_and_services: false,
         allow_possible_spam: false,
         asset_proxy_enabled: false,
-        authn_data_retention_cleanup_enabled: false,
         authorized_keys_enabled: true, # TODO default to false if the instance is configured to use AuthorizedKeysCommand
         autocomplete_users_limit: 300,
         autocomplete_users_unauthenticated_limit: 100,
@@ -285,7 +284,7 @@ module ApplicationSettingImplementation
         container_registry_expiration_policies_caching: true,
         kroki_enabled: false,
         kroki_url: nil,
-        kroki_formats: { blockdiag: false, bpmn: false, excalidraw: false, mermaid: false },
+        kroki_formats: { blockdiag: false, bpmn: false, excalidraw: false },
         rate_limiting_response_text: nil,
         whats_new_variant: 0,
         user_deactivation_emails_enabled: true,
@@ -363,8 +362,7 @@ module ApplicationSettingImplementation
         enforce_pipl_compliance: false,
         model_prompt_cache_enabled: true,
         lock_model_prompt_cache_enabled: false,
-        pipeline_limit_per_user: 0,
-        background_operations_max_jobs: 10
+        pipeline_limit_per_user: 0
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end

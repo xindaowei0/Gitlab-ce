@@ -22,6 +22,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { logError } from '~/lib/logger';
 import { USER_MENU_TRACKING_DEFAULTS, DROPDOWN_Y_OFFSET } from '../constants';
 import UserMenuProfileItem from './user_menu_profile_item.vue';
+import UserMenuProjectStudioSection from './user_menu_project_studio_section.vue';
 import UserCounts from './user_counts.vue';
 
 // Left offset required for the dropdown to be aligned with the super sidebar
@@ -53,6 +54,7 @@ export default {
     GlButton,
     UserCounts,
     UserMenuProfileItem,
+    UserMenuProjectStudioSection,
     UserMenuUpgradeSubscription,
     DapWelcomeModal,
     SetStatusModal: () =>
@@ -66,7 +68,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [Tracking.mixin(), glFeatureFlagsMixin()],
-  inject: ['isImpersonating', 'projectStudioEnabled'],
+  inject: ['isImpersonating', 'projectStudioAvailable', 'projectStudioEnabled'],
   props: {
     data: {
       required: true,
@@ -318,7 +320,7 @@ export default {
       :title="$options.i18n.stopImpersonating"
       :aria-label="$options.i18n.stopImpersonating"
       icon="incognito"
-      class="-gl-mr-7 !gl-rounded-full !gl-bg-neutral-800 !gl-pl-3 !gl-pr-8 !gl-text-neutral-0 dark:!gl-bg-alpha-light-24"
+      class="-gl-mr-4 !gl-rounded-l-[1rem] !gl-rounded-r-none !gl-pl-3 !gl-pr-5 !gl-text-neutral-0 dark:!gl-text-neutral-800"
       category="tertiary"
       data-method="delete"
       data-testid="stop-impersonation-btn"
@@ -471,6 +473,8 @@ export default {
           </template>
         </gl-disclosure-dropdown-item>
       </gl-disclosure-dropdown-group>
+
+      <user-menu-project-studio-section v-if="projectStudioAvailable" />
 
       <gl-disclosure-dropdown-group v-if="data.gitlab_com_but_not_canary" bordered>
         <gl-disclosure-dropdown-item :item="gitlabNextItem" data-testid="gitlab-next-item">

@@ -7,10 +7,8 @@ namespace :gitlab do
     desc 'Validate GitLab permission definitions'
     task validate: :environment do
       require_relative './validate_task'
-      require_relative './assignable/validate_task'
 
       Tasks::Gitlab::Permissions::ValidateTask.new.run
-      Tasks::Gitlab::Permissions::Assignable::ValidateTask.new.run
     end
   end
 end

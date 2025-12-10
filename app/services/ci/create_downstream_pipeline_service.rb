@@ -31,11 +31,7 @@ module Ci
 
       return ServiceResponse.error(message: 'Pre-conditions not met') unless ensure_preconditions!(target_ref)
 
-      # Allow retrying if the bridge is already running but has no downstream pipeline.
-      # This handles the case where a previous worker was terminated mid-execution.
-      unless @bridge.running? || @bridge.run
-        return ServiceResponse.error(message: "Cannot run the bridge, status: #{@bridge.status}")
-      end
+      return ServiceResponse.error(message: 'Can not run the bridge') unless @bridge.run
 
       service = ::Ci::CreatePipelineService.new(
         pipeline_params.fetch(:project),

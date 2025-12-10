@@ -51,8 +51,6 @@ tags:
   description: Operations about branches
 - name: secure_files
   description: Operations about secure_files
-- name: pipeline_schedules
-  description: Operations about pipeline_schedules
 - name: cargo_packages
   description: Operations about cargo_packages
 - name: commits
@@ -97,12 +95,8 @@ tags:
   description: Operations about jobs
 - name: runner_controllers
   description: Operations about runner_controllers
-- name: runner_controller_tokens
-  description: Operations about runner_controller_tokens
 - name: events
   description: Operations about events
-- name: glql
-  description: Operations about glqls
 - name: keys
   description: Operations about keys
 - name: markdown
@@ -2301,7 +2295,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/API_Entities_AuditEvent"
+              "$ref": "#/definitions/EE_API_Entities_AuditEvent"
       tags:
       - groups
       operationId: getApiV4GroupsIdAuditEvents
@@ -2326,7 +2320,7 @@ paths:
         '200':
           description: Get a specific audit event in this group.
           schema:
-            "$ref": "#/definitions/API_Entities_AuditEvent"
+            "$ref": "#/definitions/EE_API_Entities_AuditEvent"
       tags:
       - groups
       operationId: getApiV4GroupsIdAuditEventsAuditEventId
@@ -2504,7 +2498,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/API_Entities_SshCertificate"
+              "$ref": "#/definitions/EE_API_Entities_SshCertificate"
         '401':
           description: Unauthorized
         '403':
@@ -2536,7 +2530,7 @@ paths:
         '201':
           description: Create a ssh certificate for a group.
           schema:
-            "$ref": "#/definitions/API_Entities_SshCertificate"
+            "$ref": "#/definitions/EE_API_Entities_SshCertificate"
         '400':
           description: Bad request
         '401':
@@ -7902,7 +7896,7 @@ paths:
           description: Get the direct memberships of a billable user of a top-level
             group.
           schema:
-            "$ref": "#/definitions/API_Entities_BillableMembership"
+            "$ref": "#/definitions/EE_API_Entities_BillableMembership"
       tags:
       - groups
       operationId: getApiV4GroupsIdBillableMembersUserIdMemberships
@@ -7945,7 +7939,7 @@ paths:
           description: Get the indirect memberships of a billable user of a top-level
             group.
           schema:
-            "$ref": "#/definitions/API_Entities_BillableMembership"
+            "$ref": "#/definitions/EE_API_Entities_BillableMembership"
       tags:
       - groups
       operationId: getApiV4GroupsIdBillableMembersUserIdIndirect
@@ -8354,9 +8348,7 @@ paths:
         '200':
           description: List group merge requests
           schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_MergeRequestBasic"
+            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
         '401':
           description: Unauthorized
         '404':
@@ -8619,7 +8611,6 @@ paths:
         example: k813f89485474661234z7109cve5709eFFFFFFFF
       - in: query
         name: same_file_name
-        description: The symbol file name
         type: string
         required: true
       responses:
@@ -11040,13 +11031,6 @@ paths:
           only on Premium and Ultimate tiers.
         type: string
         required: false
-      - in: query
-        name: search_recent_successful_pipelines
-        description: Search across recent successful pipelines instead of just the
-          latest one.
-        type: boolean
-        default: false
-        required: false
       responses:
         '200':
           description: Download the artifacts archive from a job
@@ -12830,7 +12814,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: getApiV4ProjectsIdPipelineSchedules
     post:
       description: Create a new pipeline schedule
@@ -12864,7 +12848,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: postApiV4ProjectsIdPipelineSchedules
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}":
     get:
@@ -12897,7 +12881,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: getApiV4ProjectsIdPipelineSchedulesPipelineScheduleId
     put:
       description: Edit a pipeline schedule
@@ -12938,7 +12922,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: putApiV4ProjectsIdPipelineSchedulesPipelineScheduleId
     delete:
       description: Delete a pipeline schedule
@@ -12970,7 +12954,7 @@ paths:
         '412':
           description: Precondition Failed
       tags:
-      - pipeline_schedules
+      - projects
       operationId: deleteApiV4ProjectsIdPipelineSchedulesPipelineScheduleId
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/pipelines":
     get:
@@ -13095,7 +13079,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: getApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdPipelines
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/take_ownership":
     post:
@@ -13132,7 +13116,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: postApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdTakeOwnership
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/play":
     post:
@@ -13166,7 +13150,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: postApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdPlay
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/variables":
     post:
@@ -13208,7 +13192,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: postApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariables
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/variables/{key}":
     get:
@@ -13247,7 +13231,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: getApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariablesKey
     put:
       description: Edit a pipeline schedule variable
@@ -13294,7 +13278,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: putApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariablesKey
     delete:
       description: Delete a pipeline schedule variable
@@ -13332,7 +13316,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: deleteApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariablesKey
   "/api/v4/projects/{id}/(ref/{ref}/)trigger/pipeline":
     post:
@@ -25934,7 +25918,7 @@ paths:
         '201':
           description: Upload a metric image for an issue
           schema:
-            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
+            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
       tags:
       - projects
       operationId: postApiV4ProjectsIdIssuesIssueIidMetricImages
@@ -25992,7 +25976,7 @@ paths:
         '200':
           description: Update a metric image for an issue
           schema:
-            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
+            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
       tags:
       - projects
       operationId: putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
@@ -26021,7 +26005,7 @@ paths:
         '200':
           description: Remove a metric image for an issue
           schema:
-            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
+            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
       tags:
       - projects
       operationId: deleteApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
@@ -27292,9 +27276,7 @@ paths:
         '200':
           description: List project merge requests
           schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_MergeRequestBasic"
+            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
         '401':
           description: Unauthorized
         '404':
@@ -28120,7 +28102,7 @@ paths:
           description: 'Deprecated in 16.0: Use the merge request approvals API instead.
             Change approval-related configuration'
           schema:
-            "$ref": "#/definitions/API_Entities_ApprovalState"
+            "$ref": "#/definitions/EE_API_Entities_ApprovalState"
       tags:
       - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
@@ -28241,7 +28223,7 @@ paths:
         '200':
           description: Get approval state of merge request
           schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestApprovalState"
+            "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalState"
       tags:
       - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalState
@@ -28777,7 +28759,6 @@ paths:
         example: k813f89485474661234z7109cve5709eFFFFFFFF
       - in: query
         name: same_file_name
-        description: The symbol file name
         type: string
         required: true
       responses:
@@ -30295,34 +30276,6 @@ paths:
       tags:
       - projects
       operationId: deleteApiV4ProjectsIdRegistryProtectionRepositoryRulesProtectionRuleId
-  "/api/v4/projects/{id}/registry/protection/tag/rules":
-    get:
-      summary: Gets a list of container protection tag rules for a project
-      description: This feature was introduced in GitLab 18.7.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project.
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Gets a list of container protection tag rules for a project
-          schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_Projects_ContainerRegistry_Protection_TagRule"
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdRegistryProtectionTagRules
   "/api/v4/projects/{id}/debian_distributions":
     post:
       summary: Create a Debian Distribution
@@ -36213,7 +36166,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/API_Entities_AuditEvent"
+              "$ref": "#/definitions/EE_API_Entities_AuditEvent"
       tags:
       - projects
       operationId: getApiV4ProjectsIdAuditEvents
@@ -36238,7 +36191,7 @@ paths:
         '200':
           description: Get a specific audit event in this project.
           schema:
-            "$ref": "#/definitions/API_Entities_AuditEvent"
+            "$ref": "#/definitions/EE_API_Entities_AuditEvent"
       tags:
       - projects
       operationId: getApiV4ProjectsIdAuditEventsAuditEventId
@@ -40697,25 +40650,6 @@ paths:
       tags:
       - runners
       operationId: postApiV4RunnersResetAuthenticationToken
-  "/api/v4/runners/router/discovery":
-    get:
-      summary: Discover Job Router information
-      description: This endpoint can be used by the runner to retrieve information
-        about the Job Router.
-      produces:
-      - application/json
-      responses:
-        '200':
-          description: Discover Job Router information
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_JobRouter_DiscoveryInformation"
-        '403':
-          description: 403 Forbidden
-        '501':
-          description: 501 Not Implemented
-      tags:
-      - runners
-      operationId: getApiV4RunnersRouterDiscovery
   "/api/v4/runners/all":
     get:
       summary: List all runners
@@ -41429,114 +41363,6 @@ paths:
       tags:
       - runner_controllers
       operationId: deleteApiV4RunnerControllersId
-  "/api/v4/runner_controllers/{runner_controller_id}/tokens":
-    get:
-      summary: List runner controller tokens
-      description: Get all tokens for a specific runner controller.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: runner_controller_id
-        description: ID of the runner controller
-        type: integer
-        format: int32
-        required: true
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: List runner controller tokens
-          schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_Ci_RunnerControllerToken"
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - runner_controller_tokens
-      operationId: getApiV4RunnerControllersRunnerControllerIdTokens
-    post:
-      summary: Create a runner controller token
-      description: Create a new token for a specific runner controller.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: runner_controller_id
-        description: ID of the runner controller
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4RunnerControllersRunnerControllerIdTokens
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4RunnerControllersRunnerControllerIdTokens"
-      responses:
-        '201':
-          description: Create a runner controller token
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_RunnerControllerToken"
-        '403':
-          description: Forbidden
-        '400':
-          description: Bad Request
-        '404':
-          description: Not found
-      tags:
-      - runner_controller_tokens
-      operationId: postApiV4RunnerControllersRunnerControllerIdTokens
-  "/api/v4/runner_controllers/{runner_controller_id}/tokens/{id}":
-    get:
-      summary: Get single runner controller token
-      description: Get a token for a specific runner controller by using the ID of
-        the token.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: runner_controller_id
-        description: ID of the runner controller
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: id
-        description: ID of the runner controller token
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get single runner controller token
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_RunnerControllerToken"
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - runner_controller_tokens
-      operationId: getApiV4RunnerControllersRunnerControllerIdTokensId
   "/api/v4/group/{id}/-/packages/composer/packages":
     get:
       summary: Composer packages endpoint at group level
@@ -44026,7 +43852,7 @@ paths:
         '200':
           description: Posts the current node status to the primary site
           schema:
-            "$ref": "#/definitions/API_Entities_GeoNodeStatus"
+            "$ref": "#/definitions/EE_API_Entities_GeoNodeStatus"
         '400':
           description: 400 Bad Request
         '401':
@@ -44164,36 +43990,6 @@ paths:
       tags:
       - geo
       operationId: postApiV4GeoNodeProxyIdGraphql
-  "/api/v4/glql":
-    post:
-      summary: Execute GLQL query
-      description: Execute a GLQL (GitLab Query Language) query
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - name: postApiV4Glql
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4Glql"
-      responses:
-        '200':
-          description: Execute GLQL query
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '429':
-          description: Too Many Requests
-        '500':
-          description: Internal server error
-      tags:
-      - glql
-      operationId: postApiV4Glql
   "/api/v4/integrations/slack/events":
     post:
       description: Receive Slack events
@@ -45081,9 +44877,7 @@ paths:
         '200':
           description: List merge requests
           schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_MergeRequestBasic"
+            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
         '401':
           description: Unauthorized
         '422':
@@ -48024,7 +47818,7 @@ definitions:
       ldap_group_links:
         "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
-        "$ref": "#/definitions/API_Entities_SamlGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
         type: string
       wiki_access_level:
@@ -48115,7 +47909,7 @@ definitions:
         type: integer
         format: int32
         example: 12
-  API_Entities_SamlGroupLink:
+  EE_API_Entities_SamlGroupLink:
     type: object
     properties:
       name:
@@ -48336,21 +48130,6 @@ definitions:
       model_prompt_cache_enabled:
         type: boolean
         description: Enable model prompt cache for this group
-      foundational_agents_statuses:
-        type: array
-        description: Whether each foundational agent has been enabled or disabled.
-        items:
-          type: object
-          properties:
-            reference:
-              type: string
-              description: Reference of the foundational agent.
-            enabled:
-              type: boolean
-              description: Whether foundational agent has been enabled or disabled.
-          required:
-          - reference
-          - enabled
       ai_settings_attributes:
         type: object
         description: AI-related settings
@@ -48366,11 +48145,6 @@ definitions:
             format: int32
             description: The minimum access level required to execute Duo Agent Platform.
               This field is behind a feature flag.
-          minimum_access_level_execute_async:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform
-              features in CI/CD. This field is behind a feature flag.
           minimum_access_level_manage:
             type: integer
             format: int32
@@ -48580,21 +48354,6 @@ definitions:
       model_prompt_cache_enabled:
         type: boolean
         description: Enable model prompt cache for this group
-      foundational_agents_statuses:
-        type: array
-        description: Whether each foundational agent has been enabled or disabled.
-        items:
-          type: object
-          properties:
-            reference:
-              type: string
-              description: Reference of the foundational agent.
-            enabled:
-              type: boolean
-              description: Whether foundational agent has been enabled or disabled.
-          required:
-          - reference
-          - enabled
       ai_settings_attributes:
         type: object
         description: AI-related settings
@@ -48610,11 +48369,6 @@ definitions:
             format: int32
             description: The minimum access level required to execute Duo Agent Platform.
               This field is behind a feature flag.
-          minimum_access_level_execute_async:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform
-              features in CI/CD. This field is behind a feature flag.
           minimum_access_level_manage:
             type: integer
             format: int32
@@ -48815,7 +48569,7 @@ definitions:
       ldap_group_links:
         "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
-        "$ref": "#/definitions/API_Entities_SamlGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
         type: string
       wiki_access_level:
@@ -49527,7 +49281,7 @@ definitions:
     required:
     - token
     description: Revoke a single token
-  API_Entities_AuditEvent:
+  EE_API_Entities_AuditEvent:
     type: object
     properties:
       id:
@@ -49544,7 +49298,7 @@ definitions:
         type: string
       created_at:
         type: string
-    description: API_Entities_AuditEvent model
+    description: EE_API_Entities_AuditEvent model
   API_Entities_UserPublic:
     type: object
     properties:
@@ -49690,7 +49444,7 @@ definitions:
         type: string
       active:
         type: string
-  API_Entities_SshCertificate:
+  EE_API_Entities_SshCertificate:
     type: object
     properties:
       id:
@@ -49706,7 +49460,7 @@ definitions:
         type: string
         format: date-time
         example: '2022-01-31T15:10:45.080Z'
-    description: API_Entities_SshCertificate model
+    description: EE_API_Entities_SshCertificate model
   postApiV4GroupsIdSshCertificates:
     type: object
     properties:
@@ -53095,7 +52849,7 @@ definitions:
     required:
     - state
     description: Changes the state of the memberships of a user in the group
-  API_Entities_BillableMembership:
+  EE_API_Entities_BillableMembership:
     type: object
     properties:
       id:
@@ -53119,7 +52873,7 @@ definitions:
             type: string
           custom_role:
             type: string
-    description: API_Entities_BillableMembership model
+    description: EE_API_Entities_BillableMembership model
   API_Entities_MergeRequestBasic:
     type: object
     properties:
@@ -61726,7 +61480,7 @@ definitions:
     required:
     - file
     description: Upload a metric image for an issue
-  API_Entities_IssuableMetricImage:
+  EE_API_Entities_IssuableMetricImage:
     type: object
     properties:
       id:
@@ -61741,7 +61495,7 @@ definitions:
         type: string
       url_text:
         type: string
-    description: API_Entities_IssuableMetricImage model
+    description: EE_API_Entities_IssuableMetricImage model
   putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId:
     type: object
     properties:
@@ -62547,7 +62301,7 @@ definitions:
           auth on approval
         example: secret
     description: Approve a merge request
-  API_Entities_MergeRequestApprovalState:
+  EE_API_Entities_MergeRequestApprovalState:
     type: object
     properties:
       approval_rules_overwritten:
@@ -62555,9 +62309,9 @@ definitions:
       rules:
         type: array
         items:
-          "$ref": "#/definitions/API_Entities_MergeRequestApprovalStateRule"
-    description: API_Entities_MergeRequestApprovalState model
-  API_Entities_MergeRequestApprovalStateRule:
+          "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalStateRule"
+    description: EE_API_Entities_MergeRequestApprovalState model
+  EE_API_Entities_MergeRequestApprovalStateRule:
     type: object
     properties:
       id:
@@ -62594,7 +62348,7 @@ definitions:
         type: string
         example: Backend
       source_rule:
-        "$ref": "#/definitions/API_Entities_MergeRequestApprovalRule_SourceRule"
+        "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalRule_SourceRule"
       overridden:
         type: boolean
       code_owner:
@@ -62605,7 +62359,7 @@ definitions:
           "$ref": "#/definitions/API_Entities_UserBasic"
       approved:
         type: boolean
-  API_Entities_MergeRequestApprovalRule_SourceRule:
+  EE_API_Entities_MergeRequestApprovalRule_SourceRule:
     type: object
     properties:
       approvals_required:
@@ -62625,7 +62379,7 @@ definitions:
     - approvals_required
     description: 'Deprecated in 16.0: Use the merge request approvals API instead.
       Change approval-related configuration'
-  API_Entities_ApprovalState:
+  EE_API_Entities_ApprovalState:
     type: object
     properties:
       id:
@@ -62691,7 +62445,7 @@ definitions:
       approval_rules_left:
         type: array
         items:
-          "$ref": "#/definitions/API_Entities_ApprovalRuleShort"
+          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
       has_approval_rules:
         type: boolean
       merge_request_approvers_available:
@@ -62701,9 +62455,9 @@ definitions:
       invalid_approvers_rules:
         type: array
         items:
-          "$ref": "#/definitions/API_Entities_ApprovalRuleShort"
-    description: API_Entities_ApprovalState model
-  API_Entities_ApprovalRuleShort:
+          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
+    description: EE_API_Entities_ApprovalState model
+  EE_API_Entities_ApprovalRuleShort:
     type: object
     properties:
       id:
@@ -63215,27 +62969,6 @@ definitions:
         - admin
         - ''
     description: Update a container protection rule for a project
-  API_Entities_Projects_ContainerRegistry_Protection_TagRule:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      project_id:
-        type: integer
-        format: int32
-        example: 123
-      tag_name_pattern:
-        type: string
-        example: v*-release
-      minimum_access_level_for_push:
-        type: string
-        example: maintainer
-      minimum_access_level_for_delete:
-        type: string
-        example: maintainer
-    description: API_Entities_Projects_ContainerRegistry_Protection_TagRule model
   postApiV4ProjectsIdDebianDistributions:
     type: object
     properties:
@@ -68317,13 +68050,6 @@ definitions:
     required:
     - token
     description: Reset runner authentication token with current token
-  API_Entities_Ci_JobRouter_DiscoveryInformation:
-    type: object
-    properties:
-      server_url:
-        type: string
-        example: wss://kas.example.com
-    description: API_Entities_Ci_JobRouter_DiscoveryInformation model
   API_Entities_Ci_RunnerDetails:
     type: object
     properties:
@@ -68756,35 +68482,6 @@ definitions:
         description: Description of the runner controller
         example: Controller for managing runner
     description: Register a runner controller
-  API_Entities_Ci_RunnerControllerToken:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      runner_controller_id:
-        type: integer
-        format: int32
-        example: 1
-      description:
-        type: string
-        example: Controller for managing runner
-      created_at:
-        type: string
-        format: date-time
-      updated_at:
-        type: string
-        format: date-time
-    description: API_Entities_Ci_RunnerControllerToken model
-  postApiV4RunnerControllersRunnerControllerIdTokens:
-    type: object
-    properties:
-      description:
-        type: string
-        description: Description of the runner controller token
-        example: Token for managing runner
-    description: Create a runner controller token
   putApiV4PackagesConanV1FilesPackageNamePackageVersionPackageUsernamePackageChannelRecipeRevisionExportFileName:
     type: object
     properties:
@@ -68882,8 +68579,6 @@ definitions:
       group:
         type: string
       default_enabled:
-        type: string
-      observed:
         type: string
       intended_to_rollout_by:
         type: string
@@ -69547,7 +69242,7 @@ definitions:
         required:
         - geo_node_id
     description: Posts the current node status to the primary site
-  API_Entities_GeoNodeStatus:
+  EE_API_Entities_GeoNodeStatus:
     type: object
     properties:
       geo_node_id:
@@ -70053,7 +69748,7 @@ definitions:
             type: string
           node:
             type: string
-    description: API_Entities_GeoNodeStatus model
+    description: EE_API_Entities_GeoNodeStatus model
   StorageShardEntity:
     type: object
     properties:
@@ -70173,15 +69868,6 @@ definitions:
     description: |-
       Responsible for making HTTP POST /repo.git/info/refs?service=git-receive-pack
                         request from secondary gitlab-shell to primary
-  postApiV4Glql:
-    type: object
-    properties:
-      glql_yaml:
-        type: string
-        description: The full GLQL code block containing YAML configuration and query
-    required:
-    - glql_yaml
-    description: Execute GLQL query
   postApiV4IntegrationsSlackEvents:
     type: object
     properties:

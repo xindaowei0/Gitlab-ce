@@ -17,7 +17,6 @@ title: Convert to GitLab CI/CD Flow
 {{< history >}}
 
 - Introduced as [a beta](../../../../policy/development_stages_support.md) in GitLab 18.3 [with a flag](../../../../administration/feature_flags/_index.md) named `duo_workflow_in_ci`. Disabled by default, but can be enabled for the instance or a user.
-- Feature flag `duo_workflow_in_ci` enabled by default in 18.4.
 - The `duo_workflow` flag must also be enabled, but it is enabled by default.
 
 {{< /history >}}
@@ -52,7 +51,7 @@ To convert a Jenkinsfile, you must:
 
 To convert your Jenkinsfile to GitLab CI/CD:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Open your Jenkinsfile.
 1. Above the file, select **Convert to GitLab CI/CD**.
 1. Monitor progress by selecting **Automate** > **Sessions**.

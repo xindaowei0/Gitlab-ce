@@ -131,24 +131,22 @@ In tenant accounts, GitLab Dedicated uses:
 
 You can access [application logs](../../administration/dedicated/monitor.md) for auditing and observability purposes. These logs provide insights into system activities and user actions, helping you monitor your instance and maintain compliance requirements.
 
-### Custom domains
+### Bring your own domain
 
-By default, your GitLab Dedicated instance is accessible at `tenant_name.gitlab-dedicated.com`.
-You can configure a custom domain to use your own domain name instead, such as `gitlab.company.com`.
+You can use your own custom domain to access your GitLab Dedicated instance
+instead of the default `tenant_name.gitlab-dedicated.com` URL.
+For example, you could use `gitlab.company.com` to access your instance.
 
-Use custom domains to:
+Use a custom domain when you need to:
 
-- Keep your existing URLs when migrating from GitLab Self-Managed.
-- Maintain your organization's domain across all tools.
+- Migrate from an existing GitLab Self-Managed instance without changing URLs.
+- Maintain consistent branding across your organization's tools.
 - Integrate with existing certificate management or domain policies.
 
-You can configure custom domains for:
+You can configure a custom domain for your main GitLab instance and for the bundled
+container registry and GitLab agent server for Kubernetes.
 
-- Your main GitLab instance
-- The container registry (for example, `registry.company.com`)
-- The GitLab agent server for Kubernetes (for example, `kas.company.com`)
-
-For more information, see [custom domains](../../administration/dedicated/configure_instance/network_security.md#custom-domains).
+For more information, see [bring your own domain (BYOD)](../../administration/dedicated/configure_instance/network_security.md#bring-your-own-domain-byod).
 
 {{< alert type="note" >}}
 
@@ -269,20 +267,6 @@ Limitations:
 - No SLA commitment.
 - Cannot run newer versions than production.
 
-## Settings managed by GitLab
-
-While you can modify most settings through the Admin area, GitLab automatically manages
-certain settings to ensure system stability and security.
-
-### Rate limits
-
-GitLab configures rate limits based on your instance size and automatically resets them to
-these defaults during maintenance windows to ensure optimal performance.
-These limits prevent any single user or automation from degrading performance for other users on your instance.
-
-For more information about how rate limits work in GitLab Dedicated,
-see [authenticated user rate limits](../../administration/dedicated/user_rate_limits.md).
-
 ## Unavailable features
 
 This section lists the features that are not available for GitLab Dedicated.
@@ -294,6 +278,7 @@ This section lists the features that are not available for GitLab Dedicated.
 | LDAP authentication                           | Authentication using corporate LDAP/Active Directory credentials.     | Must use GitLab-specific passwords or access tokens instead. |
 | Smart card authentication                     | Authentication using smart cards for enhanced security.               | Cannot use existing smart card infrastructure.               |
 | Kerberos authentication                       | Single sign-on authentication using Kerberos protocol.                | Must authenticate separately to GitLab.                      |
+| Multiple login providers                      | Configuration of multiple OAuth/SAML providers (Google, GitHub).      | Limited to a single identity provider.                       |
 | FortiAuthenticator/FortiToken 2FA             | Two-factor authentication using Fortinet security solutions.          | Cannot integrate existing Fortinet 2FA infrastructure.       |
 | Git clone using HTTPS with username/password  | Git operations using username and password authentication over HTTPS. | Must use access tokens for Git operations.                   |
 | [Sigstore](../../ci/yaml/signing_examples.md) | Keyless signing and verification for software supply chain security.  | Must use traditional code signing methods.                   |
@@ -325,8 +310,8 @@ In GitLab Dedicated:
 - Features enabled by default are available.
 - Features disabled by default are not available and cannot be enabled.
 
-When a feature becomes generally available, it's available in the same version
-following the [release schedule](../../administration/dedicated/maintenance.md) for deployments.
+When a feature becomes generally available, it's available in the same version 
+following the [release schedule](maintenance.md) for deployments.
 
 ### GitLab Pages
 
@@ -393,9 +378,9 @@ To migrate your data to GitLab Dedicated:
   - Use [direct transfer](../../user/group/import/_index.md).
   - Use the [direct transfer API](../../api/bulk_imports.md).
 - From third-party services:
-  - Use the [import sources](../../user/import/_index.md) (migration tools).
+  - Use the [import sources](../../user/project/import/_index.md) (migration tools).
 - For complex migrations:
-  - Engage [Professional Services](../../user/import/_index.md#migrate-by-engaging-professional-services).
+  - Engage [Professional Services](../../user/project/import/_index.md#migrate-by-engaging-professional-services).
 
 ## Expired subscriptions
 

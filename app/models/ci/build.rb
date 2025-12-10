@@ -39,7 +39,7 @@ module Ci
 
     RUNNER_FEATURES = {
       upload_multiple_artifacts: ->(build) { build.publishes_artifacts_reports? },
-      refspecs: ->(build) { build.merge_request_ref? || build.workload? },
+      refspecs: ->(build) { build.merge_request_ref? },
       artifacts_exclude: ->(build) { build.supports_artifacts_exclude? },
       multi_build_steps: ->(build) { build.multi_build_steps? },
       return_exit_code: ->(build) { build.exit_codes_defined? },
@@ -49,16 +49,8 @@ module Ci
     DEGRADATION_THRESHOLD_VARIABLE_NAME = 'DEGRADATION_THRESHOLD'
     RUNNERS_STATUS_CACHE_EXPIRATION = 1.minute
     DEPLOYMENT_NAMES = %w[deploy release rollout].freeze
-    MAX_PIPELINES_TO_SEARCH = 100
 
     TOKEN_PREFIX = 'glcbt-'
-
-    INTEGRATION_TYPES = %w[
-      Integrations::Harbor
-      Integrations::AppleAppStore
-      Integrations::GooglePlay
-      Integrations::DiffblueCover
-    ].freeze
 
     has_one :pending_state, class_name: 'Ci::BuildPendingState', foreign_key: :build_id, inverse_of: :build
     has_one :queuing_entry, class_name: 'Ci::PendingBuild', foreign_key: :build_id, inverse_of: :build
@@ -71,6 +63,13 @@ module Ci
       partition_foreign_key: :partition_id
     has_many :report_results, class_name: 'Ci::BuildReportResult', foreign_key: :build_id, inverse_of: :build
     has_one :namespace, through: :project
+
+    has_one :build_source,
+      ->(build) { in_partition(build) },
+      class_name: 'Ci::BuildSource',
+      foreign_key: :build_id,
+      inverse_of: :build,
+      partition_foreign_key: :partition_id
 
     # Projects::DestroyService destroys Ci::Pipelines, which use_fast_destroy on :job_artifacts
     # before we delete builds. By doing this, the relation should be empty and not fire any
@@ -146,6 +145,10 @@ module Ci
     delegate :terminal_specification, to: :runner_session, allow_nil: true
     delegate :service_specification, to: :runner_session, allow_nil: true
     delegate :gitlab_deploy_token, to: :project
+    delegate :harbor_integration, to: :project
+    delegate :apple_app_store_integration, to: :project
+    delegate :google_play_integration, to: :project
+    delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
@@ -296,27 +299,6 @@ module Ci
       def supported_keyset_orderings
         { id: [:desc] }
       end
-
-      def latest_with_artifacts_for_ref(project, job_name, ref_name, limit: MAX_PIPELINES_TO_SEARCH)
-        joins(:pipeline)
-          .joins(:job_artifacts)
-          .where(
-            pipeline: {
-              id: Ci::Pipeline
-                .where(project_id: project.id)
-                .for_ref(ref_name)
-                .success
-                .order(id: :desc)
-                .limit(limit)
-                .select(:id)
-            }
-          )
-          .by_name(job_name)
-          .success
-          .where(job_artifacts: { file_type: Ci::JobArtifact.file_types[:archive] })
-          .order('pipeline.id DESC')
-          .first
-      end
     end
 
     state_machine :status do
@@ -449,7 +431,8 @@ module Ci
       end
 
       before_transition running: [:failed] do |build|
-        if build.failure_reason&.to_sym == :job_execution_timeout
+        if build.failure_reason&.to_sym == :job_execution_timeout &&
+            Feature.enabled?(:enforce_job_configured_timeouts, :instance)
           # If job was stuck or timed-out, only bill the set timeout.
           build.finished_at = build.started_at + build.timeout.seconds
         end
@@ -459,7 +442,6 @@ module Ci
         build.run_after_commit do
           trigger_job_status_change_subscription
           trigger_job_processed_subscriptions
-          trigger_stage_subscription
         end
       end
     end
@@ -544,12 +526,6 @@ module Ci
 
     def trigger_job_status_change_subscription
       GraphqlTriggers.ci_job_status_updated(self)
-    end
-
-    def trigger_stage_subscription
-      return unless Feature.enabled?(:ci_stage_subscription, project)
-
-      GraphqlTriggers.ci_stage_updated(self)
     end
 
     def ci_job_processed_rate_limited?
@@ -1307,6 +1283,11 @@ module Ci
     end
     strong_memoize_attr :time_in_queue_seconds
 
+    def source
+      build_source&.source || pipeline.source
+    end
+    strong_memoize_attr :source
+
     def token
       return encoded_jwt if user&.composite_identity_enforced? || use_jwt_for_ci_cd_job_token?
 
@@ -1335,22 +1316,6 @@ module Ci
       return false unless project.ci_separated_caches
 
       project.team.max_member_access(user.id) >= Gitlab::Access::MAINTAINER
-    end
-
-    def harbor_integration
-      project_integrations['Integrations::Harbor']
-    end
-
-    def apple_app_store_integration
-      project_integrations['Integrations::AppleAppStore']
-    end
-
-    def google_play_integration
-      project_integrations['Integrations::GooglePlay']
-    end
-
-    def diffblue_cover_integration
-      project_integrations['Integrations::DiffblueCover']
     end
 
     protected
@@ -1387,11 +1352,7 @@ module Ci
     end
 
     def cache_suffix_for(entry)
-      return 'non_protected' if entry[:unprotect]
-      return 'protected' if uses_protected_cache?
-      return 'protected' if pipeline&.protected_ref?
-
-      'non_protected'
+      entry[:unprotect] || !uses_protected_cache? ? 'non_protected' : 'protected'
     end
 
     def reports_definitions
@@ -1540,15 +1501,6 @@ module Ci
     def runner_ack_queue
       @runner_ack_queue ||= Gitlab::Ci::Build::RunnerAckQueue.new(self)
     end
-
-    def project_integrations
-      return {} unless project
-
-      project.integrations
-        .where(type_new: INTEGRATION_TYPES)
-        .index_by(&:type_new)
-    end
-    strong_memoize_attr :project_integrations
   end
 end
 

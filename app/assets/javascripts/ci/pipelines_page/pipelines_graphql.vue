@@ -23,7 +23,7 @@ import {
   RAW_TEXT_WARNING,
   TRACKING_CATEGORIES,
 } from '~/ci/constants';
-import setSortPreferenceMutation from '~/issues/dashboard/queries/set_sort_preference.mutation.graphql';
+import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import ExternalConfigEmptyState from '~/ci/common/empty_state/external_config_empty_state.vue';
 import PipelinesFilteredSearch from './components/pipelines_filtered_search.vue';
 import NoCiEmptyState from './components/empty_state/no_ci_empty_state.vue';
@@ -112,10 +112,7 @@ export default {
   apollo: {
     pipelines: {
       query: getPipelinesQuery,
-      // we poll only for new pipeline creation
-      // and rely on the subscription for real-time
-      // status updates
-      pollInterval: 10000,
+      notifyOnNetworkStatusChange: true,
       variables() {
         // Map frontend scope to GraphQL scope
         const scopeMap = {
@@ -321,6 +318,17 @@ export default {
     },
     showControls() {
       return this.hasInitiallyLoaded && !this.showEmptyState;
+    },
+  },
+  watch: {
+    scope(newScope, oldScope) {
+      // this avoids having to use CACHE_AND_NETWORK fetch policy
+      // which does not play nice with subscriptions
+      if (newScope === 'all' && oldScope !== 'all') {
+        this.$nextTick(() => {
+          this.$apollo.queries.pipelines.refetch();
+        });
+      }
     },
   },
   methods: {
