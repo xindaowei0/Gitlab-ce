@@ -1,3 +1,12 @@
+GIT
+  remote: https://gitlab.com/gitlab-org/ruby/gems/gitlab-experiment.git
+  revision: 5368b4d281d0bd9b686230c5c452ca0153535c0b
+  branch: update_only_assigned_docs
+  specs:
+    gitlab-experiment (1.1.0)
+      activesupport (>= 3.0)
+      request_store (>= 1.0)
+
 PATH
   remote: gems/activerecord-gitlab
   specs:
@@ -751,9 +760,6 @@ GEM
       danger (>= 9.3.0)
       danger-gitlab (>= 8.0.0)
       rake (~> 13.0)
-    gitlab-experiment (1.0.0)
-      activesupport (>= 3.0)
-      request_store (>= 1.0)
     gitlab-fog-azure-rm (2.4.0)
       faraday (~> 2.0)
       faraday-follow_redirects (~> 0.3.0)
@@ -2189,7 +2195,7 @@ DEPENDENCIES
   gitlab-crystalball (~> 1.1.0)
   gitlab-dangerfiles (~> 4.10.0)
   gitlab-duo-workflow-service-client (~> 0.6)!
-  gitlab-experiment (~> 1.0.0)
+  gitlab-experiment!
   gitlab-fog-azure-rm (~> 2.4.0)
   gitlab-glfm-markdown (~> 0.0.39)
   gitlab-grape-openapi!
