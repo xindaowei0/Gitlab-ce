@@ -2866,6 +2866,12 @@ msgstr ""
 msgid "AICatalog|Hypothetical or low risk security flaws that could be exploited."
 msgstr ""
 
+msgid "AICatalog|If you enable this agent, all project members will be able to use it."
+msgstr ""
+
+msgid "AICatalog|If you enable this flow, all project members will be able to use it."
+msgstr ""
+
 msgid "AICatalog|Immediate security threat"
 msgstr ""
 
@@ -3026,6 +3032,12 @@ msgid "AICatalog|System prompt"
 msgstr ""
 
 msgid "AICatalog|System prompt is required."
+msgstr ""
+
+msgid "AICatalog|The agent will have access to all projects in the top-level group, and all of the user's projects."
+msgstr ""
+
+msgid "AICatalog|The flow will have access to all projects in the top-level group, and all of the user's projects."
 msgstr ""
 
 msgid "AICatalog|The item consumer must belong to only one organization, group, or project"
@@ -66839,6 +66851,9 @@ msgstr ""
 msgid "TargetedMessages|Failed to assign namespaces due to error processing CSV: %{error_message}"
 msgstr ""
 
+msgid "TargetedMessages|Namespace IDs"
+msgstr ""
+
 msgid "TargetedMessages|New targeted message"
 msgstr ""
 
@@ -80306,6 +80321,9 @@ msgid "expired on %{timebox_due_date}"
 msgstr ""
 
 msgid "expires on %{timebox_due_date}"
+msgstr ""
+
+msgid "expires_at is missing"
 msgstr ""
 
 msgid "external diffs"
