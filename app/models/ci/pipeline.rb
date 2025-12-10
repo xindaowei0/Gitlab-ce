@@ -752,11 +752,11 @@ module Ci
     end
 
     def tags_count
-      Ci::BuildTag.in_partition(self).where(build: builds).count
+      job_definition_tags.count
     end
 
     def distinct_tags_count
-      Ci::BuildTag.in_partition(self).where(build: builds).count('distinct(tag_id)')
+      job_definition_tags.uniq.count
     end
 
     def stages_names
@@ -1776,6 +1776,13 @@ module Ci
     rescue Repository::AmbiguousRefError
       false
     end
+
+    def job_definition_tags
+      jdis = Ci::JobDefinitionInstance.in_partition(self).where(job: builds)
+      job_defs = Ci::JobDefinition.in_partition(self).id_in(jdis.select(:job_definition_id).distinct)
+      job_defs.flat_map(&:tag_list)
+    end
+    strong_memoize_attr :job_definition_tags
   end
 end
 

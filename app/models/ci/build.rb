@@ -884,6 +884,15 @@ module Ci
     end
     strong_memoize_attr :tag_list
 
+    override :tags_ids
+    def tags_ids
+      return super if job_definition.nil?
+
+      Ci::Tag.named(tag_list).limit(MAX_TAGS_IDS).order('id ASC').pluck(:id).tap do |ids|
+        raise TooManyTagsError if ids.size >= MAX_TAGS_IDS
+      end
+    end
+
     def any_runners_online?
       cache_for_online_runners do
         project.any_online_runners? { |runner| runner.match_build_if_online?(self) }

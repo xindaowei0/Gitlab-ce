@@ -18,7 +18,9 @@ module Gitlab
           end
 
           def join_model
-            ::Ci::BuildTag
+            return ::Ci::BuildTag if Feature.disabled?(:ci_stop_populating_p_ci_build_tags, @project)
+
+            nil
           end
 
           def unique_by

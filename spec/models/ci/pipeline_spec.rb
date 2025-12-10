@@ -6995,7 +6995,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it { expect(pipeline.distinct_tags_count).to eq(0) }
 
     context 'with builds' do
-      before do
+      before_all do
         create(:ci_build, pipeline: pipeline, tag_list: %w[a b])
         create(:ci_build, pipeline: pipeline, tag_list: %w[b c])
       end
