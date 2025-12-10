@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# spec-only test comment
 require 'spec_helper'
 
 RSpec.describe DeployTokens::TokensFinder do

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# spec-only test comment
 require 'spec_helper'
 
 RSpec.describe GpgKeys::DestroyService, feature_category: :source_code_management do

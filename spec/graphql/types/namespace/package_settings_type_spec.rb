@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# spec-only test comment
 require 'spec_helper'
 
 RSpec.describe GitlabSchema.types['PackageSettings'], feature_category: :package_registry do
