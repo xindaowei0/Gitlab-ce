@@ -1,0 +1,9 @@
+query accessTokenPermissions {
+  accessTokenPermissions @client {
+    value: name
+    description
+    text: action
+    category
+    resource
+  }
+}

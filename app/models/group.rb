@@ -263,7 +263,7 @@ class Group < Namespace
     where('id IN (SELECT id FROM accessible_sub_namespace_ids)')
   end
 
-  scope :by_id, ->(groups) { id_in(groups) }
+  scope :by_id, ->(groups) { where(id: groups) }
 
   scope :by_ids_or_paths, ->(ids, paths) do
     return by_id(ids) unless paths.present?
@@ -1168,6 +1168,11 @@ class Group < Namespace
 
     user.present? && Feature.enabled?(:work_items_consolidated_list_user, user)
   end
+
+  def supports_group_work_items?
+    ::WorkItems::TypesFilter.new(container: self).allowed_types.present?
+  end
+  strong_memoize_attr :supports_group_work_items?
 
   # overriden in EE
   def has_active_hooks?(hooks_scope = :push_hooks)

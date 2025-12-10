@@ -53,16 +53,14 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   end
 
   def create_webauthn
-    result = Webauthn::RegisterService.new(
+    @webauthn_registration = Webauthn::RegisterService.new(
       current_user,
       device_registration_params,
       session[:challenge]
     ).execute
 
-    @webauthn_registration = result.payload
-
-    notice = result.message
-    if result.success?
+    notice = _("Your WebAuthn device was registered!")
+    if @webauthn_registration.persisted?
       session.delete(:challenge)
 
       notify_on_success(:webauthn, device_name: @webauthn_registration.name)
@@ -83,7 +81,6 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
       setup_webauthn_registration
 
-      flash.now[:alert] = notice
       render :show
     end
   end
@@ -100,11 +97,11 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     result = TwoFactor::DestroyService.new(current_user, user: current_user).execute
 
     if result[:status] == :success
-      redirect_to profile_two_factor_auth_url,
+      redirect_to profile_account_path,
         status: :found,
         notice: _('Two-factor authentication has been disabled successfully!')
     else
-      redirect_to profile_two_factor_auth_url, status: :found, alert: result[:message]
+      redirect_to profile_account_path, status: :found, alert: result[:message]
     end
   end
 

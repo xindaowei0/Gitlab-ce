@@ -1,0 +1,23 @@
+query searchUserGroupsAndProjects($id: UserID, $search: String) {
+  projects(membership: true, search: $search, first: 5) {
+    nodes {
+      id
+      name
+      nameWithNamespace
+      fullPath
+    }
+  }
+
+  user(id: $id) {
+    id
+    groups(search: $search, first: 5) {
+      nodes {
+        id
+        name
+        fullPath
+        projectsCount
+        descendantGroupsCount
+      }
+    }
+  }
+}

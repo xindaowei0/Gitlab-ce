@@ -21,7 +21,7 @@ you might encounter the following issues.
 
 After a flow is created, you can view the flow's session by going to **Automate** > **Sessions**.
 
-The **Details** tab shows a link to the CI/CD job logs.
+The **Details** tab shows a link to the CI/CD job logs. 
 These logs can contain troubleshooting information.
 
 ## Flows not visible in the UI
@@ -30,8 +30,7 @@ If you are trying to run a flow but it's not visible in the GitLab UI:
 
 1. Ensure you have at least Developer role in the project.
 1. Ensure GitLab Duo is [turned on and flows are allowed to execute](../gitlab_duo/turn_on_off.md).
-1. Ensure the required feature flags are enabled for the flow you're trying to use.
-   For the latest flag information, check the documentation history for the feature.
+1. Ensure the required feature flags, [`duo_workflow` and `duo_workflow_in_ci`](../../administration/feature_flags/_index.md), are enabled.
 
 ## Session is stuck in created state
 

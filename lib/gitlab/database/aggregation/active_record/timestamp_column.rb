@@ -5,31 +5,41 @@ module Gitlab
     module Aggregation
       module ActiveRecord
         class TimestampColumn < Column
-          include ParameterizedDefinition
+          attr_reader :granularities
 
-          self.supported_parameters = %i[granularity]
+          DEFAULT_GRANULARITY = :month
 
-          GRANULARITIES_MAP = {
-            daily: :day,
-            weekly: :week,
-            monthly: :month,
-            yearly: :year
-          }.with_indifferent_access.freeze
+          def initialize(
+            name, type, granularities: [DEFAULT_GRANULARITY], expression: nil, formatter: nil, scope_proc: nil,
+            description: nil)
+            @granularities = granularities.to_set.freeze
+            super(name, type, expression:, formatter:, scope_proc:, description:)
+          end
 
-          DEFAULT_GRANULARITY = :monthly
+          def identifier
+            :"timestamp_column_#{name}"
+          end
 
           def to_hash
-            super.merge(kind: :timestamp_column)
+            super.merge(
+              kind: :timestamp_column,
+              granularities: granularities.to_a,
+              default_granularity: DEFAULT_GRANULARITY
+            )
+          end
+
+          def instance_key(context)
+            "#{context[:identifier]}_#{context[:granularity]}"
           end
 
           def to_arel(context)
-            granularity = instance_parameter(:granularity, context[name]) || DEFAULT_GRANULARITY
+            granularity = context.dig(name, :granularity)
+            # TODO: Use ActiveModel validation here
+            raise "Unknown granularity: #{granularity}" unless granularities.include?(granularity)
 
-            # TODO: Validate granularity in query plan!
+            quoted_string = context[:scope].model.connection.quote(granularity)
 
-            quoted_string = context[:scope].model.connection.quote(GRANULARITIES_MAP[granularity])
-
-            expr = expression ? expression.call : context[:scope].arel_table[name]
+            expr = expression ? expression.call : context[:arel_table][name]
             Arel::Nodes::NamedFunction.new('date_trunc', [Arel.sql(quoted_string), expr])
           end
         end

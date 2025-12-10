@@ -5,8 +5,6 @@ module Authn
     class RegisterService < BaseService
       include WebauthnErrors
 
-      attr_reader :user
-
       def initialize(user, params, challenge)
         @user = user
         @params = params
@@ -17,7 +15,7 @@ module Authn
         registration = WebauthnRegistration.new
 
         begin
-          passkey_credential = WebAuthn::Credential.from_create(Gitlab::Json.safe_parse(@params[:device_response]))
+          passkey_credential = WebAuthn::Credential.from_create(Gitlab::Json.parse(@params[:device_response]))
           passkey_credential.verify(@challenge)
 
           @passkey_credential = passkey_credential
@@ -32,8 +30,6 @@ module Authn
             passkey_eligible: true,
             last_used_at: Time.current
           )
-
-          notify_on_success(user, registration.name)
 
           ServiceResponse.success(
             message: _('Passkey added successfully! Next time you sign in, select the sign-in with passkey option.'),
@@ -53,14 +49,6 @@ module Authn
           )
         end
       end
-
-      private
-
-      def notify_on_success(user, device_name)
-        notification_service.enabled_two_factor(user, :passkey, { device_name: device_name })
-      end
     end
   end
 end
-
-Authn::Passkey::RegisterService.prepend_mod

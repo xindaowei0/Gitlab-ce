@@ -5,15 +5,13 @@
 - troubleshooting_link = link_to _('Try the troubleshooting steps here.'), help_page_path('user/profile/account/two_factor_authentication_troubleshooting.md'), target: '_blank', rel: 'noopener noreferrer'
 
 - content_for :after_flash_content do
-  .flash-container.flash-container-page.sticky
-    - if @error
+  - if @error
+    .flash-container.flash-container-page.sticky
       = render Pajamas::AlertComponent.new(title: @error[:message],
         variant: :danger,
         dismissible: false) do |c|
         - c.with_body do
           = troubleshooting_link
-
-    = render 'profiles/accounts/two_factor_enabled_alert'
 
 - if Feature.enabled?(:passkeys, current_user)
   = render ::Layouts::SettingsSectionComponent.new(s_("ProfilesAuthentication|Passkeys sign-in")) do |c|
@@ -28,7 +26,7 @@
 
 = render ::Layouts::SettingsSectionComponent.new(title) do |c|
   - c.with_description do
-    .gl-flex.gl-flex-wrap.gl-gap-3.gl-justify-between.gl-items-center.gl-mt-2
+    .gl-flex.gl-flex-wrap.gl-gap-3.gl-justify-between.gl-mt-2
       %div
         = _("Increase your account's security by enabling two-factor authentication (2FA).")
       - if current_user.two_factor_enabled?

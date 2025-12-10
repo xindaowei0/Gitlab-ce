@@ -537,6 +537,9 @@ export default {
     namespaceFullName() {
       return this.workItem?.namespace?.fullName || '';
     },
+    contextualViewEnabled() {
+      return this.glFeatures?.workItemViewForIssues;
+    },
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
     },
@@ -590,7 +593,9 @@ export default {
       return this.duoRemoteFlowsAvailability && this.glFeatures.duoWorkflowInCi;
     },
     duoWorkflowDefinition() {
-      return this.glFeatures.duoDeveloperButton ? 'developer/v1' : 'issue_to_merge_request';
+      return this.glFeatures.duoDeveloperButton
+        ? 'developer/experimental'
+        : 'issue_to_merge_request';
     },
     agentPrivileges() {
       return [1, 2, 3, 4, 5];
@@ -696,7 +701,11 @@ export default {
         return;
       }
 
-      if (modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT || this.isDrawer) {
+      if (
+        !this.contextualViewEnabled ||
+        modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||
+        this.isDrawer
+      ) {
         return;
       }
       if (event) {
@@ -1227,7 +1236,6 @@ export default {
                         :goal="workItem.webUrl"
                         :workflow-definition="duoWorkflowDefinition"
                         :agent-privileges="agentPrivileges"
-                        :work-item-id="workItem.iid"
                         size="medium"
                         >{{ __('Generate MR with Duo') }}</duo-workflow-action
                       >
@@ -1338,7 +1346,7 @@ export default {
                 :confidential="workItem.confidential"
                 :allowed-child-types="allowedChildTypes"
                 :is-drawer="isDrawer"
-                contextual-view-enabled
+                :contextual-view-enabled="contextualViewEnabled"
                 @show-modal="openContextualView"
                 @addChild="$emit('addChild')"
               />
@@ -1352,7 +1360,7 @@ export default {
                 :can-admin-work-item-link="canAdminWorkItemLink"
                 :active-child-item-id="activeChildItemId"
                 :has-blocked-work-items-feature="hasBlockedWorkItemsFeature"
-                contextual-view-enabled
+                :contextual-view-enabled="contextualViewEnabled"
                 @showModal="openContextualView"
               />
 
@@ -1404,7 +1412,7 @@ export default {
         </section>
       </section>
       <work-item-drawer
-        v-if="!isDrawer"
+        v-if="contextualViewEnabled && !isDrawer"
         :active-item="activeChildItem"
         :open="isItemSelected"
         :issuable-type="activeChildItemType"
