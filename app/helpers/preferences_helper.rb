@@ -64,11 +64,9 @@ module PreferencesHelper
       groups: _("Your Groups"),
       todos: _("Your To-Do List"),
       issues: _("Assigned issues"),
-      merge_requests: _("Merge request homepage"),
+      merge_requests: _("Assigned merge requests"),
       operations: _("Operations Dashboard"),
-      homepage: _("Personal homepage"),
-      assigned_merge_requests: _("Assigned merge requests"),
-      review_merge_requests: _("Merge request reviews")
+      homepage: _("Personal homepage")
     }.compact.with_indifferent_access.freeze
   end
 
@@ -117,9 +115,7 @@ module PreferencesHelper
     user_application_color_mode == 'gl-system'
   end
 
-  def user_theme_primary_color(dark = false)
-    return Gitlab::Themes.for_user(current_user).primary_color_dark if dark
-
+  def user_theme_primary_color
     Gitlab::Themes.for_user(current_user).primary_color
   end
 
@@ -225,7 +221,7 @@ module PreferencesHelper
   end
 
   def gitpod_url_placeholder
-    Gitlab::CurrentSettings.gitpod_url.presence || 'https://app.ona.com/'
+    Gitlab::CurrentSettings.gitpod_url.presence || 'https://gitpod.io/'
   end
 
   # Ensure that anyone adding new options updates `localized_dashboard_choices` too

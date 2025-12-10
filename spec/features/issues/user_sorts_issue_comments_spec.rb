@@ -13,6 +13,8 @@ RSpec.describe 'Comment sort direction', feature_category: :team_planning do
   let_it_be(:developer) { create(:user, developer_of: project) }
 
   before do
+    stub_feature_flags(work_item_view_for_issues: true)
+
     sign_in(developer)
   end
 
@@ -75,7 +77,7 @@ RSpec.describe 'Comment sort direction', feature_category: :team_planning do
   end
 
   def all_comments
-    all('.timeline li.note.timeline-entry')
+    all('.timeline > .note.timeline-entry')
   end
 
   def first_comment

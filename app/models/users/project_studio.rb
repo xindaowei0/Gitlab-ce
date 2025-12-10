@@ -2,23 +2,26 @@
 
 module Users
   class ProjectStudio
-    # Convenience class method for checking if Project Studio is enabled for a user.
-    def self.enabled_for_user?(user)
-      new(user).enabled?
-    end
-
     def initialize(user)
       @user = user
     end
 
     def enabled?
-      return false if ENV["GLCI_OVERRIDE_PROJECT_STUDIO_ENABLED"] == "false"
+      return false if user.nil?
+
+      # Project Studio is only enabled for the user if it's available,
+      # regardless of their preference
+      available? && user.project_studio_enabled
+    end
+
+    def available?
+      return false if user.nil?
 
       Feature.enabled?(:paneled_view, user)
     end
 
     private
 
-    attr_reader :user
+    attr_accessor :user
   end
 end

@@ -132,8 +132,14 @@ export default {
     },
 
     personalNamespaceWarning() {
+      if (this.glFeatures.userMappingToPersonalNamespaceOwner) {
+        return s__(
+          'ImportProjects|When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned. To map contributions to real users, import to a group instead.',
+        );
+      }
+
       return s__(
-        'ImportProjects|When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned. To map contributions to real users, import to a group instead.',
+        'ImportProjects|When you import to a personal namespace, all contributions are assigned to a single non-functional user and they cannot be reassigned. To map contributions to real users, import to a group instead.',
       );
     },
   },
@@ -281,7 +287,10 @@ export default {
       >
         <p>
           {{ personalNamespaceWarning }}
-          <help-page-link href="/user/import/mapping">{{ __('Learn more') }}</help-page-link
+          <help-page-link
+            href="/user/project/import/_index"
+            anchor="user-contribution-and-membership-mapping"
+            >{{ __('Learn more') }}</help-page-link
           >.
         </p>
       </gl-modal>
@@ -293,7 +302,10 @@ export default {
           data-testid="memberships-warning"
         >
           {{ personalNamespaceWarning }}
-          <help-page-link href="/user/import/mapping">{{ __('Learn more') }}</help-page-link
+          <help-page-link
+            href="/user/project/import/_index"
+            anchor="user-contribution-and-membership-mapping"
+            >{{ __('Learn more') }}</help-page-link
           >.
         </help-popover>
 

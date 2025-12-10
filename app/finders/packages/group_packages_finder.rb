@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# TODO: remove with the rollout of FF packages_projects_finder
-# https://gitlab.com/gitlab-org/gitlab/-/issues/582301
 module Packages
   class GroupPackagesFinder
     include ::Packages::FinderHelper
@@ -18,7 +16,7 @@ module Packages
     end
 
     def execute
-      return ::Packages::Package.none unless group
+      return packages_class.none unless group
 
       packages_for_group_projects
     end
@@ -27,7 +25,7 @@ module Packages
 
     attr_reader :current_user, :group, :params
 
-    def packages_for_group_projects
+    def packages_for_group_projects(installable_only: false)
       packages = packages_class
         .including_project_namespace_route
         .including_tags
@@ -38,7 +36,7 @@ module Packages
       packages = packages.without_package_type(:terraform_module) unless package_type
       packages = (params[:exact_name] ? filter_by_exact_package_name(packages) : filter_by_package_name(packages))
       packages = filter_by_package_version(packages)
-      filter_by_status(packages)
+      installable_only ? packages.installable : filter_by_status(packages)
     end
 
     def group_projects_visible_to_current_user
@@ -92,9 +90,16 @@ module Packages
     end
 
     def packages_class
-      return ::Packages::Package unless package_type
+      if group
+        return ::Packages::Package unless package_type
 
-      ::Packages::Package.package_type_to_class!(package_type.to_sym)
+        klass = ::Packages::Package.inheritance_column_to_class_map[package_type.to_sym]
+        raise ArgumentError, "'#{package_type}' is not a valid package_type" unless klass
+
+        klass.constantize
+      else
+        ::Packages::Package
+      end
     end
   end
 end

@@ -1,20 +1,20 @@
 ---
 stage: Verify
-group: Runner Core
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Runner API
+title: Runners API
 ---
 
 {{< details >}}
 
 - プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- 製品: GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
 このページでは、インスタンスに登録されているRunnerのエンドポイントについて説明します。現在のユーザーにリンクされたRunnerを作成するには、[Runnerの作成](users.md#create-a-runner-linked-to-a-user)を参照してください。
 
-[ページネーション](rest/_index.md#pagination)は、次のAPIエンドポイント（デフォルトでは20個のアイテムを返します）で使用できます: 
+[ページネーション](rest/_index.md#pagination)は、次のAPIエンドポイント（デフォルトでは20個のアイテムを返します）で使用できます。
 
 ```plaintext
 GET /runners
@@ -24,19 +24,19 @@ GET /projects/:id/runners
 GET /groups/:id/runners
 ```
 
-## 登録トークンと認証トークン {#registration-and-authentication-tokens}
+## 登録トークンと認証トークン
 
 RunnerをGitLabに接続するには、2つのトークンが必要です。
 
 | トークン | 説明 |
 | ----- | ----------- |
-| 登録トークン（GitLab 15.6で[非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/380872)となり、GitLab 20.0で削除予定） | [Runnerを登録](https://docs.gitlab.com/runner/register/)するために使用するトークン。[GitLabを通じて取得](../ci/runners/_index.md)できます。 |
+| 登録トークン | [Runnerを登録](https://docs.gitlab.com/runner/register/)するために使用するトークン。[GitLabを通じて取得](../ci/runners/_index.md)できます。 |
 | 認証トークン | GitLabインスタンスでRunnerを認証するために使用するトークン。このトークンは、ユーザーが[Runnerを登録](https://docs.gitlab.com/runner/register/)すると、自動的に取得されます。つまり、ユーザーが手動で[Runnerを登録](#create-a-runner)するか、[認証トークンをリセット](#reset-runners-authentication-token-by-using-the-runner-id)すると、Runners APIによって自動的に取得されます。[`POST /user/runners`](users.md#create-a-runner-linked-to-a-user)エンドポイントを使用しても、トークンを取得できます。 |
 
-次に、Runnerの登録にトークンを使用する方法の例を示します:
+次に、Runnerの登録にトークンを使用する方法の例を示します。
 
 1. GitLab APIと登録トークンを使用してRunnerを登録し、認証トークンを受け取ります。
-1. 認証トークンを[Runnerの設定ファイル](https://docs.gitlab.com/runner/commands/#configuration-file)に追加します:
+1. 認証トークンを[Runnerの設定ファイル](https://docs.gitlab.com/runner/commands/#configuration-file)に追加します。
 
    ```toml
    [[runners]]
@@ -45,14 +45,14 @@ RunnerをGitLabに接続するには、2つのトークンが必要です。
 
 これで、GitLabとRunnerが接続されます。
 
-## 利用可能なRunnerの一覧 {#list-available-runners}
+## 所有しているRunnerをリストする
 
 ユーザーが利用できるRunnerのリストを取得します。
 
-前提要件: 
+前提要件:
 
-- グループRunnerの場合、オーナーのネームスペースでオーナーロールが必要です。
-- プロジェクトRunnerの場合、Runnerに割り当てられたプロジェクトのメンテナーロール以上が必要です。
+- ターゲットネームスペースまたはターゲットプロジェクトの管理者であるか、そのオーナーロールを持っている必要があります。
+- `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
 
 ```plaintext
 GET /runners
@@ -63,14 +63,14 @@ GET /runners?paused=true
 GET /runners?tag_list=tag1,tag2
 ```
 
-| 属性        | 型         | 必須 | 説明 |
-|------------------|--------------|----------|-------------|
-| `scope`          | 文字列       | いいえ       | 非推奨: 代わりに、`type`または`status`を使用してください。返されるRunnerのスコープ（`active`、`paused`、`online`、`offline`のいずれか）。指定されていない場合は、すべてのRunnerが表示されます |
-| `type`           | 文字列       | いいえ       | 返されるRunnerのタイプ（`instance_type`、`group_type`、`project_type`のいずれか） |
+| 属性        | 型         | 必須 | 説明                                                                                                                                                                                                          |
+|------------------|--------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `scope`          | 文字列       | いいえ       | 非推奨。代わりに、`type`または`status`を使用してください。返されるRunnerのスコープ（`active`、`paused`、`online`、`offline`のいずれか）。指定されていない場合は、すべてのRunnerが表示されます                                                 |
+| `type`           | 文字列       | いいえ       | 返されるRunnerのタイプ（`instance_type`、`group_type`、`project_type`のいずれか）                                                                                                                                 |
 | `status`         | 文字列       | いいえ       | 返されるRunnerの状態（`online`、`offline`、`stale`、`never_contacted`のいずれか）。<br/>その他の可能な値は、非推奨の`active`と`paused`です。<br/>`offline` Runnerをリクエストすると、`stale`が`offline`に含まれているため、`stale` Runnerも返される場合があります。 |
-| `paused`         | ブール値      | いいえ       | 新規ジョブを受け入れているRunnerのみを含めるか、無視しているRunnerのみを含めるか |
-| `tag_list`       | 文字列配列 | いいえ       | Runnerタグのリスト |
-| `version_prefix` | 文字列       | いいえ       | 返されるRunnerのバージョンのプレフィックス。例: `15.0`、`14`、`16.1.241` |
+| `paused`         | ブール値      | いいえ       | 新規ジョブを受け入れているRunnerのみを含めるか、無視しているRunnerのみを含めるか                                                                                                                                              |
+| `tag_list`       | 文字列配列 | いいえ       | Runnerタグのリスト                                                                                                                                                                                                |
+| `version_prefix` | 文字列       | いいえ       | 返されるRunnerのバージョンのプレフィックス。例：`15.0`、`14`、`16.1.241`                                                                                                                            |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners"
@@ -94,7 +94,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -125,20 +125,21 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-## すべてのRunnerをリストする {#list-all-runners}
+## すべてのRunnerをリストする
 
 {{< details >}}
 
 - プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- 製品: GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
-GitLabインスタンス（プロジェクトおよび共有）内のすべてのRunnerのリストを取得します。
+GitLabインスタンス（プロジェクトおよび共有）内のすべてのRunnerのリストを取得します。アクセスは、管理者アクセス権を持つユーザーに制限されています。
 
-前提要件: 
+前提要件:
 
-- 管理者アクセス権または監査担当者アクセス権が必要です。
+- ターゲットネームスペースまたはターゲットプロジェクトの管理者であるか、そのオーナーロールを持っている必要があります。
+- `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
 
 ```plaintext
 GET /runners/all
@@ -149,14 +150,14 @@ GET /runners/all?paused=true
 GET /runners/all?tag_list=tag1,tag2
 ```
 
-| 属性        | 型         | 必須 | 説明 |
-|------------------|--------------|----------|-------------|
-| `scope`          | 文字列       | いいえ       | 非推奨: 代わりに、`type`または`status`を使用してください。返されるRunnerのスコープ（`specific`、`shared`、`active`、`paused`、`online`、`offline`のいずれか）指定されていない場合は、すべてのRunnerが表示されます |
-| `type`           | 文字列       | いいえ       | 返されるRunnerのタイプ（`instance_type`、`group_type`、`project_type`のいずれか） |
+| 属性        | 型         | 必須 | 説明                                                                                                                                                                                                             |
+|------------------|--------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `scope`          | 文字列       | いいえ       | 非推奨。代わりに、`type`または`status`を使用してください。返されるRunnerのスコープ（`specific`、`shared`、`active`、`paused`、`online`、`offline`のいずれか）指定されていない場合は、すべてのRunnerが表示されます                              |
+| `type`           | 文字列       | いいえ       | 返されるRunnerのタイプ（`instance_type`、`group_type`、`project_type`のいずれか）                                                                                                                                    |
 | `status`         | 文字列       | いいえ       | 返されるRunnerの状態（`online`、`offline`、`stale`、`never_contacted`のいずれか）。<br/>その他の可能な値は、非推奨の`active`と`paused`です。<br/>`offline` Runnerをリクエストすると、`stale`が`offline`に含まれているため、`stale` Runnerも返される場合があります。 |
-| `paused`         | ブール値      | いいえ       | 新規ジョブを受け入れているRunnerのみを含めるか、無視しているRunnerのみを含めるか |
-| `tag_list`       | 文字列配列 | いいえ       | Runnerタグのリスト |
-| `version_prefix` | 文字列       | いいえ       | 返されるRunnerのバージョンのプレフィックス。例: `15.0`、`16.1.241` |
+| `paused`         | ブール値      | いいえ       | 新規ジョブを受け入れているRunnerのみを含めるか、無視しているRunnerのみを含めるか                                                                                                                                                 |
+| `tag_list`       | 文字列配列 | いいえ       | Runnerタグのリスト                                                                                                                                                                                                   |
+| `version_prefix` | 文字列       | いいえ       | 返されるRunnerのバージョンのプレフィックス。例: `15.0`、`16.1.241`                                                                                                                               |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/all"
@@ -180,7 +181,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -237,29 +238,24 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 最初の20個よりも多くのRunnerを表示するには、[ページネーション](rest/_index.md#pagination)を使用してください。
 
-## Runnerの詳細を取得する {#get-runners-details}
+## Runnerの詳細を取得する
 
 Runnerの詳細を取得します。
 
 このエンドポイントを介したインスタンスRunnerの詳細は、すべての認証済みユーザーが利用できます。
 
-前提要件: 
+前提要件:
 
-- ユーザーアクセス: 次のいずれかが必要です:
-
-  - グループRunnerの場合: オーナーのネームスペースで、メンテナーロール以上。
-  - プロジェクトRunnerの場合: Runnerを所有するプロジェクトで、メンテナーロール以上。
-  - 関連するグループまたはプロジェクトで、`admin_runners`権限を持つカスタムロール。
-
+- ターゲットネームスペースまたはターゲットプロジェクトに対して、少なくともデベロッパーロールを持っている必要があります。
 - `manage_runner`スコープと適切なロールを持つアクセストークン。
 
 ```plaintext
 GET /runners/:id
 ```
 
-| 属性 | 型    | 必須 | 説明 |
-|-----------|---------|----------|-------------|
-| `id`      | 整数 | はい      | RunnerのID |
+| 属性 | 型    | 必須 | 説明         |
+|-----------|---------|----------|---------------------|
+| `id`      | 整数 | はい      | RunnerのID  |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/6"
@@ -283,7 +279,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -321,7 +317,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 }
 ```
 
-## Runnerの詳細を更新する {#update-runners-details}
+## Runnerの詳細を更新する
 
 Runnerの詳細を更新します。
 
@@ -329,29 +325,25 @@ Runnerの詳細を更新します。
 PUT /runners/:id
 ```
 
-前提要件: 
+前提要件:
 
-- ユーザーアクセス: 次のいずれかが必要です:
-
-  - インスタンスRunnerの場合: GitLabインスタンスへの管理者アクセス。
-  - グループRunnerの場合: オーナーのネームスペースにおけるオーナーロール。
-  - プロジェクトRunnerの場合: Runnerに割り当てられたプロジェクトで、メンテナーロール以上。
-  - 関連するグループまたはプロジェクトで、`admin_runners`権限を持つカスタムロール。
-
+- `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
+- `group_type`の場合、ターゲットネームスペースのオーナーロールを持っている必要があります。
+- `project_type`の場合、ターゲットプロジェクトに対して、少なくともメンテナーロールを持っている必要があります。
 - `manage_runner`スコープと適切なロールを持つアクセストークン。
 
-| 属性          | 型    | 必須 | 説明 |
-|--------------------|---------|----------|-------------|
-| `id`               | 整数 | はい      | RunnerのID |
-| `description`      | 文字列  | いいえ       | Runnerの説明 |
-| `active`           | ブール値 | いいえ       | 非推奨: 代わりに、`paused`を使用してください。Runnerがジョブの受信を許可されているかどうかを示すフラグ |
-| `paused`           | ブール値 | いいえ       | Runnerが新規ジョブを無視する必要があるかどうかを指定します |
-| `tag_list`         | 配列   | いいえ       | Runnerのタグのリスト |
-| `run_untagged`     | ブール値 | いいえ       | タグ付けされていないジョブをRunnerが実行できるかどうかを指定します |
-| `locked`           | ブール値 | いいえ       | Runnerがロックされるかどうかを指定します |
-| `access_level`     | 文字列  | いいえ       | Runnerのアクセスレベル（`not_protected`または`ref_protected`） |
-| `maximum_timeout`  | 整数 | いいえ       | Runnerがジョブを実行できる時間（秒単位）を制限する最大タイムアウト |
-| `maintenance_note` | 文字列  | いいえ       | Runnerの自由形式のメンテナンスノート（1024文字） |
+| 属性          | 型    | 必須 | 説明                                                                                     |
+|--------------------|---------|----------|-------------------------------------------------------------------------------------------------|
+| `id`               | 整数 | はい      | RunnerのID                                                                              |
+| `description`      | 文字列  | いいえ       | Runnerの説明                                                                   |
+| `active`           | ブール値 | いいえ       | 非推奨。代わりに、`paused`を使用してください。Runnerがジョブの受信を許可されているかどうかを示すフラグ |
+| `paused`           | ブール値 | いいえ       | Runnerが新規ジョブを無視する必要があるかどうかを指定します                                             |
+| `tag_list`         | 配列   | いいえ       | Runnerのタグのリスト                                                                 |
+| `run_untagged`     | ブール値 | いいえ       | タグ付けされていないジョブをRunnerが実行できるかどうかを指定します                                          |
+| `locked`           | ブール値 | いいえ       | Runnerがロックされるかどうかを指定します                                                          |
+| `access_level`     | 文字列  | いいえ       | Runnerのアクセスレベル（`not_protected`または`ref_protected`）                              |
+| `maximum_timeout`  | 整数 | いいえ       | Runnerがジョブを実行できる時間（秒単位）を制限する最大タイムアウト           |
+| `maintenance_note` | 文字列  | いいえ       | Runnerの自由形式のメンテナンスノート（1024文字）                                    |
 
 ```shell
 curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/6" \
@@ -370,7 +362,7 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab
 
 {{< /alert >}}
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -409,19 +401,15 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab
 }
 ```
 
-### Runnerを一時停止する {#pause-a-runner}
+### Runnerを一時停止する
 
 Runnerを一時停止します。
 
-前提要件: 
+前提要件:
 
-- ユーザーアクセス: 次のいずれかが必要です:
-
-  - インスタンスRunnerの場合: GitLabインスタンスへの管理者アクセス。
-  - グループRunnerの場合: オーナーのネームスペースにおけるオーナーロール。
-  - プロジェクトRunnerの場合: Runnerに割り当てられたプロジェクトで、メンテナーロール以上。
-  - 関連するグループまたはプロジェクトで、`admin_runners`権限を持つカスタムロール。
-
+- `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
+- `group_type`の場合、ターゲットネームスペースのオーナーロールを持っている必要があります。
+- `project_type`の場合、ターゲットプロジェクトに対して、少なくともメンテナーロールを持っている必要があります。
 - `manage_runner`スコープと適切なロールを持つアクセストークン。
 
 ```plaintext
@@ -433,9 +421,9 @@ PUT --form "paused=true" /runners/:runner_id
 PUT --form "active=false" /runners/:runner_id
 ```
 
-| 属性   | 型    | 必須 | 説明 |
-|-------------|---------|----------|-------------|
-| `runner_id` | 整数 | はい      | RunnerのID |
+| 属性   | 型    | 必須 | 説明         |
+|-------------|---------|----------|---------------------|
+| `runner_id` | 整数 | はい      | RunnerのID  |
 
 ```shell
 curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
@@ -454,7 +442,7 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
 
 {{< /alert >}}
 
-## Runnerが処理したジョブをリストする {#list-jobs-processed-by-a-runner}
+## Runnerが処理したジョブをリストする
 
 指定されたRunnerが処理している、または処理したジョブをリストします。ジョブのリストは、ユーザーが少なくともレポーターロールを持っているプロジェクトに限定されます。
 
@@ -462,9 +450,9 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
 GET /runners/:id/jobs
 ```
 
-| 属性   | 型    | 必須 | 説明 |
-|-------------|---------|----------|-------------|
-| `id`        | 整数 | はい      | RunnerのID |
+| 属性   | 型    | 必須 | 説明         |
+|-------------|---------|----------|---------------------|
+| `id`        | 整数 | はい      | RunnerのID  |
 | `system_id` | 文字列  | いいえ       | Runnerマネージャーが実行されているマシンのシステムID |
 | `status`    | 文字列  | いいえ       | ジョブの状態（`running`、`success`、`failed`、`canceled`のいずれか） |
 | `order_by`  | 文字列  | いいえ       | `id`でジョブを順序付けます |
@@ -474,7 +462,7 @@ GET /runners/:id/jobs
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/1/jobs?status=running"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -502,6 +490,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
             "bio": null,
             "location": null,
             "public_email": "",
+            "skype": "",
             "linkedin": "",
             "twitter": "",
             "website_url": "",
@@ -543,7 +532,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-## Runnerのマネージャーをリストする {#list-runners-managers}
+## Runnerのマネージャーをリストする
 
 Runnerのすべてのマネージャーをリストします。
 
@@ -551,15 +540,15 @@ Runnerのすべてのマネージャーをリストします。
 GET /runners/:id/managers
 ```
 
-| 属性 | 型    | 必須 | 説明 |
-|-----------|---------|----------|-------------|
-| `id`      | 整数 | はい      | RunnerのID |
+| 属性 | 型    | 必須 | 説明         |
+|-----------|---------|----------|---------------------|
+| `id`      | 整数 | はい      | RunnerのID  |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/1/managers"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -576,27 +565,28 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
       "status": "offline"
     },
     {
-      "id": 2,
-      "system_id": "runner-2",
-      "version": "16.11.0",
-      "revision": "91a27b2a",
-      "platform": "linux",
-      "architecture": "amd64",
-      "created_at": "2024-06-09T09:12:02.507Z",
+        "id": 2,
+        "system_id": "runner-2",
+        "version": "16.11.0",
+        "revision": "91a27b2a",
+        "platform": "linux",
+        "architecture": "amd64",
+        "created_at": "2024-06-09T09:12:02.507Z",
       "contacted_at": "2024-06-09T06:30:09.355Z",
-      "ip_address": "127.0.0.1",
-      "status": "offline"
+        "ip_address": "127.0.0.1",
+        "status": "offline",
+
     }
 ]
 ```
 
-## プロジェクトのRunnerをリストする {#list-projects-runners}
+## プロジェクトのRunnerをリストする
 
 祖先グループと[許可されているインスタンスRunner](../ci/runners/runners_scope.md#enable-instance-runners-for-a-project)を含めて、プロジェクトで利用可能なすべてのRunnerをリストします。
 
-前提要件: 
+前提要件:
 
-- GitLabインスタンスの管理者であるか、対象プロジェクトのメンテナーまたは監査担当者ロール以上を持っている必要があります。
+- ターゲットプロジェクトの管理者であるか、ターゲットプロジェクトに対して、少なくともメンテナーロールを持っている必要があります。
 
 ```plaintext
 GET /projects/:id/runners
@@ -607,15 +597,15 @@ GET /projects/:id/runners/all?paused=true
 GET /projects/:id/runners?tag_list=tag1,tag2
 ```
 
-| 属性        | 型           | 必須 | 説明 |
-|------------------|----------------|----------|-------------|
-| `id`             | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
-| `scope`          | 文字列         | いいえ       | 非推奨: 代わりに、`type`または`status`を使用してください。返されるRunnerのスコープ（`active`、`paused`、`online`、`offline`のいずれか）。指定されていない場合は、すべてのRunnerが表示されます |
-| `type`           | 文字列         | いいえ       | 返されるRunnerのタイプ（`instance_type`、`group_type`、`project_type`のいずれか） |
+| 属性        | 型           | 必須 | 説明                                                                                                                                                                                                          |
+|------------------|----------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`             | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths)                                                                                                  |
+| `scope`          | 文字列         | いいえ       | 非推奨。代わりに、`type`または`status`を使用してください。返されるRunnerのスコープ（`active`、`paused`、`online`、`offline`のいずれか）。指定されていない場合は、すべてのRunnerが表示されます                                                 |
+| `type`           | 文字列         | いいえ       | 返されるRunnerのタイプ（`instance_type`、`group_type`、`project_type`のいずれか）                                                                                                                                 |
 | `status`         | 文字列         | いいえ       | 返されるRunnerの状態（`online`、`offline`、`stale`、`never_contacted`のいずれか）。<br/>その他の可能な値は、非推奨の`active`と`paused`です。<br/>`offline` Runnerをリクエストすると、`stale`が`offline`に含まれているため、`stale` Runnerも返される場合があります。 |
-| `paused`         | ブール値        | いいえ       | 新規ジョブを受け入れているRunnerのみを含めるか、無視しているRunnerのみを含めるか |
-| `tag_list`       | 文字列配列   | いいえ       | Runnerタグのリスト |
-| `version_prefix` | 文字列         | いいえ       | 返されるRunnerのバージョンのプレフィックス。例: `15.0`、`14`、`16.1.241` |
+| `paused`         | ブール値        | いいえ       | 新規ジョブを受け入れているRunnerのみを含めるか、無視しているRunnerのみを含めるか                                                                                                                                              |
+| `tag_list`       | 文字列配列   | いいえ       | Runnerタグのリスト                                                                                                                                                                                                |
+| `version_prefix` | 文字列         | いいえ       | 返されるRunnerのバージョンのプレフィックス。例：`15.0`、`14`、`16.1.241`                                                                                                                            |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/9/runners"
@@ -639,7 +629,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -670,25 +660,24 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-## Runnerをプロジェクトに割り当てる {#assign-a-runner-to-project}
+## Runnerをプロジェクトに割り当てる
 
 利用可能なプロジェクトRunnerをプロジェクトに割り当てます。
 
-前提要件: 
+前提要件:
 
-- ユーザーアクセス: 次のいずれかが必要です:
-
-  - Runnerを所有するプロジェクトおよび対象プロジェクトのメンテナーロール以上。
-  - 関連するグループまたはプロジェクトで、`admin_runners`権限を持つカスタムロール。
+- `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
+- `group_type`の場合、ターゲットネームスペースのオーナーロールを持っている必要があります。
+- `project_type`の場合、ターゲットプロジェクトに対して、少なくともメンテナーロールを持っている必要があります。
 
 ```plaintext
 POST /projects/:id/runners
 ```
 
-| 属性   | 型           | 必須 | 説明 |
-|-------------|----------------|----------|-------------|
-| `id`        | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
-| `runner_id` | 整数        | はい      | RunnerのID |
+| 属性   | 型    | 必須 | 説明         |
+|-------------|---------|----------|---------------------|
+| `id`        | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `runner_id` | 整数 | はい      | RunnerのID  |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/9/runners" \
@@ -701,7 +690,7 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitla
 
 {{< /alert >}}
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -717,46 +706,36 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitla
 }
 ```
 
-## プロジェクトからRunnerの割り当てを解除する {#unassign-a-runner-from-project}
+## プロジェクトからRunnerの割り当てを解除する
 
 プロジェクトからプロジェクトRunnerの割り当てを解除します。オーナープロジェクトからRunnerの割り当てを解除することはできません。このアクションを試みると、エラーが発生します。代わりに、[Runnerの削除](#delete-a-runner)への呼び出しを使用します。
 
-前提要件: 
+前提要件:
 
-- 管理者でない限り、Runnerをロックしてはいけません。
-- ユーザーアクセス: 次のいずれかが必要です:
-
-  - 割り当てを解除するプロジェクトで、メンテナーロール以上。
-  - 関連するグループまたはプロジェクトで、`admin_runners`権限を持つカスタムロール。
-
-- `manage_runner`スコープと適切なロールを持つアクセストークン。
+- `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
+- `group_type`の場合、ターゲットネームスペースのオーナーロールを持っている必要があります。
+- `project_type`の場合、ターゲットプロジェクトに対して、少なくともメンテナーロールを持っている必要があります。
 
 ```plaintext
 DELETE /projects/:id/runners/:runner_id
 ```
 
-| 属性   | 型           | 必須 | 説明 |
-|-------------|----------------|----------|-------------|
-| `id`        | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
-| `runner_id` | 整数        | はい      | RunnerのID |
+| 属性   | 型    | 必須 | 説明         |
+|-------------|---------|----------|---------------------|
+| `id`        | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `runner_id` | 整数 | はい      | RunnerのID  |
 
 ```shell
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/9/runners/9"
 ```
 
-## グループのRunnerをリストする {#list-groups-runners}
+## グループのRunnerをリストする
 
 [許可されているインスタンスRunner](../ci/runners/runners_scope.md#enable-instance-runners-for-a-group)を含めて、グループとその祖先グループで利用可能なすべてのRunnerをリストます。
 
-前提要件: 
+前提要件:
 
-- ユーザーアクセス: 次のいずれかが必要です:
-
-  - GitLabインスタンスへの管理者アクセス。
-  - グループのオーナーまたは監査担当者ロール。
-  - グループ内で`admin_runners`権限を持つカスタムロール。
-
-- `manage_runner`スコープと適切なロールを持つアクセストークン。
+- ターゲットネームスペースの管理者であるか、そのメンテナーロールを持っている必要があります。
 
 ```plaintext
 GET /groups/:id/runners
@@ -766,14 +745,14 @@ GET /groups/:id/runners/all?paused=true
 GET /groups/:id/runners?tag_list=tag1,tag2
 ```
 
-| 属性        | 型         | 必須 | 説明 |
-|------------------|--------------|----------|-------------|
-| `id`             | 整数      | はい      | グループのID |
-| `type`           | 文字列       | いいえ       | 返されるRunnerのタイプ（`instance_type`、`group_type`、`project_type`のいずれか）。`project_type`値は[非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/351466)であり、GitLab 15.0で削除される予定です |
-| `status`         | 文字列       | いいえ       | 返されるRunnerの状態（`online`、`offline`、`stale`、`never_contacted`のいずれか）。<br/>その他の可能な値は、非推奨の`active`と`paused`です。<br/>`offline` Runnerをリクエストすると、`stale`が`offline`に含まれているため、`stale` Runnerも返される場合があります。 |
-| `paused`         | ブール値      | いいえ       | 新規ジョブを受け入れているRunnerのみを含めるか、無視しているRunnerのみを含めるか |
-| `tag_list`       | 文字列配列 | いいえ       | Runnerタグのリスト |
-| `version_prefix` | 文字列       | いいえ       | 返されるRunnerのバージョンのプレフィックス。例: `15.0`、`14`、`16.1.241` |
+| 属性        | 型           | 必須 | 説明                                                                                                                                                                                                             |
+|------------------|----------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`             | 整数        | はい      | グループのID                                                                                                                                                                     |
+| `type`           | 文字列         | いいえ       | 返されるRunnerのタイプ（`instance_type`、`group_type`、`project_type`のいずれか）。`project_type`値は[非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/351466)であり、GitLab 15.0で削除される予定です |
+| `status`         | 文字列         | いいえ       | 返されるRunnerの状態（`online`、`offline`、`stale`、`never_contacted`のいずれか）。<br/>その他の可能な値は、非推奨の`active`と`paused`です。<br/>`offline` Runnerをリクエストすると、`stale`が`offline`に含まれているため、`stale` Runnerも返される場合があります。 |
+| `paused`         | ブール値        | いいえ       | 新規ジョブを受け入れているRunnerのみを含めるか、無視しているRunnerのみを含めるか                                                                                                                                                 |
+| `tag_list`       | 文字列配列   | いいえ       | Runnerタグのリスト                                                                                                                                                                                                   |
+| `version_prefix` | 文字列         | いいえ       | 返されるRunnerのバージョンのプレフィックス。例：`15.0`、`14`、`16.1.241`                                                                                                                               |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/9/runners"
@@ -797,7 +776,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 {{< /alert >}}
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -840,7 +819,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ]
 ```
 
-## Runnerを作成する {#create-a-runner}
+## Runnerを作成する
 
 {{< alert type="warning" >}}
 
@@ -854,20 +833,20 @@ Runner登録トークンを使用してRunnerを作成します。
 POST /runners
 ```
 
-| 属性          | 型         | 必須 | 説明 |
-|--------------------|--------------|----------|-------------|
-| `token`            | 文字列       | はい      | [登録トークン](#registration-and-authentication-tokens) |
-| `description`      | 文字列       | いいえ       | Runnerの説明 |
+| 属性          | 型         | 必須 | 説明                                                                                                                                                                                    |
+|--------------------|--------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `token`            | 文字列       | はい      | [登録トークン](#registration-and-authentication-tokens)                                                                                                                                  |
+| `description`      | 文字列       | いいえ       | Runnerの説明                                                                                                                                                                      |
 | `info`             | ハッシュ         | いいえ       | Runnerのメタデータ。`name`、`version`、`revision`、`platform`、`architecture`を含めることができますが、UIの**管理者**エリアには、`version`、`platform`、`architecture`のみが表示されます |
-| `active`           | ブール値      | いいえ       | 非推奨: 代わりに、`paused`を使用してください。Runnerに新規ジョブの受信を許可するかどうかを指定します |
-| `paused`           | ブール値      | いいえ       | Runnerが新規ジョブを無視する必要があるかどうかを指定します |
-| `locked`           | ブール値      | いいえ       | 現在のプロジェクトに対してRunnerをロックする必要があるかどうかを指定します |
-| `run_untagged`     | ブール値      | いいえ       | タグ付けされていないジョブをRunnerが処理する必要があるかどうかを指定します |
-| `tag_list`         | 文字列配列 | いいえ       | Runnerタグのリスト |
-| `access_level`     | 文字列       | いいえ       | Runnerのアクセスレベル（`not_protected`または`ref_protected`） |
-| `maximum_timeout`  | 整数      | いいえ       | Runnerがジョブを実行できる時間（秒単位）を制限する最大タイムアウト |
-| `maintainer_note`  | 文字列       | いいえ       | [非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/350730)。`maintenance_note`を参照してください |
-| `maintenance_note` | 文字列       | いいえ       | Runnerの自由形式のメンテナンスノート（1024文字） |
+| `active`           | ブール値      | いいえ       | 非推奨。代わりに、`paused`を使用してください。Runnerに新規ジョブの受信を許可するかどうかを指定します                                                                                                       |
+| `paused`           | ブール値      | いいえ       | Runnerが新規ジョブを無視する必要があるかどうかを指定します                                                                                                                                                 |
+| `locked`           | ブール値      | いいえ       | 現在のプロジェクトに対してRunnerをロックする必要があるかどうかを指定します                                                                                                                               |
+| `run_untagged`     | ブール値      | いいえ       | タグ付けされていないジョブをRunnerが処理する必要があるかどうかを指定します                                                                                                                                            |
+| `tag_list`         | 文字列配列 | いいえ       | Runnerタグのリスト                                                                                                                                                                          |
+| `access_level`     | 文字列       | いいえ       | Runnerのアクセスレベル（`not_protected`または`ref_protected`）                                                                                                                             |
+| `maximum_timeout`  | 整数      | いいえ       | Runnerがジョブを実行できる時間（秒単位）を制限する最大タイムアウト                                                                                                          |
+| `maintainer_note`  | 文字列       | いいえ       | [非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/350730)。`maintenance_note`を参照してください                                                                                                     |
+| `maintenance_note` | 文字列       | いいえ       | Runnerの自由形式のメンテナンスノート（1024文字）                                                                                                                                   |
 
 ```shell
 curl --request POST "https://gitlab.example.com/api/v4/runners" \
@@ -877,13 +856,13 @@ curl --request POST "https://gitlab.example.com/api/v4/runners" \
 
 応答:
 
-| 状態 | 説明 |
-|--------|-------------|
-| 201    | Runnerが作成されました |
-| 403    | 無効なRunner登録トークン |
-| 410    | Runner登録が無効になっています |
+| 状態    | 説明                       |
+|-----------|-----------------------------------|
+| 201       | Runnerが作成されました                |
+| 403       | 無効なRunner登録トークン |
+| 410       | Runner登録が無効になっています      |
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -893,51 +872,52 @@ curl --request POST "https://gitlab.example.com/api/v4/runners" \
 }
 ```
 
-## Runnerを削除する {#delete-a-runner}
+## Runnerを削除する
 
-次の要素を指定して、Runnerを削除できます:
+次の要素を指定して、Runnerを削除できます。
 
 - RunnerのID
 - Runnerの認証トークン
 
-### IDでRunnerを削除する {#delete-a-runner-by-id}
+### IDでRunnerを削除する
 
-IDでRunnerを削除するには、アクセストークンとRunnerのIDを使用します:
+IDでRunnerを削除するには、アクセストークンとRunnerのIDを使用します。
 
-前提要件: 
+前提要件:
 
-- ユーザーアクセス: 次のいずれかが必要です:
-
-  - インスタンスRunnerの場合: GitLabインスタンスへの管理者アクセス。
-  - グループRunnerの場合: オーナーのネームスペースにおけるオーナーロール。
-  - プロジェクトRunnerの場合: Runnerを所有するプロジェクトで、メンテナーロール以上。
-  - 関連するグループまたはプロジェクトで、`admin_runners`権限を持つカスタムロール。
-
+- `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
+- `group_type`の場合、ターゲットネームスペースのオーナーロールを持っている必要があります。
+- `project_type`の場合、ターゲットプロジェクトに対して、少なくともメンテナーロールを持っている必要があります。
 - `manage_runner`スコープと適切なロールを持つアクセストークン。
 
 ```plaintext
 DELETE /runners/:id
 ```
 
-| 属性 | 型    | 必須 | 説明 |
-|-----------|---------|----------|-------------|
-| `id`      | 整数 | はい      | RunnerのID。IDは、**設定** > **CI/CD**で確認できます。**Runners**を展開すると、**Remove Runner**（Runnerの削除）の下にポンド記号で始まるIDが表示されます（例: `#6`）。 |
+| 属性   | 型    | 必須 | 説明         |
+|-------------|---------|----------|---------------------|
+| `id`        | 整数 | はい      | RunnerのID。IDは、UI（**設定 > CI/CD**）で確認できます。**Runners**を展開すると、**Runnerの削除**の下にポンド記号で始まるIDが表示されます（例: `#6`）。 |
 
 ```shell
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/6"
 ```
 
-### 認証トークンでRunnerを削除する {#delete-a-runner-by-authentication-token}
+### 認証トークンでRunnerを削除する
 
 認証トークンを使用してRunnerを削除します。
+
+前提要件:
+
+- ターゲットネームスペースまたはターゲットプロジェクトの管理者であるか、そのオーナーロールを持っている必要があります。
+- `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
 
 ```plaintext
 DELETE /runners
 ```
 
-| 属性 | 型   | 必須 | 説明 |
-|-----------|--------|----------|-------------|
-| `token`   | 文字列 | はい      | Runnerの[認証トークン](#registration-and-authentication-tokens)。 |
+| 属性   | 型    | 必須 | 説明         |
+|-------------|---------|----------|---------------------|
+| `token`     | 文字列  | はい      | Runnerの[認証トークン](#registration-and-authentication-tokens)。 |
 
 ```shell
 curl --request DELETE "https://gitlab.example.com/api/v4/runners" \
@@ -946,11 +926,11 @@ curl --request DELETE "https://gitlab.example.com/api/v4/runners" \
 
 応答:
 
-| 状態 | 説明 |
-|--------|-------------|
-| 204    | Runnerが削除されました |
+| 状態    | 説明                     |
+|-----------|---------------------------------|
+| 204       | Runnerが削除されました              |
 
-## 登録済みRunnerの認証を検証する {#verify-authentication-for-a-registered-runner}
+## 登録済みRunnerの認証を検証する
 
 登録済みRunnerの認証情報を検証します。
 
@@ -958,10 +938,10 @@ curl --request DELETE "https://gitlab.example.com/api/v4/runners" \
 POST /runners/verify
 ```
 
-| 属性   | 型   | 必須 | 説明 |
-|-------------|--------|----------|-------------|
-| `token`     | 文字列 | はい      | Runnerの[認証トークン](#registration-and-authentication-tokens)。 |
-| `system_id` | 文字列 | いいえ       | Runnerのシステム識別子。この属性は、`token`が`glrt-`で始まる場合に必須です。 |
+| 属性   | 型    | 必須 | 説明                                                                                    |
+|-------------|---------|----------|------------------------------------------------------------------------------------------------|
+| `token`     | 文字列  | はい      | Runnerの[認証トークン](#registration-and-authentication-tokens)。                  |
+| `system_id` | 文字列  | いいえ       | Runnerのシステム識別子。この属性は、`token`が`glrt-`で始まる場合に必須です。 |
 
 ```shell
 curl --request POST "https://gitlab.example.com/api/v4/runners/verify" \
@@ -970,12 +950,12 @@ curl --request POST "https://gitlab.example.com/api/v4/runners/verify" \
 
 応答:
 
-| 状態 | 説明 |
-|--------|-------------|
-| 200    | 認証情報が有効です |
-| 403    | 認証情報が無効です |
+| 状態    | 説明                     |
+|-----------|---------------------------------|
+| 200       | 認証情報が有効です           |
+| 403       | 認証情報が無効です         |
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -985,13 +965,11 @@ curl --request POST "https://gitlab.example.com/api/v4/runners/verify" \
 }
 ```
 
-## インスタンスのRunner登録トークンをリセットする {#reset-instances-runner-registration-token}
+## インスタンスのRunner登録トークンをリセットする
 
 {{< alert type="warning" >}}
 
-Runner登録トークンを渡すオプションと、特定の設定引数のサポートは、GitLab 15.6で[非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/380872)となっており、GitLab 20.0で削除される予定です。[Runner作成ワークフロー](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)を使用して、Runnerを登録するための認証トークンを生成します。このプロセスは、Runnerの所有権の完全なトレーサビリティを提供し、Runnerフリートのセキュリティを強化します。
-
-詳細については、[新しいRunner登録ワークフローに移行する](../ci/runners/new_creation_workflow.md)を参照してください。
+Runner登録トークンと特定の設定引数のサポートは、GitLab 15.6で[非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/380872)になりました。これらの機能は、GitLab 17.0で削除される予定です。GitLab 17.0以降は、Runner登録トークンをリセットできなくなり、`reset_registration_token`エンドポイントは機能しません。
 
 {{< /alert >}}
 
@@ -1006,11 +984,11 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
      "https://gitlab.example.com/api/v4/runners/reset_registration_token"
 ```
 
-## プロジェクトのRunner登録トークンをリセットする {#reset-projects-runner-registration-token}
+## プロジェクトのRunner登録トークンをリセットする
 
 {{< alert type="warning" >}}
 
-Runner登録トークンを渡すオプションと、特定の設定引数のサポートは、GitLab 15.6で[非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/380872)となっており、GitLab 20.0で削除される予定です。[Runner作成ワークフロー](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)を使用して、Runnerを登録するための認証トークンを生成します。このプロセスは、Runnerの所有権の完全なトレーサビリティを提供し、Runnerフリートのセキュリティを強化します。詳細については、[新しいRunner登録ワークフローに移行する](../ci/runners/new_creation_workflow.md)を参照してください。
+Runner登録トークンと特定の設定引数のサポートは、GitLab 15.6で[非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/380872)になりました。これらの機能は、GitLab 17.0で削除される予定です。GitLab 17.0以降は、Runner登録トークンをリセットできなくなり、`reset_registration_token`エンドポイントは機能しません。
 
 {{< /alert >}}
 
@@ -1025,11 +1003,11 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
      "https://gitlab.example.com/api/v4/projects/9/runners/reset_registration_token"
 ```
 
-## グループのRunner登録トークンをリセットする {#reset-groups-runner-registration-token}
+## グループのRunner登録トークンをリセットする
 
 {{< alert type="warning" >}}
 
-Runner登録トークンを渡すオプションと、特定の設定引数のサポートは、GitLab 15.6で[非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/380872)となっており、GitLab 20.0で削除される予定です。[Runner作成ワークフロー](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)を使用して、Runnerを登録するための認証トークンを生成します。このプロセスは、Runnerの所有権の完全なトレーサビリティを提供し、Runnerフリートのセキュリティを強化します。詳細については、[新しいRunner登録ワークフローに移行する](../ci/runners/new_creation_workflow.md)を参照してください。
+Runner登録トークンと特定の設定引数のサポートは、GitLab 15.6で[非推奨](https://gitlab.com/gitlab-org/gitlab/-/issues/380872)になりました。これらの機能は、GitLab 17.0で削除される予定です。GitLab 17.0以降は、Runner登録トークンをリセットできなくなり、`reset_registration_token`エンドポイントは機能しません。
 
 {{< /alert >}}
 
@@ -1044,35 +1022,31 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
      "https://gitlab.example.com/api/v4/groups/9/runners/reset_registration_token"
 ```
 
-## Runner IDを使用してRunnerの認証トークンをリセットする {#reset-runners-authentication-token-by-using-the-runner-id}
+## Runner IDを使用してRunnerの認証トークンをリセットする
 
-Runner IDを使用して、Runnerの認証トークンをリセットします。
+Runner ID を使用して、Runnerの認証トークンをリセットします。
 
-前提要件: 
+前提要件:
 
-- ユーザーアクセス: 次のいずれかが必要です:
-
-  - インスタンスRunnerの場合: GitLabインスタンスへの管理者アクセス。
-  - グループRunnerの場合: オーナーのネームスペースにおけるオーナーロール。
-  - プロジェクトRunnerの場合: Runnerに割り当てられたプロジェクトで、メンテナーロール以上。
-  - 関連するグループまたはプロジェクトで、`admin_runners`権限を持つカスタムロール。
-
+- `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
+- `group_type`の場合、ターゲットネームスペースのオーナーロールを持っている必要があります。
+- `project_type`の場合、ターゲットプロジェクトに対して、少なくともメンテナーロールを持っている必要があります。
 - `manage_runner`スコープと適切なロールを持つアクセストークン。
 
 ```plaintext
 POST /runners/:id/reset_authentication_token
 ```
 
-| 属性 | 型    | 必須 | 説明 |
-|-----------|---------|----------|-------------|
-| `id`      | 整数 | はい      | RunnerのID |
+| 属性 | 型    | 必須 | 説明         |
+|-----------|---------|----------|---------------------|
+| `id`      | 整数 | はい      | RunnerのID  |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
      "https://gitlab.example.com/api/v4/runners/1/reset_authentication_token"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -1081,7 +1055,7 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
 }
 ```
 
-## 現在のトークンを使用してRunnerの認証トークンをリセットする {#reset-runners-authentication-token-by-using-the-current-token}
+## 現在のトークンを使用してRunnerの認証トークンをリセットする
 
 現在のトークンの値をインプットとして使用して、Runnerの認証トークンをリセットします。
 
@@ -1089,16 +1063,16 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
 POST /runners/reset_authentication_token
 ```
 
-| 属性 | 型   | 必須 | 説明 |
-|-----------|--------|----------|-------------|
-| `token`   | 文字列 | はい      | Runnerの認証トークン |
+| 属性 | 型    | 必須 | 説明                            |
+|-----------|---------|----------|----------------------------------------|
+| `token`   | 文字列  | はい      | Runnerの認証トークン |
 
 ```shell
 curl --request POST --form "token=<current token>" \
      "https://gitlab.example.com/api/v4/runners/reset_authentication_token"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {

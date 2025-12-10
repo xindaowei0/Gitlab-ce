@@ -66,12 +66,6 @@ class SessionsController < Devise::SessionsController
     super
   end
 
-  def new_passkey
-    return unless Feature.enabled?(:passkeys, Feature.current_request)
-
-    handle_passwordless_flow
-  end
-
   def create
     super do |resource|
       # User has successfully signed in, so clear any unused reset token
@@ -218,19 +212,12 @@ class SessionsController < Devise::SessionsController
     params.require(:user).permit(:login, :password, :remember_me, :otp_attempt, :device_response)
   end
 
-  def passwordless_passkey_params
-    permitted_list = [:device_response, :remember_me]
-    params.permit(permitted_list)
-  end
-
   def find_user
     strong_memoize(:find_user) do
-      if session[:otp_user_id] && user_params[:login]
-        User.by_login(user_params[:login]).find_by_id(session[:otp_user_id])
-      elsif session[:otp_user_id]
-        User.find(session[:otp_user_id])
-      elsif user_params[:login]
+      if user_params[:login]
         User.find_by_login(user_params[:login])
+      elsif session[:otp_user_id]
+        User.find_by_id(session[:otp_user_id])
       end
     end
   end
@@ -316,7 +303,6 @@ class SessionsController < Devise::SessionsController
       target: user,
       message: "Signed in with #{options[:with]} authentication",
       authentication_event: true,
-      organization: user.organization, # rubocop:disable Gitlab/AvoidUserOrganization -- Current.organization is not available on this context
       authentication_provider: options[:with],
       additional_details: {
         with: options[:with]

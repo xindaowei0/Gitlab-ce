@@ -18,11 +18,9 @@ title: Search admin API
 
 {{< /history >}}
 
-Use this API to retrieve information about [advanced search migrations](../integration/advanced_search/elasticsearch.md#advanced-search-migrations).
+The search admin API returns information about [advanced search migrations](../integration/advanced_search/elasticsearch.md#advanced-search-migrations).
 
-Prerequisites:
-
-- You must be an administrator.
+You must have administrator access to use this API.
 
 ## List all advanced search migrations
 
@@ -89,7 +87,7 @@ Example response:
 Get a single advanced search migration by providing the migration version or name.
 
 ```plaintext
-GET /admin/search/migrations/:version_or_name
+GET /admin/search/mirations/:version_or_name
 ```
 
 Parameters:

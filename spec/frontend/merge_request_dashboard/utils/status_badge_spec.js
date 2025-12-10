@@ -54,18 +54,15 @@ describe('reviewsRequestedBadge', () => {
 
 describe('assignedToYouBadge', () => {
   it.each`
-    draft    | reviewers                      | data
-    ${true}  | ${[]}                          | ${{ icon: 'merge-request', text: 'Draft' }}
-    ${false} | ${[]}                          | ${{ icon: 'user', text: 'Reviewers needed' }}
-    ${false} | ${[{ username: 'root' }]}      | ${null}
-    ${false} | ${[{ username: 'GitLabDuo' }]} | ${{ icon: 'user', text: 'Reviewers needed' }}
-    ${false} | ${[{ username: 'gitlabduo' }]} | ${{ icon: 'user', text: 'Reviewers needed' }}
-  `('returns $data when draft $draft', ({ draft, data, reviewers }) => {
+    draft    | data
+    ${true}  | ${{ icon: 'merge-request', text: 'Draft' }}
+    ${false} | ${{ icon: 'user', text: 'Reviewers needed' }}
+  `('returns $data when draft $draft', ({ draft, data }) => {
     expect(
       assignedToYouBadge({
         mergeRequest: {
           draft,
-          reviewers: { nodes: reviewers },
+          reviewers: { nodes: [] },
         },
       }),
     ).toEqual(data);

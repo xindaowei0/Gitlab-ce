@@ -437,36 +437,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
           get api(route, current_user), headers: headers
         end
       end
-
-      context 'when a project is moved' do
-        where(:url_suffix) do
-          [
-            %w[repository/archive],
-            %w[repository/archive?sha=123],
-            %w[repository/archive.zip],
-            %w[repository/archive.zip?sha=123]
-          ]
-        end
-
-        with_them do
-          let(:redirect_route) { 'new/project/location' }
-          let(:route) { "/projects/#{CGI.escape(redirect_route)}/#{url_suffix}" }
-          let(:location) { "#{request.base_url}/api/v4/projects/#{project.id}/#{url_suffix}" }
-
-          before do
-            project.route.create_redirect(redirect_route)
-          end
-
-          it 'redirects to the new project location' do
-            get api(route, current_user)
-
-            expect(response).to have_gitlab_http_status(:moved_permanently)
-            # We use `start_with?` instead of `eq` because `api` appends a
-            # personal token to the query string.
-            expect(response.headers['Location']).to start_with(location)
-          end
-        end
-      end
     end
 
     context 'when unauthenticated', 'and project is public' do
@@ -507,6 +477,8 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
     let(:route) { "/projects/#{project.id}/repository/compare" }
 
     shared_examples_for 'repository compare' do
+      include_context 'for workhorse body uploads'
+
       it "compares branches" do
         expect(::Gitlab::Git::Compare).to receive(:new).with(anything, anything, anything, {
           straight: false
@@ -517,7 +489,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(json_response['commits']).to be_present
         expect(json_response['diffs']).to be_present
         expect(json_response['web_url']).to be_present
-        expect(json_response['web_url']).to include('...')
       end
 
       it "compares branches with explicit merge-base mode" do
@@ -530,7 +501,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(json_response['commits']).to be_present
         expect(json_response['diffs']).to be_present
         expect(json_response['web_url']).to be_present
-        expect(json_response['web_url']).to include('...')
       end
 
       it "compares branches with explicit straight mode" do
@@ -543,7 +513,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(json_response['commits']).to be_present
         expect(json_response['diffs']).to be_present
         expect(json_response['web_url']).to be_present
-        expect(json_response['web_url']).to include('..').and exclude('...')
       end
 
       it "compares tags" do
@@ -657,7 +626,8 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(commit_messages(response)).not_to include("Cool new commit")
 
         # Then create a new commit via the API
-        post api("/projects/#{project.id}/repository/commits", user), params: {
+        url = api("/projects/#{project.id}/repository/commits", user)
+        params =  {
           branch: "feature",
           commit_message: "Cool new commit",
           actions: [
@@ -668,6 +638,7 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
             }
           ]
         }
+        perform_workhorse_json_body_upload(url, params.to_json)
 
         expect(response).to have_gitlab_http_status(:created)
 

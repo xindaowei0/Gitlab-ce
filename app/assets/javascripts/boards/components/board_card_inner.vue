@@ -1,11 +1,10 @@
 <script>
 import { GlLabel, GlTooltipDirective, GlIcon, GlLoadingIcon } from '@gitlab/ui';
 import { sortBy, uniqueId } from 'lodash';
-import SafeHtml from '~/vue_shared/directives/safe_html';
 import boardCardInner from 'ee_else_ce/boards/mixins/board_card_inner';
 import { isScopedLabel, convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { updateHistory, queryToObject } from '~/lib/utils/url_utility';
-import { processEmojiInTitle } from '~/emoji';
 import { sprintf, __ } from '~/locale';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
@@ -30,7 +29,8 @@ export default {
     IssueIteration: () => import('ee_component/boards/components/issue_iteration.vue'),
     WorkItemTypeIcon,
     IssueMilestone,
-    IssueHealthStatus: () => import('ee_component/issues/components/issue_health_status.vue'),
+    IssueHealthStatus: () =>
+      import('ee_component/related_items_tree/components/issue_health_status.vue'),
     EpicCountables: () =>
       import('ee_else_ce/vue_shared/components/epic_countables/epic_countables.vue'),
     WorkItemStatusBadge: () =>
@@ -38,9 +38,8 @@ export default {
   },
   directives: {
     GlTooltip: GlTooltipDirective,
-    SafeHtml,
   },
-  mixins: [boardCardInner],
+  mixins: [boardCardInner, glFeatureFlagsMixin()],
   inject: [
     'allowSubEpics',
     'rootPath',
@@ -176,6 +175,12 @@ export default {
     workItemType() {
       return this.isEpicBoard ? WORK_ITEM_TYPE_NAME_EPIC : this.item.type;
     },
+    workItemDrawerEnabled() {
+      if (this.glFeatures.workItemViewForIssues) {
+        return true;
+      }
+      return this.isEpicBoard ? this.glFeatures.epicsListDrawer : this.glFeatures.issuesListDrawer;
+    },
     workItemFullPath() {
       return this.item.namespace?.fullPath || this.item.referencePath?.split(this.itemPrefix)[0];
     },
@@ -200,10 +205,6 @@ export default {
     hasStatus() {
       return Boolean(this.item.status);
     },
-  },
-  processEmojiInTitle,
-  safeHtmlConfig: {
-    ADD_TAGS: ['use', 'gl-emoji'],
   },
   methods: {
     assigneeUrl(assignee) {
@@ -257,7 +258,7 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-flex gl-flex-col gl-gap-3 gl-p-4">
+  <div class="gl-p-4">
     <div class="gl-flex" dir="auto">
       <h3
         class="board-card-title gl-isolate gl-mb-0 gl-mt-0 gl-min-w-0 gl-hyphens-auto gl-break-words gl-text-base"
@@ -285,23 +286,26 @@ export default {
         <a
           :href="item.path || item.webUrl || ''"
           :title="item.title"
-          :class="{ '!gl-text-disabled': isLoading }"
-          class="js-no-trigger-title gl-text-default hover:gl-text-default"
+          :class="{
+            '!gl-text-disabled': isLoading,
+            'js-no-trigger': !workItemDrawerEnabled,
+            'js-no-trigger-title': workItemDrawerEnabled,
+          }"
+          class="gl-text-default hover:gl-text-default"
           data-testid="board-card-title-link"
           aria-hidden="true"
           @mousemove.stop
           @click.exact.prevent
+          >{{ item.title }}</a
         >
-          <span v-safe-html="$options.processEmojiInTitle(item.title)"></span>
-        </a>
       </h3>
       <slot></slot>
     </div>
-    <div v-if="showLabelFooter" class="board-card-labels gl-flex gl-flex-wrap gl-gap-2">
+    <div v-if="showLabelFooter" class="board-card-labels gl-mt-2 gl-flex gl-flex-wrap">
       <template v-for="label in orderedLabels">
         <gl-label
           :key="label.id"
-          class="js-no-trigger"
+          class="js-no-trigger gl-mr-2 gl-mt-2"
           :background-color="label.color"
           :title="label.title"
           :description="label.description"
@@ -312,38 +316,41 @@ export default {
       </template>
     </div>
     <div
-      class="board-card-footer gl-flex gl-flex-wrap gl-items-start gl-justify-between gl-gap-y-2"
+      class="board-card-footer gl-mt-3 gl-flex gl-flex-wrap gl-items-end gl-justify-between gl-gap-y-3"
     >
       <div
-        class="board-card-number-container gl-flex gl-flex-wrap-reverse gl-items-center gl-overflow-hidden"
-        :class="{ 'gl-min-h-6': cappedAssignees.length > 0 }"
+        class="board-card-number-container gl-flex gl-flex-wrap-reverse gl-items-start gl-overflow-hidden"
       >
-        <div class="board-info-items gl-flex gl-flex-wrap gl-gap-3 gl-gap-y-2 gl-leading-20">
+        <span class="board-info-items gl-inline-block gl-leading-20">
           <gl-loading-icon v-if="isLoading" size="lg" class="gl-mt-5" />
           <span
             v-if="showBoardCardNumber"
-            class="board-card-number gl-isolate gl-gap-2 gl-overflow-hidden gl-text-sm gl-text-subtle"
+            class="board-card-number gl-isolate gl-mr-3 gl-gap-2 gl-overflow-hidden gl-text-sm gl-text-subtle"
             :class="{ 'gl-text-base': isEpicBoard }"
           >
             <work-item-type-icon
               v-if="showWorkItemTypeIcon"
               :aria-label="createIssueNumberAriaLabel()"
               :work-item-type="item.type"
+              :show-derived-text="itemId"
               class="gl-text-subtle"
               icon-class="gl-flex-shrink-0 gl-fill-icon-subtle"
               variant="subtle"
+              show-text
               show-tooltip-on-hover
             />
-            <button
+            <span
               v-if="showReferencePath"
               v-gl-tooltip
               :title="itemReferencePath"
               data-placement="bottom"
-              class="board-item-path gl-max-w-26 !gl-cursor-default gl-truncate gl-border-none gl-bg-transparent gl-p-0 gl-align-bottom gl-text-subtle focus-visible:gl-focus-inset"
+              class="board-item-path gl-cursor-help gl-truncate gl-font-bold"
             >
               {{ directNamespaceReference }}
-            </button>
-            <span data-testid="work-item-id-text">{{ itemId }}</span>
+            </span>
+            <span v-if="!showWorkItemTypeIcon" data-testid="work-item-id-textOnly">{{
+              itemId
+            }}</span>
           </span>
           <epic-countables
             v-if="shouldRenderEpicCountables"
@@ -356,24 +363,24 @@ export default {
             :opened-issues-weight="descendantWeightSum.openedIssues"
             :closed-issues-weight="descendantWeightSum.closedIssues"
           />
-          <template v-if="!isEpicBoard">
+          <span v-if="!isEpicBoard">
             <issue-weight
               v-if="validIssueWeight(item)"
               data-testid="issue-weight"
-              class="gl-isolate"
+              class="gl-isolate gl-mr-3"
               :weight="item.weight"
             />
             <issue-milestone
               v-if="item.milestone"
               data-testid="issue-milestone"
               :milestone="item.milestone"
-              class="gl-isolate gl-flex gl-max-w-15 gl-cursor-help gl-items-center gl-align-bottom gl-text-sm gl-text-subtle"
+              class="gl-isolate gl-mr-3 gl-inline-flex gl-max-w-15 gl-cursor-help gl-items-center gl-align-bottom gl-text-sm gl-text-subtle"
             />
             <issue-iteration
               v-if="item.iteration"
               data-testid="issue-iteration"
               :iteration="item.iteration"
-              class="gl-isolate gl-align-bottom"
+              class="gl-isolate gl-mr-3 gl-align-bottom"
             />
             <issue-due-date
               v-if="item.dueDate"
@@ -385,7 +392,7 @@ export default {
             <issue-time-estimate
               v-if="item.timeEstimate"
               data-testid="issue-estimate"
-              class="gl-isolate"
+              class="gl-isolate gl-mr-3"
               :estimate="item.timeEstimate"
             />
             <issue-health-status
@@ -394,8 +401,8 @@ export default {
               class="gl-isolate"
               :health-status="item.healthStatus"
             />
-          </template>
-        </div>
+          </span>
+        </span>
       </div>
       <div class="gl-flex gl-flex-1 gl-flex-wrap gl-items-center gl-justify-end gl-gap-3">
         <div class="board-card-assignee gl-flex">

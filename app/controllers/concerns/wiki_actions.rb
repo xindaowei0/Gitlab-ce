@@ -33,7 +33,6 @@ module WikiActions
     before_action :load_sidebar, except: [:pages]
 
     before_action do
-      push_frontend_feature_flag(:wiki_immersive_editor, container)
       push_frontend_feature_flag(:preserve_markdown, container)
 
       if Feature.enabled?(:glql_work_items, container) || Feature.enabled?(:glql_work_items, current_user)
@@ -73,14 +72,7 @@ module WikiActions
   end
 
   def new
-    selected_template_slug = request.query_parameters[:selected_template_slug]
-    redirect_to wiki_page_path(
-      wiki,
-      SecureRandom.uuid,
-      random_title: true,
-      view: 'create',
-      selected_template_slug: selected_template_slug
-    )
+    redirect_to wiki_page_path(wiki, SecureRandom.uuid, random_title: true, view: 'create')
   end
 
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
