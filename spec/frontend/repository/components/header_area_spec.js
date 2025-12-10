@@ -17,6 +17,7 @@ import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { headerAppInjected } from 'ee_else_ce_jest/repository/mock_data';
 import CompactCodeDropdown from 'ee_else_ce/repository/components/code_dropdown/compact_code_dropdown.vue';
+import WebIdeLink from 'ee_else_ce/vue_shared/components/web_ide_link.vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
 import { useMainContainer } from '~/pinia/global_stores/main_container';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
@@ -92,6 +93,7 @@ describe('HeaderArea', () => {
       stubs: {
         RouterLink: RouterLinkStub,
         CompactCodeDropdown,
+        WebIdeLink,
       },
       mocks: {
         $route: {
@@ -312,8 +314,27 @@ describe('HeaderArea', () => {
     });
 
     describe('Edit button', () => {
-      it('renders WebIdeLink component', () => {
+      it('renders WebIdeLink component with correct props', () => {
         expect(findWebIdeButton().exists()).toBe(true);
+
+        expect(findWebIdeButton().props()).toMatchObject({
+          showWebIdeButton: headerAppInjected.showWebIdeButton,
+          showEditButton: headerAppInjected.showEditButton,
+          showPipelineEditorButton: headerAppInjected.showPipelineEditorButton,
+          webIdeUrl: headerAppInjected.webIdeUrl,
+          editUrl: headerAppInjected.editUrl,
+          pipelineEditorUrl: headerAppInjected.pipelineEditorUrl,
+          gitpodUrl: headerAppInjected.gitpodUrl,
+          gitRef: 'main',
+          projectId: 123,
+          projectPath: 'test/project',
+          isFork: headerAppInjected.isFork,
+          needsToFork: headerAppInjected.needsToFork,
+          isBlob: headerAppInjected.isBlob,
+          isGitpodEnabledForUser: headerAppInjected.isGitpodEnabledForUser,
+          isGitpodEnabledForInstance: headerAppInjected.isGitpodEnabledForInstance,
+          disableForkModal: true,
+        });
       });
     });
 
