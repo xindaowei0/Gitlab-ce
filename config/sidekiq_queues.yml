@@ -53,8 +53,6 @@
   - 1
 - - ai_duo_workflows_update_workflow_status_event
   - 1
-- - ai_knowledge_graph_indexing_task
-  - 1
 - - ai_repository_xray_scan_dependencies
   - 1
 - - analytics_ai_usage_events_backfill
@@ -242,8 +240,6 @@
 - - ci_low_urgency_cancel_redundant_pipelines
   - 1
 - - ci_parse_secure_file_metadata
-  - 1
-- - ci_retry_stuck_waiting_job
   - 1
 - - ci_runners_export_usage_csv
   - 1
