@@ -120,6 +120,127 @@ RSpec.describe Authn::TokenField::Encrypted, feature_category: :system_access do
 
       it_behaves_like 'finds the resource with/without setting require_prefix_for_validation'
     end
+
+    context 'for partition pruning' do
+      let_it_be(:build) { create(:ci_build, status: :running) }
+
+      let(:token) { build.token }
+      let(:test_class) { Ci::Build }
+      let(:field) { 'token' }
+      let(:options) do
+        {
+          encrypted: :required,
+          partition_key: ->(token) { ::Ci::Builds::TokenPrefix.decode_partition(token) },
+          partition_scope: ->(partition_id) { in_partition(partition_id) }
+        }
+      end
+
+      subject(:strategy) do
+        described_class.new(test_class, field, options)
+      end
+
+      context 'when partition_key and partition_scope options are provided' do
+        it 'finds the build using partition pruning' do
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(strategy.find_token_authenticatable(token)).to eq(build)
+          end
+
+          expect(recorder).not_to exceed_query_limit(1).for_query(/FROM "p_ci_builds"/)
+          expect(recorder).not_to exceed_query_limit(1)
+            .for_query(/"p_ci_builds"."partition_id" = #{build.partition_id}/)
+          expect(recorder).not_to exceed_query_limit(1).for_query(/"p_ci_builds"."token_encrypted" IN/)
+        end
+
+        context 'when the partition_id is incorrect' do
+          before do
+            # Override the partition_key proc to return incorrect partition_id
+            options[:partition_key] = ->(_token) { 123 }
+          end
+
+          it 'falls back to querying all partitions' do
+            recorder = ActiveRecord::QueryRecorder.new do
+              expect(strategy.find_token_authenticatable(token)).to eq(build)
+            end
+
+            expect(recorder).not_to exceed_query_limit(2).for_query(/FROM "p_ci_builds"/)
+            expect(recorder).not_to exceed_query_limit(2).for_query(/"p_ci_builds"."token_encrypted" IN/)
+            expect(recorder).not_to exceed_query_limit(1).for_query(/"p_ci_builds"."partition_id" =/)
+          end
+        end
+
+        context 'when the partition_id cannot be decoded (returns nil)' do
+          before do
+            # Override the partition_key proc to return nil
+            options[:partition_key] = ->(_token) { nil }
+          end
+
+          it 'queries all partitions without partition filter' do
+            recorder = ActiveRecord::QueryRecorder.new do
+              expect(strategy.find_token_authenticatable(token)).to eq(build)
+            end
+
+            expect(recorder).not_to exceed_query_limit(1).for_query(/FROM "p_ci_builds"/)
+            expect(recorder).not_to exceed_query_limit(1).for_query(/"p_ci_builds"."token_encrypted" IN/)
+            expect(recorder).not_to exceed_query_limit(0).for_query(/"p_ci_builds"."partition_id" =/)
+          end
+        end
+
+        context 'when the partition_key proc returns a falsy value' do
+          before do
+            # Override the partition_key proc to return false
+            options[:partition_key] = ->(_token) { false }
+          end
+
+          it 'queries all partitions without partition filter' do
+            recorder = ActiveRecord::QueryRecorder.new do
+              expect(strategy.find_token_authenticatable(token)).to eq(build)
+            end
+
+            expect(recorder).not_to exceed_query_limit(1).for_query(/FROM "p_ci_builds"/)
+            expect(recorder).not_to exceed_query_limit(1).for_query(/"p_ci_builds"."token_encrypted" IN/)
+            expect(recorder).not_to exceed_query_limit(0).for_query(/"p_ci_builds"."partition_id" =/)
+          end
+        end
+
+        context 'with an invalid token' do
+          let(:token) { 'invalid-token' }
+
+          it 'returns nil' do
+            expect(strategy.find_token_authenticatable(token)).to be_nil
+          end
+        end
+      end
+
+      context 'when partition_key and partition_scope options are not provided' do
+        let(:options) { { encrypted: :required } }
+
+        it 'finds the build without partition pruning' do
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(strategy.find_token_authenticatable(token)).to eq(build)
+          end
+
+          expect(recorder).not_to exceed_query_limit(1).for_query(/FROM "p_ci_builds"/)
+          expect(recorder).not_to exceed_query_limit(1).for_query(/"p_ci_builds"."token_encrypted" IN/)
+          expect(recorder).not_to exceed_query_limit(0).for_query(/"p_ci_builds"."partition_id" =/)
+        end
+      end
+
+      context 'when ci_build_find_token_authenticatable feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_build_find_token_authenticatable: false)
+        end
+
+        it 'finds the build without partition pruning' do
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(strategy.find_token_authenticatable(token)).to eq(build)
+          end
+
+          expect(recorder).not_to exceed_query_limit(1).for_query(/FROM "p_ci_builds"/)
+          expect(recorder).not_to exceed_query_limit(1).for_query(/"p_ci_builds"."token_encrypted" IN/)
+          expect(recorder).not_to exceed_query_limit(0).for_query(/"p_ci_builds"."partition_id" =/)
+        end
+      end
+    end
   end
 
   describe '#ensure_token' do

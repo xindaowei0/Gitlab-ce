@@ -1,13 +1,12 @@
 <script>
 import { normalizeChildren } from '~/lib/utils/vue3compat/normalize_children';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 /**
  * Wrapper for discussion notes replies section.
  *
  * This is a functional component using the render method because in some cases
  * the wrapper is not needed and we want to simply render along the children.
  */
-export default normalizeRender({
+export default {
   functional: true,
   props: {
     isDiffDiscussion: {
@@ -30,5 +29,5 @@ export default normalizeRender({
 
     return normalizeChildren(children);
   },
-});
+};
 </script>

@@ -50,11 +50,11 @@ see [epic 9265](https://gitlab.com/groups/gitlab-org/-/epics/9265).
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/441531) in GitLab 16.11 [with a flag](../../administration/feature_flags/_index.md) named `allow_organization_creation`. Disabled by default.
-- Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/549062) to `organization_switching` in GitLab 18.4. Disabled by default. Feature flag `allow_organization_creation` removed.
+- [Consolidated](https://gitlab.com/gitlab-org/gitlab/-/issues/549062) with `organization_switching` feature flag in GitLab 18.4. Disabled by default.
 
 {{< /history >}}
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New organization**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New organization**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. In the **Organization name** text box, enter a name for the organization.
 1. In the **Organization URL** text box, enter a path for the organization.
 1. In the **Organization description** text box, enter a description for the organization. Supports a [limited subset of Markdown](#supported-markdown-for-organization-description).

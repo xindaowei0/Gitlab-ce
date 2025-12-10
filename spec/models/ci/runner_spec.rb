@@ -1633,6 +1633,75 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     let(:token_field) { :token }
   end
 
+  describe '.find_by_token' do
+    let_it_be(:runner) { create(:ci_runner, :group, groups: [group]) }
+    let(:token) { runner.token }
+
+    context 'with partition pruning enabled' do
+      it 'uses runner_type filter in query' do
+        recorder = ActiveRecord::QueryRecorder.new do
+          expect(described_class.find_by_token(token)).to eq(runner)
+        end
+
+        expect(recorder.count).to eq 1
+        expect(recorder.log.first).to match(/"ci_runners"."runner_type" =/)
+      end
+
+      context 'when runner_type is incorrect' do
+        it 'falls back to all partitions' do
+          allow(::Ci::Runners::TokenPartition).to receive(:from).with(token).and_return(999)
+
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(described_class.find_by_token(token)).to eq(runner)
+          end
+
+          expect(recorder.count).to be 2
+          expect(recorder.log.first).to match(/"ci_runners"."runner_type" = 999/)
+          expect(recorder.log.second).not_to match(/"ci_runners"."runner_type" =/)
+        end
+      end
+
+      context 'when runner_type cannot be decoded' do
+        it 'queries all partitions without partition filter' do
+          allow(::Ci::Builds::TokenPrefix).to receive(:decode_partition).with(token).and_return(nil)
+
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(described_class.find_by_token(token)).to eq(runner)
+          end
+
+          expect(recorder.count).to be 1
+          expect(recorder.log).not_to include(a_string_matching(/"ci_runners"."runner_type" =/))
+        end
+      end
+
+      context 'with invalid token' do
+        it 'returns nil' do
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(described_class.find_by_token('invalid-token')).to be_nil
+          end
+
+          expect(recorder.count).to be 1
+          expect(recorder.log).not_to include(a_string_matching(/"ci_runners"."runner_type" =/))
+        end
+      end
+    end
+
+    context 'when ci_build_find_token_authenticatable feature flag is disabled' do
+      before do
+        stub_feature_flags(ci_build_find_token_authenticatable: false)
+      end
+
+      it 'does not use runner_type filter in query' do
+        recorder = ActiveRecord::QueryRecorder.new do
+          expect(described_class.find_by_token(token)).to eq(runner)
+        end
+
+        expect(recorder.count).to eq 1
+        expect(recorder.log.first).not_to match(/"ci_runners"."runner_type" =/)
+      end
+    end
+  end
+
   describe '#token' do
     let_it_be(:user) { create(:user) }
     let_it_be(:creator) { create(:user) }

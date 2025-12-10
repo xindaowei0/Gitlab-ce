@@ -2,7 +2,7 @@
 stage: AI-powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Connect AI tools to your GitLab instance with the GitLab MCP server.
+description: Connect AI tools to your GitLab instance with the official GitLab MCP server.
 title: GitLab MCP server
 ---
 
@@ -19,7 +19,6 @@ title: GitLab MCP server
 
 - Introduced as an [experiment](../../../policy/development_stages_support.md#experiment) in GitLab 18.3 [with flags](../../../administration/feature_flags/_index.md) named `mcp_server` and `oauth_dynamic_client_registration`. Disabled by default.
 - Changed from experiment to [beta](../../../policy/development_stages_support.md#beta) in GitLab 18.6. Feature flags [`mcp_server`](https://gitlab.com/gitlab-org/gitlab/-/issues/556448) and [`oauth_dynamic_client_registration`](https://gitlab.com/gitlab-org/gitlab/-/issues/555942) removed.
-- Support for `2025-03-26` and `2025-06-18` MCP protocol specifications [added](https://gitlab.com/gitlab-org/gitlab/-/issues/581459) in GitLab 18.7.
 
 {{< /history >}}
 
@@ -147,7 +146,7 @@ To configure the GitLab MCP server in Cursor:
    If this does not happen, close and restart Cursor.
 1. In your browser, review and approve the authorization request.
 
-You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
+You can now start a new chat and ask a question depending on the available tools.
 
 {{< alert type="warning" >}}
 
@@ -184,7 +183,7 @@ To configure the GitLab MCP server in Claude Code:
 1. Optional. To verify the connection, type `/mcp` again.
    Your GitLab server should appear as connected.
 
-You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
+You can now start a new chat and ask a question depending on the available tools.
 
 {{< alert type="warning" >}}
 
@@ -198,7 +197,7 @@ Exercise extreme caution or use MCP tools only on GitLab objects you trust.
 Prerequisites:
 
 - Install Node.js version 20 or later.
-- Have Node.js available globally in the `PATH` environment variable (`which -a node`).
+- Ensure Node.js is available globally in the `PATH` environment variable (`which -a node`).
 
 To configure the GitLab MCP server in Claude Desktop:
 
@@ -232,7 +231,7 @@ To configure the GitLab MCP server in Claude Desktop:
 1. Go to **Settings** > **Developer** and verify the new GitLab MCP configuration.
 1. Go to **Settings** > **Connectors** and inspect the connected GitLab MCP server.
 
-You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
+You can now start a new chat and ask a question depending on the available tools.
 
 {{< alert type="warning" >}}
 
@@ -269,7 +268,7 @@ To configure the GitLab MCP server in Gemini Code Assist or Gemini CLI:
 
 1. In your browser, review and approve the authorization request.
 
-You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
+You can now start a new chat and ask a question depending on the available tools.
 
 {{< alert type="warning" >}}
 
@@ -284,8 +283,8 @@ GitHub Copilot uses HTTP transport for direct connection without additional depe
 To configure the GitLab MCP server in GitHub Copilot in VS Code:
 
 1. In VS Code, open the Command Palette:
-   - On macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-   - On Windows or Linux, press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
+   - On macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd><kbd>P</kbd>.
+   - On Windows or Linux, press <kbd>Control</kbd>+<kbd>Shift</kbd><kbd>P</kbd>.
 1. Type `MCP: Add Server` and press <kbd>Enter</kbd>.
 1. For the server type, select **HTTP**.
 1. For the server URL, enter `https://<gitlab.example.com>/api/v4/mcp`.
@@ -301,52 +300,7 @@ To configure the GitLab MCP server in GitHub Copilot in VS Code:
 
 1. In your browser, review and approve the authorization request.
 
-You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
-
-{{< alert type="warning" >}}
-
-You're responsible for guarding against prompt injection when you use these tools.
-Exercise extreme caution or use MCP tools only on GitLab objects you trust.
-
-{{< /alert >}}
-
-## Connect Continue in VS Code to the GitLab MCP server
-
-Prerequisites:
-
-- Install Node.js version 20 or later.
-- Have Node.js available globally in the `PATH` environment variable (`which -a node`).
-
-To configure the GitLab MCP server in Continue in VS Code:
-
-1. In VS Code, in the Activity Bar, select the Continue extension.
-1. Open the settings and select **Tools**.
-1. Next to **MCP Servers**, add a new server.
-1. Edit the configuration file `.continue/mcpServers/new-mcp-server.yaml`:
-   - Replace `<gitlab.example.com>` with:
-     - On GitLab Self-Managed, your GitLab instance URL.
-     - On GitLab.com, `gitlab.com`.
-
-   ```yaml
-   name: GitLab MCP server
-   version: 0.0.1
-   schema: v1
-   mcpServers:
-     - name: GitLab MCP server
-       type: stdio
-       command: npx
-       args:
-         - mcp-remote
-         - https://<gitlab.example.com>/api/v4/mcp
-   ```
-
-1. Save the configuration.
-
-   The OAuth authorization page should appear.
-
-1. In your browser, review and approve the authorization request.
-
-You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
+You can now start a new chat and ask a question depending on the available tools.
 
 {{< alert type="warning" >}}
 
@@ -388,7 +342,7 @@ To configure the GitLab MCP server in OpenAI Codex:
 
 1. In your browser, review and approve the authorization request.
 
-You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
+You can now start a new chat and ask a question depending on the available tools.
 
 {{< alert type="warning" >}}
 
@@ -397,51 +351,232 @@ Exercise extreme caution or use MCP tools only on GitLab objects you trust.
 
 {{< /alert >}}
 
-## Connect Zed to the GitLab MCP server
+## Available tools
 
-Prerequisites:
+The GitLab MCP server provides the following tools.
 
-- Install Node.js version 20 or later.
-- Have Node.js available globally in the `PATH` environment variable (`which -a node`).
+### `get_mcp_server_version`
 
-To configure the GitLab MCP server in Zed:
+Returns the current version of the GitLab MCP server.
 
-1. In Zed, open the Command Palette:
-   - On macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-   - On Windows or Linux, press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-1. Type `agent: open settings` and press <kbd>Enter</kbd>.
-1. In the **Model Context Protocol (MCP) Servers** section, select **Add Server**.
-1. For the server URL in `args`, use `https://<gitlab.example.com>/api/v4/mcp`.
-   - Replace `<gitlab.example.com>` with:
-     - On GitLab Self-Managed, your GitLab instance URL.
-     - On GitLab.com, `gitlab.com`.
+Example:
 
-   ```json
-   {
-     /// The name of your MCP server
-     "GitLab": {
-       /// The command which runs the MCP server
-       "command": "npx",
-       /// The arguments to pass to the MCP server
-       "args": ["-y","mcp-remote@latest","https://<gitlab.example.com>/api/v4/mcp"],
-       /// The environment variables to set
-       "env": {}
-     }
-   }
-   ```
+```plaintext
+What version of the GitLab MCP server am I connected to?
+```
 
-1. Save the configuration.
+### `create_issue`
 
-   The OAuth authorization page should appear.
-   If not, turn the **GitLab** toggle off and on again.
+Creates a new issue in a GitLab project.
 
-1. In your browser, review and approve the authorization request.
+| Parameter      | Type              | Required | Description |
+|----------------|-------------------|----------|-------------|
+| `id`           | string            | Yes      | ID or URL-encoded path of the project. |
+| `title`        | string            | Yes      | Title of the issue. |
+| `description`  | string            | No       | Description of the issue. |
+| `assignee_ids` | array of integers | No       | Array of IDs of assigned users. |
+| `milestone_id` | integer           | No       | ID of the milestone. |
+| `labels`       | array of strings  | No       | Array of label names. |
+| `confidential` | boolean           | No       | Sets the issue to confidential. Default is `false`. |
+| `epic_id`      | integer           | No       | ID of the linked epic. |
 
-You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
+Example:
 
-{{< alert type="warning" >}}
+```plaintext
+Create a new issue titled "Fix login bug" in project 123 with description
+"Users cannot log in with special characters in password"
+```
 
-You're responsible for guarding against prompt injection when you use these tools.
-Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+### `get_issue`
 
-{{< /alert >}}
+Retrieves detailed information about a specific GitLab issue.
+
+| Parameter   | Type    | Required | Description |
+|-------------|---------|----------|-------------|
+| `id`        | string  | Yes      | ID or URL-encoded path of the project. |
+| `issue_iid` | integer | Yes      | Internal ID of the issue. |
+
+Example:
+
+```plaintext
+Get details for issue 42 in project 123
+```
+
+### `create_merge_request`
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/571243) in GitLab 18.5.
+
+{{< /history >}}
+
+Creates a merge request in a project.
+
+| Parameter           | Type    | Required | Description |
+|---------------------|---------|----------|-------------|
+| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
+| `title`             | string  | Yes      | Title of the merge request. |
+| `source_branch`     | string  | Yes      | Name of the source branch. |
+| `target_branch`     | string  | Yes      | Name of the target branch. |
+| `target_project_id` | integer | No       | ID of the target project. |
+
+Example:
+
+```plaintext
+Create a merge request in project gitlab-org/gitlab titled "Bug fix broken specs"
+from branch "fix/specs-broken" into "master" and enable squash
+```
+
+### `get_merge_request`
+
+Retrieves detailed information about a specific GitLab merge request.
+
+| Parameter           | Type    | Required | Description |
+|---------------------|---------|----------|-------------|
+| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
+| `merge_request_iid` | integer | Yes      | Internal ID of the merge request. |
+
+Example:
+
+```plaintext
+Get details for merge request 15 in project gitlab-org/gitlab
+```
+
+### `get_merge_request_commits`
+
+Retrieves the list of commits in a specific merge request.
+
+| Parameter           | Type    | Required | Description |
+|---------------------|---------|----------|-------------|
+| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
+| `merge_request_iid` | integer | Yes      | Internal ID of the merge request. |
+| `per_page`          | integer | No       | Number of commits per page. |
+| `page`              | integer | No       | Current page number. |
+
+Example:
+
+```plaintext
+Show me all commits in merge request 42 from project 123
+```
+
+### `get_merge_request_diffs`
+
+Retrieves the diffs for a specific merge request.
+
+| Parameter           | Type    | Required | Description |
+|---------------------|---------|----------|-------------|
+| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
+| `merge_request_iid` | integer | Yes      | Internal ID of the merge request. |
+| `per_page`          | integer | No       | Number of diffs per page. |
+| `page`              | integer | No       | Current page number. |
+
+Example:
+
+```plaintext
+What files were changed in merge request 25 in the gitlab project?
+```
+
+### `get_merge_request_pipelines`
+
+Retrieves the pipelines for a specific merge request.
+
+| Parameter           | Type    | Required | Description |
+|---------------------|---------|----------|-------------|
+| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
+| `merge_request_iid` | integer | Yes      | Internal ID of the merge request. |
+
+Example:
+
+```plaintext
+Show me all pipelines for merge request 42 in project gitlab-org/gitlab
+```
+
+### `get_pipeline_jobs`
+
+Retrieves the jobs for a specific CI/CD pipeline.
+
+| Parameter     | Type    | Required | Description |
+|---------------|---------|----------|-------------|
+| `id`          | string  | Yes      | ID or URL-encoded path of the project. |
+| `pipeline_id` | integer | Yes      | ID of the pipeline. |
+| `per_page`    | integer | No       | Number of jobs per page. |
+| `page`        | integer | No       | Current page number. |
+
+Example:
+
+```plaintext
+Show me all jobs in pipeline 12345 for project gitlab-org/gitlab
+```
+
+### `gitlab_search`
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/566143) in GitLab 18.4.
+- Searching groups and projects and ordering and sorting results [added](https://gitlab.com/gitlab-org/gitlab/-/issues/571132) in GitLab 18.6.
+
+{{< /history >}}
+
+Searches for a term across the entire GitLab instance with the search API.
+This tool is available for global, group, and project search.
+Available scopes depend on the [search type](../../search/_index.md).
+
+| Parameter      | Type             | Required | Description |
+|----------------|------------------|----------|-------------|
+| `scope`        | string           | Yes      | Search scope (for example, `issues`, `merge_requests`, or `projects`). |
+| `search`       | string           | Yes      | Search term. |
+| `group_id`     | string           | No       | ID or URL-encoded path of the group you want to search. |
+| `project_id`   | string           | No       | ID or URL-encoded path of the project you want to search. |
+| `state`        | string           | No       | State of search results (for `issues` and `merge_requests`). |
+| `confidential` | boolean          | No       | Filters results by confidentiality (for `issues`). Default is `false`. |
+| `fields`       | array of strings | No       | Array of fields you want to search (for `issues` and `merge_requests`). |
+| `order_by`     | string           | No       | Attribute to order results by. Default is `created_at` for basic search and relevance for advanced search. |
+| `sort`         | string           | No       | Sort direction for results. Default is `desc`. |
+| `per_page`     | integer          | No       | Number of results per page. Default is `20`. |
+| `page`         | integer          | No       | Current page number. Default is `1`. |
+
+Example:
+
+```plaintext
+Search issues for "flaky test" across GitLab
+```
+
+### `semantic_code_search`
+
+{{< details >}}
+
+Offering: GitLab.com
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569624) as an [experiment](../../../policy/development_stages_support.md#experiment) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `code_snippet_search_graphqlapi`. Disabled by default.
+- Search by project path [added](https://gitlab.com/gitlab-org/gitlab/-/issues/575234) in GitLab 18.6.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/568359) from experiment to [beta](../../../policy/development_stages_support.md#beta) in GitLab 18.7. Feature flag `code_snippet_search_graphqlapi` removed.
+
+{{< /history >}}
+
+Searches for relevant code snippets in a project.
+
+This tool is available only for projects with
+[GitLab Duo turned on](../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-on-or-off).
+Project files must be indexed into vector embeddings.
+
+If this tool is invoked for a project without vector embeddings,
+indexing is triggered ad-hoc and the agent uses a different tool.
+This tool then becomes available after a few minutes.
+
+| Parameter        | Type    | Required | Description |
+|------------------|---------|----------|-------------|
+| `semantic_query` | string  | Yes      | Search query for the code. |
+| `project_id`     | string  | Yes      | ID or path of the project. |
+| `directory_path` | string  | No       | Path of the directory (for example, `app/services/`). |
+| `knn`            | integer | No       | Number of nearest neighbors used to find similar code snippets. Default is `64`. |
+| `limit`          | integer | No       | Maximum number of results to return. Default is `20`. |
+
+Example:
+
+```plaintext
+How are authorizations managed in this project?
+```

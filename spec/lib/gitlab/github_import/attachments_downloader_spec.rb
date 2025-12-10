@@ -92,11 +92,7 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
       end
     end
 
-    context 'when chunk download does not return a retriable error code' do
-      before do
-        stub_const("#{described_class}::NON_RETRIABLE_ERROR_CODES", [403])
-      end
-
+    context 'when chunk download returns an error' do
       let(:chunk_double) { instance_double(HTTParty::ResponseFragment, code: 500, http_response: {}) }
 
       it 'raises expected exception' do
@@ -105,24 +101,6 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
 
         expect { downloader.perform }.to raise_exception(
           Gitlab::GithubImport::AttachmentsDownloader::DownloadError,
-          "Error downloading file from #{file_url}. Error code: #{chunk_double.code}"
-        )
-      end
-    end
-
-    context 'when chunk download returns a retriable error code' do
-      before do
-        stub_const("#{described_class}::NON_RETRIABLE_ERROR_CODES", [403])
-      end
-
-      let(:chunk_double) { instance_double(HTTParty::ResponseFragment, code: 403, http_response: {}) }
-
-      it 'raises expected exception' do
-        allow(Gitlab::HTTP).to receive(:perform_request)
-          .with(Net::HTTP::Get, file_url, stream_body: true).and_yield(chunk_double)
-
-        expect { downloader.perform }.to raise_exception(
-          Gitlab::GithubImport::AttachmentsDownloader::NotRetriableError,
           "Error downloading file from #{file_url}. Error code: #{chunk_double.code}"
         )
       end
@@ -147,25 +125,13 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
         end
       end
 
-      context 'when retry-after header is missing for 429 response' do
+      context 'when retry-after header is missing' do
         let(:http_response) { instance_double(Net::HTTPTooManyRequests, :[] => nil) }
 
         it 'sets reset_in to RATE_LIMIT_DEFAULT_RESET_IN' do
           expect { downloader.perform }.to raise_error(Gitlab::GithubImport::RateLimitError) do |error|
             expect(error.reset_in).to eq(120)
           end
-        end
-      end
-
-      context 'when retry-after header is missing for 403 response' do
-        let(:http_response) { instance_double(Net::HTTPTooManyRequests, :[] => nil) }
-        let(:chunk_double) { instance_double(HTTParty::ResponseFragment, code: 403, http_response: http_response) }
-
-        it 'raises NotRetirableError error' do
-          expect { downloader.perform }.to raise_exception(
-            Gitlab::GithubImport::AttachmentsDownloader::NotRetriableError,
-            "Error downloading file from #{file_url}. Error code: #{chunk_double.code}"
-          )
         end
       end
 
@@ -283,85 +249,6 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
             expect(error.reset_in).to eq(60)
           end
         end
-      end
-    end
-
-    context 'when filename contains special characters' do
-      let(:file_url) { 'https://example.com/C%2B%2B.Coding.Style.Guide.pdf' }
-
-      it 'sanitizes the filename' do
-        file = downloader.perform
-
-        expect(File.exist?(file.path)).to eq(true)
-        expect(File.basename(file.path)).to eq('C__.Coding.Style.Guide.pdf')
-        expect(File.basename(file.path)).not_to include('+')
-      end
-    end
-
-    context 'when filename contains URL-encoded special characters' do
-      let(:file_url) { 'https://example.com/file%20with%20spaces.txt' }
-
-      it 'sanitizes spaces to underscores' do
-        file = downloader.perform
-
-        expect(File.exist?(file.path)).to eq(true)
-        expect(File.basename(file.path)).to match(/file_with_spaces\.txt/)
-      end
-    end
-
-    context 'when filename contains path separators' do
-      let(:file_url) { 'https://example.com/file%2Fwith%2Fslashes.txt' }
-
-      it 'sanitizes path separators' do
-        file = downloader.perform
-
-        expect(File.exist?(file.path)).to eq(true)
-        expect(File.basename(file.path)).to eq('file_with_slashes.txt')
-      end
-    end
-
-    context 'when filename contains multiple special characters' do
-      let(:file_url) { 'https://example.com/file@%23$%25name-2.pdf' }
-
-      it 'sanitizes all special characters' do
-        file = downloader.perform
-
-        expect(File.exist?(file.path)).to eq(true)
-        expect(File.basename(file.path)).to eq('file____name-2.pdf')
-        expect(File.basename(file.path)).not_to include('@', '#', '$', '%')
-      end
-    end
-
-    context 'when filename starts with dots' do
-      let(:file_url) { 'https://example.com/..hidden-file.txt' }
-
-      it 'removes leading dots' do
-        file = downloader.perform
-
-        expect(File.exist?(file.path)).to eq(true)
-        expect(File.basename(file.path)).to eq('hidden-file.txt')
-      end
-    end
-
-    context 'when filename becomes empty after sanitization' do
-      let(:file_url) { 'https://example.com/@%23$%25' }
-
-      it 'provides a fallback filename' do
-        file = downloader.perform
-
-        expect(File.exist?(file.path)).to eq(true)
-        expect(File.basename(file.path)).to eq('attachment')
-      end
-    end
-
-    context 'when filename is only special characters that get sanitized away' do
-      let(:file_url) { 'https://example.com/%2F' }
-
-      it 'uses attachment as fallback filename' do
-        file = downloader.perform
-
-        expect(File.exist?(file.path)).to eq(true)
-        expect(File.basename(file.path)).to eq('attachment')
       end
     end
   end

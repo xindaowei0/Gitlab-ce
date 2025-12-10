@@ -446,16 +446,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:cells_lost_transaction_recovery
-  :worker_name: Cells::LostTransactionRecoveryWorker
-  :feature_category: :cell
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:ci_archive_traces_cron
   :worker_name: Ci::ArchiveTracesCronWorker
   :feature_category: :continuous_integration
@@ -2595,16 +2585,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :package_repositories
-- :name: package_repositories:packages_npm_process_temporary_package_file
-  :worker_name: Packages::Npm::ProcessTemporaryPackageFileWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :package_repositories
 - :name: package_repositories:packages_nuget_create_symbols
   :worker_name: Packages::Nuget::CreateSymbolsWorker
   :feature_category: :package_registry
@@ -2805,16 +2785,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :pipeline_creation
-- :name: pipeline_default:ci_catalog_resources_track_component_usage
-  :worker_name: Ci::Catalog::Resources::TrackComponentUsageWorker
-  :feature_category: :pipeline_composition
-  :has_external_dependencies: false
-  :urgency: :throttled
-  :resource_boundary: :unknown
-  :weight: 3
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :pipeline_default
 - :name: pipeline_default:ci_create_downstream_pipeline
   :worker_name: Ci::CreateDownstreamPipelineWorker
   :feature_category: :continuous_integration
@@ -2895,16 +2865,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :pipeline_default
-- :name: pipeline_hooks:ci_observability_export
-  :worker_name: Ci::Observability::ExportWorker
-  :feature_category: :observability
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :cpu
-  :weight: 2
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :pipeline_hooks
 - :name: pipeline_hooks:pipeline_hooks
   :worker_name: PipelineHooksWorker
   :feature_category: :continuous_integration
@@ -5115,7 +5075,7 @@
   :worker_name: ReactiveCachingWorker
   :feature_category: :not_owned
   :has_external_dependencies: false
-  :urgency: :high
+  :urgency: :low
   :resource_boundary: :cpu
   :weight: 1
   :idempotent: false

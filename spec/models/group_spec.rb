@@ -1842,7 +1842,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     let(:user) { create(:user) }
 
     before do
-      allow(Members::AccessGrantedMailer).to receive_message_chain(:with, :email, :deliver_later)
+      allow(Notify).to receive(:member_access_granted_email).and_call_original
     end
 
     it 'adds the user' do
@@ -1856,9 +1856,11 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     it 'notifies the user of membership' do
-      expect(Members::AccessGrantedMailer).to receive_message_chain(:with, :email, :deliver_later)
+      member = group.add_member(user, GroupMember::MAINTAINER)
 
-      group.add_member(user, GroupMember::MAINTAINER)
+      expect(Notify)
+        .to have_received(:member_access_granted_email)
+        .with(member.real_source_type, member.id)
     end
 
     context 'when importing' do
@@ -1869,15 +1871,19 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
 
       it 'does not notify the user of membership' do
-        expect(Members::AccessGrantedMailer).not_to receive(:with)
+        member = group.add_member(user, GroupMember::MAINTAINER)
 
-        group.add_member(user, GroupMember::MAINTAINER)
+        expect(Notify)
+          .not_to have_received(:member_access_granted_email)
+          .with(member.real_source_type, member.id)
       end
 
       it 'notifies the user when invited by a user regardless of importing status' do
-        expect(Members::AccessGrantedMailer).to receive_message_chain(:with, :email, :deliver_later)
+        member = group.add_member(user, GroupMember::MAINTAINER, current_user: owner)
 
-        group.add_member(user, GroupMember::MAINTAINER, current_user: owner)
+        expect(Notify)
+          .to have_received(:member_access_granted_email)
+          .with(member.real_source_type, member.id)
       end
     end
   end

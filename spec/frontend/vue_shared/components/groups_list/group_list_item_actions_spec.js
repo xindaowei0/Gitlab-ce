@@ -4,7 +4,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
-import GroupDeleteModal from '~/groups/components/delete_modal.vue';
+import GroupListItemDeleteModal from '~/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
 import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
 import {
   ACTION_COPY_ID,
@@ -74,7 +74,7 @@ describe('GroupListItemActions', () => {
 
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findListActions = () => wrapper.findComponent(ListActions);
-  const findGroupDeleteModal = () => wrapper.findComponent(GroupDeleteModal);
+  const findDeleteConfirmationModal = () => wrapper.findComponent(GroupListItemDeleteModal);
   const findPreventDeleteModal = () => wrapper.findComponent(GroupListItemPreventDeleteModal);
   const findLeaveModal = () => wrapper.findComponent(GroupListItemLeaveModal);
 
@@ -82,8 +82,10 @@ describe('GroupListItemActions', () => {
     findListActions().props('actions')[action].action();
     await nextTick();
   };
-  const deleteModalFirePrimaryEvent = async () => {
-    findGroupDeleteModal().vm.$emit('primary');
+  const deleteModalFireConfirmEvent = async () => {
+    findDeleteConfirmationModal().vm.$emit('confirm', {
+      preventDefault: jest.fn(),
+    });
     await nextTick();
   };
 
@@ -400,15 +402,10 @@ describe('GroupListItemActions', () => {
       });
 
       it('displays confirmation modal with correct props', () => {
-        expect(findGroupDeleteModal().props()).toMatchObject({
+        expect(findDeleteConfirmationModal().props()).toMatchObject({
           visible: true,
-          confirmPhrase: group.fullPath,
+          phrase: group.fullName,
           confirmLoading: false,
-          fullName: group.fullName,
-          subgroupsCount: group.descendantGroupsCount,
-          projectsCount: group.projectsCount,
-          markedForDeletion: group.markedForDeletion,
-          permanentDeletionDate: group.permanentDeletionDate,
         });
       });
 
@@ -417,13 +414,13 @@ describe('GroupListItemActions', () => {
           it('calls DELETE on group path, properly sets loading state, and emits refetch event', async () => {
             axiosMock.onDelete(group.relativeWebUrl).reply(200);
 
-            await deleteModalFirePrimaryEvent();
-            expect(findGroupDeleteModal().props('confirmLoading')).toBe(true);
+            await deleteModalFireConfirmEvent();
+            expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
 
             await waitForPromises();
 
             expect(axiosMock.history.delete[0].params).toEqual(MOCK_DELETE_PARAMS);
-            expect(findGroupDeleteModal().props('confirmLoading')).toBe(false);
+            expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(false);
             expect(wrapper.emitted('refetch')).toEqual([[]]);
             expect(renderDeleteSuccessToast).toHaveBeenCalledWith(group);
             expect(createAlert).not.toHaveBeenCalled();
@@ -434,13 +431,13 @@ describe('GroupListItemActions', () => {
           it('calls DELETE on group path, properly sets loading state, and shows error alert', async () => {
             axiosMock.onDelete(group.relativeWebUrl).networkError();
 
-            await deleteModalFirePrimaryEvent();
-            expect(findGroupDeleteModal().props('confirmLoading')).toBe(true);
+            await deleteModalFireConfirmEvent();
+            expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
 
             await waitForPromises();
 
             expect(axiosMock.history.delete[0].params).toEqual(MOCK_DELETE_PARAMS);
-            expect(findGroupDeleteModal().props('confirmLoading')).toBe(false);
+            expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(false);
             expect(wrapper.emitted('refetch')).toBeUndefined();
             expect(createAlert).toHaveBeenCalledWith({
               message:
@@ -455,11 +452,11 @@ describe('GroupListItemActions', () => {
 
       describe('when change is fired', () => {
         beforeEach(() => {
-          findGroupDeleteModal().vm.$emit('change', false);
+          findDeleteConfirmationModal().vm.$emit('change', false);
         });
 
         it('updates visibility prop', () => {
-          expect(findGroupDeleteModal().props('visible')).toBe(false);
+          expect(findDeleteConfirmationModal().props('visible')).toBe(false);
         });
       });
     });
@@ -472,15 +469,10 @@ describe('GroupListItemActions', () => {
     });
 
     it('displays confirmation modal with correct props', () => {
-      expect(findGroupDeleteModal().props()).toMatchObject({
+      expect(findDeleteConfirmationModal().props()).toMatchObject({
         visible: true,
-        confirmPhrase: group.fullPath,
+        phrase: group.fullName,
         confirmLoading: false,
-        fullName: group.fullName,
-        subgroupsCount: group.descendantGroupsCount,
-        projectsCount: group.projectsCount,
-        markedForDeletion: group.markedForDeletion,
-        permanentDeletionDate: group.permanentDeletionDate,
       });
     });
   });

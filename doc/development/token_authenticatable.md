@@ -76,6 +76,35 @@ The `token_field_encrypted` column should always be indexed, because it is used 
     [complies with the specification](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/routable_tokens/#meaning-of-fields).
     See an example in the [Routable Tokens design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/routable_tokens/#integration-into-token-authenticatable).
 - `require_prefix_for_validation:` (only for the `:encrypted` strategy): Checks that the token prefix matches the expected prefix. If the prefix doesn't match, it behaves as if the token isn't set. Default `false`.
+- `partition_key:` (only for the `:encrypted` strategy): A Proc that extracts the partition ID from a token for partition pruning optimization.
+  The Proc receives one parameter:
+  - `token` (String): The authentication token being searched
+
+  The Proc should return a `partition_id` when the partition can be decoded from the token, or `nil`/falsy value when it cannot.
+
+  This option must be used together with `partition_scope:`.
+
+- `partition_scope:` (only for the `:encrypted` strategy): A Proc that applies partition filtering to a relation for partition pruning optimization.
+  The Proc receives one parameter:
+  - `partition_id`: The partition ID to filter by
+
+  The Proc should return a scoped relation that filters records to the specified partition.
+
+  This option must be used together with `partition_key:`.
+
+  When both `partition_key:` and `partition_scope:` are provided and a valid `partition_id` is extracted from the token, the query will first attempt to find the record in that specific partition. If not found, it falls back to querying all partitions.
+  When the `partition_id` cannot be extracted (nil or falsy value), the query searches all partitions without a partition filter.
+
+  Example:
+
+  ```ruby
+  class Ci::Build < ApplicationRecord
+    add_authentication_token_field :token,
+      encrypted: :required,
+      partition_key: ->(token) { ::Ci::Builds::TokenPrefix.decode_partition(token) },
+      partition_scope: ->(partition_id) { in_partition(partition_id) }
+  end
+  ```
 
 ## Accessing and manipulating tokens
 

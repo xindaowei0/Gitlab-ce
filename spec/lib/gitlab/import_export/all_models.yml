@@ -365,7 +365,6 @@ ci_pipelines: &pipeline_definition
 - pending_builds
 - failed_builds
 - limited_failed_builds
-- limited_failed_jobs
 - retryable_builds
 - cancelable_statuses
 - manual_actions
@@ -989,7 +988,6 @@ project:
 - policy_dismissals
 - security_scan_profiles
 - security_scan_profiles_projects
-- enabled_foundational_flows
 award_emoji:
 - awardable
 - user
@@ -1316,8 +1314,6 @@ vulnerability_finding:
   - cve_enrichments
   - triggered_workflows
   - flip_guard
-  - detection_transitions
-  - project_tracked_context
 scanner:
   - findings
   - security_findings
@@ -1333,4 +1329,3 @@ vulnerability_read:
   - vulnerability
   - scanner
   - vulnerability_occurrence
-  - tracked_context

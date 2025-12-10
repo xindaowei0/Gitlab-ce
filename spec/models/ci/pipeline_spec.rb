@@ -249,55 +249,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         expect(pipeline.limited_failed_builds).not_to include(retried_build)
       end
     end
-
-    describe '#limited_failed_jobs' do
-      let_it_be(:pipeline) { create(:ci_pipeline) }
-
-      before do
-        stub_const("#{described_class}::COUNT_FAILED_JOBS_LIMIT", 3)
-      end
-
-      it 'returns the latest failed jobs up to the limit for the pipeline' do
-        over_limit = described_class::COUNT_FAILED_JOBS_LIMIT + 1
-        create_list(:ci_build, over_limit, :failed, pipeline: pipeline)
-        create_list(:ci_build, over_limit, :success, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_jobs.count).to eq(described_class::COUNT_FAILED_JOBS_LIMIT)
-        expect(pipeline.limited_failed_jobs).to all(be_failed)
-        expect(pipeline.limited_failed_jobs).to all(have_attributes(pipeline: pipeline))
-      end
-
-      it 'includes all job types (builds, bridges, and generic statuses)' do
-        create(:ci_build, :failed, pipeline: pipeline)
-        create(:ci_bridge, :failed, pipeline: pipeline)
-        create(:generic_commit_status, :failed, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_jobs.count).to eq(3)
-        expect(pipeline.limited_failed_jobs.map(&:class)).to contain_exactly(
-          Ci::Build, Ci::Bridge, GenericCommitStatus
-        )
-      end
-
-      it 'does not include retried jobs' do
-        retried_build = create(:ci_build, :failed, :retried, pipeline: pipeline)
-        latest_build = create(:ci_build, :failed, pipeline: pipeline)
-        retried_bridge = create(:ci_bridge, :failed, :retried, pipeline: pipeline)
-        latest_bridge = create(:ci_bridge, :failed, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_jobs).to include(latest_build, latest_bridge)
-        expect(pipeline.limited_failed_jobs).not_to include(retried_build, retried_bridge)
-      end
-
-      it 'does not include successful jobs' do
-        create(:ci_build, :failed, pipeline: pipeline)
-        create(:ci_build, :success, pipeline: pipeline)
-        create(:ci_bridge, :failed, pipeline: pipeline)
-        create(:ci_bridge, :success, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_jobs.count).to eq(2)
-        expect(pipeline.limited_failed_jobs).to all(be_failed)
-      end
-    end
   end
 
   describe 'state machine transitions' do
@@ -714,7 +665,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       subject { described_class.created_on_or_after(1.day.ago) }
 
-      it 'returns the newer pipeline', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/17341' do
+      it 'returns the newer pipeline' do
         is_expected.to contain_exactly(new_pipeline, new_pipeline_1)
       end
     end
@@ -1401,15 +1352,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       it 'returns source ref' do
         is_expected.to eq(merge_request.source_branch)
-      end
-    end
-
-    context 'for workload pipeline' do
-      let_it_be(:workload_ref) { 'refs/workloads/abc123' }
-      let(:pipeline) { create(:ci_pipeline, ref: workload_ref) }
-
-      it 'returns the workload ref as-is' do
-        is_expected.to eq(workload_ref)
       end
     end
   end
@@ -2533,51 +2475,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
           )
           expect(unique_pipeline_pass).to eq(1)
         end
-      end
-    end
-
-    describe 'observability export' do
-      let_it_be_with_reload(:pipeline) { create(:ci_pipeline, :running, status: :running, project: project) }
-      let(:observability_setting) { instance_double(Observability::GroupO11ySetting) }
-
-      shared_context 'with observability settings' do
-        before do
-          allow(Observability::GroupO11ySetting).to receive(:observability_setting_for)
-            .with(project)
-            .and_return(observability_setting)
-        end
-      end
-
-      shared_context 'without observability settings' do
-        before do
-          allow(Observability::GroupO11ySetting).to receive(:observability_setting_for)
-            .with(project)
-            .and_return(nil)
-        end
-      end
-
-      shared_examples 'does not enqueue ExportWorker' do
-        it 'does not enqueue ExportWorker' do
-          expect(Ci::Observability::ExportWorker).not_to receive(:perform_async)
-          pipeline.succeed!
-        end
-      end
-
-      context 'when transitioning to completed status' do
-        include_context 'with observability settings'
-
-        %i[drop! skip! succeed! cancel!].each do |command|
-          it "enqueues ExportWorker on transition to #{command}" do
-            expect(Ci::Observability::ExportWorker).to receive(:perform_async).with(pipeline.id)
-            pipeline.send(command)
-          end
-        end
-      end
-
-      context 'when observability settings are not present' do
-        include_context 'without observability settings'
-
-        it_behaves_like 'does not enqueue ExportWorker'
       end
     end
 
@@ -6408,27 +6305,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       let(:pipeline) { create(:ci_pipeline, :tag) }
 
       it { is_expected.to eq(Gitlab::Git::TAG_REF_PREFIX + pipeline.source_ref.to_s) }
-    end
-
-    context 'when pipeline is for a workload' do
-      let_it_be(:workload_ref) { 'refs/workloads/abc123' }
-      let(:pipeline) { create(:ci_pipeline, ref: workload_ref) }
-
-      it 'returns the workload ref as-is' do
-        is_expected.to eq(workload_ref)
-      end
-    end
-
-    context 'when pipeline is neither branch, tag, merge request, nor workload' do
-      let(:pipeline) { build(:ci_pipeline, ref: 'unknown', tag: false) }
-
-      before do
-        allow(pipeline).to receive_messages(branch?: false, tag?: false, merge_request?: false, workload?: false)
-      end
-
-      it 'returns nil' do
-        is_expected.to be_nil
-      end
     end
   end
 

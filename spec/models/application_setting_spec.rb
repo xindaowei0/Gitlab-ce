@@ -37,7 +37,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         default_search_scope: described_class::SEARCH_SCOPE_SYSTEM_DEFAULT,
         asset_proxy_enabled: false,
         asciidoc_max_includes: 32,
-        authn_data_retention_cleanup_enabled: false,
         authorized_keys_enabled: true,
         autocomplete_users_limit: 300,
         autocomplete_users_unauthenticated_limit: 100,
@@ -160,7 +159,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         invisible_captcha_enabled: false,
         issues_create_limit: 300,
         jira_connect_public_key_storage_enabled: false,
-        kroki_formats: { 'blockdiag' => false, 'bpmn' => false, 'excalidraw' => false, 'mermaid' => false },
+        kroki_formats: { 'blockdiag' => false, 'bpmn' => false, 'excalidraw' => false },
         local_markdown_version: 0,
         lock_maven_package_requests_forwarding: false,
         lock_npm_package_requests_forwarding: false,
@@ -1937,26 +1936,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           { inactive_resource_access_tokens_delete_after_days: Gitlab::Database::MAX_INT_VALUE + 1 }
         ).for(:resource_access_tokens_settings)
       end
-
-      it 'allows authn_data_retention_cleanup_enabled with true' do
-        is_expected.to allow_value({ authn_data_retention_cleanup_enabled: true })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'allows authn_data_retention_cleanup_enabled with false' do
-        is_expected.to allow_value({ authn_data_retention_cleanup_enabled: false })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow authn_data_retention_cleanup_enabled with string' do
-        is_expected.not_to allow_value({ authn_data_retention_cleanup_enabled: "true" })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow authn_data_retention_cleanup_enabled with integer' do
-        is_expected.not_to allow_value({ authn_data_retention_cleanup_enabled: 1 })
-          .for(:resource_access_tokens_settings)
-      end
     end
 
     describe 'for allow_immediate_namespaces_deletion' do
@@ -2409,7 +2388,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
     it 'returns false when the diagram type is optional and not enabled' do
       expect(setting.kroki_format_supported?('bpmn')).to be(false)
-      expect(setting.kroki_format_supported?('mermaid')).to be(false)
     end
 
     it 'returns true when the diagram type is enabled by default' do
@@ -2425,11 +2403,10 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
   describe 'kroki_formats' do
     it 'returns the value for kroki_formats' do
-      setting.kroki_formats = { blockdiag: true, bpmn: false, excalidraw: true, mermaid: true }
+      setting.kroki_formats = { blockdiag: true, bpmn: false, excalidraw: true }
       expect(setting.kroki_formats_blockdiag).to be(true)
       expect(setting.kroki_formats_bpmn).to be(false)
       expect(setting.kroki_formats_excalidraw).to be(true)
-      expect(setting.kroki_formats_mermaid).to be(true)
     end
   end
 

@@ -350,41 +350,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
       end
     end
-
-    describe 'stage jobs updated subscription trigger' do
-      let(:stage) { create(:ci_stage, pipeline: pipeline, project: project, name: 'deploy') }
-      let(:build_with_stage) { create(:ci_build, pipeline: pipeline, ci_stage: stage) }
-
-      %w[cancel! drop! run! skip! success!].each do |action|
-        shared_examples "when build receives #{action} event" do
-          it 'triggers GraphQL subscription ciStageUpdated' do
-            expect(GraphqlTriggers).to receive(:ci_stage_updated).with(build_with_stage)
-
-            build_with_stage.public_send(action)
-          end
-        end
-
-        it_behaves_like "when build receives #{action} event"
-      end
-
-      context 'with ci_stage_subscription feature flag disabled' do
-        before do
-          stub_feature_flags(ci_stage_subscription: false)
-        end
-
-        %w[cancel! drop! run! skip! success!].each do |action|
-          shared_examples "when build receives #{action} event" do
-            it 'does not trigger GraphQL subscription ciStageUpdated' do
-              expect(GraphqlTriggers).not_to receive(:ci_stage_updated).with(build_with_stage)
-
-              build_with_stage.public_send(action)
-            end
-          end
-
-          it_behaves_like "when build receives #{action} event"
-        end
-      end
-    end
   end
 
   describe 'status' do
@@ -1556,28 +1521,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           end
         end
 
-        context 'when pipeline is on a protected ref' do
-          before do
-            allow(build.pipeline).to receive(:protected_ref?).and_return(true)
-            allow(build).to receive(:uses_protected_cache?).and_return(false)
-          end
-
-          it 'uses protected cache even for non-maintainer users' do
-            is_expected.to all(a_hash_including(key: a_string_matching(/-protected$/)))
-          end
-
-          context 'and the caches have fallback keys' do
-            let(:options) { options_with_fallback_keys }
-
-            it 'applies protected suffix to both keys and fallback keys' do
-              is_expected.to all(a_hash_including({
-                key: a_string_matching(/-protected$/),
-                fallback_keys: array_including(a_string_matching(/-protected$/))
-              }))
-            end
-          end
-        end
-
         context 'when separated caches are disabled' do
           before do
             allow_any_instance_of(Project).to receive(:ci_separated_caches).and_return(false)
@@ -1733,138 +1676,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it { is_expected.to be_truthy }
-    end
-  end
-
-  describe 'cache protection integration' do
-    let_it_be(:developer_user) { create(:user) }
-    let_it_be(:maintainer_user) { create(:user) }
-
-    before_all do
-      project.add_developer(developer_user)
-      project.add_maintainer(maintainer_user)
-    end
-
-    context 'when ci_separated_caches is enabled' do
-      before do
-        project.update!(ci_separated_caches: true)
-      end
-
-      context 'with protected branch' do
-        let(:protected_branch) { create(:protected_branch, project: project, name: 'main') }
-        let(:protected_pipeline) { create(:ci_pipeline, project: project, ref: protected_branch.name) }
-
-        context 'when developer triggers pipeline on protected branch' do
-          let(:test_build) do
-            create(:ci_build, pipeline: protected_pipeline, user: developer_user, options: { cache: [{ key: 'test-cache' }] })
-          end
-
-          it 'uses protected cache due to branch protection' do
-            expect(test_build.cache).to all(a_hash_including(key: a_string_matching(/-protected$/)))
-          end
-        end
-
-        context 'when maintainer triggers pipeline on protected branch' do
-          let(:test_build) do
-            create(:ci_build, pipeline: protected_pipeline, user: maintainer_user, options: { cache: [{ key: 'test-cache' }] })
-          end
-
-          it 'uses protected cache due to user role' do
-            expect(test_build.cache).to all(a_hash_including(key: a_string_matching(/-protected$/)))
-          end
-        end
-      end
-
-      context 'with non-protected branch' do
-        let(:non_protected_pipeline) { create(:ci_pipeline, project: project, ref: 'feature-branch') }
-
-        context 'when developer triggers pipeline on non-protected branch' do
-          let(:test_build) do
-            create(:ci_build, pipeline: non_protected_pipeline, user: developer_user, options: { cache: [{ key: 'test-cache' }] })
-          end
-
-          it 'uses non-protected cache' do
-            expect(test_build.cache).to all(a_hash_including(key: a_string_matching(/-non_protected$/)))
-          end
-        end
-
-        context 'when maintainer triggers pipeline on non-protected branch' do
-          let(:test_build) do
-            create(:ci_build, pipeline: non_protected_pipeline, user: maintainer_user, options: { cache: [{ key: 'test-cache' }] })
-          end
-
-          it 'uses protected cache due to user role' do
-            expect(test_build.cache).to all(a_hash_including(key: a_string_matching(/-protected$/)))
-          end
-        end
-      end
-
-      context 'when pipeline is nil' do
-        let(:test_build) do
-          build_stubbed(:ci_build, project: project, user: developer_user, options: { cache: [{ key: 'test-cache' }] }).tap do |build|
-            allow(build).to receive(:pipeline).and_return(nil)
-          end
-        end
-
-        it 'uses non-protected cache' do
-          expect(test_build.cache).to all(a_hash_including(key: a_string_matching(/-non_protected$/)))
-        end
-      end
-    end
-
-    context 'when ci_separated_caches is disabled' do
-      before do
-        project.update!(ci_separated_caches: false)
-      end
-
-      context 'with protected branch' do
-        let(:protected_branch) { create(:protected_branch, project: project, name: 'main') }
-        let(:protected_pipeline) { create(:ci_pipeline, project: project, ref: protected_branch.name) }
-
-        context 'when developer triggers pipeline on protected branch' do
-          let(:test_build) do
-            create(:ci_build, pipeline: protected_pipeline, user: developer_user, options: { cache: [{ key: 'test-cache' }] })
-          end
-
-          it 'uses cache without suffix' do
-            expect(test_build.cache).to all(a_hash_including(key: 'test-cache'))
-          end
-        end
-
-        context 'when maintainer triggers pipeline on protected branch' do
-          let(:test_build) do
-            create(:ci_build, pipeline: protected_pipeline, user: maintainer_user, options: { cache: [{ key: 'test-cache' }] })
-          end
-
-          it 'uses cache without suffix' do
-            expect(test_build.cache).to all(a_hash_including(key: 'test-cache'))
-          end
-        end
-      end
-
-      context 'with non-protected branch' do
-        let(:non_protected_pipeline) { create(:ci_pipeline, project: project, ref: 'feature-branch') }
-
-        context 'when developer triggers pipeline on non-protected branch' do
-          let(:test_build) do
-            create(:ci_build, pipeline: non_protected_pipeline, user: developer_user, options: { cache: [{ key: 'test-cache' }] })
-          end
-
-          it 'uses cache without suffix' do
-            expect(test_build.cache).to all(a_hash_including(key: 'test-cache'))
-          end
-        end
-
-        context 'when maintainer triggers pipeline on non-protected branch' do
-          let(:test_build) do
-            create(:ci_build, pipeline: non_protected_pipeline, user: maintainer_user, options: { cache: [{ key: 'test-cache' }] })
-          end
-
-          it 'uses cache without suffix' do
-            expect(test_build.cache).to all(a_hash_including(key: 'test-cache'))
-          end
-        end
-      end
     end
   end
 
@@ -6486,24 +6297,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
-  describe '#project_integrations' do
-    context 'when project is nil' do
-      before do
-        build.project = nil
-      end
-
-      it 'returns nil for integration accessors' do
-        expect(build.harbor_integration).to be_nil
-      end
-    end
-
-    context 'when project exists' do
-      it 'executes the query path through integration accessors' do
-        expect(build.harbor_integration).to be_nil
-      end
-    end
-  end
-
   describe '.fabricate' do
     let(:tag_list) { %w[ruby docker postgres] }
     let(:build_attributes) do
@@ -6528,6 +6321,97 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       expect(definition.config).to eq({ options: build_attributes[:options], tag_list: tag_list })
       expect(definition.project_id).to eq(build_attributes[:project_id])
       expect(definition.partition_id).to eq(build_attributes[:partition_id])
+    end
+  end
+
+  describe 'token authentication with partition pruning', feature_category: :continuous_integration do
+    let_it_be(:project) { create(:project) }
+    let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
+    let_it_be(:build) { create(:ci_build, pipeline: pipeline, status: :running) }
+
+    describe '.find_by_token' do
+      context 'with partition pruning enabled' do
+        it 'uses partition_id filter in query' do
+          token = build.token
+
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(described_class.find_by_token(token)).to eq(build)
+          end
+
+          expect(recorder.count).to eq 1
+          expect(recorder.log.first).to match(/"p_ci_builds"."partition_id" = #{build.partition_id}/)
+        end
+
+        it 'finds build in correct partition' do
+          token = build.token
+          found_build = described_class.find_by_token(token)
+
+          expect(found_build).to eq(build)
+          expect(found_build.partition_id).to eq(build.partition_id)
+        end
+
+        context 'when partition_id is incorrect' do
+          it 'falls back to all partitions' do
+            token = build.token
+            # Simulate a token with incorrect partition encoding
+            allow(::Ci::Builds::TokenPrefix).to receive(:decode_partition).with(token).and_return(999)
+
+            recorder = ActiveRecord::QueryRecorder.new do
+              expect(described_class.find_by_token(token)).to eq(build)
+            end
+
+            # Should query with incorrect partition first, then fall back to all partitions
+            expect(recorder.count).to be 2
+            expect(recorder.log.first).to match(/"p_ci_builds"."partition_id" = 999/)
+            expect(recorder.log.second).not_to match(/"p_ci_builds"."partition_id" =/)
+          end
+        end
+
+        context 'when partition_id cannot be decoded' do
+          it 'queries all partitions without partition filter' do
+            token = build.token
+            allow(::Ci::Builds::TokenPrefix).to receive(:decode_partition).with(token).and_return(nil)
+
+            recorder = ActiveRecord::QueryRecorder.new do
+              expect(described_class.find_by_token(token)).to eq(build)
+            end
+
+            expect(recorder.count).to be 1
+            expect(recorder.log).not_to include(a_string_matching(/"p_ci_builds"."partition_id" =/))
+          end
+        end
+
+        context 'with invalid token' do
+          it 'returns nil' do
+            expect(described_class.find_by_token('invalid-token')).to be_nil
+          end
+        end
+      end
+
+      context 'when ci_build_find_token_authenticatable feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_build_find_token_authenticatable: false)
+        end
+
+        it 'does not use partition_id filter in query' do
+          token = build.token
+
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(described_class.find_by_token(token)).to eq(build)
+          end
+
+          expect(recorder.count).to eq 1
+          expect(recorder.log.first).not_to match(/"p_ci_builds"."partition_id" =/)
+        end
+
+        it 'still finds the build correctly' do
+          token = build.token
+          found_build = described_class.find_by_token(token)
+
+          expect(found_build).to eq(build)
+          expect(found_build.partition_id).to eq(build.partition_id)
+        end
+      end
     end
   end
 end

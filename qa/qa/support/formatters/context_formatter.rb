@@ -38,8 +38,7 @@ module QA
         def set_skip_metadata(example)
           return if Runtime::Scenario.attributes[:test_metadata_only]
           return skip_only(example.metadata) if example.metadata.key?(:only)
-
-          skip_except(example.metadata) if example.metadata.key?(:except)
+          return skip_except(example.metadata) if example.metadata.key?(:except)
         end
 
         # Skip based on 'only' condition

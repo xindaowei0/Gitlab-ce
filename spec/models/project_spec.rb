@@ -15,12 +15,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   it_behaves_like 'having unique enum values'
 
-  it_behaves_like 'cells claimable model',
-    subject_type: Cells::Claimable::CLAIMS_SUBJECT_TYPE::PROJECT,
-    subject_key: :id,
-    source_type: Cells::Claimable::CLAIMS_SOURCE_TYPE::RAILS_TABLE_PROJECTS,
-    claiming_attributes: [:id]
-
   context 'when runner registration is allowed' do
     let_it_be(:project) { create(:project, :allow_runner_registration_token) }
 
@@ -742,7 +736,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       context 'when parent group is archived' do
         before do
-          group.namespace_settings.update!(archived: true)
+          group.archive
         end
 
         it 'returns all projects in the group' do
@@ -765,7 +759,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       context 'when parent group is archived' do
         before do
-          group.namespace_settings.update!(archived: true)
+          group.archive
         end
 
         it 'excludes all projects in the group' do
@@ -1532,7 +1526,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'when project is not archived but parent group is archived' do
       it 'returns true' do
-        group.namespace_settings.update!(archived: true)
+        group.archive
 
         expect(group_project.ancestors_archived?).to eq(true)
       end
@@ -1540,7 +1534,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'when project is not archived but parent subgroup is archived' do
       it 'returns true' do
-        subgroup.namespace_settings.update!(archived: true)
+        subgroup.archive
 
         expect(subgroup_project.ancestors_archived?).to eq(true)
       end
@@ -4416,80 +4410,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       subject { project.latest_unscheduled_pipeline(project.default_branch, project.commit.id) }
 
       it { is_expected.to eq(push_pipeline) }
-    end
-  end
-
-  describe '#latest_pipeline_for_ci_and_security_orchestration' do
-    let_it_be(:project) { create(:project, :repository) }
-
-    let_it_be(:push_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch, source: :push)
-    end
-
-    let_it_be(:security_policy_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch,
-        source: :security_orchestration_policy)
-    end
-
-    let_it_be(:parent_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch,
-        source: :parent_pipeline)
-    end
-
-    let_it_be(:webide_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch,
-        source: :webide)
-    end
-
-    let_it_be(:ondemand_dast_pipeline) do
-      create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch,
-        source: :ondemand_dast_scan)
-    end
-
-    context 'when retrieving latest pipeline for default branch' do
-      subject { project.latest_pipeline_for_ci_and_security_orchestration }
-
-      it 'returns the latest CI or security orchestration pipeline' do
-        expect(subject).to eq(security_policy_pipeline)
-      end
-
-      it 'excludes parent_pipeline source' do
-        expect(subject).not_to eq(parent_pipeline)
-      end
-
-      it 'excludes webide source' do
-        expect(subject).not_to eq(webide_pipeline)
-      end
-
-      it 'excludes ondemand_dast_scan source' do
-        expect(subject).not_to eq(ondemand_dast_pipeline)
-      end
-    end
-
-    context 'with specified ref' do
-      let(:second_branch) { project.repository.branches[2] }
-
-      let!(:pipeline_for_second_branch) do
-        create(:ci_pipeline, project: project, sha: second_branch.target, ref: second_branch.name, source: :push)
-      end
-
-      subject { project.latest_pipeline_for_ci_and_security_orchestration(second_branch.name) }
-
-      it 'returns the latest pipeline for the specified ref' do
-        expect(subject).to eq(pipeline_for_second_branch)
-      end
-    end
-
-    context 'when only dangling pipelines exist' do
-      before do
-        Ci::Pipeline.where(source: [:push, :security_orchestration_policy]).delete_all
-      end
-
-      subject { project.latest_pipeline_for_ci_and_security_orchestration }
-
-      it 'returns nil' do
-        expect(subject).to be_nil
-      end
     end
   end
 

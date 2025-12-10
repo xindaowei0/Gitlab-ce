@@ -310,7 +310,7 @@ Settings from `DAST_LOG_FILE_CONFIG`, `DAST_LOG_DEVTOOLS_CONFIG`, `DAST_AUTH_REP
 
 ### Example - log crawled paths
 
-Set the log file module `CRAWL` to `DEBUG` to log navigation paths found during the crawl phase of the scan to the log file. This is useful for understanding
+Set the log module `CRAWL` to `DEBUG` to log navigation paths found during the crawl phase of the scan. This is useful for understanding
 if DAST is crawling your target application correctly.
 
 ```yaml
@@ -319,7 +319,7 @@ include:
 
 dast:
   variables:
-    DAST_LOG_FILE_CONFIG: "crawl:debug"
+    DAST_LOG_CONFIG: "crawl:debug"
 ```
 
 For example, the following output shows that four anchor links discovered during the crawl of the page at `https://example.com`.
@@ -473,7 +473,7 @@ The crawler typically begins at the defined target URL and attempts to find furt
 
 #### Make sure requests are not getting blocked
 
-By default DAST only allows requests to the target URL domain. If your website makes requests to domains other than the target's, use `DAST_SCOPE_ALLOW_HOSTS` to specify such hosts. Example: "example.com" makes an authentication request to "auth.example.com" to renew the authentication token. Because the domain is not allowed, the request gets blocked and the crawler fails to find new pages.
+By default DAST only allows requests to the target URL's domain. If your website makes requests to domains other than the target's, use `DAST_SCOPE_ALLOW_HOSTS` to specify such hosts. Example: "example.com" makes an authentication request to "auth.example.com" to renew the authentication token. Because the domain is not allowed, the request gets blocked and the crawler fails to find new pages.
 
 #### Maximum actions and crawler timeout
 

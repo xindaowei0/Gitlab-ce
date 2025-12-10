@@ -109,9 +109,9 @@ Capitalize these words when you refer to the UI. Otherwise use lowercase.
 
 When a specific access level is required, use one of these patterns:
 
-- You must have **at least** the administrator access level.
-- You must have the administrator access level **or higher**.
-- You must be an administrator.
+- You must have **at least** the Administrator access level.
+- You must have the Administrator access level **or higher**.
+- You must be an Administrator.
 
 When there is no specific access level, use **minimum** access level as a noun phrase. For example:
 
@@ -120,8 +120,8 @@ When there is no specific access level, use **minimum** access level as a noun p
 Use **higher** and **lower** to describe the hierarchy:
 
 - **Higher** access levels have more permissions.
-- Administrator is a **higher** access level than regular.
-- Regular is a **lower** access level than administrator.
+- Administrator is a **higher** access level than Regular.
+- Regular is a **lower** access level than Administrator.
 
 ## add
 
@@ -938,20 +938,6 @@ For example:
 
 For API documentation and programmatic changes, use **[update](#update)**.
 
-## editor extensions
-
-Use lowercase **editor extensions** when referring to the broader category of extensions offered by
-GitLab. However, if the UI has different capitalization, make the documentation match the UI.
-
-Individual extensions have their own names. For example, GitLab for VS Code and
-[GitLab Duo Plugin for JetBrains IDEs](#gitlab-duo-plugin-for-jetbrains-ides).
-
-Use:
-
-- Configure GitLab editor extensions in your IDE.
-- Code Suggestions is available in the following editor extensions.
-- On the left sidebar, select **Settings** > **General**, and then expand **Editor Extensions**.
-
 ## e.g.
 
 Do not use Latin abbreviations. Use **for example**, **such as**, **for instance**, or **like** instead. ([Vale](../testing/vale.md) rule: [`LatinTerms.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/LatinTerms.yml))
@@ -1104,7 +1090,7 @@ Instead of:
 However, you can make an exception when you are writing a task and you want to refer to all
 of the fields at once. For example:
 
-1. On the top bar, select **Search or go to**.
+1. In the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 1. Complete the fields.
@@ -1128,7 +1114,7 @@ Filtering is different from [searching](#search).
 
 GitLab provides multiple **flows** that are run by [agents](#ai-agent).
 
-Use lowercase for **flow** on its own. Use title case for the flow name, for example, **Convert to CI/CD Pipeline Flow**.
+Use lowercase for **flow** on its own. Use title case for the flow name, for example, **Issue to Merge Request Flow**.
 
 Do not use **agent flow**.
 
@@ -1494,7 +1480,7 @@ Use **in** as a preposition when describing UI element locations. For example:
 
 - In the left sidebar, select **Settings** > **CI/CD**.
 - In the **Grant permission** dialog, select **Group**.
-- In the upper-right corner, select your avatar.
+- In the upper-right corner, select your avatar. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 
 Use **on** only for:
 
@@ -2476,7 +2462,9 @@ to the GitLab [reference architectures](../../../administration/reference_archit
 
 ## search
 
-When you search, you type a string in the search box on the top bar.
+When you search, you type a string in the search box in the left sidebar.
+If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off),
+this field is on the top bar.
 The search results are displayed on a search page.
 
 Searching is different from [filtering](#filter).

@@ -99,9 +99,22 @@ module Authn
       end
 
       def find_by_encrypted_token(token, unscoped)
-        encrypted_value = encode(token)
-        token_encrypted_with_static_iv = Gitlab::CryptoHelper.aes256_gcm_encrypt(token)
-        relation(unscoped).find_by(encrypted_field => [encrypted_value, token_encrypted_with_static_iv]) # rubocop:disable CodeReuse/ActiveRecord: -- This is meant to be used in AR models.
+        tokens = [
+          encode(token), # encrypted_value
+          Gitlab::CryptoHelper.aes256_gcm_encrypt(token) # token_encrypted_with_static_iv
+        ]
+
+        if use_partition_pruning?
+          partition_key = klass.instance_exec(token, &options[:partition_key])
+          if partition_key.present?
+            partition_scope = relation(unscoped).instance_exec(partition_key, &options[:partition_scope])
+            record = find_by_encrypted_token_pair(partition_scope, tokens)
+
+            return record if record.present?
+          end
+        end
+
+        find_by_encrypted_token_pair(relation(unscoped), tokens)
       end
 
       def insecure_strategy
@@ -122,6 +135,18 @@ module Authn
 
       def encrypted_field
         @encrypted_field ||= "#{@token_field}_encrypted"
+      end
+
+      def use_partition_pruning?
+        return false if Feature.disabled?(:ci_build_find_token_authenticatable, :instance)
+
+        [options[:partition_key], options[:partition_scope]].all? do |option|
+          option.is_a?(Proc) && option.arity == 1
+        end
+      end
+
+      def find_by_encrypted_token_pair(base_scope, tokens)
+        base_scope.find_by(encrypted_field => tokens) # rubocop:disable CodeReuse/ActiveRecord -- dynamic column
       end
     end
   end

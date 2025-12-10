@@ -2,6 +2,7 @@
 
 # requires the following let variables
 # 1. definition_name - name value from an existing YAML definition file (e.g. :create_issue)
+# 2. definition - hash representing the definition loaded from YAML file
 RSpec.shared_examples 'loadable yaml permission or permission group' do
   describe '.all' do
     it 'loads all definitions' do
@@ -60,21 +61,10 @@ RSpec.shared_examples 'loadable yaml permission or permission group' do
   end
 
   describe 'instance methods' do
-    let(:file_path) { 'a_resource/do_action.yml' }
-    let(:source_file) { Rails.root.join(described_class::BASE_PATH, file_path).to_s }
-    let(:name) { 'do_action_a_resource' }
-    let(:boundaries) { %w[project] }
-    let(:definition) do
-      {
-        name: name,
-        description: 'Test permission description',
-        feature_category: 'feature_category',
-        boundaries: boundaries
-      }
-    end
+    let(:available_for_tokens) { true }
 
     subject(:instance) do
-      described_class.new(definition, source_file)
+      described_class.new(definition.merge({ available_for_tokens: available_for_tokens }), 'definition.yml')
     end
 
     describe '#name' do
@@ -89,51 +79,15 @@ RSpec.shared_examples 'loadable yaml permission or permission group' do
       end
     end
 
-    describe '#resource' do
-      subject(:resource) { instance.resource }
+    describe '#available_for_tokens?' do
+      subject { instance.available_for_tokens? }
 
-      context 'when the file is under a resource dir' do
-        it 'returns the resource dir name' do
-          expect(resource).to eq('a_resource')
-        end
+      it { is_expected.to be(true) }
 
-        context 'when the resource dir is under another dir' do
-          let(:file_path) { 'extra_dir/a_resource/do_action.yml' }
+      context 'when available_for_tokens is not defined' do
+        let(:available_for_tokens) { nil }
 
-          it 'returns the resource dir name' do
-            expect(resource).to eq('a_resource')
-          end
-        end
-      end
-
-      context 'when file is not under a resource dir' do
-        let(:file_path) { 'do_action.yml' }
-
-        it { is_expected.to be_nil }
-      end
-    end
-
-    describe '#feature_category' do
-      specify do
-        expect(instance.feature_category).to eq(definition[:feature_category])
-      end
-    end
-
-    describe '#boundaries' do
-      subject { instance.boundaries }
-
-      it { is_expected.to eq(boundaries) }
-
-      context 'when boundaries are not defined' do
-        let(:boundaries) { nil }
-
-        it { is_expected.to eq([]) }
-      end
-    end
-
-    describe '#source_file' do
-      specify do
-        expect(instance.source_file).to eq(source_file)
+        it { is_expected.to be(false) }
       end
     end
   end

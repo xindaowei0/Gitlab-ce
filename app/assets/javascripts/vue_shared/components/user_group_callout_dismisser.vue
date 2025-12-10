@@ -5,7 +5,6 @@ import { getIdFromGraphQLId, isGid, convertToGraphQLId } from '~/graphql_shared/
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { logError } from '~/lib/logger';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 
 /**
  * A renderless component for querying/dismissing Users::GroupCallouts via GraphQL.
@@ -54,7 +53,7 @@ import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
  *    - `true` if the query has loaded without error, and the user is logged in, and
  *      the callout has not been dismissed yet; `false` otherwise
  */
-export default normalizeRender({
+export default {
   name: 'UserGroupCalloutDismisser',
   props: {
     groupId: {
@@ -74,8 +73,6 @@ export default normalizeRender({
   data() {
     return {
       currentUser: null,
-      // initialized with true so that apollo does not pre-emptively run the query
-      // until after the created hook checks and sets isDismissedLocal
       isDismissedLocal: true,
       isLoadingMutation: false,
       mutationError: null,
@@ -190,5 +187,5 @@ export default normalizeRender({
   render() {
     return this.$scopedSlots.default(this.slotProps);
   },
-});
+};
 </script>

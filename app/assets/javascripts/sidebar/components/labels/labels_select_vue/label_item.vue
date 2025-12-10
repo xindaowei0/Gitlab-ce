@@ -1,12 +1,11 @@
 <script>
 import { GlLink, GlIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 
 // @deprecated This component should only be used when there is no GraphQL API.
 // In most cases you should use
 // `app/assets/javascripts/sidebar/components/labels/labels_select_widget/label_item.vue` instead.
-export default normalizeRender({
+export default {
   functional: true,
   props: {
     label: {
@@ -106,5 +105,5 @@ export default normalizeRender({
       [labelLink],
     );
   },
-});
+};
 </script>
