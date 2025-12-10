@@ -222,6 +222,8 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   end
 
   def get_passkeys
+    return [] unless Feature.enabled?(:passkeys, current_user) && password_authentication_enabled_for_web?
+
     current_user.passkeys.map do |passkey|
       {
         name: passkey.name,

@@ -36,14 +36,14 @@ export default {
       required: false,
       default: null,
     },
-    message: {
-      type: String,
-      required: true,
-    },
     method: {
       type: String,
       required: false,
       default: 'delete',
+    },
+    paragraphs: {
+      type: Array,
+      required: true,
     },
     passwordRequired: {
       type: Boolean,
@@ -112,7 +112,7 @@ export default {
       :action-cancel="$options.actions.cancel"
       @primary.prevent="submitForm"
     >
-      <p>{{ message }}</p>
+      <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
       <form ref="form" :action="path" method="post">
         <gl-form-group
           v-if="passwordRequired"

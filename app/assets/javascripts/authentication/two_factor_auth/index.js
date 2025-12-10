@@ -50,8 +50,17 @@ export const initClose2faSuccessMessage = () => {
 
 export const initTwoFactorConfirm = () => {
   document.querySelectorAll('.js-two-factor-action-confirm').forEach((el) => {
-    const { modalTitle, buttonText, icon, message, method, passwordRequired, path, size, variant } =
-      el.dataset;
+    const {
+      modalTitle,
+      buttonText,
+      icon,
+      method,
+      paragraphs,
+      passwordRequired,
+      path,
+      size,
+      variant,
+    } = el.dataset;
 
     // eslint-disable-next-line no-new
     new Vue({
@@ -62,8 +71,8 @@ export const initTwoFactorConfirm = () => {
             modalTitle,
             buttonText,
             icon,
-            message,
             method,
+            paragraphs: JSON.parse(paragraphs),
             passwordRequired: parseBoolean(passwordRequired),
             path,
             size,
