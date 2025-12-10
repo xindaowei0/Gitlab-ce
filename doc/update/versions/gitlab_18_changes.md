@@ -65,6 +65,13 @@ required upgrade stops occur at versions:
   Rails.cache.delete_matched("pipeline:*:create_persistent_ref_service")
   ```
 
+## 18.7.0
+
+### Duo Agent Platform
+
+- Some [runner restrictions](../../user/duo_agent_platform/flows/execution.md#configure-runners)
+  have been introduced relating to which runners can be used with Duo Agent Platform.
+
 ## Geo installations 18.5.2
 
 - The missing Geo [migration](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210512) that prevents Geo log cursor on the secondary site to start is fixed.
