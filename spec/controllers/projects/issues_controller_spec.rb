@@ -16,6 +16,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
   before do
     # We need the spam_params object to be present in the request context
     Gitlab::RequestContext.start_request_context(request: request)
+    stub_feature_flags(work_item_planning_view: false)
   end
 
   describe "GET #index" do

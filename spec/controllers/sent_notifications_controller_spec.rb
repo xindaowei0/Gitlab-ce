@@ -38,6 +38,10 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
   let(:id) { sent_notification.partitioned_reply_key }
   let(:perform_request) { unsubscribe }
 
+  before do
+    stub_feature_flags(work_item_planning_view: false)
+  end
+
   def force_unsubscribe
     get(:unsubscribe, params: { id: id, force: true })
   end

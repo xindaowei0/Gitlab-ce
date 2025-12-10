@@ -97,11 +97,12 @@ module Routing
     def use_work_items_path?(issue)
       return true if issue.project.blank? && issue.namespace.present?
 
-      issue.issue_type == 'task'
+      issue.issue_type == 'task' || issue.project&.work_items_consolidated_list_enabled?
     end
 
     def use_issue_path?(work_item)
-      work_item.work_item_type.issue? || work_item.work_item_type.incident? || work_item.from_service_desk?
+      (!work_item.project&.work_items_consolidated_list_enabled? && work_item.work_item_type.issue?) ||
+        work_item.work_item_type.incident? || work_item.from_service_desk?
     end
   end
 end

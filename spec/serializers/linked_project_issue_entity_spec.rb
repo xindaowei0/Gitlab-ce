@@ -17,6 +17,7 @@ RSpec.describe LinkedProjectIssueEntity do
     allow(request).to receive(:current_user).and_return(user)
     allow(request).to receive(:issuable).and_return(issue_link.source)
     issue_link.target.project.add_developer(user)
+    stub_feature_flags(work_item_planning_view: false)
   end
 
   subject(:serialized_entity) { entity.as_json }

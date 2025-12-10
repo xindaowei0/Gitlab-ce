@@ -5,6 +5,10 @@ require 'spec_helper'
 RSpec.describe Gitlab::UrlBuilder do
   subject { described_class }
 
+  before do
+    stub_feature_flags(work_item_planning_view: false)
+  end
+
   describe '#build' do
     it 'delegates to the class method' do
       expect(subject).to receive(:build).with(:foo, bar: :baz)
@@ -78,6 +82,30 @@ RSpec.describe Gitlab::UrlBuilder do
 
       it 'returns only the path if only_path is given' do
         expect(subject.build(object, only_path: true)).to eq(path)
+      end
+    end
+
+    context 'when work_items_consolidated_list is enabled' do
+      let_it_be(:project) { create(:project) }
+      let_it_be(:issue) { create(:issue, project: project) }
+
+      before do
+        stub_feature_flags(work_item_planning_view: true)
+        allow(project).to receive(:work_items_consolidated_list_enabled?).and_return(true)
+      end
+
+      it 'returns work_items URL for issues' do
+        path = "/#{project.full_path}/-/work_items/#{issue.iid}"
+        expect(subject.build(issue, only_path: true)).to eq(path)
+      end
+
+      context 'for issue notes' do
+        let_it_be(:note) { create(:note, noteable: issue, project: project) }
+
+        it 'returns work_items URL with anchor' do
+          path = "/#{project.full_path}/-/work_items/#{issue.iid}#note_#{note.id}"
+          expect(subject.build(note, only_path: true)).to eq(path)
+        end
       end
     end
 

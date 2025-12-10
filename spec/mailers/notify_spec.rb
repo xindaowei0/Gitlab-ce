@@ -45,6 +45,10 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
     )
   end
 
+  before do
+    stub_feature_flags(work_item_planning_view: false)
+  end
+
   shared_examples 'an assignee email' do
     let(:recipient) { assignee }
 
