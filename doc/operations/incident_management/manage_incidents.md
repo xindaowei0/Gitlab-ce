@@ -42,7 +42,7 @@ To add an incident to an [iteration](../../user/group/iterations/_index.md):
 1. From the dropdown list, select the iteration to add this incident to.
 1. Select any area outside the dropdown list.
 
-Alternatively, you can use the [`/iteration` quick action](../../user/project/quick_actions.md#iteration).
+Alternatively, you can use the `/iteration` [quick action](../../user/project/quick_actions.md#issues-merge-requests-and-epics).
 
 ### From the Incidents page
 
@@ -185,7 +185,7 @@ To change an incident's severity:
 1. In an incident, on the right sidebar, next to **Severity**, select **Edit**.
 1. From the dropdown list, select the new severity.
 
-You can also change the severity using the [`/severity` quick action](../../user/project/quick_actions.md#severity).
+You can also change the severity using the `/severity` [quick action](../../user/project/quick_actions.md).
 
 ## Change status
 

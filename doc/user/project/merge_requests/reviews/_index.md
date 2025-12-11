@@ -82,8 +82,8 @@ To do this:
 {{< /history >}}
 
 When you've finished preparing your changes, it's time to request a review. To assign a reviewer to
-your merge request, either use the
-[`/assign_reviewer` quick action](../../quick_actions.md#assign_reviewer) in any text field, or:
+your merge request, either use the `/assign_reviewer @user`
+[quick action](../../quick_actions.md#issues-merge-requests-and-epics) in any text field, or:
 
 1. On the top bar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests** and find your merge request.
@@ -214,7 +214,7 @@ When you submit a review, GitLab:
 To submit your review of a merge request quickly:
 
 - Go to the merge request widget and select **Approve**. The merge request is also approved by you.
-- Use the [`/submit_review` quick action](../../quick_actions.md#submit_review) in the text of a non-review comment.
+- Use the `/submit_review` [quick action](../../quick_actions.md) in the text of a non-review comment.
 
 To read through and edit your review comments when you submit your review:
 
