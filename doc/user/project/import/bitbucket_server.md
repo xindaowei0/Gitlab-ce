@@ -42,8 +42,6 @@ However, to help estimate the duration of your import, a project comprised of th
 
 {{< /history >}}
 
-- Bitbucket Server must be accessible from the GitLab instance. The Bitbucket Server URL must be
-  publicly resolvable or accessible on the network where GitLab is running.
 - [Bitbucket Server import source](../../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources)
   must be enabled. If not enabled, ask your GitLab administrator to enable it. The Bitbucket Server import source is enabled
   by default on GitLab.com.
@@ -56,7 +54,7 @@ However, to help estimate the duration of your import, a project comprised of th
 To import your Bitbucket repositories:
 
 1. Sign in to GitLab.
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Import project**.
 1. Select **Bitbucket Server**.
 1. Sign in to Bitbucket and grant GitLab access to your Bitbucket account.
@@ -157,7 +155,7 @@ If the GUI-based import tool does not work, you can try to:
 - Set up [repository mirroring](../repository/mirror/_index.md).
   It provides verbose error output.
 
-See the [troubleshooting section](../../import/bitbucket_cloud.md#troubleshooting)
+See the [troubleshooting section](bitbucket.md#troubleshooting)
 for Bitbucket Cloud.
 
 ### LFS objects not imported

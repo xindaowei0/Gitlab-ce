@@ -71,9 +71,6 @@ class ApplicationSetting < ApplicationRecord
       },
       excalidraw: {
         label: 'Excalidraw'
-      },
-      mermaid: {
-        label: 'Mermaid'
       }
     }
   end
@@ -525,17 +522,12 @@ class ApplicationSetting < ApplicationRecord
     pass: :external_auth_client_key_pass,
     if: ->(setting) { setting.external_auth_client_cert.present? }
 
-  def self.ci_cd_settings_definition
-    {
-      pipeline_variables_default_allowed: [:boolean, { default: true }],
-      ci_job_live_trace_enabled: [:boolean, { default: false }],
-      ci_partitions_size_limit: [::Gitlab::Database::Type::JsonbInteger.new, { default: 100.gigabytes }],
-      ci_delete_pipelines_in_seconds_limit: [:integer, { default: ChronicDuration.parse('1 year') }],
-      git_push_pipeline_limit: [:integer, { default: 4 }]
-    }
-  end
-
-  jsonb_accessor :ci_cd_settings, ci_cd_settings_definition
+  jsonb_accessor :ci_cd_settings,
+    pipeline_variables_default_allowed: [:boolean, { default: true }],
+    ci_job_live_trace_enabled: [:boolean, { default: false }],
+    ci_partitions_size_limit: [::Gitlab::Database::Type::JsonbInteger.new, { default: 100.gigabytes }],
+    ci_delete_pipelines_in_seconds_limit: [:integer, { default: ChronicDuration.parse('1 year') }],
+    git_push_pipeline_limit: [:integer, { default: 4 }]
 
   chronic_duration_attr :ci_delete_pipelines_in_seconds_limit_human_readable, :ci_delete_pipelines_in_seconds_limit
 
@@ -714,8 +706,7 @@ class ApplicationSetting < ApplicationRecord
   validates :resource_usage_limits, json_schema: { filename: 'resource_usage_limits' }
 
   jsonb_accessor :resource_access_tokens_settings,
-    inactive_resource_access_tokens_delete_after_days: [:integer, { default: 30 }],
-    authn_data_retention_cleanup_enabled: [:boolean, { default: false }]
+    inactive_resource_access_tokens_delete_after_days: [:integer, { default: 30 }]
 
   validates :resource_access_tokens_settings, json_schema: { filename: 'resource_access_tokens_settings' }
 
@@ -1273,8 +1264,6 @@ class ApplicationSetting < ApplicationRecord
       return kroki_formats_excalidraw
     when 'bpmn'
       return kroki_formats_bpmn
-    when 'mermaid'
-      return kroki_formats_mermaid
     end
 
     return kroki_formats_blockdiag if ::Gitlab::Kroki::BLOCKDIAG_FORMATS.include?(diagram_type)

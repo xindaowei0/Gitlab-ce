@@ -80,8 +80,7 @@ RSpec.describe Gitlab::BackgroundMigration::DeleteOrphanedRelationExportUploads,
       uploader: 'ImportExportUploader',
       path: 'orphaned/path/file1.tar.gz',
       size: 2048,
-      store: 1,
-      project_id: project.id
+      store: 1
     )
   end
 
@@ -92,8 +91,7 @@ RSpec.describe Gitlab::BackgroundMigration::DeleteOrphanedRelationExportUploads,
       uploader: 'ImportExportUploader',
       path: 'orphaned/path/file2.tar.gz',
       size: 3072,
-      store: 2,
-      project_id: project.id
+      store: 2
     )
   end
 

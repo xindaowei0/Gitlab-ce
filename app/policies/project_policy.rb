@@ -405,7 +405,6 @@ class ProjectPolicy < BasePolicy
     enable :read_analytics
     enable :read_insights
     enable :read_upload
-    enable :export_work_items
   end
 
   rule { internal_pages & ~anonymous & ~external_user }.policy do
@@ -437,6 +436,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_wiki
     enable :read_internal_note
     enable :read_merge_request
+    enable :export_work_items
     enable :read_code
     enable :download_code
   end
@@ -501,6 +501,7 @@ class ProjectPolicy < BasePolicy
     enable :read_external_emails
     enable :read_internal_note
     enable :read_grafana
+    enable :export_work_items
     enable :create_design
     enable :update_design
     enable :move_design
@@ -1241,10 +1242,6 @@ class ProjectPolicy < BasePolicy
   rule { can?(:read_project) }.policy do
     enable :read_incident_management_timeline_event_tag
     enable :read_project_metadata
-  end
-
-  rule { can?(:read_project) & ~anonymous }.policy do
-    enable :create_saved_view
   end
 
   rule { public_project & model_registry_enabled }.policy do

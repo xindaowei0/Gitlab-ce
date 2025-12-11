@@ -49,7 +49,7 @@ Prerequisites:
 
 To enable validity checks for a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. Under **Pipeline Secret Detection**, turn on the **Validity checks** toggle.
 
@@ -61,7 +61,7 @@ for example after revoking it, re-run the `secret_detection` CI/CD job.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16890) support for external service tokens in GitLab 18.7 [with a flag](../../../api/feature_flags.md) named `secret_detection_partner_token_verification`. Enabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16890) support for external service tokens in GitLab 18.7 [with a flag](../../../api/feature_flags.md) named `secret_detection_partner_token_verification`. Disabled by default.
 
 {{< /history >}}
 
@@ -93,6 +93,7 @@ Validity checks support the following secret types:
 - AWS IAM secret access keys
 - GCP API keys
 - GCP OAuth client secrets
+- Google (GCP) service account keys
 - Postman API tokens
 
 ## Validity check workflow

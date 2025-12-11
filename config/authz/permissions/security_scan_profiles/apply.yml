@@ -1,0 +1,4 @@
+---
+name: apply_security_scan_profiles
+description: Apply security scan profiles.
+feature_category: security_asset_inventories

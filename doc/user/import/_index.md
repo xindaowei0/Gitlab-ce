@@ -31,7 +31,7 @@ A migration tool is available for some third-party platforms. Some support
 | [Bitbucket Server](../project/import/bitbucket_server.md)                   | {{< no >}}              | {{< yes >}} | {{< yes >}}    | {{< yes >}}       |
 | [GitHub](../project/import/github.md)                                       | {{< no >}}              | {{< yes >}} | {{< yes >}}    | {{< yes >}}       |
 | [Gitea](../project/import/gitea.md)                                         | {{< no >}}              | {{< yes >}} | {{< yes >}}    | {{< yes >}}       |
-| [Bitbucket Cloud](bitbucket_cloud.md)                                       | {{< no >}}              | {{< yes >}} | {{< yes >}}    | {{< no >}}        |
+| [Bitbucket Cloud](../project/import/bitbucket.md)                           | {{< no >}}              | {{< yes >}} | {{< yes >}}    | {{< no >}}        |
 | [FogBugz](../project/import/fogbugz.md)                                     | {{< no >}}              | {{< yes >}} | {{< yes >}}    | {{< no >}}        |
 | Git repository through a [manifest file](../project/import/manifest.md)     | {{< no >}}              | {{< yes >}} | {{< yes >}}    | {{< no >}}        |
 | Git repository through a [repository URL](../project/import/repo_by_url.md) | {{< no >}}              | {{< yes >}} | {{< yes >}}    | {{< no >}}        |
@@ -79,7 +79,9 @@ GitLab uses [import repository by URL](../project/import/repo_by_url.md) to crea
 
 To view project import history:
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+   If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is
+   in the upper-right corner.
 1. Select **Import project**.
 1. In the upper-right corner, select the **History** link.
 1. If there are any errors for a particular import, select **Details** to see them.

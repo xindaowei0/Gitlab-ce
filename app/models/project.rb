@@ -677,6 +677,9 @@ class Project < ApplicationRecord
   scope :not_in_groups, ->(groups) { where.not(group: groups) }
   scope :by_not_in_root_id, ->(root_id) { joins(:project_namespace).where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
   scope :with_visibility_level_greater_than, ->(level) { where("visibility_level > ?", level) }
+  scope :root_namespace_ids, -> {
+    joins(:namespace).limit(MAX_PLUCK).distinct.pluck(Arel.sql('namespaces.traversal_ids[1]'))
+  }
 
   scope :aimed_for_deletion, -> { where.not(marked_for_deletion_at: nil).without_deleted }
   scope :self_or_ancestors_aimed_for_deletion, -> do
@@ -964,7 +967,7 @@ class Project < ApplicationRecord
   end
 
   scope :with_api_commit_entity_associations, -> {
-    preload(:project_feature, :route, namespace: [:route, :owner])
+    preload(:ci_pipelines, :project_feature, :route, namespace: [:route, :owner])
   }
 
   scope :with_group_child_entity_associations, -> {
@@ -1041,7 +1044,8 @@ class Project < ApplicationRecord
   mount_uploader :bfg_object_map, AttachmentUploader
 
   def self.with_api_entity_associations
-    preload(:project_feature, :route, :topics, :group, :timelogs, namespace: [:route, :owner])
+    with_fork_network_associations
+      .preload(:project_feature, :route, :topics, :group, :timelogs, namespace: [:route, :owner])
   end
 
   def self.with_web_entity_associations
@@ -1656,10 +1660,6 @@ class Project < ApplicationRecord
 
   def latest_pipeline(ref = default_branch, sha = nil, source = nil)
     latest_pipelines(ref: ref, sha: sha, source: source).take
-  end
-
-  def latest_pipeline_for_ci_and_security_orchestration(ref = default_branch)
-    all_pipelines.ci_and_security_orchestration_sources.newest_first(ref: ref).take
   end
 
   def merge_base_commit(first_commit_id, second_commit_id)

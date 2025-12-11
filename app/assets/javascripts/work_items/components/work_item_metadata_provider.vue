@@ -1,10 +1,9 @@
 <script>
 import { computed } from 'vue';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 import workItemMetadataQuery from 'ee_else_ce/work_items/graphql/work_item_metadata.query.graphql';
 
-export default normalizeRender({
+export default {
   name: 'WorkItemMetadataProvider',
   provide() {
     // We provide the metadata values as computed properties
@@ -49,16 +48,6 @@ export default normalizeRender({
       isGroup: computed(() => this.metadata.id?.includes(TYPENAME_GROUP) || false),
       calendarPath: computed(() => this.metadata.calendarPath),
       rssPath: computed(() => this.metadata.rssPath),
-      autocompleteAwardEmojisPath: computed(() => this.metadata.autocompleteAwardEmojisPath),
-      newTrialPath: computed(() => this.metadata.newTrialPath),
-      newIssuePath: computed(() => this.metadata.newIssuePath),
-      groupPath: computed(() => this.metadata.groupPath),
-      releasesPath: computed(() => this.metadata.releasesPath),
-      projectImportJiraPath: computed(() => this.metadata.projectImportJiraPath),
-      exportCsvPath: computed(() => this.metadata.exportCsvPath),
-      canBulkUpdate: computed(() => Boolean(this.metadata?.adminIssue)),
-      canEdit: computed(() => Boolean(this.metadata?.adminProject)),
-      canImportWorkItems: computed(() => Boolean(this.metadata?.importWorkItems)),
     };
   },
   props: {
@@ -94,5 +83,5 @@ export default normalizeRender({
   render() {
     return this.$scopedSlots.default?.();
   },
-});
+};
 </script>

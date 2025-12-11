@@ -29,7 +29,7 @@ RSpec.describe Ci::Observability::ExportService, feature_category: :observabilit
     end
 
     before do
-      allow(Observability::GroupO11ySetting).to receive(:observability_setting_for)
+      allow(Observability::GroupO11ySetting).to receive(:observability_settings_for)
         .with(project)
         .and_return(observability_settings)
     end
@@ -57,7 +57,7 @@ RSpec.describe Ci::Observability::ExportService, feature_category: :observabilit
     context 'when observability settings are not present' do
       before do
         allow(service).to receive(:should_export?).and_return(true)
-        allow(Observability::GroupO11ySetting).to receive(:observability_setting_for)
+        allow(Observability::GroupO11ySetting).to receive(:observability_settings_for)
           .with(project)
           .and_return(nil)
       end
@@ -182,11 +182,12 @@ RSpec.describe Ci::Observability::ExportService, feature_category: :observabilit
     end
 
     context 'when build is nil' do
+      let(:limited_relation) { instance_spy(ActiveRecord::Relation, first: nil) }
       let(:builds_relation) { instance_spy(ActiveRecord::Relation) }
 
       before do
         allow(pipeline).to receive(:builds).and_return(builds_relation)
-        allow(builds_relation).to receive(:first).and_return(nil)
+        allow(builds_relation).to receive(:limit).with(1).and_return(limited_relation)
       end
 
       it 'returns empty array' do
