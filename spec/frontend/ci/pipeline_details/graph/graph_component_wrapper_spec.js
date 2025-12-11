@@ -349,7 +349,7 @@ describe('Pipeline graph wrapper', () => {
       });
 
       it('switches between views', async () => {
-        expect(findStageColumnTitle().text()).toBe('build');
+        expect(findStageColumnTitle().text()).toBe('deploy');
 
         await findViewSelector().vm.$emit('updateViewType', LAYER_VIEW);
 
