@@ -1,3 +1,21 @@
+GIT
+  remote: https://gitlab.com/gitlab-org/ruby/gems/labkit-ruby.git
+  revision: ea6cd376d86c4fcb556f7080f1f32abea9d7d15e
+  branch: dbarrett/field_validator
+  specs:
+    gitlab-labkit (0)
+      actionpack (>= 5.0.0, < 8.1.0)
+      activesupport (>= 5.0.0, < 8.1.0)
+      google-protobuf (>= 3.25, < 5.0)
+      grpc (>= 1.75)
+      jaeger-client (~> 1.1.0)
+      json_schemer (~> 2.3.0)
+      openssl (~> 3.3.2)
+      opentracing (~> 0.4)
+      pg_query (>= 6.1.0, < 7.0)
+      prometheus-client-mmap (~> 1.2.9)
+      redis (> 3.0.0, < 6.0.0)
+
 PATH
   remote: gems/activerecord-gitlab
   specs:
@@ -768,17 +786,6 @@ GEM
       rb_sys (~> 0.9.109)
     gitlab-kas-grpc (18.5.0.pre.rc4)
       grpc (~> 1.0)
-    gitlab-labkit (1.0.1)
-      actionpack (>= 5.0.0, < 8.1.0)
-      activesupport (>= 5.0.0, < 8.1.0)
-      google-protobuf (>= 3.25, < 5.0)
-      grpc (>= 1.75)
-      jaeger-client (~> 1.1.0)
-      json-schema (~> 5.1)
-      opentracing (~> 0.4)
-      pg_query (>= 6.1.0, < 7.0)
-      prometheus-client-mmap (~> 1.2.9)
-      redis (> 3.0.0, < 6.0.0)
     gitlab-license (2.6.0)
     gitlab-mail_room (0.0.27)
       jwt (>= 2.0)
@@ -1094,9 +1101,6 @@ GEM
       bindata
       faraday (~> 2.0)
       faraday-follow_redirects
-    json-schema (5.2.2)
-      addressable (~> 2.8)
-      bigdecimal (~> 3.1)
     json_schemer (2.3.0)
       bigdecimal
       hana (~> 1.3)
@@ -2197,7 +2201,7 @@ DEPENDENCIES
   gitlab-housekeeper!
   gitlab-http!
   gitlab-kas-grpc (~> 18.5.0.pre.rc4)
-  gitlab-labkit (~> 1.0.0)
+  gitlab-labkit!
   gitlab-license (~> 2.6)
   gitlab-mail_room (~> 0.0.24)
   gitlab-markup (~> 2.0.0)
