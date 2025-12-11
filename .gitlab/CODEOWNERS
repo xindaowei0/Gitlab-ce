@@ -34,7 +34,6 @@
 .markdownlint-cli2.yaml @gitlab-org/technical-writing/tw-docops @gitlab-org/tw-leadership
 /data/deprecations/templates/ @marcel.amirault @gitlab-org/tw-leadership
 /doc/.markdownlint/ @gitlab-org/technical-writing/tw-docops @gitlab-org/tw-leadership
-/doc/.vale/gitlab_base/spelling-exceptions.txt @gl-docsteam
 /doc/.vale/ @gitlab-org/technical-writing/tw-docops @gitlab-org/tw-leadership
 /lib/tasks/gitlab/tw/codeowners.rake @gitlab-org/technical-writing/tw-docops @gitlab-org/tw-leadership
 /scripts/lint-doc.sh @gitlab-org/technical-writing/tw-docops @gitlab-org/tw-leadership
@@ -131,7 +130,7 @@ Gemfile.next.checksum
 /ee/lib/gitlab/code_owners/owner_validation/
 !/ee/lib/gitlab/code_owners/owner_validation/process.rb
 
-^[Pipeline configuration] @gl-dx/pipeline-maintainers
+[Pipeline configuration] @gl-dx/pipeline-maintainers
 /.gitlab-ci.yml
 /.gitlab/ci/
 /.gitlab/ci/docs.gitlab-ci.yml @gl-dx/pipeline-maintainers @gitlab-org/technical-writing/tw-docops @gitlab-org/tw-leadership
@@ -146,7 +145,7 @@ Gemfile.next.checksum
 /.gitlab/ci/release-environments/ @gl-dx/pipeline-maintainers @gitlab-org/delivery
 /gems/gem.gitlab-ci.yml
 
-^[Tooling] @gl-dx/tooling-maintainers
+[Tooling] @gl-dx/tooling-maintainers
 Dangerfile
 /danger/
 /tooling/ @gl-dx/tooling-maintainers @gitlab-org/maintainers/rails-backend

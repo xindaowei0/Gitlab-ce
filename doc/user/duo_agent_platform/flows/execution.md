@@ -67,7 +67,9 @@ image: node:20-alpine
 If you use a custom Docker image, ensure that the following commands are available for the agent to function correctly:
 
 - `git`
-- `npm`
+- `wget`
+- `tar`
+- `chmod`
 
 Most base images include these commands by default. However, minimal images (like `alpine` variants)
 might require you to install them explicitly. If needed, you can install missing commands in the
@@ -80,7 +82,7 @@ For example, if you use an Alpine-based image:
 ```yaml
 image: python:3.11-alpine
 setup_script:
-  - apk add --update git nodejs npm
+  - apk add --no-cache git wget tar bash
 ```
 
 ### Configure setup scripts
@@ -209,13 +211,12 @@ Flows that use CI/CD are executed on runners. These runners must:
   For example, `docker`, `docker-autoscaler`, `kubernetes`, or others.
   The `shell` executor is not supported.
 - Have the `gitlab--duo` tag, so the runner knows to pick up the correct jobs.
-- Be instance runners or assigned to the top-level group. Flows cannot use runners configured for a subgroup or project. On GitLab Self-Managed this restriction can be disabled by disabling the `duo_runner_restrictions` feature flag.
 
 In addition, runners on GitLab Self-Managed:
 
 - Must allow network traffic to the GitLab Duo Workflow Service configured for the GitLab instance.
   If you aren't using custom models, this traffic goes to `duo-workflow-svc.runway.gitlab.net`, port `443`.
-- Must be able to download the default image from `registry.gitlab.com`
+- Must be able to download the default image from `registry.gitlab.com` 
   or be able to access [the Docker image you specified](#change-the-default-docker-image).
 - Might have to be [privileged](https://docs.gitlab.com/runner/security/#reduce-the-security-risk-of-using-privileged-containers),
   depending on what the flow does. For example, a flow that builds Docker images
@@ -224,8 +225,4 @@ In addition, runners on GitLab Self-Managed:
 On GitLab.com, flows can use:
 
 - [Hosted runners](../../../ci/runners/hosted_runners/_index.md), which GitLab provides.
-
-Flows executed on runners can be secured with runtime sandboxing offering network and filesystem isolation. In order to benefit from sandboxing it is required to:
-
-1. Enable  [privileged](https://docs.gitlab.com/runner/security/#reduce-the-security-risk-of-using-privileged-containers) mode
-1. Use Duo Agent Platform default base [image](#change-the-default-docker-image)
+- A runner assigned to the top-level group. Flows cannot use runners configured for a subgroup or project.

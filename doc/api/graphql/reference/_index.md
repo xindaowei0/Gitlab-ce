@@ -126,7 +126,6 @@ Returns [`AdminMemberRole`](#adminmemberrole).
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="queryadminmemberroleassignable"></a>`assignable` | [`Boolean`](#boolean) | Filter for member roles the current user can assign. |
 | <a id="queryadminmemberroleid"></a>`id` | [`MemberRoleID`](#memberroleid) | Global ID of the member role to look up. |
 | <a id="queryadminmemberroleids"></a>`ids` | [`[MemberRoleID!]`](#memberroleid) | Global IDs of the member role to look up. |
 | <a id="queryadminmemberroleorderby"></a>`orderBy` | [`MemberRolesOrderBy`](#memberrolesorderby) | Ordering column. Default is NAME. |
@@ -166,7 +165,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="queryadminmemberrolesassignable"></a>`assignable` | [`Boolean`](#boolean) | Filter for member roles the current user can assign. |
 | <a id="queryadminmemberrolesid"></a>`id` | [`MemberRoleID`](#memberroleid) | Global ID of the member role to look up. |
 | <a id="queryadminmemberrolesids"></a>`ids` | [`[MemberRoleID!]`](#memberroleid) | Global IDs of the member role to look up. |
 | <a id="queryadminmemberrolesorderby"></a>`orderBy` | [`MemberRolesOrderBy`](#memberrolesorderby) | Ordering column. Default is NAME. |
@@ -211,7 +209,7 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="queryadminprojectstopics"></a>`topics` | [`[String!]`](#string) | Filter projects by topics. |
 | <a id="queryadminprojectstrending"></a>`trending` | [`Boolean`](#boolean) | Return only projects that are trending. |
 | <a id="queryadminprojectsvisibilitylevel"></a>`visibilityLevel` | [`VisibilityLevelsEnum`](#visibilitylevelsenum) | Filter projects by visibility level. |
-| <a id="queryadminprojectswithduoeligible"></a>`withDuoEligible` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.6. **Status**: Experiment. Include only projects that are eligible for GitLab Duo and have Duo features enabled. |
+| <a id="queryadminprojectswithduoeligible"></a>`withDuoEligible` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.6. **Status**: Experiment. Include only projects that are eligible for GitLab Duo and have Duo features enabled.Applies only if the feature flag `with_duo_eligible_projects_filter` is enabled. |
 | <a id="queryadminprojectswithissuesenabled"></a>`withIssuesEnabled` | [`Boolean`](#boolean) | Return only projects with issues enabled. |
 | <a id="queryadminprojectswithmergerequestsenabled"></a>`withMergeRequestsEnabled` | [`Boolean`](#boolean) | Return only projects with merge requests enabled. |
 
@@ -508,17 +506,6 @@ Returns [`[SlashCommand!]`](#slashcommand).
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="queryaislashcommandsurl"></a>`url` | [`String!`](#string) | URL of the page the user is currently on. |
-
-### `Query.aiUsageData`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Instance level AI-related data. Admins only.
-
-Returns [`AiInstanceUsageData`](#aiinstanceusagedata).
 
 ### `Query.auditEventDefinitions`
 
@@ -1036,27 +1023,6 @@ Returns [`GroupSecretsManager`](#groupsecretsmanager).
 | ---- | ---- | ----------- |
 | <a id="querygroupsecretsmanagergrouppath"></a>`groupPath` | [`ID!`](#id) | Group of the secrets manager. |
 
-### `Query.groupSecretsPermissions`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-List group secrets permissions.
-
-Returns [`GroupSecretsPermissionConnection`](#groupsecretspermissionconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="querygroupsecretspermissionsgrouppath"></a>`groupPath` | [`ID!`](#id) | Group the secrets permission belong to. |
-
 ### `Query.groups`
 
 Find groups.
@@ -1272,7 +1238,6 @@ Returns [`MemberRole`](#memberrole).
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="querymemberroleassignable"></a>`assignable` | [`Boolean`](#boolean) | Filter for member roles the current user can assign. |
 | <a id="querymemberroleid"></a>`id` | [`MemberRoleID`](#memberroleid) | Global ID of the member role to look up. |
 | <a id="querymemberroleids"></a>`ids` | [`[MemberRoleID!]`](#memberroleid) | Global IDs of the member role to look up. |
 | <a id="querymemberroleorderby"></a>`orderBy` | [`MemberRolesOrderBy`](#memberrolesorderby) | Ordering column. Default is NAME. |
@@ -1312,7 +1277,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="querymemberrolesassignable"></a>`assignable` | [`Boolean`](#boolean) | Filter for member roles the current user can assign. |
 | <a id="querymemberrolesid"></a>`id` | [`MemberRoleID`](#memberroleid) | Global ID of the member role to look up. |
 | <a id="querymemberrolesids"></a>`ids` | [`[MemberRoleID!]`](#memberroleid) | Global IDs of the member role to look up. |
 | <a id="querymemberrolesorderby"></a>`orderBy` | [`MemberRolesOrderBy`](#memberrolesorderby) | Ordering column. Default is NAME. |
@@ -1623,7 +1587,7 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="queryprojectstopics"></a>`topics` | [`[String!]`](#string) | Filter projects by topics. |
 | <a id="queryprojectstrending"></a>`trending` | [`Boolean`](#boolean) | Return only projects that are trending. |
 | <a id="queryprojectsvisibilitylevel"></a>`visibilityLevel` | [`VisibilityLevelsEnum`](#visibilitylevelsenum) | Filter projects by visibility level. |
-| <a id="queryprojectswithduoeligible"></a>`withDuoEligible` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.6. **Status**: Experiment. Include only projects that are eligible for GitLab Duo and have Duo features enabled. |
+| <a id="queryprojectswithduoeligible"></a>`withDuoEligible` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.6. **Status**: Experiment. Include only projects that are eligible for GitLab Duo and have Duo features enabled.Applies only if the feature flag `with_duo_eligible_projects_filter` is enabled. |
 | <a id="queryprojectswithissuesenabled"></a>`withIssuesEnabled` | [`Boolean`](#boolean) | Return only projects with issues enabled. |
 | <a id="queryprojectswithmergerequestsenabled"></a>`withMergeRequestsEnabled` | [`Boolean`](#boolean) | Return only projects with merge requests enabled. |
 
@@ -2022,23 +1986,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="queryuserssort"></a>`sort` | [`Sort`](#sort) | Sort users by the criteria. |
 | <a id="queryusersusertypes"></a>`userTypes` {{< icon name="warning-solid" >}} | [`[UserType!]`](#usertype) | **Introduced** in GitLab 18.3. **Status**: Experiment. Filter by user type. |
 | <a id="queryusersusernames"></a>`usernames` | [`[String!]`](#string) | List of usernames. |
-
-### `Query.virtualRegistriesContainerRegistry`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Find a container virtual registry. Returns null if the `container_virtual_registries` feature flag is disabled.
-
-Returns [`ContainerRegistryDetails`](#containerregistrydetails).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="queryvirtualregistriescontainerregistryid"></a>`id` | [`VirtualRegistriesContainerRegistryID!`](#virtualregistriescontainerregistryid) | Global ID of the container virtual registry. |
 
 ### `Query.virtualRegistriesPackagesMavenRegistry`
 
@@ -2475,7 +2422,6 @@ Input type: `AdminSidekiqQueuesDeleteJobsInput`
 | <a id="mutationadminsidekiqqueuesdeletejobsclientid"></a>`clientId` | [`String`](#string) | Delete jobs matching client_id in the context metadata. |
 | <a id="mutationadminsidekiqqueuesdeletejobsclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationadminsidekiqqueuesdeletejobsfeaturecategory"></a>`featureCategory` | [`String`](#string) | Delete jobs matching feature_category in the context metadata. |
-| <a id="mutationadminsidekiqqueuesdeletejobsfeatureflags"></a>`featureFlags` | [`String`](#string) | Delete jobs matching feature_flags in the context metadata. |
 | <a id="mutationadminsidekiqqueuesdeletejobsgluserid"></a>`glUserId` | [`String`](#string) | Delete jobs matching gl_user_id in the context metadata. |
 | <a id="mutationadminsidekiqqueuesdeletejobsjobid"></a>`jobId` | [`String`](#string) | Delete jobs matching job_id in the context metadata. |
 | <a id="mutationadminsidekiqqueuesdeletejobskubernetesagentid"></a>`kubernetesAgentId` | [`String`](#string) | Delete jobs matching kubernetes_agent_id in the context metadata. |
@@ -4558,6 +4504,54 @@ Input type: `CiJobTokenScopeAddProjectInput`
 | <a id="mutationcijobtokenscopeaddprojectcijobtokenscopeallowlistentry"></a>`ciJobTokenScopeAllowlistEntry` {{< icon name="warning-solid" >}} | [`CiJobTokenScopeAllowlistEntry`](#cijobtokenscopeallowlistentry) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 17.6. |
 | <a id="mutationcijobtokenscopeaddprojectclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationcijobtokenscopeaddprojecterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+
+### `Mutation.ciJobTokenScopeAutopopulateAllowlist`
+
+{{< details >}}
+**Introduced** in GitLab 17.9.
+**Status**: Experiment.
+{{< /details >}}
+
+Input type: `CiJobTokenScopeAutopopulateAllowlistInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationcijobtokenscopeautopopulateallowlistclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationcijobtokenscopeautopopulateallowlistprojectpath"></a>`projectPath` | [`ID!`](#id) | Project in which to autopopulate the allowlist. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationcijobtokenscopeautopopulateallowlistclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationcijobtokenscopeautopopulateallowlisterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationcijobtokenscopeautopopulateallowliststatus"></a>`status` | [`String!`](#string) | Status of the autopopulation process. |
+
+### `Mutation.ciJobTokenScopeClearAllowlistAutopopulations`
+
+{{< details >}}
+**Introduced** in GitLab 17.9.
+**Status**: Experiment.
+{{< /details >}}
+
+Input type: `CiJobTokenScopeClearAllowlistAutopopulationsInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationcijobtokenscopeclearallowlistautopopulationsclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationcijobtokenscopeclearallowlistautopopulationsprojectpath"></a>`projectPath` | [`ID!`](#id) | Project in which to autopopulate the allowlist. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationcijobtokenscopeclearallowlistautopopulationsclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationcijobtokenscopeclearallowlistautopopulationserrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationcijobtokenscopeclearallowlistautopopulationsstatus"></a>`status` | [`String!`](#string) | Status of the autopopulation process. |
 
 ### `Mutation.ciJobTokenScopeRemoveGroup`
 
@@ -6677,10 +6671,6 @@ Input type: `DuoSettingsUpdateInput`
 | <a id="mutationduosettingsupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationduosettingsupdateduoagentplatformserviceurl"></a>`duoAgentPlatformServiceUrl` | [`String`](#string) | URL for the local Duo Agent Platform service. |
 | <a id="mutationduosettingsupdateduocorefeaturesenabled"></a>`duoCoreFeaturesEnabled` | [`Boolean`](#boolean) | Indicates whether GitLab Duo Core features are enabled. |
-| <a id="mutationduosettingsupdateminimumaccesslevelenableonprojects"></a>`minimumAccessLevelEnableOnProjects` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
-| <a id="mutationduosettingsupdateminimumaccesslevelexecute"></a>`minimumAccessLevelExecute` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
-| <a id="mutationduosettingsupdateminimumaccesslevelexecuteasync"></a>`minimumAccessLevelExecuteAsync` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
-| <a id="mutationduosettingsupdateminimumaccesslevelmanage"></a>`minimumAccessLevelManage` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
 
 #### Fields
 
@@ -7633,26 +7623,6 @@ Input type: `GroupSecretsManagerInitializeInput`
 | <a id="mutationgroupsecretsmanagerinitializeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationgroupsecretsmanagerinitializeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationgroupsecretsmanagerinitializegroupsecretsmanager"></a>`groupSecretsManager` | [`GroupSecretsManager`](#groupsecretsmanager) | Group secrets manager. |
-
-### `Mutation.groupSecretsPermissionDelete`
-
-Input type: `GroupSecretsPermissionDeleteInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationgroupsecretspermissiondeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationgroupsecretspermissiondeletegrouppath"></a>`groupPath` | [`ID!`](#id) | Group permissions for the secret. |
-| <a id="mutationgroupsecretspermissiondeleteprincipal"></a>`principal` | [`PrincipalInput!`](#principalinput) | Whose permission to be deleted. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationgroupsecretspermissiondeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationgroupsecretspermissiondeleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationgroupsecretspermissiondeletesecretspermission"></a>`secretsPermission` | [`GroupSecretsPermission`](#groupsecretspermission) | Deleted Secrets Permission. |
 
 ### `Mutation.groupSecretsPermissionUpdate`
 
@@ -10278,35 +10248,6 @@ Input type: `PagesMarkOnboardingCompleteInput`
 | <a id="mutationpagesmarkonboardingcompleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationpagesmarkonboardingcompleteonboardingcomplete"></a>`onboardingComplete` | [`Boolean!`](#boolean) | Indicates the new onboarding_complete state of the project's Pages metadata. |
 
-### `Mutation.personalAccessTokenCreate`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Creates a personal access token for the current user.
-
-Input type: `PersonalAccessTokenCreateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationpersonalaccesstokencreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationpersonalaccesstokencreatedescription"></a>`description` | [`String`](#string) | Description of the token. |
-| <a id="mutationpersonalaccesstokencreateexpiresat"></a>`expiresAt` | [`ISO8601Date`](#iso8601date) | Expiration date of the token. |
-| <a id="mutationpersonalaccesstokencreategranularscopes"></a>`granularScopes` | [`[GranularScopeInput!]!`](#granularscopeinput) | List of granular scopes to assign to the token. |
-| <a id="mutationpersonalaccesstokencreatename"></a>`name` | [`String!`](#string) | Name of the token. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationpersonalaccesstokencreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationpersonalaccesstokencreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationpersonalaccesstokencreatetoken"></a>`token` | [`PersonalAccessToken`](#personalaccesstoken) | Created personal access token. |
-
 ### `Mutation.pipelineCancel`
 
 Input type: `PipelineCancelInput`
@@ -12261,31 +12202,6 @@ Input type: `SecurityFindingExternalIssueLinkCreateInput`
 | <a id="mutationsecurityfindingexternalissuelinkcreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationsecurityfindingexternalissuelinkcreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationsecurityfindingexternalissuelinkcreateexternalissuelink"></a>`externalIssueLink` | [`VulnerabilityExternalIssueLink`](#vulnerabilityexternalissuelink) | Created external issue link. |
-
-### `Mutation.securityFindingJiraIssueFormUrlCreate`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `SecurityFindingJiraIssueFormUrlCreateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityfindingjiraissueformurlcreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityfindingjiraissueformurlcreateproject"></a>`project` | [`ProjectID!`](#projectid) | ID of the project to attach the issue to. |
-| <a id="mutationsecurityfindingjiraissueformurlcreateuuid"></a>`uuid` | [`String!`](#string) | UUID of the security finding to be used to create an issue. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityfindingjiraissueformurlcreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityfindingjiraissueformurlcreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationsecurityfindingjiraissueformurlcreatejiraissueformurl"></a>`jiraIssueFormUrl` | [`String`](#string) | URL to Jira issue creation form with pre-filled vulnerability data. |
 
 ### `Mutation.securityFindingRevertToDetected`
 
@@ -14404,7 +14320,6 @@ Input type: `VulnerabilityCreateInput`
 | <a id="mutationvulnerabilitycreateidentifiers"></a>`identifiers` | [`[VulnerabilityIdentifierInput!]!`](#vulnerabilityidentifierinput) | Array of CVE or CWE identifiers for the vulnerability. |
 | <a id="mutationvulnerabilitycreatename"></a>`name` | [`String!`](#string) | Name of the vulnerability. |
 | <a id="mutationvulnerabilitycreateproject"></a>`project` | [`ProjectID!`](#projectid) | ID of the project to attach the vulnerability to. |
-| <a id="mutationvulnerabilitycreateprojecttrackedcontext"></a>`projectTrackedContext` | [`ProjectTrackedContextInput`](#projecttrackedcontextinput) | Tracked context to associate with the vulnerability. |
 | <a id="mutationvulnerabilitycreateresolvedat"></a>`resolvedAt` | [`Time`](#time) | Timestamp of when the vulnerability state changed to resolved (defaults to creation time if status is `resolved`). |
 | <a id="mutationvulnerabilitycreatescanner"></a>`scanner` | [`VulnerabilityScannerInput!`](#vulnerabilityscannerinput) | Information about the scanner used to discover the vulnerability. |
 | <a id="mutationvulnerabilitycreateseverity"></a>`severity` | [`VulnerabilitySeverity`](#vulnerabilityseverity) | Severity of the vulnerability (defaults to `unknown`). |
@@ -14948,7 +14863,6 @@ Input type: `WorkItemExportInput`
 | <a id="mutationworkitemexportsearch"></a>`search` | [`String`](#string) | Search query for title or description. |
 | <a id="mutationworkitemexportselectedfields"></a>`selectedFields` | [`[AvailableExportFields!]`](#availableexportfields) | List of selected fields to be exported. Omit to export all available fields. |
 | <a id="mutationworkitemexportstate"></a>`state` | [`IssuableState`](#issuablestate) | Current state of the work item. |
-| <a id="mutationworkitemexportstatus"></a>`status` {{< icon name="warning-solid" >}} | [`WorkItemWidgetStatusFilterInput`](#workitemwidgetstatusfilterinput) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
 | <a id="mutationworkitemexportsubscribed"></a>`subscribed` | [`SubscriptionStatus`](#subscriptionstatus) | Work items the current user is subscribed to. |
 | <a id="mutationworkitemexporttypes"></a>`types` | [`[IssueType!]`](#issuetype) | Filter work items by the given work item types. |
 | <a id="mutationworkitemexportupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Work items updated after the timestamp. |
@@ -15018,176 +14932,6 @@ Input type: `WorkItemRemoveLinkedItemsInput`
 | <a id="mutationworkitemremovelinkeditemserrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationworkitemremovelinkeditemsmessage"></a>`message` | [`String`](#string) | Linked items update result message. |
 | <a id="mutationworkitemremovelinkeditemsworkitem"></a>`workItem` | [`WorkItem`](#workitem) | Updated work item. |
-
-### `Mutation.workItemSavedViewCreate`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Creates a saved view.
-
-Input type: `WorkItemSavedViewCreateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewcreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewcreatedescription"></a>`description` | [`String`](#string) | Description of the saved view. |
-| <a id="mutationworkitemsavedviewcreatedisplaysettings"></a>`displaySettings` | [`JSON!`](#json) | Display settings associated with the saved view. |
-| <a id="mutationworkitemsavedviewcreatefilters"></a>`filters` | [`WorkItemSavedViewFilterInput!`](#workitemsavedviewfilterinput) | Filters associated with the saved view. |
-| <a id="mutationworkitemsavedviewcreatename"></a>`name` | [`String!`](#string) | Name of the saved view. |
-| <a id="mutationworkitemsavedviewcreatenamespacepath"></a>`namespacePath` | [`ID!`](#id) | Full path of the namespace to create the saved view in. |
-| <a id="mutationworkitemsavedviewcreateprivate"></a>`private` | [`Boolean`](#boolean) | Whether the saved view is private. Default is true. |
-| <a id="mutationworkitemsavedviewcreatesort"></a>`sort` | [`WorkItemSort!`](#workitemsort) | Sort option associated with the saved view. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewcreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewcreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationworkitemsavedviewcreatesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Created saved view. |
-
-### `Mutation.workItemSavedViewDelete`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Deletes a saved view.
-
-Input type: `WorkItemSavedViewDeleteInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewdeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewdeleteid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewdeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewdeleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationworkitemsavedviewdeletesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Deleted saved view. |
-
-### `Mutation.workItemSavedViewReorder`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Reorders a saved view for the current user.
-
-Input type: `WorkItemSavedViewReorderInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewreorderclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewreorderid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view to be reordered. |
-| <a id="mutationworkitemsavedviewreordermoveafterid"></a>`moveAfterId` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | Global ID of a saved view that should be placed after the saved view. |
-| <a id="mutationworkitemsavedviewreordermovebeforeid"></a>`moveBeforeId` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | Global ID of a saved view that should be placed before the saved view. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewreorderclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewreordererrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationworkitemsavedviewreordersavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Reordered saved view. |
-
-### `Mutation.workItemSavedViewSubscribe`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Subscribes the current user to a saved view.
-
-Input type: `WorkItemSavedViewSubscribeInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewsubscribeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewsubscribeid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view to subscribe to. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewsubscribeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewsubscribeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationworkitemsavedviewsubscribesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Subscribed saved view. |
-
-### `Mutation.workItemSavedViewUnsubscribe`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Unsubscribes the current user to a saved view.
-
-Input type: `WorkItemSavedViewUnsubscribeInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewunsubscribeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewunsubscribeid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view to unsubscribe to. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewunsubscribeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewunsubscribeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationworkitemsavedviewunsubscribesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Unsubscribed saved view. |
-
-### `Mutation.workItemSavedViewUpdate`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Updates a saved view.
-
-Input type: `WorkItemSavedViewUpdateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewupdatedescription"></a>`description` | [`String`](#string) | Description of the saved view. |
-| <a id="mutationworkitemsavedviewupdatedisplaysettings"></a>`displaySettings` | [`JSON`](#json) | Display settings associated with the saved view. |
-| <a id="mutationworkitemsavedviewupdatefilters"></a>`filters` | [`WorkItemSavedViewFilterInput`](#workitemsavedviewfilterinput) | Filters associated with the saved view. |
-| <a id="mutationworkitemsavedviewupdateid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view. |
-| <a id="mutationworkitemsavedviewupdatename"></a>`name` | [`String`](#string) | Name of the saved view. |
-| <a id="mutationworkitemsavedviewupdateprivate"></a>`private` | [`Boolean`](#boolean) | Whether the saved view is private. |
-| <a id="mutationworkitemsavedviewupdatesort"></a>`sort` | [`WorkItemSort`](#workitemsort) | Sorting option associated with the saved view. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationworkitemsavedviewupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationworkitemsavedviewupdatesavedview"></a>`savedView` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | Updated saved view. |
 
 ### `Mutation.workItemSubscribe`
 
@@ -15341,7 +15085,6 @@ Input type: `WorkItemsCsvExportInput`
 | <a id="mutationworkitemscsvexportsearch"></a>`search` | [`String`](#string) | Search query for title or description. |
 | <a id="mutationworkitemscsvexportselectedfields"></a>`selectedFields` | [`[AvailableExportFields!]`](#availableexportfields) | List of selected fields to be exported. Omit to export all available fields. |
 | <a id="mutationworkitemscsvexportstate"></a>`state` | [`IssuableState`](#issuablestate) | Current state of the work item. |
-| <a id="mutationworkitemscsvexportstatus"></a>`status` {{< icon name="warning-solid" >}} | [`WorkItemWidgetStatusFilterInput`](#workitemwidgetstatusfilterinput) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 18.7. |
 | <a id="mutationworkitemscsvexportsubscribed"></a>`subscribed` | [`SubscriptionStatus`](#subscriptionstatus) | Work items the current user is subscribed to. |
 | <a id="mutationworkitemscsvexporttypes"></a>`types` | [`[IssueType!]`](#issuetype) | Filter work items by the given work item types. |
 | <a id="mutationworkitemscsvexportupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Work items updated after the timestamp. |
@@ -15956,29 +15699,6 @@ The edge type for [`AiFoundationalChatAgent`](#aifoundationalchatagent).
 | ---- | ---- | ----------- |
 | <a id="aifoundationalchatagentedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="aifoundationalchatagentedgenode"></a>`node` | [`AiFoundationalChatAgent`](#aifoundationalchatagent) | The item at the end of the edge. |
-
-#### `AiInstanceUsageEventConnection`
-
-The connection type for [`AiInstanceUsageEvent`](#aiinstanceusageevent).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aiinstanceusageeventconnectionedges"></a>`edges` | [`[AiInstanceUsageEventEdge]`](#aiinstanceusageeventedge) | A list of edges. |
-| <a id="aiinstanceusageeventconnectionnodes"></a>`nodes` | [`[AiInstanceUsageEvent]`](#aiinstanceusageevent) | A list of nodes. |
-| <a id="aiinstanceusageeventconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `AiInstanceUsageEventEdge`
-
-The edge type for [`AiInstanceUsageEvent`](#aiinstanceusageevent).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aiinstanceusageeventedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="aiinstanceusageeventedgenode"></a>`node` | [`AiInstanceUsageEvent`](#aiinstanceusageevent) | The item at the end of the edge. |
 
 #### `AiMessageConnection`
 
@@ -18114,43 +17834,6 @@ The edge type for [`ContainerRepositoryTag`](#containerrepositorytag).
 | <a id="containerrepositorytagedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="containerrepositorytagedgenode"></a>`node` | [`ContainerRepositoryTag`](#containerrepositorytag) | The item at the end of the edge. |
 
-#### `ContainerUpstreamConnection`
-
-The connection type for [`ContainerUpstream`](#containerupstream).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerupstreamconnectionedges"></a>`edges` | [`[ContainerUpstreamEdge]`](#containerupstreamedge) | A list of edges. |
-| <a id="containerupstreamconnectionnodes"></a>`nodes` | [`[ContainerUpstream]`](#containerupstream) | A list of nodes. |
-| <a id="containerupstreamconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-##### Fields with arguments
-
-###### `ContainerUpstreamConnection.count`
-
-Total count of collection. Returns limit + 1 for counts greater than the limit.
-
-Returns [`Int!`](#int).
-
-####### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerupstreamconnectioncountlimit"></a>`limit` | [`Int`](#int) | Limit applied to the count query, returns limit + 1. When not provided, returns the exact count. |
-
-#### `ContainerUpstreamEdge`
-
-The edge type for [`ContainerUpstream`](#containerupstream).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerupstreamedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="containerupstreamedgenode"></a>`node` | [`ContainerUpstream`](#containerupstream) | The item at the end of the edge. |
-
 #### `ContributionAnalyticsContributionConnection`
 
 The connection type for [`ContributionAnalyticsContribution`](#contributionanalyticscontribution).
@@ -19658,29 +19341,6 @@ The edge type for [`GroupSavedReply`](#groupsavedreply).
 | <a id="groupsavedreplyedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="groupsavedreplyedgenode"></a>`node` | [`GroupSavedReply`](#groupsavedreply) | The item at the end of the edge. |
 
-#### `GroupSecretsPermissionConnection`
-
-The connection type for [`GroupSecretsPermission`](#groupsecretspermission).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="groupsecretspermissionconnectionedges"></a>`edges` | [`[GroupSecretsPermissionEdge]`](#groupsecretspermissionedge) | A list of edges. |
-| <a id="groupsecretspermissionconnectionnodes"></a>`nodes` | [`[GroupSecretsPermission]`](#groupsecretspermission) | A list of nodes. |
-| <a id="groupsecretspermissionconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `GroupSecretsPermissionEdge`
-
-The edge type for [`GroupSecretsPermission`](#groupsecretspermission).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="groupsecretspermissionedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="groupsecretspermissionedgenode"></a>`node` | [`GroupSecretsPermission`](#groupsecretspermission) | The item at the end of the edge. |
-
 #### `GroupWikiRepositoryRegistryConnection`
 
 The connection type for [`GroupWikiRepositoryRegistry`](#groupwikirepositoryregistry).
@@ -20326,43 +19986,6 @@ The edge type for [`MavenRegistry`](#mavenregistry).
 | ---- | ---- | ----------- |
 | <a id="mavenregistryedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="mavenregistryedgenode"></a>`node` | [`MavenRegistry`](#mavenregistry) | The item at the end of the edge. |
-
-#### `MavenUpstreamCacheEntryConnection`
-
-The connection type for [`MavenUpstreamCacheEntry`](#mavenupstreamcacheentry).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mavenupstreamcacheentryconnectionedges"></a>`edges` | [`[MavenUpstreamCacheEntryEdge]`](#mavenupstreamcacheentryedge) | A list of edges. |
-| <a id="mavenupstreamcacheentryconnectionnodes"></a>`nodes` | [`[MavenUpstreamCacheEntry]`](#mavenupstreamcacheentry) | A list of nodes. |
-| <a id="mavenupstreamcacheentryconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-##### Fields with arguments
-
-###### `MavenUpstreamCacheEntryConnection.count`
-
-Total count of collection. Returns limit + 1 for counts greater than the limit.
-
-Returns [`Int!`](#int).
-
-####### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mavenupstreamcacheentryconnectioncountlimit"></a>`limit` | [`Int`](#int) | Limit applied to the count query, returns limit + 1. When not provided, returns the exact count. |
-
-#### `MavenUpstreamCacheEntryEdge`
-
-The edge type for [`MavenUpstreamCacheEntry`](#mavenupstreamcacheentry).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mavenupstreamcacheentryedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="mavenupstreamcacheentryedgenode"></a>`node` | [`MavenUpstreamCacheEntry`](#mavenupstreamcacheentry) | The item at the end of the edge. |
 
 #### `MavenUpstreamConnection`
 
@@ -24325,29 +23948,6 @@ The edge type for [`WorkItemRelatedBranch`](#workitemrelatedbranch).
 | <a id="workitemrelatedbranchedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="workitemrelatedbranchedgenode"></a>`node` | [`WorkItemRelatedBranch`](#workitemrelatedbranch) | The item at the end of the edge. |
 
-#### `WorkItemSavedViewTypeConnection`
-
-The connection type for [`WorkItemSavedViewType`](#workitemsavedviewtype).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemsavedviewtypeconnectionedges"></a>`edges` | [`[WorkItemSavedViewTypeEdge]`](#workitemsavedviewtypeedge) | A list of edges. |
-| <a id="workitemsavedviewtypeconnectionnodes"></a>`nodes` | [`[WorkItemSavedViewType]`](#workitemsavedviewtype) | A list of nodes. |
-| <a id="workitemsavedviewtypeconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `WorkItemSavedViewTypeEdge`
-
-The edge type for [`WorkItemSavedViewType`](#workitemsavedviewtype).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemsavedviewtypeedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="workitemsavedviewtypeedgenode"></a>`node` | [`WorkItemSavedViewType`](#workitemsavedviewtype) | The item at the end of the edge. |
-
 #### `WorkItemStatusConnection`
 
 The connection type for [`WorkItemStatus`](#workitemstatus).
@@ -24900,9 +24500,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="addonuserpersonalaccesstokenscreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter personal access tokens created after the timestamp. |
 | <a id="addonuserpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="addonuserpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
-| <a id="addonuserpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
+| <a id="addonuserpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. Default is `false`. |
 | <a id="addonuserpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
-| <a id="addonuserpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
+| <a id="addonuserpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. Default is `active`. |
 
 ##### `AddOnUser.reviewRequestedMergeRequests`
 
@@ -25141,20 +24741,6 @@ Information about a connected Agent.
 | <a id="agentmetadatapodnamespace"></a>`podNamespace` | [`String`](#string) | Namespace of the pod running the Agent. |
 | <a id="agentmetadataversion"></a>`version` | [`String`](#string) | Agent version tag. |
 
-### `AgentPlatformFlowMetric`
-
-Agent platform aggregated metrics by flow type.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="agentplatformflowmetriccompletionrate"></a>`completionRate` | [`Float`](#float) | Completion rate as a percentage. |
-| <a id="agentplatformflowmetricflowtype"></a>`flowType` | [`String!`](#string) | Type of the flow. |
-| <a id="agentplatformflowmetricmedianexecutiontime"></a>`medianExecutionTime` | [`Float`](#float) | Median flow execution time in seconds. |
-| <a id="agentplatformflowmetricsessionscount"></a>`sessionsCount` | [`Int!`](#int) | Total number of sessions. |
-| <a id="agentplatformflowmetricuserscount"></a>`usersCount` | [`Int!`](#int) | Number of unique users. |
-
 ### `AgentVersionWarning`
 
 Version-related warning for a connected Agent.
@@ -25237,7 +24823,7 @@ An AI catalog agent.
 | ---- | ---- | ----------- |
 | <a id="aicatalogagentcreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the item was created. |
 | <a id="aicatalogagentdescription"></a>`description` | [`String!`](#string) | Description of the item. |
-| <a id="aicatalogagentfoundational"></a>`foundational` | [`Boolean!`](#boolean) | Whether the item is a foundational agent (only on GitLab SaaS). |
+| <a id="aicatalogagentfoundationalchat"></a>`foundationalChat` | [`Boolean!`](#boolean) | Whether the item is a foundational flow or agent (only on GitLab SaaS). |
 | <a id="aicatalogagentid"></a>`id` | [`ID!`](#id) | ID of the item. |
 | <a id="aicatalogagentitemtype"></a>`itemType` | [`AiCatalogItemType!`](#aicatalogitemtype) | Type of the item. |
 | <a id="aicatalogagentname"></a>`name` | [`String!`](#string) | Name of the item. |
@@ -25250,23 +24836,6 @@ An AI catalog agent.
 | <a id="aicatalogagentversions"></a>`versions` | [`AiCatalogItemVersionConnection`](#aicatalogitemversionconnection) | Versions of the item. (see [Connections](#connections)) |
 
 #### Fields with arguments
-
-##### `AiCatalogAgent.configurationForGroup`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Item configuration for the given group.
-
-Returns [`AiCatalogItemConsumer`](#aicatalogitemconsumer).
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aicatalogagentconfigurationforgroupgroupid"></a>`groupId` | [`GroupID!`](#groupid) | Global ID of the group to return the item configuration of. |
 
 ##### `AiCatalogAgent.configurationForProject`
 
@@ -25339,7 +24908,7 @@ An AI catalog flow.
 | ---- | ---- | ----------- |
 | <a id="aicatalogflowcreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the item was created. |
 | <a id="aicatalogflowdescription"></a>`description` | [`String!`](#string) | Description of the item. |
-| <a id="aicatalogflowfoundational"></a>`foundational` | [`Boolean!`](#boolean) | Whether the item is a foundational flow (only on GitLab SaaS). |
+| <a id="aicatalogflowfoundationalchat"></a>`foundationalChat` | [`Boolean!`](#boolean) | Whether the item is a foundational flow or agent (only on GitLab SaaS). |
 | <a id="aicatalogflowid"></a>`id` | [`ID!`](#id) | ID of the item. |
 | <a id="aicatalogflowitemtype"></a>`itemType` | [`AiCatalogItemType!`](#aicatalogitemtype) | Type of the item. |
 | <a id="aicatalogflowname"></a>`name` | [`String!`](#string) | Name of the item. |
@@ -25352,23 +24921,6 @@ An AI catalog flow.
 | <a id="aicatalogflowversions"></a>`versions` | [`AiCatalogItemVersionConnection`](#aicatalogitemversionconnection) | Versions of the item. (see [Connections](#connections)) |
 
 #### Fields with arguments
-
-##### `AiCatalogFlow.configurationForGroup`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Item configuration for the given group.
-
-Returns [`AiCatalogItemConsumer`](#aicatalogitemconsumer).
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aicatalogflowconfigurationforgroupgroupid"></a>`groupId` | [`GroupID!`](#groupid) | Global ID of the group to return the item configuration of. |
 
 ##### `AiCatalogFlow.configurationForProject`
 
@@ -25481,6 +25033,7 @@ An AI catalog third party flow.
 | ---- | ---- | ----------- |
 | <a id="aicatalogthirdpartyflowcreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the item was created. |
 | <a id="aicatalogthirdpartyflowdescription"></a>`description` | [`String!`](#string) | Description of the item. |
+| <a id="aicatalogthirdpartyflowfoundationalchat"></a>`foundationalChat` | [`Boolean!`](#boolean) | Whether the item is a foundational flow or agent (only on GitLab SaaS). |
 | <a id="aicatalogthirdpartyflowid"></a>`id` | [`ID!`](#id) | ID of the item. |
 | <a id="aicatalogthirdpartyflowitemtype"></a>`itemType` | [`AiCatalogItemType!`](#aicatalogitemtype) | Type of the item. |
 | <a id="aicatalogthirdpartyflowname"></a>`name` | [`String!`](#string) | Name of the item. |
@@ -25493,23 +25046,6 @@ An AI catalog third party flow.
 | <a id="aicatalogthirdpartyflowversions"></a>`versions` | [`AiCatalogItemVersionConnection`](#aicatalogitemversionconnection) | Versions of the item. (see [Connections](#connections)) |
 
 #### Fields with arguments
-
-##### `AiCatalogThirdPartyFlow.configurationForGroup`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Item configuration for the given group.
-
-Returns [`AiCatalogItemConsumer`](#aicatalogitemconsumer).
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aicatalogthirdpartyflowconfigurationforgroupgroupid"></a>`groupId` | [`GroupID!`](#groupid) | Global ID of the group to return the item configuration of. |
 
 ##### `AiCatalogThirdPartyFlow.configurationForProject`
 
@@ -25625,43 +25161,6 @@ Core Agent available for GitLab features.
 | <a id="aifoundationalchatagentreferencewithversion"></a>`referenceWithVersion` | [`String`](#string) | Versioned reference of the agent. |
 | <a id="aifoundationalchatagentversion"></a>`version` | [`String`](#string) | Version of the agent. |
 
-### `AiInstanceUsageData`
-
-Instance wide usage data for events stored in either PostgreSQL (default) or ClickHouse (when configured). Data retention: three months in PostgreSQL, indefinite in ClickHouse. Premium and Ultimate only.
-
-#### Fields with arguments
-
-##### `AiInstanceUsageData.all`
-
-All Duo usage events.
-
-Returns [`AiInstanceUsageEventConnection`](#aiinstanceusageeventconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aiinstanceusagedataallenddate"></a>`endDate` | [`Date`](#date) | End date for the date range. Default is the current day. |
-| <a id="aiinstanceusagedataallevents"></a>`events` | [`[AiUsageEventType!]`](#aiusageeventtype) | Filters by events. |
-| <a id="aiinstanceusagedataallstartdate"></a>`startDate` | [`Date`](#date) | Start date for the date range. Default is 7 days before the current date. |
-| <a id="aiinstanceusagedataalluserids"></a>`userIds` | [`[UserID!]`](#userid) | Filters by users. |
-
-### `AiInstanceUsageEvent`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aiinstanceusageeventevent"></a>`event` | [`AiUsageEventType!`](#aiusageeventtype) | Type of the event. |
-| <a id="aiinstanceusageeventextras"></a>`extras` | [`JSON`](#json) | Associated event context data. |
-| <a id="aiinstanceusageeventnamespacepath"></a>`namespacePath` | [`String`](#string) | Namespace hierarchy for Namespace or ProjectNamespace associated with the event. |
-| <a id="aiinstanceusageeventtimestamp"></a>`timestamp` | [`Time!`](#time) | When the event happened. |
-| <a id="aiinstanceusageeventuser"></a>`user` | [`UserCore!`](#usercore) | User associated with the event. |
-
 ### `AiMessage`
 
 AI features communication message.
@@ -25715,19 +25214,6 @@ Requires ClickHouse. Premium and Ultimate only.
 
 #### Fields with arguments
 
-##### `AiMetrics.agentPlatform`
-
-Duo Agent Platform metrics.
-
-Returns [`agentPlatformMetrics`](#agentplatformmetrics).
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aimetricsagentplatformflowtypes"></a>`flowTypes` | [`[String!]`](#string) | List of flow types to filter. |
-| <a id="aimetricsagentplatformnot"></a>`not` | [`AgentPlatformMetricsNotInput`](#agentplatformmetricsnotinput) | Negation filters. |
-
 ##### `AiMetrics.codeSuggestions`
 
 Code suggestions metrics.
@@ -25776,7 +25262,6 @@ Model offered for Model Selection.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="aimodelselectionofferedmodelcostindicator"></a>`costIndicator` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Presentational cost indicator for model usage, e.g "$", "$$", "$$$". |
 | <a id="aimodelselectionofferedmodelmodeldescription"></a>`modelDescription` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Brief description of the model, e.g "Fast, cost-effective responses". |
 | <a id="aimodelselectionofferedmodelmodelprovider"></a>`modelProvider` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.6. **Status**: Experiment. Provider for the model, e.g "OpenAI". |
 | <a id="aimodelselectionofferedmodelname"></a>`name` | [`String!`](#string) | Humanized name for the offered model, e.g "Chat GPT 4o". |
@@ -26337,7 +25822,6 @@ Core representation of a GitLab user.
 | <a id="autocompleteduserbot"></a>`bot` | [`Boolean!`](#boolean) | Indicates if the user is a bot. |
 | <a id="autocompletedusercallouts"></a>`callouts` | [`UserCalloutConnection`](#usercalloutconnection) | User callouts that belong to the user. (see [Connections](#connections)) |
 | <a id="autocompletedusercommitemail"></a>`commitEmail` | [`String`](#string) | User's default commit email. |
-| <a id="autocompletedusercompositeidentityenforced"></a>`compositeIdentityEnforced` | [`Boolean!`](#boolean) | Indicates if the user has composite identity enforcement enabled. |
 | <a id="autocompletedusercreatedat"></a>`createdAt` | [`Time`](#time) | Timestamp of when the user was created. |
 | <a id="autocompleteduserdiscord"></a>`discord` | [`String`](#string) | Discord ID of the user. |
 | <a id="autocompleteduseremail"></a>`email` {{< icon name="warning-solid" >}} | [`String`](#string) | **Deprecated** in GitLab 13.7. This was renamed. Use: [`User.publicEmail`](#userpublicemail). |
@@ -26591,9 +26075,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="autocompleteduserpersonalaccesstokenscreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter personal access tokens created after the timestamp. |
 | <a id="autocompleteduserpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="autocompleteduserpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
-| <a id="autocompleteduserpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
+| <a id="autocompleteduserpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. Default is `false`. |
 | <a id="autocompleteduserpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
-| <a id="autocompleteduserpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
+| <a id="autocompleteduserpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. Default is `active`. |
 
 ##### `AutocompletedUser.reviewRequestedMergeRequests`
 
@@ -27605,7 +27089,6 @@ Histogram of durations for a group of CI/CD jobs or pipelines.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="cidurationstatisticsmean"></a>`mean` {{< icon name="warning-solid" >}} | [`Duration`](#duration) | **Introduced** in GitLab 18.7. **Status**: Experiment. Mean (average) duration. |
 | <a id="cidurationstatisticsp50"></a>`p50` {{< icon name="warning-solid" >}} | [`Duration`](#duration) | **Introduced** in GitLab 15.8. **Status**: Experiment. 50th percentile. 50% of the durations are lower than this value. |
 | <a id="cidurationstatisticsp75"></a>`p75` {{< icon name="warning-solid" >}} | [`Duration`](#duration) | **Introduced** in GitLab 15.8. **Status**: Experiment. 75th percentile. 75% of the durations are lower than this value. |
 | <a id="cidurationstatisticsp90"></a>`p90` {{< icon name="warning-solid" >}} | [`Duration`](#duration) | **Introduced** in GitLab 15.8. **Status**: Experiment. 90th percentile. 90% of the durations are lower than this value. |
@@ -27814,43 +27297,6 @@ CI/CD job analytics data.
 | <a id="cijobanalyticsrateoffailed"></a>`rateOfFailed` | [`Float`](#float) | Percentage of failed jobs. |
 | <a id="cijobanalyticsrateofsuccess"></a>`rateOfSuccess` | [`Float`](#float) | Percentage of successful jobs. |
 | <a id="cijobanalyticsstage"></a>`stage` | [`CiStage`](#cistage) | Stage information. |
-| <a id="cijobanalyticsstatistics"></a>`statistics` | [`CiJobAnalyticsStatistics`](#cijobanalyticsstatistics) | Statistics for the jobs. |
-
-### `CiJobAnalyticsStatistics`
-
-Statistics for CI/CD job analytics.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobanalyticsstatisticsdurationstatistics"></a>`durationStatistics` | [`CiDurationStatistics`](#cidurationstatistics) | Duration statistics for the jobs. |
-
-#### Fields with arguments
-
-##### `CiJobAnalyticsStatistics.count`
-
-Count of jobs, optionally filtered by status.
-
-Returns [`BigInt`](#bigint).
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobanalyticsstatisticscountstatus"></a>`status` | [`PipelineAnalyticsJobStatus`](#pipelineanalyticsjobstatus) | Filter job count by status. |
-
-##### `CiJobAnalyticsStatistics.rate`
-
-Percentage of jobs, optionally filtered by status.
-
-Returns [`Float`](#float).
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cijobanalyticsstatisticsratestatus"></a>`status` | [`PipelineAnalyticsJobStatus`](#pipelineanalyticsjobstatus) | Filter job rate by status. If not specified, returns 100.0 (representing all jobs). |
 
 ### `CiJobArtifact`
 
@@ -29205,20 +28651,6 @@ Represents a container virtual registry.
 | <a id="containerregistryname"></a>`name` | [`String!`](#string) | Name of the virtual registry. |
 | <a id="containerregistryupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the virtual registry was updated. |
 
-### `ContainerRegistryDetails`
-
-Represents container virtual registry details.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerregistrydetailsdescription"></a>`description` | [`String`](#string) | Description of the virtual registry. |
-| <a id="containerregistrydetailsid"></a>`id` | [`ID!`](#id) | ID of the virtual registry. |
-| <a id="containerregistrydetailsname"></a>`name` | [`String!`](#string) | Name of the virtual registry. |
-| <a id="containerregistrydetailsregistryupstreams"></a>`registryUpstreams` {{< icon name="warning-solid" >}} | [`[ContainerRegistryUpstreamWithUpstream!]!`](#containerregistryupstreamwithupstream) | **Introduced** in GitLab 18.7. **Status**: Experiment. List of registry upstreams for the container virtual registry. |
-| <a id="containerregistrydetailsupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the virtual registry was updated. |
-
 ### `ContainerRegistryProtectionTagRulePermissions`
 
 #### Fields
@@ -29226,18 +28658,6 @@ Represents container virtual registry details.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="containerregistryprotectiontagrulepermissionsdestroycontainerregistryprotectiontagrule"></a>`destroyContainerRegistryProtectionTagRule` | [`Boolean!`](#boolean) | If `true`, the user can perform `destroy_container_registry_protection_tag_rule` on this resource. |
-
-### `ContainerRegistryUpstreamWithUpstream`
-
-Represents a container virtual registry upstream and its relationship to the upstream.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerregistryupstreamwithupstreamid"></a>`id` {{< icon name="warning-solid" >}} | [`ID!`](#id) | **Introduced** in GitLab 18.7. **Status**: Experiment. ID of the registry upstream. |
-| <a id="containerregistryupstreamwithupstreamposition"></a>`position` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Position of the upstream registry in an ordered list. |
-| <a id="containerregistryupstreamwithupstreamupstream"></a>`upstream` {{< icon name="warning-solid" >}} | [`ContainerUpstream!`](#containerupstream) | **Introduced** in GitLab 18.7. **Status**: Experiment. Container upstream associated with the registry upstream. |
 
 ### `ContainerRepository`
 
@@ -29419,22 +28839,6 @@ A tag expiration policy using regex patterns to control which images to keep or 
 | <a id="containertagsexpirationpolicyolderthan"></a>`olderThan` | [`ContainerExpirationPolicyOlderThanEnum`](#containerexpirationpolicyolderthanenum) | Tags older than the given age will expire. |
 | <a id="containertagsexpirationpolicyupdatedat"></a>`updatedAt` | [`Time`](#time) | Timestamp of when the container expiration policy was updated. |
 
-### `ContainerUpstream`
-
-Represents a container upstream registry.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="containerupstreamcachevalidityhours"></a>`cacheValidityHours` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Time before the cache expires for the upstream registry. |
-| <a id="containerupstreamdescription"></a>`description` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Description of the upstream registry. |
-| <a id="containerupstreamid"></a>`id` {{< icon name="warning-solid" >}} | [`ID!`](#id) | **Introduced** in GitLab 18.7. **Status**: Experiment. ID of the upstream registry. |
-| <a id="containerupstreamname"></a>`name` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Name of the upstream registry. |
-| <a id="containerupstreamregistriescount"></a>`registriesCount` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Number of registries using the upstream. |
-| <a id="containerupstreamurl"></a>`url` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. URL of the upstream registry. |
-| <a id="containerupstreamusername"></a>`username` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Username to sign in to the upstream registry. |
-
 ### `ContextPreset`
 
 Presets for GitLab Duo Chat window based on current context.
@@ -29517,7 +28921,6 @@ Represents a vulnerability. The connection type is countable.
 | <a id="countablevulnerabilitymergerequest"></a>`mergeRequest` | [`MergeRequest`](#mergerequest) | Merge request that fixes the vulnerability. |
 | <a id="countablevulnerabilitymergerequests"></a>`mergeRequests` | [`MergeRequestConnection`](#mergerequestconnection) | Merge requests that are linked to fix the vulnerability. (see [Connections](#connections)) |
 | <a id="countablevulnerabilityname"></a>`name` | [`String`](#string) | Name or title of the object. |
-| <a id="countablevulnerabilitypolicyautodismissed"></a>`policyAutoDismissed` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.7. **Status**: Experiment. Indicates whether the vulnerability was auto-dismissed by a security policy. |
 | <a id="countablevulnerabilitypolicyviolations"></a>`policyViolations` {{< icon name="warning-solid" >}} | [`PolicyViolations`](#policyviolations) | **Introduced** in GitLab 18.6. **Status**: Experiment. Policy violation for the vulnerability. |
 | <a id="countablevulnerabilitypresentondefaultbranch"></a>`presentOnDefaultBranch` | [`Boolean!`](#boolean) | Indicates whether the vulnerability is present on the default branch or not. |
 | <a id="countablevulnerabilityprimaryidentifier"></a>`primaryIdentifier` | [`VulnerabilityIdentifier`](#vulnerabilityidentifier) | Primary identifier of the vulnerability. |
@@ -29569,7 +28972,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="countablevulnerabilitydependenciescomponentversions"></a>`componentVersions` | [`[String!]`](#string) | Filter dependencies by component versions. |
 | <a id="countablevulnerabilitydependenciesnotcomponentversions"></a>`notComponentVersions` {{< icon name="warning-solid" >}} | [`[String!]`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. Filter dependencies to exclude the specified component versions. |
 | <a id="countablevulnerabilitydependenciespackagemanagers"></a>`packageManagers` | [`[PackageManager!]`](#packagemanager) | Filter dependencies by package managers. |
-| <a id="countablevulnerabilitydependenciespolicyviolations"></a>`policyViolations` {{< icon name="warning-solid" >}} | [`[PolicyViolations!]`](#policyviolations) | **Introduced** in GitLab 18.7. **Status**: Experiment. Filter by security policy violations. |
 | <a id="countablevulnerabilitydependenciessort"></a>`sort` | [`DependencySort`](#dependencysort) | Sort dependencies by given criteria. |
 | <a id="countablevulnerabilitydependenciessourcetypes"></a>`sourceTypes` | [`[SbomSourceType!]`](#sbomsourcetype) | Filter dependencies by source type. |
 
@@ -29961,9 +29363,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="currentuserpersonalaccesstokenscreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter personal access tokens created after the timestamp. |
 | <a id="currentuserpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="currentuserpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
-| <a id="currentuserpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
+| <a id="currentuserpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. Default is `false`. |
 | <a id="currentuserpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
-| <a id="currentuserpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
+| <a id="currentuserpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. Default is `active`. |
 
 ##### `CurrentUser.reviewRequestedMergeRequests`
 
@@ -31568,10 +30970,6 @@ GitLab Duo settings.
 | <a id="duosettingsaigatewayurl"></a>`aiGatewayUrl` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 17.9. **Status**: Experiment. URL for local AI gateway server. |
 | <a id="duosettingsduoagentplatformserviceurl"></a>`duoAgentPlatformServiceUrl` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.4. **Status**: Experiment. URL for local Duo Agent Platform service. |
 | <a id="duosettingsduocorefeaturesenabled"></a>`duoCoreFeaturesEnabled` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.0. **Status**: Experiment. Indicates whether GitLab Duo Core features are enabled. |
-| <a id="duosettingsminimumaccesslevelenableonprojects"></a>`minimumAccessLevelEnableOnProjects` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to enable Duo Agent Platform. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
-| <a id="duosettingsminimumaccesslevelexecute"></a>`minimumAccessLevelExecute` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to execute Duo Agent Platform. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
-| <a id="duosettingsminimumaccesslevelexecuteasync"></a>`minimumAccessLevelExecuteAsync` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to execute Duo Agent Platform features in CI/CD. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
-| <a id="duosettingsminimumaccesslevelmanage"></a>`minimumAccessLevelManage` {{< icon name="warning-solid" >}} | [`AccessLevelEnum`](#accesslevelenum) | **Introduced** in GitLab 18.7. **Status**: Experiment. Minimum access level required to manage Duo Agent Platform. Returns `null` if `dap_instance_customizable_permissions` feature flag is disabled. |
 | <a id="duosettingsupdatedat"></a>`updatedAt` {{< icon name="warning-solid" >}} | [`Time!`](#time) | **Introduced** in GitLab 17.9. **Status**: Experiment. Timestamp of last GitLab Duo setting update. |
 
 ### `DuoWorkflow`
@@ -31606,7 +31004,6 @@ GitLab Duo Agent Platform session.
 | <a id="duoworkflowstatusname"></a>`statusName` | [`String`](#string) | Status name of the session. |
 | <a id="duoworkflowupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the session was last updated. |
 | <a id="duoworkflowuserid"></a>`userId` | [`UserID!`](#userid) | ID of the user. |
-| <a id="duoworkflowuserpermissions"></a>`userPermissions` | [`DuoWorkflowPermissions`](#duoworkflowpermissions) | Permissions of the current user for the workflow. |
 | <a id="duoworkflowworkflowdefinition"></a>`workflowDefinition` | [`String`](#string) | GitLab Duo Agent Platform flow type based on its capabilities. |
 
 ### `DuoWorkflowEnablement`
@@ -31642,7 +31039,7 @@ Events that describe the history and progress of a GitLab Duo Agent Platform ses
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="duoworkfloweventcheckpoint"></a>`checkpoint` {{< icon name="warning-solid" >}} | [`JsonString`](#jsonstring) | **Deprecated** in GitLab 18.7. Checkpoints are big & contain internal langgraph details. |
+| <a id="duoworkfloweventcheckpoint"></a>`checkpoint` | [`JsonString`](#jsonstring) | Checkpoint of the event. |
 | <a id="duoworkfloweventduomessages"></a>`duoMessages` | [`[DuoMessage!]`](#duomessage) | Messages from the ui_chat_log for the checkpoint. |
 | <a id="duoworkfloweventerrors"></a>`errors` | [`[String!]`](#string) | Message errors. |
 | <a id="duoworkfloweventexecutionstatus"></a>`executionStatus` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 17.10. **Status**: Experiment. Granular status of the session's execution. |
@@ -31654,18 +31051,6 @@ Events that describe the history and progress of a GitLab Duo Agent Platform ses
 | <a id="duoworkfloweventworkflowdefinition"></a>`workflowDefinition` | [`String`](#string) | GitLab Duo Agent Platform flow type based on its capabilities. |
 | <a id="duoworkfloweventworkflowgoal"></a>`workflowGoal` | [`String`](#string) | Goal of the session. |
 | <a id="duoworkfloweventworkflowstatus"></a>`workflowStatus` | [`DuoWorkflowStatus`](#duoworkflowstatus) | Status of the session. |
-
-### `DuoWorkflowPermissions`
-
-Check permissions for the current user on a Duo workflow.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="duoworkflowpermissionsdeleteduoworkflow"></a>`deleteDuoWorkflow` | [`Boolean!`](#boolean) | If `true`, the user can perform `delete_duo_workflow` on this resource. |
-| <a id="duoworkflowpermissionsreadduoworkflow"></a>`readDuoWorkflow` | [`Boolean!`](#boolean) | If `true`, the user can perform `read_duo_workflow` on this resource. |
-| <a id="duoworkflowpermissionsupdateduoworkflow"></a>`updateDuoWorkflow` | [`Boolean!`](#boolean) | If `true`, the user can perform `update_duo_workflow` on this resource. |
 
 ### `EgressNode`
 
@@ -32929,7 +32314,6 @@ GitLab Credits used from the Monthly Waiver allocation.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="gitlabsubscriptionmonthlywaivercreditsused"></a>`creditsUsed` | [`Float`](#float) | GitLab Credits used from the Monthly Waiver allocation. |
-| <a id="gitlabsubscriptionmonthlywaiverdailyusage"></a>`dailyUsage` | [`[GitlabSubscriptionDailyUsage!]`](#gitlabsubscriptiondailyusage) | Array of daily usage of the Monthly Waiver allocation. |
 | <a id="gitlabsubscriptionmonthlywaivertotalcredits"></a>`totalCredits` | [`Float`](#float) | Total of GitLab Credits allocated as Monthly Waiver. |
 
 ### `GitlabSubscriptionOverage`
@@ -32952,8 +32336,6 @@ Describes the usage of consumables under the subscription.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="gitlabsubscriptionusagecanacceptoverageterms"></a>`canAcceptOverageTerms` | [`Boolean!`](#boolean) | Indicates whether the subscription is currently eligible to accept overage terms. |
-| <a id="gitlabsubscriptionusagedappromoenabled"></a>`dapPromoEnabled` | [`Boolean!`](#boolean) | Indicates whether the Duo AI promo (DAP) is enabled for the subscription. |
 | <a id="gitlabsubscriptionusageenabled"></a>`enabled` | [`Boolean!`](#boolean) | Indicates if the Customer Portal GitLab Credits API is enabled. |
 | <a id="gitlabsubscriptionusageenddate"></a>`endDate` | [`ISO8601Date`](#iso8601date) | End date of the period covered by the usage data. |
 | <a id="gitlabsubscriptionusageisoutdatedclient"></a>`isOutdatedClient` | [`Boolean`](#boolean) | Indicates if the GitLab instance has an outdated API contract with the Customer Portal. |
@@ -32961,10 +32343,8 @@ Describes the usage of consumables under the subscription.
 | <a id="gitlabsubscriptionusagemonthlycommitment"></a>`monthlyCommitment` | [`GitlabSubscriptionMonthlyCommitment`](#gitlabsubscriptionmonthlycommitment) | Monthly commitment usage for the subscription. |
 | <a id="gitlabsubscriptionusagemonthlywaiver"></a>`monthlyWaiver` | [`GitlabSubscriptionMonthlyWaiver`](#gitlabsubscriptionmonthlywaiver) | Monthly waiver usage for the subscription. |
 | <a id="gitlabsubscriptionusageoverage"></a>`overage` | [`GitlabSubscriptionOverage`](#gitlabsubscriptionoverage) | Overage statistics. |
-| <a id="gitlabsubscriptionusageoveragetermsaccepted"></a>`overageTermsAccepted` | [`Boolean!`](#boolean) | Indicates whether overage terms have been accepted for the subscription. |
 | <a id="gitlabsubscriptionusagepurchasecreditspath"></a>`purchaseCreditsPath` | [`String`](#string) | URL to purchase GitLab Credits. |
 | <a id="gitlabsubscriptionusagestartdate"></a>`startDate` | [`ISO8601Date`](#iso8601date) | Start date of the period covered by the usage data. |
-| <a id="gitlabsubscriptionusagesubscriptionportalusagedashboardurl"></a>`subscriptionPortalUsageDashboardUrl` | [`String`](#string) | Full URL to the GitLab Credits usage dashboard in the Customer Portal. |
 | <a id="gitlabsubscriptionusageusersusage"></a>`usersUsage` | [`GitlabSubscriptionUsageUsersUsage`](#gitlabsubscriptionusageusersusage) | Consumption usage for users under the subscription. |
 
 ### `GitlabSubscriptionUsageUser`
@@ -32992,7 +32372,6 @@ Describes a usage event for the subscription.
 | ---- | ---- | ----------- |
 | <a id="gitlabsubscriptionusageusereventcreditsused"></a>`creditsUsed` | [`Float`](#float) | GitLab Credits consumed on the date. |
 | <a id="gitlabsubscriptionusageusereventeventtype"></a>`eventType` | [`String`](#string) | Event type. |
-| <a id="gitlabsubscriptionusageusereventflowtype"></a>`flowType` | [`String`](#string) | User-friendly display name for the event flow type. |
 | <a id="gitlabsubscriptionusageusereventlocation"></a>`location` | [`GitlabSubscriptionUsageEventLocation`](#gitlabsubscriptionusageeventlocation) | Event location: project or namespace. |
 | <a id="gitlabsubscriptionusageusereventtimestamp"></a>`timestamp` | [`ISO8601DateTime`](#iso8601datetime) | Date and time of the event. |
 
@@ -33417,24 +32796,6 @@ Returns [`[AutocompletedUser!]`](#autocompleteduser).
 | ---- | ---- | ----------- |
 | <a id="groupautocompleteuserssearch"></a>`search` | [`String`](#string) | Query to search users by name, username, or public email. |
 
-##### `Group.availableSecurityScanProfiles`
-
-{{< details >}}
-**Introduced** in GitLab 18.8.
-**Status**: Experiment.
-{{< /details >}}
-
-Security scan profiles available for the group.
-
-Returns [`[ScanProfileType!]`](#scanprofiletype).
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="groupavailablesecurityscanprofilesgitlabrecommended"></a>`gitlabRecommended` | [`Boolean`](#boolean) | Filter scan profiles by GitLab Recommended. |
-| <a id="groupavailablesecurityscanprofilestype"></a>`type` | [`SecurityScanProfileType`](#securityscanprofiletype) | Filter scan profiles by type. |
-
 ##### `Group.billableMembersCount`
 
 Number of billable users in the group.
@@ -33784,7 +33145,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="groupdependenciescomponentversions"></a>`componentVersions` | [`[String!]`](#string) | Filter dependencies by component versions. |
 | <a id="groupdependenciesnotcomponentversions"></a>`notComponentVersions` {{< icon name="warning-solid" >}} | [`[String!]`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. Filter dependencies to exclude the specified component versions. |
 | <a id="groupdependenciespackagemanagers"></a>`packageManagers` | [`[PackageManager!]`](#packagemanager) | Filter dependencies by package managers. |
-| <a id="groupdependenciespolicyviolations"></a>`policyViolations` {{< icon name="warning-solid" >}} | [`[PolicyViolations!]`](#policyviolations) | **Introduced** in GitLab 18.7. **Status**: Experiment. Filter by security policy violations. |
 | <a id="groupdependenciessort"></a>`sort` | [`DependencySort`](#dependencysort) | Sort dependencies by given criteria. |
 | <a id="groupdependenciessourcetypes"></a>`sourceTypes` | [`[SbomSourceType!]`](#sbomsourcetype) | Filter dependencies by source type. |
 
@@ -33812,7 +33172,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="groupdependencyaggregationscomponentversions"></a>`componentVersions` | [`[String!]`](#string) | Filter dependencies by component versions. |
 | <a id="groupdependencyaggregationsnotcomponentversions"></a>`notComponentVersions` {{< icon name="warning-solid" >}} | [`[String!]`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. Filter dependencies to exclude the specified component versions. |
 | <a id="groupdependencyaggregationspackagemanagers"></a>`packageManagers` | [`[PackageManager!]`](#packagemanager) | Filter dependencies by package managers. |
-| <a id="groupdependencyaggregationspolicyviolations"></a>`policyViolations` {{< icon name="warning-solid" >}} | [`[PolicyViolations!]`](#policyviolations) | **Introduced** in GitLab 18.7. **Status**: Experiment. Filter by security policy violations. |
 | <a id="groupdependencyaggregationsprojectcountmax"></a>`projectCountMax` | [`Int`](#int) | Filter dependencies by maximum project count. |
 | <a id="groupdependencyaggregationsprojectcountmin"></a>`projectCountMin` | [`Int`](#int) | Filter dependencies by minimum project count. |
 | <a id="groupdependencyaggregationssort"></a>`sort` | [`DependencySort`](#dependencysort) | Sort dependencies by given criteria. |
@@ -34193,7 +33552,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="groupmemberrolesassignable"></a>`assignable` | [`Boolean`](#boolean) | Filter for member roles the current user can assign. |
 | <a id="groupmemberrolesid"></a>`id` | [`MemberRoleID`](#memberroleid) | Global ID of the member role to look up. |
 | <a id="groupmemberrolesids"></a>`ids` | [`[MemberRoleID!]`](#memberroleid) | Global IDs of the member role to look up. |
 | <a id="groupmemberrolesorderby"></a>`orderBy` | [`MemberRolesOrderBy`](#memberrolesorderby) | Ordering column. Default is NAME. |
@@ -34621,30 +33979,6 @@ Returns [`GroupSavedReply`](#groupsavedreply).
 | ---- | ---- | ----------- |
 | <a id="groupsavedreplyid"></a>`id` | [`GroupsSavedReplyID!`](#groupssavedreplyid) | Global ID of a saved reply. |
 
-##### `Group.savedViews`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Saved views associated with the namespace.
-
-Returns [`WorkItemSavedViewTypeConnection`](#workitemsavedviewtypeconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="groupsavedviewsid"></a>`id` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | ID of the saved view. |
-| <a id="groupsavedviewssearch"></a>`search` | [`String`](#string) | Search query for saved view name or description. |
-| <a id="groupsavedviewssort"></a>`sort` | [`WorkItemsSavedViewsSort`](#workitemssavedviewssort) | Sort work items by criteria. Default is ID. |
-| <a id="groupsavedviewssubscribedonly"></a>`subscribedOnly` | [`Boolean`](#boolean) | Whether to return only saved views subscribed to by the current user. |
-
 ##### `Group.scanExecutionPolicies`
 
 Scan Execution Policies of the namespace.
@@ -34876,27 +34210,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="groupvaluestreamsid"></a>`id` | [`ID`](#id) | Value stream id. |
-
-##### `Group.virtualRegistriesContainerUpstreams`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Container upstreams registered to the group. Returns null if the `container_virtual_registry` feature flag is disabled.
-
-Returns [`ContainerUpstreamConnection`](#containerupstreamconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="groupvirtualregistriescontainerupstreamsupstreamname"></a>`upstreamName` | [`String`](#string) | Search upstreams by name. |
 
 ##### `Group.virtualRegistriesPackagesMavenUpstreams`
 
@@ -36726,7 +36039,6 @@ Represents the Geo sync and verification state of an LFS object.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="licensename"></a>`name` | [`String!`](#string) | Name of the license. |
-| <a id="licensepolicyviolations"></a>`policyViolations` | [`[PolicyDismissal!]`](#policydismissal) | Policy dismissals associated with the license for the dependency. |
 | <a id="licensespdxidentifier"></a>`spdxIdentifier` | [`String`](#string) | Name of the SPDX identifier. |
 | <a id="licenseurl"></a>`url` | [`String`](#string) | License URL in relation to SPDX. |
 
@@ -36835,7 +36147,7 @@ Represents a Maven virtual registry.
 | <a id="mavenregistrydescription"></a>`description` | [`String`](#string) | Description of the virtual registry. |
 | <a id="mavenregistryid"></a>`id` | [`ID!`](#id) | ID of the virtual registry. |
 | <a id="mavenregistryname"></a>`name` | [`String!`](#string) | Name of the virtual registry. |
-| <a id="mavenregistryupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the virtual registry was updated. |
+| <a id="mavenregistryupdatedat"></a>`updatedAt` | [`Time`](#time) | Timestamp of when the virtual registry was updated. |
 
 ### `MavenRegistryDetails`
 
@@ -36849,7 +36161,7 @@ Represents Maven virtual registry details.
 | <a id="mavenregistrydetailsid"></a>`id` | [`ID!`](#id) | ID of the virtual registry. |
 | <a id="mavenregistrydetailsname"></a>`name` | [`String!`](#string) | Name of the virtual registry. |
 | <a id="mavenregistrydetailsregistryupstreams"></a>`registryUpstreams` {{< icon name="warning-solid" >}} | [`[MavenRegistryUpstreamWithUpstream!]!`](#mavenregistryupstreamwithupstream) | **Introduced** in GitLab 18.7. **Status**: Experiment. List of registry upstreams for the Maven virtual registry. |
-| <a id="mavenregistrydetailsupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the virtual registry was updated. |
+| <a id="mavenregistrydetailsupdatedat"></a>`updatedAt` | [`Time`](#time) | Timestamp of when the virtual registry was updated. |
 | <a id="mavenregistrydetailsupstreams"></a>`upstreams` {{< icon name="warning-solid" >}} | [`[MavenUpstreamDetails!]`](#mavenupstreamdetails) | **Introduced** in GitLab 18.1. **Status**: Experiment. List of upstream registries for the Maven virtual registry. |
 
 ### `MavenRegistryUpstreamWithRegistry`
@@ -36893,27 +36205,6 @@ Represents a Maven upstream registry.
 | <a id="mavenupstreamurl"></a>`url` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. URL of the upstream registry. |
 | <a id="mavenupstreamusername"></a>`username` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. Username to sign in to the upstream registry. |
 
-### `MavenUpstreamCacheEntry`
-
-Represents a cache entry for a Maven upstream.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mavenupstreamcacheentrycontenttype"></a>`contentType` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Content type of the cached file. |
-| <a id="mavenupstreamcacheentrycreatedat"></a>`createdAt` {{< icon name="warning-solid" >}} | [`Time!`](#time) | **Introduced** in GitLab 18.7. **Status**: Experiment. Timestamp when the cache entry was created. |
-| <a id="mavenupstreamcacheentrydownloadedat"></a>`downloadedAt` {{< icon name="warning-solid" >}} | [`Time`](#time) | **Introduced** in GitLab 18.7. **Status**: Experiment. Timestamp when the cache entry was last downloaded. |
-| <a id="mavenupstreamcacheentrydownloadscount"></a>`downloadsCount` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Number of times the entry has been downloaded. |
-| <a id="mavenupstreamcacheentryfilemd5"></a>`fileMd5` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. MD5 hash of the cached file. |
-| <a id="mavenupstreamcacheentryfilesha1"></a>`fileSha1` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. SHA1 hash of the cached file. |
-| <a id="mavenupstreamcacheentryid"></a>`id` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. ID of the cache entry. |
-| <a id="mavenupstreamcacheentryrelativepath"></a>`relativePath` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. Relative path of the cached entry. |
-| <a id="mavenupstreamcacheentrysize"></a>`size` {{< icon name="warning-solid" >}} | [`BigInt!`](#bigint) | **Introduced** in GitLab 18.7. **Status**: Experiment. Size of the cached file in bytes. |
-| <a id="mavenupstreamcacheentryupdatedat"></a>`updatedAt` {{< icon name="warning-solid" >}} | [`Time!`](#time) | **Introduced** in GitLab 18.7. **Status**: Experiment. Timestamp when the cache entry was last updated. |
-| <a id="mavenupstreamcacheentryupstreamcheckedat"></a>`upstreamCheckedAt` {{< icon name="warning-solid" >}} | [`Time`](#time) | **Introduced** in GitLab 18.7. **Status**: Experiment. Timestamp when the upstream was last checked. |
-| <a id="mavenupstreamcacheentryupstreametag"></a>`upstreamEtag` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.7. **Status**: Experiment. ETag from the upstream source. |
-
 ### `MavenUpstreamDetails`
 
 Represents Maven upstream registry details.
@@ -36931,29 +36222,6 @@ Represents Maven upstream registry details.
 | <a id="mavenupstreamdetailsregistryupstreams"></a>`registryUpstreams` {{< icon name="warning-solid" >}} | [`[MavenRegistryUpstreamWithRegistry!]!`](#mavenregistryupstreamwithregistry) | **Introduced** in GitLab 18.2. **Status**: Experiment. Represents the upstream registry for the upstream which contains the position data. |
 | <a id="mavenupstreamdetailsurl"></a>`url` {{< icon name="warning-solid" >}} | [`String!`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. URL of the upstream registry. |
 | <a id="mavenupstreamdetailsusername"></a>`username` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. Username to sign in to the upstream registry. |
-
-#### Fields with arguments
-
-##### `MavenUpstreamDetails.cacheEntries`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Represents cache entries for the upstream.
-
-Returns [`MavenUpstreamCacheEntryConnection`](#mavenupstreamcacheentryconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mavenupstreamdetailscacheentriessearch"></a>`search` | [`String`](#string) | Search cache entries by relative path. |
 
 ### `MemberApproval`
 
@@ -37498,9 +36766,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestassigneepersonalaccesstokenscreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter personal access tokens created after the timestamp. |
 | <a id="mergerequestassigneepersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="mergerequestassigneepersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
-| <a id="mergerequestassigneepersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
+| <a id="mergerequestassigneepersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. Default is `false`. |
 | <a id="mergerequestassigneepersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
-| <a id="mergerequestassigneepersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
+| <a id="mergerequestassigneepersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. Default is `active`. |
 
 ##### `MergeRequestAssignee.reviewRequestedMergeRequests`
 
@@ -37954,9 +37222,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestauthorpersonalaccesstokenscreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter personal access tokens created after the timestamp. |
 | <a id="mergerequestauthorpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="mergerequestauthorpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
-| <a id="mergerequestauthorpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
+| <a id="mergerequestauthorpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. Default is `false`. |
 | <a id="mergerequestauthorpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
-| <a id="mergerequestauthorpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
+| <a id="mergerequestauthorpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. Default is `active`. |
 
 ##### `MergeRequestAuthor.reviewRequestedMergeRequests`
 
@@ -38461,9 +37729,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestparticipantpersonalaccesstokenscreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter personal access tokens created after the timestamp. |
 | <a id="mergerequestparticipantpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="mergerequestparticipantpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
-| <a id="mergerequestparticipantpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
+| <a id="mergerequestparticipantpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. Default is `false`. |
 | <a id="mergerequestparticipantpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
-| <a id="mergerequestparticipantpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
+| <a id="mergerequestparticipantpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. Default is `active`. |
 
 ##### `MergeRequestParticipant.reviewRequestedMergeRequests`
 
@@ -38936,9 +38204,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestreviewerpersonalaccesstokenscreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter personal access tokens created after the timestamp. |
 | <a id="mergerequestreviewerpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="mergerequestreviewerpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
-| <a id="mergerequestreviewerpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
+| <a id="mergerequestreviewerpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. Default is `false`. |
 | <a id="mergerequestreviewerpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
-| <a id="mergerequestreviewerpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
+| <a id="mergerequestreviewerpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. Default is `active`. |
 
 ##### `MergeRequestReviewer.reviewRequestedMergeRequests`
 
@@ -39736,30 +39004,6 @@ four standard [pagination arguments](#pagination-arguments):
 | ---- | ---- | ----------- |
 | <a id="namespaceremotedevelopmentclusteragentsfilter"></a>`filter` | [`NamespaceClusterAgentFilter!`](#namespaceclusteragentfilter) | Filter the types of cluster agents to return. |
 
-##### `Namespace.savedViews`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Saved views associated with the namespace.
-
-Returns [`WorkItemSavedViewTypeConnection`](#workitemsavedviewtypeconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="namespacesavedviewsid"></a>`id` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | ID of the saved view. |
-| <a id="namespacesavedviewssearch"></a>`search` | [`String`](#string) | Search query for saved view name or description. |
-| <a id="namespacesavedviewssort"></a>`sort` | [`WorkItemsSavedViewsSort`](#workitemssavedviewssort) | Sort work items by criteria. Default is ID. |
-| <a id="namespacesavedviewssubscribedonly"></a>`subscribedOnly` | [`Boolean`](#boolean) | Whether to return only saved views subscribed to by the current user. |
-
 ##### `Namespace.scanExecutionPolicies`
 
 Scan Execution Policies of the namespace.
@@ -40172,8 +39416,8 @@ Represents a namespace-cluster-agent mapping.
 | <a id="namespacepermissionsgeneratedescription"></a>`generateDescription` | [`Boolean!`](#boolean) | If `true`, the user can perform `generate_description` on this resource. |
 | <a id="namespacepermissionsimportissues"></a>`importIssues` | [`Boolean!`](#boolean) | If `true`, the user can perform `import_issues` on this resource. |
 | <a id="namespacepermissionsimportworkitems"></a>`importWorkItems` | [`Boolean!`](#boolean) | If `true`, the user can perform `import_work_items` on this resource. |
-| <a id="namespacepermissionsreadcrmcontact"></a>`readCrmContact` | [`Boolean!`](#boolean) | If `true`, the user can read CRM contacts. |
-| <a id="namespacepermissionsreadcrmorganization"></a>`readCrmOrganization` | [`Boolean!`](#boolean) | If `true`, the user can read CRM organizations. |
+| <a id="namespacepermissionsreadcrmcontact"></a>`readCrmContact` | [`Boolean!`](#boolean) | If `true`, the user can perform `read_crm_contact` on this resource. |
+| <a id="namespacepermissionsreadcrmorganization"></a>`readCrmOrganization` | [`Boolean!`](#boolean) | If `true`, the user can perform `read_crm_organization` on this resource. |
 | <a id="namespacepermissionsreadnamespace"></a>`readNamespace` | [`Boolean!`](#boolean) | If `true`, the user can perform `read_namespace` on this resource. |
 | <a id="namespacepermissionssetnewworkitemmetadata"></a>`setNewWorkItemMetadata` | [`Boolean!`](#boolean) | If `true`, the user can set work item metadata for new work items. |
 
@@ -40465,7 +39709,7 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="organizationprojectstopics"></a>`topics` | [`[String!]`](#string) | Filter projects by topics. |
 | <a id="organizationprojectstrending"></a>`trending` | [`Boolean`](#boolean) | Return only projects that are trending. |
 | <a id="organizationprojectsvisibilitylevel"></a>`visibilityLevel` | [`VisibilityLevelsEnum`](#visibilitylevelsenum) | Filter projects by visibility level. |
-| <a id="organizationprojectswithduoeligible"></a>`withDuoEligible` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.6. **Status**: Experiment. Include only projects that are eligible for GitLab Duo and have Duo features enabled. |
+| <a id="organizationprojectswithduoeligible"></a>`withDuoEligible` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.6. **Status**: Experiment. Include only projects that are eligible for GitLab Duo and have Duo features enabled.Applies only if the feature flag `with_duo_eligible_projects_filter` is enabled. |
 | <a id="organizationprojectswithissuesenabled"></a>`withIssuesEnabled` | [`Boolean`](#boolean) | Return only projects with issues enabled. |
 | <a id="organizationprojectswithmergerequestsenabled"></a>`withMergeRequestsEnabled` | [`Boolean`](#boolean) | Return only projects with merge requests enabled. |
 
@@ -41092,7 +40336,6 @@ Personal access token.
 | <a id="pipelineenabledpartialsecurityscans"></a>`enabledPartialSecurityScans` {{< icon name="warning-solid" >}} | [`EnabledSecurityScans!`](#enabledsecurityscans) | **Introduced** in GitLab 18.3. **Status**: Experiment. Partial scans present in the pipeline and its descendents for each report type. |
 | <a id="pipelineenabledsecurityscans"></a>`enabledSecurityScans` {{< icon name="warning-solid" >}} | [`EnabledSecurityScans!`](#enabledsecurityscans) | **Introduced** in GitLab 18.3. **Status**: Experiment. Security scans present in the pipeline and its descendents for each report type. |
 | <a id="pipelineerrormessages"></a>`errorMessages` | [`PipelineMessageConnection`](#pipelinemessageconnection) | Pipeline error messages. (see [Connections](#connections)) |
-| <a id="pipelinefailedjobscount"></a>`failedJobsCount` | [`Int!`](#int) | Number of failed jobs in the pipeline, including trigger jobs and external jobs. |
 | <a id="pipelinefailurereason"></a>`failureReason` | [`String`](#string) | Reason why the pipeline failed. |
 | <a id="pipelinefinishedat"></a>`finishedAt` | [`Time`](#time) | Timestamp of the pipeline's completion. |
 | <a id="pipelinehasmanualactions"></a>`hasManualActions` | [`Boolean!`](#boolean) | Indicates if the pipeline has manual actions. |
@@ -41647,17 +40890,6 @@ Represents the source and target pipelines used for comparison in the policy eva
 | <a id="policycomparisonpipelinereporttype"></a>`reportType` | [`ApprovalReportType!`](#approvalreporttype) | Represents the report_type for which the pipeline IDs were evaluated. |
 | <a id="policycomparisonpipelinesource"></a>`source` | [`[CiPipelineID!]`](#cipipelineid) | Represents the list of pipeline GIDs for the source branch. |
 | <a id="policycomparisonpipelinetarget"></a>`target` | [`[CiPipelineID!]`](#cipipelineid) | Represents the list of pipeline GIDs for the target branch. |
-
-### `PolicyDismissal`
-
-Represents a policy dismissal for a security finding or license occurrence.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="policydismissalid"></a>`id` | [`ID!`](#id) | ID of the policy dismissal. |
-| <a id="policydismissalsecuritypolicy"></a>`securityPolicy` | [`SecurityPolicy`](#securitypolicy) | Security policy associated with the dismissal. |
 
 ### `PolicyError`
 
@@ -42687,7 +41919,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="projectdependenciescomponentversions"></a>`componentVersions` | [`[String!]`](#string) | Filter dependencies by component versions. |
 | <a id="projectdependenciesnotcomponentversions"></a>`notComponentVersions` {{< icon name="warning-solid" >}} | [`[String!]`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. Filter dependencies to exclude the specified component versions. |
 | <a id="projectdependenciespackagemanagers"></a>`packageManagers` | [`[PackageManager!]`](#packagemanager) | Filter dependencies by package managers. |
-| <a id="projectdependenciespolicyviolations"></a>`policyViolations` {{< icon name="warning-solid" >}} | [`[PolicyViolations!]`](#policyviolations) | **Introduced** in GitLab 18.7. **Status**: Experiment. Filter by security policy violations. |
 | <a id="projectdependenciessort"></a>`sort` | [`DependencySort`](#dependencysort) | Sort dependencies by given criteria. |
 | <a id="projectdependenciessourcetypes"></a>`sourceTypes` | [`[SbomSourceType!]`](#sbomsourcetype) | Filter dependencies by source type. |
 
@@ -43263,7 +42494,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="projectmemberrolesassignable"></a>`assignable` | [`Boolean`](#boolean) | Filter for member roles the current user can assign. |
 | <a id="projectmemberrolesid"></a>`id` | [`MemberRoleID`](#memberroleid) | Global ID of the member role to look up. |
 | <a id="projectmemberrolesids"></a>`ids` | [`[MemberRoleID!]`](#memberroleid) | Global IDs of the member role to look up. |
 | <a id="projectmemberrolesorderby"></a>`orderBy` | [`MemberRolesOrderBy`](#memberrolesorderby) | Ordering column. Default is NAME. |
@@ -45983,7 +45213,7 @@ A scan profile.
 | <a id="scanprofiletypecreatedat"></a>`createdAt` | [`ISO8601DateTime!`](#iso8601datetime) | Timestamp of when the scan profile was created. |
 | <a id="scanprofiletypedescription"></a>`description` | [`String!`](#string) | Description of the security scan profile. |
 | <a id="scanprofiletypegitlabrecommended"></a>`gitlabRecommended` | [`Boolean!`](#boolean) | Indicates whether the scan profile is a default profile. |
-| <a id="scanprofiletypeid"></a>`id` | [`SecurityScanProfileID`](#securityscanprofileid) | Global ID of the security scan profile. |
+| <a id="scanprofiletypeid"></a>`id` | [`SecurityScanProfileID!`](#securityscanprofileid) | Global ID of the security scan profile. |
 | <a id="scanprofiletypename"></a>`name` | [`String!`](#string) | Name of the security scan profile. |
 | <a id="scanprofiletypescantype"></a>`scanType` | [`SecurityScanProfileType!`](#securityscanprofiletype) | Scan profile type. |
 | <a id="scanprofiletypeupdatedat"></a>`updatedAt` | [`ISO8601DateTime!`](#iso8601datetime) | Timestamp of when the scan profile was last updated. |
@@ -46066,7 +45296,7 @@ JSON structure of each line in a matched chunk.
 
 ### `SecretPermission`
 
-Representation of a secret permission.
+Representation of a secrets permission.
 
 #### Fields
 
@@ -46182,17 +45412,6 @@ Returns [`VulnerabilitiesPerSeverity`](#vulnerabilitiesperseverity).
 | ---- | ---- | ----------- |
 | <a id="securitymetricsvulnerabilitiesperseverityenddate"></a>`endDate` {{< icon name="warning-solid" >}} | [`ISO8601Date`](#iso8601date) | **Introduced** in GitLab 18.3. **Status**: Experiment. End date for the vulnerability metrics time range. Optional. |
 | <a id="securitymetricsvulnerabilitiesperseveritystartdate"></a>`startDate` {{< icon name="warning-solid" >}} | [`ISO8601Date`](#iso8601date) | **Introduced** in GitLab 18.3. **Status**: Experiment. Start date for the vulnerability metrics time range. Optional. |
-
-### `SecurityPolicy`
-
-Represents a security policy.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securitypolicyid"></a>`id` | [`ID!`](#id) | ID of the security policy. |
-| <a id="securitypolicyname"></a>`name` | [`String!`](#string) | Name of the security policy. |
 
 ### `SecurityPolicyType`
 
@@ -47598,9 +46817,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="usercorepersonalaccesstokenscreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter personal access tokens created after the timestamp. |
 | <a id="usercorepersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="usercorepersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
-| <a id="usercorepersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
+| <a id="usercorepersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. Default is `false`. |
 | <a id="usercorepersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
-| <a id="usercorepersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
+| <a id="usercorepersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. Default is `active`. |
 
 ##### `UserCore.reviewRequestedMergeRequests`
 
@@ -47806,7 +47025,7 @@ four standard [pagination arguments](#pagination-arguments):
 | ---- | ---- | ----------- |
 | <a id="usergroupcalloutdismissedat"></a>`dismissedAt` | [`Time!`](#time) | Date when the callout was dismissed. |
 | <a id="usergroupcalloutfeaturename"></a>`featureName` | [`UserGroupCalloutFeatureName!`](#usergroupcalloutfeaturename) | Name of the feature that the callout is for. |
-| <a id="usergroupcalloutgroupid"></a>`groupId` | [`GroupID!`](#groupid) | Group id that the callout applies. |
+| <a id="usergroupcalloutgroupid"></a>`groupId` | [`ID!`](#id) | Group id that the callout applies. |
 
 ### `UserMemberRole`
 
@@ -48258,7 +47477,6 @@ Represents a vulnerability.
 | <a id="vulnerabilitymergerequest"></a>`mergeRequest` | [`MergeRequest`](#mergerequest) | Merge request that fixes the vulnerability. |
 | <a id="vulnerabilitymergerequests"></a>`mergeRequests` | [`MergeRequestConnection`](#mergerequestconnection) | Merge requests that are linked to fix the vulnerability. (see [Connections](#connections)) |
 | <a id="vulnerabilityname"></a>`name` | [`String`](#string) | Name or title of the object. |
-| <a id="vulnerabilitypolicyautodismissed"></a>`policyAutoDismissed` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 18.7. **Status**: Experiment. Indicates whether the vulnerability was auto-dismissed by a security policy. |
 | <a id="vulnerabilitypolicyviolations"></a>`policyViolations` {{< icon name="warning-solid" >}} | [`PolicyViolations`](#policyviolations) | **Introduced** in GitLab 18.6. **Status**: Experiment. Policy violation for the vulnerability. |
 | <a id="vulnerabilitypresentondefaultbranch"></a>`presentOnDefaultBranch` | [`Boolean!`](#boolean) | Indicates whether the vulnerability is present on the default branch or not. |
 | <a id="vulnerabilityprimaryidentifier"></a>`primaryIdentifier` | [`VulnerabilityIdentifier`](#vulnerabilityidentifier) | Primary identifier of the vulnerability. |
@@ -48310,7 +47528,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="vulnerabilitydependenciescomponentversions"></a>`componentVersions` | [`[String!]`](#string) | Filter dependencies by component versions. |
 | <a id="vulnerabilitydependenciesnotcomponentversions"></a>`notComponentVersions` {{< icon name="warning-solid" >}} | [`[String!]`](#string) | **Introduced** in GitLab 18.1. **Status**: Experiment. Filter dependencies to exclude the specified component versions. |
 | <a id="vulnerabilitydependenciespackagemanagers"></a>`packageManagers` | [`[PackageManager!]`](#packagemanager) | Filter dependencies by package managers. |
-| <a id="vulnerabilitydependenciespolicyviolations"></a>`policyViolations` {{< icon name="warning-solid" >}} | [`[PolicyViolations!]`](#policyviolations) | **Introduced** in GitLab 18.7. **Status**: Experiment. Filter by security policy violations. |
 | <a id="vulnerabilitydependenciessort"></a>`sort` | [`DependencySort`](#dependencysort) | Sort dependencies by given criteria. |
 | <a id="vulnerabilitydependenciessourcetypes"></a>`sourceTypes` | [`[SbomSourceType!]`](#sbomsourcetype) | Filter dependencies by source type. |
 
@@ -49375,33 +48592,6 @@ Check permissions for the current user on a work item.
 | <a id="workitemrelatedbranchname"></a>`name` | [`String!`](#string) | Name of the branch. |
 | <a id="workitemrelatedbranchpipelinestatus"></a>`pipelineStatus` | [`DetailedStatus`](#detailedstatus) | Status of pipeline for the branch. |
 
-### `WorkItemSavedViewFilterWarningType`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemsavedviewfilterwarningtypefield"></a>`field` | [`String!`](#string) | Name of the field associated with the warning. |
-| <a id="workitemsavedviewfilterwarningtypemessage"></a>`message` | [`String!`](#string) | Message associated with the warning. |
-
-### `WorkItemSavedViewType`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemsavedviewtypedescription"></a>`description` | [`String`](#string) | Description of the saved view. |
-| <a id="workitemsavedviewtypedisplaysettings"></a>`displaySettings` | [`JSON`](#json) | Display settings associated with the saved view. |
-| <a id="workitemsavedviewtypefilterwarnings"></a>`filterWarnings` | [`[WorkItemSavedViewFilterWarningType!]`](#workitemsavedviewfilterwarningtype) | Warnings associated with the filter values. |
-| <a id="workitemsavedviewtypefilters"></a>`filters` | [`JSON`](#json) | Filters associated with the saved view. |
-| <a id="workitemsavedviewtypeid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | ID of the saved view. |
-| <a id="workitemsavedviewtypename"></a>`name` | [`String!`](#string) | Name of the saved view. |
-| <a id="workitemsavedviewtypenamespaceid"></a>`namespaceId` | [`TypesNamespaceID!`](#typesnamespaceid) | ID of the namespace of the saved view. |
-| <a id="workitemsavedviewtypeprivate"></a>`private` | [`Boolean!`](#boolean) | Whether the saved view is private. |
-| <a id="workitemsavedviewtypeshareurl"></a>`shareUrl` | [`String!`](#string) | URL to auto subscribe users to the view. |
-| <a id="workitemsavedviewtypesort"></a>`sort` | [`WorkItemSort`](#workitemsort) | Sort option associated with the saved view. |
-| <a id="workitemsavedviewtypeworkitems"></a>`workItems` {{< icon name="warning-solid" >}} | [`WorkItemConnection`](#workitemconnection) | **Introduced** in GitLab 18.7. **Status**: Experiment. Work items associated with the saved view. |
-
 ### `WorkItemSelectFieldValue`
 
 #### Fields
@@ -50268,22 +49458,6 @@ X.509 signature for a signed commit.
 | <a id="x509signatureverificationstatus"></a>`verificationStatus` | [`VerificationStatus`](#verificationstatus) | Indicates verification status of the associated key or certificate. |
 | <a id="x509signaturex509certificate"></a>`x509Certificate` | [`X509Certificate`](#x509certificate) | Certificate used for the signature. |
 
-### `agentPlatformMetrics`
-
-Requires ClickHouse. Premium and Ultimate only.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="agentplatformmetricscreatedsessioneventcount"></a>`createdSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_created` event. |
-| <a id="agentplatformmetricsdroppedsessioneventcount"></a>`droppedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_dropped` event. |
-| <a id="agentplatformmetricsfinishedsessioneventcount"></a>`finishedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_finished` event. |
-| <a id="agentplatformmetricsflowmetrics"></a>`flowMetrics` | [`[AgentPlatformFlowMetric!]`](#agentplatformflowmetric) | Aggregated flow metrics for Duo Agent Platform. |
-| <a id="agentplatformmetricsresumedsessioneventcount"></a>`resumedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_resumed` event. |
-| <a id="agentplatformmetricsstartedsessioneventcount"></a>`startedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_started` event. |
-| <a id="agentplatformmetricsstoppedsessioneventcount"></a>`stoppedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_stopped` event. |
-
 ### `agentPlatformUserMetrics`
 
 Agent Platform user metrics for a user. Requires ClickHouse. Premium and Ultimate with GitLab Duo Enterprise only.
@@ -50602,7 +49776,6 @@ AI features that can be configured through the Duo self-hosted feature settings.
 | <a id="aifeaturescode_completions"></a>`CODE_COMPLETIONS` | Code completion feature setting. |
 | <a id="aifeaturescode_generations"></a>`CODE_GENERATIONS` | Code generation feature setting. |
 | <a id="aifeaturesduo_agent_platform"></a>`DUO_AGENT_PLATFORM` | Duo agent platform feature setting. |
-| <a id="aifeaturesduo_agent_platform_agentic_chat"></a>`DUO_AGENT_PLATFORM_AGENTIC_CHAT` | Duo agent platform agentic chat feature setting. |
 | <a id="aifeaturesduo_chat"></a>`DUO_CHAT` | Duo Chat feature setting. |
 | <a id="aifeaturesduo_chat_explain_code"></a>`DUO_CHAT_EXPLAIN_CODE` | Duo chat explain code feature setting. |
 | <a id="aifeaturesduo_chat_explain_vulnerability"></a>`DUO_CHAT_EXPLAIN_VULNERABILITY` | Duo chat explain vulnerability feature setting. |
@@ -50645,7 +49818,6 @@ AI features that can be configured through the Model Selection feature settings.
 | <a id="aimodelselectionfeaturescode_completions"></a>`CODE_COMPLETIONS` | Code completion feature setting. |
 | <a id="aimodelselectionfeaturescode_generations"></a>`CODE_GENERATIONS` | Code generation feature setting. |
 | <a id="aimodelselectionfeaturesduo_agent_platform"></a>`DUO_AGENT_PLATFORM` | Duo agent platform feature setting. |
-| <a id="aimodelselectionfeaturesduo_agent_platform_agentic_chat"></a>`DUO_AGENT_PLATFORM_AGENTIC_CHAT` | Duo agent platform agentic chat feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat"></a>`DUO_CHAT` | Duo Chat feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat_explain_code"></a>`DUO_CHAT_EXPLAIN_CODE` | Duo chat explain code feature setting. |
 | <a id="aimodelselectionfeaturesduo_chat_explain_vulnerability"></a>`DUO_CHAT_EXPLAIN_VULNERABILITY` | Duo chat explain vulnerability feature setting. |
@@ -51117,6 +50289,7 @@ Values for sorting CI/CD job analytics.
 | <a id="cijobfailurereasonreached_downstream_pipeline_trigger_rate_limit"></a>`REACHED_DOWNSTREAM_PIPELINE_TRIGGER_RATE_LIMIT` | A job that failed due to reached downstream pipeline trigger rate limit. |
 | <a id="cijobfailurereasonreached_max_descendant_pipelines_depth"></a>`REACHED_MAX_DESCENDANT_PIPELINES_DEPTH` | A job that failed due to reached max descendant pipelines depth. |
 | <a id="cijobfailurereasonreached_max_pipeline_hierarchy_size"></a>`REACHED_MAX_PIPELINE_HIERARCHY_SIZE` | A job that failed due to reached max pipeline hierarchy size. |
+| <a id="cijobfailurereasonrunner_provisioning_timeout"></a>`RUNNER_PROVISIONING_TIMEOUT` | A job that failed due to runner provisioning timeout. |
 | <a id="cijobfailurereasonrunner_system_failure"></a>`RUNNER_SYSTEM_FAILURE` | A job that failed due to runner system failure. |
 | <a id="cijobfailurereasonrunner_unsupported"></a>`RUNNER_UNSUPPORTED` | A job that failed due to runner unsupported. |
 | <a id="cijobfailurereasonscheduler_failure"></a>`SCHEDULER_FAILURE` | A job that failed due to scheduler failure. |
@@ -53668,15 +52841,6 @@ Values for sorting projects.
 | <a id="projectsortupdated_asc"></a>`updated_asc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `UPDATED_ASC`. |
 | <a id="projectsortupdated_desc"></a>`updated_desc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `UPDATED_DESC`. |
 
-### `ProjectTrackedContext`
-
-The context type of the tracked context.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="projecttrackedcontextbranch"></a>`BRANCH` | Branch type. |
-| <a id="projecttrackedcontexttag"></a>`TAG` | Tag type. |
-
 ### `ReachabilityType`
 
 Dependency reachability status.
@@ -54291,7 +53455,6 @@ Name of the feature that the callout is for.
 | Value | Description |
 | ----- | ----------- |
 | <a id="usercalloutfeaturenameenumactive_user_count_threshold"></a>`ACTIVE_USER_COUNT_THRESHOLD` | Callout feature name for active_user_count_threshold. |
-| <a id="usercalloutfeaturenameenumai_experiment_sast_fp_detection"></a>`AI_EXPERIMENT_SAST_FP_DETECTION` | Callout feature name for ai_experiment_sast_fp_detection. |
 | <a id="usercalloutfeaturenameenumbranch_rules_info_callout"></a>`BRANCH_RULES_INFO_CALLOUT` | Callout feature name for branch_rules_info_callout. |
 | <a id="usercalloutfeaturenameenumbranch_rules_tip_callout"></a>`BRANCH_RULES_TIP_CALLOUT` | Callout feature name for branch_rules_tip_callout. |
 | <a id="usercalloutfeaturenameenumbuy_pipeline_minutes_notification_dot"></a>`BUY_PIPELINE_MINUTES_NOTIFICATION_DOT` | Callout feature name for buy_pipeline_minutes_notification_dot. |
@@ -54384,6 +53547,7 @@ Name of the feature that the callout is for.
 | <a id="usergroupcalloutfeaturenameci_minutes_limit_alert_exceeded_stage"></a>`CI_MINUTES_LIMIT_ALERT_EXCEEDED_STAGE` | Callout feature name for ci_minutes_limit_alert_exceeded_stage. |
 | <a id="usergroupcalloutfeaturenameci_minutes_limit_alert_warning_stage"></a>`CI_MINUTES_LIMIT_ALERT_WARNING_STAGE` | Callout feature name for ci_minutes_limit_alert_warning_stage. |
 | <a id="usergroupcalloutfeaturenamecompliance_framework_settings_moved_callout"></a>`COMPLIANCE_FRAMEWORK_SETTINGS_MOVED_CALLOUT` | Callout feature name for compliance_framework_settings_moved_callout. |
+| <a id="usergroupcalloutfeaturenameduo_agent_platform_requested"></a>`DUO_AGENT_PLATFORM_REQUESTED` | Callout feature name for duo_agent_platform_requested. |
 | <a id="usergroupcalloutfeaturenameenforcement_at_limit_alert"></a>`ENFORCEMENT_AT_LIMIT_ALERT` | Callout feature name for enforcement_at_limit_alert. |
 | <a id="usergroupcalloutfeaturenameexpired_duo_enterprise_trial_widget"></a>`EXPIRED_DUO_ENTERPRISE_TRIAL_WIDGET` | Callout feature name for expired_duo_enterprise_trial_widget. |
 | <a id="usergroupcalloutfeaturenameexpired_duo_pro_trial_widget"></a>`EXPIRED_DUO_PRO_TRIAL_WIDGET` | Callout feature name for expired_duo_pro_trial_widget. |
@@ -54405,7 +53569,6 @@ Name of the feature that the callout is for.
 | <a id="usergroupcalloutfeaturenameunlimited_members_during_trial_alert"></a>`UNLIMITED_MEMBERS_DURING_TRIAL_ALERT` | Callout feature name for unlimited_members_during_trial_alert. |
 | <a id="usergroupcalloutfeaturenameusage_quota_trial_alert"></a>`USAGE_QUOTA_TRIAL_ALERT` | Callout feature name for usage_quota_trial_alert. |
 | <a id="usergroupcalloutfeaturenameuser_reached_limit_free_plan_alert"></a>`USER_REACHED_LIMIT_FREE_PLAN_ALERT` | Callout feature name for user_reached_limit_free_plan_alert. |
-| <a id="usergroupcalloutfeaturenamevirtual_registry_permission_change_alert"></a>`VIRTUAL_REGISTRY_PERMISSION_CHANGE_ALERT` | Callout feature name for virtual_registry_permission_change_alert. |
 | <a id="usergroupcalloutfeaturenameweb_hook_disabled"></a>`WEB_HOOK_DISABLED` | Callout feature name for web_hook_disabled. |
 
 ### `UserPromotionStatusType`
@@ -54444,6 +53607,7 @@ Possible types of user.
 | <a id="usertypeghost"></a>`GHOST` | Ghost. |
 | <a id="usertypehuman"></a>`HUMAN` | Human. |
 | <a id="usertypeimport_user"></a>`IMPORT_USER` | Import user. |
+| <a id="usertypemigration_bot"></a>`MIGRATION_BOT` | Migration bot. |
 | <a id="usertypeplaceholder"></a>`PLACEHOLDER` | Placeholder. |
 | <a id="usertypeproject_bot"></a>`PROJECT_BOT` | Project bot. |
 | <a id="usertypesecurity_bot"></a>`SECURITY_BOT` | Security bot. |
@@ -54948,23 +54112,6 @@ Type of a work item widget.
 | <a id="workitemwidgettypeverification_status"></a>`VERIFICATION_STATUS` | Verification Status widget. |
 | <a id="workitemwidgettypevulnerabilities"></a>`VULNERABILITIES` | Vulnerabilities widget. |
 | <a id="workitemwidgettypeweight"></a>`WEIGHT` | Weight widget. |
-
-### `WorkItemsSavedViewsSort`
-
-Values for sorting saved views.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="workitemssavedviewssortcreated_asc"></a>`CREATED_ASC` | Created at ascending order. |
-| <a id="workitemssavedviewssortcreated_desc"></a>`CREATED_DESC` | Created at descending order. |
-| <a id="workitemssavedviewssortid"></a>`ID` | Ordered by id. |
-| <a id="workitemssavedviewssortrelative_position"></a>`RELATIVE_POSITION` | Relative position by ascending order. If user is logged out, or explicitly subscribed is not passed, falls back to id sort. |
-| <a id="workitemssavedviewssortupdated_asc"></a>`UPDATED_ASC` | Updated at ascending order. |
-| <a id="workitemssavedviewssortupdated_desc"></a>`UPDATED_DESC` | Updated at descending order. |
-| <a id="workitemssavedviewssortcreated_asc"></a>`created_asc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `CREATED_ASC`. |
-| <a id="workitemssavedviewssortcreated_desc"></a>`created_desc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `CREATED_DESC`. |
-| <a id="workitemssavedviewssortupdated_asc"></a>`updated_asc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `UPDATED_ASC`. |
-| <a id="workitemssavedviewssortupdated_desc"></a>`updated_desc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `UPDATED_DESC`. |
 
 ### `WorkflowEnvironment`
 
@@ -56282,12 +55429,6 @@ A `UsersSavedReplyID` is a global ID. It is encoded as a string.
 
 An example `UsersSavedReplyID` is: `"gid://gitlab/Users::SavedReply/1"`.
 
-### `VirtualRegistriesContainerRegistryID`
-
-A `VirtualRegistriesContainerRegistryID` is a global ID. It is encoded as a string.
-
-An example `VirtualRegistriesContainerRegistryID` is: `"gid://gitlab/VirtualRegistries::Container::Registry/1"`.
-
 ### `VirtualRegistriesPackagesMavenRegistryID`
 
 A `VirtualRegistriesPackagesMavenRegistryID` is a global ID. It is encoded as a string.
@@ -56350,12 +55491,6 @@ While we transition from Issues into Work Items this type will temporarily suppo
 A `WorkItemsRelatedWorkItemLinkID` is a global ID. It is encoded as a string.
 
 An example `WorkItemsRelatedWorkItemLinkID` is: `"gid://gitlab/WorkItems::RelatedWorkItemLink/1"`.
-
-### `WorkItemsSavedViewsSavedViewID`
-
-A `WorkItemsSavedViewsSavedViewID` is a global ID. It is encoded as a string.
-
-An example `WorkItemsSavedViewsSavedViewID` is: `"gid://gitlab/WorkItems::SavedViews::SavedView/1"`.
 
 ### `WorkItemsStatusesLifecycleID`
 
@@ -56650,6 +55785,7 @@ Implementations:
 | ---- | ---- | ----------- |
 | <a id="aicatalogitemcreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the item was created. |
 | <a id="aicatalogitemdescription"></a>`description` | [`String!`](#string) | Description of the item. |
+| <a id="aicatalogitemfoundationalchat"></a>`foundationalChat` | [`Boolean!`](#boolean) | Whether the item is a foundational flow or agent (only on GitLab SaaS). |
 | <a id="aicatalogitemid"></a>`id` | [`ID!`](#id) | ID of the item. |
 | <a id="aicatalogitemitemtype"></a>`itemType` | [`AiCatalogItemType!`](#aicatalogitemtype) | Type of the item. |
 | <a id="aicatalogitemname"></a>`name` | [`String!`](#string) | Name of the item. |
@@ -56662,23 +55798,6 @@ Implementations:
 | <a id="aicatalogitemversions"></a>`versions` | [`AiCatalogItemVersionConnection`](#aicatalogitemversionconnection) | Versions of the item. (see [Connections](#connections)) |
 
 ##### Fields with arguments
-
-###### `AiCatalogItem.configurationForGroup`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Item configuration for the given group.
-
-Returns [`AiCatalogItemConsumer`](#aicatalogitemconsumer).
-
-####### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="aicatalogitemconfigurationforgroupgroupid"></a>`groupId` | [`GroupID!`](#groupid) | Global ID of the group to return the item configuration of. |
 
 ###### `AiCatalogItem.configurationForProject`
 
@@ -57482,24 +56601,6 @@ Implementations:
 | <a id="projectinterfaceuserpermissions"></a>`userPermissions` | [`ProjectPermissions`](#projectpermissions) | Permissions for the current user on the project. |
 | <a id="projectinterfaceweburl"></a>`webUrl` | [`String`](#string) | Web URL of the project. |
 
-#### `RegistryInterface`
-
-Implementations:
-
-- [`ContainerRegistry`](#containerregistry)
-- [`ContainerRegistryDetails`](#containerregistrydetails)
-- [`MavenRegistry`](#mavenregistry)
-- [`MavenRegistryDetails`](#mavenregistrydetails)
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="registryinterfacedescription"></a>`description` | [`String`](#string) | Description of the virtual registry. |
-| <a id="registryinterfaceid"></a>`id` | [`ID!`](#id) | ID of the virtual registry. |
-| <a id="registryinterfacename"></a>`name` | [`String!`](#string) | Name of the virtual registry. |
-| <a id="registryinterfaceupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the virtual registry was updated. |
-
 #### `ResolvableInterface`
 
 Implementations:
@@ -57889,9 +56990,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="userpersonalaccesstokenscreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter personal access tokens created after the timestamp. |
 | <a id="userpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="userpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
-| <a id="userpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
+| <a id="userpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. Default is `false`. |
 | <a id="userpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
-| <a id="userpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
+| <a id="userpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. Default is `active`. |
 
 ###### `User.reviewRequestedMergeRequests`
 
@@ -58170,14 +57271,6 @@ be used as arguments).
 
 Only general use input types are listed here. For mutation input types,
 see the associated mutation type above.
-
-### `AgentPlatformMetricsNotInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="agentplatformmetricsnotinputflowtypes"></a>`flowTypes` | [`[String!]`](#string) | List of flow types to exclude. |
 
 ### `AiAdditionalContextInput`
 
@@ -58731,18 +57824,6 @@ Labels for the Node Pool of a GKE cluster.
 | <a id="googlecloudnodepoollabelkey"></a>`key` | [`String!`](#string) | Key of the label. |
 | <a id="googlecloudnodepoollabelvalue"></a>`value` | [`String!`](#string) | Value of the label. |
 
-### `GranularScopeInput`
-
-Attributes for a granular scope of an access token.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="granularscopeinputaccess"></a>`access` | [`AccessTokenGranularScopeAccess!`](#accesstokengranularscopeaccess) | Access to configure for the granular scope. |
-| <a id="granularscopeinputpermissions"></a>`permissions` | [`[String!]!`](#string) | List of permissions for the granular scope. |
-| <a id="granularscopeinputresourceids"></a>`resourceIds` | [`[GlobalID!]`](#globalid) | IDs of groups or projects to associate with each granular scope. |
-
 ### `GroupProjectRequirementComplianceStatusInput`
 
 #### Arguments
@@ -59027,17 +58108,6 @@ Filters for project compliance violations.
 | ---- | ---- | ----------- |
 | <a id="projectrequirementcompliancestatusinputframeworkid"></a>`frameworkId` | [`ComplianceManagementFrameworkID`](#compliancemanagementframeworkid) | Filter compliance requirement statuses by compliance framework. |
 | <a id="projectrequirementcompliancestatusinputrequirementid"></a>`requirementId` | [`ComplianceManagementComplianceFrameworkComplianceRequirementID`](#compliancemanagementcomplianceframeworkcompliancerequirementid) | Filter compliance requirement statuses by compliance requirement. |
-
-### `ProjectTrackedContextInput`
-
-Input for specifying a project tracked context.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="projecttrackedcontextinputname"></a>`name` | [`String!`](#string) | Name of the tracked context. |
-| <a id="projecttrackedcontextinputtype"></a>`type` | [`ProjectTrackedContext!`](#projecttrackedcontext) | Type of the tracked context. |
 
 ### `PushAccessLevelInput`
 
@@ -59364,87 +58434,6 @@ Input type for filtering projects by vulnerability count and severity.
 | ---- | ---- | ----------- |
 | <a id="workitemresolvediscussionsinputdiscussionid"></a>`discussionId` | [`String`](#string) | ID of a discussion to resolve. |
 | <a id="workitemresolvediscussionsinputnoteableid"></a>`noteableId` | [`NoteableID!`](#noteableid) | Global ID of the noteable where discussions will be resolved when the work item is created. Only `MergeRequestID` is supported at the moment. |
-
-### `WorkItemSavedViewFilterInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemsavedviewfilterinputassigneeusernames"></a>`assigneeUsernames` | [`[String!]`](#string) | Filter values for assignee usernames filter(maximum is 100 usernames). |
-| <a id="workitemsavedviewfilterinputassigneewildcardid"></a>`assigneeWildcardId` | [`AssigneeWildcardId`](#assigneewildcardid) | Filter values for assignee wildcard id filter. Incompatible with `assigneeUsernames`. |
-| <a id="workitemsavedviewfilterinputauthorusername"></a>`authorUsername` | [`String`](#string) | Filter value for author username filter. |
-| <a id="workitemsavedviewfilterinputclosedafter"></a>`closedAfter` | [`Time`](#time) | Filter value for closed after filter. |
-| <a id="workitemsavedviewfilterinputclosedbefore"></a>`closedBefore` | [`Time`](#time) | Filter value for closed before filter. |
-| <a id="workitemsavedviewfilterinputconfidential"></a>`confidential` | [`Boolean`](#boolean) | Filter value for confidential filter. |
-| <a id="workitemsavedviewfilterinputcreatedafter"></a>`createdAfter` | [`Time`](#time) | Filter value for created after filter. |
-| <a id="workitemsavedviewfilterinputcreatedbefore"></a>`createdBefore` | [`Time`](#time) | Filter value for created before filter. |
-| <a id="workitemsavedviewfilterinputcrmcontactid"></a>`crmContactId` | [`String`](#string) | Filter value for crm contact id filter. |
-| <a id="workitemsavedviewfilterinputcrmorganizationid"></a>`crmOrganizationId` | [`String`](#string) | Filter value for crm organization id filter. |
-| <a id="workitemsavedviewfilterinputcustomfield"></a>`customField` | [`[WorkItemWidgetCustomFieldFilterInputType!]`](#workitemwidgetcustomfieldfilterinputtype) | Filter value for custom field filter. (maximum is 100 fields). |
-| <a id="workitemsavedviewfilterinputdueafter"></a>`dueAfter` | [`Time`](#time) | Filter value for due after filter. |
-| <a id="workitemsavedviewfilterinputduebefore"></a>`dueBefore` | [`Time`](#time) | Filter value for due before filter. |
-| <a id="workitemsavedviewfilterinputexcludegroupworkitems"></a>`excludeGroupWorkItems` | [`Boolean`](#boolean) | Filter value for exclude group work items filter. |
-| <a id="workitemsavedviewfilterinputexcludeprojects"></a>`excludeProjects` | [`Boolean`](#boolean) | Filter value for exclude projects filter. |
-| <a id="workitemsavedviewfilterinputfullpath"></a>`fullPath` | [`ID`](#id) | Filter value for full path filter. |
-| <a id="workitemsavedviewfilterinputhealthstatusfilter"></a>`healthStatusFilter` | [`HealthStatusFilter`](#healthstatusfilter) | Filter value for health status filter. |
-| <a id="workitemsavedviewfilterinputhierarchyfilters"></a>`hierarchyFilters` | [`HierarchyFilterInput`](#hierarchyfilterinput) | Filter value for hierarchy filter. |
-| <a id="workitemsavedviewfilterinputiid"></a>`iid` | [`String`](#string) | Filter value for IID filter. |
-| <a id="workitemsavedviewfilterinputin"></a>`in` | [`[IssuableSearchableField!]`](#issuablesearchablefield) | "Filter value for in filter. |
-| <a id="workitemsavedviewfilterinputincludedescendantworkitems"></a>`includeDescendantWorkItems` | [`Boolean`](#boolean) | Filter value for include descendant work items filter. |
-| <a id="workitemsavedviewfilterinputincludedescendants"></a>`includeDescendants` | [`Boolean`](#boolean) | Filter value for include descendants filter. |
-| <a id="workitemsavedviewfilterinputiterationcadenceid"></a>`iterationCadenceId` | [`[IterationsCadenceID!]`](#iterationscadenceid) | Filter value for iteration cadence id filter. (maximum is 100 IDs). |
-| <a id="workitemsavedviewfilterinputiterationid"></a>`iterationId` | [`[ID!]`](#id) | Filter value for iteration id filter. |
-| <a id="workitemsavedviewfilterinputiterationwildcardid"></a>`iterationWildcardId` | [`IterationWildcardId`](#iterationwildcardid) | Filter value for iteration wildcard id filter. |
-| <a id="workitemsavedviewfilterinputlabelname"></a>`labelName` | [`[String!]`](#string) | Filter value for label name filter. (maximum is 100 labels). |
-| <a id="workitemsavedviewfilterinputmilestonetitle"></a>`milestoneTitle` | [`[String!]`](#string) | Filter value for milestone title filter. (maximum is 100 milestones). |
-| <a id="workitemsavedviewfilterinputmilestonewildcardid"></a>`milestoneWildcardId` | [`MilestoneWildcardId`](#milestonewildcardid) | Filter value for milestone wildcard id filter. Incompatible with `milestoneTitle`. |
-| <a id="workitemsavedviewfilterinputmyreactionemoji"></a>`myReactionEmoji` | [`String`](#string) | Filter value for my reaction emoji filter. |
-| <a id="workitemsavedviewfilterinputnot"></a>`not` | [`WorkItemSavedViewNegatedFilterInput`](#workitemsavedviewnegatedfilterinput) | Filter value for not filter. |
-| <a id="workitemsavedviewfilterinputor"></a>`or` | [`WorkItemSavedViewUnionedFilterInput`](#workitemsavedviewunionedfilterinput) | Filter values for or filter. |
-| <a id="workitemsavedviewfilterinputreleasetag"></a>`releaseTag` | [`[String!]`](#string) | Filter value for release tag filter (maximum is 100 tags). |
-| <a id="workitemsavedviewfilterinputreleasetagwildcardid"></a>`releaseTagWildcardId` | [`ReleaseTagWildcardId`](#releasetagwildcardid) | Filter value for release tag wildcard id filter. |
-| <a id="workitemsavedviewfilterinputsearch"></a>`search` | [`String`](#string) | Filter value for search filter. |
-| <a id="workitemsavedviewfilterinputstate"></a>`state` | [`IssuableState`](#issuablestate) | Filter value for state filter. |
-| <a id="workitemsavedviewfilterinputstatus"></a>`status` | [`WorkItemWidgetStatusFilterInput`](#workitemwidgetstatusfilterinput) | Filter value for status filter. |
-| <a id="workitemsavedviewfilterinputsubscribed"></a>`subscribed` | [`SubscriptionStatus`](#subscriptionstatus) | Filter value for subscribed filter. |
-| <a id="workitemsavedviewfilterinputtypes"></a>`types` | [`[IssueType!]`](#issuetype) | Filter value for types filter. |
-| <a id="workitemsavedviewfilterinputupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Filter value for updated after filter. |
-| <a id="workitemsavedviewfilterinputupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Filter value for updated before filter. |
-| <a id="workitemsavedviewfilterinputweight"></a>`weight` | [`String`](#string) | Filter value for weight filter. |
-| <a id="workitemsavedviewfilterinputweightwildcardid"></a>`weightWildcardId` | [`WeightWildcardId`](#weightwildcardid) | Filter value for weight wildcard id filter. |
-
-### `WorkItemSavedViewNegatedFilterInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemsavedviewnegatedfilterinputassigneeusernames"></a>`assigneeUsernames` | [`[String!]`](#string) | Filter value for not assignee username filter. (maximum is 100 usernames). |
-| <a id="workitemsavedviewnegatedfilterinputauthorusername"></a>`authorUsername` | [`[String!]`](#string) | Filter value for not author username filter. (maximum is 100 usernames). |
-| <a id="workitemsavedviewnegatedfilterinputcustomfield"></a>`customField` | [`[WorkItemWidgetCustomFieldFilterInputType!]`](#workitemwidgetcustomfieldfilterinputtype) | Filter value for not custom field filter. |
-| <a id="workitemsavedviewnegatedfilterinputhealthstatusfilter"></a>`healthStatusFilter` | [`[HealthStatus!]`](#healthstatus) | Filter values for not health status filter. |
-| <a id="workitemsavedviewnegatedfilterinputiterationid"></a>`iterationId` | [`[ID!]`](#id) | Filter values for not iteration id filter. (maximum is 100 IDs). |
-| <a id="workitemsavedviewnegatedfilterinputiterationwildcardid"></a>`iterationWildcardId` | [`IterationWildcardId`](#iterationwildcardid) | Filter value for not iteration wildcard id filter. |
-| <a id="workitemsavedviewnegatedfilterinputlabelname"></a>`labelName` | [`[String!]`](#string) | Filter value for not label name filter. (maximum is 100 labels). |
-| <a id="workitemsavedviewnegatedfilterinputmilestonetitle"></a>`milestoneTitle` | [`[String!]`](#string) | Filter value for not milestone title filter.(maximum is 100 milestones). |
-| <a id="workitemsavedviewnegatedfilterinputmilestonewildcardid"></a>`milestoneWildcardId` | [`NegatedMilestoneWildcardId`](#negatedmilestonewildcardid) | Filter value for not milestone wildcard id filter. |
-| <a id="workitemsavedviewnegatedfilterinputmyreactionemoji"></a>`myReactionEmoji` | [`String`](#string) | Filter value for not my reaction emoji filter. |
-| <a id="workitemsavedviewnegatedfilterinputparentids"></a>`parentIds` | [`[WorkItemID!]`](#workitemid) | Filter work items by global IDs who don't belong to parent items (maximum is 100 IDs). |
-| <a id="workitemsavedviewnegatedfilterinputreleasetag"></a>`releaseTag` | [`[String!]`](#string) | File value for not release tag filter. (maximum is 100 tags). |
-| <a id="workitemsavedviewnegatedfilterinputtypes"></a>`types` | [`[IssueType!]`](#issuetype) | Filter value for not types filter. |
-| <a id="workitemsavedviewnegatedfilterinputweight"></a>`weight` | [`String`](#string) | Filter values for not weight filter. |
-
-### `WorkItemSavedViewUnionedFilterInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemsavedviewunionedfilterinputassigneeusernames"></a>`assigneeUsernames` | [`[String!]`](#string) | Filter value for unioned assignee usernames filter. (maximum is 100 usernames). |
-| <a id="workitemsavedviewunionedfilterinputauthorusernames"></a>`authorUsernames` | [`[String!]`](#string) | Filter value for unioned author usernames filter. (maximum is 100 usernames). |
-| <a id="workitemsavedviewunionedfilterinputcustomfield"></a>`customField` | [`[WorkItemWidgetCustomFieldFilterInputType!]`](#workitemwidgetcustomfieldfilterinputtype) | Filter value for unioned custom field filter. |
-| <a id="workitemsavedviewunionedfilterinputlabelnames"></a>`labelNames` | [`[String!]`](#string) | Filter value for unioned label names filter.(maximum is 100 labels). |
 
 ### `WorkItemStatusInput`
 

@@ -907,7 +907,7 @@ or
 
 #### Expandable tables
 
-Expandable tables have an **Expand table** button that, when selected, opens the table in a dialog.
+Expandable tables have an **Expand table** button that, when selected, opens the table in a dialog. 
 To create an expandable table, use the `expandable` class attribute.
 
 To make a table both condensed and expandable, use both attributes. For example:
@@ -967,17 +967,17 @@ Use sentence case for table headers. For example, `Keyword value` or `Project na
 
 ### Feature tables
 
-When creating tables of lists of features (such as the features
-available to each role on the [Permissions](../../../user/permissions.md#project-permissions)
-page), use these shortcodes:
+When creating tables of lists of features (such the features
+available to each role on the [Permissions](../../../user/permissions.md#project-members-permissions)
+page), use these phrases:
 
-| Option | Markdown          | Renders     | Notes |
-|--------|-------------------|-------------|-------|
-| No     | `{{</* no */>}}`  | {{< no >}}  | Renders a hidden `span` for screen readers: `<span class="gl-sr-only">no</span>` |
-| Yes    | `{{</* yes */>}}` | {{< yes >}} | Renders a visible checkmark icon and a hidden `span` for screen readers: `<span class="gl-sr-only">yes</span>` |
+| Option | Markdown                                          | Displayed result |
+|--------|---------------------------------------------------|------------------|
+| No     | `{{</* no */>}}`          |  Hidden `span` for accessibility: `<span class="gl-sr-only">no</span>` |
+| Yes    | `{{</* yes */>}}` | {{< yes >}} |
 
-Do not use these shortcodes in API documentation or inline text. For API documentation, follow
-the [API topic template](../restful_api_styleguide.md#api-topic-template).
+Do not use these SVG icons in API documentation.
+Instead, follow the [API topic template](../restful_api_styleguide.md#api-topic-template).
 
 ### Footnotes
 
@@ -1261,28 +1261,36 @@ When documenting how to navigate the GitLab UI:
   - Do: To view the changes, in the merge request, select the link.
   - Do not: Select the link in the merge request to view the changes.
 
+### Names for menus
+
+Use these terms when referring to the main GitLab user interface
+elements:
+
+- **Left sidebar**: This is the navigation sidebar on the left of the user
+  interface.
+  - Do not use the phrase `context switcher` or `switch contexts`. Instead, try to direct the user to the exact location with a set of repeatable steps.
+  - Do not use the phrase `the **Explore** menu` or `the **Your work** sidebar`. Instead, use `the left sidebar`.
+- **Right sidebar**: This is the navigation sidebar on the right of the user
+  interface, specific to the open issue, merge request, or epic.
+
 ### Names for UI elements
+
+All UI elements [should be **bold**](#bold). The `>` in the navigation path should not be bold.
+
+Guidance for individual UI elements is in [the word list](word_list.md).
 
 In the [redesigned](../../../user/interface_redesign.md) GitLab UI, use the following names:
 
 ![Wireframe of a typical GitLab application page composition.](img/layout_external_names_v18_6.svg)
 
 1. **Top bar**
-1. **Left sidebar**: The navigation sidebar on the left of the user interface.
-   - Do not use the phrase `the **Explore** menu` or `the **Your work** sidebar`. Instead, use `the left sidebar`.
-1. **... panel**: Based on the primary context. For example, if the context is a merge request, refer to it as the **merge request panel**.
-1. **Details panel**: Supports the primary context. Specific to the selected issue or epic.
+1. **Left sidebar**
+1. **... panel** based on the primary context. For example, if the context is a merge request, refer to it as the **merge request panel**.
+1. **Details panel** supports the primary context
 1. **GitLab Duo panel**
 1. **GitLab Duo sidebar**
 
-The **right sidebar** is the navigation sidebar on the right of the user interface,
-specific to an open issue, merge request, or epic.
-
 With the exception of **GitLab Duo**, use lowercase for all above terms.
-
-All UI elements [should be **bold**](#bold). The `>` in the navigation path should not be bold.
-
-Additional guidance for individual UI elements is in [the word list](word_list.md).
 
 ### How to write navigation task steps
 
@@ -1293,7 +1301,7 @@ use these steps instead.
 To open project settings:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1301,7 +1309,7 @@ To open project settings:
 To open group settings:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1309,7 +1317,7 @@ To open group settings:
 To open settings for a top-level group:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
@@ -1318,7 +1326,7 @@ To open settings for a top-level group:
 To open either project or group settings:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1326,19 +1334,19 @@ To open either project or group settings:
 To create a project:
 
 ```markdown
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 ```
 
 To create a group:
 
 ```markdown
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New group**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 ```
 
 To open the **Admin** area:
 
 ```markdown
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 ```
 
@@ -1347,14 +1355,14 @@ You do not have to repeat `On the left sidebar` in your second step.
 To open the **Your work** menu item:
 
 ```markdown
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Your work**.
 ```
 
 To select your avatar:
 
 ```markdown
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 ```
 
 To save the selection in some dropdown lists:
@@ -1369,14 +1377,14 @@ To save the selection in some dropdown lists:
 To view all your projects:
 
 ```markdown
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my projects**.
 ```
 
 To view all your groups:
 
 ```markdown
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my groups**.
 ```
 
@@ -1416,7 +1424,7 @@ Use the phrase **Complete the fields**.
 
 For example:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Push rules**.
 1. Complete the fields.
@@ -1603,17 +1611,6 @@ To convert image files to PNG format:
 
 If the original was a JPEG file, the converted PNG file might appear larger
 because PNG uses lossless compression while JPEG uses lossy compression.
-
-##### Deleting images
-
-Do not delete image files when you remove references to them from English documentation.
-Localized documentation (for example, Japanese pages) uses the same image files as the English docs.
-Even if an image is no longer referenced in English docs, it might still be in use by translated pages.
-
-The docs site build process checks image paths. If you delete an image that's still in use,
-the `hugo_build` job in your merge request pipeline will fail.
-
-The images not used anywhere are cleaned up as part of the [monthly maintenance](https://handbook.gitlab.com/handbook/product/ux/technical-writing/#regularly-scheduled-tasks).
 
 #### Animated images
 

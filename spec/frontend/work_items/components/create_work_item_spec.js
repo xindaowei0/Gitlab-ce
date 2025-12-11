@@ -18,7 +18,7 @@ import WorkItemMilestone from '~/work_items/components/work_item_milestone.vue';
 import WorkItemParent from '~/work_items/components/work_item_parent.vue';
 import WorkItemProjectsListbox from '~/work_items/components/work_item_links/work_item_projects_listbox.vue';
 import WorkItemNamespaceListbox from '~/work_items/components/shared/work_item_namespace_listbox.vue';
-import TitleSuggestions from '~/work_items/components/title_suggestions.vue';
+import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
 import {
   CREATION_CONTEXT_LIST_ROUTE,
   WORK_ITEM_TYPE_NAME_EPIC,
@@ -1191,39 +1191,6 @@ describe('Create work item component', () => {
             },
           }),
         });
-      });
-    });
-  });
-
-  describe('last used work item type persistence', () => {
-    describe('when the form is submitted', () => {
-      it('stores the last used work item type against the selected namespace on submit', async () => {
-        createComponent({ props: { preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE } });
-        await waitForPromises();
-        await updateWorkItemTitle();
-        await submitCreateForm();
-
-        expect(localStorage.setItem).toHaveBeenCalledWith(
-          'freq-wi-type:full-path',
-          'gid://gitlab/WorkItems::Type/1',
-        );
-      });
-    });
-    describe('loading the last used work item type', () => {
-      beforeEach(async () => {
-        createComponent({
-          props: { isGroup: true },
-          provide: { workItemPlanningViewEnabled: true, hasEpicsFeature: true },
-        });
-        await waitForPromises();
-      });
-      it('when the form loads', () => {
-        expect(localStorage.getItem).toHaveBeenCalledWith('freq-wi-type:full-path');
-      });
-      it('when selecting a different namespace', async () => {
-        findGroupProjectSelector().vm.$emit('selectNamespace', 'other-namespace/path');
-        await waitForPromises();
-        expect(localStorage.getItem).toHaveBeenCalledWith('freq-wi-type:other-namespace/path');
       });
     });
   });

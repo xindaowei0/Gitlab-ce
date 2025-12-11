@@ -1389,10 +1389,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^15.0.8":
-  version "15.0.8"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-15.0.8.tgz#b9cf5f08a67fd89a68db8a2255445bb39ea8668e"
-  integrity sha512-yI5VA/3vghzNvYgTNmtkdZ1zdm5nqfu/aCgn3FuIKk6SKuRGPW7PXyN0exh3XAvcSML72fZLET3DpMO4QgISSg==
+"@gitlab/duo-ui@^15.0.2":
+  version "15.0.2"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-15.0.2.tgz#7453f2a250b1e342f147fd684afd0af70ea6a3df"
+  integrity sha512-SmyRECC2cma7ksB1tY+b5iVEOQBdJa45u47+dEqCLBbLsZLwF5fcgCDOt2VKJTE6Hmj5WFU6Oba376fEeUZIzA==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     diff "^8.0.2"
@@ -1455,15 +1455,15 @@
     stylelint-declaration-strict-value "1.10.4"
     stylelint-scss "6.0.0"
 
-"@gitlab/svgs@3.152.0":
-  version "3.152.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.152.0.tgz#7b46f31051d764cbc3c9b370d9113f4a79dc046b"
-  integrity sha512-k26K51TXOw8vae3GdFe84iKWZsXjTlDFGuJmBo0okf1hU/8xPfD4p/rjjrJVlwmqyQKUZLLbt3C5KcFcX+kjFQ==
+"@gitlab/svgs@3.150.0":
+  version "3.150.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.150.0.tgz#52370e0bdd3b6652ed8bb96a9c9c81315b4718c8"
+  integrity sha512-gjkFo1CjhXZO4uml6Q3LBzx9IrAXCOHLK4iHgBjth3RarywX5qYBAxPxgRewtiQiEzXS14W1+1Zu8wzrcu1xAQ==
 
-"@gitlab/ui@126.3.2":
-  version "126.3.2"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-126.3.2.tgz#17526d0c010507861cb76b8b79779316cf630834"
-  integrity sha512-vVE+B6ZByFh+h/ScAGUhEts+0i68aHAHZRXFBhmWH4zoZWd6LOrO1m2NyljrHbNfsoL/iBQgq8DJO9P11e5hpA==
+"@gitlab/ui@126.0.1":
+  version "126.0.1"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-126.0.1.tgz#0d5df02fca64fef6655f200e2ebb5dac50d187b8"
+  integrity sha512-VGp3j1sU2ro1tq1yrPteZPezTzD+LAnOwiKBFxTItByQE/BuoEW+VLIGrRrvqp+z02+blPfxuR7gniCqeLnTAA==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
@@ -1489,10 +1489,10 @@
   dependencies:
     "@vue/devtools-api" "^6.0.0-beta.11"
 
-"@gitlab/web-ide@^0.0.1-dev-20251210140521":
-  version "0.0.1-dev-20251210140521"
-  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20251210140521.tgz#806272e636f5a3b1ea07595a164d9e79b20f8c7e"
-  integrity sha512-eW6VeJbYUgEJ1XCAEowPKHdIeUt+0GbEyLjsST2xxw49+QdR2A0KKhTf+O+qcvPDgZLpaOoaBaiK1Z7jMfQBeA==
+"@gitlab/web-ide@^0.0.1-dev-20251124181521":
+  version "0.0.1-dev-20251124181521"
+  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20251124181521.tgz#c4ca56465e052444b6c8efc7c3effdb3b55522e2"
+  integrity sha512-CUf+guLl0dwjOc+Bq8AanjPLzxPnVdkT5I/iS+F3cmC2koUbcTnaL/IE2M82BUJdrTcOwZQLIRggmLsCuuMSYA==
 
 "@gleam-lang/highlight.js-gleam@^1.5.0":
   version "1.5.0"
@@ -2467,11 +2467,6 @@
   version "3.0.6"
   resolved "https://registry.yarnpkg.com/@repeaterjs/repeater/-/repeater-3.0.6.tgz#be23df0143ceec3c69f8b6c2517971a5578fdaa2"
   integrity sha512-Javneu5lsuhwNCryN+pXH93VPQ8g0dBX7wItHFgYiwQmzE1sVdg5tWHiOgHywzL2W21XQopa7IwIEnNbmeUJYA==
-
-"@rolldown/pluginutils@1.0.0-beta.50":
-  version "1.0.0-beta.50"
-  resolved "https://registry.yarnpkg.com/@rolldown/pluginutils/-/pluginutils-1.0.0-beta.50.tgz#a12f07e9095b8901debcc17d98b4350f0cc64633"
-  integrity sha512-5e76wQiQVeL1ICOZVUg4LSOVYg9jyhGCin+icYozhsUzM+fHE7kddi1bdiE0jwVqTfkjba3jUFbEkoC9WkdvyA==
 
 "@rollup/plugin-graphql@^2.0.5":
   version "2.0.5"
@@ -3926,13 +3921,6 @@
   version "2.3.4"
   resolved "https://registry.yarnpkg.com/@vitejs/plugin-vue2/-/plugin-vue2-2.3.4.tgz#6240f34fa400c32437b458611e176e0b435cf56e"
   integrity sha512-LgqtRRedJb1KdmgcllwGX0gtlPvOvtR6pITXmqxGwQhBZaAysg0Hd7wvj3sjCsj4+PENWsqS7O+ceYSOgJ+H9g==
-
-"@vitejs/plugin-vue@^6.0.2":
-  version "6.0.2"
-  resolved "https://registry.yarnpkg.com/@vitejs/plugin-vue/-/plugin-vue-6.0.2.tgz#318d1828fe73e4a0b73f473040dcb3ad52db38ec"
-  integrity sha512-iHmwV3QcVGGvSC1BG5bZ4z6iwa1SOpAPWmnjOErd4Ske+lZua5K9TtAVdx0gMBClJ28DViCbSmZitjWZsWO3LA==
-  dependencies:
-    "@rolldown/pluginutils" "1.0.0-beta.50"
 
 "@vitest/expect@4.0.8":
   version "4.0.8"
@@ -7074,10 +7062,10 @@ domexception@^4.0.0:
   dependencies:
     webidl-conversions "^7.0.0"
 
-dompurify@^3.0.5, dompurify@^3.3.1:
-  version "3.3.1"
-  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.3.1.tgz#c7e1ddebfe3301eacd6c0c12a4af284936dbbb86"
-  integrity sha512-qkdCKzLNtrgPFP1Vo+98FRzJnBRGe4ffyCea9IwHB1fyxPOeNTHpLKYGd4Uk9xvNoH0ZoOjwZxNptyMwqrId1Q==
+dompurify@^3.0.5, dompurify@^3.3.0:
+  version "3.3.0"
+  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.3.0.tgz#aaaadbb83d87e1c2fbb066452416359e5b62ec97"
+  integrity sha512-r+f6MYR1gGN1eJv0TVQbhA7if/U7P87cdPl3HN5rikqaBSBxLiCb/b9O+2eG0cxz0ghyU+mU1QkbsOwERMYlWQ==
   optionalDependencies:
     "@types/trusted-types" "^2.0.7"
 
@@ -7456,19 +7444,19 @@ eslint-config-prettier@^9.1.0:
   resolved "https://registry.yarnpkg.com/eslint-config-prettier/-/eslint-config-prettier-9.1.0.tgz#31af3d94578645966c082fcb71a5846d3c94867f"
   integrity sha512-NSWl5BFQWEPi1j4TjVNItzYV7dZXZ+wP6I6ZhrBGpChQhZRUaElihE9uRRkcbRnNb76UMKDF3r+WTmNcGPKsqw==
 
-eslint-formatter-codeclimate@^2.0.0:
-  version "2.0.0"
-  resolved "https://registry.yarnpkg.com/eslint-formatter-codeclimate/-/eslint-formatter-codeclimate-2.0.0.tgz#6bedfbce6b48ef744b14db8e64e45a8f93b8663e"
-  integrity sha512-Xg/5QWF5o/BijQvZzOFojzxQkWoKQIZatGSEx9pfOkdrcx8ovh+J1N+IvwK210jrj8+yRvFGDJLWV8oEQP3T6A==
+eslint-formatter-codeclimate@^1.0.0:
+  version "1.0.2"
+  resolved "https://registry.yarnpkg.com/eslint-formatter-codeclimate/-/eslint-formatter-codeclimate-1.0.2.tgz#f1096624e766ee8121f0e39e80c5f9a8cc706fa2"
+  integrity sha512-9ygAJag38O/oITwzPnvNXz8vuke6JuX1qeSbch+2m5ZQT/1exCyHkrymfJZpR5GZuYd17Khb1SOAsehSMV/W0Q==
   dependencies:
     codeclimate-types "^0.3.0"
 
-eslint-formatter-gitlab@^7.0.0:
-  version "7.0.0"
-  resolved "https://registry.yarnpkg.com/eslint-formatter-gitlab/-/eslint-formatter-gitlab-7.0.0.tgz#6178816af01cb9d67bbd6e3874cb73e5ac852b65"
-  integrity sha512-bs0cKMCDjvDw0gBLK/jXC0HEJDi9lt48c3HXuMPDj7dC9QblB81dXiNymrrtBs3u+RGANtQugMR5Vbd66Q3YwA==
+eslint-formatter-gitlab@^6.0.1:
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/eslint-formatter-gitlab/-/eslint-formatter-gitlab-6.0.1.tgz#766c842e76ebbe39d6f707b1471e1c2d545c9267"
+  integrity sha512-GjAdu74EPUQMQjldx4wu/P0CgTY7nk9uJ4q2ZW6TkXH+rK9LR2q3dV+cWTaQKMaCcosn+XU8nJOE8QQe8czHZA==
   dependencies:
-    eslint-formatter-codeclimate "^2.0.0"
+    eslint-formatter-codeclimate "^1.0.0"
     yaml "^2.0.0"
 
 eslint-import-resolver-jest@3.0.2:

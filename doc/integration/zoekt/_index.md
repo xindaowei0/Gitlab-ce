@@ -19,11 +19,17 @@ title: Zoekt
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/388519) in GitLab 16.6.
 - Global code search [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147077) in GitLab 16.11 [with a flag](../../administration/feature_flags/_index.md) named `zoekt_cross_namespace_search`. Disabled by default.
 - Feature flags `index_code_with_zoekt` and `search_code_with_zoekt` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148378) in GitLab 17.1.
-- Feature flag `zoekt_rollout_worker` [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175666) in GitLab 17.9. Disabled by default.
 - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/17918) from beta to limited availability in GitLab 18.6.
-- Feature flags [`zoekt_cross_namespace_search`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213413) and [`zoekt_rollout_worker`](https://gitlab.com/gitlab-org/gitlab/-/issues/519660) removed in GitLab 18.7.
+- Feature flag `zoekt_cross_namespace_search` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213413) in GitLab 18.7.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -43,7 +49,7 @@ You can use exact match and regular expression modes to search for code in a gro
 
 Prerequisites:
 
-- Be an administrator of the instance.
+- You must have administrator access to the instance.
 
 To [enable exact code search](#enable-exact-code-search) in GitLab,
 you must have at least one Zoekt node connected to the instance.
@@ -62,12 +68,12 @@ The following installation methods are available for testing, not for production
 
 Prerequisites:
 
-- Be an administrator of the instance.
-- Zoekt is [installed](#install-zoekt).
+- You must have administrator access to the instance.
+- You must [install Zoekt](#install-zoekt).
 
 To enable [exact code search](../../user/search/exact_code_search.md) in GitLab:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. Select the **Enable indexing** and **Enable searching** checkboxes.
@@ -172,7 +178,10 @@ Tasks count:                      10
 Tasks pending/processing by type: (none)
 
 Feature Flags (Non-Default Values)
+- zoekt_load_balancer:             disabled
+- zoekt_rollout_worker:            enabled
 - zoekt_search_meta_project_ids:   disabled
+- zoekt_traversal_id_queries:      disabled
 
 Feature Flags (Default Values)
 - zoekt_too_many_replicas_event: disabled
@@ -249,7 +258,7 @@ Prerequisites:
 
 To pause indexing for [exact code search](../../user/search/exact_code_search.md):
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. Select the **Pause indexing** checkbox.
@@ -273,7 +282,7 @@ Prerequisites:
 You can index both existing and new root namespaces automatically.
 To index all root namespaces automatically:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. Select the **Index root namespaces automatically** checkbox.
@@ -308,7 +317,7 @@ This feature is enabled by default and caches results for five minutes.
 
 To cache search results:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. Select the **Cache search results for five minutes** checkbox.
@@ -335,7 +344,7 @@ The default value is `1.0` (one task per CPU core).
 You can adjust this value based on the node's performance and workload.
 To set the number of concurrent indexing tasks:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. In the **Indexing CPU to tasks multiplier** text box, enter a value.
@@ -365,7 +374,7 @@ The default value is `1` (one process per indexing task).
 You can adjust this value based on the node's performance and workload.
 To set the number of parallel processes per indexing task:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. In the **Number of parallel processes per indexing task** text box, enter a value.
@@ -389,7 +398,7 @@ You can adjust this value based on the node's performance and workload.
 
 To set the number of namespaces per indexing rollout:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. In the **Number of namespaces per indexing rollout** text box,
@@ -416,7 +425,7 @@ The default value is `12h` (12 hours).
 Use this setting to manage your Zoekt infrastructure and prevent orphaned resources.
 To define when offline nodes are automatically deleted:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. In the **Offline nodes automatically deleted after** text box, enter a value
@@ -441,7 +450,7 @@ The default value is `30m` (30 minutes).
 
 To define the indexing timeout for a project:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. In the **Indexing timeout per project** text box, enter a value
@@ -468,7 +477,7 @@ The default value is `500,000`.
 You can adjust this value based on the node's performance and workload.
 To set the maximum number of files in a project to be indexed:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. In the **Maximum number of files per project to be indexed** text box, enter a number greater than zero.
@@ -493,7 +502,7 @@ Only filenames are indexed for files that exceed the specified size.
 You can search these files only by filename.
 To set maximum file size for indexing:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. In the **Maximum file size for indexing** text box, enter a value
@@ -519,7 +528,7 @@ A value of `0` means failed namespaces never retry.
 
 To define the retry interval for failed namespaces:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. In the **Retry interval for failed namespaces** text box, enter a value
@@ -547,7 +556,7 @@ More replicas increase storage requirements.
 
 To set the number of replicas per namespace:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Exact code search**.
 1. In the **Number of replicas per namespace** text box,
@@ -564,7 +573,7 @@ To set the number of replicas per namespace:
 
 Prerequisites:
 
-- Be an administrator of the instance.
+- You must have administrator access to the instance.
 
 To run Zoekt on a different server than GitLab:
 

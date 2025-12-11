@@ -147,23 +147,6 @@ The **Code Suggestions acceptance rate by language** chart displays the acceptan
 
 The acceptance rate for each language is calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
 
-## GitLab Duo Code Suggestions acceptance by IDE
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/550064) in GitLab 18.7.
-
-{{< /history >}}
-
-The **GitLab Duo Code Suggestions acceptance by IDE** chart displays the number of Code Suggestions accepted by IDE for the last 30 days.
-
-Hover over a bar to view for each IDE:
-
-- **Suggestions accepted**: Number of suggestions accepted by users.
-- **Suggestions shown**: Number of suggestions shown to users.
-- **Acceptance rate**: Percentage of suggestions accepted.
-  Calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
-
 ## Code generation volume trends
 
 {{< history >}}
@@ -177,41 +160,6 @@ The **Code generation volume trends** chart displays the volume of code generate
 - **Lines of code accepted**: Lines of code from Code Suggestions that were accepted.
 - **Lines of code shown**: Lines of code displayed in Code Suggestions.
 
-## GitLab Duo Code Review requests by role
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/574003) in GitLab 18.7.
-
-{{< /history >}}
-
-The **GitLab Duo Code Review requests by role** chart displays the number of GitLab Duo Code Review requests over the last 180 days, aggregated by month. The chart shows:
-
-- **Review requests by authors**: Number of GitLab Duo Code Review requests made by the merge request author. This includes code reviews requested automatically through the project setting and manually in the merge request by the author.
-- **Review requests by non-authors**: Number of GitLab Duo Code Review requests made by users other than the merge request author. For example, reviewers who ask GitLab Duo to review the merge request changes.
-
-Higher author adoption indicates teams embracing automated review workflows.
-
-## GitLab Duo metrics by user
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/574420) in GitLab 18.7.
-
-{{< /history >}}
-
-The user metrics tables display usage of different GitLab Duo features by individual users over the last 30 days.
-
-- **GitLab Duo Code Suggestions usage by user**: Number of code suggestions accepted, and the code suggestions acceptance rate.
-- **GitLab Duo Code Review usage by user**: Number of code reviews requested as the merge request author from GitLab Duo, and number of reactions (:thumbsup: and :thumbsdown:) to code review comments.
-- **GitLab Duo Root Cause Analysis usage by user**: Number of troubleshooting requests from GitLab Duo.
-
-{{< alert type="note" >}}
-
-Usage data for Code Review requests is calculated with data starting from GitLab 18.3.
-
-{{< /alert >}}
-
 ## View GitLab Duo and SDLC trends
 
 Prerequisites:
@@ -219,7 +167,7 @@ Prerequisites:
 - [Code Suggestions](../project/repository/code_suggestions/_index.md) must be enabled.
 - For GitLab Self-Managed, [ClickHouse for contribution analytics](../group/contribution_analytics/_index.md#contribution-analytics-with-clickhouse) must be configured.
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Analytics Dashboards**.
 1. Select **GitLab Duo and SDLC trends**.
 

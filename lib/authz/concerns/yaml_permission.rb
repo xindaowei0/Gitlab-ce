@@ -20,6 +20,11 @@ module Authz
           all.key?(name.to_sym)
         end
 
+        def available_for_tokens
+          all.values.select(&:available_for_tokens?)
+        end
+        strong_memoize_attr :available_for_tokens
+
         private
 
         def load_all
@@ -27,10 +32,10 @@ module Authz
 
           Dir.glob(config_path).each do |file|
             item = load_from_file(file)
-            items[item.name.presence || file] = item
+            items[item.name.to_sym] = item
           end
 
-          items.symbolize_keys
+          items
         end
 
         def load_from_file(path)
@@ -60,23 +65,8 @@ module Authz
         definition[:description]
       end
 
-      def action
-        File.basename(source_file, '.yml')
-      end
-
-      def resource
-        # return nil if file is not under a directory
-        return unless File.fnmatch(self.class.config_path.to_s, source_file)
-
-        File.basename(File.dirname(source_file))
-      end
-
-      def feature_category
-        definition[:feature_category]
-      end
-
-      def boundaries
-        definition[:boundaries] || []
+      def available_for_tokens?
+        definition[:available_for_tokens] || false
       end
     end
   end

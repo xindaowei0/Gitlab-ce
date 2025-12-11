@@ -1,7 +1,6 @@
 <script>
 import dismissUserCalloutMutation from '~/graphql_shared/mutations/dismiss_user_callout.mutation.graphql';
 import getUserCalloutsQuery from '~/graphql_shared/queries/get_user_callouts.query.graphql';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 
 /**
  * A renderless component for querying/dismissing UserCallouts via GraphQL.
@@ -52,7 +51,7 @@ import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
  * like cleaning up/unmounting the component if the callout shouldn't be
  * displayed.
  */
-export default normalizeRender({
+export default {
   name: 'UserCalloutDismisser',
   props: {
     featureName: {
@@ -123,24 +122,18 @@ export default normalizeRender({
     async dismiss() {
       this.isDismissedLocal = true;
 
-      const mutationOptions = {
+      await this.$apollo.mutate({
         mutation: dismissUserCalloutMutation,
         variables: {
           input: {
             featureName: this.featureName,
           },
         },
-      };
-
-      if (!this.skipQuery) {
-        mutationOptions.refetchQueries = [{ query: getUserCalloutsQuery }];
-      }
-
-      await this.$apollo.mutate(mutationOptions);
+      });
     },
   },
   render() {
     return this.$scopedSlots.default(this.slotProps);
   },
-});
+};
 </script>

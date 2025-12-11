@@ -165,7 +165,7 @@ module Gitlab
         response.commit_id
       end
 
-      def user_merge_branch(user, source_sha:, target_branch:, message:, target_sha: nil, sign: true)
+      def user_merge_branch(user, source_sha:, target_branch:, message:, target_sha: nil)
         request_enum = QueueEnumerator.new
         response_enum = gitaly_client_call(
           @repository.storage,
@@ -183,8 +183,7 @@ module Gitlab
             branch: encode_binary(target_branch),
             expected_old_oid: target_sha,
             message: encode_binary(message),
-            timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
-            sign: sign
+            timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
           )
         )
 
@@ -455,7 +454,7 @@ module Gitlab
         response.commit_id
       end
 
-      def user_squash(user, start_sha:, end_sha:, author:, message:, time: Time.now.utc, sign: true)
+      def user_squash(user, start_sha, end_sha, author, message, time = Time.now.utc)
         request = Gitaly::UserSquashRequest.new(
           repository: @gitaly_repo,
           user: gitaly_user(user),
@@ -463,8 +462,7 @@ module Gitlab
           end_sha: end_sha,
           author: Gitlab::Git::User.from_gitlab(author).to_gitaly,
           commit_message: encode_binary(message),
-          timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i),
-          sign: sign
+          timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i)
         )
 
         response = gitaly_client_call(

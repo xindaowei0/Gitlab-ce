@@ -27,7 +27,6 @@ module Gitlab
             operation.summary = extract_description
             operation.description = extract_detail
             operation.tags = extract_tags
-            operation.deprecated = extract_deprecated
             operation.parameters = extract_parameters
             operation.responses = ResponseConverter.new(@route, @schema_registry).convert
             operation.request_body = extract_request_body || {}
@@ -92,10 +91,6 @@ module Gitlab
           Array(@route.settings.dig(:description, :tags)).map do |tag|
             Gitlab::GrapeOpenapi::Models::Tag.normalize_tag_name(tag)
           end
-        end
-
-        def extract_deprecated
-          !!options.dig(:settings, :description, :deprecated)
         end
 
         def path_segments

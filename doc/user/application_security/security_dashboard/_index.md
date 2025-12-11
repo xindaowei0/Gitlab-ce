@@ -16,7 +16,6 @@ description: Security dashboards, vulnerability trends, project ratings, and met
 {{< history >}}
 
 - New dashboard with Elasticsearch integration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/570504) in GitLab 18.6 [with flags](../../../administration/feature_flags/_index.md) named `project_security_dashboard_new` and `group_security_dashboard_new`. The flags are disabled by default.
-- New dashboard with Elasticsearch integration [enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/215574) in GitLab 18.7.
 
 {{< /history >}}
 
@@ -80,7 +79,7 @@ with up to 365 days of historical data for a given project. The dashboard is a h
 
 To view a project's security dashboard:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Security dashboard**.
 1. Filter and search for what you need.
    - To filter the chart by severity, select the legend name.
@@ -97,7 +96,7 @@ You can download an image of the vulnerability chart from the Project Security D
 to use in documentation, presentations, and so on. To download the image of the vulnerability
 chart:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Security dashboard**.
 1. Select **Save chart as an image** ({{< icon name="download" >}}).
 
@@ -122,7 +121,7 @@ supplies the following:
 
 To view group security dashboard:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Security** > **Security dashboard**.
 1. Hover over the **Vulnerabilities over time** chart to get more details about vulnerabilities.
    - You can display the vulnerability trends over a 30, 60, or 90-day time frame (the default is 90 days).
@@ -136,10 +135,18 @@ To view group security dashboard:
 
 ## New security dashboards
 
+{{< details >}}
+
+- Tier: Ultimate
+- Offering: GitLab.com
+- Status: Beta
+
+{{< /details >}}
+
 {{< history >}}
 
 - New dashboard that uses [advanced vulnerability management](../vulnerability_report/_index.md#advanced-vulnerability-management) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/570504) in GitLab 18.6 [with flags](../../../administration/feature_flags/_index.md) named `project_security_dashboard_new` and `group_security_dashboard_new`. The flags are disabled by default.
-- New dashboard [enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/215574) in GitLab 18.7.
+- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/571978) in GitLab 18.6.
 
 {{< /history >}}
 

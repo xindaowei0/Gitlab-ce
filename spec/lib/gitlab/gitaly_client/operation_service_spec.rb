@@ -200,16 +200,15 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
           expect(options).to be_kind_of(Hash)
           expect(request.to_h).to eq(
             payload.merge({
+              allow_conflicts: false,
+              expected_old_oid: "",
               repository: repository.gitaly_repository.to_h,
               message: message.dup.force_encoding(Encoding::ASCII_8BIT),
               user: Gitlab::Git::User.from_gitlab(user).to_gitaly.to_h,
-              timestamp: { seconds: Time.current.to_i }
+              timestamp: { nanos: 0, seconds: Time.current.to_i },
+              sign: false
             })
           )
-          expect(request.allow_conflicts).to be false
-          expect(request.expected_old_oid).to eq("")
-          expect(request.timestamp.nanos).to eq(0)
-          expect(request.sign).to be false
         end.and_return(response)
 
         client.user_merge_to_ref(user, **payload)
@@ -331,15 +330,13 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
     let(:target_sha) { repository.commit(target_branch).sha }
     let(:source_sha) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
     let(:message) { 'Merge a branch' }
-    let(:sign) { false }
 
     subject do
       client.user_merge_branch(user,
         source_sha: source_sha,
         target_branch: target_branch,
         target_sha: target_sha,
-        message: message,
-        sign: sign
+        message: message
       ) {}
     end
 
@@ -1159,15 +1156,14 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
             eq(
               payload.merge(
                 {
+                  expected_old_oid: "",
                   repository: repository.gitaly_repository.to_h,
                   user: Gitlab::Git::User.from_gitlab(user).to_gitaly.to_h,
-                  timestamp: { seconds: Time.current.to_i }
+                  timestamp: { nanos: 0, seconds: Time.current.to_i }
                 }
               )
             )
           )
-          expect(request.expected_old_oid).to eq("")
-          expect(request.timestamp.nanos).to eq(0)
         end.and_return(response)
 
         client.user_rebase_to_ref(user, **payload)
@@ -1192,8 +1188,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
         end_sha: end_sha,
         author: gitaly_user,
         commit_message: commit_message,
-        timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i),
-        sign: true
+        timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i)
       )
     end
 
@@ -1201,7 +1196,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
     let(:response) { Gitaly::UserSquashResponse.new(squash_sha: squash_sha) }
 
     subject do
-      client.user_squash(user, start_sha: start_sha, end_sha: end_sha, author: user, message: commit_message, time: time)
+      client.user_squash(user, start_sha, end_sha, user, commit_message, time)
     end
 
     it 'sends a user_squash message and returns the squash sha' do
