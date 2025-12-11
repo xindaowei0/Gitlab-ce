@@ -465,9 +465,14 @@ export default [
       // Vue 3 events compatibility rules
       'vue/v-on-event-hyphenation': 'error',
       'vue/custom-event-name-casing': ['error', 'kebab-case'],
-      'vue/no-deprecated-v-on-native-modifier': 'error',
       'vue/require-explicit-emits': 'error',
       'vue/no-deprecated-data-object-declaration': 'error',
+
+      // Vue 3 deprecated features
+      'vue/no-deprecated-v-on-native-modifier': 'error',
+      'vue/no-deprecated-delete-set': 'error',
+
+      // Vue 3 components with render()
       'no-restricted-syntax': [
         'error',
         ...baseNoRestrictedSyntax,
