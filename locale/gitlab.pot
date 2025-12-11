@@ -5521,6 +5521,15 @@ msgstr ""
 msgid "AdminSelfHostedModels|Your self-hosted model was successfully deleted."
 msgstr ""
 
+msgid "AdminSettingsUsageBilling|Display user data"
+msgstr ""
+
+msgid "AdminSettingsUsageBilling|GitLab Credits dashboard"
+msgstr ""
+
+msgid "AdminSettingsUsageBilling|If selected, individual usernames and their credit usage are visible on the GitLab Credits dashboard. If your organization needs to restrict access to individual user activity for compliance or privacy reasons, clear this checkbox."
+msgstr ""
+
 msgid "AdminSettings|%{generate_manually_link_start}Generate%{generate_manually_link_end} Service Ping to preview and download service usage data payload."
 msgstr ""
 
@@ -36828,6 +36837,18 @@ msgstr ""
 msgid "InviteReminderEmail|This is a friendly reminder that %{inviter} invited you to join the %{strong_start}%{project_or_group_name}%{strong_end} %{project_or_group} as a %{role}."
 msgstr ""
 
+msgid "InviteUserToOrganization|already belongs to another organization"
+msgstr ""
+
+msgid "InviteUserToOrganization|not authorized to create member"
+msgstr ""
+
+msgid "InviteUserToOrganization|not authorized to update member"
+msgstr ""
+
+msgid "InviteUserToOrganization|the member access level can't be higher than the current user's one"
+msgstr ""
+
 msgid "Invited"
 msgstr ""
 
@@ -62556,6 +62577,9 @@ msgstr ""
 msgid "SecurityReports|Learn more about setting up your dashboard"
 msgstr ""
 
+msgid "SecurityReports|Limited experience available"
+msgstr ""
+
 msgid "SecurityReports|Low"
 msgstr ""
 
@@ -62894,6 +62918,9 @@ msgid "SecurityReports|Warning parsing security reports"
 msgstr ""
 
 msgid "SecurityReports|Yes"
+msgstr ""
+
+msgid "SecurityReports|Your environment does not have advanced vulnerability management enabled which limits some vulnerability management functionality. %{linkStart}How do I enable advanced vulnerability management?%{linkEnd}"
 msgstr ""
 
 msgid "SecurityReports|scanned resources"
@@ -81480,12 +81507,6 @@ msgstr ""
 msgid "none"
 msgstr ""
 
-msgid "not authorized to create member"
-msgstr ""
-
-msgid "not authorized to update member"
-msgstr ""
-
 msgid "not enough arguments"
 msgstr ""
 
@@ -81946,9 +81967,6 @@ msgid "the following incidents or issues"
 msgstr ""
 
 msgid "the following issues"
-msgstr ""
-
-msgid "the member access level can't be higher than the current user's one"
 msgstr ""
 
 msgid "the wiki"
