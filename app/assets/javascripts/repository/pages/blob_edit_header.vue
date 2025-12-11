@@ -216,7 +216,7 @@ export default {
       } catch (error) {
         const errorMessage =
           error.response?.data?.message || error.response?.data?.error || this.errorMessage;
-        this.handleError(errorMessage, error.response?.status);
+        this.handleError(errorMessage);
       } finally {
         this.isLoading = false;
       }
@@ -245,7 +245,7 @@ export default {
       } catch (error) {
         const errorMessage =
           error.response?.data?.message || error.response?.data?.error || this.errorMessage;
-        this.handleError(errorMessage, error.response?.status);
+        this.handleError(errorMessage);
       } finally {
         this.isLoading = false;
       }
@@ -293,11 +293,9 @@ export default {
         this.handleError(this.errorMessage);
       }
     },
-    handleError(message, errorCode = null) {
+    handleError(message) {
       if (!message) return;
-      // Returns generic '403 Forbidden' error message
-      // Custom message will be added in https://gitlab.com/gitlab-org/gitlab/-/issues/569115
-      this.error = errorCode === 403 ? this.errorMessage : message;
+      this.error = message;
     },
   },
   i18n: {

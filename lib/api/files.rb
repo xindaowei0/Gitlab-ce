@@ -36,8 +36,19 @@ module API
           author_email: attrs[:author_email],
           author_name: attrs[:author_name],
           last_commit_sha: attrs[:last_commit_id],
-          execute_filemode: attrs[:execute_filemode]
+          execute_filemode: attrs[:execute_filemode],
+          target_project: user_project.fork_source
         }
+      end
+
+      def authorize_file_update!(_file_params)
+        return if can?(current_user, :push_code, user_project)
+
+        # Allow fork scenarios - the UpdateService will validate
+        # fork divergence and handle authorization appropriately
+        return if current_user.fork_of(user_project).present?
+
+        forbidden!
       end
 
       def assign_file_vars!
@@ -321,6 +332,12 @@ module API
       end
       put ':id/repository/files/:file_path/authorize' do
         workhorse_authorize_commits_body_upload! do
+          next if can?(current_user, :push_code, user_project)
+
+          # Allow fork scenarios - the UpdateService will validate
+          # fork divergence and handle authorization appropriately
+          next if current_user.fork_of(user_project).present?
+
           authorize! :push_code, user_project
         end
       end
@@ -333,14 +350,29 @@ module API
       end
       put ":id/repository/files/:file_path", requirements: FILE_ENDPOINT_REQUIREMENTS, urgency: :low do
         require_gitlab_workhorse!
-        authorize! :push_code, user_project
 
         file_params = validate_file_params!(file_params_from_body_upload)
         file_params[:file_path] = params[:file_path]
 
+        authorize_file_update!(file_params)
+
+        # Determine the project to commit into and the target project for fork divergence checking
+        project_to_commit_into = user_project
+        target_project = user_project.fork_source || user_project # The upstream project (for divergence checking)
+
+        unless can?(current_user, :push_code, user_project)
+          fork = current_user.fork_of(user_project)
+          if fork.present?
+            project_to_commit_into = fork
+          end
+        end
+
+        # Build commit params with the correct target_project (for fork divergence checking)
+        params_with_target = commit_params(file_params).merge(target_project: target_project)
+
         begin
-          result = ::Files::UpdateService.new(user_project, current_user, commit_params(file_params)).execute
-        rescue ::Files::UpdateService::FileChangedError => e
+          result = ::Files::UpdateService.new(project_to_commit_into, current_user, params_with_target).execute
+        rescue ::Files::BaseService::ForkDivergedError, ::Files::BaseService::FileChangedError => e
           render_api_error!(e.message, 400)
         end
 

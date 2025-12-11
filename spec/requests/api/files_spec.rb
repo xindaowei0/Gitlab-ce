@@ -1336,6 +1336,172 @@ RSpec.describe API::Files, feature_category: :source_code_management do
         expect(last_commit.author_name).to eq(user.name)
       end
 
+      context 'when working with a fork' do
+        include ProjectForksHelper
+
+        # Use completely isolated projects to avoid test pollution
+        let(:fork_upstream_project) { create(:project, :repository) }
+        let(:forked_project) { fork_project(fork_upstream_project, user, repository: true) }
+
+        before do
+          fork_upstream_project.add_maintainer(user)
+          forked_project.add_maintainer(user)
+        end
+
+        context 'when user does not have push access to upstream' do
+          let_it_be(:other_user) { create(:user) }
+
+          before do
+            forked_project.add_developer(other_user)
+            # Give read access to upstream so we get 403 instead of 404
+            fork_upstream_project.add_guest(other_user)
+          end
+
+          it 'allows the request to proceed for fork scenario' do
+            fork_params = {
+              branch: 'master',
+              content: 'puts 8',
+              commit_message: 'Changed file',
+              start_branch: 'master'
+            }
+
+            fork_url = api("/projects/#{forked_project.id}/repository/files/#{file_path}", other_user)
+            workhorse_body_upload(fork_url, fork_params)
+
+            expect(response).to have_gitlab_http_status(:ok)
+          end
+
+          it 'allows fork scenario when target_project is present and different from user_project' do
+            fork_params = {
+              branch: 'new-branch',
+              content: 'puts 9',
+              commit_message: 'Changed file in fork',
+              start_branch: 'master'
+            }
+
+            fork_url = api("/projects/#{forked_project.id}/repository/files/#{file_path}", other_user)
+            workhorse_body_upload(fork_url, fork_params)
+
+            expect(response).to have_gitlab_http_status(:ok)
+          end
+
+          it 'returns 403 when not a fork scenario' do
+            fork_params = {
+              branch: 'master',
+              content: 'puts 8',
+              commit_message: 'Changed file',
+              start_branch: 'master'
+            }
+
+            fork_url = api("/projects/#{fork_upstream_project.id}/repository/files/#{file_path}", other_user)
+            workhorse_body_upload(fork_url, fork_params)
+
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
+
+          it 'returns 403 when user cannot push and project is not a fork' do
+            # Create a standalone project (not a fork)
+            standalone_project = create(:project, :repository)
+            standalone_project.add_guest(other_user)
+
+            standalone_params = {
+              branch: 'master',
+              content: 'puts 8',
+              commit_message: 'Changed file',
+              start_branch: 'master'
+            }
+
+            standalone_url = api("/projects/#{standalone_project.id}/repository/files/#{file_path}", other_user)
+            workhorse_body_upload(standalone_url, standalone_params)
+
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
+        end
+
+        context 'when fork has diverged from upstream' do
+          before do
+            # Create a commit in the fork to make it diverge
+            Files::UpdateService.new(
+              forked_project,
+              user,
+              file_path: 'files/ruby/popen.rb',
+              commit_message: 'Diverging commit',
+              file_content: 'Diverged content',
+              branch_name: 'master',
+              start_branch: 'master'
+            ).execute
+          end
+
+          it 'returns fork divergence error' do
+            fork_params = {
+              branch: 'master',
+              content: 'puts 8',
+              commit_message: 'Changed file',
+              start_branch: 'master'
+            }
+
+            fork_url = api("/projects/#{forked_project.id}/repository/files/#{file_path}", user)
+            workhorse_body_upload(fork_url, fork_params)
+
+            expect(response).to have_gitlab_http_status(:bad_request)
+            expect(json_response['message']).to eq("Can't edit this file. The fork and upstream project have diverged. Edit the file on the fork.")
+          end
+        end
+
+        context 'when authorize_file_update! is called with fork scenario' do
+          let_it_be(:another_user) { create(:user) }
+
+          before do
+            forked_project.add_developer(another_user)
+            fork_upstream_project.add_guest(another_user)
+          end
+
+          it 'allows fork scenario when target_project is present and different' do
+            fork_params = {
+              branch: 'new-branch',
+              content: 'puts 9',
+              commit_message: 'Changed file in fork',
+              start_branch: 'master'
+            }
+
+            fork_url = api("/projects/#{forked_project.id}/repository/files/#{file_path}", another_user)
+            workhorse_body_upload(fork_url, fork_params)
+
+            expect(response).to have_gitlab_http_status(:ok)
+          end
+
+          it 'denies non-fork scenario when user cannot push' do
+            fork_params = {
+              branch: 'master',
+              content: 'puts 8',
+              commit_message: 'Changed file',
+              start_branch: 'master'
+            }
+
+            fork_url = api("/projects/#{fork_upstream_project.id}/repository/files/#{file_path}", another_user)
+            workhorse_body_upload(fork_url, fork_params)
+
+            expect(response).to have_gitlab_http_status(:forbidden)
+          end
+
+          context 'when user has push access to upstream' do
+            it 'allows update without fork scenario' do
+              fork_params = {
+                branch: 'master',
+                content: 'puts 8',
+                commit_message: 'Changed file',
+                start_branch: 'master'
+              }
+
+              fork_url = api("/projects/#{forked_project.id}/repository/files/#{file_path}", user)
+              workhorse_body_upload(fork_url, fork_params)
+
+              expect(response).to have_gitlab_http_status(:ok)
+            end
+          end
+        end
+      end
+
       context 'when the commit message is empty' do
         before do
           params[:commit_message] = ''
@@ -1368,6 +1534,21 @@ RSpec.describe API::Files, feature_category: :source_code_management do
 
           expect(response).to have_gitlab_http_status(:bad_request)
           expect(json_response['message']).to eq(_('You are attempting to update a file that has changed since you started editing it.'))
+        end
+
+        it 'rescues FileChangedError and returns error message' do
+          workhorse_body_upload(url, params_with_stale_id)
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+          expect(json_response['message']).to eq('You are attempting to update a file that has changed since you started editing it.')
+        end
+
+        it 'does not create a new commit when FileChangedError is raised' do
+          initial_commit_count = project.repository.commit_count
+
+          workhorse_body_upload(url, params_with_stale_id)
+
+          expect(project.repository.commit_count).to eq(initial_commit_count)
         end
       end
 

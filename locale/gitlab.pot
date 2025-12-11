@@ -7126,6 +7126,9 @@ msgstr ""
 msgid "AiPowered|GitLab Credits dashboard"
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Agent Platform"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Agent Platform composite identity"
 msgstr ""
 
@@ -7244,6 +7247,9 @@ msgid "AiPowered|Turn off composite identity"
 msgstr ""
 
 msgid "AiPowered|Turn off composite identity for GitLab Duo Agent Platform"
+msgstr ""
+
+msgid "AiPowered|Turn on GitLab Duo Chat (Agentic), agents, and flows"
 msgstr ""
 
 msgid "AiPowered|Turn on composite identity for GitLab Duo Agent Platform"
@@ -13417,6 +13423,9 @@ msgid "Can't create model version package"
 msgstr ""
 
 msgid "Can't create snippet: %{err}"
+msgstr ""
+
+msgid "Can't edit this file. The fork and upstream project have diverged. Edit the file on the fork."
 msgstr ""
 
 msgid "Can't fetch content for the blob: %{err}"

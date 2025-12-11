@@ -472,7 +472,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
 
   describe '#edit_blob_app_data' do
     let(:project) { build_stubbed(:project) }
-    let(:user) { build_stubbed(:user) }
+    let_it_be(:user) { create(:user) }
     let(:blob) { fake_blob(path: 'test.rb', size: 100.bytes) }
     let(:ref) { 'main' }
     let(:id) { "#{ref}/#{blob.path}" }
@@ -573,6 +573,32 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         expect(helper.edit_blob_app_data(project, id, blob, ref, "update")).to include(
           branch_allows_collaboration: 'true'
         )
+      end
+    end
+
+    context 'when user cannot push to project' do
+      before do
+        allow(helper).to receive(:can?).with(user, :push_code, project).and_return(false)
+      end
+
+      it 'uses the original project for project_id and project_path' do
+        result = helper.edit_blob_app_data(project, id, blob, ref, "update")
+
+        expect(result[:project_id]).to eq(project.id)
+        expect(result[:project_path]).to eq(project.full_path)
+      end
+    end
+
+    context 'when user can push to project' do
+      before do
+        allow(helper).to receive(:can?).with(user, :push_code, project).and_return(true)
+      end
+
+      it 'uses the original project for project_id and project_path' do
+        result = helper.edit_blob_app_data(project, id, blob, ref, "update")
+
+        expect(result[:project_id]).to eq(project.id)
+        expect(result[:project_path]).to eq(project.full_path)
       end
     end
   end

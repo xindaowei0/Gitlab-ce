@@ -91,7 +91,7 @@ RSpec.describe 'Projects > Files > User wants to edit a file', :js, feature_cate
           end
 
           expect(page).to have_content(
-            'An error occurred editing the blob'
+            "Can't edit this file. The fork and upstream project have diverged. Edit the file on the fork."
           )
         end
       end

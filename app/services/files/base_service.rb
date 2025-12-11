@@ -3,6 +3,7 @@
 module Files
   class BaseService < Commits::CreateService
     FileChangedError = Class.new(StandardError)
+    ForkDivergedError = Class.new(StandardError)
 
     def initialize(*args)
       super
@@ -28,6 +29,7 @@ module Files
       end
 
       @execute_filemode = params[:execute_filemode]
+      @target_project = params[:target_project]
     end
 
     def file_has_changed?(path, commit_id)

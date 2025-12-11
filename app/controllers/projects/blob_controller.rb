@@ -105,7 +105,19 @@ class Projects::BlobController < Projects::ApplicationController
       failure_view: :edit,
       failure_path: project_blob_path(@project, @id)
     )
-  rescue Files::UpdateService::FileChangedError
+  rescue Files::BaseService::ForkDivergedError => e
+    @fork_diverged = true
+    respond_to do |format|
+      format.html do
+        render "edit", locals: {
+          commit_to_fork: @different_project
+        }
+      end
+      format.json do
+        render json: { error: e.message }, status: :unprocessable_entity
+      end
+    end
+  rescue Files::BaseService::FileChangedError
     @conflict = true
     render "edit", locals: {
       commit_to_fork: @different_project

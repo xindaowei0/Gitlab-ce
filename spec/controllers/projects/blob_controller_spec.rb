@@ -516,6 +516,66 @@ RSpec.describe Projects::BlobController, feature_category: :source_code_manageme
         expect(json_response['filePath']).to eq(project_blob_path(project, 'master/CHANGELOG'))
       end
     end
+
+    context 'when handling service errors' do
+      context 'when ForkDivergedError is raised' do
+        let(:error_message) { "Can't edit this file. The fork and upstream project have diverged. Edit the file on the fork." }
+
+        before do
+          allow_next_instance_of(Files::UpdateService) do |instance|
+            allow(instance).to receive(:execute).and_raise(Files::BaseService::ForkDivergedError, error_message)
+          end
+        end
+
+        it 'renders the edit template with fork_diverged flag' do
+          put :update, params: default_params
+
+          expect(response).to render_template(:edit)
+          expect(assigns(:fork_diverged)).to be true
+        end
+
+        it 'returns error in JSON format' do
+          put :update, params: default_params, format: :json
+
+          expect(response).to have_gitlab_http_status(:unprocessable_entity)
+          expect(json_response['error']).to eq(error_message)
+        end
+      end
+
+      context 'when FileChangedError is raised' do
+        before do
+          allow_next_instance_of(Files::UpdateService) do |instance|
+            allow(instance).to receive(:execute).and_raise(Files::BaseService::FileChangedError)
+          end
+        end
+
+        it 'renders the edit template with conflict flag' do
+          put :update, params: default_params
+
+          expect(response).to render_template(:edit)
+          expect(assigns(:conflict)).to be true
+        end
+      end
+    end
+
+    context 'when user has a fork' do
+      let!(:forked_project) { fork_project(project, user, namespace: user.namespace, repository: true) }
+
+      it 'passes fork_source as target_project to create_commit' do
+        service_instance = instance_double(Files::UpdateService)
+        allow(service_instance).to receive(:execute).and_return({ status: :success })
+        allow(Files::UpdateService).to receive(:new).and_return(service_instance)
+
+        put :update, params: default_params
+
+        # Verify Files::UpdateService was called with the correct params
+        expect(Files::UpdateService).to have_received(:new).with(
+          anything,
+          user,
+          hash_including(target_project: project)
+        )
+      end
+    end
   end
 
   describe 'DELETE destroy' do

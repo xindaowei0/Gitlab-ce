@@ -278,13 +278,13 @@ describe('BlobEditHeader', () => {
           expect(findCommitChangesModal().props('error')).toBe(errorMessage);
         });
 
-        it('shows customized error message, when generic 403 error is returned from backend', async () => {
-          mock.onPut().replyOnce(HTTP_STATUS_FORBIDDEN, { message: 'Access denied' });
+        it('shows error message from backend when 403 error is returned', async () => {
+          const forkDivergenceMessage =
+            "Can't edit this file. The fork and upstream project have diverged. Edit the file on the fork.";
+          mock.onPut().replyOnce(HTTP_STATUS_FORBIDDEN, { message: forkDivergenceMessage });
           await submitForm();
 
-          expect(findCommitChangesModal().props('error')).toBe(
-            'An error occurred editing the blob',
-          );
+          expect(findCommitChangesModal().props('error')).toBe(forkDivergenceMessage);
           expect(visitUrlSpy).not.toHaveBeenCalled();
         });
 
