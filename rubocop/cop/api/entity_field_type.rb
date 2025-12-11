@@ -115,12 +115,12 @@ module RuboCop
         def corrected_type_value(node)
           case node.type
           when :str
-            # Handle lowercase string like 'dateTime' -> 'DateTime'
-            capitalized = upcase_first(node.value)
+            # Handle lowercase string like 'string' -> 'String'
+            capitalized = node.value.capitalize
             return capitalized if VALID_TYPES.include?(capitalized)
           when :sym
-            # Handle symbol like :dateTime -> 'DateTime'
-            capitalized = upcase_first(node.value.to_s)
+            # Handle symbol like :string -> 'String'
+            capitalized = node.value.to_s.capitalize
             return capitalized if VALID_TYPES.include?(capitalized)
           when :const
             # Handle constant like String -> 'String'
@@ -138,11 +138,6 @@ module RuboCop
           return node.value if node.str_type? && node.value.match?(/\A(::)?API::Entities::/)
 
           nil
-        end
-
-        def upcase_first(str)
-          str[0] = str[0].capitalize
-          str
         end
       end
     end

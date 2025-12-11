@@ -75,13 +75,6 @@ Before you use a new Elasticsearch cluster in production, see
 
 {{< /history >}}
 
-{{< alert type="warning" >}}
-
-Support for Elasticsearch 7.x was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/583544)
-in GitLab 18.7 and is planned for removal in 18.10.
-
-{{< /alert >}}
-
 Advanced search works with the following versions of Elasticsearch.
 
 | GitLab version        | Elasticsearch version       |
@@ -93,13 +86,6 @@ Advanced search works with the following versions of Elasticsearch.
 Advanced search follows the [Elasticsearch end-of-life policy](https://www.elastic.co/support/eol).
 
 #### OpenSearch
-
-{{< alert type="warning" >}}
-
-Support for OpenSearch 1.x was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/554530)
-in GitLab 18.2 and is planned for removal in 18.10.
-
-{{< /alert >}}
 
 | GitLab version          | OpenSearch version             |
 |-------------------------|--------------------------------|
@@ -575,7 +561,7 @@ The following Elasticsearch settings are available:
 |-------------------------------------------------------------|-------------|
 | **Turn on indexing for advanced search**                    | Turns on or turns off indexing and creates an empty index if one does not already exist. You may want to turn on indexing but turn off search to give the index time to be fully completed, for example. Also, keep in mind that this option doesn't have any impact on existing data, this only enables/disables the background indexer which tracks data changes and ensures new data is indexed. |
 | **Pause indexing for advanced search**                      | Pauses advanced search indexing. This is useful for cluster migration/reindexing. All changes are still tracked, but they are not committed to the index until resumed. |
-| **Search with advanced search**                             | Turns on or turns off the advanced search capabilities in search and [advanced vulnerability management](../../user/application_security/vulnerability_report/_index.md#advanced-vulnerability-management). |
+| **Search with advanced search**                             | Turns on or turns off using advanced search in search. |
 | **Requeue indexing workers**                                | Turns on automatic requeuing of indexing workers. This improves non-code indexing throughput by enqueuing Sidekiq jobs until all documents are processed. Requeuing indexing workers is not recommended for smaller instances or instances with few Sidekiq processes. |
 | **URL**                                                     | The URL of your Elasticsearch instance. Use a comma-separated list to support clustering (for example, `http://host1, https://host2:9200`). If your Elasticsearch instance is password-protected, use the `Username` and `Password` fields. Alternatively, use inline credentials such as `http://<username>:<password>@<elastic_host>:9200/`. If you use [OpenSearch](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/vpc.html), only connections over ports `80` and `443` are accepted. |
 | **Username**                                                | The `username` of your Elasticsearch instance. |

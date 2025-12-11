@@ -15,6 +15,15 @@ class GitLabPatchedVue extends VueCompatOriginal {
       originalEl.parentNode.replaceChild(config.el, originalEl);
     }
   }
+
+  static use(plugin, ...options) {
+    if (plugin && typeof plugin.install === 'function') {
+      plugin.install(this, ...options);
+    } else if (typeof plugin === 'function') {
+      plugin(this, ...options);
+    }
+    return this;
+  }
 }
 
 GitLabPatchedVue.configureCompat({
@@ -43,7 +52,7 @@ GitLabPatchedVue.configureCompat({
   CUSTOM_DIR: 'suppress-warning',
   OPTIONS_BEFORE_DESTROY: 'suppress-warning',
   OPTIONS_DATA_MERGE: 'suppress-warning',
-  OPTIONS_DATA_FN: false,
+  OPTIONS_DATA_FN: 'suppress-warning',
   OPTIONS_DESTROYED: 'suppress-warning',
   ATTR_FALSE_VALUE: 'suppress-warning',
 
