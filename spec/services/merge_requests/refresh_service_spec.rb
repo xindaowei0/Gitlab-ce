@@ -101,7 +101,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           # state of the service. As we reduce the number of queries executed in
           # this service, the limit should be reduced as well.
           expect { refresh_service.execute(@oldrev, @newrev, 'refs/heads/master') }
-            .not_to exceed_query_limit(225)
+            .not_to exceed_query_limit(260)
         end
       end
 
@@ -214,22 +214,6 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           expect(@fork_merge_request.reload).to be_open
         end
 
-        it 'logs when closing MR due to missing source branch' do
-          allow(Gitlab::AppLogger).to receive(:info)
-
-          expect(Gitlab::AppLogger).to receive(:info).with(
-            hash_including(
-              message: 'Closing merge request due to missing source branch',
-              merge_request_id: @merge_request.id,
-              merge_request_iid: @merge_request.iid,
-              project_id: @merge_request.project_id,
-              source_branch: @merge_request.source_branch
-            )
-          ).and_call_original
-
-          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
-        end
-
         it 'does not change the merge request diff' do
           expect { refresh_service.execute(@oldrev, @newrev, 'refs/heads/master') }
             .not_to change { @merge_request.reload.merge_request_diff }
@@ -281,12 +265,12 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         stub_ci_pipeline_yaml_file(config)
       end
 
-      subject { service.new(project: project, current_user: @user, params: { push_options: {}, gitaly_context: { nested: "value" } }).execute(@oldrev, @newrev, ref) }
+      subject { service.new(project: project, current_user: @user).execute(@oldrev, @newrev, ref) }
 
       context 'when split_refresh_worker_pipeline ff is true' do
         let(:pipeline_ff) { true }
 
-        it 'calls the pipeline worker async, forwarding properly formatted push_options and gitaly_context' do
+        it 'calls the pipeline worker async' do
           expect(MergeRequests::Refresh::PipelineWorker).to receive(:perform_async)
             .with(
               @project.id,
@@ -294,10 +278,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
               @oldrev,
               @newrev,
               'refs/heads/master',
-              {
-                "push_options" => {},
-                "gitaly_context" => { "nested" => "value" }
-              }
+              {}
             )
 
           subject

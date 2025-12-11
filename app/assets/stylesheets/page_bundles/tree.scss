@@ -16,11 +16,6 @@ $file-tree-browser-z-index: 500;
   z-index: $file-tree-browser-z-index - 1;
 }
 
-// Remove the below after the UI has been fully migrated to paneled views
-html:not(.page-with-panels) .file-tree-browser  {
-  top: calc(var(--application-header-height) + 1px); // header + 1px border
-}
-
 .file-tree-browser {
   --file-row-level-padding: #{$gl-spacing-scale-5};
   --file-tree-min-height: 300px;
@@ -29,7 +24,9 @@ html:not(.page-with-panels) .file-tree-browser  {
   bottom: $calc-application-footer-height;
   background: var(--gl-background-color-default);
   min-height: var(--file-tree-min-height);
+  transform: translate3d(-100%, 0, 0);
   z-index: $file-tree-browser-z-index;
+
 
   @media (prefers-reduced-motion: no-preference) {
     @apply gl-transition-transform;
@@ -41,18 +38,20 @@ html:not(.page-with-panels) .file-tree-browser  {
     @apply gl-w-full;
   }
 
+  &.file-tree-browser-expanded,
+  &.file-tree-browser-peek {
+    transform: translate3d(0, 0, 0);
+  }
+
+
   &.file-tree-browser-peek {
     @apply gl-shadow;
     @apply gl-rounded-base;
-    bottom: 0;
+    top: calc( var(--system-header-height) + var(--performance-bar-height));
   }
 }
 
-// Vue transition classes
-.file-tree-browser-slide-enter,
-.file-tree-browser-slide-leave-to {
-  transform: translate3d(-100%, 0, 0);
-}
+
 
 .file-tree-browser-responsive {
   width: var(--tree-width);
@@ -148,17 +147,14 @@ html:not(.page-with-panels) .file-tree-browser  {
   }
 
   table.tree-table {
-    @apply dark:gl-bg-neutral-900;
-    @apply gl-mb-0;
+    @apply dark:gl-bg-neutral-900 gl-mb-0;
 
     thead tr th[scope="col"] {
-      @apply gl-bg-subtle;
-      @apply dark:gl-bg-neutral-800;
-      @apply gl-border-t-0;
+      @apply gl-bg-subtle dark:gl-bg-neutral-800 gl-border-t-0;
     }
 
     tbody tr {
-      @apply gl-border-b-section;
+      @apply gl-border-b gl-border-b-section;
 
       td,
       th {
@@ -168,13 +164,10 @@ html:not(.page-with-panels) .file-tree-browser  {
       td, th {
         @apply gl-border-section;
       }
-    }
 
-    tbody tr.tree-item {
       &:hover:not(.tree-truncated-warning) {
         td, th {
-          @apply gl-bg-blue-50;
-          @apply dark:gl-bg-neutral-800;
+          @apply gl-bg-blue-50 dark:gl-bg-neutral-800;
           border-top: 1px solid var(--gl-action-selected-border-color-default);
           border-bottom: 1px solid var(--gl-action-selected-border-color-default);
 
@@ -214,10 +207,7 @@ html:not(.page-with-panels) .file-tree-browser  {
 
       &.selected {
         td {
-          @apply gl-bg-strong;
-          @apply dark:gl-bg-neutral-800;
-          @apply gl-border-t;
-          @apply gl-border-b;
+          @apply gl-bg-strong dark:gl-bg-neutral-800 gl-border-t gl-border-b;
         }
       }
 

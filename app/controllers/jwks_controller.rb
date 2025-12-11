@@ -23,9 +23,7 @@ class JwksController < Doorkeeper::OpenidConnect::DiscoveryController
     if request.path.in?(OAUTH_PATHS)
       expires_in 24.hours, public: true, must_revalidate: true, 'no-transform': true
       response_hash = provider_response
-      response_hash[:registration_endpoint] = Gitlab::Utils.append_path(
-        Gitlab.config.gitlab.url, DYNAMIC_REGISTRATION_PATH
-      )
+      response_hash[:registration_endpoint] = "#{request.base_url}#{DYNAMIC_REGISTRATION_PATH}"
       render json: response_hash
 
       return
@@ -58,10 +56,9 @@ class JwksController < Doorkeeper::OpenidConnect::DiscoveryController
 
   def provider_response
     response = super
-    response[:claims_supported] += %w[project_path ci_config_ref_uri ref_path sha environment jti]
-
-    # Filter scopes for MCP-specific discovery endpoints
-    response[:scopes_supported] = [Gitlab::Auth::MCP_SCOPE.to_s] if request.path.end_with?('/api/v4/mcp')
+    if Feature.enabled?(:additional_oidc_discovery_claims, :instance)
+      response[:claims_supported] += %w[project_path ci_config_ref_uri ref_path sha environment jti]
+    end
 
     response
   end

@@ -28,6 +28,7 @@ import {
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   pipelineExecutionPoliciesHelpPath,
+  extendedPratExpiryWebhooksExecuteHelpPath,
 } from '../constants';
 import { toggleHiddenClassBySelector } from '../external';
 import ProjectFeatureSetting from './project_feature_setting.vue';
@@ -50,11 +51,6 @@ export default {
     ciCdLabel: __('CI/CD'),
     forksLabel: s__('ProjectSettings|Forks'),
     issuesLabel: s__('ProjectSettings|Issues'),
-    workItemsLabel: s__('ProjectSettings|Work items'),
-    issuesHelpText: s__(
-      'ProjectSettings|Flexible tool to collaboratively develop ideas and plan work in this project.',
-    ),
-    workItemsHelpText: s__('ProjectSettings|Plan and track work with flexible objects and views.'),
     lfsLabel: s__('ProjectSettings|Git Large File Storage (LFS)'),
     mergeRequestsLabel: s__('ProjectSettings|Merge requests'),
     environmentsLabel: s__('ProjectSettings|Environments'),
@@ -99,10 +95,10 @@ export default {
     confirmButtonText: __('Save changes'),
     emailsLabel: s__('ProjectSettings|Email notifications'),
     extendedPratExpiryWebhooksExecuteLabel: s__(
-      'ProjectSettings|Add additional webhook triggers for project access token expiration.',
+      'ProjectSettings|Add additional webhook triggers for project access token expiry.',
     ),
     extendedPratExpiryWebhooksExecuteHelpText: s__(
-      'ProjectSettings|By default, webhooks for project access token expiration trigger 7 days before a token expires. Enable this setting to also trigger these webhooks 60 and 30 days before a token expires.',
+      'ProjectSettings|If enabled, project access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires. %{linkStart}Learn more%{linkEnd}',
     ),
     showDiffPreviewLabel: s__('ProjectSettings|Include diff previews'),
     showDiffPreviewHelpText: s__(
@@ -122,6 +118,7 @@ export default {
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   pipelineExecutionPoliciesHelpPath,
+  extendedPratExpiryWebhooksExecuteHelpPath,
   components: {
     CiCatalogSettings,
     ProjectFeatureSetting,
@@ -360,19 +357,6 @@ export default {
     return { ...defaults, ...this.currentSettings };
   },
   computed: {
-    isPlanningViewsEnabled() {
-      return this.glFeatures.workItemPlanningView;
-    },
-    issuesFeatureLabel() {
-      return this.isPlanningViewsEnabled
-        ? this.$options.i18n.workItemsLabel
-        : this.$options.i18n.issuesLabel;
-    },
-    issuesFeatureHelpText() {
-      return this.isPlanningViewsEnabled
-        ? this.$options.i18n.workItemsHelpText
-        : this.$options.i18n.issuesHelpText;
-    },
     isProjectPrivate() {
       return this.visibilityLevel === VISIBILITY_LEVEL_PRIVATE_INTEGER;
     },
@@ -604,13 +588,11 @@ export default {
               type="hidden"
               name="project[project_setting_attributes][enforce_auth_checks_on_uploads]"
             />
-
-            <gl-form-checkbox v-model="enforceAuthChecksOnUploads">
-              {{ s__('ProjectSettings|Require authentication to view media files') }}
-              <template #help>{{
-                s__('ProjectSettings|Prevents direct linking to potentially sensitive media files')
-              }}</template>
-            </gl-form-checkbox>
+            <input v-model="enforceAuthChecksOnUploads" type="checkbox" />
+            {{ s__('ProjectSettings|Require authentication to view media files') }}
+            <span class="-gl-mt-3 gl-ml-5 gl-block gl-text-subtle">{{
+              s__('ProjectSettings|Prevents direct linking to potentially sensitive media files')
+            }}</span>
           </label>
         </div>
       </project-setting-row>
@@ -620,14 +602,18 @@ export default {
       <project-setting-row
         ref="issues-settings"
         :help-path="issuesHelpPath"
-        :label="issuesFeatureLabel"
+        :label="$options.i18n.issuesLabel"
         label-for="issues_access_level"
-        :help-text="issuesFeatureHelpText"
+        :help-text="
+          s__(
+            'ProjectSettings|Flexible tool to collaboratively develop ideas and plan work in this project.',
+          )
+        "
       >
         <project-feature-setting
           id="issues_access_level"
           v-model="issuesAccessLevel"
-          :label="issuesFeatureLabel"
+          :label="$options.i18n.issuesLabel"
           :options="featureAccessLevelOptions"
           :disabled-select-input="isProjectPrivate"
           name="project[project_feature_attributes][issues_access_level]"
@@ -1099,7 +1085,7 @@ export default {
           <template #help>{{ $options.i18n.pucWarningHelpText }}</template>
         </gl-form-checkbox>
       </project-setting-row>
-      <project-setting-row>
+      <project-setting-row v-if="glFeatures.extendedExpiryWebhookExecutionSetting">
         <input
           :value="extendedPratExpiryWebhooksExecute"
           type="hidden"
@@ -1110,13 +1096,22 @@ export default {
           name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"
         >
           {{ $options.i18n.extendedPratExpiryWebhooksExecuteLabel }}
-          <template #help>{{ $options.i18n.extendedPratExpiryWebhooksExecuteHelpText }}</template>
+          <template #help>
+            <gl-sprintf :message="$options.i18n.extendedPratExpiryWebhooksExecuteHelpText">
+              <template #link="{ content }">
+                <gl-link
+                  :href="$options.extendedPratExpiryWebhooksExecuteHelpPath"
+                  target="_blank"
+                  >{{ content }}</gl-link
+                >
+              </template>
+            </gl-sprintf>
+          </template>
         </gl-form-checkbox>
       </project-setting-row>
       <ci-catalog-settings v-if="canAddCatalogResource" :full-path="confirmationPhrase" />
       <secret-manager-settings
         v-if="isSecretsManagerAvailable"
-        context="project"
         :can-manage-secrets-manager="canManageSecretsManager"
         :project-id="projectId"
         :full-path="confirmationPhrase"

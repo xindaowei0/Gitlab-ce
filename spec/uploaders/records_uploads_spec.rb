@@ -16,7 +16,7 @@ RSpec.describe RecordsUploads do
       end
     end
 
-    RecordsUploadsExampleUploader.new(create(:user))
+    RecordsUploadsExampleUploader.new(build_stubbed(:user))
   end
 
   def upload_fixture(filename)
@@ -79,7 +79,7 @@ RSpec.describe RecordsUploads do
       existing = Upload.create!(
         path: File.join('uploads', 'rails_sample.jpg'),
         size: 512.kilobytes,
-        model: create(:user),
+        model: build_stubbed(:user),
         uploader: uploader.class.to_s
       )
 

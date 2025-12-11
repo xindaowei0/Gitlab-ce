@@ -25,9 +25,10 @@ This document describes various guidelines to ensure good and consistent perform
   - [Performance guidelines and monitoring](fe_guide/performance.md)
   - [Browser performance testing guidelines](../ci/testing/browser_performance_testing.md)
   - [`gdk measure` and `gdk measure-workflow`](https://gitlab-org.gitlab.io/gitlab-development-kit/gdk_commands/#measure-performance)
-- E2E:
+- QA:
   - [Load performance testing](../ci/testing/load_performance_testing.md)
   - [GitLab Performance Tool project](https://gitlab.com/gitlab-org/quality/performance)
+  - [Review apps performance metrics](testing_guide/review_apps.md#performance-metrics)
 - Monitoring & Overview:
   - [GitLab performance monitoring](../administration/monitoring/performance/_index.md)
   - [Development department performance indicators](https://handbook.gitlab.com/handbook/engineering/development/performance-indicators/)
@@ -383,11 +384,16 @@ irb(main):003:0> results.where(status: "passed").average(:time).to_s
 => "0.211340155844156"
 ```
 
-### Global runtime metrics
+These results can also be placed into a PostgreSQL database by setting the
+`RSPEC_PROFILING_POSTGRES_URL` variable. This is used to profile the test suite
+when running in the CI environment.
 
-All test execution metrics are also exported to an instance of ClickHouse database and visualized using `Grafana` dashboards.
-
-[Test Runtime Overview](https://dashboards.devex.gitlab.net/d/acv8mwl/test-file-runtime-overview) dashboard allows to slowest spec files and show runtime trends over time for particular spec files.
+We store these results also when running nightly scheduled CI jobs on the
+default branch on `gitlab.com`. Statistics of these profiling data are
+[available online](https://gitlab-org.gitlab.io/rspec_profiling_stats/). For
+example, you can find which tests take longest to run or which execute the most
+queries. Use this to optimize our tests or identify performance
+issues in our code.
 
 ## Memory optimization
 

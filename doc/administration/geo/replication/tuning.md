@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: no
@@ -20,7 +20,7 @@ in the background.
 
 On the **primary** site:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Geo** > **Sites**.
 1. Select **Edit** of the secondary site you want to tune.
 1. Under **Tuning settings**, there are several variables that can be tuned to
@@ -45,7 +45,7 @@ To avoid excessive load when setting up new Geo sites, starting with GitLab 18.0
 Geo's concurrency settings are set to low defaults for most environments.
 To increase these settings:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Geo** > **Sites**.
 1. Decide which data types are progressing too slowly.
 1. Watch load metrics of the primary and secondary sites.

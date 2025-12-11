@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Project visibility, search, badges, layout.
@@ -33,7 +33,9 @@ GitLab does not limit the number of private projects you can create.
 - [Badges](badges.md)
 - [Project topics](project_topics.md)
 - [Code intelligence](code_intelligence.md)
+- [Import and migrate](import/_index.md)
 - [System notes](system_notes.md)
+- [Manage projects](working_with_projects.md)
 - [Use a project as a Go package](use_project_as_go_package.md)
 - [Tutorial: Build a protected workflow for your project](../../tutorials/protected_workflow/_index.md)
 - [Troubleshooting](troubleshooting.md)

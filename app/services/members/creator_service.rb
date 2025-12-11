@@ -79,25 +79,8 @@ module Members
         members
       end
 
-      # NOTE: `immediately_sync_authorizations` can be expensive to run in the foreground. This should only be used in
-      # rare cases where asynchronous authorization does not work (e.g. user is created and used immediately in the same
-      # request).
       def add_member(source, invitee, access_level, **args)
-        # We delete the immediately_sync_authorizations option as we don't want to support that for adding multiple
-        # members
-        sync_immediately = args.delete(:immediately_sync_authorizations)
-
-        result = add_members(source, [invitee], access_level, **args).first
-
-        # Some code paths really need the member to exist straight away as the user will be used straight away. Async
-        # refresh will almost always lead to bugs for these cases.
-        if sync_immediately && source.is_a?(Project)
-          ::AuthorizedProjectUpdate::ProjectRecalculatePerUserService
-            .new(source, invitee)
-            .execute
-        end
-
-        result
+        add_members(source, [invitee], access_level, **args).first
       end
 
       private
@@ -199,8 +182,6 @@ module Members
 
       return add_authorization_error if role_too_high?
 
-      return add_not_valid_org_error unless same_org?
-
       commit_changes
     end
 
@@ -276,28 +257,16 @@ module Members
 
     def add_commit_error
       msg = if new_record?
-              s_('InviteUserToOrganization|not authorized to create member')
+              _('not authorized to create member')
             else
-              s_('InviteUserToOrganization|not authorized to update member')
+              _('not authorized to update member')
             end
 
       member.errors.add(:base, :unauthorized, message: msg)
     end
 
     def add_authorization_error
-      msg = s_("InviteUserToOrganization|the member access level can't be higher than the current user's one")
-
-      member.errors.add(:base, msg)
-    end
-
-    def same_org?
-      return true unless member.user
-
-      member.user.member_of_organization?(source.organization_id)
-    end
-
-    def add_not_valid_org_error
-      msg = s_('InviteUserToOrganization|already belongs to another organization')
+      msg = _("the member access level can't be higher than the current user's one")
 
       member.errors.add(:base, msg)
     end

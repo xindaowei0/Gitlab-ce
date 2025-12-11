@@ -13,7 +13,7 @@ RSpec.describe 'Environment', feature_category: :environment_management do
   end
 
   def auto_stop_button_selector
-    %q([data-testid="cancel-auto-stop-button"])
+    %q(button[title="Prevent environment from auto-stopping"])
   end
 
   describe 'environment details page', :js do

@@ -104,7 +104,7 @@
   .panels-container .panel-content-inner,
   .panels-container .vue-portal-target .work-item-drawer-content {
     height: auto !important;
-    overflow: visible !important;
+    overflow-y: visible !important;
   }
 
   .panel-content {

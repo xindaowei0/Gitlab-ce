@@ -117,6 +117,8 @@ module Types
       reason: 'Underlying feature was removed in 16.0',
       milestone: '16.0'
     }
+    mount_mutation Mutations::Notes::AbuseReport::Create
+    mount_mutation Mutations::Notes::AbuseReport::Update, experiment: { milestone: '17.5' }
     mount_mutation Mutations::Notes::Create::Note, calls_gitaly: true, scopes: [:api, :ai_workflows]
     mount_mutation Mutations::Notes::Create::DiffNote, calls_gitaly: true
     mount_mutation Mutations::Notes::Create::ImageDiffNote, calls_gitaly: true
@@ -192,6 +194,8 @@ module Types
     mount_mutation Mutations::Ci::JobTokenScope::RemoveGroup
     mount_mutation Mutations::Ci::JobTokenScope::RemoveProject
     mount_mutation Mutations::Ci::JobTokenScope::UpdateJobTokenPolicies, experiment: { milestone: '17.6' }
+    mount_mutation Mutations::Ci::JobTokenScope::AutopopulateAllowlist, experiment: { milestone: '17.9' }
+    mount_mutation Mutations::Ci::JobTokenScope::ClearAllowlistAutopopulations, experiment: { milestone: '17.9' }
     mount_mutation Mutations::Ci::Lint
     mount_mutation Mutations::Ci::NamespaceSettingsUpdate, experiment: { milestone: '17.9' }
     mount_mutation Mutations::Ci::Pipeline::Cancel
@@ -252,12 +256,6 @@ module Types
     mount_mutation Mutations::WorkItems::BulkMove, experiment: { milestone: '18.2' }
     mount_mutation Mutations::WorkItems::Reorder, experiment: { milestone: '18.3' }
     mount_mutation Mutations::WorkItems::UserPreference::Update, experiment: { milestone: '17.10' }
-    mount_mutation Mutations::WorkItems::SavedViews::Create, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Update, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Delete, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Subscribe, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Unsubscribe, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Reorder, experiment: { milestone: '18.7' }
     mount_mutation Mutations::Users::SavedReplies::Create
     mount_mutation Mutations::Users::SavedReplies::Update
     mount_mutation Mutations::Users::SavedReplies::Destroy
@@ -267,6 +265,7 @@ module Types
     mount_mutation Mutations::Uploads::Delete
     mount_mutation Mutations::Users::SetNamespaceCommitEmail
     mount_mutation Mutations::WorkItems::Subscribe, experiment: { milestone: '16.3' }
+    mount_mutation Mutations::Admin::AbuseReportLabels::Create, experiment: { milestone: '16.4' }
     mount_mutation Mutations::Ml::Models::Create, experiment: { milestone: '16.8' }
     mount_mutation Mutations::Ml::Models::Edit, experiment: { milestone: '17.3' }
     mount_mutation Mutations::Ml::Models::Destroy, experiment: { milestone: '16.10' }
@@ -278,7 +277,6 @@ module Types
     mount_mutation Mutations::Pages::Deployment::Delete, experiment: { milestone: '17.1' }
     mount_mutation Mutations::Pages::Deployment::Restore, experiment: { milestone: '17.1' }
     mount_mutation Mutations::Wikis::WikiPageSubscribe, experiment: { milestone: '18.1' }
-    mount_mutation Mutations::Users::PersonalAccessTokens::Create, experiment: { milestone: '18.7' }
   end
 end
 

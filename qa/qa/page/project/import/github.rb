@@ -39,7 +39,7 @@ module QA
 
             fill_element('personal-access-token-field', personal_access_token)
             click_element('authenticate-button')
-            spinner_cleared?
+            finished_loading?
           end
 
           # Import project
@@ -81,11 +81,12 @@ module QA
             wait: QA::Support::WaitForRequests::DEFAULT_MAX_WAIT_TIME,
             allow_partial_import: false
           )
-            within_element('project-import-row', source_project: gh_project_name) do
+            within_element('project-import-row', source_project: gh_project_name, skip_finished_loading_check: true) do
               wait_until(
                 max_duration: wait,
                 sleep_interval: 5,
-                reload: false
+                reload: false,
+                skip_finished_loading_check_on_refresh: true
               ) do
                 status_selector = 'import-status-indicator'
 
