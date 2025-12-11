@@ -6832,6 +6832,9 @@ msgstr ""
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
 msgstr ""
 
+msgid "Agent"
+msgstr ""
+
 msgid "Agent Information"
 msgstr ""
 
@@ -7126,6 +7129,9 @@ msgstr ""
 msgid "AiPowered|GitLab Credits dashboard"
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Agent Platform"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Agent Platform composite identity"
 msgstr ""
 
@@ -7244,6 +7250,9 @@ msgid "AiPowered|Turn off composite identity"
 msgstr ""
 
 msgid "AiPowered|Turn off composite identity for GitLab Duo Agent Platform"
+msgstr ""
+
+msgid "AiPowered|Turn on GitLab Duo Chat (Agentic), agents, and flows"
 msgstr ""
 
 msgid "AiPowered|Turn on composite identity for GitLab Duo Agent Platform"
@@ -73147,6 +73156,9 @@ msgid "UserProfile|About"
 msgstr ""
 
 msgid "UserProfile|Activity"
+msgstr ""
+
+msgid "UserProfile|Agent"
 msgstr ""
 
 msgid "UserProfile|An error occurred loading the activity. Please refresh the page to try again."
