@@ -25,6 +25,7 @@ class Issue < ApplicationRecord
   include EachBatch
   include PgFullTextSearchable
   include Gitlab::DueAtFilterable
+  include WorkItems::TypesFramework::HasType
 
   extend ::Gitlab::Utils::Override
 
