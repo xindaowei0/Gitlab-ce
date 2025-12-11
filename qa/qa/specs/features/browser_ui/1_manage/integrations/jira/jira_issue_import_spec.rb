@@ -53,6 +53,7 @@ module QA
 
       def import_jira_issues
         Page::Project::Menu.perform(&:go_to_work_items)
+        Support::WaitForRequests.wait_for_requests
         Page::Project::WorkItem::Index.perform(&:go_to_jira_import_form)
 
         Page::Project::Issue::JiraImport.perform do |form|
