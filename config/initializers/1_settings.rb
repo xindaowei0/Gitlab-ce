@@ -1231,6 +1231,15 @@ Settings.gitlab_kas['client_timeout_seconds'] ||= 5
 # Settings.gitlab_kas['external_k8s_proxy_url'] ||= 'grpc://localhost:8154' # NOTE: Do not set a default until all distributions have been updated with a correct value
 
 #
+# IAM Auth Service
+#
+Settings['iam_auth_service'] ||= {}
+Settings.iam_auth_service['enabled'] ||= false
+Settings.iam_auth_service['url'] ||= 'http://localhost:8084'
+Settings.iam_auth_service['issuer'] ||= 'http://localhost:8084'
+Settings.iam_auth_service['audience'] ||= 'gitlab-rails'
+
+#
 # Gitlab Secrets Manager Openbao Integration
 #
 Settings['openbao'] ||= {}

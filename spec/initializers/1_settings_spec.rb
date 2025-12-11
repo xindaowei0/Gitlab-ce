@@ -202,6 +202,40 @@ RSpec.describe '1_settings', feature_category: :settings do
     end
   end
 
+  describe 'IAM Auth Service configuration' do
+    let(:config) do
+      {
+        url: 'http://iam-service-host:9000',
+        issuer: 'http://iam-service-host:9000',
+        audience: 'custom-audience'
+      }
+    end
+
+    context 'with default configuration' do
+      before do
+        stub_config(iam_auth_service: {})
+        load_settings
+      end
+
+      it { expect(Settings.iam_auth_service.enabled).to be(false) }
+      it { expect(Settings.iam_auth_service.url).to eq('http://localhost:8084') }
+      it { expect(Settings.iam_auth_service.issuer).to eq('http://localhost:8084') }
+      it { expect(Settings.iam_auth_service.audience).to eq('gitlab-rails') }
+    end
+
+    context 'with custom configuration' do
+      before do
+        stub_config(iam_auth_service: { enabled: true }.merge(config))
+        load_settings
+      end
+
+      it { expect(Settings.iam_auth_service.enabled).to be(true) }
+      it { expect(Settings.iam_auth_service.url).to eq(config[:url]) }
+      it { expect(Settings.iam_auth_service.issuer).to eq(config[:issuer]) }
+      it { expect(Settings.iam_auth_service.audience).to eq(config[:audience]) }
+    end
+  end
+
   describe 'cron jobs', unless: Gitlab.ee? do
     let(:expected_jobs) do
       %w[
