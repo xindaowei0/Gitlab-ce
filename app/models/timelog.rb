@@ -9,12 +9,11 @@ class Timelog < ApplicationRecord
   include Sortable
   include EachBatch
 
-  before_validation :ensure_namespace_id
   before_save :set_project
 
-  validates :time_spent, :user, :namespace, presence: true
+  validates :time_spent, :user, presence: true
   validates :summary, length: { maximum: 255 }
-  validates_with ExactlyOnePresentValidator, fields: [:issue, :merge_request]
+  validate :issuable_id_is_present, unless: :importing?
   validate :check_total_time_spent_is_within_range, on: :create, unless: :importing?, if: :time_spent
 
   belongs_to :issue, touch: true
@@ -23,7 +22,6 @@ class Timelog < ApplicationRecord
   belongs_to :user
   belongs_to :note
   belongs_to :timelog_category, optional: true, class_name: 'TimeTracking::TimelogCategory'
-  belongs_to :namespace
 
   scope :in_group, ->(group) do
     joins(:project).where(projects: { namespace: group.self_and_descendants })
@@ -75,15 +73,20 @@ class Timelog < ApplicationRecord
     errors.add(:base, _("Total time spent cannot exceed a year.")) if total_time_spent > MAX_TOTAL_TIME_SPENT
   end
 
+  def issuable_id_is_present
+    if issue_id && merge_request_id
+      errors.add(:base, _('Only Issue ID or merge request ID is required'))
+    elsif issuable.nil?
+      errors.add(:base, _('Issue or merge request ID is required'))
+    end
+  end
+
   def set_project
     self.project_id = issuable.project_id
   end
 
-  def ensure_namespace_id
-    self.namespace_id = if merge_request.present?
-                          merge_request.project&.project_namespace_id
-                        elsif issue.present?
-                          issue.namespace_id
-                        end
+  # Rails5 defaults to :touch_later, overwrite for normal touch
+  def belongs_to_touch_method
+    :touch
   end
 end

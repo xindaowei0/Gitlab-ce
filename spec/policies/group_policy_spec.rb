@@ -122,6 +122,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     specify do
       expect_allowed(*public_permissions)
       expect_allowed(*guest_permissions)
+      expect_disallowed(*(planner_permissions - guest_permissions))
       expect_disallowed(*reporter_permissions)
       expect_disallowed(*developer_permissions)
       expect_disallowed(*maintainer_permissions)
@@ -143,7 +144,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       expect_disallowed(*(reporter_permissions - planner_permissions))
       expect_disallowed(*developer_permissions)
       expect_disallowed(*maintainer_permissions)
-      expect_disallowed(*(owner_permissions - [:destroy_issue]))
+      expect_disallowed(*owner_permissions)
     end
 
     it_behaves_like 'deploy token does not get confused with user' do
@@ -157,6 +158,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     specify do
       expect_allowed(*public_permissions)
       expect_allowed(*guest_permissions)
+      expect_allowed(*planner_permissions)
       expect_allowed(*reporter_permissions)
       expect_disallowed(*developer_permissions)
       expect_disallowed(*maintainer_permissions)
@@ -174,6 +176,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     specify do
       expect_allowed(*public_permissions)
       expect_allowed(*guest_permissions)
+      expect_allowed(*planner_permissions)
       expect_allowed(*reporter_permissions)
       expect_allowed(*developer_permissions)
       expect_disallowed(*maintainer_permissions)
@@ -196,6 +199,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       it 'allows permissions from lower roles' do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
+        expect_allowed(*planner_permissions)
         expect_allowed(*reporter_permissions)
         expect_allowed(*developer_permissions)
       end
@@ -210,6 +214,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       it 'allows every maintainer permission' do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
+        expect_allowed(*planner_permissions)
         expect_allowed(*reporter_permissions)
         expect_allowed(*developer_permissions)
         expect_allowed(*maintainer_permissions)
@@ -302,6 +307,39 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     end
   end
 
+  context 'migration bot' do
+    let_it_be(:migration_bot) { Users::Internal.migration_bot }
+    let_it_be(:current_user) { migration_bot }
+
+    it :aggregate_failures do
+      expect_allowed(:read_resource_access_tokens, :destroy_resource_access_tokens)
+      expect_disallowed(*guest_permissions)
+      expect_disallowed(*planner_permissions)
+      expect_disallowed(*reporter_permissions)
+      expect_disallowed(*developer_permissions)
+      expect_disallowed(*maintainer_permissions)
+      expect_disallowed(*owner_permissions)
+    end
+
+    it_behaves_like 'deploy token does not get confused with user' do
+      let(:user_id) { migration_bot.id }
+    end
+
+    context 'with no user' do
+      let(:current_user) { nil }
+
+      it :aggregate_failures do
+        expect_disallowed(:read_resource_access_tokens, :destroy_resource_access_tokens)
+        expect_disallowed(*guest_permissions)
+        expect_disallowed(*planner_permissions)
+        expect_disallowed(*reporter_permissions)
+        expect_disallowed(*developer_permissions)
+        expect_disallowed(*maintainer_permissions)
+        expect_disallowed(*owner_permissions)
+      end
+    end
+  end
+
   describe 'private nested group use the highest access level from the group and inherited permissions' do
     let_it_be(:nested_group) do
       create(:group, :private, :owner_subgroup_creation_only, parent: group)
@@ -359,7 +397,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
         expect_disallowed(*(reporter_permissions - planner_permissions))
         expect_disallowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
-        expect_disallowed(*(owner_permissions - [:destroy_issue]))
+        expect_disallowed(*owner_permissions)
       end
     end
 
@@ -369,6 +407,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       specify do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
+        expect_allowed(*planner_permissions)
         expect_allowed(*reporter_permissions)
         expect_disallowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
@@ -382,6 +421,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       specify do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
+        expect_allowed(*planner_permissions)
         expect_allowed(*reporter_permissions)
         expect_allowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
@@ -395,6 +435,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       specify do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
+        expect_allowed(*planner_permissions)
         expect_allowed(*reporter_permissions)
         expect_allowed(*developer_permissions)
       end
@@ -1466,7 +1507,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
 
   context 'support bot' do
     let_it_be_with_refind(:group) { create(:group, :private) }
-    let_it_be(:current_user) { Users::Internal.for_organization(group.organization_id).support_bot }
+    let_it_be(:current_user) { Users::Internal.support_bot }
 
     before do
       allow(::ServiceDesk).to receive(:supported?).and_return(true)
@@ -2100,10 +2141,24 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
   describe 'view_edit_page permission' do
     subject(:policy) { described_class.new(current_user, group) }
 
-    context 'when user has owner permission' do
+    context 'when user has remove_group permission' do
       let(:current_user) { owner }
 
       it { is_expected.to be_allowed(:view_edit_page) }
+    end
+
+    context 'when user has archive_group permission' do
+      let(:current_user) { owner }
+
+      it { is_expected.to be_allowed(:view_edit_page) }
+
+      context 'when archive_group feature flag is disabled' do
+        before do
+          stub_feature_flags(archive_group: false)
+        end
+
+        it { is_expected.to be_allowed(:view_edit_page) }
+      end
     end
 
     context 'when user does not have archive_group permissions' do
@@ -2128,31 +2183,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
 
         it { is_expected.to be_disallowed(:view_edit_page) }
       end
-    end
-  end
-
-  describe 'create_saved_view' do
-    context 'when user can read the group' do
-      let(:current_user) { create(:user) }
-
-      before do
-        group.add_guest(current_user)
-      end
-
-      it { is_expected.to be_allowed(:create_saved_view) }
-    end
-
-    context 'when user cannot read the group' do
-      let(:group) { create(:group, :private) }
-      let(:current_user) { create(:user) }
-
-      it { is_expected.to be_disallowed(:create_saved_view) }
-    end
-
-    context 'when user is anonymous' do
-      let(:current_user) { nil }
-
-      it { is_expected.to be_disallowed(:create_saved_view) }
     end
   end
 end

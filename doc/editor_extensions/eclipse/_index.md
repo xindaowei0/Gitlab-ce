@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Connect and use GitLab Duo in Eclipse.
@@ -20,15 +20,18 @@ title: GitLab for Eclipse
 
 {{< /history >}}
 
-The GitLab for Eclipse plugin integrates with GitLab Duo.
+{{< alert type="disclaimer" />}}
 
-To install and configure the extension, see [Install and set up](setup.md).
+The GitLab for Eclipse plugin integrates with GitLab Duo.
+This feature is an [experiment](../../policy/development_stages_support.md).
+
+[Install and configure the extension](setup.md).
 
 ## Update the plugin
 
 To update your version of the plugin:
 
-1. In your Eclipse IDE, go to **Help** > **Check for Updates**.
+1. In your Eclipse IDE, go to **Help > Check for Updates**.
 1. In the **Available Updates** dialog, ensure that **GitLab for Eclipse** is selected.
 1. Select **Next**, then **Finish**, to update the plugin.
 

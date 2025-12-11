@@ -1,4 +1,4 @@
-import { GlCard, GlIcon, GlLink, GlButton, GlAlert } from '@gitlab/ui';
+import { GlCard, GlIcon, GlLink, GlButton, GlAlert, GlExperimentBadge } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -84,6 +84,7 @@ describe('PipelineSecretDetectionFeatureCard component', () => {
   const findValidityChecksSection = () => wrapper.findByTestId('validity-checks-section');
   const findValidityChecksToggle = () => wrapper.findByTestId('validity-checks-toggle');
   const findValidityChecksAlert = () => wrapper.findComponent(GlAlert);
+  const findExperimentBadge = () => wrapper.findComponent(GlExperimentBadge);
 
   afterEach(() => {
     feature = undefined;
@@ -140,7 +141,7 @@ describe('PipelineSecretDetectionFeatureCard component', () => {
       expect(findManageViaMr().props()).toMatchObject({
         feature,
         variant: 'confirm',
-        category: 'secondary',
+        category: 'primary',
       });
     });
 
@@ -239,19 +240,20 @@ describe('PipelineSecretDetectionFeatureCard component', () => {
   });
 
   describe('validity checks section', () => {
-    it('should render when validityChecksAvailable=true', () => {
-      feature = makeFeature({ available: true });
-      createComponent({}, { validityChecksAvailable: true });
+    it.each`
+      validityChecksAvailable | shouldRender
+      ${true}                 | ${true}
+      ${false}                | ${false}
+    `(
+      'should render $shouldRender when validityChecksAvailable=$validityChecksAvailable',
+      ({ validityChecksAvailable, shouldRender }) => {
+        feature = makeFeature({ available: true });
+        createComponent({}, { validityChecksAvailable });
 
-      expect(findValidityChecksSection().exists()).toBe(true);
-    });
-
-    it('should not render when validityChecksAvailable=false', () => {
-      feature = makeFeature({ available: true });
-      createComponent({}, { validityChecksAvailable: false });
-
-      expect(findValidityChecksSection().exists()).toBe(false);
-    });
+        expect(findValidityChecksSection().exists()).toBe(shouldRender);
+        expect(findExperimentBadge().exists()).toBe(shouldRender);
+      },
+    );
 
     describe('toggle state', () => {
       it.each`

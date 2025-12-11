@@ -14,15 +14,131 @@ title: Troubleshooting the GitLab Duo Agent Platform
 
 {{< /details >}}
 
-If you are working with the GitLab Duo Agent Platform,
-you might encounter the following issues.
+If you are working with the GitLab Duo Agent Platform in your IDE, you might encounter the following issues.
 
-## View logs
+## General guidance
 
-After a flow is created, you can view the flow's session by going to **Automate** > **Sessions**.
+Start by ensuring that GitLab Duo is on and that you are properly connected.
 
-The **Details** tab shows a link to the CI/CD job logs.
-These logs can contain troubleshooting information.
+- Ensure you meet [the prerequisites](_index.md#prerequisites).
+- Ensure the branch you want to work in is checked out.
+- Ensure you have turned on the necessary settings in the IDE.
+
+## Network issues
+
+Your network might block the connection to the Agent Platform,
+for example, by using a firewall. By default the Agent Platform uses a gRPC
+(Google Remote Procedure Call) connection. The network must let HTTP/2 traffic through to
+the service for gRPC to work.
+
+gRPC can be [changed to a WebSocket connection](#use-websocket-connection-instead-of-grpc) in the IDE.
+
+To confirm that you can connect to the Agent Platform service using gRPC:
+
+1. In Google Chrome or Firefox, open Developer Tools and select the **Network** tab.
+1. Right-click the column headers to show the **Protocol** column.
+1. In the address bar, enter `https://duo-workflow-svc.runway.gitlab.net/DuoWorkflow/ExecuteWorkflow`.
+1. Ensure the request was successful and the **Protocol** column includes `h2` in Chrome or `HTTP/2` in Firefox.
+
+If the request fails or does not show the HTTP/2 protocol:
+
+- A security system like Netskope or Zscaler might be configured to block or inspect traffic.
+- The HTTP/2 protocol downgrades to HTTP/1.1, which prevents the Agent Platform from working correctly.
+
+To correct this issue, ask your network administrator to put `https://duo-workflow-svc.runway.gitlab.net/DuoWorkflow/ExecuteWorkflow`
+on the correct allowlist, or to exempt it from traffic inspection.
+
+### Use WebSocket connection instead of gRPC
+
+If your network conditions do not allow a gRPC connection, WebSocket is an alternative in
+VS Code and JetBrains IDEs:
+
+- In VS Code:
+  1. Select **File** > **Preferences** > **Settings**
+  1. Search for the setting **GitLab: Duo Agent Platform: Connection Type**, then select `WebSocket`.
+
+- In JetBrains:
+  1. On the top bar, select the main menu, then select **Settings**.
+  1. On the left sidebar, select **Tools** > **GitLab Duo**.
+  1. In the **GitLab Duo Agent Platform** > **Connection Type** section, select `WebSocket`.
+
+## View debugging logs in VS Code
+
+In VS Code, you can troubleshoot some issues by viewing debugging logs.
+
+1. Open local debugging logs:
+   - On macOS: <kbd>Cmd</kbd> + <kbd>,</kbd>
+   - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>,</kbd>
+1. Search for the setting **GitLab: Debug** and enable it.
+1. Open the language server logs:
+   1. In VS Code, select **View** > **Output**.
+   1. In the output panel at the bottom, in the upper-right corner,
+      select **GitLab Workflow** or **GitLab Language Server** from the list.
+1. Review for errors, warnings, connection issues, or authentication problems.
+
+## VS Code configuration
+
+You can try several things to ensure your repository is properly configured and connected in VS Code.
+
+### View the project in the GitLab Workflow extension
+
+Start by ensuring the correct project is selected in the GitLab Workflow extension for VS Code.
+
+1. In VS Code, on the left sidebar, select **GitLab Workflow** ({{< icon name="tanuki" >}}).
+1. Ensure the project is listed and selected.
+
+If an error message appears next to the project name, select it to reveal what needs to be updated.
+
+For example, you might have multiple repositories and need to select one, or there might be no repositories at all.
+
+#### No Git repository
+
+If your workspace doesn't have a Git repository initialized, you must create a new one:
+
+1. On the left sidebar, select **Source Control** ({{< icon name="branch" >}}).
+1. Select **Initialize Repository**.
+
+When the repository is initialized, you should see the name in the **Source Control** view.
+
+#### Git repository with no GitLab remote
+
+You might have a Git repository but it's not properly connected to GitLab.
+
+1. On the left sidebar, select **Source Control** ({{< icon name="branch" >}}).
+1. On the **Source Control** label, right-click and select **Repositories**.
+1. Next to your repository, select the ellipsis ({{< icon name=ellipsis_h >}}), then **Remote** > **Add Remote**.
+1. Enter your GitLab project URL.
+1. Select the newly added remote as your upstream.
+
+#### Multiple GitLab remotes
+
+Your repository might have multiple GitLab remotes configured.
+To select the correct one:
+
+1. On the left sidebar, select **Source Control** ({{< icon name="branch" >}}).
+1. On the status bar, select the current remote name.
+1. From the list, select the appropriate GitLab remote.
+1. Ensure the selected remote belongs to a group namespace in GitLab.
+
+#### Multiple GitLab projects
+
+If your VS Code workspace contains multiple GitLab projects, you might want
+to close all the projects you're not using.
+
+To close projects:
+
+1. On the left sidebar, select **Source Control** ({{< icon name="branch" >}}).
+1. Ensure repositories are shown: on the **Source Control** label, right-click and select **Repositories**.
+1. Right-click the repository you want to close and select **Close Repository**.
+
+### Project not in a group namespace
+
+GitLab Duo Agent Platform requires that projects belong to a group namespace.
+
+To determine the namespace your project is in, [look at the URL](../namespace/_index.md#determine-which-type-of-namespace-youre-in).
+
+If necessary, you can
+[transfer your project to a group namespace](../../tutorials/move_personal_project_to_group/_index.md#move-your-project-to-a-group).
 
 ## Flows not visible in the UI
 
@@ -30,57 +146,8 @@ If you are trying to run a flow but it's not visible in the GitLab UI:
 
 1. Ensure you have at least Developer role in the project.
 1. Ensure GitLab Duo is [turned on and flows are allowed to execute](../gitlab_duo/turn_on_off.md).
-1. Ensure the required feature flags are enabled for the flow you're trying to use.
-   For the latest flag information, check the documentation history for the feature.
+1. Ensure the required feature flags, [`duo_workflow` and `duo_workflow_in_ci`](../../administration/feature_flags/_index.md), are enabled.
 
-## Session is stuck in created state
+## Still having issues?
 
-If a session for your flow does not start:
-
-- Ensure you're not preventing members from being added to projects.
-- Ensure push rules are configured.
-
-### Allow members to be added to projects
-
-Flows that use a [composite identity](security.md) need to add the `@duo-developer`
-service account to your project. If your group is restricted, you cannot add users directly to projects,
-and your flows will not run.
-
-Prior to running a flow in your project, turn off the setting that
-[prevents members from being added to projects]( ../group/access_and_permissions.md#prevent-members-from-being-added-to-projects-in-a-group).
-This step only needs to be done one time, for the first flow to run.
-After that, you can turn the setting back on.
-
-### Configure push rules to allow a service account
-
-In the GitLab UI, foundational flows use a service account that:
-
-- Creates commits with its own email address.
-- Creates branches with the `workloads/` prefix (for example, `workloads/a1b2c3d4e5f`).
-
-To configure push rules for a project:
-
-1. Find the email address associated with the service account:
-   1. On the left sidebar, at the bottom, select **Admin**.
-   1. Select **Overview** > **Users** and search for `duo-developer`.
-   1. Locate the `duo-developer` user and copy the email address.
-
-1. Allow the email address to push to the project:
-   1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Settings** > **Repository**.
-   1. Expand **Push rules**.
-   1. In **Commit author's email**, add a regular expression that allows the email address you just copied.
-   1. Select **Save push rules**.
-
-1. Allow the `workloads/` branch prefix:
-   1. In the **Push rules** section, find **Branch name**.
-   1. Add a regular expression that allows branches starting with `workloads/`.
-      For example: `^workloads/.*$`
-   1. Select **Save push rules**.
-
-If you are an administrator, you can create push rules for the instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Push rules**.
-1. Follow the previous steps to allow **Commit author's email** and **Branch name**.
-1. Select **Save push rules**.
+Contact your GitLab administrator for assistance.

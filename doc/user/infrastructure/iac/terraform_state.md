@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab-managed Terraform/OpenTofu state
 ---
@@ -53,7 +53,7 @@ For GitLab Self-Managed, before you can use GitLab for your OpenTofu state files
 
 - An administrator must [set up Terraform/OpenTofu state storage](../../../administration/terraform_state.md).
 - You must turn on the **Infrastructure** menu for your project:
-  1. Go to **Settings** > **General**.
+  1. Go to **Settings > General**.
   1. Expand **Visibility, project features, permissions**.
   1. Under **Infrastructure**, turn on the toggle.
 
@@ -146,8 +146,8 @@ inconsistent. Instead, use a remote storage resource.
    [initialized for CI/CD](#initialize-an-opentofu-state-as-a-backend-by-using-gitlab-cicd).
 1. Copy a pre-populated OpenTofu `init` command:
 
-   1. On the top bar, select **Search or go to** and find your project.
-   1. Select **Operate** > **Terraform states**.
+   1. On the left sidebar, select **Search or go to** and find your project.
+   1. Select **Operate > Terraform states**.
    1. Next to the environment you want to use, select **Actions**
       ({{< icon name="ellipsis_v" >}}) and select **Copy Terraform init command**.
 
@@ -364,8 +364,8 @@ To read the OpenTofu state in the target project, you need at least the Develope
 
 To view OpenTofu state files:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Operate** > **Terraform states**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Operate > Terraform states**.
 
 [An epic exists](https://gitlab.com/groups/gitlab-org/-/epics/4563) to track improvements to this UI.
 
@@ -393,7 +393,7 @@ glab opentofu state download <your_state_name> <version_serial_number>
 {{< tab title="Manually with curl" >}}
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "Private-Token: <your_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/versions/<version_serial_number>"
 ```
 
@@ -416,7 +416,7 @@ glab opentofu state delete <your_state_name> <version_serial_number>
 {{< tab title="Manually with curl" >}}
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --request DELETE --header "Private-Token: <your_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/versions/<version_serial_number>"
 ```
 
@@ -443,7 +443,7 @@ glab opentofu state delete <your_state_name>
 {{< tab title="Manually with curl" >}}
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --request DELETE --header "Private-Token: <your_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>"
 ```
 
@@ -462,8 +462,8 @@ You can also use [the GraphQL API](../../../api/graphql/reference/_index.md#muta
 
 To remove a state file using the UI:
 
-1. On the left sidebar, select **Operate** > **Terraform states**.
-1. In the **Actions** column, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Remove state file and versions**.
+1. On the left sidebar, select **Operate > Terraform states**.
+1. In the **Actions** column, select **Actions ({{< icon name="ellipsis_v" >}}) > Remove state file and versions**.
 
 {{< /tab >}}
 
@@ -493,11 +493,11 @@ glab opentofu state unlock <your_state_name>
 
 ```shell
 # Lock a state file
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --request POST --header "Private-Token: <your_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/lock"
 
 # Unlock a state file
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --request DELETE --header "Private-Token: <your_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/lock"
 ```
 
@@ -507,8 +507,8 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 To lock or unlock a state file using the UI:
 
-1. On the left sidebar, select **Operate** > **Terraform states**.
-1. In the **Actions** column, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Lock** to lock or **Actions** ({{< icon name="ellipsis_v" >}}) > **Unlock**.
+1. On the left sidebar, select **Operate > Terraform states**.
+1. In the **Actions** column, select **Actions ({{< icon name="ellipsis_v" >}}) > Lock** to lock or **Actions ({{< icon name="ellipsis_v" >}}) > Unlock**.
 
 {{< /tab >}}
 
@@ -538,11 +538,11 @@ glab opentofu state download <your_state_name> <your_serial>
 
 ```shell
 # Download the latest state
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "Private-Token: <your_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>"
 
 # Download a specific version (serial) of a state
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "Private-Token: <your_access_token>" \
      --url "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>/versions/<version_serial_number>"
 ```
 
@@ -552,38 +552,14 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 
 To download the latest state file using the UI:
 
-1. On the left sidebar, select **Operate** > **Terraform states**.
-1. In the **Actions** column, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Download JSON**.
+1. On the left sidebar, select **Operate > Terraform states**.
+1. In the **Actions** column, select **Actions ({{< icon name="ellipsis_v" >}}) > Download JSON**.
 
 There is no way to download a specific version of the state using the UI.
 
 {{< /tab >}}
 
 {{< /tabs >}}
-
-#### Protect sensitive data in Terraform state files
-
-Terraform state files might contain sensitive information such as passwords private keys, API tokens, and database connection strings.
-In GitLab, any user with the Developer role or higher can download and view Terraform state files for projects where they are members.
-
-To reduce exposure of sensitive data:
-
-- GitLab Ultimate customers: Create a custom role that replicates the Developer role but excludes the `admin_terraform_state` permission. This action allows team members to contribute to the Infrastructure as Code (IaC) projects without accessing the Terraform state files that contain sensitive data.
-
-  {{< alert type="note" >}}
-
-  Custom roles are only available on GitLab Ultimate. Customers on Premium or lower tiers do not have access to this mitigation option and should focus on other strategies described previously.
-
-  {{< /alert >}}
-
-- OpenTofu users: Turn on state and plan encryption to protect sensitive data at rest. GitLab supports this natively through the [OpenTofu CI/CD component](https://gitlab.com/components/opentofu), which provides encryption configuration. Even if unauthorized users access the state file, encrypted content remains protected.
-
-- All users:
-  - Restrict project membership to users who require access to the infrastructure state.
-  - Use a separate project to store states, adding only necessary users as members.
-  - Use external secret management solutions like HashiCorp Vault or AWS Secrets Manager to reference secrets dynamically rather than storing them in the Terraform configuration.
-  - Mark sensitive values using the Terraform [`sensitive`](https://developer.hashicorp.com/terraform/language/values/variables#suppressing-values-in-cli-output) parameter in variable definitions. This action prevents values from appearing in the CLI output and plan files, though they remain in the state file.
-  - Regularly audit project members with Developer role and review state file contents for inadvertently exposed secrets.
 
 ## Related topics
 

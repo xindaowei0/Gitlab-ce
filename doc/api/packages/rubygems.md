@@ -12,7 +12,7 @@ title: Ruby gems API
 
 {{< /details >}}
 
-Use this API to interact with the [Ruby gems and Bundler package manager clients](../../user/packages/rubygems_registry/_index.md).
+This is the API documentation for [Ruby gems](../../user/packages/rubygems_registry/_index.md).
 
 {{< alert type="warning" >}}
 
@@ -21,6 +21,10 @@ and is generally not meant for manual consumption. This API is under development
 for production use due to limited functionality.
 
 {{< /alert >}}
+
+For instructions on how to upload and install gems from the GitLab
+package registry, see the [Ruby gems registry documentation](../../user/packages/rubygems_registry/_index.md).
+
 {{< alert type="note" >}}
 
 These endpoints do not adhere to the standard API authentication methods.
@@ -81,10 +85,7 @@ This writes the downloaded file to `my_gem-1.0.0.gem` in the current directory.
 
 ## Fetch a list of dependencies
 
-Fetch a list of dependencies for a list of gems.
-
-The response is a marshalled array of hashes for all versions of the requested gems.
-Because the response is marshalled, you can store it in a file.
+Fetch a list of dependencies for a list of gems:
 
 ```plaintext
 GET projects/:id/packages/rubygems/api/v1/dependencies
@@ -100,14 +101,14 @@ curl --header "Authorization:<personal_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/packages/rubygems/api/v1/dependencies?gems=my_gem,foo"
 ```
 
-If Ruby is installed, you can use the following
+This endpoint returns a marshalled array of hashes for all versions of the requested gems. Because the
+response is marshalled, you can store it in a file. If Ruby is installed, you can use the following
 Ruby command to read the response. For this to work, you must
-either [set your credentials in `~/.gem/credentials`](../../user/packages/rubygems_registry/_index.md#authenticate-to-the-package-registry),
-or pass your access token to the request:
+[set your credentials in `~/.gem/credentials`](../../user/packages/rubygems_registry/_index.md#authenticate-to-the-package-registry):
 
 ```shell
 $ ruby -ropen-uri -rpp -e \
-  'pp Marshal.load(URI.open("https://gitlab.example.com/api/v4/projects/1/packages/rubygems/api/v1/dependencies?gems=my_gem,rails,foo", "Authorization" => <personal_access_token>))'
+  'pp Marshal.load(open("https://gitlab.example.com/api/v4/projects/1/packages/rubygems/api/v1/dependencies?gems=my_gem,rails,foo"))'
 
 [{:name=>"my_gem", :number=>"0.0.1", :platform=>"ruby", :dependencies=>[]},
  {:name=>"my_gem",
@@ -133,6 +134,8 @@ $ ruby -ropen-uri -rpp -e \
     ["dependency_2", "= 3.0.0"],
     ["dependency_4", ">= 0"]]}]
 ```
+
+This writes the downloaded file to `mypkg-1.0-SNAPSHOT.jar` in the current directory.
 
 ## Upload a gem
 

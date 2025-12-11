@@ -7,6 +7,7 @@ import {
   TRACKING_UNKNOWN_ID,
   TRACKING_UNKNOWN_PANEL,
 } from '~/super_sidebar/constants';
+import eventHub from '../event_hub';
 import NavItemLink from './nav_item_link.vue';
 import NavItemRouterLink from './nav_item_router_link.vue';
 
@@ -75,6 +76,7 @@ export default {
     return {
       isMouseIn: false,
       canClickPinButton: false,
+      localPillCount: this.item.pill_count,
     };
   },
   computed: {
@@ -82,6 +84,11 @@ export default {
       if (this.item.pill_count_field) {
         return this.asyncCount[this.item.pill_count_field];
       }
+
+      if (this.item.pill_count_dynamic) {
+        return this.localPillCount;
+      }
+
       return this.item.pill_count;
     },
     hasPill() {
@@ -172,13 +179,18 @@ export default {
     },
   },
   mounted() {
-    if (this.item.is_active && !this.isFlyout) {
+    if (this.item.is_active) {
       this.$el.scrollIntoView({
         behavior: 'instant',
         block: 'center',
         inline: 'nearest',
       });
     }
+
+    eventHub.$on('updatePillValue', this.updatePillValue);
+  },
+  destroyed() {
+    eventHub.$off('updatePillValue', this.updatePillValue);
   },
   methods: {
     pinAdd() {
@@ -189,6 +201,11 @@ export default {
     },
     togglePointerEvents() {
       this.canClickPinButton = this.isMouseIn;
+    },
+    updatePillValue({ value, itemId }) {
+      if (this.item.id === itemId) {
+        this.localPillCount = value;
+      }
     },
   },
 };
@@ -205,7 +222,7 @@ export default {
     <component
       :is="navItemLinkComponent"
       v-bind="linkProps"
-      class="super-sidebar-nav-item show-on-focus-or-hover--control hide-on-focus-or-hover--control gl-relative gl-mb-1 gl-flex gl-items-center gl-gap-3 gl-py-1 !gl-text-default !gl-no-underline focus:gl-focus-inset"
+      class="super-sidebar-nav-item show-on-focus-or-hover--control hide-on-focus-or-hover--control gl-relative gl-mb-1 gl-flex gl-items-center gl-gap-3 gl-py-2 gl-font-semibold gl-text-default !gl-no-underline focus:gl-focus"
       :class="computedLinkClasses"
       data-testid="nav-item-link"
       :aria-label="item.title"
@@ -214,11 +231,7 @@ export default {
       <div
         v-if="!isFlyout"
         class="gl-flex gl-h-6 gl-w-6 gl-shrink-0"
-        :class="{
-          'gl-w-6 gl-self-start': hasAvatar,
-          'gl-rounded-base gl-bg-default': hasAvatar && avatarShape === 'rect',
-          '-gl-mr-2': hasAvatar && isIconOnly,
-        }"
+        :class="{ 'gl-w-6 gl-self-start': hasAvatar, '-gl-mr-2': hasAvatar && isIconOnly }"
       >
         <slot name="icon">
           <gl-icon
@@ -245,7 +258,7 @@ export default {
       <div
         v-show="!isIconOnly"
         class="gl-grow gl-text-default gl-break-anywhere"
-        :class="{ 'gl-w-max': isFlyout, 'nav-item-link-label': !isFlyout }"
+        :class="{ 'gl-w-max': isFlyout }"
         data-testid="nav-item-link-label"
       >
         {{ item.title }}
@@ -256,7 +269,7 @@ export default {
       <slot name="actions"></slot>
       <span
         v-if="hasEndSpace && !isIconOnly"
-        class="nav-item-link-badge gl-flex gl-min-w-6 gl-items-start gl-justify-end"
+        class="gl-flex gl-min-w-6 gl-items-start gl-justify-end"
       >
         <gl-badge
           v-if="hasPill"

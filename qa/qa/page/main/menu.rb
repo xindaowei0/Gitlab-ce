@@ -71,15 +71,12 @@ module QA
         end
 
         def go_to_workspaces
-          click_element('nav-item-link', submenu_item: 'Workspaces')
+          # skip_finished_loading_check in case there are workspaces currently being terminated
+          click_element('nav-item-link', submenu_item: 'Workspaces', skip_finished_loading_check: true)
         end
 
         def go_to_menu_dropdown_option(option_name)
           click_element(option_name)
-        end
-
-        def go_to_merge_request_dashboard
-          click_element('merge-requests-shortcut-button')
         end
 
         def go_to_todos
@@ -106,16 +103,6 @@ module QA
           click_element 'user-avatar-content' if has_element?('user-profile-link', wait: 0)
         end
 
-        def dismiss_welcome_modal_if_present
-          return unless has_element?('#dap_welcome_modal___BV_modal_footer_', wait: 1)
-
-          click_button 'Get started'
-          within(find('#dap_welcome_modal___BV_modal_content_')) { click_element('close-icon') }
-          wait_until(reload: false) do
-            !has_css?('#dap_welcome_modal___BV_modal_footer_')
-          end
-        end
-
         def not_signed_in?
           return true if Page::Main::Login.perform(&:on_login_page?)
 
@@ -130,7 +117,6 @@ module QA
 
             break true unless signed_in?
 
-            dismiss_welcome_modal_if_present
             within_user_menu do
               click_element 'sign-out-link'
             end
@@ -193,9 +179,11 @@ module QA
         private
 
         def within_user_menu(&block)
-          click_element 'user-avatar-content' unless has_element?('user-profile-link', wait: 1)
+          within_element('super-sidebar') do
+            click_element 'user-avatar-content' unless has_element?('user-profile-link', wait: 1)
 
-          within_element('user-dropdown', &block)
+            within_element('user-dropdown', &block)
+          end
         end
       end
     end

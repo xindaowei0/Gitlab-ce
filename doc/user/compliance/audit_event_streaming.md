@@ -15,7 +15,7 @@ title: Audit event streaming for top-level groups
 {{< history >}}
 
 - [Subgroup events recording](https://gitlab.com/gitlab-org/gitlab/-/issues/366878) fixed in GitLab 15.2.
-- Custom HTTP headers UI [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361630) in GitLab 15.2 [with a flag](../../administration/feature_flags/list.md) named `custom_headers_streaming_audit_events_ui`. Disabled by default.
+- Custom HTTP headers UI [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361630) in GitLab 15.2 [with a flag](../feature_flags.md) named `custom_headers_streaming_audit_events_ui`. Disabled by default.
 - Custom HTTP headers UI [made generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/365259) in GitLab 15.3. [Feature flag `custom_headers_streaming_audit_events_ui`](https://gitlab.com/gitlab-org/gitlab/-/issues/365259) removed.
 - [Improved user experience](https://gitlab.com/gitlab-org/gitlab/-/issues/367963) in GitLab 15.3.
 - HTTP destination **Name** field [added](https://gitlab.com/gitlab-org/gitlab/-/issues/411357) in GitLab 16.3.
@@ -65,7 +65,7 @@ Prerequisites:
 
 To add streaming destinations to a top-level group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select **Add streaming destination** and select **HTTP endpoint** to show the section for adding destinations.
@@ -84,7 +84,7 @@ Prerequisites:
 
 To update a streaming destination's name:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.
@@ -93,7 +93,7 @@ To update a streaming destination's name:
 
 To update a streaming destination's custom HTTP headers:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.
@@ -126,7 +126,7 @@ Prerequisites:
 
 To list streaming destinations and see the verification tokens:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.
@@ -147,7 +147,7 @@ A streaming destination that has an event type filter set has a **filtered** ({{
 
 To update a streaming destination's event filters:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.
@@ -170,7 +170,7 @@ A streaming destination that has a namespace filter set has a **filtered** ({{< 
 
 To update a streaming destination's namespace filters:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.
@@ -216,7 +216,7 @@ Prerequisites:
 
 To add Google Cloud Logging streaming destinations to a top-level group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select **Add streaming destination** and select **Google Cloud Logging** to show the section for adding destinations.
@@ -239,7 +239,7 @@ Prerequisites:
 
 To update Google Cloud Logging streaming destinations to a top-level group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the Google Cloud Logging stream to expand.
@@ -253,7 +253,7 @@ To update Google Cloud Logging streaming destinations to a top-level group:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132603) in GitLab 16.6 [with a flag](../../administration/feature_flags/list.md) named `allow_streaming_audit_events_to_amazon_s3`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132603) in GitLab 16.6 [with a flag](../feature_flags.md) named `allow_streaming_audit_events_to_amazon_s3`. Enabled by default.
 - [Feature flag `allow_streaming_audit_events_to_amazon_s3`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137391) removed in GitLab 16.7.
 
 {{< /history >}}
@@ -276,7 +276,7 @@ Prerequisites:
 
 To add AWS S3 streaming destinations to a top-level group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select **Add streaming destination** and select **AWS S3** to show the section for adding destinations.
@@ -293,7 +293,7 @@ Prerequisites:
 
 To update an AWS S3 streaming destination to a top-level group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the AWS S3 stream to expand.
@@ -311,7 +311,7 @@ Prerequisites:
 
 To list streaming destinations for a top-level group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.
@@ -339,7 +339,7 @@ Prerequisites:
 
 To deactivate a streaming destination:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.
@@ -352,7 +352,7 @@ The destination stops receiving audit events.
 
 To reactivate a previously deactivated streaming destination:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.
@@ -372,7 +372,7 @@ Prerequisites:
 
 To delete streaming destinations to a top-level group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.
@@ -387,7 +387,7 @@ Prerequisites:
 
 To delete only the custom HTTP headers for a streaming destination:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Audit events**.
 1. On the main area, select the **Streams** tab.
 1. Select the stream to expand.

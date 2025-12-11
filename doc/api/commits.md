@@ -13,7 +13,9 @@ title: Commits API
 
 {{< /details >}}
 
-Use this API to manage [Git commits](../user/project/repository/commits/_index.md).
+Use the commits API to manage
+[Git commits](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository)
+in GitLab repositories.
 
 ## Responses
 
@@ -675,15 +677,6 @@ Parameters:
 | `sha`     | string         | Yes      | The commit hash or name of a repository branch or tag. |
 | `unidiff` | boolean        | No       | If `true`, presents diffs in the [unified diff](https://www.gnu.org/software/diffutils/manual/html_node/Detailed-Unified.html) format. Default is `false`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130610) in GitLab 16.5. |
 
-{{< alert type="note" >}}
-
-This endpoint is subject to [diff limits](../administration/diff_limits.md). When a commit
-exceeds the configured maximum number of files, pagination stops and no additional files are
-returned beyond the limit. For GitLab.com specific limits, see
-[diff display limits](../user/gitlab_com/_index.md#diff-display-limits).
-
-{{< /alert >}}
-
 If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following response attributes:
 
 | Attribute      | Type    | Description |
@@ -1028,30 +1021,13 @@ Example response:
 
 ### Set commit pipeline status
 
-Add or update the status of a commit represented by a job in an `external` stage.
-If the commit is associated with a merge request, target the commit in the merge request's source branch.
-
-When you set a commit status:
-
-- Existing pipelines are searched first to append the job to.
-- If no suitable pipeline exists, a new pipeline is created with `CI_PIPELINE_SOURCE: external`.
-
-For more information, see [external commit statuses](../ci/ci_cd_for_external_repos/external_commit_statuses.md).
-
-{{< alert type="note" >}}
-
-When duplicate pipelines exist for the same commit, it can be ambiguous which pipeline receives the external status.
-Configure your pipeline to [avoid duplicates](../ci/jobs/job_rules.md#avoid-duplicate-pipelines).
-
-{{< /alert >}}
+Add or update the pipeline status of a commit. If the commit is associated with a merge request,
+the API call must target the commit in the merge request's source branch.
 
 If a pipeline already exists and it exceeds the [maximum number of jobs in a single pipeline limit](../administration/instance_limits.md#maximum-number-of-jobs-in-a-pipeline):
 
 - If `pipeline_id` is specified, a `422` error is returned: `The number of jobs has exceeded the limit`.
 - Otherwise, a new pipeline is created.
-
-If an update is already in progress for a SHA/ref combination, a `409` error is returned.
-To handle this error, retry the request.
 
 ```plaintext
 POST /projects/:id/statuses/:sha

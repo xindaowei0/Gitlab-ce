@@ -116,7 +116,6 @@ $solarized-light-il: #2aa198;
   --diff-expansion-background-color: #{$gl-color-neutral-100};
 
   --code-background: #{$solarized-light-pre-bg};
-  --code-border-color: #{$gl-color-neutral-100};
   --code-empty-background: #{color.adjust(color.adjust($solarized-light-pre-bg, $lightness: -3%), $saturation: -30%)};
 
   --code-line-number-background-color: #{$solarized-light-line-bg};
@@ -201,6 +200,10 @@ $solarized-light-il: #2aa198;
     &.old-nonewline .line_content,
     &.new-nonewline .line_content {
       @include match-line;
+    }
+
+    &.diff-grid-row.expansion .diff-td {
+      background-color: $solarized-light-matchline-bg;
     }
 
     .diff-td.diff-line-num.hll,

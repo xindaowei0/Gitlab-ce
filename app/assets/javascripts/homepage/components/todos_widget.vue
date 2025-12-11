@@ -1,6 +1,6 @@
 <script>
 import { computed } from 'vue';
-import { GlCollapsibleListbox, GlTooltipDirective, GlSkeletonLoader } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlTooltipDirective, GlSkeletonLoader, GlIcon } from '@gitlab/ui';
 import emptyTodosAllDoneSvg from '@gitlab/svgs/dist/illustrations/status/status-success-sm.svg';
 import emptyTodosFilteredSvg from '@gitlab/svgs/dist/illustrations/search-sm.svg';
 import { s__ } from '~/locale';
@@ -25,39 +25,38 @@ import {
 import BaseWidget from './base_widget.vue';
 
 const N_TODOS = 5;
-const N_TODOS_FETCH = 15;
 
 const FILTER_OPTIONS = [
   {
     value: null,
-    text: s__('Todos|Everything'),
+    text: s__('Todos|All'),
     description: s__('Todos|All your pending to-do items across GitLab.'),
   },
   {
     value: TODO_ACTION_TYPE_ASSIGNED,
-    text: s__('Todos|Assignments'),
+    text: s__('Todos|Assigned'),
     description: s__('Todos|Items assigned to you.'),
   },
   {
     value: `${TODO_ACTION_TYPE_MENTIONED};${TODO_ACTION_TYPE_DIRECTLY_ADDRESSED}`,
-    text: s__('Todos|Mentions'),
+    text: s__('Todos|Mentioned'),
     description: s__('Todos|Items where you were mentioned (@username).'),
   },
   {
     value: TODO_ACTION_TYPE_BUILD_FAILED,
-    text: s__('Todos|Failed builds'),
+    text: s__('Todos|Build failed'),
     description: s__('Todos|Merge requests with failed pipelines.'),
   },
   {
     value: TODO_ACTION_TYPE_UNMERGEABLE,
-    text: s__('Todos|Unmergeable changes'),
+    text: s__('Todos|Unmergeable'),
     description: s__(
       'Todos|Merge requests that cannot be merged due to conflicts or other issues.',
     ),
   },
   {
     value: TODO_ACTION_TYPE_REVIEW_REQUESTED,
-    text: s__('Todos|Requested reviews'),
+    text: s__('Todos|Review requested'),
     description: s__('Todos|Merge requests that require your review or approval.'),
   },
 ];
@@ -68,6 +67,7 @@ export default {
     GlCollapsibleListbox,
     GlSkeletonLoader,
     BaseWidget,
+    GlIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -97,21 +97,13 @@ export default {
       const selectedOption = FILTER_OPTIONS.find((option) => option.value === this.filter);
       return selectedOption ? selectedOption.text : s__('Todos|All');
     },
-    displayedTodos() {
-      return this.todos.slice(0, N_TODOS);
-    },
-    todosPath() {
-      // Safe access to global `gon` which may be undefined in some environments
-      const root = typeof gon !== 'undefined' && gon.relative_url_root ? gon.relative_url_root : '';
-      return `${root}/dashboard/todos`;
-    },
   },
   apollo: {
     todos: {
       query: getTodosQuery,
       variables() {
         return {
-          first: N_TODOS_FETCH,
+          first: N_TODOS,
           state: ['pending'],
           action: this.filter ? this.filter.split(';') : null,
         };
@@ -150,10 +142,17 @@ export default {
 </script>
 
 <template>
-  <base-widget data-testid="homepage-todos-widget" @visible="reload">
+  <base-widget @visible="reload">
     <div class="gl-mb-2 gl-flex gl-items-center gl-justify-between gl-gap-2">
       <div class="gl-flex gl-items-center gl-gap-2">
-        <h2 class="gl-heading-4 gl-m-0 gl-grow">{{ __('Items that need your attention') }}</h2>
+        <h2 class="gl-heading-4 gl-m-0 gl-grow">{{ __('To-do items') }}</h2>
+        <gl-icon
+          v-gl-tooltip.hover
+          :title="s__('Todos|Filter your to-do items to focus on what needs your attention.')"
+          name="information-o"
+          class="gl-text-gray-400"
+          :size="14"
+        />
       </div>
 
       <gl-collapsible-listbox
@@ -208,7 +207,7 @@ export default {
       </div>
       <ol v-else class="gl-m-0 gl-list-none gl-p-0">
         <todo-item
-          v-for="todo in displayedTodos"
+          v-for="todo in todos"
           :key="todo.id"
           class="-gl-mx-3 gl-rounded-lg gl-border-b-0 !gl-px-3 gl-py-4"
           :todo="todo"
@@ -217,8 +216,8 @@ export default {
         />
       </ol>
 
-      <div class="gl-pt-3">
-        <a :href="todosPath" @click="handleViewAllClick">{{ __('All to-do items') }}</a>
+      <div class="gl-px-5 gl-pt-3">
+        <a href="/dashboard/todos" @click="handleViewAllClick">{{ __('All to-do items') }}</a>
       </div>
     </template>
   </base-widget>

@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Use Auto DevOps to deploy an application to Google Kubernetes Engine
 ---
@@ -12,8 +12,8 @@ title: Use Auto DevOps to deploy an application to Google Kubernetes Engine
 
 {{< /details >}}
 
-This tutorial gets you started with [Auto DevOps](../_index.md)
-using an example of how to deploy an application to Google Kubernetes Engine (GKE).
+In this tutorial, we'll help you to get started with [Auto DevOps](../_index.md)
+through an example of how to deploy an application to Google Kubernetes Engine (GKE).
 
 You are using the GitLab native Kubernetes integration, so you don't need
 to create a Kubernetes cluster manually using the Google Cloud Platform console.
@@ -74,7 +74,7 @@ Create the application project in the group hierarchy at the same level or below
 
 {{< /alert >}}
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create from template**.
 1. Select the **Ruby on Rails** template.
 1. Give your project a name, optionally a description, and make it public so that
@@ -86,9 +86,9 @@ Now you have an application project you are going to deploy to the GKE cluster.
 
 ## Configure the agent
 
-Now, configure the GitLab agent for Kubernetes so you can use it to deploy the application project.
+Now we need to configure the GitLab agent for Kubernetes for us to be able to use it to deploy the application project.
 
-1. Go to the project [you created to manage the cluster](#create-a-kubernetes-cluster).
+1. Go to the project [we created to manage the cluster](#create-a-kubernetes-cluster).
 1. Go to the [agent configuration file](../../../user/clusters/agent/install/_index.md#create-an-agent-configuration-file) (`.gitlab/agents/<agent-name>/config.yaml`) and edit it.
 1. Configure `ci_access:projects` attribute. Use application's project path as `id`:
 
@@ -136,7 +136,7 @@ Follow these steps to configure the base domain and other settings required for 
    Copy this IP address, as you need it in the next step.
 
 1. Go back to the application project.
-1. On the left sidebar, select **Settings** > **CI/CD** and expand **Variables**.
+1. On the left sidebar, select **Settings > CI/CD** and expand **Variables**.
    - Add a key called `KUBE_INGRESS_BASE_DOMAIN` with the application deployment domain as the value. For this example, use the domain `<IP address>.nip.io`.
    - Add a key called `KUBE_NAMESPACE` with a value of the Kubernetes namespace for your deployments to target. You can use different namespaces per environment. Configure the environment, use the environment scope.
    - Add a key called `KUBE_CONTEXT` with the value `<path/to/agent/project>:<agent-name>`. Select the environment scope of your choice.
@@ -148,8 +148,8 @@ While Auto DevOps is enabled by default, Auto DevOps can be disabled for both
 the instance (for GitLab Self-Managed instances) and the group. Complete
 these steps to enable Auto DevOps if it's disabled:
 
-1. On the top bar, select **Search or go to** and find the application project.
-1. Select **Settings** > **CI/CD**.
+1. On the left sidebar, select **Search or go to** and find the application project.
+1. Select **Settings > CI/CD**.
 1. Expand **Auto DevOps**.
 1. Select **Default to Auto DevOps pipeline** to display more options.
 1. In **Deployment strategy**, select your desired [continuous deployment strategy](../requirements.md#auto-devops-deployment-strategy)
@@ -162,7 +162,7 @@ these steps to enable Auto DevOps if it's disabled:
    - template: Auto-DevOps.gitlab-ci.yml
    ```
 
-The commit should trigger a pipeline. The next section explains what each job does in the pipeline.
+The commit should trigger a pipeline. In the next section, we explain what each job does in the pipeline.
 
 ## Deploy the application
 
@@ -187,7 +187,7 @@ The jobs are separated into stages:
   - The `code_quality` job checks the code quality and is allowed to fail
     ([Auto Code Quality](../stages.md#auto-code-quality))
   - The `container_scanning` job checks the Docker container if it has any
-    vulnerabilities and is allowed to fail ([auto container scanning](../stages.md#auto-container-scanning))
+    vulnerabilities and is allowed to fail ([Auto Container Scanning](../stages.md#auto-container-scanning))
   - The `dependency_scanning` job checks if the application has any dependencies
     susceptible to vulnerabilities and is allowed to fail
     ([Auto Dependency Scanning](../stages.md#auto-dependency-scanning))
@@ -213,7 +213,7 @@ to monitor it.
 
 After successfully deploying your application, you can view its website and check
 on its health on the **Environments** page by navigating to
-**Operate** > **Environments**. This page displays details about
+**Operate > Environments**. This page displays details about
 the deployed applications, and the right-hand column displays icons that link
 you to common environment tasks:
 
@@ -241,7 +241,7 @@ takes you to the pod's logs page.
 
 The example shows only one pod hosting the application at the moment, but you can add
 more pods by defining the [`REPLICAS` CI/CD variable](../cicd_variables.md)
-in **Settings** > **CI/CD** > **Variables**.
+in **Settings > CI/CD > Variables**.
 
 {{< /alert >}}
 
@@ -284,7 +284,7 @@ bin/rails test test/controllers/welcome_controller_test.rb:4
 To fix the broken test:
 
 1. Return to your merge request.
-1. In the upper-right corner, select **Code**, then select **Open in Web IDE**.
+1. In the upper right corner, select **Code**, then select **Open in Web IDE**.
 1. In the left-hand directory of files, find the `test/controllers/welcome_controller_test.rb`
    file, and select it to open it.
 1. Change line 7 to say `You're on Rails! Powered by GitLab Auto DevOps.`

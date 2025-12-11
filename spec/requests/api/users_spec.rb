@@ -942,7 +942,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
           get api(path, user)
 
           expect(response).to have_gitlab_http_status(:too_many_requests)
-          expect(response.headers).to include('Retry-After' => Gitlab::ApplicationRateLimiter.interval(:users_get_by_id))
         end
 
         it 'still allows admin users' do
@@ -1116,10 +1115,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
           def request
             get api(path, current_user)
           end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
-          end
         end
       end
 
@@ -1129,10 +1124,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         it_behaves_like 'rate limited endpoint', rate_limit_key: :user_status do
           def request
             get api(path, current_user)
-          end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
           end
         end
       end
@@ -1270,10 +1261,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
           def request
             get api(path, current_user)
           end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
-          end
         end
       end
 
@@ -1340,10 +1327,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         it_behaves_like 'rate limited endpoint', rate_limit_key: :user_following do
           def request
             get api(path, current_user)
-          end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
           end
         end
       end
@@ -1899,45 +1882,12 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       expect(user.reload.bio).to eq('')
     end
 
-    context 'when updating organization' do
-      using RSpec::Parameterized::TableSyntax
+    it "updates user with organization" do
+      put api(path, admin, admin_mode: true), params: { organization: 'GitLab' }
 
-      shared_examples '200 response' do
-        it 'responds :ok and sets organization correctly' do
-          put api(path, admin, admin_mode: true), params: { organization: param_organization }
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['organization']).to eq(expected_organization)
-          expect(user.reload.user_detail_organization).to eq(expected_organization)
-        end
-      end
-
-      shared_examples '400 response because organization too long' do
-        it 'responds :bad_request and sets organization correctly' do
-          put api(path, admin, admin_mode: true), params: { organization: param_organization }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq({ 'user_detail.organization' => ['is too long (maximum is 500 characters)'] })
-          expect(user.reload.user_detail_organization).to eq(expected_organization)
-        end
-      end
-
-      before_all do
-        user.update!(user_detail_organization: 'Previous org')
-      end
-
-      where(:param_organization, :expected_organization, :example) do
-        'GitLab'                                    | 'GitLab'          | '200 response'
-        ''                                          | ''                | '200 response'
-        nil                                         | ''                | '200 response'
-        ('a' * 501)                                 | 'Previous org'    | '400 response because organization too long'
-        '<script>alert("xss")</script>Company Name' | 'Company Name'    | '200 response'
-        'Marks & Spencer'                           | 'Marks & Spencer' | '200 response'
-      end
-
-      with_them do
-        it_behaves_like params[:example]
-      end
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response['organization']).to eq('GitLab')
+      expect(user.reload.user_detail_organization).to eq('GitLab')
     end
 
     it 'updates user with avatar' do
@@ -2656,10 +2606,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
           def request
             get api(path, current_user)
           end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
-          end
         end
       end
 
@@ -2669,10 +2615,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_keys do
           def request
             get api(path, current_user)
-          end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
           end
         end
       end
@@ -2712,7 +2654,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         get api(path), env: { REMOTE_ADDR: ip }
 
         expect(response).to have_gitlab_http_status(:too_many_requests)
-        expect(response.headers).to include('Retry-After' => Gitlab::ApplicationRateLimiter.interval(:user_ssh_keys))
       end
     end
   end
@@ -2754,10 +2695,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
           def request
             get api(path, current_user)
           end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
-          end
         end
       end
 
@@ -2767,10 +2704,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_key do
           def request
             get api(path, current_user)
-          end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
           end
         end
       end
@@ -2881,10 +2814,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
           def request
             get api(path, current_user)
           end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
-          end
         end
       end
 
@@ -2894,10 +2823,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_keys do
           def request
             get api(path, current_user)
-          end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
           end
         end
       end
@@ -2939,10 +2864,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
           def request
             get api(path, current_user)
           end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
-          end
         end
       end
 
@@ -2952,10 +2873,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_key do
           def request
             get api(path, current_user)
-          end
-
-          def request_with_second_scope
-            get api(path, user_with_2fa)
           end
         end
       end

@@ -47,8 +47,8 @@ Prerequisites:
 
 To enable the setting for the project:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. Select **Add external participants from the `Cc` header**.
 1. Select **Save changes**.
@@ -128,7 +128,7 @@ To see a list of all external participants:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350460) in GitLab 13.8 [with a flag](../../../administration/feature_flags/list.md) named `issue_email_participants`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350460) in GitLab 13.8 [with a flag](../../feature_flags.md) named `issue_email_participants`. Enabled by default.
 
 {{< /history >}}
 
@@ -138,7 +138,7 @@ The availability of this feature is controlled by a feature flag. For more infor
 
 {{< /alert >}}
 
-Add an external participant using the [`/add_email` quick action](../quick_actions.md#add_email) when you want
+Add an external participant using the `/add_email` [quick action](../quick_actions.md) when you want
 to include them in the conversation at any time.
 
 When added, the external participant starts receiving notifications using Service Desk emails.
@@ -165,7 +165,7 @@ You should see a success message and a new system note with the email address.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350460) in GitLab 13.8 [with a flag](../../../administration/feature_flags/list.md) named `issue_email_participants`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350460) in GitLab 13.8 [with a flag](../../feature_flags.md) named `issue_email_participants`. Enabled by default.
 
 {{< /history >}}
 
@@ -175,9 +175,8 @@ The availability of this feature is controlled by a feature flag. For more infor
 
 {{< /alert >}}
 
-Remove an external participant from an issue or Service Desk ticket using the
-[`/remove_email` quick action](../quick_actions.md#remove_email)
-when they should stop receiving notifications.
+Remove an external participant from an issue or Service Desk ticket using the `/remove_email`
+[quick action](../quick_actions.md) when they should stop receiving notifications.
 
 After removing them from the issue or ticket they don't receive new notifications.
 But they can still reply to emails they received before and create a new comment on the issue or ticket.

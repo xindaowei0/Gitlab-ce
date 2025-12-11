@@ -48,13 +48,6 @@ module Ci
 
     belongs_to :resource_group, class_name: 'Ci::ResourceGroup', inverse_of: :processables
 
-    has_one :job_source,
-      ->(job) { in_partition(job) },
-      class_name: 'Ci::BuildSource',
-      foreign_key: :build_id,
-      inverse_of: :job,
-      partition_foreign_key: :partition_id
-
     accepts_nested_attributes_for :needs
     accepts_nested_attributes_for :job_definition_instance
 
@@ -72,6 +65,10 @@ module Ci
       needs = Ci::BuildNeed.scoped_build.select(1)
       needs = needs.where(name: names) if names
       where('NOT EXISTS (?)', needs)
+    end
+
+    scope :with_metadata_interruptible_true, -> do
+      joins(:metadata).merge(Ci::BuildMetadata.with_interruptible)
     end
 
     scope :with_interruptible_true, -> do
@@ -153,22 +150,6 @@ module Ci
         processable.run_after_commit do
           processable.pipeline.cancel_async_on_job_failure
         end
-      end
-    end
-
-    def self.fabricate(attrs)
-      attrs = attrs.dup
-      definition_attrs = attrs.extract!(*Ci::JobDefinition::CONFIG_ATTRIBUTES)
-      attrs[:tag_list] = definition_attrs[:tag_list] if definition_attrs.key?(:tag_list)
-
-      new(attrs).tap do |job|
-        job_definition = ::Ci::JobDefinition.fabricate(
-          config: definition_attrs,
-          project_id: job.project_id,
-          partition_id: job.partition_id
-        )
-
-        job.temp_job_definition = job_definition
       end
     end
 
@@ -346,11 +327,6 @@ module Ci
     def set_enqueue_immediately!
       redis_state.enqueue_immediately = true
     end
-
-    def source
-      job_source&.source || pipeline.source
-    end
-    strong_memoize_attr :source
 
     private
 

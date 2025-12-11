@@ -195,8 +195,6 @@ module Types
 
       field :total_jobs, GraphQL::Types::Int, null: false, method: :total_size, description: "Total number of jobs in the pipeline."
 
-      field :failed_jobs_count, GraphQL::Types::Int, null: false, description: "Number of failed jobs in the pipeline, including trigger jobs and external jobs."
-
       field :failure_reason, GraphQL::Types::String, null: true, description: "Reason why the pipeline failed."
 
       field :triggered_by_path, GraphQL::Types::String, null: true, description: "Path that triggered the pipeline."
@@ -222,16 +220,6 @@ module Types
       field :trigger, GraphQL::Types::Boolean, method: :trigger?, null: false, description: "If the pipeline was created by a Trigger request."
 
       field :manual_variables, PipelineManualVariableType.connection_type, null: true, method: :variables, description: 'CI/CD variables added to a manual pipeline.'
-
-      field :has_manual_actions, GraphQL::Types::Boolean,
-        null: false,
-        resolver_method: :has_manual_actions?,
-        description: 'Indicates if the pipeline has manual actions.'
-
-      field :has_scheduled_actions, GraphQL::Types::Boolean,
-        null: false,
-        resolver_method: :has_scheduled_actions?,
-        description: 'Indicates if the pipeline has scheduled actions.'
 
       def commit
         BatchLoader::GraphQL.wrap(object.commit)
@@ -286,22 +274,6 @@ module Types
         return pipeline.short_sha if format == Types::ShaFormatEnum.enum[:short]
 
         pipeline.sha
-      end
-
-      def has_manual_actions?
-        object.association(:manual_actions).loaded? ? object.manual_actions.any? : object.manual_actions.exists?
-      end
-
-      def has_scheduled_actions?
-        object.association(:scheduled_actions).loaded? ? object.scheduled_actions.any? : object.scheduled_actions.exists?
-      end
-
-      def failed_jobs_count
-        BatchLoader::GraphQL.for(object).batch do |pipelines, loader|
-          pipelines.each do |pipeline|
-            loader.call(pipeline, pipeline.limited_failed_jobs.size)
-          end
-        end
       end
 
       alias_method :pipeline, :object

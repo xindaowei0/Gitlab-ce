@@ -49,7 +49,7 @@ A project contains the issues that will be used to track ideas.
 
 To create a blank project:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../user/interface_redesign.md), this button is in the upper-right corner.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details.
    - For **Project name**, enter `Idea management tutorial`.
@@ -70,7 +70,7 @@ For this tutorial, suppose you've decided on the following status workflow:
 
 ## Document your criteria
 
-After you agree on the status workflow, write it all down somewhere your teammates can always access.
+After you agree on the status workflow, write it all down somewhere your team mates can always access.
 
 For example, add it to a [wiki](../../user/project/wiki/_index.md) in your project, or your company
 handbook published with [GitLab Pages](../../user/project/pages/_index.md).
@@ -111,8 +111,8 @@ However, they aren't mutually exclusive.
 
 To create each label:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
-1. Select **Manage** > **Labels**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter the name of the label. Start with `status::in review`.
 1. Optional. Select a color by selecting from the available colors, or enter a hex color value for
@@ -133,8 +133,9 @@ You'll use it to quickly create issues and add labels to them by dragging cards 
 
 To set up your issue board:
 
-1. On the left sidebar, select **Search or go to** and find your **Idea management tutorial** project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
-1. Select **Plan** > **Issue boards**.
+1. On the left sidebar, select **Search or go to** and find your
+   **Idea management tutorial** project.
+1. Select **Plan > Issue boards**.
 1. In the upper-left corner of the issue board page, select the dropdown list with the current board name.
 1. Select **Create new board**.
 1. In the **Title field**, enter `Idea status workflow`.
@@ -156,21 +157,21 @@ Share your idea management project with stakeholders and invite them to document
 
 To invite your stakeholders:
 
-1. On the left sidebar, select **Manage** > **Members**
+1. On the left sidebar, select **Manage > Members**
 1. Select **Invite members**
-1. Type your stakeholders email addresses.
+1. Type your stakeholders email address.
 1. Select **Reporter** role.
 
 Your stakeholders can now access your project to create new ideas:
 
-1. On the left sidebar, select **Plan** > **Issues**
-1. In the upper right, select **New issue**
+1. On the left sidebar, select **Plan > Issues**
+1. On the top right, select **New issue**
 1. Enter a title and description.
 1. Select **Create issue**
 
 Stakeholders can also upvote an existing idea to signal that they are interested in an idea:
 
-1. On the left sidebar, select **Plan** > **Issues**.
+1. On the left sidebar, select **Plan > Issues**.
 1. Select an issue.
 1. Select the **Thumbs up** [emoji reaction](../../user/emoji_reactions.md) under the issue description.
 

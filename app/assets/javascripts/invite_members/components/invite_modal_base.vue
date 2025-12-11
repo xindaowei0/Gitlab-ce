@@ -7,6 +7,7 @@ import ContentTransition from '~/invite_members/components/content_transition.vu
 import { initialSelectedRole, roleDropdownItems } from 'ee_else_ce/members/utils';
 import RoleSelector from '~/members/components/role_selector.vue';
 import {
+  ACCESS_LEVEL,
   ACCESS_EXPIRE_DATE,
   READ_MORE_TEXT,
   READ_MORE_ACCESS_EXPIRATION_TEXT,
@@ -138,10 +139,6 @@ export default {
       required: false,
       default: () => ({}),
     },
-    roleSelectLabel: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     // Be sure to check out reset!
@@ -252,6 +249,7 @@ export default {
   },
   HEADER_CLOSE_LABEL,
   ACCESS_EXPIRE_DATE,
+  ACCESS_LEVEL,
   READ_MORE_TEXT,
   READ_MORE_ACCESS_EXPIRATION_TEXT,
   INVITE_BUTTON_TEXT,
@@ -309,7 +307,7 @@ export default {
 
         <slot name="after-members-input"></slot>
 
-        <gl-form-group :label="roleSelectLabel" :label-for="dropdownId">
+        <gl-form-group :label="$options.ACCESS_LEVEL" :label-for="dropdownId">
           <template #description>
             <gl-sprintf :message="$options.READ_MORE_TEXT">
               <template #link="{ content }">
@@ -359,9 +357,9 @@ export default {
     </content-transition>
 
     <template #modal-footer>
-      <div class="gl-m-0 gl-flex gl-w-full gl-flex-col @sm:gl-flex-row-reverse">
+      <div class="gl-m-0 gl-flex gl-w-full gl-flex-col sm:gl-flex-row-reverse">
         <gl-button
-          class="gl-w-full @sm:!gl-ml-3 @sm:gl-w-auto"
+          class="gl-w-full sm:!gl-ml-3 sm:gl-w-auto"
           data-testid="invite-modal-submit"
           v-bind="actionPrimary.attributes"
           @click.prevent="onSubmit"
@@ -370,7 +368,7 @@ export default {
         </gl-button>
 
         <gl-button
-          class="gl-w-full @sm:gl-w-auto"
+          class="gl-w-full sm:gl-w-auto"
           data-testid="invite-modal-cancel"
           v-bind="actionCancel.attributes"
           @click="onCancel"

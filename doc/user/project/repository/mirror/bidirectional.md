@@ -58,8 +58,8 @@ Prerequisites:
 To create the webhook in the downstream instance:
 
 1. Create a [personal access token](../../../profile/personal_access_tokens.md) with `API` scope.
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Settings** > **Webhooks**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Webhooks**.
 1. Add the webhook **URL**, which (in this case) uses the
    [Pull Mirror API](../../../../api/project_pull_mirroring.md#start-the-pull-mirroring-process-for-a-project)
    request to trigger an immediate pull after a repository update:
@@ -68,7 +68,6 @@ To create the webhook in the downstream instance:
    https://gitlab.example.com/api/v4/projects/:id/mirror/pull?private_token=<your_access_token>
    ```
 
-1. [Mask your token](../../integrations/webhooks.md#mask-sensitive-portions-of-webhook-urls).
 1. Select **Push Events**.
 1. Select **Add Webhook**.
 

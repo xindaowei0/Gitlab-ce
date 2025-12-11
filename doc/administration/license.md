@@ -30,7 +30,7 @@ To activate your instance with an activation code:
    - Your subscription confirmation email.
    - The [Customers Portal](https://customers.gitlab.com/customers/sign_in), on the **Manage Purchases** page.
 1. Sign in to your instance.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Subscription**.
 1. Paste the activation code in **Activation code**.
 1. Read and accept the terms of service.
@@ -82,7 +82,7 @@ To verify the edition, sign in to GitLab and select
 at the top of the page.
 
 If you are running GitLab Community Edition (CE), you can upgrade your installation to GitLab
-EE. For more information, see [other upgrade paths](../update/convert_to_ee/_index.md).
+EE. For more information, see [upgrading between editions](../update/upgrade.md#upgrading-between-editions).
 
 If you have questions or need assistance,
 [contact GitLab Support](https://about.gitlab.com/support/#contact-support).
@@ -109,11 +109,11 @@ To find more details about the error, you can use your browser's developer tools
 
 To resolve the issue:
 
-- If the GraphQL response includes `only get, head, options, and trace methods are allowed in silent mode`, disable [silent mode](silent_mode/_index.md#turn-off-silent-mode) for your instance.
+- If the GraphQL response includes `only get, head, options, and trace methods are allowed in silent mode`, disable [silent mode](silent_mode/_index.md#disable-silent-mode) for your instance.
 
 If you are unable to determine the issue, contact [GitLab Support](https://about.gitlab.com/support/portal/) and provide the GraphQL response in your description of the issue.
 
-### Error: `Cannot activate instance due to a connectivity issue`
+### Cannot activate instance due to connectivity error
 
 When activating your instance, you may encounter connectivity issues preventing connection to GitLab servers.
 This can be caused by:
@@ -142,4 +142,4 @@ This can be caused by:
 - **An offline environment**:
   - If you are unable to configure your setup to allow connection to GitLab servers, contact your Sales Representative to request an [Offline license](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/#what-is-an-offline-cloud-license).
 
-    For assistance, you can contact [GitLab support](https://about.gitlab.com/support/#contact-support) with reference to [troubleshooting network connectivity](https://handbook.gitlab.com/handbook/support/license-and-renewals/workflows/self-managed/troubleshoot_cloud_licensing/#troubleshooting-network-connectivity).
+    For assistance finding your sales representative you can contact [GitLab support](https://about.gitlab.com/support/#contact-support).

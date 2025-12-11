@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
@@ -21,41 +22,9 @@ const ActionResponseBodyLimit = MaxMessageSize - 4096
 
 type runHTTPActionHandler struct {
 	rails       *api.API
-	backend     http.Handler
 	token       string
 	originalReq *http.Request
 	action      *pb.Action
-}
-
-type nullResponseWriter struct {
-	header http.Header
-	status int
-	body   bytes.Buffer
-}
-
-func (w *nullResponseWriter) Write(p []byte) (int, error) {
-	available := ActionResponseBodyLimit - w.body.Len()
-	if available <= 0 {
-		return 0, nil
-	}
-
-	if len(p) > available {
-		// Write only what fits within the limit
-		n, _ := w.body.Write(p[:available])
-		return n, nil
-	}
-
-	return w.body.Write(p)
-}
-
-func (w *nullResponseWriter) Header() http.Header {
-	return w.header
-}
-
-func (w *nullResponseWriter) WriteHeader(status int) {
-	if w.status == 0 {
-		w.status = status
-	}
 }
 
 func (a *runHTTPActionHandler) Execute(ctx context.Context) (*pb.ClientEvent, error) {
@@ -91,8 +60,16 @@ func (a *runHTTPActionHandler) Execute(ctx context.Context) (*pb.ClientEvent, er
 		req.Header.Set("X-Forwarded-For", header)
 	}
 
-	nrw := &nullResponseWriter{header: make(http.Header)}
-	a.backend.ServeHTTP(nrw, req)
+	response, err := a.rails.Client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = response.Body.Close() }()
+
+	body, err := io.ReadAll(io.LimitReader(response.Body, ActionResponseBodyLimit))
+	if err != nil {
+		return nil, err
+	}
 
 	clientEvent := &pb.ClientEvent{
 		Response: &pb.ClientEvent_ActionResponse{
@@ -100,8 +77,8 @@ func (a *runHTTPActionHandler) Execute(ctx context.Context) (*pb.ClientEvent, er
 				RequestID: a.action.RequestID,
 				ResponseType: &pb.ActionResponse_HttpResponse{
 					HttpResponse: &pb.HttpResponse{
-						Body:       nrw.body.String(),
-						StatusCode: int32(nrw.status),
+						Body:       string(body),
+						StatusCode: int32(response.StatusCode),
 					},
 				},
 			},

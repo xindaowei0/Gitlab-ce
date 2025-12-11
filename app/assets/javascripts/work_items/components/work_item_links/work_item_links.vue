@@ -62,11 +62,6 @@ export default {
       type: Number,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   apollo: {
     workItem: {
@@ -294,7 +289,7 @@ export default {
     ref="workItemsLinks"
     :anchor-id="widgetName"
     :title="$options.i18n.title"
-    icon="work-item-task"
+    icon="issue-type-task"
     :count="childrenCountLabel"
     :is-loading="isLoading && !fetchNextPageInProgress"
     is-collapsible
@@ -370,7 +365,6 @@ export default {
           :children="children"
           :parent="workItem"
           :can-update="canUpdate"
-          :is-group="isGroup"
           :full-path="fullPath"
           :work-item-id="issuableGid"
           :show-labels="showLabels"

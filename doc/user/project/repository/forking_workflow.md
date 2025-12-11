@@ -93,23 +93,13 @@ or the command line. GitLab Premium and Ultimate tiers can also automate updates
 
 {{< /history >}}
 
-When you update a fork from the UI, the following repository protection settings on the fork are
-bypassed:
-
-- Push rules configured on the fork.
-- File locking applied to files in the fork.
-
-This behavior prevents synchronization failures when the upstream project and fork have different
-protection configurations. The synchronization process pulls changes from the upstream project and
-applies them directly to the fork.
-
 Prerequisites:
 
 - You must create your fork from an [unprotected branch](branches/protected.md) in upstream repository.
 
 To update your fork from the GitLab UI:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**.
 1. Select **View all my projects**.
 1. Select the fork you want to update.
 1. Below the dropdown list for branch name, find the **Forked from** ({{< icon name="fork" >}})
@@ -199,8 +189,8 @@ To restore the fork relationship, [use the API](../../../api/project_forks.md#cr
 
 To remove a fork relationship:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
 1. Expand **Advanced**.
 1. In the **Remove fork relationship** section, select **Remove fork relationship**.
 1. To confirm, enter the project path and select **Confirm**.
@@ -244,15 +234,3 @@ p = Project.find_by_full_path('<project_path>')
 u = User.find_by_username('<username>')
 Projects::UnlinkForkService.new(p, u).execute
 ```
-
-### Error: `User is not allowed to import projects`
-
-When forking a project using a service account, you might receive an error that states:
-
-```plaintext
-{"message":["Namespace is not valid","User is not allowed to import projects"]}
-```
-
-This issue occurs because service accounts are bot users and cannot fork projects to their personal namespace, even if their project limit has been increased.
-
-When using a service account to fork a project, the workaround is to specify a target group namespace using either `namespace_id` or `namespace_path` in the [Project forks API](../../../api/project_forks.md). The service account must be a member of the target group with at least the Developer role.

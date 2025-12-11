@@ -1,5 +1,5 @@
 ARG BUILD_OS=debian
-ARG CHROME_VERSION=138
+ARG CHROME_VERSION=123
 ARG DOCKER_VERSION=24.0.5
 ARG GCLOUD_VERSION=413
 ARG GIT_VERSION=2.51
@@ -50,9 +50,9 @@ WORKDIR /home/gitlab/qa
 COPY qa/Gemfile* /home/gitlab/qa/
 COPY vendor/gems/ /home/gitlab/vendor/gems/
 COPY gems/gitlab-utils /home/gitlab/gems/gitlab-utils
-COPY gems/gitlab-rspec /home/gitlab/gems/gitlab-rspec
 COPY qa/gems /home/gitlab/qa/gems
-RUN bundle config set --local without development && bundle install --retry=3
+RUN ls -la && bundle config set --local without development \
+    && bundle install --retry=3
 
 COPY ./config/initializers/0_inject_enterprise_edition_module.rb /home/gitlab/config/initializers/
 COPY ./config/feature_flags /home/gitlab/config/feature_flags

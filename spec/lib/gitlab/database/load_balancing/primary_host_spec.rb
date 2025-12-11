@@ -13,7 +13,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::PrimaryHost do
 
   describe '#connection' do
     it 'returns a connection from the pool' do
-      expect(load_balancer.pool).to receive(:lease_connection)
+      expect(load_balancer.pool).to receive(:connection)
 
       host.connection
     end

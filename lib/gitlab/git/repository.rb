@@ -686,14 +686,13 @@ module Gitlab
         end
       end
 
-      def merge(user, source_sha:, target_branch:, message:, target_sha: nil, sign: true, &block)
+      def merge(user, source_sha:, target_branch:, message:, target_sha: nil, &block)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_merge_branch(user,
             source_sha: source_sha,
             target_branch: target_branch,
             message: message,
             target_sha: target_sha,
-            sign: sign,
             &block)
         end
       end
@@ -707,7 +706,7 @@ module Gitlab
         end
       end
 
-      def revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false, target_sha: nil)
+      def revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false)
         args = {
           user: user,
           commit: commit,
@@ -715,8 +714,7 @@ module Gitlab
           message: message,
           start_branch_name: start_branch_name,
           start_repository: start_repository,
-          dry_run: dry_run,
-          target_sha: target_sha
+          dry_run: dry_run
         }
 
         wrapped_gitaly_errors do
@@ -993,9 +991,9 @@ module Gitlab
         end
       end
 
-      def squash(user, start_sha:, end_sha:, author:, message:, sign: true)
+      def squash(user, start_sha:, end_sha:, author:, message:)
         wrapped_gitaly_errors do
-          gitaly_operation_client.user_squash(user, start_sha: start_sha, end_sha: end_sha, author: author, message: message, sign: sign)
+          gitaly_operation_client.user_squash(user, start_sha, end_sha, author, message)
         end
       end
 

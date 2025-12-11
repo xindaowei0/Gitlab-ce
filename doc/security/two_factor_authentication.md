@@ -49,8 +49,8 @@ You can use the UI or the API to enforce 2FA for all users.
 
 ### Use the UI
 
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
 1. Expand **Sign-in restrictions**:
    - Select **Enforce two-factor authentication** to enable this feature.
    - In **Two-factor grace period**, enter a number of hours. If you want to
@@ -86,8 +86,8 @@ Administrators can enforce 2FA for both:
 - Administrator users.
 - Regular users who have been assigned a [custom admin role](../user/custom_roles/_index.md).
 
-1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **Settings** > **General**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, select **Settings > General**.
 1. Expand the **Sign-in restrictions** section:
    1. Select **Require administrators to enable 2FA**.
    1. In **Two-factor grace period**, enter a number of hours. If you want to
@@ -124,8 +124,8 @@ Prerequisites:
 
 To enforce 2FA for a group:
 
-1. On the top bar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Select **All users in this group must set up two-factor authentication**.
 1. Optional. In **Delay 2FA enforcement (hours)**, enter the number of hours you
@@ -141,38 +141,20 @@ The GitLab [incoming email](../administration/incoming_email.md) feature does no
 
 ### 2FA in subgroups
 
-By default, each subgroup can configure 2FA requirements that might differ from the top-level group.
-
-When a user is a member of multiple groups in a hierarchy, the most restrictive 2FA requirement applies across all levels.
-
-For example, when 2FA is enforced in a top-level group:
-
-- All members of the top-level group must use 2FA.
-- All members of descendant subgroups must use 2FA.
-
-When 2FA is not enforced in a top-level group:
-
-- If **Allow more restrictive 2FA enforcement for subgroups** is enabled, each subgroup
-  can enforce a 2FA requirement independently.
-  If a subgroup enables a 2FA requirement:
-  - All members of the top-level group must use 2FA.
-  - All members of any sibling subgroups must use 2FA.
-
-- If **Allow more restrictive 2FA enforcement for subgroups** is disabled, subgroups
-  cannot enforce a 2FA requirement independently. 2FA is not required for any members in the hierarchy.
+By default, each subgroup can configure 2FA requirements that might differ from the parent group.
 
 {{< alert type="note" >}}
 
-When **All users in this group must set up two-factor authentication** is enabled, it always
-takes precedence over **Allow more restrictive 2FA enforcement for subgroups**.
+Inherited members might also have different 2FA requirements applied at higher levels in the hierarchy.
+In such cases, the most restrictive requirement takes precedence.
 
 {{< /alert >}}
 
 To prevent subgroups from setting individual 2FA requirements:
 
-1. Go to the top-level group's **Settings** > **General**.
+1. Go to the top-level group's **Settings > General**.
 1. Expand the **Permissions and group features** section.
-1. Clear the **Allow more restrictive 2FA enforcement for subgroups** checkbox.
+1. Clear the **Allow subgroups to set up their own two-factor authentication rule** checkbox.
 
 ### 2FA in projects
 
@@ -271,8 +253,8 @@ Top-level group Owners can disable two-factor authentication (2FA) for enterpris
 
 To disable 2FA:
 
-1. On the top bar, select **Search or go to** and find your group.
-1. Select **Manage** > **Members**.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
 1. Find a user with the **Enterprise** and **2FA** badges.
 1. Select **More actions** ({{< icon name="ellipsis_v" >}}) and select **Disable two-factor authentication**.
 
@@ -306,7 +288,7 @@ Then authenticate by either:
 
 - Entering the correct OTP.
 - Responding to a device push notification if
-  [FortiAuthenticator is enabled](../user/profile/account/two_factor_authentication.md#add-a-fortiauthenticator-authenticator).
+  [FortiAuthenticator is enabled](../user/profile/account/two_factor_authentication.md#enable-a-one-time-password-authenticator-using-fortiauthenticator).
 
 After successful authentication, you can perform Git over SSH operations for 15 minutes (default) with the associated
 SSH key.

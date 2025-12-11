@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab-managed clusters (deprecated)
 ---
@@ -59,7 +59,7 @@ your cluster. This can cause deployment jobs to fail.
 
 To clear the cache:
 
-1. Go to your project's **Operate** > **Kubernetes clusters** page, and select your cluster.
+1. Go to your project's **Operate > Kubernetes clusters** page, and select your cluster.
 1. Expand the **Advanced settings** section.
 1. Select **Clear cluster cache**.
 

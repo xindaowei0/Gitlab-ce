@@ -37,8 +37,8 @@ For the default setting on GitLab.com, see [GitLab.com settings](../user/gitlab_
 
 To configure deletion of dormant projects:
 
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. In the **Dormant project deletion** section, select **Delete dormant projects**.
 1. Configure the settings.

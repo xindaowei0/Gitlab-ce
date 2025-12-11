@@ -6,17 +6,12 @@ module Notes
       return note unless note.editable? && params.present?
 
       old_mentioned_users = note.mentioned_users(current_user).to_a
-      self.old_note_body = note.note
 
       note.assign_attributes(params)
 
       return note unless note.valid?
 
-      if note.for_issue?
-        track_note_edit_usage_for_issues(note)
-        track_work_item_note_update(note.noteable)
-      end
-
+      track_note_edit_usage_for_issues(note) if note.for_issue?
       track_note_edit_usage_for_merge_requests(note) if note.for_merge_request?
 
       only_commands = false
@@ -74,8 +69,6 @@ module Notes
 
     private
 
-    attr_accessor :old_note_body
-
     def updated_by_user
       @_updated_by_user ||= Gitlab::Auth::Identity.invert_composite_identity(current_user)
     end
@@ -90,7 +83,7 @@ module Notes
     def delete_note(note, message)
       note.quick_actions_status.add_error(_('Commands did not apply')) if message.blank?
 
-      Notes::DestroyService.new(project, current_user).execute(note, old_note_body: old_note_body)
+      Notes::DestroyService.new(project, current_user).execute(note)
     end
 
     def update_suggestions(note)
@@ -131,14 +124,6 @@ module Notes
 
     def track_note_edit_usage_for_merge_requests(note)
       Gitlab::UsageDataCounters::MergeRequestActivityUniqueCounter.track_edit_comment_action(note: note)
-    end
-
-    def track_work_item_note_update(work_item)
-      ::Gitlab::WorkItems::Instrumentation::TrackingService.new(
-        work_item: work_item,
-        current_user: current_user,
-        event: Gitlab::WorkItems::Instrumentation::EventActions::NOTE_UPDATE
-      ).execute
     end
   end
 end

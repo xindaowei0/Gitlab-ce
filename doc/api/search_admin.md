@@ -18,11 +18,9 @@ title: Search admin API
 
 {{< /history >}}
 
-Use this API to retrieve information about [advanced search migrations](../integration/advanced_search/elasticsearch.md#advanced-search-migrations).
+The search admin API returns information about [advanced search migrations](../integration/advanced_search/elasticsearch.md#advanced-search-migrations).
 
-Prerequisites:
-
-- You must be an administrator.
+You must have administrator access to use this API.
 
 ## List all advanced search migrations
 
@@ -35,8 +33,7 @@ GET /admin/search/migrations
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/admin/search/migrations"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/admin/search/migrations"
 ```
 
 Example response:
@@ -89,7 +86,7 @@ Example response:
 Get a single advanced search migration by providing the migration version or name.
 
 ```plaintext
-GET /admin/search/migrations/:version_or_name
+GET /admin/search/mirations/:version_or_name
 ```
 
 Parameters:
@@ -101,10 +98,8 @@ Parameters:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/admin/search/migrations/20230503064300"
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/admin/search/migrations/BackfillProjectPermissionsInBlobsUsingPermutations"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/admin/search/mirations/20230503064300"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/admin/search/mirations/BackfillProjectPermissionsInBlobsUsingPermutations"
 ```
 
 If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the following

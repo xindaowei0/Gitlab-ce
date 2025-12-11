@@ -38,7 +38,7 @@ module Resolvers
       @kind = args[:kind]
       @with_artifacts = args[:with_artifacts]
 
-      filter_by_name = args[:name].to_s.present?
+      filter_by_name = Feature.enabled?(:populate_and_use_build_names_table, project) && args[:name].to_s.present?
       filter_by_sources = args[:sources].present?
 
       jobs = ::Ci::JobsFinder.new(
@@ -78,7 +78,7 @@ module Resolvers
       base_preloads = {
         previous_stage_jobs_or_needs: [:needs, :pipeline],
         pipeline: [:user],
-        job_source: [:source]
+        build_source: [:source]
       }
 
       base_preloads[:artifacts] = [:job_artifacts] if should_preload_artifacts?

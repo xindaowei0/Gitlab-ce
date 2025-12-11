@@ -1,7 +1,6 @@
 package duoworkflow
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"net/http"
@@ -17,35 +16,6 @@ import (
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 )
-
-const testRemoteAddr = "192.0.2.1:1234"
-
-// createBackendHandler creates a backend handler that makes HTTP requests using the provided client
-func createBackendHandler(client *http.Client) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		resp, err := client.Do(r)
-		if err != nil {
-			w.WriteHeader(http.StatusBadGateway)
-			fmt.Fprint(w, err.Error())
-			return
-		}
-		defer resp.Body.Close()
-
-		// Copy response headers
-		for k, v := range resp.Header {
-			w.Header()[k] = v
-		}
-		w.WriteHeader(resp.StatusCode)
-
-		// Copy response body
-		buf := bytes.NewBuffer(nil)
-		if _, err := buf.ReadFrom(resp.Body); err != nil {
-			fmt.Fprint(w, err.Error())
-			return
-		}
-		fmt.Fprint(w, buf.String())
-	})
-}
 
 func TestRunHttpActionHandler_Execute(t *testing.T) {
 	t.Run("successful request with body", func(t *testing.T) {
@@ -78,14 +48,13 @@ func TestRunHttpActionHandler_Execute(t *testing.T) {
 		}
 
 		originalReq := httptest.NewRequest("GET", "/ws", nil)
-		originalReq.RemoteAddr = testRemoteAddr
+		originalReq.RemoteAddr = "192.0.2.1:1234"
 
 		handler := &runHTTPActionHandler{
 			rails: &api.API{
 				Client: server.Client(),
 				URL:    serverURL,
 			},
-			backend:     http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { server.Config.Handler.ServeHTTP(w, r) }),
 			action:      action,
 			token:       "test-token",
 			originalReq: originalReq,
@@ -125,7 +94,7 @@ func TestRunHttpActionHandler_Execute(t *testing.T) {
 		}
 
 		originalReq := httptest.NewRequest("GET", "/ws", nil)
-		originalReq.RemoteAddr = testRemoteAddr
+		originalReq.RemoteAddr = "192.0.2.1:1234"
 		originalReq.Header.Set("X-Forwarded-For", "127.0.0.1:3000")
 
 		handler := &runHTTPActionHandler{
@@ -133,7 +102,6 @@ func TestRunHttpActionHandler_Execute(t *testing.T) {
 				Client: server.Client(),
 				URL:    serverURL,
 			},
-			backend:     createBackendHandler(server.Client()),
 			action:      action,
 			token:       "test-token",
 			originalReq: originalReq,
@@ -178,7 +146,6 @@ func TestRunHttpActionHandler_Execute(t *testing.T) {
 				Client: server.Client(),
 				URL:    serverURL,
 			},
-			backend:     createBackendHandler(server.Client()),
 			action:      action,
 			token:       "test-token",
 			originalReq: &http.Request{},
@@ -218,7 +185,6 @@ func TestRunHttpActionHandler_Execute(t *testing.T) {
 				Client: server.Client(),
 				URL:    serverURL,
 			},
-			backend:     createBackendHandler(server.Client()),
 			action:      action,
 			token:       "test-token",
 			originalReq: &http.Request{},
@@ -251,7 +217,6 @@ func TestRunHttpActionHandler_Execute(t *testing.T) {
 				Client: &http.Client{},
 				URL:    serverURL,
 			},
-			backend:     http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {}),
 			action:      action,
 			token:       "test-token",
 			originalReq: &http.Request{},
@@ -259,9 +224,6 @@ func TestRunHttpActionHandler_Execute(t *testing.T) {
 
 		result, err := handler.Execute(context.Background())
 
-		// Note: This test still expects an error because the URL parsing happens
-		// before the HTTP request, in url.Parse() and http.NewRequestWithContext()
-		// which are not covered by our HTTP error handling changes
 		require.Error(t, err)
 		require.Nil(t, result)
 	})
@@ -294,7 +256,6 @@ func TestRunHttpActionHandler_Execute(t *testing.T) {
 				Client: server.Client(),
 				URL:    serverURL,
 			},
-			backend:     createBackendHandler(server.Client()),
 			action:      action,
 			token:       "test-token",
 			originalReq: &http.Request{},

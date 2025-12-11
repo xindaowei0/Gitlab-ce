@@ -43,14 +43,14 @@ RSpec.describe Resolvers::ProjectJobsResolver, feature_category: :continuous_int
       end
 
       context 'when filtering by source' do
-        let_it_be(:successful_build_source) { create(:ci_build_source, job: successful_build, source: 'scan_execution_policy') }
-        let_it_be(:pending_build_source) { create(:ci_build_source, job: pending_build, source: 'scan_execution_policy') }
+        let_it_be(:successful_build_source) { create(:ci_build_source, build: successful_build, source: 'scan_execution_policy') }
+        let_it_be(:pending_build_source) { create(:ci_build_source, build: pending_build, source: 'scan_execution_policy') }
         let(:args) { { sources: %w[scan_execution_policy] } }
 
         it { is_expected.to contain_exactly(successful_build, pending_build) }
 
         context 'with multiple sources' do
-          let_it_be(:failed_build_source) { create(:ci_build_source, job: failed_build, source: 'trigger') }
+          let_it_be(:failed_build_source) { create(:ci_build_source, build: failed_build, source: 'trigger') }
           let(:args) { { sources: %w[scan_execution_policy trigger] } }
 
           it { is_expected.to contain_exactly(successful_build, pending_build, failed_build) }
@@ -58,6 +58,10 @@ RSpec.describe Resolvers::ProjectJobsResolver, feature_category: :continuous_int
 
         context 'with name filter also present' do
           let(:args) { { name: "Three", sources: %w[scan_execution_policy] } }
+
+          before do
+            stub_feature_flags(populate_and_use_build_names_table: true)
+          end
 
           it 'filters only by name' do
             is_expected.to contain_exactly(failed_build, pending_build)
@@ -90,6 +94,16 @@ RSpec.describe Resolvers::ProjectJobsResolver, feature_category: :continuous_int
         let(:args) { { name: 'Three' } }
 
         it { is_expected.to contain_exactly(failed_build, pending_build) }
+
+        context 'when FF is disabled' do
+          before do
+            stub_feature_flags(populate_and_use_build_names_table: false)
+          end
+
+          it 'does not filter by name' do
+            is_expected.to contain_exactly(successful_build, successful_build_two, failed_build, pending_build)
+          end
+        end
 
         context 'when given pagination params' do
           let(:cursor) { Base64.strict_encode64({ id: failed_build.id.to_s }.to_json) }

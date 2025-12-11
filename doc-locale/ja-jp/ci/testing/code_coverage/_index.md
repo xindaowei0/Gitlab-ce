@@ -12,25 +12,25 @@ title: コードカバレッジ
 
 {{< /details >}}
 
-テストでカバーされているソースコードの量を追跡および可視化するように、コードカバレッジを設定します。以下を実行できます:
+テストでカバーされているソースコードの量を追跡および可視化するようにコードカバレッジを設定します。以下を実行できます。
 
-- `coverage`キーワードを使用して、全体的なカバレッジのメトリクスと傾向を追跡する。
-- `artifacts:reports:coverage_report`キーワードを使用して、行ごとのカバレッジを可視化する。
+- `coverage`キーワードを使用して、全体的なカバレッジのメトリクスと傾向を追跡します。
+- `artifacts:reports:coverage_report`キーワードを使用して、行ごとのカバレッジを可視化します。
 
-## カバレッジレポートを設定する {#configure-coverage-reporting}
+## カバレッジレポートを設定する
 
 [`coverage`](../../yaml/_index.md#coverage)キーワードを使用して、テストカバレッジを監視し、マージリクエストでカバレッジ要件を適用します。
 
-カバレッジレポートでは、次のことが可能です:
+カバレッジレポートでは、次のことが可能です。
 
-- マージリクエストで全体的なカバレッジ率を表示する。
-- 複数のテストジョブからカバレッジを集約する。
-- カバレッジチェックの承認ルールを追加する。
-- 経時的なカバレッジの傾向を追跡する。
+- マージリクエストで全体的なカバレッジの割合を表示します。
+- 複数のテストジョブからカバレッジを集約します。
+- カバレッジチェックの承認ルールを追加します。
+- 経時的なカバレッジの傾向を追跡します。
 
 カバレッジレポートを設定するには:
 
-1. `coverage`キーワードをパイプライン設定に追加します:
+1. `coverage`キーワードをパイプライン設定に追加します。
 
    ```yaml
    test-unit:
@@ -44,11 +44,11 @@ title: コードカバレッジ
      coverage: '/TOTAL.+ ([0-9]{1,3}%)/'
    ```
 
-1. テスト出力形式に一致するように正規表現（regex）を設定します。一般的なパターンについては、[カバレッジの正規表現パターン](#coverage-regex-patterns)を参照してください。
+1. テスト出力形式に一致するように正規表現（regex）を設定します。一般的なパターンについては、「[カバレッジの正規表現パターン](#coverage-regex-patterns)」を参照してください。
 1. 複数のジョブからカバレッジを集約するには、含める各ジョブに`coverage`キーワードを追加します。
-1. オプション。[カバレッジチェックの承認ルールを追加](#add-a-coverage-check-approval-rule)します。
+1. オプション: [カバレッジチェックの承認ルールを追加](#add-a-coverage-check-approval-rule)します。
 
-### カバレッジの正規表現パターン {#coverage-regex-patterns}
+### カバレッジの正規表現パターン
 
 次のサンプル正規表現パターンは、一般的なテストカバレッジツールからのカバレッジ出力を解析するように設計されています。
 
@@ -56,12 +56,7 @@ title: コードカバレッジ
 
 <!-- vale gitlab_base.Spelling = NO -->
 <!-- markdownlint-disable MD056 -->
-<!--
-Verify regex patterns carefully, especially patterns containing the pipe (`|`) character.
-To use `|` in the text of a table cell (not as cell delimiters), you must escape it with a backslash (`\|`).
-Verify all tables render as expected both in GitLab and on docs.gitlab.com.
-See: https://docs.gitlab.com/user/markdown/#tables
--->
+<!-- Verify regex patterns on docs.gitlab.com as escape characters render differently than in `.md` files rendered via GitLab code browser -->
 
 {{< tabs >}}
 
@@ -70,7 +65,7 @@ See: https://docs.gitlab.com/user/markdown/#tables
 | ツール       | 言語 | コマンド        | 正規表現パターン |
 |------------|----------|----------------|---------------|
 | pytest-cov | Python   | `pytest --cov` | `/TOTAL.*? (100(?:\.0+)?\%\|[1-9]?\d(?:\.\d+)?\%)$/` |
-| Simplecov-html  | Ruby     | `rspec spec`   | `/Line\sCoverage:\s\d+\.\d+%/` |
+| Simplecov  | Ruby     | `rspec spec`   | `/\(\d+.\d+\%\) covered/` |
 
 {{< /tab >}}
 
@@ -94,12 +89,11 @@ See: https://docs.gitlab.com/user/markdown/#tables
 
 {{< tab title="Node.js" >}}
 
-| ツール      | コマンド                                    | 正規表現パターン |
-|-----------|--------------------------------------------|---------------|
-| tap       | `tap --coverage-report=text-summary`       | `/^Statements\s*:\s*([^%]+)/` |
-| nyc       | `nyc npm test`                             | `/All files[^\|]*\\|[^\|]*\s+([\d\.]+)/` |
-| jest      | `jest --ci --coverage`                     | `/All files[^\|]*\\|[^\|]*\s+([\d\.]+)/` |
-| node:test | `node --experimental-test-coverage --test` | `/all files[^\|]*\\|[^\|]*\s+([\d\.]+)/` |
+| ツール | コマンド                              | 正規表現パターン |
+|------|--------------------------------------|---------------|
+| tap  | `tap --coverage-report=text-summary` | `/^Statements\s*:\s*([^%]+)/` |
+| nyc  | `nyc npm test`                       | `/All files[^\|]*\|[^\|]*\s+([\d\.]+)/` |
+| jest | `jest --ci --coverage`               | `/All files[^\|]*\|[^\|]*\s+([\d\.]+)/` |
 
 {{< /tab >}}
 
@@ -127,7 +121,7 @@ See: https://docs.gitlab.com/user/markdown/#tables
 |-----------|------------|---------|---------------|
 | OpenCover | .NET       | なし    | `/(Visited Points).*\((.*)\)/` |
 | dotnet test（[MSBuild](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/MSBuildIntegration.md)） | .NET | `dotnet test` | `/Total\s*\\|*\s(\d+(?:\.\d+)?)/` |
-| Pester    | PowerShell | なし    | `/Covered (\d{1,3}(\.\|,)?\d{0,2}%)/` |
+| Pester    | PowerShell | なし    | `/Covered (\d+\.\d+%)/` |
 
 {{< /tab >}}
 
@@ -145,31 +139,31 @@ See: https://docs.gitlab.com/user/markdown/#tables
 <!-- vale gitlab_base.Spelling = YES -->
 <!-- markdownlint-enable MD056 -->
 
-## カバレッジの可視化 {#coverage-visualization}
+## カバレッジの可視化
 
 [`artifacts:reports:coverage_report`](../../yaml/artifacts_reports.md#artifactsreportscoverage_report)キーワードを使用して、マージリクエスト内のテストでカバーされる特定のコード行を表示します。
 
-次の形式でカバレッジレポートを生成できます:
+次の形式でカバレッジレポートを生成できます。
 
-- Cobertura: Java、JavaScript、Python、Rubyなどの複数の言語に対応。
-- JaCoCo: Javaプロジェクトにのみ対応。
+- Cobertura: Java、JavaScript、Python、Rubyなどの複数の言語に対応
+- JaCoCo: Javaプロジェクトにのみ対応
 
-カバレッジの可視化では、[アーティファクトレポート](../../yaml/_index.md#artifactsreports)を使用して次のことを行います:
+カバレッジの可視化では、[アーティファクトレポート](../../yaml/_index.md#artifactsreports)を使用して次のことを行います。
 
-1. ワイルドカードパスなど、1つ以上のカバレッジレポートを収集する。
-1. すべてのレポートからカバレッジ情報を結合する。
-1. 結合された結果をマージリクエストの差分に表示する。
+1. ワイルドカードパスなど、1つ以上のカバレッジレポートを収集します。
+1. すべてのレポートからのカバレッジ情報を結合します。
+1. 結合された結果をマージリクエストの差分に表示します。
 
-カバレッジファイルはバックグラウンドジョブで解析されるため、パイプラインの完了からマージリクエストに可視化が表示されるまでに遅延が発生する可能性があります。
+カバレッジファイルはバックグラウンドジョブで解析されるため、パイプラインの完了から可視化がマージリクエストに表示されるまでに遅延が発生する可能性があります。
 
 デフォルトでは、カバレッジの可視化データは作成から1週間で期限切れになります。
 
-### カバレッジの可視化を設定する {#configure-coverage-visualization}
+### カバレッジの可視化を設定する
 
 カバレッジの可視化を設定するには:
 
 1. カバレッジレポートを生成するようにテストツールを設定します。
-1. `artifacts:reports:coverage_report`設定をパイプラインに追加します:
+1. `artifacts:reports:coverage_report`設定をパイプラインに追加します。
 
    ```yaml
    test:
@@ -182,18 +176,30 @@ See: https://docs.gitlab.com/user/markdown/#tables
            path: coverage/coverage.xml
    ```
 
-言語固有の設定の詳細については、以下を参照してください:
+言語固有の設定の詳細については、以下を参照してください。
 
 - [Coberturaカバレッジレポート](cobertura.md)
 - [JaCoCoカバレッジレポート](jacoco.md)
 
-### 子パイプラインからのカバレッジレポート {#coverage-reports-for-child-pipelines}
+### 子パイプラインからのカバレッジレポート
 
-子パイプラインのカバレッジレポートは、マージリクエストの差分の注釈に表示されます。ただし、親パイプラインは、これらのカバレッジレポートにアクセスして、独自のジョブで使用することはできません。
+{{< history >}}
 
-親パイプラインが子パイプラインのカバレッジレポートをフェッチするためのサポートが、[issue 285100](https://gitlab.com/gitlab-org/gitlab/-/issues/285100)で提案されています。
+- GitLab 15.1で、`ci_child_pipeline_coverage_reports`という名前の[フラグとともに](../../../administration/feature_flags.md)[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/363301)されました。デフォルトでは無効になっています。
+- GitLab 15.2の[GitLab.comとGitLab Self-Managedで有効](https://gitlab.com/gitlab-org/gitlab/-/issues/363557)になり、機能フラグ`ci_child_pipeline_coverage_reports`が削除されました。
 
-## カバレッジチェックの承認ルールを追加する {#add-a-coverage-check-approval-rule}
+{{< /history >}}
+
+子パイプラインで生成されたカバレッジレポートは、親パイプラインのカバレッジレポートに含まれます。次に例を示します。
+
+```yaml
+child_test_pipeline:
+  trigger:
+    include:
+      - local: path/to/child_pipeline_with_coverage.yml
+```
+
+## カバレッジチェックの承認ルールを追加する
 
 {{< details >}}
 
@@ -201,7 +207,7 @@ See: https://docs.gitlab.com/user/markdown/#tables
 
 {{< /details >}}
 
-プロジェクトのテストカバレッジを低下させるマージリクエストについて、特定のユーザーまたはグループによる承認を要求するように設定できます。
+プロジェクトのテストカバレッジを低下させるマージリクエストを承認するように、特定のユーザーまたはグループに要求できます。
 
 前提要件:
 
@@ -209,46 +215,40 @@ See: https://docs.gitlab.com/user/markdown/#tables
 
 `Coverage-Check`承認ルールを追加するには:
 
-1. プロジェクトに移動し、**設定** > **マージリクエスト**を選択します。
-1. **マージリクエストの承認**で、次のいずれかを実行します:
-   - `Coverage-Check`承認ルールの横にある**有効**を選択します。
-   - 手動セットアップの場合は、**承認ルールを追加**を選択し、**ルール名**に`Coverage-Check`と入力します。
+1. プロジェクトに移動し、**設定>マージリクエスト**を選択します。
+1. **マージリクエストの承認**で、次のいずれかを実行します。
+   - `Coverage-Check`承認ルールの横にある**有効化**を選択します。
+   - 手動セットアップの場合は、**承認ルールを追加**を選択し、**ルール名**を入力します。例: `Coverage Check`。
 1. **ターゲットブランチ**を選択します。
 1. **必要な承認数**を設定します。
-1. 承認を行う**ユーザー**または**グループ**を選択します。
-1. **変更を保存**を選択します。
+1. 承認を提供する**ユーザー**または**グループ**を選択します。
+1. **変更の保存**を選択します。
 
-{{< alert type="note" >}}
+## カバレッジ結果を表示する
 
-`Coverage-Check`承認ルールは、マージリクエストによって全体のカバレッジが向上したとしても、マージベースのパイプラインにカバレッジデータが含まれていない場合、承認を必須とします。
+パイプラインが正常に実行された後、次の場所にコードカバレッジの結果を表示できます。
 
-{{< /alert >}}
+- マージリクエストウィジェット: ターゲットブランチと比較して、カバレッジの割合と変更を確認します。
 
-## カバレッジ結果を表示する {#view-coverage-results}
-
-パイプラインが正常に実行された後、次の場所でコードカバレッジの結果を確認できます:
-
-- マージリクエストウィジェット: ターゲットブランチと比較して、カバレッジ率とその変化を確認します。
-
-  ![コードカバレッジ率を示すマージリクエストウィジェット](img/pipelines_test_coverage_mr_widget_v17_3.png)
+  ![コードカバレッジの割合を示すマージリクエストウィジェット](../img/pipelines_test_coverage_mr_widget_v17_3.png)
 
 - マージリクエストの差分: どの行がテストでカバーされているかを確認します。CoberturaレポートおよびJaCoCoレポートで使用できます。
-- パイプラインジョブ: 個々のジョブのカバレッジ結果をモニタリングします。
+- パイプラインジョブ: 個々のジョブのカバレッジ結果を監視します。
 
-## カバレッジ履歴を表示する {#view-coverage-history}
+## カバレッジ履歴を表示する
 
-プロジェクトまたはグループのコードカバレッジの推移を経時的に追跡できます。
+プロジェクトまたはグループのコードカバレッジの進化を経時的に追跡できます。
 
-### プロジェクトの場合 {#for-a-project}
+### プロジェクトの場合
 
 プロジェクトのコードカバレッジ履歴を表示するには:
 
-1. 左側のサイドバーで、**検索または移動先**を選択して、プロジェクトを見つけます。[新しいナビゲーションをオンにしている](../../../user/interface_redesign.md#turn-new-navigation-on-or-off)場合、このフィールドは上部のバーにあります。
-1. **分析** > **リポジトリ分析**を選択します。
+1. 左側のサイドバーで、**検索または移動**を選択し、プロジェクトを検索します。
+1. **分析>リポジトリ分析**を選択します。
 1. ドロップダウンリストから、履歴データを表示するジョブを選択します。
-1. オプション。データのCSVファイルを表示するには、**元のデータをダウンロード (.csv)**を選択します。
+1. オプション: データのCSVファイルを表示するには、**元のデータをダウンロード（.csv）**を選択します。
 
-### グループの場合 {#for-a-group}
+### グループの場合
 
 {{< details >}}
 
@@ -258,25 +258,25 @@ See: https://docs.gitlab.com/user/markdown/#tables
 
 グループ内のすべてのプロジェクトのコードカバレッジ履歴を表示するには:
 
-1. 左側のサイドバーで、**検索または移動先**を選択して、グループを見つけます。[新しいナビゲーションをオンにしている](../../../user/interface_redesign.md#turn-new-navigation-on-or-off)場合、このフィールドは上部のバーにあります。
-1. **分析** > **リポジトリ分析**を選択します。
-1. オプション。データのCSVファイルを表示するには、**過去のテストカバレッジデータをCSV形式でダウンロード**を選択します。
+1. 左側のサイドバーで、**検索または移動**を選択し、グループを検索します。
+1. **分析>リポジトリ分析**を選択します。
+1. オプション: データのCSVファイルを表示するには、**過去のテストカバレッジデータをCSV形式でダウンロード**を選択します。
 
-## カバレッジバッジを表示する {#display-coverage-badges}
+## カバレッジバッジを表示する
 
-パイプラインバッジを使用して、プロジェクトのコードカバレッジのステータスを共有します。
+パイプラインバッジを使用して、プロジェクトのコードカバレッジの状態を共有します。
 
-プロジェクトにカバレッジバッジを追加するには、[テストカバレッジレポートバッジ](../../../user/project/badges.md#test-coverage-report-badges)を参照してください。
+プロジェクトにカバレッジバッジを追加するには、「[テストカバレッジレポートバッジ](../../../user/project/badges.md#test-coverage-report-badges)」を参照してください。
 
-## トラブルシューティング {#troubleshooting}
+## トラブルシューティング
 
-### コードカバレッジからカラーコードを削除する {#remove-color-codes-from-code-coverage}
+### コードカバレッジからカラーコードを削除する
 
-一部のテストカバレッジツールでは、正規表現で正しく解析されないANSIカラーコードが出力に含まれています。これにより、カバレッジの解析が失敗します。
+一部のテストカバレッジツールは、正規表現で正しく解析されないANSIカラーコードで出力します。これにより、カバレッジの解析が失敗します。
 
-一部のカバレッジツールには、出力のカラーコードを無効にするオプションがありません。その場合は、カラーコードを削除する1行のスクリプトに、カバレッジツールの出力をパイプします。
+一部のカバレッジツールには、出力のカラーコードを無効にするオプションがありません。その場合は、カラーコードを削除する1行のスクリプトによってカバレッジツールの出力をパイプします。
 
-次に例を示します:
+次に例を示します。
 
 ```shell
 lein cloverage | perl -pe 's/\e\[?.*?[\@-~]//g'

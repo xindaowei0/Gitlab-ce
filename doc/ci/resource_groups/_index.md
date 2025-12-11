@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Control the job concurrency in GitLab CI/CD
 title: Resource group
@@ -91,8 +91,8 @@ by specifying the `process_mode`:
 
 ### An example of difference between the process modes
 
-Consider the following `.gitlab-ci.yml`, which has a `build` job and a `deploy` job.
-Each job runs in its own stage, and the `deploy` job has a resource group set to
+Consider the following `.gitlab-ci.yml`, where we have two jobs `build` and `deploy`
+each running in their own stage, and the `deploy` job has a resource group set to
 `production`:
 
 ```yaml
@@ -237,7 +237,7 @@ deploy:
   environment: production
 ```
 
-### Jobs get stuck in `Waiting for resource`
+### Jobs get stuck in "Waiting for resource"
 
 Sometimes, a job hangs with the message `Waiting for resource: <resource_group>`. To resolve,
 first check that the resource group is working correctly:

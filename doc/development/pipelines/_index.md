@@ -245,7 +245,7 @@ Merge train pipelines run a single `pre-merge-checks` job which ensures the late
 
 1. A [Merged Results pipeline](../../ci/pipelines/merged_results_pipelines.md)
 1. A [`tier-3` pipeline](#pipeline-tiers) (a full pipeline, not a predictive one)
-1. Created at most 16 hours ago (72 hours for stable branches)
+1. Created at most 8 hours ago (72 hours for stable branches)
 
 We opened [a feedback issue](https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/513)
 to iterate on this solution.
@@ -283,6 +283,7 @@ When this label is assigned, the following steps of the CI/CD pipeline are skipp
 
 - The `e2e:test-on-omnibus-ee` job.
 - The `rspec:undercoverage` job.
+- The entire [review apps process](../testing_guide/review_apps.md).
 
 Apply the label to the merge request, and run a new pipeline for the MR.
 
@@ -334,6 +335,19 @@ There might be situations where the developer would need to skip those tests. To
 
 - For an MR, apply the label `pipeline:skip-observability-e2e-tests label`.
 - For a whole project, set the CI variable `SKIP_GITLAB_OBSERVABILITY_BACKEND_TRIGGER`.
+
+### Review app jobs
+
+The [`start-review-app-pipeline`](../testing_guide/review_apps.md) child pipeline deploys a Review App and runs
+end-to-end tests against it automatically depending on changes, and is manual in other cases.
+See `.review:rules:start-review-app-pipeline` in
+[`rules.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/rules.gitlab-ci.yml) for
+the specific list of rules.
+
+If you want to force a Review App to be deployed regardless of your changes, you can add the
+`pipeline:run-review-app` label to the merge request.
+
+Consult the [review apps](../testing_guide/review_apps.md) dedicated page for more information.
 
 ### As-if-FOSS jobs and cross project downstream pipeline
 
@@ -630,11 +644,6 @@ fail.
 
 #### Troubleshooting `rspec:undercoverage` failures
 
-First, review the coverage data from the `gitlab.lcov` artifact from the
-`rspec:coverage` job.
-The `rspec:coverage` job might have failed to gather coverage data for various
-[reasons](https://gitlab.com/gitlab-org/gitlab/-/issues/578019).
-
 The `rspec:undercoverage` job has [known bugs](https://gitlab.com/groups/gitlab-org/-/epics/8254)
 that can cause false positive failures. Such false positive failures may also happen if you are updating database migration that is too old.
 You can test coverage locally to determine if it's safe to apply `pipeline:skip-undercoverage`. For example, using `<spec>` as the name of the
@@ -644,8 +653,6 @@ test causing the failure:
 1. Run `scripts/undercoverage`.
 
 If these commands return `undercover: ✅ No coverage is missing in latest changes` then you can apply `pipeline:skip-undercoverage` to bypass pipeline failures.
-
-If you have to use `pipeline:skip-undercoverage` to bypass unrelated pipeline failures, please open a follow up MR to add the required test coverage. This leaves the system in a better state for others.
 
 ### `pajamas_adoption` job
 
@@ -735,7 +742,7 @@ Ruby version only:
 Our test suite runs against PostgreSQL 16 as GitLab.com runs on PostgreSQL 16 and
 [Omnibus defaults to PG14 for new installs and upgrades](../../administration/package_information/postgresql_versions.md).
 
-We run our test suite against PostgreSQL 16, 17 and 18 on nightly scheduled pipelines.
+We run our test suite against PostgreSQL 14, 15, 16, and 17 on nightly scheduled pipelines.
 
 NOTE: With the addition of PG17, we are close to the limit of nightly jobs, with 1946 out of 2000 jobs per pipeline. Adding new job families could cause the nightly pipeline to fail.
 
@@ -747,7 +754,7 @@ NOTE: With the addition of PG17, we are close to the limit of nightly jobs, with
 | `master` branch commits                                                                         | 16 (default version)                | 3.2 (default version) |
 | `maintenance` scheduled pipelines for the `master` branch (every even-numbered hour at XX:05)   | 16 (default version)                | 3.2 (default version) |
 | `maintenance` scheduled pipelines for the `ruby-next` branch (every odd-numbered hour at XX:10) | 16 (default version)                | 3.3                   |
-| `nightly` scheduled pipelines for the `master` branch                                           | 16 (default version), 17 and 18     | 3.2 (default version) |
+| `nightly` scheduled pipelines for the `master` branch                                           | 16 (default version), 14, 15 and 17 | 3.2 (default version) |
 | `weekly` scheduled pipelines for the `master` branch                                            | 16 (default version)                | 3.2 (default version) |
 
 For the next Ruby versions we're testing against with, we run

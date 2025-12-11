@@ -1,12 +1,11 @@
 <script>
-import { GlTooltip, GlIcon, GlLink, GlTruncate } from '@gitlab/ui';
+import { GlTooltip, GlIcon, GlLink } from '@gitlab/ui';
 
 export default {
   components: {
     GlTooltip,
     GlIcon,
     GlLink,
-    GlTruncate,
   },
   props: {
     anchorId: {
@@ -44,11 +43,6 @@ export default {
       required: false,
       default: '',
     },
-    iconSize: {
-      type: Number,
-      required: false,
-      default: 16,
-    },
     tooltipText: {
       type: String,
       required: false,
@@ -69,19 +63,6 @@ export default {
       required: false,
       default: undefined,
     },
-    ariaLabel: {
-      type: String,
-      required: false,
-      default: undefined,
-    },
-  },
-  computed: {
-    tooltipTarget() {
-      return () => {
-        const ref = this.$refs.wrapperRef;
-        return ref?.$el || ref;
-      };
-    },
   },
   methods: {
     handleClick(event) {
@@ -95,40 +76,33 @@ export default {
 </script>
 
 <template>
-  <!-- wrapper  -->
-  <component
-    :is="isLink && href ? 'gl-link' : wrapperComponent"
-    ref="wrapperRef"
-    class="gl-flex gl-items-center gl-gap-2"
-    :class="wrapperComponentClass"
-    :href="isLink ? href : null"
-    :data-testid="anchorId"
-    :aria-label="ariaLabel"
-    @click="handleClick"
-  >
-    <!-- icon  -->
-    <slot name="icon">
-      <gl-icon
-        v-if="iconName"
-        variant="subtle"
-        :class="['gl-shrink-0', iconClass]"
-        :name="iconName"
-        :size="iconSize"
-        :data-testid="`${anchorId}-icon`"
-      />
-    </slot>
-    <!-- title  -->
-    <slot name="title">
-      <gl-truncate
-        v-if="title"
-        :class="titleComponentClass"
-        class="gl-min-w-0"
-        :data-testid="`${anchorId}-title`"
-        :text="title"
-      />
-    </slot>
+  <component :is="isLink ? 'gl-link' : 'span'" :href="href" @click="handleClick">
+    <!-- wrapper  -->
+    <component
+      :is="wrapperComponent"
+      ref="wrapperRef"
+      :class="wrapperComponentClass"
+      :href="!isLink ? href : null"
+      :data-testid="anchorId"
+    >
+      <!-- icon  -->
+      <slot name="icon">
+        <gl-icon
+          v-if="iconName"
+          :class="iconClass"
+          :name="iconName"
+          :data-testid="`${anchorId}-icon`"
+        />
+      </slot>
+      <!-- title  -->
+      <slot name="title">
+        <span v-if="title" :class="titleComponentClass" :data-testid="`${anchorId}-title`">
+          {{ title }}
+        </span>
+      </slot>
+    </component>
     <!-- tooltip  -->
-    <gl-tooltip :target="tooltipTarget" :placement="tooltipPlacement">
+    <gl-tooltip :target="() => $refs.wrapperRef" :placement="tooltipPlacement">
       <slot name="tooltip-text">
         <template v-if="tooltipText">
           {{ tooltipText }}

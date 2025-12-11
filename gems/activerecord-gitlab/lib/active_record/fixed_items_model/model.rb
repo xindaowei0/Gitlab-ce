@@ -2,9 +2,6 @@
 
 module ActiveRecord
   module FixedItemsModel
-    RecordNotFound = Class.new(StandardError)
-    UnknownAttribute = Class.new(StandardError)
-
     # Includes handy AR-like methods to models that have a fixed set
     # of items that are stored in code instead of the database.
     #
@@ -23,20 +20,6 @@ module ActiveRecord
     #   attribute :name, :string
     # end
     #
-    # Or items can also be a method, as
-    #
-    # class StaticModel
-    #   include ActiveRecord::FixedItemsModel::Model
-    #
-    #   def self.fixed_items
-    #     [
-    #       { id: 1, name: 'To do' }
-    #     ]
-    #   end
-    #
-    #   attribute :name, :string
-    # end
-    #
     # Usage:
     #
     # StaticModel.find(1)
@@ -51,14 +34,6 @@ module ActiveRecord
       include ActiveModel::Attributes
 
       class_methods do
-        def auto_generate_ids!
-          @auto_generate_ids = true
-        end
-
-        def auto_generate_ids?
-          @auto_generate_ids || false
-        end
-
         def all
           load_items! if storage.empty?
 
@@ -66,16 +41,14 @@ module ActiveRecord
         end
 
         def find(id)
-          find_by(id: id.to_i) || raise(RecordNotFound, "Couldn't find #{name} with 'id'=#{id}")
+          find_by(id: id.to_i)
         end
 
         def find_by(**conditions)
-          validate_attributes_exist!(conditions.keys)
           all.find { |item| item.matches?(conditions) }
         end
 
         def where(**conditions)
-          validate_attributes_exist!(conditions.keys)
           all.select { |item| item.matches?(conditions) }
         end
 
@@ -85,60 +58,23 @@ module ActiveRecord
 
         private
 
-        def raw_items
-          @raw_items ||= begin
-            has_items_constant = const_defined?(:ITEMS, true)
-            has_fixed_items_method = respond_to?(:fixed_items, true)
-
-            if has_items_constant && has_fixed_items_method
-              raise "Both ITEMS constant and .fixed_items method are defined. Please use only one approach."
-            elsif has_items_constant
-              self::ITEMS
-            elsif has_fixed_items_method
-              fixed_items
-            else
-              raise "No .fixed_items method or ITEMS constant defined for model #{name}!"
-            end
-          end
-        end
-
         def load_items!
           validate_items_definition!
 
-          items = auto_generate_ids? ? items_with_generated_ids : raw_items
-
-          items.each do |item_definition|
+          self::ITEMS.each do |item_definition|
             item = new(item_definition)
-            unless item.valid?
-              raise "Static definition in ITEMS or .fixed_items is invalid! #{item.errors.full_messages.join(', ')}"
-            end
+            raise "Static definition in ITEMS is invalid! #{item.errors.full_messages.join(', ')}" unless item.valid?
 
             storage[item.id] = item
           end
         end
 
-        def items_with_generated_ids
-          raw_items.each_with_index.map do |item_definition, index|
-            item_definition.merge(id: index + 1)
-          end
-        end
-
         def validate_items_definition!
-          return if auto_generate_ids?
+          unique_ids = self::ITEMS.map { |item| item[:id] }.uniq
 
-          unique_ids = raw_items.map { |item| item[:id] }.uniq
+          return if unique_ids.size == self::ITEMS.size
 
-          return if unique_ids.size == raw_items.size
-
-          raise "Static definition ITEMS or .fixed_items has #{raw_items.size - unique_ids.size} duplicated IDs!"
-        end
-
-        def validate_attributes_exist!(attribute_names_to_check)
-          invalid_attributes = attribute_names_to_check.reject { |attr| attribute_names.include?(attr.to_s) }
-
-          return if invalid_attributes.empty?
-
-          raise(UnknownAttribute, "Unknown attribute '#{invalid_attributes.first}' for #{name}")
+          raise "Static definition ITEMS has #{self::ITEMS.size - unique_ids.size} duplicated IDs!"
         end
       end
 

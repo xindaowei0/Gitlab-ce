@@ -2,7 +2,6 @@
 stage: Analytics
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: View and update linked resources in GitLab incidents, including how to use quick actions for URLs and Zoom meetings.
 title: Linked resources in incidents
 ---
 
@@ -38,8 +37,8 @@ Linked resources for an incident are listed under the **Summary** tab.
 
 To view the linked resources of an incident:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Incidents**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Monitor > Incidents**.
 1. Select an incident.
 
 ## Add a linked resource
@@ -52,8 +51,8 @@ Prerequisites:
 
 To add a linked resource:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Incidents**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Monitor > Incidents**.
 1. Select an incident.
 1. In the **Linked resources** section, select the plus icon ({{< icon name="plus-square" >}}).
 1. Complete the required fields.
@@ -67,7 +66,8 @@ To add a linked resource:
 
 {{< /history >}}
 
-To add multiple links to an incident, use the [`/link` quick action](../../user/project/quick_actions.md#link):
+To add multiple links to an incident, use the `/link`
+[quick action](../../user/project/quick_actions.md):
 
 ```plaintext
 /link https://example.link.us/j/123456789
@@ -88,7 +88,7 @@ The description shows instead of the URL in the **Linked resources** section of 
 
 {{< /history >}}
 
-Use the [`/zoom` quick action](../../user/project/quick_actions.md#zoom) to add multiple Zoom links to an incident:
+Use the `/zoom` [quick action](../../user/project/quick_actions.md) to add multiple Zoom links to an incident:
 
 ```plaintext
 /zoom https://example.zoom.us/j/123456789
@@ -110,7 +110,7 @@ Prerequisites:
 
 To remove a linked resource:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Monitor** > **Incidents**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Monitor > Incidents**.
 1. Select an incident.
 1. In the **Linked resources** section, select **Remove** ({{< icon name="close" >}}).

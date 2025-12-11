@@ -21,7 +21,7 @@ module Resolvers
           required: false,
           description: 'Sort catalog resources by given criteria.'
 
-        argument :verification_level, ::Types::Namespaces::VerificationLevelEnum,
+        argument :verification_level, ::Types::Ci::Catalog::Resources::VerificationLevelEnum,
           required: false,
           description: 'Filter catalog resources by verification level.'
 
@@ -49,10 +49,7 @@ module Resolvers
           {
             full_path: { project: [:route, { namespace: :route }] },
             web_path: { project: { namespace: :route } },
-            readme_html: { project: :route },
-            archived: { project: { namespace: [:namespace_settings,
-              :namespace_settings_with_ancestors_inherited_settings] } },
-            versions: { versions: :components }
+            readme_html: { project: :route }
           }
         end
       end

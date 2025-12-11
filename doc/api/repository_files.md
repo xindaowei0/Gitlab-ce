@@ -13,7 +13,7 @@ title: Repository files API
 
 {{< /details >}}
 
-Use this API to manage [repository files](../user/project/repository/_index.md).
+You can fetch, create, update, and delete files in your repository with this API.
 You can also [configure rate limits](../administration/settings/files_api_rate_limits.md)
 for this API.
 
@@ -185,13 +185,10 @@ Example response:
 ]
 ```
 
-### Get file blame metadata only
+### Get file metadata only
 
-Use the `HEAD` method to return just file blame metadata.
-
-```plaintext
-HEAD /projects/:id/repository/files/:file_path/blame
-```
+Use the `HEAD` method to return just file metadata, as in
+[Get file from repository](repository_files.md#get-file-from-repository):
 
 ```shell
 curl --head --header "PRIVATE-TOKEN: <your_access_token>" \
@@ -403,7 +400,7 @@ Example response:
 }
 ```
 
-If the commit fails for any reason, the API returns a `400 Bad Request` error with a non-specific
+If the commit fails for any reason we return a `400 Bad Request` error with a non-specific
 error message. Possible causes for a failed commit include:
 
 - The `file_path` contained `/../` (attempted directory traversal).

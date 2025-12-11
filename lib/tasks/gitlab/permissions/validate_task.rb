@@ -3,11 +3,9 @@
 module Tasks
   module Gitlab
     module Permissions
-      class ValidateTask < ::Tasks::Gitlab::Permissions::BaseValidateTask
-        PERMISSION_DIR = ::Authz::Permission::BASE_PATH
-        PERMISSION_TODO_FILE = "#{PERMISSION_DIR}/definitions_todo.txt".freeze
+      class ValidateTask
+        PERMISSION_TODO_FILE = 'config/authz/permissions/definitions_todo.txt'
         JSON_SCHEMA_FILE = 'config/authz/permissions/type_schema.json'
-        PERMISSION_NAME_REGEX = /\A[a-z]+_[a-z_]+[a-z]\z/
 
         DISALLOWED_ACTIONS = {
           admin: 'a granular action',
@@ -21,33 +19,38 @@ module Tasks
           view: 'read'
         }.freeze
 
-        attr_reader :declarative_policy_permissions
+        ERROR_MESSAGES = {
+          docs: "The following permissions are missing a documentation file." \
+            "\nRun bundle exec rails generate authz:permission <NAME> to generate documentation files.",
+          excluded: "The following permissions have a documentation file." \
+            "\nRemove them from config/authz/permissions/definitions_todo.txt.",
+          schema: "The following permissions failed schema validation.",
+          action: "The following permissions contain a disallowed action."
+        }.freeze
 
         def initialize
           @violations = {
-            definition: [],
+            docs: [],
             excluded: [],
             schema: {},
-            action: {},
-            name: [],
-            file: {},
-            unknown_permission: []
+            action: {}
           }
-          @declarative_policy_permissions = load_declarative_policy_permissions
+          @defined_permissions = []
+        end
+
+        def run
+          declarative_policy_permissions.each { |permission| validate_permission(permission) }
+
+          abort_if_errors_found!
+
+          puts "Permissions documentation is up-to-date"
         end
 
         private
 
-        attr_reader :violations
+        attr_reader :defined_permissions, :violations
 
-        def validate!
-          declarative_policy_permissions.each { |permission| validate_permission(permission) }
-          validate_unknown_permissions
-
-          super
-        end
-
-        def load_declarative_policy_permissions
+        def declarative_policy_permissions
           require_policy_files
 
           permissions = []
@@ -59,88 +62,55 @@ module Tasks
           permissions.sort.uniq
         end
 
-        def require_policy_files
-          Dir["./app/policies/**/*.rb"].each { |file| require file }
-          Dir["./ee/app/policies/**/*.rb"].each { |file| require file }
+        def abort_if_errors_found!
+          return if violations.all? { |_, v| v.empty? }
+
+          print_errors
+
+          abort
         end
 
-        def validate_permission(permission_name)
-          excluded = exclusion_list.include?(permission_name)
-          permission = Authz::Permission.get(permission_name)
-
-          unless permission.present?
-            violations[:definition] << permission_name unless excluded
-            return
-          end
-
-          violations[:excluded] << permission_name if excluded
-          validate_schema(permission)
-          validate_name(permission)
-          validate_action(permission)
-          validate_file(permission)
-        end
-
-        def validate_action(permission)
-          return unless DISALLOWED_ACTIONS.has_key?(permission.action.to_sym)
-
-          violations[:action][permission.name] = permission.action.to_sym
-        end
-
-        def validate_name(permission)
-          return if PERMISSION_NAME_REGEX.match?(permission.name)
-
-          violations[:name] << permission.name
-        end
-
-        def validate_file(permission)
-          source_file = permission.source_file
-          actual_path = source_file[source_file.index(PERMISSION_DIR)..]
-          name = "#{permission.name} in #{actual_path}"
-
-          # ensure file is under a resource directory and has a name
-          unless permission.resource.present? && permission.action.present?
-            expected_action = permission.action.presence || '<action>'
-            expected_resource = permission.resource.presence || '<resource>'
-            expected_path = "#{PERMISSION_DIR}/#{expected_resource}/#{expected_action}.yml"
-            violations[:file][name] = "Expected path: #{expected_path}"
-            return
-          end
-
-          # ensure there are no extra directories between PERMISSION_DIR and <resource>/<action>.yml
-          expected_path = "#{PERMISSION_DIR}/#{permission.resource}/#{permission.action}.yml"
-          unless expected_path == actual_path
-            violations[:file][name] = "Expected path: #{expected_path}"
-            return
-          end
-
-          # ensure resource and action based on the path matches name field value
-          name_from_path = "#{permission.action}_#{permission.resource}"
-          return if name_from_path == permission.name
-
-          violations[:file][name] =
-            "Path must match '#{PERMISSION_DIR}/<resource>/<action>.yml' based on <resource> and <action> values " \
-              "from '#{permission.name}' ('<action>_<resource>')"
-        end
-
-        def validate_unknown_permissions
-          defined_permissions = ::Authz::Permission.all.keys.map(&:to_sym)
-          violations[:unknown_permission] = defined_permissions - declarative_policy_permissions
-        end
-
-        def format_all_errors
-          out = format_error_list(:definition)
-          out += format_error_list(:excluded)
+        def print_errors
+          out = format_doc_errors
           out += format_schema_errors
-          out += format_error_list(:name)
           out += format_action_errors
-          out += format_file_errors
-          out + format_error_list(:unknown_permission)
+
+          puts "#######################################################################\n#"
+          puts out.gsub(/^/, '#  ').gsub(/\s+$/, '')
+          puts "#######################################################################"
+        end
+
+        def format_doc_errors
+          out = ''
+
+          %i[docs excluded].each do |kind|
+            next if violations[kind].empty?
+
+            out += "#{ERROR_MESSAGES[kind]}\n\n"
+            violations[kind].each { |v| out += "  - #{v}\n" }
+            out += "\n"
+          end
+
+          out
+        end
+
+        def format_schema_errors
+          return '' if violations[:schema].empty?
+
+          out = "#{ERROR_MESSAGES[:schema]}\n\n"
+
+          violations[:schema].each_key do |permission|
+            out += "  - #{permission}\n"
+            violations[:schema][permission].each { |error| out += "      - #{JSONSchemer::Errors.pretty(error)}\n" }
+          end
+
+          "#{out}\n"
         end
 
         def format_action_errors
           return '' if violations[:action].empty?
 
-          out = "#{error_messages[:action]}\n\n"
+          out = "#{ERROR_MESSAGES[:action]}\n\n"
 
           violations[:action].each_key do |permission|
             action = violations[:action][permission]
@@ -150,6 +120,36 @@ module Tasks
           end
 
           "#{out}\n"
+        end
+
+        def require_policy_files
+          Dir["./app/policies/**/*.rb"].each { |file| require file }
+          Dir["./ee/app/policies/**/*.rb"].each { |file| require file }
+        end
+
+        def validate_permission(permission_name)
+          excluded = exclusion_list.include?(permission_name)
+          permission = Authz::Permission.get(permission_name)
+
+          if permission.present?
+            violations[:excluded] << permission_name if excluded
+
+            errors = schema_validator.validate(permission.definition)
+            violations[:schema][permission_name] = errors if errors.any?
+
+            validate_action(permission_name)
+          else
+            violations[:docs] << permission_name unless excluded
+          end
+        end
+
+        def validate_action(permission_name)
+          action = permission_name.to_s.split('_').first.to_sym
+
+          preferred_action = DISALLOWED_ACTIONS[action]
+          return unless preferred_action
+
+          violations[:action][permission_name] = action
         end
 
         def exclusion_list
@@ -164,24 +164,8 @@ module Tasks
           Rails.root.join(PERMISSION_TODO_FILE)
         end
 
-        def error_messages
-          {
-            definition: "The following permissions are missing a definition file." \
-              "\nRun bundle exec rails generate authz:permission <NAME> to generate definition files.",
-            excluded: "The following permissions have a definition file." \
-              "\nRemove them from config/authz/permissions/definitions_todo.txt.",
-            schema: "The following permissions failed schema validation.",
-            action: "The following permissions contain a disallowed action.",
-            name: "The following permissions have invalid names." \
-              "\nPermission name must be in the format action_resource[_subresource].",
-            file: "The following permission definitions do not exist at the expected path.",
-            unknown_permission: "The following permissions have a definition file but are not found in " \
-              "declarative policy.\nRemove the definition files for the unknown permissions."
-          }
-        end
-
-        def json_schema_file
-          Rails.root.join("#{PERMISSION_DIR}/type_schema.json")
+        def schema_validator
+          @schema_validator ||= JSONSchemer.schema(Rails.root.join(JSON_SCHEMA_FILE))
         end
       end
     end

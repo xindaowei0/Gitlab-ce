@@ -6,16 +6,23 @@ description: Learn how to use and administer GitLab, the most scalable Git-based
 title: GitLab Docs
 ---
 
-Visit <https://docs.gitlab.com> for the latest version of this help information with enhanced navigation,
-formatting, and search.
+<!-- markdownlint-disable MD041 MD044-->
+
+<div class="d-none">
+  <h3>Visit <a href="https://docs.gitlab.com/ee/">docs.gitlab.com</a> for the latest version
+  of this help information with enhanced navigation, formatting, and search.</h3>
+</div>
+<!-- the div tag will not display on the docs site but will display on /help -->
+
+<!-- markdownlint-enable MD044 -->
 
 Explore the different areas of the documentation:
 
 |                         |                         |
 |:------------------------|:------------------------|
 | [**Use GitLab**](user/_index.md)<br>Get started with GitLab features and functionality. | [**Administer GitLab**](administration/_index.md)<br/>Administer GitLab Self-Managed. |
-| [**New to Git and GitLab**?](tutorials/_index.md)<br/>Start learning about Git and GitLab. | [**Contribute to GitLab development**](#contribute-to-gitlab)<br/>Create new GitLab functionality and documentation. |
-| [**Coming to GitLab from another platform**?](#coming-to-gitlab-from-another-platform)<br/>Learn how to move to GitLab. | [**Build an integration with GitLab**](#build-an-integration-with-gitlab)<br/>Integrate with Jira and other common applications. |
+| [**New to Git and GitLab?**](tutorials/_index.md)<br/>Start learning about Git and GitLab. | [**Contribute to GitLab development**](#contribute-to-gitlab)<br/>Create new GitLab functionality and documentation. |
+| [**Coming to GitLab from another platform?**](#coming-to-gitlab-from-another-platform)<br/>Learn how to move to GitLab. | [**Build an integration with GitLab**](#build-an-integration-with-gitlab)<br/>Integrate with Jira and other common applications. |
 | [**Choose a subscription**](subscriptions/_index.md)<br/>Determine which subscription tier makes sense for you. | [**Install GitLab**](install/_index.md)<br/>Install GitLab on different platforms. |
 | [**Reference architectures**](administration/reference_architectures/_index.md)<br/>View recommended deployments at scale. | [**Upgrade GitLab**](update/_index.md)<br/>Upgrade your GitLab Self-Managed instance to the latest version. |
 
@@ -49,10 +56,10 @@ Learn about GitLab account management:
 
 If you are coming to GitLab from another platform:
 
-| Topic                                                             | Description |
-|:------------------------------------------------------------------|:------------|
-| [Import and migrate to GitLab](user/import/_index.md)             | Import your projects from GitHub, Bitbucket, GitLab.com, FogBugz, and SVN into GitLab. |
-| [Migrate from SVN](user/import/_index.md#migrate-from-subversion) | Convert a SVN repository to Git and GitLab. |
+| Topic                                                                                  | Description |
+|:---------------------------------------------------------------------------------------|:------------|
+| [Import to GitLab](user/project/import/_index.md)                                       | Import your projects from GitHub, Bitbucket, GitLab.com, FogBugz, and SVN into GitLab. |
+| [Migrate from SVN](user/project/import/_index.md#import-repositories-from-subversion)   | Convert a SVN repository to Git and GitLab. |
 
 ## Build an integration with GitLab
 

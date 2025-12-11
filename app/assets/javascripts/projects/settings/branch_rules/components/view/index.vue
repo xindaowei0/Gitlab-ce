@@ -1,15 +1,7 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
 import { mapActions } from 'vuex';
-import {
-  GlSprintf,
-  GlLink,
-  GlLoadingIcon,
-  GlButton,
-  GlModal,
-  GlModalDirective,
-  GlPopover,
-} from '@gitlab/ui';
+import { GlSprintf, GlLink, GlLoadingIcon, GlButton, GlModal, GlModalDirective } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { sprintf, n__, s__ } from '~/locale';
 import {
@@ -40,7 +32,6 @@ import {
 } from 'ee_else_ce/projects/settings/branch_rules/tracking/constants';
 import deleteBranchRuleMutation from '../../mutations/branch_rule_delete.mutation.graphql';
 import editSquashOptionMutation from '../../mutations/edit_squash_option.mutation.graphql';
-import deleteSquashOptionMutation from '../../mutations/delete_squash_option.mutation.graphql';
 import BranchRuleModal from '../../../components/branch_rule_modal.vue';
 import Protection from './protection.vue';
 import AccessLevelsDrawer from './access_levels_drawer.vue';
@@ -79,7 +70,6 @@ export default {
     GlLoadingIcon,
     GlModal,
     GlButton,
-    GlPopover,
     BranchRuleModal,
     AccessLevelsDrawer,
     SquashSettingsDrawer,
@@ -121,22 +111,17 @@ export default {
         };
       },
       update({ project: { branchRules, group } }) {
-        const projectBranchRule = branchRules.nodes.find(
-          (rule) => rule.name === this.branch && !rule.branchProtection?.isGroupLevel,
-        );
-
-        this.branchRule = projectBranchRule;
-        this.branchProtection = projectBranchRule?.branchProtection;
-        this.statusChecks = projectBranchRule?.externalStatusChecks?.nodes || [];
-        this.matchingBranchesCount = projectBranchRule?.matchingBranchesCount;
+        const branchRule = branchRules.nodes.find((rule) => rule.name === this.branch);
+        this.branchRule = branchRule;
+        this.branchProtection = branchRule?.branchProtection;
+        this.statusChecks = branchRule?.externalStatusChecks?.nodes || [];
+        this.matchingBranchesCount = branchRule?.matchingBranchesCount;
         this.groupId = getIdFromGraphQLId(group?.id) || null;
-
         if (!this.showApprovers) return;
         // The approval rules app uses a separate endpoint to fetch the list of approval rules.
         // In future, we will update the GraphQL request to include the approval rules data.
         // Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/452330
-        const approvalRules =
-          projectBranchRule?.approvalRules?.nodes.map((rule) => rule.name) || [];
+        const approvalRules = branchRule?.approvalRules?.nodes.map((rule) => rule.name) || [];
         this.setRulesFilter(approvalRules);
         this.fetchRules();
       },
@@ -181,11 +166,9 @@ export default {
     };
   },
   computed: {
-    allowForcePush() {
-      return this.branchProtection?.allowForcePush;
-    },
     forcePushAttributes() {
-      const title = this.allowForcePush
+      const { allowForcePush } = this.branchProtection || {};
+      const title = allowForcePush
         ? this.$options.i18n.allowForcePushTitle
         : this.$options.i18n.doesNotAllowForcePushTitle;
 
@@ -221,14 +204,6 @@ export default {
       const { mergeAccessLevels } = this.branchProtection || {};
       return this.getAccessLevels(mergeAccessLevels);
     },
-    // needed to override EE component
-    modificationBlockedByPolicy() {
-      return false;
-    },
-    // needed to override EE component
-    protectedFromPushBySecurityPolicy() {
-      return false;
-    },
     pushAccessLevels() {
       const { pushAccessLevels } = this.branchProtection || {};
       return this.getAccessLevels(pushAccessLevels);
@@ -257,9 +232,6 @@ export default {
     },
     isAllProtectedBranchesRule() {
       return this.branch === this.$options.i18n.allProtectedBranches;
-    },
-    isDeleteButtonDisabled() {
-      return this.$apollo.loading || this.modificationBlockedByPolicy;
     },
     isPredefinedRule() {
       return this.isAllBranchesRule || this.isAllProtectedBranchesRule;
@@ -324,17 +296,15 @@ export default {
               return createAlert({
                 message: error.message,
                 captureError: true,
-                error,
               });
             }
             visitUrl(this.branchRulesPath);
           },
         )
-        .catch((error) => {
+        .catch(() => {
           return createAlert({
-            message: this.$options.i18n.deleteBranchRuleError,
+            message: s__('BranchRules|Something went wrong while deleting branch rule.'),
             captureError: true,
-            error,
           });
         });
     },
@@ -404,46 +374,21 @@ export default {
     onEditSquashSettings(selectedOption) {
       this.isRuleUpdating = true;
       const branchRuleId = this.branchRule.id;
-      const isDelete = selectedOption === 'DEFAULT';
 
       this.$apollo
         .mutate({
-          mutation: isDelete ? deleteSquashOptionMutation : editSquashOptionMutation,
-          variables: {
-            input: isDelete ? { branchRuleId } : { branchRuleId, squashOption: selectedOption },
-          },
+          mutation: editSquashOptionMutation,
+          variables: { input: { branchRuleId, squashOption: selectedOption } },
         })
-        .then(({ data }) => {
-          const result = isDelete
-            ? data.branchRuleSquashOptionDelete
-            : data.branchRuleSquashOptionUpdate;
-          if (result?.errors.length) {
-            const errorMessage = isDelete
-              ? this.$options.i18n.deleteBranchRuleError
-              : this.$options.i18n.updateBranchRuleError;
-            createAlert({ message: errorMessage });
-            return;
-          }
-
-          if (result?.errors.length) {
-            const [error] = result.errors;
-            createAlert({
-              message: error,
-              captureError: true,
-              error,
-            });
+        .then(({ data: { branchRuleSquashOptionUpdate } }) => {
+          if (branchRuleSquashOptionUpdate?.errors.length) {
+            createAlert({ message: this.$options.i18n.updateBranchRuleError });
             return;
           }
 
           this.$apollo.queries.squashOption.refetch();
         })
-        .catch((error) =>
-          createAlert({
-            message: this.$options.i18n.updateBranchRuleError,
-            captureError: true,
-            error,
-          }),
-        )
+        .catch(() => createAlert({ message: this.$options.i18n.updateBranchRuleError }))
         .finally(() => {
           this.isSquashSettingsDrawerOpen = false;
           this.isRuleUpdating = false;
@@ -463,7 +408,7 @@ export default {
               id: this.branchRule.id,
               name,
               branchProtection: {
-                allowForcePush: this.allowForcePush,
+                allowForcePush: this.branchProtection.allowForcePush,
                 codeOwnerApprovalRequired: this.branchProtection.codeOwnerApprovalRequired,
                 pushAccessLevels: this.getAccessLevelInputFromEdges(
                   this.branchProtection.pushAccessLevels.edges,
@@ -478,8 +423,7 @@ export default {
         })
         .then(({ data: { branchRuleUpdate } }) => {
           if (branchRuleUpdate.errors.length) {
-            const [error] = branchRuleUpdate.errors;
-            createAlert({ message: error, captureError: true, error });
+            createAlert({ message: this.$options.i18n.updateBranchRuleError });
             return;
           }
 
@@ -497,12 +441,8 @@ export default {
             this.$toast.show(toastMessage);
           }
         })
-        .catch((error) => {
-          createAlert({
-            message: this.$options.i18n.updateBranchRuleError,
-            captureError: true,
-            error,
-          });
+        .catch(() => {
+          createAlert({ message: this.$options.i18n.updateBranchRuleError });
         })
         .finally(() => {
           this.isRuleUpdating = false;
@@ -511,7 +451,6 @@ export default {
         });
     },
   },
-  deleteButtonId: 'delete-button',
 };
 </script>
 
@@ -519,37 +458,20 @@ export default {
   <div>
     <page-heading :heading="$options.i18n.pageTitle">
       <template #actions>
-        <span :id="$options.deleteButtonId">
-          <gl-button
-            v-if="showDeleteRuleBtn"
-            v-gl-modal="$options.deleteModalId"
-            data-testid="delete-rule-button"
-            category="secondary"
-            variant="danger"
-            :disabled="isDeleteButtonDisabled"
-            >{{ $options.i18n.deleteRule }}
-          </gl-button>
-        </span>
-        <!-- EE only-->
-        <gl-popover v-if="modificationBlockedByPolicy" :target="$options.deleteButtonId">
-          <gl-sprintf :message="$options.i18n.disabledDeleteTooltip">
-            <template #securityPoliciesPath="{ content }">
-              <gl-link :href="securityPoliciesPath">{{ content }}</gl-link>
-            </template>
-            <template #link="{ content }">
-              <gl-link :href="$options.policiesDocumentationLink" target="_blank">{{
-                content
-              }}</gl-link>
-            </template>
-          </gl-sprintf>
-        </gl-popover>
+        <gl-button
+          v-if="showDeleteRuleBtn"
+          v-gl-modal="$options.deleteModalId"
+          data-testid="delete-rule-button"
+          category="secondary"
+          variant="danger"
+          :disabled="$apollo.loading"
+          >{{ $options.i18n.deleteRule }}
+        </gl-button>
       </template>
     </page-heading>
 
     <gl-loading-icon v-if="$apollo.loading" size="lg" />
-    <div v-else-if="!branchRule && !isPredefinedRule">
-      {{ $options.i18n.noData }}
-    </div>
+    <div v-else-if="!branchRule && !isPredefinedRule">{{ $options.i18n.noData }}</div>
     <div v-else>
       <access-levels-drawer
         :is-open="isAllowedToMergeDrawerOpen || isAllowedToPushAndMergeDrawerOpen"
@@ -623,7 +545,6 @@ export default {
           :count="pushAccessLevels.total"
           :header-link-title="$options.i18n.manageProtectionsLinkTitle"
           :header-link-href="protectedBranchesPath"
-          :is-protected-by-policy="protectedFromPushBySecurityPolicy"
           :roles="pushAccessLevels.roles"
           :users="pushAccessLevels.users"
           :groups="pushAccessLevels.groups"
@@ -642,8 +563,7 @@ export default {
           class="gl-mt-6"
           data-testid="force-push-content"
           data-test-id-prefix="force-push"
-          :is-protected="allowForcePush"
-          :is-protected-by-policy="protectedFromPushBySecurityPolicy"
+          :is-protected="branchProtection.allowForcePush"
           :label="$options.i18n.allowForcePushLabel"
           :icon-title="forcePushAttributes.title"
           :description="forcePushAttributes.description"
@@ -704,6 +624,7 @@ export default {
         <protection
           v-if="showSquashSetting"
           :header="$options.i18n.squashSettingHeader"
+          :empty-state-copy="$options.i18n.squashSettingEmptyState"
           :is-edit-available="showEditSquashSetting"
           :icon="null"
           class="gl-mt-5"
@@ -725,12 +646,6 @@ export default {
               <p class="gl-text-subtle">{{ squashOption.helpText }}</p>
             </div>
           </template>
-          <template v-else #content>
-            <div>
-              <span>{{ $options.i18n.squashDefaultLabel }}</span>
-              <p class="gl-text-subtle">{{ $options.i18n.squashDefaultDescription }}</p>
-            </div>
-          </template>
         </protection>
       </settings-section>
 
@@ -738,7 +653,6 @@ export default {
         :is-open="isSquashSettingsDrawerOpen"
         :is-loading="isRuleUpdating"
         :selected-option="squashOption.option"
-        :is-all-branches-rule="isAllBranchesRule"
         @submit="onEditSquashSettings"
         @close="isSquashSettingsDrawerOpen = false"
       />

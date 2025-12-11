@@ -51,7 +51,7 @@ Create a license approval policy to enforce license compliance.
 To create a license approval policy:
 
 1. [Link a security policy project](../application_security/policies/enforcement/security_policy_projects.md#link-to-a-security-policy-project) to your development group, subgroup, or project (the Owner role is required).
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Secure** > **Policies**.
 1. Create a new [merge request approval policy](../application_security/policies/merge_request_approval_policies.md).
 1. In your policy rule, select **License scanning**.
@@ -110,5 +110,7 @@ If you need to temporarily allow merging with `unknown` licenses:
 1. Edit your license approval policy.
 1. Add `unknown` to the list of allowed licenses.
 1. After addressing the issue, remember to remove `unknown` from the allowed licenses list to maintain proper license compliance.
+
+We are planning enhancements to allow for excluding licenses only for specific packages in [epic 10203](https://gitlab.com/groups/gitlab-org/-/epics/10203).
 
 Always consult with your legal team when dealing with license compliance issues, especially when handling `unknown` licenses.

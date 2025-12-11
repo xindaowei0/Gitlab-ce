@@ -18,7 +18,6 @@ title: Database development guidelines
 ## Upgrade
 
 - [Timeline for version upgrades](pg_upgrade_timeline.md)
-- [Database upgrade DDL lock](database_upgrade_ddl_lock.md)
 
 ## Tooling
 
@@ -130,7 +129,6 @@ including the major methods:
 - [Rebuild GitLab features using ClickHouse 1: Activity data](clickhouse/gitlab_activity_data.md)
 - [Rebuild GitLab features using ClickHouse 2: Merge Request analytics](clickhouse/merge_request_analytics.md)
 - [Tiered Storage in ClickHouse](clickhouse/tiered_storage.md)
-- [Reviewer guidelines](clickhouse/reviewer_guidelines.md)
 
 ## Miscellaneous
 

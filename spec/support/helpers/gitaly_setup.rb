@@ -239,6 +239,12 @@ module GitalySetup
   end
 
   def setup_gitaly
+    unless ENV['CI']
+      # In CI Gitaly is built in the setup-test-env job and saved in the
+      # artifacts. So when tests are started, there's no need to build Gitaly.
+      build_gitaly
+    end
+
     gitaly_logging_level = ENV['GITALY_TESTING_LOG_LEVEL'] || 'warn'
 
     [
@@ -432,14 +438,5 @@ module GitalySetup
 
     stack_output = `cat /proc/#{pid}/stack 2>/dev/null || echo "Could not read process stack"`
     LOGGER.debug stack_output
-
-    load_avg = `cat /proc/loadavg 2>/dev/null || echo "unavailable"`
-    LOGGER.debug "Load average: #{load_avg.strip}\n"
-
-    io_wait = `vmstat 1 1 2>/dev/null | tail -1 | awk '{print $16}' || echo "0"`
-    LOGGER.debug "I/O wait: #{io_wait.strip}%\n"
-
-    disk_usage = `df -h 2>/dev/null | grep overlay | awk '{print $5}' || echo "unknown"`
-    LOGGER.debug "Disk usage: #{disk_usage.strip}\n"
   end
 end

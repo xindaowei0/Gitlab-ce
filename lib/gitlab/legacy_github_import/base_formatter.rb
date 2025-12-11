@@ -41,15 +41,13 @@ module Gitlab
       def push_placeholder_reference(record, user_reference_column, source_user)
         return unless project.import_data.user_mapping_enabled?
 
-        return if project.root_ancestor.user_namespace?
+        return if project.root_ancestor.user_namespace? &&
+          project.import_data.user_mapping_to_personal_namespace_owner_enabled?
 
         user_id = record[user_reference_column]
 
         return if user_id.nil? || source_user.nil?
         return if source_user.accepted_status? && user_id == source_user.reassign_to_user_id
-
-        # Do not create a reference for reference-free reassignment
-        return if ::Import::DirectReassignService.supported?(record.class, user_reference_column, source_user)
 
         ::Import::PlaceholderReferences::PushService.from_record(
           import_source: imported_from,

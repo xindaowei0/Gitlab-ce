@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: Runner Core
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: 'Tutorial: Configure GitLab Runner to use the Google Kubernetes Engine'
 ---
@@ -108,7 +108,7 @@ Now that you have a cluster, you're ready to install and configure the Kubernete
         config:
         env:
            - name: CERTIFICATE_NAMESPACE
-             value: cert_namespace_desired_value
+           value: cert_namespace_desired_value
            - name: CERTIFICATE_NAME
            value: cert_name_desired_value
         EOF
@@ -230,6 +230,6 @@ To check if runners are running in the GKE cluster, you can either:
   ```
 
 - Check the job log in GitLab:
-  1. On the top bar, select **Search or go to** and find your project.
-  1. Select **Build** > **Jobs** and find the job.
+  1. On the left sidebar, select **Search or go to** and find your project.
+  1. Select **Build > Jobs** and find the job.
   1. To view the job log, select the job status.

@@ -12,13 +12,14 @@ title: Notes API
 
 {{< /details >}}
 
-Use this API to manage comments and system records attached to GitLab content. You can:
+The Notes API manages comments and system records attached to GitLab content.
+The Notes API:
 
-- Create and modify comments on issues, merge requests, epics, snippets, and commits.
-- Retrieve [system-generated notes](../user/project/system_notes.md) about object changes.
-- Sort and paginate results.
-- Control visibility with confidential and internal flags.
-- Prevent abuse with rate limiting.
+- Creates and modifies comments on issues, merge requests, epics, snippets, and commits.
+- Retrieves [system-generated notes](../user/project/system_notes.md) about object changes.
+- Provides options for sorting and pagination.
+- Controls visibility through confidential and internal flags.
+- Supports rate limiting to prevent abuse.
 
 Some system-generated notes are tracked as separate resource events:
 
@@ -62,14 +63,12 @@ Gets a list of all notes for a single issue.
 ```plaintext
 GET /projects/:id/issues/:issue_iid/notes
 GET /projects/:id/issues/:issue_iid/notes?sort=asc&order_by=updated_at
-GET /projects/:id/issues/:issue_iid/notes?activity_filter=only_comments
 ```
 
 | Attribute   | Type              | Required | Description |
 |-------------|-------------------|----------|-------------|
 | `id`        | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `issue_iid` | integer           | yes      | The IID of an issue |
-| `activity_filter` | string      | no       | Filter notes by activity type. Valid values: `all_notes`, `only_comments`, `only_activity`. Default is `all_notes` |
 | `sort`      | string            | no       | Return issue notes sorted in `asc` or `desc` order. Default is `desc` |
 | `order_by`  | string            | no       | Return issue notes ordered by `created_at` or `updated_at` fields. Default is `created_at` |
 
@@ -451,7 +450,7 @@ Parameters:
 | `merge_request_iid`           | integer           | yes      | The IID of a project merge request |
 | `created_at`                  | string            | no       | Date time string, ISO 8601 formatted. Example: `2016-03-11T03:45:40Z` (requires administrator or project/group owner rights) |
 | `internal`                    | boolean           | no       | The internal flag of a note. Default is false. |
-| `merge_request_diff_head_sha` | string            | no       | Required for the [`/merge` quick action](../user/project/quick_actions.md#merge). The SHA of the head commit, which ensures the merge request wasn't updated after the API request was sent. |
+| `merge_request_diff_head_sha` | string            | no       | Required for the `/merge` [quick action](../user/project/quick_actions.md). The SHA of the head commit, which ensures the merge request wasn't updated after the API request was sent. |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \

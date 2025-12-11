@@ -6,10 +6,10 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
   subject { described_class.new(user, resource, params).execute }
 
   let_it_be(:organization) { create(:organization) }
-  let_it_be(:user) { create(:user, organization: organization) }
+  let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :private, organization: organization) }
   let_it_be(:group) { create(:group, :private, organization: organization) }
-  let_it_be(:params) { { expires_at: Date.today + 1.month } }
+  let_it_be(:params) { {} }
   let_it_be(:max_pat_access_token_lifetime) do
     PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now.to_date.freeze
   end
@@ -60,13 +60,9 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
           response = subject
           access_token = response.payload[:access_token]
           namespace = resource.is_a?(Group) ? resource : resource.project_namespace
-          root = resource.root_ancestor
-          group_id = root.is_a?(Group) ? root.id : nil
           access_token.user.reload
 
           expect(access_token.user.confirmed?).to eq(true)
-          expect(access_token.group_id).to eq(group_id)
-          expect(access_token.user_type).to eq("project_bot")
           expect(access_token.user.user_type).to eq("project_bot")
           expect(access_token.user.created_by_id).to eq(user.id)
           expect(access_token.user.namespace.organization.id).to eq(resource.organization.id)
@@ -106,7 +102,7 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
         end
 
         context 'when user provides name' do
-          let_it_be(:params) { { name: 'Random bot', expires_at: Date.today + 1.month } }
+          let_it_be(:params) { { name: 'Random bot' } }
 
           it 'overrides the default name value' do
             response = subject
@@ -125,7 +121,7 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
         end
 
         context 'when description is passed' do
-          let_it_be(:params) { { description: 'Test token', expires_at: Date.today + 1.month } }
+          let_it_be(:params) { { description: 'Test token' } }
 
           it 'set the description value' do
             expect(subject.payload[:access_token].description).to eq("Test token")
@@ -172,13 +168,13 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
         end
 
         context 'when user specifies an access level' do
-          let_it_be(:params) { { access_level: Gitlab::Access::DEVELOPER, expires_at: Date.today + 1.month } }
+          let_it_be(:params) { { access_level: Gitlab::Access::DEVELOPER } }
 
           it_behaves_like 'bot with access level'
         end
 
         context 'with DEVELOPER access_level, in string format' do
-          let_it_be(:params) { { access_level: Gitlab::Access::DEVELOPER.to_s, expires_at: Date.today + 1.month } }
+          let_it_be(:params) { { access_level: Gitlab::Access::DEVELOPER.to_s } }
 
           it_behaves_like 'bot with access level'
         end
@@ -207,7 +203,7 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
         end
 
         context 'when user provides scope explicitly' do
-          let_it_be(:params) { { scopes: Gitlab::Auth::REPOSITORY_SCOPES, expires_at: Date.today + 1.month } }
+          let_it_be(:params) { { scopes: Gitlab::Auth::REPOSITORY_SCOPES } }
 
           it 'overrides the default scope value' do
             response = subject
@@ -219,73 +215,35 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
 
         context 'expires_at' do
           context 'when no expiration value is passed' do
-            let_it_be(:params) { { expires_at: nil } }
-
-            context 'when allow_resource_access_token_creation_without_expiry_date is disabled' do
-              before do
-                stub_feature_flags(allow_resource_access_token_creation_without_expiry_date: false)
-              end
-
-              it 'defaults to PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS' do
-                freeze_time do
-                  response = subject
-                  access_token = response.payload[:access_token]
-
-                  expect(access_token.expires_at).to eq(
-                    max_pat_access_token_lifetime.to_date
-                  )
-                end
-              end
-
-              it 'project bot membership does not expire when PAT expires' do
+            it 'defaults to PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS' do
+              freeze_time do
                 response = subject
                 access_token = response.payload[:access_token]
-                project_bot = access_token.user
 
-                expect(resource.members.find_by(user_id: project_bot.id).expires_at).to be_nil
-              end
-
-              context 'when require_personal_access_token_expiry is set to false' do
-                before do
-                  stub_application_setting(require_personal_access_token_expiry: false)
-                end
-
-                it 'returns a nil expiration date' do
-                  response = subject
-                  access_token = response.payload[:access_token]
-
-                  expect(access_token.expires_at).to be_nil
-                end
+                expect(access_token.expires_at).to eq(
+                  max_pat_access_token_lifetime.to_date
+                )
               end
             end
 
-            context 'when allow_resource_access_token_creation_without_expiry_date is enabled' do
+            it 'project bot membership does not expire when PAT expires' do
+              response = subject
+              access_token = response.payload[:access_token]
+              project_bot = access_token.user
+
+              expect(resource.members.find_by(user_id: project_bot.id).expires_at).to be_nil
+            end
+
+            context 'when require_personal_access_token_expiry is set to false' do
               before do
-                stub_feature_flags(allow_resource_access_token_creation_without_expiry_date: true)
+                stub_application_setting(require_personal_access_token_expiry: false)
               end
 
-              context 'when require_personal_access_token_expiry is true' do
-                before do
-                  stub_application_setting(require_personal_access_token_expiry: true)
-                end
+              it 'returns a nil expiration date' do
+                response = subject
+                access_token = response.payload[:access_token]
 
-                it 'returns an error' do
-                  response = subject
-                  expect(response.error?).to be true
-                  expect(response.message).to eq('expires_at is missing')
-                end
-              end
-
-              context 'when require_personal_access_token_expiry is false' do
-                before do
-                  stub_application_setting(require_personal_access_token_expiry: false)
-                end
-
-                it 'returns a nil expiration date' do
-                  response = subject
-                  access_token = response.payload[:access_token]
-                  expect(access_token.expires_at).to be_nil
-                end
+                expect(access_token.expires_at).to be_nil
               end
             end
           end
@@ -309,61 +267,44 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
             end
           end
 
-          context 'when expires_at key is missing' do
-            let(:params) { { scopes: ['api'] } }
+          context 'when invalid scope is passed' do
+            let(:error_message) { 'Scopes can only contain available scopes' }
+            let_it_be(:params) { { scopes: [:invalid_scope] } }
 
-            context 'when flag is enabled and setting requires expiry' do
-              before do
-                stub_feature_flags(allow_resource_access_token_creation_without_expiry_date: resource)
-                stub_application_setting(require_personal_access_token_expiry: true)
-              end
+            it_behaves_like 'token creation fails'
+            it_behaves_like 'correct error message'
+            it_behaves_like 'deletes failed project bot'
+          end
+        end
 
-              it 'returns an error' do
-                response = subject
-                expect(response.error?).to be true
-                expect(response.message).to eq('expires_at is missing')
-              end
+        context "when access provisioning fails" do
+          let(:unpersisted_member) { build(:project_member, source: resource) }
+          let(:error_message) { 'Could not provision maintainer access to the access token. ERROR: error message' }
+
+          before do
+            allow_next_instance_of(ResourceAccessTokens::CreateService) do |service|
+              allow(service).to receive(:create_membership).and_return(unpersisted_member)
             end
-          end
-        end
 
-        context 'when invalid scope is passed' do
-          let(:error_message) { 'Scopes can only contain available scopes' }
-          let_it_be(:params) { { scopes: [:invalid_scope], expires_at: Date.today + 1.month } }
-
-          it_behaves_like 'token creation fails'
-          it_behaves_like 'correct error message'
-          it_behaves_like 'deletes failed project bot'
-        end
-      end
-
-      context "when access provisioning fails" do
-        let(:unpersisted_member) { build(:project_member, source: resource) }
-        let(:error_message) { 'Could not provision maintainer access to the access token. ERROR: error message' }
-
-        before do
-          allow_next_instance_of(ResourceAccessTokens::CreateService) do |service|
-            allow(service).to receive(:create_membership).and_return(unpersisted_member)
+            allow(unpersisted_member).to receive_message_chain(:errors, :full_messages, :to_sentence)
+              .and_return('error message')
           end
 
-          allow(unpersisted_member).to receive_message_chain(:errors, :full_messages, :to_sentence)
-            .and_return('error message')
-        end
+          context 'with MAINTAINER access_level, in integer format' do
+            let_it_be(:params) { { access_level: Gitlab::Access::MAINTAINER } }
 
-        context 'with MAINTAINER access_level, in integer format' do
-          let_it_be(:params) { { access_level: Gitlab::Access::MAINTAINER, expires_at: Date.today + 1.month } }
+            it_behaves_like 'token creation fails'
+            it_behaves_like 'correct error message'
+            it_behaves_like 'deletes failed project bot'
+          end
 
-          it_behaves_like 'token creation fails'
-          it_behaves_like 'correct error message'
-          it_behaves_like 'deletes failed project bot'
-        end
+          context 'with MAINTAINER access_level, in string format' do
+            let_it_be(:params) { { access_level: Gitlab::Access::MAINTAINER.to_s } }
 
-        context 'with MAINTAINER access_level, in string format' do
-          let_it_be(:params) { { access_level: Gitlab::Access::MAINTAINER.to_s, expires_at: Date.today + 1.month } }
-
-          it_behaves_like 'token creation fails'
-          it_behaves_like 'correct error message'
-          it_behaves_like 'deletes failed project bot'
+            it_behaves_like 'token creation fails'
+            it_behaves_like 'correct error message'
+            it_behaves_like 'deletes failed project bot'
+          end
         end
       end
 
@@ -396,20 +337,11 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
 
         it_behaves_like 'allows creation of bot with valid params'
 
-        it 'sets user_type but not group_id for projects in a UserNamespace' do
-          expect(resource.namespace).to be_a(Namespaces::UserNamespace)
-
-          response = subject
-          access_token = response.payload[:access_token]
-          expect(access_token.group_id).to be_nil
-          expect(access_token.user_type).to eq('project_bot')
-        end
-
         context 'when user specifies an access level of OWNER for the bot' do
-          let_it_be(:params) { { access_level: Gitlab::Access::OWNER, expires_at: Date.today + 1.month } }
+          let_it_be(:params) { { access_level: Gitlab::Access::OWNER } }
 
           context 'when the executor is a MAINTAINER' do
-            let(:error_message) { 'Access level of the token contains permissions not held by the creating user' }
+            let(:error_message) { 'Could not provision owner access to project access token' }
 
             context 'with OWNER access_level, in integer format' do
               it_behaves_like 'token creation fails'
@@ -417,8 +349,8 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
             end
 
             context 'with OWNER access_level, in string format' do
-              let(:error_message) { 'Access level of the token contains permissions not held by the creating user' }
-              let_it_be(:params) { { access_level: Gitlab::Access::OWNER.to_s, expires_at: Date.today + 1.month } }
+              let(:error_message) { 'Could not provision owner access to project access token' }
+              let_it_be(:params) { { access_level: Gitlab::Access::OWNER.to_s } }
 
               it_behaves_like 'token creation fails'
               it_behaves_like 'correct error message'
@@ -455,7 +387,7 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
         it_behaves_like 'allows creation of bot with valid params'
 
         context 'when user specifies an access level of OWNER for the bot' do
-          let_it_be(:params) { { access_level: Gitlab::Access::OWNER, expires_at: Date.today + 1.month } }
+          let_it_be(:params) { { access_level: Gitlab::Access::OWNER } }
 
           it 'adds the bot user with the specified access level in the resource' do
             response = subject
@@ -465,41 +397,6 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
             expect(resource.members.owners.map(&:user_id)).to include(bot_user.id)
           end
         end
-      end
-    end
-
-    context 'when resource is a sub-group' do
-      let_it_be(:resource_type) { 'group' }
-      let_it_be(:parent_group) { create(:group, :private, organization: organization) }
-      let_it_be(:child_group) { create(:group, :private, organization: organization, parent: parent_group) }
-      let_it_be(:resource) { child_group }
-
-      it_behaves_like 'when user does not have permission to create a resource bot'
-
-      context 'user with valid permission' do
-        before_all do
-          resource.add_owner(user)
-        end
-
-        it_behaves_like 'allows creation of bot with valid params'
-      end
-    end
-
-    context 'when resource is a project inside a sub-group' do
-      let_it_be(:resource_type) { 'project' }
-      let_it_be(:parent_group) { create(:group, :private, organization: organization) }
-      let_it_be(:child_group) { create(:group, :private, organization: organization, parent: parent_group) }
-      let_it_be(:child_project) { create(:project, :private, organization: organization, namespace: child_group) }
-      let_it_be(:resource) { child_project }
-
-      it_behaves_like 'when user does not have permission to create a resource bot'
-
-      context 'user with valid permission' do
-        before_all do
-          resource.add_owner(user)
-        end
-
-        it_behaves_like 'allows creation of bot with valid params'
       end
     end
   end

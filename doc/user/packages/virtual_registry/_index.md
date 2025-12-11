@@ -3,13 +3,12 @@ stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Virtual registry
-description: Use the GitLab virtual registry to proxy, cache, and distribute packages from multiple upstream registries.
 ---
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
 - Status: Beta
 
 {{< /details >}}
@@ -17,7 +16,7 @@ description: Use the GitLab virtual registry to proxy, cache, and distribute pac
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14137) in GitLab 18.0 [with a flag](../../../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
-- Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1. Disabled by default. Feature flag `virtual_registry_maven` removed.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
 
@@ -27,12 +26,8 @@ description: Use the GitLab virtual registry to proxy, cache, and distribute pac
 
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
-
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
-The GitLab virtual registry is available as part of the GitLab [beta](../../../policy/development_stages_support.md#beta) program. While it is currently available on Premium and Ultimate, final availability and pricing will be announced when the virtual registry is generally available.
+This feature is available in [beta](../../../policy/development_stages_support.md#beta).
+Review the documentation carefully before you use this feature.
 
 {{< /alert >}}
 
@@ -45,143 +40,27 @@ With this approach, you can configure your applications to use one virtual regis
 To configure the virtual registry:
 
 - You need a top-level group with at least the Maintainer role.
-- Make sure you enable the virtual registries setting. It's enabled by default, but [administrators can turn it off](#turn-off-the-virtual-registry).
 - Make sure you enable the dependency proxy setting. It's enabled by default, but [administrators can turn it off](../../../administration/packages/dependency_proxy.md).
 - You must configure authentication for your supported [package format](#supported-package-formats).
-
-## Turn off the virtual registry
-
-The virtual registry is turned on by default.
-
-Prerequisites:
-
-- To turn off the virtual registry, you must be an administrator.
-
-To turn off the virtual registry:
-
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Settings** > **Packages and registries**.
-1. Under **Virtual Registry**, turn off the **Enable Virtual Registry** toggle.
 
 ## Supported package formats
 
 - [Maven packages](maven/_index.md)
-- [Container images](container/_index.md)
 
-## Authenticate to the virtual registry
-
-The virtual registry endpoint can be used by any of following tokens:
-
-- A [personal access token](../../profile/personal_access_tokens.md).
-- A [group deploy token](../../project/deploy_tokens/_index.md) for the top-level group hosting the considered virtual registry.
-- A [group access token](../../group/settings/group_access_tokens.md) for the top-level group hosting the considered virtual registry.
-- A [CI/CD job token](../../../ci/jobs/ci_job_token.md).
-
-Tokens need one of the following scopes:
-
-- `api`
-- `read_virtual_registry`
-
-Access tokens and the CI/CD job token are resolved to users. The resolved user must be either:
-
-- A direct member of the top-level group with at least the Guest role.
-- A GitLab instance administrator.
-- A direct member of one of the projects included in the top-level group.
-
-## Manage virtual registries
-
-Manage virtual registries for a top-level group.
-
-### Creating a virtual registry
-
-You can create a virtual registry for any of the
-[supported package formats](#supported-package-formats).
+## Virtual registry workflow
 
 When you create a virtual registry:
 
-- The registry is hosted at a top-level group for a given package format. Projects and subgroups are not supported.
+- The registry is hosted at a top-level Group for a given package format. Projects and subgroups are not supported.
 - The virtual registry object links to an ordered list of available upstreams (up to 20). Each upstream points to an external registry.
 - External registries can be public or private. Credentials for private registries are stored in the upstream itself, so you do not need to store them in the package manager configuration.
 
-### View a virtual registry
+When a virtual registry receives a request for a package:
 
-To view a virtual registry:
+- The registry walks through the ordered list of upstreams to find one that can fulfill the request.
+- If the requested file is found in an upstream, the virtual registry returns that file and caches it for future requests. [Caching](#caching-system) increases the availability of dependencies if you've pulled them at least once through the virtual registry.
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Deploy** > **Virtual registry**.
-
-### Edit a virtual registry
-
-To edit an existing virtual registry:
-
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Deploy** > **Virtual registry**.
-1. Under **Registry types**, select **View registries**.
-1. In the row of the registry you want to edit, select **Edit** ({{< icon name="pencil" >}}).
-1. Make your changes and select **Save changes**.
-
-### Delete a virtual registry
-
-To delete a virtual registry:
-
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Deploy** > **Virtual registry**.
-1. Under **Registry types**, select **View registries**.
-1. Under the **Registries** tab, in the row of the registry you want to delete, select **Edit** ({{< icon name="pencil" >}}).
-1. Select **Delete registry**.
-1. On the confirmation dialog, select **Delete**.
-
-## Manage upstream registries
-
-Manage upstream registries in a virtual registry
-for a top-level group.
-
-### View upstream registries
-
-To view upstream registries:
-
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Deploy** > **Virtual registry**.
-1. Under **Registry types**, select **View registries**.
-1. Select the **Upstreams** tab to view all available upstreams.
-
-### Edit an upstream registry
-
-To edit an upstream registry:
-
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Deploy** > **Virtual registry**.
-1. Under **Registry types**, select **View registries**.
-1. Select the **Upstreams** tab.
-1. In the row of the upstream you want to edit, select **Edit** ({{< icon name="pencil" >}}).
-1. Make your changes and select **Save changes**.
-
-### Reorder upstream registries
-
-The order of upstream registries determines the priority
-in which they are queried for packages.
-
-To change the order of upstream registries:
-
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Deploy** > **Virtual registries**.
-1. Under **Registry types**, select **View registries**.
-1. Under the **Registries** tab, select a registry.
-1. Under **Upstreams**, select **Move upstream up** or **Move upstream down** to reorder upstreams.
-
-Best practices for upstream ordering:
-
-- Position private registries before public ones to prioritize internal packages.
-- Prioritize registries with the most packages at the top of the list. This approach:
-  - Increases the chances that a high-priority registry can fulfill the request
-  - Prevents walking the entire ordered list to find a valid upstream registry
-- Place faster or more reliable registries higher in the list.
-- Put public registries last as fallbacks for public dependencies.
-- Put registries with the least amount of packages at the bottom of the list.
-
-For more information about the order of upstreams, see [Upstream prioritization](#upstream-prioritization).
-
-## Caching system
+### Caching system
 
 All upstream registries have a caching system that:
 
@@ -203,7 +82,7 @@ If the requested path has been cached in any of the available upstreams:
 
 The virtual registry returns a `404 Not Found` error if it cannot find an upstream to fulfill the request.
 
-### Cache validity period
+#### Cache validity period
 
 The cache validity period sets the amount of time, in hours,
 that a cache entry is considered valid to fulfill a request.
@@ -224,7 +103,7 @@ As long as the virtual registry has the response related to
 a request in the cache, that request is fulfilled,
 even when outside the validity period.
 
-### Set the cache validity period
+##### Set the cache validity period
 
 The cache validity period is important in the overall performance of the virtual registry to fulfill requests. Contacting external registries is a costly operation. Smaller validity periods increase the amount of checks, and longer periods decrease them.
 
@@ -234,94 +113,11 @@ The default value of the cache validity period is `24` hours.
 
 You should set the cache validity period to `0` when the external registry targeted by the upstream is known to have immutable responses. This is often the case with official public registries. For more information, check your [supported package format](#supported-package-formats).
 
-You configure the cache validity period when you create or edit an upstream.
-
-### View cached packages
-
-To view packages that have been cached from upstream registries:
-
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Deploy** > **Virtual registry**.
-1. Under **Registry types**, select **View registries**.
-1. Under the **Upstreams** tab, select an upstream.
-1. View the cache metadata for cached packages.
-
-### Delete cache entries
-
-To delete cache entries:
-
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
-1. Select **Deploy** > **Virtual registry**.
-1. Under **Registry types**, select **View registries**.
-1. Under the **Registries** tab, select a registry.
-1. Next to **Upstreams**, select **Clear all caches**.
-   - To delete a specific cache entry, next to an upstream, select **Clear cache**.
-
-When you delete a cache entry, the next time the virtual registry receives a request for that file, it walks the list of upstreams again to find an upstream that can fulfill the request.
-
 ### Object storage usage
 
 Cache entries save their files in object storage in the [`dependency_proxy` bucket](../../../administration/object_storage.md#configure-the-parameters-of-each-object).
 
 Object storage usage counts towards the top-level group [object storage usage limit](../../storage_usage_quotas.md#view-storage).
-
-## Cleanup policies
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/572839) in GitLab 18.6 [with a flag](../../../administration/feature_flags/_index.md) named `maven_virtual_registry`. Enabled by default.
-
-{{< /history >}}
-
-Virtual registries cache packages from upstream registries to improve performance and availability. Over time, these cached entries can accumulate and consume significant storage space. Use cleanup policies to automatically manage cached content and reduce storage usage.
-
-A cleanup policy is a scheduled job that removes cached entries based on configurable rules. When a cleanup policy runs, it identifies cached entries that haven't been downloaded recently and removes them from storage.
-
-### Cleanup policies workflow
-
-In the virtual registry, cleanup policies:
-
-1. Identify cached entries that have not been downloaded within the specified retention period.
-1. Remove unused cached entries from object storage.
-1. Preserve frequently accessed cached entries to maintain performance.
-
-A cleanup policy affects only cached content from upstream registries. It does not affect:
-
-- Virtual registry configurations
-- Upstream registry settings
-- Packages stored in your project's package registry
-
-### Manage cleanup policies
-
-Prerequisites:
-
-- You must have the Owner role for the top-level group.
-- The virtual registry must be turned on for the group.
-
-Each top-level group can have only one cleanup policy.
-The cleanup policy applies to all virtual registries in that group.
-
-You can manage cleanup policies using the [Virtual registries cleanup policies API](../../../api/virtual_registries_cleanup_policies.md).
-
-### Cleanup policy settings
-
-Use the following settings to control a cleanup policy:
-
-- **Cadence**: Controls how frequently the cleanup policy runs. Available options include daily, weekly, and monthly intervals.
-- **Retention period**: Determines how long cached entries are kept after their last download. Entries that haven't been downloaded within this period are eligible for removal.
-
-### Monitor cleanup policy execution
-
-After a cleanup policy runs, you can view the following execution metrics:
-
-- When the policy last ran.
-- When the policy is scheduled to run next.
-- How many cached entries were removed.
-- Total storage space freed.
-- Any errors that occurred during execution.
-
-These metrics help you understand the effectiveness of your cleanup policy
-so you can adjust settings as needed.
 
 ## Performance considerations
 
@@ -342,14 +138,17 @@ also support multiple upstream registries and authentication.
 
 ### Upstream prioritization
 
-Upstream registries are organized in ordered lists. When a virtual registry receives a request for a package:
-
-- The registry walks through the ordered list of upstreams to find one that can fulfill the request.
-- If the requested file is found in an upstream, the virtual registry returns that file and caches it for future requests. Caching increases the availability of dependencies if you've pulled them at least once through the virtual registry.
-- If a requested file is not found in a cache, the virtual registry walks the ordered list to find the
+Upstream registries are organized in ordered lists. Whenever a request is not
+found in a cache, the virtual registry walks the ordered list to find the
 upstream with the highest priority that can fulfill the request.
-
 This system noticeably impacts the performance of a virtual registry.
+
+When you manage a list of private upstream registries:
+
+- You should prioritize registries with the most packages at the top of the list. This approach:
+  - Increases the chances that a high-priority registry can fulfill the request
+  - Prevents walking the entire ordered list to find a valid upstream registry
+- You should put registries with the least amount of packages at the bottom of the list.
 
 ### Performance improvements with usage
 
@@ -359,6 +158,6 @@ When an upstream registry caches a request, the time to fulfill an identical req
 
 ### Use the CI/CD cache
 
-You can use [caching in GitLab CI/CD](../../../ci/caching/_index.md) so that jobs do not have to download dependencies from the virtual registry.
+You can use [caching in GitLab CI/CD](../../../ci/caching/_index.md#common-use-cases-for-caches) so that jobs do not have to download dependencies from the virtual registry.
 
 This method improves execution time, but also duplicates storage for each dependency (dependencies are stored in the CI/CD cache and virtual registry).

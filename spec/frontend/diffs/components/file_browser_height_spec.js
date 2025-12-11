@@ -16,16 +16,16 @@ Vue.use(PiniaVuePlugin);
 describe('FileBrowserHeight', () => {
   let wrapper;
   let pinia;
+  let screenChangeCallback;
 
   const minHeight = 300;
   const topPadding = 16;
   const bottomPadding = 16;
 
-  const createComponent = (propsData = {}) => {
+  const createComponent = () => {
     wrapper = shallowMount(FileBrowserHeight, {
       pinia,
       slots: { default: `<div id="slotContent"></div>` },
-      propsData,
     });
   };
 
@@ -40,6 +40,15 @@ describe('FileBrowserHeight', () => {
       return '';
     });
   };
+  const mockMatchMedia = (matches = false) => {
+    jest.spyOn(window, 'matchMedia').mockReturnValue({
+      matches,
+      addEventListener: jest.fn((_, callback) => {
+        screenChangeCallback = callback;
+      }),
+      removeEventListener: jest.fn(),
+    });
+  };
 
   beforeEach(() => {
     pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
@@ -49,28 +58,55 @@ describe('FileBrowserHeight', () => {
     setCssProperties();
   });
 
-  describe('enableStickyHeight prop', () => {
-    it.each`
-      enableStickyHeight | shouldExist | description
-      ${true}            | ${true}     | ${'renders sticky viewport filler'}
-      ${false}           | ${false}    | ${'renders plain div'}
-    `(
-      '$description when enableStickyHeight is $enableStickyHeight',
-      ({ enableStickyHeight, shouldExist }) => {
-        createComponent({ enableStickyHeight });
+  describe('when screen is wide enough', () => {
+    beforeEach(() => {
+      mockMatchMedia();
+    });
 
-        expect(wrapper.findComponent(StickyViewportFillerHeight).exists()).toBe(shouldExist);
-        expect(findSlotContent().exists()).toBe(true);
-      },
-    );
+    it('wraps contents with a sticky viewport filler height', () => {
+      createComponent();
+      expect(wrapper.findComponent(StickyViewportFillerHeight).exists()).toBe(true);
+      expect(findSlotContent().exists()).toBe(true);
+    });
 
-    it('sets initial props when sticky height is enabled', async () => {
-      createComponent({ enableStickyHeight: true });
+    it('swaps to narrow view', async () => {
+      createComponent();
+      await nextTick();
+      screenChangeCallback({ matches: true });
+      await nextTick();
+      expect(wrapper.findComponent(StickyViewportFillerHeight).exists()).toBe(false);
+      expect(findSlotContent().exists()).toBe(true);
+    });
+
+    it('sets initial props', async () => {
+      createComponent();
       await nextTick();
       const filler = wrapper.findComponent(StickyViewportFillerHeight);
       expect(filler.props('minHeight')).toBe(minHeight);
       expect(filler.props('stickyTopOffset')).toBe(topPadding);
       expect(filler.props('stickyBottomOffset')).toBe(bottomPadding);
+    });
+  });
+
+  describe('when screen is narrow', () => {
+    beforeEach(() => {
+      mockMatchMedia(true);
+    });
+
+    it('renders just slot content', async () => {
+      createComponent();
+      await nextTick();
+      expect(wrapper.findComponent(StickyViewportFillerHeight).exists()).toBe(false);
+      expect(findSlotContent().exists()).toBe(true);
+    });
+
+    it('swaps to widescreen view', async () => {
+      createComponent();
+      await nextTick();
+      screenChangeCallback({ matches: false });
+      await nextTick();
+      expect(wrapper.findComponent(StickyViewportFillerHeight).exists()).toBe(true);
+      expect(findSlotContent().exists()).toBe(true);
     });
   });
 });

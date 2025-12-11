@@ -35,16 +35,8 @@ class User < ApplicationRecord
   include Todoable
   include Gitlab::InternalEventsTracking
   include Ci::PipelineScheduleOwnershipValidator
-  include Users::DependentAssociations
-  include Users::EmailOtpEnrollment
-  include Cells::Claimable
 
-  cells_claims_attribute :id, type: CLAIMS_BUCKET_TYPE::USER_IDS
-  cells_claims_attribute :username, type: CLAIMS_BUCKET_TYPE::USERNAMES
-
-  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::USER, subject_key: :id
-
-  ignore_column :skype, remove_after: '2025-09-18', remove_with: '18.4'
+  ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
 
@@ -78,8 +70,6 @@ class User < ApplicationRecord
 
   CI_PROJECT_RUNNERS_BATCH_SIZE = 15_000
   CI_RUNNERS_PROJECT_COUNT_LIMIT = 10_000
-
-  RESERVED_AI_USERNAME_PREFIXES = %w[duo- duo_ ai- ai_].freeze
 
   # lib/tasks/tokens.rake needs to be updated when changing mail and feed tokens
   add_authentication_token_field :incoming_email_token, insecure: true, token_generator: -> { self.generate_incoming_mail_token } # rubocop:disable Gitlab/TokenWithoutPrefix -- wontfix: the prefix is in the generator
@@ -148,7 +138,7 @@ class User < ApplicationRecord
   end
   # rubocop: enable CodeReuse/ServiceClass
 
-  attr_accessor :force_random_password, :skip_ai_prefix_validation
+  attr_accessor :force_random_password
 
   # Virtual attribute for authenticating by either username or email
   attr_accessor :login
@@ -164,27 +154,25 @@ class User < ApplicationRecord
   has_one :namespace,
     -> { where(type: Namespaces::UserNamespace.sti_name) },
     required: false,
-    dependent: :destroy,
+    dependent: :destroy, # rubocop:disable Cop/ActiveRecordDependent
     foreign_key: :owner_id,
     inverse_of: :owner,
     autosave: true
 
   # Profile
-  has_many :keys, -> { regular_keys }, dependent: :destroy
+  has_many :keys, -> { regular_keys }, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :expired_today_and_unnotified_keys, -> { expired_today_and_not_notified }, class_name: 'Key'
   has_many :expiring_soon_and_unnotified_keys, -> { expiring_soon_and_not_notified }, class_name: 'Key'
-  has_many :deploy_keys, -> { where(type: 'DeployKey') }, dependent: :nullify
-  has_many :gpg_keys, dependent: :destroy
+  has_many :deploy_keys, -> { where(type: 'DeployKey') }, dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
+  has_many :gpg_keys
 
-  has_many :emails, dependent: :destroy
-  has_many :personal_access_tokens, dependent: :destroy
+  has_many :emails
+  has_many :personal_access_tokens, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :expiring_soon_and_unnotified_personal_access_tokens, -> { expiring_and_not_notified_without_impersonation }, class_name: 'PersonalAccessToken'
 
-  has_many :identities, dependent: :destroy, autosave: true
+  has_many :identities, dependent: :destroy, autosave: true # rubocop:disable Cop/ActiveRecordDependent
   has_many :webauthn_registrations
-  has_many :passkeys, -> { passkey }, class_name: 'WebauthnRegistration'
-  has_many :second_factor_webauthn_registrations, -> { second_factor_authenticator }, class_name: 'WebauthnRegistration'
-  has_many :chat_names, dependent: :destroy
+  has_many :chat_names, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :saved_replies, class_name: '::Users::SavedReply'
   has_one :user_synced_attributes_metadata, autosave: true
   has_one :aws_role, class_name: 'Aws::Role'
@@ -202,6 +190,7 @@ class User < ApplicationRecord
   # Namespaces
   has_many :members
   has_many :member_namespaces, through: :members
+  has_many :namespace_deletion_schedules, class_name: '::Namespaces::DeletionSchedule', inverse_of: :deleting_user
 
   # Groups
   has_many :group_members, -> { where(requested_at: nil).where("access_level >= ?", Gitlab::Access::GUEST) }, class_name: 'GroupMember'
@@ -230,54 +219,56 @@ class User < ApplicationRecord
   has_many :personal_projects,        through: :namespace, source: :projects
   has_many :project_members, -> { where(requested_at: nil) }
   has_many :projects, through: :project_members
-  has_many :created_projects, foreign_key: :creator_id, class_name: 'Project', dependent: :nullify
+  has_many :created_projects, foreign_key: :creator_id, class_name: 'Project', dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
   has_many :created_namespace_details, foreign_key: :creator_id, class_name: 'Namespace::Detail'
   has_many :projects_with_active_memberships, -> { where(members: { state: ::Member::STATE_ACTIVE }) }, through: :project_members, source: :project
-  has_many :users_star_projects, dependent: :destroy
+  has_many :users_star_projects, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :starred_projects, through: :users_star_projects, source: :project
-  has_many :project_authorizations, dependent: :delete_all
+  has_many :project_authorizations, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
   has_many :authorized_projects, through: :project_authorizations, source: :project
 
-  has_many :snippets,                 dependent: :destroy, foreign_key: :author_id
-  has_many :notes,                    dependent: :destroy, foreign_key: :author_id
-  has_many :issues,                   dependent: :destroy, foreign_key: :author_id
-  has_many :legacy_assigned_merge_requests, class_name: 'MergeRequest', dependent: :nullify, foreign_key: :assignee_id
-  has_many :merged_merge_requests, class_name: 'MergeRequest::Metrics', dependent: :nullify, foreign_key: :merged_by_id
-  has_many :closed_merge_requests, class_name: 'MergeRequest::Metrics', dependent: :nullify, foreign_key: :latest_closed_by_id
-  has_many :updated_merge_requests, class_name: 'MergeRequest', dependent: :nullify, foreign_key: :updated_by_id
-  has_many :updated_issues, class_name: 'Issue', dependent: :nullify, foreign_key: :updated_by_id
-  has_many :closed_issues, class_name: 'Issue', dependent: :nullify, foreign_key: :closed_by_id
-  has_many :merge_requests,           dependent: :destroy, foreign_key: :author_id
-  has_many :events,                   dependent: :delete_all, foreign_key: :author_id
-  has_many :releases,                 dependent: :nullify, foreign_key: :author_id
-  has_many :subscriptions,            dependent: :destroy
-  has_many :oauth_applications, class_name: 'Authn::OauthApplication', as: :owner, dependent: :destroy
-  has_many :abuse_reports, dependent: :nullify, foreign_key: :user_id, inverse_of: :user
-  has_many :reported_abuse_reports,   dependent: :nullify, foreign_key: :reporter_id, class_name: "AbuseReport", inverse_of: :reporter
+  has_many :snippets,                 dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :notes,                    dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :issues,                   dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :legacy_assigned_merge_requests, class_name: 'MergeRequest', dependent: :nullify, foreign_key: :assignee_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :merged_merge_requests, class_name: 'MergeRequest::Metrics', dependent: :nullify, foreign_key: :merged_by_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :closed_merge_requests, class_name: 'MergeRequest::Metrics', dependent: :nullify, foreign_key: :latest_closed_by_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :updated_merge_requests, class_name: 'MergeRequest', dependent: :nullify, foreign_key: :updated_by_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :updated_issues, class_name: 'Issue', dependent: :nullify, foreign_key: :updated_by_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :closed_issues, class_name: 'Issue', dependent: :nullify, foreign_key: :closed_by_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :merge_requests,           dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :events,                   dependent: :delete_all, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :releases,                 dependent: :nullify, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
+  has_many :subscriptions,            dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :oauth_applications, class_name: 'Authn::OauthApplication', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- This association is from a third party gem
+  has_many :abuse_reports, dependent: :nullify, foreign_key: :user_id, inverse_of: :user # rubocop:disable Cop/ActiveRecordDependent
+  has_many :admin_abuse_report_assignees, class_name: "Admin::AbuseReportAssignee"
+  has_many :assigned_abuse_reports, class_name: "AbuseReport", through: :admin_abuse_report_assignees, source: :abuse_report
+  has_many :reported_abuse_reports,   dependent: :nullify, foreign_key: :reporter_id, class_name: "AbuseReport", inverse_of: :reporter # rubocop:disable Cop/ActiveRecordDependent
   has_many :resolved_abuse_reports,   foreign_key: :resolved_by_id, class_name: "AbuseReport", inverse_of: :resolved_by
   has_many :abuse_events,             foreign_key: :user_id, class_name: 'AntiAbuse::Event', inverse_of: :user
-  has_many :spam_logs,                dependent: :destroy
+  has_many :spam_logs,                dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :abuse_trust_scores,       class_name: 'AntiAbuse::TrustScore', foreign_key: :user_id
   has_many :builds,                   class_name: 'Ci::Build'
   has_many :pipelines,                class_name: 'Ci::Pipeline'
   has_many :pipeline_schedules,       foreign_key: :owner_id, class_name: 'Ci::PipelineSchedule'
-  has_many :todos,                    dependent: :delete_all
-  has_many :authored_todos, class_name: 'Todo', dependent: :destroy, foreign_key: :author_id
+  has_many :todos,                    dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent -- legacy behavior
+  has_many :authored_todos, class_name: 'Todo', dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
   has_many :notification_settings
-  has_many :award_emoji, dependent: :destroy
-  has_many :triggers, -> { not_expired }, class_name: 'Ci::Trigger', foreign_key: :owner_id
+  has_many :award_emoji, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :triggers, -> { Feature.enabled?(:trigger_token_expiration) ? not_expired : self }, class_name: 'Ci::Trigger', foreign_key: :owner_id
   has_many :audit_events, foreign_key: :author_id, inverse_of: :user
   has_many :uploaded_uploads, class_name: 'Upload', foreign_key: :uploaded_by_user_id
 
   has_many :alert_assignees, class_name: '::AlertManagement::AlertAssignee', inverse_of: :assignee
-  has_many :issue_assignees, inverse_of: :assignee, dependent: :delete_all
-  has_many :merge_request_assignees, inverse_of: :assignee, dependent: :destroy
-  has_many :merge_request_reviewers, inverse_of: :reviewer, dependent: :destroy
+  has_many :issue_assignees, inverse_of: :assignee
+  has_many :merge_request_assignees, inverse_of: :assignee, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :merge_request_reviewers, inverse_of: :reviewer, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :assigned_issues, class_name: "Issue", through: :issue_assignees, source: :issue
   has_many :assigned_merge_requests, class_name: "MergeRequest", through: :merge_request_assignees, source: :merge_request
   has_many :created_custom_emoji, class_name: 'CustomEmoji', inverse_of: :creator
 
   has_many :bulk_imports
-  has_many :import_offline_exports, class_name: 'Import::Offline::Export', dependent: :delete_all
   has_one :namespace_import_user, class_name: 'Import::NamespaceImportUser', inverse_of: :import_user
   has_one :placeholder_user_detail, class_name: 'Import::PlaceholderUserDetail', foreign_key: :placeholder_user_id, inverse_of: :placeholder_user
 
@@ -312,14 +303,11 @@ class User < ApplicationRecord
 
   has_many :timelogs
 
-  has_many :created_saved_views, class_name: 'WorkItems::SavedViews::SavedView', foreign_key: :created_by_id, dependent: :nullify
-  has_many :user_saved_views, class_name: 'WorkItems::SavedViews::UserSavedView', dependent: :delete_all
-
-  has_many :resource_label_events, dependent: :nullify
-  has_many :resource_state_events, dependent: :nullify
-  has_many :issue_assignment_events, class_name: 'ResourceEvents::IssueAssignmentEvent', dependent: :nullify
-  has_many :merge_request_assignment_events, class_name: 'ResourceEvents::MergeRequestAssignmentEvent', dependent: :nullify
-  has_many :authored_events, class_name: 'Event', dependent: :destroy, foreign_key: :author_id
+  has_many :resource_label_events, dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
+  has_many :resource_state_events, dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
+  has_many :issue_assignment_events, class_name: 'ResourceEvents::IssueAssignmentEvent', dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
+  has_many :merge_request_assignment_events, class_name: 'ResourceEvents::MergeRequestAssignmentEvent', dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
+  has_many :authored_events, class_name: 'Event', dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
   has_many :early_access_program_tracking_events, class_name: 'EarlyAccessProgram::TrackingEvent', inverse_of: :user
   has_many :namespace_commit_emails, class_name: 'Users::NamespaceCommitEmail'
   has_many :user_achievements, class_name: 'Achievements::UserAchievement', inverse_of: :user
@@ -330,7 +318,6 @@ class User < ApplicationRecord
 
   has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
 
-  has_many :lfs_file_locks, dependent: :delete_all
   #
   # Validations
   #
@@ -339,7 +326,6 @@ class User < ApplicationRecord
     presence: true,
     exclusion: { in: Gitlab::PathRegex::TOP_LEVEL_ROUTES, message: N_('%{value} is a reserved name') }
   validates :username, uniqueness: true, unless: :namespace
-  validate :username_not_reserved_ai_prefix, if: :username_changed?
   validate :username_not_assigned_to_pages_unique_domain, if: :username_changed?
   validates :name, presence: true, length: { maximum: 255 }
   validates :first_name, length: { maximum: 127 }
@@ -431,9 +417,7 @@ class User < ApplicationRecord
     merge_requests: 7,
     operations: 8,
     followed_user_activity: 9,
-    homepage: 12,
-    assigned_merge_requests: 13,
-    review_merge_requests: 14
+    homepage: 12
   }
 
   # Override enum setter for `dashboard` to support flipped mapping for rollout
@@ -472,12 +456,7 @@ class User < ApplicationRecord
 
   # Determines if this user should use flipped dashboard enum mapping
   def should_use_flipped_dashboard_mapping_for_rollout?
-    return false unless Feature.enabled?(:personal_homepage, self)
-
-    # Don't flip for SM admins who have no authorized projects as they go through different onboarding flow.
-    return false if self_managed_admin? && !authorized_projects.exists?
-
-    true
+    Feature.enabled?(:personal_homepage, self)
   end
 
   # User's Project preference
@@ -514,7 +493,7 @@ class User < ApplicationRecord
     :enabled_following, :enabled_following=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
-    :new_ui_enabled, :new_ui_enabled=,
+    :project_studio_enabled, :project_studio_enabled=,
     :text_editor, :text_editor=,
     :default_text_editor_enabled, :default_text_editor_enabled=,
     :merge_request_dashboard_list_type, :merge_request_dashboard_list_type=,
@@ -540,7 +519,7 @@ class User < ApplicationRecord
   delegate :project_authorizations_recalculated_at, :project_authorizations_recalculated_at=, to: :user_detail, allow_nil: true
   delegate :bot_namespace, :bot_namespace=, to: :user_detail, allow_nil: true
   delegate :email_otp, :email_otp=, to: :user_detail, allow_nil: true
-  delegate :email_otp_required_after, :email_otp_required_after=, :email_otp_required_after_was, to: :user_detail, allow_nil: true
+  delegate :email_otp_required_after, :email_otp_required_after=, to: :user_detail, allow_nil: true
   delegate :email_otp_last_sent_at, :email_otp_last_sent_at=, to: :user_detail, allow_nil: true
   delegate :email_otp_last_sent_to, :email_otp_last_sent_to=, to: :user_detail, allow_nil: true
 
@@ -628,7 +607,9 @@ class User < ApplicationRecord
 
     after_transition any => :deactivated do |user|
       user.run_after_commit do
-        notify_and_disable_all_pipeline_schedules_for_user(user.id)
+        if Feature.enabled?(:notify_pipeline_schedule_owner_unavailable, user)
+          notify_and_disable_all_pipeline_schedules_for_user(user.id)
+        end
 
         next unless Gitlab::CurrentSettings.user_deactivation_emails_enabled
 
@@ -677,7 +658,6 @@ class User < ApplicationRecord
   scope :banned, -> { with_states(:banned) }
   scope :external, -> { where(external: true) }
   scope :non_external, -> { where(external: false) }
-  scope :in_organization, ->(organization) { where(organization: organization) }
   scope :confirmed, -> { where.not(confirmed_at: nil) }
   scope :active, -> { with_state(:active).non_internal }
   scope :without_active, -> { without_state(:active) }
@@ -774,10 +754,6 @@ class User < ApplicationRecord
     where(feed_token: Array.wrap(token_values))
   end
 
-  scope :member_of_organization, ->(organization) do
-    joins(:organization_users).where(organization_users: { organization: organization })
-  end
-
   def self.supported_keyset_orderings
     {
       id: [:asc, :desc],
@@ -861,7 +837,7 @@ class User < ApplicationRecord
 
   def self.without_two_factor
     where
-      .missing(:second_factor_webauthn_registrations)
+      .missing(:webauthn_registrations)
       .where(otp_required_for_login: false)
   end
 
@@ -1204,10 +1180,6 @@ class User < ApplicationRecord
   # Instance methods
   #
 
-  def get_all_webauthn_credential_ids
-    webauthn_registrations.pluck(:credential_xid)
-  end
-
   def full_path
     username
   end
@@ -1339,10 +1311,9 @@ class User < ApplicationRecord
 
   def disable_two_factor!
     transaction do
-      self.disable_second_factor_webauthn!
+      self.disable_webauthn!
       self.disable_two_factor_otp!
       self.reset_backup_codes!
-      self.set_email_otp_required_after_based_on_restrictions(save: true)
     end
   end
 
@@ -1357,12 +1328,8 @@ class User < ApplicationRecord
     )
   end
 
-  def disable_second_factor_webauthn!
-    self.second_factor_webauthn_registrations.destroy_all # rubocop:disable Cop/DestroyAll
-  end
-
-  def destroy_second_factor_webauthn_device(device_id)
-    self.second_factor_webauthn_registrations.find(device_id).destroy
+  def disable_webauthn!
+    self.webauthn_registrations.destroy_all # rubocop:disable Cop/DestroyAll
   end
 
   def reset_backup_codes!
@@ -1381,11 +1348,7 @@ class User < ApplicationRecord
   end
 
   def two_factor_webauthn_enabled?
-    second_factor_webauthn_registrations.any?
-  end
-
-  def passkeys_enabled?
-    passkeys.any?
+    (webauthn_registrations.loaded? && webauthn_registrations.any?) || (!webauthn_registrations.loaded? && webauthn_registrations.exists?)
   end
 
   def needs_new_otp_secret?
@@ -1396,11 +1359,6 @@ class User < ApplicationRecord
     return true unless otp_secret_expires_at
 
     otp_secret_expires_at.past?
-  end
-
-  def email_based_otp_required?
-    Feature.enabled?(:email_based_mfa, self) &&
-      !!email_otp_required_after&.past?
   end
 
   def update_otp_secret!
@@ -1488,10 +1446,6 @@ class User < ApplicationRecord
           groups_from_shares
         ])
     end
-  end
-
-  def authorized_root_ancestor_ids
-    authorized_groups&.top_level&.pluck(:id)
   end
 
   # Used to search on the user's authorized_groups effeciently by using a CTE
@@ -1857,10 +1811,6 @@ class User < ApplicationRecord
       .with(ownerships_cte.to_arel)
       .from(owned_orgs_from_cte, :organizations)
       .where_exists(counts)
-  end
-
-  def has_multiple_organizations?
-    organization_users.many?
   end
 
   def can_leave_project?(project)
@@ -2274,59 +2224,20 @@ class User < ApplicationRecord
     end
   end
 
-  def merge_request_dashboard_show_drafts?
-    merge_request_dashboard_show_drafts
-  end
-
-  def returned_to_you_merge_requests_count(force: false, cached_only: false)
-    return if merge_request_dashboard_show_drafts? || user_preference.role_based?
-
-    Rails.cache.fetch(['users', id, 'returned_to_you_merge_requests_count'], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD, skip_nil: true) do
-      return if cached_only # rubocop:disable Cop/AvoidReturnFromBlocks -- return from method to prevent caching nil when only reading cache
-
-      params = {
-        state: 'opened',
-        non_archived: true,
-        include_assigned: true,
-        author_id: id,
-        review_states: %w[reviewed requested_changes],
-        ignored_reviewer_username: ::Users::Internal.duo_code_review_bot.username
-      }
-
-      begin
-        MergeRequestsFinder.new(self, params).execute.count
-      # rubocop:disable Database/RescueStatementTimeout, Database/RescueQueryCanceled -- Expensive query can throw 500 error, temporary while the query gets improved
-      rescue ActiveRecord::StatementTimeout, ActiveRecord::QueryCanceled => e
-        # rubocop:enable Database/RescueStatementTimeout, Database/RescueQueryCanceled
-        Gitlab::AppLogger.error(
-          message: 'Timeout counting assigned merge requests',
-          user_id: id,
-          error: e.message
-        )
-
-        nil
-      end
-    end
+  def merge_request_dashboard_enabled?
+    Feature.enabled?(:merge_request_dashboard, self, type: :beta)
   end
 
   def assigned_open_merge_requests_count(force: false, cached_only: false)
-    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', user_preference.role_based?, merge_request_dashboard_show_drafts?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD, skip_nil: true) do
+    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD, skip_nil: true) do
       return if cached_only # rubocop:disable Cop/AvoidReturnFromBlocks -- return from method to prevent caching nil when only reading cache
 
-      params = {
-        state: 'opened',
-        non_archived: true,
-        include_assigned: true,
-        author_id: id
-      }
+      params = { state: 'opened', non_archived: true }
 
-      unless user_preference.role_based?
-        params[:or] = { reviewer_wildcard: 'none', review_states: %w[reviewed requested_changes], only_reviewer_username: 'GitLabDuo' }
-      end
-
-      unless merge_request_dashboard_show_drafts?
-        params[:draft] = false
-        params[:or] = { reviewer_wildcard: 'NONE', only_reviewer_username: ::Users::Internal.duo_code_review_bot.username }
+      if merge_request_dashboard_enabled?
+        params = params.merge(include_assigned: true, author_id: id, or: { reviewer_wildcard: 'none', review_states: %w[reviewed requested_changes], only_reviewer_username: ::Users::Internal.duo_code_review_bot.username })
+      else
+        params[:assignee_id] = id
       end
 
       begin
@@ -2345,20 +2256,12 @@ class User < ApplicationRecord
     end
   end
 
-  def all_assigned_merge_requests_count(force: false, cached_only: false)
-    assigned_count = assigned_open_merge_requests_count(force: force, cached_only: cached_only)
-    returned_to_you_count = returned_to_you_merge_requests_count(force: force, cached_only: cached_only)
-
-    return if assigned_count.nil? && returned_to_you_count.nil?
-
-    assigned_count.to_i + returned_to_you_count.to_i
-  end
-
   def review_requested_open_merge_requests_count(force: false, cached_only: false)
-    Rails.cache.fetch(['users', id, 'review_requested_open_merge_requests_count'], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
+    Rails.cache.fetch(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
       return if cached_only # rubocop:disable Cop/AvoidReturnFromBlocks -- return from method to prevent caching nil when only reading cache
 
-      params = { reviewer_id: id, state: 'opened', non_archived: true, review_states: %w[unapproved unreviewed review_started] }
+      params = { reviewer_id: id, state: 'opened', non_archived: true }
+      params[:review_states] = %w[unapproved unreviewed review_started] if merge_request_dashboard_enabled?
 
       MergeRequestsFinder.new(self, params).execute.count
     end
@@ -2399,9 +2302,8 @@ class User < ApplicationRecord
   end
 
   def invalidate_merge_request_cache_counts
-    Rails.cache.delete(['users', id, 'assigned_open_merge_requests_count', user_preference.role_based?, merge_request_dashboard_show_drafts?])
-    Rails.cache.delete(['users', id, 'review_requested_open_merge_requests_count'])
-    Rails.cache.delete(['users', id, 'returned_to_you_merge_requests_count'])
+    Rails.cache.delete(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?])
+    Rails.cache.delete(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?])
   end
 
   def invalidate_todos_cache_counts
@@ -2465,13 +2367,11 @@ class User < ApplicationRecord
 
   def owns_organization?(organization)
     strong_memoize_with(:owns_organization, organization) do
-      organization_membership_exists?(organization, :owner)
-    end
-  end
+      break false unless organization
 
-  def member_of_organization?(organization)
-    strong_memoize_with(:in_organization, organization) do
-      organization_membership_exists?(organization)
+      organization_id = organization.is_a?(Integer) ? organization : organization.id
+
+      organization_users.where(organization_id: organization_id).owner.exists?
     end
   end
 
@@ -2761,7 +2661,7 @@ class User < ApplicationRecord
   end
 
   def uploads_sharding_key
-    { organization_id: organization_id }
+    {}
   end
 
   def add_admin_note(new_note)
@@ -2840,10 +2740,6 @@ class User < ApplicationRecord
 
   private
 
-  def self_managed_admin?
-    can_admin_all_resources?
-  end
-
   def notification_setting_find_by_source(source)
     notification_settings.find do |notification|
       notification.source_type == source.class.base_class.name && notification.source_id == source.id
@@ -2889,7 +2785,31 @@ class User < ApplicationRecord
   end
 
   def block_or_ban
-    block
+    user_scores = AntiAbuse::UserTrustScore.new(self)
+    if user_scores.spammer? && account_age_in_days < 7
+      ban_and_report
+    else
+      block
+    end
+  end
+
+  def ban_and_report
+    msg = 'Potential spammer account deletion'
+    attrs = { user_id: id, reporter: Users::Internal.security_bot, category: 'spam' }
+    abuse_report = AbuseReport.find_by(attrs)
+
+    if abuse_report.nil?
+      # rubocop: disable CodeReuse/ServiceClass -- TODO: this is legacy code
+      response = AntiAbuse::AbuseReport::CreateService.new(attrs.merge(message: msg)).execute
+      # rubocop: enable CodeReuse/ServiceClass
+      abuse_report = response.payload
+    else
+      abuse_report.update(message: "#{abuse_report.message}\n\n#{msg}")
+    end
+
+    UserCustomAttribute.set_banned_by_abuse_report(abuse_report)
+
+    ban
   end
 
   def has_possible_spam_contributions?
@@ -3108,26 +3028,8 @@ class User < ApplicationRecord
     end
   end
 
-  def username_not_reserved_ai_prefix
-    return if skip_ai_prefix_validation
-    return if internal?
-
-    return unless RESERVED_AI_USERNAME_PREFIXES.any? { |prefix| username.downcase.start_with?(prefix) }
-
-    errors.add(:username, _("starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."))
-  end
-
   def groups_allowing_project_creation
     Groups::AcceptingProjectCreationsFinder.new(self).execute
-  end
-
-  def organization_membership_exists?(organization, scope = nil)
-    return false unless organization
-
-    organization_id = organization.is_a?(Integer) ? organization : organization.id
-    query = organization_users.where(organization_id: organization_id)
-    query = query.try(scope) if scope
-    query.exists?
   end
 end
 

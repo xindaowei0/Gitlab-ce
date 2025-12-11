@@ -17,8 +17,8 @@ images or external code repositories. If you are using it for Infrastructure
 as Code (IaC), you often need to store credentials for external systems to
 automate deployment. For these and many other scenarios, you need to store
 potentially sensitive information to be used during CI/CD operations. As the
-individual scenarios themselves are numerous, some basic information is
-summarized to help harden the CI/CD process.
+individual scenarios themselves are numerous, we have summarized some basic
+information to help harden the CI/CD process.
 
 The general guidance is to:
 
@@ -30,7 +30,7 @@ The general guidance is to:
 
 Pipelines are a core component of GitLab CI/CD that execute jobs in stages to automate tasks
 on behalf of the users of a project. For specific guidelines on dealing with pipelines,
-see the information on [pipeline security](../ci/pipeline_security/_index.md).
+see the information on [pipeline security](../ci/pipelines/pipeline_security.md).
 
 Deployment is the part of the CI/CD that deploys the results of the pipeline in
 relationship to a given environment. Default settings do not impose many

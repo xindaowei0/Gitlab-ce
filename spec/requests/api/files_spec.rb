@@ -593,7 +593,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
         get api(route(file_path), user), params: params
 
         expect(response).to have_gitlab_http_status(:too_many_requests)
-        expect(response.headers).to include('Retry-After' => Gitlab::ApplicationRateLimiter.interval(:large_blob_download))
       end
     end
   end
@@ -1106,7 +1105,7 @@ RSpec.describe API::Files, feature_category: :source_code_management do
 
   # rubocop:disable RSpec/MultipleMemoizedHelpers -- sverrides make these blocks much more readable
   describe 'POST /projects/:id/repository/files/:file_path' do
-    let(:file_path) { FFaker::UUID.uuidv4 }
+    let(:file_path) { FFaker::Guid.guid }
     let(:current_user) { user }
     let(:url) { api(route(file_path), current_user) }
 
@@ -1217,7 +1216,7 @@ RSpec.describe API::Files, feature_category: :source_code_management do
 
             it_behaves_like 'creates a new file in the project repo' do
               let(:current_user) { user }
-              let(:file_path) { FFaker::UUID.uuidv4 }
+              let(:file_path) { FFaker::Guid.guid }
             end
           end
 
@@ -1474,7 +1473,7 @@ RSpec.describe API::Files, feature_category: :source_code_management do
     end
 
     describe 'when files are deleted' do
-      let(:file_path) { FFaker::UUID.uuidv4 }
+      let(:file_path) { FFaker::Guid.guid }
 
       before do
         create_file_in_repo(project, 'master', 'master', file_path, 'Test file')

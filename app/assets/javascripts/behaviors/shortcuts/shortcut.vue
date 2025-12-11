@@ -2,7 +2,6 @@
 <script>
 import { getModifierKey } from '~/constants';
 import { __, s__ } from '~/locale';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 
 // Map some keys to their proper representation depending on the system
 // See also: https://craig.is/killing/mice#keys
@@ -39,12 +38,17 @@ const symbolMap = {
   ';': s__('KeyboardKey|Semicolon'),
 };
 
-export default normalizeRender({
+export default {
   functional: true,
   props: {
     shortcuts: {
       type: Array,
       required: true,
+    },
+    labels: {
+      type: Object,
+      required: false,
+      default: null,
     },
   },
 
@@ -99,5 +103,5 @@ export default normalizeRender({
 
     return createElement('span', { staticClass }, shortcuts);
   },
-});
+};
 </script>

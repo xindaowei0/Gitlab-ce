@@ -122,11 +122,7 @@ export default {
     },
   },
   provide() {
-    return {
-      blobHash: uniqueId(),
-      currentRef: computed(() => this.currentRef),
-      fileType: computed(() => this.viewer.fileType),
-    };
+    return { blobHash: uniqueId(), currentRef: computed(() => this.currentRef) };
   },
   props: {
     path: {
@@ -160,7 +156,6 @@ export default {
       blobInfo: {},
       isEmptyRepository: false,
       projectId: null,
-      shouldPreloadBlame: false,
       showBlame: this.$route?.query?.blame === '1',
     };
   },
@@ -289,10 +284,6 @@ export default {
       if (query?.blame === '1') this.setShowBlame(true);
       else this.setShowBlame(false); // Always hide blame panel by default
     },
-    path() {
-      this.legacyRichViewer = null;
-      this.legacySimpleViewer = null;
-    },
   },
   methods: {
     onError() {
@@ -383,7 +374,6 @@ export default {
       this.forkTarget = target;
     },
     onCopy() {
-      // eslint-disable-next-line no-restricted-properties
       navigator.clipboard.writeText(this.blobInfo.rawTextBlob);
     },
     handleToggleBlame() {
@@ -432,7 +422,6 @@ export default {
         @copy="onCopy"
         @edit="editBlob"
         @error="displayError"
-        @preload-blame="shouldPreloadBlame = true"
         @blame="handleToggleBlame"
       />
       <blame-header v-if="isBlameAvailable" />
@@ -444,7 +433,6 @@ export default {
         :content="legacySimpleViewer"
         :is-raw-content="true"
         :active-viewer="viewer"
-        :should-preload-blame="shouldPreloadBlame"
         :show-blame="showBlame && glFeatures.inlineBlame"
         :current-ref="currentRef"
         :loading="isLoadingLegacyViewer"
@@ -459,7 +447,6 @@ export default {
         :show-blame="showBlame && glFeatures.inlineBlame"
         :project-path="projectPath"
         :current-ref="currentRef"
-        :should-preload-blame="shouldPreloadBlame"
         class="blob-viewer"
         @error="onError"
       />

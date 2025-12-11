@@ -63,8 +63,8 @@ Prerequisites:
 
 To create a protection rule:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Settings** > **Packages and registries**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Packages and registries**.
 1. Expand **Container registry**.
 1. Under **Protected container repositories**, select **Add protection rule**.
 1. Complete the fields:
@@ -90,8 +90,8 @@ Prerequisites:
 
 To delete a protection rule:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Settings** > **Packages and registries**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Packages and registries**.
 1. Expand **Container registry**.
 1. Under **Protected container repositories**, next to the protection rule you want to delete, select **Delete** ({{< icon name="remove" >}}).
 1. On the confirmation dialog, select **Delete**.

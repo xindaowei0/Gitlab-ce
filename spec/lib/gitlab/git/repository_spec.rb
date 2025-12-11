@@ -1839,8 +1839,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       [
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "files/executables/ls", old_path: '', old_mode: "0", new_mode: "100755",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'c84acd1ff0b844201312052f9bb3b7259eb2e177',
-          commit_id: '6b8dc4a827797aa025ff6b8f425e583858a10d4f'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'c84acd1ff0b844201312052f9bb3b7259eb2e177'
         )
       ]
     end
@@ -1849,8 +1848,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       [
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "bar/branch-test.txt", old_path: '', old_mode: "0", new_mode: "100644",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '93e123ac8a3e6a0b600953d7598af629dec7b735',
-          commit_id: 'b83d6e391c22777fca1ed3012fce84f633d7fed0'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '93e123ac8a3e6a0b600953d7598af629dec7b735'
         )
       ]
     end
@@ -1859,13 +1857,11 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       [
         Gitlab::Git::ChangedPath.new(
           status: :MODIFIED, path: ".gitmodules", old_path: '', old_mode: "100644", new_mode: "100644",
-          old_blob_id: 'fdaada1754989978413d618ee1fb1c0469d6a664', new_blob_id: '0792c58905eff3432b721f8c4a64363d8e28d9ae',
-          commit_id: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9'
+          old_blob_id: 'fdaada1754989978413d618ee1fb1c0469d6a664', new_blob_id: '0792c58905eff3432b721f8c4a64363d8e28d9ae'
         ),
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "gitlab-shell", old_path: '', old_mode: "0", new_mode: "160000",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '79bceae69cb5750d6567b223597999bfa91cb3b9',
-          commit_id: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '79bceae69cb5750d6567b223597999bfa91cb3b9'
         )
       ]
     end
@@ -1874,18 +1870,15 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       [
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: ".gitignore", old_path: '', old_mode: "0", new_mode: "100644",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '470ad2fcf1e33798f1afc5781d08e60c40f51e7a',
-          commit_id: '1a0b36b3cdad1d2ee32457c102a8c0b7056fa863'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '470ad2fcf1e33798f1afc5781d08e60c40f51e7a'
         ),
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "LICENSE", old_path: '', old_mode: "0", new_mode: "100644",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '50b27c6518be44c42c4d87966ae2481ce895624c',
-          commit_id: '1a0b36b3cdad1d2ee32457c102a8c0b7056fa863'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '50b27c6518be44c42c4d87966ae2481ce895624c'
         ),
         Gitlab::Git::ChangedPath.new(
           status: :ADDED, path: "README.md", old_path: '', old_mode: "0", new_mode: "100644",
-          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'faaf198af3a36dbf41961466703cc1d47c61d051',
-          commit_id: '1a0b36b3cdad1d2ee32457c102a8c0b7056fa863'
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'faaf198af3a36dbf41961466703cc1d47c61d051'
         )
       ]
     end
@@ -2478,11 +2471,9 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
           source_sha: source_sha,
           target_branch: target_branch,
           target_sha: target_sha,
-          message: 'Test merge',
-          sign: false
-        ) do |commit_id|
-          merge_commit_id = commit_id
-        end
+          message: 'Test merge') do |commit_id|
+            merge_commit_id = commit_id
+          end
 
       expect(result.newrev).to eq(merge_commit_id)
       expect(result.repo_created).to be(false)
@@ -2496,9 +2487,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
           source_sha: source_sha,
           target_branch: target_branch,
           target_sha: target_sha,
-          message: 'Test merge',
-          sign: false
-        ) do |_commit_id|
+          message: 'Test merge') do |_commit_id|
           # This ref update should make the merge fail
           repository.write_ref(Gitlab::Git::BRANCH_REF_PREFIX + target_branch, concurrent_update_id)
         end
@@ -3228,114 +3217,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
   end
 
-  describe '#revert' do
-    let(:commit) { mutable_repository.commit('7d3b0f7cff5f37573aea97cebfd5692ea1689924') }
-    let(:target_sha) { mutable_repository.commit.id }
-    let(:args) do
-      {
-        user: user,
-        message: 'revert message',
-        commit: commit,
-        branch_name: 'master',
-        target_sha: target_sha,
-        start_branch_name: 'master',
-        start_repository: mutable_repository
-      }
-    end
-
-    subject(:revert) do
-      mutable_repository.revert(**args)
-    end
-
-    it 'delegates to user_revert' do
-      expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-        expect(service).to receive(:user_revert).with(a_hash_including(args)).and_return(
-          Gitlab::Git::OperationService::BranchUpdate.new(
-            'new_commit_sha',
-            false,
-            false
-          )
-        )
-      end
-
-      result = revert
-      expect(result).to be_a(Gitlab::Git::OperationService::BranchUpdate)
-    end
-
-    context 'when target_sha does not exist' do
-      let(:target_sha) { '0000000000000000000000000000000000000000' }
-
-      it 'raises an error' do
-        # Mock operation service to return CommandError (as it would after processing GRPC::InvalidArgument)
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-          expect(service).to receive(:user_revert).and_raise(Gitlab::Git::CommandError.new('cannot resolve expected old object ID'))
-        end
-
-        expect { revert }.to raise_error(Gitlab::Git::CommandError)
-      end
-    end
-
-    context 'when branch changes after target sha' do
-      let(:target_sha) { mutable_repository.commit.id }
-
-      it 'raises an error' do
-        # Mock operation service to return CommandError (as it would after processing GRPC::Internal)
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-          expect(service).to receive(:user_revert).and_raise(Gitlab::Git::CommandError.new('reference update failed: expected old object ID does not match'))
-        end
-
-        expect { revert }.to raise_error(Gitlab::Git::CommandError)
-      end
-    end
-
-    context 'when target_sha is nil' do
-      let(:target_sha) { nil }
-
-      it 'delegates to user_revert with target_sha nil' do
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-          expect(service).to receive(:user_revert).with(a_hash_including(target_sha: nil)).and_return(
-            Gitlab::Git::OperationService::BranchUpdate.new(
-              'new_commit_sha',
-              false,
-              false
-            )
-          )
-        end
-
-        result = revert
-        expect(result).to be_a(Gitlab::Git::OperationService::BranchUpdate)
-      end
-    end
-
-    context 'target_sha parameter validation' do
-      it 'accepts target_sha parameter and passes it to operation service' do
-        custom_target_sha = mutable_repository.commit('master').id
-
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-          expect(service).to receive(:user_revert).with(a_hash_including(target_sha: custom_target_sha)).and_return(
-            Gitlab::Git::OperationService::BranchUpdate.new(
-              'new_commit_sha',
-              false,
-              false
-            )
-          )
-        end
-
-        result = mutable_repository.revert(
-          user: user,
-          commit: commit,
-          branch_name: 'master',
-          message: 'revert message',
-          start_branch_name: 'master',
-          start_repository: mutable_repository,
-          target_sha: custom_target_sha
-        )
-
-        expect(result).to be_a(Gitlab::Git::OperationService::BranchUpdate)
-      end
-    end
-  end
-
   describe '#list_commits' do
     it 'returns commits when no query is passed' do
       commit_ids = repository.list_commits(ref: 'master', pagination_params: { limit: 2 }).map(&:id)
@@ -3436,36 +3317,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
           expect(known_exception).not_to be_nil
         end
       end
-    end
-  end
-
-  describe '#squash' do
-    subject(:squash) do
-      mutable_repository.squash(
-        user,
-        **kwargs
-      )
-    end
-
-    let(:kwargs) do
-      {
-        start_sha: sample_commit.id,
-        end_sha: another_sample_commit.id,
-        author: user,
-        message: 'squashed message',
-        sign: true
-      }
-    end
-
-    it 'delegates to OperationService' do
-      expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |instance|
-        expect(instance).to receive(:user_squash).with(
-          user,
-          **kwargs
-        )
-      end
-
-      squash
     end
   end
 end

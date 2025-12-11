@@ -13,13 +13,12 @@ title: Troubleshooting repository mirroring
 
 {{< /details >}}
 
-When mirroring fails, GitLab displays a warning on the project details page. For example:
-{{< icon name="warning-solid" >}} **Pull mirroring failed 1 hour ago.**
-Select the warning text to go to the **Mirroring repositories** settings.
+When mirroring fails, project maintainers can see a link similar to {{< icon name="warning-solid" >}} **Pull mirroring failed 1 hour ago**.
+on the project details page. Select this link to go directly to the mirroring settings,
+where GitLab displays an **Error** badge for the mirrored repository. You can hover your mouse cursor
+over the badge to display the text of the error:
 
-Next to the affected repository, GitLab displays an **Error** badge. To view the error message,
-hover over the badge. Error messages include specific details for common issues like authentication
-failures or divergent branches. Other errors might come directly from Git operations.
+![Error message shown on hover](img/mirror_error_v16_3.png)
 
 ## Received RST_STREAM with error code 2 with GitHub
 
@@ -75,8 +74,8 @@ If you receive this error after creating a new project using
 
 Check if the repository owner is specified in the URL of your mirrored repository:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. If no repository owner is specified, delete and add the URL again in this format,
    replacing `OWNER`, `ACCOUNTNAME`, `PATH_TO_REPO`, and `REPONAME` with your values:
@@ -202,7 +201,7 @@ token = 'githubAccessToken'
 Project.where(mirror: true).each do |project|
   import_url = project.unsafe_import_url
 
-  # The expected url output is https://token@project/path.git
+  # The url we want is https://token@project/path.git
   repo_url = if import_url.include?('@')
                # Case 1: The url is something like https://23423432@project/path.git
                import_url.split('@').last
@@ -344,7 +343,7 @@ To delete and remove all tags from the mirror repository:
    git tag -l | xargs -n 1 git push --delete origin
    ```
 
-1. On the left sidebar, select **Settings** > **Repository**.
+1. On the left sidebar, select **Settings > Repository**.
 1. Expand **Mirroring repositories**.
 1. Select **Update now** ({{< icon name="retry" >}}).
 
