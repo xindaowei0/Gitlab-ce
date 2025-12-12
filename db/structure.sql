@@ -5809,19 +5809,6 @@ CREATE TABLE p_ci_job_messages (
 )
 PARTITION BY LIST (partition_id);
 
-CREATE TABLE p_ci_pipeline_artifact_states (
-    verification_started_at timestamp with time zone,
-    verification_retry_at timestamp with time zone,
-    verified_at timestamp with time zone,
-    pipeline_artifact_id bigint NOT NULL,
-    partition_id bigint NOT NULL,
-    verification_state smallint DEFAULT 0 NOT NULL,
-    verification_retry_count smallint DEFAULT 0,
-    verification_checksum bytea,
-    verification_failure text
-)
-PARTITION BY LIST (partition_id);
-
 CREATE TABLE p_ci_pipeline_variables (
     key character varying NOT NULL,
     value text,
@@ -6166,6 +6153,47 @@ CREATE TABLE p_generated_ref_commits (
     commit_sha bytea NOT NULL
 )
 PARTITION BY RANGE (project_id);
+
+CREATE TABLE p_knowledge_graph_enabled_namespaces (
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    state smallint DEFAULT 0 NOT NULL
+)
+PARTITION BY RANGE (namespace_id);
+
+CREATE TABLE p_knowledge_graph_replicas (
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    knowledge_graph_enabled_namespace_id bigint,
+    zoekt_node_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    state smallint DEFAULT 0 NOT NULL,
+    retries_left smallint NOT NULL,
+    reserved_storage_bytes bigint DEFAULT 10485760 NOT NULL,
+    indexed_at timestamp with time zone,
+    schema_version smallint DEFAULT 0 NOT NULL,
+    CONSTRAINT c_p_knowledge_graph_replicas_retries_status CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state >= 200))))
+)
+PARTITION BY RANGE (namespace_id);
+
+CREATE TABLE p_knowledge_graph_tasks (
+    id bigint NOT NULL,
+    partition_id bigint DEFAULT 1 NOT NULL,
+    zoekt_node_id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    knowledge_graph_replica_id bigint NOT NULL,
+    perform_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    state smallint DEFAULT 0 NOT NULL,
+    task_type smallint NOT NULL,
+    retries_left smallint NOT NULL,
+    CONSTRAINT c_p_knowledge_graph_tasks_on_retries_left CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state = 255))))
+)
+PARTITION BY LIST (partition_id);
 
 CREATE SEQUENCE sent_notifications_id_seq
     START WITH 1
@@ -22554,6 +22582,20 @@ CREATE SEQUENCE p_ci_job_messages_id_seq
 
 ALTER SEQUENCE p_ci_job_messages_id_seq OWNED BY p_ci_job_messages.id;
 
+CREATE TABLE p_ci_pipeline_artifact_states (
+    verification_started_at timestamp with time zone,
+    verification_retry_at timestamp with time zone,
+    verified_at timestamp with time zone,
+    pipeline_artifact_id bigint NOT NULL,
+    partition_id bigint NOT NULL,
+    verification_state smallint DEFAULT 0 NOT NULL,
+    verification_retry_count smallint DEFAULT 0,
+    verification_checksum bytea,
+    verification_failure text,
+    CONSTRAINT check_ee83b93f85 CHECK ((char_length(verification_failure) <= 255))
+)
+PARTITION BY LIST (partition_id);
+
 CREATE SEQUENCE p_ci_workload_variable_inclusions_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -22590,15 +22632,6 @@ CREATE SEQUENCE p_generated_ref_commits_id_seq
 
 ALTER SEQUENCE p_generated_ref_commits_id_seq OWNED BY p_generated_ref_commits.id;
 
-CREATE TABLE p_knowledge_graph_enabled_namespaces (
-    id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    state smallint DEFAULT 0 NOT NULL
-)
-PARTITION BY RANGE (namespace_id);
-
 CREATE SEQUENCE p_knowledge_graph_enabled_namespaces_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -22608,22 +22641,6 @@ CREATE SEQUENCE p_knowledge_graph_enabled_namespaces_id_seq
 
 ALTER SEQUENCE p_knowledge_graph_enabled_namespaces_id_seq OWNED BY p_knowledge_graph_enabled_namespaces.id;
 
-CREATE TABLE p_knowledge_graph_replicas (
-    id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    knowledge_graph_enabled_namespace_id bigint,
-    zoekt_node_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    state smallint DEFAULT 0 NOT NULL,
-    retries_left smallint NOT NULL,
-    reserved_storage_bytes bigint DEFAULT 10485760 NOT NULL,
-    indexed_at timestamp with time zone,
-    schema_version smallint DEFAULT 0 NOT NULL,
-    CONSTRAINT c_p_knowledge_graph_replicas_retries_status CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state >= 200))))
-)
-PARTITION BY RANGE (namespace_id);
-
 CREATE SEQUENCE p_knowledge_graph_replicas_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -22632,22 +22649,6 @@ CREATE SEQUENCE p_knowledge_graph_replicas_id_seq
     CACHE 1;
 
 ALTER SEQUENCE p_knowledge_graph_replicas_id_seq OWNED BY p_knowledge_graph_replicas.id;
-
-CREATE TABLE p_knowledge_graph_tasks (
-    id bigint NOT NULL,
-    partition_id bigint DEFAULT 1 NOT NULL,
-    zoekt_node_id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    knowledge_graph_replica_id bigint NOT NULL,
-    perform_at timestamp with time zone DEFAULT now() NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    state smallint DEFAULT 0 NOT NULL,
-    task_type smallint NOT NULL,
-    retries_left smallint NOT NULL,
-    CONSTRAINT c_p_knowledge_graph_tasks_on_retries_left CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state = 255))))
-)
-PARTITION BY LIST (partition_id);
 
 CREATE SEQUENCE p_knowledge_graph_tasks_id_seq
     START WITH 1
@@ -27390,7 +27391,6 @@ ALTER SEQUENCE shards_id_seq OWNED BY shards.id;
 CREATE TABLE slack_api_scopes (
     id bigint NOT NULL,
     name text NOT NULL,
-    organization_id bigint,
     CONSTRAINT check_738678187a CHECK ((char_length(name) <= 100))
 );
 
@@ -27434,10 +27434,7 @@ ALTER SEQUENCE slack_integrations_id_seq OWNED BY slack_integrations.id;
 CREATE TABLE slack_integrations_scopes (
     id bigint NOT NULL,
     slack_api_scope_id bigint NOT NULL,
-    slack_integration_id bigint NOT NULL,
-    project_id bigint,
-    group_id bigint,
-    organization_id bigint
+    slack_integration_id bigint NOT NULL
 );
 
 CREATE SEQUENCE slack_integrations_scopes_id_seq
@@ -27463,12 +27460,9 @@ CREATE TABLE slsa_attestations (
     file text,
     file_store smallint DEFAULT 1,
     iid integer,
-    predicate_file text,
-    predicate_file_store smallint DEFAULT 1 NOT NULL,
     CONSTRAINT check_3575e9121e CHECK ((char_length(file) <= 255)),
     CONSTRAINT check_dec11b603a CHECK ((char_length(subject_digest) <= 255)),
-    CONSTRAINT check_ea0d61030d CHECK ((char_length(predicate_type) <= 255)),
-    CONSTRAINT check_ed09edea1d CHECK ((char_length(predicate_file) <= 1024))
+    CONSTRAINT check_ea0d61030d CHECK ((char_length(predicate_type) <= 255))
 );
 
 CREATE SEQUENCE slsa_attestations_id_seq
@@ -27628,6 +27622,21 @@ CREATE SEQUENCE software_license_policies_id_seq
     CACHE 1;
 
 ALTER SEQUENCE software_license_policies_id_seq OWNED BY software_license_policies.id;
+
+CREATE TABLE software_licenses (
+    id bigint NOT NULL,
+    name character varying NOT NULL,
+    spdx_identifier character varying(255)
+);
+
+CREATE SEQUENCE software_licenses_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE software_licenses_id_seq OWNED BY software_licenses.id;
 
 CREATE TABLE spam_logs (
     id bigint NOT NULL,
@@ -28269,7 +28278,6 @@ CREATE TABLE terraform_state_versions (
     verification_started_at timestamp with time zone,
     verification_state smallint DEFAULT 0 NOT NULL,
     project_id bigint,
-    is_encrypted boolean DEFAULT true NOT NULL,
     CONSTRAINT check_0824bb7bbd CHECK ((char_length(file) <= 255)),
     CONSTRAINT check_84142902f6 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT tf_state_versions_verification_failure_text_limit CHECK ((char_length(verification_failure) <= 255))
@@ -29081,8 +29089,7 @@ CREATE TABLE users_statistics (
     blocked integer DEFAULT 0 NOT NULL,
     with_highest_role_minimal_access integer DEFAULT 0 NOT NULL,
     with_highest_role_guest_with_custom_role integer DEFAULT 0 NOT NULL,
-    with_highest_role_planner integer DEFAULT 0 NOT NULL,
-    with_highest_role_security_manager integer DEFAULT 0 NOT NULL
+    with_highest_role_planner integer DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE users_statistics_id_seq
@@ -29279,75 +29286,6 @@ CREATE SEQUENCE virtual_registries_packages_maven_upstreams_id_seq
     CACHE 1;
 
 ALTER SEQUENCE virtual_registries_packages_maven_upstreams_id_seq OWNED BY virtual_registries_packages_maven_upstreams.id;
-
-CREATE TABLE virtual_registries_packages_npm_registries (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    name text NOT NULL,
-    description text,
-    CONSTRAINT check_aedc5a3c0c CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_fadd0d880e CHECK ((char_length(description) <= 1024))
-);
-
-CREATE SEQUENCE virtual_registries_packages_npm_registries_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_npm_registries_id_seq OWNED BY virtual_registries_packages_npm_registries.id;
-
-CREATE TABLE virtual_registries_packages_npm_registry_upstreams (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    registry_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    "position" smallint DEFAULT 1 NOT NULL,
-    CONSTRAINT check_9b0da96732 CHECK (((1 <= "position") AND ("position" <= 20)))
-);
-
-CREATE SEQUENCE virtual_registries_packages_npm_registry_upstreams_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_npm_registry_upstreams_id_seq OWNED BY virtual_registries_packages_npm_registry_upstreams.id;
-
-CREATE TABLE virtual_registries_packages_npm_upstreams (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    cache_validity_hours smallint DEFAULT 24 NOT NULL,
-    metadata_cache_validity_hours smallint DEFAULT 24 NOT NULL,
-    username jsonb,
-    password jsonb,
-    url text NOT NULL,
-    name text NOT NULL,
-    description text,
-    CONSTRAINT check_298b611283 CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_33b72b4447 CHECK (((num_nonnulls(username, password) = 2) OR (num_nulls(username, password) = 2))),
-    CONSTRAINT check_721335b8c3 CHECK ((char_length(description) <= 1024)),
-    CONSTRAINT check_b1a7ef9b09 CHECK ((cache_validity_hours >= 0)),
-    CONSTRAINT check_b8f37fb49e CHECK ((char_length(url) <= 255)),
-    CONSTRAINT check_c3551a86fc CHECK ((metadata_cache_validity_hours > 0))
-);
-
-CREATE SEQUENCE virtual_registries_packages_npm_upstreams_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_npm_upstreams_id_seq OWNED BY virtual_registries_packages_npm_upstreams.id;
 
 CREATE TABLE virtual_registries_settings (
     id bigint NOT NULL,
@@ -33226,6 +33164,8 @@ ALTER TABLE ONLY snippets ALTER COLUMN id SET DEFAULT nextval('snippets_id_seq':
 
 ALTER TABLE ONLY software_license_policies ALTER COLUMN id SET DEFAULT nextval('software_license_policies_id_seq'::regclass);
 
+ALTER TABLE ONLY software_licenses ALTER COLUMN id SET DEFAULT nextval('software_licenses_id_seq'::regclass);
+
 ALTER TABLE ONLY spam_logs ALTER COLUMN id SET DEFAULT nextval('spam_logs_id_seq'::regclass);
 
 ALTER TABLE ONLY sprints ALTER COLUMN id SET DEFAULT nextval('sprints_id_seq'::regclass);
@@ -33359,12 +33299,6 @@ ALTER TABLE ONLY virtual_registries_packages_maven_registries ALTER COLUMN id SE
 ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_registry_upstreams_id_seq'::regclass);
 
 ALTER TABLE ONLY virtual_registries_packages_maven_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_upstreams_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registries ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_npm_registries_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_npm_registry_upstreams_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_npm_upstreams_id_seq'::regclass);
 
 ALTER TABLE ONLY virtual_registries_settings ALTER COLUMN id SET DEFAULT nextval('virtual_registries_settings_id_seq'::regclass);
 
@@ -35089,14 +35023,8 @@ ALTER TABLE merge_request_context_commit_diff_files
 ALTER TABLE system_note_metadata
     ADD CONSTRAINT check_9135b6f0b6 CHECK ((namespace_id IS NOT NULL)) NOT VALID;
 
-ALTER TABLE slack_api_scopes
-    ADD CONSTRAINT check_930d89be0d CHECK ((organization_id IS NOT NULL)) NOT VALID;
-
 ALTER TABLE related_epic_links
     ADD CONSTRAINT check_a6d9d7c276 CHECK ((issue_link_id IS NOT NULL)) NOT VALID;
-
-ALTER TABLE slack_integrations_scopes
-    ADD CONSTRAINT check_c5ff08a699 CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1)) NOT VALID;
 
 ALTER TABLE sprints
     ADD CONSTRAINT check_ccd8a1eae0 CHECK ((start_date IS NOT NULL)) NOT VALID;
@@ -35367,9 +35295,6 @@ ALTER TABLE ONLY virtual_registries_container_registry_upstreams
 
 ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams
     ADD CONSTRAINT constraint_vreg_pkgs_mvn_reg_upst_on_unique_regid_pos UNIQUE (registry_id, "position") DEFERRABLE INITIALLY DEFERRED;
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT constraint_vreg_pkgs_npm_reg_upst_on_unique_reg_pos UNIQUE (registry_id, "position") DEFERRABLE INITIALLY DEFERRED;
 
 ALTER TABLE ONLY container_expiration_policies
     ADD CONSTRAINT container_expiration_policies_pkey PRIMARY KEY (project_id);
@@ -37084,6 +37009,9 @@ ALTER TABLE ONLY snippets
 ALTER TABLE ONLY software_license_policies
     ADD CONSTRAINT software_license_policies_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY software_licenses
+    ADD CONSTRAINT software_licenses_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY spam_logs
     ADD CONSTRAINT spam_logs_pkey PRIMARY KEY (id);
 
@@ -37320,15 +37248,6 @@ ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams
 
 ALTER TABLE ONLY virtual_registries_packages_maven_upstreams
     ADD CONSTRAINT virtual_registries_packages_maven_upstreams_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registries
-    ADD CONSTRAINT virtual_registries_packages_npm_registries_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT virtual_registries_packages_npm_registry_upstreams_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_upstreams
-    ADD CONSTRAINT virtual_registries_packages_npm_upstreams_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY virtual_registries_settings
     ADD CONSTRAINT virtual_registries_settings_pkey PRIMARY KEY (id);
@@ -39942,8 +39861,6 @@ CREATE INDEX idx_issues_on_project_work_item_type_closed_at_where_closed ON issu
 
 CREATE INDEX idx_issues_root_namespace_created_at ON issues USING btree ((namespace_traversal_ids[1]), created_at);
 
-CREATE INDEX idx_issues_root_namespace_updated_at ON issues USING btree ((namespace_traversal_ids[1]), updated_at);
-
 CREATE INDEX idx_issues_state_id_namespace_traversal_ids ON issues USING btree (state_id, namespace_traversal_ids);
 
 CREATE UNIQUE INDEX idx_jira_connect_subscriptions_on_installation_id_namespace_id ON jira_connect_subscriptions USING btree (jira_connect_installation_id, namespace_id);
@@ -40240,6 +40157,8 @@ CREATE INDEX idx_slack_integrations_scopes_on_slack_api_scope_id ON slack_integr
 
 CREATE UNIQUE INDEX idx_software_license_policies_unique_on_custom_license_project ON software_license_policies USING btree (project_id, custom_software_license_id, scan_result_policy_id);
 
+CREATE INDEX idx_software_licenses_lower_name ON software_licenses USING btree (lower((name)::text));
+
 CREATE INDEX idx_status_check_responses_on_id_and_status ON status_check_responses USING btree (id, status);
 
 CREATE INDEX idx_streaming_group_namespace_filters_on_namespace_id ON audit_events_streaming_group_namespace_filters USING btree (namespace_id);
@@ -40263,8 +40182,6 @@ CREATE UNIQUE INDEX idx_uniq_analytics_dashboards_pointers_on_project_id ON anal
 CREATE UNIQUE INDEX idx_unique_ai_code_repository_connection_namespace_id ON ONLY p_ai_active_context_code_enabled_namespaces USING btree (connection_id, namespace_id);
 
 CREATE UNIQUE INDEX idx_unique_ai_code_repository_connection_project_id ON ONLY p_ai_active_context_code_repositories USING btree (connection_id, project_id);
-
-CREATE UNIQUE INDEX idx_unique_slack_api_scopes_on_organization_id_and_name ON slack_api_scopes USING btree (organization_id, name);
 
 CREATE UNIQUE INDEX idx_usages_on_cmpt_used_by_project_cmpt_and_last_used_date ON catalog_resource_component_last_usages USING btree (component_id, used_by_project_id, last_used_date);
 
@@ -44420,6 +44337,8 @@ CREATE UNIQUE INDEX index_shards_on_name ON shards USING btree (name);
 
 CREATE UNIQUE INDEX index_site_profile_secret_variables_on_site_profile_id_and_key ON dast_site_profile_secret_variables USING btree (dast_site_profile_id, key);
 
+CREATE UNIQUE INDEX index_slack_api_scopes_on_name ON slack_api_scopes USING btree (name);
+
 CREATE UNIQUE INDEX index_slack_api_scopes_on_name_and_integration ON slack_integrations_scopes USING btree (slack_integration_id, slack_api_scope_id);
 
 CREATE INDEX index_slack_integrations_on_group_id ON slack_integrations USING btree (group_id);
@@ -44431,12 +44350,6 @@ CREATE INDEX index_slack_integrations_on_organization_id ON slack_integrations U
 CREATE INDEX index_slack_integrations_on_project_id ON slack_integrations USING btree (project_id);
 
 CREATE UNIQUE INDEX index_slack_integrations_on_team_id_and_alias ON slack_integrations USING btree (team_id, alias);
-
-CREATE INDEX index_slack_integrations_scopes_on_group_id ON slack_integrations_scopes USING btree (group_id);
-
-CREATE INDEX index_slack_integrations_scopes_on_organization_id ON slack_integrations_scopes USING btree (organization_id);
-
-CREATE INDEX index_slack_integrations_scopes_on_project_id ON slack_integrations_scopes USING btree (project_id);
 
 CREATE INDEX index_slsa_attestations_on_build_id ON slsa_attestations USING btree (build_id);
 
@@ -44524,6 +44437,10 @@ CREATE INDEX index_software_license_policies_on_approval_policy_rule_id ON softw
 
 CREATE INDEX index_software_license_policies_on_scan_result_policy_id ON software_license_policies USING btree (scan_result_policy_id);
 
+CREATE INDEX index_software_licenses_on_spdx_identifier ON software_licenses USING btree (spdx_identifier);
+
+CREATE UNIQUE INDEX index_software_licenses_on_unique_name ON software_licenses USING btree (name);
+
 CREATE INDEX index_sop_configurations_project_id_policy_project_id ON security_orchestration_policy_configurations USING btree (security_policy_management_project_id, project_id);
 
 CREATE INDEX index_sop_schedules_on_sop_configuration_id ON security_orchestration_policy_rule_schedules USING btree (security_orchestration_policy_configuration_id);
@@ -44546,11 +44463,9 @@ CREATE INDEX index_sprints_on_title ON sprints USING btree (title);
 
 CREATE INDEX index_sprints_on_title_trigram ON sprints USING gin (title gin_trgm_ops);
 
-CREATE UNIQUE INDEX index_ssh_signatures_on_commit_sha ON ssh_signatures USING btree (commit_sha);
-
 CREATE INDEX index_ssh_signatures_on_key_id ON ssh_signatures USING btree (key_id);
 
-CREATE INDEX index_ssh_signatures_on_project_id ON ssh_signatures USING btree (project_id);
+CREATE UNIQUE INDEX index_ssh_signatures_on_project_id_and_commit_sha ON ssh_signatures USING btree (project_id, commit_sha);
 
 CREATE INDEX index_ssh_signatures_on_user_id ON ssh_signatures USING btree (user_id);
 
@@ -44977,10 +44892,6 @@ COMMENT ON INDEX index_verification_codes_on_phone_and_visitor_id_code IS 'JiHu-
 CREATE INDEX index_virtual_reg_pkgs_maven_reg_upstreams_on_group_id ON virtual_registries_packages_maven_registry_upstreams USING btree (group_id);
 
 CREATE INDEX index_virtual_reg_pkgs_maven_upstreams_on_group_id ON virtual_registries_packages_maven_upstreams USING btree (group_id);
-
-CREATE INDEX index_virtual_reg_pkgs_npm_reg_upstreams_on_group_id ON virtual_registries_packages_npm_registry_upstreams USING btree (group_id);
-
-CREATE INDEX index_virtual_reg_pkgs_npm_upstreams_on_group_id ON virtual_registries_packages_npm_upstreams USING btree (group_id);
 
 CREATE UNIQUE INDEX index_virtual_registries_cleanup_policies_on_group_id ON virtual_registries_cleanup_policies USING btree (group_id);
 
@@ -46024,13 +45935,9 @@ CREATE INDEX user_uploads_uploaded_by_user_id_idx ON user_uploads USING btree (u
 
 CREATE INDEX user_uploads_uploader_path_idx ON user_uploads USING btree (uploader, path);
 
-CREATE UNIQUE INDEX v_reg_pkgs_npm_regs_upstreams_on_upstream_and_registry_ids ON virtual_registries_packages_npm_registry_upstreams USING btree (upstream_id, registry_id);
-
 CREATE UNIQUE INDEX virtual_reg_cont_reg_upstreams_on_upstream_and_registry_ids ON virtual_registries_container_registry_upstreams USING btree (upstream_id, registry_id);
 
 CREATE UNIQUE INDEX virtual_reg_pkgs_mvn_registries_on_unique_group_id_and_name ON virtual_registries_packages_maven_registries USING btree (group_id, name);
-
-CREATE UNIQUE INDEX virtual_reg_pkgs_npm_registries_on_unique_group_id_and_name ON virtual_registries_packages_npm_registries USING btree (group_id, name);
 
 CREATE UNIQUE INDEX virtual_registries_container_registries_on_unique_group_ids ON virtual_registries_container_registries USING btree (group_id, name);
 
@@ -50918,9 +50825,6 @@ ALTER TABLE ONLY duo_workflows_events
 ALTER TABLE ONLY routes
     ADD CONSTRAINT fk_679ff8213d FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY slack_integrations_scopes
-    ADD CONSTRAINT fk_67e0ce7a40 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY lists
     ADD CONSTRAINT fk_67f2498cc9 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -51662,9 +51566,6 @@ ALTER TABLE ONLY sbom_occurrences
 ALTER TABLE ONLY work_item_text_field_values
     ADD CONSTRAINT fk_b22fe079a2 FOREIGN KEY (work_item_id) REFERENCES issues(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY slack_integrations_scopes
-    ADD CONSTRAINT fk_b2353bd86b FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY enabled_foundational_flows
     ADD CONSTRAINT fk_b273edc28f FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -51733,9 +51634,6 @@ ALTER TABLE ONLY compliance_management_frameworks
 
 ALTER TABLE ONLY ml_experiment_metadata
     ADD CONSTRAINT fk_b764e76c6c FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY slack_integrations_scopes
-    ADD CONSTRAINT fk_b7bd6dc444 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY packages_conan_package_references
     ADD CONSTRAINT fk_b7c05e1b1c FOREIGN KEY (recipe_revision_id) REFERENCES packages_conan_recipe_revisions(id) ON DELETE CASCADE;
@@ -52253,9 +52151,6 @@ ALTER TABLE ONLY events
 ALTER TABLE ONLY workspace_agentk_states
     ADD CONSTRAINT fk_eeddb6a618 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY slack_api_scopes
-    ADD CONSTRAINT fk_eee7de10f6 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY notes
     ADD CONSTRAINT fk_eef74d5cc8 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
@@ -52553,9 +52448,6 @@ ALTER TABLE ONLY issue_assignment_events
 ALTER TABLE ONLY security_policies
     ADD CONSTRAINT fk_rails_08722e8ac7 FOREIGN KEY (security_policy_management_project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY virtual_registries_packages_npm_upstreams
-    ADD CONSTRAINT fk_rails_08949a6736 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY subscription_user_add_on_assignment_versions
     ADD CONSTRAINT fk_rails_091e013a61 FOREIGN KEY (organization_id) REFERENCES organizations(id);
 
@@ -52591,9 +52483,6 @@ ALTER TABLE ONLY audit_events_external_audit_event_destinations
 
 ALTER TABLE ONLY project_requirement_compliance_statuses
     ADD CONSTRAINT fk_rails_0beca284a6 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT;
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT fk_rails_0c393f14d8 FOREIGN KEY (upstream_id) REFERENCES virtual_registries_packages_npm_upstreams(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY operations_user_lists
     ADD CONSTRAINT fk_rails_0c716e079b FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -52838,9 +52727,6 @@ ALTER TABLE ONLY cluster_agents
 ALTER TABLE ONLY boards_epic_user_preferences
     ADD CONSTRAINT fk_rails_268c57d62d FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT fk_rails_26cf15c8c5 FOREIGN KEY (registry_id) REFERENCES virtual_registries_packages_npm_registries(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY ci_pipeline_schedule_inputs
     ADD CONSTRAINT fk_rails_2709bc4c28 FOREIGN KEY (pipeline_schedule_id) REFERENCES ci_pipeline_schedules(id) ON DELETE CASCADE;
 
@@ -52873,9 +52759,6 @@ ALTER TABLE ONLY resource_state_events
 
 ALTER TABLE ONLY reviews
     ADD CONSTRAINT fk_rails_29e6f859c4 FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registries
-    ADD CONSTRAINT fk_rails_2a270954a1 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY draft_notes
     ADD CONSTRAINT fk_rails_2a8dac9901 FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -53116,9 +52999,6 @@ ALTER TABLE p_ci_builds
 
 ALTER TABLE ONLY project_auto_devops
     ADD CONSTRAINT fk_rails_45436b12b2 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT fk_rails_4553b1fc3a FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY dora_performance_scores
     ADD CONSTRAINT fk_rails_455f9acc65 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;

@@ -29,6 +29,11 @@ module Types
           null: false,
           description: 'Resource of the permission.'
 
+        field :resource_description,
+          GraphQL::Types::String,
+          null: true,
+          description: 'Description of the resource.'
+
         field :category,
           GraphQL::Types::String,
           null: false,

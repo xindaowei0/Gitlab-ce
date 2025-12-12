@@ -83,7 +83,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     it_behaves_like 'including partition key for relation', :inputs
     it_behaves_like 'including partition key for relation', :trace_chunks
-    it_behaves_like 'including partition key for relation', :job_source
+    it_behaves_like 'including partition key for relation', :build_source
     it_behaves_like 'including partition key for relation', :job_artifacts
     it_behaves_like 'including partition key for relation', :job_annotations
     it_behaves_like 'including partition key for relation', :runner_manager_build
@@ -2295,12 +2295,23 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         it 'parses job_definition tags correctly' do
           expect(tag_list).to match_array(expected_tags)
         end
+
+        context 'when ci_build_uses_job_definition_tag_list FF is disabled' do
+          before do
+            stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
+          end
+
+          it 'parses job_definition tags correctly' do
+            expect(tag_list).to match_array(expected_tags)
+          end
+        end
       end
     end
 
     context 'when tags are preloaded' do
       it 'does not trigger queries' do
         build_with_tags = described_class.eager_load_tags.id_in([build]).to_a.first
+        build_with_tags.project # Preload project being used in ci_build_uses_job_definition_tag_list FF check
 
         expect { build_with_tags.tag_list }.not_to exceed_all_query_limit(0)
         expect(build_with_tags.tag_list).to eq(['tag'])
@@ -2320,6 +2331,16 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'returns tag_list from job_definition config' do
         is_expected.to eq(job_definition_tags)
+      end
+
+      context 'when ci_build_uses_job_definition_tag_list FF is disabled' do
+        before do
+          stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
+        end
+
+        it 'returns tag_list from tags relation' do
+          is_expected.to contain_exactly('tag')
+        end
       end
     end
 
@@ -5897,6 +5918,27 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           )
         end
       end
+
+      context 'when ci_build_uses_job_definition_tag_list feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
+        end
+
+        context 'when builds have job_definition with tag_list' do
+          let!(:build_with_job_def_tags) do
+            create(:ci_build, tag_list: %w[tag1 tag2], pipeline: pipeline).tap do |build|
+              stub_ci_job_definition(build, tag_list: %w[docker ruby])
+            end
+          end
+
+          it 'ignores job_definition and uses tags table' do
+            expect(matchers.map(&:build_ids)).to contain_exactly(
+              [build_without_tags.id],
+              match_array([build_with_tags.id, other_build_with_tags.id, build_with_job_def_tags.id])
+            )
+          end
+        end
+      end
     end
   end
 
@@ -6320,6 +6362,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     before do
       stub_application_setting(ci_jwt_signing_key: OpenSSL::PKey::RSA.generate(3072).to_s)
+      stub_feature_flags(ci_id_token_environment_sub_claims: true)
 
       project.ci_cd_settings.update!(
         id_token_sub_claim_components: %w[project_path environment_protected deployment_tier]
