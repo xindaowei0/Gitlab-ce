@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# TODO: remove with the rollout of FF packages_projects_finder
-# https://gitlab.com/gitlab-org/gitlab/-/issues/582301
 module Packages
   class GroupPackagesFinder
     include ::Packages::FinderHelper
@@ -18,7 +16,7 @@ module Packages
     end
 
     def execute
-      return ::Packages::Package.none unless group
+      return packages_class.none unless group
 
       packages_for_group_projects
     end
@@ -92,9 +90,16 @@ module Packages
     end
 
     def packages_class
-      return ::Packages::Package unless package_type
+      if group
+        return ::Packages::Package unless package_type
 
-      ::Packages::Package.package_type_to_class!(package_type.to_sym)
+        klass = ::Packages::Package.inheritance_column_to_class_map[package_type.to_sym]
+        raise ArgumentError, "'#{package_type}' is not a valid package_type" unless klass
+
+        klass.constantize
+      else
+        ::Packages::Package
+      end
     end
   end
 end

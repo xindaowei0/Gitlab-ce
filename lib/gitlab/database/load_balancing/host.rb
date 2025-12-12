@@ -80,7 +80,11 @@ module Gitlab
         end
 
         def connection
-          pool.lease_connection
+          if Gitlab.next_rails?
+            pool.lease_connection
+          else
+            pool.connection
+          end
         end
 
         # Disconnects the pool, once all connections are no longer in use.

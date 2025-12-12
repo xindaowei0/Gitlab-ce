@@ -116,7 +116,7 @@ class PushEvent < Event
 
   private
 
-  def project_as_target?(target_type)
+  def project_as_target?(original_value)
     return false if validation_context
 
     super

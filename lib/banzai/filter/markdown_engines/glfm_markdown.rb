@@ -2,8 +2,10 @@
 
 require 'gitlab-glfm-markdown'
 
-# Use the gitlab-glfm-markdown gem (https://gitlab.com/gitlab-org/ruby/gems/gitlab-glfm-markdown)
-# to interface with the Rust-based Comrak parser (https://github.com/kivikakk/comrak).
+# Use the gitlab-glfm-markdown gem
+# (https://gitlab.com/gitlab-org/ruby/gems/gitlab-glfm-markdown)
+# to interface with the Rust based `comrak` parser
+# https://github.com/kivikakk/comrak
 module Banzai
   module Filter
     module MarkdownEngines
@@ -22,7 +24,6 @@ module Banzai
           full_info_string: true,
           github_pre_lang: true,
           hardbreaks: false,
-          header_accessibility: true,
           header_ids: Banzai::Renderer::USER_CONTENT_ID_PREFIX,
           inapplicable_tasks: true,
           math_code: true,
