@@ -16,7 +16,12 @@ title: Data Analyst Agent
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578342) in GitLab 18.6 [with a flag](../../../../administration/feature_flags/_index.md) named `foundational_analytics_agent`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578342) in GitLab 18.6
+  [with a flag](../../../../administration/feature_flags/_index.md) named `foundational_analytics_agent`.
+  Disabled by default.
+- Promoted to [beta](../../../../policy/development_stages_support.md#beta) status in GitLab 18.7.
+- Enabled by default on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 18.7.
+  [with issue 583940](https://gitlab.com/gitlab-org/gitlab/-/issues/583940).
 
 {{< /history >}}
 
