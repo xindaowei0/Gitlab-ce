@@ -3,15 +3,16 @@ import { shallowMount } from '@vue/test-utils';
 import PipelineScheduleOwner from '~/ci/pipeline_schedules/components/table/cells/pipeline_schedule_owner.vue';
 import { mockPipelineScheduleNodes } from '../../../mock_data';
 
-const mockSchedule = mockPipelineScheduleNodes[0];
-
 describe('Pipeline schedule owner', () => {
   let wrapper;
 
-  const createComponent = ({ props } = {}) => {
+  const defaultProps = {
+    schedule: mockPipelineScheduleNodes[0],
+  };
+
+  const createComponent = (props = defaultProps) => {
     wrapper = shallowMount(PipelineScheduleOwner, {
       propsData: {
-        schedule: mockSchedule,
         ...props,
       },
     });
@@ -26,27 +27,10 @@ describe('Pipeline schedule owner', () => {
 
   it('displays avatar', () => {
     expect(findAvatar().exists()).toBe(true);
-    expect(findAvatar().props('src')).toBe(mockSchedule.owner.avatarUrl);
+    expect(findAvatar().props('src')).toBe(defaultProps.schedule.owner.avatarUrl);
   });
 
   it('avatar links to user', () => {
-    expect(findAvatarLink().attributes('href')).toBe(mockSchedule.owner.webPath);
-  });
-
-  describe('when owner is missing', () => {
-    beforeEach(() => {
-      createComponent({
-        props: {
-          schedule: {
-            ...mockSchedule,
-            owner: null,
-          },
-        },
-      });
-    });
-
-    it('displays empty component', () => {
-      expect(findAvatar().exists()).toBe(false);
-    });
+    expect(findAvatarLink().attributes('href')).toBe(defaultProps.schedule.owner.webPath);
   });
 });

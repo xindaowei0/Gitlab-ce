@@ -6832,9 +6832,6 @@ msgstr ""
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
 msgstr ""
 
-msgid "Agent"
-msgstr ""
-
 msgid "Agent Information"
 msgstr ""
 
@@ -6904,15 +6901,6 @@ msgstr ""
 msgid "AiImpactAnalytics|Data available after upgrade to GitLab 18.3. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Data available after upgrade to GitLab 18.7. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Duo Agent Platform chats"
-msgstr ""
-
-msgid "AiImpactAnalytics|Duo Agent Platform flows"
-msgstr ""
-
 msgid "AiImpactAnalytics|Duo Chat usage"
 msgstr ""
 
@@ -6932,12 +6920,6 @@ msgid "AiImpactAnalytics|Number of Duo Code Review comments."
 msgstr ""
 
 msgid "AiImpactAnalytics|Number of Duo Code Review requests."
-msgstr ""
-
-msgid "AiImpactAnalytics|Number of agent flows (excluding chats) executed through GitLab Duo Agent Platform."
-msgstr ""
-
-msgid "AiImpactAnalytics|Number of chat sessions initiated through GitLab Duo Agent Platform."
 msgstr ""
 
 msgid "AiImpactAnalytics|Number of contributors who used any GitLab Duo feature."
@@ -23432,9 +23414,6 @@ msgstr ""
 msgid "Dependencies|There was an error fetching the versions for the selected component. Please try again later."
 msgstr ""
 
-msgid "Dependencies|This dependency contains vulnerabilities that violate a security policy. See the vulnerability list for more details."
-msgstr ""
-
 msgid "Dependencies|This link will expire in %{number} days."
 msgstr ""
 
@@ -25397,7 +25376,7 @@ msgstr ""
 msgid "DuoAgentPlatform|User messaged agent"
 msgstr ""
 
-msgid "DuoAgenticChat|GitLab Duo"
+msgid "DuoAgenticChat|Duo Agent"
 msgstr ""
 
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
@@ -25451,19 +25430,10 @@ msgstr ""
 msgid "DuoAgentsPlatform|An error occurred while fetching users."
 msgstr ""
 
-msgid "DuoAgentsPlatform|Are you sure you want to cancel this session? This action cannot be undone."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Are you sure you want to delete this trigger? This action cannot be undone."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Automate"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Cancel session"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Cancel session?"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Concise view"
@@ -25530,9 +25500,6 @@ msgid "DuoAgentsPlatform|Event Type"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Event types"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Failed to cancel session. Please try again."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Failed to delete trigger."
@@ -25640,9 +25607,6 @@ msgstr ""
 msgid "DuoAgentsPlatform|Service account user"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Session has been cancelled successfully."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Sessions"
 msgstr ""
 
@@ -25686,9 +25650,6 @@ msgid "DuoAgentsPlatform|Unknown"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Write file"
-msgstr ""
-
-msgid "DuoAgentsPlatform|You do not have permission to cancel this session."
 msgstr ""
 
 msgid "DuoAgentsPlatform|⚠️ Create a unique service account for each project."
@@ -33233,15 +33194,6 @@ msgid "GroupSelect|Search groups"
 msgstr ""
 
 msgid "GroupSelect|Select a group"
-msgstr ""
-
-msgid "GroupSettingsUsageBilling|Display user data"
-msgstr ""
-
-msgid "GroupSettingsUsageBilling|GitLab Credits dashboard"
-msgstr ""
-
-msgid "GroupSettingsUsageBilling|If selected, individual usernames and their credit usage are visible on the GitLab Credits dashboard. If your organization needs to restrict access to individual user activity for compliance or privacy reasons, clear this checkbox."
 msgstr ""
 
 msgid "GroupSettings|Add additional webhook triggers for group access token expiration"
@@ -45843,9 +45795,6 @@ msgstr ""
 msgid "Observability|Built on industry-standard OpenTelemetry for seamless integration"
 msgstr ""
 
-msgid "Observability|CI/CD Observability settings"
-msgstr ""
-
 msgid "Observability|Centralized log management with powerful querying capabilities and advanced search"
 msgstr ""
 
@@ -45858,22 +45807,13 @@ msgstr ""
 msgid "Observability|Configuration notes"
 msgstr ""
 
-msgid "Observability|Configure your OpenTelemetry SDK or collector with the appropriate endpoint based on your chosen transport protocol. For detailed integration instructions specific to your language or framework, please refer to the %{otel_docs_link_start}OpenTelemetry documentation for your SDK%{otel_docs_link_end}."
+msgid "Observability|Configure your OpenTelemetry SDK or collector with the appropriate endpoint based on your chosen transport protocol. For detailed integration instructions specific to your language or framework, please refer to the OpenTelemetry documentation for your SDK."
 msgstr ""
 
 msgid "Observability|Configure your o11y service connection settings."
 msgstr ""
 
 msgid "Observability|Configure your observability service connection settings."
-msgstr ""
-
-msgid "Observability|Copy HTTP endpoint"
-msgstr ""
-
-msgid "Observability|Copy curl command"
-msgstr ""
-
-msgid "Observability|Copy gRPC endpoint"
 msgstr ""
 
 msgid "Observability|Create issues from this page to view them as related items here."
@@ -45936,13 +45876,13 @@ msgstr ""
 msgid "Observability|Endpoint details"
 msgstr ""
 
+msgid "Observability|Ensure your application's network configuration allows outbound connections to these endpoints"
+msgstr ""
+
 msgid "Observability|Enterprise ready"
 msgstr ""
 
 msgid "Observability|Enterprise-grade observability for GitLab"
-msgstr ""
-
-msgid "Observability|Example curl command"
 msgstr ""
 
 msgid "Observability|Exception tracking"
@@ -45988,9 +45928,6 @@ msgid "Observability|Filter by group ID"
 msgstr ""
 
 msgid "Observability|Filter data by month:"
-msgstr ""
-
-msgid "Observability|Firewall configuration: Open outbound access to %{endpoint} on ports 4317-4318"
 msgstr ""
 
 msgid "Observability|Free during beta period"
@@ -46107,9 +46044,6 @@ msgstr ""
 msgid "Observability|Native Kubernetes monitoring with pod-level metrics and cluster health insights"
 msgstr ""
 
-msgid "Observability|Network requirements: Allow outbound TCP connections to the endpoints listed above"
-msgstr ""
-
 msgid "Observability|New O11y service setting"
 msgstr ""
 
@@ -46146,9 +46080,6 @@ msgstr ""
 msgid "Observability|Observability configuration"
 msgstr ""
 
-msgid "Observability|Observability for CI/CD is enabled! Your CI/CD pipelines are automatically configured to export telemetry data, giving you comprehensive insights into your build and deployment processes."
-msgstr ""
-
 msgid "Observability|Observability is already enabled for this group"
 msgstr ""
 
@@ -46165,9 +46096,6 @@ msgid "Observability|Observability settings for group %{group_name} deleted succ
 msgstr ""
 
 msgid "Observability|Observability settings for group %{group_name} updated successfully."
-msgstr ""
-
-msgid "Observability|Once provisioned, you can test your HTTP endpoint by sending a sample OpenTelemetry payload using curl. This helps verify that your endpoint is accessible and configured correctly."
 msgstr ""
 
 msgid "Observability|OpenTelemetry native"
@@ -46224,9 +46152,6 @@ msgstr ""
 msgid "Observability|Superior query performance and data compression with ClickHouse backend"
 msgstr ""
 
-msgid "Observability|Testing your endpoints"
-msgstr ""
-
 msgid "Observability|The HTTP endpoint (port 4318) accepts OTLP/HTTP protocol and is suitable for applications using HTTP-based transport"
 msgstr ""
 
@@ -46240,9 +46165,6 @@ msgid "Observability|The name of the group for this o11y service configuration."
 msgstr ""
 
 msgid "Observability|The name of your o11y service instance."
-msgstr ""
-
-msgid "Observability|To enable Observability for CI/CD, set the %{variable_name} CI/CD variable in your group's %{settings_link_start}CI/CD settings%{settings_link_end} to a comma-separated list of data types to export: metrics, logs, and/or traces (e.g., %{metrics_logs} or %{all_data_types})."
 msgstr ""
 
 msgid "Observability|To widen your search, change or remove filters above"
@@ -46281,9 +46203,6 @@ msgstr ""
 msgid "Observability|User is required"
 msgstr ""
 
-msgid "Observability|VPN and proxy: If operating within a VPN or behind a proxy, ensure routing rules permit traffic to these external endpoints. Configure proxy settings in your OpenTelemetry SDK if required"
-msgstr ""
-
 msgid "Observability|View our %{documentation} for further instructions on how to use these features."
 msgstr ""
 
@@ -46309,12 +46228,6 @@ msgid "Observability|You are not authorized to request observability access"
 msgstr ""
 
 msgid "Observability|You can contact us through our %{issue_link_start}feedback issue in GitLab%{issue_link_end}. You can also join our %{discord_link_start}Discord channel%{discord_link_end} for community discussions and support."
-msgstr ""
-
-msgid "Observability|You can test your HTTP endpoint by sending a sample OpenTelemetry payload using curl. This helps verify that your endpoint is accessible and configured correctly."
-msgstr ""
-
-msgid "Observability|Your OpenTelemetry (OTel) telemetry data collection endpoints are being provisioned. Once complete, they will be ready to receive data. Please configure your instrumentation with the following endpoints:"
 msgstr ""
 
 msgid "Observability|Your OpenTelemetry (OTel) telemetry data collection endpoints have been provisioned and are ready to receive data. Please configure your instrumentation with the following endpoints:"
@@ -60680,9 +60593,6 @@ msgstr ""
 msgid "SecurityOrchestration|%{strongStart}Run customized GitLab security templates%{strongEnd} across my projects."
 msgstr ""
 
-msgid "SecurityOrchestration|%{type}: %{boldStart}%{value}%{boldEnd}"
-msgstr ""
-
 msgid "SecurityOrchestration|(%{groups})"
 msgstr ""
 
@@ -60875,12 +60785,6 @@ msgstr ""
 msgid "SecurityOrchestration|Automate %{strongStart}vulnerability management%{strongEnd} workflows."
 msgstr ""
 
-msgid "SecurityOrchestration|Automatically dismiss vulnerabilities when they match all of the following criteria:"
-msgstr ""
-
-msgid "SecurityOrchestration|Automatically dismiss vulnerabilities with a risk level of %{risk} when they match all of the following criteria:"
-msgstr ""
-
 msgid "SecurityOrchestration|Automatically selected runners"
 msgstr ""
 
@@ -60987,9 +60891,6 @@ msgid "SecurityOrchestration|Create new project with the new policy"
 msgstr ""
 
 msgid "SecurityOrchestration|Create security policy"
-msgstr ""
-
-msgid "SecurityOrchestration|Criteria were not saved in correct format."
 msgstr ""
 
 msgid "SecurityOrchestration|Critical business deadline"
@@ -61239,9 +61140,6 @@ msgid "SecurityOrchestration|Invalid Compliance Framework ID(s)"
 msgstr ""
 
 msgid "SecurityOrchestration|Invalid branch type detected - rule will not be applied."
-msgstr ""
-
-msgid "SecurityOrchestration|Invalid criteria format"
 msgstr ""
 
 msgid "SecurityOrchestration|Invalid policy"
@@ -61535,9 +61433,6 @@ msgid "SecurityOrchestration|Roles"
 msgstr ""
 
 msgid "SecurityOrchestration|Roles (%{count})"
-msgstr ""
-
-msgid "SecurityOrchestration|Rule %{number}"
 msgstr ""
 
 msgid "SecurityOrchestration|Rule mode"
@@ -62685,9 +62580,6 @@ msgstr ""
 msgid "SecurityReports|Learn more about setting up your dashboard"
 msgstr ""
 
-msgid "SecurityReports|Limited experience available"
-msgstr ""
-
 msgid "SecurityReports|Low"
 msgstr ""
 
@@ -63026,9 +62918,6 @@ msgid "SecurityReports|Warning parsing security reports"
 msgstr ""
 
 msgid "SecurityReports|Yes"
-msgstr ""
-
-msgid "SecurityReports|Your environment does not have advanced vulnerability management enabled which limits some functionality. %{linkStart}How do I enable advanced vulnerability management?%{linkEnd}"
 msgstr ""
 
 msgid "SecurityReports|scanned resources"
@@ -70953,9 +70842,6 @@ msgstr ""
 msgid "TransferGroup|You don't have enough permissions."
 msgstr ""
 
-msgid "TransferOrganization|Cannot transfer users because the existing organization could not be found."
-msgstr ""
-
 msgid "TransferOrganization|Cannot transfer users to a different organization if all users do not belong to the same organization as the top-level group."
 msgstr ""
 
@@ -73267,9 +73153,6 @@ msgid "UserProfile|About"
 msgstr ""
 
 msgid "UserProfile|Activity"
-msgstr ""
-
-msgid "UserProfile|Agent"
 msgstr ""
 
 msgid "UserProfile|An error occurred loading the activity. Please refresh the page to try again."
@@ -80320,6 +80203,9 @@ msgid "ciReport|View merge request"
 msgstr ""
 
 msgid "ciReport|View vulnerabilities"
+msgstr ""
+
+msgid "ciReport|Vulnerability was matched by a policy and will be auto-dismissed."
 msgstr ""
 
 msgid "ciReport|in"

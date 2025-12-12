@@ -67,7 +67,7 @@ module ClickHouseHelpers
     ActiveRecord.default_timezone
   end
 
-  def clickhouse_fixture(table, data, db = :main, &block)
+  def clickhouse_fixture(table, data, db = :main)
     return if data.empty?
 
     if data.map { |row| row.keys.sort }.uniq.size > 1
@@ -77,21 +77,15 @@ module ClickHouseHelpers
     structure = data.first.keys
 
     rows = data.map do |row|
-      structure.map do |col|
+      cols = structure.map do |col|
         val = row[col].is_a?(Hash) ? row[col].to_json : row[col]
-        val.is_a?(Arel::Nodes::SqlLiteral) ? val : ClickHouseHelpers.quote(val)
+        ClickHouseHelpers.quote(val)
       end
+
+      "(#{cols.join(', ')})"
     end
 
-    query = if block
-              yield(rows, structure)
-            else
-              values_data = rows.map do |cols|
-                "(#{cols.join(', ')})"
-              end.join(',')
-
-              "INSERT INTO #{table} (#{structure.join(', ')}) VALUES #{values_data}"
-            end
+    query = "INSERT INTO #{table} (#{structure.join(', ')}) VALUES #{rows.join(',')}"
 
     ClickHouse::Client.execute(query, db)
   end

@@ -57,8 +57,7 @@ RSpec.describe 'getting merge request listings nested in a project', feature_cat
     end
 
     before do
-      # create AI Setting singleton record to prevent N+1
-      Ai::Setting.instance if Gitlab.ee?
+      Ai::Setting.instance
       # We cannot disable SQL query limiting here, since the transaction does not
       # begin until we enter the controller.
       headers = {

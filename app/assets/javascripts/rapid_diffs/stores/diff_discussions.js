@@ -3,14 +3,13 @@ import { merge } from 'lodash';
 import { isCurrentUser } from '~/lib/utils/common_utils';
 
 function addReactiveDiscussionProps(discussion) {
-  return {
-    ...discussion,
+  return Object.assign(discussion, {
     repliesExpanded: true,
     isReplying: false,
     notes: discussion.notes.map((note) => {
-      return { ...note, isEditing: false, editedNote: null };
+      return Object.assign(note, { isEditing: false, editedNote: null });
     }),
-  };
+  });
 }
 
 export const useDiffDiscussions = defineStore('diffDiscussions', {
