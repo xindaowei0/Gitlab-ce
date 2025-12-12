@@ -279,7 +279,7 @@ RSpec.describe PlanLimits do
     end
 
     let(:columns_with_nil) do
-      %w[repository_size plan_name_uid]
+      %w[repository_size]
     end
 
     let(:datetime_columns) do
@@ -320,6 +320,59 @@ RSpec.describe PlanLimits do
   describe '#dashboard_storage_limit_enabled?' do
     it 'returns false' do
       expect(plan_limits.dashboard_storage_limit_enabled?).to be false
+    end
+  end
+
+  describe '#set_plan_name_uid' do
+    let(:premium_plan) { create(:plan, name: 'premium') }
+    let(:ultimate_plan) { create(:plan, name: 'ultimate') }
+
+    context 'on create' do
+      it 'sets plan_name_uid from the associated plan' do
+        plan_limits = build(:plan_limits, plan: premium_plan)
+
+        expect { plan_limits.save! }
+          .to change { plan_limits.plan_name_uid }
+          .from(nil).to(Plan::PLAN_NAME_UID_LIST[:premium])
+      end
+    end
+
+    context 'on update' do
+      it 'updates plan_name_uid when plan changes' do
+        plan_limits = create(:plan_limits, plan: premium_plan)
+
+        expect { plan_limits.update!(plan: ultimate_plan) }
+          .to change { plan_limits.reload.plan_name_uid }
+          .from(Plan::PLAN_NAME_UID_LIST[:premium])
+          .to(Plan::PLAN_NAME_UID_LIST[:ultimate])
+      end
+
+      it 'does not change plan_name_uid when plan stays the same' do
+        plan_limits = create(:plan_limits, plan: premium_plan)
+        original_uid = plan_limits.plan_name_uid
+
+        plan_limits.update!(ci_pipeline_size: 100)
+
+        expect(plan_limits.reload.plan_name_uid).to eq(original_uid)
+        expect(original_uid).to eq(Plan::PLAN_NAME_UID_LIST[:premium])
+      end
+    end
+
+    context 'when plan is nil' do
+      it 'does not raise an error and leaves plan_name_uid unchanged' do
+        plan_limits = build(:plan_limits, plan: premium_plan)
+        plan_limits.save!
+
+        original_uid = plan_limits.plan_name_uid
+
+        plan_limits.plan = nil
+
+        # call the callback directly to verify it handles nil gracefully
+        expect { plan_limits.send(:set_plan_name_uid) }.not_to raise_error
+
+        # plan_name_uid should remain unchanged when plan is nil
+        expect(plan_limits.plan_name_uid).to eq(original_uid)
+      end
     end
   end
 
