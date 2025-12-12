@@ -133,6 +133,12 @@ module Namespaces
         self_and_descendants.id_not_in(id)
       end
 
+      def descendant_ids(skope: self.class)
+        return super unless use_traversal_ids?
+
+        self_and_descendants(skope: skope).id_not_in(id).as_ids
+      end
+
       def self_and_hierarchy
         return super unless use_traversal_ids?
 

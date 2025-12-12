@@ -79,6 +79,11 @@ module Namespaces
       end
       alias_method :recursive_descendants, :descendants
 
+      def descendant_ids(skope: self.class)
+        object_hierarchy(skope.where(parent_id: id)).base_and_descendant_ids
+      end
+      alias_method :recursive_descendant_ids, :descendant_ids
+
       def self_and_descendants(skope: self.class)
         object_hierarchy(skope.where(id: id)).base_and_descendants
       end
