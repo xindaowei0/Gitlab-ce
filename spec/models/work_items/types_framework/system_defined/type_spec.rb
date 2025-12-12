@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe WorkItems::SystemDefined::Type, feature_category: :team_planning do
+RSpec.describe WorkItems::TypesFramework::SystemDefined::Type, feature_category: :team_planning do
   describe 'constants and attributes' do
     describe '.fixed_items' do
       it 'includes Issue type with correct attributes' do
@@ -407,10 +407,11 @@ RSpec.describe WorkItems::SystemDefined::Type, feature_category: :team_planning 
     let(:source_type) { build(:work_item_system_defined_type, :issue) }
     let(:target_type) { build(:work_item_system_defined_type, :task) }
 
-    let(:widget_1) { instance_double(WorkItems::SystemDefined::WidgetDefinition, widget_type: :assignees) }
-    let(:widget_2) { instance_double(WorkItems::SystemDefined::WidgetDefinition, widget_type: :labels) }
-    let(:widget_3) { instance_double(WorkItems::SystemDefined::WidgetDefinition, widget_type: :description) }
-    let(:widget_4) { instance_double(WorkItems::SystemDefined::WidgetDefinition, widget_type: :milestone) }
+    let(:widget_definition_class) { WorkItems::TypesFramework::SystemDefined::WidgetDefinition }
+    let(:widget_1) { instance_double(widget_definition_class, widget_type: :assignees) }
+    let(:widget_2) { instance_double(widget_definition_class, widget_type: :labels) }
+    let(:widget_3) { instance_double(widget_definition_class, widget_type: :description) }
+    let(:widget_4) { instance_double(widget_definition_class, widget_type: :milestone) }
 
     before do
       allow(source_type).to receive(:widgets).with(resource_parent).and_return(source_widgets)

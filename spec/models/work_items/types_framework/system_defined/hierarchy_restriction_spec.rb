@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe WorkItems::SystemDefined::HierarchyRestriction, feature_category: :team_planning do
+RSpec.describe WorkItems::TypesFramework::SystemDefined::HierarchyRestriction, feature_category: :team_planning do
   describe 'included modules' do
     subject { described_class }
 

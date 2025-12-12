@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe WorkItems::SystemDefined::WidgetDefinition, feature_category: :team_planning do
+RSpec.describe WorkItems::TypesFramework::SystemDefined::WidgetDefinition, feature_category: :team_planning do
   describe 'attributes' do
     it 'has attributes' do
       definition = build(:work_item_system_defined_widget_definition, widget_type: 'assignees')
@@ -41,7 +41,7 @@ RSpec.describe WorkItems::SystemDefined::WidgetDefinition, feature_category: :te
     let(:incident_type) { build(:work_item_system_defined_type, :incident) }
 
     it 'generates widget definitions for all work item types' do
-      work_item_type_ids = WorkItems::SystemDefined::Type.all.map(&:id)
+      work_item_type_ids = WorkItems::TypesFramework::SystemDefined::Type.all.map(&:id)
       definition_type_ids = fixed_items.pluck(:work_item_type_id).uniq
 
       expect(definition_type_ids).to match_array(work_item_type_ids)
@@ -54,7 +54,7 @@ RSpec.describe WorkItems::SystemDefined::WidgetDefinition, feature_category: :te
     it 'sets widget_type from configuration class .widgets method' do
       issue_widgets = fixed_items.select { |item| item[:work_item_type_id] == issue_type.id }
 
-      expected_widget_types = WorkItems::SystemDefined::Types::Issue.widgets
+      expected_widget_types = WorkItems::TypesFramework::SystemDefined::Definitions::Issue.widgets
       actual_widget_types = issue_widgets.pluck(:widget_type)
 
       expect(actual_widget_types).to match_array(expected_widget_types)
@@ -71,7 +71,8 @@ RSpec.describe WorkItems::SystemDefined::WidgetDefinition, feature_category: :te
         item[:work_item_type_id] == issue_type.id && item[:widget_type] == 'weight'
       end
 
-      expect(definition[:widget_options]).to eq(WorkItems::SystemDefined::Types::Issue.widget_options[:weight])
+      expect(definition[:widget_options])
+        .to eq(WorkItems::TypesFramework::SystemDefined::Definitions::Issue.widget_options[:weight])
     end
 
     it 'sets name as humanized version of widget_type' do
