@@ -239,6 +239,24 @@ RSpec.describe API::ProjectSnippets, :with_current_organization, :aggregate_fail
       end
     end
 
+    context 'with an enterprise user with allow_personal_snippets: false' do
+      let(:enterprise_group) { create(:group).tap { |group| group.update!(allow_personal_snippets: false) } }
+      let(:actor) { create(:user, enterprise_group: enterprise_group) }
+
+      before do
+        stub_licensed_features(allow_personal_snippets: true)
+        stub_saas_features(allow_personal_snippets: true)
+
+        project.add_developer(actor)
+      end
+
+      it 'project snippets are unaffected' do
+        request
+
+        expect(response).to have_gitlab_http_status(:created)
+      end
+    end
+
     context 'when save fails because the repository could not be created' do
       let(:actor) { admin }
       let(:admin_mode) { true }

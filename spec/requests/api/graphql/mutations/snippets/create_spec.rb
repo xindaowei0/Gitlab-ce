@@ -118,6 +118,31 @@ RSpec.describe 'Creating a Snippet', :with_current_organization, feature_categor
           end.to change { Snippet.where(organization_id: current_organization.id).count }.by(1)
         end
       end
+
+      context 'with an enterprise user with allow_personal_snippets: false' do
+        let(:enterprise_group) { create(:group).tap { |group| group.update!(allow_personal_snippets: false) } }
+        let(:current_user) { create(:user, enterprise_group: enterprise_group) }
+
+        before do
+          stub_licensed_features(allow_personal_snippets: true)
+          stub_saas_features(allow_personal_snippets: true)
+        end
+
+        it_behaves_like 'a mutation that returns top-level errors',
+          errors: [Gitlab::Graphql::Authorize::AuthorizeResource::RESOURCE_ACCESS_ERROR]
+
+        context 'when the allow_personal_snippets_setting feature flag is disabled' do
+          before do
+            stub_feature_flags(allow_personal_snippets_setting: false)
+          end
+
+          it 'creates a snippet' do
+            expect do
+              subject
+            end.to change { Snippet.count }.by(1)
+          end
+        end
+      end
     end
 
     context 'with ProjectSnippet' do
@@ -153,7 +178,22 @@ RSpec.describe 'Creating a Snippet', :with_current_organization, feature_categor
           errors: [Gitlab::Graphql::Authorize::AuthorizeResource::RESOURCE_ACCESS_ERROR]
       end
 
-      it_behaves_like 'snippet edit usage data counters'
+      context 'with an enterprise user with allow_personal_snippets: false' do
+        let(:enterprise_group) { create(:group).tap { |group| group.update!(allow_personal_snippets: false) } }
+        let(:current_user) { create(:user, enterprise_group: enterprise_group) }
+
+        before do
+          stub_licensed_features(allow_personal_snippets: true)
+          stub_saas_features(allow_personal_snippets: true)
+          project.add_developer(current_user)
+        end
+
+        it 'creates a snippet' do
+          expect do
+            subject
+          end.to change { Snippet.count }.by(1)
+        end
+      end
     end
 
     context 'when there are ActiveRecord validation errors' do

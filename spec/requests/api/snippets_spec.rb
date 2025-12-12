@@ -364,6 +364,31 @@ RSpec.describe API::Snippets, :aggregate_failures, factory_default: :keep, featu
       end
     end
 
+    context 'with an enterprise user with allow_personal_snippets: false' do
+      let(:enterprise_group) { create(:group).tap { |group| group.update!(allow_personal_snippets: false) } }
+      let(:user) { create(:user, enterprise_group: enterprise_group) }
+      let(:user_token) { create(:personal_access_token, user: user) }
+
+      before do
+        stub_licensed_features(allow_personal_snippets: true)
+        stub_saas_features(allow_personal_snippets: true)
+      end
+
+      it 'does not create a new snippet' do
+        subject
+
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+
+      context 'when the allow_personal_snippets_setting feature flag is disabled' do
+        before do
+          stub_feature_flags(allow_personal_snippets_setting: false)
+        end
+
+        it_behaves_like 'snippet creation'
+      end
+    end
+
     it 'returns 400 for missing parameters' do
       params.delete(:title)
 
