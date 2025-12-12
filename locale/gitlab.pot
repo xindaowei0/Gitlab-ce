@@ -3238,9 +3238,6 @@ msgstr ""
 msgid "AISummary|View summary"
 msgstr ""
 
-msgid "AI|Accept & Insert"
-msgstr ""
-
 msgid "AI|Apply AI-generated description"
 msgstr ""
 
@@ -3260,9 +3257,6 @@ msgid "AI|Creating an MR from a public project will publicly expose the vulnerab
 msgstr ""
 
 msgid "AI|Description is required"
-msgstr ""
-
-msgid "AI|Discard suggestion"
 msgstr ""
 
 msgid "AI|Enable Auto Review"
@@ -3287,9 +3281,6 @@ msgid "AI|Flow"
 msgstr ""
 
 msgid "AI|For example: Organizations should be able to forecast into the future by using value stream analytics charts. This feature would help them understand how their metrics are trending."
-msgstr ""
-
-msgid "AI|Generate"
 msgstr ""
 
 msgid "AI|Generate issue description"
@@ -3338,9 +3329,6 @@ msgid "AI|I'm sorry, I couldn't respond in time. Please try a more specific requ
 msgstr ""
 
 msgid "AI|Populate issue description"
-msgstr ""
-
-msgid "AI|Regenerate"
 msgstr ""
 
 msgid "AI|Replace the existing description with an AI-generated description? Any changes you have made will be lost."
@@ -3401,9 +3389,6 @@ msgid "AI|Write a brief description and have AI fill in the details."
 msgstr ""
 
 msgid "AI|Write a summary to fill out the selected issue template"
-msgstr ""
-
-msgid "AI|Write with GitLab Duo"
 msgstr ""
 
 msgid "AI|Your request does not seem to contain code to %{action}. To %{human_name} select the lines of code in your %{platform} and then type the command %{command_name} in the chat. You may add additional instructions after this command. If you have no code to select, you can also simply add the code after the command."
@@ -6832,6 +6817,9 @@ msgstr ""
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
 msgstr ""
 
+msgid "Agent"
+msgstr ""
+
 msgid "Agent Information"
 msgstr ""
 
@@ -9845,9 +9833,6 @@ msgid "AsanaService|User personal access token. User must have access to the tas
 msgstr ""
 
 msgid "Ask GitLab Duo"
-msgstr ""
-
-msgid "Ask GitLab Duo to help you write descriptions, rewrite existing text and more..."
 msgstr ""
 
 msgid "Ask a maintainer to check the import status for more details."
@@ -24210,9 +24195,6 @@ msgstr ""
 msgid "Describe the goal of the changes and what reviewers should be aware of."
 msgstr ""
 
-msgid "Describe what you want to write"
-msgstr ""
-
 msgid "Description"
 msgstr ""
 
@@ -25394,7 +25376,7 @@ msgstr ""
 msgid "DuoAgentPlatform|User messaged agent"
 msgstr ""
 
-msgid "DuoAgenticChat|Duo Agent"
+msgid "DuoAgenticChat|GitLab Duo"
 msgstr ""
 
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
@@ -70950,6 +70932,9 @@ msgstr ""
 msgid "TransferGroup|You don't have enough permissions."
 msgstr ""
 
+msgid "TransferOrganization|Cannot transfer users because the existing organization could not be found."
+msgstr ""
+
 msgid "TransferOrganization|Cannot transfer users to a different organization if all users do not belong to the same organization as the top-level group."
 msgstr ""
 
@@ -73261,6 +73246,9 @@ msgid "UserProfile|About"
 msgstr ""
 
 msgid "UserProfile|Activity"
+msgstr ""
+
+msgid "UserProfile|Agent"
 msgstr ""
 
 msgid "UserProfile|An error occurred loading the activity. Please refresh the page to try again."

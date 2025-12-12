@@ -170,10 +170,6 @@ module MergeRequestsHelper
     Feature.enabled?(:notifications_todos_buttons, current_user)
   end
 
-  def can_use_description_composer(_user, _merge_request)
-    false
-  end
-
   # Overriden in EE
   def summarize_new_merge_request_disabled_reason(_merge_request); end
 
