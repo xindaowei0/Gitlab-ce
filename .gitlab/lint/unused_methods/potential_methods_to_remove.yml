@@ -5,6 +5,8 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+discover_duo_pro_hand_raise_lead_data:
+  file: ee/app/helpers/gitlab_subscriptions/hand_raise_leads_helper.rb
 decrease_retries!:
   file: ee/app/models/ai/active_context/migration.rb
 code_suggestions_self_hosted?:
@@ -237,6 +239,10 @@ updateable?:
   file: app/models/clusters/concerns/application_status.rb
 update_available?:
   file: app/models/clusters/concerns/application_version.rb
+x509_commit:
+  file: app/models/commit_signatures/x509_commit_signature.rb
+matches_with_stage_params?:
+  file: app/models/concerns/analytics/cycle_analytics/stageable.rb
 user_authored?:
   file: app/models/concerns/awardable.rb
 degenerate!:
@@ -265,6 +271,8 @@ enabled_in_gitlab_config:
   file: app/models/concerns/integrations/base/issue_tracker.rb
 has_multiple_assignees?:
   file: app/models/concerns/issuable.rb
+referenced_project_users:
+  file: app/models/concerns/mentionable.rb
 referenced_group_users:
   file: app/models/concerns/mentionable.rb
 total_merge_requests_count:

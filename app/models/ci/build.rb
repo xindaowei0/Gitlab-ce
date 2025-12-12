@@ -53,13 +53,6 @@ module Ci
 
     TOKEN_PREFIX = 'glcbt-'
 
-    INTEGRATION_TYPES = %w[
-      Integrations::Harbor
-      Integrations::AppleAppStore
-      Integrations::GooglePlay
-      Integrations::DiffblueCover
-    ].freeze
-
     has_one :pending_state, class_name: 'Ci::BuildPendingState', foreign_key: :build_id, inverse_of: :build
     has_one :queuing_entry, class_name: 'Ci::PendingBuild', foreign_key: :build_id, inverse_of: :build
     has_one :runtime_metadata, class_name: 'Ci::RunningBuild', foreign_key: :build_id, inverse_of: :build
@@ -146,6 +139,10 @@ module Ci
     delegate :terminal_specification, to: :runner_session, allow_nil: true
     delegate :service_specification, to: :runner_session, allow_nil: true
     delegate :gitlab_deploy_token, to: :project
+    delegate :harbor_integration, to: :project
+    delegate :apple_app_store_integration, to: :project
+    delegate :google_play_integration, to: :project
+    delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
@@ -161,6 +158,10 @@ module Ci
     }
 
     delegate :name, to: :project, prefix: true
+
+    delegate :set_waiting_for_runner_ack,
+      :heartbeat_runner_ack_wait, :cancel_wait_for_runner_ack, :runner_manager_id_waiting_for_ack,
+      to: :runner_ack_queue
 
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
@@ -461,6 +462,12 @@ module Ci
     end
 
     def self.build_matchers(project)
+      return legacy_build_matchers(project) if Feature.disabled?(:ci_build_uses_job_definition_tag_list, project)
+
+      new_build_matchers(project)
+    end
+
+    def self.new_build_matchers(project)
       unique_params = [
         :protected,
         Arel.sql(tag_names_array_query)
@@ -472,6 +479,22 @@ module Ci
       ]
 
       joins(:job_definition).group(*unique_params).pluck(*pluck_params).map do |values|
+        Gitlab::Ci::Matching::BuildMatcher.new(
+          build_ids: values[0],
+          protected: values[1],
+          tag_list: values[2],
+          project: project
+        )
+      end
+    end
+
+    def self.legacy_build_matchers(project)
+      unique_params = [
+        :protected,
+        Arel.sql("(#{arel_tag_names_array.to_sql})")
+      ]
+
+      group(*unique_params).pluck('array_agg(id)', *unique_params).map do |values|
         Gitlab::Ci::Matching::BuildMatcher.new(
           build_ids: values[0],
           protected: values[1],
@@ -878,7 +901,9 @@ module Ci
 
     override :tag_list
     def tag_list
+      # Check job_definition first to avoid loading project if not needed
       return super if job_definition.nil?
+      return super if Feature.disabled?(:ci_build_uses_job_definition_tag_list, Project.actor_from_id(project_id))
 
       job_definition.tag_list
     end
@@ -1285,27 +1310,28 @@ module Ci
       super
     end
 
+    # Returns the current status of the runner acknowledgement wait process for two-phase job acceptance.
+    #
+    # @return [Symbol] One of:
+    #   - `:waiting` - Pending job has been assigned to a runner and is actively waiting for the runner to acknowledge
+    #                  that it has picked up the job. The runner manager ID is present in Redis.
+    #   - `:not_waiting` - Job is not in a waiting state. This occurs when either the job is not in pending
+    #                      status, or the job has not been assigned to a runner yet (no `runner_id``).
+    #   - `:wait_expired` - Job was previously assigned to a runner and was waiting for acknowledgement,
+    #                       but the wait period has expired. The runner manager ID is no longer present in Redis,
+    #                       indicating the runner failed to acknowledge within the expected timeframe.
+    def runner_ack_wait_status
+      return :not_waiting unless pending? && runner_id.present?
+      return :waiting if runner_manager_id_waiting_for_ack.present?
+
+      :wait_expired
+    end
+
     def uses_protected_cache?
       return false unless user
       return false unless project.ci_separated_caches
 
       project.team.max_member_access(user.id) >= Gitlab::Access::MAINTAINER
-    end
-
-    def harbor_integration
-      project_integrations['Integrations::Harbor']
-    end
-
-    def apple_app_store_integration
-      project_integrations['Integrations::AppleAppStore']
-    end
-
-    def google_play_integration
-      project_integrations['Integrations::GooglePlay']
-    end
-
-    def diffblue_cover_integration
-      project_integrations['Integrations::DiffblueCover']
     end
 
     protected
@@ -1492,14 +1518,9 @@ module Ci
       ::Ci::Builds::TokenPrefix.encode(self)
     end
 
-    def project_integrations
-      return {} unless project
-
-      project.integrations
-        .where(type_new: INTEGRATION_TYPES)
-        .index_by(&:type_new)
+    def runner_ack_queue
+      @runner_ack_queue ||= Gitlab::Ci::Build::RunnerAckQueue.new(self)
     end
-    strong_memoize_attr :project_integrations
   end
 end
 

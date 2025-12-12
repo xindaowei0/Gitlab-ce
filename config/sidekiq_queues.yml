@@ -37,8 +37,6 @@
   - 1
 - - ai_active_context_code_mark_repository_as_ready_event
   - 1
-- - ai_active_context_code_process_invalid_enabled_namespace_event
-  - 1
 - - ai_active_context_code_process_pending_enabled_namespace_event
   - 1
 - - ai_active_context_code_repository_delete
@@ -47,11 +45,11 @@
   - 1
 - - ai_active_context_code_saas_initial_indexing_event
   - 1
-- - ai_catalog_flows_cascade_sync_foundational_flows
-  - 1
 - - ai_duo_workflows_code_review_timeout
   - 1
 - - ai_duo_workflows_update_workflow_status_event
+  - 1
+- - ai_knowledge_graph_indexing_task
   - 1
 - - ai_repository_xray_scan_dependencies
   - 1
@@ -240,6 +238,8 @@
 - - ci_low_urgency_cancel_redundant_pipelines
   - 1
 - - ci_parse_secure_file_metadata
+  - 1
+- - ci_retry_stuck_waiting_job
   - 1
 - - ci_runners_export_usage_csv
   - 1
@@ -465,8 +465,6 @@
   - 1
 - - geo_bulk_registry_resync
   - 1
-- - geo_bulk_registry_reverification
-  - 1
 - - github_gists_importer
   - 1
 - - github_import_advance_stage
@@ -544,8 +542,6 @@
 - - groups_update_two_factor_requirement_for_members
   - 1
 - - import_bulk_imports_configuration_purge
-  - 1
-- - import_bulk_imports_remove_export_upload
   - 1
 - - import_bulk_imports_source_users_attributes
   - 1
@@ -965,8 +961,6 @@
   - 1
 - - secrets_management_deprovision_project_secrets_manager
   - 1
-- - secrets_management_deprovision_project_secrets_manager_by_path
-  - 1
 - - secrets_management_provision_group_secrets_manager
   - 1
 - - secrets_management_provision_project_secrets_manager
@@ -1186,8 +1180,6 @@
 - - vulnerabilities_archival_export_export
   - 1
 - - vulnerabilities_archival_export_purge
-  - 1
-- - vulnerabilities_auto_dismiss
   - 1
 - - vulnerabilities_mark_dropped_as_resolved
   - 1

@@ -3,7 +3,7 @@
 # Matcher specific to Gitlab::Database::Aggregation::Engine class testing
 RSpec::Matchers.define :execute_aggregation do |request|
   chain :and_return do |expected_data|
-    @expected_data = expected_data.map(&:deep_stringify_keys)
+    @expected_data = expected_data
   end
 
   chain :with_errors do |expected_errors|
@@ -13,7 +13,7 @@ RSpec::Matchers.define :execute_aggregation do |request|
   match do |engine|
     response = engine.execute(request)
 
-    @actual_data = response[:data]&.to_a
+    @actual_data = response[:data]&.to_a&.map(&:with_indifferent_access)
     @actual_errors = response[:errors]&.to_a
 
     if @expected_data
@@ -25,8 +25,15 @@ RSpec::Matchers.define :execute_aggregation do |request|
 
   failure_message do |engine|
     if @expected_data
-      "expected #{engine.class} to execute aggregation and return #{@expected_data.inspect}, " \
-        "but got #{@actual_data.inspect}"
+      message = "expected #{engine.class} to execute aggregation and return #{@expected_data.inspect}, "
+      if @actual_data
+        message << "but got #{@actual_data.inspect}"
+      else
+        message << 'but got no data'
+        message << " and errors #{@actual_errors.inspect}" if @actual_errors
+      end
+
+      message
     elsif @expected_errors
       "expected #{engine.class} to execute aggregation with errors #{@expected_errors.inspect}, " \
         "but got #{@actual_errors.inspect}"

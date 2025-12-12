@@ -244,31 +244,6 @@ For more information about updating your storage driver configuration, see [use 
 
 </div>
 
-<div class="deprecation breaking-change" data-milestone="19.0">
-
-### Slack slash commands
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.7</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/work_items/569345).
-
-</div>
-
-The [Slack slash commands integration](https://docs.gitlab.com/user/project/integrations/slack_slash_commands/) is
-deprecated in favor of the [GitLab for Slack app](https://docs.gitlab.com/user/project/integrations/gitlab_slack_application/),
-which provides a more secure integration method with the same capabilities.
-
-From GitLab 19.0, users will no longer be able to configure or use the Slack slash commands integration. This
-integration is only available on GitLab Self-Managed and GitLab Dedicated instances. If you're on GitLab.com, you
-don't need to do anything.
-
-If you're on GitLab Self-Managed or GitLab Dedicated, to find out if you're impacted, see
-[issue 569345](https://gitlab.com/gitlab-org/gitlab/-/work_items/569345#am-i-impacted).
-
-</div>
-
 <div class="deprecation " data-milestone="19.0">
 
 ### The `ci_job_token_scope_enabled` projects API attribute is deprecated
@@ -324,28 +299,6 @@ These changes affect you if your pipelines use the [`auto-build-image`](https://
 </div>
 
 With the [upcoming default behavior change to the CI/CD job token](https://docs.gitlab.com/update/deprecations/#default-cicd-job-token-ci_job_token-scope-changed) in GitLab 18.0, we are also deprecating the associated `ciJobTokenScopeAddProject` GraphQL mutation in favor of `ciJobTokenScopeAddGroupOrProject`.
-
-</div>
-</div>
-
-<div class="milestone-wrapper" data-milestone="18.10">
-
-## GitLab 18.10
-
-<div class="deprecation breaking-change" data-milestone="18.10">
-
-### Elasticsearch 7.x no longer supported for advanced search
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.7</span>
-- Removal in GitLab <span class="milestone">18.10</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/583544).
-
-</div>
-
-The [maintenance term for Elasticsearch 7.x](https://www.elastic.co/support/eol) ends on 2026-01-15.
-For GitLab Self-Managed, administrators must upgrade their Elasticsearch instance to use advanced search.
 
 </div>
 </div>

@@ -1,6 +1,5 @@
 <script>
 import { debounce } from 'lodash';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 import { ALERT_EVENT, KEYDOWN_EVENT } from '../constants';
 
 export const tiptapToComponentMap = {
@@ -15,7 +14,7 @@ export const eventHubEvents = [ALERT_EVENT, KEYDOWN_EVENT];
 
 const getComponentEventName = (tiptapEventName) => tiptapToComponentMap[tiptapEventName];
 
-export default normalizeRender({
+export default {
   inject: ['tiptapEditor', 'eventHub'],
   props: {
     debounce: {
@@ -58,5 +57,5 @@ export default normalizeRender({
   render() {
     return this.$scopedSlots.default?.();
   },
-});
+};
 </script>

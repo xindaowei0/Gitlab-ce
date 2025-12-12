@@ -20,7 +20,7 @@ RSpec.describe Gitlab::Database::Aggregation::Formatter, feature_category: :data
     end
   end
 
-  let(:plan) { Gitlab::Database::Aggregation::QueryPlan.build(request, engine.new(context: {})) }
+  let(:plan) { request.to_query_plan(engine.new(context: {})) }
   let(:request) do
     Gitlab::Database::Aggregation::Request.new(metrics: [{ identifier: :total_count },
       { identifier: :total_with_formatting_count }])
@@ -33,8 +33,7 @@ RSpec.describe Gitlab::Database::Aggregation::Formatter, feature_category: :data
     end
 
     it 'leaves unknown data untouched' do
-      expect(formatter.format_data([{ 'dummy' => 3 }]))
-            .to eq([{ 'dummy' => 3 }])
+      expect(formatter.format_data([{ 'dummy' => 3 }])).to eq([{ 'dummy' => 3 }])
     end
   end
 end

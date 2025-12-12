@@ -10,13 +10,13 @@ title: Foundational agents
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/576618) in GitLab 18.6.
+- Generally available in GitLab 18.7.
 
 {{< /history >}}
 
@@ -38,8 +38,6 @@ The following foundational agents are available:
   planning workflows.
 - [Security Analyst](security_analyst_agent.md), for
   security analysis and vulnerability management.
-- [Data Analyst](data_analyst.md), for analysis
-  and visualization of platform data.
 
 ## Duplicate an agent
 
@@ -51,7 +49,7 @@ Prerequisites:
 
 To duplicate an agent:
 
-1. On the top bar, select **Search or go to** > **Explore**.
+1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../../interface_redesign.md), this field is on the top bar.
 1. Select **AI Catalog**, then select the **Agents** tab.
 1. Select the agent you want to duplicate.
 1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Duplicate**.
@@ -68,10 +66,7 @@ A custom agent is created. To use it, you must [enable it](../custom.md#enable-a
 By default, foundational agents are turned on.
 You can turn them on or off for a top-level group (namespace) or for an instance.
 
-If you turn foundational agents off by default:
-
-- Foundational agents that use the default configuration, including newly released agents, are turned off.
-- You can still use the default GitLab Duo Agent.
+If you turn foundational agents off, you can still use the default GitLab Duo agent.
 
 {{< tabs >}}
 
@@ -81,16 +76,12 @@ Prerequisites:
 
 - You must have the Owner role for the group.
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
-1. Under **Foundational agents**, for **Default Availability** select either:
+1. Under **Foundational agents**, select either:
    - **On by default**
    - **Off by default**
-1. Under **Availability Configuration**, for each agent, select either:
-   - **On**
-   - **Off**
-   - **On (default)** or **Off (default)**
 1. Select **Save changes**.
 
 These settings apply to:
@@ -108,16 +99,12 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md), in the upper-right corner, select **Admin**.
 1. Select **GitLab Duo**.
 1. Select **Change configuration**.
-1. Under **Foundational agents**, for **Default Availability** select either:
+1. Under **Foundational agents**, select either:
    - **On by default**
    - **Off by default**
-1. Under **Availability Configuration**, for each agent, select either:
-   - **On**
-   - **Off**
-   - **On (default)** or **Off (default)**
 1. Select **Save changes**.
 
 {{< /tab >}}

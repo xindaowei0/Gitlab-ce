@@ -528,6 +528,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
         admin_compliance_pipeline_configuration
         admin_custom_field
         admin_epic
+        admin_group_member
         admin_integrations
         admin_issue
         admin_issue_board
@@ -2127,31 +2128,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
 
         it { is_expected.to be_disallowed(:view_edit_page) }
       end
-    end
-  end
-
-  describe 'create_saved_view' do
-    context 'when user can read the group' do
-      let(:current_user) { create(:user) }
-
-      before do
-        group.add_guest(current_user)
-      end
-
-      it { is_expected.to be_allowed(:create_saved_view) }
-    end
-
-    context 'when user cannot read the group' do
-      let(:group) { create(:group, :private) }
-      let(:current_user) { create(:user) }
-
-      it { is_expected.to be_disallowed(:create_saved_view) }
-    end
-
-    context 'when user is anonymous' do
-      let(:current_user) { nil }
-
-      it { is_expected.to be_disallowed(:create_saved_view) }
     end
   end
 end
