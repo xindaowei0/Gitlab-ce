@@ -15,8 +15,9 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
 
   let_it_be(:legacy_token_revoked) { create(:personal_access_token, :revoked, user: user, name: 'Revoked token') }
   let_it_be(:legacy_token_expired) { create(:personal_access_token, :expired, user:) }
+  let_it_be(:boundary) { ::Authz::Boundary.for(group) }
   let_it_be(:granular_token) do
-    create(:granular_pat, last_used_at: 1.day.ago, permissions: ['read_member_role'], user: user, namespace: group)
+    create(:granular_pat, last_used_at: 1.day.ago, permissions: ['read_member_role'], user: user, boundary: boundary)
   end
 
   let(:fields) do
@@ -91,7 +92,7 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
           'granular' => true,
           'revoked' => false,
           'scopes' => [{
-            'access' => 'PERSONAL_PROJECTS',
+            'access' => 'SELECTED_MEMBERSHIPS',
             'namespace' => { 'id' => group.to_gid.to_s },
             'permissions' => [{ 'name' => 'read_member_role' }]
           }],
@@ -117,7 +118,8 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
         post_graphql(query, current_user: current_user)
       end
 
-      create_list(:granular_pat, 10, permissions: ['read_member_role'], user: user, namespace: create(:group))
+      boundary = ::Authz::Boundary.for(create(:group))
+      create_list(:granular_pat, 10, permissions: ['read_member_role'], user: user, boundary: boundary)
 
       expect { post_graphql(query, current_user: current_user) }.not_to exceed_query_limit(control)
     end
