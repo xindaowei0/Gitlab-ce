@@ -35,6 +35,8 @@ class Plan < ApplicationRecord
 
   before_validation :set_plan_name_uid
 
+  before_create :set_id_if_not_present
+
   # This always returns an object
   def self.default
     Gitlab::SafeRequestStore.fetch(:plan_default) do
@@ -83,6 +85,16 @@ class Plan < ApplicationRecord
   end
 
   private
+
+  # Manually assign ID when creating new plans.
+  # Database does not assign or increment id for Plans table.
+  # See https://gitlab.com/gitlab-org/gitlab/-/issues/571927
+  def set_id_if_not_present
+    return if id.present?
+
+    max_id = Plan.maximum(:id).to_i
+    self.id = max_id + 1
+  end
 
   def set_plan_name_uid
     return unless name.present?

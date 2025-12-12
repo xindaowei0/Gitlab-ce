@@ -7,7 +7,7 @@ RSpec.describe BackfillPlanNameUidOnPlans, feature_category: :plan_provisioning 
   describe '#up' do
     it 'backfills plan_name_uid' do
       # Using wrong plan_name_uid value to create a valid record for backfilling
-      table(:plans).create!(name: 'premium', title: 'Premium', plan_name_uid: 999)
+      table(:plans).create!(id: 1, name: 'premium', title: 'Premium', plan_name_uid: 999)
 
       migrate!
 
