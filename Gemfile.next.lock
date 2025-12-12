@@ -1,3 +1,14 @@
+GIT
+  remote: https://gitlab.com/gitlab-org/ruby/gems/clickhouse-client.git
+  revision: 288004a17ecfe8e99c0f266bfd403569865cfaed
+  branch: 17-add-date-typecasters-part-2
+  specs:
+    click_house-client (0.8.5)
+      activerecord (>= 7.0, < 9.0)
+      activesupport (>= 7.0, < 9.0)
+      addressable (~> 2.8)
+      json (~> 2.7)
+
 PATH
   remote: gems/activerecord-gitlab
   specs:
@@ -435,11 +446,6 @@ GEM
       cork
       nap
       open4 (~> 1.3)
-    click_house-client (0.8.4)
-      activerecord (>= 7.0, < 9.0)
-      activesupport (>= 7.0, < 9.0)
-      addressable (~> 2.8)
-      json (~> 2.7)
     coderay (1.1.3)
     coercible (1.0.0)
       descendants_tracker (~> 0.0.1)
@@ -2125,7 +2131,7 @@ DEPENDENCIES
   carrierwave (~> 1.3)
   charlock_holmes (~> 0.7.9)
   circuitbox (= 2.0.0)
-  click_house-client (= 0.8.4)
+  click_house-client!
   commonmarker (~> 0.23.10)
   concurrent-ruby (~> 1.1)
   connection_pool (~> 2.5.3)
