@@ -228,13 +228,17 @@ module Admin
     end
 
     def perform_update
-      successful = ::ApplicationSettings::UpdateService
-        .new(@application_setting, current_user, application_setting_params)
-        .execute
+      successful = handle_organizations_update
 
-      session[:ask_for_usage_stats_consent] = current_user.requires_usage_stats_consent? if recheck_user_consent?
+      if successful
+        successful = ::ApplicationSettings::UpdateService
+          .new(@application_setting, current_user, application_setting_params)
+          .execute
 
-      redirect_path = referer_path(request) || general_admin_application_settings_path
+        session[:ask_for_usage_stats_consent] = current_user.requires_usage_stats_consent? if recheck_user_consent?
+
+        redirect_path = referer_path(request) || general_admin_application_settings_path
+      end
 
       respond_to do |format|
         if successful
@@ -245,6 +249,10 @@ module Admin
           format.html { render_update_error }
         end
       end
+    end
+
+    def handle_organizations_update
+      true
     end
 
     def render_update_error
