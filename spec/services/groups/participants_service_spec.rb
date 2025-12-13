@@ -114,13 +114,14 @@ RSpec.describe Groups::ParticipantsService, feature_category: :groups_and_projec
   end
 
   def user_to_autocompletable(user)
-    {
+    result = {
       type: user.class.name,
       username: user.username,
       name: user.name,
       avatar_url: user.avatar_url,
-      availability: user&.status&.availability,
-      composite_identity_enforced: user.composite_identity_enforced
+      availability: user&.status&.availability
     }
+    result[:composite_identity_enforced] = user.composite_identity_enforced if Gitlab.ee?
+    result
   end
 end
