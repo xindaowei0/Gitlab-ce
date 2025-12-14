@@ -26,7 +26,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       cluster_providers_aws
       cluster_providers_gcp
       clusters_kubernetes_namespaces
-      deployment_clusters
       deployment_merge_requests
       gpg_key_subkeys
       merge_request_context_commit_diff_files
