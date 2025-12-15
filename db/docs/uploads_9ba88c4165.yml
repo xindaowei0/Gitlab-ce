@@ -14,6 +14,7 @@ description: For tracking blob metadata. Single table inheritance is used to rel
   this table to many other tables. Partitioned by model_type.
 introduced_by_url:
 milestone: '17.11'
-gitlab_schema: gitlab_main_org
-sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/398199
+gitlab_schema: gitlab_main_cell_local
+notes: Each partition of this table is sharded and contains a constraint on the appropriate
+  columns
 table_size: small
