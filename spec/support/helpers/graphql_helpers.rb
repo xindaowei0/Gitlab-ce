@@ -921,6 +921,55 @@ module GraphqlHelpers
     GraphQL::Analysis::AST.analyze_query(query, [analyzer]).first
   end
 
+  # Helper to convert Ruby hash structure to GraphQL field string
+  #
+  # Supports:
+  # - Simple fields: { name: nil }
+  # - Nested objects: { statistics: { mean: nil, p95: nil } }
+  # - Field aliases with args: { success_rate: [:rate, { status: :SUCCESS }] }
+  # - Field aliases without args: { total_count: [:count] }
+  # - Fields with args (no alias): { rate: { status: :SUCCESS } }
+  #
+  # Example:
+  #   {
+  #     nodes: {
+  #       name: nil,
+  #       statistics: {
+  #         duration_statistics: {
+  #           mean: nil,
+  #           p95: nil
+  #         },
+  #         success_rate: [:rate, { status: :SUCCESS }],
+  #         total_count: [:count]
+  #       }
+  #     }
+  #   }
+  def hash_to_graphql_fields(hash)
+    hash.map do |key, value|
+      case value
+      when NilClass, TrueClass
+        # Simple field
+        GraphqlHelpers.fieldnamerize(key)
+      when Array
+        # Field alias: [:actual_field] or [:actual_field, {args}]
+        actual_field, args = value
+        args ||= {}
+        "#{GraphqlHelpers.fieldnamerize(key)}: #{field_with_params(actual_field, args)}"
+      when Hash
+        # Check if it's a field with arguments or nested object
+        if value.is_a?(Hash) && value.values.all? { |v| v.is_a?(Symbol) || v.is_a?(String) }
+          # Field with arguments (no alias)
+          field_with_params(key, value)
+        else
+          # Nested object
+          "#{GraphqlHelpers.fieldnamerize(key)} { #{hash_to_graphql_fields(value)} }"
+        end
+      else
+        GraphqlHelpers.fieldnamerize(value)
+      end
+    end.join(' ')
+  end
+
   private
 
   def to_base_field(name_or_field, object_type)

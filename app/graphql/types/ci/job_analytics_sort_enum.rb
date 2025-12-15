@@ -11,19 +11,51 @@ module Types
 
       value 'MEAN_DURATION_ASC',
         'Sort by mean duration in ascending order.',
-        value: :mean_duration_in_seconds_asc
+        value: :mean_duration_asc
 
       value 'MEAN_DURATION_DESC',
         'Sort by mean duration in descending order.',
-        value: :mean_duration_in_seconds_desc
+        value: :mean_duration_desc
+
+      value 'P50_DURATION_ASC',
+        'Sort by 50th percentile duration in ascending order.',
+        value: :p50_duration_asc
+
+      value 'P50_DURATION_DESC',
+        'Sort by 50th percentile duration in descending order.',
+        value: :p50_duration_desc
+
+      value 'P75_DURATION_ASC',
+        'Sort by 75th percentile duration in ascending order.',
+        value: :p75_duration_asc
+
+      value 'P75_DURATION_DESC',
+        'Sort by 75th percentile duration in descending order.',
+        value: :p75_duration_desc
+
+      value 'P90_DURATION_ASC',
+        'Sort by 90th percentile duration in ascending order.',
+        value: :p90_duration_asc
+
+      value 'P90_DURATION_DESC',
+        'Sort by 90th percentile duration in descending order.',
+        value: :p90_duration_desc
 
       value 'P95_DURATION_ASC',
         'Sort by 95th percentile duration in ascending order.',
-        value: :p95_duration_in_seconds_asc
+        value: :p95_duration_asc
 
       value 'P95_DURATION_DESC',
         'Sort by 95th percentile duration in descending order.',
-        value: :p95_duration_in_seconds_desc
+        value: :p95_duration_desc
+
+      value 'P99_DURATION_ASC',
+        'Sort by 99th percentile duration in ascending order.',
+        value: :p99_duration_asc
+
+      value 'P99_DURATION_DESC',
+        'Sort by 99th percentile duration in descending order.',
+        value: :p99_duration_desc
 
       value 'SUCCESS_RATE_ASC',
         'Sort by success rate in ascending order.',
