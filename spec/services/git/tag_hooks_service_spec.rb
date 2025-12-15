@@ -48,61 +48,21 @@ RSpec.describe Git::TagHooksService, :service, feature_category: :source_code_ma
       project.add_developer(user)
     end
 
-    context 'when the tag references a commit' do
-      it "creates a new pipeline", :sidekiq_inline do
-        expect { service.execute }.to change { Ci::Pipeline.count }.by(1)
+    it "creates a new pipeline", :sidekiq_inline do
+      expect { service.execute }.to change { Ci::Pipeline.count }.by(1)
 
-        expect(Ci::Pipeline.last).to be_push
-      end
+      expect(Ci::Pipeline.last).to be_push
     end
 
-    context 'when the tag references a blob' do
-      let(:tag_name) { 'blob' }
-
+    context 'when feature flag "async_pipeline_creation_on_push" is disabled' do
       before do
-        blob_id = project.repository.readme.id
-        project.repository.add_tag(user, tag_name, blob_id)
+        stub_feature_flags(async_pipeline_creation_on_push: false)
       end
 
-      it "creates a new pipeline", :sidekiq_inline do
+      it "creates a new pipeline" do
         expect { service.execute }.to change { Ci::Pipeline.count }.by(1)
 
         expect(Ci::Pipeline.last).to be_push
-      end
-
-      context 'when bypass_tag_commit_check_during_tag_hooks is disabled' do
-        before do
-          stub_feature_flags(bypass_tag_commit_check_during_tag_hooks: false)
-        end
-
-        it "does not create a pipeline", :sidekiq_inline do
-          expect { service.execute }.not_to change { Ci::Pipeline.count }
-        end
-      end
-    end
-
-    context 'when the tag references a tree' do
-      let(:tag_name) { 'tree' }
-
-      before do
-        tree_id = project.repository.tree.trees.first.id
-        project.repository.add_tag(user, tag_name, tree_id)
-      end
-
-      it "creates a new pipeline", :sidekiq_inline do
-        expect { service.execute }.to change { Ci::Pipeline.count }.by(1)
-
-        expect(Ci::Pipeline.last).to be_push
-      end
-
-      context 'when bypass_tag_commit_check_during_tag_hooks is disabled' do
-        before do
-          stub_feature_flags(bypass_tag_commit_check_during_tag_hooks: false)
-        end
-
-        it "does not create a pipeline", :sidekiq_inline do
-          expect { service.execute }.not_to change { Ci::Pipeline.count }
-        end
       end
     end
   end

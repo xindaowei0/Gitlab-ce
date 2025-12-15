@@ -1,7 +1,7 @@
 <script>
 import { GlButton, GlCollapsibleListbox, GlLoadingIcon } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
 import { REGISTRATION_TOKEN_PLACEHOLDER } from '../constants';
 import getRunnerSetupInstructionsQuery from '../graphql/get_runner_setup.query.graphql';
 
@@ -10,7 +10,7 @@ export default {
     GlButton,
     GlCollapsibleListbox,
     GlLoadingIcon,
-    SimpleCopyButton,
+    ModalCopyButton,
   },
   props: {
     platform: {
@@ -97,7 +97,6 @@ export default {
     downloadLatestBinary: s__('Runners|Download latest binary'),
     registerRunnerCommand: s__('Runners|Command to register runner'),
     copyInstructions: s__('Runners|Copy instructions'),
-    copyCommand: s__('Runners|Copy command'),
   },
 };
 </script>
@@ -129,10 +128,11 @@ export default {
         <pre class="gl-bg-gray gl-grow gl-whitespace-pre-line" data-testid="binary-instructions">{{
           instructions.installInstructions
         }}</pre>
-        <simple-copy-button
+        <modal-copy-button
           :title="$options.i18n.copyInstructions"
           :text="instructions.installInstructions"
-          class="gl-ml-2 gl-mt-2 gl-self-start"
+          :modal-id="$options.modalId"
+          css-classes="gl-self-start gl-ml-2 gl-mt-2"
           category="tertiary"
         />
       </div>
@@ -141,10 +141,11 @@ export default {
         <pre class="gl-bg-gray gl-grow gl-whitespace-pre-line" data-testid="register-command">{{
           registerInstructionsWithToken
         }}</pre>
-        <simple-copy-button
-          :title="$options.i18n.copyCommand"
+        <modal-copy-button
+          :title="$options.i18n.copyInstructions"
           :text="registerInstructionsWithToken"
-          class="gl-ml-2 gl-mt-2 gl-self-start"
+          :modal-id="$options.modalId"
+          css-classes="gl-self-start gl-ml-2 gl-mt-2"
           category="tertiary"
         />
       </div>

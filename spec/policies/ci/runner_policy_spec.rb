@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::RunnerPolicy, feature_category: :runner_core do
+RSpec.describe Ci::RunnerPolicy, feature_category: :runner do
   let_it_be(:owner) { create(:user) }
 
   subject(:policy) { described_class.new(user, runner) }

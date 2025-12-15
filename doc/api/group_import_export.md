@@ -13,8 +13,8 @@ description: "Import and export groups with the REST API."
 
 {{< /details >}}
 
-Use this API to [migrate a group structure](../user/group/import/_index.md).
-When you use this API with the [project import and export API](project_import_export.md), you can preserve
+Use the group import and export API to export a group structure and import it to a new location.
+When you use the group import and export API with the [project import and export API](project_import_export.md), you can preserve connections with
 group-level relationships, such as connections between project issues and group epics.
 
 Group exports include the following:
@@ -35,6 +35,11 @@ visibility level unless you import them into a parent group. By default, if you 
 the subgroups inherit the same level of visibility as the parent.
 
 To preserve the member list and their respective permissions on imported groups, review the users in these groups. Make sure these users exist before importing the desired groups.
+
+## Prerequisites
+
+- For information on prerequisites for group import and export API, see prerequisites for
+  [migrating groups by uploading an export file](../user/project/settings/import_export.md#preparation).
 
 ## Schedule new export
 

@@ -103,9 +103,7 @@ export default {
           path: exp.path,
         },
         candidateCountColumn: exp.candidateCount,
-        creatorColumn: exp.creator
-          ? { ...exp.creator, iid: getIdFromGraphQLId(exp.creator.id) }
-          : null,
+        creatorColumn: { ...exp.creator, iid: getIdFromGraphQLId(exp.creator.id) },
         lastActivityColumn: exp.updatedAt,
       }));
     },

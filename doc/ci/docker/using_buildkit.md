@@ -268,9 +268,10 @@ build-with-custom-certs:
   variables:
     BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
   before_script:
-    - export SSL_CERT_FILE="$HOME/ca_chain.pem"
-    - cat /etc/ssl/certs/ca-certificates.crt > "$SSL_CERT_FILE"
-    - echo "$MY_CA_CERT" >> "$SSL_CERT_FILE"
+    - |
+      echo "-----BEGIN CERTIFICATE-----
+      ...
+      -----END CERTIFICATE-----" >> /etc/ssl/certs/ca-certificates.crt
     - mkdir -p ~/.docker
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > ~/.docker/config.json
   script:
@@ -282,7 +283,7 @@ build-with-custom-certs:
         --output type=image,name=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA,push=true
 ```
 
-In this example, populate the `MY_CA_CERT` variable with the full contents of your CA certificate, including both the root and any intermediate certificates.
+In this example, replace the certificate placeholder with your actual certificate content.
 
 ## Migrate from Kaniko to BuildKit
 
@@ -349,7 +350,7 @@ variables:
   DOCKER_TLS_CERTDIR: "/certs"
 
 build-image:
-  image: docker:cli
+  image: docker:latest
   services:
     - docker:dind
   stage: build
@@ -377,7 +378,7 @@ variables:
   DOCKER_TLS_CERTDIR: "/certs"
 
 build-multiplatform:
-  image: docker:cli
+  image: docker:latest
   services:
     - docker:dind
   stage: build
@@ -409,7 +410,7 @@ variables:
   CACHE_IMAGE: $CI_REGISTRY_IMAGE:cache
 
 build-with-cache:
-  image: docker:cli
+  image: docker:latest
   services:
     - docker:dind
   stage: build

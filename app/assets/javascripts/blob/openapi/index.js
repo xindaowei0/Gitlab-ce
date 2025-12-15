@@ -15,7 +15,7 @@ const getSandboxFrameSrc = () => {
   const absoluteUrl = relativePathToAbsolute(path, getBaseURL());
   const displayOperationId = getParameterByName('displayOperationId');
   const params = { displayOperationId };
-  return setUrlParams(params, { url: absoluteUrl });
+  return setUrlParams(params, absoluteUrl);
 };
 
 const createSandbox = () => {

@@ -5,12 +5,12 @@ module Gitlab
     class Organization
       attr_reader :params, :user, :headers
 
-      HTTP_HEADER = "X-GitLab-Organization-ID"
+      HTTP_HEADER = 'X-GitLab-Organization-ID'
 
-      def initialize(params: {}, user: nil, rack_env: nil)
+      def initialize(params: {}, headers: nil, user: nil)
         @params = params
         @user = user
-        @headers = rack_env ? Rack::Proxy.extract_http_request_headers(rack_env) : nil
+        @headers = headers
       end
 
       def organization
@@ -24,10 +24,9 @@ module Gitlab
       end
 
       def from_headers
-        return if headers.nil?
+        return unless headers.respond_to?(:[])
 
         header_organization_id = headers[HTTP_HEADER]
-
         return unless header_organization_id.to_i > 0
 
         ::Organizations::Organization.find_by_id(header_organization_id)

@@ -19,9 +19,8 @@ module Ci
       return unless build = Ci::Build.find_by_id(build_id)
       return unless build.project
       return if build.project.pending_delete?
-      return unless pipeline = build.pipeline
 
-      process_build(build, pipeline)
+      process_build(build)
     end
 
     private
@@ -32,13 +31,13 @@ module Ci
     # easily.
     #
     # @param [Ci::Build] build The build to process.
-    def process_build(build, pipeline)
+    def process_build(build)
       # We execute these in sync to reduce IO.
       build.update_coverage
       Ci::BuildReportResultService.new.execute(build)
 
       build.execute_hooks
-      ChatNotificationWorker.perform_async(build.id) if pipeline.chat?
+      ChatNotificationWorker.perform_async(build.id) if build.pipeline.chat?
       build.track_deployment_usage
       build.track_verify_environment_usage
       build.remove_token!
@@ -61,8 +60,16 @@ module Ci
       #
       Ci::ArchiveTraceWorker.perform_in(ARCHIVE_TRACES_IN, build.id)
 
-      Ci::Slsa::PublishProvenanceWorker.perform_async(build.id) if
-        ::SupplyChain.publish_provenance_for_build?(build)
+      Ci::Slsa::PublishProvenanceWorker.perform_async(build.id) if should_publish_provenance?(build)
+    end
+
+    def should_publish_provenance?(build)
+      return false unless Feature.enabled?(:slsa_provenance_statement, build.project)
+      return false unless build.artifacts?
+      return false unless build.yaml_variables.any? { |variable| variable[:key] == "GENERATE_PROVENANCE" }
+      return false unless build.project.public?
+
+      true
     end
   end
 end

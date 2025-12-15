@@ -2,54 +2,46 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: LDAP、OmniAuth、SAML、SCIM、OIDC、OAuthなどの認証方法
-title: ユーザーアイデンティティ
+description: Third-party authentication providers.
+title: GitLabの認証と認可
 ---
 
 {{< details >}}
 
 - プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed
+- 製品: GitLab Self-Managed
 
 {{< /details >}}
 
-GitLabは、数多くのサードパーティ製のツールやプロトコルとインテグレーションし、認証と認可をより良くサポートします。
+GitLabは多数の[OmniAuthプロバイダー](../../integration/omniauth.md#supported-providers)のほか、次の外部認証および認可プロバイダーと連携します。
 
-GitLabを組織の既存のIDプロバイダインフラストラクチャに接続して、ユーザー管理を一元化し、セキュリティポリシーを強化します。LDAP、SAML、OAuth、またはSCIMIDプロバイダと認証および認可のためのディレクトリサービスとインテグレーションできます。
+- [LDAP](ldap/_index.md): Active Directory、Apple Open Directory、OpenLDAP、389 Serverを含みます。
+  - [Google Secure LDAP](ldap/google_secure_ldap.md)
+- [GitLab.comグループのSAML](../../user/group/saml_sso/_index.md)
+- [スマートカード](smartcard.md)
 
-GitLab Self-ManagedおよびGitLab Dedicatedでは、管理者は、Active Directory、Google Workspace、またはAzure ADなどのIDプロバイダとインテグレーションして、ユーザーのプロビジョニング、グループメンバーシップの同期、シングルサインオンを自動的に行うことができます。GitLab.comグループは、集中認証とユーザープロビジョニングのためにSAMLIDプロバイダとインテグレーションすることもできます。
+{{< alert type="note" >}}
 
-組織のニーズに基づいて、複数のインテグレーション方法から選択してください:
+UltraAuthは、OmniAuthインテグレーションをサポートするソフトウェアを削除しました。そのため、UltraAuthインテグレーションに関するすべての記述を削除しました。
 
-- ディレクトリ同期のためのLDAP
-- シングルサインオンのためのSAML
-- サードパーティ認証のためのOAuth
-- 自動化されたユーザープロビジョニングおよびデプロビジョニングのためのSCIM
+{{< /alert >}}
 
-## コアコンセプト {#core-concepts}
-
-{{< cards >}}
-
-- [LDAP](ldap/_index.md)
-- [OmniAuth](../../integration/omniauth.md)
-- [SAML](../../integration/saml.md)
-- [SAMLグループ同期](../../user/group/saml_sso/group_sync.md)
-- [SCIM](../../administration/settings/scim_setup.md)
-
-{{< /cards >}}
-
-## GitLab.comとGitLab Self-Managedの比較 {#gitlabcom-compared-to-gitlab-self-managed}
+## GitLab.comとGitLab Self-Managedの比較
 
 外部認証および認可プロバイダーは、次の機能をサポートしている場合があります。詳細については、このページに記載されている各外部プロバイダーへのリンクを参照してください。
 
 | 機能                                      | GitLab.com                              | GitLab Self-Managed                       |
 |-------------------------------------------------|-----------------------------------------|------------------------------------|
-| **User Provisioning**（ユーザープロビジョニング）                           | SCIM<br>SAML <sup>1</sup> | LDAP <sup>1</sup><br>SAML <sup>1</sup><br>[OmniAuthプロバイダー](../../integration/omniauth.md#supported-providers) <sup>1</sup><br>SCIM  |
-| **User Detail Updating**（グループ管理を除く） | 利用不可                           | LDAP同期                          |
+| **ユーザープロビジョニング**                           | SCIM<br>SAML <sup>1</sup> | LDAP <sup>1</sup><br>SAML <sup>1</sup><br>[OmniAuthプロバイダー](../../integration/omniauth.md#supported-providers) <sup>1</sup><br>SCIM  |
+| **ユーザー詳細の更新**（グループ管理を除く） | 利用不可                           | LDAP同期                          |
 | **認証**                              | トップレベルグループでのSAML（1プロバイダーのみ）    | LDAP（複数のプロバイダー）<br>汎用OAuth 2.0<br>SAML（同一プロバイダーにつき1つのみ許可）<br>Kerberos<br>JWT<br>スマートカード<br>[OmniAuthプロバイダー](../../integration/omniauth.md#supported-providers)（同一プロバイダーにつき1つのみ許可） |
-| **Provider-to-GitLab Role Sync**（プロバイダーからGitLabへのロール同期）                | SAMLグループ同期                         | LDAPグループ同期<br>SAMLグループ同期（[GitLab 15.1](https://gitlab.com/gitlab-org/gitlab/-/issues/285150)以降） |
-| **User Removal**（ユーザーの削除）                                | SCIM（トップレベルグループからユーザーを削除） | LDAP（グループからユーザーを削除し、インスタンスへのアクセスをブロック）<br>SCIM |
+| **プロバイダーからGitLabへのロール同期**                | SAMLグループ同期                         | LDAPグループ同期<br>SAMLグループ同期（[GitLab 15.1](https://gitlab.com/gitlab-org/gitlab/-/issues/285150)以降） |
+| **ユーザーの削除**                                | SCIM（トップレベルグループからユーザーを削除） | LDAP（グループからユーザーを削除し、インスタンスへのアクセスをブロック）<br>SCIM |
 
-**Footnotes**（脚注）:
+**脚注:**
 
 1. Just-In-Time（JIT）プロビジョニングを使用すると、ユーザーが初めてサインインしたときにユーザーアカウントが作成されます。
+
+## GitLabでOIDC/OAuthをテストする
+
+クライアントアプリケーションを使用してGitLabインスタンスでOIDC/OAuth認証をテストする方法については、[GitLabでOIDC/OAuthをテストする](test_oidc_oauth.md)を参照してください。

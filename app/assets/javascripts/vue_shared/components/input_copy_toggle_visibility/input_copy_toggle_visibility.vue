@@ -9,10 +9,8 @@ import {
 } from '@gitlab/ui';
 
 import { __ } from '~/locale';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { copyToClipboard } from '~/lib/utils/copy_to_clipboard';
 import { Mousetrap, MOUSETRAP_COPY_KEYBOARD_SHORTCUT } from '~/lib/mousetrap';
-import SimpleCopyButton from '~/vue_shared/components/simple_copy_button.vue';
+import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 
 export default {
   name: 'InputCopyToggleVisibility',
@@ -26,7 +24,7 @@ export default {
     GlFormGroup,
     GlButtonGroup,
     GlButton,
-    SimpleCopyButton,
+    ClipboardButton,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -56,11 +54,6 @@ export default {
       type: String,
       required: false,
       default: __('Copy'),
-    },
-    copyButtonToastMessage: {
-      type: [String, Boolean],
-      required: false,
-      default: __('Copied to clipboard.'),
     },
     readonly: {
       type: Boolean,
@@ -118,7 +111,7 @@ export default {
   },
   mounted() {
     this.mousetrap = new Mousetrap(this.$refs.input.$el);
-    this.mousetrap.bind(MOUSETRAP_COPY_KEYBOARD_SHORTCUT, this.handleKeyboardCopy);
+    this.mousetrap.bind(MOUSETRAP_COPY_KEYBOARD_SHORTCUT, this.handleFormInputCopy);
   },
   beforeDestroy() {
     this.mousetrap?.unbind(MOUSETRAP_COPY_KEYBOARD_SHORTCUT);
@@ -144,20 +137,21 @@ export default {
         }, 0);
       }
     },
-    async handleKeyboardCopy(e) {
+    handleCopyButtonClick() {
+      this.$emit('copy');
+    },
+    async handleFormInputCopy() {
+      // Value will be copied by native browser behavior
       if (this.computedValueIsVisible) {
-        // Value will be copied by native browser behavior
         return;
       }
 
-      // Prevent copying masked version
-      e.preventDefault?.();
       try {
-        // User is trying to copy from the password input, set their clipboard for them.
-        // No toast?: We don't show a toast notification, as that is not an usual keyboard behavior
-        await copyToClipboard(this.value);
-      } catch (error) {
-        Sentry.captureException(error);
+        // user is trying to copy from the password input, set their clipboard for them
+        await navigator.clipboard?.writeText(this.value);
+        this.handleCopyButtonClick();
+      } catch (e) {
+        // Nothing we can do here, best effort to set clipboard value
       }
     },
     handleInput(newValue) {
@@ -198,11 +192,12 @@ export default {
             data-testid="toggle-visibility-button"
             @click.stop="handleToggleVisibilityButtonClick"
           />
-          <simple-copy-button
+          <clipboard-button
             v-if="showCopyButton"
             :text="value"
             :title="copyButtonTitle"
-            :toast-message="copyButtonToastMessage"
+            data-testid="clipboard-button"
+            @click="handleCopyButtonClick"
           />
         </gl-button-group>
       </template>

@@ -29,6 +29,30 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
     end
   end
 
+  describe '.review:rules:start-review-app-pipeline' do
+    let(:base_rules) { config.dig('.review:rules:start-review-app-pipeline', 'rules') }
+
+    context 'with .review:rules:review-stop' do
+      let(:derived_rules) { config.dig('.review:rules:review-stop', 'rules') }
+
+      it 'has the same rules as the base, but automatic jobs changed to manual' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # .review:rules:review-stop don't set variables
+          base.delete('variables')
+          base_with_manual_and_allowed_to_fail =
+            # base can be an array when we're using !reference
+            if base.is_a?(Array) || base['when'] == 'never'
+              base
+            else
+              base.merge('when' => 'manual', 'allow_failure' => true)
+            end
+
+          expect(derived).to eq(base_with_manual_and_allowed_to_fail)
+        end
+      end
+    end
+  end
+
   shared_examples 'predictive is inverse of non-predictive' do
     context 'with derived rules' do
       it 'has the "when: never" in reverse compared to the base' do
@@ -54,13 +78,8 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
           # exception: `.if-merge-request-not-approved` in the base should be `.if-merge-request-approved` in derived.
           #            The base wants to run when the MR is approved, and the derived wants to run if it's not approved,
           #            and both are specifying this with `when: never`.
-          #            For rspec-predictive, the derived also includes `changes: *code-backstage-patterns` to limit
-          #            when to skip.
           if base['if'] == config['.if-merge-request-not-approved']['if']
-            expected = base.merge(config['.if-merge-request-approved'])
-            # Some predictive rules (like rspec-predictive) include changes condition, others don't
-            expected = expected.merge('changes' => derived['changes']) if derived['changes']
-            expect(derived).to eq(expected)
+            expect(derived).to eq(base.merge(config['.if-merge-request-approved']))
             expect(derived['when']).to eq('never')
 
             # The following rules should match exactly, because after the
@@ -98,10 +117,10 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         end
       end
 
-      it 'contains an additional allow rule about code-backstage-spec-patterns not present in the base' do
+      it 'contains an additional allow rule about code-backstage-patterns not present in the base' do
         expected_rule = {
           'if' => config['.if-merge-request']['if'],
-          'changes' => config['.code-backstage-spec-patterns']
+          'changes' => config['.code-backstage-patterns']
         }
 
         expect(base_rules).not_to include(expected_rule)
@@ -139,6 +158,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         '.gitlab_shell_secret',
         '.gitlab_workhorse_secret',
         '.gitlab_suggested_reviewers_secret',
+        '.gitlab/agents/review-apps/config.yaml',
         '.gitlab/changelog_config.yml',
         '.gitlab/CODEOWNERS',
         '.gitlab/lint/unused_methods/excluded_methods.yml',
@@ -156,7 +176,6 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         '.test_license_encryption_key.pub',
         '.vale.ini',
         '.vscode/extensions.json',
-        '.vscode/tasks.json',
         'ee/frontend_islands/apps/duo_next/.vscode/extensions.json',
         'ee/frontend_islands/apps/duo_next/.prettierignore',
         'ee/lib/ee/gitlab/background_migration/.rubocop.yml',
@@ -188,9 +207,9 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
       Dir.glob('{metrics_server,sidekiq_cluster}/*') +
       Dir.glob('{{,ee/}spec/fixtures,tmp}/**/*', File::FNM_DOTMATCH) +
       Dir.glob('*.md') +
-      Dir.glob('ee/frontend_islands/**/*.md') +
       Dir.glob('public/assets/vite/.vite/**/*') +
       Dir.glob('changelogs/*') +
+      Dir.glob('doc/.{markdownlint,vale}/**/*', File::FNM_DOTMATCH) +
       Dir.glob('**/node_modules/**/*', File::FNM_DOTMATCH) +
       Dir.glob('patches/*') +
       Dir.glob('public/assets/**/.*') +
@@ -270,8 +289,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         all_matching_files.merge(files)
       end
 
-      it 'does not miss files to match',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/11473' do
+      it 'does not miss files to match' do
         expect(all_files - all_matching_files.to_a).to be_empty
       end
     end

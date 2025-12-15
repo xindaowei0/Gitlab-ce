@@ -44,7 +44,7 @@ Prerequisites:
 
 To view the runner fleet dashboard for groups:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Build** > **Runners**.
 1. Select **Fleet dashboard**.
 

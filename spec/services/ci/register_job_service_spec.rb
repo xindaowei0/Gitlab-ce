@@ -11,9 +11,7 @@ module Ci
     let_it_be(:shared_runner) { create(:ci_runner, :instance) }
     let_it_be_with_reload(:project_runner) { create(:ci_runner, :project, projects: [project]) }
     let_it_be_with_reload(:group_runner) { create(:ci_runner, :group, groups: [group]) }
-
-    let(:pending_job_tag_list) { [] }
-    let!(:pending_job) { create(:ci_build, :pending, :queued, pipeline: pipeline, tag_list: pending_job_tag_list) }
+    let!(:pending_job) { create(:ci_build, :pending, :queued, pipeline: pipeline) }
 
     describe '#execute' do
       subject(:execute) { described_class.new(runner, runner_manager).execute }
@@ -47,37 +45,6 @@ module Ci
           expect(subject.build).to be_nil
           expect(subject.build_json).to be_nil
         end
-
-        context 'when a build is not pending and replica is lagging' do
-          let(:runner) { project_runner }
-
-          before do
-            pending_job.update!(status: :created)
-          end
-
-          it 'does not remove the build from queue' do
-            expect_next_instance_of(::Gitlab::Ci::Queue::Metrics) do |metric|
-              allow(metric).to receive(:increment_queue_operation).and_call_original
-              expect(metric).to receive(:increment_queue_operation).with(:build_status_stale).and_call_original
-            end
-
-            expect(ApplicationRecord.sticking).to receive(:find_caught_up_replica)
-              .with(:runner, runner.id, use_primary_on_failure: false)
-              .and_return(false)
-            expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-              hash_including(
-                message: 'build left on pending queue because replica not caught up',
-                build_status: 'created',
-                build_id: pending_job.id,
-                runner_id: runner.id,
-                runner_type: runner.runner_type
-              )
-            )
-
-            expect(execute).not_to be_valid
-            expect(pending_job.reload.queuing_entry).to be_present
-          end
-        end
       end
 
       shared_examples 'handles runner assignment' do
@@ -87,15 +54,15 @@ module Ci
           let(:project_runner_manager) { nil }
 
           context 'when job has tag' do
-            let(:pending_job_tag_list) { %w[linux] }
-
             before do
-              pending_job.reload.create_queuing_entry!
+              pending_job.update!(tag_list: ["linux"])
+              pending_job.reload
+              pending_job.create_queuing_entry!
             end
 
             context 'and runner has matching tag' do
               before do
-                project_runner.update!(tag_list: pending_job_tag_list)
+                project_runner.update!(tag_list: ["linux"])
               end
 
               context 'with no runner manager specified' do
@@ -1022,15 +989,6 @@ module Ci
             it 'logs the instrumentation' do
               expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
                 hash_including(
-                  message: 'build removed from pending queue',
-                  build_status: 'running',
-                  build_id: pending_job.id,
-                  runner_id: runner.id,
-                  runner_type: runner.runner_type
-                )
-              )
-              expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-                hash_including(
                   class: 'Ci::RegisterJobService::Logger',
                   message: 'RegisterJobService exceeded maximum duration',
                   runner_id: runner.id,
@@ -1237,7 +1195,7 @@ module Ci
       end
 
       it 'returns 409 conflict' do
-        expect(Ci::Build.pending.with_no_runner_assigned.count).to eq 3
+        expect(Ci::Build.pending.unstarted.count).to eq 3
 
         result = described_class.new(project_runner, nil).execute
 

@@ -6,8 +6,6 @@ import AccessorUtilities from '~/lib/utils/accessor';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { getDraft, updateDraft } from '~/lib/utils/autosave';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
-import Tracking from '~/tracking';
-
 import {
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
   NAME_TO_ENUM_MAP,
@@ -184,6 +182,10 @@ export const autocompleteDataSources = (autocompleteSourcesPaths = {}) => {
   if (autocompleteSourcesPaths.merge_requests) {
     sources.mergeRequests = autocompleteSourcesPaths.merge_requests;
   }
+
+  sources.epicsAlternative = autocompleteSourcesPaths.epics;
+  sources.issuesAlternative = autocompleteSourcesPaths.issues;
+  sources.workItems = autocompleteSourcesPaths.issues;
 
   return sources;
 };
@@ -416,7 +418,8 @@ export const canRouterNav = ({ fullPath, webUrl, isGroup, issueAsWorkItem }) => 
   const escapedFullPath = escapeRegExp(fullPath);
   // eslint-disable-next-line no-useless-escape
   const groupRegex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
-  const projectRegex = new RegExp(`${escapedFullPath}/-/(work_items|issues)(/\\d+)?/?$`);
+  // eslint-disable-next-line no-useless-escape
+  const projectRegex = new RegExp(`${escapedFullPath}\/-\/(work_items|issues)\/\\d+`);
   const canGroupNavigate = groupRegex.test(webUrl) && isGroup;
   const canProjectNavigate = projectRegex.test(webUrl) && issueAsWorkItem;
   return canGroupNavigate || canProjectNavigate;
@@ -498,31 +501,3 @@ export const getWorkItemTypeAllowedStatusMap = (workItemTypeNodes) => {
 
   return workItemTypeAllowedStatusMap;
 };
-
-/**
- * Unified method for sending tracking events for work item CRUD component collapse/expand toggles
- * @param {string} action
- */
-export function trackCrudCollapse(action) {
-  // eslint-disable-next-line @gitlab/require-i18n-strings
-  const category = 'Work item widget collapse';
-
-  Tracking.event(category, action);
-}
-
-const LAST_USED_WORK_ITEM_TYPE_PREFIX = 'freq-wi-type';
-
-export function setLastUsedWorkItemTypeIdForNamespace(workItemTypeId, namespaceFullPath) {
-  if (AccessorUtilities.canUseLocalStorage()) {
-    const storageKey = `${LAST_USED_WORK_ITEM_TYPE_PREFIX}:${namespaceFullPath}`;
-    localStorage.setItem(storageKey, workItemTypeId.toString());
-  }
-}
-
-export function getLastUsedWorkItemTypeIdForNamespace(namespaceFullPath) {
-  if (AccessorUtilities.canUseLocalStorage()) {
-    const storageKey = `${LAST_USED_WORK_ITEM_TYPE_PREFIX}:${namespaceFullPath}`;
-    return localStorage.getItem(storageKey);
-  }
-  return null;
-}

@@ -99,35 +99,6 @@ RSpec.describe Issuable, feature_category: :team_planning do
     it { expect(issuable_class).to respond_to(:closed) }
     it { expect(issuable_class).to respond_to(:assigned) }
 
-    describe '.non_archived' do
-      let_it_be(:archived_project) { create(:project, :archived) }
-      let_it_be(:non_archived_project) { create(:project) }
-      let_it_be(:mr_in_archived_project) { create(:merge_request, source_project: archived_project, target_project: archived_project) }
-      let_it_be(:mr_in_non_archived_project) { create(:merge_request, source_project: non_archived_project, target_project: non_archived_project) }
-
-      context 'when optimize_issuable_non_archived_scope feature flag is enabled' do
-        before do
-          stub_feature_flags(optimize_issuable_non_archived_scope: true)
-        end
-
-        it 'excludes merge requests from archived projects' do
-          expect(MergeRequest.non_archived).to include(mr_in_non_archived_project)
-          expect(MergeRequest.non_archived).not_to include(mr_in_archived_project)
-        end
-      end
-
-      context 'when optimize_issuable_non_archived_scope feature flag is disabled' do
-        before do
-          stub_feature_flags(optimize_issuable_non_archived_scope: false)
-        end
-
-        it 'excludes merge requests from archived projects' do
-          expect(MergeRequest.non_archived).to include(mr_in_non_archived_project)
-          expect(MergeRequest.non_archived).not_to include(mr_in_archived_project)
-        end
-      end
-    end
-
     describe '.includes_for_bulk_update' do
       before do
         stub_const('Example', Class.new(ActiveRecord::Base))
@@ -634,80 +605,9 @@ RSpec.describe Issuable, feature_category: :team_planning do
           user: user,
           action: 'update',
           changes: hash_including(
-            'reviewers' => [
-              [hash_including(user.hook_attrs.merge(state: 'unreviewed', re_requested: false))],
-              [
-                hash_including(user.hook_attrs.merge(state: 'unreviewed', re_requested: false)),
-                hash_including(user2.hook_attrs.merge(state: 'unreviewed', re_requested: false))
-              ]
-            ]
+            'reviewers' => [[user.hook_attrs], [user.hook_attrs, user2.hook_attrs]]
           ))
-        merge_request.to_hook_data(user, old_associations: { reviewers_hook_attrs: [user.hook_attrs.merge(state: 'unreviewed', re_requested: false)] }, action: 'update')
-      end
-    end
-
-    context 'merge_request re-request reviewer' do
-      let(:merge_request) { create(:merge_request) }
-      let(:reviewer) { create(:user) }
-
-      before do
-        merge_request.update!(reviewers: [reviewer])
-        expect(Gitlab::DataBuilder::Issuable)
-          .to receive(:new).with(merge_request).and_return(builder)
-      end
-
-      it 'includes re_requested: true in current state for re-requested reviewer' do
-        old_reviewers_hook_attrs = [reviewer.hook_attrs.merge(state: 'unreviewed', re_requested: false)]
-
-        expect(builder).to receive(:build).with(
-          user: user,
-          action: 'update',
-          changes: hash_including(
-            'reviewers' => [
-              [hash_including(reviewer.hook_attrs.merge(state: 'unreviewed', re_requested: false))],
-              [hash_including(reviewer.hook_attrs.merge(state: 'unreviewed', re_requested: true))]
-            ]
-          ))
-
-        merge_request.to_hook_data(
-          user,
-          old_associations: {
-            reviewers_hook_attrs: old_reviewers_hook_attrs,
-            re_requested_reviewer_id: reviewer.id
-          },
-          action: 'update'
-        )
-      end
-    end
-
-    context 'merge_request with reviewers updates title' do
-      let(:merge_request) { create(:merge_request, reviewers: [user]) }
-
-      before do
-        merge_request.reload
-        expect(Gitlab::DataBuilder::Issuable)
-          .to receive(:new).with(merge_request).and_return(builder)
-      end
-
-      it 'does not include false reviewer changes when only title changes' do
-        # Capture the current state
-        current_reviewers_hook_attrs = merge_request.reviewers_hook_attrs
-
-        expect(builder).to receive(:build).with(
-          user: user,
-          action: 'update',
-          changes: hash_excluding('reviewers')
-        )
-
-        # Simulate what IssuableBaseService#associations_before_update now does
-        merge_request.to_hook_data(
-          user,
-          old_associations: {
-            reviewers: merge_request.reviewers.to_a,
-            reviewers_hook_attrs: current_reviewers_hook_attrs
-          },
-          action: 'update'
-        )
+        merge_request.to_hook_data(user, old_associations: { reviewers: [user] }, action: 'update')
       end
     end
 

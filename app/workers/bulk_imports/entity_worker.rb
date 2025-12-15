@@ -19,16 +19,7 @@ module BulkImports
     PERFORM_DELAY = 5.seconds
 
     def perform(entity_id)
-      @entity = ::BulkImports::Entity.find_by_id(entity_id)
-
-      unless @entity
-        Sidekiq.logger.warn(
-          class: self.class.name,
-          entity_id: entity_id,
-          message: 'Entity not found'
-        )
-        return
-      end
+      @entity = ::BulkImports::Entity.find(entity_id)
 
       return unless @entity.started?
 
@@ -45,16 +36,7 @@ module BulkImports
     end
 
     def perform_failure(exception, entity_id)
-      @entity = ::BulkImports::Entity.find_by_id(entity_id)
-
-      unless @entity
-        Sidekiq.logger.warn(
-          class: self.class.name,
-          entity_id: entity_id,
-          message: 'Entity not found (failure)'
-        )
-        return
-      end
+      @entity = ::BulkImports::Entity.find(entity_id)
 
       Gitlab::ErrorTracking.track_exception(
         exception,

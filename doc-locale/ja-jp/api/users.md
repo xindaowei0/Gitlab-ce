@@ -3,30 +3,28 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: ユーザーAPI
-description: GitLab Users APIを使用すると、ユーザーアカウントの作成、変更、検索、および削除を実行できます。また、管理者オペレーションとSCIMプロビジョニングもサポートしています。
 ---
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
-このAPIを使用して、GitLabのユーザーアカウントを操作します。これらのエンドポイントは、[アカウント](../user/profile/_index.md)または[他のユーザーのアカウント](../administration/administer_users.md)の管理に役立ちます。
+このREST APIでは、[アカウントの管理](../user/profile/_index.md)や[他のユーザーの管理](../user/profile/account/create_accounts.md)ができます。
 
-## ユーザーのリストを取得する {#list-users}
+## ユーザーをリストする
 
 ユーザーのリストを取得します。
 
-ユーザーのリストを制限するために、[ページネーション](rest/_index.md#offset-based-pagination)パラメータ`page`と`per_page`を受け取ります。
+[ページネーション](rest/_index.md#offset-based-pagination)パラメーター`page`と`per_page`を取り、ユーザーのリストを制限します。
 
-### 標準ユーザーとして {#as-a-regular-user}
+### 標準ユーザーとして
 
 {{< history >}}
 
 - キーセットページネーションは、GitLab 16.5で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/419556)されました。
-- `saml_provider_id`属性はGitLab 18.2で削除されました。
 
 {{< /history >}}
 
@@ -34,12 +32,11 @@ description: GitLab Users APIを使用すると、ユーザーアカウントの
 GET /users
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性              | 型     | 必須 | 説明 |
 |:-----------------------|:---------|:---------|:------------|
-| `username`             | 文字列   | いいえ       | 特定のユーザー名を持つ単一のユーザーを取得します。 |
-| `public_email`         | 文字列   | いいえ       | 特定の公開メールアドレスを持つ単一のユーザーを取得します。 |
+| `username`             | 文字列   | いいえ       | 特定のユーザー名を持つ1つのユーザーを取得します。 |
 | `search`               | 文字列   | いいえ       | 名前、ユーザー名、または公開メールアドレスでユーザーを検索します。 |
 | `active`               | ブール値  | いいえ       | アクティブユーザーのみをフィルタリングします。デフォルトは`false`です。 |
 | `external`             | ブール値  | いいえ       | 外部ユーザーのみをフィルタリングします。デフォルトは`false`です。 |
@@ -52,9 +49,8 @@ GET /users
 | `exclude_humans`       | ブール値  | いいえ       | ボットまたは内部ユーザーのみをフィルタリングします。デフォルトは`false`です。 |
 | `exclude_internal`     | ブール値  | いいえ       | 内部ユーザーではないユーザーのみをフィルタリングします。デフォルトは`false`です。 |
 | `without_project_bots` | ブール値  | いいえ       | プロジェクトボットのないユーザーをフィルタリングします。デフォルトは`false`です。 |
-| `saml_provider_id`     | 数値   | いいえ       | GitLab 18.2で削除されました。代わりに[`GET /groups/:id/saml_users`](groups.md#list-all-saml-users)を使用してください。 |
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -81,18 +77,18 @@ GET /users
 
 このエンドポイントは、[キーセットページネーション](rest/_index.md#keyset-based-pagination)をサポートしています。GitLab 17.0以降では、応答の数が50,000件以上の場合にはキーセットページネーションが必要です。
 
-`?search=`を使用して、名前、ユーザー名、または公開メールアドレスでユーザーを検索することもできます。例: `/users?search=John`。検索対象に応じて、次のようになります:
+`?search=`を使用して、名前、ユーザー名、または公開メールアドレスでユーザーを検索することもできます。たとえば`/users?search=John`などです。検索対象に応じて、次のようになります。
 
 - 公開メールアドレスを検索する場合、完全一致する結果を取得するには、完全なメールアドレスを使用する必要があります。
 - 名前またはユーザー名を検索する場合、これはあいまい検索であるため、完全一致する結果を得る必要はありません。
 
-さらに、ユーザー名でユーザーを検索できます:
+さらに、ユーザー名でユーザーを検索できます。
 
 ```plaintext
 GET /users?username=:username
 ```
 
-例は次のとおりです:
+次に例を示します。
 
 ```plaintext
 GET /users?username=jack_smith
@@ -104,7 +100,7 @@ GET /users?username=jack_smith
 
 {{< /alert >}}
 
-また、`blocked`状態と`active`状態に基づいてユーザーをフィルタリングできます。`active=false`と`blocked=false`はサポートされていません。
+`blocked`状態と`active`状態に基づいてユーザーをフィルタリングできます。`active=false`と`blocked=false`はサポートされていません。
 
 ```plaintext
 GET /users?active=true
@@ -114,13 +110,13 @@ GET /users?active=true
 GET /users?blocked=true
 ```
 
-また、`external=true`を使用して外部ユーザーのみを検索できます。`external=false`はサポートされていません。
+さらに、`external=true`を使用して外部ユーザーのみを検索できます。`external=false`はサポートされていません。
 
 ```plaintext
 GET /users?external=true
 ```
 
-GitLabは、[アラートボット](../operations/incident_management/integrations.md)や[サポートボット](../user/project/service_desk/configure.md#support-bot-user)などのボットユーザーをサポートしています。`exclude_internal=true`パラメータを使用して、ユーザーリストから次の種類の[内部ユーザー](../administration/internal_users.md)を除外することができます:
+GitLabは、[アラートボット](../operations/incident_management/integrations.md)や[サポートボット](../user/project/service_desk/configure.md#support-bot-user)などのボットユーザーをサポートしています。`exclude_internal=true`パラメーターを使用して、ユーザーリストから次の種類の[内部ユーザー](../administration/internal_users.md)を除外できます。
 
 - アラートボット
 - サポートボット
@@ -131,34 +127,33 @@ GitLabは、[アラートボット](../operations/incident_management/integratio
 GET /users?exclude_internal=true
 ```
 
-また、ユーザーリストから外部ユーザーを除外するには、パラメータ`exclude_external=true`を使用できます。
+ユーザーリストから外部ユーザーを除外するには、パラメーター`exclude_external=true`を使用できます。
 
 ```plaintext
 GET /users?exclude_external=true
 ```
 
-[プロジェクトのボットユーザー](../user/project/settings/project_access_tokens.md#bot-users-for-projects)と[グループのボットユーザー](../user/group/settings/group_access_tokens.md#bot-users-for-groups)を除外するには、パラメータ`without_project_bots=true`を使用できます。
+[プロジェクトのボットユーザー](../user/project/settings/project_access_tokens.md#bot-users-for-projects)と[グループのボットユーザー](../user/group/settings/group_access_tokens.md#bot-users-for-groups)を除外するには、パラメーター`without_project_bots=true`を使用できます。
 
 ```plaintext
 GET /users?without_project_bots=true
 ```
 
-### 管理者として {#as-an-administrator}
+### 管理者として
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
 {{< history >}}
 
-- 応答の`created_by`フィールドは、GitLab 15.6で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092)されました。
-- 応答の`scim_identities`フィールドは、GitLab 16.1で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/324247)されました。
-- 応答の`auditors`フィールドは、GitLab 16.2で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/418023)されました。
-- 応答の`email_reset_offered_at`フィールドは、GitLab 16.7で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610)されました。
-- レスポンスの`email_reset_offered_at`フィールドは、GitLab 18.3で[削除されました](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197491)。
+- 応答の`created_by`フィールドはGitLab 15.6で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092)されました。
+- 応答の`scim_identities`フィールドはGitLab 16.1で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/324247)されました。
+- 応答の`auditors`フィールドはGitLab 16.2で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/418023)されました。
+- 応答の`email_reset_offered_at`フィールドはGitLab 16.7で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610)されました。
 
 {{< /history >}}
 
@@ -166,14 +161,14 @@ GET /users?without_project_bots=true
 GET /users
 ```
 
-[すべてのユーザーが利用できるパラメータ](#as-a-regular-user)の他に、管理者のみが利用できる次の属性があります。
+[すべてのユーザーが利用できるパラメーター](#as-a-regular-user)の他に、管理者のみが利用できる次の属性があります。
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性          | 型    | 必須 | 説明 |
 |:-------------------|:--------|:---------|:------------|
 | `search`           | 文字列  | いいえ       | 名前、ユーザー名、公開メールアドレス、または非公開メールアドレスでユーザーを検索します。 |
-| `extern_uid`       | 文字列  | いいえ       | 特定の外部認証プロバイダーUIDを持つ単一のユーザーを取得します。 |
+| `extern_uid`       | 文字列  | いいえ       | 特定の外部認証プロバイダーの固有識別子（UID）を持つ1つのユーザーを取得します。 |
 | `provider`         | 文字列  | いいえ       | 外部プロバイダー。 |
 | `order_by`         | 文字列  | いいえ       | `id`、`name`、`username`、`created_at`、または`updated_at`フィールドでユーザーを並べ替えて返します。デフォルトは`id`です。 |
 | `sort`             | 文字列  | いいえ       | `asc`または`desc`の順にソートされたユーザーを返します。デフォルトは`desc`です。 |
@@ -181,9 +176,10 @@ GET /users
 | `without_projects` | ブール値 | いいえ       | プロジェクトのないユーザーをフィルタリングします。デフォルトは`false`です。これは、プロジェクトの有無にかかわらず、すべてのユーザーが返されることを意味します。 |
 | `admins`           | ブール値 | いいえ       | 管理者のみを返します。デフォルトは`false`です。 |
 | `auditors`         | ブール値 | いいえ       | 監査担当者ユーザーのみを返します。デフォルトは`false`です。含まれていない場合、すべてのユーザーが返されます。PremiumおよびUltimateのみ。 |
+| `saml_provider_id` | 数値  | いいえ       | 指定されたSAMLプロバイダーIDで作成されたユーザーのみを返します。含まれていない場合、すべてのユーザーが返されます。PremiumおよびUltimateのみ。 |
 | `skip_ldap`        | ブール値 | いいえ       | LDAPユーザーをスキップします。PremiumおよびUltimateのみ。 |
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -200,10 +196,10 @@ GET /users
     "is_admin": false,
     "bio": "",
     "location": null,
+    "skype": "",
     "linkedin": "",
     "twitter": "",
     "discord": "",
-    "github": "",
     "website_url": "",
     "organization": "",
     "job_title": "",
@@ -228,7 +224,8 @@ GET /users
     "current_sign_in_ip": "196.165.1.102",
     "last_sign_in_ip": "172.127.2.22",
     "namespace_id": 1,
-    "created_by": null
+    "created_by": null,
+    "email_reset_offered_at": null
   },
   {
     "id": 2,
@@ -243,10 +240,10 @@ GET /users
     "is_admin": false,
     "bio": "",
     "location": null,
+    "skype": "",
     "linkedin": "",
     "twitter": "",
     "discord": "",
-    "github": "",
     "website_url": "",
     "organization": "",
     "job_title": "",
@@ -266,12 +263,13 @@ GET /users
     "current_sign_in_ip": "10.165.1.102",
     "last_sign_in_ip": "172.127.2.22",
     "namespace_id": 2,
-    "created_by": null
+    "created_by": null,
+    "email_reset_offered_at": null
   }
 ]
 ```
 
-[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`shared_runners_minutes_limit`、`extra_shared_runners_minutes_limit`、`is_auditor`、`using_license_seat`パラメータも表示されます。
+[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`shared_runners_minutes_limit`、`extra_shared_runners_minutes_limit`、`is_auditor`、`using_license_seat`パラメーターも表示されます。
 
 ```json
 [
@@ -287,7 +285,7 @@ GET /users
 ]
 ```
 
-[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`group_saml`プロバイダーオプションと`provisioned_by_group_id`パラメータも表示されます:
+[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`group_saml`プロバイダーオプションと`provisioned_by_group_id`パラメーターも表示されます。
 
 ```json
 [
@@ -306,30 +304,30 @@ GET /users
 ]
 ```
 
-`?search=`を使用して、名前、ユーザー名、またはメールアドレスでユーザーを検索することもできます。例: `/users?search=John`。検索対象に応じて、次のようになります:
+`?search=`を使用して、名前、ユーザー名、またはメールアドレスでユーザーを検索することもできます。たとえば`/users?search=John`などです。検索対象に応じて、次のようになります。
 
 - メールアドレスを検索する場合、完全一致する結果を取得するには、完全なメールアドレスを使用する必要があります。管理者は公開メールアドレスと非公開メールアドレスの両方を検索できます。
 - 名前またはユーザー名を検索する場合、これはあいまい検索であるため、完全一致する結果を得る必要はありません。
 
-外部固有識別子（UID）とプロバイダーを使用してユーザーを検索できます:
+外部固有識別子（UID）とプロバイダーを使用してユーザーを検索できます。
 
 ```plaintext
 GET /users?extern_uid=:extern_uid&provider=:provider
 ```
 
-例は次のとおりです:
+次に例を示します。
 
 ```plaintext
 GET /users?extern_uid=1234567&provider=github
 ```
 
-[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーは、`scim`プロバイダーを使用できます:
+[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーは、`scim`プロバイダーを使用できます。
 
 ```plaintext
 GET /users?extern_uid=1234567&provider=scim
 ```
 
-作成日時範囲でユーザーを検索するには、以下を使用します:
+作成日時範囲でユーザーを検索するには、以下を使用します。
 
 ```plaintext
 GET /users?created_before=2001-01-02T00:00:00.060Z&created_after=1999-01-02T00:00:00.060
@@ -337,32 +335,32 @@ GET /users?created_before=2001-01-02T00:00:00.060Z&created_after=1999-01-02T00:0
 
 プロジェクトのないユーザーを検索するには、`/users?without_projects=true`を使用します。
 
-[カスタム属性](custom_attributes.md)でフィルタリングするには、以下を使用します:
+[カスタム属性](custom_attributes.md)でフィルタリングするには、以下を使用します。
 
 ```plaintext
 GET /users?custom_attributes[key]=value&custom_attributes[other_key]=other_value
 ```
 
-応答にユーザーの[カスタム属性](custom_attributes.md)を含めるには、以下を使用します:
+応答にユーザーの[カスタム属性](custom_attributes.md)を含めるには、以下を使用します。
 
 ```plaintext
 GET /users?with_custom_attributes=true
 ```
 
-`created_by`パラメータを使用して、ユーザーアカウントが以下のように作成されたかどうかを確認できます:
+`created_by`パラメーターを使用して、ユーザーアカウントが以下のように作成されたかどうかを確認できます。
 
-- [管理者により手動](../user/profile/account/create_accounts.md#create-a-user-in-the-admin-area)で作成される。
+- [管理者により手動](../user/profile/account/create_accounts.md#create-users-in-admin-area)で作成される。
 - [プロジェクトボットユーザー](../user/project/settings/project_access_tokens.md#bot-users-for-projects)として作成される。
 
-返された値が`null`の場合、自分でアカウントを登録したユーザーによって作成されています。
+返された値が`null`の場合、アカウントを自分自身で登録したユーザーによってそのアカウントが作成されています。
 
-## 単一のユーザーを取得する {#get-a-single-user}
+## 1つのユーザーを取得する
 
-単一のユーザーを取得します。
+1つのユーザーを取得します。
 
-### 標準ユーザーとして {#as-a-regular-user-1}
+### 標準ユーザーとして
 
-標準ユーザーとして単一のユーザーを取得します。
+標準ユーザーとして1つのユーザーを取得します。
 
 前提要件:
 
@@ -372,13 +370,13 @@ GET /users?with_custom_attributes=true
 GET /users/:id
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性 | 型    | 必須 | 説明 |
 |:----------|:--------|:---------|:------------|
 | `id`      | 整数 | はい      | ユーザーのID |
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -394,10 +392,10 @@ GET /users/:id
   "bot": false,
   "location": null,
   "public_email": "john@example.com",
+  "skype": "",
   "linkedin": "",
   "twitter": "",
   "discord": "",
-  "github": "",
   "website_url": "",
   "organization": "",
   "job_title": "Operations Specialist",
@@ -410,36 +408,35 @@ GET /users/:id
 }
 ```
 
-### 管理者として {#as-an-administrator-1}
+### 管理者として
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
 {{< history >}}
 
-- 応答の`created_by`フィールドは、GitLab 15.6で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092)されました。
-- 応答の`email_reset_offered_at`フィールドは、GitLab 16.7で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610)されました。
-- レスポンスの`email_reset_offered_at`フィールドは、GitLab 18.3で[削除されました](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197491)。
+- 応答の`created_by`フィールドはGitLab 15.6で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092)されました。
+- 応答の`email_reset_offered_at`フィールドはGitLab 16.7で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610)されました。
 
 {{< /history >}}
 
-管理者として単一のユーザーを取得します。
+管理者として1つのユーザーを取得します。
 
 ```plaintext
 GET /users/:id
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性 | 型    | 必須 | 説明 |
 |:----------|:--------|:---------|:------------|
 | `id`      | 整数 | はい      | ユーザーのID |
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -456,10 +453,10 @@ GET /users/:id
   "bio": "",
   "location": null,
   "public_email": "john@example.com",
+  "skype": "",
   "linkedin": "",
   "twitter": "",
   "discord": "",
-  "github": "",
   "website_url": "",
   "organization": "",
   "job_title": "Operations Specialist",
@@ -493,17 +490,18 @@ GET /users/:id
   "trial": true,
   "sign_in_count": 1337,
   "namespace_id": 1,
-  "created_by": null
+  "created_by": null,
+  "email_reset_offered_at": null
 }
 ```
 
 {{< alert type="note" >}}
 
-`plan`パラメータと`trial`パラメータは、GitLab Enterprise Editionでのみ使用できます。
+`plan`パラメーターと`trial`パラメーターは、GitLab Enterpriseエディションでのみ使用できます。
 
 {{< /alert >}}
 
-[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`shared_runners_minutes_limit`、`is_auditor`、`extra_shared_runners_minutes_limit`パラメータも表示されます。
+[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`shared_runners_minutes_limit`、`is_auditor`、`extra_shared_runners_minutes_limit`パラメーターも表示されます。
 
 ```json
 {
@@ -516,7 +514,7 @@ GET /users/:id
 }
 ```
 
-[GitLab.com PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`group_saml`オプションと`provisioned_by_group_id`パラメータも表示されます:
+[GitLab.com PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`group_saml`オプションと`provisioned_by_group_id`パラメーターも表示されます。
 
 ```json
 {
@@ -535,7 +533,7 @@ GET /users/:id
 }
 ```
 
-[GitLab.com PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`scim_identities`パラメータも表示されます:
+[GitLab.com PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`scim_identities`パラメーターも表示されます。
 
 ```json
 {
@@ -549,24 +547,24 @@ GET /users/:id
 }
 ```
 
-管理者は`created_by`パラメータを使用して、ユーザーアカウントが次のように作成されたかどうかを確認できます:
+管理者は`created_by`パラメーターを使用して、ユーザーアカウントが次のように作成されたかどうかを確認できます。
 
-- [管理者により手動](../user/profile/account/create_accounts.md#create-a-user-in-the-admin-area)で作成される。
+- [管理者により手動](../user/profile/account/create_accounts.md#create-users-in-admin-area)で作成される。
 - [プロジェクトボットユーザー](../user/project/settings/project_access_tokens.md#bot-users-for-projects)として作成される。
 
-返された値が`null`の場合、自分でアカウントを登録したユーザーによって作成されています。
+返された値が`null`の場合、アカウントを自分自身で登録したユーザーによってそのアカウントが作成されています。
 
-応答にユーザーの[カスタム属性](custom_attributes.md)を含めるには、以下を使用します:
+応答にユーザーの[カスタム属性](custom_attributes.md)を含めるには、以下を使用します。
 
 ```plaintext
 GET /users/:id?with_custom_attributes=true
 ```
 
-## 現在のユーザーを取得する {#get-the-current-user}
+## 現在のユーザーを取得する
 
 現在のユーザーを取得します。
 
-### 標準ユーザーとして {#as-a-regular-user-2}
+### 標準ユーザーとして
 
 ユーザーの詳細を取得します。
 
@@ -574,7 +572,7 @@ GET /users/:id?with_custom_attributes=true
 GET /user
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -590,10 +588,10 @@ GET /user
   "bio": "",
   "location": null,
   "public_email": "john@example.com",
+  "skype": "",
   "linkedin": "",
   "twitter": "",
   "discord": "",
-  "github": "",
   "website_url": "",
   "organization": "",
   "job_title": "",
@@ -621,26 +619,24 @@ GET /user
   "external": false,
   "private_profile": false,
   "commit_email": "admin@example.com",
-  "preferred_language": "en",
 }
 ```
 
-[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`shared_runners_minutes_limit`、`extra_shared_runners_minutes_limit`パラメータも表示されます。
+[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、`shared_runners_minutes_limit`、`extra_shared_runners_minutes_limit`パラメーターも表示されます。
 
-### 管理者として {#as-an-administrator-2}
+### 管理者として
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
 {{< history >}}
 
-- 応答の`created_by`フィールドは、GitLab 15.6で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092)されました。
-- 応答の`email_reset_offered_at`フィールドは、GitLab 16.7で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610)されました。
-- レスポンスの`email_reset_offered_at`フィールドは、GitLab 18.3で[削除されました](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197491)。
+- 応答の`created_by`フィールドはGitLab 15.6で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092)されました。
+- 応答の`email_reset_offered_at`フィールドはGitLab 16.7で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610)されました。
 
 {{< /history >}}
 
@@ -650,7 +646,7 @@ GET /user
 GET /user
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性 | 型    | 必須 | 説明 |
 |:----------|:--------|:---------|:------------|
@@ -671,10 +667,10 @@ GET /user
   "bio": "",
   "location": null,
   "public_email": "john@example.com",
+  "skype": "",
   "linkedin": "",
   "twitter": "",
   "discord": "",
-  "github": "",
   "website_url": "",
   "organization": "",
   "job_title": "",
@@ -700,11 +696,12 @@ GET /user
   "last_sign_in_ip": "172.127.2.22",
   "namespace_id": 1,
   "created_by": null,
+  "email_reset_offered_at": null,
   "note": null
 }
 ```
 
-[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、次のパラメータも表示されます:
+[GitLab PremiumまたはUltimate](https://about.gitlab.com/pricing/)のユーザーには、次のパラメーターも表示されます。
 
 - `shared_runners_minutes_limit`
 - `extra_shared_runners_minutes_limit`
@@ -712,12 +709,12 @@ GET /user
 - `provisioned_by_group_id`
 - `using_license_seat`
 
-## ユーザーを作成する {#create-a-user}
+## ユーザーを作成する
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
@@ -733,9 +730,19 @@ GET /user
 
 - 管理者である必要があります。
 
+ユーザーを作成するときには、次のうち少なくとも1つを指定する必要があります。
+
+- `password`
+- `reset_password`
+- `force_random_password`
+
+`reset_password`と`force_random_password`の両方が`false`の場合、`password`が必要です。
+
+`force_random_password`と`reset_password`は`password`よりも優先されます。また、`reset_password`と`force_random_password`を組み合わせて使用することもできます。
+
 {{< alert type="note" >}}
 
-`private_profile`のデフォルトは、[新しいユーザーのプロファイルをデフォルトで非公開に設定する](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default)の値に設定されます。`bio`のデフォルトは、`null`ではなく`""`に設定されます。
+`private_profile`は、[新しいユーザーのプロファイルをデフォルトで非公開に設定](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default)の値にデフォルト設定されます。`bio`は、デフォルトでは`null`ではなく`""`に設定されます。
 
 {{< /alert >}}
 
@@ -743,51 +750,51 @@ GET /user
 POST /users
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性                            | 必須 | 説明 |
 |:-------------------------------------|:---------|:------------|
-| `username`                           | はい      | ユーザーのユーザー名    |
-| `name`                               | はい      | ユーザーの名前        |
-| `email`                              | はい      | ユーザーのメールアドレス       |
-| `password`                           | 条件付き | ユーザーのパスワード。`force_random_password`または`reset_password`が定義されていない場合は必須です。`force_random_password`または`reset_password`のいずれかが定義されている場合、それらの設定が優先されます。 |
-| `admin`                              | いいえ       | ユーザーは管理者です。有効な値は、`true`または`false`です。デフォルトはfalseです。 |
-| `auditor`                            | いいえ       | ユーザーは監査担当者です。有効な値は、`true`または`false`です。デフォルトはfalseです。GitLab 15.3で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/366404)されました。PremiumおよびUltimateのみ。 |
+| `admin`                              | いいえ       | ユーザーは管理者です。有効な値は`true`または`false`です。デフォルトはfalseです。 |
+| `auditor`                            | いいえ       | ユーザーは監査担当者です。有効な値は`true`または`false`です。デフォルトはfalseです。GitLab 15.3で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/366404)されました。PremiumおよびUltimateのみ。 |
 | `avatar`                             | いいえ       | ユーザーのアバターの画像ファイル |
 | `bio`                                | いいえ       | ユーザーの経歴 |
-| `can_create_group`                   | いいえ       | ユーザーがトップレベルグループを作成できるかどうか（trueまたはfalse） |
-| `color_scheme_id`                    | いいえ       | ファイルビューアーのユーザーの配色（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-syntax-highlighting-theme)を参照してください） |
+| `can_create_group`                   | いいえ       | ユーザーがトップレベルグループを作成できるかどうか（trueまたはfalse）。 |
+| `color_scheme_id`                    | いいえ       | ファイルビューアーのユーザーの配色（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-syntax-highlighting-theme)を参照してください）。 |
 | `commit_email`                       | いいえ       | ユーザーのコミットメールアドレス |
+| `email`                              | はい      | メール       |
 | `extern_uid`                         | いいえ       | 外部固有識別子（UID） |
-| `external`                           | いいえ       | ユーザーを外部としてフラグ設定します（trueまたはfalse（デフォルト）） |
+| `external`                           | いいえ       | ユーザーを外部としてフラグ設定します（trueまたはfalse（デフォルト））。 |
 | `extra_shared_runners_minutes_limit` | いいえ       | 管理者のみが設定できます。このユーザーの追加のコンピューティング時間です。PremiumおよびUltimateのみ。 |
-| `force_random_password`              | いいえ       | `true`の場合、ユーザーのパスワードをランダムな値に設定します。`reset_password`と一緒に使用できます。`password`より優先されます。 |
+| `force_random_password`              | いいえ       | ユーザーパスワードをランダムな値に設定します（trueまたはfalse（デフォルト））。 |
 | `group_id_for_saml`                  | いいえ       | SAMLが設定されているグループのID |
 | `linkedin`                           | いいえ       | LinkedIn    |
 | `location`                           | いいえ       | ユーザーの場所 |
+| `name`                               | はい      | 名前        |
 | `note`                               | いいえ       | このユーザーの管理者ノート |
 | `organization`                       | いいえ       | 組織名 |
+| `password`                           | いいえ       | パスワード    |
 | `private_profile`                    | いいえ       | ユーザーのプロファイルは非公開です（trueまたはfalse）。デフォルト値は、[設定](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default)によって決まります。 |
 | `projects_limit`                     | いいえ       | ユーザーが作成できるプロジェクトの数 |
 | `pronouns`                           | いいえ       | ユーザーの代名詞 |
 | `provider`                           | いいえ       | 外部プロバイダー名 |
 | `public_email`                       | いいえ       | ユーザーの公開メールアドレス |
-| `reset_password`                     | いいえ       | `true`の場合、ユーザーにパスワードをリセットするためのリンクを送信します。`force_random_password`と一緒に使用できます。`password`より優先されます。 |
-| `shared_runners_minutes_limit`       | いいえ       | 管理者のみが設定できます。このユーザーの1か月あたりのコンピューティング時間の最大数。`nil`（デフォルト、システムのデフォルトを継承）、`0`（無制限）、または`> 0`のいずれかです。PremiumおよびUltimateのみ。 |
-| `skip_confirmation`                  | いいえ       | 確認をスキップします（trueまたはfalse（デフォルト）） |
-| `theme_id`                           | いいえ       | ユーザーのGitLabテーマ（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-navigation-theme)を参照してください） |
+| `reset_password`                     | いいえ       | ユーザーパスワードリセットリンクを送信します（trueまたはfalse（デフォルト））。 |
+| `shared_runners_minutes_limit`       | いいえ       | 管理者のみが設定できます。このユーザーの1か月あたりのコンピューティング時間の最大数。`nil`（デフォルト、システムのデフォルトを継承）、`0`（無制限）、または`> 0`のいずれかですPremiumおよびUltimateのみ。 |
+| `skip_confirmation`                  | いいえ       | 確認をスキップします（trueまたはfalse（デフォルト））。 |
+| `skype`                              | いいえ       | Skype ID    |
+| `theme_id`                           | いいえ       | ユーザーのGitLabテーマ（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-color-theme)を参照してください）。 |
 | `twitter`                            | いいえ       | X（旧Twitter）アカウント |
 | `discord`                            | いいえ       | Discordアカウント |
-| `github`                             | いいえ       | GitHubユーザー名 |
-| `view_diffs_file_by_file`            | いいえ       | ユーザーに対し1ページあたり1つのファイル差分のみを表示することを示すフラグ |
+| `username`                           | はい      | ユーザー名    |
+| `view_diffs_file_by_file`            | いいえ       | ユーザーに対し1ページあたり1つのファイル差分のみを表示することを示すフラグ。 |
 | `website_url`                        | いいえ       | WebサイトのURL |
 
-## ユーザーを変更する {#modify-a-user}
+## ユーザーを変更する
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
@@ -809,54 +816,54 @@ POST /users
 PUT /users/:id
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性                            | 必須 | 説明 |
 |:-------------------------------------|:---------|:------------|
-| `admin`                              | いいえ       | ユーザーは管理者です。有効な値は、`true`または`false`です。デフォルトはfalseです。 |
-| `auditor`                            | いいえ       | ユーザーは監査担当者です。有効な値は、`true`または`false`です。デフォルトはfalseです。GitLab 15.3[で導入](https://gitlab.com/gitlab-org/gitlab/-/issues/366404)されました。（デフォルト）PremiumとUltimateのみ。 |
+| `admin`                              | いいえ       | ユーザーは管理者です。有効な値は`true`または`false`です。デフォルトはfalseです。 |
+| `auditor`                            | いいえ       | ユーザーは監査担当者です。有効な値は`true`または`false`です。デフォルトはfalseです。GitLab 15.3[で導入](https://gitlab.com/gitlab-org/gitlab/-/issues/366404)されました。（デフォルト）PremiumとUltimateのみ。 |
 | `avatar`                             | いいえ       | ユーザーのアバターの画像ファイル |
 | `bio`                                | いいえ       | ユーザーの経歴 |
-| `can_create_group`                   | いいえ       | ユーザーがグループを作成できるかどうか（trueまたはfalse） |
-| `color_scheme_id`                    | いいえ       | ファイルビューアーのユーザーの配色（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-syntax-highlighting-theme)を参照してください） |
+| `can_create_group`                   | いいえ       | ユーザーがグループを作成できるかどうか（trueまたはfalse）。 |
+| `color_scheme_id`                    | いいえ       | ファイルビューアーのユーザーの配色（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-syntax-highlighting-theme)を参照してください）。 |
 | `commit_email`                       | いいえ       | ユーザーのコミットメール。非公開のコミットメールを使用するには、`_private`に設定します。GitLab 15.5で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/375148)されました。 |
-| `email`                              | いいえ       | ユーザーのメールアドレス |
+| `email`                              | いいえ       | メール       |
 | `extern_uid`                         | いいえ       | 外部固有識別子（UID） |
-| `external`                           | いいえ       | ユーザーを外部としてフラグ設定します（trueまたはfalse（デフォルト）） |
+| `external`                           | いいえ       | ユーザーを外部としてフラグ設定します（trueまたはfalse（デフォルト））。 |
 | `extra_shared_runners_minutes_limit` | いいえ       | 管理者のみが設定できます。このユーザーの追加のコンピューティング時間です。PremiumおよびUltimateのみ。 |
 | `group_id_for_saml`                  | いいえ       | SAMLが設定されているグループのID |
 | `id`                                 | はい      | ユーザーのID |
 | `linkedin`                           | いいえ       | LinkedIn    |
 | `location`                           | いいえ       | ユーザーの場所 |
-| `name`                               | いいえ       | ユーザーの名前 |
+| `name`                               | いいえ       | 名前        |
 | `note`                               | いいえ       | このユーザーの管理ノート |
 | `organization`                       | いいえ       | 組織名 |
-| `password`                           | いいえ       | ユーザーのパスワード |
+| `password`                           | いいえ       | パスワード    |
 | `private_profile`                    | いいえ       | ユーザーのプロファイルは非公開です（trueまたはfalse）。 |
 | `projects_limit`                     | いいえ       | 各ユーザーが作成できるプロジェクト数を制限します |
 | `pronouns`                           | いいえ       | 代名詞    |
 | `provider`                           | いいえ       | 外部プロバイダー名 |
-| `public_email`                       | いいえ       | ユーザーの公開メール（すでに検証済みである必要があります） |
-| `shared_runners_minutes_limit`       | いいえ       | 管理者のみが設定できます。このユーザーの1か月あたりのコンピューティング時間の最大数。`nil`（デフォルト、システムのデフォルトを継承）、`0`（無制限）、または`> 0`のいずれかです。PremiumおよびUltimateのみ。 |
-| `skip_reconfirmation`                | いいえ       | 確認をスキップします（trueまたはfalse（デフォルト）） |
-| `theme_id`                           | いいえ       | ユーザーのGitLabテーマ（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-navigation-theme)を参照してください） |
+| `public_email`                       | いいえ       | ユーザーの公開メール（すでに検証済みである必要があります）。 |
+| `shared_runners_minutes_limit`       | いいえ       | 管理者のみが設定できます。このユーザーの1か月あたりのコンピューティング時間の最大数。`nil`（デフォルト、システムのデフォルトを継承）、`0`（無制限）、または`> 0`のいずれかですPremiumおよびUltimateのみ。 |
+| `skip_reconfirmation`                | いいえ       | 確認をスキップします（trueまたはfalse（デフォルト））。 |
+| `skype`                              | いいえ       | Skype ID    |
+| `theme_id`                           | いいえ       | ユーザーのGitLabテーマ（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-color-theme)を参照してください）。 |
 | `twitter`                            | いいえ       | X（旧Twitter）アカウント |
 | `discord`                            | いいえ       | Discordアカウント |
-| `github`                             | いいえ       | GitHubユーザー名 |
-| `username`                           | いいえ       | ユーザーのユーザー名 |
-| `view_diffs_file_by_file`            | いいえ       | ユーザーに対し1ページあたり1つのファイル差分のみを表示することを示すフラグ |
+| `username`                           | いいえ       | ユーザー名    |
+| `view_diffs_file_by_file`            | いいえ       | ユーザーに対し1ページあたり1つのファイル差分のみを表示することを示すフラグ。 |
 | `website_url`                        | いいえ       | WebサイトのURL |
 
 ユーザーのパスワードを更新すると、次回のサインイン時にパスワードの変更が強制的に適用されます。
 
 `409`（競合）が適切な場合でも、`404`エラーが返されます。たとえば、メールアドレスを既存のアドレスに変更する場合などです。
 
-## ユーザーを削除する {#delete-a-user}
+## ユーザーを削除する
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
@@ -876,14 +883,14 @@ PUT /users/:id
 DELETE /users/:id
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性     | 型    | 必須 | 説明 |
 |:--------------|:--------|:---------|:------------|
 | `id`          | 整数 | はい      | ユーザーのID |
 | `hard_delete` | ブール値 | いいえ       | trueの場合、通常は[Ghostユーザーに移動](../user/profile/account/delete_account.md#associated-records)されるコントリビュートは削除され、このユーザーのみが所有するグループも削除されます。 |
 
-## 自分のユーザーステータスを取得 {#get-your-user-status}
+## 自分のユーザーステータスを取得する
 
 自分のユーザーステータスを取得します。
 
@@ -898,11 +905,10 @@ GET /user/status
 リクエストの例:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user/status"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user/status"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -914,7 +920,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 }
 ```
 
-## ユーザーのステータスを取得する {#get-the-status-of-a-user}
+## ユーザーのステータスを取得する
 
 ユーザーのステータスを取得します。このエンドポイントには認証なしでアクセスできます。
 
@@ -922,7 +928,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 GET /users/:id_or_username/status
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性        | 型   | 必須 | 説明 |
 |:-----------------|:-------|:---------|:------------|
@@ -931,10 +937,10 @@ GET /users/:id_or_username/status
 リクエストの例:
 
 ```shell
-curl --url "https://gitlab.example.com/users/<username>/status"
+curl "https://gitlab.example.com/users/<username>/status"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -946,7 +952,7 @@ curl --url "https://gitlab.example.com/users/<username>/status"
 }
 ```
 
-## ユーザーのステータスを設定する {#set-your-user-status}
+## ユーザーのステータスを設定する
 
 ユーザーのステータスを設定します。
 
@@ -959,44 +965,38 @@ PUT /user/status
 PATCH /user/status
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性            | 型   | 必須 | 説明 |
 |:---------------------|:-------|:---------|:------------|
-| `emoji`              | 文字列 | いいえ       | 状態として使用する絵文字の名前。省略した場合、`speech_balloon`が使用されます。絵文字の名前は、[Gemojioneインデックス](https://github.com/bonusly/gemojione/blob/master/config/index.json)で指定されている名前のいずれかにできます。 |
+| `emoji`              | 文字列 | いいえ       | ステータスとして使用する絵文字の名前。省略した場合、`speech_balloon`が使用されます。絵文字の名前は、[Gemojioneインデックス](https://github.com/bonusly/gemojione/blob/master/config/index.json)で指定されている名前のいずれかにできます。 |
 | `message`            | 文字列 | いいえ       | ステータスとして設定するメッセージ。絵文字コードを含めることもできます。100文字以下でなければなりません。 |
-| `availability`       | 文字列 | いいえ       | ユーザーの利用状況。使用できる値は、`busy`と`not_set`です。 |
-| `clear_status_after` | 文字列 | いいえ       | 特定の期間の経過後に状態を自動的にクリーンアップします。使用できる値は`30_minutes`、`3_hours`、`8_hours`、`1_day`、`3_days`、`7_days`、`30_days`です。 |
+| `clear_status_after` | 文字列 | いいえ       | 特定の期間の経過後にステータスを自動的にクリーンアップします。使用できる値は`30_minutes`、`3_hours`、`8_hours`、`1_day`、`3_days`、`7_days`、`30_days`です。 |
 
-`PUT`と`PATCH`の違いは次のとおりです:
+`PUT`と`PATCH`の違いは次のとおりです。
 
-- `PUT`を使用すると、渡されないパラメータは`null`に設定され、クリアされます。
-- `PATCH`を使用すると、渡されないパラメータは無視されます。フィールドをクリアするには、明示的に`null`を渡します。
+- `PUT`を使用すると、渡されないパラメーターは`null`に設定され、クリアされます。
+- `PATCH`を使用すると、渡されないパラメーターは無視されます。フィールドをクリアするには、明示的に`null`を渡します。
 
 リクエストの例:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data "clear_status_after=1_day" \
-  --data "emoji=coffee" \
-  --data "message=I crave coffee" --data "availability=busy" \
-  --url "https://gitlab.example.com/api/v4/user/status"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --data "clear_status_after=1_day" --data "emoji=coffee" \
+     --data "message=I crave coffee" "https://gitlab.example.com/api/v4/user/status"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
   "emoji":"coffee",
-  "availability":"busy",
   "message":"I crave coffee",
   "message_html": "I crave coffee",
   "clear_status_at":"2021-02-15T10:49:01.311Z"
 }
 ```
 
-## ユーザー設定を取得する {#get-your-user-preferences}
+## ユーザー設定を取得する
 
 ユーザー設定を取得します。
 
@@ -1008,7 +1008,7 @@ curl --request PUT \
 GET /user/preferences
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -1020,7 +1020,7 @@ GET /user/preferences
 }
 ```
 
-## ユーザー設定を更新する {#update-your-user-preferences}
+## ユーザー設定を更新する
 
 ユーザー設定を更新します。
 
@@ -1042,15 +1042,15 @@ PUT /user/preferences
 }
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性                        | 必須 | 説明 |
 |:---------------------------------|:---------|:------------|
-| `view_diffs_file_by_file`        | はい      | ユーザーに対し1ページあたり1つのファイルの差分のみを表示することを示すフラグ。 |
+| `view_diffs_file_by_file`        | はい      | ユーザーに対し1ページあたり1つのファイル差分のみを表示することを示すフラグ。 |
 | `show_whitespace_in_diffs`       | はい      | ユーザーに対して差分に空白の変更を表示することを示すフラグ。 |
-| `pass_user_identities_to_ci_jwt` | はい      | ユーザーが自身の外部IDをCI情報として渡すことを示すフラグ。この属性には、外部システムでユーザーを識別または認証するのに十分な情報が含まれていません。これはGitLabの内部属性であり、サードパーティサービスに渡してはなりません。詳細と例については、[トークンペイロード](../ci/secrets/id_token_authentication.md#token-payload)を参照してください。 |
+| `pass_user_identities_to_ci_jwt` | はい      | ユーザーが自身の外部IDをCI情報として渡すことを示すフラグ。この属性には、外部システムでユーザーを識別または承認するのに十分な情報が含まれていません。これはGitLabの内部属性であり、サードパーティーサービスに渡してはなりません。詳細と例については、[トークンペイロード](../ci/secrets/id_token_authentication.md#token-payload)を参照してください。 |
 
-## 自分のアバターをアップロードする {#upload-an-avatar-for-yourself}
+## 自分のアバターをアップロードする
 
 {{< history >}}
 
@@ -1068,24 +1068,23 @@ PUT /user/preferences
 PUT /user/avatar
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性 | 型   | 必須 | 説明 |
 |:----------|:-------|:---------|:------------|
-| `avatar`  | 文字列 | はい      | アップロードするファイル。理想的な画像サイズは192×192ピクセルです。ファイルの最大許容サイズは200KiBです。 |
+| `avatar`  | 文字列 | はい      | アップロードするファイル。理想的な画像サイズは192 x 192ピクセルです。ファイルの最大許容サイズは200 KiBです。 |
 
-ファイルシステムからアバターをアップロードするには、`--form`引数を使用します。これにより、cURLはヘッダー`Content-Type: multipart/form-data`を使用してデータを送信します。`file=`パラメータは、ファイルシステムの画像ファイルを指しており、先頭に`@`を付ける必要があります。
+ファイルシステムからアバターをアップロードするには、`--form`引数を使用します。これにより、cURLはヘッダー`Content-Type: multipart/form-data`を使用してデータを送信します。`file=`パラメーターは、ファイルシステムの画像ファイルを指しており、先頭に`@`を付ける必要があります。次に例を示します。
 
 リクエストの例:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form "avatar=@avatar.png" \
-  --url "https://gitlab.example.com/api/v4/user/avatar"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "avatar=@avatar.png" \
+     --url "https://gitlab.example.com/api/v4/user/avatar"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -1096,9 +1095,9 @@ curl --request PUT \
 戻り値:
 
 - 成功した場合は`200`。
-- ファイルサイズが200KiBを超える場合は`400 Bad Request`。
+- ファイルサイズが200 KiBを超える場合は`400 Bad Request`。
 
-## 割り当てられたイシュー、マージリクエスト、およびレビューの数を取得する {#get-a-count-of-your-assigned-issues-merge-requests-and-reviews}
+## 割り当てられたイシュー、マージリクエスト、およびレビューの数を取得する
 
 割り当てられたイシュー、マージリクエスト、およびレビューの数を取得します。
 
@@ -1106,15 +1105,15 @@ curl --request PUT \
 
 - 認証済みである必要があります。
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性                         | 型   | 説明 |
 |:----------------------------------|:-------|:------------|
 | `assigned_issues`                 | 数値 | 現在のユーザーに割り当てられているオープンイシューの数。 |
 | `assigned_merge_requests`         | 数値 | 現在のユーザーに割り当てられているアクティブなマージリクエストの数。 |
-| `merge_requests`                  | 数値 | [非推奨](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/50026)になりました（GitLab 13.8）。`assigned_merge_requests`と同等であり、これにより置き換えられました。 |
+| `merge_requests`                  | 数値 | GitLab 13.8で[非推奨](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/50026)になりました。`assigned_merge_requests`と同等であり、これにより置き換えられました。 |
 | `review_requested_merge_requests` | 数値 | 現在のユーザーがレビューをリクエストされたマージリクエストの数。 |
-| `todos`                           | 数値 | 現在のユーザーの保留中のTo-Doアイテムの数。 |
+| `todos`                           | 数値 | 現在のユーザーの保留中のto-doアイテムの数。 |
 
 ```plaintext
 GET /user_counts
@@ -1123,11 +1122,10 @@ GET /user_counts
 リクエストの例:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user_counts"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/user_counts"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -1139,28 +1137,28 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 }
 ```
 
-## ユーザーのプロジェクト、グループ、イシュー、およびマージリクエストの数を取得する {#get-a-count-of-a-users-projects-groups-issues-and-merge-requests}
+## ユーザーのプロジェクト、グループ、イシュー、およびマージリクエストの数を取得する
 
-ユーザーの以下のアイテムの数のリストを取得します:
+ユーザーの以下のアイテムの数のリストを取得します。
 
 - プロジェクト。
 - グループ。
 - イシュー。
 - マージリクエスト。
 
-管理者は任意のユーザーに対してクエリできますが、管理者以外のユーザーは自分自身に対してのみクエリできます。
+管理者は任意のユーザーをクエリできますが、管理者以外のユーザーは自分自身のみをクエリできます。
 
 ```plaintext
 GET /users/:id/associations_count
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性 | 型    | 必須 | 説明 |
 |:----------|:--------|:---------|:------------|
 | `id`      | 整数 | はい      | ユーザーのID |
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -1171,49 +1169,48 @@ GET /users/:id/associations_count
 }
 ```
 
-## ユーザーのアクティビティーのリストを取得する {#list-a-users-activity}
+## ユーザーのアクティビティをリストする
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
 前提要件:
 
-- 非公開プロファイルを持つユーザーのアクティビティーを表示するには、管理者である必要があります。
+- 非公開プロファイルを持つユーザーのアクティビティを表示するには、管理者である必要があります。
 
-公開プロファイルを持つユーザーの最終アクティビティーの日付を、古い順で取得します。
+公開プロファイルを持つユーザーの最終アクティビティの日付を、最も古いものから最も新しいものの順で取得します。
 
-ユーザーイベントのタイムスタンプ（`last_activity_on`と`current_sign_in_at`）を更新するアクティビティーは次のとおりです:
+ユーザーイベントのタイムスタンプ（`last_activity_on`と`current_sign_in_at`）を更新するアクティビティは次のとおりです。
 
-- Git HTTP/SSHアクティビティー（クローン、プッシュなど）
-- GitLabへのユーザーログイン
-- ダッシュボード、プロジェクト、イシュー、マージリクエストに関連するページへのユーザーアクセス
-- ユーザーによるAPIの使用
-- ユーザーによるGraphQL APIの使用
+- Git HTTP/SSHアクティビティ（クローン、プッシュなど）
+- GitLabにログインしているユーザー
+- ダッシュボード、プロジェクト、イシュー、およびマージリクエストに関連するページにアクセスしているユーザー
+- APIを使用しているユーザー
+- GraphQL APIを使用しているユーザー
 
-デフォルトでは、公開プロファイルを持つユーザーの過去6か月間のアクティビティーが表示されます。ただし、`from`パラメータを使用してこれを変更できます。
+デフォルトでは、公開プロファイルを持つユーザーの過去6か月間のアクティビティが表示されます。ただし、`from`パラメーターを使用してこれを変更できます。
 
 ```plaintext
 GET /user/activities
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性 | 型   | 必須 | 説明 |
 |:----------|:-------|:---------|:------------|
-| `from`    | 文字列 | いいえ       | `YEAR-MM-DD`形式の日付文字列。例: `2016-03-11`。デフォルトは6か月前です。 |
+| `from`    | 文字列 | いいえ       | `YEAR-MM-DD`形式の日付文字列。たとえば`2016-03-11`などです。デフォルトは6か月前です。 |
 
 リクエストの例:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user/activities"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user/activities"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -1237,12 +1234,12 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 
 `last_activity_at`は非推奨です。代わりに`last_activity_on`を使用してください。
 
-## ユーザーがメンバーであるプロジェクトとグループのリストを取得する {#list-projects-and-groups-that-a-user-is-a-member-of}
+## ユーザーがメンバーであるプロジェクトとグループをリストする
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
@@ -1250,29 +1247,28 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 
 - 管理者である必要があります。
 
-ユーザーがメンバーであるすべてのプロジェクトとグループのリストを取得します。
+ユーザーがメンバーであるすべてのプロジェクトとグループをリストします。
 
-メンバーシップの`source_id`、`source_name`、`source_type`、および`access_level`を返します。ソースのタイプは、`Namespace`（グループを表す）または`Project`になります。応答は、直接メンバーシップのみを表します。サブグループなどの継承メンバーシップは含まれません。アクセスレベルは整数値で表されます。詳細については、[アクセスレベルの値](access_requests.md#valid-access-levels)の意味を参照してください。
+メンバーシップの`source_id`、`source_name`、`source_type`、および`access_level`を返します。ソースのタイプは、`Namespace`（グループを表す）または`Project`になります。応答は直接メンバーシップのみを表します。サブグループなどの継承されたメンバーシップは含まれません。アクセスレベルは整数値で表されます。詳細については、[アクセスレベルの値](access_requests.md#valid-access-levels)の意味を参照してください。
 
 ```plaintext
 GET /users/:id/memberships
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性 | 型    | 必須 | 説明 |
 |:----------|:--------|:---------|:------------|
 | `id`      | 整数 | はい      | 指定されたユーザーのID |
-| `type`    | 文字列  | いいえ       | メンバーシップをtypeでフィルタリングします。`Project`または`Namespace`のいずれかになります |
+| `type`    | 文字列  | いいえ       | メンバーシップをタイプでフィルタリングします。`Project`または`Namespace`のいずれかになります |
 
 リクエストの例:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/:user_id/memberships"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/:user_id/memberships"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 [
@@ -1296,14 +1292,14 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 - 成功した場合は`200 OK`。
 - ユーザーが見つからない場合は`404 User Not Found`。
 - 管理者によってリクエストされなかった場合は`403 Forbidden`。
-- リクエストされたtypeがサポートされていない場合は`400 Bad Request`。
+- リクエストされたタイプがサポートされていない場合は`400 Bad Request`。
 
-## ユーザーの2要素認証を無効にする {#disable-two-factor-authentication-for-a-user}
+## ユーザーの2要素認証を無効にする
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
@@ -1319,13 +1315,13 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 
 指定されたユーザーの2要素認証（2FA）を無効にします。
 
-管理者はこのAPIを使用して、自分自身のユーザーアカウントと他の管理者の2FAを無効にすることはできません。管理者の2FAを無効にするには、代わりに[Railsコンソールを使用](../security/two_factor_authentication.md#for-a-single-user)します。
+管理者はこのAPIを使用して、自分自身のユーザーアカウントまたは他の管理者の2FAを無効にすることはできません。管理者の2FAを無効にするには、代わりに[Railsコンソールを使用](../security/two_factor_authentication.md#for-a-single-user)します。
 
 ```plaintext
 PATCH /users/:id/disable_two_factor
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性 | 型    | 必須 | 説明 |
 |:----------|:--------|:---------|:------------|
@@ -1334,8 +1330,7 @@ PATCH /users/:id/disable_two_factor
 リクエストの例:
 
 ```shell
-curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/1/disable_two_factor"
+curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/1/disable_two_factor"
 ```
 
 戻り値:
@@ -1345,12 +1340,12 @@ curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" \
 - 管理者として認証されていない場合は`403 Forbidden`。
 - ユーザーが見つからない場合は`404 User Not Found`。
 
-## ユーザーにリンクされたRunnerを作成する {#create-a-runner-linked-to-a-user}
+## ユーザーにリンクされたRunnerを作成する
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
@@ -1358,9 +1353,9 @@ curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" \
 
 前提要件:
 
-- 管理者であるか、ターゲットネームスペースまたはプロジェクトのオーナーロールを持っている必要があります。
+- 管理者であるか、またはターゲットネームスペースまたはターゲットプロジェクトのオーナーロールを持っている必要があります。
 - `instance_type`の場合、GitLabインスタンスの管理者である必要があります。
-- オーナーロールを持つ`group_type`または`project_type`の場合、[Runnerの登録](../administration/settings/continuous_integration.md#control-runner-registration)を許可する必要があります。
+- オーナーロールが設定されている`group_type`または`project_type`の場合、管理者は[Runner登録の制限](../administration/settings/continuous_integration.md#restrict-runner-registration-by-all-users-in-an-instance)を有効にしてはなりません。
 - `create_runner`スコープが設定されたアクセストークン。
 
 `token`は再度取得することができないため、応答にこの値を必ずコピーまたは保存してください。
@@ -1369,18 +1364,18 @@ curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" \
 POST /user/runners
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性          | 型         | 必須 | 説明 |
 |:-------------------|:-------------|:---------|:------------|
-| `runner_type`      | 文字列       | はい      | Runnerのスコープを指定します（`instance_type`、`group_type`、または`project_type`）。 |
+| `runner_type`      | 文字列       | はい      | Runnerのスコープを指定します（`instance_type`、`group_type`、または `project_type`）。 |
 | `group_id`         | 整数      | いいえ       | Runnerが作成されるグループのID。`runner_type`が`group_type`の場合は必須です。 |
 | `project_id`       | 整数      | いいえ       | Runnerが作成されるプロジェクトのID。`runner_type`が`project_type`の場合は必須です。 |
 | `description`      | 文字列       | いいえ       | Runnerの説明。 |
 | `paused`           | ブール値      | いいえ       | Runnerが新規ジョブを無視する必要があるかどうかを指定します。 |
 | `locked`           | ブール値      | いいえ       | 現在のプロジェクトに対してRunnerをロックする必要があるかどうかを指定します。 |
 | `run_untagged`     | ブール値      | いいえ       | タグ付けされていないジョブをRunnerが処理する必要があるかどうかを指定します。 |
-| `tag_list`         | 文字列 | いいえ       | Runnerタグのカンマ区切りリスト。 |
+| `tag_list`         | 文字列配列 | いいえ       | Runnerタグのリスト。 |
 | `access_level`     | 文字列       | いいえ       | Runnerのアクセスレベル（`not_protected`または`ref_protected`）。 |
 | `maximum_timeout`  | 整数      | いいえ       | Runnerがジョブを実行できる時間（秒単位）を制限する最大タイムアウト。 |
 | `maintenance_note` | 文字列       | いいえ       | Runnerの自由形式のメンテナンスノート（1024文字）。 |
@@ -1388,13 +1383,11 @@ POST /user/runners
 リクエストの例:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data "runner_type=instance_type" \
-  --url "https://gitlab.example.com/api/v4/user/runners"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" --data "runner_type=instance_type" \
+     "https://gitlab.example.com/api/v4/user/runners"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -1404,16 +1397,16 @@ curl --request POST \
 }
 ```
 
-## ユーザーから認証IDを削除する {#delete-authentication-identity-from-a-user}
+## ユーザーから認証IDを削除する
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
-ユーザーの認証IDに関連付けられているプロバイダー名を使用して、そのIDを削除します。
+ユーザーの認証IDに関連付けられているプロバイダー名を使用して、その認証IDを削除します。
 
 前提要件:
 
@@ -1423,19 +1416,19 @@ curl --request POST \
 DELETE /users/:id/identities/:provider
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
 | 属性  | 型    | 必須 | 説明 |
 |:-----------|:--------|:---------|:------------|
 | `id`       | 整数 | はい      | ユーザーのID |
 | `provider` | 文字列  | はい      | 外部プロバイダー名 |
 
-## サポートPINを作成する {#create-a-support-pin}
+## サポートPINを作成する
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
@@ -1445,7 +1438,7 @@ DELETE /users/:id/identities/:provider
 
 {{< /history >}}
 
-ユーザーアカウントのサポートPINを作成します。PINは作成後7日で有効期限切れになります。GitLabサポートは、ユーザーの身元を検証するためにこのPINを求めることがあります。
+ユーザーアカウントのサポートPINを作成します。PINは作成後7日で有効期限切れになります。GitLabサポートは、ユーザーの身元を確認するためにこのPINを求めることがあります。
 
 前提要件:
 
@@ -1463,7 +1456,7 @@ curl --request POST |
   --url "https://gitlab.example.com/api/v4/user/support_pin"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -1472,12 +1465,12 @@ curl --request POST |
 }
 ```
 
-## サポートPINの詳細を取得する {#get-details-on-a-support-pin}
+## サポートPINの詳細を取得する
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
@@ -1487,7 +1480,7 @@ curl --request POST |
 
 {{< /history >}}
 
-アカウントのサポートPINの詳細を取得します。GitLabサポートは、ユーザーの身元を検証するためにこのPINを求めることがあります。
+アカウントのサポートPINの詳細を取得します。GitLabサポートは、ユーザーの身元を確認するためにこのPINを求めることがあります。
 
 前提要件:
 
@@ -1500,11 +1493,10 @@ GET /user/support_pin
 リクエストの例:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user/support_pin"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user/support_pin"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -1513,12 +1505,12 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 }
 ```
 
-## ユーザーのサポートPINを取得する {#get-a-support-pin-for-a-user}
+## ユーザーのサポートPINを取得する
 
 {{< details >}}
 
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- プラン:Free、Premium、Ultimate
+- 提供形態:GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
@@ -1528,7 +1520,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 
 {{< /history >}}
 
-指定されたユーザーのサポートPINの詳細を取得します。GitLabサポートは、ユーザーの身元を検証するためにこのPINを求めることがあります。
+指定されたユーザーのサポートPINの詳細を取得します。GitLabサポートは、ユーザーの身元を確認するためにこのPINを求めることがあります。
 
 前提要件:
 
@@ -1541,11 +1533,10 @@ GET /users/:id/support_pin
 リクエストの例:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/1234/support_pin"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/1234/support_pin"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -1554,51 +1545,8 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 }
 ```
 
-サポートされている属性は以下のとおりです:
+サポートされている属性:
 
-| 属性 | 型    | 必須 | 説明 |
-|:----------|:--------|:---------|:------------|
-| `id`      | 整数 | はい      | ユーザーアカウントのID |
-
-## ユーザーのサポートPINを失効させる {#revoke-a-support-pin-for-a-user}
-
-{{< details >}}
-
-- プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- GitLab 17.11で[導入](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187657)されました。
-
-{{< /history >}}
-
-指定されたユーザーのサポートPINを、有効期限より前に失効させます。これにより、PINが直ちに失効し、削除されます。
-
-前提要件:
-
-- 管理者である必要があります。
-
-```plaintext
-POST /users/:id/support_pin/revoke
-```
-
-リクエストの例:
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/1234/support_pin/revoke"
-```
-
-レスポンス例:
-
-成功した場合、`202 Accepted`を返します。
-
-サポートされている属性は以下のとおりです:
-
-| 属性 | 型    | 必須 | 説明 |
-|:----------|:--------|:---------|:------------|
-| `id`      | 整数 | はい      | ユーザーのID |
+| 属性              | 型     | 必須 | 説明 |
+|:-----------------------|:---------|:---------|:------------|
+| `id`             | 整数   | はい       | ユーザーアカウントのID |

@@ -11,10 +11,17 @@ class QueueBackfillNamespaceTraversalIdsOnIssues < Gitlab::Database::Migration[2
   DELAY_INTERVAL = 2.minutes
 
   def up
-    # no-op: This migration has been requeued by RequeueBackfillNamespaceTraversalIdsOnIssues
+    queue_batched_background_migration(
+      MIGRATION,
+      :issues,
+      :id,
+      batch_size: BATCH_SIZE,
+      sub_batch_size: SUB_BATCH_SIZE,
+      job_interval: DELAY_INTERVAL
+    )
   end
 
   def down
-    # no-op: This migration has been requeued by RequeueBackfillNamespaceTraversalIdsOnIssues
+    delete_batched_background_migration(MIGRATION, :issues, :id, [])
   end
 end

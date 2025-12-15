@@ -34,14 +34,6 @@ To generate a new definition file, run the following command.
 bundle exec rails generate authz:permission <permission_name>
 ```
 
-Optionally, if you need to override the default action or resource you can use the `--action` and/or `--resource` options. This is helpful if the action is more than one word. For example, consider the permission `force_delete_ai_catalog_item`. By default the generator will assume that the permission action is `force` and the resource is `delete_ai_catalog_item` which would result in a definition file being written to `config/authz/permissions/delete_ai_catalog_item/force.yml`, which is incorrect.
-
-The following command can be used to generate a definition file with the correct action and resource which will result in the definition file being written to `config/authz/permissions/ai_catalog_item/force_delete.yml`.
-
-```shell
-bundle exec rails generate authz:permission force_delete_ai_catalog_item --action force_delete
-```
-
 ### Naming Permissions
 
 Our goal is for all permissions to follow a consistent pattern: `action_resource(_subresource)`. The resource and subresource should always be in the singular and match the object being acted upon. For example, if an action is being evaluated against a `Project` the permission name should be in the format `action_project`. Additionally, we aim to limit the actions used to ensure clarity. The preferred actions are:
@@ -60,20 +52,6 @@ We recognize that this set of actions is limited and not applicable to every fea
 - `read` is preferred over `access`
 - `push` is preferred over `upload`
 - `delete` is preferred over `destroy`
-
-#### Avoiding Resource Boundaries in Permission Names
-
-Permissions **should NOT encode the resource boundary** (such as `project`, `group`, or `user`) directly into the permission name.
-
-For example, avoid introducing separate permissions like `read_project_insights_dashboard` and `read_group_insights_dashboard`.  
-Instead, define a single semantic permission that describes the capability itself, such as `read_insights_dashboard`.
-
-Including boundaries like `project` or `group` in the permission name is redundant because passing the **subject** in the `can?` check already determines the scope. For example:
-
-```ruby
-can?(:read_insights_dashboard, project)
-can?(:read_insights_dashboard, group)
-```
 
 #### Exceptions
 

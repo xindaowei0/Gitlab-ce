@@ -145,12 +145,7 @@ module LoginHelpers
   end
 
   def fake_successful_webauthn_authentication
-    allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-      allow(instance).to receive(:execute).and_return(
-        ServiceResponse.success
-      )
-    end
-
+    allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
     FakeWebauthnDevice.new(page, nil).fake_webauthn_authentication
   end
 

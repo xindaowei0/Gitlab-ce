@@ -5,11 +5,6 @@ class GpgKey < ApplicationRecord
   KEY_SUFFIX = '-----END PGP PUBLIC KEY BLOCK-----'
 
   include ShaAttribute
-  include Cells::Claimable
-
-  cells_claims_attribute :key, type: CLAIMS_BUCKET_TYPE::GPG_KEYS
-
-  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::USER, subject_key: :user_id
 
   sha_attribute :primary_keyid
   sha_attribute :fingerprint
@@ -61,6 +56,10 @@ class GpgKey < ApplicationRecord
 
   def key=(value)
     super(value&.strip)
+  end
+
+  def keyids
+    [keyid].concat(subkeys.map(&:keyid))
   end
 
   def user_infos

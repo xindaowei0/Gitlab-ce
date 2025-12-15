@@ -260,6 +260,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           it { is_expected.not_to be_allowed(:create_merge_request_in) }
         end
 
+        context 'when the current_user is planner' do
+          let(:current_user) { planner }
+
+          it { is_expected.not_to be_allowed(:create_merge_request_in) }
+        end
+
         context 'when the current_user is reporter or above' do
           let(:current_user) { reporter }
 
@@ -277,30 +283,36 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       context 'when project is public' do
         let(:project) { public_project }
 
-        context 'when the current_user is guest' do
-          let(:current_user) { guest }
+        %w[guest planner].each do |role|
+          context "when the current_user is #{role}" do
+            let(:current_user) { send(role) }
 
-          it { is_expected.not_to be_allowed(:create_merge_request_in) }
+            it { is_expected.not_to be_allowed(:create_merge_request_in) }
+          end
         end
       end
 
       context 'when project is internal' do
         let(:project) { internal_project }
 
-        context 'when the current_user is guest' do
-          let(:current_user) { guest }
+        %w[guest planner].each do |role|
+          context "when the current_user is #{role}" do
+            let(:current_user) { send(role) }
 
-          it { is_expected.not_to be_allowed(:create_merge_request_in) }
+            it { is_expected.not_to be_allowed(:create_merge_request_in) }
+          end
         end
       end
 
       context 'when project is private' do
         let(:project) { private_project }
 
-        context 'when the current_user is guest' do
-          let(:current_user) { guest }
+        %w[guest planner].each do |role|
+          context "when the current_user is #{role}" do
+            let(:current_user) { send(role) }
 
-          it { is_expected.not_to be_allowed(:create_merge_request_in) }
+            it { is_expected.not_to be_allowed(:create_merge_request_in) }
+          end
         end
 
         context 'when the current_user is reporter or above' do
@@ -308,16 +320,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
           it { is_expected.not_to be_allowed(:create_merge_request_in) }
         end
-      end
-    end
-
-    context 'when the current_user is planner in private project' do
-      let(:project) { private_project }
-      let(:current_user) { planner }
-
-      it 'cannot create merge requests even though they can download code' do
-        expect_allowed(:read_code, :download_code)
-        expect_disallowed(:create_merge_request_in)
       end
     end
   end
@@ -379,7 +381,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  context 'with self or ancestor archived' do
+  context 'with archive_group feature flag' do
     let_it_be_with_reload(:group) { create(:group) }
     let_it_be_with_reload(:subgroup) { create(:group, parent: group) }
     let_it_be_with_reload(:group_project) { create(:project, :repository, group: group) }
@@ -414,12 +416,68 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       end
     end
 
-    context 'when parent group is archived' do
-      before do
-        group.namespace_settings.update!(archived: true)
+    context 'when archive_group feature flag is enabled' do
+      context 'when parent group is archived' do
+        before do
+          group.archive
+        end
+
+        context 'project in parent group' do
+          let(:project) { group_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it_behaves_like 'archived project behavior'
+        end
+
+        context 'project in subgroup of parent group' do
+          let(:project) { subgroup_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it_behaves_like 'archived project behavior'
+        end
+
+        context 'project with no group' do
+          let(:project) { user_namespace_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it 'allows read and write operations' do
+            expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          end
+        end
       end
 
-      context 'project in parent group' do
+      context 'when ancestor group is archived' do
+        before do
+          subgroup.archive
+        end
+
+        context 'project in subgroup (with ancestor archived)' do
+          let(:project) { subgroup_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it_behaves_like 'archived project behavior'
+        end
+
+        context 'project in parent group (not archived)' do
+          let(:project) { group_project }
+
+          subject(:policy) { described_class.new(current_user, project) }
+
+          it 'allows read and write operations' do
+            expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          end
+        end
+      end
+
+      context 'when project itself is archived' do
+        before do
+          group_project.update!(archived: true)
+        end
+
         let(:project) { group_project }
 
         subject(:policy) { described_class.new(current_user, project) }
@@ -427,81 +485,59 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         it_behaves_like 'archived project behavior'
       end
 
-      context 'project in subgroup of parent group' do
-        let(:project) { subgroup_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it_behaves_like 'archived project behavior'
-      end
-
-      context 'project with no group' do
-        let(:project) { user_namespace_project }
-
-        subject(:policy) { described_class.new(current_user, project) }
-
-        it 'allows read and write operations' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+      context 'when both project and group are archived' do
+        before do
+          group.archive
+          group_project.update!(archived: true)
         end
-      end
-    end
 
-    context 'when ancestor group is archived' do
-      before do
-        subgroup.namespace_settings.update!(archived: true)
-      end
-
-      context 'project in subgroup (with ancestor archived)' do
-        let(:project) { subgroup_project }
+        let(:project) { group_project }
 
         subject(:policy) { described_class.new(current_user, project) }
 
         it_behaves_like 'archived project behavior'
       end
 
-      context 'project in parent group (not archived)' do
+      context 'when neither project nor group is archived' do
         let(:project) { group_project }
 
         subject(:policy) { described_class.new(current_user, project) }
 
         it 'allows read and write operations' do
-          expect_allowed(:create_issue, :push_code, :create_merge_request_in)
+          expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
         end
       end
     end
 
-    context 'when project itself is archived' do
+    context 'when archive_group feature flag is disabled' do
       before do
-        group_project.update!(archived: true)
+        stub_feature_flags(archive_group: false)
       end
 
-      let(:project) { group_project }
+      context 'when group is archived but project is not' do
+        before do
+          group.archive
+        end
 
-      subject(:policy) { described_class.new(current_user, project) }
+        let(:project) { group_project }
 
-      it_behaves_like 'archived project behavior'
-    end
+        subject(:policy) { described_class.new(current_user, project) }
 
-    context 'when both project and group are archived' do
-      before do
-        group.namespace_settings.update!(archived: true)
-        group_project.update!(archived: true)
+        it 'ignores group archived status' do
+          expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
+        end
       end
 
-      let(:project) { group_project }
+      context 'when project is archived' do
+        before do
+          group_project.update!(archived: true)
+        end
 
-      subject(:policy) { described_class.new(current_user, project) }
+        let(:project) { group_project }
 
-      it_behaves_like 'archived project behavior'
-    end
+        subject(:policy) { described_class.new(current_user, project) }
 
-    context 'when neither project nor group is archived' do
-      let(:project) { group_project }
-
-      subject(:policy) { described_class.new(current_user, project) }
-
-      it 'allows read and write operations' do
-        expect_allowed(:create_issue, :push_code, :create_merge_request_in, :create_wiki)
+        it_behaves_like 'archived project behavior'
       end
     end
   end
@@ -540,7 +576,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
       it 'disallows all permissions except pipeline when the feature is disabled' do
         builds_permissions = [
-          :create_build, :read_build, :update_build, :cancel_build, :admin_build, :destroy_build, :admin_cicd_variables,
+          :create_build, :read_build, :update_build, :cancel_build, :admin_build, :destroy_build,
           :create_pipeline_schedule, :read_pipeline_schedule_variables, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
           :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
           :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
@@ -573,7 +609,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     let(:repository_permissions) do
       [
         :create_pipeline, :update_pipeline, :cancel_pipeline, :admin_pipeline, :destroy_pipeline,
-        :create_build, :read_build, :cancel_build, :update_build, :admin_build, :destroy_build, :admin_cicd_variables,
+        :create_build, :read_build, :cancel_build, :update_build, :admin_build, :destroy_build,
         :create_pipeline_schedule, :read_pipeline_schedule, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
         :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
         :create_cluster, :read_cluster, :update_cluster, :admin_cluster,
@@ -1269,7 +1305,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   context 'support bot' do
-    let(:current_user) { create(:support_bot) }
+    let(:current_user) { Users::Internal.support_bot }
 
     context 'with service desk disabled' do
       it { expect_allowed(:public_access) }
@@ -3698,7 +3734,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           :maintainer | true
           :developer  | true
           :reporter   | true
-          :planner    | true
+          :planner    | false
           :guest      | false
         end
 
@@ -3710,6 +3746,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
       end
     end
+  end
+
+  describe 'read_namespace_catalog' do
+    let(:current_user) { owner }
+
+    it { is_expected.to be_disallowed(:read_namespace_catalog) }
   end
 
   describe 'add_catalog_resource' do
@@ -4262,31 +4304,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           is_expected.to be_disallowed(:build_push_code)
         end
       end
-    end
-  end
-
-  describe 'create_saved_view' do
-    context 'when user can read the project' do
-      let(:current_user) { create(:user) }
-
-      before do
-        project.add_guest(current_user)
-      end
-
-      it { is_expected.to be_allowed(:create_saved_view) }
-    end
-
-    context 'when user cannot read the project' do
-      let(:project) { private_project }
-      let(:current_user) { create(:user) }
-
-      it { is_expected.to be_disallowed(:create_saved_view) }
-    end
-
-    context 'when user is anonymous' do
-      let(:current_user) { anonymous }
-
-      it { is_expected.to be_disallowed(:create_saved_view) }
     end
   end
 

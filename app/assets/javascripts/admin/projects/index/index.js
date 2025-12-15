@@ -8,11 +8,11 @@ import routes from './routes';
 
 Vue.use(VueRouter);
 
-export const createRouter = (basePath) => {
+export const createRouter = () => {
   const router = new VueRouter({
     routes,
     mode: 'history',
-    base: basePath,
+    base: gon.relative_url_root || '/',
   });
 
   return router;
@@ -27,7 +27,7 @@ export const initAdminProjects = () => {
     dataset: { appData },
   } = el;
 
-  const { programmingLanguages, basePath } = convertObjectPropsToCamelCase(JSON.parse(appData));
+  const { programmingLanguages } = convertObjectPropsToCamelCase(JSON.parse(appData));
 
   const apolloProvider = new VueApollo({
     defaultClient: createDefaultClient(),
@@ -35,7 +35,7 @@ export const initAdminProjects = () => {
 
   return new Vue({
     el,
-    router: createRouter(basePath),
+    router: createRouter(),
     apolloProvider,
     name: 'AdminProjectsRoot',
     render(createElement) {

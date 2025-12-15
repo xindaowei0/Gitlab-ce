@@ -24,9 +24,9 @@ describe('expandLinesAdapter', () => {
       diffElement: getDiffElement(),
     };
   };
-  const click = (direction, context = getDiffFileContext()) => {
+  const click = (direction) => {
     return expandLinesAdapter.clicks.expandLines.call(
-      context,
+      getDiffFileContext(),
       new MouseEvent('click'),
       getExpandButton(direction),
     );
@@ -74,28 +74,20 @@ describe('expandLinesAdapter', () => {
     `);
   });
 
-  describe.each`
-    viewer             | view
-    ${'text_inline'}   | ${'inline'}
-    ${'text_parallel'} | ${'parallel'}
-  `('when viewer is $viewer', ({ viewer, view }) => {
-    it.each(['up', 'both', 'down'])('expands lines in %s direction(s)', async (direction) => {
-      getLines.mockResolvedValueOnce(createLinesResponse());
-      const surroundingLines = getSurroundingLines(direction);
-      const context = getDiffFileContext();
-      context.data.viewer = viewer;
-      await click(direction, context);
-      expect(getLines).toHaveBeenCalledWith({
-        expandDirection: direction,
-        surroundingLines,
-        diffLinesPath: '/lines',
-        view,
-      });
-      expect(getFirstInsertedRow()).not.toBe(null);
-      expect(getLastInsertedRow()).not.toBe(null);
-      expect(getExpandButton(direction)).toBe(null);
-      expect(getDiffElement().style.getPropertyValue('--virtual-total-rows')).toBe('6');
+  it.each(['up', 'both', 'down'])('expands lines in %s direction(s)', async (direction) => {
+    getLines.mockResolvedValueOnce(createLinesResponse());
+    const surroundingLines = getSurroundingLines(direction);
+    await click(direction);
+    expect(getLines).toHaveBeenCalledWith({
+      expandDirection: direction,
+      surroundingLines,
+      diffLinesPath: '/lines',
+      view: 'parallel',
     });
+    expect(getFirstInsertedRow()).not.toBe(null);
+    expect(getLastInsertedRow()).not.toBe(null);
+    expect(getExpandButton(direction)).toBe(null);
+    expect(getDiffElement().style.getPropertyValue('--virtual-total-rows')).toBe('6');
   });
 
   it('focuses first inserted line number', async () => {
@@ -112,14 +104,6 @@ describe('expandLinesAdapter', () => {
     expect(document.activeElement).toEqual(
       getLastInsertedRow().querySelector('[data-line-number]'),
     );
-  });
-
-  it('stops propagation of focusin event when focusing inserted line', async () => {
-    getLines.mockResolvedValueOnce(createLinesResponse());
-    const focusinHandler = jest.fn();
-    getDiffElement().addEventListener('focusin', focusinHandler);
-    await click('down');
-    expect(focusinHandler).not.toHaveBeenCalled();
   });
 
   it('prevents expansion while processing another expansion', () => {

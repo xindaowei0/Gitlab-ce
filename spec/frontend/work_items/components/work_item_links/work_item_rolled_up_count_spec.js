@@ -108,7 +108,7 @@ describe('Work Item rolled up count', () => {
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/5',
               name: 'Task',
-              iconName: 'work-item-task',
+              iconName: 'issue-type-task',
               __typename: 'WorkItemType',
             },
             __typename: 'WorkItemTypeCountsByState',

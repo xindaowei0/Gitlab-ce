@@ -10,7 +10,7 @@ title: Observability
 {{< details >}}
 
 - Tier: Free
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab Self-Managed
 - Status: Experimental
 
 {{< /details >}}
@@ -62,14 +62,14 @@ Join the conversation about interesting ways to use GitLab O11y in the GitLab O1
 
 ## Prerequisites
 
-- You must have at least the Developer role for the group
+- You must have Developer role or higher to the group
 - Your group must have GitLab Observability enabled
 
 ## Request access to GitLab Observability
 
 If GitLab Observability is not yet enabled for your group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. On the left sidebar, select **Observability**.
 1. Select **Request Access**.
 1. Select **Enable Observability**.
@@ -77,11 +77,13 @@ If GitLab Observability is not yet enabled for your group:
 
 The email includes your OpenTelemetry (`OTEL`) endpoint URL for instrumenting your applications.
 
+![Enable Observability Button](img/gitLab_o11y_enable_button_v18_1.png "Enable Observability Button")
+
 ## Access GitLab Observability
 
 Once access is granted:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. On the left sidebar, select **Observability**.
 
 If **Observability** isn't displayed on the left sidebar, go directly to `https://gitlab.com/groups/<group_path>/-/observability/services`.
@@ -311,7 +313,7 @@ Configure the GitLab O11y URL for your group and enable the feature flag using t
 
 After you have configured GitLab O11y, to access the dashboard embedded in GitLab:
 
-1. On the top bar, select **Search or go to** and find your group where the feature flag is enabled.
+1. On the left sidebar, select **Search or go to** and find your group where the feature flag is enabled.
 1. On the left sidebar, select **Observability**.
 
 If **Observability** isn't displayed on the left sidebar,
@@ -433,61 +435,6 @@ GitLab provides pre-built dashboard templates to help you get started with obser
 1. Import the JSON files into your GitLab O11y instance.
 1. Configure your applications to send telemetry data using standard OpenTelemetry libraries as described in the [Instrument your application](#instrument-your-application) section.
 1. The dashboards are now available with your application's telemetry data in GitLab O11y.
-
-## Automatic CI/CD Pipeline Instrumentation
-
-GitLab Observability automatically instruments your CI/CD pipelines when enabled, providing visibility into pipeline performance, job durations, and execution flow without any code changes.
-
-### Enable pipeline instrumentation
-
-To enable automatic pipeline instrumentation, add the `GITLAB_OBSERVABILITY_EXPORT` CI/CD variable to your project or group:
-
-1. On the top bar, select **Search or go to** and find your project or group.
-1. Select **Settings > CI/CD**.
-1. Expand **Variables**.
-1. Select **Add variable**.
-1. Configure the variable:
-   - **Key**: `GITLAB_OBSERVABILITY_EXPORT`
-   - **Value**: One or more of `traces`, `metrics`, `logs` (comma-separated for multiple values)
-   - **Type**: Variable
-   - **Environment scope**: All (or specific environments)
-1. Select **Add variable**.
-
-### Instrumentation types
-
-The `GITLAB_OBSERVABILITY_EXPORT` variable accepts the following values:
-
-- `traces`: Exports distributed traces showing pipeline execution flow, job dependencies, and timing
-- `metrics`: Exports metrics about pipeline duration, job success rates, and resource usage
-- `logs`: Exports structured logs from pipeline execution
-
-You can enable multiple types by separating them with commas:
-
-```plaintext
-traces,metrics,logs
-```
-
-### How it works
-
-Once the variable is set, GitLab automatically:
-
-1. Captures pipeline execution data after each pipeline completes
-1. Converts the data to OpenTelemetry format based on your configuration
-1. Exports the telemetry data to your GitLab Observability instance
-1. Makes the data available in your observability dashboards
-
-No changes to your `.gitlab-ci.yml` file are required. The instrumentation happens automatically in the background.
-
-### View pipeline telemetry
-
-After running pipelines with instrumentation enabled:
-
-1. On the top bar, select **Search or go to** and find your group.
-1. On the left sidebar, select **Observability**.
-1. Select **Services** to see your `gitlab-ci` service.
-1. Select the service to view traces, metrics, and logs from your pipeline executions.
-
-The CI/CD dashboard template from [Experimental Observability O11y Templates](https://gitlab.com/gitlab-org/embody-team/experimental-observability/o11y-templates/) provides pre-built visualizations for pipeline performance analysis.
 
 ## Troubleshooting
 

@@ -1,9 +1,8 @@
 <script>
 import { GlAlert, GlIcon, GlLink, GlLoadingIcon, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
-import DuoWorkflowAction from 'ee_component/ai/components/duo_workflow_action.vue';
 import { timeIntervalInWords } from '~/lib/utils/datetime_utility';
 import { setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
-import { __, s__, n__, sprintf, formatNumber } from '~/locale';
+import { __, n__, sprintf, formatNumber } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { reportToSentry } from '~/ci/utils';
@@ -11,9 +10,6 @@ import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { FIX_PIPELINE_AGENT_PRIVILEGES } from '~/duo_agent_platform/constants';
-import { setFaviconOverlay, resetFavicon } from '~/lib/utils/favicon';
 import { LOAD_FAILURE, POST_FAILURE, DELETE_FAILURE, DEFAULT } from '../constants';
 import cancelPipelineMutation from '../graphql/mutations/cancel_pipeline.mutation.graphql';
 import deletePipelineMutation from '../graphql/mutations/delete_pipeline.mutation.graphql';
@@ -49,7 +45,6 @@ export default {
     HeaderActions,
     HeaderBadges,
     TimeAgoTooltip,
-    DuoWorkflowAction,
     PipelineAccountVerificationAlert: () =>
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
     HeaderMergeTrainsLink: () =>
@@ -59,7 +54,6 @@ export default {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
   },
-  mixins: [glFeatureFlagMixin()],
   inject: {
     graphqlResourceEtag: {
       default: '',
@@ -84,9 +78,6 @@ export default {
         };
       },
       update(data) {
-        const newFavicon = data?.project?.pipeline?.detailedStatus?.favicon;
-        this.setFavicon(newFavicon);
-
         return data.project.pipeline;
       },
       result({ data }) {
@@ -148,7 +139,6 @@ export default {
       isRetrying: false,
       isDeleting: false,
       isSubscribed: false,
-      favicon: null,
     };
   },
   computed: {
@@ -191,13 +181,6 @@ export default {
           };
       }
     },
-    pipelineId() {
-      const id = getIdFromGraphQLId(this.pipeline?.id);
-      if (id) {
-        return `#${id}`;
-      }
-      return '';
-    },
     user() {
       return this.pipeline?.user;
     },
@@ -223,38 +206,10 @@ export default {
         jobs: totalJobs,
       });
     },
-    createdAt() {
-      return this.pipeline?.createdAt;
-    },
-    finishedAt() {
-      return this.pipeline?.finishedAt;
-    },
-    createdDetailsText() {
-      // It's possible for some/all to be empty (including `createdAt`, see: https://gitlab.com/gitlab-org/gitlab/-/issues/25795)
-      if (this.user) {
-        if (this.createdAt && this.finishedAt) {
-          return s__('Pipeline|Created %{createdTimeAgo} by %{user}, finished %{finishedTimeAgo}');
-        }
-        if (this.createdAt) {
-          return s__('Pipeline|Created %{createdTimeAgo} by %{user}');
-        }
-        if (this.finishedAt) {
-          return s__('Pipeline|Created by %{user}, finished %{finishedTimeAgo}');
-        }
-        return s__('Pipeline|Created by %{user}');
-      }
-
-      if (this.createdAt && this.finishedAt) {
-        return s__('Pipeline|Created %{createdTimeAgo}, finished %{finishedTimeAgo}');
-      }
-      if (this.createdAt) {
-        return s__('Pipeline|Created %{createdTimeAgo}');
-      }
-      if (this.finishedAt) {
-        return s__('Pipeline|Finished %{finishedTimeAgo}');
-      }
-
-      return '';
+    triggeredText() {
+      return sprintf(__('created pipeline for commit %{linkStart}%{shortId}%{linkEnd}'), {
+        shortId: this.shortId,
+      });
     },
     inProgress() {
       return this.status === 'RUNNING';
@@ -297,51 +252,8 @@ export default {
     isMergeTrainPipeline() {
       return this.pipeline.mergeRequestEventType === MERGE_TRAIN_EVENT_TYPE;
     },
-    isFailed() {
-      return this.status === 'FAILED';
-    },
-    pipelinePath() {
-      return this.pipeline?.detailedStatus?.detailsPath
-        ? `${gon.gitlab_url}${this.pipeline.detailedStatus.detailsPath}`
-        : null;
-    },
-    sourceBranch() {
-      return this.pipeline.mergeRequest?.sourceBranch || this.pipeline.ref || null;
-    },
-    showFixPipelineButton() {
-      return this.isFailed && this.pipelinePath && this.sourceBranch;
-    },
-    getAdditionalContext() {
-      return [
-        {
-          Category: 'pipeline',
-          Content: JSON.stringify({
-            source_branch: this.sourceBranch,
-          }),
-        },
-        {
-          Category: 'merge_request',
-          Content: JSON.stringify({
-            url: this.paths.mergeRequestPath,
-          }),
-        },
-      ];
-    },
-    ciShowPipelineNameInsteadOfCommitTitle() {
-      // ci_show_pipeline_name_instead_of_commit_title feature flag
-      return this.glFeatures?.ciShowPipelineNameInsteadOfCommitTitle;
-    },
-  },
-  beforeDestroy() {
-    resetFavicon();
   },
   methods: {
-    setFavicon(newFavicon) {
-      if (newFavicon && this.favicon !== newFavicon) {
-        setFaviconOverlay(newFavicon);
-        this.favicon = newFavicon;
-      }
-    },
     reportFailure(errorType, errorMessages = []) {
       this.failureType = errorType;
       this.failureMessages = errorMessages;
@@ -408,7 +320,6 @@ export default {
       }
     },
   },
-  FIX_PIPELINE_AGENT_PRIVILEGES,
 };
 </script>
 
@@ -430,52 +341,35 @@ export default {
 
     <page-heading v-else inline-actions class="gl-mb-0">
       <template #heading>
-        <span
-          v-if="pipelineId && ciShowPipelineNameInsteadOfCommitTitle"
-          data-testid="pipeline-id"
-          >{{ pipelineId }}</span
-        >
-        <span v-if="pipelineName" data-testid="pipeline-title">
+        <span v-if="pipelineName" data-testid="pipeline-name">
           {{ pipelineName }}
         </span>
-        <span v-else-if="!ciShowPipelineNameInsteadOfCommitTitle" data-testid="pipeline-title">
+        <span v-else data-testid="pipeline-commit-title">
           {{ commitTitle }}
         </span>
       </template>
 
       <template #description>
-        <div class="gl-mb-3" data-testid="pipeline-created-status">
-          <ci-icon :status="detailedStatus" show-status-text />
-          <gl-sprintf v-if="createdDetailsText" :message="createdDetailsText">
-            <template v-if="user" #user>
+        <ci-icon :status="detailedStatus" show-status-text class="gl-mb-3" />
+        <div class="gl-inline-block">
+          <gl-link
+            v-if="user"
+            :href="user.webUrl"
+            class="js-user-link gl-inline-block gl-font-bold gl-text-default"
+            :data-user-id="userId"
+            :data-username="user.username"
+            data-testid="pipeline-user-link"
+          >
+            {{ user.name }}
+          </gl-link>
+          <gl-sprintf :message="triggeredText">
+            <template #link="{ content }">
               <gl-link
-                :href="user.webUrl"
-                class="js-user-link gl-inline-block gl-font-bold gl-text-default"
-                :data-user-id="userId"
-                :data-username="user.username"
-                data-testid="pipeline-user-link"
-                >{{ user.name }}</gl-link
-              >
-            </template>
-            <template v-if="createdAt" #createdTimeAgo>
-              <time-ago-tooltip :time="createdAt" data-testid="pipeline-created-time-ago" />
-            </template>
-            <template v-if="finishedAt" #finishedTimeAgo>
-              <time-ago-tooltip :time="finishedAt" data-testid="pipeline-finished-time-ago" />
-            </template>
-          </gl-sprintf>
-        </div>
-
-        <div class="gl-mb-3">
-          <gl-sprintf :message="s__('Pipeline|For commit %{link}')">
-            <template #link>
-              <gl-link
-                v-if="commitPath"
                 :href="commitPath"
                 class="commit-sha-container"
                 data-testid="commit-link"
                 target="_blank"
-                >{{ shortId }}</gl-link
+                >{{ content }}</gl-link
               >
             </template>
           </gl-sprintf>
@@ -486,16 +380,28 @@ export default {
             data-testid="commit-copy-sha"
             size="small"
           />
-          <span
-            v-if="ciShowPipelineNameInsteadOfCommitTitle && commitTitle"
-            data-testid="commit-title"
-            >{{ commitTitle }}</span
-          >
+        </div>
+        <div class="gl-inline-block">
+          <time-ago-tooltip
+            v-if="inProgress"
+            :time="pipeline.createdAt"
+            data-testid="pipeline-created-time-ago"
+          />
+          <template v-if="isFinished">
+            <time-ago-tooltip
+              :time="pipeline.createdAt"
+              data-testid="pipeline-finished-created-time-ago"
+            />, {{ s__('Pipelines|finished') }}
+            <time-ago-tooltip
+              :time="pipeline.finishedAt"
+              data-testid="pipeline-finished-time-ago"
+            />
+          </template>
         </div>
 
         <div
           v-safe-html="refText"
-          class="gl-mb-3 @sm/panel:gl-mt-0"
+          class="gl-my-3 @sm/panel:gl-mt-0"
           data-testid="pipeline-ref-text"
         ></div>
         <div>
@@ -538,19 +444,6 @@ export default {
       </template>
 
       <template #actions>
-        <duo-workflow-action
-          v-if="showFixPipelineButton"
-          class="gl-self-start"
-          :project-path="paths.fullProject"
-          workflow-definition="fix_pipeline/v1"
-          :goal="pipelinePath"
-          size="medium"
-          :source-branch="sourceBranch"
-          :agent-privileges="$options.FIX_PIPELINE_AGENT_PRIVILEGES"
-          :additional-context="getAdditionalContext"
-        >
-          {{ __('Fix pipeline with Duo') }}
-        </duo-workflow-action>
         <header-actions
           class="gl-self-start"
           :pipeline="pipeline"
