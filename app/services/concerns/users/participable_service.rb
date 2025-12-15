@@ -91,8 +91,7 @@ module Users
         username: user.username,
         name: user.name,
         avatar_url: user.avatar_url,
-        availability: lazy_user_availability(user).itself, # calling #itself to avoid returning a BatchLoader instance
-        composite_identity_enforced: user.composite_identity_enforced
+        availability: lazy_user_availability(user).itself # calling #itself to avoid returning a BatchLoader instance
       }
     end
 
@@ -116,8 +115,7 @@ module Users
         avatar_url: user.avatar_url,
         availability: lazy_user_availability(user).itself, # calling #itself to avoid returning a BatchLoader instance
         original_username: user.username,
-        original_displayname: user.name,
-        composite_identity_enforced: user.composite_identity_enforced
+        original_displayname: user.name
       }
     end
 

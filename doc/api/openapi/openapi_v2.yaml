@@ -48118,7 +48118,7 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
         "$ref": "#/definitions/API_Entities_SamlGroupLink"
       file_template_project_id:
@@ -48191,7 +48191,7 @@ definitions:
         type: integer
         format: int32
         description: Wiki size in bytes.
-  API_Entities_LdapGroupLink:
+  EE_API_Entities_LdapGroupLink:
     type: object
     properties:
       cn:
@@ -48451,9 +48451,6 @@ definitions:
         type: object
         description: AI-related settings
         properties:
-          duo_agent_platform_enabled:
-            type: boolean
-            description: Whether Duo Agent Platform features are enabled
           duo_workflow_mcp_enabled:
             type: boolean
             description: Enable MCP support for Duo Agent Platform
@@ -48717,9 +48714,6 @@ definitions:
         type: object
         description: AI-related settings
         properties:
-          duo_agent_platform_enabled:
-            type: boolean
-            description: Whether Duo Agent Platform features are enabled
           duo_workflow_mcp_enabled:
             type: boolean
             description: Enable MCP support for Duo Agent Platform
@@ -48959,7 +48953,7 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
         "$ref": "#/definitions/API_Entities_SamlGroupLink"
       file_template_project_id:

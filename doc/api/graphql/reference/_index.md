@@ -5204,36 +5204,6 @@ Input type: `createContainerProtectionTagRuleInput`
 | <a id="mutationcreatecontainerprotectiontagrulecontainerprotectiontagrule"></a>`containerProtectionTagRule` {{< icon name="warning-solid" >}} | [`ContainerProtectionTagRule`](#containerprotectiontagrule) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 17.8. |
 | <a id="mutationcreatecontainerprotectiontagruleerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
-### `Mutation.createCustomDashboard`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Creates a custom dashboard in an organization.
-
-Input type: `CreateCustomDashboardInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcreatecustomdashboardclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcreatecustomdashboardconfig"></a>`config` | [`JSON!`](#json) | Dashboard layout/config JSON. |
-| <a id="mutationcreatecustomdashboarddescription"></a>`description` | [`String`](#string) | Dashboard description. |
-| <a id="mutationcreatecustomdashboardname"></a>`name` | [`String!`](#string) | Dashboard name. |
-| <a id="mutationcreatecustomdashboardnamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | Namespace to scope the dashboard to. |
-| <a id="mutationcreatecustomdashboardorganizationid"></a>`organizationId` | [`OrganizationsOrganizationID!`](#organizationsorganizationid) | Organization the dashboard belongs to. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcreatecustomdashboardclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcreatecustomdashboarddashboard"></a>`dashboard` | [`CustomDashboard`](#customdashboard) | Newly created dashboard. |
-| <a id="mutationcreatecustomdashboarderrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during creation. |
-
 ### `Mutation.createCustomEmoji`
 
 Input type: `CreateCustomEmojiInput`
@@ -14362,37 +14332,6 @@ Input type: `VerifiedNamespaceCreateInput`
 | ---- | ---- | ----------- |
 | <a id="mutationverifiednamespacecreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationverifiednamespacecreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-
-### `Mutation.virtualRegistriesCleanupPolicyUpsert`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Create or update virtual registries cleanup policy for a root group.
-
-Input type: `VirtualRegistriesCleanupPolicyUpsertInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationvirtualregistriescleanuppolicyupsertcadence"></a>`cadence` | [`Int`](#int) | Job cadence for the cleanup process. Allowed values are 1, 7, 14, 30, 90. Default is 7. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertenabled"></a>`enabled` | [`Boolean`](#boolean) | Enable or disable the virtual registries cleanup policy. Default is `false`. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertfullpath"></a>`fullPath` | [`ID!`](#id) | Group path for the group virtual registries. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertkeepndaysafterdownload"></a>`keepNDaysAfterDownload` | [`Int`](#int) | Keep packages for the period after download. Range is 1-365. Default is 30. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertnotifyonfailure"></a>`notifyOnFailure` | [`Boolean`](#boolean) | Whether to notify group owners when cleanup runs fail. Default is `false`. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertnotifyonsuccess"></a>`notifyOnSuccess` | [`Boolean`](#boolean) | Whether to notify group owners when cleanup runs succeed. Default is `false`. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationvirtualregistriescleanuppolicyupsertclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationvirtualregistriescleanuppolicyupserterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertvirtualregistriescleanuppolicy"></a>`virtualRegistriesCleanupPolicy` | [`VirtualRegistryCleanupPolicy`](#virtualregistrycleanuppolicy) | Virtual registries cleanup policy after mutation. |
 
 ### `Mutation.vulnerabilitiesArchive`
 
@@ -30432,27 +30371,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="currentuserworkspacesincludeactualstates"></a>`includeActualStates` {{< icon name="warning-solid" >}} | [`[String!]`](#string) | **Deprecated** in GitLab 16.7. Use actual_states instead. |
 | <a id="currentuserworkspacesprojectids"></a>`projectIds` | [`[ProjectID!]`](#projectid) | Filter workspaces by project GlobalIDs. |
 
-### `CustomDashboard`
-
-Customizable analytics dashboard.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="customdashboardconfig"></a>`config` | [`JSON!`](#json) | Dashboard layout and widget configuration. |
-| <a id="customdashboardcreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp when the dashboard was created. |
-| <a id="customdashboardcreatedby"></a>`createdBy` | [`UserCore!`](#usercore) | User who created the dashboard. |
-| <a id="customdashboarddescription"></a>`description` | [`String`](#string) | Optional summary or purpose of the dashboard. |
-| <a id="customdashboardid"></a>`id` | [`AnalyticsCustomDashboardsDashboardID!`](#analyticscustomdashboardsdashboardid) | Global ID of the custom dashboard. |
-| <a id="customdashboardlockversion"></a>`lockVersion` | [`Int!`](#int) | Version used for optimistic concurrency control. |
-| <a id="customdashboardname"></a>`name` | [`String!`](#string) | Display name of the dashboard. |
-| <a id="customdashboardnamespace"></a>`namespace` | [`Namespace`](#namespace) | Namespace scope of the dashboard, if any. |
-| <a id="customdashboardorganization"></a>`organization` | [`Organization!`](#organization) | Organization that owns the dashboard. |
-| <a id="customdashboardproject"></a>`project` | [`Project`](#project) | Project scope of the dashboard, if any. |
-| <a id="customdashboardupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp when the dashboard was last updated. |
-| <a id="customdashboardupdatedby"></a>`updatedBy` | [`UserCore`](#usercore) | User who last updated the dashboard. |
-
 ### `CustomEmoji`
 
 A custom emoji uploaded by user.
@@ -33572,7 +33490,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="groupaiusermetricsenddate"></a>`endDate` | [`Date`](#date) | Date range to end at. Default is the end of current month. ClickHouse needs to be enabled when passing this param. |
-| <a id="groupaiusermetricssort"></a>`sort` | [`AiUserMetricsSort`](#aiusermetricssort) | Sort AI user metrics. |
 | <a id="groupaiusermetricsstartdate"></a>`startDate` | [`Date`](#date) | Date range to start from. Default is the beginning of current month. ClickHouse needs to be enabled when passing this param. |
 
 ##### `Group.approvalPolicies`
@@ -42292,7 +42209,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="projectaiusermetricsenddate"></a>`endDate` | [`Date`](#date) | Date range to end at. Default is the end of current month. ClickHouse needs to be enabled when passing this param. |
-| <a id="projectaiusermetricssort"></a>`sort` | [`AiUserMetricsSort`](#aiusermetricssort) | Sort AI user metrics. |
 | <a id="projectaiusermetricsstartdate"></a>`startDate` | [`Date`](#date) | Date range to start from. Default is the beginning of current month. ClickHouse needs to be enabled when passing this param. |
 
 ##### `Project.alertManagementAlert`
@@ -48381,8 +48297,6 @@ Represents a virtual registry cleanup policy.
 | <a id="virtualregistrycleanuppolicylastrundeletedsize"></a>`lastRunDeletedSize` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Size in bytes of data deleted during the last cleanup run. |
 | <a id="virtualregistrycleanuppolicylastrundetailedmetrics"></a>`lastRunDetailedMetrics` {{< icon name="warning-solid" >}} | [`CleanupPolicyLastRunDetailedMetrics`](#cleanuppolicylastrundetailedmetrics) | **Introduced** in GitLab 18.7. **Status**: Experiment. Detailed metrics from the last cleanup run. |
 | <a id="virtualregistrycleanuppolicynextrunat"></a>`nextRunAt` {{< icon name="warning-solid" >}} | [`Time`](#time) | **Introduced** in GitLab 18.7. **Status**: Experiment. Next time the virtual registry cleanup policy runs. |
-| <a id="virtualregistrycleanuppolicynotifyonfailure"></a>`notifyOnFailure` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.7. **Status**: Experiment. Boolean to notify group owners on failed cleanup runs. |
-| <a id="virtualregistrycleanuppolicynotifyonsuccess"></a>`notifyOnSuccess` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.7. **Status**: Experiment. Boolean to notify group owners on successful cleanup runs. |
 | <a id="virtualregistrycleanuppolicystatus"></a>`status` {{< icon name="warning-solid" >}} | [`PolicyStatus!`](#policystatus) | **Introduced** in GitLab 18.7. **Status**: Experiment. Current execution status of the cleanup policy. |
 | <a id="virtualregistrycleanuppolicyupdatedat"></a>`updatedAt` {{< icon name="warning-solid" >}} | [`Time!`](#time) | **Introduced** in GitLab 18.7. **Status**: Experiment. Timestamp when the cleanup policy was last updated. |
 
@@ -50914,25 +50828,6 @@ Type of AI usage event.
 | <a id="aiusageeventtyperequest_review_duo_code_review_on_mr_by_non_author"></a>`REQUEST_REVIEW_DUO_CODE_REVIEW_ON_MR_BY_NON_AUTHOR` | Non-author requested Duo Code Review on MR. |
 | <a id="aiusageeventtypestart_mcp_tool_call"></a>`START_MCP_TOOL_CALL` | MCP tool call was started. |
 | <a id="aiusageeventtypetroubleshoot_job"></a>`TROUBLESHOOT_JOB` | Troubleshoot job feature was used. |
-
-### `AiUserMetricsSort`
-
-Values for sorting AI user metrics.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="aiusermetricssortagent_platform_total_count_asc"></a>`AGENT_PLATFORM_TOTAL_COUNT_ASC` | Agent Platform total event count in ascending order. |
-| <a id="aiusermetricssortagent_platform_total_count_desc"></a>`AGENT_PLATFORM_TOTAL_COUNT_DESC` | Agent Platform total event count in descending order. |
-| <a id="aiusermetricssortchat_total_count_asc"></a>`CHAT_TOTAL_COUNT_ASC` | Chat total event count in ascending order. |
-| <a id="aiusermetricssortchat_total_count_desc"></a>`CHAT_TOTAL_COUNT_DESC` | Chat total event count in descending order. |
-| <a id="aiusermetricssortcode_review_total_count_asc"></a>`CODE_REVIEW_TOTAL_COUNT_ASC` | Code Review total event count in ascending order. |
-| <a id="aiusermetricssortcode_review_total_count_desc"></a>`CODE_REVIEW_TOTAL_COUNT_DESC` | Code Review total event count in descending order. |
-| <a id="aiusermetricssortcode_suggestions_total_count_asc"></a>`CODE_SUGGESTIONS_TOTAL_COUNT_ASC` | Code Suggestions total event count in ascending order. |
-| <a id="aiusermetricssortcode_suggestions_total_count_desc"></a>`CODE_SUGGESTIONS_TOTAL_COUNT_DESC` | Code Suggestions total event count in descending order. |
-| <a id="aiusermetricssortmcp_total_count_asc"></a>`MCP_TOTAL_COUNT_ASC` | Mcp total event count in ascending order. |
-| <a id="aiusermetricssortmcp_total_count_desc"></a>`MCP_TOTAL_COUNT_DESC` | Mcp total event count in descending order. |
-| <a id="aiusermetricssorttroubleshoot_job_total_count_asc"></a>`TROUBLESHOOT_JOB_TOTAL_COUNT_ASC` | Troubleshoot Job total event count in ascending order. |
-| <a id="aiusermetricssorttroubleshoot_job_total_count_desc"></a>`TROUBLESHOOT_JOB_TOTAL_COUNT_DESC` | Troubleshoot Job total event count in descending order. |
 
 ### `AlertManagementAlertSort`
 
@@ -55350,12 +55245,6 @@ An example `AlertManagementAlertID` is: `"gid://gitlab/AlertManagement::Alert/1"
 A `AlertManagementHttpIntegrationID` is a global ID. It is encoded as a string.
 
 An example `AlertManagementHttpIntegrationID` is: `"gid://gitlab/AlertManagement::HttpIntegration/1"`.
-
-### `AnalyticsCustomDashboardsDashboardID`
-
-A `AnalyticsCustomDashboardsDashboardID` is a global ID. It is encoded as a string.
-
-An example `AnalyticsCustomDashboardsDashboardID` is: `"gid://gitlab/Analytics::CustomDashboards::Dashboard/1"`.
 
 ### `AnalyticsCycleAnalyticsStageID`
 

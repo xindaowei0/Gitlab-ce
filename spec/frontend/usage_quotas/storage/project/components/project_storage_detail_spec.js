@@ -1,5 +1,6 @@
 import { GlTableLite } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import ProjectStorageDetail from '~/usage_quotas/storage/project/components/project_storage_detail.vue';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
@@ -33,7 +34,7 @@ describe('ProjectStorageDetail', () => {
 
   const defaultProps = { storageTypes };
 
-  const createComponent = (props = {}) => {
+  const createComponent = (props = {}, features = {}) => {
     wrapper = extendedWrapper(
       mount(ProjectStorageDetail, {
         propsData: {
@@ -42,6 +43,10 @@ describe('ProjectStorageDetail', () => {
         },
         provide: {
           containerRegistryPopoverContent: 'Sample popover message',
+          glFeatures: {
+            projectRepositoriesHealth: false,
+            ...features,
+          },
         },
       }),
     );
@@ -88,6 +93,77 @@ describe('ProjectStorageDetail', () => {
 
     it('should not render any table data <td>', () => {
       expect(findTable().find('td').exists()).toBe(false);
+    });
+  });
+
+  describe('storage types with details components', () => {
+    const STORAGE_TYPE_WITH_DETAILS = generateStorageType({ id: 'repository', value: 100 });
+    const STORAGE_TYPE_WITHOUT_DETAILS = generateStorageType({ id: 'one' });
+
+    describe('when feature flag is enabled', () => {
+      beforeEach(() => {
+        createComponent(
+          { storageTypes: [STORAGE_TYPE_WITH_DETAILS, STORAGE_TYPE_WITHOUT_DETAILS] },
+          { projectRepositoriesHealth: true },
+        );
+      });
+
+      it('renders show details button only for storage type with details component', () => {
+        expect(
+          wrapper.findByTestId(`${STORAGE_TYPE_WITH_DETAILS.id}-show-details-button`).exists(),
+        ).toBe(true);
+        expect(
+          wrapper.findByTestId(`${STORAGE_TYPE_WITHOUT_DETAILS.id}-show-details-button`).exists(),
+        ).toBe(false);
+      });
+    });
+
+    describe('when feature flag is disabled', () => {
+      beforeEach(() => {
+        createComponent(
+          { storageTypes: [STORAGE_TYPE_WITH_DETAILS, STORAGE_TYPE_WITHOUT_DETAILS] },
+          { projectRepositoriesHealth: false },
+        );
+      });
+
+      it('does not render show details button for any storage types', () => {
+        expect(
+          wrapper.findByTestId(`${STORAGE_TYPE_WITH_DETAILS.id}-show-details-button`).exists(),
+        ).toBe(false);
+        expect(
+          wrapper.findByTestId(`${STORAGE_TYPE_WITHOUT_DETAILS.id}-show-details-button`).exists(),
+        ).toBe(false);
+      });
+    });
+
+    describe('toggling show details component', () => {
+      beforeEach(() => {
+        createComponent(
+          { storageTypes: [STORAGE_TYPE_WITH_DETAILS] },
+          { projectRepositoriesHealth: true },
+        );
+      });
+
+      it('toggles the details component when the button is clicked', async () => {
+        const findShowDetailsButton = () =>
+          wrapper.findByTestId(`${STORAGE_TYPE_WITH_DETAILS.id}-show-details-button`);
+        const findRowDetails = () =>
+          wrapper.findByTestId(`${STORAGE_TYPE_WITH_DETAILS.id}-row-details`);
+
+        expect(findRowDetails().exists()).toBe(false);
+
+        findShowDetailsButton().vm.$emit('click');
+        await nextTick();
+
+        expect(findRowDetails().exists()).toBe(true);
+        expect(findShowDetailsButton().props('icon')).toBe('chevron-down');
+
+        findShowDetailsButton().vm.$emit('click');
+        await nextTick();
+
+        expect(findRowDetails().exists()).toBe(false);
+        expect(findShowDetailsButton().props('icon')).toBe('chevron-right');
+      });
     });
   });
 });

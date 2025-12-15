@@ -1597,7 +1597,7 @@ export default {
                   <work-item-list-actions
                     :show-import-export-buttons="showImportExportButtons"
                     :show-work-item-by-email-button="showWorkItemByEmail"
-                    :work-item-count="workItemsCount"
+                    :work-item-count="currentTabCount"
                     :query-variables="csvExportQueryVariables"
                     :full-path="rootPageFullPath"
                     :url-params="urlParams"
