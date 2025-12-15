@@ -16,6 +16,14 @@ RSpec.describe API::ProtectedBranches, feature_category: :source_code_management
   end
 
   describe "GET /projects/:id/protected_branches" do
+    it_behaves_like 'authorizing granular token permissions', :read_protected_branch do
+      let(:boundary_object) { project }
+      let(:user) { maintainer }
+      let(:request) do
+        get api("/projects/#{project.id}/protected_branches", personal_access_token: pat)
+      end
+    end
+
     let(:params) { {} }
     let(:route) { "/projects/#{project.id}/protected_branches" }
     let(:expected_branch_names) { project.protected_branches.map { |x| x['name'] } }
@@ -64,6 +72,14 @@ RSpec.describe API::ProtectedBranches, feature_category: :source_code_management
   end
 
   describe "GET /projects/:id/protected_branches/:branch" do
+    it_behaves_like 'authorizing granular token permissions', :read_protected_branch do
+      let(:boundary_object) { project }
+      let(:user) { maintainer }
+      let(:request) do
+        get api("/projects/#{project.id}/protected_branches/#{branch_name}", personal_access_token: pat)
+      end
+    end
+
     let(:route) { "/projects/#{project.id}/protected_branches/#{branch_name}" }
 
     shared_examples_for 'protected branch' do
@@ -153,6 +169,15 @@ RSpec.describe API::ProtectedBranches, feature_category: :source_code_management
   end
 
   describe 'POST /projects/:id/protected_branches' do
+    it_behaves_like 'authorizing granular token permissions', :create_protected_branch do
+      let(:boundary_object) { project }
+      let(:user) { maintainer }
+      let(:request) do
+        post api("/projects/#{project.id}/protected_branches", personal_access_token: pat),
+          params: { name: 'new_branch' }
+      end
+    end
+
     let(:branch_name) { 'new_branch' }
     let(:post_endpoint) { api("/projects/#{project.id}/protected_branches", user) }
 
@@ -303,6 +328,15 @@ RSpec.describe API::ProtectedBranches, feature_category: :source_code_management
   end
 
   describe 'PATCH /projects/:id/protected_branches/:name' do
+    it_behaves_like 'authorizing granular token permissions', :update_protected_branch do
+      let(:boundary_object) { project }
+      let(:user) { maintainer }
+      let(:request) do
+        patch api("/projects/#{project.id}/protected_branches/#{branch_name}", personal_access_token: pat),
+          params: { allow_force_push: true }
+      end
+    end
+
     let(:route) { "/projects/#{project.id}/protected_branches/#{branch_name}" }
 
     context 'when authenticated as a maintainer' do
@@ -365,6 +399,14 @@ RSpec.describe API::ProtectedBranches, feature_category: :source_code_management
   end
 
   describe "DELETE /projects/:id/protected_branches/unprotect/:branch" do
+    it_behaves_like 'authorizing granular token permissions', :delete_protected_branch do
+      let(:boundary_object) { project }
+      let(:user) { maintainer }
+      let(:request) do
+        delete api("/projects/#{project.id}/protected_branches/#{branch_name}", personal_access_token: pat)
+      end
+    end
+
     let(:delete_endpoint) { api("/projects/#{project.id}/protected_branches/#{branch_name}", user) }
 
     context "when authenticated as a maintainer" do
