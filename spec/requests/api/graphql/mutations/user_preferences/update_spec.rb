@@ -20,7 +20,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       'useWorkItemsView' => true,
       'mergeRequestDashboardListType' => 'ROLE_BASED',
       'workItemsDisplaySettings' => { 'shouldOpenItemsInSidePanel' => false },
-      'newUiEnabled' => true,
+      'projectStudioEnabled' => true,
       'mergeRequestDashboardShowDrafts' => true
     }
   end
@@ -62,7 +62,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(mutation_response['userPreferences']['workItemsDisplaySettings']).to eq({
         'shouldOpenItemsInSidePanel' => false
       })
-      expect(mutation_response['userPreferences']['newUiEnabled']).to eq(true)
+      expect(mutation_response['userPreferences']['projectStudioEnabled']).to eq(true)
 
       expect(current_user.user_preference.persisted?).to eq(true)
       expect(current_user.user_preference.extensions_marketplace_opt_in_status).to eq('enabled')
@@ -73,7 +73,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(current_user.user_preference.merge_request_dashboard_list_type).to eq('role_based')
       expect(current_user.user_preference.merge_request_dashboard_show_drafts).to eq(true)
       expect(current_user.user_preference.work_items_display_settings).to eq({ 'shouldOpenItemsInSidePanel' => false })
-      expect(current_user.user_preference.new_ui_enabled).to eq(true)
+      expect(current_user.user_preference.project_studio_enabled).to eq(true)
     end
   end
 
@@ -89,7 +89,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
         use_work_items_view: false,
         merge_request_dashboard_list_type: 'action_based',
         work_items_display_settings: { 'shouldOpenItemsInSidePanel' => true },
-        new_ui_enabled: false,
+        project_studio_enabled: false,
         merge_request_dashboard_show_drafts: false
       }
     end
@@ -112,7 +112,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(mutation_response['userPreferences']['workItemsDisplaySettings']).to eq({
         'shouldOpenItemsInSidePanel' => false
       })
-      expect(mutation_response['userPreferences']['newUiEnabled']).to eq(true)
+      expect(mutation_response['userPreferences']['projectStudioEnabled']).to eq(true)
 
       expect(current_user.user_preference.issues_sort).to eq(Types::IssueSortEnum.values[sort_value].value.to_s)
       expect(current_user.user_preference.visibility_pipeline_id_type).to eq('iid')
@@ -122,7 +122,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(current_user.user_preference.work_items_display_settings).to eq({
         'shouldOpenItemsInSidePanel' => false
       })
-      expect(current_user.user_preference.new_ui_enabled).to eq(true)
+      expect(current_user.user_preference.project_studio_enabled).to eq(true)
     end
 
     context 'when input has nil attributes' do
@@ -135,7 +135,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
           'organizationGroupsProjectsSort' => nil,
           'visibilityPipelineIdType' => nil,
           'useWorkItemsView' => nil,
-          'newUiEnabled' => nil
+          'projectStudioEnabled' => nil
         }
       end
 
@@ -157,88 +157,72 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
           visibility_pipeline_id_type: init_user_preference[:visibility_pipeline_id_type],
           use_work_items_view: init_user_preference[:use_work_items_view],
           work_items_display_settings: init_user_preference[:work_items_display_settings],
-          new_ui_enabled: init_user_preference[:new_ui_enabled]
+          project_studio_enabled: init_user_preference[:project_studio_enabled]
         })
       end
     end
   end
 
-  describe 'new_ui_enabled specific tests' do
-    context 'when setting new_ui_enabled to true' do
+  describe 'project_studio_enabled specific tests' do
+    context 'when setting project_studio_enabled to true' do
       let(:input) do
         {
-          'newUiEnabled' => true
+          'projectStudioEnabled' => true
         }
       end
 
       before do
-        current_user.create_user_preference!(new_ui_enabled: false)
+        current_user.create_user_preference!(project_studio_enabled: false)
       end
 
-      it 'updates the preferences to true' do
+      it 'updates the preference to true' do
         post_graphql_mutation(mutation, current_user: current_user)
 
         expect(response).to have_gitlab_http_status(:success)
-        expect(mutation_response['userPreferences']['newUiEnabled']).to eq(true)
-        expect(current_user.user_preference.reload.new_ui_enabled).to eq(true)
+        expect(mutation_response['userPreferences']['projectStudioEnabled']).to eq(true)
+        expect(current_user.user_preference.reload.project_studio_enabled).to eq(true)
       end
     end
 
-    context 'when setting new_ui_enabled to false' do
+    context 'when setting project_studio_enabled to false' do
       let(:input) do
         {
-          'newUiEnabled' => false
+          'projectStudioEnabled' => false
         }
       end
 
       before do
-        current_user.create_user_preference!(new_ui_enabled: true)
+        current_user.create_user_preference!(project_studio_enabled: true)
       end
 
-      it 'updates the preferences to false' do
+      it 'updates the preference to false' do
         post_graphql_mutation(mutation, current_user: current_user)
 
         expect(response).to have_gitlab_http_status(:success)
-        expect(mutation_response['userPreferences']['newUiEnabled']).to eq(false)
-        expect(current_user.user_preference.reload.new_ui_enabled).to eq(false)
+        expect(mutation_response['userPreferences']['projectStudioEnabled']).to eq(false)
+        expect(current_user.user_preference.reload.project_studio_enabled).to eq(false)
       end
     end
 
     context 'when project studio is unavailable' do
       let(:input) do
         {
-          'newUiEnabled' => true
+          'projectStudioEnabled' => true
         }
       end
 
       let(:project_studio_available) { false }
 
-      context 'when the setting is pristine' do
-        before do
-          current_user.create_user_preference!(new_ui_enabled: nil)
-        end
-
-        it 'does not allow enabling project studio' do
-          post_graphql_mutation(mutation, current_user: current_user)
-
-          expect(response).to have_gitlab_http_status(:success)
-          expect(mutation_response['userPreferences']['newUiEnabled']).to eq(nil)
-          expect(current_user.user_preference.reload.new_ui_enabled).to eq(nil)
-        end
+      before do
+        current_user.create_user_preference!(project_studio_enabled: false)
       end
 
-      context 'when the setting was already disabled' do
-        before do
-          current_user.create_user_preference!(new_ui_enabled: false)
-        end
+      it 'does not allow enabling project studio' do
+        post_graphql_mutation(mutation, current_user: current_user)
 
-        it 'does not allow enabling project studio' do
-          post_graphql_mutation(mutation, current_user: current_user)
-
-          expect(response).to have_gitlab_http_status(:success)
-          expect(mutation_response['userPreferences']['newUiEnabled']).to eq(false)
-          expect(current_user.user_preference.reload.new_ui_enabled).to eq(false)
-        end
+        expect(response).to have_gitlab_http_status(:success)
+        expect(mutation_response['userPreferences']['projectStudioEnabled']).to eq(false)
+        expect(current_user.user_preference.reload.project_studio_enabled).to eq(false)
       end
     end
   end

@@ -9,7 +9,7 @@ RSpec.describe Ci::BuildFinishedWorker, feature_category: :continuous_integratio
 
   describe '#perform' do
     context 'when build exists' do
-      let_it_be_with_reload(:build) do
+      let_it_be(:build) do
         create(:ci_build, :success, user: create(:user), pipeline: create(:ci_pipeline))
       end
 
@@ -68,18 +68,6 @@ RSpec.describe Ci::BuildFinishedWorker, feature_category: :continuous_integratio
         end
       end
 
-      context 'when pipeline is nil' do
-        before do
-          allow(build).to receive(:pipeline).and_return(nil)
-        end
-
-        it 'does not raise an error and does not schedule ChatNotificationWorker' do
-          expect(ChatNotificationWorker).not_to receive(:perform_async)
-
-          expect { subject }.not_to raise_error
-        end
-      end
-
       context 'when it has a database token' do
         before do
           stub_feature_flags(ci_job_token_jwt: false)
@@ -108,16 +96,52 @@ RSpec.describe Ci::BuildFinishedWorker, feature_category: :continuous_integratio
             subject
           end
         end
-      end
 
-      context 'when provenance should not be published' do
-        it 'does not call PublishProvenanceWorker' do
-          expect(::SupplyChain).to receive(:publish_provenance_for_build?).with(build)
-            .and_return(false)
+        context 'without build artifacts' do
+          let(:build) do
+            create(:ci_build, :finished, project: project)
+          end
 
-          expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async)
+          it 'does not call PublishProvenanceWorker' do
+            expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async)
 
-          subject
+            subject
+          end
+        end
+
+        context 'without slsa_provenance_statement feature flag' do
+          before do
+            stub_feature_flags(slsa_provenance_statement: false)
+          end
+
+          it 'does not call PublishProvenanceWorker' do
+            expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async).with(build.id)
+
+            subject
+          end
+        end
+
+        context 'without the GENERATE_PROVENANCE yaml variable' do
+          let(:yaml_variables) { [] }
+
+          it 'does not call PublishProvenanceWorker' do
+            expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async)
+
+            subject
+          end
+        end
+
+        context 'without a public project' do
+          let(:project) { create_default(:project, :private, :repository, group: group) }
+          let(:build) do
+            create(:ci_build, project: project)
+          end
+
+          it 'does not call PublishProvenanceWorker' do
+            expect(Ci::Slsa::PublishProvenanceWorker).not_to receive(:perform_async)
+
+            subject
+          end
         end
       end
     end

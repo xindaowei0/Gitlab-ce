@@ -4,7 +4,6 @@
 import { GlBreadcrumb } from '@gitlab/ui';
 
 export default {
-  name: 'RegistryBreadcrumb',
   components: {
     GlBreadcrumb,
   },
@@ -21,8 +20,8 @@ export default {
     detailsRoute() {
       return this.$router.options.routes.find((r) => r.name === 'details');
     },
-    isDetailsRoute() {
-      return this.$route.name === this.detailsRoute.name;
+    isRootRoute() {
+      return this.$route.name === this.rootRoute.name;
     },
     detailsRouteName() {
       return this.detailsRoute.meta?.nameGenerator() || (this.$route.params?.id ?? '');
@@ -35,7 +34,7 @@ export default {
           to: this.rootRoute.path,
         },
       ];
-      if (this.isDetailsRoute) {
+      if (!this.isRootRoute) {
         crumbs.push({
           text: this.detailsRouteName,
           to: { name: this.detailsRoute.name, params: this.$route.params },

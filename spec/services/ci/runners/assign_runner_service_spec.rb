@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Ci::Runners::AssignRunnerService, '#execute', feature_category: :runner_core do
+RSpec.describe ::Ci::Runners::AssignRunnerService, '#execute', feature_category: :runner do
   let_it_be(:organization1) { create(:organization) }
   let_it_be(:owner_group) { create(:group, organization: organization1) }
   let_it_be(:owner_project) { create(:project, group: owner_group, organization: organization1) }
@@ -38,7 +38,7 @@ RSpec.describe ::Ci::Runners::AssignRunnerService, '#execute', feature_category:
   end
 
   context 'with authorized user' do
-    let(:user) { create(:user, organizations: [owner_project.organization, new_project.organization].uniq) }
+    let(:user) { create(:user) }
 
     context 'with user owning runner and being maintainer of new project' do
       before do

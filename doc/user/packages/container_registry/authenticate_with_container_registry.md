@@ -20,7 +20,7 @@ To authenticate with the container registry, you can use:
 - [Deploy token](../../project/deploy_tokens/_index.md)
 - [Project access token](../../project/settings/project_access_tokens.md)
 - [Group access token](../../group/settings/group_access_tokens.md)
-- The [GitLab CLI](https://docs.gitlab.com/cli/)
+- The [GitLab CLI](../../../editor_extensions/gitlab_cli/_index.md#use-the-cli-as-a-docker-credential-helper)
 
 For token-based authentication methods, the minimum required scope:
 
@@ -38,14 +38,8 @@ that token works even though Admin Mode is enabled. For more information, see
 
 ## Authenticate with username and password
 
-{{< alert type="note" >}}
-
-If you have enabled [two-factor authentication (2FA)](../../profile/account/two_factor_authentication.md)
-(including email OTP) on your account, you must [authenticate with a token](#authenticate-with-a-token).
-
-{{< /alert >}}
-
-To authenticate with your username and password, run the `docker login` command:
+You can authenticate with the container registry using
+your GitLab username and password:
 
 ```shell
 docker login registry.example.com -u <username> -p <password>
@@ -56,6 +50,11 @@ For security reasons, it's recommended to use the `--password-stdin` flag instea
 ```shell
 echo "<password>" | docker login registry.example.com -u <username> --password-stdin
 ```
+
+{{< alert type="warning" >}}
+Username and password authentication is not available if you have two-factor authentication (2FA) enabled.
+In this case, you must use a token-based authentication method.
+{{< /alert >}}
 
 ## Authenticate with a token
 

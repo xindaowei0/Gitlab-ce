@@ -9,7 +9,7 @@ import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import ReviewerDropdown from '~/merge_requests/components/reviewers/reviewer_dropdown.vue';
 import userPermissionsQuery from '~/merge_requests/components/reviewers/queries/user_permissions.query.graphql';
-import userAutocompleteWithMRPermissionsQuery from 'ee_else_ce/graphql_shared/queries/project_autocomplete_users_with_mr_permissions.query.graphql';
+import userAutocompleteWithMRPermissionsQuery from '~/graphql_shared/queries/project_autocomplete_users_with_mr_permissions.query.graphql';
 import setReviewersMutation from '~/merge_requests/components/reviewers/queries/set_reviewers.mutation.graphql';
 
 const { bindInternalEventDocument } = useMockInternalEventsTracking();
@@ -30,7 +30,6 @@ const createMockUser = ({ id = 1, name = 'Administrator', username = 'root' } = 
   status: null,
   mergeRequestInteraction: {
     canMerge: true,
-    applicableApprovalRules: [],
   },
   username,
   name,
@@ -39,17 +38,12 @@ const createMockUser = ({ id = 1, name = 'Administrator', username = 'root' } = 
 function createComponent(
   adminMergeRequest = true,
   propsData = { selectedReviewers: [createMockUser()] },
-  customUsers = null,
 ) {
-  const defaultUsers = [
-    createMockUser(),
-    createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-  ];
   autocompleteUsersMock = jest.fn().mockResolvedValue({
     data: {
       workspace: {
         id: 1,
-        users: customUsers || defaultUsers,
+        users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
       },
     },
   });
@@ -69,10 +63,7 @@ function createComponent(
         userPermissionsQuery,
         jest.fn().mockResolvedValue({
           data: {
-            project: {
-              id: 1,
-              mergeRequest: { id: 1, userPermissions: { adminMergeRequest, canMerge: true } },
-            },
+            project: { id: 1, mergeRequest: { id: 1, userPermissions: { adminMergeRequest } } },
           },
         }),
       ],
@@ -165,7 +156,7 @@ describe('Reviewer dropdown component', () => {
                   secondaryText: '@bob',
                   text: 'Nonadmin',
                   value: 'bob',
-                  mergeRequestInteraction: expect.objectContaining({ canMerge: true }),
+                  mergeRequestInteraction: { canMerge: true },
                 }),
               ]),
             }),
@@ -194,181 +185,18 @@ describe('Reviewer dropdown component', () => {
                   secondaryText: '@root',
                   text: 'Administrator',
                   value: 'root',
-                  mergeRequestInteraction: expect.objectContaining({ canMerge: true }),
+                  mergeRequestInteraction: { canMerge: true },
                 }),
                 expect.objectContaining({
                   secondaryText: '@bob',
                   text: 'Nonadmin',
                   value: 'bob',
-                  mergeRequestInteraction: expect.objectContaining({ canMerge: true }),
+                  mergeRequestInteraction: { canMerge: true },
                 }),
               ]),
             }),
           ]),
         );
-      });
-    });
-
-    describe('shows current user at top when relevant', () => {
-      beforeEach(() => {
-        window.gon = {
-          current_username: 'currentuser',
-          current_user_fullname: 'Current User',
-          current_user_avatar_url: 'https://example.com/avatar.jpg',
-        };
-      });
-
-      afterEach(() => {
-        delete window.gon;
-      });
-
-      describe('when current user is not selected', () => {
-        describe('when current user is in the first page of query results', () => {
-          beforeEach(async () => {
-            createComponent(true, { selectedReviewers: [] }, [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-              createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
-            ]);
-            await waitForPromises();
-
-            findDropdown().vm.$emit('shown');
-            await waitForPromises();
-          });
-
-          it('moves current user to the top of the unselected users list', () => {
-            const items = findDropdown().props('items');
-            const usersGroup = items.find((group) => group.text === 'Users');
-
-            expect(usersGroup.options[0]).toMatchObject({
-              value: 'currentuser',
-              text: 'Current User',
-              secondaryText: '@currentuser',
-            });
-          });
-        });
-
-        describe('when current user is not in the first page of query results', () => {
-          beforeEach(async () => {
-            createComponent(true, { selectedReviewers: [] }, [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-            ]);
-            await waitForPromises();
-
-            findDropdown().vm.$emit('shown');
-            await waitForPromises();
-          });
-
-          it('adds current user to the top of the unselected users list', () => {
-            const items = findDropdown().props('items');
-            const usersGroup = items.find((group) => group.text === 'Users');
-
-            expect(usersGroup.options[0]).toMatchObject({
-              value: 'currentuser',
-              text: 'Current User',
-              secondaryText: '@currentuser',
-            });
-          });
-        });
-      });
-
-      describe('when current user is already selected', () => {
-        beforeEach(async () => {
-          const currentUser = createMockUser({
-            id: 3,
-            name: 'Current User',
-            username: 'currentuser',
-          });
-
-          createComponent(
-            true,
-            {
-              selectedReviewers: [currentUser],
-              eligibleReviewers: [currentUser],
-            },
-            [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-              currentUser,
-            ],
-          );
-          await waitForPromises();
-
-          findDropdown().vm.$emit('shown');
-          await waitForPromises();
-        });
-
-        it('does not include current user in the unselected users list', () => {
-          const items = findDropdown().props('items');
-          const usersGroup = items.find((group) => group.text === 'Users');
-
-          expect(usersGroup.options.find((u) => u.value === 'currentuser')).toBeUndefined();
-        });
-
-        it('includes current user in the reviewers group', () => {
-          const items = findDropdown().props('items');
-          const reviewersGroup = items.find((group) => group.text === 'Reviewers');
-
-          expect(reviewersGroup.options.find((u) => u.value === 'currentuser')).toBeDefined();
-        });
-      });
-
-      describe('when searching', () => {
-        beforeEach(async () => {
-          createComponent(true, { selectedReviewers: [] }, [
-            createMockUser(),
-            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-          ]);
-          await waitForPromises();
-
-          autocompleteUsersMock.mockResolvedValueOnce({
-            data: {
-              workspace: {
-                id: 1,
-                users: [
-                  createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
-                  createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-                ],
-              },
-            },
-          });
-
-          findDropdown().vm.$emit('search', 'user');
-          jest.advanceTimersByTime(DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
-          await waitForPromises();
-        });
-
-        it('does not move current user to the top during search', () => {
-          const items = findDropdown().props('items');
-          const usersGroup = items.find((group) => group.text === 'Users');
-          expect(usersGroup.options[0].value).toBe('currentuser');
-          expect(usersGroup.options[1].value).toBe('bob');
-        });
-      });
-
-      describe('when current user is already first', () => {
-        beforeEach(async () => {
-          createComponent(true, { selectedReviewers: [] }, [
-            createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
-            createMockUser(),
-            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-          ]);
-          await waitForPromises();
-
-          findDropdown().vm.$emit('shown');
-          await waitForPromises();
-        });
-
-        it('maintains current user at the top without reordering', () => {
-          const items = findDropdown().props('items');
-          const usersGroup = items.find((group) => group.text === 'Users');
-
-          expect(usersGroup.options[0]).toMatchObject({
-            value: 'currentuser',
-            text: 'Current User',
-          });
-        });
       });
     });
 
@@ -472,7 +300,7 @@ describe('Reviewer dropdown component', () => {
       });
 
       describe('simple sidebar usage (without using the reviewers panel)', () => {
-        it('sends the "simple sidebar" tracking event when reviewers are added', async () => {
+        it('sends the "simple sidebar" tracking event', async () => {
           createComponent(true, {
             users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
             usage: 'simple',
@@ -491,124 +319,6 @@ describe('Reviewer dropdown component', () => {
             undefined,
           );
         });
-
-        it('does not send the "simple sidebar" tracking event when reviewers are removed', async () => {
-          createComponent(true, {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-            selectedReviewers: [createMockUser()],
-            usage: 'simple',
-          });
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('select', []);
-          findDropdown().vm.$emit('hidden');
-
-          await waitForPromises();
-
-          expect(trackEventSpy).not.toHaveBeenCalledWith(
-            'user_requests_review_from_mr_simple_sidebar',
-            {},
-            undefined,
-          );
-        });
-
-        it('tracks reviewer removal', async () => {
-          createComponent(true, {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-            selectedReviewers: [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-            ],
-            usage: 'simple',
-          });
-
-          await waitForPromises();
-
-          findDropdown().vm.$emit('select', ['root']);
-          findDropdown().vm.$emit('hidden');
-
-          await waitForPromises();
-
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            'reviewer_removed_from_mr',
-            {
-              via: 'ui_simple',
-            },
-            undefined,
-          );
-        });
-      });
-
-      it('tracks reviewer removal events', async () => {
-        createComponent(true, {
-          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-          selectedReviewers: [
-            createMockUser(),
-            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-          ],
-        });
-
-        await waitForPromises();
-
-        findDropdown().vm.$emit('select', ['root']);
-        findDropdown().vm.$emit('hidden');
-
-        await waitForPromises();
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'reviewer_removed_from_mr',
-          {
-            via: 'ui_complex',
-          },
-          undefined,
-        );
-      });
-
-      it('tracks multiple reviewer removals', async () => {
-        createComponent(true, {
-          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-          selectedReviewers: [
-            createMockUser(),
-            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-          ],
-        });
-
-        await waitForPromises();
-
-        findDropdown().vm.$emit('select', []);
-        findDropdown().vm.$emit('hidden');
-
-        await waitForPromises();
-
-        expect(trackEventSpy).toHaveBeenCalledTimes(2);
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'reviewer_removed_from_mr',
-          {
-            via: 'ui_complex',
-          },
-          undefined,
-        );
-      });
-
-      it('does not track removal events when no reviewers are removed', async () => {
-        createComponent(true, {
-          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-          selectedReviewers: [createMockUser()],
-        });
-
-        await waitForPromises();
-
-        findDropdown().vm.$emit('select', ['root']);
-        findDropdown().vm.$emit('hidden');
-
-        await waitForPromises();
-
-        expect(trackEventSpy).not.toHaveBeenCalledWith(
-          'reviewer_removed_from_mr',
-          expect.anything(),
-          undefined,
-        );
       });
 
       describe('"suggested" historical position', () => {
@@ -767,7 +477,7 @@ describe('Reviewer dropdown component', () => {
                 secondaryText: '@root',
                 text: 'Administrator',
                 value: 'root',
-                mergeRequestInteraction: expect.objectContaining({ canMerge: true }),
+                mergeRequestInteraction: { canMerge: true },
               }),
             ]),
           }),

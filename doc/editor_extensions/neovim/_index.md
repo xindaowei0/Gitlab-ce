@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Connect and use GitLab Duo in Neovim.
@@ -14,7 +14,7 @@ To install and configure the extension, see [Install and set up](setup.md).
 ## Disable `gitlab.statusline`
 
 By default, this plugin enables `gitlab.statusline`, which uses the built-in `statusline`
-to show the status of the GitLab Duo Code Suggestions integration. If you want to disable `gitlab.statusline`,
+to show the status of the Code Suggestions integration. If you want to disable `gitlab.statusline`,
 add this to your configuration:
 
 ```lua

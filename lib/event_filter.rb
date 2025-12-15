@@ -120,6 +120,14 @@ class EventFilter
     end
   end
 
+  def filters
+    [ALL, PUSH, MERGED, ISSUE, COMMENTS, TEAM, WIKI, DESIGNS]
+  end
+
+  def ==(other)
+    other.is_a?(self.class) && filter == other.filter
+  end
+
   private
 
   def in_operator_params(array_data:, scope: nil, in_column: nil, in_values: nil, order_hint_column: nil)
@@ -180,7 +188,7 @@ class EventFilter
       cartesian = array_scope_ids.product(in_values)
       column_list = Arel::Nodes::ValuesList.new(cartesian)
 
-      as = "array_ids(id, #{Event.adapter_class.quote_column_name(in_column)})"
+      as = "array_ids(id, #{Event.connection.quote_column_name(in_column)})"
       from = Arel::Nodes::Grouping.new(column_list).as(as)
       {
         array_scope: array_scope_model.select(:id, in_column).from(from),
@@ -213,10 +221,6 @@ class EventFilter
 
   def design_events(events)
     events.for_design
-  end
-
-  def filters
-    [ALL, PUSH, MERGED, ISSUE, COMMENTS, TEAM, WIKI, DESIGNS]
   end
 end
 # rubocop: enable CodeReuse/ActiveRecord

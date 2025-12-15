@@ -102,7 +102,7 @@ module LoginHelpers
     # `app/assets/javascripts/authentication/password/components/password_input.vue`.
     expect(page).not_to have_selector('.js-password') if javascript_test?
 
-    fill_in "user_password", with: password || user.password
+    fill_in "user_password", with: (password || user.password)
 
     check 'user_remember_me' if remember
 
@@ -145,12 +145,7 @@ module LoginHelpers
   end
 
   def fake_successful_webauthn_authentication
-    allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-      allow(instance).to receive(:execute).and_return(
-        ServiceResponse.success
-      )
-    end
-
+    allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
     FakeWebauthnDevice.new(page, nil).fake_webauthn_authentication
   end
 

@@ -282,6 +282,7 @@ export default {
     :class="dynamicClasses.timeLineEntryItem"
     :data-note-id="noteId"
     class="note note-wrapper note-comment"
+    data-testid="noteable-note-container"
   >
     <div class="timeline-avatar gl-float-left">
       <gl-avatar-link
@@ -308,6 +309,7 @@ export default {
             :show-spinner="isUpdating"
             :created-at="note.createdAt"
             :note-id="noteId"
+            :noteable-type="noteableType"
             :email-participant="note.externalAuthor"
             :is-internal-note="note.internal"
           >

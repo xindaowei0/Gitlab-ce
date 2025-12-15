@@ -180,19 +180,33 @@ ul.related-merge-requests > li gl-emoji {
   }
 }
 
+.issue-details {
+  .card-title {
+    a.anchor {
+      left: -16px;
+      top: 4px;
+      outline: none;
+
+      &::after {
+        @include gl-dark-invert-keep-hue;
+        content: url('icon_anchor.svg');
+        visibility: hidden;
+      }
+    }
+
+    &:hover > a.anchor::after {
+      position: relative;
+      top: -3px;
+      visibility: visible;
+    }
+  }
+}
+
 .issue-sticky-header {
   left: var(--application-bar-left);
   right: var(--application-bar-right);
   width: auto;
   top: $calc-application-header-height;
-
-  .right-sidebar-collapsed & {
-    padding-right: $right-sidebar-collapsed-width;
-  }
-
-  .right-sidebar-expanded & {
-    padding-right: $right-sidebar-width;
-  }
 }
 
 // stylelint-disable-next-line gitlab/no-gl-class
@@ -255,9 +269,4 @@ ul.related-merge-requests > li gl-emoji {
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-modal .md-header {
   top: -$gl-padding-8;
-}
-
-// Issue markdown header if no sticky header is present
-.work-item-detail:not(:has(.issue-sticky-header)) .md-header {
-  top: 0;
 }

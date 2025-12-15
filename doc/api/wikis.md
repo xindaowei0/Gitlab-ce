@@ -12,10 +12,8 @@ title: Project wikis API
 
 {{< /details >}}
 
-Use this API to manage [project wikis](../user/project/wiki/_index.md).
+The project [wikis](../user/project/wiki/_index.md) API is available only in APIv4.
 An API for [group wikis](group_wikis.md) is also available.
-
-Comments on a wiki page are called `notes`. To interact with them, use the [notes API](notes.md#project-wikis).
 
 ## List wiki pages
 
@@ -127,36 +125,6 @@ Example response:
 }
 ```
 
-For Markdown content with special characters and diagrams,
-use `--data-urlencode` with a file reference to handle encoding automatically.
-
-For example, create a file named `content.md` with your wiki content, then run:
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data-urlencode "title=Page with Complex Content" \
-  --data-urlencode "content@content.md" \
-  --url "https://gitlab.example.com/api/v4/projects/1/wikis"
-```
-
-The `--data-urlencode "content@content.md"` option URL-encodes the contents of the Markdown file
-and assigns it to the `content` attribute.
-This encoding handles special characters, line breaks, and complex Markdown syntax that might
-otherwise cause errors.
-
-Example response:
-
-```json
-{
-"content": "<contents of content.md>",
-"format": "markdown",
-"slug": "Page-with-Complex-Content",
-"title": "Page with Complex Content",
-"encoding": "UTF-8"
-}
-```
-
 ## Edit an existing wiki page
 
 Updates an existing wiki page. At least one parameter is required to update the wiki page.
@@ -253,3 +221,7 @@ Example response:
   }
 }
 ```
+
+## Comments on wiki pages
+
+Wiki comments are called `notes`. You can interact with them using the [Notes API](notes.md#project-wikis).

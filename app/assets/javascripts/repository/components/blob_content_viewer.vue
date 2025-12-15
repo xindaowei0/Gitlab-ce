@@ -122,11 +122,7 @@ export default {
     },
   },
   provide() {
-    return {
-      blobHash: uniqueId(),
-      currentRef: computed(() => this.currentRef),
-      fileType: computed(() => this.viewer.fileType),
-    };
+    return { blobHash: uniqueId(), currentRef: computed(() => this.currentRef) };
   },
   props: {
     path: {
@@ -289,10 +285,6 @@ export default {
       if (query?.blame === '1') this.setShowBlame(true);
       else this.setShowBlame(false); // Always hide blame panel by default
     },
-    path() {
-      this.legacyRichViewer = null;
-      this.legacySimpleViewer = null;
-    },
   },
   methods: {
     onError() {
@@ -383,7 +375,6 @@ export default {
       this.forkTarget = target;
     },
     onCopy() {
-      // eslint-disable-next-line no-restricted-properties
       navigator.clipboard.writeText(this.blobInfo.rawTextBlob);
     },
     handleToggleBlame() {

@@ -11,7 +11,7 @@ RSpec.shared_examples 'User creates wiki page' do
     sign_in(user)
   end
 
-  context "when wiki is empty" do
+  context "when wiki is empty", quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
     before do
       visit wiki_path(wiki)
 
@@ -86,7 +86,9 @@ RSpec.shared_examples 'User creates wiki page' do
 
       expect(page).to have_current_path(wiki_page_path(wiki, "test"), ignore_query: true)
 
-      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
+      page.within(:css, ".wiki-page-header") do
+        expect(page).to have_content("New page")
+      end
 
       click_link("Home")
 
@@ -100,7 +102,9 @@ RSpec.shared_examples 'User creates wiki page' do
 
       expect(page).to have_current_path(wiki_page_path(wiki, "api"), ignore_query: true)
 
-      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
+      page.within(:css, ".wiki-page-header") do
+        expect(page).to have_content("New page")
+      end
 
       click_link("Home")
 
@@ -113,6 +117,10 @@ RSpec.shared_examples 'User creates wiki page' do
       click_link("Create this page…")
 
       expect(page).to have_current_path(wiki_page_path(wiki, "raketasks"), ignore_query: true)
+
+      page.within(:css, ".wiki-page-header") do
+        expect(page).to have_content("New page")
+      end
     end
 
     it "creates ASCII wiki with LaTeX blocks", :js do
@@ -185,7 +193,7 @@ RSpec.shared_examples 'User creates wiki page' do
     it_behaves_like 'autocompletes items'
   end
 
-  context "when wiki is not empty", :js do
+  context "when wiki is not empty", :js, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572733' do
     before do
       create(:wiki_page, wiki: wiki, title: 'home', content: 'Home page')
 

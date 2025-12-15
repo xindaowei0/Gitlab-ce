@@ -838,22 +838,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
       expect(find_personal_access_token).to be_nil
     end
 
-    context 'with instance wide prefix configured' do
-      let(:instance_prefix) { 'instanceprefix' }
-
-      before do
-        stub_application_setting(instance_token_prefix: instance_prefix)
-      end
-
-      it 'returns nil if PAT looks like a build token with instance wide prefix' do
-        set_header('SCRIPT_NAME', nil)
-        set_header('PATH_INFO', '/api/v4/jobs/1')
-        set_header(described_class::PRIVATE_TOKEN_HEADER, "#{instance_prefix}-#{::Ci::Build::TOKEN_PREFIX}ABCD")
-
-        expect(find_personal_access_token).to be_nil
-      end
-    end
-
     it 'returns exception if invalid personal_access_token' do
       set_header(described_class::PRIVATE_TOKEN_HEADER, 'invalid_token')
 
@@ -879,12 +863,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
       it 'returns token if valid oauth_access_token' do
         expect(find_oauth_access_token.token).to eq oauth_access_token.token
-      end
-
-      it 'calls find_caught_up_replica to ensure a recent replica is used' do
-        expect(OauthAccessToken.sticking).to receive(:find_caught_up_replica)
-
-        find_oauth_access_token
       end
     end
 
@@ -1574,64 +1552,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
           it { is_expected.to be_nil }
         end
-      end
-    end
-  end
-
-  describe '#runner_controller_token_from_authorization_token' do
-    let_it_be_with_reload(:runner_controller_token) { create(:ci_runner_controller_token) }
-
-    subject { runner_controller_token_from_authorization_token }
-
-    context 'when route_setting is empty' do
-      it { is_expected.to be_nil }
-    end
-
-    context 'when route_setting does not allow runner controller token' do
-      let(:route_authentication_setting) { { runner_controller_token_allowed: false } }
-
-      context 'Gitlab-Agent-Api-Request header is empty' do
-        it { is_expected.to be_nil }
-      end
-
-      context 'Gitlab-Agent-Api-Request header does not matches the runner controller token' do
-        before do
-          request.headers['Gitlab-Agent-Api-Request'] = 'ABCD'
-        end
-
-        it { is_expected.to be_nil }
-      end
-
-      context 'Gitlab-Agent-Api-Request header matches runner controller token' do
-        before do
-          request.headers['Gitlab-Agent-Api-Request'] = runner_controller_token.token
-        end
-
-        it { is_expected.to be_nil }
-      end
-    end
-
-    context 'when route_setting allows runner controller token' do
-      let(:route_authentication_setting) { { runner_controller_token_allowed: true } }
-
-      context 'Gitlab-Agent-Api-Request header is empty' do
-        it { is_expected.to be_nil }
-      end
-
-      context 'Gitlab-Agent-Api-Request header does not matches the runner controller token' do
-        before do
-          request.headers['Gitlab-Agent-Api-Request'] = 'ABCD'
-        end
-
-        it { is_expected.to be_nil }
-      end
-
-      context 'Gitlab-Agent-Api-Request header matches runner controller token' do
-        before do
-          request.headers['Gitlab-Agent-Api-Request'] = runner_controller_token.token
-        end
-
-        it { is_expected.to eq(runner_controller_token) }
       end
     end
   end
