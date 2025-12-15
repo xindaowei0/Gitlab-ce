@@ -219,9 +219,9 @@ describe('Vue test utils helpers', () => {
         document.createElement('li'),
       ];
       const mockVms = [
-        new Vue({ render: (h) => h('li') }).$mount(),
-        new Vue({ render: (h) => h('li') }).$mount(),
-        new Vue({ render: (h) => h('li') }).$mount(),
+        new Vue({ name: 'LiRoot', render: (h) => h('li') }).$mount(),
+        new Vue({ name: 'LiRoot', render: (h) => h('li') }).$mount(),
+        new Vue({ name: 'LiRoot', render: (h) => h('li') }).$mount(),
       ];
 
       let wrapper;

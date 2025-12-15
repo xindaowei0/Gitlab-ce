@@ -9,6 +9,7 @@ function mountVueApp(el, id, appData) {
   // eslint-disable-next-line no-new
   new Vue({
     el,
+    name: 'DiffDiscussionsRoot',
     pinia,
     provide() {
       return {
@@ -32,8 +33,6 @@ function mountVueApp(el, id, appData) {
     },
     render(h) {
       if (!this.discussion) return null;
-
-      if (this.discussion.hidden) return null;
 
       if (this.discussion.isForm) {
         return h(NewLineDiscussionForm, { props: { discussion: this.discussion } });

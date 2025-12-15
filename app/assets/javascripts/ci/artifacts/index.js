@@ -3,7 +3,7 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import App from './components/app.vue';
+import ArtifactsApp from './components/app.vue';
 
 Vue.use(VueApollo);
 Vue.use(GlToast);
@@ -23,6 +23,7 @@ export const initArtifactsTable = () => {
 
   return new Vue({
     el,
+    name: 'ArtifactsAppRoot',
     apolloProvider,
     provide: {
       projectPath,
@@ -30,6 +31,6 @@ export const initArtifactsTable = () => {
       canDestroyArtifacts: parseBoolean(canDestroyArtifacts),
       jobArtifactsCountLimit: parseInt(jobArtifactsCountLimit, 10),
     },
-    render: (createElement) => createElement(App),
+    render: (createElement) => createElement(ArtifactsApp),
   });
 };

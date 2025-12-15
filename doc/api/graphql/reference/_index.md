@@ -1589,27 +1589,6 @@ four standard [pagination arguments](#pagination-arguments):
 | ---- | ---- | ----------- |
 | <a id="queryprojectsecretsneedingrotationprojectpath"></a>`projectPath` | [`ID!`](#id) | Project the secrets belong to. |
 
-### `Query.projectSecretsPermissions`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-List project secrets permissions.
-
-Returns [`ProjectSecretsPermissionConnection`](#projectsecretspermissionconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="queryprojectsecretspermissionsprojectpath"></a>`projectPath` | [`ID!`](#id) | Project the secrets permissions belong to. |
-
 ### `Query.projects`
 
 Find projects visible to the current user.
@@ -1797,23 +1776,6 @@ Returns [`PoliciesSyncUpdated`](#policiessyncupdated).
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="querysecuritypoliciessyncstatuspolicyconfigurationid"></a>`policyConfigurationId` | [`SecurityOrchestrationPolicyConfigurationID!`](#securityorchestrationpolicyconfigurationid) | ID of the security orchestration policy configuration. |
-
-### `Query.securityScanProfile`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Get security scan profile by ID.
-
-Returns [`ScanProfileType!`](#scanprofiletype).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="querysecurityscanprofileid"></a>`id` | [`SecurityScanProfileID!`](#securityscanprofileid) | Global ID of the security scan profile. |
 
 ### `Query.selfManagedAddOnEligibleUsers`
 
@@ -2513,6 +2475,7 @@ Input type: `AdminSidekiqQueuesDeleteJobsInput`
 | <a id="mutationadminsidekiqqueuesdeletejobsclientid"></a>`clientId` | [`String`](#string) | Delete jobs matching client_id in the context metadata. |
 | <a id="mutationadminsidekiqqueuesdeletejobsclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationadminsidekiqqueuesdeletejobsfeaturecategory"></a>`featureCategory` | [`String`](#string) | Delete jobs matching feature_category in the context metadata. |
+| <a id="mutationadminsidekiqqueuesdeletejobsfeatureflags"></a>`featureFlags` | [`String`](#string) | Delete jobs matching feature_flags in the context metadata. |
 | <a id="mutationadminsidekiqqueuesdeletejobsgluserid"></a>`glUserId` | [`String`](#string) | Delete jobs matching gl_user_id in the context metadata. |
 | <a id="mutationadminsidekiqqueuesdeletejobsjobid"></a>`jobId` | [`String`](#string) | Delete jobs matching job_id in the context metadata. |
 | <a id="mutationadminsidekiqqueuesdeletejobskubernetesagentid"></a>`kubernetesAgentId` | [`String`](#string) | Delete jobs matching kubernetes_agent_id in the context metadata. |
@@ -5204,36 +5167,6 @@ Input type: `createContainerProtectionTagRuleInput`
 | <a id="mutationcreatecontainerprotectiontagrulecontainerprotectiontagrule"></a>`containerProtectionTagRule` {{< icon name="warning-solid" >}} | [`ContainerProtectionTagRule`](#containerprotectiontagrule) | **Deprecated**: **Status**: Experiment. Introduced in GitLab 17.8. |
 | <a id="mutationcreatecontainerprotectiontagruleerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
-### `Mutation.createCustomDashboard`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Creates a custom dashboard in an organization.
-
-Input type: `CreateCustomDashboardInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcreatecustomdashboardclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcreatecustomdashboardconfig"></a>`config` | [`JSON!`](#json) | Dashboard layout/config JSON. |
-| <a id="mutationcreatecustomdashboarddescription"></a>`description` | [`String`](#string) | Dashboard description. |
-| <a id="mutationcreatecustomdashboardname"></a>`name` | [`String!`](#string) | Dashboard name. |
-| <a id="mutationcreatecustomdashboardnamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | Namespace to scope the dashboard to. |
-| <a id="mutationcreatecustomdashboardorganizationid"></a>`organizationId` | [`OrganizationsOrganizationID!`](#organizationsorganizationid) | Organization the dashboard belongs to. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcreatecustomdashboardclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcreatecustomdashboarddashboard"></a>`dashboard` | [`CustomDashboard`](#customdashboard) | Newly created dashboard. |
-| <a id="mutationcreatecustomdashboarderrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during creation. |
-
 ### `Mutation.createCustomEmoji`
 
 Input type: `CreateCustomEmojiInput`
@@ -7729,10 +7662,10 @@ Input type: `GroupSecretsPermissionUpdateInput`
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="mutationgroupsecretspermissionupdateactions"></a>`actions` | [`[SecretsManagementAction!]!`](#secretsmanagementaction) | Actions that can be performed on secrets. |
 | <a id="mutationgroupsecretspermissionupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationgroupsecretspermissionupdateexpiredat"></a>`expiredAt` | [`ISO8601Date`](#iso8601date) | Expiration date for Secret Permission (optional). |
 | <a id="mutationgroupsecretspermissionupdategrouppath"></a>`groupPath` | [`ID!`](#id) | Group to which the permissions are added. |
+| <a id="mutationgroupsecretspermissionupdatepermissions"></a>`permissions` | [`[String!]!`](#string) | Permissions to be provided. ['create', 'update', 'read', 'delete']. |
 | <a id="mutationgroupsecretspermissionupdateprincipal"></a>`principal` | [`PrincipalInput!`](#principalinput) | User/MemberRole/Role/Group that is provided access. |
 
 #### Fields
@@ -10968,48 +10901,6 @@ Input type: `ProjectSecretsManagerInitializeInput`
 | <a id="mutationprojectsecretsmanagerinitializeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationprojectsecretsmanagerinitializeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationprojectsecretsmanagerinitializeprojectsecretsmanager"></a>`projectSecretsManager` | [`ProjectSecretsManager`](#projectsecretsmanager) | Project secrets manager. |
-
-### `Mutation.projectSecretsPermissionDelete`
-
-Input type: `ProjectSecretsPermissionDeleteInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationprojectsecretspermissiondeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationprojectsecretspermissiondeleteprincipal"></a>`principal` | [`PrincipalInput!`](#principalinput) | User/MemberRole/Role/Group whose access is being removed. |
-| <a id="mutationprojectsecretspermissiondeleteprojectpath"></a>`projectPath` | [`ID!`](#id) | Project from which the permissions are removed. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationprojectsecretspermissiondeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationprojectsecretspermissiondeleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationprojectsecretspermissiondeletesecretspermission"></a>`secretsPermission` | [`ProjectSecretsPermission`](#projectsecretspermission) | Secrets Permission that was deleted. |
-
-### `Mutation.projectSecretsPermissionUpdate`
-
-Input type: `ProjectSecretsPermissionUpdateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationprojectsecretspermissionupdateactions"></a>`actions` | [`[SecretsManagementAction!]!`](#secretsmanagementaction) | Actions that can be performed on secrets. |
-| <a id="mutationprojectsecretspermissionupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationprojectsecretspermissionupdateexpiredat"></a>`expiredAt` | [`ISO8601Date`](#iso8601date) | Expiration date for Secret Permission (optional). |
-| <a id="mutationprojectsecretspermissionupdateprincipal"></a>`principal` | [`PrincipalInput!`](#principalinput) | User/MemberRole/Role/Group that is provided access. |
-| <a id="mutationprojectsecretspermissionupdateprojectpath"></a>`projectPath` | [`ID!`](#id) | Project to which the permissions are added. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationprojectsecretspermissionupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationprojectsecretspermissionupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationprojectsecretspermissionupdatesecretspermission"></a>`secretsPermission` | [`ProjectSecretsPermission`](#projectsecretspermission) | Secrets Permission that was created. |
 
 ### `Mutation.projectSecurityExclusionCreate`
 
@@ -14362,37 +14253,6 @@ Input type: `VerifiedNamespaceCreateInput`
 | ---- | ---- | ----------- |
 | <a id="mutationverifiednamespacecreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationverifiednamespacecreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-
-### `Mutation.virtualRegistriesCleanupPolicyUpsert`
-
-{{< details >}}
-**Introduced** in GitLab 18.7.
-**Status**: Experiment.
-{{< /details >}}
-
-Create or update virtual registries cleanup policy for a root group.
-
-Input type: `VirtualRegistriesCleanupPolicyUpsertInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationvirtualregistriescleanuppolicyupsertcadence"></a>`cadence` | [`Int`](#int) | Job cadence for the cleanup process. Allowed values are 1, 7, 14, 30, 90. Default is 7. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertenabled"></a>`enabled` | [`Boolean`](#boolean) | Enable or disable the virtual registries cleanup policy. Default is `false`. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertfullpath"></a>`fullPath` | [`ID!`](#id) | Group path for the group virtual registries. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertkeepndaysafterdownload"></a>`keepNDaysAfterDownload` | [`Int`](#int) | Keep packages for the period after download. Range is 1-365. Default is 30. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertnotifyonfailure"></a>`notifyOnFailure` | [`Boolean`](#boolean) | Whether to notify group owners when cleanup runs fail. Default is `false`. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertnotifyonsuccess"></a>`notifyOnSuccess` | [`Boolean`](#boolean) | Whether to notify group owners when cleanup runs succeed. Default is `false`. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationvirtualregistriescleanuppolicyupsertclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationvirtualregistriescleanuppolicyupserterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationvirtualregistriescleanuppolicyupsertvirtualregistriescleanuppolicy"></a>`virtualRegistriesCleanupPolicy` | [`VirtualRegistryCleanupPolicy`](#virtualregistrycleanuppolicy) | Virtual registries cleanup policy after mutation. |
 
 ### `Mutation.vulnerabilitiesArchive`
 
@@ -22444,29 +22304,6 @@ The edge type for [`ProjectSecret`](#projectsecret).
 | <a id="projectsecretedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="projectsecretedgenode"></a>`node` | [`ProjectSecret`](#projectsecret) | The item at the end of the edge. |
 
-#### `ProjectSecretsPermissionConnection`
-
-The connection type for [`ProjectSecretsPermission`](#projectsecretspermission).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="projectsecretspermissionconnectionedges"></a>`edges` | [`[ProjectSecretsPermissionEdge]`](#projectsecretspermissionedge) | A list of edges. |
-| <a id="projectsecretspermissionconnectionnodes"></a>`nodes` | [`[ProjectSecretsPermission]`](#projectsecretspermission) | A list of nodes. |
-| <a id="projectsecretspermissionconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `ProjectSecretsPermissionEdge`
-
-The edge type for [`ProjectSecretsPermission`](#projectsecretspermission).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="projectsecretspermissionedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="projectsecretspermissionedgenode"></a>`node` | [`ProjectSecretsPermission`](#projectsecretspermission) | The item at the end of the edge. |
-
 #### `ProjectSecurityExclusionConnection`
 
 The connection type for [`ProjectSecurityExclusion`](#projectsecurityexclusion).
@@ -25064,7 +24901,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="addonuserpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="addonuserpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
 | <a id="addonuserpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
-| <a id="addonuserpersonalaccesstokenssearch"></a>`search` | [`String`](#string) | Query to search personal access tokens by name. |
 | <a id="addonuserpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
 | <a id="addonuserpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
 
@@ -26756,7 +26592,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="autocompleteduserpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="autocompleteduserpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
 | <a id="autocompleteduserpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
-| <a id="autocompleteduserpersonalaccesstokenssearch"></a>`search` | [`String`](#string) | Query to search personal access tokens by name. |
 | <a id="autocompleteduserpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
 | <a id="autocompleteduserpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
 
@@ -30127,7 +29962,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="currentuserpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="currentuserpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
 | <a id="currentuserpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
-| <a id="currentuserpersonalaccesstokenssearch"></a>`search` | [`String`](#string) | Query to search personal access tokens by name. |
 | <a id="currentuserpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
 | <a id="currentuserpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
 
@@ -30431,27 +30265,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="currentuserworkspacesids"></a>`ids` | [`[RemoteDevelopmentWorkspaceID!]`](#remotedevelopmentworkspaceid) | Filter workspaces by workspace GlobalIDs. For example, `["gid://gitlab/RemoteDevelopment::Workspace/1"]`. |
 | <a id="currentuserworkspacesincludeactualstates"></a>`includeActualStates` {{< icon name="warning-solid" >}} | [`[String!]`](#string) | **Deprecated** in GitLab 16.7. Use actual_states instead. |
 | <a id="currentuserworkspacesprojectids"></a>`projectIds` | [`[ProjectID!]`](#projectid) | Filter workspaces by project GlobalIDs. |
-
-### `CustomDashboard`
-
-Customizable analytics dashboard.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="customdashboardconfig"></a>`config` | [`JSON!`](#json) | Dashboard layout and widget configuration. |
-| <a id="customdashboardcreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp when the dashboard was created. |
-| <a id="customdashboardcreatedby"></a>`createdBy` | [`UserCore!`](#usercore) | User who created the dashboard. |
-| <a id="customdashboarddescription"></a>`description` | [`String`](#string) | Optional summary or purpose of the dashboard. |
-| <a id="customdashboardid"></a>`id` | [`AnalyticsCustomDashboardsDashboardID!`](#analyticscustomdashboardsdashboardid) | Global ID of the custom dashboard. |
-| <a id="customdashboardlockversion"></a>`lockVersion` | [`Int!`](#int) | Version used for optimistic concurrency control. |
-| <a id="customdashboardname"></a>`name` | [`String!`](#string) | Display name of the dashboard. |
-| <a id="customdashboardnamespace"></a>`namespace` | [`Namespace`](#namespace) | Namespace scope of the dashboard, if any. |
-| <a id="customdashboardorganization"></a>`organization` | [`Organization!`](#organization) | Organization that owns the dashboard. |
-| <a id="customdashboardproject"></a>`project` | [`Project`](#project) | Project scope of the dashboard, if any. |
-| <a id="customdashboardupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp when the dashboard was last updated. |
-| <a id="customdashboardupdatedby"></a>`updatedBy` | [`UserCore`](#usercore) | User who last updated the dashboard. |
 
 ### `CustomEmoji`
 
@@ -33572,7 +33385,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="groupaiusermetricsenddate"></a>`endDate` | [`Date`](#date) | Date range to end at. Default is the end of current month. ClickHouse needs to be enabled when passing this param. |
-| <a id="groupaiusermetricssort"></a>`sort` | [`AiUserMetricsSort`](#aiusermetricssort) | Sort AI user metrics. |
 | <a id="groupaiusermetricsstartdate"></a>`startDate` | [`Date`](#date) | Date range to start from. Default is the beginning of current month. ClickHouse needs to be enabled when passing this param. |
 
 ##### `Group.approvalPolicies`
@@ -35856,10 +35668,10 @@ Representation of a group secrets permission.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="groupsecretspermissionactions"></a>`actions` | [`[SecretsManagementAction!]!`](#secretsmanagementaction) | Actions that can be performed on secrets. |
 | <a id="groupsecretspermissionexpiredat"></a>`expiredAt` | [`ISO8601Date`](#iso8601date) | Expiration date for Secret Permission (optional). |
 | <a id="groupsecretspermissiongrantedby"></a>`grantedBy` | [`UserCore`](#usercore) | User who created the Secret Permission. |
 | <a id="groupsecretspermissiongroup"></a>`group` | [`Group!`](#group) | Group the secret permission belong to. |
+| <a id="groupsecretspermissionpermissions"></a>`permissions` | [`String!`](#string) | Permissions to be provided. ['create', 'update', 'read', 'delete']. |
 | <a id="groupsecretspermissionprincipal"></a>`principal` | [`Principal!`](#principal) | Who is provided access to. For eg: User/Role/MemberRole/Group. |
 
 ### `GroupSecurityPolicySource`
@@ -37687,7 +37499,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestassigneepersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="mergerequestassigneepersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
 | <a id="mergerequestassigneepersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
-| <a id="mergerequestassigneepersonalaccesstokenssearch"></a>`search` | [`String`](#string) | Query to search personal access tokens by name. |
 | <a id="mergerequestassigneepersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
 | <a id="mergerequestassigneepersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
 
@@ -38144,7 +37955,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestauthorpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="mergerequestauthorpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
 | <a id="mergerequestauthorpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
-| <a id="mergerequestauthorpersonalaccesstokenssearch"></a>`search` | [`String`](#string) | Query to search personal access tokens by name. |
 | <a id="mergerequestauthorpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
 | <a id="mergerequestauthorpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
 
@@ -38652,7 +38462,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestparticipantpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="mergerequestparticipantpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
 | <a id="mergerequestparticipantpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
-| <a id="mergerequestparticipantpersonalaccesstokenssearch"></a>`search` | [`String`](#string) | Query to search personal access tokens by name. |
 | <a id="mergerequestparticipantpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
 | <a id="mergerequestparticipantpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
 
@@ -39128,7 +38937,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestreviewerpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="mergerequestreviewerpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
 | <a id="mergerequestreviewerpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
-| <a id="mergerequestreviewerpersonalaccesstokenssearch"></a>`search` | [`String`](#string) | Query to search personal access tokens by name. |
 | <a id="mergerequestreviewerpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
 | <a id="mergerequestreviewerpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
 
@@ -41253,7 +41061,6 @@ Personal access token.
 | <a id="personalaccesstokengranular"></a>`granular` | [`Boolean!`](#boolean) | Whether the personal access token is granular. |
 | <a id="personalaccesstokenid"></a>`id` | [`ID!`](#id) | ID of the personal access token. |
 | <a id="personalaccesstokenlastusedat"></a>`lastUsedAt` | [`Time`](#time) | Timestamp of when the personal access token was last used. |
-| <a id="personalaccesstokenlastusedips"></a>`lastUsedIps` | [`[String!]!`](#string) | IP addresses where the personal access token was recently used. |
 | <a id="personalaccesstokenname"></a>`name` | [`String!`](#string) | Name of the personal access token. |
 | <a id="personalaccesstokenrevoked"></a>`revoked` | [`Boolean!`](#boolean) | Whether the personal access token has been revoked. |
 | <a id="personalaccesstokenscopes"></a>`scopes` | [`[PersonalAccessTokenScope!]!`](#personalaccesstokenscope) | List of scopes applied to a personal access token. |
@@ -41706,7 +41513,7 @@ Represents vulnerability finding of a security report on the pipeline.
 | <a id="pipelinesecurityreportfindingdismissedby"></a>`dismissedBy` | [`UserCore`](#usercore) | User who dismissed the security report finding. |
 | <a id="pipelinesecurityreportfindingevidence"></a>`evidence` | [`VulnerabilityEvidence`](#vulnerabilityevidence) | Evidence for the vulnerability. |
 | <a id="pipelinesecurityreportfindingfalsepositive"></a>`falsePositive` | [`Boolean`](#boolean) | Indicates whether the vulnerability is a false positive. |
-| <a id="pipelinesecurityreportfindingfindingtokenstatus"></a>`findingTokenStatus` | [`VulnerabilityFindingTokenStatus`](#vulnerabilityfindingtokenstatus) | Status of the secret token associated with this finding. |
+| <a id="pipelinesecurityreportfindingfindingtokenstatus"></a>`findingTokenStatus` | [`VulnerabilityFindingTokenStatus`](#vulnerabilityfindingtokenstatus) | Status of the secret token associated with this finding. Returns `null` if the `validity_checks_security_finding_status` feature flag is disabled. |
 | <a id="pipelinesecurityreportfindingidentifiers"></a>`identifiers` | [`[VulnerabilityIdentifier!]!`](#vulnerabilityidentifier) | Identifiers of the vulnerability finding. |
 | <a id="pipelinesecurityreportfindingissuelinks"></a>`issueLinks` | [`VulnerabilityIssueLinkConnection`](#vulnerabilityissuelinkconnection) | List of issue links related to the vulnerability. (see [Connections](#connections)) |
 | <a id="pipelinesecurityreportfindinglinks"></a>`links` | [`[VulnerabilityLink!]`](#vulnerabilitylink) | List of links associated with the vulnerability. |
@@ -42292,7 +42099,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="projectaiusermetricsenddate"></a>`endDate` | [`Date`](#date) | Date range to end at. Default is the end of current month. ClickHouse needs to be enabled when passing this param. |
-| <a id="projectaiusermetricssort"></a>`sort` | [`AiUserMetricsSort`](#aiusermetricssort) | Sort AI user metrics. |
 | <a id="projectaiusermetricsstartdate"></a>`startDate` | [`Date`](#date) | Date range to start from. Default is the beginning of current month. ClickHouse needs to be enabled when passing this param. |
 
 ##### `Project.alertManagementAlert`
@@ -45088,20 +44894,6 @@ Representation of a project secrets manager.
 | <a id="projectsecretsmanagerproject"></a>`project` | [`Project!`](#project) | Project the secrets manager belong to. |
 | <a id="projectsecretsmanagerstatus"></a>`status` | [`ProjectSecretsManagerStatus`](#projectsecretsmanagerstatus) | Status of the project secrets manager. |
 
-### `ProjectSecretsPermission`
-
-Representation of a project secrets permission.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="projectsecretspermissionactions"></a>`actions` | [`[SecretsManagementAction!]!`](#secretsmanagementaction) | Actions that can be performed on secrets. |
-| <a id="projectsecretspermissionexpiredat"></a>`expiredAt` | [`ISO8601Date`](#iso8601date) | Expiration date for Secret Permission (optional). |
-| <a id="projectsecretspermissiongrantedby"></a>`grantedBy` | [`UserCore`](#usercore) | User who created the Secret Permission. |
-| <a id="projectsecretspermissionprincipal"></a>`principal` | [`Principal!`](#principal) | Who is provided access to. For eg: User/Role/MemberRole/Group. |
-| <a id="projectsecretspermissionproject"></a>`project` | [`Project!`](#project) | Project the secrets permission belongs to. |
-
 ### `ProjectSecurityExclusion`
 
 Represents a project-level security scanner exclusion.
@@ -46280,7 +46072,6 @@ Representation of a secret permission.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="secretpermissionactions"></a>`actions` | [`[SecretsManagementAction!]!`](#secretsmanagementaction) | Actions that can be performed on secrets. |
 | <a id="secretpermissionexpiredat"></a>`expiredAt` | [`ISO8601Date`](#iso8601date) | Expiration date for Secret Permission (optional). |
 | <a id="secretpermissiongrantedby"></a>`grantedBy` | [`UserCore`](#usercore) | User who created the Secret Permission. |
 | <a id="secretpermissionpermissions"></a>`permissions` | [`String!`](#string) | Permissions to be provided. ['create', 'update', 'read', 'delete']. |
@@ -47808,7 +47599,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="usercorepersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="usercorepersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
 | <a id="usercorepersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
-| <a id="usercorepersonalaccesstokenssearch"></a>`search` | [`String`](#string) | Query to search personal access tokens by name. |
 | <a id="usercorepersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
 | <a id="usercorepersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
 
@@ -48161,8 +47951,6 @@ Returns [`String`](#string).
 | ---- | ---- | ----------- |
 | <a id="userstatusavailability"></a>`availability` | [`AvailabilityEnum!`](#availabilityenum) | User availability status. |
 | <a id="userstatusclearstatusat"></a>`clearStatusAt` | [`Time`](#time) | Timestamp when the status should be automatically cleared. |
-| <a id="userstatusdisabledforduousage"></a>`disabledForDuoUsage` | [`Boolean!`](#boolean) | Indicates if the user is disabled for assignment in Duo features. |
-| <a id="userstatusdisabledforduousagereason"></a>`disabledForDuoUsageReason` | [`String`](#string) | Reason why the user is disabled for assignment in Duo features. |
 | <a id="userstatusemoji"></a>`emoji` | [`String`](#string) | String representation of emoji. |
 | <a id="userstatusmessage"></a>`message` | [`String`](#string) | User status message. |
 | <a id="userstatusmessagehtml"></a>`messageHtml` | [`String`](#string) | HTML of the user status message. |
@@ -48381,8 +48169,6 @@ Represents a virtual registry cleanup policy.
 | <a id="virtualregistrycleanuppolicylastrundeletedsize"></a>`lastRunDeletedSize` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 18.7. **Status**: Experiment. Size in bytes of data deleted during the last cleanup run. |
 | <a id="virtualregistrycleanuppolicylastrundetailedmetrics"></a>`lastRunDetailedMetrics` {{< icon name="warning-solid" >}} | [`CleanupPolicyLastRunDetailedMetrics`](#cleanuppolicylastrundetailedmetrics) | **Introduced** in GitLab 18.7. **Status**: Experiment. Detailed metrics from the last cleanup run. |
 | <a id="virtualregistrycleanuppolicynextrunat"></a>`nextRunAt` {{< icon name="warning-solid" >}} | [`Time`](#time) | **Introduced** in GitLab 18.7. **Status**: Experiment. Next time the virtual registry cleanup policy runs. |
-| <a id="virtualregistrycleanuppolicynotifyonfailure"></a>`notifyOnFailure` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.7. **Status**: Experiment. Boolean to notify group owners on failed cleanup runs. |
-| <a id="virtualregistrycleanuppolicynotifyonsuccess"></a>`notifyOnSuccess` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.7. **Status**: Experiment. Boolean to notify group owners on successful cleanup runs. |
 | <a id="virtualregistrycleanuppolicystatus"></a>`status` {{< icon name="warning-solid" >}} | [`PolicyStatus!`](#policystatus) | **Introduced** in GitLab 18.7. **Status**: Experiment. Current execution status of the cleanup policy. |
 | <a id="virtualregistrycleanuppolicyupdatedat"></a>`updatedAt` {{< icon name="warning-solid" >}} | [`Time!`](#time) | **Introduced** in GitLab 18.7. **Status**: Experiment. Timestamp when the cleanup policy was last updated. |
 
@@ -50914,25 +50700,6 @@ Type of AI usage event.
 | <a id="aiusageeventtyperequest_review_duo_code_review_on_mr_by_non_author"></a>`REQUEST_REVIEW_DUO_CODE_REVIEW_ON_MR_BY_NON_AUTHOR` | Non-author requested Duo Code Review on MR. |
 | <a id="aiusageeventtypestart_mcp_tool_call"></a>`START_MCP_TOOL_CALL` | MCP tool call was started. |
 | <a id="aiusageeventtypetroubleshoot_job"></a>`TROUBLESHOOT_JOB` | Troubleshoot job feature was used. |
-
-### `AiUserMetricsSort`
-
-Values for sorting AI user metrics.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="aiusermetricssortagent_platform_total_count_asc"></a>`AGENT_PLATFORM_TOTAL_COUNT_ASC` | Agent Platform total event count in ascending order. |
-| <a id="aiusermetricssortagent_platform_total_count_desc"></a>`AGENT_PLATFORM_TOTAL_COUNT_DESC` | Agent Platform total event count in descending order. |
-| <a id="aiusermetricssortchat_total_count_asc"></a>`CHAT_TOTAL_COUNT_ASC` | Chat total event count in ascending order. |
-| <a id="aiusermetricssortchat_total_count_desc"></a>`CHAT_TOTAL_COUNT_DESC` | Chat total event count in descending order. |
-| <a id="aiusermetricssortcode_review_total_count_asc"></a>`CODE_REVIEW_TOTAL_COUNT_ASC` | Code Review total event count in ascending order. |
-| <a id="aiusermetricssortcode_review_total_count_desc"></a>`CODE_REVIEW_TOTAL_COUNT_DESC` | Code Review total event count in descending order. |
-| <a id="aiusermetricssortcode_suggestions_total_count_asc"></a>`CODE_SUGGESTIONS_TOTAL_COUNT_ASC` | Code Suggestions total event count in ascending order. |
-| <a id="aiusermetricssortcode_suggestions_total_count_desc"></a>`CODE_SUGGESTIONS_TOTAL_COUNT_DESC` | Code Suggestions total event count in descending order. |
-| <a id="aiusermetricssortmcp_total_count_asc"></a>`MCP_TOTAL_COUNT_ASC` | Mcp total event count in ascending order. |
-| <a id="aiusermetricssortmcp_total_count_desc"></a>`MCP_TOTAL_COUNT_DESC` | Mcp total event count in descending order. |
-| <a id="aiusermetricssorttroubleshoot_job_total_count_asc"></a>`TROUBLESHOOT_JOB_TOTAL_COUNT_ASC` | Troubleshoot Job total event count in ascending order. |
-| <a id="aiusermetricssorttroubleshoot_job_total_count_desc"></a>`TROUBLESHOOT_JOB_TOTAL_COUNT_DESC` | Troubleshoot Job total event count in descending order. |
 
 ### `AlertManagementAlertSort`
 
@@ -54124,16 +53891,6 @@ Status of secret rotation.
 | <a id="secretrotationstatusok"></a>`OK` | Rotation is not due soon. |
 | <a id="secretrotationstatusoverdue"></a>`OVERDUE` | Rotation is overdue (reminder was sent). |
 
-### `SecretsManagementAction`
-
-Actions that can be performed on secrets.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="secretsmanagementactiondelete"></a>`DELETE` | Delete secrets. |
-| <a id="secretsmanagementactionread"></a>`READ` | Read secrets. |
-| <a id="secretsmanagementactionwrite"></a>`WRITE` | Create and update secrets. |
-
 ### `SecurityAttributeBulkUpdateMode`
 
 Mode for bulk updating security attributes.
@@ -54610,7 +54367,6 @@ Name of the feature that the callout is for.
 | <a id="usercalloutfeaturenameenumvsd_feedback_banner"></a>`VSD_FEEDBACK_BANNER` | Callout feature name for vsd_feedback_banner. |
 | <a id="usercalloutfeaturenameenumvulnerability_archival"></a>`VULNERABILITY_ARCHIVAL` | Callout feature name for vulnerability_archival. |
 | <a id="usercalloutfeaturenameenumvulnerability_report_grouping"></a>`VULNERABILITY_REPORT_GROUPING` | Callout feature name for vulnerability_report_grouping. |
-| <a id="usercalloutfeaturenameenumvulnerability_report_limited_experience"></a>`VULNERABILITY_REPORT_LIMITED_EXPERIENCE` | Callout feature name for vulnerability_report_limited_experience. |
 | <a id="usercalloutfeaturenameenumweb_ide_alert_dismissed"></a>`WEB_IDE_ALERT_DISMISSED` | Callout feature name for web_ide_alert_dismissed. |
 | <a id="usercalloutfeaturenameenumweb_ide_ci_environments_guidance"></a>`WEB_IDE_CI_ENVIRONMENTS_GUIDANCE` | Callout feature name for web_ide_ci_environments_guidance. |
 | <a id="usercalloutfeaturenameenumwork_item_consolidated_list_feedback"></a>`WORK_ITEM_CONSOLIDATED_LIST_FEEDBACK` | Callout feature name for work_item_consolidated_list_feedback. |
@@ -55350,12 +55106,6 @@ An example `AlertManagementAlertID` is: `"gid://gitlab/AlertManagement::Alert/1"
 A `AlertManagementHttpIntegrationID` is a global ID. It is encoded as a string.
 
 An example `AlertManagementHttpIntegrationID` is: `"gid://gitlab/AlertManagement::HttpIntegration/1"`.
-
-### `AnalyticsCustomDashboardsDashboardID`
-
-A `AnalyticsCustomDashboardsDashboardID` is a global ID. It is encoded as a string.
-
-An example `AnalyticsCustomDashboardsDashboardID` is: `"gid://gitlab/Analytics::CustomDashboards::Dashboard/1"`.
 
 ### `AnalyticsCycleAnalyticsStageID`
 
@@ -58140,7 +57890,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="userpersonalaccesstokensexpiresafter"></a>`expiresAfter` | [`Date`](#date) | Filter personal access tokens that expire after the timestamp. |
 | <a id="userpersonalaccesstokenslastusedafter"></a>`lastUsedAfter` | [`Time`](#time) | Filter personal access tokens last used after the timestamp. |
 | <a id="userpersonalaccesstokensrevoked"></a>`revoked` | [`Boolean`](#boolean) | Filter personal access tokens by their revoked status. |
-| <a id="userpersonalaccesstokenssearch"></a>`search` | [`String`](#string) | Query to search personal access tokens by name. |
 | <a id="userpersonalaccesstokenssort"></a>`sort` | [`AccessTokenSort`](#accesstokensort) | Sort personal access tokens by the given criteria. Default is `expires_at_asc`. |
 | <a id="userpersonalaccesstokensstate"></a>`state` | [`AccessTokenState`](#accesstokenstate) | Filter personal access tokens by state. |
 

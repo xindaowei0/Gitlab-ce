@@ -95,6 +95,7 @@ const initCodeDropdown = () => {
 
   return new Vue({
     el: codeDropdownEl,
+    name: 'CodeDropdownComponentRoot',
     provide: { newWorkspacePath, organizationId },
     apolloProvider,
     render(createElement) {

@@ -6,6 +6,7 @@ export default (containerId = '#js-google-cloud-gcp-regions') => {
   const { ...attrs } = JSON.parse(element.getAttribute('data'));
   return new Vue({
     el: element,
+    name: 'FormRoot',
     render: (createElement) => createElement(Form, { attrs }),
   });
 };

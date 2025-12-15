@@ -21,6 +21,7 @@ const mountSidebarResizer = () => {
     // eslint-disable-next-line no-new
     new Vue({
       el: resizer,
+      name: 'SidebarResizerRoot',
       render: (createElement) => createElement(SidebarResizer),
     });
   }
@@ -88,6 +89,7 @@ const mountWikiApp = () => {
 
   return new Vue({
     el,
+    name: 'WikiContentAppRoot',
     apolloProvider,
     provide: {
       isEditingPath: false,
@@ -155,6 +157,7 @@ export const mountWikiSidebar = () => {
 
   return new Vue({
     el,
+    name: 'WikiSidebarRoot',
     provide: {
       hasCustomSidebar: parseBoolean(hasCustomSidebar),
       canCreate: parseBoolean(canCreate),

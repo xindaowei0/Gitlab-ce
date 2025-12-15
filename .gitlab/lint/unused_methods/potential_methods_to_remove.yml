@@ -237,6 +237,10 @@ updateable?:
   file: app/models/clusters/concerns/application_status.rb
 update_available?:
   file: app/models/clusters/concerns/application_version.rb
+x509_commit:
+  file: app/models/commit_signatures/x509_commit_signature.rb
+matches_with_stage_params?:
+  file: app/models/concerns/analytics/cycle_analytics/stageable.rb
 user_authored?:
   file: app/models/concerns/awardable.rb
 degenerate!:
@@ -347,6 +351,8 @@ find_assignee:
   file: app/models/merge_request.rb
 migrate_files_to_database!:
   file: app/models/merge_request_diff.rb
+can_be_closed?:
+  file: app/models/milestone.rb
 count_for_project:
   file: app/models/ml/experiment.rb
 find_or_create!:
@@ -424,6 +430,8 @@ inactive_message:
 find_by_private_commit_email:
   file: app/models/user.rb
 will_save_change_to_login?:
+  file: app/models/user.rb
+can_leave_project?:
   file: app/models/user.rb
 render_items_list:
   file: ee/app/helpers/ee/merge_requests_helper.rb

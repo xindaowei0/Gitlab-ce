@@ -9,6 +9,7 @@ export default (kind) => {
 
   return new Vue({
     el: badgeSettingsElement,
+    name: 'BadgeSettingsRoot',
     store: createStore({
       kind,
       apiEndpointUrl: badgeSettingsElement.dataset.apiEndpointUrl,

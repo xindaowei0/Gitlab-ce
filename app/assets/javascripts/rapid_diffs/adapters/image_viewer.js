@@ -8,6 +8,7 @@ export const imageAdapter = {
     // eslint-disable-next-line no-new
     new Vue({
       el: this.diffElement.querySelector('[data-image-view]'),
+      name: 'ImageDiffViewerRoot',
       render(h) {
         return h(ImageDiffViewer, {
           props: {

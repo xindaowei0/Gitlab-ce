@@ -54,6 +54,7 @@ const initLastCommitApp = (router) => {
 
   return new Vue({
     el: lastCommitEl,
+    name: 'LastCommitRoot',
     router,
     apolloProvider,
     render(h) {
@@ -115,6 +116,7 @@ if (viewBlobEl) {
   // eslint-disable-next-line no-new
   new Vue({
     el: viewBlobEl,
+    name: 'AppRoot',
     store: createStore(),
     router,
     apolloProvider,
@@ -166,6 +168,7 @@ const initForkInfo = () => {
   } = forkEl.dataset;
   return new Vue({
     el: forkEl,
+    name: 'ForkInfoRoot',
     apolloProvider,
     render(h) {
       return h(ForkInfo, {
@@ -194,6 +197,7 @@ if (commitPipelineStatusEl) {
   // eslint-disable-next-line no-new
   new Vue({
     el: commitPipelineStatusEl,
+    name: 'CommitPipelineStatusRoot',
     components: {
       CommitPipelineStatus,
     },
@@ -231,6 +235,7 @@ if (tableContentsEl) {
   // eslint-disable-next-line no-new
   new Vue({
     el: tableContentsEl,
+    name: 'TableOfContentsRoot',
     render(h) {
       return h(TableOfContents);
     },
@@ -242,6 +247,7 @@ const initTreeHistoryLinkApp = (el) => {
   // eslint-disable-next-line no-new
   new Vue({
     el,
+    name: 'GlButtonRoot',
     router: new VueRouter({ mode: 'history' }),
     render(h) {
       const url = generateHistoryUrl(

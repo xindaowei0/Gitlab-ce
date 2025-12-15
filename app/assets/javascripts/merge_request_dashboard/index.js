@@ -107,6 +107,7 @@ export function initMergeRequestDashboard(el) {
   // eslint-disable-next-line no-new
   new Vue({
     el: document.getElementById('js-merge-request-dashboard-config'),
+    name: 'ConfigDropdownRoot',
     apolloProvider,
     render(h) {
       return h(ConfigDropdown);
@@ -115,6 +116,7 @@ export function initMergeRequestDashboard(el) {
 
   return new Vue({
     el,
+    name: 'AppRoot',
     router,
     apolloProvider,
     provide: {

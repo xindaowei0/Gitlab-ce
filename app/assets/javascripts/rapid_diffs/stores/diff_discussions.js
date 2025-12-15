@@ -3,15 +3,13 @@ import { merge } from 'lodash';
 import { isCurrentUser } from '~/lib/utils/common_utils';
 
 function addReactiveDiscussionProps(discussion) {
-  return {
-    ...discussion,
+  return Object.assign(discussion, {
     repliesExpanded: true,
     isReplying: false,
     notes: discussion.notes.map((note) => {
-      return { ...note, isEditing: false, editedNote: null };
+      return Object.assign(note, { isEditing: false, editedNote: null });
     }),
-    hidden: false,
-  };
+  });
 }
 
 export const useDiffDiscussions = defineStore('diffDiscussions', {
@@ -102,7 +100,6 @@ export const useDiffDiscussions = defineStore('diffDiscussions', {
         noteBody: '',
         shouldFocus: true,
       });
-      this.setFileDiscussionsHidden(oldPath, newPath, false);
       return undefined;
     },
     removeNewLineDiscussionForm(discussion) {
@@ -131,19 +128,6 @@ export const useDiffDiscussions = defineStore('diffDiscussions', {
         });
       }
     },
-    setFileDiscussionsHidden(oldPath, newPath, newState) {
-      const matchingDiscussions = this.discussions.filter((discussion) => {
-        return (
-          discussion.diff_discussion &&
-          discussion.position?.old_path === oldPath &&
-          discussion.position?.new_path === newPath
-        );
-      });
-
-      matchingDiscussions.forEach((discussion) => {
-        discussion.hidden = newState;
-      });
-    },
     /* eslint-enable no-param-reassign */
   },
   getters: {
@@ -166,18 +150,6 @@ export const useDiffDiscussions = defineStore('diffDiscussions', {
             discussion.position.new_path === newPath &&
             discussion.position.old_line === oldLine &&
             discussion.position.new_line === newLine
-          );
-        });
-      };
-    },
-    findDiscussionsForFile() {
-      return ({ oldPath, newPath }) => {
-        return this.discussions.filter((discussion) => {
-          return (
-            !discussion.isForm &&
-            discussion.diff_discussion &&
-            discussion.position?.old_path === oldPath &&
-            discussion.position?.new_path === newPath
           );
         });
       };

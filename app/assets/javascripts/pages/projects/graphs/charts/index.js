@@ -35,6 +35,7 @@ const reorderWeekDays = (weekDays, firstDayOfWeek = 0) => {
 // eslint-disable-next-line no-new
 new Vue({
   el: languagesContainer,
+  name: 'GlColumnChartRoot',
   components: {
     GlColumnChart,
   },
@@ -70,6 +71,7 @@ if (codeCoverageContainer?.dataset) {
   // eslint-disable-next-line no-new
   new Vue({
     el: codeCoverageContainer,
+    name: 'CodeCoverageRoot',
     render(h) {
       return h(CodeCoverage, {
         props: {
@@ -87,6 +89,7 @@ if (codeCoverageContainer?.dataset) {
 // eslint-disable-next-line no-new
 new Vue({
   el: monthContainer,
+  name: 'GlColumnChartRoot',
   components: {
     GlColumnChart,
   },
@@ -114,6 +117,7 @@ new Vue({
 // eslint-disable-next-line no-new
 new Vue({
   el: weekdayContainer,
+  name: 'GlColumnChartRoot',
   components: {
     GlColumnChart,
   },
@@ -150,6 +154,7 @@ new Vue({
 // eslint-disable-next-line no-new
 new Vue({
   el: hourContainer,
+  name: 'GlColumnChartRoot',
   components: {
     GlColumnChart,
   },

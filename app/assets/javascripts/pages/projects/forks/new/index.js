@@ -26,6 +26,7 @@ Vue.use(VueApollo);
 // eslint-disable-next-line no-new
 new Vue({
   el: mountElement,
+  name: 'AppRoot',
   apolloProvider: new VueApollo({
     defaultClient: createDefaultClient(),
   }),

@@ -411,11 +411,6 @@ export default [
                 'We do not allow usage of React in our codebase except for the graphql_explorer',
             },
             restrictedImportsPatterns.gitlabUiDist,
-            {
-              group: ['../../*'],
-              message:
-                'Avoid relative imports two or more levels up. Use absolute imports instead.',
-            },
           ],
         },
       ],
@@ -442,6 +437,7 @@ export default [
       'unicorn/no-array-callback-reference': 'off',
       'local-rules/require-valid-help-page-path': 'error',
       'local-rules/vue-require-valid-help-page-link-component': 'error',
+      'local-rules/vue-require-vue-constructor-name': 'error',
     },
   },
   {
@@ -467,25 +463,12 @@ export default [
         },
       ],
 
-      // Vue 3 events compatibility
+      // Vue 3 events compatibility rules
       'vue/v-on-event-hyphenation': 'error',
       'vue/custom-event-name-casing': ['error', 'kebab-case'],
+      'vue/no-deprecated-v-on-native-modifier': 'error',
       'vue/require-explicit-emits': 'error',
 
-      // Vue 3 deprecated features
-      'vue/no-deprecated-data-object-declaration': 'error',
-      'vue/no-deprecated-html-element-is': 'error',
-      'vue/no-deprecated-inline-template': 'error',
-      'vue/no-deprecated-props-default-this': 'error',
-      'vue/no-deprecated-router-link-tag-prop': 'error',
-      'vue/no-deprecated-slot-attribute': 'error',
-      'vue/no-deprecated-v-bind-sync': 'error',
-      'vue/no-deprecated-v-is': 'error',
-      'vue/no-deprecated-v-on-native-modifier': 'error',
-      'vue/no-deprecated-v-on-number-modifiers': 'error',
-      'vue/no-deprecated-vue-config-keycodes': 'error',
-
-      // Vue 3 components with render()
       'no-restricted-syntax': [
         'error',
         ...baseNoRestrictedSyntax,

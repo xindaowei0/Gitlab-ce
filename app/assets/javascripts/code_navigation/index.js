@@ -1,7 +1,7 @@
 import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
-import App from './components/app.vue';
+import CodeNavigationApp from './components/app.vue';
 import createStore from './store';
 
 export default (initialData) => {
@@ -17,9 +17,10 @@ export default (initialData) => {
 
   return new Vue({
     el,
+    name: 'CodeNavigationAppRoot',
     store,
     render(h) {
-      return h(App);
+      return h(CodeNavigationApp);
     },
   });
 };

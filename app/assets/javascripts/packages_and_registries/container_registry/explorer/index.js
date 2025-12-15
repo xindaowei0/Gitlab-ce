@@ -49,6 +49,7 @@ export default () => {
   const attachMainComponent = () =>
     new Vue({
       el,
+      name: 'RegistryExplorerRoot',
       router,
       apolloProvider,
       components: {

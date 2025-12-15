@@ -12,6 +12,7 @@ export default () => {
 
   return new Vue({
     el,
+    name: 'IntegrationListRoot',
     render(createElement) {
       return createElement(IntegrationList, {
         props: {

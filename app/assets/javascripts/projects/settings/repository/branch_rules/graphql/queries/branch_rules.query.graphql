@@ -1,9 +1,7 @@
-#import "~/graphql_shared/fragments/page_info.fragment.graphql"
-
-query getBranchRules($projectPath: ID!, $after: String, $first: Int) {
+query getBranchRules($projectPath: ID!) {
   project(fullPath: $projectPath) {
     id
-    branchRules(first: $first, after: $after) {
+    branchRules {
       nodes {
         name
         id
@@ -28,9 +26,6 @@ query getBranchRules($projectPath: ID!, $after: String, $first: Int) {
             }
           }
         }
-      }
-      pageInfo {
-        ...PageInfo
       }
     }
   }
