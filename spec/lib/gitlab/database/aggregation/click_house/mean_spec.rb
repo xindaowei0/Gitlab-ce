@@ -15,7 +15,6 @@ RSpec.describe Gitlab::Database::Aggregation::ClickHouse::Mean, :click_house, fe
         mean :duration, :float, -> {
           Arel.sql("dateDiff('seconds', anyIfMerge(created_event_at), anyIfMerge(finished_event_at))")
         }
-        mean :user_id, :float, nil, if: -> { Arel.sql('session_id < 3') }
       end
     end
   end
@@ -73,18 +72,6 @@ RSpec.describe Gitlab::Database::Aggregation::ClickHouse::Mean, :click_house, fe
 
       expect(engine).to execute_aggregation(request).and_return([
         { mean_duration: 390 }
-      ])
-    end
-  end
-
-  describe "mean with condition" do
-    it 'returns average session duration with applied condition' do
-      request = Gitlab::Database::Aggregation::Request.new(
-        metrics: [{ identifier: :mean_user_id }]
-      )
-
-      expect(engine).to execute_aggregation(request).and_return([
-        { mean_user_id: 1.5 }
       ])
     end
   end

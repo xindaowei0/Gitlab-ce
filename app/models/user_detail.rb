@@ -74,17 +74,6 @@ class UserDetail < ApplicationRecord
   before_validation :sanitize_attrs
   before_save :prevent_nil_fields
 
-  # Exclude the hashed email_otp attribute
-  def serializable_hash(options = nil)
-    options = options.try(:dup) || {}
-    options[:except] = Array(options[:except]).dup
-    options[:except].concat [:email_otp]
-
-    super
-  end
-
-  private
-
   def sanitize_attrs
     %i[bluesky discord linkedin mastodon orcid twitter website_url github].each do |attr|
       value = self[attr]
@@ -95,6 +84,17 @@ class UserDetail < ApplicationRecord
       self[attr] = Sanitize.clean(value).gsub('&amp;', '&') if value.present?
     end
   end
+
+  # Exclude the hashed email_otp attribute
+  def serializable_hash(options = nil)
+    options = options.try(:dup) || {}
+    options[:except] = Array(options[:except]).dup
+    options[:except].concat [:email_otp]
+
+    super
+  end
+
+  private
 
   def prevent_nil_fields
     self.bluesky = '' if bluesky.nil?

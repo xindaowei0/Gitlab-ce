@@ -39,12 +39,12 @@ module Ci
       end
 
       def observability_settings
-        ::Observability::GroupO11ySetting.observability_setting_for(pipeline.project)
+        ::Observability::GroupO11ySetting.observability_settings_for(pipeline.project)
       end
       strong_memoize_attr :observability_settings
 
       def export_types
-        build = pipeline.builds.first
+        build = pipeline.builds.limit(1).first
         return [] unless build
 
         variables = pipeline.variables_builder.scoped_variables(
@@ -53,10 +53,10 @@ module Ci
           dependencies: false
         )
 
-        export_variable = variables.find { |var| var.key == OBSERVABILITY_VARIABLE }
-        return [] unless export_variable.present?
+        export_variables = variables.find { |var| var.key == OBSERVABILITY_VARIABLE }
+        return [] unless export_variables.present?
 
-        export_variable.value.to_s.downcase.split(',').map(&:strip) & VALID_VARIABLE_VALUES
+        export_variables.value.to_s.downcase.split(',').map(&:strip) & VALID_VARIABLE_VALUES
       end
       strong_memoize_attr :export_types
 

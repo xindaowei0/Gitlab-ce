@@ -178,7 +178,7 @@ This missing configuration might be because of either of the following:
 
 To check if GitLab Duo was configured correctly:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md), in the upper-right corner, select **Admin**.
 1. Select **Self-hosted models**
 1. Expand **AI-native features**.
 1. Under **Features**, check that **Code Suggestions** and **Code generation** are set to **Self-hosted model**.
@@ -371,30 +371,6 @@ If you are experiencing issues accessing Code Suggestions after setup, try the f
    ```shell
    ::Ai::FeatureSetting.code_suggestions_self_hosted? # Should be true
    ```
-
-## Error A1000
-
-When using GitLab Duo features with self-hosted models, you might encounter the following error:
-
-`I'm sorry, I couldn't respond in time. Please try again. Error code: A1000`
-
-This issue occurs when the request to your model might be taking longer than the configured timeout period.
-
-Common causes include:
-
-- Large context windows or complex prompts
-- Model performance limitations
-- Network latency between the AI gateway and the model endpoint
-- Cross-region inference delays (for AWS Bedrock deployments)
-
-To resolve timeout errors:
-
-1. [Configure a higher AI gateway timeout value](configure_duo_features.md#configure-timeout-for-the-ai-gateway). You can set the timeout between 60 and 600 seconds (10 minutes).
-1. Monitor your logs after adjusting the timeout to verify the errors are resolved.
-1. If timeout errors persist even with a higher timeout value:
-   - Check your model's performance and resource allocation.
-   - Verify network connectivity between the AI gateway and model endpoint.
-   - Consider using a more performant model or deployment configuration.
 
 ## Verify GitLab setup
 

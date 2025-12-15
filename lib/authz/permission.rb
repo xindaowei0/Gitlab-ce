@@ -4,11 +4,11 @@ module Authz
   class Permission
     include Authz::Concerns::YamlPermission
 
-    BASE_PATH = 'config/authz/permissions'
-
     class << self
+      private
+
       def config_path
-        Rails.root.join(BASE_PATH, '**/[a-z]?*.yml')
+        Rails.root.join("config/authz/permissions/**/*.yml")
       end
     end
   end

@@ -16,12 +16,6 @@ RSpec.describe Authz::PermissionGroups::Assignable, feature_category: :permissio
   let(:file_path) { 'path/to/resource/action.yml' }
   let(:assignable) { described_class.new(definition, file_path) }
 
-  it_behaves_like 'loadable from yaml' do
-    let(:definition_name) { :edit_wiki }
-  end
-
-  it_behaves_like 'yaml backed permission'
-
   describe 'class methods' do
     let(:another_assignable) do
       described_class.new({
@@ -53,6 +47,10 @@ RSpec.describe Authz::PermissionGroups::Assignable, feature_category: :permissio
     end
   end
 
+  it_behaves_like 'loadable yaml permission or permission group' do
+    let(:definition_name) { :edit_wiki }
+  end
+
   describe 'instance methods' do
     describe '#permissions' do
       it 'returns unique permissions as symbols' do
@@ -64,13 +62,15 @@ RSpec.describe Authz::PermissionGroups::Assignable, feature_category: :permissio
       subject { assignable.category }
 
       context 'when not nested under a category directory' do
-        let(:file_path) { "#{described_class::BASE_PATH}/resource/action.yml" }
+        let(:file_path) { "#{described_class::BASE_PATH}resource/action.yml" }
 
-        it { is_expected.to eq('') }
+        it 'returns feature_category' do
+          is_expected.to eq('feature_category_name')
+        end
       end
 
       context 'when nested under a category directory' do
-        let(:file_path) { "#{described_class::BASE_PATH}/resource_category/resource/action.yml" }
+        let(:file_path) { "#{described_class::BASE_PATH}resource_category/resource/action.yml" }
 
         it 'returns the name of the category directory' do
           is_expected.to eq('resource_category')

@@ -75,7 +75,7 @@ For JetBrains IDEs:
 
 To turn MCP on or off for your group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **Model Context Protocol**, select or clear the
@@ -130,7 +130,7 @@ For JetBrains IDEs, or to manually create the file in VS Code, use this location
 
 ### Configuration format
 
-Both configuration files use the same JSON format, with the details in the `mcpServers` key:
+Both configuration files use the same JSON format:
 
 ```json
 {
@@ -156,13 +156,6 @@ Both configuration files use the same JSON format, with the details in the `mcpS
   }
 }
 ```
-
-{{< alert type="note" >}}
-
-For other MCP clients, the Atlassian documentation uses `mcp.servers` in the sample configuration file.
-For GitLab, use `mcpServers` instead.
-
-{{< /alert >}}
 
 ### Configure tool approval
 
@@ -328,17 +321,6 @@ To open your MCP configuration files:
    - For user configuration, type `GitLab MCP: Open User Settings (JSON)` and press <kbd>Enter</kbd>.
    - For workspace configuration, type `GitLab MCP: Open Workspace Settings (JSON)` and press <kbd>Enter</kbd>.
 
-## Re-authenticate with MCP servers
-
-After you update authentication details in an MCP configuration file, you must re-authenticate
-with the related MCP server.
-
-To trigger re-authentication:
-
-- Ask GitLab Duo a question that requires data from that MCP server
-  (for example, `What are the issues in my Jira project?` for Atlassian).
-  The authentication flow starts automatically.
-
 ## Use GitLab Duo features with MCP
 
 {{< history >}}
@@ -381,15 +363,6 @@ you must review that tool unless you've approved it for the entire session:
 - [Demo - Agentic Chat MCP Tool Call Approval](https://www.youtube.com/watch?v=_cHoTmG8Yj8)
 
 ## Troubleshooting
-
-### Delete the MCP authentication cache
-
-GitLab caches MCP authentication locally under `~/.mcp-auth/`.
-To prevent false positives while troubleshooting, delete the cache directory:
-
-```shell
-rm -rf ~/.mcp-auth/
-```
 
 ### `Error starting server filesystem: Error: spawn ... ENOENT`
 

@@ -106,7 +106,7 @@ might occur. In that case, use the manual method instead.
 
 To enable container scanning:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Container Scanning** row, select **Configure with a merge request**.
 1. Select **Create merge request**.
@@ -121,7 +121,7 @@ you have a complex GitLab configuration file or you need to use non-default opti
 
 To enable container scanning:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Build** > **Pipeline editor**.
 1. If no `.gitlab-ci.yml` file exists, select **Configure pipeline**, then delete the example
    content.
@@ -150,7 +150,7 @@ Pipelines now include a container scanning job.
 
 You can review vulnerabilities in a pipeline:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. On the left sidebar, select **Build** > **Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
@@ -176,13 +176,6 @@ Additional ways to see container scanning results:
 
 - [Vulnerability report](../vulnerability_report/_index.md): Shows confirmed vulnerabilities on the default branch.
 - [Container scanning report artifact](../../../ci/yaml/artifacts_reports.md#artifactsreportscontainer_scanning)
-
-## Optimization
-
-GitLab provides two approaches for container scanning:
-
-- Standard container scanning: Scan a single container image per job. Best for simple and distributed workflows.
-- [Multi-container scanning](multi_container_scanning.md): Scan multiple images in parallel using a single configuration file. Best for scanning multiple images efficiently.
 
 ## Roll out
 
@@ -689,36 +682,26 @@ instead.
 
 {{< /alert >}}
 
-For all projects using container scanning, edit the CI/CD configuration in all locations where it's
-applied. This might include:
+For each project that uses container scanning, apply the following changes:
 
-- Individual project `.gitlab-ci.yml` files
-- Pipeline execution policy
-- Scan execution policy
-
-Update your container scanning configuration with the following variables:
-
-1. Optional. If the container scanning template is not already included, add it.
-1. Set `CS_ANALYZER_IMAGE` to the container scanning image in your local container registry.
-1. Optional. If using a non-GitLab container registry, set `CS_REGISTRY_USER` and
-   `CS_REGISTRY_PASSWORD` to match your registry credentials.
-1. Optional. If using a self-signed certificate for your local container registry, set
-   `CS_DOCKER_INSECURE: "true"`.
-
-Example `.gitlab-ci.yml` configuration for an offline environment:
+1. [Override the container scanning template](#overriding-the-container-scanning-template) in your
+   `.gitlab-ci.yml` file to refer to the container images hosted on your local container registry:
 
    ```yaml
    include:
      - template: Jobs/Container-Scanning.gitlab-ci.yml
 
    container_scanning:
-     variables:
-       # Container scanning-specific variables
-       CS_ANALYZER_IMAGE: <hostname>:<port>/analyzers/container-scanning:8
-       CS_REGISTRY_USER: <username>
-       CS_REGISTRY_PASSWORD: <password>
-       CS_DOCKER_INSECURE: "true"
+     image: $CI_REGISTRY/namespace/container-scanning
    ```
+
+1. If you're using a non-GitLab container registry, update the `CI_REGISTRY` value and configure
+   authentication by setting `CI_REGISTRY_USER` and `CI_REGISTRY_PASSWORD` variables to match your
+   local registry credentials.
+
+1. If your local container registry is running securely over `HTTPS`, but you're using a
+   self-signed certificate, then you must set `CS_DOCKER_INSECURE: "true"` in the
+   `container_scanning` section of your `.gitlab-ci.yml`.
 
 #### Update local container image
 
@@ -957,15 +940,6 @@ Container scanning for registry populates the vulnerability report only when a n
 
 {{< /alert >}}
 
-{{< alert type="warning" >}}
-
-Vulnerabilities detected by Container Scanning for Registry cannot be automatically marked as
-resolved when you update or remove vulnerable components. These vulnerabilities remain visible
-indefinitely because this feature only generates SBOMs, not the security reports required for
-vulnerability resolution.
-
-{{< /alert >}}
-
 ### Prerequisites
 
 - You must have at least the Maintainer role in a project to enable container scanning for registry.
@@ -978,7 +952,7 @@ vulnerability resolution.
 
 To enable Container Scanning for the GitLab Container Registry:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. Scroll down to the **Container Scanning For Registry** section and turn on the toggle.
 
@@ -992,7 +966,7 @@ UI. You can use a project, group, or instance CI/CD variable.
 
 To configure a custom scanner image:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand the **Variables** section.
 1. Select **Add variable** and fill in the details:

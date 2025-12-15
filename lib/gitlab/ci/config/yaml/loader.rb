@@ -22,7 +22,8 @@ module Gitlab
 
             return yaml_result unless yaml_result.valid?
 
-            interpolator = Interpolation::Interpolator.new(yaml_result, inputs, context, external_context)
+            interpolator = Interpolation::Interpolator.new(yaml_result, inputs, context,
+              external_context: external_context)
 
             interpolator.interpolate!
 

@@ -20,7 +20,14 @@ module Gitlab
           def self.dimensions_mapping
             {
               column: Column,
-              timestamp_column: TimestampColumn
+              date_bucket: DateBucketDimension
+            }
+          end
+
+          override :filters_mapping
+          def self.filters_mapping
+            {
+              exact_match: ExactMatchFilter
             }
           end
 
@@ -31,19 +38,12 @@ module Gitlab
             projections, dimension_aliases, metric_aliases = build_select_list_and_aliases(plan)
 
             relation = context[:scope].select(*projections)
+            relation = apply_filters(relation, plan)
             relation = apply_scope(relation, plan)
             relation = apply_grouping(relation, dimension_aliases)
             relation = apply_order(relation, plan, dimension_aliases, metric_aliases)
 
             AggregationResult.new(self, plan, relation)
-          end
-
-          def run_validations(plan)
-            super
-
-            return unless plan.dimensions.size > 2
-
-            errors.add(:dimensions, s_("AggregationEngine|maximum two dimensions are supported"))
           end
 
           # Returns [projections, dimension_aliases, metric_aliases]
@@ -72,6 +72,12 @@ module Gitlab
           def apply_scope(relation, plan)
             plan.parts.reduce(relation) do |rel, part|
               part.definition.apply_scope(rel, context)
+            end
+          end
+
+          def apply_filters(relation, plan)
+            plan.filters.reduce(relation) do |rel, part|
+              part.definition.apply(rel, part.configuration)
             end
           end
 

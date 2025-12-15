@@ -14,7 +14,8 @@ module Gitlab
 
             def dimensions_mapping
               {
-                column: Column
+                column: Column,
+                date_bucket: DateBucketDimension
               }
             end
 
@@ -24,6 +25,13 @@ module Gitlab
                 mean: Mean,
                 rate: Rate,
                 quantile: Quantile
+              }
+            end
+
+            def filters_mapping
+              {
+                exact_match: ExactMatchFilter,
+                range: RangeFilter
               }
             end
           end
@@ -54,6 +62,8 @@ module Gitlab
             inner_projections, outer_projections = build_select_list_and_aliases(plan)
 
             query = context[:scope].select(*inner_projections).group(Arel.sql("ALL"))
+
+            plan.filters.each { |filter| query = filter.definition.apply_inner(query, filter.configuration) }
 
             query = ::ClickHouse::Client::QueryBuilder.new(query, INNER_QUERY_NAME)
               .select(*outer_projections).group(Arel.sql("ALL"))
@@ -87,14 +97,16 @@ module Gitlab
 
           def build_part_selections(part)
             alias_name = part.instance_key.to_s
-            inner_context = context.merge(part.name => part.configuration)
-            inner_arel = part.definition.to_inner_arel(inner_context)
-            inner_projection = inner_arel&.as(alias_name)
+            inner_context = context.merge(:inner_query_name => INNER_QUERY_NAME,
+              part.name => part.configuration)
+            inner_projection = part.definition.to_inner_arel(inner_context)&.as(alias_name)
 
-            secondary_alias_name = "#{alias_name}_secondary"
-            secondary_projection = part.definition.secondary_arel(inner_context)&.as(secondary_alias_name)
+            if part.definition.secondary_expression
+              secondary_alias_name = "#{alias_name}_secondary"
+              secondary_projection = part.definition.secondary_arel(inner_context)&.as(secondary_alias_name)
+            end
 
-            outer_context = inner_context.merge(inner_query_name: INNER_QUERY_NAME)
+            outer_context = inner_context
             outer_context[:local_alias] = alias_name if inner_projection
             outer_context[:local_secondary_alias] = secondary_alias_name if secondary_projection
             outer_projection = part.definition.to_outer_arel(outer_context).as(alias_name)

@@ -19,7 +19,6 @@ RSpec.describe Gitlab::Middleware::Multipart::Handler, feature_category: :shared
         ::DependencyProxy::FileUploader.workhorse_upload_path,
         ::Terraform::StateUploader.workhorse_local_upload_path,
         ::Packages::Npm::PackageFileUploader.workhorse_local_upload_path,
-        ::Repositories::CommitsUploader.workhorse_local_upload_path,
         File.join(Rails.root, 'public/uploads/tmp')
       ]
     end

@@ -34,6 +34,10 @@ module Gitlab
           formatter ? formatter.call(val) : val
         end
 
+        def validate_part(_plan_part)
+          # no-op by default
+        end
+
         # part identifier. Must be unique across all part definitions.
         def identifier
           name

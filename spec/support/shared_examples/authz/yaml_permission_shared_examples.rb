@@ -2,7 +2,7 @@
 
 # requires the following let variables
 # 1. definition_name - name value from an existing YAML definition file (e.g. :create_issue)
-RSpec.shared_examples 'loadable from yaml' do
+RSpec.shared_examples 'loadable yaml permission or permission group' do
   describe '.all' do
     it 'loads all definitions' do
       expect(described_class.all).to be_a(Hash)
@@ -58,105 +58,128 @@ RSpec.shared_examples 'loadable from yaml' do
       it { is_expected.to be(false) }
     end
   end
-end
 
-RSpec.shared_examples 'yaml backed permission' do
-  let(:resource_name) { 'a_resource' }
-  let(:file_path) { "#{resource_name}/do_action.yml" }
-  let(:source_file) { Rails.root.join(described_class::BASE_PATH, file_path).to_s }
-  let(:name) { 'do_action_a_resource' }
-  let(:boundaries) { %w[project] }
-  let(:definition) do
-    {
-      name: name,
-      description: 'Test permission description',
-      feature_category: 'feature_category',
-      boundaries: boundaries
-    }
-  end
-
-  subject(:instance) do
-    described_class.new(definition, source_file)
-  end
-
-  describe '#name' do
-    it 'returns the definition name' do
-      expect(instance.name).to eq(definition[:name])
+  describe 'instance methods' do
+    let(:source_file) { 'config/authz/permissions/permission/test.yml' }
+    let(:name) { 'test_permission' }
+    let(:action) { nil }
+    let(:resource) { nil }
+    let(:boundaries) { %w[project] }
+    let(:definition) do
+      {
+        name: name,
+        description: 'Test permission description',
+        feature_category: 'feature_category',
+        action: action,
+        resource: resource,
+        boundaries: boundaries
+      }
     end
-  end
 
-  describe '#description' do
-    it 'returns the definition description' do
-      expect(instance.description).to eq(definition[:description])
+    subject(:instance) do
+      described_class.new(definition, source_file)
     end
-  end
 
-  describe '#action' do
-    subject(:action) { instance.action }
-
-    context 'when the file has a base name and .yml extension' do
-      it 'returns the base name' do
-        expect(action).to eq('do_action')
+    describe '#name' do
+      it 'returns the definition name' do
+        expect(instance.name).to eq(definition[:name])
       end
     end
-  end
 
-  describe '#resource' do
-    subject(:resource) { instance.resource }
+    describe '#description' do
+      it 'returns the definition description' do
+        expect(instance.description).to eq(definition[:description])
+      end
+    end
 
-    context 'when the file is under a resource dir' do
-      it 'returns the resource dir name' do
-        expect(resource).to eq(resource_name)
+    describe '#action' do
+      let(:name) { 'another_test_permission' }
+
+      subject { instance.action }
+
+      it { is_expected.to eq('another') }
+
+      context 'when an action is defined' do
+        let(:action) { 'another_test' }
+
+        it 'is expected to use the defined action' do
+          is_expected.to eq('another_test')
+        end
       end
 
-      context 'when the resource dir is under another dir' do
-        let(:file_path) { "extra_dir/#{resource_name}/do_action.yml" }
+      context 'when a resource is defined' do
+        let(:resource) { 'permission' }
 
-        it 'returns the resource dir name' do
-          expect(resource).to eq(resource_name)
+        it 'is expected to infer the action based on the resource' do
+          is_expected.to eq('another_test')
+        end
+      end
+
+      context 'when an action and resource are defined' do
+        let(:action) { 'another_test' }
+        let(:resource) { 'test_permission' }
+
+        it 'is expected use the defined action' do
+          is_expected.to eq('another_test')
         end
       end
     end
 
-    context 'when file is not under a resource dir' do
-      let(:file_path) { 'do_action.yml' }
+    describe '#resource' do
+      let(:name) { 'another_test_permission' }
 
-      it { is_expected.to be_nil }
-    end
-  end
+      subject { instance.resource }
 
-  describe '#feature_category' do
-    subject(:feature_category) { instance.feature_category }
+      it { is_expected.to eq('test_permission') }
 
-    it { is_expected.to be_nil }
+      context 'when a resource is defined' do
+        let(:resource) { 'permission' }
 
-    context 'when resource is defined' do
-      before do
-        instance = ::Authz::Resource.new({ feature_category: 'a_resource_feature_category' }, 'source_file')
-        allow(::Authz::Resource).to receive(:all).and_return({ resource_name.to_sym => instance })
+        it 'is expected to use the defined resource' do
+          is_expected.to eq('permission')
+        end
       end
 
-      it 'returns the resource\'s feature_category' do
-        expect(feature_category).to eq 'a_resource_feature_category'
+      context 'when an action is defined' do
+        let(:action) { 'another_test' }
+
+        it 'is expected to infer the resource based on the action' do
+          is_expected.to eq('permission')
+        end
+      end
+
+      context 'when a resource and action are defined' do
+        let(:action) { 'another_test' }
+        let(:resource) { 'test_permission' }
+
+        it 'is expected use the defined resource' do
+          is_expected.to eq('test_permission')
+        end
       end
     end
-  end
 
-  describe '#boundaries' do
-    subject { instance.boundaries }
-
-    it { is_expected.to eq(boundaries) }
-
-    context 'when boundaries are not defined' do
-      let(:boundaries) { nil }
-
-      it { is_expected.to eq([]) }
+    describe '#feature_category' do
+      specify do
+        expect(instance.feature_category).to eq(definition[:feature_category])
+      end
     end
-  end
 
-  describe '#source_file' do
-    specify do
-      expect(instance.source_file).to eq(source_file)
+    describe '#boundaries' do
+      subject { instance.boundaries }
+
+      it { is_expected.to eq(boundaries) }
+
+      context 'when boundaries are not defined' do
+        let(:boundaries) { nil }
+
+        it { is_expected.to eq([]) }
+      end
+    end
+
+    describe '#source_file' do
+      specify do
+        expect(instance.source_file).to eq(source_file)
+      end
     end
   end
 end

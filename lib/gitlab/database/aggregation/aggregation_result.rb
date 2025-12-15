@@ -12,6 +12,14 @@ module Gitlab
           @query = query
         end
 
+        def limit(_limit_value)
+          raise NoMethodError
+        end
+
+        def offset(_offset_value)
+          raise NoMethodError
+        end
+
         # TODO: add interface for paginating
 
         delegate :to_a, :[], :each, to: :loaded_results
