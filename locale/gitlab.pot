@@ -2554,6 +2554,9 @@ msgstr ""
 msgid "AICatalog|Agent not found."
 msgstr ""
 
+msgid "AICatalog|Agent or flow"
+msgstr ""
+
 msgid "AICatalog|Agent updated."
 msgstr ""
 
@@ -2872,6 +2875,15 @@ msgstr ""
 msgid "AICatalog|Frequently failing or nuisance activity."
 msgstr ""
 
+msgid "AICatalog|From the agents and flows configured for this project, select the one that this trigger will execute."
+msgstr ""
+
+msgid "AICatalog|From the agents configured for this project, select the agent that this trigger will execute."
+msgstr ""
+
+msgid "AICatalog|From the flows configured for this project, select the flow that this trigger will execute."
+msgstr ""
+
 msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
@@ -3016,7 +3028,16 @@ msgstr ""
 msgid "AICatalog|Select a flow"
 msgstr ""
 
+msgid "AICatalog|Select a flow from the AI Catalog"
+msgstr ""
+
 msgid "AICatalog|Select an agent"
+msgstr ""
+
+msgid "AICatalog|Select an agent from the AI Catalog"
+msgstr ""
+
+msgid "AICatalog|Select an agent or flow from the AI Catalog"
 msgstr ""
 
 msgid "AICatalog|Select at least one trigger."
@@ -3073,6 +3094,9 @@ msgstr ""
 msgid "AICatalog|This %{itemType} requires approval from your parent group owner before it can be used"
 msgstr ""
 
+msgid "AICatalog|This %{itemType} was removed from the AI Catalog. You can still use it in this %{targetType}."
+msgstr ""
+
 msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: injectGatewayToken, image, commands"
 msgstr ""
 
@@ -3113,6 +3137,9 @@ msgid "AICatalog|Trigger this %{itemType} when the service account user is menti
 msgstr ""
 
 msgid "AICatalog|Type"
+msgstr ""
+
+msgid "AICatalog|Unlisted"
 msgstr ""
 
 msgid "AICatalog|Update available"
@@ -25565,9 +25592,6 @@ msgstr ""
 msgid "DuoAgentsPlatform|Flow"
 msgstr ""
 
-msgid "DuoAgentsPlatform|From the flows configured for this project, select the flow that this trigger will execute."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Full view"
 msgstr ""
 
@@ -25638,9 +25662,6 @@ msgid "DuoAgentsPlatform|Search issues"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Select a flow"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Select a flow from the AI Catalog"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Select a service account user"
@@ -62652,7 +62673,7 @@ msgstr ""
 msgid "SecurityReports|GitLab Duo SAST false positive detection - available for a limited time in free Beta"
 msgstr ""
 
-msgid "SecurityReports|GitLab Duo automatically reviews critical and high severity SAST vulnerabilities to identify potential false positives. GitLab Duo assigns each false positive a confidence score and you can bulk dismiss the identified false positives in the vulnerability report. The service is enabled by default for free during the beta. You can adjust or turn off this feature in the GitLab Duo settings."
+msgid "SecurityReports|GitLab Duo will automatically review new critical and high severity %{linkStart}SAST vulnerabilities on the default branch to identify potential false positives%{linkEnd}. GitLab Duo assigns each false positive a confidence score and %{dismissLinkStart}you can bulk dismiss the identified false positives%{dismissLinkEnd} in the vulnerability report. The service is enabled by default for free during the beta. You can adjust or turn off this feature in the GitLab Duo settings."
 msgstr ""
 
 msgid "SecurityReports|Go to policies"
