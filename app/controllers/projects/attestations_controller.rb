@@ -6,17 +6,10 @@ module Projects
 
     feature_category :artifact_security
 
-    before_action :authorize_read_attestation!, only: [:index, :download]
-    before_action :check_feature_flag!, only: [:index, :download]
-
-    def index
-      @project = project
-      @attestations = SupplyChain::Attestation
-        .for_project(project.id)
-        .keyset_paginate(cursor: pagination_params[:cursor])
-    end
+    before_action :authorize_read_attestation!, only: [:download]
 
     def download
+      return render_404 unless Feature.enabled?(:slsa_provenance_statement, project)
       return render_404 unless attestation_file
 
       send_upload(attestation_file, attachment: attestation_file.filename)
@@ -34,14 +27,6 @@ module Projects
 
     def authorize_read_attestation!
       access_denied! unless can?(current_user, :read_attestation, project)
-    end
-
-    def check_feature_flag!
-      render_404 unless Feature.enabled?(:slsa_provenance_statement, project)
-    end
-
-    def pagination_params
-      params.permit(:cursor)
     end
   end
 end

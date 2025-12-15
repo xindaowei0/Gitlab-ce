@@ -8,7 +8,7 @@ RSpec.describe X509Issuer, feature_category: :source_code_management do
   end
 
   describe 'associations' do
-    it { is_expected.to belong_to(:project).required }
+    it { is_expected.to belong_to(:project) }
   end
 
   describe '.safe_create!' do

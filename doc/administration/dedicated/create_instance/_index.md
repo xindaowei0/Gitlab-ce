@@ -49,7 +49,7 @@ After you sign in to Switchboard, follow these steps to create your instance:
 
 1. On the **Configuration** page, choose your environment access, location, and maintenance window settings:
 
-   - **Tenant name**: Enter a name for your tenant. This name is permanent unless you [configure a custom domain](../configure_instance/network_security.md#custom-domains).
+   - **Tenant name**: Enter a name for your tenant. This name is permanent unless you [bring your own domain](../configure_instance/network_security.md#bring-your-own-domain-byod).
 
    - **Tenant URL**: Your instance URL is automatically generated as `<tenant_name>.gitlab-dedicated.com`.
 
@@ -77,7 +77,7 @@ After you sign in to Switchboard, follow these steps to create your instance:
    - Security keys and AWS KMS keys (BYOK) configuration
    - AWS regions (primary, secondary, backup)
    - Total repository capacity (you can increase storage but cannot reduce it)
-   - Tenant name and URL (unless you [configure a custom domain](../configure_instance/network_security.md#custom-domains))
+   - Tenant name and URL (unless you [bring your own domain](../configure_instance/network_security.md#bring-your-own-domain-byod))
 
    {{< /alert >}}
 
@@ -107,8 +107,8 @@ Also plan ahead if you need the following GitLab Dedicated features:
 
 - [Inbound Private Link](../configure_instance/network_security.md#inbound-private-link)
 - [Outbound Private Link](../configure_instance/network_security.md#outbound-private-link)
-- [SAML SSO](../configure_instance/authentication/saml.md)
-- [Custom domains](../configure_instance/network_security.md#custom-domains)
+- [SAML SSO](../configure_instance/saml.md)
+- [Bring your own domain](../configure_instance/network_security.md#bring-your-own-domain-byod)
 
 To view all available infrastructure configuration options, see [Configure your GitLab Dedicated instance](../configure_instance/_index.md).
 
@@ -116,9 +116,9 @@ To view all available infrastructure configuration options, see [Configure your 
 
 New GitLab Dedicated instances use the same default settings as GitLab Self-Managed. A GitLab administrator can change these settings from the [Admin Area](../../admin_area.md).
 
-For instances created in GitLab 18.0 and later, [GitLab Duo Core](../../../subscriptions/subscription-add-ons.md#gitlab-duo-core) features are turned on by default for all users.
+For instances created in GitLab 18.0 and later, [Duo Core](../../../subscriptions/subscription-add-ons.md#gitlab-duo-core) features are turned on by default for all users.
 
 If your organization requires data to remain within your specified regions or has restrictions on AI feature usage,
-you can [turn off GitLab Duo Core](../../../user/gitlab_duo/turn_on_off.md#for-an-instance).
+you can [turn off Duo Core](../../../user/gitlab_duo/turn_on_off.md#for-an-instance).
 
 {{< /alert >}}
