@@ -136,13 +136,9 @@ module Search
       # @param scope [Symbol] Scope key to check
       # @param user [User] current user for feature flag checks (optional)
       # @return [Boolean] True if scope should be hidden
-      def hidden_by_work_item_scope?(scope, user = nil)
-        return false unless user
-        return false unless ::Feature.enabled?(:work_item_scope_frontend, user)
-
-        # When work_item_scope_frontend is enabled, issues and epics are hidden
-        # as they become sub-items under "Work items"
-        [:issues, :epics].include?(scope)
+      def hidden_by_work_item_scope?(_scope, _user = nil)
+        # Feature flag removed, always return false
+        false
       end
 
       # Returns the scope definitions (can be overridden in EE)

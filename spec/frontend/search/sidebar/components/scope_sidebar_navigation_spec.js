@@ -42,7 +42,7 @@ describe('ScopeSidebarNavigation', () => {
 
   const createComponent = (
     initialState,
-    provide = { glFeatures: { workItemScopeFrontend: true } },
+    provide = { glFeatures: {} },
     gqlHandler = blobCountHandler,
   ) => {
     const requestHandlers = [[getBlobSearchCountQuery, gqlHandler]];
@@ -119,13 +119,13 @@ describe('ScopeSidebarNavigation', () => {
       });
     });
 
-    describe('when sets proper state with Feature Flag off', () => {
+    describe('when sets proper state', () => {
       beforeEach(() => {
         const navigationItemsClone = [...MOCK_NAVIGATION_ITEMS];
         navigationItemsClone[3].is_active = true;
 
         getterSpies.navigationItems = jest.fn(() => navigationItemsClone);
-        createComponent({}, { glFeatures: { workItemScopeFrontend: false } });
+        createComponent({});
       });
 
       it('does not render work items subitems', () => {
@@ -221,7 +221,7 @@ describe('ScopeSidebarNavigation', () => {
               regex: 'false',
             },
           },
-          { glFeatures: { workItemScopeFrontend: true } },
+          {},
           mockQueryError,
         );
         jest.runOnlyPendingTimers();
@@ -372,7 +372,7 @@ describe('ScopeSidebarNavigation', () => {
         it(`test ${name}`, () => {
           getterSpies.currentScope.mockReturnValue(currentScope);
           createComponent(initialState, {
-            glFeatures: { ...features, workItemScopeFrontend: true },
+            glFeatures: { ...features },
           });
 
           expect(wrapper.vm.legacyBlobsCount).toBe(expected);
