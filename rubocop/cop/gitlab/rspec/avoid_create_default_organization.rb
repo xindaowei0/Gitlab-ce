@@ -33,8 +33,7 @@ module RuboCop
         #   attributes set by that trait.
         #
         class AvoidCreateDefaultOrganization < RuboCop::Cop::Base
-          MSG = "Do not use the `:default` trait when creating organizations. " \
-            "See https://docs.gitlab.com/development/organization/#the-default-organization."
+          MSG = "Do not use the `:default` trait when creating organizations"
 
           FACTORY_BOT_METHODS = %i[
             build build_list build_pair build_stubbed build_stubbed_list

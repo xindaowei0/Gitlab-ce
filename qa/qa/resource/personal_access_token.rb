@@ -87,7 +87,7 @@ module QA
       def api_post_body
         {
           name: name,
-          scopes: %w[api write_repository],
+          scopes: ["api"],
           expires_at: expires_at.to_s
         }
       end

@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: ko\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-12-02 11:02\n"
+"PO-Revision-Date: 2025-11-13 11:01\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} 에서 %{end}"
@@ -803,7 +803,7 @@ msgid "%{filePath} deleted"
 msgstr "%{filePath} 삭제됨"
 
 msgid "%{filesChanged}, %{lineAdditions}, %{lineDeletions}"
-msgstr "%{filesChanged}, %{lineAdditions}, %{lineDeletions}"
+msgstr ""
 
 msgid "%{firstLabel} +%{labelCount} more"
 msgstr "%{firstLabel} +%{labelCount} 더보기"
@@ -987,9 +987,6 @@ msgstr "%{label_name} 은 잠겨 있어서 삭제되지 않았습니다."
 msgid "%{label_name} was removed"
 msgstr "%{label_name} 이 제거되었습니다."
 
-msgid "%{label}:"
-msgstr "%{label}:"
-
 msgid "%{lessThan} 1 hour"
 msgstr "%{lessThan} 1시간"
 
@@ -1043,9 +1040,6 @@ msgstr "%{milestone} (만료됨)"
 
 msgid "%{milliseconds}ms"
 msgstr "%{milliseconds}ms"
-
-msgid "%{modelName} - Default"
-msgstr "%{modelName} - 기본값"
 
 msgid "%{model_name} not found"
 msgstr "%{model_name} 찾을 수 없음"
@@ -1382,9 +1376,6 @@ msgstr "%{strong_start}%{human_size}%{strong_end} 포크된 프로젝트"
 msgid "%{strong_start}%{human_size}%{strong_end} Project Storage"
 msgstr "%{strong_start}%{human_size}%{strong_end} 프로젝트 스토리지"
 
-msgid "%{strong_start}%{model_name}%{strong_end} (deprecated %{strong_start}%{deprecation_date}%{strong_end} - Removes in: %{strong_start}%{removal_version}%{strong_end})"
-msgstr "%{strong_start}%{model_name} %{strong_end}(지원 중단 %{strong_start}%{deprecation_date}%{strong_end} - %{strong_start}%{removal_version}%{strong_end}: 버전에서 삭제됨)"
-
 msgid "%{strong_start}%{release_count}%{strong_end} Release"
 msgid_plural "%{strong_start}%{release_count}%{strong_end} Releases"
 msgstr[0] "%{strong_start}%{release_count}%{strong_end}개의 릴리스"
@@ -1537,9 +1528,6 @@ msgstr "%{viewer}를 표시할 수 없습니다: %{reason}. 이에 대한 옵션
 
 msgid "%{wildcards_link_start}Wildcards%{wildcards_link_end} such as %{code_tag_start}v*%{code_tag_end} or %{code_tag_start}*-release%{code_tag_end} are supported."
 msgstr "%{code_tag_start}v*%{code_tag_end}나, %{code_tag_start}*-릴리스%{code_tag_end}같은 %{wildcards_link_start}와일드카드%{wildcards_link_end}는 지원됩니다."
-
-msgid "'%{entry}' is not a valid domain name"
-msgstr "'%{entry}'는 유효한 도메인 이름이 아닙니다"
 
 msgid "'%{group_name}' has been scheduled for deletion and will be deleted on %{date}."
 msgstr "'%{group_name}'은 삭제 예정이며 %{date}에 삭제됩니다."
@@ -1967,9 +1955,6 @@ msgstr "404: 페이지를 찾을 수 없습니다"
 msgid "404|Application cannot get access to a branch or commit in your repository. It might have been moved"
 msgstr "애플리케이션이 리포지토리내의 브랜치나 커밋에 액세스할 수 없습니다. 이동되었을 수 있습니다."
 
-msgid "404|Expired link"
-msgstr "만료된 링크"
-
 msgid "404|Make sure the address is correct and the page has not moved."
 msgstr "주소가 정확하고 페이지가 이동되지 않았는지 확인하세요."
 
@@ -1978,12 +1963,6 @@ msgstr "찾을 수 없음"
 
 msgid "404|Please contact your GitLab administrator if you think this is a mistake."
 msgstr "이것이 실수에 의한 것이라고 생각한다면 GitLab 운영자에게 문의하세요."
-
-msgid "404|This link is no longer valid."
-msgstr "이 링크는 더 이상 유효하지 않습니다."
-
-msgid "404|Use a direct link to the item to unsubscribe."
-msgstr "구독을 취소하려면 항목데 대한 직접 링크를 사용하세요."
 
 msgid "409|409: There was a conflict with your request"
 msgstr "409: 당신의 요청과 충돌이 발생했습니다."
@@ -2315,29 +2294,17 @@ msgstr "비공개 %{itemType}:"
 msgid "AICatalog|A public %{itemType}:"
 msgstr "공개 %{itemType}:"
 
+msgid "AICatalog|A public agent can be made private only if it is not used."
+msgstr "공개 에이전트는 사용되지 않는 경우에만 비공개로 만들 수 있습니다."
+
+msgid "AICatalog|A public flow can be made private only if it is not used."
+msgstr "공개 플로우는 사용되지 않는 경우에만 비공개로 만들 수 있습니다."
+
 msgid "AICatalog|AI Catalog"
 msgstr "AI 카탈로그"
 
-msgid "AICatalog|Add triggers"
-msgstr "트리거 추가"
-
-msgid "AICatalog|Additional details are required."
-msgstr "추가 상세 정보가 필요합니다."
-
-msgid "AICatalog|Additional details cannot exceed 1000 characters."
-msgstr "추가 상세 정보는 1000글자를 넘을수 없습니다."
-
-msgid "AICatalog|Additional information"
-msgstr "추가 정보"
-
-msgid "AICatalog|Agent"
-msgstr "에이전트"
-
-msgid "AICatalog|Agent \"%{name}\" could not be enabled."
-msgstr "\"%{name}\" 에이전트를 활성화할 수 없습니다."
-
-msgid "AICatalog|Agent ID: %{id}"
-msgstr "에이전트 ID: %{id}"
+msgid "AICatalog|Add flow triggers"
+msgstr "플로우 트리거 추가"
 
 msgid "AICatalog|Agent configuration"
 msgstr "에이전트 구성"
@@ -2348,23 +2315,17 @@ msgstr "에이전트 생성됨."
 msgid "AICatalog|Agent deleted."
 msgstr "에이전트 삭제됨."
 
-msgid "AICatalog|Agent disabled in this %{namespaceType}."
-msgstr "이 %{namespaceType}내에서 에이전트 비활성화."
-
-msgid "AICatalog|Agent disabled in this project."
-msgstr "이 프로젝트에서 에이전트가 비활성화 되었습니다."
-
 msgid "AICatalog|Agent does not exist"
 msgstr "에이전트가 존재하지 않습니다"
 
 msgid "AICatalog|Agent enabled in %{name}."
 msgstr "%{name} 내의 에이전트 활성화됨."
 
-msgid "AICatalog|Agent is required."
-msgstr "에이전트가 필요합니다."
-
 msgid "AICatalog|Agent not found."
 msgstr "에이전트를 찾을 수 없습니다."
+
+msgid "AICatalog|Agent removed from this project."
+msgstr "이 프로젝트에서 에이전트가 제거되었습니다."
 
 msgid "AICatalog|Agent updated."
 msgstr "에이전트 업데이트됨."
@@ -2381,23 +2342,23 @@ msgstr "누구나 에이전트를 보고 사용할 수 있습니다."
 msgid "AICatalog|Anyone can view and use the flow."
 msgstr "누구나 플로우를 보고 이용할 수 있습니다."
 
-msgid "AICatalog|Are you sure you want to delete %{itemType} %{name}?"
-msgstr "%{name} %{itemType}를 삭제하시겠습니까?"
+msgid "AICatalog|Are you sure you want to delete agent %{name}?"
+msgstr "%{name} 에이전트를 삭제하시겠습니까?"
 
 msgid "AICatalog|Are you sure you want to delete flow %{name}?"
 msgstr "%{name} 플로우를 삭제하시겠습니까?"
 
-msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent will also be disabled from any projects in this group."
-msgstr "에이전트 %{name}을 비활성화 하시겠습니까? 이 에이전트는 이 그룹의 모든 프로젝트에서도 비활성화됩니다."
+msgid "AICatalog|Are you sure you want to remove agent %{name}?"
+msgstr "%{name} 에이전트를 삭제하시겠습니까?"
 
-msgid "AICatalog|Are you sure you want to disable agent %{name}? The agent will no longer work in this project."
-msgstr ""
+msgid "AICatalog|Are you sure you want to remove flow %{name}?"
+msgstr "%{name} 플로우를 삭제하시겠습니까?"
 
-msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow will also be disabled from any projects in this group."
-msgstr "플로우 %{name}을 비활성화 하시겠습니까? 이 플로우는 이 그룹의 모든 프로젝트에서도 비활성화됩니다."
+msgid "AICatalog|Are you sure you want to remove flow %{name}? The flow will also be removed from any projects in this group."
+msgstr "플로우 %{name}을 삭제하시겠습니까? 이 플로우는 이 그룹의 모든 프로젝트에서도 삭제됩니다."
 
-msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow, its service account, and any associated triggers will no longer work in this project."
-msgstr ""
+msgid "AICatalog|Available tools"
+msgstr "사용 가능한 도구"
 
 msgid "AICatalog|Basic information"
 msgstr "기본 정보"
@@ -2441,9 +2402,6 @@ msgstr "구성이 필요합니다."
 msgid "AICatalog|Connect an agent to automate complex tasks"
 msgstr "복잡한 작업을 자동화하기 위해 에이전트를 연결하세요"
 
-msgid "AICatalog|Contains dangerous code, exploits, or harmful actions."
-msgstr "위험한 코드, 악용 또는 유해한 동작을 포함하고 있습니다."
-
 msgid "AICatalog|Copy configuration"
 msgstr "구성 복사"
 
@@ -2456,17 +2414,20 @@ msgstr "에이전트를 프로젝트에 생성할 수 없습니다. 프로젝트
 msgid "AICatalog|Could not create flow in the project. Check that the project meets the %{linkStart}prerequisites%{linkEnd} and try again."
 msgstr "플로우를 프로젝트에 생성할 수 없습니다. 프로젝트가 %{linkStart}전제 조건%{linkEnd}을 충족하는지 확인하고 다시 시도하세요."
 
-msgid "AICatalog|Could not enable agent"
-msgstr "에이전트를 활성화 할 수 없음"
+msgid "AICatalog|Could not enable agent in the project. Check that the project meets the %{linkStart}prerequisites%{linkEnd} and try again."
+msgstr "에이전트를 프로젝트에 활성화 할 수 없습니다. 프로젝트가 %{linkStart}전제 조건%{linkEnd}을 충족하는지 확인하고 다시 시도하세요."
 
-msgid "AICatalog|Could not enable agent in the %{target}. Check that the %{target} meets the %{linkStart}prerequisites%{linkEnd} and try again."
-msgstr "%{target}에서 에이전트를 활성화할 수 없습니다. %{target}이 %{linkStart}사전 요구 사항%{linkEnd}을 충족하는지 확인한 후 다시 시도하세요."
-
-msgid "AICatalog|Could not enable flow"
-msgstr "플로우를 활성화 할 수 없음"
+msgid "AICatalog|Could not enable agent: %{agentName}"
+msgstr "에이전트: %{agentName}를 활성화 할 수 없음"
 
 msgid "AICatalog|Could not enable flow in the %{target}. Check that the %{target} meets the %{linkStart}prerequisites%{linkEnd} and try again."
 msgstr "%{target}에서 플로우를 활성화할 수 없습니다. %{target}이 %{linkStart}사전 요구 사항%{linkEnd}을 충족하는지 확인한 후 다시 시도하세요."
+
+msgid "AICatalog|Could not enable flow in the project. Check that the project meets the %{linkStart}prerequisites%{linkEnd} and try again."
+msgstr "플로우를 프로젝트에 활성화 할수 없습니다. 프로젝트가 %{linkStart}전제 조건%{linkEnd}을 충족하는지 확인하고 다시 시도하세요."
+
+msgid "AICatalog|Could not enable flow: %{flowName}"
+msgstr "플로우: %{flowName}를 활성화 할 수 없음"
 
 msgid "AICatalog|Could not update agent. Try again."
 msgstr "에이전트를 없데이트 할 수 없습니다. 다시 시도해 보세요."
@@ -2474,47 +2435,29 @@ msgstr "에이전트를 없데이트 할 수 없습니다. 다시 시도해 보�
 msgid "AICatalog|Could not update flow. Try again."
 msgstr "플로우를 업데이트 할 수 없습니다. 다시 시도해 보세요."
 
-msgid "AICatalog|Create a copy of this agent with the same configuration."
-msgstr "동일한 구성으로 이 에이전트의 복사본을 만듭니다."
-
 msgid "AICatalog|Create agent"
 msgstr "에이전트 생성"
 
 msgid "AICatalog|Create flow"
 msgstr "플로우 생성"
 
-msgid "AICatalog|Created and maintained by %{boldStart}GitLab%{boldEnd}"
-msgstr "%{boldStart}GitLab%{boldEnd}에 의해 생성되고 유지됨"
-
 msgid "AICatalog|Creating proprietary business logic."
 msgstr "독자적인 비즈니스 로직 생성."
 
-msgid "AICatalog|Define the agent's personality, expertise, and behavior. This changes how the agent solves problems and responds to requests."
-msgstr "에이전트의 성격, 전문성, 행동을 정의하세요. 이를 통해 에이전트가 문제를 해결하고 요청에 응답하는 방식이 달라집니다."
+msgid "AICatalog|Define the agent's personality, expertise, and behavioral guidelines. This shapes how the agent responds and approaches tasks."
+msgstr "에이전트의 성격, 전문성, 그리고 행동 지침을 정의하세요. 이를 통해 에이전트가 작업에 어떻게 반응하고 접근하는지가 결정됩니다."
 
-msgid "AICatalog|Delete %{itemType}"
-msgstr "%{itemType} 삭제"
+msgid "AICatalog|Delete agent"
+msgstr "에이전트 삭제"
 
-msgid "AICatalog|Deletion method"
-msgstr "삭제 방법"
-
-msgid "AICatalog|Describe any relevant information for your admin"
-msgstr "관리자에게 관련 정보를 설명하세요"
+msgid "AICatalog|Delete flow"
+msgstr "플로우 삭제"
 
 msgid "AICatalog|Description"
 msgstr "설명"
 
 msgid "AICatalog|Description is required."
 msgstr "설명이 필요합니다."
-
-msgid "AICatalog|Disable %{itemType}"
-msgstr "%{itemType} 비활성화"
-
-msgid "AICatalog|Disable agent from this %{namespaceType}"
-msgstr "이 %{namespaceType}에서 에이전트를 비활성화"
-
-msgid "AICatalog|Disable flow from this %{namespaceType}"
-msgstr "이 %{namespaceType}에서 플로우를 비활성화"
 
 msgid "AICatalog|Display name"
 msgstr "표시 이름"
@@ -2528,6 +2471,9 @@ msgstr "에이전트 복제"
 msgid "AICatalog|Duplicate flow"
 msgstr "플로우 복제"
 
+msgid "AICatalog|Duplicate this agent with all its settings and configuration."
+msgstr "이 에이전트를 모든 설정 및 구성과 함께 복제."
+
 msgid "AICatalog|Duplicate this flow with all its settings and configuration."
 msgstr "모든 설정 및 구성과 함께 이 플로우를 복제"
 
@@ -2540,9 +2486,6 @@ msgstr "플로우 수정"
 msgid "AICatalog|Enable %{itemType} in a %{targetType}"
 msgstr "%{targetType} 내에서 %{itemType} 활성화"
 
-msgid "AICatalog|Enable agent from group"
-msgstr "그룹으로 부터 에이전트 활성화"
-
 msgid "AICatalog|Enable flow from group"
 msgstr "그룹에서 플로우를 활성화"
 
@@ -2552,17 +2495,11 @@ msgstr "그룹내에서 활성화"
 msgid "AICatalog|Enable in project"
 msgstr "프로젝트내에서 활성화"
 
-msgid "AICatalog|Excessive resource usage"
-msgstr "과다한 리소스 사용"
+msgid "AICatalog|Explore AI Catalog agents"
+msgstr "AI 카탈로그 에이전트 탐색"
 
-msgid "AICatalog|Explore the AI Catalog"
-msgstr "AI 카탈로그 탐색"
-
-msgid "AICatalog|Explore your GitLab Duo and SDLC trends"
-msgstr "GitLab Duo와 SDLC 동향 탐색"
-
-msgid "AICatalog|External"
-msgstr "외부"
+msgid "AICatalog|Explore AI Catalog flows"
+msgstr "AI 카탈로그 플로우 탐색"
 
 msgid "AICatalog|Failed to delete agent. %{error}"
 msgstr "에이전트를 삭제하지 못했습니다. %{error}"
@@ -2570,35 +2507,17 @@ msgstr "에이전트를 삭제하지 못했습니다. %{error}"
 msgid "AICatalog|Failed to delete flow. %{error}"
 msgstr "플로우를 삭제하지 못했습니다. %{error}"
 
-msgid "AICatalog|Failed to disable agent"
-msgstr "에이전트 비활성화에 실패함"
-
-msgid "AICatalog|Failed to disable agent. %{error}"
-msgstr "에인전트 비활성화 실패함. %{error}"
-
-msgid "AICatalog|Failed to disable flow"
-msgstr "플로우를 비활성화하는데 실패함"
-
-msgid "AICatalog|Failed to disable flow. %{error}"
-msgstr "플로우를 비활성화하는데 실패함. %{error}"
-
-msgid "AICatalog|Failed to load group agents"
-msgstr "그룹 에이전트 로딩 실패함"
-
 msgid "AICatalog|Failed to load group flows"
 msgstr "그룹 플로우 로드 실패됨"
 
-msgid "AICatalog|Failed to report agent. %{error}"
-msgstr "에이전트 보고에 실패함. %{error}"
+msgid "AICatalog|Failed to remove agent. %{error}"
+msgstr "에이전트를 삭제하지 못했습니다. %{error}"
 
-msgid "AICatalog|Failed to report flow. %{error}"
-msgstr "플로우 보고에 실패함. %{error}"
+msgid "AICatalog|Failed to remove flow. %{error}"
+msgstr "플로우를 제거하는데 실패함. %{error}"
 
 msgid "AICatalog|Flow"
 msgstr "플로우"
-
-msgid "AICatalog|Flow \"%{name}\" could not be enabled."
-msgstr "\"%{name}\" 에이전트를 활성화할 수 없습니다."
 
 msgid "AICatalog|Flow ID: %{id}"
 msgstr "플로우 ID: %{id}"
@@ -2612,12 +2531,6 @@ msgstr "플로우 생성됨."
 msgid "AICatalog|Flow deleted."
 msgstr "플로우 삭제됨."
 
-msgid "AICatalog|Flow disabled in this %{namespaceType}."
-msgstr "이 %{namespaceType}내에서 플로우 비활성화."
-
-msgid "AICatalog|Flow disabled in this project."
-msgstr "이 프로젝트에서 플로우가 비활성화 되었습니다."
-
 msgid "AICatalog|Flow does not exist"
 msgstr "플로우가 존재하지 않습니다"
 
@@ -2630,6 +2543,9 @@ msgstr "플로우가 필요합니다."
 msgid "AICatalog|Flow not found."
 msgstr "플로우를 찾을 수 없습니다."
 
+msgid "AICatalog|Flow removed from this %{namespaceType}."
+msgstr "%{namespaceType}에서 플로우가 제거되었습니다."
+
 msgid "AICatalog|Flow updated."
 msgstr "플로우 업데이트됨."
 
@@ -2639,53 +2555,26 @@ msgstr "플로우"
 msgid "AICatalog|Flows use multiple agents to complete tasks automatically."
 msgstr "플로우는 여러 에이전트를 사용하여 작업을 자동으로 완료합니다."
 
-msgid "AICatalog|Foundational agent"
-msgstr "파운데이셔널 에이전트"
-
-msgid "AICatalog|Frequently failing or nuisance activity."
-msgstr "자주 실패하거나 귀찮은 활동."
-
 msgid "AICatalog|Get started with the AI Catalog"
 msgstr "AI 카탈로그 시작하기"
 
 msgid "AICatalog|Group is required."
 msgstr "그룹이 필요합니다."
 
-msgid "AICatalog|Hard delete (Recommended)"
-msgstr "Hard 삭제 (권장)"
-
-msgid "AICatalog|Hypothetical or low risk security flaws that could be exploited."
-msgstr "가정적이거나 낮은 위험도의 보안 결함으로서 악용될 가능성이 있음."
-
-msgid "AICatalog|Immediate security threat"
-msgstr "즉각적인 보안 위협"
-
-msgid "AICatalog|Input cannot exceed %{value} characters."
-msgstr "입력은 %{value}자를 초과할 수 없습니다."
+msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
+msgstr "입력 내용은 %{value}자를 초과할 수 없습니다. 입력 내용을 줄여주세요."
 
 msgid "AICatalog|Is visible only to users with at least the Developer role for this project, and to users with the Owner role for the top-level group."
-msgstr "이 프로젝트에서 최소한 개발자 역할을 가진 사용자와 최상위 그룹에서 소유자 역할을 가진 사용자만 볼 수 있습니다."
+msgstr ""
 
 msgid "AICatalog|Is visible to all users."
 msgstr "모든 사용자에게 공개"
 
-msgid "AICatalog|Learn more about foundational agents"
-msgstr "파운데이셔널 에이전트에 대해 상세히 알아보기"
+msgid "AICatalog|Modify the agent settings and configuration."
+msgstr "에이전트 설정 및 구성을 수정합니다."
 
-msgid "AICatalog|Manage agent settings."
-msgstr "에이전트 설정을 관리합니다."
-
-msgid "AICatalog|Manage flow settings."
-msgstr "플로우 설정을 관리합니다."
-
-msgid "AICatalog|Managed"
-msgstr "관리됨"
-
-msgid "AICatalog|Managed by"
-msgstr "관리"
-
-msgid "AICatalog|Managed by a private project you don't have access to."
-msgstr "당신이 접근 권한이 없는 비공개 프로젝트에 의해 관리됨"
+msgid "AICatalog|Modify the flow settings and configuration."
+msgstr "플로우 설정 및 구성을 수정합니다."
 
 msgid "AICatalog|Name is required."
 msgstr "이름이 필요합니다."
@@ -2702,53 +2591,29 @@ msgstr "새 에이전트"
 msgid "AICatalog|New flow"
 msgstr "새 플로우"
 
-msgid "AICatalog|Only agents enabled in your top-level group are shown."
-msgstr "당신의 최상위 그룹에서 활성화된 에이전트만 표시됩니다."
-
 msgid "AICatalog|Only flows enabled in your top-level group are shown."
-msgstr "상위 그룹에서 활성화된 플로우만 표시됩니다."
-
-msgid "AICatalog|Only members of this project can edit or delete this agent."
-msgstr "이 프로젝트의 멤버만 이 에이전트를 수정하거나 삭제할 수 있습니다."
-
-msgid "AICatalog|Only members of this project can edit or delete this flow."
-msgstr "이 프로젝트의 멤버만 이 플로우를 수정하거나 삭제할 수 있습니다."
+msgstr ""
 
 msgid "AICatalog|Open source projects."
 msgstr "오픈 소스 프로젝트."
 
-msgid "AICatalog|Other"
-msgstr "기타"
-
-msgid "AICatalog|Permanently deletes the item from the catalog. This action cannot be undone. You must be in %{linkStart}Admin Mode%{linkEnd}."
-msgstr "카탈로그에서 이 항목을 영구적으로 삭제합니다. 이 작업은 취소할 수 없습니다. 당신은 반드시 %{linkStart}운영자 모드%{linkEnd}에 있어야 합니다."
-
-msgid "AICatalog|Please describe below."
-msgstr "아래에 설명해 주세요."
-
-msgid "AICatalog|Please select a reason for reporting."
-msgstr "보고하는 이유를 선택해 주세요."
-
-msgid "AICatalog|Potential security threat"
-msgstr "잠재적인 보안 위협"
-
 msgid "AICatalog|Private %{itemTypePlural} are best for:"
 msgstr "비공개 %{itemTypePlural}는 다음에 최적:"
-
-msgid "AICatalog|Private project"
-msgstr "비공개 프로젝트"
 
 msgid "AICatalog|Project is required."
 msgstr "프로젝트가 필요합니다."
 
 msgid "AICatalog|Project members can use this agent. You must have at least the Maintainer role to add an agent to a project."
-msgstr "프로젝트 멤버는 이 에이전트를 사용할 수 있습니다. 프로젝트에 에이전트를 추가하려면 최소한 유지관리자 역할이 있어야 합니다."
+msgstr ""
 
 msgid "AICatalog|Project members can use this flow. You must have at least the Maintainer role to add a flow to a project."
-msgstr "프로젝트 멤버는 이 플로우를 사용할 수 있습니다. 프로젝트에 플로우를 추가하려면 최소한 유지관리자 역할이 있어야 합니다."
+msgstr ""
 
 msgid "AICatalog|Project-specific automation."
 msgstr "프로젝트별 자동화."
+
+msgid "AICatalog|Prompts"
+msgstr "프롬프트"
 
 msgid "AICatalog|Provide a brief description."
 msgstr "간단한 설명을 입력하세요."
@@ -2756,41 +2621,32 @@ msgstr "간단한 설명을 입력하세요."
 msgid "AICatalog|Public %{itemTypePlural} are best for:"
 msgstr "공개 %{itemTypePlural}는 다음에 최적:"
 
-msgid "AICatalog|Reason for reporting"
-msgstr "보고하는 이유"
+msgid "AICatalog|Remove agent from this project"
+msgstr "이 프로젝트에서 에이전트 삭제"
 
-msgid "AICatalog|Report %{itemName}"
-msgstr "보고 %{itemName}"
-
-msgid "AICatalog|Report submitted successfully."
-msgstr "보고가 성공적으로 제출됨."
-
-msgid "AICatalog|Report to admin"
-msgstr "운영자에게 보고"
-
-msgid "AICatalog|Research Assistant, Creative Writer, Code Helper"
-msgstr "연구 보조원, 크리에이티브 작가, 코드 도우미"
+msgid "AICatalog|Remove flow from this %{namespaceType}"
+msgstr "이 %{namespaceType}에서 플로우를 제거합니다."
 
 msgid "AICatalog|Save changes"
 msgstr "변경사항 저장"
 
-msgid "AICatalog|Search tools."
-msgstr "검색 도구."
+msgid "AICatalog|Search and select tools for this agent."
+msgstr "이 에이전트를 위한 도구를 검색하고 선택하세요."
 
 msgid "AICatalog|Select a flow"
 msgstr "플로우 선택"
 
-msgid "AICatalog|Select an agent"
-msgstr "에이전트 선택"
+msgid "AICatalog|Select a project for your AI agent to be associated with."
+msgstr "당신의 AI 에이전트가 연결될 프로젝트를 선택하세요."
 
-msgid "AICatalog|Select at least one trigger."
-msgstr "최소 하나 이상의 트리거를 선택하세요"
+msgid "AICatalog|Select a project for your AI flow to be associated with."
+msgstr "당신의 AI 플로우가 연결될 프로젝트를 선택하세요."
 
 msgid "AICatalog|Select the type of your flow."
 msgstr "플로우 유형을 선택합니다."
 
-msgid "AICatalog|Select which tools this agent can use."
-msgstr "이 에이전트가 사용할 수 있는 도구를 선택하세요."
+msgid "AICatalog|Select tools that this agent will have access to."
+msgstr "이 에이전트가 억세스 할 수 있는 도구를 선택하세요."
 
 msgid "AICatalog|Selected %{itemType}"
 msgstr "선택된 %{itemType}"
@@ -2798,11 +2654,8 @@ msgstr "선택된 %{itemType}"
 msgid "AICatalog|Shared resources."
 msgstr "공유된 자원."
 
-msgid "AICatalog|Soft delete"
-msgstr "Soft 삭제"
-
-msgid "AICatalog|Spam or low quality"
-msgstr "스팸 혹은 낮은 품질"
+msgid "AICatalog|Source project"
+msgstr "소스 프로젝트"
 
 msgid "AICatalog|System prompt"
 msgstr "시스템 프롬프트"
@@ -2813,14 +2666,8 @@ msgstr "시스템 프롬프트가 필요합니다."
 msgid "AICatalog|The item consumer must belong to only one organization, group, or project"
 msgstr "이 항목 컨슈머는 단 하나의 조직, 그룹 또는 프로젝트에 소속되어 있어야 합니다."
 
-msgid "AICatalog|The item will be hidden from the catalog but remain functional for projects and groups already using it."
-msgstr "해당 항목은 카탈로그에서 숨겨지지만, 이미 사용 중인 프로젝트 및 그룹에서는 계속 기능을 유지합니다."
-
-msgid "AICatalog|There was a problem fetching agents."
-msgstr "에이전트를 가져오는 중 문제가 있습니다."
-
-msgid "AICatalog|There was a problem fetching flows."
-msgstr "플로우를 가져오는 중 문제가 있습니다."
+msgid "AICatalog|Third-party flow"
+msgstr "타사 플로우"
 
 msgid "AICatalog|This %{itemType} is private and can only be enabled in the project it was created in or its top-level group. Duplicate the agent to use the same configuration in other projects."
 msgstr "이 %{itemType}는 비공개이며 생성된 프로젝트에서 또는 최상위 그룹에서만 활성화할 수 있습니다. 동일한 구성을 다른 프로젝트에서 사용하려면 에이전트를 복제하세요."
@@ -2828,17 +2675,23 @@ msgstr "이 %{itemType}는 비공개이며 생성된 프로젝트에서 또는 �
 msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: injectGatewayToken, image, commands"
 msgstr "이 YAML 구성 파일은 플로우 프롬프트, 도구 및 기능을 결정합니다. 필수 속성: injectGatewayToken, image, commands"
 
-msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: version, environment, components, prompts, routers, flow."
-msgstr "이 YAML 구성 파일은 플로우의 프롬프트, 도구 및 기능을 결정합니다. 필수 속성: version, environment, components, prompt, routers, flow."
+msgid "AICatalog|This YAML configuration file determines the prompts, tools, and capabilities of your flow. Required properties: version, environment, components, routers, flow, prompts."
+msgstr "이 YAML 구성 파일은 플로우의 프롬프트, 도구 및 기능을 결정합니다. 필수 속성: version, environment, components, routers, flow, prompts."
+
+msgid "AICatalog|This agent can be made private if it is not used."
+msgstr "이 에이전트는 사용되지 않는 경우에만 비공개로 만들 수 있습니다."
 
 msgid "AICatalog|This agent can be viewed only by members of this project, or by users with the Owner role for the top-level group. This agent can't be shared with other projects."
-msgstr "이 에이전트는 이 프로젝트의 멤버 또는 최상위 그룹에 대해 소유자 역할을 가진 사용자만 볼 수 있습니다. 이 에이전트는 다른 프로젝트와 공유할 수 없습니다."
+msgstr ""
 
 msgid "AICatalog|This agent specializes in... It can help you with... Best suited for..."
 msgstr "이 에이전트는 ...에 특화되어 있습니다 ...에 도움이 됩니다 ...에 적합합니다"
 
+msgid "AICatalog|This flow can be made private if it is not used."
+msgstr "이 플로우는 사용되지 않는 경우에만 비공개로 만들 수 있습니다."
+
 msgid "AICatalog|This flow can be viewed only by members of this project, or by users with the Owner role for the top-level group. This flow can't be shared with other projects."
-msgstr "이 플로우는 이 프로젝트의 멤버 또는 최상위 그룹에 대해 소유자 역할을 가진 사용자만 볼 수 있습니다. 이 플로우는 다른 프로젝트와 공유할 수 없습니다."
+msgstr ""
 
 msgid "AICatalog|This flow specializes in... It can help you with... Best suited for..."
 msgstr "이 플로우는 ...에 특화되어 있습니다 ...에 도움이 됩니다 ...에 적합합니다"
@@ -2855,8 +2708,8 @@ msgstr "서비스 계정 사용자가 이슈 또는 머지 리퀘스트에 할�
 msgid "AICatalog|Trigger this flow when the service account user is mentioned in an issue or merge request."
 msgstr "이 플로우는 서비스 계정 사용자가 이슈나 머지 리퀘스트에서 언급될 때 트리거됩니다."
 
-msgid "AICatalog|Use agents in your %{namespaceType}."
-msgstr "당신의 %{namespaceType}에서 에이전트를 사용."
+msgid "AICatalog|Use agents in your project."
+msgstr "당신의 프로젝트에서 AI 에이전트 사용."
 
 msgid "AICatalog|Use agents to automate tasks and answer questions."
 msgstr "에이전트를 사용하여 작업을 자동화하고 질문에 답합니다."
@@ -2873,26 +2726,17 @@ msgstr "공개범위"
 msgid "AICatalog|Visibility & access"
 msgstr "공개범위 & 억세스"
 
-msgid "AICatalog|Wasting compute or causing performance issues."
-msgstr "컴퓨팅 자원을 낭비하거나 성능 문제를 유발함."
-
-msgid "AICatalog|Why are you reporting this %{itemType}?"
-msgstr "이 %{itemType}을 보고하는 이유는 무엇입니까?"
-
 msgid "AICatalog|Working with sensitive data."
 msgstr "민감한 데이터로 작업"
 
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
 msgstr "당신은 [domain]의 전문가 입니다. 당신의 커뮤니케이션 스타일은 [style] 입니다. 사용자를 도와줄때, 당신은 항상 ... 합니다. 당신의 주요 장점은 ... 당신은 ... 방식으로 문제에 접근합니다."
 
-msgid "AICatalog|You can use the GraphQL API to delete items."
-msgstr "이 항목을 삭제하기 위해서 GraphQL API를 사용할 수 있습니다."
-
 msgid "AICatalog|You must have the Owner role to add a flow to a group. Only top-level groups are shown."
-msgstr "그룹에 플로우를 추가하려면 소유자 역할이 있어야 합니다. 최상위 그룹만 표시됩니다."
+msgstr ""
 
 msgid "AICatalog|You must have the Owner role to add an agent to a group. Only top-level groups are shown."
-msgstr "그룹에 에이전트를 추가하려면 소유자 역할이 있어야 합니다. 최상위 그룹만 표시됩니다."
+msgstr ""
 
 msgid "AICatalog|agent"
 msgstr "에이전트"
@@ -2914,6 +2758,9 @@ msgstr "카탈로그 컨슈머가 있는 경우 공개를 비공개로 변경할
 
 msgid "AICatalog|cannot be changed from public to private as it is used by other flows"
 msgstr "다른 플로우에서 사용되고 있어서 공개를 비공개로 변경할 수 없습니다"
+
+msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
+msgstr "예, 연구 조교, 작가, 코딩 도우미"
 
 msgid "AICatalog|flow"
 msgstr "플로우"
@@ -3228,7 +3075,7 @@ msgid "APIFuzzing|folder/openapi.json"
 msgstr "folder/openapi.json"
 
 msgid "ATTENTION: %{name} flagged"
-msgstr "주의: %{name} 플래그됨"
+msgstr ""
 
 msgid "AWS"
 msgstr "AWS"
@@ -4362,9 +4209,6 @@ msgstr "신규 추가"
 msgid "Add new application"
 msgstr "새 애플리케이션 추가"
 
-msgid "Add new chat"
-msgstr "새 채팅 추가"
-
 msgid "Add new comment template"
 msgstr "새 댓글 템플릿 추가"
 
@@ -4400,27 +4244,6 @@ msgstr "이전에 머지된 커밋 추가 또는 제거"
 
 msgid "Add or subtract spent time"
 msgstr "소요시간 추가 또는 빼기"
-
-msgid "Add passkey|Add a name to help you identify the passkey later"
-msgstr "나중에 패스키를 식별할 수 있도록 이름을 추가하세요"
-
-msgid "Add passkey|Add passkey"
-msgstr "패스키 추가"
-
-msgid "Add passkey|Follow the instructions on your browser to add a passkey. %{link_start}Learn more about passkeys%{link_end}."
-msgstr "브라우저의 지침을 따라 패스키를 추가하세요. %{link_start} 패스키에 대해 자세히 알아보기 %{link_end}."
-
-msgid "Add passkey|Passkey name"
-msgstr "패스키 이름"
-
-msgid "Add passkey|Passkeys only works with HTTPS-enabled websites. Contact your administrator for more details."
-msgstr "패스키는 HTTPS가 활성화된 웹사이트에서만 작동합니다. 자세한 내용은 관리자에게 문의하세요."
-
-msgid "Add passkey|Verify your password to add the passkey"
-msgstr "암호를 확인하여 패스키를 추가하세요"
-
-msgid "Add passkey|Your browser doesn't support passkeys."
-msgstr "당신의 브라우저는 패스키를 지원하지 않습니다."
 
 msgid "Add people"
 msgstr "사용자 추가하기"
@@ -4750,6 +4573,15 @@ msgstr "이슈에 대한 GitLab Duo"
 
 msgid "AdminAIPoweredFeatures|GitLab Duo for merge requests"
 msgstr "머지 리퀘스트에 대한 GitLab Duo"
+
+msgid "AdminAIPoweredFeatures|GitLab default model"
+msgstr "GitLab 기본 모델"
+
+msgid "AdminAIPoweredFeatures|GitLab default model %{defaultModel}"
+msgstr "GitLab 기본 모델 %{defaultModel}"
+
+msgid "AdminAIPoweredFeatures|GitLab default model (%{defaultModel})"
+msgstr "GitLab 기본 모델(%{defaultModel})"
 
 msgid "AdminAIPoweredFeatures|GitLab managed model"
 msgstr "GitLab 관리 모델"
@@ -5174,17 +5006,11 @@ msgstr "%{boldStart}%{modelName}%{boldEnd}를 제거하려면 먼저 다음 AI �
 msgid "AdminSelfHostedModels|View AI-native features"
 msgstr "AI-네이티브 기능 표시"
 
-msgid "AdminSelfHostedModels|View self-hosted models and configure AI-native features. A GitLab Duo Enterprise add-on is required to manage self-hosted models."
-msgstr "셀프 호스팅 모델을 확인하고 AI 네이티브 기능을 구성하세요. 셀프 호스팅 모델을 관리하려면 GitLab Duo Enterprise 애드온이 필요합니다."
-
 msgid "AdminSelfHostedModels|You are about to delete the %{boldStart}%{modelName}%{boldEnd} self-hosted model. This action cannot be undone."
 msgstr "%{boldStart}%{modelName}%{boldEnd} 자체 호스팅 모델을 삭제하려고 합니다. 이 동작은 취소할 수 없습니다."
 
 msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. %{linkStart}Add a self-hosted model%{linkEnd} to get started."
 msgstr "현재 자체 호스팅 모델이 없습니다. %{linkStart}시작하려면 자체 호스팅 모델을 추가하세요%{linkEnd}."
-
-msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. A GitLab Duo Enterprise add-on is required to manage self-hosted models."
-msgstr "현재 자체 호스팅 모델이 없습니다. 자체 호스팅 모델을 관리하려면 GitLab Duo Enterprise 애드온이 필요합니다."
 
 msgid "AdminSelfHostedModels|You have not configured your local AI gateway URL. Configure the URL in the GitLab Duo configuration settings."
 msgstr "로컬 AI 게이트웨이 URL이 구성되지 않았습니다. GitLab Duo 구성 설정에서 URL을 설정하세요."
@@ -6497,9 +6323,6 @@ msgstr "제공된 ID에 대한 에이전트를 찾을 수 없습니다."
 msgid "AggregationEngine|at least one metric is required"
 msgstr "최소한 하나 이상의 측정항목이 필요합니다"
 
-msgid "AggregationEngine|duplicated identifier found: %{identifier}"
-msgstr "복제된 ID를 찾음: %{identifier}"
-
 msgid "AggregationEngine|maximum two dimensions are supported"
 msgstr "최대 2차원이 지원됩니다"
 
@@ -6554,29 +6377,14 @@ msgstr "듀오 좌석이 할당된 코드 기여자가 코드 제안을 사용�
 msgid "AiImpactAnalytics|Data available after upgrade to GitLab 18.0. %{linkStart}Learn more%{linkEnd}."
 msgstr "GitLab 18.0 업그레이드 후 데이터 이용 가능. %{linkStart}자세히 알아보기%{linkEnd}."
 
-msgid "AiImpactAnalytics|Data available after upgrade to GitLab 18.3. %{linkStart}Learn more%{linkEnd}."
-msgstr "GitLab 18.3 업그레이드 후 데이터 이용 가능. %{linkStart}자세히 알아보기%{linkEnd}."
-
 msgid "AiImpactAnalytics|Duo Chat usage"
 msgstr "Duo Chat 사용량"
-
-msgid "AiImpactAnalytics|Duo Code Review comments"
-msgstr "Duo 코드 리뷰 댓글"
-
-msgid "AiImpactAnalytics|Duo Code Review requests"
-msgstr "Duo 코드 리뷰 요청"
 
 msgid "AiImpactAnalytics|Duo RCA usage"
 msgstr "Duo RCA 사용량"
 
 msgid "AiImpactAnalytics|Duo features usage"
 msgstr "Duo 기능 사용량"
-
-msgid "AiImpactAnalytics|Number of Duo Code Review comments."
-msgstr "Duo 코드 리뷰 댓글 개수"
-
-msgid "AiImpactAnalytics|Number of Duo Code Review requests."
-msgstr "Duo 코드 리뷰 요청 개수"
 
 msgid "AiImpactAnalytics|Number of contributors who used any GitLab Duo feature."
 msgstr "GitLab Duo 기능을 사용한 기여자의 수"
@@ -6602,18 +6410,6 @@ msgstr "0으로 나누어서 값을 계산할 수 없습니다."
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr "데이터가 부족하여 값을 계산할 수 없습니다."
 
-msgid "AiModelDeprecation|Change model"
-msgstr "모델 변경"
-
-msgid "AiModelDeprecation|Model %{strong_start}%{model_name}%{strong_end} was deprecated on %{strong_start}%{deprecation_date}%{strong_end} and will stop working after GitLab removes it in %{strong_start}%{removal_version}%{strong_end}. Please change to an alternative model before %{strong_start}%{removal_version}%{strong_end} to avoid disruption."
-msgstr "모델 %{strong_start}%{model_name}%{strong_end}은 %{strong_start}%{deprecation_date}%{strong_end}에 지원 중단되었고, %{strong_start}%{removal_version}%{strong_end} 버전에서는 삭제되어 사용할 수 없습니다. 혼란을 피라혀면 %{strong_start}%{removal_version}%{strong_end}버전 발행 전에 새로운 대체 모델로 변경하세요."
-
-msgid "AiModelDeprecation|The following models have been deprecated and will stop working after GitLab removes them. Please change to an alternative model before the removal version to avoid disruption."
-msgstr "다음 모델들은 더 이상 지원되지 않으며, GitLab에서 제거되면 작동이 중단됩니다. 중단을 방지하기 위해 제거 버전 이전에 대체 모델로 변경하시기 바랍니다."
-
-msgid "AiPowered|AI gateway request timeout"
-msgstr "AI 게이트웨이 타임아웃 요청"
-
 msgid "AiPowered|AI logs"
 msgstr "AI 로그"
 
@@ -6622,12 +6418,6 @@ msgstr "GitLab Duo 에이전트가 인스턴스에 대한 플로우를 실행하
 
 msgid "AiPowered|Allow GitLab Duo agents to execute flows in this group and its subgroups and projects. %{linkStart}What are flows%{linkEnd}?"
 msgstr "GitLab Duo 에이전트가 그룹과 하위그룹, 프로젝트에 대한 플로우를 실행하도록 허용합니다. %{linkStart}플루우란 무엇입니까%{linkEnd}?"
-
-msgid "AiPowered|Allow GitLab Duo agents to execute foundational flows for the instance."
-msgstr "GitLab Duo 에이전트가 인스턴스의 파운데이셔널 플로우를 실행하도록 허용합니다."
-
-msgid "AiPowered|Allow GitLab Duo agents to execute foundational flows in this group and its subgroups and projects."
-msgstr "GitLab Duo 에이전트가 이 그룹과 하위 그룹 및 프로젝트에서 파운데이셔널 플로우를 실행하도록 허용합니다."
 
 msgid "AiPowered|Allow GitLab to process your code and project data for AI-powered features throughout this namespace. Your data will be sent to GitLab Duo for processing. Groups, subgroups, and projects can individually opt out if needed."
 msgstr "GitLab은 이 네임스페이스 전반에 걸쳐 AI 기반 기능을 위해 귀하의 코드와 프로젝트 데이터를 처리합니다. 귀하의 데이터는 처리 목적으로 GitLab Duo에 전송됩니다. 그룹, 하위 그룹 및 프로젝트는 필요에 따라 개별적으로 선택 해제할 수 있습니다."
@@ -6771,7 +6561,7 @@ msgid "AiPowered|Get started with GitLab Duo"
 msgstr "GitLab Duo로 시작하기"
 
 msgid "AiPowered|GitLab Credits dashboard"
-msgstr "GitLab 크레딧 대시보드"
+msgstr ""
 
 msgid "AiPowered|GitLab Duo Agent Platform composite identity"
 msgstr "GitLab Duo Agent 플랫폼 복합 ID"
@@ -6821,9 +6611,6 @@ msgstr "GitLab Duo Agent Platform 서비스의 로컬 URL"
 msgid "AiPowered|Lock tooltip icon"
 msgstr "툴팁 아이콘 잠금"
 
-msgid "AiPowered|Maximum time in seconds to wait for responses from the AI gateway (up to 600 seconds).%{br}Increasing this value might result in degraded user experience."
-msgstr "AI 게이트웨이에서 응답을 기다리는 최대 시간(최대 600초). %{br} 이 값을 증가시키면 사용자 경험이 나빠질 수 있습니다."
-
 msgid "AiPowered|Might result in requests having higher latency."
 msgstr "요청의 지연 시간이 길어질 수 있습니다."
 
@@ -6871,9 +6658,6 @@ msgstr "이 설정은 전체 인스턴스에 적용됩니다. 이를 활성화�
 
 msgid "AiPowered|This setting applies to the whole top-level group. By turning this on, you accept the %{termsLinkStart}GitLab AI Functionality Terms%{termsLinkEnd} unless your organization has a separate agreement with GitLab governing AI feature usage. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
 msgstr "이 설정은 최상위 그룹 전체에 적용됩니다. 이를 활성화하면, 당신의 조직이 GitLab과 AI 기능 사용에 관한 별도의 계약을 체결하지 않은 경우, %{termsLinkStart}GitLab AI 기능 약관%{termsLinkEnd}에 동의하게 됩니다. %{requirementsLinkStart}자격 요건 확인%{requirementsLinkEnd}을 참조하세요."
-
-msgid "AiPowered|This setting requires Allow flow execution to be on"
-msgstr "이 설정은 플로우 실행 허용이 활성화되어 있어야 합니다"
 
 msgid "AiPowered|This setting requires GitLab Duo availability to be on or off by default."
 msgstr "이 설정을 사용하려면 GitLab Duo의 사용 가능 여부를 기본적으로 켜거나 꺼야 합니다."
@@ -7423,9 +7207,6 @@ msgstr "전화번호가 일치하는 모든 사용자"
 msgid "All your to-do items are done."
 msgstr "당신의 모든 할일을 완료했습니다."
 
-msgid "All your work items are now in one place, making them easier to manage."
-msgstr "모든 작업 항목이 이제 한곳에 모여 관리가 더 쉬워졌습니다."
-
 msgid "Allow"
 msgstr "허용"
 
@@ -7446,9 +7227,6 @@ msgstr "다음 IP 주소에 접근을 허용"
 
 msgid "Allow commits from members who can merge to the target branch. %{link_start}About this feature.%{link_end}"
 msgstr "대상 브랜치에 머지할 수 있는 구성원의 커밋을 허용합니다. %{link_start}이 기능에 대해 알아보기.%{link_end}"
-
-msgid "Allow embedding of external videos and designs in Markdown."
-msgstr "Markdown에서 외부 비디오와 디자인 임베딩 허용."
 
 msgid "Allow group and project access tokens"
 msgstr "그룹과 프로젝트 억세스 토큰을 허용"
@@ -7524,9 +7302,6 @@ msgstr "게스트 권한을 가진 사용자에게 그룹 및 개인 프로젝�
 
 msgid "Allowed"
 msgstr "허용됨"
-
-msgid "Allowed domains"
-msgstr "허용된 도메인"
 
 msgid "Allowed email domain restriction only permitted for top-level groups"
 msgstr "허용 이메일 도메인 제한은 최상위 그룹에만 허용됨"
@@ -7947,6 +7722,9 @@ msgstr "이슈를 생성하는 동안 오류가 발생했습니다. 다시 시�
 
 msgid "An error occurred while decoding the file."
 msgstr "파일을 불러오는 도중 오류가 발생했습니다."
+
+msgid "An error occurred while deleting an issuable."
+msgstr "파이프라인을 삭제하는 도중 오류가 발생했습니다."
 
 msgid "An error occurred while deleting the approvers group"
 msgstr "승인자 그룹을 삭제하는 동안 오류가 발생했습니다."
@@ -9224,9 +9002,6 @@ msgstr "이 파이프라인을 삭제하시겠습니까? 그렇게 하면 모든
 msgid "Are you sure you want to deploy this environment?"
 msgstr "이 환경을 배포하시겠습니까?"
 
-msgid "Are you sure you want to disable email OTP? Enter your password to continue."
-msgstr "이메일 OTP를 비활성화 하겠습니까? 계속하려면 암호를 입력하세요."
-
 msgid "Are you sure you want to discard this comment?"
 msgstr "이 댓글을 폐기하시겠습니까?"
 
@@ -9905,17 +9680,14 @@ msgstr "인증 방법"
 msgid "Authentication method updated"
 msgstr "인증 방법이 업데이트 되었습니다."
 
-msgid "Authentication via WebAuthn device failed. Use another 2FA method or %{two_factor_recovery_hyperlink} your account."
-msgstr "WebAuthn 장치를 통한 인증에 실패했습니다. 다른 2FA 방법을 사용하거나 %{two_factor_recovery_hyperlink}를 통해 계정을 복구하세요."
+msgid "Authentication via WebAuthn device failed."
+msgstr "WebAuthn 장치를 통한 인증에 실패했습니다."
 
 msgid "Authentication with the AI gateway services failed: %{error}"
 msgstr "AI 게이트웨이 서비스 인증에 실패했습니다: %{error}"
 
 msgid "Authentication with the AI gateway services succeeded."
 msgstr "AI 게이트웨이 서비스 인증이 성공했습니다."
-
-msgid "Authenticator may have been cloned. Contact your administrator."
-msgstr "인증기가 복제되었을 수 있습니다. 운영자에게 문의하십시오."
 
 msgid "Author"
 msgstr "작성자"
@@ -10418,6 +10190,9 @@ msgstr "GitLab 테스트 약관이 적용됩니다."
 msgid "BetaBadge|Are supported on a commercially-reasonable effort basis."
 msgstr "상업적으로 합리적인 노력을 바탕으로 지원됩니다."
 
+msgid "BetaBadge|Beta"
+msgstr "베타"
+
 msgid "BetaBadge|Beta features:"
 msgstr "베타 기능:"
 
@@ -10484,9 +10259,6 @@ msgstr "IDE내에서 AI 채팅"
 msgid "BillingPlans|AI Code Suggestions in the IDE"
 msgstr "IDE 내에서 AI 코드 추천"
 
-msgid "BillingPlans|AI-powered features that help you write code, understand your work, and automate tasks across your workflow. %{learnMoreLinkStart}Learn more.%{learnMoreLinkEnd}"
-msgstr "AI 기반 기능으로 코드 작성, 작업 이해, 워크플로우 전반의 업무를 자동화할 수 있습니다. %{learnMoreLinkStart} 자세히 알아보기 %{learnMoreLinkEnd}"
-
 msgid "BillingPlans|Add-ons"
 msgstr "추가"
 
@@ -10507,15 +10279,6 @@ msgstr "프리미엄의 모든 기능 +"
 
 msgid "BillingPlans|Application Security Testing"
 msgstr "애플리케이션 보안 테스트"
-
-msgid "BillingPlans|Automatically merge changes in sequence to prevent conflicts and keep your branch stable. %{learnMoreLinkStart}Learn more.%{learnMoreLinkEnd}"
-msgstr "변경 사항을 자동으로 순서대로 병합하여 충돌을 방지하고 브랜치를 안정적으로 유지하세요. %{learnMoreLinkStart}자세히 알아보기%{learnMoreLinkEnd}"
-
-msgid "BillingPlans|Automatically notify the next responder when critical alerts are unacknowledged and ensure no incident is missed. %{learnMoreLinkStart}Learn more.%{learnMoreLinkEnd}"
-msgstr "중요 알림이 확인되지 않은 경우 자동으로 다음 응답자에게 알림을 보내 사건이 누락되지 않도록 합니다. %{learnMoreLinkStart}자세히 알아보기%{learnMoreLinkEnd}"
-
-msgid "BillingPlans|Automatically sync branches, tags, and commits from an external repository with GitLab. %{learnMoreLinkStart}Learn more.%{learnMoreLinkEnd}"
-msgstr "외부 리포지토리에서 GitLab으로 브랜치, 태그 및 커밋을 자동으로 동기화합니다. %{learnMoreLinkStart}자세히 알아보기%{learnMoreLinkEnd}"
 
 msgid "BillingPlans|Billed annually at $1,188 USD"
 msgstr "연간 $1,188 USD로 청구됨"
@@ -10550,9 +10313,6 @@ msgstr "컴퓨팅 시간 (분)"
 msgid "BillingPlans|Congratulations, your free trial is activated."
 msgstr "축하합니다. 무료 평가판이 활성화되었습니다."
 
-msgid "BillingPlans|Control who can approve merge requests to ensure code quality and compliance. %{learnMoreLinkStart}Learn more.%{learnMoreLinkEnd}"
-msgstr "머지 리퀘스트를 승인할 수 있는 사람을 제어하여 코드 품질과 규정 준수 확인하세요. %{learnMoreLinkStart}자세히 알아보기%{learnMoreLinkEnd}"
-
 msgid "BillingPlans|Cross-team project management"
 msgstr "팀 간 프로젝트 관리"
 
@@ -10561,6 +10321,9 @@ msgstr "현재 가입"
 
 msgid "BillingPlans|Currently trialing"
 msgstr "현재 체험판"
+
+msgid "BillingPlans|Don't lose access to advanced features, make the switch now to maintain your team's productivity gains."
+msgstr "고급 기능을 잃지 마세요. 지금 전환하여 팀의 생산성 향상을 유지하세요."
 
 msgid "BillingPlans|Duo Enterprise"
 msgstr "Duo Enterprise"
@@ -10571,12 +10334,6 @@ msgstr "Duo Pro"
 msgid "BillingPlans|Enterprise Agile Planning Seats"
 msgstr "엔터프라이즈 애자일 플랜 좌석"
 
-msgid "BillingPlans|Epics"
-msgstr "에픽"
-
-msgid "BillingPlans|Escalation policies"
-msgstr "에스컬레이션 정책"
-
 msgid "BillingPlans|Everything from Free, plus:"
 msgstr "무료로 제공되는 기능에 더해서:"
 
@@ -10585,12 +10342,6 @@ msgstr "프리미엄에 제공되는 기능에 더해서:"
 
 msgid "BillingPlans|Executive level insights"
 msgstr "임원 수준의 인사이트 기능"
-
-msgid "BillingPlans|Explore %{feature}"
-msgstr "%{feature} 탐색"
-
-msgid "BillingPlans|Explore these Premium features to optimize your GitLab experience."
-msgstr "이 프리미엄 기능들을 탐색하여 GitLab 경험을 최적화하세요."
 
 msgid "BillingPlans|Features include:"
 msgstr "포함된 기능:"
@@ -10606,9 +10357,6 @@ msgstr "무료"
 
 msgid "BillingPlans|Free guest users"
 msgstr "무료 게스트 사용자"
-
-msgid "BillingPlans|Get the most from your trial"
-msgstr "체험판을 최대한 활용하세요"
 
 msgid "BillingPlans|Get the most out of GitLab with Ultimate and GitLab Duo Enterprise"
 msgstr "Ultimate 및 GitLab Duo Enterprise로 GitLab을 최대한 활용하세요"
@@ -10646,12 +10394,6 @@ msgstr "플랜 관리"
 msgid "BillingPlans|Manage seats"
 msgstr "좌석 관리"
 
-msgid "BillingPlans|Merge request approvals"
-msgstr "머지 리퀘스트 승인"
-
-msgid "BillingPlans|Merge trains"
-msgstr "머지 트레인"
-
 msgid "BillingPlans|Multi-region support"
 msgstr "디중 지역 지원"
 
@@ -10684,9 +10426,6 @@ msgstr "권장"
 
 msgid "BillingPlans|Release Controls"
 msgstr "릴리스 컨트롤"
-
-msgid "BillingPlans|Repository pull mirroring"
-msgstr "리포지토리 풀 미러링"
 
 msgid "BillingPlans|Seats in use"
 msgstr "사용중인 좌석"
@@ -10748,9 +10487,6 @@ msgstr "이 평가판 종료일"
 msgid "BillingPlans|To manage the plan for this group, visit the billing section of %{parent_billing_page_link}."
 msgstr "이 그룹의 플랜을 관리하려면 %{parent_billing_page_link}의 결제 섹션을 방문하세요."
 
-msgid "BillingPlans|Track groups of related issues to manage large initiatives and monitor progress toward long-term goals. %{learnMoreLinkStart}Learn more.%{learnMoreLinkEnd}"
-msgstr "관련된 문제 그룹을 추적하여 대규모 계획을 관리하고 장기적인 목표에 대한 진행 상황을 모니터링하세요. %{learnMoreLinkStart}자세히 알아보기%{learnMoreLinkEnd}"
-
 msgid "BillingPlans|Trusted by"
 msgstr "신뢰함"
 
@@ -10768,9 +10504,6 @@ msgstr "무제한 라이선스 사용자"
 
 msgid "BillingPlans|Upgrade and unlock advanced features that boost your team's productivity instantly."
 msgstr "팀의 생산성을 즉시 향상시킬 수 있는 고급 기능으로 업그레이드하고 사용해 보세요."
-
-msgid "BillingPlans|Upgrade before your trial ends to maintain access to these Premium features."
-msgstr "체험 기간이 끝나기 전에 업그레이드하여 이러한 프리미엄 기능에 대한 액세스를 유지하세요."
 
 msgid "BillingPlans|Upgrade to Premium"
 msgstr "프리미엄으로 업그레이드"
@@ -10910,9 +10643,6 @@ msgstr "구독 세부 정보 확인 및 결제를 관리하려면 그룹을 선�
 
 msgid "Billings|Unlimited licensed users"
 msgstr "무제한 라이선스 사용자"
-
-msgid "Billings|Upgrade before your trial ends to maintain access to these Premium features."
-msgstr "체험 기간이 끝나기 전에 업그레이드하여 이러한 프리미엄 기능을 계속 사용하세요."
 
 msgid "Billings|Upgrade to Premium"
 msgstr "프리미엄으로 업그레이드"
@@ -11822,9 +11552,6 @@ msgstr "브랜치를 선택하거나 규칙을 생성"
 msgid "BranchRules|Set the default behavior of this option in merge requests. Changes to this are also applied to existing merge requests. %{linkStart}What is squashing?%{linkEnd}"
 msgstr "이 옵션의 기본 동작을 머지 리퀘스트에서 설정합니다. 이 변경 사항은 기존 머지 리퀘스트에도 적용됩니다. %{linkStart}스쿼싱이란?%{linkEnd}"
 
-msgid "BranchRules|Setting blocked by security policy"
-msgstr "보안 정책에 의해서 설정이 차단됨"
-
 msgid "BranchRules|Setting inherited"
 msgstr "상속된 설정"
 
@@ -11860,12 +11587,6 @@ msgstr "대상 브랜치"
 
 msgid "BranchRules|This branch rule is inherited from the group Protected branches settings."
 msgstr "이 브랜치 규칙은 그룹 보호 브랜치 설정에서 상속되었습니다."
-
-msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the %{linkStart}security policies%{linkEnd}. %{learnMoreStart}Learn more.%{learnMoreEnd}"
-msgstr "이 설정은 보안 정책에 의해 차단되었습니다. 변경하려면 %{linkStart}보안 정책%{linkEnd}으로 이동하세요. %{learnMoreStart}자세히 알아보기%{learnMoreEnd}"
-
-msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the security policies. Learn more."
-msgstr "이 설정은 보안 정책에 의해 차단되었습니다. 변경하려면 보안 정책으로 이동하세요. 자세히 알아보기"
 
 msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required %{linkStart}permissions%{linkEnd}."
 msgstr "이 설정은 그룹에 대해 구성되어 있습니다. 변경하려면 필요한 %{linkStart}권한%{linkEnd}을 가진 사용자에게 문의하세요."
@@ -12808,7 +12529,7 @@ msgid "CICD|Group or project"
 msgstr "그룹 또는 프로젝트"
 
 msgid "CICD|Groups and projects on the allowlist are authorized to use a CI/CD job token to authenticate requests to this project. Entries added from the authentication log can be removed later if needed."
-msgstr "허가 리스트에 들어 있는 그룹과 프로젝트들은 이 프로젝트에 대한 CI/CD 작업 토큰을 이용하여 인증 요청을 할 수 있습니다. 필요한 경우 인증 로그에서 저장된 항목을 삭제할 수 있습니다."
+msgstr "허가 리스트에 들어 있는 그룹과 프로젝트들은 이 프로젝트에 대한 CI/CD 작업 토큰을 이용하여 인증 요청을 할 수 있습니다. 필요한 경우 인증 기록 아이템에 저장된 항목을 삭제할 수 있습니다."
 
 msgid "CICD|Job logs"
 msgstr "작업 로그"
@@ -12932,15 +12653,6 @@ msgstr "그룹 활성화됨"
 
 msgid "CICD|instance enabled"
 msgstr "인스턴스 사용"
-
-msgid "CIVariablesForm|Variable key already exists."
-msgstr "변수 키가 이미 존재합니다."
-
-msgid "CIVariablesForm|Variable key can only contain letters, numbers, and underscores."
-msgstr "변수 키에는 문자, 숫자, 밑줄(_) 만 포함될 수 있습니다."
-
-msgid "CIVariablesForm|Variable key cannot start with a number."
-msgstr "변수키는 숫자로 시작할 수 없습니다."
 
 msgid "CONTRIBUTING"
 msgstr "CONTRIBUTING"
@@ -13311,11 +13023,8 @@ msgstr "상위 항목에 의해 잠겨 있으므로 변경할 수 없습니다."
 msgid "CascadingSettings|cannot be nil when locking the attribute"
 msgstr "속성을 잠글 때 nil이 될 수 없습니다."
 
-msgid "Catalog item: %{itemLinkStart}%{name}%{itemLinkEnd} (ID: %{id})"
-msgstr "카탈로그 항목: %{itemLinkStart} %{name} %{itemLinkEnd} (ID: %{id})"
-
-msgid "Catalog item: %{name} (ID: %{id})"
-msgstr "카탈로그 항목: %{name} (ID: %{id})"
+msgid "Catalog item:"
+msgstr ""
 
 msgid "Category"
 msgstr "카테고리"
@@ -14461,6 +14170,9 @@ msgstr "닫기 %{noteable}"
 
 msgid "Close design"
 msgstr "디자인 닫기"
+
+msgid "Close file tree browser"
+msgstr "파일 트리 브라우저 닫기"
 
 msgid "Close milestone"
 msgstr "마일스톤 닫기"
@@ -15811,9 +15523,6 @@ msgstr "AI 게이트웨이 URL은 환경 변수로 설정되어야 합니다."
 msgid "CodeSuggestions|The Code Suggestions feature is available."
 msgstr "코드 제안 기능을 사용할 수 있습니다."
 
-msgid "CodeSuggestions|The GitLab Duo Agent Platform service must be accessible for agentic workflows."
-msgstr "GitLab Duo 에이전트 플랫폼 서비스는 에이전트 워크플로우를 위해 접근 가능해야 합니다."
-
 msgid "CodeSuggestions|The active subscription must sync with customers.gitlab.com every 72 hours."
 msgstr "활성 구독은 72시간마다 customers.gitlab.com과 동기화되어야 합니다."
 
@@ -16154,9 +15863,6 @@ msgstr "커밋 SHA가 클립보드에 복사됨."
 
 msgid "Commit actions"
 msgstr "커밋 작업"
-
-msgid "Commit author"
-msgstr "커밋 작성자"
 
 msgid "Commit changes"
 msgstr "변경 사항 커밋"
@@ -18598,9 +18304,6 @@ msgstr "모든 리포지토리 연결"
 msgid "Connect repositories from GitHub"
 msgstr "GitHub 리포지토리 연결"
 
-msgid "Connect to Advanced Search cluster"
-msgstr "고급 검색 클러스터에 연결"
-
 msgid "Connect with your team and collaborate on a project."
 msgstr "팀과 연결하여 프로젝트에 협업하세요."
 
@@ -19672,9 +19375,6 @@ msgstr "복사 %{name}"
 msgid "Copy %{protocol} clone URL"
 msgstr "%{protocol} 클론 URL 복사"
 
-msgid "Copy Chat Session ID (%{id})"
-msgstr "채팅 세션 ID (%{id}) 복사"
-
 msgid "Copy ID"
 msgstr "ID 복사"
 
@@ -19915,9 +19615,6 @@ msgstr "FogBugz에 연결하지 못했습니다. URL을 확인해주세요."
 msgid "Could not connect to Sentry. Refresh the page to try again."
 msgstr "Sentry에 연결할 수 없습니다. 다시 시도하려면 페이지를 새로고침하세요."
 
-msgid "Could not copy session ID"
-msgstr "세션 ID를 복사할 수 없음"
-
 msgid "Could not create Wiki Repository at this time. Please try again later."
 msgstr "현재 Wiki 리포지토리 만들 수 없습니다. 나중에 다시 시도해주세요."
 
@@ -20001,12 +19698,6 @@ msgstr "위키 템플릿을 업데이트할 수 없습니다."
 
 msgid "Could not upload your designs as one or more files uploaded are not supported."
 msgstr "업로드된 하나 이상의 파일이 지원되지 않으므로 디자인을 업로드할 수 없습니다."
-
-msgid "Could not verify device authenticity. Try using a different device."
-msgstr "장치를 인증 확인할 수 없습니다. 다른 기기를 사용해 보세요."
-
-msgid "Could not verify passkey authenticity. Try using a different passkey."
-msgstr "패스키를 인증할 수 없습니다. 다른 패스키를 사용해 보세요."
 
 msgid "Couldn't assign policy to project or group"
 msgstr "프로젝트 또는 그룹에 정책을 할당할 수 없습니다."
@@ -20113,9 +19804,6 @@ msgstr "새 릴리스 만들기"
 msgid "Create a new repository"
 msgstr "새 리포지토리 만들기"
 
-msgid "Create a new wiki page using this template"
-msgstr "이 템플릿을 사용하여 새 위키페이지 생성"
-
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
 msgstr "%{protocol}을 (를) 통해 Pull 하거나 Push 할 개인 액세스 토큰을 만드십시오."
 
@@ -20158,9 +19846,6 @@ msgstr "에픽 생성"
 msgid "Create from"
 msgstr "다음에서 생성"
 
-msgid "Create from template"
-msgstr "템플릿으로 부터 생성"
-
 msgid "Create group"
 msgstr "그룹 만들기"
 
@@ -20190,6 +19875,9 @@ msgstr "마일스톤 만들기"
 
 msgid "Create new"
 msgstr "새로 만들기"
+
+msgid "Create new %{name} by email"
+msgstr "이메일로 새로운 %{name} 생성"
 
 msgid "Create new domain"
 msgstr "새 도메인 만들기"
@@ -20493,9 +20181,6 @@ msgstr "생성 위치"
 
 msgid "Created a branch and a merge request to resolve this issue."
 msgstr "이 이슈를 해결하기 위해 브랜치와 머지 리퀘스트를 만들었습니다."
-
-msgid "Created and maintained by GitLab"
-msgstr "GitLab이 생성하고 관리함"
 
 msgid "Created at"
 msgstr "생성 시간"
@@ -21091,6 +20776,12 @@ msgid "DORA4Metrics|%d project"
 msgid_plural "DORA4Metrics|%d projects"
 msgstr[0] "%d 개 프로젝트"
 
+msgid "DORA4Metrics|Accept testing terms"
+msgstr "테스트 약관 동의"
+
+msgid "DORA4Metrics|Accept testing terms of use?"
+msgstr "테스트 이용 약관 동의하시겠습니까?"
+
 msgid "DORA4Metrics|All labels"
 msgstr "모든 라벨"
 
@@ -21102,6 +20793,9 @@ msgstr "평균 (최근 %{days}일)"
 
 msgid "DORA4Metrics|Background aggregation not enabled"
 msgstr "백그라운드 집계가 활성화되지 않았습니다."
+
+msgid "DORA4Metrics|By enabling this feature, you accept the %{url}"
+msgstr "이 기능을 활성화하면 %{url}를 수락하는 것입니다."
 
 msgid "DORA4Metrics|Change failure rate"
 msgstr "실패율 변경"
@@ -21126,6 +20820,12 @@ msgstr "사이클 타임"
 
 msgid "DORA4Metrics|DORA metrics have moved to %{dashboardsLinkStart}Analytics dashboards%{dashboardsLinkEnd} &gt; %{doraMetricsLinkStart}DORA metrics%{doraMetricsLinkEnd}."
 msgstr "DORA 측정항목은 %{dashboardsLinkStart}분석 대시보드%{dashboardsLinkEnd}&gt; %{doraMetricsLinkStart}DORA 측정항목%{doraMetricsLinkEnd}으로 이동되었습니다."
+
+msgid "DORA4Metrics|Date"
+msgstr "날짜"
+
+msgid "DORA4Metrics|Days for an open incident"
+msgstr "인시던트가 열려있던 기간 (일)"
 
 msgid "DORA4Metrics|Deployment frequency"
 msgstr "배포 빈도"
@@ -21209,6 +20909,9 @@ msgstr "중간값 (최근 %{days}일)"
 msgid "DORA4Metrics|Median time (last %{days}d)"
 msgstr "중간값 시간 (지난 %{days}일)"
 
+msgid "DORA4Metrics|Median time an incident was open in a production environment over the given time period."
+msgstr "주어진 기간 동안 프로덕션 환경에서 인시던트가 열려있었던 시간의 중간값입니다."
+
 msgid "DORA4Metrics|Median time to merge"
 msgstr "머지까지 시간의 중간값"
 
@@ -21242,8 +20945,17 @@ msgstr "이 기간 동안 머지 리퀘스트가 배포되지 않았습니다."
 msgid "DORA4Metrics|Not included"
 msgstr "포함되지 않음"
 
+msgid "DORA4Metrics|Number of deployments"
+msgstr "배포 수"
+
+msgid "DORA4Metrics|Number of incidents divided by the number of deployments to a production environment in the given time period."
+msgstr "주어진 기간 동안 인시던트 수를 프로덕션 환경에 대한 배포 수로 나눈 값 입니다."
+
 msgid "DORA4Metrics|Past 6 Months"
 msgstr "지난 6개월"
+
+msgid "DORA4Metrics|Percentage of failed deployments"
+msgstr "배포에 실패한 비율"
 
 msgid "DORA4Metrics|Some metric charts failed to load"
 msgstr "일부 측정항목 차트를 로드하지 못했습니다."
@@ -21251,11 +20963,32 @@ msgstr "일부 측정항목 차트를 로드하지 못했습니다."
 msgid "DORA4Metrics|Some metric comparisons failed to load"
 msgstr "일부 측정항목 비교를 로드하지 못했습니다."
 
+msgid "DORA4Metrics|Something went wrong while getting change failure rate data."
+msgstr "실패율 데이터를 변경하는 동안 문제가 발생했습니다."
+
+msgid "DORA4Metrics|Something went wrong while getting deployment frequency data."
+msgstr "배포 빈도 데이터를 가져오는 동안 문제가 발생했습니다."
+
+msgid "DORA4Metrics|Something went wrong while getting lead time data."
+msgstr "리드 타임 데이터를 가져오는 동안 문제가 발생했습니다."
+
+msgid "DORA4Metrics|Something went wrong while getting time to restore service data."
+msgstr "서비스 데이터를 복원 시간을 가져오는 동안 문제가 발생했습니다."
+
+msgid "DORA4Metrics|The chart displays the frequency of deployments to production environment(s) that are based on the %{linkStart}deployment_tier%{linkEnd} value."
+msgstr "차트는 %{linkStart}deployment_tier%{linkEnd} 값을 기반으로 하는 프로덕션 환경으로의 배포 빈도를 표시합니다."
+
+msgid "DORA4Metrics|The chart displays the median time between a merge request being merged and deployed to production environment(s) that are based on the %{linkStart}deployment_tier%{linkEnd} value."
+msgstr "차트는 %{linkStart}deployment_tier%{linkEnd} 값을 기반으로 하는 프로덕션 환경에 병합 및 배포되는 머지 리퀘스트 사이의 중간 시간을 표시합니다."
+
 msgid "DORA4Metrics|This is a lower-bound approximation. Your group has too many issues and MRs to calculate in real time."
 msgstr "최소 근사치입니다. 그룹에 너무 많은 이슈와 MR이 있어 실시간으로 계산할 수 없습니다."
 
 msgid "DORA4Metrics|This visualization is not supported for project namespaces."
 msgstr "이 시각화는 프로젝트 네임스페이스에는 지원되지 않습니다."
+
+msgid "DORA4Metrics|Time from merge to deploy"
+msgstr "머지부터 배포까지의 시간"
 
 msgid "DORA4Metrics|Time to restore service"
 msgstr "서비스 복원 시간"
@@ -21310,48 +21043,6 @@ msgstr "일별"
 
 msgid "Dashboard"
 msgstr "대시보드"
-
-msgid "Dashboards|Frequently visited groups"
-msgstr "자주 방문한 그룹"
-
-msgid "Dashboards|Frequently visited projects"
-msgstr "자주 방문한 프로젝트"
-
-msgid "Dashboards|Groups I'm a member of"
-msgstr "내가 멤버인 그룹"
-
-msgid "Dashboards|Groups you visit often will appear here."
-msgstr "자주 방문하는 그룹이 여기에 표시됩니다."
-
-msgid "Dashboards|No groups found"
-msgstr "그룹을 찾을 수 없음"
-
-msgid "Dashboards|No projects found"
-msgstr "프로젝트를 찾을 수 없음"
-
-msgid "Dashboards|No projects or groups found"
-msgstr "그룹이나 프로젝트를 찾을 수 없음"
-
-msgid "Dashboards|Projects I'm a member of"
-msgstr "내가 멤버인 프로젝트"
-
-msgid "Dashboards|Projects you visit often will appear here."
-msgstr "자주 방문하는 프로젝트가 여기에 표시됩니다."
-
-msgid "Dashboards|Search for a project or group..."
-msgstr "프로젝트 또는 그룹 검색..."
-
-msgid "Dashboards|Search found %{groups} groups and %{projects} projects"
-msgstr "검색 결과 %{groups} 그룹과 %{projects} 프로젝트가 발견되었습니다"
-
-msgid "Dashboards|Searching for groups and projects"
-msgstr "그룹과 프로젝트 검색중"
-
-msgid "Dashboards|Select a group or project for this analytics dashboard"
-msgstr "이 분석 대시보드에 사용할 그룹 또는 프로젝트를 선택하세요"
-
-msgid "Dashboards|Type at least 2 characters to search"
-msgstr "검색을 하려면 최소 2글자 이상 입력하십시오"
 
 msgid "Dashboard|%{firstProject} and %{secondProject}"
 msgstr "%{firstProject} 과 %{secondProject}"
@@ -21905,9 +21596,6 @@ msgstr "인증에 사용될 쿠키를 지정하려면 쿠키 이름을 쉼표로
 msgid "DastProfiles|Set to a comma-separated list of request header names and values. The following headers are not supported: `content-length`, `cookie2`, `keep-alive`, `hosts`, `trailer`, `transfer-encoding`, and all headers with a `proxy-` prefix."
 msgstr "요청 헤더 이름과 값의 쉼표로 구분된 목록으로 설정합니다. 다음 헤더는 지원되지 않습니다: `content-length`, `cookie2`, `keep-alive`, `hosts`, `trailer`, `transfer-encoding` 및 `proxy-` 접두사가 있는 모든 헤더."
 
-msgid "DastProfiles|Set to change the user-agent string sent by the browser. The default user-agent is Google Chrome on Linux."
-msgstr "브라우저에서 보내는 사용자 에이전트 문자열을 변경하도록 설정합니다. 기본 사용자 에이전트는 Linux에서의 Google Chrome입니다."
-
 msgid "DastProfiles|Set to log protocol messages between DAST and the Chromium browser."
 msgstr "DAST와 Chromium 브라우저 간의 프로토콜 메시지를 기록하도록 설정합니다."
 
@@ -22220,9 +21908,6 @@ msgstr "데이터 새로 고침"
 
 msgid "Data type"
 msgstr "데이터 유형"
-
-msgid "Data updated"
-msgstr "데이터 업데이트됨"
 
 msgid "DataExplorer|// TYPE YOUR QUERY HERE"
 msgstr "// 여기에 쿼리를 입력"
@@ -23751,9 +23436,6 @@ msgstr "여기서 무엇을 보고 싶으십니까?"
 msgid "Deployment|You"
 msgstr "귀하"
 
-msgid "Deployment|You are not authorized to trigger this deployment."
-msgstr "이 배포를 실행할 권한이 없습니다."
-
 msgid "Deprecated"
 msgstr "지원 중단"
 
@@ -24462,6 +24144,12 @@ msgstr "새로운 기능 메뉴 비활성화"
 msgid "Disable fetching cloud alerts if this GitLab instance is isolated from the public internet, or does not use observe.gitlab.com for Observability features."
 msgstr "이 GitLab 인스턴스가 공용 인터넷과 격리되어 있거나 통합관찰 기능에 대해 observe.gitlab.com을 사용하지 않는 경우 클라우드 경고 수집을 비활성화합니다."
 
+msgid "Disable for this project"
+msgstr "이 프로젝트에 대해 사용 중지"
+
+msgid "Disable group runners"
+msgstr "그룹 러너 비활성화"
+
 msgid "Disable inviting new members to group or project by group/project owners or project maintainers"
 msgstr "그룹/프로젝트 소유자 또는 프로젝트 유지 관리자가 그룹이나 프로젝트에 새 멤버를 초대하는 기능을 비활성화합니다."
 
@@ -24895,14 +24583,14 @@ msgstr "%{project_name} (%{project_link}) 프로젝트가 장기간 활동이 �
 msgid "Due to inactivity, this project is scheduled to be deleted on %{deletion_date}. %{link_start}Why is this scheduled?%{link_end}"
 msgstr "비활동 상태로 인해 이 프로젝트는 %{deletion_date}에 삭제될 예정입니다. %{link_start}왜 삭제가 예정되어 있습니까?%{link_end}"
 
+msgid "Duo Agent Platform Service URL %{host} is not reachable.."
+msgstr "Duo 에이전트 플랫폼 서비스 URL %{host}에 접근할 수 없습니다.."
+
 msgid "Duo Agent Platform|Duo Agent Platform Settings have been saved"
 msgstr "Duo 에이전트 플랫폼 설정이 저장되었습니다."
 
 msgid "Duo Agent Platform|Something went wrong saving Duo Agent Platform settings"
 msgstr "Duo 에이전트 플랫폼 설정을 저장하는 중 문제가 발생하였습니다"
-
-msgid "DuoAgentPlatform|%{formattedName} created"
-msgstr "%{formattedName} 생성됨"
 
 msgid "DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?"
 msgstr "%{linkStart}플로우란 무엇인가요%{linkEnd}?"
@@ -24934,14 +24622,8 @@ msgstr "에이전트가 인간의 입력을 요구합니다"
 msgid "DuoAgentPlatform|Allow GitLab Duo agents to execute flows in this project."
 msgstr "GitLab Duo 에이전트가 이 프로젝트에서 플로우를 실행할 수 있도록 허용합니다."
 
-msgid "DuoAgentPlatform|Allow GitLab Duo agents to execute foundational flows in this project."
-msgstr "GitLab Duo 에이전트가 이 프로젝트에서 파운데이셔널 플로우를 실행할 수 있도록 허용합니다."
-
 msgid "DuoAgentPlatform|Allow flow execution"
 msgstr "플로우 실행을 허용"
-
-msgid "DuoAgentPlatform|Allow foundational flows"
-msgstr "파운데이셔널 플로우 허용"
 
 msgid "DuoAgentPlatform|Details"
 msgstr "상세정보"
@@ -24949,23 +24631,23 @@ msgstr "상세정보"
 msgid "DuoAgentPlatform|Error occurred when starting the flow."
 msgstr "플로우를 시작하는 과정에서 오류가 발생했습니다."
 
+msgid "DuoAgentPlatform|Executor ID"
+msgstr "실행자 ID"
+
 msgid "DuoAgentPlatform|Flow"
 msgstr "플로우"
 
 msgid "DuoAgentPlatform|Flow started successfully."
 msgstr "플로우가 성공적으로 시작되었습니다."
 
-msgid "DuoAgentPlatform|Foundational GitLab Duo Flows"
-msgstr "파운데이셔널 GitLab Duo 플로우"
+msgid "DuoAgentPlatform|Flow started successfully. To view progress, see %{linkStart}Session %{id}%{linkEnd}."
+msgstr "플로우가 성공적으로 시작되었습니다. 진행 상황을 보려면 %{linkStart}세션 %{id}%{linkEnd}를 확인하세요."
 
 msgid "DuoAgentPlatform|GitLab Duo Core Off"
 msgstr "GitLab Duo Core 끄기"
 
 msgid "DuoAgentPlatform|GitLab Duo Core On"
 msgstr "GitLab Duo Core 켜기"
-
-msgid "DuoAgentPlatform|Job ID"
-msgstr "작업 ID"
 
 msgid "DuoAgentPlatform|Remote GitLab Duo Flows"
 msgstr "원격 GitLab Duo 플로우"
@@ -24975,9 +24657,6 @@ msgstr "그룹 소유자에게 요청이 전송되었습니다"
 
 msgid "DuoAgentPlatform|Session ID"
 msgstr "세션 ID"
-
-msgid "DuoAgentPlatform|Session information"
-msgstr "세션 정보"
 
 msgid "DuoAgentPlatform|Session triggered"
 msgstr "세션 트리거됨"
@@ -25003,9 +24682,6 @@ msgstr "GitLab Duo 에이전트 채팅"
 msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
 msgstr "이 대화와 관련된 에이전트를 더 이상 이용할 수 없습니다. 대화 이력은 볼 수 있지만 새로운 메시지를 보낼 수는 없습니다."
 
-msgid "DuoAgenticChat|This chat was deleted."
-msgstr "채팅이 삭제됨."
-
 msgid "DuoAgentsPlatform|AI Catalog"
 msgstr "AI 카탈로그"
 
@@ -25024,8 +24700,8 @@ msgstr "이 프로젝트의 플로우를 가져오는 동안 오류가 발생하
 msgid "DuoAgentsPlatform|An error occurred while fetching users."
 msgstr "사용자를 가져오는 도중 오류가 발생하였습니다."
 
-msgid "DuoAgentsPlatform|Are you sure you want to delete this trigger? This action cannot be undone."
-msgstr "이 트리거를 삭제하겠습니까? 이 작업은 취소할 수 없습니다."
+msgid "DuoAgentsPlatform|Are you sure you want to delete this flow trigger? This action cannot be undone."
+msgstr "이 플로우 트리거를 삭제하겠습니까? 이 작업은 취도할 수 없습니다."
 
 msgid "DuoAgentsPlatform|Automate"
 msgstr "자동화"
@@ -25048,8 +24724,8 @@ msgstr "gitlab ci 로 변환"
 msgid "DuoAgentsPlatform|Could not display logs. Please try again."
 msgstr "로그를 표시할 수 없습니다. 다시 시도해 보세요."
 
-msgid "DuoAgentsPlatform|Create a new trigger."
-msgstr "새 트리거 생성"
+msgid "DuoAgentsPlatform|Create a new flow trigger."
+msgstr "새 플로우 트리거 생성."
 
 msgid "DuoAgentsPlatform|Create commit"
 msgstr "커밋 생성"
@@ -25057,17 +24733,20 @@ msgstr "커밋 생성"
 msgid "DuoAgentsPlatform|Create file"
 msgstr "파일 생성"
 
+msgid "DuoAgentsPlatform|Create flow trigger"
+msgstr "플로우 트리거 생성"
+
+msgid "DuoAgentsPlatform|Create flow triggers to automatically run pipelines when specified events occur in your project."
+msgstr "플로우 트리거를 생성하여 프로젝트내에서 정해진 이벤트가 발생하면 자동으로 파이프라인을 실행."
+
 msgid "DuoAgentsPlatform|Create merge request"
 msgstr "머지 리퀘스트 생성"
 
-msgid "DuoAgentsPlatform|Create trigger"
-msgstr "트리거 생성"
-
-msgid "DuoAgentsPlatform|Create triggers to automatically run pipelines when specified events occur in your project."
-msgstr "지정된 이벤트가 프로젝트에서 발생할 때 파이프라인이 자동으로 실행되도록 트리거를 생성."
-
 msgid "DuoAgentsPlatform|Default"
 msgstr "기본값"
+
+msgid "DuoAgentsPlatform|Delete flow trigger"
+msgstr "플로우 트리거 삭제"
 
 msgid "DuoAgentsPlatform|Delete trigger"
 msgstr "트리거 삭제"
@@ -25081,14 +24760,17 @@ msgstr "해당 서비스 계정의 사용자보다 더 높은 권한이 있는 �
 msgid "DuoAgentsPlatform|Edit file"
 msgstr "파일 편집"
 
+msgid "DuoAgentsPlatform|Edit flow trigger"
+msgstr "플로우 트리거 수정"
+
+msgid "DuoAgentsPlatform|Edit flow trigger."
+msgstr "플로우 트리거 수정."
+
 msgid "DuoAgentsPlatform|Edit trigger"
 msgstr "트리거 수정"
 
-msgid "DuoAgentsPlatform|Edit trigger."
-msgstr "트리거 수정."
-
-msgid "DuoAgentsPlatform|Enter a description for this trigger"
-msgstr "이 트리거에 대한 설명을 입력하세요"
+msgid "DuoAgentsPlatform|Enter a description for this flow trigger"
+msgstr "이 플로우 트리거에 대한 설명을 입력하세요"
 
 msgid "DuoAgentsPlatform|Enter the path to your configuration file."
 msgstr "당신의 구성 파일의 경로를 입력하세요."
@@ -25099,11 +24781,11 @@ msgstr "이벤트 유형"
 msgid "DuoAgentsPlatform|Event types"
 msgstr "이벤트 유형"
 
-msgid "DuoAgentsPlatform|Failed to delete trigger."
-msgstr "트리거 삭제 실패함."
+msgid "DuoAgentsPlatform|Failed to delete flow trigger."
+msgstr "플로우 트리거 삭제에 실패하였습니다."
 
-msgid "DuoAgentsPlatform|Failed to fetch triggers"
-msgstr "트리거 가져오기 실패함"
+msgid "DuoAgentsPlatform|Failed to fetch flow triggers"
+msgstr "플로우 트리거를 가져오는데 실패함"
 
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr "워크플로우 가져오기 실패"
@@ -25113,6 +24795,18 @@ msgstr "파이프라인 고침"
 
 msgid "DuoAgentsPlatform|Flow"
 msgstr "플로우"
+
+msgid "DuoAgentsPlatform|Flow trigger created successfully."
+msgstr "플로우 트리거가 성공적으로 생성됨."
+
+msgid "DuoAgentsPlatform|Flow trigger deleted successfully."
+msgstr "플로우 트리거가 성공적으로 삭제됨."
+
+msgid "DuoAgentsPlatform|Flow trigger not found."
+msgstr "플로우 트리거를 찾을 수 없음."
+
+msgid "DuoAgentsPlatform|Flow trigger updated successfully."
+msgstr "플로우 트리거가 성공적으로 업데이트됨."
 
 msgid "DuoAgentsPlatform|From the flows configured for this project, select the flow that this trigger will execute."
 msgstr "이 프로젝트에 구성된 플로우 중에서 이 트리거가 실행할 플로우를 선택하세요."
@@ -25144,17 +24838,17 @@ msgstr "프로젝트 내에서 자동화 플로우 관리."
 msgid "DuoAgentsPlatform|New agent sessions will appear here."
 msgstr "새 에이전트 세션이 여기에 표시될 것입니다."
 
-msgid "DuoAgentsPlatform|New trigger"
-msgstr "새 트리거"
+msgid "DuoAgentsPlatform|New flow trigger"
+msgstr "새 플로우 트리거"
 
 msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr "아직 에이전트 세션이 없음"
 
-msgid "DuoAgentsPlatform|No triggers yet"
-msgstr "트리거가 없음"
+msgid "DuoAgentsPlatform|No flow triggers yet"
+msgstr "플로우 트리거가 아직 없음"
 
-msgid "DuoAgentsPlatform|Once the service account is configured for use with triggers, it cannot be used for other things."
-msgstr "서비스 계정이 트리거에 사용하도록 설정되면 다른 용도로 사용할 수 없습니다."
+msgid "DuoAgentsPlatform|Once the service account is configured for use with flow triggers, it cannot be used for other things."
+msgstr "서비스 계정이 플로우 트리거에 사용하도록 설정되면 다른 용도로 사용할 수 없습니다."
 
 msgid "DuoAgentsPlatform|Owner"
 msgstr "소유자"
@@ -25213,11 +24907,11 @@ msgstr "에이전트 플로우를 가져오는 동안 문제가 발생했습니�
 msgid "DuoAgentsPlatform|Start agent session"
 msgstr "에이전트 세션 시작"
 
-msgid "DuoAgentsPlatform|The trigger could not be created. Try again."
-msgstr "트리거를 생성할 수 없습니다. 다시 시도하세요."
+msgid "DuoAgentsPlatform|The flow trigger could not be created. Try again."
+msgstr "플로우 트리거를 생성할 수 없습니다. 다시 시도하세요."
 
-msgid "DuoAgentsPlatform|The trigger could not be updated. Try again."
-msgstr "트리거를 업데이트 할 수 없습니다. 다시 시도하세요."
+msgid "DuoAgentsPlatform|The flow trigger could not be updated. Try again."
+msgstr "플로우 트리거를 업데이트 할 수 없습니다. 다시 시도하세요."
 
 msgid "DuoAgentsPlatform|This session has no activity"
 msgstr "이 세션에는 활동이 없음"
@@ -25225,20 +24919,8 @@ msgstr "이 세션에는 활동이 없음"
 msgid "DuoAgentsPlatform|To learn more about this session, view the %{boldStart}Details%{boldEnd} tab."
 msgstr "이 세션에 대해 자세히 알아보려면 %{boldStart}세부정보%{boldEnd} 탭을 확인하세요."
 
-msgid "DuoAgentsPlatform|Trigger created successfully."
-msgstr "트리거가 성공적으로 생성됨."
-
-msgid "DuoAgentsPlatform|Trigger deleted successfully."
-msgstr "트리거가 성공적으로 삭제됨."
-
-msgid "DuoAgentsPlatform|Trigger not found."
-msgstr "트리거를 찾을 수 없음."
-
-msgid "DuoAgentsPlatform|Trigger updated successfully."
-msgstr "트리거가 성공적으로 업데이트 됨."
-
 msgid "DuoAgentsPlatform|Triggers"
-msgstr "트리거"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Unknown"
 msgstr "알수없음"
@@ -25255,8 +24937,8 @@ msgstr "코드 제안 및 채팅을 IDE에 설정하는%{linkStart}방법을 알
 msgid "DuoChat|AI features are now available"
 msgstr "AI 기능을 이제 사용할 수 있습니다"
 
-msgid "DuoChat|Agentic mode (Beta)"
-msgstr "에이전트 모드 (Beta)"
+msgid "DuoChat|Agentic mode"
+msgstr "에이전트 모드"
 
 msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
 msgstr "운영자가 다음과 같은 이유로 GitLab Duo를 비활성화했습니다: %{reason}"
@@ -25266,6 +24948,9 @@ msgstr "GitLab에 대해 질문하세요"
 
 msgid "DuoChat|Duo Agentic Chat is not available at the moment in this page. To work with Duo Agentic Chat in pages outside the scope of a project please select a %{strong_start}Default GitLab Duo namespace%{strong_end} in your %{preferences_link_start}User Profile Preferences%{preferences_link_end}."
 msgstr "현재 이 페이지에서는 Duo Agentic Chat을 사용할 수 없습니다. 프로젝트 범위를 벗어난 페이지에서 Duo Agentic Chat을 사용하려면 %{preferences_link_start} 사용자 프로필 환경설정 %{preferences_link_end}에서 %{strong_start} 기본 GitLab Duo 네임스페이스 %{strong_end}를 선택하세요."
+
+msgid "DuoChat|Duo Agentic Chat is not available in this page, please visit a project page to have access to chat."
+msgstr "Duo Agentic Chat은 이 페이지에서 사용할 수 없습니다. 채팅에 액세스하려면 프로젝트 페이지를 방문하세요."
 
 msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
 msgstr "예를 들어 %{linkStart}포크가 뭐예요%{linkEnd}?"
@@ -25312,18 +24997,6 @@ msgstr "그룹"
 msgid "DuoChat|project"
 msgstr "프로젝트"
 
-msgid "DuoCodeReview|:warning: Something went wrong and the review request was stopped. Please request a new review."
-msgstr ":warning: 문제가 발생하여 검토 요청이 중단되었습니다. 새로운 검토를 요청해 주세요."
-
-msgid "DuoCodeReview|:warning: Something went wrong while GitLab Duo was generating a code review summary."
-msgstr ":warning: GitLab Duo가 코드 리뷰 요약을 생성하는 중에 문제가 발생했습니다."
-
-msgid "DuoCodeReview|:warning: Something went wrong while I was processing the review results. Please request a new review."
-msgstr ":warning: 리뷰 결과를 처리하는 중에 문제가 발생했습니다. 새 리뷰를 요청해 주세요."
-
-msgid "DuoCodeReview|:warning: Something went wrong while requesting a review from GitLab Duo. Please request a new review."
-msgstr ":warning: GitLab Duo에서 리뷰 요청 중 문제가 발생했습니다. 새로운 리뷰를 요청해주세요."
-
 msgid "DuoCodeReview|:wave: There's nothing for me to review."
 msgstr ":wave: 리뷰할 항목이 없습니다."
 
@@ -25331,7 +25004,7 @@ msgid "DuoCodeReview|Can't access the merge request. When SAML single sign-on is
 msgstr "머지 리퀘스트에 접근할 수 없습니다. 그룹이나 상위 그룹에서 SAML 단일 로그인이 활성화된 경우 API에서 Duo 코드 검토를 요청할 수 없습니다. 대신 GitLab UI에서 리뷰를 요청하세요."
 
 msgid "DuoCodeReview|Can't create the progress note. This can happen if the Duo Code Review bot does not have permission to create notes on the merge request."
-msgstr "진행 상황 노트를 생성할 수 없습니다. 이는 Duo Code Review 봇이 머지 리퀘스트에 노트를 생성할 권한이 없을 경우 발생할 수 있습니다."
+msgstr ""
 
 msgid "DuoCodeReview|Control whether GitLab Duo automatically reviews merge requests across all groups and projects. This setting cascades to subgroups and projects but can be overridden."
 msgstr "GitLab Duo가 모든 그룹과 프로젝트의 머지 리퀘스트를 자동으로 검토할지 여부를 설정합니다. 이 설정은 하위 그룹과 프로젝트에 적용되지만, 재정의할 수 있습니다."
@@ -25723,21 +25396,6 @@ msgstr "GitLab Duo 평가판에 액세스할 수 없습니다."
 msgid "DuoProTrial|You have successfully started a Duo Pro trial that will expire on %{exp_date}. To give members access to new GitLab Duo Pro features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Pro seats."
 msgstr "Duo Pro 평가판을 성공적으로 시작했으며, 이 평가판은 %{exp_date}에 만료됩니다. 멤버에게 새로운 GitLab Duo Pro 기능에 대한 액세스 권한을 부여하려면 %{assign_link_start}GitLab Duo Pro 좌석을%{assign_link_end} 할당하세요."
 
-msgid "DuoSAST|SAST False Positive Detection"
-msgstr "SAST 거짓 양성 검출"
-
-msgid "DuoSAST|Turn on False Positive Detection for Vulnerabilities on default branch"
-msgstr "기본 브랜치에서 취약점에 대한 거짓 양성 감지 활성화"
-
-msgid "DuoSAST|Turn on False Positive Detection for Vulnerabilities on default branch for the instance."
-msgstr "인스턴스에 대한 기본 브랜치에서 취약점에 대한 거짓 양성 탐지 활성화."
-
-msgid "DuoSAST|Turn on False Positive Detection for Vulnerabilities on default branch in this group and its subgroups and projects."
-msgstr "이 그룹 및 해당 하위 그룹과 프로젝트의 기본 브랜치에서 취약점에 대한 거짓 양성 탐지를 활성화하십시오."
-
-msgid "DuoSAST|Use Duo SAST False Positive Detection"
-msgstr "SAST 거짓 양성 탐지 사용"
-
 msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
 msgstr "질문을 하고, 개념을 탐구하고, 아이디어를 테스트하고, 워크플로에서 직접 즉각적인 피드백을 받으세요."
 
@@ -25985,9 +25643,6 @@ msgstr "검색을 수정하고 다시 시도하세요."
 msgid "Edit your search filter and try again."
 msgstr "검색 필터를 수정하고 다시 시도하세요."
 
-msgid "Edit your search or add a filter."
-msgstr "검색을 수정하거나 필터를 추가하세요."
-
 msgid "Edit, lint, and visualize your pipeline."
 msgstr "파이프라인을 편집, 린트 및 시각화합니다."
 
@@ -26038,6 +25693,9 @@ msgstr "Elasticsearch 재인덱싱을 시작할 수 없습니다: %{errors}"
 
 msgid "Email"
 msgstr "이메일"
+
+msgid "Email %{name} to this project"
+msgstr "이 프로젝트에 %{name}을 이메일로 보냅니다."
 
 msgid "Email %{number}"
 msgstr "이메일 %{number}"
@@ -26177,9 +25835,6 @@ msgstr "tanuki@example.com gitlab@example.com"
 msgid "Embed"
 msgstr "임베드"
 
-msgid "Embedded content"
-msgstr "임베딩된 컨텐츠"
-
 msgid "Embedded list view"
 msgstr "임베디드 리스트 뷰"
 
@@ -26194,6 +25849,9 @@ msgstr "임베디드 뷰 옵션"
 
 msgid "Embedded view timed out. Add more filters to reduce the number of results."
 msgstr "임베디드 뷰 시간 초과. 결과 수를 줄이려면 필터를 추가하세요."
+
+msgid "Embedded view timed out. Try again later."
+msgstr "임베디드 뷰 시간 초과. 나중에 다시 시도하세요."
 
 msgid "Emoji"
 msgstr "이모티콘"
@@ -26303,17 +25961,17 @@ msgstr "정리 정책 캐싱 활성화"
 msgid "Enable diagrams.net"
 msgstr "diagrams.net 활성화"
 
-msgid "Enable email OTP"
-msgstr "이메일 OTP 활성화"
-
 msgid "Enable email notification"
 msgstr "이메일 알림 활성화"
 
-msgid "Enable embedded content"
-msgstr "임베딩된 컨텐츠 허용"
-
 msgid "Enable feature to choose access level"
 msgstr "액세스 수준을 선택하는 기능 활성화"
+
+msgid "Enable for this project"
+msgstr "이 프로젝트에 대해 사용"
+
+msgid "Enable group runners"
+msgstr "그룹 러너 활성화"
 
 msgid "Enable header and footer in emails"
 msgstr "메일 머리말 및 꼬리말 사용"
@@ -26570,6 +26228,12 @@ msgstr "복구 코드를 입력하세요"
 msgid "Enter text"
 msgstr "텍스트 입력"
 
+msgid "Enter the %{name} description"
+msgstr "%{name} 설명을 입력하세요"
+
+msgid "Enter the %{name} title"
+msgstr "%{name} 제목을 입력하세요"
+
 msgid "Enter the code from your two-factor authenticator app. If you've lost your device, you can enter one of your recovery codes."
 msgstr "이중 인증기 앱에서 코드를 입력하세요. 기기를 분실한 경우 복구 코드 중 하나를 입력할 수 있습니다."
 
@@ -26582,9 +26246,6 @@ msgstr "패스워드-보호되는 Elasticsearch 또는 OpenSearch 서버의 비�
 msgid "Enter the username for password-protected Elasticsearch or OpenSearch servers."
 msgstr "패스워드-보호되는 Elasticsearch 또는 OpenSearch 서버의 사용자명을 입력하세요."
 
-msgid "Enter trusted domains that users can embed content from. One domain per line."
-msgstr "사용자가 콘텐츠를 임베드할 수 있는 신뢰할 수 있는 도메인을 입력하세요. 한 줄에 하나의 도메인만 입력."
-
 msgid "Enter values to populate the .gitlab-ci.yml configuration file."
 msgstr ".gitlab-ci.yml 구성 파일을 채우세요."
 
@@ -26593,9 +26254,6 @@ msgstr "인증 코드 입력"
 
 msgid "Enter your password to approve"
 msgstr "승인을 위해 비밀번호를 입력하세요"
-
-msgid "Enter your password to continue."
-msgstr "계속하려면 비밀번호를 입력하세요."
 
 msgid "Enterprise"
 msgstr "엔터프라이즈"
@@ -27636,6 +27294,9 @@ msgstr "증거 수집"
 msgid "Exact code search"
 msgstr "정확한 코드 검색"
 
+msgid "Exactly one of %{attributes} is required"
+msgstr "%{attributes}중 정확히 하나가 필요합니다"
+
 msgid "Exactly one of %{fields} must be present"
 msgstr "반드시 %{fields} 중 하나가 주어져야 합니다"
 
@@ -28102,17 +27763,11 @@ msgstr "Zoom 회의 추가 실패"
 msgid "Failed to add a resource link"
 msgstr "리소스 링크를 추가하지 못했습니다."
 
-msgid "Failed to add authentication method. Try again."
-msgstr "인증 방법 추가를 실패함. 다시 시도하세요."
-
 msgid "Failed to add compliance requirement control %{control_name}: %{error_message}"
 msgstr "규정준수 요구 사항 제어 %{control_name} 추가에 실패했습니다. 오류: %{error_message}"
 
 msgid "Failed to add emoji. Please try again"
 msgstr "이모티콘 추가 실패. 다시 시도해 주세요"
-
-msgid "Failed to add passkey. Try again."
-msgstr "패스키 추가에 실패. 다시 시도해 보세요."
 
 msgid "Failed to apply commands."
 msgstr "명령을 적용하지 못했습니다."
@@ -28142,14 +27797,8 @@ msgstr "프로젝트에 프레임워크를 할당하지 못했습니다."
 msgid "Failed to assign you issues related to the merge request."
 msgstr "해당하는 머지 리퀘스트 관련된 이슈를 할당하는 데 실패했습니다."
 
-msgid "Failed to authenticate due to a configuration issue. Try again later or contact support."
-msgstr "구성 이슈로 인증에 실패했습니다. 나중에 다시 시도하거나 지원팀에 문의하세요."
-
-msgid "Failed to authenticate passkey. Sign in with your username and password to add a passkey for your account. Learn more about %{link_start}setting up passkeys%{link_end}."
-msgstr "패스키 인증에 실패했습니다. 계정에 패스키를 추가하려면 사용자명과 비밀번호로 로그인하세요. %{link_start}패스키 설정에 대해 자세히 알아보기%{link_end}."
-
-msgid "Failed to authenticate. Verify your identity with your device."
-msgstr "인증에 실패했습니다. 기기에서 본인 확인을 진행하세요."
+msgid "Failed to authenticate passkey. Log in with your username and passwordto add a passkey for your account. Learn more about setting up passkeys."
+msgstr "패스키 인증에 실패했습니다. 계정에 패스키를 추가하려면 사용자 이름과 비밀번호로 로그인하세요. 패스키 설정에 대해 자세히 알아보세요."
 
 msgid "Failed to cancel auto stop because failed to update the environment."
 msgstr "환경 업데이트에 실패하여 자동 중지를 취소하지 못했습니다."
@@ -28168,9 +27817,6 @@ msgstr "관련 브랜치를 확인하는데 실패했습니다."
 
 msgid "Failed to clone this item: wrong parameters."
 msgstr "이 항목을 복제하는 데 실패함: 매개변수가 잘못되었습니다."
-
-msgid "Failed to connect to your device. Try again."
-msgstr "당신의 장치에 연결할 수 없습니다. 다시 시도해 보세요."
 
 msgid "Failed to create a branch for this issue. Please try again."
 msgstr "이 이슈에 대한 브랜치를 만들지 못했습니다. 다시 시도해 주세요."
@@ -28319,9 +27965,6 @@ msgstr "라벨 로드 실패. 다시 시도하세요."
 msgid "Failed to load milestones. Please try again."
 msgstr "마일스톤을 로드하지 못했습니다. 다시 시도해 주세요."
 
-msgid "Failed to load more commits. Please try to reload the page"
-msgstr "커밋을 더 불러오는 데 실패했습니다. 페이지를 다시 로드해 주세요."
-
 msgid "Failed to load projects"
 msgstr "프로젝트를 로드하지 못했습니다"
 
@@ -28439,9 +28082,6 @@ msgstr "타임로그를 저장하지 못했습니다."
 msgid "Failed to send email OTP. Please try again. If the problem persists, refresh your page or sign in again."
 msgstr "이메일 OTP 전송에 실패했습니다. 다시 시도해 주세요. 문제가 계속되면 페이지를 새로 고치거나 다시 로그인해 주세요."
 
-msgid "Failed to set a reaction. Please try again."
-msgstr "반응 설정에 실패함. 다시 시도해 보세요."
-
 msgid "Failed to set due date because the date format is invalid."
 msgstr "날짜 형식이 잘못되어 기한을 설정하지 못했습니다."
 
@@ -28453,9 +28093,6 @@ msgstr "스마트 카드 인증을 사용한 로그인에 실패 하였습니다
 
 msgid "Failed to submit access request"
 msgstr "접근 요청 제출에 실패함"
-
-msgid "Failed to submit your comment. Please try again."
-msgstr "댓글을 제출하는데 실패함. 다시 시도해 보세요."
 
 msgid "Failed to toggle the to-do status for the design."
 msgstr "디자인에 대한 할일 상태를 토글하지 못했습니다"
@@ -28498,15 +28135,6 @@ msgstr "object map 파일 업로드에 실패했습니다."
 
 msgid "Failed to validate password due to server or connection issue. Try again."
 msgstr "서버 혹은 연결 이슈로 인해 암호를 검증하지 못했습니다. 다시 시도해 보세요."
-
-msgid "Failed to verify WebAuthn challenge. Try again."
-msgstr "WebAuthen 챌린지 인증 실패. 다시 시도해 보세요."
-
-msgid "Failed to verify connection security. Try adding the authentication method again."
-msgstr "연결 보안 확인에 실패했습니다. 인증 방법을 다시 추가해보세요."
-
-msgid "Failed to verify cryptographic signature. Try authenticating again."
-msgstr "암호 서명을 확인하지 못했습니다. 다시 인증을 시도하세요."
 
 msgid "Failure"
 msgstr "실패"
@@ -28966,6 +28594,9 @@ msgstr "현재 아카이빙된 테스트 케이스 기준으로 필터"
 msgid "Filter by test cases that are currently open."
 msgstr "현재 열려 있는 테스트 케이스 기준으로 필터"
 
+msgid "Filter input"
+msgstr "필터 입력"
+
 msgid "Filter list for %{title}"
 msgstr "%{title}에 목록 필터랑"
 
@@ -29110,8 +28741,8 @@ msgstr "파일 트리 브라우저 필터 표시줄에 포커스"
 msgid "Focus filter bar"
 msgstr "필터 표시줄에 포커스"
 
-msgid "Focus on the search bar"
-msgstr "검색 표시줄에 포커스"
+msgid "Focus on the filter bar"
+msgstr "필터 표시줄에 포커스"
 
 msgid "FogBugz Email"
 msgstr "FogBugz 이메일"
@@ -29157,6 +28788,12 @@ msgstr "글꼴 색"
 
 msgid "Footer message"
 msgstr "바닥글 메시지"
+
+msgid "For %{link_to_pipeline_ref}"
+msgstr "%{link_to_pipeline_ref} 로"
+
+msgid "For %{ref}"
+msgstr "%{ref}에 대해"
 
 msgid "For a faster browsing experience, only %{strongStart}%{visible} of %{total}%{strongEnd} files are shown. Download one of the files below to see all changes."
 msgstr "보다 빠른 탐색 경험을 위해 총 %{strongStart}%{total}%{strongEnd} 파일 중 %{strongStart}%{visible}%{strongEnd} 파일만 표시됩니다. 아래의 파일 중 하나를 다운로드하여 모든 변경 사항을 확인하세요."
@@ -29205,6 +28842,9 @@ msgstr "상세한 정보를 보려면 지원팀에 요청하십시오: %{support
 
 msgid "For more information on how the number of active users is calculated, see the %{self_managed_subscriptions_doc_link} documentation."
 msgstr "활성 사용자 수 계산 방법에 대한 자세한 내용은 %{self_managed_subscriptions_doc_link} 문서를 참조하십시오."
+
+msgid "For more information, go to the "
+msgstr "자세한 내용은 "
 
 msgid "For more information, see the %{link_start}documentation%{link_end}."
 msgstr "자세한 내용은 %{link_start}문서%{link_end}를 참조하세요."
@@ -29375,22 +29015,22 @@ msgid "ForksDivergence|View merge request"
 msgstr "머지 리퀘스트 보기"
 
 msgid "FoundationalAgents|Control availability of %{linkStart}GitLab Duo Foundational agents%{linkEnd}"
-msgstr "%{linkStart}GitLab Duo 파운데이셔널 에이전트%{linkEnd}의 사용 제어"
+msgstr ""
 
 msgid "FoundationalAgents|Foundational agents"
-msgstr "파운데이셔널 에이전트"
+msgstr ""
 
 msgid "FoundationalAgents|Foundational agents are disabled by default."
-msgstr "기본값으로 파운데이셔널 에이전트는 비활성화 되어 있습니다."
+msgstr ""
 
 msgid "FoundationalAgents|New foundational agents are automatically enabled for projects in this group."
-msgstr "새 파운데이셔널 에이전트가 이 그룹에 대해서 자동으로 활성화 됩니다."
+msgstr ""
 
 msgid "FoundationalAgents|Off by default"
-msgstr "기본값으로 꺼짐"
+msgstr ""
 
 msgid "FoundationalAgents|On by default"
-msgstr "기본값으로 켜짐"
+msgstr ""
 
 msgid "Framework id(s) %{missing_ids} are invalid."
 msgstr "프레임워크 ID %{missing_ids} 가 잘못되었습니다."
@@ -29634,9 +29274,6 @@ msgstr "%{label}은 비워둘 수 없습니다."
 msgid "Geo|%{label} should be between 1-999"
 msgstr "%{label}은 1-999 사이여야 합니다."
 
-msgid "Geo|%{noBoldStart}Next checksum retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
-msgstr "%{noBoldStart}다음 체크섬 재시도:%{noBoldEnd} 재시도 #%{retryCount} 예약됨 %{timeAgo}"
-
 msgid "Geo|%{noBoldStart}Next sync retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
 msgstr "%{noBoldStart}다음 동기화 재시도:%{noBoldEnd} #%{retryCount}번 재시도가 %{timeAgo} 예약됨"
 
@@ -29706,14 +29343,8 @@ msgstr "전체 체크섬"
 msgid "Geo|Checksum all %{type}"
 msgstr "모든 %{type} 체크섬"
 
-msgid "Geo|Checksum information"
-msgstr "체크섬 정보"
-
 msgid "Geo|Checksum status"
 msgstr "체크섬 상태"
-
-msgid "Geo|Checksum: %{checksum}"
-msgstr "체크섬: %{checksum}"
 
 msgid "Geo|Checksum: %{status}"
 msgstr "체크섬: %{status}"
@@ -29898,9 +29529,6 @@ msgstr "LFS 개체"
 msgid "Geo|Last checksum"
 msgstr "최근 체크섬"
 
-msgid "Geo|Last checksum: %{timeAgo}"
-msgstr "최근 체크섬: %{timeAgo}"
-
 msgid "Geo|Last event ID"
 msgstr "마지막 이벤트 ID"
 
@@ -29954,12 +29582,6 @@ msgstr "프라이머리가 없습니다!"
 
 msgid "Geo|Model ID"
 msgstr "모델 ID"
-
-msgid "Geo|Model ID: %{value}"
-msgstr "모델 ID: %{value}"
-
-msgid "Geo|Model information"
-msgstr "모델 정보"
 
 msgid "Geo|Model record: %{modelRecordId}"
 msgstr "모델 기록: %{modelRecordId}"
@@ -30432,9 +30054,6 @@ msgstr "검증: %{status}"
 msgid "Geo|Verified"
 msgstr "검증됨"
 
-msgid "Geo|Verifies data integrity on the primary site by calculating a checksum of the model's data. This can later be used to ensure replicated data matches between primary and secondary Geo sites, helping detect corruption during replication."
-msgstr "기본 사이트에서 모델 데이터의 체크섬을 계산하여 데이터 무결성을 검증합니다. 이는 이후에 기본 사이트와 보조 Geo 사이트 간에 복제된 데이터가 일치하는지 확인하고, 복제 중 손상을 감지하는 데 사용할 수 있습니다."
-
 msgid "Geo|Verifying"
 msgstr "검증 중"
 
@@ -30648,9 +30267,6 @@ msgstr "GitLab 커뮤니티 에디션"
 msgid "GitLab Duo"
 msgstr "GitLab Duo"
 
-msgid "GitLab Duo Agent Platform"
-msgstr "GitLab Duo 에이전트 플랫폼"
-
 msgid "GitLab Duo Agentic Chat"
 msgstr "GitLab Duo 에이전트 채팅"
 
@@ -30668,12 +30284,6 @@ msgstr "GitLab Duo Core"
 
 msgid "GitLab Duo Core is on"
 msgstr "GitLab Duo Core 켜짐"
-
-msgid "GitLab Duo Workflow Service at %{host} is not operational."
-msgstr "%{host}의 GitLab Duo Workflow 서비스가 작동하지 않습니다."
-
-msgid "GitLab Duo Workflow Service at %{host} is operational."
-msgstr "%{host}의 GitLab Duo Workflow 서비스가 작동합니다."
 
 msgid "GitLab Duo code features"
 msgstr "GitLab Duo 코드 기능"
@@ -30810,11 +30420,8 @@ msgstr "GitLab 프로젝트 내보내기"
 msgid "GitLab single sign-on URL"
 msgstr "GitLab 통합 인증(SSO) URL"
 
-msgid "GitLab user %{strongStart}@%{username}%{strongEnd} flagged the AI Catalog item %{strongStart}%{item_name}%{strongEnd} for review."
-msgstr "GitLab 사용자 %{strongStart} @ %{username} %{strongEnd}님이 AI 카탈로그 항목 %{strongStart} %{item_name} %{strongEnd}을 검토 대상으로 지정했습니다."
-
 msgid "GitLab user %{username} flagged the AI Catalog item %{item_name} for review."
-msgstr "GitLab 사용자 %{username}가 AI 카탈로그 항목 %{item_name}을 검토 대상으로 지정했습니다."
+msgstr ""
 
 msgid "GitLab username"
 msgstr "GitLab 사용자명"
@@ -32343,6 +31950,9 @@ msgstr "그룹 프로젝트 URL에는 그룹 네임스페이스가 접두사가 
 msgid "Group requires separate account"
 msgstr "그룹에는 별도의 계정이 필요합니다."
 
+msgid "Group runners can be managed with the %{link}."
+msgstr "그룹 러너는 %{link}로 관리할 수 있습니다."
+
 msgid "Group variables (inherited)"
 msgstr "그룹 변수(상속됨)"
 
@@ -33258,14 +32868,8 @@ msgstr "당신에게 할당된 이슈와 머지 리퀘스트가 남아있지만,
 msgid "Groups|An error occurred updating this group. Please try again."
 msgstr "이 그룹을 업데이트하는 동안 오류가 발생했습니다. 다시 시도해 주세요."
 
-msgid "Groups|Are you sure you want to withdraw your access request for the %{fullName} group?"
-msgstr "%{fullName} 그룹에 대한 접근 요청을 철회하시겠습니까?"
-
 msgid "Groups|Avatar will be removed. Are you sure?"
 msgstr "아바타가 삭제됩니다. 확실합니까?"
-
-msgid "Groups|Cancel, keep group"
-msgstr "취소, 그룹 유지"
 
 msgid "Groups|Changing group URL can have unintended side effects."
 msgstr "그룹 URL을 변경하면 의도하지 않은 문제가 발생할 수 있습니다."
@@ -33275,9 +32879,6 @@ msgstr "그룹 URL을 변경하면 의도하지 않은 부작용이 발생할 �
 
 msgid "Groups|Checking group URL availability…"
 msgstr "그룹 URL 가용성 확인 중…"
-
-msgid "Groups|Copy group ID: %{id}"
-msgstr "그룹 ID 복사: %{id}"
 
 msgid "Groups|Create and add README"
 msgstr "README 생성 및 추가"
@@ -33293,9 +32894,6 @@ msgstr "그룹의 경로를 입력하세요."
 
 msgid "Groups|Group ID"
 msgstr "그룹 ID"
-
-msgid "Groups|Group ID copied to clipboard."
-msgstr "그룹 ID가 클립보드에 복사되었습니다."
 
 msgid "Groups|Group README"
 msgstr "그룹 README 파일"
@@ -33351,17 +32949,11 @@ msgstr "하위 그룹 슬러그"
 msgid "Groups|There was an error creating the Group README."
 msgstr "그룹 README 생성 중 오류가 발생했습니다."
 
-msgid "Groups|This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
-msgstr "이 그룹은 %{date}까지 복원할 수 있습니다. %{linkStart}자세히 알아보기%{linkEnd}."
-
 msgid "Groups|This will create a README.md for project %{path}."
 msgstr "이것은 프로젝트 %{path}에 대한 README.md를 생성할 것입니다."
 
 msgid "Groups|This will create a project %{path} and add a README.md."
 msgstr "이것은 프로젝트 %{path}를 생성하고 README.md를 추가할 것입니다."
-
-msgid "Groups|Yes, delete group"
-msgstr "예, 그룹 삭제함"
 
 msgid "Groups|You don't have any active groups yet."
 msgstr "아직 활성 그룹이 없습니다."
@@ -33590,14 +33182,11 @@ msgstr "헬스체크 결과 문제를 감지하지 못함"
 msgid "HealthCheck|Unhealthy"
 msgstr "양호하지 않음"
 
-msgid "Healthy"
-msgstr "건강"
-
 msgid "Hello %{name},"
 msgstr "안녕하세요 %{name} 님,"
 
 msgid "Hello Admin,"
-msgstr "안녕하세요 운영자님,"
+msgstr ""
 
 msgid "Hello, %{name}!"
 msgstr "안녕하세요 %{name} 님!"
@@ -33693,7 +33282,7 @@ msgid "Hide all comments"
 msgstr "모든 댓글 숨기기"
 
 msgid "Hide an item from the AI Catalog. The item is not deleted and can still be used:"
-msgstr "AI 카탈로그에서 항목을 숨깁니다. 항목은 삭제되지 않으며 여전히 사용할 수 있습니다:"
+msgstr ""
 
 msgid "Hide archived projects"
 msgstr "아카이빙된 프로젝트 숨기기"
@@ -34147,7 +33736,7 @@ msgid "IdentityVerification|Before you can create additional groups, we need to 
 msgstr "추가 그룹을 생성하기 전에 귀하의 계정을 인증해야 합니다."
 
 msgid "IdentityVerification|Before you can create service accounts, we need to verify your account."
-msgstr "서비스 계정을 생성하기 전에 계정을 인증해야 합니다."
+msgstr ""
 
 msgid "IdentityVerification|Before you can run pipelines, we need to verify your account."
 msgstr "파이프라인을 실행하려면 먼저 계정을 인증해야 합니다."
@@ -34429,7 +34018,7 @@ msgid "If enabled, only protected branches will be mirrored."
 msgstr "활성화된 경우, 보호된 브랜치만 미러링됩니다."
 
 msgid "If everything looks okay, you can ignore this message."
-msgstr "모든 것이 괜찮아 보인다면, 이 메시지를 무시해도 됩니다."
+msgstr ""
 
 msgid "If selected, successful pipelines do not trigger a notification event."
 msgstr "선택된 경우, 성공한 파이프라인은 알림 이벤트를 발생시키지 않습니다."
@@ -34463,9 +34052,6 @@ msgstr "만일 이것이 실수였다면 %{deletion_date} 전까지는 그룹을
 
 msgid "If this was a mistake, you can retain the project before %{deletion_date}: %{retention_url}"
 msgstr "만일 이것이 실수였다면 %{deletion_date} 전까지는 프로젝트를 유지할 수 있습니다: %{retention_url}"
-
-msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{linkStart}More info%{linkEnd}"
-msgstr "GitHub을 사용하는 경우, 커밋과 풀 리퀘스트에 대한 파이프라인 상태를 GitHub에서 확인할 수 있습니다. %{linkStart}자세히 알아보기%{linkEnd}"
 
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
 msgstr "GitHub을 사용할 경우, 커밋과 풀 리퀘스트에 대한 GitHub의 파이프라인 상태를 확인할 수 있습니다. %{more_info_link}"
@@ -34709,9 +34295,6 @@ msgstr "멤버를 %{strongStart}%{name}%{strongEnd} 프로젝트로 가져오고
 msgid "ImportButtons|Connect repositories from"
 msgstr "다음으로부터 리포지토리 연결"
 
-msgid "ImportButtons|Connect repositories from GitHub"
-msgstr "GitHub에서 리포지토리 연결"
-
 msgid "ImportHistory|%{groupName} import history"
 msgstr "%{groupName} 가져오기 이력"
 
@@ -34799,6 +34382,9 @@ msgstr "협력자를 가져오거나 프로젝트에 Git LFS 파일이 있는 �
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
 msgstr "가져온 프로젝트를 실시간 변경사항을 업데이트하지 못했습니다."
 
+msgid "ImportProjects|When you import to a personal namespace, all contributions are assigned to a single non-functional user and they cannot be reassigned. To map contributions to real users, import to a group instead."
+msgstr "개인 네임스페이스로 가져오면 모든 기여 내용이 작동하지 않는 단일 사용자에게 할당되며 재할당할 수 없습니다. 기여 내용을 실제 사용자에게 매핑하려면 그룹으로 가져오세요."
+
 msgid "ImportProjects|When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned. To map contributions to real users, import to a group instead."
 msgstr "개인 네임스페이스로 가져오면 모든 기여 내용이 개인 네임스페이스 소유자에게 할당되며 재할당할 수 없습니다. 기여 내용을 실제 사용자에게 매핑하려면 그룹으로 가져오세요."
 
@@ -34814,6 +34400,9 @@ msgstr "가져온 요구 사항"
 msgid "Importing %d repository"
 msgid_plural "Importing %d repositories"
 msgstr[0] "%d개 리포지토리 가져오는 중"
+
+msgid "Importing GitLab projects? Migrating GitLab projects when migrating groups by direct transfer is in Beta. %{link_start}Learn more.%{link_end}"
+msgstr "GitLab 프로젝트 가져오기 하고 있습니까? 직접 전송으로 그룹을 마이그레이션할 때 GitLab 프로젝트 마이그레이션은 베타 버전입니다. %{link_start}자세히 알아보기%{link_end}"
 
 msgid "Importing…"
 msgstr "가져오는중…"
@@ -36027,9 +35616,6 @@ msgstr "유효하지 않은 URL: %{url}"
 msgid "Invalid access credentials. %{cta}"
 msgstr "잘못된 액세스 자격 증명입니다. %{cta}"
 
-msgid "Invalid credential data received. Try registering the device again."
-msgstr "유효하지 않은 자격 증명 데이터를 받았습니다. 장치지 다시 등록해 보세요."
-
 msgid "Invalid date"
 msgstr "유효하지 않은 날짜"
 
@@ -36059,9 +35645,6 @@ msgstr "올바르지 않은 아이디 및 패스워드"
 
 msgid "Invalid name %{input} was given for this default stage, allowed names: %{names}"
 msgstr "이 기본 단계에 잘못된 이름 %{input} 이 지정되었습니다. 허용되는 이름은 %{names}입니다."
-
-msgid "Invalid passkey data received. Try creating a new passkey."
-msgstr "유효하지 않은 패스키를 받음. 새로운 패스키를 생성해 보세요."
 
 msgid "Invalid pin code."
 msgstr "유효하지 않은 pin code"
@@ -36519,6 +36102,9 @@ msgstr "이슈 또는 머지 리퀘스트 ID가 필요합니다."
 
 msgid "Issue published on status page."
 msgstr "이슈가 상태 페이지에 게시되었습니다."
+
+msgid "Issue type"
+msgstr "이슈 유형"
 
 msgid "Issue types"
 msgstr "이슈 유형"
@@ -38236,9 +37822,6 @@ msgstr "KiB"
 msgid "Kroki"
 msgstr "Kroki"
 
-msgid "Kroki URL"
-msgstr "Kroki URL"
-
 msgid "Kubernetes"
 msgstr "Kubernetes"
 
@@ -38904,8 +38487,8 @@ msgstr "그룹 수준 프로젝트 템플릿에 대해 자세히 알아보기"
 msgid "Learn more about groups."
 msgstr "그룹에 대해 자세히 알아보기."
 
-msgid "Learn more about importing GitLab projects by using direct transfer"
-msgstr "직접 전송을 사용하여 GitLab 프로젝트를 가져오기를 알아보기"
+msgid "Learn more about importing GitLab projects"
+msgstr "GitLab 프로젝트 가져오기에 대해 자세히 알아보기"
 
 msgid "Learn more about linking epics"
 msgstr "에픽 링크에 대해 자세히 알아보기"
@@ -39165,9 +38748,6 @@ msgstr "Let's Encrypt는 example.com에서 이메일을 받지 않습니다."
 msgid "Let's Encrypt is a free, automated, and open certificate authority (CA) that gives digital certificates in order to enable HTTPS (SSL/TLS) for websites. Learn more about Let's Encrypt configuration by following the %{docs_link_start}documentation on GitLab Pages%{docs_link_end}."
 msgstr "Let's Encrypt는 웹 사이트에서 HTTPS(SSL/TLS)를 활성화하기 위해 디지털 인증서를 제공하는 무료 자동화 개방형 인증 기관(CA)입니다. GitLab Pages%{docs_link_end}의 %{docs_link_start}설명서를 따라 Let's Encrypt 구성에 대해 자세히 알아보세요."
 
-msgid "Let's create your first group and project"
-msgstr "첫 번째 그룹과 프로젝트를 만들어봅시다"
-
 msgid "License"
 msgstr "라이선스"
 
@@ -39402,9 +38982,6 @@ msgstr "링크 제목은 필수 항목입니다."
 
 msgid "Link to go to GitLab pipeline documentation"
 msgstr "GitLab 파이프라인 문서로 이동하는 링크"
-
-msgid "Link to heading '%{heading}'"
-msgstr "제목 '%{heading}'으로 링크"
 
 msgid "Link to your Grafana instance."
 msgstr "Grafana 인스턴스로 링크합니다."
@@ -40048,9 +39625,6 @@ msgstr "줄 내어쓰기 (%{modifier_key}[)"
 msgid "MarkdownEditor|Preview (%{shiftKey}%{modifierKey}P)"
 msgstr "미리보기 (%{shiftKey}%{modifierKey}P)"
 
-msgid "MarkdownEditor|Replace"
-msgstr "바꾸기"
-
 msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr "한 번의 클릭으로 즉시 적용할 수 있는 코드 변경 사항을 제안합니다. 사용해 보세요!"
 
@@ -40285,9 +39859,6 @@ msgstr "최대 내보내기 크기 (MiB)"
 msgid "Maximum field length"
 msgstr "최대 필드 길이"
 
-msgid "Maximum file size for indexing"
-msgstr "인덱싱을 위한 최대 파일 크기"
-
 msgid "Maximum file size indexed (KiB)"
 msgstr "인덱싱된 최대 파일 크기 (KiB)"
 
@@ -40378,9 +39949,6 @@ msgstr "최대 프로젝트 수."
 msgid "Maximum number of protection rules have been reached."
 msgstr "최대 보호 규칙 수에 도달했습니다."
 
-msgid "Maximum number of requests for a user. Resets after 1 minute."
-msgstr "사용자의 대한 최대 요청 수. 1분 후에 초기화됩니다."
-
 msgid "Maximum number of requests per minute"
 msgstr "분당 최대 요청 수"
 
@@ -40392,9 +39960,6 @@ msgstr "인증되지 않은 IP 주소에서의 분당 최대 요청 수"
 
 msgid "Maximum number of requests per minute for each raw path (default is 300). Set to 0 to disable throttling."
 msgstr "각 원시 경로에 대한 분당 최대 요청 수(기본값은 300). 제한을 없애려면 0으로 설정합니다."
-
-msgid "Maximum number of requests per project, sha and user. Resets after 1 minute."
-msgstr "프로젝트, SHA 및 사용자당 최대 요청 수. 1분 후에 초기화됩니다."
 
 msgid "Maximum number of scan execution policies allowed per security policy configuration"
 msgstr "보안 정책 구성당 허용되는 스캔 실행 정책의 최대 수"
@@ -41264,9 +40829,6 @@ msgstr "머지 리퀘스트 승인"
 msgid "Merge request approvals settings"
 msgstr "머지 리퀘스트 승인 설정"
 
-msgid "Merge request author"
-msgstr "머지 리퀘스트 작성자"
-
 msgid "Merge request author cannot push to target project"
 msgstr "머지 리퀘스트 작성자는 대상 프로젝트에 푸시할 수 없습니다."
 
@@ -41768,9 +41330,6 @@ msgstr "미국 정부용 Microsoft Graph 또는 22Vianet에서 운영하는 Micr
 msgid "Migrated %{success_count}/%{total_count} files."
 msgstr "%{success_count}/%{total_count}개의 파일을 마이그레이션했습니다."
 
-msgid "Migrating GitLab projects? Migrating projects when you migrate groups by using direct transfer is recommended. %{link_start}What is direct transfer%{link_end}?"
-msgstr "GitLab 프로젝트를 마이그레이션하시겠습니까? 그룹을 마이그레이션할 때 직접 전송을 사용하여 프로젝트를 마이그레이션하는 것이 권장됩니다. %{link_start} 직접 전송이란 무엇인가요 %{link_end}?"
-
 msgid "Migration"
 msgstr "마이그레이션"
 
@@ -41863,7 +41422,7 @@ msgid "MilestoneSidebar|Until"
 msgstr "기한"
 
 msgid "MilestoneSidebar|Work items"
-msgstr "작업 항목"
+msgstr "작업 아이템"
 
 msgid "MilestoneSidebar|complete"
 msgstr "완료"
@@ -42638,10 +42197,6 @@ msgstr "모델 실험기능"
 msgid "Model registry"
 msgstr "모델 레지스트리"
 
-msgid "Model scheduled for removal"
-msgid_plural "Models scheduled for removal"
-msgstr[0] "모델이 삭제될 예정입니다"
-
 msgid "Model version not found"
 msgstr "모델 버전을 찾을 수 없습니다."
 
@@ -42923,9 +42478,6 @@ msgstr "다음과 같은 포맷이어야 합니다: `30m`, `2h`, `1d`. 재시도
 
 msgid "Must be in the following format: `30m`, `2h`, or `1d`. Set to `%{val}` to disable."
 msgstr "반드시 다음과 같은 형식 : `30m`, `2h`, 또는 `1d`. 비활성화 하려면 `%{val}` 입력."
-
-msgid "Must be in the following format: `5B`, `5b`, `1KB`, `1kb`, `2MB`, `2mb`, `1GB`, or `1gb`"
-msgstr "다음 포맷중 하나: `5B`, `5b`, `1KB`, `1kb`, `2MB`, `2mb`, `1GB`, `1gb`"
 
 msgid "Must start with letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
 msgstr "문자, 숫자, 이모티콘 또는 밑줄로 시작해야 합니다. 마침표, 대시, 공백 및 괄호도 포함될 수 있습니다."
@@ -43604,12 +43156,6 @@ msgstr "새 테스트 케이스"
 
 msgid "New topic"
 msgstr "새 주제"
-
-msgid "New unified list"
-msgstr "새 통합 리스트"
-
-msgid "New unified work items list"
-msgstr "새로운 통합 작업 항목 리스트"
 
 msgid "New work item"
 msgstr "새 작업 항목"
@@ -45021,9 +44567,6 @@ msgstr "참조 횟수가 제한을 초과했습니다. 한 번에 %{refs_limit}�
 
 msgid "Number of replicas"
 msgstr "복제 개수"
-
-msgid "Number of replicas per namespace"
-msgstr "네임스페이스 당 복제품의 개수"
 
 msgid "Number of shards"
 msgstr "샤드 개수"
@@ -46475,7 +46018,7 @@ msgid "Organization ID cannot be nil"
 msgstr "조직 ID는 nil일 수 없습니다."
 
 msgid "Organization parameter must be specified"
-msgstr "조직 파라메터가 필수적임"
+msgstr ""
 
 msgid "Organizations"
 msgstr "조직"
@@ -46560,6 +46103,9 @@ msgstr "이 변경을 진행하면 이 페이지에 대한 접근 권한을 포�
 
 msgid "Organization|Internal - The organization can be accessed by any signed in user except external users."
 msgstr "내부 - 조직은 외부 사용자를 제외한 모든 로그인 사용자가 액세스할 수 있습니다."
+
+msgid "Organization|Learn more about visibility levels"
+msgstr "공개 수준에 대해 자세히 알아보기"
 
 msgid "Organization|Manage"
 msgstr "관리"
@@ -46701,6 +46247,9 @@ msgstr "조직 이름, 설명 및 아바타를 업데이트하세요. %{linkStar
 msgid "Organization|View all"
 msgstr "모두 보기"
 
+msgid "Organization|Who can see this organization?"
+msgstr "이 조직을 볼 수 있는 사람은 누구입니까?"
+
 msgid "Organization|You can now start using your new organization."
 msgstr "이제 새 조직을 사용할 수 있습니다."
 
@@ -46727,6 +46276,9 @@ msgstr "고립된 요청"
 
 msgid "Other"
 msgstr "기타"
+
+msgid "Other available runners"
+msgstr "기타 사용 가능한 러너"
 
 msgid "Other information"
 msgstr "다른 정보"
@@ -47849,32 +47401,11 @@ msgstr "패스키 삭제됨"
 msgid "Passkey has been deleted!"
 msgstr "패스키 삭제됨!"
 
-msgid "Passkey may have been cloned. Contact your administrator."
-msgstr "패스키가 복제되었을 수 있습니다. 운영자에게 문의하세요."
-
 msgid "Passkey registered"
 msgstr "패스키 등록됨"
 
 msgid "Passkey successfully authenticated."
 msgstr "패스키가 성공적으로 인증됨."
-
-msgid "PasskeyAuthentication|Back to sign-in"
-msgstr "로그인으로 돌아가기"
-
-msgid "PasskeyAuthentication|Passkey"
-msgstr "패스키"
-
-msgid "PasskeyAuthentication|Passkeys only works with HTTPS-enabled websites. Contact your administrator for more details."
-msgstr "패스키는 HTTPS가 활성화된 웹사이트에서만 작동합니다. 자세한 내용은 관리자에게 문의하세요."
-
-msgid "PasskeyAuthentication|Sign in with passkeys"
-msgstr "패스키로 로그인"
-
-msgid "PasskeyAuthentication|We heard back from your device. Authenticating..."
-msgstr "기기에서 응답을 확인했습니다. 인증 중입니다..."
-
-msgid "PasskeyAuthentication|Your browser doesn't support passkeys."
-msgstr "당신의 브라우저는 패스키를 지원하지 않습니다."
 
 msgid "Password"
 msgstr "패스워드"
@@ -49299,9 +48830,6 @@ msgstr "분석 보기"
 msgid "Pipelines|View merge train details"
 msgstr "머지 트레인 세부 정보 보기"
 
-msgid "Pipelines|Visual CI Editor"
-msgstr "비주얼 CI 편집기"
-
 msgid "Pipelines|Visualize"
 msgstr "시각화"
 
@@ -49328,6 +48856,9 @@ msgstr "하위 파이프라인"
 
 msgid "Pipelines|error"
 msgstr "오류"
+
+msgid "Pipelines|finished"
+msgstr "완료됨"
 
 msgid "Pipelines|invalid"
 msgstr "유효하지 않음"
@@ -49380,26 +48911,8 @@ msgstr "파이프라인 상태를 검색할 수 없습니다. 문제 해결 단�
 msgid "Pipeline|Created"
 msgstr "생성됨"
 
-msgid "Pipeline|Created %{createdTimeAgo}"
-msgstr "%{createdTimeAgo}에 생성됨"
-
-msgid "Pipeline|Created %{createdTimeAgo} by %{user}"
-msgstr "%{createdTimeAgo}에 %{user}가 생성함"
-
-msgid "Pipeline|Created %{createdTimeAgo} by %{user}, finished %{finishedTimeAgo}"
-msgstr "%{createdTimeAgo}에 %{user}가 생성, %{finishedTimeAgo}에 완료"
-
-msgid "Pipeline|Created %{createdTimeAgo}, finished %{finishedTimeAgo}"
-msgstr "%{createdTimeAgo}에 생성, %{finishedTimeAgo}에 완료"
-
 msgid "Pipeline|Created by"
 msgstr "다음에 의해 생성됨"
-
-msgid "Pipeline|Created by %{user}"
-msgstr "%{user}가 생성함"
-
-msgid "Pipeline|Created by %{user}, finished %{finishedTimeAgo}"
-msgstr "%{user}가 생성함, %{finishedTimeAgo}에 완료"
 
 msgid "Pipeline|Creating pipeline."
 msgstr "파이프라인 생성."
@@ -49416,17 +48929,8 @@ msgstr "실패"
 msgid "Pipeline|Failed to retrieve CI/CD variables."
 msgstr "CI/CD 변수를 가져오는데 실패하였습니다."
 
-msgid "Pipeline|Finished %{finishedTimeAgo}"
-msgstr "%{finishedTimeAgo}에 완료"
-
 msgid "Pipeline|Fix pipeline with Duo"
 msgstr "Duo로 파이프라인 고침"
-
-msgid "Pipeline|For commit %{link}"
-msgstr "커밋 %{link}에 대하여"
-
-msgid "Pipeline|In %{pipeline_ref}"
-msgstr "%{pipeline_ref} 내"
 
 msgid "Pipeline|Manual"
 msgstr "수동"
@@ -49481,9 +48985,6 @@ msgstr "파이프라인 #%{pipeline_id}"
 
 msgid "Pipeline|Pipeline cannot be run."
 msgstr "파이프라인을 실행할 수 없습니다."
-
-msgid "Pipeline|Pipeline creation failed. Please try again."
-msgstr "파이프라인 생성에 실패함. 다시 시도해 보세요."
 
 msgid "Pipeline|Pipelines"
 msgstr "파이프라인"
@@ -50149,6 +49650,9 @@ msgstr "Ona 통합 활성화"
 msgid "Preferences|Enable default text editor"
 msgstr "기본 텍스트 편집기 활성화"
 
+msgid "Preferences|Enable exact code search"
+msgstr "정확한 코드 검색 활성화"
+
 msgid "Preferences|Enable extension marketplace"
 msgstr "extension marketplace 활성화"
 
@@ -50163,6 +49667,9 @@ msgstr "코드 보기에서 통합 코드 인텔리전스 활성화"
 
 msgid "Preferences|Enable keyboard shortcuts"
 msgstr "키보드 단축키 활성화"
+
+msgid "Preferences|Exact code search"
+msgstr "정확한 코드 검색"
 
 msgid "Preferences|Failed to save preferences."
 msgstr "기본 설정을 저장하지 못했습니다."
@@ -50262,6 +49769,9 @@ msgstr "마크다운을 사용하여 일반 텍스트를 입력합니다."
 
 msgid "Preferences|Type in rich text, as you see it."
 msgstr "보이는 대로 리치치 텍스트를 입력하세요."
+
+msgid "Preferences|Use exact code search instead of advanced search to search for code in GitLab."
+msgstr "GitLab에서 코드를 검색하려면 고급 검색 대신 정확한 코드 검색을 사용하세요."
 
 msgid "Preferences|Use relative times"
 msgstr "상대 시간 사용"
@@ -50731,12 +50241,6 @@ msgstr "기본 2FA 방법:"
 msgid "ProfilesAuthentication|Delete passkey"
 msgstr "패스키 삭제"
 
-msgid "ProfilesAuthentication|Delete passkey and disable passkey sign-in?"
-msgstr "패스키를 삭제하고 패스키 로그인 기능을 비활성화하시겠습니까?"
-
-msgid "ProfilesAuthentication|Disable passkey sign-in"
-msgstr "패스키로 로그인 비활성화"
-
 msgid "ProfilesAuthentication|Increase your account's security by enabling passkeys and two-factor authentication."
 msgstr "패스키와 이중 인증을 활성화하여 계정 보안을 강화하세요."
 
@@ -50784,30 +50288,6 @@ msgstr "비밀번호를 입력한 후 패스키를 2FA 방식으로 사용하세
 
 msgid "ProfilesAuthentication|WebAuthn device"
 msgstr "WebAuthn 장치"
-
-msgid "ProfilesAuthentication|You can skip email verification for now. Email verification becomes mandatory on %{date}."
-msgstr "현재는 이메일 인증을 건너뛸 수 있습니다. 이메일 인증은 %{date}부터 필수가 됩니다."
-
-msgid "ProfilesAuthentication|You cannot modify your enrollment because a group you belong to requires OTP or WebAuthn two-factor authentication."
-msgstr "귀하가 속한 그룹에서 OTP 또는 WebAuthn 이중 인증을 요구하기 때문에 등록을 수정할 수 없습니다."
-
-msgid "ProfilesAuthentication|You cannot modify your enrollment because administrators are required to use OTP or WebAuthn two-factor authentication."
-msgstr "관리자는 OTP 또는 WebAuthn 이중 인증을 사용해야 하므로 등록을 수정할 수 없습니다."
-
-msgid "ProfilesAuthentication|You cannot modify your enrollment because email verification is required at a minimum."
-msgstr "이메일 인증이 최소 요구 사항이므로 등록을 수정할 수 없습니다."
-
-msgid "ProfilesAuthentication|You cannot modify your enrollment because of an email OTP enrollment restriction."
-msgstr "이메일 OTP 등록 제한으로 인해 등록을 수정할 수 없습니다."
-
-msgid "ProfilesAuthentication|You cannot modify your enrollment because the feature is disabled."
-msgstr "등록을 수정할 수 없습니다. 해당 기능이 비활성화되어 있습니다."
-
-msgid "ProfilesAuthentication|You cannot modify your enrollment because the instance requires OTP or WebAuthn two-factor authentication."
-msgstr "OTP 또는 WebAuthn 이중 인증이 필요하기 때문에 등록을 수정할 수 없습니다."
-
-msgid "ProfilesAuthentication|You cannot modify your enrollment because your account does not use a password to sign in."
-msgstr "귀하의 계정이 비밀번호를 사용하지 않아 등록을 수정할 수 없습니다."
 
 msgid "ProfilesAuthentication|You currently use passkeys for secure and faster sign in. %{link_start}Manage passkeys%{link_end}."
 msgstr "현재 안전하고 빠른 로그인을 위해 패스키를 사용하고 있습니다. %{link_start}패스키 관리%{link_end}."
@@ -50874,9 +50354,6 @@ msgstr "귀하의 사망 시 GitLab 계정 소유권을 법적으로 승계할 �
 
 msgid "Profiles|Assign an individual who has legal authority to manage your GitLab account in the event of your incapacity. %{link_start}Learn more%{link_end}."
 msgstr "귀하가 능력을 상실한 경우 GitLab 계정을 관리할 법적 권한이 있는 개인을 지정하세요. %{link_start} 자세히 알아보기 %{link_end}."
-
-msgid "Profiles|Automatically sends a verification code to your primary email address during sign-in."
-msgstr "로그인 시 기본 이메일 주소로 자동으로 인증 코드를 전송합니다."
 
 msgid "Profiles|Avatar cropper"
 msgstr "아바타 자르기"
@@ -51007,9 +50484,6 @@ msgstr "이메일 주소가 너무 깁니다 (최대 255자)."
 msgid "Profiles|Email addresses"
 msgstr "이메일 주소"
 
-msgid "Profiles|Email one-time password (email OTP)"
-msgstr "이메일 일회용 암호 (email OTP)"
-
 msgid "Profiles|Ensure you have two-factor authentication recovery codes stored in a safe place."
 msgstr "이중 인증 복구 코드가 안전한 장소에 저장되어 있는지 확인하세요."
 
@@ -51132,9 +50606,6 @@ msgstr "지정된 계정 관리자가 없음."
 
 msgid "Profiles|No designated account successor assigned."
 msgstr "지정된 계정 승계자가 없음."
-
-msgid "Profiles|No eligible namespaces available"
-msgstr "사용 가능한 적합한 네임스페이스가 없습니다"
 
 msgid "Profiles|No file chosen."
 msgstr "파일이 선택되지 않았습니다."
@@ -51349,9 +50820,6 @@ msgstr "웹사이트 URL"
 msgid "Profiles|Who you represent or work for."
 msgstr "대표로 있는 곳 또는 일하는 곳"
 
-msgid "Profiles|You are not permitted to change email OTP enrollment"
-msgstr "이메일 OTP 등록을 변경할 권한이 없습니다"
-
 msgid "Profiles|You can change your avatar here"
 msgstr "여기에서 아바타를 변경할 수 있습니다."
 
@@ -51367,17 +50835,11 @@ msgstr "이곳에 아바타를 업로드하거나 %{gravatar_link}에서 변경�
 msgid "Profiles|You do not own any active scheduled pipelines."
 msgstr "당신은 활성 예약된 파이프라인을 소유하고 있지 않습니다."
 
-msgid "Profiles|You don't have access to any namespaces eligible for GitLab Duo."
-msgstr "GitLab Duo를 사용할 수 있는 네임스페이스에 대한 액세스 권한이 없습니다."
-
 msgid "Profiles|You don't have access to delete this user."
 msgstr "이 사용자를 삭제할 권한이 없습니다."
 
 msgid "Profiles|You must accept the Terms of Service in order to perform this action."
 msgstr "이 동작을 수행하려면 서비스 약관에 동의해야 합니다."
-
-msgid "Profiles|You must provide a valid current password."
-msgstr "당신은 유효한 현재 암호를 제공해야 합니다."
 
 msgid "Profiles|You must transfer ownership or delete groups you are an owner of before you can delete your account"
 msgstr "귀하의 계정을 삭제하려면 먼저 그룹의 소유권을 이전하거나 소유자인 그룹을 삭제해야 합니다."
@@ -51744,9 +51206,6 @@ msgstr "더 보기"
 
 msgid "ProjectImportByURL|Check connection"
 msgstr "연결 확인"
-
-msgid "ProjectImportByURL|Connection failed"
-msgstr "연결이 실패됨"
 
 msgid "ProjectImportByURL|Connection failed: %{error}"
 msgstr "연결이 실패됨: %{error}"
@@ -52913,9 +52372,6 @@ msgstr[0] "%d 그룹 또는 네임스페이스가 발견됨"
 msgid "ProjectsNew|(optional)"
 msgstr "(옵션)"
 
-msgid "ProjectsNew|Add a Getting Started README"
-msgstr "README로 시작하기 추가"
-
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr "이 프로젝트의 리포지토리를 즉시 복제할 수 있습니다. 기존 리포지토리를 푸시할 계획이라면 이 단계를 건너뜁니다."
 
@@ -53006,9 +52462,6 @@ msgstr "Gitea 호스트 URL"
 msgid "ProjectsNew|Group name"
 msgstr "그룹 이름"
 
-msgid "ProjectsNew|Groups organize your team members and projects."
-msgstr "그룹은 팀원과 프로젝트를 조직화합니다."
-
 msgid "ProjectsNew|Import"
 msgstr "가져오기"
 
@@ -53039,9 +52492,6 @@ msgstr "README로 시작하기 포함"
 msgid "ProjectsNew|Initialize repository with a README"
 msgstr "README 파일을 포함하여 리포지토리 초기화"
 
-msgid "ProjectsNew|Learn more about %{groups_and_projects_link_start}setting up your organization%{groups_and_projects_link_end} with groups and projects."
-msgstr "그룹과 프로젝트를 사용하여 조직을 설정하는 방법에 대해 %{groups_and_projects_link_start} 자세히 알아보기 %{groups_and_projects_link_end}."
-
 msgid "ProjectsNew|Might break existing functionality with other repositories or APIs. It's not possible to change SHA-256 repositories back to the default SHA-1 hashing algorithm."
 msgstr "다른 리포지토리 또는 API의 기존 기능이 중단될 수 있습니다. SHA-256 리포지토리를 기본 SHA-1 해싱 알고리즘으로 다시 변경할 수 없습니다."
 
@@ -53050,9 +52500,6 @@ msgstr "GitHub, Bitbucket 또는 다른 GitLab 인스턴스와 같은 외부 소
 
 msgid "ProjectsNew|Migrate your data from another GitLab instance."
 msgstr "다른 GitLab 인스턴스로부터 당신의 데이터를 마이그레이션하세요."
-
-msgid "ProjectsNew|Mobile apps - "
-msgstr "모바일 앱 - "
 
 msgid "ProjectsNew|More templates are available after sign-up."
 msgstr "가입 후 더 많은 템플릿을 사용할 수 있습니다."
@@ -53068,9 +52515,6 @@ msgstr "새 프로젝트"
 
 msgid "ProjectsNew|No import options available"
 msgstr "사용할 수 있는 가져오기 옵션 없음"
-
-msgid "ProjectsNew|One group can contain multiple projects, for example:"
-msgstr "한 그룹에는 여러 프로젝트가 포함될 수 있습니다. 예:"
 
 msgid "ProjectsNew|Password/Personal access token"
 msgstr "암호/개인 억세스 토큰"
@@ -53135,9 +52579,6 @@ msgstr "프로젝트"
 msgid "ProjectsNew|Projects are organized into groups"
 msgstr "프로젝트는 그룹으로 구성됩니다."
 
-msgid "ProjectsNew|Projects contain your repository and management tools."
-msgstr "프로젝트는 리포지토리와 관리 도구를 포함합니다."
-
 msgid "ProjectsNew|Recommended if you're new to GitLab"
 msgstr "GitLab을 처음 사용하는 경우 권장"
 
@@ -53158,9 +52599,6 @@ msgstr "전체 GitLab 프로젝트를 다른 GitLab 설치에서 이 설치로 �
 
 msgid "ProjectsNew|Unable to suggest a path. Please refresh and try again."
 msgstr "경로를 제안할 수 없습니다. 새로고침하고 다시 시도해 주세요."
-
-msgid "ProjectsNew|Understanding groups and projects"
-msgstr "그룹과 프로젝트 이해"
 
 msgid "ProjectsNew|Use SHA-256 for repository hashing algorithm"
 msgstr "저장소 해싱 알고리즘에 SHA-256 사용"
@@ -53183,20 +52621,11 @@ msgstr "생성한 프로젝트 수가 %{limit}로 제한에 도달했습니다. 
 msgid "ProjectsNew|Your project will be created at:"
 msgstr "귀하의 프로젝트는 다음 위치에 생성됩니다:"
 
-msgid "ProjectsNew|api-backend - "
-msgstr "api-backend - "
-
 msgid "ProjectsNew|https://mycompany.fogbugz.com"
 msgstr "https://mycompany.fogbugz.com"
 
-msgid "ProjectsNew|mobile-ios - "
-msgstr "mobile-ios - "
-
 msgid "ProjectsNew|my-awesome-project"
 msgstr "my-awesome-project"
-
-msgid "ProjectsNew|ui-frontend - "
-msgstr "ui-frontend - "
 
 msgid "Projects|An error occurred archiving the project. Please refresh the page to try again."
 msgstr "프로젝트 아카이빙 중 오류가 발생했습니다. 페이지를 새로 고쳐 다시 시도하세요."
@@ -53210,17 +52639,11 @@ msgstr "프로젝트를 복원하는 중에 오류가 발생했습니다. 페이
 msgid "Projects|An error occurred unarchiving the project. Please refresh the page to try again."
 msgstr "프로젝트 아카이빙 해제 중 오류가 발생했습니다. 페이지를 새로 고쳐 다시 시도하세요."
 
-msgid "Projects|Are you sure you want to withdraw your access request for the %{nameWithNamespace} project?"
-msgstr "%{nameWithNamespace} 프로젝트에 대한 접근 요청을 철회하시겠습니까?"
-
-msgid "Projects|Copy project ID: %{id}"
-msgstr "프로젝트 ID 복사: %{id}"
+msgid "Projects|Delete %{nameWithNamespace}"
+msgstr "%{nameWithNamespace} 삭제"
 
 msgid "Projects|No projects found."
 msgstr "프로젝트를 찾을 수 없음."
-
-msgid "Projects|Project ID copied to clipboard."
-msgstr "프로젝트 ID가 클립보드에 복사되었습니다."
 
 msgid "Projects|Projects that are archived or pending deletion will appear here."
 msgstr "여기에는 아카이브되거나 삭제 대기 중인 프로젝트가 표시됩니다."
@@ -54016,6 +53439,9 @@ msgstr "포크로부터 풀 리퀘스트는 지원되지 않습니다."
 msgid "PumbleIntegration|Send notifications about project events to Pumble."
 msgstr "프로젝트 이벤트에 대한 알림을 Pumble에 보냅니다."
 
+msgid "Purchase more minutes"
+msgstr "추가 시간 구매"
+
 msgid "Purchase more seats"
 msgstr "추가 좌석 구매"
 
@@ -54259,9 +53685,6 @@ msgstr "Rake 작업 도움말"
 msgid "Random"
 msgstr "랜덤"
 
-msgid "RapidDiffs|Add comment"
-msgstr "댓글 추가"
-
 msgid "RapidDiffs|Added %d line."
 msgid_plural "RapidDiffs|Added %d lines."
 msgstr[0] "%d 라인 추가됨."
@@ -54336,8 +53759,8 @@ msgstr "하위 모듈"
 msgid "RapidDiffs|View controls"
 msgstr "표시 콘트롤"
 
-msgid "RapidDiffs|View file at %{codeStart}%{commit}%{codeEnd}"
-msgstr "%{codeStart}%{commit}%{codeEnd}의 파일 보기"
+msgid "RapidDiffs|View file at %{commitId}"
+msgstr "%{commitId}에 있는 파일 보기"
 
 msgid "Rate Limits"
 msgstr "속도 제한"
@@ -54353,9 +53776,6 @@ msgstr "요청 속도 제한 주기 (초 단위)"
 
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
 msgstr "속도 제한은 크롤러 또는 악의적인 봇의 요청 볼륨을 줄이는 데 도움이 될 수 있습니다."
-
-msgid "Rate limits for specific Users API endpoints."
-msgstr ""
 
 msgid "Rate the review"
 msgstr "리뷰 평가"
@@ -54484,7 +53904,7 @@ msgid "Recently viewed"
 msgstr "최근 본 내역"
 
 msgid "Recommended. Permanently delete an item:"
-msgstr "추천함. 항목을 영구적으로 삭제합니다."
+msgstr ""
 
 msgid "Reconfigure"
 msgstr "재구성"
@@ -55312,11 +54732,8 @@ msgstr "이 사용자를 신고하는 이유는 무엇입니까?"
 msgid "Reported %{timeAgo} by %{reportedBy}"
 msgstr "%{timeAgo}에 %{reportedBy}가 보고함"
 
-msgid "Reported by: %{linkStart}@%{username}%{linkEnd} at %{time}"
-msgstr "보고 : 보고자-%{linkStart}@%{username}%{linkEnd} 시간-%{time}"
-
 msgid "Reported by: %{username} at %{time}"
-msgstr "보고함: %{username}이 %{time}에"
+msgstr ""
 
 msgid "Reporter"
 msgstr "리포터"
@@ -55414,6 +54831,9 @@ msgstr "테스트 요약 결과를 로드하지 못했습니다."
 
 msgid "Reports|Test summary results are being parsed"
 msgstr "테스트 요약 결과를 분석 중입니다"
+
+msgid "Reports|Tool"
+msgstr "도구"
 
 msgid "Reports|View partial report"
 msgstr "부분 리포트 보기"
@@ -55615,6 +55035,9 @@ msgstr "개정판 검색 및 그래프 다시 렌더링"
 msgid "RepositoryGraph|Select display option"
 msgstr "표시 옵션 선택"
 
+msgid "Repository|Filter files (*.vue, *.rb...)"
+msgstr "파일 필터링 (*.vue, *.rb...)"
+
 msgid "Repository|New branch"
 msgstr "새 브랜치"
 
@@ -55626,9 +55049,6 @@ msgstr "새 파일"
 
 msgid "Repository|New tag"
 msgstr "새 태그"
-
-msgid "Repository|Search files (*.vue, *.rb...)"
-msgstr "파일 검색 (*.vue, *.rb...)"
 
 msgid "Repository|This directory"
 msgstr "이 디렉토리"
@@ -55653,9 +55073,6 @@ msgstr "새로 요청"
 
 msgid "Request a review"
 msgstr "리뷰 요청"
-
-msgid "Request access"
-msgstr "접근권한 요청"
 
 msgid "Request changes"
 msgstr "변경 요청"
@@ -55937,7 +55354,7 @@ msgid "Restore project"
 msgstr "프로젝트 복원"
 
 msgid "Restore this version"
-msgstr "이 버전으로 복구"
+msgstr ""
 
 msgid "Restrict access by IP address"
 msgstr "IP 주소로 액세스 제한"
@@ -56186,6 +55603,9 @@ msgstr "id를 찾을 수 없음으로 실행"
 msgid "Runner"
 msgstr "러너"
 
+msgid "Runner API"
+msgstr "러너 API"
+
 msgid "Runner tokens"
 msgstr "러너 토큰"
 
@@ -56209,6 +55629,9 @@ msgstr "Runners"
 
 msgid "Runners are processes that pick up and execute CI/CD jobs for GitLab."
 msgstr "러너는 GitLab에 대한 CI/CD 작업을 선택하고 실행하는 프로세스입니다."
+
+msgid "Runners page."
+msgstr "Runners 페이지."
 
 msgid "Runners|%d selected runner deleted"
 msgid_plural "Runners|%d selected runners deleted"
@@ -56237,6 +55660,9 @@ msgstr "%{linkStart}사용 가능한 구역 보기%{linkEnd}. %{format} 형식�
 
 msgid "Runners|%{linkStart}Where's my project ID?%{linkEnd} Can be 6 to 30 lowercase letters, digits, or hyphens. Must start with a letter and end with a letter or number. Example: %{example}."
 msgstr "%{linkStart}내 프로젝트 ID는 어디에 있나요?%{linkEnd} 6~30자의 소문자, 숫자, 하이픈을 사용할 수 있습니다. 문자로 시작하고 문자나 숫자로 끝나야 합니다. 예: %{example}."
+
+msgid "Runners|%{link_start}These runners%{link_end} are available to all groups and projects."
+msgstr "%{link_start}이 러너%{link_end} 은 모든 그룹 및 프로젝트에서 사용할 수 있습니다."
 
 msgid "Runners|%{percentage} spot."
 msgstr "%{percentage} spot."
@@ -56598,6 +56024,9 @@ msgstr "그룹"
 msgid "Runners|Group area › Runners"
 msgstr "그룹 영역 › 러너들"
 
+msgid "Runners|Group runners"
+msgstr "그룹 러너"
+
 msgid "Runners|Group runners are turned off"
 msgstr "그룹 러너가 꺼짐"
 
@@ -56642,6 +56071,9 @@ msgstr "%{gcloudLinkStart}Google Cloud CLI%{gcloudLinkEnd} 및 %{terraformLinkSt
 
 msgid "Runners|Instance"
 msgstr "인스턴스"
+
+msgid "Runners|Instance runners"
+msgstr "인스턴스 러너"
 
 msgid "Runners|Instance runners are disabled in the group settings."
 msgstr "인스턴스 러너는 그룹 설정에서 비활성화됨."
@@ -56897,6 +56329,9 @@ msgstr "작업 부하를 수용할 수 있도록 노드 개수 크기를 계획�
 msgid "Runners|Platform"
 msgstr "플렛폼"
 
+msgid "Runners|Please contact an admin to create runners."
+msgstr "러너를 만들려면 운영자에게 문의하세요."
+
 msgid "Runners|Project"
 msgstr "프로젝트"
 
@@ -56905,6 +56340,9 @@ msgstr "프로젝트 ID가 필요합니다."
 
 msgid "Runners|Project ID must have the right format."
 msgstr "프로젝트 ID는 올바른 형식이어야 합니다."
+
+msgid "Runners|Project runners"
+msgstr "프로젝트 러너"
 
 msgid "Runners|Project › CI/CD Settings › Runners"
 msgstr "프로젝트 › CI/CD 설정 › 러너"
@@ -57225,6 +56663,9 @@ msgstr "인스턴스 러너에 대한 최근 실패가 없습니다. 러너가 �
 msgid "Runners|There are no runners running jobs right now. Active runners will populate here as they pick up jobs."
 msgstr "현재 작업을 실행하는 러너가 없습니다. 활성 러너가 작업을 선택하면 여기에 채워집니다."
 
+msgid "Runners|These runners are assigned to this project."
+msgstr "러너는 이 프로젝트에 할당됩니다."
+
 msgid "Runners|These setup instructions use your specifications and follow the best practices for performance and security."
 msgstr "이 설정 지침은 귀하의 사양을 사용하고 성능 및 보안에 대한 모범 사례를 따릅니다."
 
@@ -57384,6 +56825,9 @@ msgstr "예, 인스턴스 러너를 비활성화합니다"
 
 msgid "Runners|Yes, start deleting stale runners"
 msgstr "네, 오래된 러너 삭제를 시작합니다."
+
+msgid "Runners|You have used %{quotaUsed} out of %{quotaLimit} of your instance runners compute minutes."
+msgstr "현재 인스턴스 러너 컴퓨팅 시간 %{quotaLimit} 중 %{quotaUsed}를 사용하고 있습니다."
 
 msgid "Runners|You may lose access to the runner token if you leave this page."
 msgstr "이 페이지를 벗어나면 러너 토큰에 대한 액세스 권한을 잃을 수 있습니다."
@@ -58529,6 +57973,9 @@ msgstr "브랜치 검색"
 msgid "Search branches and tags"
 msgstr "브랜치 및 태그 검색"
 
+msgid "Search branches and tags (min. 3 characters)"
+msgstr "브랜치와 태그 검색 (최소 3글자)"
+
 msgid "Search branches, tags, and commits"
 msgstr "브랜치, 태그 및 커밋 검색"
 
@@ -58904,9 +58351,6 @@ msgstr "비밀"
 msgid "Secrets manager"
 msgstr "비밀 관리자"
 
-msgid "SecretsManagerPermissions|An error occurred while disabling the secrets manager."
-msgstr "비밀 관리자를 비활성화하는 중 오류가 발생했습니다."
-
 msgid "SecretsManagerPermissions|An error occurred while enabling the secrets manager."
 msgstr "비밀 관리자를 활성화하는 중 오류가 발생하였습니다."
 
@@ -58951,9 +58395,6 @@ msgstr "비밀 관리자의 권한을 삭제할까요?"
 
 msgid "SecretsManagerPermissions|Secrets manager"
 msgstr "비밀 관리자"
-
-msgid "SecretsManagerPermissions|Secrets manager has been deprovisioned for this project."
-msgstr "이 프로젝트에 대한 비밀 관리자가가 할당 취소되었습니다."
 
 msgid "SecretsManagerPermissions|Secrets manager has been provisioned for this project."
 msgstr "이 프로젝트에 비밀 관리자가 할당되었습니다."
@@ -59026,21 +58467,6 @@ msgstr "%{secretName} 비밀이 삭제되었습니다."
 
 msgid "SecretsManager|Secret %{secretName} was successfully updated."
 msgstr "비밀 %{secretName}이 성공적으로 업데이트됨."
-
-msgid "SecretsManager|Secret created or updated successfully."
-msgstr "비밀이 성공적으로 생성되거나 업데이트되었습니다."
-
-msgid "SecretsManager|Secret creation failed. Delete the secret and try again."
-msgstr "비밀 생성에 실패했습니다. 비밀을 삭제하고 다시 시도하세요."
-
-msgid "SecretsManager|Secret is being created."
-msgstr "비밀이 생성되었습니다."
-
-msgid "SecretsManager|Secret is being updated."
-msgstr "비밀이 업데이트 되고 있습니다."
-
-msgid "SecretsManager|Secret update failed. Retry the update or delete the secret."
-msgstr "비밀 업데이트 실패함. 업데이트를 재시도하거나 혹은 비밀을 삭제하세요."
 
 msgid "SecretsManager|Secrets"
 msgstr "비밀"
@@ -59421,9 +58847,6 @@ msgstr "머지 리퀘스트를 생성하는 동안 오류가 발생했습니다.
 
 msgid "SecurityConfiguration|Available with Ultimate"
 msgstr "Ultimate에서 사용 가능"
-
-msgid "SecurityConfiguration|Available with Ultimate. Enabled by default for all public projects."
-msgstr "Ultimate에서 사용 가능. 모든 공개 프로젝트에서 기본적으로 활성화됨."
 
 msgid "SecurityConfiguration|Configuration guide"
 msgstr "구성 가이드"
@@ -60010,9 +59433,6 @@ msgstr "스캔 실행 정책이 정책당 예약된 규칙 수 %{maxScanExecutio
 msgid "SecurityOrchestration|API request"
 msgstr "API 요청"
 
-msgid "SecurityOrchestration|Acceptable Risk"
-msgstr "수용할 수 있는 위험"
-
 msgid "SecurityOrchestration|Access tokens (%{count})"
 msgstr "억세스 토큰 (%{count})"
 
@@ -60036,9 +59456,6 @@ msgstr "새 작업 추가"
 
 msgid "SecurityOrchestration|Add new approver"
 msgstr "새 승인자 추가"
-
-msgid "SecurityOrchestration|Add new criteria"
-msgstr "새 기준 추가"
 
 msgid "SecurityOrchestration|Add new rule"
 msgstr "새 규칙 추가"
@@ -60126,18 +59543,6 @@ msgstr "%{frameworkSelector}라는 이름의 %{projectScopeType}에 이 정책�
 
 msgid "SecurityOrchestration|Apply this policy to current project."
 msgstr "이 정책을 현재 프로젝트에 적용합니다."
-
-msgid "SecurityOrchestration|Approval settings might be affected by rules in the following policies if the policies change from warn mode to strictly enforced:"
-msgstr "승인 설정은 다음 정책에서 경고 모드에서 엄격 강제 적용 모드로 변경될 경우 해당 정책의 규칙에 의해 영향을 받을 수 있습니다:"
-
-msgid "SecurityOrchestration|Approval settings might be affected by rules in the following policies:"
-msgstr "승인 설정은 다음 정책의 규칙에 의해 영향을 받을 수 있습니다."
-
-msgid "SecurityOrchestration|Approval settings might be affected by the rules in policy %{policyName} if the policy changes from warn mode to strictly enforced."
-msgstr "승인 설정은 정책 %{policyName}이 경고 모드에서엄격 강제 적용 모드로 변경될 경우 정책 규칙의 영향을 받을 수 있습니다."
-
-msgid "SecurityOrchestration|Approval settings might be affected by the rules in policy %{policyName}."
-msgstr "승인 설정은 정책 %{policyName}의 규칙에 의해 영향을 받을 수 있습니다."
 
 msgid "SecurityOrchestration|Are you sure you want to change the compliance and security policy group?"
 msgstr "정말로 규정준수 및 보안 정책 그룹을 변경하시겠습니까?"
@@ -60313,9 +59718,6 @@ msgstr "상세정보"
 msgid "SecurityOrchestration|Direct"
 msgstr "직접"
 
-msgid "SecurityOrchestration|Dismissed"
-msgstr "해지됨"
-
 msgid "SecurityOrchestration|Don't show the alert anymore"
 msgstr "더 이상 이 경고 표시 안 함"
 
@@ -60430,9 +59832,6 @@ msgstr "프로젝트를 로드하지 못했습니다."
 msgid "SecurityOrchestration|Fallback behavior in case of policy failure"
 msgstr "정책 실패 시 대체(Fallback) 동작"
 
-msgid "SecurityOrchestration|False positive"
-msgstr "거짓 양성"
-
 msgid "SecurityOrchestration|Fetching"
 msgstr "가져오는 중"
 
@@ -60483,9 +59882,6 @@ msgstr "스캐너가 메인 브랜치를 타겟으로 하는 오픈된 %{strongS
 
 msgid "SecurityOrchestration|If any scanner finds a %{strongStart}vulnerability%{strongEnd} that was %{strongStart}previously detected but no longer found%{strongEnd} in a subsequent scan, then automatically %{strongStart}set the status to Resolved%{strongEnd}."
 msgstr "어떤 스캐너든 %{strongStart}취약성%{strongEnd}이 %{strongStart}이전에 발견되었으나 더 이상 발견되지 않는%{strongEnd} 경우, 자동으로 %{strongStart}해결됨으로 상태를 설정%{strongEnd}합니다."
-
-msgid "SecurityOrchestration|If vulnerabilities are automatically dismissed when found under following criteria:"
-msgstr "취약점이 다음 기준에 따라 발견되었을 때 자동으로 해지되는 경우:"
 
 msgid "SecurityOrchestration|In each pipeline, a %{boldStart}maximum of 1000%{boldEnd} vulnerabilities that are %{italicStart}no longer detected%{italicEnd} will be set to status %{italicStart}Resolved%{italicEnd} until all have been auto-resolved."
 msgstr "각 파이프라인에서 %{boldStart}최대 1000개%{boldEnd}의 취약성이 %{italicStart}더 이상 감지되지 않는 경우%{italicEnd}, 상태가 %{italicStart}해결됨%{italicEnd}으로 설정되며, 모든 항목이 자동으로 해결될 때까지 계속됩니다."
@@ -60580,9 +59976,6 @@ msgstr "머지 리퀘스트 승인 정책 구문 변경"
 msgid "SecurityOrchestration|Merge request pipeline"
 msgstr "머지 리퀘스트 파이프라인"
 
-msgid "SecurityOrchestration|Mitigating Control"
-msgstr "완화 컨트롤"
-
 msgid "SecurityOrchestration|Never"
 msgstr "절대 안함"
 
@@ -60642,9 +60035,6 @@ msgstr "존재하지 않는 DAST 프로필이 정책 yaml에서 감지되었습�
 
 msgid "SecurityOrchestration|Non-existing tags have been detected in the policy yaml. As a result, rule mode has been disabled. To enable rule mode, remove those non-existing tags from the policy yaml."
 msgstr "존재하지 않는 태그가 정책 yaml에서 감지되었습니다. 그 결과 규칙 모드가 비활성화되었습니다. 규칙 모드를 활성화하려면 정책 yaml에서 존재하지 않는 태그를 제거하십시오."
-
-msgid "SecurityOrchestration|Not Applicable"
-msgstr "적용 불가"
 
 msgid "SecurityOrchestration|Not enabled"
 msgstr "활성화 되지 않음"
@@ -60929,17 +60319,11 @@ msgstr "변수 선택"
 msgid "SecurityOrchestration|Select bypass reasons"
 msgstr "우회하는 이유를 선택"
 
-msgid "SecurityOrchestration|Select criteria"
-msgstr "기준 선택"
-
 msgid "SecurityOrchestration|Select date"
 msgstr "날짜 선택"
 
 msgid "SecurityOrchestration|Select days"
 msgstr "날짜 선택"
-
-msgid "SecurityOrchestration|Select dismiss reason"
-msgstr "해지 이유를 선택"
 
 msgid "SecurityOrchestration|Select frameworks"
 msgstr "프레임워크 선택"
@@ -61032,7 +60416,7 @@ msgid "SecurityOrchestration|Status"
 msgstr "상태"
 
 msgid "SecurityOrchestration|Strictly enforced"
-msgstr "엄격 강제 적용"
+msgstr "엄격하게 강제 적용"
 
 msgid "SecurityOrchestration|Summary"
 msgstr "요약"
@@ -61075,9 +60459,6 @@ msgstr "일정은 다음 이유로 %{until}까지 미루어 집니다: %{reason}
 
 msgid "SecurityOrchestration|The schedule is snoozed until %{until}."
 msgstr "일정은 %{until}까지 미루어 집니다."
-
-msgid "SecurityOrchestration|Then automatically %{boldStart}dismiss%{boldEnd} these vulnerabilities with the %{reason} reason."
-msgstr "%{reason} 이유로 이러한 취약점을 %{boldStart} 자동으로 해제 %{boldEnd}합니다."
 
 msgid "SecurityOrchestration|Then automatically set the status of these vulnerabilities to %{type}."
 msgstr "그런 다음 이러한 취약점의 상태를 자동으로 %{type} 으로 설정합니다."
@@ -61211,9 +60592,6 @@ msgstr "%{schemaStart}path-to-package@package-version%{schemaEnd} 형식을 사�
 msgid "SecurityOrchestration|Use this compliance and security policy group to create security policies. Do not create new projects in this group."
 msgstr "이 규정 준수 및 보안 정책 그룹을 사용하여 보안 정책을 생성하십시오. 이 그룹에서 새로운 프로젝트를 생성하지 마십시오."
 
-msgid "SecurityOrchestration|Used in tests"
-msgstr "데스트에 사용됨"
-
 msgid "SecurityOrchestration|Users and Groups (%{count})"
 msgstr "사용자와 그룹 (%{count})"
 
@@ -61313,17 +60691,11 @@ msgstr "이미 최대값 %{maximumAllowed} %{policyType} %{instance}을 보유�
 msgid "SecurityOrchestration|You can add a maximum of %{rulesCount} %{rules}."
 msgstr "최대 %{rulesCount}개 중 %{rules}개를 추가할 수 있습니다."
 
-msgid "SecurityOrchestration|You can add a maximum of 3 criteria."
-msgstr "최대 3개 기준을 추가할 수 있습니다."
-
 msgid "SecurityOrchestration|You can select this option only once."
 msgstr "이 옵션은 한 번만 선택할 수 있습니다."
 
 msgid "SecurityOrchestration|You can't change the default branch because its protection is enforced by one or more %{security_policies_link_start}security policies%{security_policies_link_end}. %{learn_more_link_start}Learn more%{learn_more_link_end}."
 msgstr "기본 브랜치의 보호는 하나 이상의 %{security_policies_link_start}보안 정책%{security_policies_link_end}에 의해 강제되고 있어 변경할 수 없습니다. %{learn_more_link_start}자세히 알아보기%{learn_more_link_end}."
-
-msgid "SecurityOrchestration|You can't unprotect this branch because its protection is enforced by one or more %{securityPoliciesPathStart}security policies%{securityPoliciesPathEnd}. %{linkStart}Learn more%{linkEnd}."
-msgstr "이 브랜치에 대한 보호는 하나 이상의 %{securityPoliciesPathStart}보안 정책%{securityPoliciesPathEnd}에 의해 시행되기 때문에 보호를 해제할 수 없습니다. %{linkStart}자세히 알아보기%{linkEnd}."
 
 msgid "SecurityOrchestration|You can't unprotect this branch because its protection is enforced by one or more %{security_policies_link_start}security policies%{security_policies_link_end}. %{learn_more_link_start}Learn more%{learn_more_link_end}."
 msgstr "이 브랜치에 대한 보호는 하나 이상의 %{security_policies_link_start}보안 정책%{security_policies_link_end}에 의해 시행되기 때문에 보호를 해제할 수 없습니다. %{learn_more_link_start}자세히 알아보기%{learn_more_link_end}."
@@ -61451,9 +60823,6 @@ msgstr "기본값"
 msgid "SecurityOrchestration|denylist"
 msgstr "거부목록"
 
-msgid "SecurityOrchestration|directory"
-msgstr "디렉토리"
-
 msgid "SecurityOrchestration|except for:"
 msgstr "예외:"
 
@@ -61472,9 +60841,6 @@ msgstr "예외"
 msgid "SecurityOrchestration|exceptions: %{exceptions}"
 msgstr "예외: %{exceptions}"
 
-msgid "SecurityOrchestration|file path"
-msgstr "파일 경로"
-
 msgid "SecurityOrchestration|for %{branchType}"
 msgstr "%{branchType}에 대하여"
 
@@ -61489,9 +60855,6 @@ msgstr "사용 가능한 수정 사항 있음"
 
 msgid "SecurityOrchestration|have no fix available"
 msgstr "사용 가능한 수정 사항 없음"
-
-msgid "SecurityOrchestration|identifier"
-msgstr "ID"
 
 msgid "SecurityOrchestration|in timezone %{timezone}"
 msgstr "%{timezone} 시간대"
@@ -61516,9 +60879,6 @@ msgstr "매달 %{dayText} %{days} 에"
 
 msgid "SecurityOrchestration|on every"
 msgstr "모든"
-
-msgid "SecurityOrchestration|personal projects"
-msgstr "개인 프로젝트"
 
 msgid "SecurityOrchestration|pipeline sources"
 msgstr "파이프라인 소스"
@@ -61617,17 +60977,14 @@ msgstr "%{rating} 위험 점수"
 msgid "SecurityReports|%{supStart}*%{supEnd}Base score (associated with severity level) + EPSS modifier + KEV modifier"
 msgstr "%{supStart}*%{supEnd}기본 점수 (심각도 수준과 연관됨) + EPSS 수정자 + KEV 수정자"
 
-msgid "SecurityReports|%{supStart}§%{supEnd}Diversity factor = 0.4"
-msgstr "%{supStart}§%{supEnd}부등률 = 0.4"
-
 msgid "SecurityReports|%{supStart}†%{supEnd}Sum of vulnerability ages in months * 0.005"
 msgstr "%{supStart} † %{supEnd} 취약 연령의 개월 수 합계 * 0.005"
 
 msgid "SecurityReports|%{supStart}‡%{supEnd}Diminishing factor = 1.0 / √(vulnerability count)"
 msgstr "%{supStart} ‡ %{supEnd} 감소 계수 = 1.0 / √(취약점 개수)"
 
-msgid "SecurityReports|(Sum of open vulnerability scores%{supStart}*%{supEnd} + Age penalty%{supStart}†%{supEnd}) * Diminishing factor%{supStart}‡%{supEnd} * Diversity factor%{supStart}§%{supEnd}"
-msgstr "(열린 취약점 점수의 합 %{supStart} * %{supEnd} + 연령 패널티 %{supStart} † %{supEnd}) * 감소 요인 %{supStart} ‡ %{supEnd} * 부등률%{supStart}§%{supEnd}"
+msgid "SecurityReports|(Sum of open vulnerability scores%{supStart}*%{supEnd} + Age penalty%{supStart}†%{supEnd}) * Diminishing factor%{supStart}‡%{supEnd}"
+msgstr "(오픈 취약점 점수 합계 %{supStart} * %{supEnd} + 연령 페널티 %{supStart} † %{supEnd} ) * 감소 계수 %{supStart} ‡ %{supEnd}"
 
 msgid "SecurityReports|1 vulnerability attached to %{nrIssues} issues"
 msgstr "%{nrIssues} 이슈에 취약점 1개가 첨부됨"
@@ -61869,7 +61226,7 @@ msgstr "결과 필터링..."
 msgid "SecurityReports|GitLab Duo (AI)"
 msgstr "GitLab Duo (AI)"
 
-msgid "SecurityReports|Go to policies"
+msgid "SecurityReports|Go to Policies"
 msgstr "정책으로 이동"
 
 msgid "SecurityReports|Group your vulnerabilities by one of the provided categories. Leave feedback or suggestions in %{feedbackIssueStart}this issue%{feedbackIssueEnd}."
@@ -61943,7 +61300,7 @@ msgstr "선택한 최대 프로젝트 수 제한에 도달했습니다"
 
 msgid "SecurityReports|Median: %{days} day"
 msgid_plural "SecurityReports|Median: %{days} days"
-msgstr[0] "중간값: %{days} 일"
+msgstr[0] ""
 
 msgid "SecurityReports|Medium"
 msgstr "중간"
@@ -62147,9 +61504,6 @@ msgstr "다음 보안 보고서에는 구문 분석할 수 없어 기록되지 �
 msgid "SecurityReports|The security report for this pipeline has %{helpPageLinkStart}expired%{helpPageLinkEnd}. Re-run the pipeline to generate a new security report."
 msgstr "이 파이프라인의 보안 보고서가 %{helpPageLinkStart}만료%{helpPageLinkEnd}되었습니다. 파이프라인을 다시 실행하여 새 보안 보고서를 생성합니다."
 
-msgid "SecurityReports|The vulnerabilities over time chart includes vulnerabilities that are no longer detected and might include more vulnerabilities than the totals shown in the counts per severity or in the vulnerability report."
-msgstr "시간 경과에 따른 취약점 차트에는 더 이상 탐지되지 않는 취약점이 포함되며, 이는 심각도별 총계나 취약점 보고서에 표시된 총계보다 더 많은 취약점을 포함할 수 있습니다."
-
 msgid "SecurityReports|There was an error creating a Jira issue for the finding. Please try again."
 msgstr "검출 결과에 Jira 이슈를 생성하는 동안 오류가 발생했습니다. 다시 시도해 주세요."
 
@@ -62192,8 +61546,8 @@ msgstr "이 선택은 필수입니다."
 msgid "SecurityReports|Time period"
 msgstr "시간 주기"
 
-msgid "SecurityReports|To ensure that open vulnerabilities include only vulnerabilities that are still detected, use a vulnerability management policy to automatically resolve vulnerabilities that are no longer detected."
-msgstr "탐지되지 않는 취약점을 자동으로 해결하기 위해 취약점 관리 정책을 사용하여, 열린 취약점 목록에 여전히 탐지되는 취약점만 포함되도록 하십시오."
+msgid "SecurityReports|To ensure that open vulnerabilities only include vulnerabilities that are still detected, we recommend enabling the policy to auto-resolve vulnerabilities when no longer detected."
+msgstr "감지되지 않는 취약점을 자동으로 해결하는 정책을 활성화하여, 열린 취약점이 여전히 감지되는 취약점만 포함하도록 하는 것을 권장합니다."
 
 msgid "SecurityReports|To widen your search, change or remove filters above"
 msgstr "검색 범위를 넓히려면 위의 필터를 변경하거나 제거하십시오."
@@ -62202,10 +61556,10 @@ msgid "SecurityReports|Tool"
 msgstr "도구"
 
 msgid "SecurityReports|Total number of %{boldStart}open%{boldEnd} %{severity} vulnerabilities and their median amount of time open. Select the number to see the open vulnerabilities in the vulnerability report."
-msgstr "%{boldStart}열려 있는%{boldEnd} %{severity} 취약점 총 개수와 해당 취약점이 열려 있는 평균 시간. 숫자를 선택하여 취약점 보고서에서 열려 있는 취약점을 확인하세요."
+msgstr ""
 
 msgid "SecurityReports|Total number of %{boldStart}open%{boldEnd} %{severity} vulnerabilities. Select the number to see the open vulnerabilities in the vulnerability report."
-msgstr "전체 %{severity} 취약점 중 %{boldStart}열려 있는%{boldEnd} 취약점의 총 개수입니다. 숫자를 선택하여 취약점 보고서에서 열려 있는 취약점을 확인하세요."
+msgstr ""
 
 msgid "SecurityReports|Unable to add %{invalidProjectsMessage}: %{errorMessage}"
 msgstr "%{invalidProjectsMessage}를 추가할 수 없습니다 : %{errorMessage}"
@@ -62249,9 +61603,6 @@ msgstr "스캔된 리소스"
 msgid "SecurityReports|security scanning prerequisites"
 msgstr "보안 스캐닝 필수 조건"
 
-msgid "SecurityTrackedRefs|%{selectedRefsCount} refs selected of %{availableSpots} spots available"
-msgstr "가용한 %{availableSpots} 스폿의 %{selectedRefsCount} 참조(ref)가 선택됨"
-
 msgid "SecurityTrackedRefs|Archive associated vulnerabilities"
 msgstr "관련 취약성 아카이빙"
 
@@ -62267,9 +61618,6 @@ msgstr "추적된 참조를 제거할 수 없습니다. 페이지를 새로 고�
 msgid "SecurityTrackedRefs|Could not search refs. Please try again later."
 msgstr "참조를 검색할 수 없습니다. 나중에 다시 시도해 주세요."
 
-msgid "SecurityTrackedRefs|Could not track refs. Please refresh the page, or try again later."
-msgstr "참조(ref)를 추적할 수 없습니다. 페이지를 새로 고치거나 나중에 다시 시도하세요."
-
 msgid "SecurityTrackedRefs|Currently tracked refs"
 msgstr "현재 추적된 참조"
 
@@ -62277,20 +61625,11 @@ msgid "SecurityTrackedRefs|If you do not archive associated vulnerabilities, the
 msgid_plural "SecurityTrackedRefs|If you do not archive associated vulnerabilities, the data for %{count} vulnerabilities will be permanently deleted."
 msgstr[0] "연관된 취약점을 아카이빙 하지 않으면 %{count}개의 취약점 데이터가 영구적으로 삭제됩니다."
 
-msgid "SecurityTrackedRefs|Loading tracked refs. Please wait."
-msgstr "추적된 참조를 로딩 중. 기다리세요."
-
-msgid "SecurityTrackedRefs|Maximum number of tracked refs reached. Remove a ref to track a new one."
-msgstr "추적 가능한 참조의 최대 개수에 도달했습니다. 새 참조를 추적하려면 기존 참조를 제거하세요."
-
 msgid "SecurityTrackedRefs|Most recently updated"
 msgstr "가장 최근에 업데이트"
 
 msgid "SecurityTrackedRefs|No refs available"
 msgstr "가용한 참조(ref)가 없음"
-
-msgid "SecurityTrackedRefs|Remove %{refName}"
-msgstr "%{refName} 삭제"
 
 msgid "SecurityTrackedRefs|Remove ref tracking"
 msgstr "참조(ref) 추적 삭제"
@@ -62300,9 +61639,6 @@ msgstr "추적 삭제"
 
 msgid "SecurityTrackedRefs|Remove tracking for %{refType}"
 msgstr "%{refType}에 대한 추적 삭제"
-
-msgid "SecurityTrackedRefs|Search branches and tags (enter at least 3 characters)"
-msgstr "브랜치 및 태그 검색 (최소 3자 입력)"
 
 msgid "SecurityTrackedRefs|Search results for \"%{searchTerm}\""
 msgstr "\"%{searchTerm}\"에 대한 검색 결과"
@@ -62318,12 +61654,6 @@ msgstr "새 참조(ref) 추적"
 
 msgid "SecurityTrackedRefs|Track ref(s)"
 msgstr "참조(ref) 추적"
-
-msgid "SecurityTrackedRefs|Tracking refs in progress. Please wait."
-msgstr "참조 추적이 진행중. 기다리세요."
-
-msgid "SecurityTrackedRefs|You can remove tracked refs in the Configuration page."
-msgstr "구성 페이지에서 추적된 참조를 제거할 수 있습니다."
 
 msgid "SecurityTrackedRefs|branch"
 msgstr "브랜치"
@@ -62662,14 +61992,14 @@ msgstr "자체 호스팅 AI 게이트웨이 URL이 설정되지 않았습니다.
 msgid "Self hosted AI Gateway URL is set to %{url}. It can be changed in the Gitlab Duo configuration."
 msgstr "자체 호스팅 AI 게이트웨이 URL이 %{url}로 설정되었습니다. Gitlab Duo 구성에서 변경할 수 있습니다."
 
-msgid "Semantic search"
-msgstr "시맨틱 검색"
-
 msgid "Send"
 msgstr "전송"
 
 msgid "Send a single email notification to Owners and Maintainers for new alerts."
 msgstr "새로운 경고에 대해 소유자 및 유지관리자에게 단일 이메일 알림을 보냅니다."
+
+msgid "Send email"
+msgstr "이메일 전송"
 
 msgid "Send email in multipart format (HTML and plain text). Uncheck to send email messages in plain text only."
 msgstr "멀티파트 형식(HTML 및 일반 텍스트)으로 전자 메일을 보냅니다. 일반 텍스트로만 전자 메일 메시지를 보내려면 선택 취소합니다."
@@ -63139,9 +62469,6 @@ msgstr "인스턴스 수준 분석을 검토하기 위한 서비스 ping 켜기.
 msgid "Session ID"
 msgstr "세션 ID"
 
-msgid "Session ID copied to clipboard"
-msgstr "세션 ID가 클립보드에 복사됨"
-
 msgid "SessionExpire|Please, sign in again. To avoid data loss, if you have unsaved edits, dismiss the modal and copy the unsaved text before sign in again."
 msgstr "다시 로그인해 주세요. 데이터 손실을 방지하기 위해 저장되지 않은 수정 사항이 있다면, 모달을 닫고 저장되지 않은 텍스트를 복사한 후 다시 로그인하세요."
 
@@ -63469,9 +62796,6 @@ msgstr "심각도 업데이트 중 오류가 발생했습니다."
 msgid "Share"
 msgstr "공유"
 
-msgid "Share feedback on the experience"
-msgstr "본인의 경험 피드백 제공"
-
 msgid "Share the %{strong_open}GitLab single sign-on URL%{strong_close} with members so they can sign in to your group through your identity provider"
 msgstr "자격증명 공급자를 통해 당신의 그룹에 로그인할 수 있도록 사용자와 %{strong_open}GitLab 통합 인증(SSO) URL%{strong_close}을 공유하십시오."
 
@@ -63752,9 +63076,6 @@ msgstr "로그인"
 
 msgid "Sign in as a user with the matching email address, add the email to this account, or sign-up for a new account using the matching email."
 msgstr "일치하는 이메일 주소로 사용자로 로그인하거나, 이 계정에 이메일을 추가하거나, 일치하는 이메일을 사용하여 새 계정을 만드십시오."
-
-msgid "Sign in before continuing."
-msgstr "계속하기 전에 로그인 하세요."
 
 msgid "Sign in preview"
 msgstr "로그인 미리보기"
@@ -64818,6 +64139,9 @@ msgstr "그룹 수준 IP 제한과 함께 사용하기 위해 인바운드 트�
 msgid "Specify a regular expression for emails. New users with matching emails are not made external users."
 msgstr "이메일에 대한 정규식을 지정하세요. 일치하는 이메일을 갖는 새 사용자는 외부 사용자로 만들어지지 않습니다."
 
+msgid "Specify default number of replicas per namespace. Currently in development. See: https://gitlab.com/groups/gitlab-org/-/epics/19097"
+msgstr "네임스페이스당 기본 복제본 수를 지정합니다. 현재 개발 중입니다. 자세한 내용은 다음을 참조하세요: https://gitlab.com/groups/gitlab-org/-/epics/19097"
+
 msgid "Specify the input values to use in this pipeline. Any inputs left unselected will use their default values."
 msgstr "이 파이프라인에 사용될 입력값을 지정하세요. 선택되지 않은 입력값은 각각의 기본값이 사용됩니다."
 
@@ -65653,9 +64977,6 @@ msgstr "성공적으로 차단되었습니다."
 msgid "Successfully confirmed"
 msgstr "성공적으로 확인되었습니다."
 
-msgid "Successfully created connection for semantic search."
-msgstr "시맨틱 검색을 위한 연결이 성공적으로 생성되었습니다."
-
 msgid "Successfully deactivated"
 msgstr "비활성화했습니다."
 
@@ -66301,9 +65622,6 @@ msgstr "대상지정 메시지"
 msgid "Targeted message"
 msgstr "대상지정 메시지"
 
-msgid "TargetedMessages|Are you sure you want to delete this targeted message?"
-msgstr "정말로 이 대상지정 메시지를 삭제하시겠습니까?"
-
 msgid "TargetedMessages|Create a new targeted message"
 msgstr "새 대상지정 메시지 생성"
 
@@ -66322,17 +65640,11 @@ msgstr "대상 유형 선택"
 msgid "TargetedMessages|Target Type"
 msgstr "대상 유형"
 
-msgid "TargetedMessages|Targeted message failed to delete. Please try again."
-msgstr "대상지정 메시지를 삭제하지 못했습니다. 다시 시도해 주세요."
-
 msgid "TargetedMessages|Targeted message was successfully created."
 msgstr "대상지정 메시지가 성공적으로 생성되었습니다."
 
 msgid "TargetedMessages|Targeted message was successfully created. But %{invalid_namespace_ids_message}"
 msgstr "타케팅된 메시지가 성공적으로 생성되었습니다. 하지만 %{invalid_namespace_ids_message} 입니다"
-
-msgid "TargetedMessages|Targeted message was successfully deleted."
-msgstr "대상지정 메시지가 성공적으로 삭제 되었습니다."
 
 msgid "TargetedMessages|Targeted message was successfully updated."
 msgstr "대상지정 메시지가 성공적으로 업데이트 되었습니다."
@@ -66878,9 +66190,6 @@ msgstr "이슈 트래커는 프로젝트에서 개선해야하거나 해결해�
 
 msgid "The Issue Tracker is the place to add things that need to be improved or solved in a project. You can register or sign in to create issues for this project."
 msgstr "이슈 트래커는 프로젝트에서 개선해야하거나 해결해야할 사항을 추가할 수 있는 곳입니다. 이 프로젝트에서 이슈를 만들려면 가입하거나 로그인하십시오."
-
-msgid "The Kroki server that will be used to generate diagrams."
-msgstr "Kroki 서버가 도표를 생상하는데 사용될 것입니다."
 
 msgid "The Matrix access token (for example, `syt-zyx57W2v1u123ew11`)."
 msgstr "Matrix 액세스 토큰(예: `syt-zyx57W2v1u123ew11`)."
@@ -67467,6 +66776,9 @@ msgstr "시작 날짜는 종료 날짜보다 이전이어야 합니다."
 msgid "The subdomain setting."
 msgstr "하위 도메인 설정."
 
+msgid "The subject will be used as the title of the new %{name}, and the message will be the description. %{quickActionsLinkStart}Quick actions%{quickActionsLinkEnd} and styling with %{markdownLinkStart}Markdown%{markdownLinkEnd} are supported."
+msgstr "제목은 새 %{name}의 제목으로 사용되고, 메시지는 설명으로 사용됩니다. %{quickActionsLinkStart}빠른 작업%{quickActionsLinkEnd}과 %{markdownLinkStart}마크다운%{markdownLinkEnd}을 사용한 스타일링이 지원됩니다."
+
 msgid "The tag name can't be changed for an existing release."
 msgstr "기존 릴리스의 태그 이름은 변경할 수 없습니다."
 
@@ -67866,6 +67178,9 @@ msgstr "환경 설정 표시를 업데이트 하는 중에 오류가 있습니�
 msgid "There was an error updating your show drafts preference."
 msgstr "초안 표시 기본 설정을 업데이트하는 중 오류가 발생했습니다."
 
+msgid "There was an error when reseting email token."
+msgstr "이메일 토큰을 재설정하던 중 오류가 발생하였습니다."
+
 msgid "There was an error when subscribing to this label."
 msgstr "이 라벨을 구독하던 중 오류가 발생하였습니다."
 
@@ -67935,6 +67250,9 @@ msgstr "이 %{issuable} 링크된 %{issuables}의 최대 값(%{limit})을 초과
 msgid "This Cron pattern is invalid"
 msgstr "이 Cron 패턴은 유효하지 않습니다."
 
+msgid "This GitLab instance does not provide any instance runners yet. Administrators can register instance runners in the admin area."
+msgstr "이 GitLab 인스턴스는 아직 인스턴스 러너를 제공하지 않습니다. 운영자는 운영자 영역에서 인스턴스 러너를 등록할 수 있습니다."
+
 msgid "This PDF is too large to display. Please download to view."
 msgstr "이 PDF는 표시하기에 너무 큽니다. 보려면 다운로드하십시오."
 
@@ -67982,9 +67300,6 @@ msgstr "이 첨부 파일은 최대 허용 첨부 파일 크기인 %{size_limit}
 
 msgid "This attachment has been truncated to avoid exceeding the maximum allowed attachment size of %{size_limit}. %{written_count} of %{total_count} projects have been included."
 msgstr "이 첨부 파일은 %{size_limit}의 최대 허용 첨부 파일 크기를 초과하지 않도록 삭제되었습니다. %{total_count}개의 프로젝트 중 %{written_count}개가 포함되었습니다."
-
-msgid "This authentication method is not supported. Use a different authentication method."
-msgstr "이 인증 방법은 지원되지 않습니다. 다른 인증 방법을 사용하세요."
 
 msgid "This block is self-referential"
 msgstr "이 블록은 자체 참조입니다."
@@ -68232,11 +67547,14 @@ msgstr "이것은 %{remainingTime}안에 실행될 지연된 작업입니다."
 msgid "This is a list of devices that have logged into your account. Revoke any sessions that you do not recognize."
 msgstr "사용자 계정에 로그인한 장치의 목록입니다. 이 중 낯선 장치가 보이면 세션을 해지하세요."
 
+msgid "This is a private email address %{helpIcon} generated just for you. Anyone who has it can create issues or merge requests as if they were you. If that happens, %{resetLinkStart}reset this token%{resetLinkEnd}."
+msgstr "당신을 위해 생성된 개인 이메일 주소%{helpIcon}입니다. 이 주소를 가진 사람은 누구나 당신인 것처럼 이슈를 생성하거나 머지 리퀘스트 할 수 있습니다. 주소가 노출된 경우 %{resetLinkStart}이 토큰을 초기화%{resetLinkEnd} 하십시오."
+
 msgid "This is a security log of authentication events involving your account."
 msgstr "당신의 계정과 관련된 인증 이벤트의 보안 로그입니다."
 
 msgid "This is an automated message. Please don't reply to this message."
-msgstr "이 메시지는 자동생성된 것입니다. 이 메시지에 응답하지 마십시오."
+msgstr ""
 
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
 msgstr "GitLab Incubation Engineering에서 개발한 실험적 기능입니다."
@@ -68487,6 +67805,9 @@ msgstr "이 프로젝트는 %{visibilityLevel}로 설정할 수 없습니다. %{
 
 msgid "This project cannot be %{visibilityLevel} because the visibility of %{openShowLink}%{name}%{closeShowLink} is %{visibility}. To make this project %{visibilityLevel}, you must first %{openEditLink}change the visibility%{closeEditLink} of the parent group."
 msgstr "%{openShowLink}%{name}%{closeShowLink}의 공개 범위가 %{visibility}이므로 이 프로젝트는 %{visibilityLevel}이 될 수 없습니다. 이 프로젝트를 %{visibilityLevel}로 만들려면 먼저 상위 그룹의 %{closeEditLink} 공개범위를 변경%{openEditLink}해야 합니다."
+
+msgid "This project does not belong to a group and cannot make use of group runners."
+msgstr "이 프로젝트는 그룹에 속하지 않으며 그룹 러너를 사용할 수 없습니다."
 
 msgid "This project does not have %{service_desk_link_start}Service Desk%{service_desk_link_end} enabled, so the user who created the issue will no longer receive email notifications about new activity."
 msgstr "이 프로젝트에는 %{service_desk_link_start}Service Desk%{service_desk_link_end} 이 활성화되어 있지 않으므로 이슈를 생성한 사용자는 더 이상 새 활동에 대한 이메일 알림을 받지 않습니다."
@@ -69779,9 +69100,6 @@ msgstr "너무 많은 프로젝트가 활성화되었습니다. 콘솔 또는 AP
 msgid "Too many references. Quick actions are limited to at most %{max_count} user references"
 msgstr "참조가 너무 많습니다. 빠른 동작은 최대 %{max_count} 사용자 참조로 제한됩니다."
 
-msgid "Too many results to display"
-msgstr "표시할 결과가 너무 많습니다"
-
 msgid "Too many results to display. Edit your search or add a filter."
 msgstr "표시할 결과가 너무 많습니다. 검색을 편집하거나 필터를 추가하십시오."
 
@@ -70605,6 +69923,9 @@ msgstr "diff를 읽어들일 수 없습니다. %{button_try_again}"
 msgid "Unable to load the merge request widget. Try reloading the page."
 msgstr "머지 리퀘스트 위젯을 로드할 수 없습니다. 페이지를 다시 로드해 보십시오."
 
+msgid "Unable to load the next page."
+msgstr "다음 페이지를 로드할 수 없습니다."
+
 msgid "Unable to load user list. Reload the page and try again."
 msgstr "사용자 목록을 로드할 수 없습니다. 페이지를 새로고침하고 다시 시도하세요."
 
@@ -70655,9 +69976,6 @@ msgstr "지금은 라벨 우선순위를 업데이트할 수 없습니다"
 
 msgid "Unable to update this issue at this time."
 msgstr "지금은 이 이슈를 업데이트할 수 없습니다."
-
-msgid "Unable to use this authentication method. Try a different authentication method."
-msgstr "이 인증 방법을 사용할 수 없습니다. 다른 인증 방법을 시도하세요."
 
 msgid "Unapprove a merge request"
 msgstr "머지 요청을 승인하지 않음"
@@ -70984,9 +70302,6 @@ msgstr "%{sourcePath} 파일 업데이트"
 msgid "Update appearance settings"
 msgstr "외관 설정 업데이트"
 
-msgid "Update email OTP settings"
-msgstr "이메일 OTP 설정 업데이트"
-
 msgid "Update failed"
 msgstr "업데이트 실패"
 
@@ -71210,6 +70525,9 @@ msgstr "동작"
 msgid "UsageBilling|An error occurred while fetching data"
 msgstr "데이터를 추출하는 동안 오류가 발생하였습니다"
 
+msgid "UsageBilling|Billing period:"
+msgstr "청구 기간:"
+
 msgid "UsageBilling|Credit amount"
 msgstr "크레딧 양"
 
@@ -71229,7 +70547,7 @@ msgid "UsageBilling|GitLab Credits - On Demand"
 msgstr "GitLab 크레딧 - 주문형"
 
 msgid "UsageBilling|GitLab Credits dashboard"
-msgstr "GitLab 크레딧 대시보드"
+msgstr ""
 
 msgid "UsageBilling|Included credits"
 msgstr "포함된 크레딧"
@@ -71279,18 +70597,15 @@ msgstr "사용된 총 크레딧"
 msgid "UsageBilling|Unlock more discounts for your GitLab usage. Pool GitLab Credits across your namespace for flexibility and predictable monthly costs. %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr "GitLab 사용에 대한 더 많은 할인 혜택을 누리세요. 네임스페이스 전반에 GitLab 크레딧을 통합하여 유연하고 예측 가능한 월간 비용을 제공합니다. %{linkStart}GitLab 크레딧 가격%{linkEnd}."
 
-msgid "UsageBilling|Usage Billing is disabled"
-msgstr "사용량 청구가 비활성화됨"
+msgid "UsageBilling|Used in this billing period"
+msgstr "이번 청구 기간 동안 사용됨"
 
-msgid "UsageBilling|Usage period:"
-msgstr "사용량 기간:"
+msgid "UsageBilling|Used this billing period"
+msgstr "이번 청구 기간 동안 사용됨"
 
-msgid "UsageBilling|Used this month"
-msgstr "이번달 사용량"
-
-msgid "UsageBilling|Used this month, resets in %{days} day"
-msgid_plural "UsageBilling|Used this month, resets in %{days} days"
-msgstr[0] "이번달 사용량, %{days} 일 후에 초기화됩니다"
+msgid "UsageBilling|Used this billing period, resets in %{days} day"
+msgid_plural "UsageBilling|Used this billing period, resets in %{days} days"
+msgstr[0] "이번 청구 기간 동안 사용됨, %{days}일 후에 초기화됩니다"
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
 msgstr "( 총 %{totalStorageSize} 중 )"
@@ -71697,9 +71012,6 @@ msgstr "%{webhooks_link_start} 웹훅 %{webhooks_link_end}을 사용하여 GitLa
 msgid "Use .gitlab-ci.yml"
 msgstr ".gitlab-ci.yml 사용"
 
-msgid "Use Advanced Search cluster for semantic search."
-msgstr "고급 검색 클러스터를 사용하여 시멘틱 검색을 수행하세요."
-
 msgid "Use Amazon Q to streamline development workflow and project upgrades"
 msgstr "Amazon Q를 사용하여 개발 워크플로 및 프로젝트 업그레이드 간소화"
 
@@ -71771,6 +71083,9 @@ msgstr "아래 링크를 사용하여 이메일 주소(%{email})를 확인하십
 
 msgid "Use the link below to confirm your email address."
 msgstr "아래 링크를 사용하여 이메일 주소를 확인하십시오."
+
+msgid "Use the public cloud instance URL (%{kroki_public_url}) or %{install_link_start}install Kroki%{install_link_end} on your own infrastructure and use your own instance URL."
+msgstr "퍼블릭 클라우드 인스턴스 URL(%{kroki_public_url}) 또는 %{install_link_start}을 사용자 고유 인프라에 Kroki%{install_link_end} 설치하고 사용자 고유 인스턴스 URL을 사용하십시오."
 
 msgid "Use the search bar on the top of this page"
 msgstr "이 페이지의 맨 위에 있는 검색 표시줄 사용"
@@ -72992,9 +72307,6 @@ msgstr "현재 버전은 %{currentVersion}입니다! GitLab 설치를 다음 버
 msgid "Versions"
 msgstr "버전"
 
-msgid "View"
-msgstr "보기"
-
 msgid "View %{project} project"
 msgstr "%{project} 프로젝트 보기"
 
@@ -73268,18 +72580,6 @@ msgstr[0] "아티팩트 캐시: %{hours} 시간"
 msgid "VirtualRegistry|Artifact caching period"
 msgstr "아티팩트 캐싱 기간"
 
-msgid "VirtualRegistry|Cache cleanup completed for %{group_name}"
-msgstr "%{group_name}에 대한 캐시 정리가 완료되었습니다"
-
-msgid "VirtualRegistry|Cache cleanup disabled. Next run is not scheduled."
-msgstr "캐시 정리가 비활성화되었습니다. 다음 실행은 예약되지 않았습니다."
-
-msgid "VirtualRegistry|Cache cleanup enabled. Next run scheduled for %{nextRun}."
-msgstr "캐시 정리가 활성화되었습니다. 다음 실행은 %{nextRun}에 예정되어 있습니다."
-
-msgid "VirtualRegistry|Cache cleanup failed for %{group_name}"
-msgstr "%{group_name}에 대한 캐시 정리가 실패했습니다"
-
 msgid "VirtualRegistry|Cache revalidation is disabled. Upstream URL is known to have immutable responses."
 msgstr "캐시 재검증이 비활성화되었습니다. 업스트림 URL에 변경 불가능한 응답이 있는 것으로 알려져 있습니다."
 
@@ -73370,9 +72670,6 @@ msgstr "GitLab에 호스팅된 업스트림에 대한 개인 액세스 토큰을
 msgid "VirtualRegistry|Enter password"
 msgstr "비밀번호 입력"
 
-msgid "VirtualRegistry|Error:"
-msgstr "오류:"
-
 msgid "VirtualRegistry|Failed to clear registry cache. Try again."
 msgstr "레지스트리 캐시를 지우는데 실패하였습니다. 다시 시도해 주세요."
 
@@ -73411,9 +72708,6 @@ msgstr "업스트림 위치를 업데이트하지 못했습니다. 다시 시도
 
 msgid "VirtualRegistry|Get started with virtual registries"
 msgstr "가상 레지스트리로 시작하기"
-
-msgid "VirtualRegistry|Hi %{username}!"
-msgstr "안녕하세요, %{username}!"
 
 msgid "VirtualRegistry|Last updated"
 msgstr "최근 업데이트"
@@ -73491,9 +72785,6 @@ msgstr "표시할 아티팩트가 없습니다."
 msgid "VirtualRegistry|No upstreams yet"
 msgstr "아직 업스트림 없음"
 
-msgid "VirtualRegistry|Not accessed in the last %{days} days"
-msgstr "지난 %{days}일 동안 접근하지 않음"
-
 msgid "VirtualRegistry|Password (optional)"
 msgstr "비밀번호 (옵션)"
 
@@ -73524,9 +72815,6 @@ msgstr "%{name} 업스트림 삭제"
 msgid "VirtualRegistry|Removed upstream from virtual registry."
 msgstr "가상 레지스트리에서 삭제된 업스트림."
 
-msgid "VirtualRegistry|Rule:"
-msgstr "규칙:"
-
 msgid "VirtualRegistry|Save storage space by automatically deleting caches from the virtual registry and keeping the ones you want."
 msgstr "가상 레지스트리에서 캐시를 자동으로 삭제하고 원하는 캐시는 유지하여 저장 공간을 절약하세요."
 
@@ -73539,20 +72827,8 @@ msgstr "가상 레지스트리에 업스트림을 추가하는데 문제가 발�
 msgid "VirtualRegistry|Something went wrong while creating the upstream. Try again."
 msgstr "업스트림을 생성하는데 문제가 발생했습니다. 다시 시도해 보세요."
 
-msgid "VirtualRegistry|Storage reclaimed:"
-msgstr "저장공간 복구됨:"
-
-msgid "VirtualRegistry|Summary of the cleanup"
-msgstr "정리 결과 요약"
-
 msgid "VirtualRegistry|Test upstream"
 msgstr "업스트림 테스트"
-
-msgid "VirtualRegistry|The cache cleanup policy has completed successfully for %{group_link}."
-msgstr "캐시 정리 정책이 %{group_link}에 대해 성공적으로 완료되었습니다."
-
-msgid "VirtualRegistry|The scheduled cache cleanup for %{group_link} could not be completed."
-msgstr "%{group_link}에 대한 예약된 캐시 정리가 완료되지 않았습니다."
 
 msgid "VirtualRegistry|There are no maven virtual registries yet"
 msgstr "아직 Maven 가상 레지스트리가 없습니다."
@@ -73571,9 +72847,6 @@ msgstr "시간 (hours)"
 
 msgid "VirtualRegistry|To view summary, select an upstream."
 msgstr "요약을 보려면 업스트림을 선택하세요."
-
-msgid "VirtualRegistry|Total entries removed:"
-msgstr "총 삭제된 항목 수 :"
 
 msgid "VirtualRegistry|URL"
 msgstr "URL"
@@ -73601,9 +72874,6 @@ msgstr "업스트림"
 
 msgid "VirtualRegistry|Use the arrow buttons to reorder upstreams. Artifacts are resolved from top to bottom."
 msgstr "화살표 버튼을 사용하여 업스트림 순서를 변경하세요. 아티팩트는 위에서 아래로 해결됩니다."
-
-msgid "VirtualRegistry|Used by registries"
-msgstr "레지스트리가 사용중"
 
 msgid "VirtualRegistry|Username (optional)"
 msgstr "사용자명 (옵션)"
@@ -73635,12 +72905,6 @@ msgstr "최상위 그룹에 대해 최대 20개의 레지스트리를 추가할 
 
 msgid "VirtualRegistry|You can add up to 20 upstreams per registry."
 msgstr "레지스트리마다 최대 20개의 업스트림을 추가할 수 있습니다."
-
-msgid "VirtualRegistry|You can review the full cleanup details in the %{audit_events_link}."
-msgstr "전체 정리 세부사항은 %{audit_events_link}에서 확인할 수 있습니다."
-
-msgid "VirtualRegistry|audit log"
-msgstr "감사 로그"
 
 msgid "VirtualRegistry|last checked %{date}"
 msgstr "%{date}에 마지막으로 확인함"
@@ -73826,7 +73090,7 @@ msgid "VulnerabilityDismissalReasons|False positive"
 msgstr "거짓 양성"
 
 msgid "VulnerabilityDismissalReasons|Mitigating control"
-msgstr "완화 컨트롤"
+msgstr "제어 완화"
 
 msgid "VulnerabilityDismissalReasons|Not applicable"
 msgstr "적용 불가능"
@@ -74209,20 +73473,20 @@ msgstr "보안 정책에 의해 검출됨"
 msgid "Vulnerability|Detection method"
 msgstr "감지 방법"
 
-msgid "Vulnerability|Dismiss False Positive Flag"
-msgstr "거짓 양성 플래그 제거"
+msgid "Vulnerability|Dismissed as false positive detected by Duo AI"
+msgstr "Duo AI에 의해 거짓 양성으로 해지되었음"
 
 msgid "Vulnerability|Duo Generating Fix"
-msgstr "Duo가 생성한 수정"
+msgstr ""
 
 msgid "Vulnerability|Duo Verifying"
-msgstr "Duo 검증"
+msgstr ""
 
 msgid "Vulnerability|Duo is currently working to resolve this vulnerability"
-msgstr "Dou는 현재 이 취약점을 해결하기 위해 작업 중입니다"
+msgstr ""
 
 msgid "Vulnerability|Duo is determining if this is a false positive"
-msgstr "Duo가 이것이 거짓 긍정이 아닌지 판단중입니다"
+msgstr ""
 
 msgid "Vulnerability|Enter the associated CVE or CWE entries for this vulnerability."
 msgstr "이 취약성과 관련된 CVE 또는 CWE 항목을 입력하십시오."
@@ -74241,9 +73505,6 @@ msgstr "외부 보안 보고서"
 
 msgid "Vulnerability|False positive detected"
 msgstr "거짓 양성이 탐지됨"
-
-msgid "Vulnerability|False positive flag dismissed successfully."
-msgstr "거짓 양성 플래그가 성공적으로 해제되었습니다."
 
 msgid "Vulnerability|File:"
 msgstr "파일:"
@@ -74296,9 +73557,6 @@ msgstr "위치"
 msgid "Vulnerability|Namespace:"
 msgstr "네임스페이스:"
 
-msgid "Vulnerability|Policy violation detected"
-msgstr "정책 위반이 탐지됨"
-
 msgid "Vulnerability|Possible FP"
 msgstr "FP일 가능성있음"
 
@@ -74313,9 +73571,6 @@ msgstr "거짓 양성 플래그 제거"
 
 msgid "Vulnerability|Remove identifier row"
 msgstr "식별자 행 제거"
-
-msgid "Vulnerability|Removing this flag will not change the vulnerability's status. The vulnerability will remain in its current state but will no longer be marked as a false positive."
-msgstr "이 플래그를 제거해도 취약점의 상태는 변경되지 않습니다. 해당 취약점은 현재 상태를 유지하지만 더 이상 거짓 긍정으로 표시되지 않습니다."
 
 msgid "Vulnerability|Reproduction Assets"
 msgstr "재제작(Reproduction) 자산"
@@ -74598,9 +73853,6 @@ msgstr "WebAuthn 장치가 검출됨"
 
 msgid "WebAuthn device registered"
 msgstr "WebAuthn 장치가 등록됨"
-
-msgid "WebAuthn device successfully authenticated."
-msgstr "WebAuthn 장치가 성공적으로 인증됨."
 
 msgid "WebAuthn devices"
 msgstr "WebAuthn 장치"
@@ -75076,9 +74328,6 @@ msgstr "활성화하면, 홈 페이지 URL과 같은 다른 사이트를 인덱�
 msgid "When enabled, job logs are collected by Datadog and displayed along with pipeline execution traces."
 msgstr "이 옵션을 선택하면 작업 로그가 Datadog에 의해 수집되고 파이프라인 실행 추적과 함께 표시됩니다."
 
-msgid "When enabled, users can embed YouTube videos, Figma designs, and other external content."
-msgstr "활성화하면, 사용자가 YouTube 동영상, Figma 디자인 및 기타 외부 콘텐츠를 삽입할 수 있습니다."
-
 msgid "When left blank, default value of %{max_lifetime_in_days} is applied. When set, value must be %{max_lifetime_in_days} or less. When changed, existing access tokens with an expiration date beyond the maximum allowable lifetime are revoked."
 msgstr "비워두면 기본값 %{max_lifetime_in_days} 이 적용됩니다. 설정하려면 값은 %{max_lifetime_in_days} 이하여야 합니다. 변경하면 만료일이 최대 허용 기한을 초과한 기존 액세스 토큰이 해지됩니다."
 
@@ -75331,19 +74580,13 @@ msgid "Wiki|Add custom sidebar"
 msgstr "커스텀 사이드바 추가"
 
 msgid "Wiki|Commit message"
-msgstr "커밋 메시지"
+msgstr ""
 
 msgid "Wiki|Could not access the Wiki Repository at this time."
 msgstr "지금은 Wiki 리포지토리에 액세스할 수 없습니다."
 
 msgid "Wiki|Create a new page under \"%{page_title}\""
 msgstr "\"%{page_title}\" 아래에 새 페이지 만들기"
-
-msgid "Wiki|Create a new wiki page using this template"
-msgstr "이 템플릿을 사용하여 새로운 위키 페이지를 생성하세요"
-
-msgid "Wiki|Create from template"
-msgstr "템플릿으로 부터 생성"
 
 msgid "Wiki|Edit custom sidebar"
 msgstr "커스텀 사이드바 편집"
@@ -75355,7 +74598,7 @@ msgid "Wiki|Edit template"
 msgstr "템플릿 편집"
 
 msgid "Wiki|Enter commit message"
-msgstr "커밋 메시지 입력"
+msgstr ""
 
 msgid "Wiki|Home"
 msgstr "홈"
@@ -75382,19 +74625,16 @@ msgid "Wiki|Pages"
 msgstr "페이지"
 
 msgid "Wiki|Restore this version"
-msgstr "이 버전으로 복구"
+msgstr ""
 
 msgid "Wiki|Restore version modal"
-msgstr "버전 모달 복구"
+msgstr ""
 
 msgid "Wiki|Restored from %{from}"
-msgstr "%{from}로 부터 복구됨"
+msgstr ""
 
 msgid "Wiki|Search pages"
 msgstr "페이지 검색"
-
-msgid "Wiki|Show pages"
-msgstr "페이지 보기"
 
 msgid "Wiki|Sidebar was successfully created."
 msgstr "사이드바가 성공적으로 생성되었습니다."
@@ -75448,10 +74688,10 @@ msgid "Wiki|WikiPage::Meta should belong to either project or namespace."
 msgstr "WikiPage::Meta는 프로젝트나 네임스페이스에 속해야 합니다."
 
 msgid "Wiki|old version"
-msgstr "구 버전"
+msgstr ""
 
 msgid "Wiki|v%{version}"
-msgstr "v%{version}"
+msgstr ""
 
 msgid "Will be created"
 msgstr "생성됩니다"
@@ -75477,9 +74717,6 @@ msgstr "요구 사항을 사용하면 제품을 검사할 기준을 설정할 �
 msgid "Withdraw Access Request"
 msgstr "액세스 요청 철회"
 
-msgid "Withdraw access request"
-msgstr "액세스 요청 철회"
-
 msgid "Work Item type with id %{id} was not found"
 msgstr "id가 %{id}인 작업 항목 유형을 찾을 수 없습니다."
 
@@ -75490,7 +74727,7 @@ msgid "Work in progress limit"
 msgstr "작업 진행 한도"
 
 msgid "Work in progress limit: %{wipLimit} items"
-msgstr "진행 중 작업 한도: %{wipLimit} 항목"
+msgstr "진행 중 작업 한도: %{wipLimit} 아이템"
 
 msgid "Work item"
 msgstr "작업 항목"
@@ -76771,9 +76008,6 @@ msgstr "할일 아이템"
 msgid "WorkItem|Toggle details"
 msgstr "세부 정보 토글"
 
-msgid "WorkItem|Track bugs, plan features, and organize your efforts with work items"
-msgstr "작업 항목으로, 버그를 추적하고, 기능을 계획하며, 할일을 체계화 하세요."
-
 msgid "WorkItem|Triage"
 msgstr "분류"
 
@@ -76836,9 +76070,6 @@ msgstr "완료된 항목에 사용됩니다. 완료 상태를 적용하면 해�
 
 msgid "WorkItem|Use for planned work that is not actively being worked on."
 msgstr "계획되었지만 현재 진행 중이지 않은 작업에 사용합니다."
-
-msgid "WorkItem|Use work items (also known as tickets or stories on other platforms) to collaborate on ideas, solve problems, and plan your project."
-msgstr "작업 항목 (다른 플랫폼에서는 티켓 또는 스토리로 칭함)을 사용하여 아이디어, 문제를 해결, 프로젝트 계획을 협력하세요."
 
 msgid "WorkItem|View current version"
 msgstr "현재 버전 보기"
@@ -77498,6 +76729,9 @@ msgstr "개인 액세스 토큰 설정 %{pat_link}에서 토큰을 확인하거�
 msgid "You can create a new %{link}."
 msgstr "새 %{link}를 생성할 수 있습니다."
 
+msgid "You can create a new %{name} inside this project by sending an email to the following email address:"
+msgstr "다음 이메일 주소로 이메일을 보내 이 프로젝트 내에 새 %{name}를 생성할 수 있습니다."
+
 msgid "You can create a new SSH key by visiting %{link}"
 msgstr "%{link}를 방문하여 새 SSH 키를 생성할 수 있습니다"
 
@@ -77601,7 +76835,7 @@ msgid "You can unsubscribe from further updates to this ticket. To receive updat
 msgstr "이 티켓에 대한 추가 업데이트를 구독 취소할 수 있습니다. 앞으로 업데이트를 받으려면 다시 참가자로 추가되어야 합니다."
 
 msgid "You can use our GraphQL API to remove an item:"
-msgstr "항목을 삭제하기 위해 GraphQL API를 사용할 수 있습니다:"
+msgstr ""
 
 msgid "You can view it in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
 msgstr "%{pat_link_start}개인 액세스 토큰%{pat_link_end} 설정에서 확인할 수 있습니다."
@@ -77752,9 +76986,6 @@ msgstr "이를 잠금 해제할 수 있는 권한이 없습니다"
 
 msgid "You do not have permission to update the environment."
 msgstr "당신은 환경을 업데이트할 권한이 없습니다."
-
-msgid "You do not have permission to view this embedded view."
-msgstr "이 임베디드 뷰를 볼 수 있는 권한이 없습니다."
 
 msgid "You do not have permissions to run the import."
 msgstr "가져오기를 실행할 권한이 없습니다."
@@ -77962,6 +77193,9 @@ msgstr "커밋 메시지를 반드시 입력해야 합니다"
 
 msgid "You must provide a file path"
 msgstr "파일 경로를 제공해야 합니다."
+
+msgid "You must provide a valid current password"
+msgstr "정확한 현재 비밀번호를 제공해야 합니다."
 
 msgid "You must provide a valid current password."
 msgstr "당신은 유효한 현재 암호를 제공해야 합니다."
@@ -78258,6 +77492,9 @@ msgstr "GitLab 버전"
 msgid "Your Groups"
 msgstr "나의 그룹"
 
+msgid "Your Passkey did not send a valid JSON response."
+msgstr "당신의 패스키가 유효한 JSON 응답을 보내지 않았습니다."
+
 msgid "Your Personal Access Token was revoked"
 msgstr "개인 액세스 토큰이 해지되었습니다."
 
@@ -78460,9 +77697,6 @@ msgstr "새로운 %{accessTokenType} 이 생성되었습니다."
 msgid "Your new comment"
 msgstr "당신의 새 댓글"
 
-msgid "Your passkey did not send a valid JSON response."
-msgstr "당신의 패스키가 유효한 JSON 응답을 보내지 않았습니다."
-
 msgid "Your password"
 msgstr "당신의 비밀번호"
 
@@ -78580,9 +77814,6 @@ msgstr "업데이트에 실패했습니다. 기존 디자인에 드롭할 때 �
 
 msgid "Your username is %{username}."
 msgstr "당신의 사용자명은 %{username}입니다."
-
-msgid "Your webauthn device did not send a valid JSON response."
-msgstr "당신의 WebAuthn 장치가 유효한 JSON 응답을 보내지 않았습니다."
 
 msgid "Your work"
 msgstr "귀하의 작업"
@@ -79026,8 +78257,8 @@ msgstr "ci 보안 파일"
 msgid "ciReport|%{criticalStart}critical%{criticalEnd}, %{highStart}high%{highEnd} and %{otherStart}other%{otherEnd} vulnerabilities detected."
 msgstr "%{criticalStart}심각%{criticalEnd}, %{highStart}높음%{highEnd} 및 %{otherStart}기타%{otherEnd} 취약점이 감지되었습니다."
 
-msgid "ciReport|%{criticalStart}critical%{criticalEnd}, %{highStart}high%{highEnd}, and %{otherStart}others%{otherEnd}"
-msgstr "%{criticalStart}심각%{criticalEnd}, %{highStart}높음%{highEnd}, %{otherStart}기타%{otherEnd}"
+msgid "ciReport|%{criticalStart}critical%{criticalEnd}, %{highStart}high%{highEnd} and %{otherStart}others%{otherEnd}"
+msgstr "%{criticalStart}중요%{criticalEnd}, %{highStart}높음%{highEnd} 및 %{otherStart}기타%{otherEnd}"
 
 msgid "ciReport|%{danger_start}%{degradedNum} degraded%{danger_end}, %{same_start}%{sameNum} same%{same_end}, and %{success_start}%{improvedNum} improved%{success_end}"
 msgstr "%{danger_start}%{degradedNum} 저하됨%{danger_end}, %{same_start}%{sameNum} 동일%{same_end}및 %{success_start}%{improvedNum} 개선됨%{success_end}"
@@ -79421,6 +78652,9 @@ msgstr "%{author}를 통해 %{timeAgo} 에 %{email} 로 생성"
 msgid "created by"
 msgstr "만든 사람"
 
+msgid "created pipeline for commit %{linkStart}%{shortId}%{linkEnd}"
+msgstr "커밋 %{linkStart}%{shortId}%{linkEnd}에 대한 파이프라인 생성됨"
+
 msgid "custom_roles licensed feature must be available"
 msgstr "custom_roles 기능 라이선스가 사용가능 해야 합니다."
 
@@ -79632,12 +78866,15 @@ msgstr[0] "파일"
 msgid "finding is not found or is already attached to a vulnerability"
 msgstr "검출 결과를 찾을 수 없거나 취약점에 이미 첨부되어 있습니다."
 
+msgid "for this project"
+msgstr "이 프로젝트에 대해"
+
 msgid "fork"
 msgstr "포크"
 
 msgid "framework"
 msgid_plural "frameworks"
-msgstr[0] "프레임워크"
+msgstr[0] ""
 
 msgid "from"
 msgstr "로부터"
@@ -80493,9 +79730,6 @@ msgstr "동일한 규정 준수 요구사항에 포함되어야 합니다."
 msgid "must belong to the same namespace."
 msgstr "동일한 네임스페이스에 속해 있어야 합니다."
 
-msgid "must belong to the same project as the vulnerability"
-msgstr "취약점과 동일한 프로젝트에 속해야 합니다"
-
 msgid "must belong to the specified namespace"
 msgstr "지정된 네임스페이스에 속해 있어야 합니다"
 
@@ -80787,9 +80021,6 @@ msgstr "최대 깊이에 도달함"
 msgid "read-only"
 msgstr "read-only"
 
-msgid "recover"
-msgstr "복원"
-
 msgid "register"
 msgstr "등록"
 
@@ -80897,9 +80128,6 @@ msgstr "예약됨"
 msgid "seat"
 msgid_plural "seats"
 msgstr[0] "좌석"
-
-msgid "seconds"
-msgstr "초"
 
 msgid "security policy bot users cannot be added to other projects"
 msgstr "보안 정책 봇 사용자는 다른 프로젝트에 추가될 수 없습니다."

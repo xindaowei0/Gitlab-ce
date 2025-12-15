@@ -13,14 +13,14 @@ describe('Webhook push events form editor component', () => {
   const findWildcardRuleInput = (w = wrapper) => w.findByTestId('webhook_branch_filter_field');
   const findRegexRuleInput = (w = wrapper) => w.findByTestId('webhook_branch_filter_field');
 
-  const createComponent = (props = {}) =>
+  const createComponent = (provides) =>
     shallowMountExtended(PushEvents, {
-      propsData: {
+      provide: {
         isNewHook: true,
         pushEvents: false,
         strategy: 'wildcard',
         pushEventsBranchFilter: '',
-        ...props,
+        ...provides,
       },
     });
 

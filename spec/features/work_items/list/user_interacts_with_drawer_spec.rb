@@ -15,7 +15,7 @@ RSpec.describe 'Work Items List Drawer', :js, feature_category: :team_planning d
 
   context 'when project studio is enabled' do
     before do
-      skip 'Test not applicable in classic UI' unless Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
+      enable_project_studio!(user)
     end
 
     context 'if user is signed in as developer' do
@@ -30,6 +30,7 @@ RSpec.describe 'Work Items List Drawer', :js, feature_category: :team_planning d
           sign_in(user)
 
           visit project_work_items_path(project)
+          dismiss_welcome_banner_if_present(page)
 
           first_card.click
 
@@ -60,6 +61,7 @@ RSpec.describe 'Work Items List Drawer', :js, feature_category: :team_planning d
           sign_in(user)
 
           visit project_issues_path(project)
+          dismiss_welcome_banner_if_present(page)
 
           first_card.click
 
@@ -98,6 +100,7 @@ RSpec.describe 'Work Items List Drawer', :js, feature_category: :team_planning d
           sign_in(user)
 
           visit project_work_items_path(project)
+          dismiss_welcome_banner_if_present(page)
 
           first_card.click
 
@@ -128,6 +131,7 @@ RSpec.describe 'Work Items List Drawer', :js, feature_category: :team_planning d
           sign_in(user)
 
           visit project_issues_path(project)
+          dismiss_welcome_banner_if_present(page)
 
           first_card.click
 
