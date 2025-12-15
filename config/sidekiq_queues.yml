@@ -41,11 +41,15 @@
   - 1
 - - ai_active_context_code_process_pending_enabled_namespace_event
   - 1
+- - ai_active_context_code_repository_cleanup
+  - 1
 - - ai_active_context_code_repository_delete
   - 1
 - - ai_active_context_code_repository_index
   - 1
 - - ai_active_context_code_saas_initial_indexing_event
+  - 1
+- - ai_active_context_disable
   - 1
 - - ai_catalog_flows_cascade_sync_foundational_flows
   - 1

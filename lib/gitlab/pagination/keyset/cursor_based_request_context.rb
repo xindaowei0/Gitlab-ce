@@ -31,7 +31,7 @@ module Gitlab
         end
 
         def order_by
-          { order => sort }
+          { (params[:order_by]&.to_sym || DEFAULT_SORT_COLUMN) => (params[:sort]&.to_sym || DEFAULT_SORT_DIRECTION) }
         end
 
         def order

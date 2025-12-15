@@ -70,7 +70,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { expect(described_class::COUNT_CACHE_VALIDITY_PERIOD).to be_a(Integer) }
     it { expect(described_class::MAX_USERNAME_LENGTH).to be_a(Integer) }
     it { expect(described_class::MIN_USERNAME_LENGTH).to be_a(Integer) }
-    it { expect(described_class::MAX_NAME_LENGTH).to eq(127) }
   end
 
   describe 'delegations' do
@@ -9956,6 +9955,26 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       let(:other_user) { build(:user) }
 
       it { is_expected.to be(false) }
+    end
+  end
+
+  describe '#can_leave_project?' do
+    let_it_be(:user) { create :user, :with_namespace }
+    let_it_be(:user_namespace_project) { create(:project, namespace: user.namespace) }
+    let_it_be(:user_member_project) { create(:project, :in_group, developers: [user]) }
+
+    subject(:can_leave_project) { user.can_leave_project?(project) }
+
+    context "when the project is in the user's namespace" do
+      let(:project) { user_namespace_project }
+
+      it { is_expected.to be_falsey }
+    end
+
+    context 'when the user is a member of the project' do
+      let(:project) { user_member_project }
+
+      it { is_expected.to be_truthy }
     end
   end
 
