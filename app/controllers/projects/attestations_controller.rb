@@ -6,14 +6,22 @@ module Projects
 
     feature_category :artifact_security
 
-    before_action :authorize_read_attestation!, only: [:index, :download]
-    before_action :check_feature_flag!, only: [:index, :download]
+    before_action :authorize_read_attestation!, only: [:index, :show, :download]
+    before_action :check_feature_flag!, only: [:index, :show, :download]
 
     def index
       @project = project
       @attestations = SupplyChain::Attestation
         .for_project(project.id)
         .keyset_paginate(cursor: pagination_params[:cursor])
+    end
+
+    def show
+      @project = project
+      @attestation_iid_param = safe_params[:id]
+      @attestation = attestation
+      @subjects = parsed_metadata['subject'] || []
+      @certificate = parsed_certificate_extensions
     end
 
     def download
@@ -40,8 +48,93 @@ module Projects
       render_404 unless Feature.enabled?(:slsa_provenance_statement, project)
     end
 
+    def clean_extension_value(value)
+      # Remove ASN.1 type prefixes (dot followed by any character and optional whitespace)
+      value.to_s.sub(/^\.\S?\s*/, '')
+    end
+
     def pagination_params
       params.permit(:cursor)
+    end
+
+    def parsed_attestation_file
+      @parsed_attestation_file ||= begin
+        if attestation && attestation_file
+          Gitlab::Json.parse(attestation_file.read)
+        else
+          {}
+        end
+      rescue JSON::ParserError, KeyError => e
+        Gitlab::AppJsonLogger.error(
+          message: 'Failed to parse attestation metadata.',
+          error_class: e.class.name,
+          error_message: e.message,
+          attestation_id: attestation&.id,
+          project_id: project.id,
+          feature_category: 'artifact_security'
+        )
+        {}
+      end
+    end
+
+    def parsed_metadata
+      @parsed_metadata ||= if parsed_attestation_file.blank?
+                             {}
+                           else
+                             decoded = Base64.decode64(parsed_attestation_file["dsseEnvelope"]["payload"])
+                             Gitlab::Json.parse(decoded)
+                           end
+    end
+
+    def parsed_certificate
+      return {} if parsed_attestation_file.blank?
+
+      cert_data = parsed_attestation_file['verificationMaterial']['certificate']['rawBytes']
+      decoded_certificate = Base64.decode64(cert_data)
+      OpenSSL::X509::Certificate.new(decoded_certificate)
+
+    rescue OpenSSL::X509::CertificateError => e
+      Gitlab::AppJsonLogger.error(
+        message: 'Failed to parse certificate extensions',
+        error: e.message,
+        attestation_id: attestation&.id
+      )
+      {}
+    end
+
+    def parsed_certificate_extensions
+      return {} if parsed_certificate.blank?
+
+      extensions = {}
+
+      extension_map = {
+        '8' => :issuer,
+        '9' => :build_signer_uri,
+        '10' => :build_signer_digest,
+        '11' => :runner_environment,
+        '12' => :source_repository_uri,
+        '13' => :source_repository_digest,
+        '14' => :source_repository_ref,
+        '15' => :source_repository_identifier,
+        '16' => :source_repository_owner_uri,
+        '17' => :source_repository_owner_identifier,
+        '18' => :build_config_uri,
+        '19' => :build_config_digest,
+        '20' => :build_trigger,
+        '21' => :runner_invocation_uri,
+        '22' => :source_repository_visibility
+      }
+
+      parsed_certificate.extensions.each do |ext|
+        next unless ext.oid.starts_with?('1.3.6.1.4.1.57264.1.')
+
+        cleaned_key = ext.oid.split('.').last.to_i
+        cleaned_value = clean_extension_value(ext.value)
+
+        extensions[extension_map[cleaned_key.to_s]] = cleaned_value if cleaned_key >= 8 && cleaned_key <= 22
+      end
+
+      extensions
     end
   end
 end
