@@ -118,11 +118,7 @@ class IssuableBaseService < ::BaseContainerService
       params[id_key] = params[id_key].first(1)
     end
 
-    assignee_ids = User.id_in(params[id_key]).select do |assignee|
-      link_composite_identity(assignee) if assignee.composite_identity_enforced? && assignee.service_account?
-
-      user_can_read?(issuable, assignee)
-    end.map(&:id)
+    assignee_ids = User.id_in(params[id_key]).select { |assignee| user_can_read?(issuable, assignee) }.map(&:id)
 
     if params[id_key].map(&:to_s) == [IssuableFinder::Params::NONE]
       params[id_key] = []
@@ -137,10 +133,6 @@ class IssuableBaseService < ::BaseContainerService
     ability_name = :"read_#{issuable.to_ability_name}"
 
     can?(user, ability_name, issuable.resource_parent)
-  end
-
-  def link_composite_identity(user)
-    ::Gitlab::Auth::Identity.link_from_scoped_user(user, current_user)
   end
 
   def filter_severity(issuable)

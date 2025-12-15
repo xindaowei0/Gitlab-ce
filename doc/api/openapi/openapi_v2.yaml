@@ -97,8 +97,6 @@ tags:
   description: Operations about jobs
 - name: runner_controllers
   description: Operations about runner_controllers
-- name: runner_controller_tokens
-  description: Operations about runner_controller_tokens
 - name: events
   description: Operations about events
 - name: glql
@@ -109,8 +107,6 @@ tags:
   description: Operations about markdowns
 - name: namespaces
   description: Operations about namespaces
-- name: offline_exports
-  description: Operations about offline_exports
 - name: organizations
   description: Operations about organizations
 - name: snippets
@@ -9040,27 +9036,13 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: include_archived
-        description: Includes archived projects in the search. Gated by the :search_api_fork_archived_filters
-          feature flag
-        type: boolean
-        default: false
-        required: false
-      - in: query
         name: fields
-        description: Array of fields you wish to search. Available with advanced search.
+        description: Array of fields you wish to search
         type: array
         items:
           type: string
           enum:
           - title
-        required: false
-      - in: query
-        name: exclude_forks
-        description: Excludes forked projects in the search. Available with exact
-          code search. Gated by the :search_api_fork_archived_filters feature flag
-        type: boolean
-        default: true
         required: false
       - in: query
         name: page
@@ -38423,7 +38405,7 @@ paths:
         required: false
       - in: query
         name: fields
-        description: Array of fields you wish to search. Available with advanced search.
+        description: Array of fields you wish to search
         type: array
         items:
           type: string
@@ -41445,114 +41427,6 @@ paths:
       tags:
       - runner_controllers
       operationId: deleteApiV4RunnerControllersId
-  "/api/v4/runner_controllers/{runner_controller_id}/tokens":
-    get:
-      summary: List runner controller tokens
-      description: Get all tokens for a specific runner controller.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: runner_controller_id
-        description: ID of the runner controller
-        type: integer
-        format: int32
-        required: true
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: List runner controller tokens
-          schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_Ci_RunnerControllerToken"
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - runner_controller_tokens
-      operationId: getApiV4RunnerControllersRunnerControllerIdTokens
-    post:
-      summary: Create a runner controller token
-      description: Create a new token for a specific runner controller.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: runner_controller_id
-        description: ID of the runner controller
-        type: integer
-        format: int32
-        required: true
-      - name: postApiV4RunnerControllersRunnerControllerIdTokens
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4RunnerControllersRunnerControllerIdTokens"
-      responses:
-        '201':
-          description: Create a runner controller token
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_RunnerControllerToken"
-        '403':
-          description: Forbidden
-        '400':
-          description: Bad Request
-        '404':
-          description: Not found
-      tags:
-      - runner_controller_tokens
-      operationId: postApiV4RunnerControllersRunnerControllerIdTokens
-  "/api/v4/runner_controllers/{runner_controller_id}/tokens/{id}":
-    get:
-      summary: Get single runner controller token
-      description: Get a token for a specific runner controller by using the ID of
-        the token.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: runner_controller_id
-        description: ID of the runner controller
-        type: integer
-        format: int32
-        required: true
-      - in: path
-        name: id
-        description: ID of the runner controller token
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get single runner controller token
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_RunnerControllerToken"
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - runner_controller_tokens
-      operationId: getApiV4RunnerControllersRunnerControllerIdTokensId
   "/api/v4/group/{id}/-/packages/composer/packages":
     get:
       summary: Composer packages endpoint at group level
@@ -45367,72 +45241,6 @@ paths:
       tags:
       - namespaces
       operationId: getApiV4NamespacesIdExists
-  "/api/v4/offline_exports":
-    get:
-      description: List all offline transfer exports
-      produces:
-      - application/json
-      parameters:
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      - in: query
-        name: sort
-        description: Return offline transfer exports sorted in created by `asc` or
-          `desc` order.
-        type: string
-        default: desc
-        enum:
-        - asc
-        - desc
-        required: false
-      - in: query
-        name: status
-        description: Return offline transfer exports with specified status
-        type: string
-        enum:
-        - created
-        - started
-        - finished
-        - failed
-        required: false
-      responses:
-        '200':
-          description: List all offline transfer exports
-      tags:
-      - offline_exports
-      operationId: getApiV4OfflineExports
-  "/api/v4/offline_exports/{id}":
-    get:
-      description: Get offline transfer export details
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of user's offline transfer export
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get offline transfer export details
-      tags:
-      - offline_exports
-      operationId: getApiV4OfflineExportsId
   "/api/v4/organizations":
     post:
       summary: Create an organization
@@ -45832,27 +45640,13 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: include_archived
-        description: Includes archived projects in the search. Gated by the :search_api_fork_archived_filters
-          feature flag
-        type: boolean
-        default: false
-        required: false
-      - in: query
         name: fields
-        description: Array of fields you wish to search. Available with advanced search.
+        description: Array of fields you wish to search
         type: array
         items:
           type: string
           enum:
           - title
-        required: false
-      - in: query
-        name: exclude_forks
-        description: Excludes forked projects in the search. Available with exact
-          code search. Gated by the :search_api_fork_archived_filters feature flag
-        type: boolean
-        default: true
         required: false
       - in: query
         name: page
@@ -48118,7 +47912,7 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
         "$ref": "#/definitions/API_Entities_SamlGroupLink"
       file_template_project_id:
@@ -48191,7 +47985,7 @@ definitions:
         type: integer
         format: int32
         description: Wiki size in bytes.
-  API_Entities_LdapGroupLink:
+  EE_API_Entities_LdapGroupLink:
     type: object
     properties:
       cn:
@@ -48451,9 +48245,6 @@ definitions:
         type: object
         description: AI-related settings
         properties:
-          duo_agent_platform_enabled:
-            type: boolean
-            description: Whether Duo Agent Platform features are enabled
           duo_workflow_mcp_enabled:
             type: boolean
             description: Enable MCP support for Duo Agent Platform
@@ -48465,40 +48256,21 @@ definitions:
             format: int32
             description: The minimum access level required to execute Duo Agent Platform.
               This field is behind a feature flag.
-            enum:
-            - 10
-            - 15
-            - 20
-            - 30
-            - 40
-            - 50
           minimum_access_level_execute_async:
             type: integer
             format: int32
             description: The minimum access level required to execute Duo Agent Platform
               features in CI/CD. This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
           minimum_access_level_manage:
             type: integer
             format: int32
             description: The minimum access level required to manage Duo Agent Platform.
               This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
           minimum_access_level_enable_on_projects:
             type: integer
             format: int32
             description: The minimum access level required to enable Duo Agent Platform.
               This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
     required:
     - name
     - path
@@ -48717,9 +48489,6 @@ definitions:
         type: object
         description: AI-related settings
         properties:
-          duo_agent_platform_enabled:
-            type: boolean
-            description: Whether Duo Agent Platform features are enabled
           duo_workflow_mcp_enabled:
             type: boolean
             description: Enable MCP support for Duo Agent Platform
@@ -48731,40 +48500,21 @@ definitions:
             format: int32
             description: The minimum access level required to execute Duo Agent Platform.
               This field is behind a feature flag.
-            enum:
-            - 10
-            - 15
-            - 20
-            - 30
-            - 40
-            - 50
           minimum_access_level_execute_async:
             type: integer
             format: int32
             description: The minimum access level required to execute Duo Agent Platform
               features in CI/CD. This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
           minimum_access_level_manage:
             type: integer
             format: int32
             description: The minimum access level required to manage Duo Agent Platform.
               This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
           minimum_access_level_enable_on_projects:
             type: integer
             format: int32
             description: The minimum access level required to enable Duo Agent Platform.
               This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
       prevent_sharing_groups_outside_hierarchy:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
@@ -48852,12 +48602,6 @@ definitions:
       only_allow_merge_if_all_discussions_are_resolved:
         type: boolean
         description: Only allow to merge if all threads are resolved
-      enabled_foundational_flows:
-        type: array
-        description: IDs of enabled foundational flows
-        items:
-          type: integer
-          format: int32
     description: Update a group. Available only for users who can administrate groups.
   API_Entities_GroupDetail:
     type: object
@@ -48959,7 +48703,7 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
         "$ref": "#/definitions/API_Entities_SamlGroupLink"
       file_template_project_id:
@@ -55712,11 +55456,98 @@ definitions:
   postApiV4ProjectsIdRepositoryCommits:
     type: object
     properties:
-      file:
-        type: file
-        description: The commit content to be created (generated by Multipart middleware)
+      branch:
+        type: string
+        description: Name of the branch to commit into. To create a new branch, also
+          provide either `start_branch` or `start_sha`, and optionally `start_project`.
+        example: master
+      commit_message:
+        type: string
+        description: Commit message
+        example: initial commit
+      actions:
+        type: array
+        description: Actions to perform in commit
+        items:
+          type: object
+          properties:
+            action:
+              type: string
+              description: The action to perform, `create`, `delete`, `move`, `update`,
+                `chmod`
+              enum:
+              - create
+              - update
+              - move
+              - delete
+              - chmod
+            file_path:
+              type: string
+              description: Full path to the file.
+              example: lib/class.rb
+            previous_path:
+              type: string
+              description: Original full path to the file being moved.
+              example: lib/class.rb
+            content:
+              type: string
+              description: File content
+              example: Some file content
+            encoding:
+              type: string
+              description: "`text` or `base64`"
+              enum:
+              - text
+              - base64
+              default: text
+            last_commit_id:
+              type: string
+              description: Last known file commit id
+              example: 2695effb5807a22ff3d138d593fd856244e155e7
+            execute_filemode:
+              type: boolean
+              description: When `true/false` enables/disables the execute flag on
+                the file.
+          required:
+          - action
+          - file_path
+          - previous_path
+          - content
+          - execute_filemode
+      start_branch:
+        type: string
+        description: Name of the branch to start the new branch from
+        example: staging
+      start_sha:
+        type: string
+        description: SHA of the commit to start the new branch from
+        example: 2695effb5807a22ff3d138d593fd856244e155e7
+      start_project:
+        type: integer
+        format: int32
+        description: The ID or path of the project to start the new branch from
+        example: 1
+      author_email:
+        type: string
+        description: Author email for commit
+        example: janedoe@example.com
+      author_name:
+        type: string
+        description: Author name for commit
+        example: Jane Doe
+      stats:
+        type: boolean
+        description: Include commit stats
+        default: true
+      force:
+        type: boolean
+        description: When `true` overwrites the target branch with a new commit based
+          on the `start_branch` or `start_sha`
+        default: false
     required:
-    - file
+    - branch
+    - commit_message
+    - actions
     description: Commit multiple file changes as one commit
   API_Entities_CommitDetail:
     type: object
@@ -57272,20 +57103,96 @@ definitions:
   postApiV4ProjectsIdRepositoryFilesFilePath:
     type: object
     properties:
-      file:
-        type: file
-        description: The file content to be created (generated by Multipart middleware)
+      branch:
+        type: string
+        description: Name of the branch to commit into. To create a new branch, also
+          provide `start_branch`.
+        example: main
+      commit_message:
+        type: string
+        description: Commit message
+        example: Initial commit
+      start_branch:
+        type: string
+        description: Name of the branch to start the new commit from
+        example: main
+      author_email:
+        type: string
+        description: The email of the author
+        example: johndoe@example.com
+      author_name:
+        type: string
+        description: The name of the author
+        example: John Doe
+      content:
+        type: string
+        description: File content
+        example: file content
+      encoding:
+        type: string
+        description: File encoding
+        enum:
+        - base64
+        - text
+        default: text
+      last_commit_id:
+        type: string
+        description: Last known commit id for this file
+        example: 2695effb5807a22ff3d138d593fd856244e155e7
+      execute_filemode:
+        type: boolean
+        description: Enable / Disable the executable flag on the file path
     required:
-    - file
+    - branch
+    - commit_message
+    - content
     description: Create new file in repository
   putApiV4ProjectsIdRepositoryFilesFilePath:
     type: object
     properties:
-      file:
-        type: file
-        description: The file content to be updated (generated by Multipart middleware)
+      branch:
+        type: string
+        description: Name of the branch to commit into. To create a new branch, also
+          provide `start_branch`.
+        example: main
+      commit_message:
+        type: string
+        description: Commit message
+        example: Initial commit
+      start_branch:
+        type: string
+        description: Name of the branch to start the new commit from
+        example: main
+      author_email:
+        type: string
+        description: The email of the author
+        example: johndoe@example.com
+      author_name:
+        type: string
+        description: The name of the author
+        example: John Doe
+      content:
+        type: string
+        description: File content
+        example: file content
+      encoding:
+        type: string
+        description: File encoding
+        enum:
+        - base64
+        - text
+        default: text
+      last_commit_id:
+        type: string
+        description: Last known commit id for this file
+        example: 2695effb5807a22ff3d138d593fd856244e155e7
+      execute_filemode:
+        type: boolean
+        description: Enable / Disable the executable flag on the file path
     required:
-    - file
+    - branch
+    - commit_message
+    - content
     description: Update existing file in repository
   API_Entities_FreezePeriod:
     type: object
@@ -68563,7 +68470,7 @@ definitions:
         description: Job's authentication token
       state:
         type: string
-        description: 'Job''s status: running, success, failed'
+        description: 'Job''s status: pending, running, success, failed'
       checksum:
         type: string
         description: Job's trace CRC32 checksum
@@ -68739,35 +68646,6 @@ definitions:
         description: Description of the runner controller
         example: Controller for managing runner
     description: Register a runner controller
-  API_Entities_Ci_RunnerControllerToken:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      runner_controller_id:
-        type: integer
-        format: int32
-        example: 1
-      description:
-        type: string
-        example: Controller for managing runner
-      created_at:
-        type: string
-        format: date-time
-      updated_at:
-        type: string
-        format: date-time
-    description: API_Entities_Ci_RunnerControllerToken model
-  postApiV4RunnerControllersRunnerControllerIdTokens:
-    type: object
-    properties:
-      description:
-        type: string
-        description: Description of the runner controller token
-        example: Token for managing runner
-    description: Create a runner controller token
   putApiV4PackagesConanV1FilesPackageNamePackageVersionPackageUsernamePackageChannelRecipeRevisionExportFileName:
     type: object
     properties:
@@ -68865,6 +68743,8 @@ definitions:
       group:
         type: string
       default_enabled:
+        type: string
+      observed:
         type: string
       intended_to_rollout_by:
         type: string

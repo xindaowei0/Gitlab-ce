@@ -49,7 +49,7 @@ You can use the UI or the API to enforce 2FA for all users.
 
 ### Use the UI
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-in restrictions**:
    - Select **Enforce two-factor authentication** to enable this feature.
@@ -86,7 +86,7 @@ Administrators can enforce 2FA for both:
 - Administrator users.
 - Regular users who have been assigned a [custom admin role](../user/custom_roles/_index.md).
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md), in the upper-right corner, select **Admin**.
 1. On the left sidebar, select **Settings** > **General**.
 1. Expand the **Sign-in restrictions** section:
    1. Select **Require administrators to enable 2FA**.
@@ -113,11 +113,8 @@ You can enforce 2FA for all users in a group or subgroup.
 
 {{< alert type="note" >}}
 
-- 2FA enforcement applies to both
-  [direct and inherited members](../user/project/members/_index.md#membership-types) group members.
-- If 2FA is enforced on a subgroup, inherited members must enroll an authentication factor.
-  Inherited members are members of the ancestor groups.
-- Email OTP does not satisfy the 2FA requirement. Members must configure either an app-based TOTP or WebAuthn.
+2FA enforcement applies to both [direct and inherited members](../user/project/members/_index.md#membership-types) group members.
+If 2FA is enforced on a subgroup, inherited members (members of the ancestor groups) must also enroll an authentication factor.
 
 {{< /alert >}}
 
@@ -127,7 +124,7 @@ Prerequisites:
 
 To enforce 2FA for a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Permissions and group features**.
 1. Select **All users in this group must set up two-factor authentication**.
@@ -274,7 +271,7 @@ Top-level group Owners can disable two-factor authentication (2FA) for enterpris
 
 To disable 2FA:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. Find a user with the **Enterprise** and **2FA** badges.
 1. Select **More actions** ({{< icon name="ellipsis_v" >}}) and select **Disable two-factor authentication**.
@@ -309,7 +306,7 @@ Then authenticate by either:
 
 - Entering the correct OTP.
 - Responding to a device push notification if
-  [FortiAuthenticator is enabled](../user/profile/account/two_factor_authentication.md#add-a-fortiauthenticator-authenticator).
+  [FortiAuthenticator is enabled](../user/profile/account/two_factor_authentication.md#enable-a-one-time-password-authenticator-using-fortiauthenticator).
 
 After successful authentication, you can perform Git over SSH operations for 15 minutes (default) with the associated
 SSH key.

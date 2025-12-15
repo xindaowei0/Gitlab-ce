@@ -114,9 +114,6 @@ To enable a flow in a top-level group:
 
 The flow appears in the group's **Automate** > **Flows** page.
 
-A service account is created in the group. The name of the account
-follows this naming convention: `ai-<flow>-<group>`.
-
 ### Enable in a project
 
 Prerequisites:
@@ -140,9 +137,6 @@ To enable a flow in a project:
 1. Select **Enable**.
 
 The flow appears in the project's **Automate** > **Flows** list.
-
-The top-level group's service account is added to the project.
-This account is assigned the Developer role.
 
 ### Disable a flow
 
@@ -184,14 +178,6 @@ To use a flow:
    For example, if you enable a flow called `Code review flow` in the `GitLab Duo` group, the service account user is `ai-code-review-flow-gitlab-duo`.
 1. After the flow has completed the task, you see a confirmation, and either a ready-to-merge change or an inline comment.
 
-{{< alert type="warning" >}}
-The service account can access all projects that both:
-
-- You have access to.
-- The flow has been added to.
-
-{{< /alert >}}
-
 ## Duplicate a flow
 
 To make changes to a flow without overwriting the original, create a copy of an existing flow.
@@ -227,17 +213,16 @@ Prerequisites:
      1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Delete**.
      1. On the confirmation dialog, select **Delete**.
 
-## Group sharing and flows
+## Report a flow
 
-When you enable a flow in a group, a related service account is automatically created. The service account:
+You can report an flow if it contains potentially offensive material or poses a risk to your organization.
 
-- Uses [composite identity authentication](../security.md) to ensure that the flow can never access more than the user who runs the flow.
-- Is added as a member to any project under the top-level group that enables the flow, so the flow can't access resources outside that group.
-- Is granted access to any additional groups that are shared with the top-level group. The service account is treated like any other group member for group sharing.
+To report a flow:
 
-{{< alert type="note" >}}
+1. On the top bar, select **Search or go to** > **Explore**.
+1. Select **AI Catalog**, then select the **Flows** tab.
+1. Select the flow you want to report.
+1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Report to admin**.
+1. Complete the abuse report, then select **Submit**.
 
-Sharing flow service accounts across multiple top-level groups can create unintended access
-permissions and security risks.
-
-{{< /alert >}}
+An administrator is notified and can choose to hide or delete the flow.

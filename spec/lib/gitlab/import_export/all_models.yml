@@ -524,7 +524,7 @@ builds:
 - job_annotations
 - job_artifacts_annotations
 - project_mirror
-- job_source
+- build_source
 bridges:
 - user
 - pipeline
@@ -544,7 +544,7 @@ bridges:
 - trigger
 - downstream_pipeline
 - upstream_pipeline
-- job_source
+- build_source
 generic_commit_statuses:
 - user
 - pipeline
@@ -990,7 +990,6 @@ project:
 - security_scan_profiles
 - security_scan_profiles_projects
 - enabled_foundational_flows
-- enabled_foundational_flow_records
 award_emoji:
 - awardable
 - user

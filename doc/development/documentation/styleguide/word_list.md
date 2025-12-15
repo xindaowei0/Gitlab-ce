@@ -251,8 +251,6 @@ The user can stop a session.
 
 One or more AI agents can be part of a [**flow**](#flows), where they are orchestrated to work together on a problem.
 
-Different types of agents exist, including [foundational agents](#foundational-agent).
-
 ## AI Catalog
 
 Use title case for **AI Catalog**. Do not use **AI catalog** (lowercase), and do not hyphenate.
@@ -940,20 +938,6 @@ For example:
 
 For API documentation and programmatic changes, use **[update](#update)**.
 
-## editor extensions
-
-Use lowercase **editor extensions** when referring to the broader category of extensions offered by
-GitLab. However, if the UI has different capitalization, make the documentation match the UI.
-
-Individual extensions have their own names. For example, GitLab for VS Code and
-[GitLab Duo Plugin for JetBrains IDEs](#gitlab-duo-plugin-for-jetbrains-ides).
-
-Use:
-
-- Configure GitLab editor extensions in your IDE.
-- Code Suggestions is available in the following editor extensions.
-- On the left sidebar, select **Settings** > **General**, and then expand **Editor Extensions**.
-
 ## e.g.
 
 Do not use Latin abbreviations. Use **for example**, **such as**, **for instance**, or **like** instead. ([Vale](../testing/vale.md) rule: [`LatinTerms.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/LatinTerms.yml))
@@ -1130,9 +1114,7 @@ Filtering is different from [searching](#search).
 
 GitLab provides multiple **flows** that are run by [agents](#ai-agent).
 
-Use lowercase for **flow** on its own.
-
-Use title case for the flow name, for example, **Convert to CI/CD Pipeline Flow**.
+Use lowercase for **flow** on its own. Use title case for the flow name, for example, **Convert to CI/CD Pipeline Flow**.
 
 Do not use **agent flow**.
 
@@ -1152,15 +1134,6 @@ The **upstream project** (also known as the **source project**) and the **fork**
 
 If the **fork relationship** is removed, the
 **fork** is **unlinked** from the **upstream project**.
-
-## foundational agent
-
-Foundational agents are a type of [agent](#ai-agent).
-
-Use lowercase for **foundational agents** in general.
-
-- In the documentation, use title case for the agent name, for example, **the Planner Agent**.
-- In the UI, use title case, but do not include the word **Agent**. For example, **Planner**.
 
 ## Free
 

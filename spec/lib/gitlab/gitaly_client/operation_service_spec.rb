@@ -863,8 +863,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
         start_repository: repository.gitaly_repository,
         message: revert_message,
         expected_old_oid: nil,
-        timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i),
-        sign: true
+        timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i)
       )
     end
 
@@ -988,8 +987,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
           start_repository: repository.gitaly_repository,
           message: revert_message,
           expected_old_oid: target_sha,
-          timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i),
-          sign: true
+          timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i)
         )
       end
 
@@ -1194,8 +1192,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
         end_sha: end_sha,
         author: gitaly_user,
         commit_message: commit_message,
-        timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i),
-        sign: true
+        timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i)
       )
     end
 

@@ -5,6 +5,8 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+discover_duo_pro_hand_raise_lead_data:
+  file: ee/app/helpers/gitlab_subscriptions/hand_raise_leads_helper.rb
 decrease_retries!:
   file: ee/app/models/ai/active_context/migration.rb
 code_suggestions_self_hosted?:
@@ -25,6 +27,8 @@ trim!:
   file: ee/app/models/cloud_connector/keys.rb
 truncated_pem:
   file: ee/app/models/cloud_connector/keys.rb
+notification_sent!:
+  file: ee/app/models/compliance_management/pipl_user.rb
 blocked_issuables_for_collection:
   file: ee/app/models/concerns/ee/issuable_link.rb
 vulnerability_flags_for:
@@ -235,6 +239,10 @@ updateable?:
   file: app/models/clusters/concerns/application_status.rb
 update_available?:
   file: app/models/clusters/concerns/application_version.rb
+x509_commit:
+  file: app/models/commit_signatures/x509_commit_signature.rb
+matches_with_stage_params?:
+  file: app/models/concerns/analytics/cycle_analytics/stageable.rb
 user_authored?:
   file: app/models/concerns/awardable.rb
 degenerate!:
@@ -263,6 +271,8 @@ enabled_in_gitlab_config:
   file: app/models/concerns/integrations/base/issue_tracker.rb
 has_multiple_assignees?:
   file: app/models/concerns/issuable.rb
+referenced_project_users:
+  file: app/models/concerns/mentionable.rb
 referenced_group_users:
   file: app/models/concerns/mentionable.rb
 total_merge_requests_count:
@@ -345,6 +355,8 @@ find_assignee:
   file: app/models/merge_request.rb
 migrate_files_to_database!:
   file: app/models/merge_request_diff.rb
+can_be_closed?:
+  file: app/models/milestone.rb
 count_for_project:
   file: app/models/ml/experiment.rb
 find_or_create!:
@@ -422,6 +434,8 @@ inactive_message:
 find_by_private_commit_email:
   file: app/models/user.rb
 will_save_change_to_login?:
+  file: app/models/user.rb
+can_leave_project?:
   file: app/models/user.rb
 render_items_list:
   file: ee/app/helpers/ee/merge_requests_helper.rb

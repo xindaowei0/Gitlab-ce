@@ -35,11 +35,9 @@ module Gitlab
             end
 
             def relation(relation_proc = nil, &block)
-              metric_relation = relation_proc || block
+              return unless relation_proc || block
 
-              return unless metric_relation
-
-              @metric_relation = metric_relation
+              @metric_relation = (relation_proc || block)
             end
 
             def metric_options(&block)
