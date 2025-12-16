@@ -465,8 +465,6 @@
   - 1
 - - geo_bulk_registry_resync
   - 1
-- - geo_bulk_registry_reverification
-  - 1
 - - github_gists_importer
   - 1
 - - github_import_advance_stage
@@ -544,8 +542,6 @@
 - - groups_update_two_factor_requirement_for_members
   - 1
 - - import_bulk_imports_configuration_purge
-  - 1
-- - import_bulk_imports_remove_export_upload
   - 1
 - - import_bulk_imports_source_users_attributes
   - 1

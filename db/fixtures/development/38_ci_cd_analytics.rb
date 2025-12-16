@@ -36,13 +36,10 @@ class Gitlab::Seeder::CiAnalytics # rubocop:disable Style/ClassAndModuleChildren
   end
 
   def create_new_project
-    organization = admin.organization
-
     namespace = FactoryBot.create(
       :group,
       name: "CICD analytics Group #{suffix}",
-      path: "cicd-#{suffix}",
-      organization: organization
+      path: "cicd-#{suffix}"
     )
     project = FactoryBot.create(
       :project,
@@ -50,8 +47,7 @@ class Gitlab::Seeder::CiAnalytics # rubocop:disable Style/ClassAndModuleChildren
       name: "CICD analytics Project #{suffix}",
       path: "cicd-#{suffix}",
       creator: admin,
-      namespace: namespace,
-      organization: organization
+      namespace: namespace
     )
 
     namespace.add_owner(admin)

@@ -45,6 +45,9 @@ module MergeRequests
         notify_about_push(mr)
         mark_mr_as_draft_from_commits(mr)
 
+        # Call merge request webhook with update branches
+        execute_mr_web_hooks(mr) if Feature.disabled?(:split_refresh_worker_web_hooks, @current_user)
+
         if Feature.disabled?(:split_refresh_worker_pipeline, @current_user) && !@push.branch_removed?
           # Run at the end of the loop to avoid any potential contention on the MR object
           refresh_pipelines_on_merge_requests(mr)
@@ -356,13 +359,15 @@ module MergeRequests
     end
 
     def execute_async_workers
-      MergeRequests::Refresh::WebHooksWorker.perform_async(
-        @project.id,
-        @current_user.id,
-        @push.oldrev,
-        @push.newrev,
-        @push.ref
-      )
+      if Feature.enabled?(:split_refresh_worker_web_hooks, @current_user)
+        MergeRequests::Refresh::WebHooksWorker.perform_async(
+          @project.id,
+          @current_user.id,
+          @push.oldrev,
+          @push.newrev,
+          @push.ref
+        )
+      end
 
       if Feature.enabled?(:split_refresh_worker_pipeline, @current_user)
         MergeRequests::Refresh::PipelineWorker.perform_async(

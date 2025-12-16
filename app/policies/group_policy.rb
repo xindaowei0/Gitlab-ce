@@ -136,6 +136,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :admin_achievement
     prevent :admin_build
     prevent :admin_cluster
+    prevent :admin_group_member
     prevent :admin_issue
     prevent :admin_issue_board
     prevent :admin_issue_board_list
@@ -250,10 +251,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { can?(:read_group) & design_management_enabled }.policy do
     enable :read_design_activity
-  end
-
-  rule { can?(:read_group) & ~anonymous }.policy do
-    enable :create_saved_view
   end
 
   rule { public_group }.policy do

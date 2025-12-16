@@ -10,40 +10,35 @@ module RuboCop
       #
       # @example
       #
-      #   # bad - Missing type declaration
-      #     expose :count, documentation: { example: 42 }
-      #
-      #   # good
-      #     expose :count, documentation: { type: 'Integer', example: 42 }
-      #
-      #
-      #   # bad - Invalid type
+      #   # bad
       #     expose :relation, documentation: { type: 'string', example: 'label' }
+      #
       #   # bad
       #     expose :relation, documentation: { type: :string, example: 'label' }
+      #
+      #   # bad
+      #     expose :relation, documentation: { type: :string, example: 'label' }
+      #
+      #   # bad
+      #     expose :relation, documentation: { example: 'label' }
+      #
       #   # bad
       #     expose :relation, documentation: { type: String, example: 'label' }
+      #
+      #   # bad
+      #     expose :relation, documentation: { type: 'UnknownClass', example: 'label' }
+      #
+      #   # bad
+      #     expose :relation, using: 'API::Entities::SomeType', documentation: { example: 'label' }
       #
       #   # good
       #     expose :relation, documentation: { type: 'String', example: 'label' }
       #
-      #
-      #   # bad - Invalid/Unknown entity reference
-      #     expose :relation, documentation: { type: 'UnknownClass', example: 'label' }
+      #   # good
+      #     expose :relation, using: API::Entities::SomeType, documentation: { example: 'label' }
       #
       #   # good
       #     expose :relation, documentation: { type: 'API::Entities::SomeType', example: 'label' }
-      #
-      #
-      #   # bad - Invalid entity reference format
-      #     expose :relation, using: 'API::Entities::SomeType', documentation: { example: 'label' }
-      #
-      #   # bad -  invalid entity reference option
-      #            `with:` should only be used for api presenters, `using:` preferred for entities
-      #     expose :relation, with: API::Entities::SomeType, documentation: { example: 'label' }
-      #
-      #   # good
-      #     expose :relation, using: ::API::Entities::SomeType, documentation: { example: 'label' }
       #
       class EntityFieldType < RuboCop::Cop::Base
         include CodeReuseHelpers
@@ -106,7 +101,7 @@ module RuboCop
         def valid_using_type?(node)
           # using: must be a constant that points to an API::Entities class
           # the value is used to introsepct
-          node.const_type? && node.source.start_with?('::API::Entities::')
+          node.const_type? && node.source.match?(/\A(::)?API::Entities::/)
         end
 
         def invalid_type?(node)
@@ -120,12 +115,12 @@ module RuboCop
         def corrected_type_value(node)
           case node.type
           when :str
-            # Handle lowercase string like 'dateTime' -> 'DateTime'
-            capitalized = upcase_first(node.value)
+            # Handle lowercase string like 'string' -> 'String'
+            capitalized = node.value.capitalize
             return capitalized if VALID_TYPES.include?(capitalized)
           when :sym
-            # Handle symbol like :dateTime -> 'DateTime'
-            capitalized = upcase_first(node.value.to_s)
+            # Handle symbol like :string -> 'String'
+            capitalized = node.value.to_s.capitalize
             return capitalized if VALID_TYPES.include?(capitalized)
           when :const
             # Handle constant like String -> 'String'
@@ -140,21 +135,9 @@ module RuboCop
         end
 
         def corrected_using_value(node)
-          if node.str_type? && node.value.start_with?('API::Entities::')
-            return "::#{node.value}"
-          elsif node.str_type? && node.value.start_with?('::API::Entities::')
-            return node.value
-          elsif node.const_type? && node.source.start_with?('API::Entities::')
-            # Add leading :: to constant without it
-            return "::#{node.source}"
-          end
+          return node.value if node.str_type? && node.value.match?(/\A(::)?API::Entities::/)
 
           nil
-        end
-
-        def upcase_first(str)
-          str[0] = str[0].capitalize
-          str
         end
       end
     end

@@ -1163,15 +1163,6 @@ Example response:
 }
 ```
 
-If the target project has **Issues** [turned off](../user/project/settings/_index.md#toggle-project-features),
-you get the `403` response, along with the message:
-
-```json
-{
-   "message": "403 Forbidden"
-}
-```
-
 Issues created by users on GitLab Premium or Ultimate include the `weight` property:
 
 ```json
@@ -2113,7 +2104,8 @@ The `assignee` column is deprecated. We now show it as a single-sized array `ass
 
 {{< /details >}}
 
-Promotes an issue to an epic by adding a comment with the [`/promote_to` quick action](../user/project/quick_actions.md#promote_to).
+Promotes an issue to an epic by adding a comment with the `/promote`
+[quick action](../user/project/quick_actions.md).
 
 For more information about promoting issues to epics, see
 [Promote an issue to an epic](../user/project/issues/managing_issues.md#promote-an-issue-to-an-epic).

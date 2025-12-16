@@ -16,13 +16,7 @@ title: Data Analyst Agent
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578342) in GitLab 18.6
-  [with a feature flag](../../../../administration/feature_flags/_index.md) named `foundational_analytics_agent`.
-  Disabled by default.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/583940)
-  to [beta](../../../../policy/development_stages_support.md#beta) in GitLab 18.7.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/583940)
-  in GitLab 18.7.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578342) in GitLab 18.6 [with a flag](../../../../administration/feature_flags/_index.md) named `foundational_analytics_agent`. Disabled by default.
 
 {{< /history >}}
 
@@ -36,7 +30,7 @@ This feature is available for testing, but not ready for production use.
 
 The Data Analyst Agent is a specialized AI assistant that helps you query, visualize, and surface
 data across the GitLab platform. It uses [GitLab Query Language (GLQL)](../../../glql/_index.md)
-to retrieve and analyze data, then provides clear, actionable insights about your projects and groups.
+to retrieve and analyze data, then provides clear, actionable insights about your projects and teams.
 
 Use the Data Analyst Agent when you need help with:
 
@@ -47,10 +41,6 @@ Use the Data Analyst Agent when you need help with:
 - Work item discovery: Finding issues, merge requests, or epics by author, label, milestone, or other criteria.
 - GLQL query generation: Creating queries to embed anywhere that supports GitLab Flavored Markdown,
   including issues, merge requests, epics, comments, wikis, snippets, and releases.
-
-<i class="fa-youtube-play" aria-hidden="true"></i>
-For an overview, see the [GitLab Duo Data Analyst beta release demo](https://youtu.be/9MTT2P_t-CU).
-<!-- Video published on 2025-12-15 -->
 
 You can leave feedback in [issue 574028](https://gitlab.com/gitlab-org/gitlab/-/issues/574028).
 

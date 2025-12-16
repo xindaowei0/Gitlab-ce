@@ -72,7 +72,6 @@ type workflowStream interface {
 
 type runner struct {
 	rails       *api.API
-	backend     http.Handler
 	token       string
 	originalReq *http.Request
 	marshalBuf  []byte
@@ -87,7 +86,7 @@ type runner struct {
 	lockFlow    bool
 }
 
-func newRunner(conn websocketConn, rails *api.API, backend http.Handler, r *http.Request, cfg *api.DuoWorkflow, rdb *redis.Client) (*runner, error) {
+func newRunner(conn websocketConn, rails *api.API, r *http.Request, cfg *api.DuoWorkflow, rdb *redis.Client) (*runner, error) {
 	userAgent := r.Header.Get("User-Agent")
 
 	client, err := NewClient(cfg.ServiceURI, cfg.Headers, cfg.Secure, userAgent)
@@ -115,7 +114,6 @@ func newRunner(conn websocketConn, rails *api.API, backend http.Handler, r *http
 
 	return &runner{
 		rails:       rails,
-		backend:     backend,
 		token:       cfg.Headers["x-gitlab-oauth-token"],
 		originalReq: r,
 		marshalBuf:  make([]byte, ActionResponseBodyLimit),
@@ -302,7 +300,6 @@ func (r *runner) handleAgentAction(ctx context.Context, action *pb.Action) error
 	case *pb.Action_RunHTTPRequest:
 		handler := &runHTTPActionHandler{
 			rails:       r.rails,
-			backend:     r.backend,
 			token:       r.token,
 			originalReq: r.originalReq,
 			action:      action,

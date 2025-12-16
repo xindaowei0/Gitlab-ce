@@ -75,7 +75,6 @@ The **Metric trends** table displays metrics for the last six months, with month
 - Duo RCA usage [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/556726) in GitLab 18.4. Feature flag `duo_rca_usage_rate` removed.
 - Duo features usage [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/207562) in GitLab 18.6.
 - Duo Code Review requests and GitLab Duo Code Review comments [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/573979) in GitLab 18.7.
-- Duo Agent Platform chats and flows [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/583375) in GitLab 18.7.
 
 {{< /history >}}
 
@@ -118,16 +117,6 @@ The **Metric trends** table displays metrics for the last six months, with month
 
   {{< /alert >}}
 
-- **Duo Agent Platform chats**: Number of chat sessions initiated through GitLab Duo Agent Platform.
-
-- **Duo Agent Platform flows**: Number of agent flows (excluding chats) executed through GitLab Duo Agent Platform.
-
-{{< alert type="note" >}}
-
-Usage data for Duo Agent Platform chats and flows is calculated with data starting from GitLab 18.7.
-
-{{< /alert >}}
-
 ### Development metrics
 
 - [**Lead time**](../group/value_stream_analytics/_index.md#lifecycle-metrics)
@@ -146,7 +135,7 @@ The Pipeline metrics table displays metrics for the pipelines run in the selecte
 - **Success rate**: Percentage of pipeline runs that completed successfully.
 - **Failure rate**: Percentage of pipeline runs that completed with failures.
 
-## GitLab Duo Code Suggestions acceptance by language
+## Code Suggestions acceptance rate by language
 
 {{< history >}}
 
@@ -154,14 +143,9 @@ The Pipeline metrics table displays metrics for the pipelines run in the selecte
 
 {{< /history >}}
 
-The **GitLab Duo Code Suggestions acceptance by language** chart displays the number of Code Suggestions accepted by programming language for the last 30 days.
+The **Code Suggestions acceptance rate by language** chart displays the acceptance rate of Code Suggestions broken down by programming language for the last 30 days.
 
-Hover over a bar to view for each language:
-
-- **Suggestions accepted**: Number of suggestions accepted by users.
-- **Suggestions shown**: Number of suggestions shown to users.
-- **Acceptance rate**: Percentage of suggestions accepted.
-  Calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
+The acceptance rate for each language is calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
 
 ## GitLab Duo Code Suggestions acceptance by IDE
 
@@ -207,21 +191,6 @@ The **GitLab Duo Code Review requests by role** chart displays the number of Git
 - **Review requests by non-authors**: Number of GitLab Duo Code Review requests made by users other than the merge request author. For example, reviewers who ask GitLab Duo to review the merge request changes.
 
 Higher author adoption indicates teams embracing automated review workflows.
-
-## GitLab Duo metrics by user
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/574420) in GitLab 18.7.
-
-{{< /history >}}
-
-The user metrics tables display usage of different GitLab Duo features by individual users over the last 30 days.
-
-- **GitLab Duo Code Suggestions usage by user**: Number of code suggestions accepted, and the code suggestions acceptance rate.
-- **GitLab Duo Code Review usage by user**: Number of code reviews requested as the merge request author from GitLab Duo, and number of reactions (:thumbsup: and :thumbsdown:) to code review comments.
-- **GitLab Duo Root Cause Analysis usage by user**: Number of troubleshooting requests from GitLab Duo.
-- **GitLab Duo usage by user**: Number of Duo events made by the user.
 
 {{< alert type="note" >}}
 
