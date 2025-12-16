@@ -13,6 +13,19 @@ RSpec.shared_examples 'issuable API rate-limited search' do
         get api(url, user2), params: { scope: 'all', search: issuable.title }
       end
     end
+
+    it 'allows user in search_rate_limit_allowlist to bypass rate limits', :freeze_time,
+      :clean_gitlab_redis_rate_limiting do
+      allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).and_call_original
+      allow(Gitlab::ApplicationRateLimiter).to receive(:threshold).with(:search_rate_limit).and_return(1)
+
+      stub_application_setting(search_rate_limit_allowlist: [user.username])
+
+      get api(url, user), params: { scope: 'all', search: issuable.title }
+      get api(url, user), params: { scope: 'all', search: issuable.title }
+
+      expect(response).to have_gitlab_http_status(:ok)
+    end
   end
 
   context 'when unauthenticated' do
