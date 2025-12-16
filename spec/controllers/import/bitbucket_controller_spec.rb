@@ -132,6 +132,13 @@ RSpec.describe Import::BitbucketController, feature_category: :importers do
     context "when token is valid" do
       before do
         assign_session_tokens
+
+        allow(controller).to receive(:page_info).and_return({
+          has_next_page: false,
+          has_previous_page: false,
+          start_cursor: nil,
+          end_cursor: nil
+        })
       end
 
       it_behaves_like 'import controller status' do
@@ -162,7 +169,36 @@ RSpec.describe Import::BitbucketController, feature_category: :importers do
 
         it 'passes sanitized filter param to bitbucket client' do
           expect_next_instance_of(Bitbucket::Client) do |client|
-            expect(client).to receive(:repos).with(filter: expected_filter).and_return([@repo])
+            expect(client).to receive(:repos).with(
+              filter: expected_filter,
+              limit: Import::BitbucketController::PAGE_LENGTH,
+              after_cursor: nil
+            ).and_return([@repo])
+          end
+
+          subject
+        end
+      end
+
+      context 'when paginating' do
+        let(:after_cursor) { '2025-12-10T12:13:37.393445+00:00' }
+
+        subject { get :status, params: { after: after_cursor }, as: :json }
+
+        it 'passes after cursor parameter to bitbucket client' do
+          allow(controller).to receive(:page_info).and_return({
+            has_next_page: false,
+            has_previous_page: false,
+            start_cursor: nil,
+            end_cursor: nil
+          })
+
+          expect_next_instance_of(Bitbucket::Client) do |client|
+            expect(client).to receive(:repos).with(
+              filter: nil,
+              limit: Import::BitbucketController::PAGE_LENGTH,
+              after_cursor: after_cursor
+            ).and_return([@repo])
           end
 
           subject

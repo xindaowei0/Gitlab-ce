@@ -25,9 +25,12 @@ const pathWithParams = ({ path, ...params }) => {
   return queryString ? `${path}?${queryString}` : path;
 };
 const commitPaginationData = ({ state, commit, data }) => {
-  const cursorsGitHubResponse = !isEmpty(data.pageInfo || {});
+  const hasCursors = !isEmpty(data.pageInfo || {});
 
-  if (state.provider === PROVIDERS.GITHUB && cursorsGitHubResponse) {
+  if (
+    (state.provider === PROVIDERS.GITHUB || state.provider === PROVIDERS.BITBUCKET) &&
+    hasCursors
+  ) {
     commit(types.SET_PAGE_CURSORS, data.pageInfo);
   } else {
     const nextPage = state.pageInfo.page + 1;
@@ -45,7 +48,10 @@ const commitPaginationData = ({ state, commit, data }) => {
   }
 };
 const paginationParams = ({ state }) => {
-  if (state.provider === PROVIDERS.GITHUB && state.pageInfo.endCursor) {
+  if (
+    (state.provider === PROVIDERS.GITHUB || state.provider === PROVIDERS.BITBUCKET) &&
+    state.pageInfo.endCursor
+  ) {
     return { after: state.pageInfo.endCursor };
   }
 
