@@ -62693,7 +62693,7 @@ msgstr ""
 msgid "SecurityReports|GitLab Duo SAST false positive detection - available for a limited time in free Beta"
 msgstr ""
 
-msgid "SecurityReports|GitLab Duo will automatically review new critical and high severity %{linkStart}SAST vulnerabilities on the default branch to identify potential false positives%{linkEnd}. GitLab Duo assigns each false positive a confidence score and %{dismissLinkStart}you can bulk dismiss the identified false positives%{dismissLinkEnd} in the vulnerability report. The service is enabled by default for free during the beta. You can adjust or turn off this feature in the GitLab Duo settings."
+msgid "SecurityReports|GitLab Duo will automatically review new critical and high severity %{linkStart}SAST vulnerabilities on the default branch to identify potential false positives%{linkEnd}. GitLab Duo assigns each false positive a confidence score and %{dismissLinkStart}you can bulk dismiss the identified false positives%{dismissLinkEnd} in the vulnerability report. The service is a free beta for a limited time and is disabled by default. You can turn on this feature in the GitLab Duo settings."
 msgstr ""
 
 msgid "SecurityReports|Go to policies"
@@ -68517,9 +68517,6 @@ msgid "There is no job log to troubleshoot."
 msgstr ""
 
 msgid "There is too much data to calculate. Please change your selection."
-msgstr ""
-
-msgid "There was a problem communicating with your device."
 msgstr ""
 
 msgid "There was a problem creating the incident. Please try again."
@@ -77064,6 +77061,9 @@ msgstr ""
 msgid "WorkItem|Edit custom field %{fieldName}"
 msgstr ""
 
+msgid "WorkItem|Edit name and icon"
+msgstr ""
+
 msgid "WorkItem|Edit status"
 msgstr ""
 
@@ -77124,6 +77124,9 @@ msgstr ""
 msgid "WorkItem|Failed to fetch namespace metadata."
 msgstr ""
 
+msgid "WorkItem|Failed to fetch work item types."
+msgstr ""
+
 msgid "WorkItem|Failed to load custom fields."
 msgstr ""
 
@@ -77164,6 +77167,9 @@ msgid "WorkItem|Hide sidebar"
 msgstr ""
 
 msgid "WorkItem|History only"
+msgstr ""
+
+msgid "WorkItem|How do I use configure work item types?"
 msgstr ""
 
 msgid "WorkItem|How do I use custom fields?"
@@ -77345,6 +77351,9 @@ msgid "WorkItem|New status"
 msgstr ""
 
 msgid "WorkItem|New task"
+msgstr ""
+
+msgid "WorkItem|New type"
 msgstr ""
 
 msgid "WorkItem|No assignees"
@@ -77860,6 +77869,9 @@ msgstr ""
 msgid "WorkItem|Type lifecycle updated."
 msgstr ""
 
+msgid "WorkItem|Types"
+msgstr ""
+
 msgid "WorkItem|Unable to fetch destination projects."
 msgstr ""
 
@@ -77915,6 +77927,12 @@ msgid "WorkItem|Work item"
 msgstr ""
 
 msgid "WorkItem|Work item not found"
+msgstr ""
+
+msgid "WorkItem|Work item types"
+msgstr ""
+
+msgid "WorkItem|Work item types are used to track different kinds of work. Each work item type can have different lifecycles and fields."
 msgstr ""
 
 msgid "WorkItem|Work items"
