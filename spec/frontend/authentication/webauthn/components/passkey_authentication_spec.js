@@ -152,7 +152,7 @@ describe('PasskeyAuthentication', () => {
 
       it('shows an alert', () => {
         expect(createAlert).toHaveBeenCalledWith({
-          message: 'Failed to connect to your device. Try again.',
+          message: 'There was a problem communicating with your device.',
           variant: 'danger',
         });
       });

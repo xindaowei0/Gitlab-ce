@@ -48,12 +48,8 @@ export default {
   },
   computed: {
     showNewProjectButton() {
-      const canCreateGroupLevelWorkItems = this.workItemPlanningViewEnabled && this.hasEpicsFeature;
       return (
-        this.canCreateProjects &&
-        !this.isProject &&
-        !this.hasProjects &&
-        !canCreateGroupLevelWorkItems
+        this.canCreateProjects && !this.isProject && !this.hasProjects && !this.hasEpicsFeature
       );
     },
     title() {

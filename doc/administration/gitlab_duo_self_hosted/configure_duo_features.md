@@ -44,7 +44,7 @@ To configure your GitLab instance to access the available self-hosted models in 
 To configure access between your GitLab instance and your local AI Gateway:
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **Local AI Gateway URL**, enter your AI Gateway URL.
 1. Select **Save changes**.
@@ -55,7 +55,7 @@ If your AI Gateway URL points to a local network or private IP address (for exam
 
 {{< /alert >}}
 
-## Configure timeout for the AI Gateway
+### Configure timeout for the AI Gateway
 
 {{< history >}}
 
@@ -63,20 +63,24 @@ If your AI Gateway URL points to a local network or private IP address (for exam
 
 {{< /history >}}
 
-To conserve resources and prevent long-running queries, configure the timeout for GitLab requests to the AI Gateway when waiting for model responses.
-Use longer timeouts for self-hosted models with large context windows or complex queries.
+Prerequisites:
+
+- You must be an administrator.
+
+Configure the timeout for GitLab requests to the AI Gateway when using self-hosted models. You can use longer timeouts for models
+that need extended processing times for large context windows or complex queries.
 
 You can configure a timeout between 60 and 600 seconds (10 minutes). If you don't set the timeout, GitLab uses the default timeout of 60 seconds.
 
 To configure the AI Gateway timeout:
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **AI Gateway request timeout**, enter the timeout value in seconds (between 60 and 600).
 1. Select **Save changes**.
 
-### Determine the timeout value
+#### Determine the timeout value
 
 The timeout value depends on your specific deployment and use case.
 
@@ -120,7 +124,7 @@ Prerequisites:
 To access the Agent Platform service from your GitLab instance:
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **Local URL for the GitLab Duo Agent Platform service**, enter the URL for the local Agent Platform service.
    - The URL prefix cannot start with `http://` or `https://`.
@@ -138,7 +142,7 @@ You must add a self-hosted model to your GitLab instance to use it with GitLab D
 To add a self-hosted model:
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Configure GitLab Duo Self-Hosted**.
    - If **Configure GitLab Duo Self-Hosted** is not available, synchronize your
      subscription after purchase:
@@ -191,7 +195,7 @@ Turning on beta self-hosted models and features also accepts the [GitLab Testing
 To enable self-hosted beta models and features:
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **Self-hosted beta models and features**, select the **Use beta models and features in GitLab Duo Self-Hosted** checkbox.
 1. Select **Save changes**.
@@ -201,7 +205,7 @@ To enable self-hosted beta models and features:
 ### View configured features
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Configure GitLab Duo Self-Hosted**.
    - If **Configure GitLab Duo Self-Hosted** is not available, synchronize your
      subscription after purchase:
@@ -215,7 +219,7 @@ To enable self-hosted beta models and features:
 Configure a GitLab Duo feature and sub-feature to send queries to the self-hosted model:
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Configure GitLab Duo Self-Hosted**.
 1. Select the **AI-native features** tab.
 1. For the feature and sub-feature you want to configure, from the dropdown list, choose the self-hosted model you want to use.
@@ -255,7 +259,7 @@ For more information, see the history.
 You can configure a GitLab Duo feature to use the GitLab AI vendor model, even if you use a self-hosted AI gateway and models.
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Configure GitLab Duo Self-Hosted**.
 1. Select the **AI-native features** tab.
 1. For the feature and sub-feature you want to configure, from the dropdown list, select **GitLab AI vendor model**.
@@ -269,7 +273,7 @@ GitLab Duo features remain turned on even if you have not chosen a model for a s
 To disable a GitLab Duo feature or sub-feature:
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Configure GitLab Duo Self-Hosted**.
 1. Select the **AI-native features** tab.
 1. For the feature or sub-feature you want to disable, from the dropdown list, select **Disabled**.
