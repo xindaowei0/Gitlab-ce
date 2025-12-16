@@ -3,7 +3,6 @@
     - .default-retry
     - .default-before_script
   stage: lint
-  needs: []
   variables:
     SETUP_DB: "false"
     ENABLE_SPRING: "1"
@@ -51,7 +50,8 @@ generate-apollo-graphql-schema:
   image:
     name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:apollo
     entrypoint: [""]
-  needs: ['graphql-schema-dump']
+  needs:
+    - ['graphql-schema-dump']
   variables:
     USE_BUNDLE_INSTALL: "false"
   script:
@@ -139,6 +139,7 @@ haml-lint:
   needs:
     - job: cache:ruby-gems
       optional: true
+    - !reference [.repo-from-artifacts, needs]
   script:
     - bundle exec haml-lint --parallel
   artifacts:
@@ -155,6 +156,7 @@ rubocop:
   needs:
     - job: detect-tests
       optional: true
+    - !reference [.repo-from-artifacts, needs]
   variables:
     RUBOCOP_TARGET_FILES: "tmp/rubocop_target_files.txt"
   script:
@@ -212,6 +214,7 @@ rails-next-dependency-check:
   extends:
     - .ruby-cache
     - .rails:rules:rails-next-dependency-check
+    - .repo-from-artifacts
   variables:
     BUNDLE_GEMFILE: Gemfile.next
   script:
@@ -256,6 +259,7 @@ semgrep-appsec-custom-rules:
   stage: lint
   extends:
     - .semgrep-appsec-custom-rules:rules
+    - .repo-from-artifacts
   rules:
     - if: $CI_MERGE_REQUEST_DRAFT == "true"
       when: never

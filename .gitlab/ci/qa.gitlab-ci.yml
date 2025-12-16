@@ -4,7 +4,6 @@
     - .default-retry
     - .qa-cache
   stage: test
-  needs: []
   variables:
     USE_BUNDLE_INSTALL: "false"
     BUNDLE_GEMFILE: "Gemfile"
@@ -76,6 +75,7 @@ qa:metadata-lint:
     - .qa-job-base
     - .needs-e2e-gem-cache
     - .qa:rules:metadata-lint
+    - .repo-from-artifacts
   stage: lint
   variables:
     # Disable warnings in browserslist which can break on backports
@@ -97,6 +97,7 @@ qa:selectors:
     - .qa-job-base
     - .needs-e2e-gem-cache
     - .qa:rules:selectors
+    - .repo-from-artifacts
   stage: lint
   script:
     - bundle exec bin/qa Test::Sanity::Selectors
@@ -106,6 +107,7 @@ qa:orchestrator-lint:
     - .qa-orchestrator-job-base
     - .needs-orchestrator-gem-cache
     - .qa:rules:gitlab-orchestrator
+    - .repo-from-artifacts
   stage: lint
   script:
     - bundle exec rubocop

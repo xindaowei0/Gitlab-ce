@@ -2,9 +2,9 @@
   extends:
     - .default-retry
     - .docs:rules:review-docs
+    - .repo-from-artifacts
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-alpine
   stage: review
-  needs: []
   variables:
     GIT_DEPTH: 1
     # By default, deploy the Review App using the `main` branch of the `gitlab-org/technical-writing/docs-gitlab-com` project
@@ -42,8 +42,8 @@ docs-lint markdown:
     - .default-retry
     - .docs:rules:docs-lint
     - .docs-markdown-lint-image
+    - .repo-from-artifacts
   stage: lint
-  needs: []
   script:
     - |
       cat << EOF >> .markdownlint-cli2.yaml
@@ -69,8 +69,8 @@ docs-lint mermaid:
     - .docs:rules:docs-lint
     - .docs-markdown-lint-image
     - .yarn-cache
+    - .repo-from-artifacts
   stage: lint
-  needs: []
   script:
     - source ./scripts/utils.sh
     - yarn_install_script
@@ -80,8 +80,8 @@ docs code_quality:
   extends:
     - .reports:rules:docs_code_quality
     - .docs-markdown-lint-image
+    - .repo-from-artifacts
   stage: lint
-  needs: []
   dependencies: []
   allow_failure: true
   script:
@@ -100,7 +100,6 @@ docs hugo_build:
     - .default-retry
     - .docs:rules:docs-all-lint
   stage: lint
-  needs: []
   dependencies: []
   variables:
     DOCS_BRANCH: "main"
@@ -150,8 +149,8 @@ docs-lint links:
   extends:
     - .docs:rules:docs-lint
     - .docs-markdown-lint-image
+    - .repo-from-artifacts
   stage: lint
-  needs: []
   before_script:
     - source scripts/utils.sh
   script:
@@ -165,6 +164,7 @@ docs-lint deprecations-and-removals:
     - .ruby-cache
     - .default-before_script
     - .docs:rules:deprecations-and-removals
+    - .repo-from-artifacts
   stage: lint
   needs:
     - job: cache:ruby-gems
@@ -179,7 +179,7 @@ docs-lint redirects:
   extends:
     - .default-retry
     - .docs:rules:redirect-check
-  needs: []
+    - .repo-from-artifacts
   before_script:
     - source scripts/utils.sh
   script: ./scripts/lint-docs-redirects.rb
@@ -189,8 +189,8 @@ docs-i18n-lint markdown:
     - .default-retry
     - .docs:rules:docs-i18n-lint
     - .docs-markdown-lint-image
+    - .repo-from-artifacts
   stage: lint
-  needs: []
   script:
     - source ./scripts/utils.sh
     - install_gitlab_gem
@@ -201,8 +201,8 @@ docs-i18n-lint links:
     - .default-retry
     - .docs:rules:docs-i18n-lint
     - .docs-markdown-lint-image
+    - .repo-from-artifacts
   stage: lint
-  needs: []
   when: manual
   allow_failure: true
   before_script:
@@ -216,8 +216,8 @@ docs-i18n-lint japanese-vale:
     - .default-retry
     - .docs:rules:docs-i18n-lint-japanese
     - .docs-markdown-lint-image
+    - .repo-from-artifacts
   stage: lint
-  needs: []
   variables:
     LANGUAGE_CODE: "ja-jp"
     LANGUAGE_NAME: "Japanese"
@@ -232,9 +232,9 @@ docs-i18n-lint paths:
     - .default-retry
     - .docs:rules:docs-i18n-lint
     - .docs-markdown-lint-image
+    - .repo-from-artifacts
   allow_failure: true
   stage: lint
-  needs: []
   script:
     - source ./scripts/utils.sh
     - install_gitlab_gem

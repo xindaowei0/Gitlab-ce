@@ -5,9 +5,9 @@ lint-yaml:
   extends:
     - .default-retry
     - .yaml-lint:rules
+    - .repo-from-artifacts
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}pipelinecomponents/yamllint:latest
   stage: lint
-  needs: []
   script:
     - yamllint --strict -f colored .
 
@@ -19,9 +19,9 @@ lint-pipeline-yaml:
   extends:
     - .default-retry
     - .lint-pipeline-yaml:rules
+    - .repo-from-artifacts
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}pipelinecomponents/yamllint:latest
   stage: lint
-  needs: []
   variables:
     LINT_PATHS: .gitlab-ci.yml .gitlab/ci lib/gitlab/ci/templates data/deprecations data/whats_new
   script:
@@ -31,9 +31,9 @@ lint-metrics-yaml:
   extends:
     - .default-retry
     - .lint-metrics-yaml:rules
+    - .repo-from-artifacts
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}pipelinecomponents/yamllint:latest
   stage: lint
-  needs: []
   variables:
     LINT_PATHS: config/metrics
   script:
