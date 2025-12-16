@@ -32,6 +32,7 @@ module Types
       extension ::Gitlab::Graphql::CallsGitaly::FieldExtension if Gitlab.dev_or_test_env?
       extension ::Gitlab::Graphql::Present::FieldExtension
       extension ::Gitlab::Graphql::Authorize::FieldExtension
+      extension ::Gitlab::Graphql::Authz::GranularTokenAuthorization
 
       after_connection_extensions.each { extension _1 } if after_connection_extensions.any?
     end
