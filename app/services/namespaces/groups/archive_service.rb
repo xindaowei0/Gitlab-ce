@@ -39,7 +39,7 @@ module Namespaces
       def after_archive
         system_hook_service.execute_hooks_for(group, :update)
         publish_events
-        unlink_project_forks
+        unlink_project_forks if Feature.enabled?(:destroy_fork_network_on_group_archive, group)
       end
 
       def unlink_project_forks

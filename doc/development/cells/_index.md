@@ -104,13 +104,8 @@ You have two options:
 1. Ensure the index is scoped to include their `sharding_key` as one of
    the columns present in the index.
 1. For the rare case where an attribute must be unique globally, across all
-   organizations, use the
+   organizations, use the upcoming
    [Claim service](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/topology_service/#claim-service).
-
-### Claim service
-
-To use the claim service from Rails:
-[Claiming an attribute for a cell](claims.md)
 
 ## Static data
 
@@ -214,7 +209,6 @@ Examples of hard-coding static data include:
 - [`Ai::Catalog::BuiltInTool`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197300)
 - [`WorkItems::SystemDefined::RelatedLinkRestriction`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199664)
 
-## Other topics
+## Cells Routing
 
-See [HTTP Router](http_router.md) for routing.
-See [Topology Service](topology_service.md) for cluster-wide service.
+Coming soon, guide on how to route your request to your organization's cell.

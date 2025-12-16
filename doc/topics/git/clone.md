@@ -56,16 +56,14 @@ the number of times you must manually authenticate, making HTTPS a seamless expe
    git clone <copied URL>
    ```
 
-1. Authenticate your request.
+1. GitLab requests your username and password.
 
-   {{< alert type="note" >}}
+   If you have enabled two-factor authentication (2FA) on your account, you cannot use your account password. Instead, you can do one of the following:
 
-   If you have enabled two-factor authentication (2FA), you cannot use username and password authentication. Instead:
+   - [Clone using a token](#clone-using-a-token) with `read_repository` or `write_repository` permissions.
+   - Install an [OAuth credential helper](../../user/profile/account/two_factor_authentication.md#oauth-credential-helpers).
 
-   - [Use a token](#clone-using-a-token) with `read_repository` or `write_repository` permissions.
-   - Install an [OAuth credential helper](../../user/profile/account/two_factor_authentication.md#oauth-credential-helpers)
-
-   {{< /alert >}}
+   If you have not enabled 2FA, use your account password.
 
 1. To view the files, go to the new directory:
 

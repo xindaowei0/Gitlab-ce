@@ -93,6 +93,91 @@ RSpec.describe Ci::Catalog::Listing, feature_category: :pipeline_composition do
         is_expected.to contain_exactly(public_resource_a, public_resource_b, internal_resource,
           private_namespace_resource)
       end
+
+      context 'with min_access_level parameter' do
+        let_it_be(:maintainer_project) { create(:project, :private, name: 'maintainer project') }
+        let_it_be(:developer_project) { create(:project, :private, name: 'developer project') }
+        let_it_be(:reporter_project) { create(:project, :private, name: 'reporter project') }
+        let_it_be(:owner_project) { create(:project, :private, name: 'owner project') }
+        let_it_be(:maintainer_resource) { create(:ci_catalog_resource, :published, project: maintainer_project) }
+        let_it_be(:developer_resource) { create(:ci_catalog_resource, :published, project: developer_project) }
+        let_it_be(:reporter_resource) { create(:ci_catalog_resource, :published, project: reporter_project) }
+        let_it_be(:owner_resource) { create(:ci_catalog_resource, :published, project: owner_project) }
+
+        before_all do
+          maintainer_project.add_maintainer(user)
+          developer_project.add_developer(user)
+          reporter_project.add_reporter(user)
+          owner_project.add_owner(user)
+        end
+
+        context 'when min_access_level is MAINTAINER' do
+          let(:params) { { scope: :namespaces, min_access_level: Gitlab::Access::MAINTAINER } }
+
+          it 'returns only resources where user has maintainer or higher access' do
+            is_expected.to include(maintainer_resource, owner_resource)
+            expect(resources).not_to include(developer_resource, reporter_resource)
+          end
+        end
+
+        context 'when min_access_level is DEVELOPER' do
+          let(:params) { { scope: :namespaces, min_access_level: Gitlab::Access::DEVELOPER } }
+
+          it 'returns resources where user has developer or higher access' do
+            is_expected.to include(developer_resource, maintainer_resource, owner_resource)
+            expect(resources).not_to include(reporter_resource)
+          end
+        end
+
+        context 'when min_access_level is REPORTER' do
+          let(:params) { { scope: :namespaces, min_access_level: Gitlab::Access::REPORTER } }
+
+          it 'returns resources where user has reporter or higher access' do
+            is_expected.to include(reporter_resource, developer_resource, maintainer_resource, owner_resource)
+          end
+        end
+
+        context 'when min_access_level is OWNER' do
+          let(:params) { { scope: :namespaces, min_access_level: Gitlab::Access::OWNER } }
+
+          it 'returns only resources where user has owner access' do
+            is_expected.to include(owner_resource)
+            expect(resources).not_to include(maintainer_resource, developer_resource, reporter_resource)
+          end
+        end
+
+        context 'when min_access_level is nil' do
+          let(:params) { { scope: :namespaces, min_access_level: nil } }
+
+          it 'returns all visible resources regardless of access level' do
+            is_expected.to include(reporter_resource, developer_resource, maintainer_resource, owner_resource)
+          end
+        end
+
+        context 'when combining min_access_level with other filters' do
+          context 'with search parameter' do
+            let(:params) { { scope: :namespaces, min_access_level: Gitlab::Access::MAINTAINER, search: 'maintainer' } }
+
+            it 'returns resources matching both filters' do
+              is_expected.to contain_exactly(maintainer_resource)
+            end
+          end
+
+          context 'with sort parameter' do
+            let(:params) { { scope: :namespaces, min_access_level: Gitlab::Access::MAINTAINER, sort: :name_asc } }
+
+            it 'returns filtered resources in sorted order' do
+              filtered_names = resources.pluck(:name)
+              expect(filtered_names).to include('maintainer project', 'owner project')
+              expect(filtered_names).not_to include('developer project', 'reporter project')
+              # Verify ordering of our test resources
+              maintainer_index = filtered_names.index('maintainer project')
+              owner_index = filtered_names.index('owner project')
+              expect(maintainer_index).to be < owner_index
+            end
+          end
+        end
+      end
     end
 
     context 'with a sort parameter' do

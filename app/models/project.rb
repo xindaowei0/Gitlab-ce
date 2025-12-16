@@ -835,14 +835,26 @@ class Project < ApplicationRecord
   scope :visible_to_user, ->(user) { where(id: user.authorized_projects.select(:id).reorder(nil)) }
   scope :visible_to_user_and_access_level, ->(user, access_level) { where(id: user.authorized_projects.where('project_authorizations.access_level >= ?', access_level).select(:id).reorder(nil)) }
 
-  scope :archived, -> { self_or_ancestors_archived }
+  scope :archived, -> do
+    if Feature.enabled?(:ancestor_aware_archive_scopes, Feature.current_request, type: :gitlab_com_derisk)
+      self_or_ancestors_archived
+    else
+      where(archived: true)
+    end
+  end
   scope :self_or_ancestors_archived, -> do
     left_joins(:group)
       .where(archived: true)
       .or(where(Group.self_or_ancestors_archived_setting_subquery.exists))
   end
 
-  scope :non_archived, -> { self_and_ancestors_non_archived }
+  scope :non_archived, -> do
+    if Feature.enabled?(:ancestor_aware_archive_scopes, Feature.current_request, type: :gitlab_com_derisk)
+      self_and_ancestors_non_archived
+    else
+      where(archived: false)
+    end
+  end
   scope :self_and_ancestors_non_archived, -> do
     left_joins(:group)
       .where(archived: false)
@@ -951,6 +963,10 @@ class Project < ApplicationRecord
       .where(project_setting: { pages_unique_domain_enabled: false })
   end
 
+  scope :with_api_commit_entity_associations, -> {
+    preload(:project_feature, :route, namespace: [:route, :owner])
+  }
+
   scope :with_group_child_entity_associations, -> {
     with_route.preload(namespace: [:namespace_settings_with_ancestors_inherited_settings])
   }
@@ -1025,20 +1041,11 @@ class Project < ApplicationRecord
   mount_uploader :bfg_object_map, AttachmentUploader
 
   def self.with_api_entity_associations
-    with_fork_network_associations
-      .preload(:project_feature, :route, :topics, :group, :timelogs, namespace: [:route, :owner])
+    preload(:project_feature, :route, :topics, :group, :timelogs, namespace: [:route, :owner])
   end
 
   def self.with_web_entity_associations
     preload(:project_feature, :route, :creator, group: :parent, namespace: [:route, :owner, :namespace_settings, :namespace_settings_with_ancestors_inherited_settings])
-  end
-
-  def self.with_api_commit_entity_associations
-    preload(:ci_pipelines, :project_feature, :route, namespace: [:route, :owner])
-  end
-
-  def self.with_api_blob_entity_associations
-    preload(:project_feature, :route, namespace: [:route, :owner])
   end
 
   def self.with_slack_application_disabled
