@@ -332,6 +332,27 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
         it_behaves_like 'returns not found error'
       end
     end
+
+    context 'when assigning a child work item to a parent' do
+      let_it_be_with_reload(:parent_work_item) { create(:work_item, project: project) }
+      let_it_be_with_reload(:child_task) { create(:work_item, :task, project: project) }
+
+      subject(:assign_child) do
+        described_class.new(parent_work_item, user, target_issuable: child_task).execute
+      end
+
+      it 'creates a ParentLink and publishes WorkItemUpdated events', :aggregate_failures do
+        expect { assign_child }.to publish_event(WorkItems::WorkItemUpdatedEvent)
+          .with({
+            id: parent_work_item.id,
+            namespace_id: parent_work_item.namespace.id,
+            updated_widgets: ["hierarchy_widget"]
+          })
+
+        link = parent_link_class.find_by(work_item: child_task)
+        expect(link.work_item_parent).to eq(parent_work_item)
+      end
+    end
   end
 
   def service_error(message, http_status: 404)

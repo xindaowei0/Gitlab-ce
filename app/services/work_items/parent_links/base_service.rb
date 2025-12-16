@@ -43,6 +43,9 @@ module WorkItems
       end
 
       def track_event
+        # Skip execution if the work item is being repositioned (reorder)
+        return if positioning? && previous_parents.empty?
+
         events = previous_parents.map do |previous_parent|
           WorkItems::WorkItemUpdatedEvent.new(data: {
             id: previous_parent.id,
@@ -50,10 +53,6 @@ module WorkItems
             updated_widgets: ['hierarchy_widget']
           })
         end
-
-        # If there are no previous parents, this means the parent didn't change
-        # and we don't need to publish an event for the new parent
-        return if events.blank?
 
         events << WorkItems::WorkItemUpdatedEvent.new(data: {
           id: issuable.id,
@@ -83,6 +82,10 @@ module WorkItems
       end
 
       attr_accessor :previous_parents
+
+      def positioning?
+        params[:relative_position].present? || params[:adjacent_work_item].present?
+      end
     end
   end
 end
