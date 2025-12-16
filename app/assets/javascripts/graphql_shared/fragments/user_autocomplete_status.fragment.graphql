@@ -1,0 +1,9 @@
+# @graphql-eslint/eslint-plugin@4.0.0 reports missing IDs in `FragmentDefinition`.
+# Field `id` does not exist on AutocompleteUserStatus yet the linter asks us for it.
+# eslint-disable-next-line @graphql-eslint/require-selections
+fragment AutocompleteUserStatus on User {
+  status {
+    disabledForDuoUsage
+    disabledForDuoUsageReason
+  }
+}
