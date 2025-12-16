@@ -835,11 +835,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:marked_after) { create(:project, marked_for_deletion_at: cutoff_date + 2.days) }
       let_it_be(:marked_before) { create(:project, marked_for_deletion_at: cutoff_date - 2.days) }
       let_it_be(:marked_on_date) { create(:project, marked_for_deletion_at: cutoff_date) }
+      let_it_be(:marked_before_deletion_in_progress) do
+        create(:project, pending_delete: true, marked_for_deletion_at: cutoff_date - 2.days)
+      end
 
       it 'returns projects marked for deletion on or before the specified date' do
         result = described_class.marked_for_deletion_before(cutoff_date)
 
-        expect(result).to include(marked_before, marked_on_date)
+        expect(result).to include(marked_before, marked_on_date, marked_before_deletion_in_progress)
         expect(result).not_to include(marked_after, active_project)
       end
     end
@@ -10702,20 +10705,28 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#ensure_pool_repository' do
     let_it_be_with_reload(:project) { create(:project) }
 
-    it 'returns existing pool repository when present' do
-      pool_repo = create(:pool_repository, source_project: project)
+    context 'when pool repository exists' do
+      let!(:pool_repo) { create(:pool_repository, source_project: project) }
 
-      expect(project.ensure_pool_repository).to eq(pool_repo)
+      it 'returns existing pool repository when present' do
+        expect { project.ensure_pool_repository }.not_to change { PoolRepository.count }
+
+        expect(project.ensure_pool_repository).to eq(pool_repo)
+      end
     end
 
-    it 'creates new pool repository when none exists' do
-      expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
-      expect(project.ensure_pool_repository).to be_a(PoolRepository)
-    end
+    context 'when no pool repository exists' do
+      it 'creates new pool repository when none exists' do
+        expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
 
-    it 'sets the organization to its own organization' do
-      expect(project.ensure_pool_repository.organization)
-        .to eq(project.organization)
+        expect(project.ensure_pool_repository).to be_a(PoolRepository)
+        expect(project.pool_repository.organization_id).to eq(project.organization.id)
+      end
+
+      it 'sets the organization to its own organization' do
+        expect(project.ensure_pool_repository.organization)
+          .to eq(project.organization)
+      end
     end
   end
 

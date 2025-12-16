@@ -694,7 +694,7 @@ class Project < ApplicationRecord
       .without_deleted
   end
 
-  scope :marked_for_deletion_before, ->(date) { where('marked_for_deletion_at <= ?', date).without_deleted }
+  scope :marked_for_deletion_before, ->(date) { where('marked_for_deletion_at <= ?', date) }
   scope :marked_for_deletion_on, ->(marked_for_deletion_on) do
     where(marked_for_deletion_at: marked_for_deletion_on)
   end
@@ -3826,9 +3826,9 @@ class Project < ApplicationRecord
   def create_new_pool_repository
     pool = PoolRepository.safe_find_or_create_by!(
       shard: Shard.by_name(repository_storage),
-      source_project: self,
-      organization: organization
-    )
+      source_project: self) do |new_pool|
+        new_pool.organization = organization
+      end
 
     update!(pool_repository: pool)
 
