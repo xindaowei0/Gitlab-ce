@@ -5809,20 +5809,6 @@ CREATE TABLE p_ci_job_messages (
 )
 PARTITION BY LIST (partition_id);
 
-CREATE TABLE p_ci_pipeline_artifact_states (
-    verification_started_at timestamp with time zone,
-    verification_retry_at timestamp with time zone,
-    verified_at timestamp with time zone,
-    pipeline_artifact_id bigint NOT NULL,
-    partition_id bigint NOT NULL,
-    verification_state smallint DEFAULT 0 NOT NULL,
-    verification_retry_count smallint DEFAULT 0,
-    verification_checksum bytea,
-    verification_failure text,
-    CONSTRAINT check_ee83b93f85 CHECK ((char_length(verification_failure) <= 255))
-)
-PARTITION BY LIST (partition_id);
-
 CREATE TABLE p_ci_pipeline_variables (
     key character varying NOT NULL,
     value text,
@@ -6167,6 +6153,47 @@ CREATE TABLE p_generated_ref_commits (
     commit_sha bytea NOT NULL
 )
 PARTITION BY RANGE (project_id);
+
+CREATE TABLE p_knowledge_graph_enabled_namespaces (
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    state smallint DEFAULT 0 NOT NULL
+)
+PARTITION BY RANGE (namespace_id);
+
+CREATE TABLE p_knowledge_graph_replicas (
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    knowledge_graph_enabled_namespace_id bigint,
+    zoekt_node_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    state smallint DEFAULT 0 NOT NULL,
+    retries_left smallint NOT NULL,
+    reserved_storage_bytes bigint DEFAULT 10485760 NOT NULL,
+    indexed_at timestamp with time zone,
+    schema_version smallint DEFAULT 0 NOT NULL,
+    CONSTRAINT c_p_knowledge_graph_replicas_retries_status CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state >= 200))))
+)
+PARTITION BY RANGE (namespace_id);
+
+CREATE TABLE p_knowledge_graph_tasks (
+    id bigint NOT NULL,
+    partition_id bigint DEFAULT 1 NOT NULL,
+    zoekt_node_id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    knowledge_graph_replica_id bigint NOT NULL,
+    perform_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    state smallint DEFAULT 0 NOT NULL,
+    task_type smallint NOT NULL,
+    retries_left smallint NOT NULL,
+    CONSTRAINT c_p_knowledge_graph_tasks_on_retries_left CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state = 255))))
+)
+PARTITION BY LIST (partition_id);
 
 CREATE SEQUENCE sent_notifications_id_seq
     START WITH 1
@@ -9555,6 +9582,177 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     CONSTRAINT check_fd9fc90696 CHECK ((char_length(upstream_etag) <= 255))
 );
 
+CREATE TABLE virtual_registries_packages_maven_cache_local_entries (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+)
+PARTITION BY HASH (relative_path);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_00 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_01 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_02 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_03 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_04 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_05 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_06 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_07 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_08 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_09 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_10 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_11 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_12 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_13 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_14 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
+CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_15 (
+    group_id bigint NOT NULL,
+    upstream_id bigint NOT NULL,
+    package_file_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    relative_path text NOT NULL,
+    CONSTRAINT check_5fa779a799 CHECK ((char_length(relative_path) <= 1024))
+);
+
 CREATE TABLE work_item_descriptions (
     work_item_id bigint NOT NULL,
     namespace_id bigint NOT NULL,
@@ -10420,7 +10618,6 @@ CREATE TABLE abuse_report_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_2db09e0e37 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -10504,7 +10701,6 @@ CREATE TABLE achievement_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_9dac0178ee CHECK ((namespace_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -10862,7 +11058,6 @@ CREATE TABLE ai_catalog_item_versions (
     schema_version smallint NOT NULL,
     version text NOT NULL,
     definition jsonb DEFAULT '{}'::jsonb NOT NULL,
-    created_by_id bigint,
     CONSTRAINT check_8cabb46fa3 CHECK ((char_length(version) <= 50))
 );
 
@@ -11120,11 +11315,9 @@ CREATE TABLE ai_settings (
     minimum_access_level_manage smallint,
     minimum_access_level_enable_on_projects smallint,
     minimum_access_level_execute_async smallint,
-    feature_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_3cf9826589 CHECK ((char_length(ai_gateway_url) <= 2048)),
     CONSTRAINT check_900d7a89b3 CHECK ((char_length(duo_agent_platform_service_url) <= 2048)),
     CONSTRAINT check_a02bd8868c CHECK ((char_length(amazon_q_role_arn) <= 2048)),
-    CONSTRAINT check_ai_settings_feature_settings_is_hash CHECK ((jsonb_typeof(feature_settings) = 'object'::text)),
     CONSTRAINT check_singleton CHECK ((singleton IS TRUE))
 );
 
@@ -11202,7 +11395,6 @@ CREATE TABLE ai_vectorizable_file_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_73db12226b CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -11261,7 +11453,6 @@ CREATE TABLE alert_management_alert_metric_image_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_49e9003aa6 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -13865,8 +14056,7 @@ CREATE TABLE bulk_import_export_upload_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_fd3aa31edf CHECK ((num_nonnulls(namespace_id, project_id) = 1))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE bulk_import_export_uploads (
@@ -16561,7 +16751,6 @@ CREATE TABLE dependency_list_export_part_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_86a96d8348 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -16605,7 +16794,6 @@ CREATE TABLE dependency_list_export_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_889220aa2d CHECK ((num_nonnulls(namespace_id, organization_id, project_id) > 0)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -16929,7 +17117,6 @@ CREATE TABLE design_management_action_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_63456653da CHECK ((namespace_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -18726,7 +18913,6 @@ CREATE TABLE import_export_upload_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_5c88ee613c CHECK ((num_nonnulls(namespace_id, project_id) = 1)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -19388,7 +19574,6 @@ CREATE TABLE issuable_metric_image_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_5bfdc76f5c CHECK ((namespace_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -19905,22 +20090,6 @@ CREATE SEQUENCE keys_id_seq
     CACHE 1;
 
 ALTER SEQUENCE keys_id_seq OWNED BY keys.id;
-
-CREATE TABLE knowledge_graph_enabled_namespaces (
-    id bigint NOT NULL,
-    root_namespace_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL
-);
-
-CREATE SEQUENCE knowledge_graph_enabled_namespaces_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE knowledge_graph_enabled_namespaces_id_seq OWNED BY knowledge_graph_enabled_namespaces.id;
 
 CREATE TABLE label_links (
     id bigint NOT NULL,
@@ -21213,9 +21382,7 @@ CREATE TABLE namespace_ai_settings (
     minimum_access_level_execute smallint,
     minimum_access_level_manage smallint,
     minimum_access_level_enable_on_projects smallint,
-    minimum_access_level_execute_async smallint,
-    feature_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    CONSTRAINT check_namespace_ai_settings_feature_settings_is_hash CHECK ((jsonb_typeof(feature_settings) = 'object'::text))
+    minimum_access_level_execute_async smallint
 );
 
 CREATE TABLE namespace_bans (
@@ -21537,8 +21704,7 @@ CREATE TABLE namespace_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_dff00b5115 CHECK ((namespace_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE SEQUENCE namespaces_id_seq
@@ -22158,7 +22324,6 @@ CREATE TABLE organization_detail_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_8c86d5dff9 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -22173,25 +22338,6 @@ CREATE TABLE organization_details (
     CONSTRAINT check_71dfb7807f CHECK ((char_length(description) <= 1024)),
     CONSTRAINT check_9fbd483b51 CHECK ((char_length(avatar) <= 255))
 );
-
-CREATE TABLE organization_foundational_agent_statuses (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    reference text NOT NULL,
-    enabled boolean NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT check_81fef9b9a6 CHECK ((char_length(reference) <= 255))
-);
-
-CREATE SEQUENCE organization_foundational_agent_statuses_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE organization_foundational_agent_statuses_id_seq OWNED BY organization_foundational_agent_statuses.id;
 
 CREATE TABLE organization_isolations (
     id bigint NOT NULL,
@@ -22400,6 +22546,20 @@ CREATE SEQUENCE p_ci_job_messages_id_seq
 
 ALTER SEQUENCE p_ci_job_messages_id_seq OWNED BY p_ci_job_messages.id;
 
+CREATE TABLE p_ci_pipeline_artifact_states (
+    verification_started_at timestamp with time zone,
+    verification_retry_at timestamp with time zone,
+    verified_at timestamp with time zone,
+    pipeline_artifact_id bigint NOT NULL,
+    partition_id bigint NOT NULL,
+    verification_state smallint DEFAULT 0 NOT NULL,
+    verification_retry_count smallint DEFAULT 0,
+    verification_checksum bytea,
+    verification_failure text,
+    CONSTRAINT check_ee83b93f85 CHECK ((char_length(verification_failure) <= 255))
+)
+PARTITION BY LIST (partition_id);
+
 CREATE SEQUENCE p_ci_workload_variable_inclusions_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -22436,15 +22596,6 @@ CREATE SEQUENCE p_generated_ref_commits_id_seq
 
 ALTER SEQUENCE p_generated_ref_commits_id_seq OWNED BY p_generated_ref_commits.id;
 
-CREATE TABLE p_knowledge_graph_enabled_namespaces (
-    id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    state smallint DEFAULT 0 NOT NULL
-)
-PARTITION BY RANGE (namespace_id);
-
 CREATE SEQUENCE p_knowledge_graph_enabled_namespaces_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -22454,22 +22605,6 @@ CREATE SEQUENCE p_knowledge_graph_enabled_namespaces_id_seq
 
 ALTER SEQUENCE p_knowledge_graph_enabled_namespaces_id_seq OWNED BY p_knowledge_graph_enabled_namespaces.id;
 
-CREATE TABLE p_knowledge_graph_replicas (
-    id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    knowledge_graph_enabled_namespace_id bigint,
-    zoekt_node_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    state smallint DEFAULT 0 NOT NULL,
-    retries_left smallint NOT NULL,
-    reserved_storage_bytes bigint DEFAULT 10485760 NOT NULL,
-    indexed_at timestamp with time zone,
-    schema_version smallint DEFAULT 0 NOT NULL,
-    CONSTRAINT c_p_knowledge_graph_replicas_retries_status CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state >= 200))))
-)
-PARTITION BY RANGE (namespace_id);
-
 CREATE SEQUENCE p_knowledge_graph_replicas_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -22478,22 +22613,6 @@ CREATE SEQUENCE p_knowledge_graph_replicas_id_seq
     CACHE 1;
 
 ALTER SEQUENCE p_knowledge_graph_replicas_id_seq OWNED BY p_knowledge_graph_replicas.id;
-
-CREATE TABLE p_knowledge_graph_tasks (
-    id bigint NOT NULL,
-    partition_id bigint DEFAULT 1 NOT NULL,
-    zoekt_node_id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    knowledge_graph_replica_id bigint NOT NULL,
-    perform_at timestamp with time zone DEFAULT now() NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    state smallint DEFAULT 0 NOT NULL,
-    task_type smallint NOT NULL,
-    retries_left smallint NOT NULL,
-    CONSTRAINT c_p_knowledge_graph_tasks_on_retries_left CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state = 255))))
-)
-PARTITION BY LIST (partition_id);
 
 CREATE SEQUENCE p_knowledge_graph_tasks_id_seq
     START WITH 1
@@ -24867,7 +24986,6 @@ CREATE TABLE project_import_export_relation_export_upload_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_3802d7ee83 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -25241,7 +25359,7 @@ CREATE TABLE project_settings (
     merge_request_title_regex_description text,
     duo_remote_flows_enabled boolean,
     duo_foundational_flows_enabled boolean,
-    duo_sast_fp_detection_enabled boolean DEFAULT false NOT NULL,
+    duo_sast_fp_detection_enabled boolean DEFAULT true NOT NULL,
     CONSTRAINT check_1a30456322 CHECK ((char_length(pages_unique_domain) <= 63)),
     CONSTRAINT check_237486989c CHECK ((char_length(merge_request_title_regex_description) <= 255)),
     CONSTRAINT check_3a03e7557a CHECK ((char_length(previous_default_branch) <= 4096)),
@@ -25357,8 +25475,7 @@ CREATE TABLE project_topic_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_d6cd4bbec3 CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE project_topics (
@@ -25456,8 +25573,7 @@ CREATE TABLE project_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_d5b2a170a1 CHECK ((project_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE project_wiki_repositories (
@@ -26399,7 +26515,6 @@ CREATE TABLE sbom_occurrences (
     traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     ancestors jsonb DEFAULT '[]'::jsonb NOT NULL,
     reachability smallint DEFAULT 0,
-    partition_id bigint DEFAULT 1,
     CONSTRAINT check_3f2d2c7ffc CHECK ((char_length(package_manager) <= 255)),
     CONSTRAINT check_9b29021fa8 CHECK ((char_length(component_name) <= 255)),
     CONSTRAINT check_e6b8437cfe CHECK ((char_length(input_file_path) <= 1024))
@@ -27236,7 +27351,6 @@ ALTER SEQUENCE shards_id_seq OWNED BY shards.id;
 CREATE TABLE slack_api_scopes (
     id bigint NOT NULL,
     name text NOT NULL,
-    organization_id bigint,
     CONSTRAINT check_738678187a CHECK ((char_length(name) <= 100))
 );
 
@@ -27280,10 +27394,7 @@ ALTER SEQUENCE slack_integrations_id_seq OWNED BY slack_integrations.id;
 CREATE TABLE slack_integrations_scopes (
     id bigint NOT NULL,
     slack_api_scope_id bigint NOT NULL,
-    slack_integration_id bigint NOT NULL,
-    project_id bigint,
-    group_id bigint,
-    organization_id bigint
+    slack_integration_id bigint NOT NULL
 );
 
 CREATE SEQUENCE slack_integrations_scopes_id_seq
@@ -27309,12 +27420,9 @@ CREATE TABLE slsa_attestations (
     file text,
     file_store smallint DEFAULT 1,
     iid integer,
-    predicate_file text,
-    predicate_file_store smallint DEFAULT 1 NOT NULL,
     CONSTRAINT check_3575e9121e CHECK ((char_length(file) <= 255)),
     CONSTRAINT check_dec11b603a CHECK ((char_length(subject_digest) <= 255)),
-    CONSTRAINT check_ea0d61030d CHECK ((char_length(predicate_type) <= 255)),
-    CONSTRAINT check_ed09edea1d CHECK ((char_length(predicate_file) <= 1024))
+    CONSTRAINT check_ea0d61030d CHECK ((char_length(predicate_type) <= 255))
 );
 
 CREATE SEQUENCE slsa_attestations_id_seq
@@ -27418,8 +27526,7 @@ CREATE TABLE snippet_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_f1b1b6e769 CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE snippet_user_mentions (
@@ -27475,6 +27582,21 @@ CREATE SEQUENCE software_license_policies_id_seq
 
 ALTER SEQUENCE software_license_policies_id_seq OWNED BY software_license_policies.id;
 
+CREATE TABLE software_licenses (
+    id bigint NOT NULL,
+    name character varying NOT NULL,
+    spdx_identifier character varying(255)
+);
+
+CREATE SEQUENCE software_licenses_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE software_licenses_id_seq OWNED BY software_licenses.id;
+
 CREATE TABLE spam_logs (
     id bigint NOT NULL,
     user_id bigint,
@@ -27489,8 +27611,7 @@ CREATE TABLE spam_logs (
     submitted_as_ham boolean DEFAULT false NOT NULL,
     recaptcha_verified boolean DEFAULT false NOT NULL,
     target_id bigint,
-    organization_id bigint,
-    CONSTRAINT check_56d1d910ee CHECK ((user_id IS NOT NULL))
+    organization_id bigint
 );
 
 CREATE SEQUENCE spam_logs_id_seq
@@ -28116,7 +28237,6 @@ CREATE TABLE terraform_state_versions (
     verification_started_at timestamp with time zone,
     verification_state smallint DEFAULT 0 NOT NULL,
     project_id bigint,
-    is_encrypted boolean DEFAULT true NOT NULL,
     CONSTRAINT check_0824bb7bbd CHECK ((char_length(file) <= 255)),
     CONSTRAINT check_84142902f6 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT tf_state_versions_verification_failure_text_limit CHECK ((char_length(verification_failure) <= 255))
@@ -28643,7 +28763,6 @@ CREATE TABLE user_permission_export_upload_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_824c448850 CHECK ((uploaded_by_user_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -28862,8 +28981,7 @@ CREATE TABLE user_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_fa16e4c6ff CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE SEQUENCE users_id_seq
@@ -28928,8 +29046,7 @@ CREATE TABLE users_statistics (
     blocked integer DEFAULT 0 NOT NULL,
     with_highest_role_minimal_access integer DEFAULT 0 NOT NULL,
     with_highest_role_guest_with_custom_role integer DEFAULT 0 NOT NULL,
-    with_highest_role_planner integer DEFAULT 0 NOT NULL,
-    with_highest_role_security_manager integer DEFAULT 0 NOT NULL
+    with_highest_role_planner integer DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE users_statistics_id_seq
@@ -29127,75 +29244,6 @@ CREATE SEQUENCE virtual_registries_packages_maven_upstreams_id_seq
 
 ALTER SEQUENCE virtual_registries_packages_maven_upstreams_id_seq OWNED BY virtual_registries_packages_maven_upstreams.id;
 
-CREATE TABLE virtual_registries_packages_npm_registries (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    name text NOT NULL,
-    description text,
-    CONSTRAINT check_aedc5a3c0c CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_fadd0d880e CHECK ((char_length(description) <= 1024))
-);
-
-CREATE SEQUENCE virtual_registries_packages_npm_registries_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_npm_registries_id_seq OWNED BY virtual_registries_packages_npm_registries.id;
-
-CREATE TABLE virtual_registries_packages_npm_registry_upstreams (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    registry_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    "position" smallint DEFAULT 1 NOT NULL,
-    CONSTRAINT check_9b0da96732 CHECK (((1 <= "position") AND ("position" <= 20)))
-);
-
-CREATE SEQUENCE virtual_registries_packages_npm_registry_upstreams_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_npm_registry_upstreams_id_seq OWNED BY virtual_registries_packages_npm_registry_upstreams.id;
-
-CREATE TABLE virtual_registries_packages_npm_upstreams (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    cache_validity_hours smallint DEFAULT 24 NOT NULL,
-    metadata_cache_validity_hours smallint DEFAULT 24 NOT NULL,
-    username jsonb,
-    password jsonb,
-    url text NOT NULL,
-    name text NOT NULL,
-    description text,
-    CONSTRAINT check_298b611283 CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_33b72b4447 CHECK (((num_nonnulls(username, password) = 2) OR (num_nulls(username, password) = 2))),
-    CONSTRAINT check_721335b8c3 CHECK ((char_length(description) <= 1024)),
-    CONSTRAINT check_b1a7ef9b09 CHECK ((cache_validity_hours >= 0)),
-    CONSTRAINT check_b8f37fb49e CHECK ((char_length(url) <= 255)),
-    CONSTRAINT check_c3551a86fc CHECK ((metadata_cache_validity_hours > 0))
-);
-
-CREATE SEQUENCE virtual_registries_packages_npm_upstreams_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_npm_upstreams_id_seq OWNED BY virtual_registries_packages_npm_upstreams.id;
-
 CREATE TABLE virtual_registries_settings (
     id bigint NOT NULL,
     group_id bigint NOT NULL,
@@ -29269,7 +29317,6 @@ CREATE TABLE vulnerabilities (
     auto_resolved boolean DEFAULT false NOT NULL,
     uuid uuid,
     solution text,
-    partition_id bigint DEFAULT 1,
     CONSTRAINT check_4d8a873f1f CHECK ((finding_id IS NOT NULL))
 );
 
@@ -29300,7 +29347,6 @@ CREATE TABLE vulnerability_archive_export_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_7bfde94300 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
@@ -29367,8 +29413,7 @@ CREATE TABLE vulnerability_export_part_uploads (
     mount_point text,
     secret text,
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
-    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64)),
-    CONSTRAINT check_fafd5f387b CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
 
 CREATE TABLE vulnerability_export_parts (
@@ -29410,7 +29455,6 @@ CREATE TABLE vulnerability_export_uploads (
     uploader text NOT NULL,
     mount_point text,
     secret text,
-    CONSTRAINT check_1bc83211e7 CHECK ((organization_id IS NOT NULL)),
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
@@ -29658,8 +29702,7 @@ CREATE TABLE vulnerability_identifiers (
     external_type character varying NOT NULL,
     external_id character varying NOT NULL,
     name character varying NOT NULL,
-    url text,
-    partition_id bigint DEFAULT 1
+    url text
 );
 
 CREATE SEQUENCE vulnerability_identifiers_id_seq
@@ -29830,7 +29873,6 @@ CREATE TABLE vulnerability_occurrences (
     security_project_tracked_context_id bigint,
     detected_at timestamp with time zone DEFAULT now(),
     new_uuid uuid,
-    partition_id bigint DEFAULT 1,
     CONSTRAINT check_4a3a60f2ba CHECK ((char_length(solution) <= 7000)),
     CONSTRAINT check_ade261da6b CHECK ((char_length(description) <= 15000)),
     CONSTRAINT check_f602da68dd CHECK ((char_length(cve) <= 48400))
@@ -29880,7 +29922,6 @@ CREATE TABLE vulnerability_reads (
     auto_resolved boolean DEFAULT false NOT NULL,
     security_project_tracked_context_id bigint,
     vulnerability_occurrence_id bigint,
-    partition_id bigint DEFAULT 1,
     CONSTRAINT check_380451bdbe CHECK ((char_length(location_image) <= 2048)),
     CONSTRAINT check_4b1a1bf5ea CHECK ((has_merge_request IS NOT NULL)),
     CONSTRAINT check_a105eb825a CHECK ((char_length(cluster_agent_id) <= 10)),
@@ -29913,7 +29954,6 @@ CREATE TABLE vulnerability_remediation_uploads (
     uploader text NOT NULL,
     mount_point text,
     secret text,
-    CONSTRAINT check_23cba26410 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_2849dedce7 CHECK ((char_length(path) <= 511)),
     CONSTRAINT check_b888b1df14 CHECK ((char_length(checksum) <= 64))
 );
@@ -31575,6 +31615,38 @@ ALTER TABLE ONLY virtual_registries_packages_maven_cache_entries ATTACH PARTITIO
 
 ALTER TABLE ONLY virtual_registries_packages_maven_cache_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_15 FOR VALUES WITH (modulus 16, remainder 15);
 
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_00 FOR VALUES WITH (modulus 16, remainder 0);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_01 FOR VALUES WITH (modulus 16, remainder 1);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_02 FOR VALUES WITH (modulus 16, remainder 2);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_03 FOR VALUES WITH (modulus 16, remainder 3);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_04 FOR VALUES WITH (modulus 16, remainder 4);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_05 FOR VALUES WITH (modulus 16, remainder 5);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_06 FOR VALUES WITH (modulus 16, remainder 6);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_07 FOR VALUES WITH (modulus 16, remainder 7);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_08 FOR VALUES WITH (modulus 16, remainder 8);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_09 FOR VALUES WITH (modulus 16, remainder 9);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_10 FOR VALUES WITH (modulus 16, remainder 10);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_11 FOR VALUES WITH (modulus 16, remainder 11);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_12 FOR VALUES WITH (modulus 16, remainder 12);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_13 FOR VALUES WITH (modulus 16, remainder 13);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_14 FOR VALUES WITH (modulus 16, remainder 14);
+
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_15 FOR VALUES WITH (modulus 16, remainder 15);
+
 ALTER TABLE ONLY work_item_descriptions ATTACH PARTITION gitlab_partitions_static.work_item_descriptions_00 FOR VALUES WITH (modulus 64, remainder 0);
 
 ALTER TABLE ONLY work_item_descriptions ATTACH PARTITION gitlab_partitions_static.work_item_descriptions_01 FOR VALUES WITH (modulus 64, remainder 1);
@@ -32473,8 +32545,6 @@ ALTER TABLE ONLY job_environments ALTER COLUMN id SET DEFAULT nextval('job_envir
 
 ALTER TABLE ONLY keys ALTER COLUMN id SET DEFAULT nextval('keys_id_seq'::regclass);
 
-ALTER TABLE ONLY knowledge_graph_enabled_namespaces ALTER COLUMN id SET DEFAULT nextval('knowledge_graph_enabled_namespaces_id_seq'::regclass);
-
 ALTER TABLE ONLY label_links ALTER COLUMN id SET DEFAULT nextval('label_links_id_seq'::regclass);
 
 ALTER TABLE ONLY label_priorities ALTER COLUMN id SET DEFAULT nextval('label_priorities_id_seq'::regclass);
@@ -32648,8 +32718,6 @@ ALTER TABLE ONLY operations_strategies_user_lists ALTER COLUMN id SET DEFAULT ne
 ALTER TABLE ONLY operations_user_lists ALTER COLUMN id SET DEFAULT nextval('operations_user_lists_id_seq'::regclass);
 
 ALTER TABLE ONLY organization_cluster_agent_mappings ALTER COLUMN id SET DEFAULT nextval('organization_cluster_agent_mappings_id_seq'::regclass);
-
-ALTER TABLE ONLY organization_foundational_agent_statuses ALTER COLUMN id SET DEFAULT nextval('organization_foundational_agent_statuses_id_seq'::regclass);
 
 ALTER TABLE ONLY organization_isolations ALTER COLUMN id SET DEFAULT nextval('organization_isolations_id_seq'::regclass);
 
@@ -33043,6 +33111,8 @@ ALTER TABLE ONLY snippets ALTER COLUMN id SET DEFAULT nextval('snippets_id_seq':
 
 ALTER TABLE ONLY software_license_policies ALTER COLUMN id SET DEFAULT nextval('software_license_policies_id_seq'::regclass);
 
+ALTER TABLE ONLY software_licenses ALTER COLUMN id SET DEFAULT nextval('software_licenses_id_seq'::regclass);
+
 ALTER TABLE ONLY spam_logs ALTER COLUMN id SET DEFAULT nextval('spam_logs_id_seq'::regclass);
 
 ALTER TABLE ONLY sprints ALTER COLUMN id SET DEFAULT nextval('sprints_id_seq'::regclass);
@@ -33176,12 +33246,6 @@ ALTER TABLE ONLY virtual_registries_packages_maven_registries ALTER COLUMN id SE
 ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_registry_upstreams_id_seq'::regclass);
 
 ALTER TABLE ONLY virtual_registries_packages_maven_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_upstreams_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registries ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_npm_registries_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_npm_registry_upstreams_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_npm_upstreams_id_seq'::regclass);
 
 ALTER TABLE ONLY virtual_registries_settings ALTER COLUMN id SET DEFAULT nextval('virtual_registries_settings_id_seq'::regclass);
 
@@ -34114,6 +34178,57 @@ ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cach
 ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_15
     ADD CONSTRAINT virtual_registries_packages_maven_cache_entries_15_pkey PRIMARY KEY (upstream_id, relative_path, status);
 
+ALTER TABLE ONLY virtual_registries_packages_maven_cache_local_entries
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_00
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_00_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_01
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_01_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_02
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_02_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_03
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_03_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_04
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_04_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_05
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_05_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_06
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_06_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_07
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_07_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_08
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_08_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_09
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_09_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_10
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_10_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_11
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_11_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_12
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_12_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_13
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_13_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_14
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_14_pkey PRIMARY KEY (upstream_id, relative_path);
+
+ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_15
+    ADD CONSTRAINT virtual_registries_packages_maven_cache_local_entries_15_pkey PRIMARY KEY (upstream_id, relative_path);
+
 ALTER TABLE ONLY work_item_descriptions
     ADD CONSTRAINT work_item_descriptions_pkey PRIMARY KEY (work_item_id, namespace_id);
 
@@ -34831,6 +34946,9 @@ ALTER TABLE user_details
 ALTER TABLE diff_note_positions
     ADD CONSTRAINT check_4c86140f48 CHECK ((namespace_id IS NOT NULL)) NOT VALID;
 
+ALTER TABLE spam_logs
+    ADD CONSTRAINT check_56d1d910ee CHECK ((user_id IS NOT NULL)) NOT VALID;
+
 ALTER TABLE ONLY instance_type_ci_runners
     ADD CONSTRAINT check_5c34a3c1db UNIQUE (id);
 
@@ -34852,14 +34970,8 @@ ALTER TABLE merge_request_context_commit_diff_files
 ALTER TABLE system_note_metadata
     ADD CONSTRAINT check_9135b6f0b6 CHECK ((namespace_id IS NOT NULL)) NOT VALID;
 
-ALTER TABLE slack_api_scopes
-    ADD CONSTRAINT check_930d89be0d CHECK ((organization_id IS NOT NULL)) NOT VALID;
-
 ALTER TABLE related_epic_links
     ADD CONSTRAINT check_a6d9d7c276 CHECK ((issue_link_id IS NOT NULL)) NOT VALID;
-
-ALTER TABLE slack_integrations_scopes
-    ADD CONSTRAINT check_c5ff08a699 CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1)) NOT VALID;
 
 ALTER TABLE sprints
     ADD CONSTRAINT check_ccd8a1eae0 CHECK ((start_date IS NOT NULL)) NOT VALID;
@@ -35130,9 +35242,6 @@ ALTER TABLE ONLY virtual_registries_container_registry_upstreams
 
 ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams
     ADD CONSTRAINT constraint_vreg_pkgs_mvn_reg_upst_on_unique_regid_pos UNIQUE (registry_id, "position") DEFERRABLE INITIALLY DEFERRED;
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT constraint_vreg_pkgs_npm_reg_upst_on_unique_reg_pos UNIQUE (registry_id, "position") DEFERRABLE INITIALLY DEFERRED;
 
 ALTER TABLE ONLY container_expiration_policies
     ADD CONSTRAINT container_expiration_policies_pkey PRIMARY KEY (project_id);
@@ -35719,9 +35828,6 @@ ALTER TABLE ONLY job_environments
 ALTER TABLE ONLY keys
     ADD CONSTRAINT keys_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY knowledge_graph_enabled_namespaces
-    ADD CONSTRAINT knowledge_graph_enabled_namespaces_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY label_links
     ADD CONSTRAINT label_links_pkey PRIMARY KEY (id);
 
@@ -36045,9 +36151,6 @@ ALTER TABLE ONLY organization_detail_uploads
 
 ALTER TABLE ONLY organization_details
     ADD CONSTRAINT organization_details_pkey PRIMARY KEY (organization_id);
-
-ALTER TABLE ONLY organization_foundational_agent_statuses
-    ADD CONSTRAINT organization_foundational_agent_statuses_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY organization_isolations
     ADD CONSTRAINT organization_isolations_pkey PRIMARY KEY (id);
@@ -36850,6 +36953,9 @@ ALTER TABLE ONLY snippets
 ALTER TABLE ONLY software_license_policies
     ADD CONSTRAINT software_license_policies_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY software_licenses
+    ADD CONSTRAINT software_licenses_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY spam_logs
     ADD CONSTRAINT spam_logs_pkey PRIMARY KEY (id);
 
@@ -37086,15 +37192,6 @@ ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams
 
 ALTER TABLE ONLY virtual_registries_packages_maven_upstreams
     ADD CONSTRAINT virtual_registries_packages_maven_upstreams_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registries
-    ADD CONSTRAINT virtual_registries_packages_npm_registries_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT virtual_registries_packages_npm_registry_upstreams_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY virtual_registries_packages_npm_upstreams
-    ADD CONSTRAINT virtual_registries_packages_npm_upstreams_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY virtual_registries_settings
     ADD CONSTRAINT virtual_registries_settings_pkey PRIMARY KEY (id);
@@ -38842,6 +38939,74 @@ CREATE INDEX virtual_registries_packages_maven_cache_entr_relative_path_idx9 ON 
 
 CREATE INDEX virtual_registries_packages_maven_cache_entri_relative_path_idx ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_00 USING gin (relative_path gin_trgm_ops);
 
+CREATE INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ON ONLY virtual_registries_packages_maven_cache_local_entries USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_l_package_file_id_idx10 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_10 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_l_package_file_id_idx11 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_11 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_l_package_file_id_idx12 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_12 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_l_package_file_id_idx13 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_13 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_l_package_file_id_idx14 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_14 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_l_package_file_id_idx15 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_15 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_lo_package_file_id_idx1 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_01 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_lo_package_file_id_idx2 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_02 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_lo_package_file_id_idx3 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_03 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_lo_package_file_id_idx4 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_04 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_lo_package_file_id_idx5 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_05 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_lo_package_file_id_idx6 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_06 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_lo_package_file_id_idx7 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_07 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_lo_package_file_id_idx8 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_08 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_lo_package_file_id_idx9 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_09 USING btree (package_file_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_loc_package_file_id_idx ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_00 USING btree (package_file_id);
+
+CREATE INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ON ONLY virtual_registries_packages_maven_cache_local_entries USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_en_group_id_idx10 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_10 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_en_group_id_idx11 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_11 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_en_group_id_idx12 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_12 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_en_group_id_idx13 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_13 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_en_group_id_idx14 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_14 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_en_group_id_idx15 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_15 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_ent_group_id_idx1 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_01 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_ent_group_id_idx2 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_02 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_ent_group_id_idx3 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_03 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_ent_group_id_idx4 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_04 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_ent_group_id_idx5 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_05 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_ent_group_id_idx6 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_06 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_ent_group_id_idx7 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_07 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_ent_group_id_idx8 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_08 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_ent_group_id_idx9 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_09 USING btree (group_id);
+
+CREATE INDEX virtual_registries_packages_maven_cache_local_entr_group_id_idx ON gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_00 USING btree (group_id);
+
 CREATE INDEX virtual_registries_packages_maven_upstream_id_relative_path_idx ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_00 USING btree (upstream_id, relative_path) WHERE (status = 2);
 
 CREATE INDEX index_work_item_descriptions_on_last_edited_by_id ON ONLY work_item_descriptions USING btree (last_edited_by_id) WHERE (last_edited_by_id IS NOT NULL);
@@ -39640,8 +39805,6 @@ CREATE INDEX idx_issues_on_project_work_item_type_closed_at_where_closed ON issu
 
 CREATE INDEX idx_issues_root_namespace_created_at ON issues USING btree ((namespace_traversal_ids[1]), created_at);
 
-CREATE INDEX idx_issues_root_namespace_updated_at ON issues USING btree ((namespace_traversal_ids[1]), updated_at);
-
 CREATE INDEX idx_issues_state_id_namespace_traversal_ids ON issues USING btree (state_id, namespace_traversal_ids);
 
 CREATE UNIQUE INDEX idx_jira_connect_subscriptions_on_installation_id_namespace_id ON jira_connect_subscriptions USING btree (jira_connect_installation_id, namespace_id);
@@ -39938,6 +40101,8 @@ CREATE INDEX idx_slack_integrations_scopes_on_slack_api_scope_id ON slack_integr
 
 CREATE UNIQUE INDEX idx_software_license_policies_unique_on_custom_license_project ON software_license_policies USING btree (project_id, custom_software_license_id, scan_result_policy_id);
 
+CREATE INDEX idx_software_licenses_lower_name ON software_licenses USING btree (lower((name)::text));
+
 CREATE INDEX idx_status_check_responses_on_id_and_status ON status_check_responses USING btree (id, status);
 
 CREATE INDEX idx_streaming_group_namespace_filters_on_namespace_id ON audit_events_streaming_group_namespace_filters USING btree (namespace_id);
@@ -39961,8 +40126,6 @@ CREATE UNIQUE INDEX idx_uniq_analytics_dashboards_pointers_on_project_id ON anal
 CREATE UNIQUE INDEX idx_unique_ai_code_repository_connection_namespace_id ON ONLY p_ai_active_context_code_enabled_namespaces USING btree (connection_id, namespace_id);
 
 CREATE UNIQUE INDEX idx_unique_ai_code_repository_connection_project_id ON ONLY p_ai_active_context_code_repositories USING btree (connection_id, project_id);
-
-CREATE UNIQUE INDEX idx_unique_slack_api_scopes_on_organization_id_and_name ON slack_api_scopes USING btree (organization_id, name);
 
 CREATE UNIQUE INDEX idx_usages_on_cmpt_used_by_project_cmpt_and_last_used_date ON catalog_resource_component_last_usages USING btree (component_id, used_by_project_id, last_used_date);
 
@@ -40191,8 +40354,6 @@ CREATE INDEX index_ai_catalog_item_consumers_on_service_account_id ON ai_catalog
 CREATE INDEX index_ai_catalog_item_version_dependencies_on_dependency_id ON ai_catalog_item_version_dependencies USING btree (dependency_id);
 
 CREATE INDEX index_ai_catalog_item_version_dependencies_on_organization_id ON ai_catalog_item_version_dependencies USING btree (organization_id);
-
-CREATE INDEX index_ai_catalog_item_versions_on_created_by_id ON ai_catalog_item_versions USING btree (created_by_id);
 
 CREATE INDEX index_ai_catalog_item_versions_on_organization_id ON ai_catalog_item_versions USING btree (organization_id);
 
@@ -42232,8 +42393,6 @@ CREATE INDEX index_keys_on_organization_id ON keys USING btree (organization_id)
 
 CREATE INDEX index_keys_on_user_id ON keys USING btree (user_id);
 
-CREATE UNIQUE INDEX index_knowledge_graph_enabled_namespaces_on_root_namespace_id ON knowledge_graph_enabled_namespaces USING btree (root_namespace_id);
-
 CREATE UNIQUE INDEX index_kubernetes_namespaces_on_cluster_project_environment_id ON clusters_kubernetes_namespaces USING btree (cluster_id, project_id, environment_id);
 
 CREATE INDEX index_label_links_on_label_id_and_target_type ON label_links USING btree (label_id, target_type);
@@ -42861,8 +43020,6 @@ CREATE INDEX index_observability_metrics_issues_connections_on_namespace_id ON o
 CREATE INDEX index_observability_metrics_issues_connections_on_project_id ON observability_metrics_issues_connections USING btree (project_id);
 
 CREATE INDEX index_observability_traces_issues_connections_on_project_id ON observability_traces_issues_connections USING btree (project_id);
-
-CREATE UNIQUE INDEX index_ofas_organization_id_on_reference ON organization_foundational_agent_statuses USING btree (organization_id, reference);
 
 CREATE UNIQUE INDEX index_on_deploy_keys_id_and_type_and_public ON keys USING btree (id, type) WHERE (public = true);
 
@@ -44100,6 +44257,8 @@ CREATE INDEX index_sent_notifications_on_issue_email_participant_id ON sent_noti
 
 CREATE INDEX index_sent_notifications_on_noteable_type_noteable_id_and_id ON sent_notifications USING btree (noteable_id, id) WHERE ((noteable_type)::text = 'Issue'::text);
 
+CREATE UNIQUE INDEX index_sent_notifications_on_reply_key ON sent_notifications USING btree (reply_key);
+
 CREATE UNIQUE INDEX index_sentry_issues_on_issue_id ON sentry_issues USING btree (issue_id);
 
 CREATE INDEX index_sentry_issues_on_namespace_id ON sentry_issues USING btree (namespace_id);
@@ -44118,6 +44277,8 @@ CREATE UNIQUE INDEX index_shards_on_name ON shards USING btree (name);
 
 CREATE UNIQUE INDEX index_site_profile_secret_variables_on_site_profile_id_and_key ON dast_site_profile_secret_variables USING btree (dast_site_profile_id, key);
 
+CREATE UNIQUE INDEX index_slack_api_scopes_on_name ON slack_api_scopes USING btree (name);
+
 CREATE UNIQUE INDEX index_slack_api_scopes_on_name_and_integration ON slack_integrations_scopes USING btree (slack_integration_id, slack_api_scope_id);
 
 CREATE INDEX index_slack_integrations_on_group_id ON slack_integrations USING btree (group_id);
@@ -44129,12 +44290,6 @@ CREATE INDEX index_slack_integrations_on_organization_id ON slack_integrations U
 CREATE INDEX index_slack_integrations_on_project_id ON slack_integrations USING btree (project_id);
 
 CREATE UNIQUE INDEX index_slack_integrations_on_team_id_and_alias ON slack_integrations USING btree (team_id, alias);
-
-CREATE INDEX index_slack_integrations_scopes_on_group_id ON slack_integrations_scopes USING btree (group_id);
-
-CREATE INDEX index_slack_integrations_scopes_on_organization_id ON slack_integrations_scopes USING btree (organization_id);
-
-CREATE INDEX index_slack_integrations_scopes_on_project_id ON slack_integrations_scopes USING btree (project_id);
 
 CREATE INDEX index_slsa_attestations_on_build_id ON slsa_attestations USING btree (build_id);
 
@@ -44221,6 +44376,10 @@ CREATE INDEX index_snippets_on_visibility_level_and_secret ON snippets USING btr
 CREATE INDEX index_software_license_policies_on_approval_policy_rule_id ON software_license_policies USING btree (approval_policy_rule_id);
 
 CREATE INDEX index_software_license_policies_on_scan_result_policy_id ON software_license_policies USING btree (scan_result_policy_id);
+
+CREATE INDEX index_software_licenses_on_spdx_identifier ON software_licenses USING btree (spdx_identifier);
+
+CREATE UNIQUE INDEX index_software_licenses_on_unique_name ON software_licenses USING btree (name);
 
 CREATE INDEX index_sop_configurations_project_id_policy_project_id ON security_orchestration_policy_configurations USING btree (security_policy_management_project_id, project_id);
 
@@ -44675,10 +44834,6 @@ COMMENT ON INDEX index_verification_codes_on_phone_and_visitor_id_code IS 'JiHu-
 CREATE INDEX index_virtual_reg_pkgs_maven_reg_upstreams_on_group_id ON virtual_registries_packages_maven_registry_upstreams USING btree (group_id);
 
 CREATE INDEX index_virtual_reg_pkgs_maven_upstreams_on_group_id ON virtual_registries_packages_maven_upstreams USING btree (group_id);
-
-CREATE INDEX index_virtual_reg_pkgs_npm_reg_upstreams_on_group_id ON virtual_registries_packages_npm_registry_upstreams USING btree (group_id);
-
-CREATE INDEX index_virtual_reg_pkgs_npm_upstreams_on_group_id ON virtual_registries_packages_npm_upstreams USING btree (group_id);
 
 CREATE UNIQUE INDEX index_virtual_registries_cleanup_policies_on_group_id ON virtual_registries_cleanup_policies USING btree (group_id);
 
@@ -45722,13 +45877,9 @@ CREATE INDEX user_uploads_uploaded_by_user_id_idx ON user_uploads USING btree (u
 
 CREATE INDEX user_uploads_uploader_path_idx ON user_uploads USING btree (uploader, path);
 
-CREATE UNIQUE INDEX v_reg_pkgs_npm_regs_upstreams_on_upstream_and_registry_ids ON virtual_registries_packages_npm_registry_upstreams USING btree (upstream_id, registry_id);
-
 CREATE UNIQUE INDEX virtual_reg_cont_reg_upstreams_on_upstream_and_registry_ids ON virtual_registries_container_registry_upstreams USING btree (upstream_id, registry_id);
 
 CREATE UNIQUE INDEX virtual_reg_pkgs_mvn_registries_on_unique_group_id_and_name ON virtual_registries_packages_maven_registries USING btree (group_id, name);
-
-CREATE UNIQUE INDEX virtual_reg_pkgs_npm_registries_on_unique_group_id_and_name ON virtual_registries_packages_npm_registries USING btree (group_id, name);
 
 CREATE UNIQUE INDEX virtual_registries_container_registries_on_unique_group_ids ON virtual_registries_container_registries USING btree (group_id, name);
 
@@ -47762,6 +47913,102 @@ ALTER INDEX virtual_registries_packages_maven_cache_entries_pkey ATTACH PARTITIO
 
 ALTER INDEX virtual_registries_packages_maven_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_15_pkey;
 
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_l_package_file_id_idx10;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_l_package_file_id_idx11;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_l_package_file_id_idx12;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_l_package_file_id_idx13;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_l_package_file_id_idx14;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_l_package_file_id_idx15;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_lo_package_file_id_idx1;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_lo_package_file_id_idx2;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_lo_package_file_id_idx3;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_lo_package_file_id_idx4;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_lo_package_file_id_idx5;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_lo_package_file_id_idx6;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_lo_package_file_id_idx7;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_lo_package_file_id_idx8;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_lo_package_file_id_idx9;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_package_file_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_loc_package_file_id_idx;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_en_group_id_idx10;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_en_group_id_idx11;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_en_group_id_idx12;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_en_group_id_idx13;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_en_group_id_idx14;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_en_group_id_idx15;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_ent_group_id_idx1;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_ent_group_id_idx2;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_ent_group_id_idx3;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_ent_group_id_idx4;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_ent_group_id_idx5;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_ent_group_id_idx6;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_ent_group_id_idx7;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_ent_group_id_idx8;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_ent_group_id_idx9;
+
+ALTER INDEX idx_vreg_pkgs_maven_cache_local_entries_on_group_id ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entr_group_id_idx;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_00_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_01_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_02_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_03_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_04_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_05_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_06_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_07_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_08_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_09_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_10_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_11_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_12_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_13_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_14_pkey;
+
+ALTER INDEX virtual_registries_packages_maven_cache_local_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_local_entries_15_pkey;
+
 ALTER INDEX idx_vregs_pkgs_mvn_cache_entries_on_pending_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_upstream_id_relative_path_idx;
 
 ALTER INDEX index_work_item_descriptions_on_last_edited_by_id ATTACH PARTITION gitlab_partitions_static.work_item_descriptions_00_last_edited_by_id_idx;
@@ -48860,8 +49107,6 @@ CREATE TRIGGER set_sharding_key_for_note_metadata_on_insert_and_update BEFORE IN
 
 CREATE TRIGGER set_sharding_key_for_suggestions_on_insert_and_update BEFORE INSERT OR UPDATE ON suggestions FOR EACH ROW EXECUTE FUNCTION sync_sharding_key_with_notes_table();
 
-CREATE TRIGGER shards_loose_fk_trigger AFTER DELETE ON shards REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
-
 CREATE TRIGGER slsa_attestations_loose_fk_trigger AFTER DELETE ON slsa_attestations REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
 CREATE TRIGGER sync_project_authorizations_to_migration AFTER INSERT OR DELETE OR UPDATE ON project_authorizations FOR EACH ROW EXECUTE FUNCTION sync_project_authorizations_to_migration_table();
@@ -49712,9 +49957,6 @@ ALTER TABLE ONLY bulk_import_configurations
 ALTER TABLE ONLY scan_result_policy_violations
     ADD CONSTRAINT fk_17ce579abf FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY ai_catalog_item_versions
-    ADD CONSTRAINT fk_17de6d0f79 FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE SET NULL;
-
 ALTER TABLE ONLY incident_management_timeline_events
     ADD CONSTRAINT fk_1800597ef9 FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL;
 
@@ -49752,7 +49994,7 @@ ALTER TABLE ONLY approval_policy_rule_project_links
     ADD CONSTRAINT fk_1c78796d52 FOREIGN KEY (approval_policy_rule_id) REFERENCES approval_policy_rules(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY spam_logs
-    ADD CONSTRAINT fk_1cb83308b1 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+    ADD CONSTRAINT fk_1cb83308b1 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY issue_links
     ADD CONSTRAINT fk_1cce06b868 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -49981,9 +50223,6 @@ ALTER TABLE ONLY analytics_cycle_analytics_group_stages
 
 ALTER TABLE ONLY oauth_device_grants
     ADD CONSTRAINT fk_308d5b76fe FOREIGN KEY (application_id) REFERENCES oauth_applications(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY knowledge_graph_enabled_namespaces
-    ADD CONSTRAINT fk_30abbb6db4 FOREIGN KEY (root_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY project_group_links
     ADD CONSTRAINT fk_30ec712bec FOREIGN KEY (member_role_id) REFERENCES member_roles(id) ON DELETE SET NULL;
@@ -50524,9 +50763,6 @@ ALTER TABLE ONLY duo_workflows_events
 
 ALTER TABLE ONLY routes
     ADD CONSTRAINT fk_679ff8213d FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY slack_integrations_scopes
-    ADD CONSTRAINT fk_67e0ce7a40 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY lists
     ADD CONSTRAINT fk_67f2498cc9 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -51269,9 +51505,6 @@ ALTER TABLE ONLY sbom_occurrences
 ALTER TABLE ONLY work_item_text_field_values
     ADD CONSTRAINT fk_b22fe079a2 FOREIGN KEY (work_item_id) REFERENCES issues(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY slack_integrations_scopes
-    ADD CONSTRAINT fk_b2353bd86b FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY enabled_foundational_flows
     ADD CONSTRAINT fk_b273edc28f FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -51340,9 +51573,6 @@ ALTER TABLE ONLY compliance_management_frameworks
 
 ALTER TABLE ONLY ml_experiment_metadata
     ADD CONSTRAINT fk_b764e76c6c FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY slack_integrations_scopes
-    ADD CONSTRAINT fk_b7bd6dc444 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY packages_conan_package_references
     ADD CONSTRAINT fk_b7c05e1b1c FOREIGN KEY (recipe_revision_id) REFERENCES packages_conan_recipe_revisions(id) ON DELETE CASCADE;
@@ -51860,9 +52090,6 @@ ALTER TABLE ONLY events
 ALTER TABLE ONLY workspace_agentk_states
     ADD CONSTRAINT fk_eeddb6a618 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY slack_api_scopes
-    ADD CONSTRAINT fk_eee7de10f6 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY notes
     ADD CONSTRAINT fk_eef74d5cc8 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
@@ -52127,6 +52354,9 @@ ALTER TABLE p_ci_build_sources
 ALTER TABLE ONLY automation_rules
     ADD CONSTRAINT fk_rails_025b519b8d FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
+ALTER TABLE virtual_registries_packages_maven_cache_local_entries
+    ADD CONSTRAINT fk_rails_0300080a73 FOREIGN KEY (package_file_id) REFERENCES packages_package_files(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY incident_management_oncall_participants
     ADD CONSTRAINT fk_rails_032b12996a FOREIGN KEY (oncall_rotation_id) REFERENCES incident_management_oncall_rotations(id) ON DELETE CASCADE;
 
@@ -52156,9 +52386,6 @@ ALTER TABLE ONLY issue_assignment_events
 
 ALTER TABLE ONLY security_policies
     ADD CONSTRAINT fk_rails_08722e8ac7 FOREIGN KEY (security_policy_management_project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY virtual_registries_packages_npm_upstreams
-    ADD CONSTRAINT fk_rails_08949a6736 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY subscription_user_add_on_assignment_versions
     ADD CONSTRAINT fk_rails_091e013a61 FOREIGN KEY (organization_id) REFERENCES organizations(id);
@@ -52195,9 +52422,6 @@ ALTER TABLE ONLY audit_events_external_audit_event_destinations
 
 ALTER TABLE ONLY project_requirement_compliance_statuses
     ADD CONSTRAINT fk_rails_0beca284a6 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT;
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT fk_rails_0c393f14d8 FOREIGN KEY (upstream_id) REFERENCES virtual_registries_packages_npm_upstreams(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY operations_user_lists
     ADD CONSTRAINT fk_rails_0c716e079b FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -52379,6 +52603,9 @@ ALTER TABLE ONLY approval_policy_merge_request_bypass_events
 ALTER TABLE ONLY boards_epic_board_positions
     ADD CONSTRAINT fk_rails_1ecfd9f2de FOREIGN KEY (epic_id) REFERENCES epics(id) ON DELETE CASCADE;
 
+ALTER TABLE virtual_registries_packages_maven_cache_local_entries
+    ADD CONSTRAINT fk_rails_1f4887d93d FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY granular_scopes
     ADD CONSTRAINT fk_rails_1f506e10eb FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
@@ -52439,9 +52666,6 @@ ALTER TABLE ONLY cluster_agents
 ALTER TABLE ONLY boards_epic_user_preferences
     ADD CONSTRAINT fk_rails_268c57d62d FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT fk_rails_26cf15c8c5 FOREIGN KEY (registry_id) REFERENCES virtual_registries_packages_npm_registries(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY ci_pipeline_schedule_inputs
     ADD CONSTRAINT fk_rails_2709bc4c28 FOREIGN KEY (pipeline_schedule_id) REFERENCES ci_pipeline_schedules(id) ON DELETE CASCADE;
 
@@ -52474,9 +52698,6 @@ ALTER TABLE ONLY resource_state_events
 
 ALTER TABLE ONLY reviews
     ADD CONSTRAINT fk_rails_29e6f859c4 FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registries
-    ADD CONSTRAINT fk_rails_2a270954a1 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY draft_notes
     ADD CONSTRAINT fk_rails_2a8dac9901 FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -52717,9 +52938,6 @@ ALTER TABLE p_ci_builds
 
 ALTER TABLE ONLY project_auto_devops
     ADD CONSTRAINT fk_rails_45436b12b2 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY virtual_registries_packages_npm_registry_upstreams
-    ADD CONSTRAINT fk_rails_4553b1fc3a FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY dora_performance_scores
     ADD CONSTRAINT fk_rails_455f9acc65 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -53795,6 +54013,9 @@ ALTER TABLE ONLY custom_software_licenses
 ALTER TABLE ONLY project_settings
     ADD CONSTRAINT fk_rails_c6df6e6328 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
+ALTER TABLE virtual_registries_packages_maven_cache_local_entries
+    ADD CONSTRAINT fk_rails_c6f6218d37 FOREIGN KEY (upstream_id) REFERENCES virtual_registries_packages_maven_upstreams(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY container_expiration_policies
     ADD CONSTRAINT fk_rails_c7360f09ad FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -53845,9 +54066,6 @@ ALTER TABLE ONLY vulnerability_finding_links
 
 ALTER TABLE ONLY namespace_details
     ADD CONSTRAINT fk_rails_cc11a451f8 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY organization_foundational_agent_statuses
-    ADD CONSTRAINT fk_rails_cc4ca0090e FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY operations_strategies_user_lists
     ADD CONSTRAINT fk_rails_ccb7e4bc0b FOREIGN KEY (user_list_id) REFERENCES operations_user_lists(id) ON DELETE CASCADE;
@@ -54154,6 +54372,9 @@ ALTER TABLE ONLY jira_connect_subscriptions
 
 ALTER TABLE ONLY requirements
     ADD CONSTRAINT fk_rails_f212e67e63 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY snippet_repositories
+    ADD CONSTRAINT fk_rails_f21f899728 FOREIGN KEY (shard_id) REFERENCES shards(id) ON DELETE RESTRICT;
 
 ALTER TABLE ONLY elastic_reindexing_subtasks
     ADD CONSTRAINT fk_rails_f2cc190164 FOREIGN KEY (elastic_reindexing_task_id) REFERENCES elastic_reindexing_tasks(id) ON DELETE CASCADE;

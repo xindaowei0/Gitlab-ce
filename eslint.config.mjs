@@ -104,57 +104,6 @@ const restrictedImportsPatterns = {
   },
 };
 
-const baseNoRestrictedSyntax = [
-  {
-    selector: "ImportSpecifier[imported.name='GlSkeletonLoading']",
-    message: 'Migrate to GlSkeletonLoader, or import GlDeprecatedSkeletonLoading.',
-  },
-  {
-    selector: "ImportSpecifier[imported.name='GlSafeHtmlDirective']",
-    message: 'Use directive at ~/vue_shared/directives/safe_html.js instead.',
-  },
-  {
-    selector: "ImportSpecifier[imported.name='GlBreakpointInstance']",
-    message:
-      'GlBreakpointInstance only checks viewport breakpoints. You may want the breakpoints of a panel. Use PanelBreakpointInstance at ~/panel_breakpoint_instance instead (or add eslint-ignore here).',
-  },
-  {
-    selector: 'Literal[value=/docs.gitlab.+\\u002Fee/]',
-    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
-  },
-  {
-    selector: 'TemplateElement[value.cooked=/docs.gitlab.+\\u002Fee/]',
-    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
-  },
-  {
-    selector: 'Literal[value=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-    message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
-  },
-  {
-    selector: 'TemplateElement[value.cooked=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-    message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
-  },
-  {
-    selector: 'Literal[value=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-    message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
-  },
-  {
-    selector: 'TemplateElement[value.cooked=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-    message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
-  },
-  {
-    selector:
-      'TemplateLiteral[expressions.0.name=DOCS_URL] > TemplateElement[value.cooked=/\\u002Fjh|\\u002Fee/]',
-    message:
-      '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
-  },
-  {
-    selector: "MemberExpression[object.type='ThisExpression'][property.name=/(\\$delete|\\$set)/]",
-    message:
-      "Vue 2's set/delete methods are not available in Vue 3. Create/assign new objects with the desired properties instead.",
-  },
-];
-
 export default [
   {
     ignores: [
@@ -340,7 +289,60 @@ export default [
         },
       ],
 
-      'no-restricted-syntax': ['error', ...baseNoRestrictedSyntax],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "ImportSpecifier[imported.name='GlSkeletonLoading']",
+          message: 'Migrate to GlSkeletonLoader, or import GlDeprecatedSkeletonLoading.',
+        },
+        {
+          selector: "ImportSpecifier[imported.name='GlSafeHtmlDirective']",
+          message: 'Use directive at ~/vue_shared/directives/safe_html.js instead.',
+        },
+        {
+          selector: "ImportSpecifier[imported.name='GlBreakpointInstance']",
+          message:
+            'GlBreakpointInstance only checks viewport breakpoints. You may want the breakpoints of a panel. Use PanelBreakpointInstance at ~/panel_breakpoint_instance instead (or add eslint-ignore here).',
+        },
+        {
+          selector: 'Literal[value=/docs.gitlab.+\\u002Fee/]',
+          message:
+            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
+        },
+        {
+          selector: 'TemplateElement[value.cooked=/docs.gitlab.+\\u002Fee/]',
+          message:
+            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
+        },
+        {
+          selector: 'Literal[value=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
+          message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
+        },
+        {
+          selector: 'TemplateElement[value.cooked=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
+          message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
+        },
+        {
+          selector: 'Literal[value=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
+          message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
+        },
+        {
+          selector: 'TemplateElement[value.cooked=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
+          message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
+        },
+        {
+          selector:
+            'TemplateLiteral[expressions.0.name=DOCS_URL] > TemplateElement[value.cooked=/\\u002Fjh|\\u002Fee/]',
+          message:
+            '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
+        },
+        {
+          selector:
+            "MemberExpression[object.type='ThisExpression'][property.name=/(\\$delete|\\$set)/]",
+          message:
+            "Vue 2's set/delete methods are not available in Vue 3. Create/assign new objects with the desired properties instead.",
+        },
+      ],
 
       'no-restricted-properties': [
         'error',
@@ -411,11 +413,6 @@ export default [
                 'We do not allow usage of React in our codebase except for the graphql_explorer',
             },
             restrictedImportsPatterns.gitlabUiDist,
-            {
-              group: ['../../*'],
-              message:
-                'Avoid relative imports two or more levels up. Use absolute imports instead.',
-            },
           ],
         },
       ],
@@ -467,34 +464,11 @@ export default [
         },
       ],
 
-      // Vue 3 events compatibility
+      // Vue 3 events compatibility rules
       'vue/v-on-event-hyphenation': 'error',
       'vue/custom-event-name-casing': ['error', 'kebab-case'],
-      'vue/require-explicit-emits': 'error',
-
-      // Vue 3 deprecated features
-      'vue/no-deprecated-data-object-declaration': 'error',
-      'vue/no-deprecated-html-element-is': 'error',
-      'vue/no-deprecated-inline-template': 'error',
-      'vue/no-deprecated-props-default-this': 'error',
-      'vue/no-deprecated-router-link-tag-prop': 'error',
-      'vue/no-deprecated-slot-attribute': 'error',
-      'vue/no-deprecated-v-bind-sync': 'error',
-      'vue/no-deprecated-v-is': 'error',
       'vue/no-deprecated-v-on-native-modifier': 'error',
-      'vue/no-deprecated-v-on-number-modifiers': 'error',
-      'vue/no-deprecated-vue-config-keycodes': 'error',
-
-      // Vue 3 components with render()
-      'no-restricted-syntax': [
-        'error',
-        ...baseNoRestrictedSyntax,
-        {
-          selector: 'ExportDefaultDeclaration > ObjectExpression > Property[key.name="render"]',
-          message:
-            'Renderless components must be wrapped in normalizeRender(...) to ensure Vue.js 3 compatibility, e.g. export default normalizeRender({ ... }).',
-        },
-      ],
+      'vue/require-explicit-emits': 'error',
     },
   },
   {

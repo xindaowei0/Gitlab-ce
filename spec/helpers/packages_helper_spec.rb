@@ -39,18 +39,16 @@ RSpec.describe PackagesHelper, feature_category: :package_registry do
   end
 
   describe '#package_registry_project_url' do
-    subject { helper.package_registry_project_url(*params) }
+    it 'returns maven registry url when registry_type is not provided' do
+      url = helper.package_registry_project_url(1)
 
-    context 'when registry_type is not provided' do
-      let(:params) { [project.id] }
-
-      it { is_expected.to eq("#{base_url}projects/#{project.id}/packages/maven") }
+      expect(url).to eq("#{base_url}projects/1/packages/maven")
     end
 
-    context 'when registry_type is provided' do
-      let(:params) { [project.id, :npm] }
+    it 'returns specified registry url when registry_type is provided' do
+      url = helper.package_registry_project_url(1, :npm)
 
-      it { is_expected.to eq("#{base_url}projects/#{project.id}/packages/npm") }
+      expect(url).to eq("#{base_url}projects/1/packages/npm")
     end
   end
 

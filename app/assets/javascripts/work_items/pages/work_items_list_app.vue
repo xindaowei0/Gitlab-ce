@@ -61,7 +61,6 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
-import { setPageFullWidth, setPageDefaultWidth } from '~/lib/utils/common_utils';
 import { __, s__, n__, formatNumber } from '~/locale';
 import {
   OPERATOR_IS,
@@ -125,7 +124,6 @@ import WorkItemDrawer from '../components/work_item_drawer.vue';
 import WorkItemListHeading from '../components/work_item_list_heading.vue';
 import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
 import WorkItemListActions from '../components/work_item_list_actions.vue';
-import WorkItemsSavedViewsSelectors from '../components/shared/work_items_saved_views_selectors.vue';
 import {
   CREATION_CONTEXT_LIST_ROUTE,
   DETAIL_VIEW_QUERY_PARAM_NAME,
@@ -135,7 +133,6 @@ import {
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_ISSUE,
   METADATA_KEYS,
-  WORK_ITEM_CREATE_SOURCES,
 } from '../constants';
 import workItemsReorderMutation from '../graphql/work_items_reorder.mutation.graphql';
 import { findHierarchyWidget } from '../utils';
@@ -174,7 +171,6 @@ export default {
   CREATION_CONTEXT_LIST_ROUTE,
   issuableListTabs,
   searchProjectsQuery,
-  WORK_ITEM_CREATE_SOURCES,
   importModalId: 'work-item-import-modal',
   components: {
     GlLoadingIcon,
@@ -196,7 +192,6 @@ export default {
     GlIcon,
     GlSkeletonLoader,
     NewResourceDropdown,
-    WorkItemsSavedViewsSelectors,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -206,6 +201,7 @@ export default {
   provide() {
     return {
       showExportButton: computed(() => this.showImportExportButtons && this.workItems.length > 0),
+      projectImportJiraPath: this.projectImportJiraPath,
     };
   },
   inject: [
@@ -233,6 +229,7 @@ export default {
     'canReadCrmContact',
     'releasesPath',
     'metadataLoading',
+    'projectImportJiraPath',
     'newWorkItemEmailAddress',
     'isGroupIssuesList',
     'groupId',
@@ -241,7 +238,6 @@ export default {
     'hasProjects',
     'newIssuePath',
     'workItemPlanningViewEnabled',
-    'workItemsSavedViewsEnabled',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -982,12 +978,8 @@ export default {
     this.releasesCache = [];
     this.areReleasesFetched = false;
   },
-  mounted() {
-    setPageFullWidth();
-  },
   beforeDestroy() {
     window.removeEventListener('popstate', this.checkDrawerParams);
-    setPageDefaultWidth();
   },
   methods: {
     combineSlimAndFullLists(slim, full) {
@@ -1536,7 +1528,6 @@ export default {
               :is-group="isGroup"
               :preselected-work-item-type="preselectedWorkItemType"
               :is-epics-list="isEpicsList"
-              :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
               @workItemCreated="handleWorkItemCreated"
             />
             <new-resource-dropdown
@@ -1559,86 +1550,54 @@ export default {
           </div>
         </template>
 
-        <template #list-header>
-          <template v-if="isPlanningViewsEnabled">
-            <template v-if="!workItemsSavedViewsEnabled">
-              <work-item-list-heading>
-                <div class="gl-flex gl-justify-end gl-gap-3">
-                  <gl-button
-                    v-if="enableClientSideBoardsExperiment"
-                    data-testid="show-local-board-button"
-                    @click="showLocalBoard = true"
-                  >
-                    {{ __('Launch board') }}
-                  </gl-button>
-                  <gl-button
-                    v-if="allowBulkEditing"
-                    :disabled="isBulkEditDisabled"
-                    data-testid="bulk-edit-start-button"
-                    @click="showBulkEditSidebar = true"
-                  >
-                    {{ __('Bulk edit') }}
-                  </gl-button>
-                  <create-work-item-modal
-                    v-if="showProjectNewWorkItem"
-                    :always-show-work-item-type-select="!isEpicsList"
-                    :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
-                    :full-path="rootPageFullPath"
-                    :is-group="isGroup"
-                    :preselected-work-item-type="preselectedWorkItemType"
-                    :is-epics-list="isEpicsList"
-                    :show-project-selector="!hasEpicsFeature"
-                    @workItemCreated="handleWorkItemCreated"
-                  />
-                  <new-resource-dropdown
-                    v-if="isGroupIssuesList"
-                    :query="$options.searchProjectsQuery"
-                    :query-variables="newIssueDropdownQueryVariables"
-                    :extract-projects="extractProjects"
-                    :group-id="groupId"
-                  />
-                  <work-item-list-actions
-                    :show-import-export-buttons="showImportExportButtons"
-                    :show-work-item-by-email-button="showWorkItemByEmail"
-                    :work-item-count="workItemsCount"
-                    :query-variables="csvExportQueryVariables"
-                    :full-path="rootPageFullPath"
-                    :url-params="urlParams"
-                    :is-epics-list="isEpicsList"
-                    :is-group-issues-list="isGroupIssuesList"
-                  />
-                </div>
-              </work-item-list-heading>
-            </template>
-
-            <template v-if="workItemsSavedViewsEnabled">
-              <work-items-saved-views-selectors>
-                <template #header-area>
-                  <work-item-list-actions
-                    :show-import-export-buttons="showImportExportButtons"
-                    :show-work-item-by-email-button="showWorkItemByEmail"
-                    :work-item-count="currentTabCount"
-                    :query-variables="csvExportQueryVariables"
-                    :full-path="rootPageFullPath"
-                    :url-params="urlParams"
-                    :is-epics-list="isEpicsList"
-                    :is-group-issues-list="isGroupIssuesList"
-                  />
-                  <create-work-item-modal
-                    v-if="showProjectNewWorkItem"
-                    :always-show-work-item-type-select="!isEpicsList"
-                    :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
-                    :full-path="rootPageFullPath"
-                    :is-group="isGroup"
-                    :preselected-work-item-type="preselectedWorkItemType"
-                    :is-epics-list="isEpicsList"
-                    :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
-                    @workItemCreated="handleWorkItemCreated"
-                  />
-                </template>
-              </work-items-saved-views-selectors>
-            </template>
-          </template>
+        <template v-if="isPlanningViewsEnabled" #list-header>
+          <work-item-list-heading>
+            <div class="gl-flex gl-justify-end gl-gap-3">
+              <gl-button
+                v-if="enableClientSideBoardsExperiment"
+                data-testid="show-local-board-button"
+                @click="showLocalBoard = true"
+              >
+                {{ __('Launch board') }}
+              </gl-button>
+              <gl-button
+                v-if="allowBulkEditing"
+                :disabled="isBulkEditDisabled"
+                data-testid="bulk-edit-start-button"
+                @click="showBulkEditSidebar = true"
+              >
+                {{ __('Bulk edit') }}
+              </gl-button>
+              <create-work-item-modal
+                v-if="showProjectNewWorkItem"
+                :always-show-work-item-type-select="!isEpicsList"
+                :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
+                :full-path="rootPageFullPath"
+                :is-group="isGroup"
+                :preselected-work-item-type="preselectedWorkItemType"
+                :is-epics-list="isEpicsList"
+                :show-project-selector="!hasEpicsFeature"
+                @workItemCreated="handleWorkItemCreated"
+              />
+              <new-resource-dropdown
+                v-if="isGroupIssuesList"
+                :query="$options.searchProjectsQuery"
+                :query-variables="newIssueDropdownQueryVariables"
+                :extract-projects="extractProjects"
+                :group-id="groupId"
+              />
+              <work-item-list-actions
+                :show-import-export-buttons="showImportExportButtons"
+                :show-work-item-by-email-button="showWorkItemByEmail"
+                :work-item-count="currentTabCount"
+                :query-variables="csvExportQueryVariables"
+                :full-path="rootPageFullPath"
+                :url-params="urlParams"
+                :is-epics-list="isEpicsList"
+                :is-group-issues-list="isGroupIssuesList"
+              />
+            </div>
+          </work-item-list-heading>
         </template>
 
         <template v-if="isPlanningViewsEnabled" #before-list-items>
@@ -1682,7 +1641,6 @@ export default {
                   :is-group="isGroup"
                   :preselected-work-item-type="preselectedWorkItemType"
                   :is-epics-list="isEpicsList"
-                  :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
                   @workItemCreated="handleWorkItemCreated"
                 />
                 <new-resource-dropdown
@@ -1708,7 +1666,6 @@ export default {
                   :is-group="isGroup"
                   :preselected-work-item-type="preselectedWorkItemType"
                   :show-project-selector="!hasEpicsFeature"
-                  :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
                   @workItemCreated="handleWorkItemCreated"
                 />
               </template>

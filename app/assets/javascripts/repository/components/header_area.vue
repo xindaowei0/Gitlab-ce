@@ -141,7 +141,7 @@ export default {
     ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsVisible']),
     ...mapState(useMainContainer, ['isCompact']),
     isTreeView() {
-      return !['blobPathDecoded', 'blobPathEncoded'].includes(this.$route.name);
+      return this.$route.name !== 'blobPathDecoded';
     },
     isProjectOverview() {
       return this.$route.name === 'projectRoot';
@@ -206,9 +206,7 @@ export default {
       return this.glFeatures.directoryCodeDropdownUpdates;
     },
     showBlobControls() {
-      return (
-        this.$route.params.path && ['blobPathDecoded', 'blobPathEncoded'].includes(this.$route.name)
-      );
+      return this.$route.params.path && this.$route.name === 'blobPathDecoded';
     },
     showFileTreeBrowserToggle() {
       return (
@@ -300,8 +298,7 @@ export default {
       />
       <ref-selector
         v-if="!isReadmeView"
-        class="tree-ref-holder gl-max-w-full @sm/panel:gl-max-w-4/10 @md/panel:gl-max-w-xs"
-        fluid-width
+        class="tree-ref-holder gl-max-w-26"
         data-testid="ref-dropdown-container"
         :project-id="projectId"
         :value="refSelectorValue"
@@ -364,6 +361,7 @@ export default {
           :lock-author="lockAuthor"
         />
       </h1>
+
       <!-- Tree controls -->
       <div
         v-if="!showBlobControls"
@@ -544,6 +542,7 @@ export default {
           </template>
         </div>
       </div>
+
       <!-- Blob controls -->
       <blob-controls
         v-if="showBlobControls"

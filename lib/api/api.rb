@@ -236,6 +236,7 @@ module API
         mount ::API::Ci::SecureFiles
         mount ::API::Ci::Pipelines
         mount ::API::Ci::PipelineSchedules
+        mount ::API::Ci::RunnerControllers
         mount ::API::Ci::Triggers
         mount ::API::Ci::Variables
         mount ::API::ClusterDiscovery
@@ -278,7 +279,6 @@ module API
         mount ::API::GroupPackages
         mount ::API::GroupPlaceholderReassignments
         mount ::API::GroupVariables
-        mount ::API::Glql
         mount ::API::HelmPackages
         mount ::API::ImportBitbucket
         mount ::API::ImportBitbucketServer
@@ -308,7 +308,6 @@ module API
         mount ::API::NpmProjectPackages
         mount ::API::NugetGroupPackages
         mount ::API::NugetProjectPackages
-        mount ::API::OfflineTransfers
         mount ::API::Organizations
         mount ::API::PackageFiles
         mount ::API::Pages

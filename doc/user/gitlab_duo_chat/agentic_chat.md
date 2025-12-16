@@ -52,21 +52,22 @@ perform actions on your behalf, to help you answer complex questions more compre
 
 While the classic Chat answers questions based on a single context, the agentic Chat searches,
 retrieves, and combines information from multiple sources across your GitLab projects
-to provide more thorough and relevant answers.
+to provide more thorough and relevant answers. The agentic Chat can also create and edit
+files for you.
 
-GitLab Duo Chat (Agentic) can:
+"Agentic" means that Chat:
 
-- Search projects to find relevant issues, merge requests, and other artifacts using keyword-based search (not semantic search).
-- Access files in your local project without manually specifying file paths.
-- Create and edit files in multiple locations.
-- Retrieve resources like issues, merge requests, and CI/CD pipelines.
-- Analyze multiple sources to provide complete answers.
-  Use [Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md) to
-  connect to external data sources and tools.
-- Provide customized responses by using your customized rules.
-- Create commits, when you use Chat in the GitLab UI.
+- Autonomously uses a large language model to determine what information is needed.
+- Executes a sequence of operations to gather that information.
+- Formulates a response to your questions.
+- Can create and change local files.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+For larger problems, like understanding a codebase or generating an implementation
+plan, use the [software development flow of the GitLab Duo Agent Platform](../duo_agent_platform/_index.md).
+
+For examples of how you can use Chat, see [Ask GitLab Duo Chat](examples.md).
+
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [GitLab Duo Chat (Agentic)](https://youtu.be/uG9-QLAJrrg?si=c25SR7DoRAep7jvQ).
 <!-- Video published on 2025-06-02 -->
 
@@ -85,7 +86,6 @@ You can use GitLab Duo Chat in:
 
 - Ability for Chat to remember your most recent conversation [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203653) in GitLab 18.4.
 - New navigation and GitLab Duo sidebar introduced on GitLab.com in GitLab 18.6 with a [flag](../../administration/feature_flags/_index.md) named `paneled_view`. Enabled by default.
-- Classic navigation instructions removed in GitLab 18.7.
 
 {{< /history >}}
 
@@ -100,12 +100,15 @@ Prerequisites:
 
 - Ensure you meet [the prerequisites](../duo_agent_platform/_index.md#prerequisites).
 
-To use Chat in the GitLab UI:
+Instructions are provided for the new navigation and classic navigation.
+Select the tab for your navigation type, or [learn how to switch](../interface_redesign.md).
+
+{{< tabs >}}
+
+{{< tab title="New navigation" >}}
 
 1. On the top bar, select **Search or go to** and find your project.
-1. On the GitLab Duo sidebar, select either **New GitLab Duo Chat**
-   ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat**
-   ({{< icon name="duo-chat" >}}).
+1. On the GitLab Duo sidebar, select either **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
    A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
 1. Under the chat text box, turn on the **Agentic mode (Beta)** toggle.
 1. Enter your question in the chat text box and press <kbd>Enter</kbd> or select **Send**.
@@ -114,6 +117,25 @@ To use Chat in the GitLab UI:
 1. Optional. You can:
    - Ask a follow-up question.
    - Start [another conversation](#have-multiple-conversations).
+
+{{< /tab >}}
+
+{{< tab title="Classic navigation" >}}
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. In the upper-right corner, select **Open GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+   A drawer opens on the right side of your screen.
+1. Under the chat text box, turn on the **Agentic mode (Beta)** toggle.
+1. Enter your question in the chat text box and press <kbd>Enter</kbd> or select **Send**.
+   - You can provide additional [context](../gitlab_duo/context.md#gitlab-duo-chat) for your chat.
+   - It might take a few seconds for the interactive AI chat to produce an answer.
+1. Optional. You can:
+   - Ask a follow-up question.
+   - Start [another conversation](#have-multiple-conversations).
+
+{{< /tab >}}
+
+{{< /tabs >}}
 
 If you reload the webpage you are on, or go to another webpage, Chat remembers your
 most recent conversation, and that conversation is still active in the Chat drawer.
@@ -177,7 +199,7 @@ Then, to use GitLab Duo Chat:
 1. Select **Extensions** > **GitLab** > **Open Agentic Chat**.
 1. In the message box, enter your question and press **Enter**.
 
-## View the chat history
+### View the chat history
 
 {{< history >}}
 
@@ -188,8 +210,23 @@ Then, to use GitLab Duo Chat:
 
 To view your chat history:
 
-- In the GitLab UI, on the GitLab Duo sidebar, select **GitLab Duo Chat history**
-  ({{< icon name="history" >}}).
+- In the GitLab UI:
+
+  {{< tabs >}}
+
+  {{< tab title="New navigation" >}}
+
+  On the GitLab Duo sidebar, select **GitLab Duo Chat history** ({{< icon name="history" >}}).
+
+  {{< /tab >}}
+
+  {{< tab title="Classic navigation" >}}
+
+  In the upper-right corner of the Chat, select **Chat history** ({{< icon name="history" >}}).
+
+  {{< /tab >}}
+
+  {{< /tabs >}}
 
 - In your IDE, in the upper-right corner of the message box, select
   **Chat history** ({{< icon name="history" >}}).
@@ -198,7 +235,7 @@ In the GitLab UI, all of the conversations in your chat history are visible.
 
 In your IDE, the last 20 conversations are visible. [Issue 1308](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/1308) proposes to change this.
 
-## Have multiple conversations
+### Have multiple conversations
 
 {{< history >}}
 
@@ -214,12 +251,32 @@ Your conversations synchronize across GitLab Duo Chat in the GitLab UI and your 
 1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
 1. Create a new Chat conversation:
 
-   - In the GitLab UI, you can do either of the following:
-     - On the GitLab Duo sidebar, select **New GitLab Duo Chat**
-       ({{< icon name="pencil-square" >}}).
+   - In the GitLab UI:
+
+     {{< tabs >}}
+
+     {{< tab title="New navigation" >}}
+
+     You can do either of the following:
+     - On the GitLab Duo sidebar, select **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}).
      - In the message box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
-       A new Chat conversation replaces the previous one.
-   - In your IDE, in the upper-right corner of the message box, select **New chat**
+        A new Chat conversation replaces the previous one.
+
+     {{< /tab >}}
+
+     {{< tab title="Classic navigation" >}}
+
+     1. In the upper-right corner, select **Open GitLab Duo Chat** ({{< icon name="duo-chat" >}}). A drawer opens on the right side of your screen.
+     1. Create a new Chat conversation by doing either of the following:
+        - In the upper-right corner of an existing conversation, select **New chat** ({{< icon name="duo-chat-new" >}}).
+        - In the message box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
+        A new Chat conversation replaces the previous one.
+
+     {{< /tab >}}
+
+     {{< /tabs >}}
+
+   - In your IDE: In the upper-right corner of the message box, select **New chat**
      ({{< icon name="plus" >}}).
 
 1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
@@ -232,7 +289,7 @@ Your conversations synchronize across GitLab Duo Chat in the GitLab UI and your 
 Because of LLM context window limits, conversations are truncated to 200,000 tokens
 (roughly 800,000 characters) each.
 
-## Delete a conversation
+### Delete a conversation
 
 {{< history >}}
 
@@ -245,7 +302,7 @@ Because of LLM context window limits, conversations are truncated to 200,000 tok
 
 Individual conversations expire and are automatically deleted after 30 days of inactivity.
 
-## Create custom rules
+### Create custom rules
 
 {{< history >}}
 
@@ -276,17 +333,16 @@ Conversations that existed before you created any custom rules do not follow tho
 
 {{< /alert >}}
 
-### Create user-level custom rules
+#### Create user-level custom rules
 
 User-level custom rules apply to all of your projects and workspaces.
 
 1. Create a custom rules file in your user configuration directory:
    - If you have set the `GLAB_CONFIG_DIR` environment variable, create the file at: `$GLAB_CONFIG_DIR/chat-rules.md`
    - Otherwise, create the file in your platform's default configuration directory:
-     - macOS or Linux:
-       - If you use the `XDG_CONFIG_HOME` environment variable, create the file at: `$XDG_CONFIG_HOME/gitlab/duo/chat-rules.md`
-       - Otherwise, create the file within your home directory at: `~/.gitlab/duo/chat-rules.md`
-     - Windows: `%APPDATA%\GitLab\duo\chat-rules.md`
+     - macOS: `~/Library/Application Support/glab-cli/chat-rules.md`
+     - Linux: `~/.config/glab-cli/chat-rules.md`
+     - Windows: `%LOCALAPPDATA%\glab-cli\chat-rules.md`
 1. Add custom rules to the file. For example:
 
    ```markdown
@@ -300,7 +356,7 @@ User-level custom rules apply to all of your projects and workspaces.
 
    You must do this every time you change the custom rules.
 
-### Create workspace-level custom rules
+#### Create workspace-level custom rules
 
 Workspace-level custom rules apply only to a specific project or workspace.
 
@@ -320,7 +376,7 @@ Workspace-level custom rules apply only to a specific project or workspace.
 
 For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](https://about.gitlab.com/blog/custom-rules-duo-agentic-chat-deep-dive/).
 
-### Update custom rules
+#### Update custom rules
 
 To update your custom rules, edit and save the custom rules file. Then, start a new GitLab Duo
 conversation to apply the updated rules.
@@ -329,121 +385,7 @@ You cannot use Chat to edit your custom rules file directly.
 
 To manage who must approve any changes to custom rules, use [Code Owners](../project/codeowners/_index.md).
 
-### Create `AGENTS.md` instruction files
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/merge_requests/2597) in GitLab 18.7.
-
-{{< /history >}}
-
-Use `AGENTS.md` files to provide instructions for GitLab Duo Chat to follow during conversations in your IDE. Unlike custom rules, these instructions are also available for other AI coding tools to use.
-
-This feature follows the [`AGENTS.md` specification](https://agents.md/), an emerging standard for
-providing context and instructions to AI coding assistants.
-
-You can create `AGENTS.md` files at multiple levels:
-
-- User-level: Apply to all of your projects and workspaces.
-- Workspace-level: Apply only to a specific project or workspace.
-- Subdirectory-level: Apply only to a specific project within a monorepo
-  or within a project with distinct components.
-
-GitLab Duo Chat combines available instructions from user-level and workspace-level `AGENTS.md` files for all conversations. If a task requires working with files in a directory that contains an additional `AGENTS.md` file, Chat applies those instructions as well.
-
-Prerequisites:
-
-- For VS Code, [install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version v6.60 or later.
-- For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.26.0 or later.
-
-{{< alert type="note" >}}
-
-Conversations that existed before you created any `AGENTS.md` files do not follow those instructions.
-
-{{< /alert >}}
-
-#### Create a user-level `AGENTS.md` file
-
-User-level `AGENTS.md` files apply to all of your projects and workspaces.
-
-1. Create the file in your user configuration directory:
-   - If you have set the `GLAB_CONFIG_DIR` environment variable, create the file at: `$GLAB_CONFIG_DIR/AGENTS.md`
-   - Otherwise, create the file in your platform's default configuration directory:
-     - macOS or Linux:
-       - If you use the `XDG_CONFIG_HOME` environment variable, create the file at: `$XDG_CONFIG_HOME/gitlab/duo/AGENTS.md`
-       - Otherwise, create the file within your home directory at: `~/.gitlab/duo/AGENTS.md`
-     - Windows: `%APPDATA%\GitLab\duo\AGENTS.md`
-1. Add instructions to the file. For example:
-
-   ```markdown
-   - I am still learning Rust, explain all Rust code at a beginner level
-   - Be brief in your explanations
-   ```
-
-1. Save the file.
-1. To apply the instructions, start a new GitLab Duo conversation.
-
-   You must do this every time you change the file.
-
-#### Create workspace-level `AGENTS.md` files
-
-Workspace-level `AGENTS.md` files apply only to a specific project or workspace.
-
-1. In your project root, create a file named `AGENTS.md`.
-1. Add instructions to the file. For example:
-
-   ```markdown
-   # Project Guidelines
-
-   This is a Ruby on Rails application using PostgreSQL.
-
-   - Follow Rails conventions for file organization
-   - Use RSpec for testing
-   - All API endpoints should be documented with OpenAPI
-   ```
-
-1. Save the file.
-1. To apply the instructions, start a new GitLab Duo conversation.
-
-   You must do this every time you change the file.
-
-#### Use `AGENTS.md` in monorepos and subdirectories
-
-For monorepos or projects with distinct components, you can place `AGENTS.md` files in
-subdirectories to provide context-specific instructions for different parts of your codebase.
-
-When GitLab Duo Chat discovers additional `AGENTS.md` files in subdirectories, it reads the relevant file before editing files in that directory. For example:
-
-```plaintext
-/my-project
-  AGENTS.md              # Root instructions (included in all conversations)
-  /frontend
-    AGENTS.md            # Frontend-specific instructions
-  /backend
-    AGENTS.md            # Backend-specific instructions
-```
-
-In this example:
-
-- The root `AGENTS.md` is always included in conversations.
-- When GitLab Duo edits files in `/frontend`, it reads `/frontend/AGENTS.md` first.
-- When GitLab Duo edits files in `/backend`, it reads `/backend/AGENTS.md` first.
-
-This approach helps ensure GitLab Duo follows the appropriate conventions for each part of your project.
-
-#### The difference between `AGENTS.md` and `chat-rules.md`
-
-You can use both `AGENTS.md` and `chat-rules.md` to provide instructions for GitLab Duo Chat. Choose which one to use based on your needs:
-
-- Use `chat-rules.md` to define instructions for GitLab only.
-- Use `AGENTS.md` to define instructions for GitLab and other AI coding tools
-  that support the `AGENTS.md` specification.
-- Use `AGENTS.md` to define context-specific instructions for projects in nested directories within your workspace.
-
-You can use both simultaneously. GitLab Duo Chat applies instructions from all available
-rule files.
-
-## Select a model
+### Select a model
 
 {{< details >}}
 
@@ -505,7 +447,7 @@ To select a model:
   1. Select the **Chat** tab.
   1. Select a model from the dropdown list.
 
-## Select an agent
+### Select an agent
 
 {{< history >}}
 
@@ -558,7 +500,26 @@ You can [turn off prompt caching](../project/repository/code_suggestions/_index.
 for top-level groups in the GitLab Duo settings.
 This also turns off prompt caching for Code Suggestions.
 
-## Chat feature comparison
+## GitLab Duo Chat capabilities
+
+GitLab Duo Chat (Agentic) extends GitLab Duo Chat (Classic) capabilities with the following features:
+
+- **Project search**: Can search through your projects to find relevant
+  issues, merge requests, and other artifacts using keyword-based search. Agentic
+  Chat does not have semantic search capability.
+- **File access**: Can read and list files in your local project without you
+  needing to manually specify file paths.
+- **Create and edit files**: Can create files and edit multiple files in multiple locations.
+  This affects the local files.
+- **Resource retrieval**: Can automatically retrieve detailed information about
+  issues, merge requests, and pipeline logs of your current project.
+- **Multi-source analysis**: Can combine information from multiple sources to
+  provide more complete answers to complex questions. You can use [Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md) to connect GitLab Duo Chat (Agentic) to
+  external data sources and tools.
+- **Custom rules**: Conversations can follow any customized rules that you specify.
+- GitLab Duo Chat (Agentic) in the GitLab UI only - **Commit creation**: Can create and push commits.
+
+### Chat feature comparison
 
 | Capability                                              | GitLab Duo Chat (Classic) |                                                         GitLab Duo Chat (Agentic)                                                                                                          |
 | ------------                                            |------|                                                         -------------                                                                                                          |
@@ -577,6 +538,72 @@ This also turns off prompt caching for Code Suggestions.
 | Use Git write commands |                                                 No |                                                            Yes, UI only                                                  |
 | Run Shell commands |                                      No |                                                            Yes, IDEs only                                                                                                        |
 | Run MCP tools |                                      No |                                                            Yes, IDEs only                                                                                                          |
+
+## Use cases
+
+You might find GitLab Duo Chat particularly helpful when you:
+
+- Need answers that require information from multiple files or GitLab resources.
+- Want to ask questions about your codebase without having to specify exact file paths.
+- Are trying to understand the status of issues or merge requests across a project.
+- Want to have files created or edited for you.
+
+### Example prompts
+
+GitLab Duo Chat works best with natural language questions. Here are some examples:
+
+- `Read the project structure and explain it to me`, or `Explain the project`.
+- `Find the API endpoints that handle user authentication in this codebase`.
+- `Please explain the authorization flow for <application name>`.
+- `How do I add a GraphQL mutation in this repository?`
+- `Show me how error handling is implemented across our application`.
+- `Component <component name> has methods for <x> and <y>. Could you split it up into two components?`
+- `Could you add in-line documentation for all Java files in <directory>?`
+- `Do merge request <MR URL> and merge request <MR URL> fully address this issue <issue URL>?`
+
+### Security
+
+{{< details >}}
+
+- Tier: Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
+- Offering: GitLab.com, GitLab Dedicated
+
+{{< /details >}}
+
+You can use GitLab Duo Chat (Agentic) to triage, manage, and remediate vulnerabilities through natural language commands.
+
+You can use the following security tools in GitLab Duo Chat (Agentic):
+
+Vulnerability information and analysis:
+
+- List all vulnerabilities in a project with filtering by severity and report types.
+- Get detailed vulnerability information including CVE data, EPSS scores, and reachability analysis.
+
+Vulnerability management actions:
+
+- Confirm vulnerabilities when verified as genuine security issues.
+- Dismiss false positives or acceptable risks with proper reasoning.
+- Update vulnerability severity levels based on security review.
+- Revert vulnerability status back to detected for re-assessment.
+
+Issue management integration:
+
+- Create GitLab issues automatically linked to vulnerabilities.
+- Link existing issues to vulnerabilities for tracking.
+
+#### Security example prompts
+
+- `Show me all critical vulnerabilities in my project`
+- `List vulnerabilities with EPSS scores above 0.7 that are reachable`
+- `Dismiss all dependency scanning vulnerabilities marked as false positives with unreachable code`
+- `Create issues for all confirmed high-severity SAST vulnerabilities and assign them to recent committers`
+- `Update severity to HIGH for all vulnerabilities that cross trust boundaries`
+- `Show me vulnerabilities dismissed in the past week with their reasoning`
+- `Confirm all container scanning vulnerabilities with known exploits`
+- `Link vulnerability 123 to issue 456 for tracking remediation`
+
+For more information about these security capabilities, see [epic 19639](https://gitlab.com/groups/gitlab-org/-/epics/19639).
 
 ## Troubleshooting
 

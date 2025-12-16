@@ -362,7 +362,7 @@ class MergeRequest < ApplicationRecord
     includes(:target_project)
   end
   scope :by_commit_sha, ->(project, sha) do
-    if Feature.enabled?(:commit_sha_scope_logger, type: :ops) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- pre-existing ff, ops flag
+    if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
       Gitlab::AppLogger.info(
         event: 'merge_request_by_commit_sha_call',
         message: "MergeRequest.by_commit_sha called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first}"
@@ -387,7 +387,7 @@ class MergeRequest < ApplicationRecord
     joins(:generated_ref_commits).where(p_generated_ref_commits: { commit_sha: sha })
   end
   scope :by_related_commit_sha, ->(project, sha) do
-    if Feature.enabled?(:commit_sha_scope_logger, type: :ops) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- pre-existing ff, ops flag
+    if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
       Gitlab::AppLogger.info(
         event: 'merge_request_by_related_commit_sha_call',
         message: "MergeRequest.by_related_commit_sha called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first}"
@@ -430,10 +430,12 @@ class MergeRequest < ApplicationRecord
   scope :references_project, -> { references(:target_project) }
   scope :with_api_entity_associations, -> {
     preload_routables.preload(
-      :assignees, :author, :unresolved_notes, :labels, :milestone, :timelogs, :reviewers, :merge_schedule, :merge_user,
-      latest_merge_request_diff: [:merge_request_diff_commits], target_project: [:project_feature, :project_setting,
-        { namespace: :namespace_settings_with_ancestors_inherited_settings }],
-      metrics: [:latest_closed_by, :merged_by])
+      :assignees, :author, :unresolved_notes, :labels, :milestone,
+      :timelogs, :latest_merge_request_diff, :reviewers,
+      :merge_schedule, :merge_user,
+      target_project: [:project_feature, :project_setting, { namespace: :namespace_settings_with_ancestors_inherited_settings }],
+      metrics: [:latest_closed_by, :merged_by]
+    )
   }
 
   scope :with_csv_entity_associations, -> { preload(:assignees, :approved_by_users, :author, :milestone, metrics: [:merged_by]) }
@@ -874,7 +876,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def self.use_locked_set?
-    Feature.enabled?(:unstick_locked_merge_requests_redis) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- pre-existing feature flag
+    Feature.enabled?(:unstick_locked_merge_requests_redis)
   end
 
   def recent_commits(limit: MergeRequestDiff::COMMITS_SAFE_SIZE, load_from_gitaly: false, page: nil, preload_metadata: false)
@@ -1481,7 +1483,6 @@ class MergeRequest < ApplicationRecord
 
   def skipped_auto_merge_checks(options = {})
     merge_when_checks_pass_strat = options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS || options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_ADD_TO_MERGE_TRAIN_WHEN_CHECKS_PASS
-    merge_train_strat = options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_MERGE_TRAIN || options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_ADD_TO_MERGE_TRAIN_WHEN_CHECKS_PASS
 
     {
       skip_ci_check: merge_when_checks_pass_strat,
@@ -1496,8 +1497,7 @@ class MergeRequest < ApplicationRecord
       skip_locked_lfs_files_check: merge_when_checks_pass_strat,
       skip_security_policy_check: merge_when_checks_pass_strat,
       skip_merge_time_check: merge_when_checks_pass_strat,
-      skip_merge_request_title_check: merge_when_checks_pass_strat,
-      skip_rebase_check: merge_train_strat
+      skip_merge_request_title_check: merge_when_checks_pass_strat
     }
   end
 
@@ -2599,8 +2599,6 @@ class MergeRequest < ApplicationRecord
   end
 
   def diff_head_pipeline_considered_in_progress?
-    return true if pipeline_creating?
-
     pipeline = diff_head_pipeline
     return false unless pipeline
 

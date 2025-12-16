@@ -1,5 +1,4 @@
 - :absolute_file_path
-- :active_context
 - :add_ci_connection
 - :aggregate_failures
 - :allow_forgery_protection
@@ -176,4 +175,3 @@
 - :zoekt
 - :zoekt_cache_disabled
 - :zoekt_settings_enabled
-- :disable_security_manager

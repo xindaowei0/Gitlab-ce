@@ -51,7 +51,7 @@ to create a merge request description.
 
 The description is inserted where your cursor was.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=CKjkVsfyFd8&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=CKjkVsfyFd8&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
 
 Provide feedback on this feature in [issue 443236](https://gitlab.com/gitlab-org/gitlab/-/issues/443236).
 
@@ -94,9 +94,7 @@ When your merge request is ready to be reviewed, use GitLab Duo Code Review to p
 1. Select **Code** > **Merge requests** and find your merge request.
 1. In a comment box, enter the quick action `/assign_reviewer @GitLabDuo`, or assign GitLab Duo as reviewer.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=SG3bhD1YjeY&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW&index=2)
-
-Learn about the new [GitLab Code Review Flow](../../duo_agent_platform/flows/foundational_flows/code_review.md).
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=SG3bhD1YjeY&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW&index=2)
 
 Provide feedback on this feature in issue [517386](https://gitlab.com/gitlab-org/gitlab/-/issues/517386).
 
@@ -152,12 +150,19 @@ To enable `@GitLabDuo` to automatically review merge requests:
 
 {{< /history >}}
 
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
 Use group or application settings to enable automatic reviews for multiple projects.
 
 Prerequisites:
 
-- To turn on automatic reviews for groups, have the Owner role for the group.
-- To turn on automatic reviews for all projects, be an administrator.
+- To enable automatic reviews for groups, you must have the Owner role for the group.
+- To enable automatic reviews for all projects, you must be an administrator.
 
 To enable automatic reviews for groups:
 
@@ -205,7 +210,7 @@ To configure custom instructions:
          - <glob_pattern_1>
          - <glob_pattern_2>
          - !<exclude_pattern>  # Exclude files matching this pattern
-       instructions: |
+    instructions: |
          <your_custom_review_instructions>
    ```
 
@@ -363,7 +368,7 @@ When you've completed your review of a merge request and are ready to [submit yo
 
 The summary is displayed in the comment box. You can edit and refine the summary before you submit your review.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=Bx6Zajyuy9k)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=Bx6Zajyuy9k)
 
 Provide feedback on this experimental feature in [issue 408991](https://gitlab.com/gitlab-org/gitlab/-/issues/408991).
 
@@ -409,7 +414,7 @@ by using GitLab Duo Merge Commit Message Generation.
 1. Select **Generate commit message**.
 1. Review the commit message provided and choose **Insert** to add it to the commit.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=fUHPNT4uByQ)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=fUHPNT4uByQ)
 
 Data usage: When you use this feature, the following data is sent to the large language model:
 
@@ -909,42 +914,3 @@ You can learn about more custom review instructions use cases in the following p
 
 - [Control GitLab Duo availability](../../gitlab_duo/turn_on_off.md)
 - [All GitLab Duo features](../../gitlab_duo/_index.md)
-
-## Troubleshooting
-
-When working with GitLab Duo in Merge Requests, you might encounter the following issues.
-
-### Response not received
-
-If you ask GitLab Duo for a review by mentioning or replying to `@GitLabDuo`,
-and do not receive a response, this might be because you do not have the
-appropriate GitLab Duo add-on.
-
-To check your GitLab Duo add-on, ask your group Owner to check the group's
-[GitLab Duo seat assignments](../../../subscriptions/subscription-add-ons.md#view-assigned-gitlab-duo-users).
-
-To change your GitLab Duo add-on, contact your administrator.
-
-### Unable to assign GitLab Duo to review
-
-If you cannot assign GitLab Duo as a reviewer, it might be because you do not
-have the appropriate GitLab Duo add-on.
-
-To check your GitLab Duo add-on, ask your group Owner to check the group's
-[GitLab Duo seat assignments](../../../subscriptions/subscription-add-ons.md#view-assigned-gitlab-duo-users).
-
-To change your GitLab Duo add-on, contact your administrator.
-
-### Error: `GitLab Duo Code Review was not automatically added...`
-
-If you try to create a merge request with automatic reviews from GitLab Duo
-turned on, you might get the following error message:
-
-```plaintext
-GitLab Duo Code Review was not automatically added because your account requires
-GitLab Duo Enterprise. Contact your administrator to upgrade your account.
-```
-
-Contact your administrator to ask them to
-[purchase a GitLab Duo Enterprise seat](../../../subscriptions/subscription-add-ons.md#purchase-gitlab-duo)
-and assign it to you.

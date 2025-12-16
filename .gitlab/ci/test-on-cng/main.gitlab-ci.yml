@@ -162,6 +162,43 @@ cng-registry:
     QA_SCENARIO: Test::Integration::Registry
     QA_RUN_IN_PARALLEL: "false"
 
+.cng-ai-gateway-base:
+  extends:
+    - .cng-test
+    - .with-coverband-arg
+  variables:
+    QA_RUN_IN_PARALLEL: "false"
+    EXTRA_DEPLOY_VALUES: --config-type ai_gateway
+    HAS_ADD_ON: "true"
+    ASSIGN_SEATS: "true"
+    QA_EE_ACTIVATION_CODE: $QA_EE_ACTIVATION_CODE
+
+cng-ai-gateway:
+  extends: .cng-ai-gateway-base
+  variables:
+    QA_SCENARIO: QA::EE::Scenario::Test::Integration::AiGateway
+
+cng-ai-gateway-no-seat-assigned:
+  extends: .cng-ai-gateway-base
+  variables:
+    QA_SCENARIO: QA::EE::Scenario::Test::Integration::AiGatewayNoSeatAssigned
+    ASSIGN_SEATS: "false"
+
+cng-ai-gateway-no-add-on:
+  extends: .cng-ai-gateway-base
+  variables:
+    QA_SCENARIO: QA::EE::Scenario::Test::Integration::AiGatewayNoAddOn
+    QA_EE_ACTIVATION_CODE: $QA_EE_ACTIVATION_CODE_NO_ADD_ON
+    HAS_ADD_ON: "false"
+
+cng-ai-gateway-no-license:
+  extends: .cng-ai-gateway-base
+  variables:
+    QA_SCENARIO: QA::Scenario::Test::Integration::AiGatewayNoLicense
+    QA_EE_ACTIVATION_CODE: ""
+    ASSIGN_SEATS: "false"
+    HAS_ADD_ON: "false"
+
 # == minimal supported redis version ==
 cng-qa-min-redis-version:
   extends: .cng-test

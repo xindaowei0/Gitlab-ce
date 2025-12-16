@@ -80,7 +80,7 @@ It takes three steps to install the agent in your cluster:
 1. [Register the agent with GitLab](#register-the-agent-with-gitlab).
 1. [Install the agent in your cluster](#install-the-agent-in-the-cluster).
 
-<i class="fa-youtube-play" aria-hidden="true"></i> Watch a [walk-through of this process](https://www.youtube.com/watch?v=XuBpKtsgGkE).
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> Watch a [walk-through of this process](https://www.youtube.com/watch?v=XuBpKtsgGkE).
 <!-- Video published on 2021-09-02 -->
 
 ### Create an agent configuration file
@@ -118,7 +118,7 @@ The agent can be registered without creating an agent configuration file.
 
 You must register an agent before you can install the agent in your cluster. To register an agent:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md), this field is on the top bar.
    If you have an [agent configuration file](#create-an-agent-configuration-file),
    it must be in this project. Your cluster manifest files should also be in this project.
 1. Select **Operate** > **Kubernetes clusters**.

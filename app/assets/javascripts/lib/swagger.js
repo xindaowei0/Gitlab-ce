@@ -4,31 +4,27 @@ import { isObject } from '~/lib/utils/type_utility';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { resetServiceWorkersPublicPath } from '~/lib/utils/webpack';
 
-const resetWebpackPublicPath = (relativeRootPath) => {
-  if (!relativeRootPath || !relativeRootPath.startsWith('/') || relativeRootPath.startsWith('//')) {
-    return;
-  }
-
-  window.gon = { relative_url_root: relativeRootPath };
+const resetWebpackPublicPath = () => {
+  window.gon = { relative_url_root: getParameterByName('relativeRootPath') };
   resetServiceWorkersPublicPath();
 };
 
-const renderSwaggerUI = (spec, relativeRootPath) => {
+const renderSwaggerUI = (value) => {
   /* SwaggerUIBundle accepts openapi definition
    * in only JSON format, so we convert the YAML
    * config to JSON if it's not JSON value
    */
-  let parsedSpec = spec;
-  if (!isObject(parsedSpec)) {
-    parsedSpec = safeLoad(parsedSpec, { json: true });
+  let spec = value;
+  if (!isObject(spec)) {
+    spec = safeLoad(spec, { json: true });
   }
 
-  resetWebpackPublicPath(relativeRootPath);
+  resetWebpackPublicPath();
 
   Promise.all([import(/* webpackChunkName: 'openapi' */ 'swagger-ui-dist/swagger-ui.css')])
     .then(() => {
       SwaggerUIBundle({
-        spec: parsedSpec,
+        spec,
         dom_id: '#swagger-ui',
         deepLinking: true,
         displayOperationId: Boolean(getParameterByName('displayOperationId')),
@@ -46,21 +42,7 @@ const addInitHook = () => {
       if (event.origin !== window.location.origin) {
         return;
       }
-
-      let message;
-
-      try {
-        message = JSON.parse(event.data);
-      } catch (e) {
-        return;
-      }
-
-      if (message.type !== 'swagger-init' || !message.spec) {
-        return;
-      }
-
-      const { relativeRootPath } = message;
-      renderSwaggerUI(message.spec, relativeRootPath);
+      renderSwaggerUI(event.data);
     },
     false,
   );

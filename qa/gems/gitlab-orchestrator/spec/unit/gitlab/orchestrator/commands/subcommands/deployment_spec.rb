@@ -71,12 +71,9 @@ RSpec.describe Gitlab::Orchestrator::Commands::Subcommands::Deployment do
         ci: true
       })
 
-      expect(Gitlab::Orchestrator::Kind::Cluster).to have_received(:new).with(
-        ci: true,
-        host_http_port: 80,
-        host_ssh_port: 22,
-        host_registry_port: 5000
-      )
+      expect(Gitlab::Orchestrator::Kind::Cluster).to have_received(:new).with(ci: true,
+        host_http_port: 80, host_ssh_port: 22, host_registry_port: 5000,
+        ai_gateway_port: 30081)
       expect(cluster_instance).to have_received(:create)
     end
 

@@ -91,12 +91,6 @@ POST /groups/:id/-/virtual_registries/container/registries
 | `name` | string | Yes | The name of the virtual registry. |
 | `description` | string | No | The description of the virtual registry. |
 
-{{< alert type="note" >}}
-
-You can create a maximum of 5 virtual registries per group.
-
-{{< /alert >}}
-
 Example request:
 
 ```shell
@@ -372,12 +366,6 @@ You cannot add two upstreams with the same URL and credentials (`username` and `
 
 {{< /alert >}}
 
-{{< alert type="note" >}}
-
-You can add a maximum of 5 upstream registries to each virtual registry.
-
-{{< /alert >}}
-
 Example request:
 
 ```shell
@@ -548,12 +536,6 @@ POST /virtual_registries/container/registry_upstreams
 | --------- | ---- | -------- | ----------- |
 | `registry_id` | integer | Yes | The ID of the container virtual registry. |
 | `upstream_id` | integer | Yes | The ID of the container upstream registry. |
-
-{{< alert type="note" >}}
-
-You can associate a maximum of 5 upstream registries with each virtual registry.
-
-{{< /alert >}}
 
 Example request:
 

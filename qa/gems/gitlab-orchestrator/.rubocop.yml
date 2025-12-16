@@ -21,6 +21,7 @@ Rails:
 CodeReuse/ActiveRecord:
   Exclude:
     - "**/*_spec.rb"
+    - "**/gitlab_duo_setup.rb"
 
 RSpec/MultipleMemoizedHelpers:
   Max: 25

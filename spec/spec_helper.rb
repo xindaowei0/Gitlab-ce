@@ -23,7 +23,6 @@ CrystalballEnv.start!
 
 ENV["RAILS_ENV"] = 'test'
 ENV["IN_MEMORY_APPLICATION_SETTINGS"] = 'true'
-ENV["GITLAB_SECURITY_MANAGER_ROLE"] = 'true'
 
 require_relative '../config/environment'
 
@@ -231,6 +230,7 @@ RSpec.configure do |config|
 
   include StubCurrentOrganization
   include StubFeatureFlags
+  include ProjectStudioHelpers
   include StubSnowplow
   include StubMember
   include VersionCheckHelpers
@@ -396,11 +396,6 @@ RSpec.configure do |config|
       # out `work_items_consolidated_list_user` is an easy work around.
       stub_feature_flags(work_items_consolidated_list_user: false)
 
-      # Short lived feature flag to enable user-based rollout to internal users before main feature flag
-      # `work_items_saved_views` is rolled out. `work_items_saved_views` is disabled for specific specs, so stubbing
-      # out `work_items_saved_views_user` is an easy work around.
-      stub_feature_flags(work_items_saved_views_user: false)
-
       stub_feature_flags(merge_widget_stop_polling: false)
 
       # This feature has global impact and most tests aren't ready for it yet
@@ -441,12 +436,6 @@ RSpec.configure do |config|
       allow_any_instance_of(Gitlab::Auth::CurrentUserMode).to receive(:admin_mode?) do |current_user_mode|
         current_user_mode.send(:user)&.can_access_admin_area?
       end
-    end
-
-    # Security manager is enabled by default via ENV var
-    # Tests can opt out with :disable_security_manager tag
-    if example.metadata[:disable_security_manager]
-      stub_env('GITLAB_SECURITY_MANAGER_ROLE', 'false')
     end
 
     # Make sure specs test by default admin mode setting on, unless forced to the opposite

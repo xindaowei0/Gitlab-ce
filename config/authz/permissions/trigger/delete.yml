@@ -2,5 +2,6 @@
 name: delete_trigger
 description: Grants the ability to delete pipeline triggers
 feature_category: pipeline_composition
+available_for_tokens: true
 boundaries:
   - project

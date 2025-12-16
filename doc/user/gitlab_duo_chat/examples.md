@@ -13,15 +13,6 @@ title: Ask GitLab Duo Chat
 
 {{< /details >}}
 
-{{< collapsible title="Model information" >}}
-
-Unless stated otherwise, the default LLM for:
-
-- Chat (Agentic) is Anthropic [Claude Haiku 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-haiku-4-5).
-- Chat (Classic) is Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5).
-
-{{< /collapsible >}}
-
 {{< history >}}
 
 - Updated default LLM to Claude Sonnet 4.5 for Chat (Classic) and Chat (Agentic) in GitLab 18.6.
@@ -29,7 +20,7 @@ Unless stated otherwise, the default LLM for:
 
 {{< /history >}}
 
-GitLab Duo Chat can help you perform a variety of tasks, including:
+GitLab Duo Chat helps you:
 
 - Get explanations of code, errors, and GitLab features.
 - Generate or refactor code, write tests, and fix issues.
@@ -37,12 +28,24 @@ GitLab Duo Chat can help you perform a variety of tasks, including:
 - Summarize issues, epics, and merge requests.
 - Resolve security vulnerabilities.
 
-The examples on this page, including the [slash commands](#gitlab-duo-chat-slash-commands), are deliberately generic.
-You might receive more useful responses from Chat by asking questions that are specific to your current goal.
-For example, `How does the clean_missing_data function in data_cleaning.py decide which rows to drop?`.
+The following examples provide more information on Chat capabilities.
 
-For additional practical examples, see the [GitLab Duo use cases](../gitlab_duo/use_cases.md)
-and [prompt examples](example_prompts.md).
+{{< alert type="note" >}}
+
+Unless stated otherwise, the default LLM for:
+
+- Chat (Agentic) is Anthropic [Claude Haiku 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-haiku-4-5).
+- Chat (Classic) is Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5).
+
+{{< /alert >}}
+
+For additional practical examples, see the [GitLab Duo use cases](../gitlab_duo/use_cases.md).
+
+{{< alert type="note" >}}
+
+The example questions on this page, including the [slash commands](#gitlab-duo-chat-slash-commands), are deliberately generic. You might receive more useful responses from Chat by asking questions that are specific to your current goal. For example, "How does the `clean_missing_data` function in `data_cleaning.py` decide which rows to drop?".
+
+{{< /alert >}}
 
 ## Ask about GitLab
 
@@ -113,7 +116,7 @@ If the issue contains a large amount of text (more than 40,000 words), GitLab Du
 
 {{< /alert >}}
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For tips on how GitLab Duo Chat can improve your productivity with issues and epics, see [Boost your productivity with GitLab Duo Chat](https://youtu.be/RJezT5_V6dI).
 <!-- Video published on 2024-04-17 -->
 
@@ -538,7 +541,7 @@ For more information, see:
 
 - <i class="fa-youtube-play" aria-hidden="true"></i> [Application modernization with GitLab Duo (C++ to Java)](https://youtu.be/FjoAmt5eeXA?si=SLv9Mv8eSUAVwW5Z).
   <!-- Video published on 2025-03-18 -->
-- <i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://youtu.be/oxziu7_mWVk?si=fS2JUO-8doARS169)
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://youtu.be/oxziu7_mWVk?si=fS2JUO-8doARS169)
 
 ## Fix code in the IDE
 
@@ -624,7 +627,7 @@ You can include additional instructions to be considered. For example:
 
 For more information, see [Use GitLab Duo Chat in VS Code](_index.md#use-gitlab-duo-chat-in-vs-code).
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=zWhwuixUkYU)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=zWhwuixUkYU)
 
 ## Ask about CI/CD
 
@@ -700,7 +703,7 @@ It analyzes the last 100,000 characters of the job log to determine the cause of
 
 You can access this feature either from the **Pipelines** tab in merge requests or directly from the job log.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch overview](https://www.youtube.com/watch?v=MLjhVbMjFAY&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://www.youtube.com/watch?v=MLjhVbMjFAY&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
 
 Root Cause Analysis does not support:
 
@@ -717,7 +720,7 @@ Prerequisites:
 
 To troubleshoot a failed CI/CD job from a merge request:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Go to your merge request.
 1. Select the **Pipelines** tab.
 1. From the Failed jobs widget, either:
@@ -728,7 +731,7 @@ To troubleshoot a failed CI/CD job from a merge request:
 
 To troubleshoot a failed CI/CD job from the job log:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Build** > **Jobs**.
 1. Select the failed CI/CD job.
 1. Below the job log, either:

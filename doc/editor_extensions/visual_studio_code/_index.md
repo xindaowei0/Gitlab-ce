@@ -11,8 +11,7 @@ for Visual Studio Code integrates GitLab Duo and other GitLab features directly 
 GitLab Workflow panel to the VS Code sidebar where you can view issues, merge requests, and pipelines,
 and extend your view with [custom queries](custom_queries.md).
 
-To get started, [install and configure the extension](setup.md). For added security, you can set up
-the extension in a Visual Studio Code Dev Container.
+To get started, [install and configure the extension](setup.md).
 
 When configured, this extension brings the GitLab features you use every day directly into your VS Code environment:
 
@@ -294,7 +293,7 @@ default branch.
 When you trigger a SAST scan, the content of the active file is passed to GitLab and checked against
 SAST vulnerability rules. GitLab shows scan results in the primary side bar.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 To learn about setting up SAST scanning, see
 [SAST scanning in VS Code](https://www.youtube.com/watch?v=s-qOSQO0i-8) on GitLab Unfiltered.
 <!-- Video published on 2025-02-10 -->
@@ -436,7 +435,6 @@ information to GitLab. To enable or customize telemetry in Visual Studio Code:
 
 ## Related topics
 
-- [Security considerations for editor extensions](../security_considerations.md)
 - [Troubleshooting the GitLab Workflow extension for VS Code](troubleshooting.md)
 - [Download the GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)
 - Extension [source code](https://gitlab.com/gitlab-org/gitlab-vscode-extension/)

@@ -72,13 +72,24 @@ module Ci
       track_if: -> { !importing? },
       ensure_if: -> { !importing? },
       init: ->(pipeline, scope) do
-        scope = { project: pipeline.project } if pipeline && !scope
-        next unless scope
+        # Remove this line with FF `update_init_iid_to_read_from_ci_pipeline_iids`
+        project_actor = pipeline&.project || scope&.dig(:project)
 
-        max_from_pipeline_iids = ::Ci::PipelineIid.where(**scope).maximum(:iid)
-        max_from_pipelines = ::Ci::Pipeline.where(**scope).maximum(:iid)
+        if Feature.enabled?(:update_init_iid_to_read_from_ci_pipeline_iids, project_actor)
+          scope = { project: pipeline.project } if pipeline && !scope
+          next unless scope
 
-        [max_from_pipeline_iids, max_from_pipelines].compact.max || ::Ci::Pipeline.where(**scope).count
+          max_from_pipeline_iids = ::Ci::PipelineIid.where(**scope).maximum(:iid)
+          max_from_pipelines = ::Ci::Pipeline.where(**scope).maximum(:iid)
+
+          [max_from_pipeline_iids, max_from_pipelines].compact.max || ::Ci::Pipeline.where(**scope).count
+        else
+          if pipeline # rubocop:disable Style/IfInsideElse -- Temporary for readability behind feature flag
+            pipeline.project&.all_pipelines&.maximum(:iid) || pipeline.project&.all_pipelines&.count
+          elsif scope
+            ::Ci::Pipeline.where(**scope).maximum(:iid)
+          end
+        end
       end
 
     has_many :stages, ->(pipeline) { in_partition(pipeline).order(position: :asc) },
@@ -396,15 +407,6 @@ module Ci
               label: pipeline.status
             }
           )
-        end
-      end
-
-      after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
-        pipeline.run_after_commit do
-          # If this pipeline is not configured to export to observability, skip the export
-          next unless ::Observability::GroupO11ySetting.observability_setting_for(pipeline.project).present?
-
-          Ci::Observability::ExportWorker.perform_async(pipeline.id)
         end
       end
 

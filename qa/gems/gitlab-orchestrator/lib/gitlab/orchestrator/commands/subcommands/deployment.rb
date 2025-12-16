@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "socket"
+require_relative '../../../lib/deployment/configurations/ai_gateway'
 
 module Gitlab
   module Orchestrator
@@ -73,6 +74,13 @@ module Gitlab
             desc: "Custom docker hostname if remote docker instance is used, like docker-in-docker, " \
               "only applicable when --create-cluster is true",
             type: :string
+          option :config_type,
+            desc: "Configuration type to add to the cluster (e.g., ai_gateway)",
+            type: :string
+          option :ai_gateway_port,
+            desc: "Port for AI Gateway service (only used with ai_gateway config type)",
+            type: :numeric,
+            default: 30081
           option :gitlab_domain,
             desc: "Domain for deployed app, default to (your host IP).nip.io",
             type: :string
@@ -106,7 +114,8 @@ module Gitlab
 
             if options[:create_cluster]
               Kind::Cluster.new(**symbolized_options.slice(
-                :docker_hostname, :ci, :host_http_port, :host_ssh_port, :host_registry_port
+                :docker_hostname, :ci, :host_http_port, :host_ssh_port, :host_registry_port,
+                :config_type, :ai_gateway_port
               )).create
             end
 
@@ -122,7 +131,8 @@ module Gitlab
               :resource_preset
             )
 
-            installation(name, Orchestrator::Deployment::Configurations::Kind.new(**configuration_args)).create
+            configuration_class = get_configuration_class(options[:config_type])
+            installation(name, configuration_class.new(**configuration_args)).create
           end
 
           private
@@ -154,6 +164,7 @@ module Gitlab
             cmd.push(*options[:set].flat_map { |opt| ["--set", opt] }) if options[:set]
             cmd.push(*options[:env].flat_map { |opt| ["--env", opt] }) if options[:env]
             cmd.push("--chart-sha", options[:chart_sha]) if options[:chart_sha]
+            cmd.push("--config-type", options[:config_type]) if options[:config_type]
 
             log("Received --print-deploy-args option, printing example of all deployment arguments!", :warn)
             log("To reproduce CI deployment, run orchestrator with following arguments:")
@@ -169,6 +180,25 @@ module Gitlab
 
               # merge default option lazily to not fetch ip_address_list every time class is loaded
               opts.merge!({ gitlab_domain: "#{Socket.ip_address_list.detect(&:ipv4_private?).ip_address}.nip.io" })
+            end
+          end
+
+          # Get the Deployment Configuration class from the `--config-type` option
+          #
+          # @param [String] config_type the type of Deployment Configuration
+          # @raise [Thor::Error] if the configuration type is unknown
+          # @return [Gitlab::Cng::Deployment::Configurations::Base] the Configuration class
+          def get_configuration_class(config_type)
+            configurations = {
+              nil => Orchestrator::Deployment::Configurations::Kind,
+              'ai_gateway' => Orchestrator::Deployment::Configurations::AiGateway
+              # Add more configurations here as needed:
+              # 'some_config' => Cng::Deployment::Configurations::SomeConfig,
+            }
+
+            configurations.fetch(config_type) do
+              available_configs = configurations.keys.compact.join(', ')
+              raise Thor::Error, "Unknown configuration type: #{config_type}. Available types: #{available_configs}"
             end
           end
         end

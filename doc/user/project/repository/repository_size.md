@@ -146,7 +146,7 @@ Prerequisites:
 
 To clean up a repository:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Go to **Settings** > **Repository**.
 1. Expand **Repository maintenance**.
 1. Upload the list of objects to remove. For example, the `commit-map` file in the `filter-repo` directory.
@@ -205,7 +205,7 @@ You can also replace strings with the replacement string `***REMOVED***`. For mo
 
 Prerequisites:
 
-- You must have the Owner role for the project.
+- You must have the Owner role for the project
 - [A list of object IDs](#get-a-list-of-object-ids) to remove.
 - Your project must not be:
   - A fork of a public upstream project.
@@ -220,7 +220,7 @@ process. New commits pushed during blob removal can cause the operation to fail.
 
 To remove blobs from your repository:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Repository maintenance**.
 1. Select **Remove blobs**.
@@ -228,10 +228,6 @@ To remove blobs from your repository:
 1. Select **Remove blobs**.
 1. On the confirmation dialog, enter your project path.
 1. Select **Yes, remove blobs**.
-1. Wait for the blob removal to complete before continuing:
-   - If [email notifications](../../../user/profile/notifications.md) are enabled,
-     wait until you receive an email stating that the repository history rewrite is completed.
-   - If email notifications are not enabled, wait at least 5 minutes.
 1. On the left sidebar, select **Settings** > **General**.
 1. Expand the section labeled **Advanced**.
 1. Select **Run housekeeping**. Wait at least 30 minutes for the operation to complete.
@@ -332,7 +328,7 @@ Prerequisites:
 
 To redact text from your repository:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Repository maintenance**.
 1. Select **Redact text**.

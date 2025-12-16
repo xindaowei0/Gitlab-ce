@@ -133,7 +133,7 @@ Signed builds can be uploaded to the Google Play Store by using the Mobile DevOp
 
 1. [Create a Google service account](https://docs.fastlane.tools/actions/supply/#setup) in Google Cloud Platform and grant that account access to the project in Google Play.
 1. Enable the Google Play integration:
-   1. On the top bar, select **Search or go to** and find your project.
+   1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
    1. Select **Settings** > **Integrations**.
    1. Select **Google Play**.
    1. Under **Enable integration**, select the **Active** checkbox.
@@ -169,7 +169,7 @@ beta:
     - fastlane beta
 ```
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Google Play integration demo](https://youtu.be/Fxaj3hna4uk).
 
 Congratulations! Your app is now set up for automated building, signing, and distribution. Try creating

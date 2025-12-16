@@ -59,12 +59,22 @@ module Gitlab
         # @param [String] pod full or part of pod name
         # @param [Array] command
         # @param [String] container
+        # @param [Hash] env
+        # @param [String] stdin_data
         # @return [String]
-        def execute(pod_name, command, container: nil)
-          args = ["--", *command]
-          args.unshift("-c", container) if container
+        def execute(pod_name, command, container: nil, env: {}, stdin_data: nil)
+          args = []
 
-          run_in_namespace("exec", get_pod_name(pod_name), args: args)
+          args.concat(["-c", container]) if container
+
+          if env.any?
+            env_string = env.map { |k, v| "#{k}=#{v}" }.join(" ")
+            args.concat(["--", "/bin/sh", "-c", "export #{env_string} ; #{command.join(' ')}"])
+          else
+            args.concat(["--", *command])
+          end
+
+          run_in_namespace("exec", get_pod_name(pod_name), args: args, stdin_data: stdin_data)
         end
 
         # Get pod data
@@ -145,6 +155,29 @@ module Gitlab
             "--type=#{patch_type}",
             "-p", patch_data
           ])
+        end
+
+        # Copy file to pod
+        #
+        # @param [String] source_path local file path
+        # @param [String] pod_name target pod name
+        # @param [String] destination_path path in pod
+        # @param [String] container optional container name
+        # @return [String] command output
+        def copy_file_to_pod(source_path, pod_name, destination_path, container: nil)
+          log("Copying file #{source_path} to pod #{pod_name}:#{destination_path}", :info)
+          raise ArgumentError, "Source path cannot be empty" if source_path.to_s.empty?
+          raise ArgumentError, "Pod name cannot be empty" if pod_name.to_s.empty?
+          raise ArgumentError, "Destination path cannot be empty" if destination_path.to_s.empty?
+
+          args = ["cp", source_path, "#{namespace}/#{get_pod_name(pod_name)}:#{destination_path}"]
+          args.concat(["-c", container]) if container
+
+          output, _ = execute_shell(["kubectl", *args])
+          log("File copied successfully", :info)
+          output
+        rescue Helpers::Shell::CommandFailure => e
+          raise(Error, e.message)
         end
 
         private

@@ -8,7 +8,6 @@ description: Use the GitLab virtual registry to proxy, cache, and distribute pac
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
@@ -17,7 +16,7 @@ description: Use the GitLab virtual registry to proxy, cache, and distribute pac
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14137) in GitLab 18.0 [with a flag](../../../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
-- Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1. Disabled by default. Feature flag `virtual_registry_maven` removed.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
 
@@ -59,7 +58,7 @@ Prerequisites:
 
 To turn off the virtual registry:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar. This group must be at the top level.
 1. Select **Settings** > **Packages and registries**.
 1. Under **Virtual Registry**, turn off the **Enable Virtual Registry** toggle.
 
@@ -107,14 +106,14 @@ When you create a virtual registry:
 
 To view a virtual registry:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar. This group must be at the top level.
 1. Select **Deploy** > **Virtual registry**.
 
 ### Edit a virtual registry
 
 To edit an existing virtual registry:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar. This group must be at the top level.
 1. Select **Deploy** > **Virtual registry**.
 1. Under **Registry types**, select **View registries**.
 1. In the row of the registry you want to edit, select **Edit** ({{< icon name="pencil" >}}).
@@ -124,7 +123,7 @@ To edit an existing virtual registry:
 
 To delete a virtual registry:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar. This group must be at the top level.
 1. Select **Deploy** > **Virtual registry**.
 1. Under **Registry types**, select **View registries**.
 1. Under the **Registries** tab, in the row of the registry you want to delete, select **Edit** ({{< icon name="pencil" >}}).
@@ -140,7 +139,7 @@ for a top-level group.
 
 To view upstream registries:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar. This group must be at the top level.
 1. Select **Deploy** > **Virtual registry**.
 1. Under **Registry types**, select **View registries**.
 1. Select the **Upstreams** tab to view all available upstreams.
@@ -149,7 +148,7 @@ To view upstream registries:
 
 To edit an upstream registry:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar. This group must be at the top level.
 1. Select **Deploy** > **Virtual registry**.
 1. Under **Registry types**, select **View registries**.
 1. Select the **Upstreams** tab.
@@ -163,7 +162,7 @@ in which they are queried for packages.
 
 To change the order of upstream registries:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar. This group must be at the top level.
 1. Select **Deploy** > **Virtual registries**.
 1. Under **Registry types**, select **View registries**.
 1. Under the **Registries** tab, select a registry.
@@ -240,7 +239,7 @@ You configure the cache validity period when you create or edit an upstream.
 
 To view packages that have been cached from upstream registries:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar. This group must be at the top level.
 1. Select **Deploy** > **Virtual registry**.
 1. Under **Registry types**, select **View registries**.
 1. Under the **Upstreams** tab, select an upstream.
@@ -250,7 +249,7 @@ To view packages that have been cached from upstream registries:
 
 To delete cache entries:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar. This group must be at the top level.
 1. Select **Deploy** > **Virtual registry**.
 1. Under **Registry types**, select **View registries**.
 1. Under the **Registries** tab, select a registry.

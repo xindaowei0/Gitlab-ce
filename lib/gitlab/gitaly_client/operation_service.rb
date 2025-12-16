@@ -319,8 +319,9 @@ module Gitlab
           raise e
         end
       end
+      # rubocop:enable Metrics/ParameterLists
 
-      def user_revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false, target_sha: nil, sign: true)
+      def user_revert(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false, target_sha: nil)
         request = Gitaly::UserRevertRequest.new(
           repository: @gitaly_repo,
           user: gitaly_user(user),
@@ -331,8 +332,7 @@ module Gitlab
           start_repository: start_repository.gitaly_repository,
           dry_run: dry_run,
           expected_old_oid: target_sha,
-          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
-          sign: sign
+          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
 
         response = gitaly_client_call(
@@ -378,7 +378,6 @@ module Gitlab
           raise e
         end
       end
-      # rubocop:enable Metrics/ParameterLists
 
       def rebase(user, rebase_id, branch:, branch_sha:, remote_repository:, remote_branch:, push_options: [])
         request_enum = QueueEnumerator.new
@@ -456,7 +455,7 @@ module Gitlab
         response.commit_id
       end
 
-      def user_squash(user, start_sha:, end_sha:, author:, message:, time: Time.now.utc, sign: true)
+      def user_squash(user, start_sha:, end_sha:, author:, message:, time: Time.now.utc)
         request = Gitaly::UserSquashRequest.new(
           repository: @gitaly_repo,
           user: gitaly_user(user),
@@ -464,8 +463,7 @@ module Gitlab
           end_sha: end_sha,
           author: Gitlab::Git::User.from_gitlab(author).to_gitaly,
           commit_message: encode_binary(message),
-          timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i),
-          sign: sign
+          timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i)
         )
 
         response = gitaly_client_call(

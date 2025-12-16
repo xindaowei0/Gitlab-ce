@@ -296,9 +296,8 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
           click_button 'Save changes'
         end
 
-        within_testid('terms-content') do
-          expect(page).to have_content('Be nice!')
-        end
+        expect(current_settings.enforce_terms).to be(true)
+        expect(current_settings.terms).to eq 'Be nice!'
 
         click_button 'Accept terms'
 

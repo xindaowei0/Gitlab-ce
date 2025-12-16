@@ -8,7 +8,8 @@ title: Validity checks
 {{< details >}}
 
 - Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
+- Status: Beta
 
 {{< /details >}}
 
@@ -18,9 +19,6 @@ title: Validity checks
 - Additional access [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/556765) in GitLab 18.2 with a flag named `validity_checks_security_finding_status`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/531222) in GitLab 18.5.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206929) from experiment to beta in GitLab 18.5.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213223) in GitLab 18.7. Feature flag `validity_checks_security_finding_status` removed.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216525) in GitLab 18.7. Feature flag `validity_checks` is enabled by default.
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216100) feature flag `validity_checks` in GitLab 18.8.
 
 {{< /history >}}
 
@@ -41,6 +39,8 @@ Because active secrets can be used to impersonate a legitimate user, they pose a
 greater security risk than inactive secrets. If several secrets are leaked at once,
 knowing which secrets are active is an important part of triage and remediation.
 
+This feature is in [beta](../../../policy/development_stages_support.md).
+
 ## Enable validity checks
 
 Prerequisites:
@@ -49,7 +49,7 @@ Prerequisites:
 
 To enable validity checks for a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. Under **Pipeline Secret Detection**, turn on the **Validity checks** toggle.
 
@@ -61,7 +61,7 @@ for example after revoking it, re-run the `secret_detection` CI/CD job.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16890) support for external service tokens in GitLab 18.7 [with a flag](../../../api/feature_flags.md) named `secret_detection_partner_token_verification`. Enabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16890) support for external service tokens in GitLab 18.7 [with a flag](../../../api/feature_flags.md) named `secret_detection_partner_token_verification`. Disabled by default.
 
 {{< /history >}}
 
@@ -93,6 +93,7 @@ Validity checks support the following secret types:
 - AWS IAM secret access keys
 - GCP API keys
 - GCP OAuth client secrets
+- Google (GCP) service account keys
 - Postman API tokens
 
 ## Validity check workflow
@@ -125,9 +126,15 @@ flowchart TD
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/537133) in GitLab 18.2 [with a flag](../../../api/feature_flags.md) named `secret_detection_validity_checks_refresh_token`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/552306) in GitLab 18.7 Feature flag `secret_detection_validity_checks_refresh_token` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 After validity checks runs, the status of a token is not automatically updated, even if the token is revoked or expires.
 To update a token, you can manually refresh the status:

@@ -55,13 +55,17 @@ module Gitlab
           end
         end
 
-        def initialize(ci:, host_http_port:, host_ssh_port:, host_registry_port:, docker_hostname: nil)
+        def initialize(
+          ci:, host_http_port:, host_ssh_port:, host_registry_port:, docker_hostname: nil,
+          config_type: nil, ai_gateway_port: 30081)
           @ci = ci
           @name = CLUSTER_NAME
           @host_http_port = host_http_port
           @host_ssh_port = host_ssh_port
           @host_registry_port = host_registry_port
           @docker_hostname = ci ? docker_hostname || "docker" : docker_hostname
+          @config_type = config_type
+          @ai_gateway_port = ai_gateway_port
         end
 
         def create
@@ -80,7 +84,8 @@ module Gitlab
 
         private
 
-        attr_reader :ci, :name, :docker_hostname, :host_http_port, :host_ssh_port, :host_registry_port
+        attr_reader :ci, :name, :docker_hostname, :host_http_port, :host_ssh_port, :host_registry_port, :config_type,
+          :ai_gateway_port
 
         # Helm client instance
         #
@@ -157,11 +162,11 @@ module Gitlab
           self.class.kind_config_file_name.tap { |path| File.write(path, config_yml) }
         end
 
-        # Temporary ci specific kind configuration file
+        # Generates CI-specific kind cluster configuration
         #
-        # @return [String] file path
+        # @return [String] path to the generated configuration file
         def ci_config
-          config_yml = <<~YML
+          template = ERB.new(<<~YML, trim_mode: "-")
             apiVersion: kind.x-k8s.io/v1alpha4
             kind: Cluster
             networking:
@@ -172,40 +177,47 @@ module Gitlab
                 [plugins."io.containerd.grpc.v1.cri".registry.mirrors."docker.io"]
                   endpoint = ["https://mirror.gcr.io"]
             nodes:
-              - role: control-plane
-                kubeadmConfigPatches:
-                  - |
-                    kind: InitConfiguration
-                    nodeRegistration:
-                      kubeletExtraArgs:
-                        node-labels: "ingress-ready=true"
-                  - |
-                    kind: ClusterConfiguration
-                    apiServer:
-                      certSANs:
-                        - "#{docker_hostname}"
-                extraPortMappings:
-                  - containerPort: #{http_port}
-                    hostPort: #{host_http_port}
-                    listenAddress: "0.0.0.0"
-                  - containerPort: #{ssh_port}
-                    hostPort: #{host_ssh_port}
-                    listenAddress: "0.0.0.0"
-                  - containerPort: #{registry_port}
-                    hostPort: #{host_registry_port}
-                    listenAddress: "0.0.0.0"
+            - role: control-plane
+              kubeadmConfigPatches:
+                - |
+                  kind: InitConfiguration
+                  nodeRegistration:
+                    kubeletExtraArgs:
+                      node-labels: "ingress-ready=true"
+                - |
+                  kind: ClusterConfiguration
+                  apiServer:
+                    certSANs:
+                      - "#{docker_hostname}"
+              extraPortMappings:
+                - containerPort: #{http_port}
+                  hostPort: #{host_http_port}
+                  listenAddress: "0.0.0.0"
+                - containerPort: #{ssh_port}
+                  hostPort: #{host_ssh_port}
+                  listenAddress: "0.0.0.0"
+                - containerPort: #{registry_port}
+                  hostPort: #{host_registry_port}
+                  listenAddress: "0.0.0.0"
+            <% if config_type == "ai_gateway" -%>
+                - containerPort: #{ai_gateway_port}
+                  hostPort: #{ai_gateway_port}
+                  listenAddress: "0.0.0.0"
+            <% end -%>
           YML
+
+          config_yml = template.result(binding)
 
           kind_config_file(config_yml)
         end
 
-        # Temporary kind configuration file
+        # Generates default kind cluster configuration
         #
-        # @return [String] file path
+        # @return [String] path to the generated configuration file
         def default_config
           template = ERB.new(<<~YML, trim_mode: "-")
-            kind: Cluster
             apiVersion: kind.x-k8s.io/v1alpha4
+            kind: Cluster
             nodes:
             - role: control-plane
               kubeadmConfigPatches:
@@ -231,9 +243,16 @@ module Gitlab
                 - containerPort: #{registry_port}
                   hostPort: #{host_registry_port}
                   listenAddress: "0.0.0.0"
+            <% if config_type == "ai_gateway" -%>
+                - containerPort: #{ai_gateway_port}
+                  hostPort: #{ai_gateway_port}
+                  listenAddress: "0.0.0.0"
+            <% end -%>
           YML
 
-          kind_config_file(template.result(binding))
+          config_yml = template.result(binding)
+
+          kind_config_file(config_yml)
         end
 
         # Random http port to expose outside cluster

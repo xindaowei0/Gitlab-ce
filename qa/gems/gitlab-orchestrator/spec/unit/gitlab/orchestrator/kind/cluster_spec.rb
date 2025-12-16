@@ -37,6 +37,7 @@ RSpec.describe Gitlab::Orchestrator::Kind::Cluster do
     let(:http_container_port) { 30080 }
     let(:ssh_container_port) { 31022 }
     let(:registry_container_port) { 32495 }
+    let(:ai_gateway_port) { 30081 }
 
     before do
       allow(Gitlab::Orchestrator::Helpers::Spinner).to receive(:spin).and_yield
@@ -84,28 +85,28 @@ RSpec.describe Gitlab::Orchestrator::Kind::Cluster do
               [plugins."io.containerd.grpc.v1.cri".registry.mirrors."docker.io"]
                 endpoint = ["https://mirror.gcr.io"]
           nodes:
-            - role: control-plane
-              kubeadmConfigPatches:
-                - |
-                  kind: InitConfiguration
-                  nodeRegistration:
-                    kubeletExtraArgs:
-                      node-labels: "ingress-ready=true"
-                - |
-                  kind: ClusterConfiguration
-                  apiServer:
-                    certSANs:
-                      - "#{docker_hostname}"
-              extraPortMappings:
-                - containerPort: #{http_container_port}
-                  hostPort: 80
-                  listenAddress: "0.0.0.0"
-                - containerPort: #{ssh_container_port}
-                  hostPort: 22
-                  listenAddress: "0.0.0.0"
-                - containerPort: #{registry_container_port}
-                  hostPort: 5000
-                  listenAddress: "0.0.0.0"
+          - role: control-plane
+            kubeadmConfigPatches:
+              - |
+                kind: InitConfiguration
+                nodeRegistration:
+                  kubeletExtraArgs:
+                    node-labels: "ingress-ready=true"
+              - |
+                kind: ClusterConfiguration
+                apiServer:
+                  certSANs:
+                    - "#{docker_hostname}"
+            extraPortMappings:
+              - containerPort: #{http_container_port}
+                hostPort: 80
+                listenAddress: "0.0.0.0"
+              - containerPort: #{ssh_container_port}
+                hostPort: 22
+                listenAddress: "0.0.0.0"
+              - containerPort: #{registry_container_port}
+                hostPort: 5000
+                listenAddress: "0.0.0.0"
         YML
       end
 
@@ -143,8 +144,8 @@ RSpec.describe Gitlab::Orchestrator::Kind::Cluster do
 
       let(:kind_config_content) do
         <<~YML
-          kind: Cluster
           apiVersion: kind.x-k8s.io/v1alpha4
+          kind: Cluster
           nodes:
           - role: control-plane
             kubeadmConfigPatches:

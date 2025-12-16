@@ -1505,9 +1505,3 @@ Gitlab/NoHelpersInPresenters:
 
 Gitlab/PreventOrganizationFirst:
   Enabled: true
-
-Gitlab/AvoidDefaultOrganization:
-  Enabled: true
-
-Gitlab/AvoidConstDefaultOrganizationId:
-  Enabled: true

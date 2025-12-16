@@ -92,6 +92,13 @@ module Gitlab
           e.message.include?("release: not found") ? nil : raise(e)
         end
 
+        def repo_update(repo_name)
+          log("Updating helm repository '#{repo_name}'", :info)
+          puts run_helm(["repo", "update", repo_name])
+        rescue Error => e
+          raise(Error, "Failed to update helm repository '#{repo_name}': #{e.message}")
+        end
+
         private
 
         # Custom repository cache folder

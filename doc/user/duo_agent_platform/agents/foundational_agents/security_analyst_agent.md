@@ -9,14 +9,14 @@ title: Security Analyst Agent
 
 - Tier: Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Offering: GitLab.com
 
 {{< /details >}}
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19659) in GitLab 18.6.
+- Generally available in GitLab 18.7.
 
 {{< /history >}}
 
@@ -46,14 +46,31 @@ Prerequisites:
 - You must be working in a GitLab project with security scanning enabled.
 - Foundational agents must be [turned on](_index.md#turn-foundational-agents-on-or-off).
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 
-1. On the GitLab Duo sidebar, select either **New GitLab Duo Chat**
-   ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat**
-   ({{< icon name="duo-chat" >}}).
+   If you've [turned the new navigation on](../../../interface_redesign.md),
+   this field is on the top bar.
 
-   A Chat conversation opens in the GitLab Duo sidebar on the right side of your
-   screen.
+1. Open GitLab Duo Chat:
+
+   {{< tabs >}}
+
+   {{< tab title="New navigation" >}}
+
+   On the GitLab Duo sidebar, select either **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+
+   A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
+
+   {{< /tab >}}
+
+   {{< tab title="Classic navigation" >}}
+
+   In the upper-right corner, select **Open GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+   A drawer opens on the right side of your screen.
+
+   {{< /tab >}}
+
+   {{< /tabs >}}
 
 1. From the **New chat** ({{< icon name="duo-chat-new" >}}) dropdown list, select **Security Analyst**.
 1. Enter your security-related question or request. To get the best results from your request:

@@ -36,7 +36,7 @@ The Semgrep analyzer does not scan these files.
 An automated [transition process](#transitioning-from-semgrep-to-gitlab-advanced-sast)
 removes duplicate findings when both analyzers detect the same vulnerability.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview of GitLab Advanced SAST and how it works, see [GitLab Advanced SAST: Accelerating Vulnerability Resolution](https://youtu.be/xDa1MHOcyn8).
 
 For a product tour, see the [GitLab Advanced SAST product tour](https://gitlab.navattic.com/advanced-sast).
@@ -68,7 +68,9 @@ Prerequisites:
 
 To enable GitLab Advanced SAST:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to**. If you've
+   [turned on the new navigation](../../../user/interface_redesign.md),
+   this field is on the top bar.
 1. Go to **Build** > **Pipeline** editor.
 1. Create or edit your `.gitlab-ci.yml` file.
 1. Add the appropriate variable to enable Advanced SAST:
@@ -120,7 +122,9 @@ For more information on SAST coverage, see [SAST rules](rules.md).
 
 To view vulnerabilities in your pipeline:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to**. If you've
+   [turned on the new navigation](../../../user/interface_redesign.md),
+   this field is on the top bar.
 1. On the left sidebar, select **Build** > **Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
@@ -225,10 +229,6 @@ For example, consider a merge request that modifies file B:
 ##### False negatives and positives
 
 Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch.
-
-##### C/C++ header file coverage
-
-Diff-based scanning does not fully support C/C++ header files. Vulnerabilities that span both header and source files can be detected, but those located entirely in header files might not be.
 
 ##### Fixed vulnerabilities not reported
 
@@ -409,7 +409,9 @@ expected, reach out to GitLab Support for further assistance with the following 
 
 To identify the GitLab Advanced SAST analyzer version:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to**. If you've
+   [turned on the new navigation](../../../user/interface_redesign.md),
+   this field is on the top bar.
 1. Select **Build** > **Jobs**.
 1. Locate the `gitlab-advanced-sast` job.
 1. In the output of the job, search for the string `GitLab GitLab Advanced SAST analyzer`.

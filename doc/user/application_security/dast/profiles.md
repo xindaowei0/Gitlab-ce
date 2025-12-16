@@ -96,7 +96,7 @@ Each of the site validation methods are equivalent in functionality, so use whic
 
 To create a site profile:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select **New** > **Site profile**.
@@ -119,7 +119,7 @@ Prerequisites:
 
 To edit a site profile:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
@@ -130,6 +130,10 @@ If a site profile's target or authenticated URL is updated, the request headers 
 
 ### Delete a site profile
 
+Prerequisites:
+
+- If a DAST scan uses the profile, you must be able to push to the branch associated with the scan.
+
 {{< alert type="note" >}}
 
 If a site profile is linked to a security policy, a user cannot delete the profile from this page.
@@ -137,16 +141,9 @@ See [Scan execution policies](../policies/scan_execution_policies.md) for more i
 
 {{< /alert >}}
 
-{{< alert type="note" >}}
-
-If a site profile is linked to an [on-demand scan](on-demand_scan.md) and is deleted,
-the on-demand scan is also deleted.
-
-{{< /alert >}}
-
 To delete a site profile:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
@@ -163,7 +160,7 @@ Prerequisites:
 
 To validate a site profile:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
@@ -196,7 +193,7 @@ page.
 
 To retry a site profile's failed validation:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
@@ -213,7 +210,7 @@ have their validation status revoked.
 
 To revoke a site profile's validation status:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Beside the validated profile, select **Revoke validation**.
@@ -305,7 +302,7 @@ dast:
 
 To create a scanner profile:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select **New** > **Scanner profile**.
@@ -327,7 +324,7 @@ For more information, see [Scan execution policies](../policies/scan_execution_p
 
 To edit a scanner profile:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Scanner profiles** tab.
@@ -337,6 +334,10 @@ To edit a scanner profile:
 
 ### Delete a scanner profile
 
+Prerequisites:
+
+- If a DAST scan uses the profile, you must be able to push to the branch associated with the scan.
+
 {{< alert type="note" >}}
 
 If a scanner profile is linked to a security policy, a user cannot delete the profile from this
@@ -344,16 +345,9 @@ page. For more information, see [Scan execution policies](../policies/scan_execu
 
 {{< /alert >}}
 
-{{< alert type="note" >}}
-
-If a scanner profile is linked to an [on-demand scan](on-demand_scan.md) and is deleted,
-the on-demand scan is also deleted.
-
-{{< /alert >}}
-
 To delete a scanner profile:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Scanner profiles** tab.
