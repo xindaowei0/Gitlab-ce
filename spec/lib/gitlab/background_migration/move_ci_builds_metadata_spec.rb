@@ -105,6 +105,9 @@ RSpec.describe Gitlab::BackgroundMigration::MoveCiBuildsMetadata, feature_catego
 
       CREATE TABLE IF NOT EXISTS gitlab_partitions_dynamic.ci_job_definition_instances_101
         PARTITION OF p_ci_job_definition_instances FOR VALUES IN (101);
+
+      CREATE TABLE IF NOT EXISTS gitlab_partitions_dynamic.ci_builds_metadata_101
+        PARTITION OF p_ci_builds_metadata FOR VALUES IN (101);
     SQL
   end
 
