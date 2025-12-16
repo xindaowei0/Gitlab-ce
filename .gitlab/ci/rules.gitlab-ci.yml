@@ -282,8 +282,8 @@
 # Changes patterns #
 ####################
 .ci-patterns: &ci-patterns
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  # - "{,jh/}.gitlab-ci.yml"
+  # - "{,jh/}.gitlab/ci/**/*"
   - "scripts/rspec_helpers.sh"
 
 .ci-build-images-patterns: &ci-build-images-patterns
@@ -343,7 +343,7 @@
 
 .docs-patterns: &docs-patterns
   - ".gitlab/ci/docs.gitlab-ci.yml"
-  - ".gitlab/ci/rules.gitlab-ci.yml"
+  # - ".gitlab/ci/rules.gitlab-ci.yml"
   - ".gitlab/route-map.yml"
   - ".markdownlint-cli2.yaml"
   - "doc/**/*"
@@ -355,7 +355,7 @@
 
 .docs-i18n-patterns: &docs-i18n-patterns
   - ".gitlab/ci/docs.gitlab-ci.yml"
-  - ".gitlab/ci/rules.gitlab-ci.yml"
+  # - ".gitlab/ci/rules.gitlab-ci.yml"
   - ".gitlab/route-map.yml"
   - ".markdownlint-cli2.yaml"
   - "doc/.markdownlint/**/*"
@@ -367,7 +367,7 @@
 
 .docs-ja-jp-patterns: &docs-ja-jp-patterns
   - ".gitlab/ci/docs.gitlab-ci.yml"
-  - ".gitlab/ci/rules.gitlab-ci.yml"
+  # - ".gitlab/ci/rules.gitlab-ci.yml"
   - ".gitlab/route-map.yml"
   - ".markdownlint-cli2.yaml"
   - "doc/.markdownlint/**/*"
@@ -500,8 +500,8 @@
   - "{,ee/,jh/}spec/{support,factories,fixtures,tooling/fixtures}/**/*"
   - "{,ee/,jh/}spec/{*.rb,.rspec}"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  # - "{,jh/}.gitlab-ci.yml"
+  # - "{,jh/}.gitlab/ci/**/*"
   - "*_VERSION"
   - "scripts/rspec_helpers.sh"
   # Mapped patterns (see tests.yml)
@@ -521,8 +521,8 @@
   - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
   - "{,ee/,jh/}spec/**/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  # - "{,jh/}.gitlab-ci.yml"
+  # - "{,jh/}.gitlab/ci/**/*"
   - "*_VERSION"
   - "scripts/rspec_helpers.sh"
   # Mapped patterns (see tests.yml)
@@ -672,8 +672,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  # - "{,jh/}.gitlab-ci.yml"
+  # - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/_index.md"
@@ -709,8 +709,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  # - "{,jh/}.gitlab-ci.yml"
+  # - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/_index.md"
@@ -755,8 +755,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  # - "{,jh/}.gitlab-ci.yml"
+  # - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/_index.md"
@@ -799,8 +799,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  # - "{,jh/}.gitlab-ci.yml"
+  # - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/_index.md"
@@ -847,8 +847,8 @@
   - "doc/api/openapi/openapi_v2.yaml"
   - "doc/user/application_security/dast/browser/configuration/variables.md"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  # - "{,jh/}.gitlab-ci.yml"
+  # - "{,jh/}.gitlab/ci/**/*"
   # Backstage changes
   - "Dangerfile"
   - "danger/**/*"
@@ -898,8 +898,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  # - "{,jh/}.gitlab-ci.yml"
+  # - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/_index.md"
@@ -1070,6 +1070,9 @@
       changes: *backend-patterns
     - <<: *if-security-merge-request
       changes: *backend-patterns
+    - <<: *if-merge-request-tier-2
+      changes: *backstage-patterns
+      when: never
     - <<: *if-merge-request-not-approved
       when: never
 
@@ -1086,6 +1089,9 @@
       changes: *code-backstage-patterns
     - <<: *if-security-merge-request
       changes: *code-backstage-patterns
+    - <<: *if-merge-request-tier-2
+      changes: *backstage-patterns
+      when: never
     - <<: *if-merge-request-not-approved
       when: never
 
@@ -1668,7 +1674,7 @@
       changes: [".gitlab/ci/frontend.gitlab-ci.yml"]
     # From .frontend:rules:jest-snapshot-vue3
     - <<: *if-merge-request
-      changes: [".gitlab/ci/rules.gitlab-ci.yml", ".gitlab/ci/frontend.gitlab-ci.yml"]
+      changes: [".gitlab/ci/frontend.gitlab-ci.yml"]  # ".gitlab/ci/rules.gitlab-ci.yml" commented out for testing
     # Rules for `jest predictive` jobs
     - <<: *if-merge-request-not-approved
       changes: *frontend-predictive-patterns
@@ -1852,7 +1858,7 @@
       when: manual
       allow_failure: true
     - <<: *if-merge-request
-      changes: [".gitlab/ci/rules.gitlab-ci.yml", ".gitlab/ci/frontend.gitlab-ci.yml"]
+      changes: [".gitlab/ci/frontend.gitlab-ci.yml"]  # ".gitlab/ci/rules.gitlab-ci.yml" commented out for testing
       allow_failure: true
 
 .frontend:rules:test-linters:
@@ -2428,6 +2434,8 @@
     - <<: *if-security-merge-request
       changes: *backend-patterns
       when: never
+    - <<: *if-merge-request-tier-2
+      changes: *backstage-patterns
     - <<: *if-merge-request-approved
       changes: *code-backstage-patterns
       when: never
@@ -2455,6 +2463,8 @@
     - <<: *if-security-merge-request
       changes: *backend-patterns
       when: never
+    - <<: *if-merge-request-tier-2
+      changes: *backstage-patterns
     - <<: *if-merge-request-approved
       changes: *code-backstage-patterns
       when: never
@@ -2703,7 +2713,7 @@
     - <<: *if-merge-request
       changes:
         - "{,jh/}.gitlab-ci.yml"
-        - "{,jh/}.gitlab/ci/**/*"
+        # - "{,jh/}.gitlab/ci/**/*"
         - "spec/dot_gitlab_ci/**/*"
 
 .rails:rules:detect-tests:

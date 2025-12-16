@@ -27,6 +27,7 @@ module Quality
         elastic
         elastic_integration
         experiments
+        test_tier2_predictive
         facades
         factories
         factories_specs
