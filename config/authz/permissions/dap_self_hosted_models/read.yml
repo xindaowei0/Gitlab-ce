@@ -1,0 +1,4 @@
+---
+name: read_dap_self_hosted_models
+description: Grants the ability to read self-hosted models for DAP features
+feature_category: duo_agent_platform

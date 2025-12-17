@@ -1,0 +1,4 @@
+---
+name: update_dap_self_hosted_models
+description: Grants the ability to select self-hosted models for DAP features
+feature_category: duo_agent_platform
