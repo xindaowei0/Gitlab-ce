@@ -2640,6 +2640,9 @@ msgstr ""
 msgid "AICatalog|Configuration is required."
 msgstr ""
 
+msgid "AICatalog|Connect an agent to automate complex tasks"
+msgstr ""
+
 msgid "AICatalog|Connects to an AI model provider outside GitLab."
 msgstr ""
 
@@ -3175,9 +3178,6 @@ msgid "AICatalog|Use caution when enabling."
 msgstr ""
 
 msgid "AICatalog|Use flows in your %{namespaceType}."
-msgstr ""
-
-msgid "AICatalog|Use flows to automate complex, multi-step tasks."
 msgstr ""
 
 msgid "AICatalog|View enabled version"
@@ -26706,12 +26706,6 @@ msgstr ""
 msgid "Empty file"
 msgstr ""
 
-msgid "Empty file added."
-msgstr ""
-
-msgid "Empty file deleted."
-msgstr ""
-
 msgid "Enable"
 msgstr ""
 
@@ -29024,12 +29018,6 @@ msgid "Failures details"
 msgstr ""
 
 msgid "False"
-msgstr ""
-
-msgid "Fast forward merge is not possible. Please rebase or use merge train."
-msgstr ""
-
-msgid "Fast forward merge is not possible. Please rebase."
 msgstr ""
 
 msgid "Fast timeout"
@@ -41908,6 +41896,9 @@ msgstr ""
 msgid "Merge request must be open."
 msgstr ""
 
+msgid "Merge request must be rebased, because a fast-forward merge is not possible."
+msgstr ""
+
 msgid "Merge request must not be draft."
 msgstr ""
 
@@ -43545,7 +43536,7 @@ msgstr ""
 msgid "Must be in the following format: `5B`, `5b`, `1KB`, `1kb`, `2MB`, `2mb`, `1GB`, or `1gb`"
 msgstr ""
 
-msgid "Must start with a lowercase or uppercase letter, digit, emoji, or underscore. Can also contain dots, pluses, dashes, or spaces."
+msgid "Must start with letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
 msgstr ""
 
 msgid "My company or team"
@@ -67859,6 +67850,9 @@ msgstr ""
 msgid "The content of this page is not encoded in UTF-8. Edits can only be made via the Git repository."
 msgstr ""
 
+msgid "The contents of this group, its subgroups and projects will be permanently deleted after %{deletion_adjourned_period} days on %{date}. After this point, your data cannot be recovered."
+msgstr ""
+
 msgid "The current epic"
 msgstr ""
 
@@ -68819,10 +68813,10 @@ msgstr ""
 msgid "This action cannot be undone, and will permanently delete the %{key} SSH key. All commits signed using this SSH key will be marked as unverified."
 msgstr ""
 
-msgid "This action will permanently delete this group, including its subgroups and projects, on %{date}. Scheduled pipelines will not run during deletion."
+msgid "This action will place this group, including its subgroups and projects, in a pending deletion state for %{deletion_adjourned_period} days, and delete it permanently on %{date}."
 msgstr ""
 
-msgid "This action will permanently delete this project, including all its resources, on %{date}. Scheduled pipelines will not run during deletion."
+msgid "This action will place this project, including all its resources, in a pending deletion state for %{deletion_adjourned_period} days, and delete it permanently on %{date}."
 msgstr ""
 
 msgid "This also resolves all related threads"
@@ -69018,9 +69012,6 @@ msgid "This graph shows commit history with branches and merges arranged from ne
 msgstr ""
 
 msgid "This group"
-msgstr ""
-
-msgid "This group and its contents, including subgroups and projects, will be permanently deleted on %{date}. After this point, your data cannot be recovered. Scheduled pipelines will not run during deletion."
 msgstr ""
 
 msgid "This group and its subgroups and projects are pending deletion, and will be deleted on %{date}."
@@ -72195,16 +72186,10 @@ msgstr ""
 msgid "UsageBilling|Monthly commitment"
 msgstr ""
 
-msgid "UsageBilling|Monthly commitment limit"
-msgstr ""
-
 msgid "UsageBilling|Monthly commitments offer significant discounts off list price. Share GitLab Credits across your namespace for flexibility and predictable monthly costs. Learn more about %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
 msgid "UsageBilling|Monthly waiver"
-msgstr ""
-
-msgid "UsageBilling|Monthly waiver limit"
 msgstr ""
 
 msgid "UsageBilling|No user data available"
@@ -77076,9 +77061,6 @@ msgstr ""
 msgid "WorkItem|Edit custom field %{fieldName}"
 msgstr ""
 
-msgid "WorkItem|Edit name and icon"
-msgstr ""
-
 msgid "WorkItem|Edit status"
 msgstr ""
 
@@ -77139,9 +77121,6 @@ msgstr ""
 msgid "WorkItem|Failed to fetch namespace metadata."
 msgstr ""
 
-msgid "WorkItem|Failed to fetch work item types."
-msgstr ""
-
 msgid "WorkItem|Failed to load custom fields."
 msgstr ""
 
@@ -77182,9 +77161,6 @@ msgid "WorkItem|Hide sidebar"
 msgstr ""
 
 msgid "WorkItem|History only"
-msgstr ""
-
-msgid "WorkItem|How do I use configure work item types?"
 msgstr ""
 
 msgid "WorkItem|How do I use custom fields?"
@@ -77366,9 +77342,6 @@ msgid "WorkItem|New status"
 msgstr ""
 
 msgid "WorkItem|New task"
-msgstr ""
-
-msgid "WorkItem|New type"
 msgstr ""
 
 msgid "WorkItem|No assignees"
@@ -77884,9 +77857,6 @@ msgstr ""
 msgid "WorkItem|Type lifecycle updated."
 msgstr ""
 
-msgid "WorkItem|Types"
-msgstr ""
-
 msgid "WorkItem|Unable to fetch destination projects."
 msgstr ""
 
@@ -77942,12 +77912,6 @@ msgid "WorkItem|Work item"
 msgstr ""
 
 msgid "WorkItem|Work item not found"
-msgstr ""
-
-msgid "WorkItem|Work item types"
-msgstr ""
-
-msgid "WorkItem|Work item types are used to track different kinds of work. Each work item type can have different lifecycles and fields."
 msgstr ""
 
 msgid "WorkItem|Work items"

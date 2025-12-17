@@ -141,7 +141,7 @@ export default {
     ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsVisible']),
     ...mapState(useMainContainer, ['isCompact']),
     isTreeView() {
-      return !['blobPathDecoded', 'blobPathEncoded'].includes(this.$route.name);
+      return this.$route.name !== 'blobPathDecoded';
     },
     isProjectOverview() {
       return this.$route.name === 'projectRoot';
@@ -206,9 +206,7 @@ export default {
       return this.glFeatures.directoryCodeDropdownUpdates;
     },
     showBlobControls() {
-      return (
-        this.$route.params.path && ['blobPathDecoded', 'blobPathEncoded'].includes(this.$route.name)
-      );
+      return this.$route.params.path && this.$route.name === 'blobPathDecoded';
     },
     showFileTreeBrowserToggle() {
       return (
@@ -364,6 +362,7 @@ export default {
           :lock-author="lockAuthor"
         />
       </h1>
+
       <!-- Tree controls -->
       <div
         v-if="!showBlobControls"
@@ -544,6 +543,7 @@ export default {
           </template>
         </div>
       </div>
+
       <!-- Blob controls -->
       <blob-controls
         v-if="showBlobControls"

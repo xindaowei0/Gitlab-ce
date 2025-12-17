@@ -59,10 +59,6 @@ tags:
   description: Operations about commits
 - name: issues
   description: Operations about issues
-- name: issue_participants
-  description: Operations about issue_participants
-- name: metric_images
-  description: Operations about metric_images
 - name: pages
   description: Operations about pages
 - name: pages_domains
@@ -131,8 +127,8 @@ tags:
   description: Operations about imports
 - name: slack
   description: Operations about slacks
-- name: issue_statistics
-  description: Operations about issue_statistics
+- name: issues_statistics
+  description: Operations about issues_statistics
 - name: topics
   description: Operations about topics
 - name: web_commits
@@ -25823,7 +25819,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_MergeRequestBasic"
       tags:
-      - issues
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidRelatedMergeRequests
   "/api/v4/projects/{id}/issues/{issue_iid}/closed_by":
     get:
@@ -25873,7 +25869,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_UserBasic"
       tags:
-      - issue_participants
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidParticipants
   "/api/v4/projects/{id}/issues/{issue_iid}/user_agent_detail":
     get:
@@ -25898,7 +25894,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_UserAgentDetail"
       tags:
-      - issues
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidUserAgentDetail
   "/api/v4/projects/{id}/issues/{issue_iid}/metric_images/authorize":
     post:
@@ -25952,7 +25948,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: postApiV4ProjectsIdIssuesIssueIidMetricImages
     get:
       description: Metric Images for issue
@@ -25972,10 +25968,8 @@ paths:
       responses:
         '200':
           description: Metric Images for issue
-          schema:
-            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidMetricImages
   "/api/v4/projects/{id}/issues/{issue_iid}/metric_images/{metric_image_id}":
     put:
@@ -26012,7 +26006,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
     delete:
       description: Remove a metric image for an issue
@@ -26041,7 +26035,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: deleteApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
   "/api/v4/projects/{id}/ci/lint":
     get:
@@ -43801,7 +43795,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/API_Entities_Geo_PipelineRefs"
+              "$ref": "#/definitions/EE_API_Entities_Geo_PipelineRefs"
         '401':
           description: 401 Unauthorized
         '404':
@@ -47382,7 +47376,7 @@ paths:
         '200':
           description: Get currently authenticated user's issues statistics
       tags:
-      - issue_statistics
+      - issues_statistics
       operationId: getApiV4IssuesStatistics
   "/api/v4/metadata":
     get:
@@ -68639,7 +68633,7 @@ definitions:
     required:
     - value
     description: Set or create a feature
-  API_Entities_Geo_PipelineRefs:
+  EE_API_Entities_Geo_PipelineRefs:
     type: object
     properties:
       pipeline_refs:
@@ -68648,7 +68642,7 @@ definitions:
           type: string
         example:
         - refs/pipelines/1
-    description: API_Entities_Geo_PipelineRefs model
+    description: EE_API_Entities_Geo_PipelineRefs model
   postApiV4GeoStatus:
     type: object
     properties:

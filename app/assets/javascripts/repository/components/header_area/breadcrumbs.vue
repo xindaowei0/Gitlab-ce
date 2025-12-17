@@ -282,7 +282,7 @@ export default {
       ].filter(Boolean);
     },
     isBlobPath() {
-      return ['blobPath', 'blobPathDecoded', 'blobPathEncoded'].includes(this.$route.name);
+      return this.$route.name === 'blobPath' || this.$route.name === 'blobPathDecoded';
     },
     renderAddToTreeDropdown() {
       return this.dropdownItems.length && !this.glFeatures.directoryCodeDropdownUpdates;

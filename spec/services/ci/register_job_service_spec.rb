@@ -109,8 +109,7 @@ module Ci
                   build_status: 'created',
                   build_id: pending_job.id,
                   runner_id: runner.id,
-                  runner_type: runner.runner_type,
-                  class: described_class.to_s
+                  runner_type: runner.runner_type
                 )
               )
 
@@ -141,8 +140,7 @@ module Ci
                     build_status: 'created',
                     build_id: pending_job.id,
                     runner_id: runner.id,
-                    runner_type: runner.runner_type,
-                    class: described_class.to_s
+                    runner_type: runner.runner_type
                   )
                 )
 
@@ -1130,8 +1128,7 @@ module Ci
                   message: 'build refreshed from primary',
                   original_status: 'running',
                   refreshed_status: 'running',
-                  build_id: pending_job.id,
-                  class: described_class.to_s
+                  build_id: pending_job.id
                 )
               )
               expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
@@ -1140,8 +1137,7 @@ module Ci
                   build_status: 'running',
                   build_id: pending_job.id,
                   runner_id: runner.id,
-                  runner_type: runner.runner_type,
-                  class: described_class.to_s
+                  runner_type: runner.runner_type
                 )
               )
               expect(Gitlab::AppJsonLogger).to receive(:info).once.with(

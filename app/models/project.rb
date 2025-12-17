@@ -558,7 +558,7 @@ class Project < ApplicationRecord
   with_options to: :team do
     delegate :members, prefix: true
     delegate :add_member, :add_members, :member?, :max_member_access_for_user
-    delegate :add_guest, :add_planner, :add_reporter, :add_security_manager, :add_developer, :add_maintainer, :add_owner, :add_role
+    delegate :add_guest, :add_planner, :add_reporter, :add_developer, :add_maintainer, :add_owner, :add_role
     delegate :has_user?
   end
 
@@ -3826,9 +3826,9 @@ class Project < ApplicationRecord
   def create_new_pool_repository
     pool = PoolRepository.safe_find_or_create_by!(
       shard: Shard.by_name(repository_storage),
-      source_project: self) do |new_pool|
-        new_pool.organization = organization
-      end
+      source_project: self,
+      organization: organization
+    )
 
     update!(pool_repository: pool)
 
