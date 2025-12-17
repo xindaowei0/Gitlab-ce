@@ -2092,7 +2092,6 @@
         DEPENDENCY_UPDATE: "true"
     - <<: *if-merge-request
       changes: *code-qa-patterns
-      when: manual
       allow_failure: true
       variables:
         MR_CODE_PATTERNS: "true"

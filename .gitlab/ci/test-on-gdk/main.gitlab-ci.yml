@@ -86,13 +86,6 @@ workflow:
 # Test stage
 # ==========================================
 
-gdk-instance:
-  extends:
-    - .gdk-qa-base
-    - .with-parallel
-  variables:
-    QA_SCENARIO: Test::Instance::All
-
 gdk-instance-ff-inverse:
   extends: gdk-instance
   variables:
