@@ -14931,6 +14931,7 @@ CREATE TABLE ci_runner_controllers (
     description text,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
     CONSTRAINT check_0d6af097e9 CHECK ((char_length(description) <= 1024))
 );
 
@@ -22671,7 +22672,8 @@ CREATE TABLE packages_conan_package_revisions (
     package_reference_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    revision bytea NOT NULL
+    revision bytea NOT NULL,
+    status smallint DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE packages_conan_package_revisions_id_seq
@@ -22689,7 +22691,8 @@ CREATE TABLE packages_conan_recipe_revisions (
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    revision bytea NOT NULL
+    revision bytea NOT NULL,
+    status smallint DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE packages_conan_recipe_revisions_id_seq
