@@ -162,7 +162,9 @@ module Gitlab
 
       def base_relation
         if cursor?
-          model_class = define_batchable_model(batch_table, primary_key: fetch_primary_key, connection: connection)
+          base_class = Gitlab::Database.application_record_for_connection(connection)
+          model_class = define_batchable_model(batch_table, primary_key: fetch_primary_key, connection: connection,
+            base_class: base_class)
 
           cursor_expression = Arel::Nodes::Grouping.new(
             cursor_columns.map { |column| model_class.arel_table[column] }
