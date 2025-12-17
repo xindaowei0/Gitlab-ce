@@ -5,7 +5,7 @@ export function supported() {
 }
 
 export function isHTTPS() {
-  return window.location.protocol.startsWith('https');
+  return window.isSecureContext;
 }
 
 /**

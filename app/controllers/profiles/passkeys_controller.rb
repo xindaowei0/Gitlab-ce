@@ -50,7 +50,10 @@ module Profiles
           user: current_user
         )
 
-        redirect_to profile_two_factor_auth_path, status: :found, alert: result.message
+        # redirect_to profile_two_factor_auth_path, status: :found, alert: result.message
+        #
+        flash.now[:alert] = result.message
+        render :new
       end
     end
 
@@ -62,7 +65,9 @@ module Profiles
 
         redirect_to profile_two_factor_auth_path, status: :found, notice: result.message
       else
-        redirect_to profile_two_factor_auth_path, status: :found, alert: result.message
+        # redirect_to profile_two_factor_auth_path, status: :found, alert: result.message
+        flash.now[:alert] = result.message
+        render :new
       end
     end
 
