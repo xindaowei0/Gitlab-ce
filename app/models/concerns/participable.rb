@@ -5,6 +5,27 @@
 # Contains functionality related to objects that can have participants, such as
 # an author, an assignee and people mentioned in its description or comments.
 #
+# == Participant Permission System
+#
+# Multiple levels of permission checks (in execution order):
+#
+# 1. **Per-Source Checks** (verify_access flag):
+#    - Checks if current user can see each individual note/comment/source
+#    - Determines which sources get processed for reference extraction
+#    - Removed via :remove_per_source_permission_from_participants FF for performance
+#
+# 2. **Reference Extraction** (during source processing):
+#    - Group references parsed based on user's group visibility
+#    - User mentions extracted from accessible content
+#
+# 3. **Confidential Content Handling** (special extraction):
+#    - Separate extractor for confidential notes
+#    - Additional filtering for users who can read confidential content
+#
+# 4. **Per-Participant Filtering** (final step):
+#    - Final filtering based on project/group read access
+#    - Base permission requirement ensuring only authorized users appear
+#
 # Usage:
 #
 #     class Issue < ApplicationRecord
@@ -64,6 +85,8 @@ module Participable
   #
   # Returns an Array of User instances.
   def visible_participants(user)
+    return participants(user) if Feature.enabled?(:remove_per_source_permission_from_participants, user)
+
     filter_by_ability(raw_participants(user, verify_access: true))
   end
 
