@@ -20,6 +20,7 @@ module Issuable
       @links = issuable_class.related_link_class&.where(id: params[:link_ids])
       return unless user && issuable && links.present?
 
+      track_new_links
       create_issuable_notes!
     rescue ArgumentError => error
       logger.error(
@@ -58,6 +59,27 @@ module Issuable
       return if note.present?
 
       "{noteable_id: #{noteable.id}, reference_ids: #{[references].flatten.collect(&:id)}}"
+    end
+
+    def track_new_links
+      @links.each do |link|
+        event = case link.link_type
+                when 'relates_to'
+                  Gitlab::WorkItems::Instrumentation::EventActions::RELATED_ITEM_ADD
+                when 'blocks'
+                  if link.source_id == issuable.id
+                    Gitlab::WorkItems::Instrumentation::EventActions::BLOCKING_ITEM_ADD
+                  elsif link.target_id == issuable.id
+                    Gitlab::WorkItems::Instrumentation::EventActions::BLOCKED_BY_ITEM_ADD
+                  end
+                end
+
+        Gitlab::WorkItems::Instrumentation::TrackingService.new(
+          work_item: @issuable,
+          current_user: @user,
+          event: event
+        ).execute
+      end
     end
   end
 end

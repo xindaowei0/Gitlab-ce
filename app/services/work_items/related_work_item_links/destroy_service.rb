@@ -53,6 +53,7 @@ module WorkItems
       # related epic links records
       def perform_destroy_link(link, linked_item)
         link.destroy!
+        track_destroyed_link(link)
         removed_ids << linked_item.id
         true
       end
@@ -89,6 +90,25 @@ module WorkItems
         return success_message unless error_message.present?
 
         "#{success_message} #{error_message}"
+      end
+
+      def track_destroyed_link(link)
+        event = case link.link_type
+                when 'relates_to'
+                  Gitlab::WorkItems::Instrumentation::EventActions::RELATED_ITEM_REMOVE
+                when 'blocks'
+                  if link.source_id == @work_item.id
+                    Gitlab::WorkItems::Instrumentation::EventActions::BLOCKING_ITEM_REMOVE
+                  elsif link.target_id == @work_item.id
+                    Gitlab::WorkItems::Instrumentation::EventActions::BLOCKED_BY_ITEM_REMOVE
+                  end
+                end
+
+        Gitlab::WorkItems::Instrumentation::TrackingService.new(
+          work_item: @work_item,
+          current_user: current_user,
+          event: event
+        ).execute
       end
     end
   end
