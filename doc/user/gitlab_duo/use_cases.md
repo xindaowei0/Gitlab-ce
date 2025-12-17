@@ -28,7 +28,7 @@ and explore how to use GitLab Duo AI-native features for more efficiency.
 
 #### CLI tool for querying the GitLab REST API
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch the [GitLab Duo Coffee Chat: Get started with C#](https://www.youtube.com/watch?v=AdRtX9L--Po)
 <!-- Video published on 2024-01-30 -->
 
@@ -119,7 +119,7 @@ Resources:
 
 In this example, existing source code with a single main function exists. It repeats code, and cannot be tested.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch the [GitLab Duo Coffee Chat: C++, SQLite and CMake](https://www.youtube.com/watch?v=zGOo1jzQ5zM)
 <!-- Video published on 2024-01-10 -->
 
@@ -159,7 +159,7 @@ Resources:
 In this example, existing source code has been wrapped into functions.
 To support more database types in the future, the code must be refactored into classes and object inheritance.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch the walkthrough of these steps in [GitLab Duo Coffee Chat: Refactor C++ functions into `OOP` classes](https://www.youtube.com/watch?v=Z9EJh0J9358)
 <!-- Video published on 2024-01-24 -->
 
@@ -265,7 +265,7 @@ Resources:
 
 ### Explain, test, and refactor a Kotlin application
 
-In this example, the adventure application from the [Kotlin code generation prompts](use_cases.md#kotlin-code-generation-prompts)
+In this example, the adventure application from the [Kotlin Code Generation prompts](use_cases.md#kotlin-code-generation-prompts)
 must be analyzed, and improved with refactoring and tests.
 
 The current source code looks like this:
@@ -476,7 +476,7 @@ PowerShell support is [experimental](../project/repository/code_suggestions/supp
    ```
 
 1. Wait for Code Suggestions to complete the prompt, and then add the following prompts to
-   experiment with different output formats:
+experiment with different output formats:
 
    ```powershell
    # Collect the files in a directory and print their size
@@ -542,7 +542,7 @@ PowerShell support is [experimental](../project/repository/code_suggestions/supp
 
 In this example, detected security vulnerabilities in C should be fixed with the help from GitLab Duo.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch the walkthrough of these steps [GitLab Duo Coffee Chat: Vulnerability Resolution Challenge #1](https://www.youtube.com/watch?v=Ypwx4lFnHP0)
 <!-- Video published on 2024-01-30 -->
 
@@ -596,7 +596,7 @@ Resources:
 
 In this example, the challenge is to use GitLab Duo Chat to solve problems.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch the walkthrough of these steps in [GitLab Duo Coffee Chat: Solve problems with GitLab Duo Chat Challenge](https://www.youtube.com/watch?v=Ypwx4lFnHP0)
 <!-- Video published on 2024-02-02 -->
 
@@ -644,11 +644,12 @@ and fixed. If the `go` command is not found in the container's runtime context,
 it might be due to multiple reasons:
 
 - The job uses a minimal container image like `alpine`, and the Go language
-  runtime was not installed.
+runtime was not installed.
 - The job uses the wrong default container image specified in
-  the CI/CD configuration, or uses the `default` keyword.
+the CI/CD configuration, or uses the `default` keyword.
 - The job uses the shell executor instead of the container image. The host operating
-  system is broken, doesn't have the Go language runtime installed, or is not configured.
+system is broken, doesn't have the Go language runtime installed, or is not
+configured.
 
 The project [Challenge: Root Cause Analysis - Go GitLab Release Fetcher](https://gitlab.com/gitlab-da/use-cases/ai/ai-workflows/gitlab-duo-challenges/root-cause-analysis/challenge-root-cause-analysis-go-gitlab-release-fetcher)
 provides an exercise to analyze and fix CI/CD problems with a Go Tanuki app. In this exercise,
@@ -666,7 +667,7 @@ The GitLab codebase is large, and requires to understand sometimes complex algor
 
 In this example, the challenge is to update the GitLab profile page and improve the social networks settings.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch the recording here: [GitLab Duo Coffee Chat: Contribute to GitLab using Code Suggestions and Chat](https://www.youtube.com/watch?v=TauP7soXj-E)
 <!-- Video published on 2024-02-23 -->
 
@@ -1041,7 +1042,7 @@ func printContainers(clientset *kubernetes.Clientset, namespace string) {
 }
 ```
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch the recording here: [GitLab Duo Coffee Chat: Code Generation Challenge with Go and Kubernetes Observability](https://www.youtube.com/watch?v=ORpRqp-A9hQ)
 <!-- Video published on 2024-03-27. Maintainer: Developer Relations. -->
 

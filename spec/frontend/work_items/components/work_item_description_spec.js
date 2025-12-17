@@ -3,8 +3,6 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import * as urlUtility from '~/lib/utils/url_utility';
-import setWindowLocation from 'helpers/set_window_location_helper';
 import { mockTracking } from 'helpers/tracking_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import EditedAt from '~/issues/show/components/edited.vue';
@@ -156,12 +154,11 @@ describe('WorkItemDescription', () => {
   };
 
   describe('editing description', () => {
-    it('passes correct autocompletion data, preview markdown sources, enables quick actions and table of contents', async () => {
+    it('passes correct autocompletion data and preview markdown sources and enables quick actions', async () => {
       await createComponent({ isEditing: true });
 
       expect(findMarkdownEditor().props()).toMatchObject({
         supportsQuickActions: true,
-        supportsTableOfContents: true,
         renderMarkdownPath: markdownPaths.markdownPreviewPath,
         autocompleteDataSources: markdownPaths.autocompleteSourcesPath,
       });
@@ -698,17 +695,6 @@ describe('WorkItemDescription', () => {
       // Trigger a refetch of the work item data
       await wrapper.vm.$apollo.queries.workItem.refetch();
 
-      expect(findConflictsAlert().exists()).toBe(false);
-    });
-
-    it('does not show conflict warning when redirecting from issues edit page', async () => {
-      jest.spyOn(urlUtility, 'updateHistory');
-
-      setWindowLocation('?edit=true');
-
-      await createComponent({ isEditing: true });
-
-      expect(urlUtility.updateHistory).toHaveBeenCalled();
       expect(findConflictsAlert().exists()).toBe(false);
     });
   });

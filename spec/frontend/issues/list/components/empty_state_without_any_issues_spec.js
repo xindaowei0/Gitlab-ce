@@ -16,8 +16,6 @@ describe('EmptyStateWithoutAnyIssues component', () => {
     signInPath: 'sign/in/path',
     groupId: '',
     isProject: false,
-    workItemPlanningViewEnabled: false,
-    hasEpicsFeature: false,
   };
 
   const findGlEmptyState = () => wrapper.findComponent(GlEmptyState);
@@ -46,7 +44,7 @@ describe('EmptyStateWithoutAnyIssues component', () => {
 
   describe('when signed in', () => {
     describe('empty state', () => {
-      it('renders empty state with issues terminology', () => {
+      it('renders empty state', () => {
         mountComponent();
 
         expect(findGlEmptyState().props('title')).toBe(
@@ -54,17 +52,6 @@ describe('EmptyStateWithoutAnyIssues component', () => {
         );
         expect(findGlEmptyState().props('description')).toBe(
           'Use issues (also known as tickets or stories on other platforms) to collaborate on ideas, solve problems, and plan your project.',
-        );
-      });
-
-      it('renders empty state with work items terminology when workItemPlanningViewEnabled', () => {
-        mountComponent({ provide: { workItemPlanningViewEnabled: true } });
-
-        expect(findGlEmptyState().props('title')).toBe(
-          'Track bugs, plan features, and organize your efforts with work items',
-        );
-        expect(findGlEmptyState().props('description')).toBe(
-          'Use work items (also known as tickets or stories on other platforms) to collaborate on ideas, solve problems, and plan your project.',
         );
       });
 
@@ -95,22 +82,6 @@ describe('EmptyStateWithoutAnyIssues component', () => {
           describe('when cannot create projects', () => {
             it('does not render', () => {
               mountComponent({ provide: { canCreateProjects: false } });
-
-              expect(findNewProjectLink().exists()).toBe(false);
-            });
-          });
-
-          describe('when workItemPlanningViewEnabled and hasEpicsFeature are both true', () => {
-            it('does not render', () => {
-              mountComponent({
-                props: { hasProjects: false },
-                provide: {
-                  canCreateProjects: true,
-                  isProject: false,
-                  workItemPlanningViewEnabled: true,
-                  hasEpicsFeature: true,
-                },
-              });
 
               expect(findNewProjectLink().exists()).toBe(false);
             });

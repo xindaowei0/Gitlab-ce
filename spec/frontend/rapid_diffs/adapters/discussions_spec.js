@@ -1,6 +1,5 @@
 import { nextTick } from 'vue';
 import { setActivePinia } from 'pinia';
-import { kebabCase } from 'lodash';
 import { resetHTMLFixture, setHTMLFixture } from 'helpers/fixtures';
 import {
   inlineDiscussionsAdapter,
@@ -10,35 +9,28 @@ import { DiffFile } from '~/rapid_diffs/web_components/diff_file';
 import { useDiffDiscussions } from '~/rapid_diffs/stores/diff_discussions';
 import { pinia } from '~/pinia/instance';
 
-// jest fails with direct usage of lodash inside jest.mock
-const toKebab = (str) => kebabCase(str);
-
-jest.mock('~/rapid_diffs/app/discussions/diff_line_discussions.vue', () => {
+jest.mock('~/rapid_diffs/app/discussions/diff_discussions.vue', () => {
   return {
-    props: jest.requireActual('~/rapid_diffs/app/discussions/diff_line_discussions.vue').default
-      .props,
+    props: jest.requireActual('~/rapid_diffs/app/discussions/diff_discussions.vue').default.props,
     inject: ['userPermissions', 'endpoints', 'noteableType'],
     render(h) {
-      const renderAsDataAttr = (key, value) => {
-        return h('div', { attrs: { [`data-${toKebab(key)}`]: JSON.stringify(value) } });
-      };
-      const props = Object.keys(this.$props).map((key) => {
-        return renderAsDataAttr(key, this.$props[key]);
+      if (this.discussions.length === 0) return null;
+      const discussions = this.discussions.map((discussion) => {
+        return h(
+          'div',
+          { attrs: { 'data-discussion-id': discussion.id } },
+          `This is a discussion placeholder with an id: ${discussion.id}`,
+        );
       });
+      const renderAsDataAttr = (key, value) => {
+        return h('div', { attrs: { [`data-${key}`]: JSON.stringify(value) } });
+      };
       const injected = [
         renderAsDataAttr('user-permissions', this.userPermissions),
         renderAsDataAttr('endpoints', this.endpoints),
         renderAsDataAttr('noteable-type', this.noteableType),
       ];
-      return h('div', undefined, [...props, ...injected]);
-    },
-  };
-});
-
-jest.mock('~/rapid_diffs/app/discussions/new_line_discussion_form.vue', () => {
-  return {
-    render(h) {
-      return h('div', { attrs: { 'data-new-discussion-form': true } });
+      return h('div', undefined, [...discussions, ...injected]);
     },
   };
 });
@@ -50,18 +42,12 @@ describe('discussions adapters', () => {
   const endpoints = {
     previewMarkdown: 'previewMarkdownEndpoint',
     markdownDocs: 'markdownDocsEndpoint',
-    register: 'registerPath',
-    signIn: 'signInPath',
-    reportAbuse: 'reportAbusePath',
   };
   const appData = {
     userPermissions,
     previewMarkdownEndpoint: 'previewMarkdownEndpoint',
     markdownDocsEndpoint: 'markdownDocsEndpoint',
-    registerPath: 'registerPath',
-    signInPath: 'signInPath',
     noteableType: 'Commit',
-    reportAbusePath: 'reportAbusePath',
   };
 
   const getDiffFile = () => document.querySelector('diff-file');
@@ -89,19 +75,16 @@ describe('discussions adapters', () => {
             <table>
               <thead><tr><td></td><td></td></tr></thead>
               <tbody>
-                <tr data-hunk-lines>
+                <tr>
                   <td data-position="old"><a data-line-number="1"></a></td>
                   <td></td>
                 </tr>
-                <tr data-hunk-lines>
+                <tr>
                   <td data-position="new"><a data-line-number="1"></a></td>
                   <td></td>
                 </tr>
-                <tr data-hunk-lines>
-                  <td data-position="old">
-                    <button data-click="newDiscussion"></button>
-                    <a data-line-number="2"></a>
-                  </td>
+                <tr>
+                  <td data-position="old"><a data-line-number="2"></a></td>
                   <td></td>
                 </tr>
               </tbody>
@@ -132,9 +115,9 @@ describe('discussions adapters', () => {
       expect(previousRow.querySelector('[data-line-number]').dataset.lineNumber).toBe(
         oldLine.toString(),
       );
-      expect(
-        JSON.parse(discussionRow.querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({ oldPath, newPath, oldLine, newLine: null });
+      expect(discussionRow.querySelector('td').textContent).toBe(
+        `This is a discussion placeholder with an id: ${discussionId}`,
+      );
     });
 
     it('provides app data', async () => {
@@ -155,20 +138,6 @@ describe('discussions adapters', () => {
       expect(
         JSON.parse(document.querySelector('[data-noteable-type]').dataset.noteableType),
       ).toStrictEqual('Commit');
-    });
-
-    it('does not render hidden discussions', async () => {
-      const discussionId = 'hidden-discussion';
-      useDiffDiscussions().discussions = [
-        {
-          id: discussionId,
-          diff_discussion: true,
-          position: { old_path: oldPath, new_path: newPath, old_line: 1, new_line: null },
-          hidden: true,
-        },
-      ];
-      await nextTick();
-      expect(getDiffFile().querySelector('[data-discussion-id]')).toBeNull();
     });
 
     it('does not render discussions for different paths', async () => {
@@ -203,22 +172,6 @@ describe('discussions adapters', () => {
       expect(discussionRows).toHaveLength(1);
       expect(discussionRows[0].querySelectorAll('td')).toHaveLength(1);
     });
-
-    it('creates new discussion form on click', async () => {
-      let event;
-      const button = getDiffFile().querySelector('[data-click="newDiscussion"]');
-      button.addEventListener('click', (e) => {
-        event = e;
-      });
-      button.click();
-      getDiffFile().onClick(event);
-      await nextTick();
-      expect(
-        JSON.parse(
-          getDiffFile().querySelector('[data-discussion-row] [data-position]').dataset.position,
-        ),
-      ).toStrictEqual({ oldPath, newPath, oldLine: 2, newLine: null });
-    });
   });
 
   describe('parallelDiscussionsAdapter', () => {
@@ -230,25 +183,16 @@ describe('discussions adapters', () => {
             <table>
               <thead><tr><td></td><td></td></tr></thead>
               <tbody>
-                <tr data-hunk-lines>
+                <tr>
                   <td data-position="old"><a data-line-number="1"></a></td>
                   <td></td>
                   <td data-position="new"><a data-line-number="1"></a></td>
                   <td></td>
                 </tr>
-                <tr data-hunk-lines>
+                <tr>
                   <td data-position="old"><a data-line-number="2"></a></td>
                   <td></td>
                   <td data-position="new"><a data-line-number="2"></a></td>
-                  <td></td>
-                </tr>
-                <tr data-hunk-lines>
-                  <td data-position="old"><a data-line-number="2"></a></td>
-                  <td></td>
-                  <td data-position="new">
-                    <button data-click="newDiscussion"></button>
-                    <a data-line-number="2"></a>
-                  </td>
                   <td></td>
                 </tr>
               </tbody>
@@ -279,9 +223,9 @@ describe('discussions adapters', () => {
       expect(
         previousRow.querySelector('[data-position="old"] [data-line-number]').dataset.lineNumber,
       ).toBe(oldLine.toString());
-      expect(
-        JSON.parse(discussionRow.querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({ oldPath, newPath, oldLine, newLine: null });
+      expect(discussionRow.children[0].textContent).toBe(
+        `This is a discussion placeholder with an id: ${discussionId}`,
+      );
     });
 
     it('renders a discussion on the new side', async () => {
@@ -300,9 +244,9 @@ describe('discussions adapters', () => {
       expect(
         previousRow.querySelector('[data-position="new"] [data-line-number]').dataset.lineNumber,
       ).toBe(newLine.toString());
-      expect(
-        JSON.parse(discussionRow.querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({ oldPath, newPath, oldLine: null, newLine });
+      expect(discussionRow.children[1].textContent).toBe(
+        `This is a discussion placeholder with an id: ${discussionId}`,
+      );
     });
 
     it('renders a discussion on both sides', async () => {
@@ -324,22 +268,12 @@ describe('discussions adapters', () => {
       ];
       await nextTick();
       const [discussionRow] = getDiscussionRows();
-      expect(
-        JSON.parse(discussionRow.children[0].querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({
-        oldPath,
-        newPath,
-        oldLine,
-        newLine: null,
-      });
-      expect(
-        JSON.parse(discussionRow.children[1].querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({
-        oldPath,
-        newPath,
-        oldLine: null,
-        newLine,
-      });
+      expect(discussionRow.children[0].textContent).toBe(
+        `This is a discussion placeholder with an id: ${leftDiscussionId}`,
+      );
+      expect(discussionRow.children[1].textContent).toBe(
+        `This is a discussion placeholder with an id: ${rightDiscussionId}`,
+      );
     });
 
     it('renders a discussion spanning both sides', async () => {
@@ -356,23 +290,9 @@ describe('discussions adapters', () => {
       await nextTick();
       const [discussionRow] = getDiscussionRows();
       expect(discussionRow.children).toHaveLength(1);
-      expect(
-        JSON.parse(discussionRow.children[0].querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({ oldPath, newPath, oldLine, newLine });
-    });
-
-    it('does not render hidden discussions', async () => {
-      const discussionId = 'hidden-discussion';
-      useDiffDiscussions().discussions = [
-        {
-          id: discussionId,
-          diff_discussion: true,
-          position: { old_path: oldPath, new_path: newPath, old_line: 1, new_line: null },
-          hidden: true,
-        },
-      ];
-      await nextTick();
-      expect(getDiffFile().querySelector('[data-discussion-id]')).toBeNull();
+      expect(discussionRow.children[0].textContent).toBe(
+        `This is a discussion placeholder with an id: ${discussionId}`,
+      );
     });
 
     it('does not render discussions for different paths', async () => {
@@ -406,22 +326,6 @@ describe('discussions adapters', () => {
       const discussionRows = getDiscussionRows();
       expect(discussionRows).toHaveLength(1);
       expect(discussionRows[0].querySelectorAll('td')).toHaveLength(2);
-    });
-
-    it('creates new discussion form on click', async () => {
-      let event;
-      const button = getDiffFile().querySelector('[data-click="newDiscussion"]');
-      button.addEventListener('click', (e) => {
-        event = e;
-      });
-      button.click();
-      getDiffFile().onClick(event);
-      await nextTick();
-      expect(
-        JSON.parse(
-          getDiffFile().querySelector('[data-discussion-row] [data-position]').dataset.position,
-        ),
-      ).toStrictEqual({ oldPath, newPath, oldLine: 2, newLine: 2 });
     });
   });
 });

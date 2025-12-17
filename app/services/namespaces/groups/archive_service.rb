@@ -28,7 +28,7 @@ module Namespaces
 
         return AlreadyArchivedError if group.archived
         return AncestorAlreadyArchivedError if group.ancestors_archived?
-        return ArchivingFailedError unless group.namespace_settings.update(archived: true)
+        return ArchivingFailedError unless group.archive
 
         after_archive
         ServiceResponse.success
@@ -39,7 +39,7 @@ module Namespaces
       def after_archive
         system_hook_service.execute_hooks_for(group, :update)
         publish_events
-        unlink_project_forks
+        unlink_project_forks if Feature.enabled?(:destroy_fork_network_on_group_archive, group)
       end
 
       def unlink_project_forks

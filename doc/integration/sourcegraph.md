@@ -32,7 +32,7 @@ When visiting one of these views, hover over a code reference to see a popover w
 - **Go to definition**, which goes to the line of code where this reference was defined.
 - **Find references**, which goes to the configured Sourcegraph instance, showing a list of references to the highlighted code.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, watch the video [Sourcegraph's new GitLab native integration](https://www.youtube.com/watch?v=LjVxkt4_sEA).
 <!-- Video published on 2019-11-12 -->
 
@@ -72,7 +72,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sourcegraph**.
 1. Select **Enable Sourcegraph**.
@@ -94,7 +94,7 @@ Prerequisites:
 
 To enable this feature in your GitLab user preferences:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Preferences**.
 1. Scroll to the **Integrations** section. Under **Sourcegraph**, select **Enable integrated code intelligence on code views**.
 1. Select **Save changes**.

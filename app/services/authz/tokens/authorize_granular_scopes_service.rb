@@ -42,7 +42,7 @@ module Authz
       def validate_permissions!
         return if permissions.empty?
 
-        invalid_permissions = permissions - Authz::PermissionGroups::Assignable.all_permissions
+        invalid_permissions = permissions - Authz::Permission.all.keys
         return if invalid_permissions.empty?
 
         raise InvalidInputError, "Invalid permissions: #{invalid_permissions.join(', ')}"
@@ -54,7 +54,7 @@ module Authz
       end
 
       def feature_enabled?
-        Feature.enabled?(:granular_personal_access_tokens, token.user)
+        Feature.enabled?(:authorize_granular_pats, boundary&.namespace)
       end
 
       def authorized?

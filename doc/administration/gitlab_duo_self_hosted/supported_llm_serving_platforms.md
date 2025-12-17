@@ -10,7 +10,7 @@ title: GitLab Duo Self-Hosted supported platforms
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
-- Offering: GitLab Self-Managed, GitLab Dedicated for Government
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -22,7 +22,6 @@ title: GitLab Duo Self-Hosted supported platforms
 - Feature flag `ai_custom_model` removed in GitLab 17.8.
 - Generally available in GitLab 17.9.
 - Changed to include Premium in GitLab 18.0.
-- [Enabled on GitLab Dedicated for Government](https://gitlab.com/gitlab-org/gitlab/-/issues/569874) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -80,7 +79,7 @@ In this example, if the model's `id` is `Mixtral-8x22B-Instruct-v0.1`, you would
 For more information on:
 
 - vLLM supported models, see the [vLLM Supported Models documentation](https://docs.vllm.ai/en/latest/models/supported_models.html).
-- Available options when using vLLM to run a model, see the [vLLM documentation on engine arguments](https://docs.vllm.ai/en/stable/configuration/engine_args.html).
+- Available options when using vLLM to run a model, see the [vLLM documentation on engine arguments](https://docs.vllm.ai/en/stable/usage/engine_args.html).
 - The hardware needed for the models, see the [Supported models and Hardware requirements documentation](supported_models_and_hardware_requirements.md).
 
 Examples:
@@ -171,7 +170,7 @@ To access AWS Bedrock models:
 
    - [Use the AWS console to request access to the models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access-modify.html) that you want to use.
 
-1. Authenticate your AI Gateway instance by exporting the appropriate AWS SDK
+1. Authenticate your AI gateway instance by exporting the appropriate AWS SDK
    environment variables such as [`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_REGION_NAME`](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) when starting
    the Docker container.
 
@@ -179,13 +178,13 @@ To access AWS Bedrock models:
 
    {{< alert type="note" >}}
 
-   Temporary credentials are not supported by AI Gateway at this time. For more information on adding support for Bedrock to use instance profile or temporary credentials, see [issue 542389](https://gitlab.com/gitlab-org/gitlab/-/issues/542389).
+   Temporary credentials are not supported by AI gateway at this time. For more information on adding support for Bedrock to use instance profile or temporary credentials, see [issue 542389](https://gitlab.com/gitlab-org/gitlab/-/issues/542389).
 
-   {{< /alert >}}
+   {{</alert>}}
 
 1. Optional. To set up a private Bedrock endpoint operating in a virtual private cloud (VPC),
    make sure the `AWS_BEDROCK_RUNTIME_ENDPOINT` environment variable is configured
-   with your internal URL when launching the AI Gateway container.
+   with your internal URL when launching the AI gateway container.
 
    An example configuration: `AWS_BEDROCK_RUNTIME_ENDPOINT = https://bedrock-runtime.{aws_region_name}.amazonaws.com`
 

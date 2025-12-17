@@ -29,7 +29,7 @@ jest.mock('~/observability/utils/nonce', () => ({
 const DEFAULTS = {
   O11Y_URL: 'https://o11y.gitlab.com',
   PATH: 'traces-explorer',
-  TOKENS: { accessJwt: 'access-token-123', refreshJwt: 'refresh-token-456' },
+  TOKENS: { userId: 'user123', accessJwt: 'access-token-123', refreshJwt: 'refresh-token-456' },
   TITLE: 'Observability',
 };
 
@@ -243,7 +243,12 @@ describe('Observability App Component', () => {
       const authTokensValidator = App.props.authTokens.validator;
 
       expect(authTokensValidator({ accessJwt: 'token' })).toBe(false);
-      expect(authTokensValidator({ accessJwt: '', refreshJwt: 'refresh' })).toBe(false);
+      expect(authTokensValidator({ userId: 'user', accessJwt: '', refreshJwt: 'refresh' })).toBe(
+        false,
+      );
+      expect(authTokensValidator({ userId: 123, accessJwt: 'access', refreshJwt: 'refresh' })).toBe(
+        false,
+      );
     });
 
     it('accepts valid auth token structure', () => {
@@ -251,6 +256,7 @@ describe('Observability App Component', () => {
 
       expect(
         authTokensValidator({
+          userId: 'user123',
           accessJwt: 'access-token',
           refreshJwt: 'refresh-token',
         }),

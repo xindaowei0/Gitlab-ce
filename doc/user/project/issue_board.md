@@ -49,15 +49,15 @@ Different issue board features are available in different [GitLab tiers](https:/
 
 | Tier     | Number of project issue boards | Number of [group issue boards](#group-issue-boards) | [Configurable issue boards](#configurable-issue-boards) | [Assignee lists](#assignee-lists) |
 | -------- | ------------------------------ | --------------------------------------------------- | ------------------------------------------------------- | --------------------------------- |
-| Free     | Multiple                       | 1                                                   | {{< no >}}                                  | {{< no >}}            |
-| Premium  | Multiple                       | Multiple                                            | {{< yes >}}                                  | {{< yes >}}            |
-| Ultimate | Multiple                       | Multiple                                            | {{< yes >}}                                  | {{< yes >}}            |
+| Free     | Multiple                       | 1                                                   | {{< icon name="dotted-circle" >}} No                                  | {{< icon name="dotted-circle" >}} No            |
+| Premium  | Multiple                       | Multiple                                            | {{< icon name="check-circle" >}} Yes                                  | {{< icon name="check-circle" >}} Yes            |
+| Ultimate | Multiple                       | Multiple                                            | {{< icon name="check-circle" >}} Yes                                  | {{< icon name="check-circle" >}} Yes            |
 
 Read more about [GitLab Enterprise features for issue boards](#gitlab-enterprise-features-for-issue-boards).
 
 ![GitLab issue board - Premium](img/issue_boards_premium_v17_1.png)
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch a [video presentation](https://youtu.be/vjccjHI7aGI) of the issue board feature.
 <!-- Video published on 2020-04-02 -->
 
@@ -562,7 +562,7 @@ You can create a new list between two existing lists or at the right of an issue
 
 To create a new list between two lists:
 
-1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Issue boards**.
 1. Hover or move keyboard focus between two lists.
 1. Select **New list**.

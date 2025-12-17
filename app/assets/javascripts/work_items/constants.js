@@ -104,7 +104,7 @@ export const FORM_TYPES = {
   create: 'create',
   add: 'add',
   [WORK_ITEM_TYPE_ENUM_OBJECTIVE]: {
-    icon: `work-item-objective`,
+    icon: `issue-type-issue`,
     name: s__('WorkItem|Objective'),
   },
 };
@@ -190,7 +190,7 @@ export const TASKS_ANCHOR = 'tasks';
 export const DEVELOPMENT_ITEMS_ANCHOR = 'developmentitems';
 export const VULNERABILITIES_ITEMS_ANCHOR = 'vulnerabilitiesitems';
 
-export const ISSUABLE_EPIC = 'work-item-epic';
+export const ISSUABLE_EPIC = 'issue-type-epic';
 
 export const EPIC_COLORS = [
   { '#1068bf': s__('WorkItem|Blue') },
@@ -280,15 +280,15 @@ export const NAME_TO_ENUM_MAP = {
 };
 
 export const NAME_TO_ICON_MAP = {
-  [WORK_ITEM_TYPE_NAME_EPIC]: 'work-item-epic',
-  [WORK_ITEM_TYPE_NAME_INCIDENT]: 'work-item-incident',
-  [WORK_ITEM_TYPE_NAME_ISSUE]: 'work-item-issue',
-  [WORK_ITEM_TYPE_NAME_KEY_RESULT]: 'work-item-keyresult',
-  [WORK_ITEM_TYPE_NAME_OBJECTIVE]: 'work-item-objective',
-  [WORK_ITEM_TYPE_NAME_REQUIREMENTS]: 'work-item-requirement',
-  [WORK_ITEM_TYPE_NAME_TASK]: 'work-item-task',
-  [WORK_ITEM_TYPE_NAME_TEST_CASE]: 'work-item-test-case',
-  [WORK_ITEM_TYPE_NAME_TICKET]: 'work-item-ticket',
+  [WORK_ITEM_TYPE_NAME_EPIC]: 'epic',
+  [WORK_ITEM_TYPE_NAME_INCIDENT]: 'issue-type-incident',
+  [WORK_ITEM_TYPE_NAME_ISSUE]: 'issue-type-issue',
+  [WORK_ITEM_TYPE_NAME_KEY_RESULT]: 'issue-type-keyresult',
+  [WORK_ITEM_TYPE_NAME_OBJECTIVE]: 'issue-type-objective',
+  [WORK_ITEM_TYPE_NAME_REQUIREMENTS]: 'issue-type-requirements',
+  [WORK_ITEM_TYPE_NAME_TASK]: 'issue-type-task',
+  [WORK_ITEM_TYPE_NAME_TEST_CASE]: 'issue-type-test-case',
+  [WORK_ITEM_TYPE_NAME_TICKET]: 'issue-type-ticket',
 };
 
 export const NAME_TO_ROUTE_MAP = {
@@ -468,10 +468,3 @@ export const WORK_ITEMS_NO_PARENT_LIST = [
   WORK_ITEM_TYPE_ENUM_TEST_CASE,
   WORK_ITEM_TYPE_ENUM_TICKET,
 ];
-
-export const WORK_ITEM_CREATE_SOURCES = {
-  GLOBAL_NAV: 'global_nav',
-  CHILD_ITEMS_WIDGET: 'child_items_widget',
-  WORK_ITEM_LIST: 'work_item_list',
-  VULNERABILITY: 'vulnerability',
-};

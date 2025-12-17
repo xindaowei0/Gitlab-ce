@@ -23,7 +23,6 @@ CrystalballEnv.start!
 
 ENV["RAILS_ENV"] = 'test'
 ENV["IN_MEMORY_APPLICATION_SETTINGS"] = 'true'
-ENV["GITLAB_SECURITY_MANAGER_ROLE"] = 'true'
 
 require_relative '../config/environment'
 
@@ -231,6 +230,7 @@ RSpec.configure do |config|
 
   include StubCurrentOrganization
   include StubFeatureFlags
+  include StubProjectStudio
   include StubSnowplow
   include StubMember
   include VersionCheckHelpers
@@ -371,6 +371,9 @@ RSpec.configure do |config|
       # New personal homepage is still a WIP and not functional.
       stub_feature_flags(personal_homepage: false)
 
+      # New paneled view is still a WIP and not functional.
+      stub_feature_flags(paneled_view: false)
+
       # Handle dynamic partitions creation
       stub_feature_flags(disallow_database_ddl_feature_flags: false)
 
@@ -395,11 +398,6 @@ RSpec.configure do |config|
       # `work_item_planning_view` is rolled out. `work_item_planning_view` is disabled for specific specs, so stubbing
       # out `work_items_consolidated_list_user` is an easy work around.
       stub_feature_flags(work_items_consolidated_list_user: false)
-
-      # Short lived feature flag to enable user-based rollout to internal users before main feature flag
-      # `work_items_saved_views` is rolled out. `work_items_saved_views` is disabled for specific specs, so stubbing
-      # out `work_items_saved_views_user` is an easy work around.
-      stub_feature_flags(work_items_saved_views_user: false)
 
       stub_feature_flags(merge_widget_stop_polling: false)
 
@@ -441,12 +439,6 @@ RSpec.configure do |config|
       allow_any_instance_of(Gitlab::Auth::CurrentUserMode).to receive(:admin_mode?) do |current_user_mode|
         current_user_mode.send(:user)&.can_access_admin_area?
       end
-    end
-
-    # Security manager is enabled by default via ENV var
-    # Tests can opt out with :disable_security_manager tag
-    if example.metadata[:disable_security_manager]
-      stub_env('GITLAB_SECURITY_MANAGER_ROLE', 'false')
     end
 
     # Make sure specs test by default admin mode setting on, unless forced to the opposite

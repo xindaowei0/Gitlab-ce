@@ -1,9 +1,9 @@
-query getDownstreamPipelineJobs($fullPath: ID!, $iid: ID!, $retried: Boolean) {
+query getDownstreamPipelineJobs($fullPath: ID!, $iid: ID!) {
   project(fullPath: $fullPath) {
     id
     pipeline(iid: $iid) {
       id
-      jobs(retried: $retried) {
+      jobs {
         nodes {
           id
           detailedStatus {

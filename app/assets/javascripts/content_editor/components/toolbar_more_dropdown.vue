@@ -77,14 +77,10 @@ export default {
               },
             ]
           : []),
-        ...(this.contentEditor.supportsTableOfContents
-          ? [
-              {
-                text: __('Table of contents'),
-                action: () => this.execute('insertTableOfContents', 'tableOfContents'),
-              },
-            ]
-          : []),
+        {
+          text: __('Table of contents'),
+          action: () => this.execute('insertTableOfContents', 'tableOfContents'),
+        },
       ],
     };
   },

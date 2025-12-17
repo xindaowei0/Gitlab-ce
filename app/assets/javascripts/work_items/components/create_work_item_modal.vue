@@ -27,6 +27,11 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   props: {
+    allowedWorkItemTypes: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     alwaysShowWorkItemTypeSelect: {
       type: Boolean,
       required: false,
@@ -105,11 +110,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    createSource: {
-      type: String,
-      required: false,
-      default: null,
     },
   },
   data() {
@@ -343,6 +343,7 @@ export default {
         </div>
       </template>
       <create-work-item
+        :allowed-work-item-types="allowedWorkItemTypes"
         :always-show-work-item-type-select="alwaysShowWorkItemTypeSelect"
         :creation-context="creationContext"
         :description="description"
@@ -360,7 +361,6 @@ export default {
         :is-modal="true"
         :is-epics-list="isEpicsList"
         :from-global-menu="fromGlobalMenu"
-        :create-source="createSource"
         @changeType="selectedWorkItemTypeName = $event"
         @confirmCancel="handleConfirmCancellation"
         @discardDraft="handleDiscardDraft('createModal')"

@@ -149,34 +149,22 @@ RSpec.describe ApplicationCable::Connection, :clean_gitlab_redis_sessions do
   end
 
   describe 'setting current organization' do
-    let_it_be(:organization) { create(:organization) }
+    let(:organization) { create(:organization) }
 
-    context 'when using parameters' do
-      let(:params) do
-        {
-          organization_path: organization.path
-        }
-      end
-
-      it 'sets current_organization' do
-        connect params: params
-
-        expect(connection.current_organization).to eq(organization)
+    before do
+      allow_next_instance_of(Gitlab::Current::Organization) do |instance|
+        allow(instance).to receive(:organization).and_return(organization)
       end
     end
 
-    context 'when using http headers' do
-      let(:headers) do
-        {
-          "X-GitLab-Organization-ID" => organization.id
-        }
-      end
+    it 'sets current_organization' do
+      expect(Gitlab::Current::Organization).to receive(:new).with(
+        params: connection.request.params, user: connection.current_user
+      )
 
-      it 'sets current_organization' do
-        connect headers: headers
+      connect
 
-        expect(connection.current_organization).to eq(organization)
-      end
+      expect(connection.current_organization).to eq(organization)
     end
   end
 end
