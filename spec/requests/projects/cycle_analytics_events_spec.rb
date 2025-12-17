@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'value stream analytics events', feature_category: :team_planning do
+RSpec.describe 'value stream analytics events', feature_category: :product_analytics do
   include CycleAnalyticsHelpers
 
   let(:user) { create(:user) }

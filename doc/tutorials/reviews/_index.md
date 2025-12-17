@@ -40,8 +40,9 @@ To review a merge request:
 
 1. On the top bar, select **Search or go to** and find your project.
 1. Either:
-   - Press <kbd>Shift</kbd>+<kbd>r</kbd> to go to your **Merge requests** page.
-   - In the upper-right corner, select **Merge requests** ({{< icon name="merge-request" >}}).
+   - Press <kbd>Shift</kbd>+<kbd>r</kbd> to go to your **Review requests** page.
+   - On the left sidebar, select **Merge requests** ({{< icon name="merge-request" >}}) > **Review requests**.
+<!-- When the feature flag paneled_view is removed, refer only to the button icon -->
 
 ## Understand the structure of merge requests
 
