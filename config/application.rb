@@ -219,7 +219,8 @@ module Gitlab
       /^text$/,
       /^title$/,
       /^hook$/,
-      /^message$/
+      /^message$/,
+      /^(file_)?content$/i
     ]
     config.filter_parameters += %i[
       certificate
@@ -234,7 +235,6 @@ module Gitlab
       sentry_dsn
       trace
       variables
-      content
       sharedSecret
       redirect
       question

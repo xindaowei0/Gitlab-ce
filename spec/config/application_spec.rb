@@ -32,6 +32,13 @@ RSpec.describe Gitlab::Application, feature_category: :scalability do # rubocop:
           '/?selectedText=secret'                  | { 'selectedText' => filtered }
           '/?query=secret'                         | { 'query' => filtered }
           '/?message=secret'                       | { 'message' => filtered }
+          '/?content=secret'                       | { 'content' => filtered }
+          '/?file_content=secret'                  | { 'file_content' => filtered }
+          '/?with_content=true'                    | { 'with_content' => 'true' }
+          '/?content_ref=main'                     | { 'content_ref' => 'main' }
+          '/?content_range=0-1029'                 | { 'content_range' => '0-1029' }
+          '/?glm_content[type]=type'               | { 'glm_content' => { 'type' => 'type' } }
+          '/?Content-Type=application/json'        | { 'Content-Type' => 'application/json' }
         end
 
         with_them do
