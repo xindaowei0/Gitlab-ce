@@ -57,8 +57,11 @@ Example response:
 
 Creates Error Tracking settings for a specified project.
 
-> [!note]
-> This API is only available when used with [integrated error tracking](../operations/integrated_error_tracking.md).
+{{< alert type="note" >}}
+
+This API is only available when used with [integrated error tracking](../operations/integrated_error_tracking.md).
+
+{{< /alert >}}
 
 ```plaintext
 PUT /projects/:id/error_tracking/settings

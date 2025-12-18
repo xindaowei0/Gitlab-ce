@@ -19,6 +19,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   condition(:owner) { access_level >= GroupMember::OWNER }
   condition(:maintainer) { access_level >= GroupMember::MAINTAINER }
   condition(:reporter) { access_level >= GroupMember::REPORTER }
+  condition(:security_manager) { Gitlab::Security::SecurityManagerConfig.enabled? && access_level == GroupMember::SECURITY_MANAGER }
 
   condition(:has_parent, scope: :subject) { @subject.has_parent? }
   condition(:share_with_group_locked, scope: :subject) { @subject.share_with_group_lock? }
@@ -292,6 +293,10 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_internal_note
   end
 
+  rule { security_manager }.policy do
+    enable :security_manager_access
+  end
+
   rule { admin | organization_owner }.policy do
     enable :read_group
   end
@@ -488,6 +493,8 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { owner & owner_project_creation_level }.enable :create_projects
   rule { maintainer & maintainer_project_creation_level }.enable :create_projects
   rule { developer & developer_project_creation_level }.enable :create_projects
+  ## Use the developer creation level because this level open the creation for everyone.
+  rule { security_manager & developer_project_creation_level }.enable :create_projects
   rule { create_projects_disabled }.policy do
     prevent :create_projects
     prevent :import_projects

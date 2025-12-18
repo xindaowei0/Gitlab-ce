@@ -23,6 +23,9 @@ class ProjectPolicy < BasePolicy
   desc "User has reporter access"
   condition(:reporter) { team_access_level >= Gitlab::Access::REPORTER }
 
+  desc "User has security manager access"
+  condition(:security_manager) { Gitlab::Security::SecurityManagerConfig.enabled? && team_access_level == Gitlab::Access::SECURITY_MANAGER }
+
   desc "User has developer access"
   condition(:developer) { team_access_level >= Gitlab::Access::DEVELOPER }
 
@@ -443,6 +446,10 @@ class ProjectPolicy < BasePolicy
 
   rule { private_project & planner }.policy do
     prevent :create_merge_request_in
+  end
+
+  rule { security_manager }.policy do
+    enable :security_manager_access
   end
 
   rule { can?(:reporter_access) & can?(:create_issue) }.enable :create_incident

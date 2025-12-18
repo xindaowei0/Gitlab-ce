@@ -861,3 +861,4 @@ write_ai_agents
 write_model_experiments
 write_model_registry
 write_observability
+security_manager_access

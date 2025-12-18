@@ -227,8 +227,11 @@ To configure Jira verification:
 
 When a user attempts to push changes that don't meet the verification criteria, GitLab displays an error message indicating why the push was rejected.
 
-> [!note]
-> If a commit message contains multiple Jira issue keys, only the first one is used for verification checks.
+{{< alert type="note" >}}
+
+If a commit message contains multiple Jira issue keys, only the first one is used for verification checks.
+
+{{< /alert >}}
 
 ### Example error messages
 

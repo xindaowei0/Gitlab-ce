@@ -4328,6 +4328,36 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'security_manager role' do
+    context 'with security manager user' do
+      let(:current_user) { security_manager }
+
+      it 'grants security_manager_access' do
+        is_expected.to be_allowed(:security_manager_access)
+      end
+
+      # Smoke test to ensure policy evaluation doesn't crash
+      it 'allows basic reporter access' do
+        is_expected.to be_allowed(:reporter_access)
+      end
+    end
+
+    context 'when SecurityManagerConfig is disabled', :disable_security_manager do
+      context 'with security manager user' do
+        let(:current_user) { create(:user, security_manager_of: group) }
+
+        it 'does not grant security_manager_access' do
+          is_expected.to be_disallowed(:security_manager_access)
+        end
+
+        # Smoke test to ensure policy evaluation doesn't crash
+        it 'does not grant basic reporter access' do
+          is_expected.to be_disallowed(:reporter_access)
+        end
+      end
+    end
+  end
+
   private
 
   def project_subject(project_type)

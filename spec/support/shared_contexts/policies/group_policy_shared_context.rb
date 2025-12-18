@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# rubocop:disable RSpec/MultipleMemoizedHelpers -- Shared context provides fixtures for all group policy tests
 RSpec.shared_context 'GroupPolicy context' do
   let_it_be(:organization) { create(:common_organization) }
   let_it_be(:group, refind: true) do
@@ -13,6 +14,7 @@ RSpec.shared_context 'GroupPolicy context' do
   let_it_be(:guest) { create(:user, guest_of: group) }
   let_it_be(:planner) { create(:user, planner_of: group) }
   let_it_be(:reporter) { create(:user, reporter_of: group) }
+  let_it_be(:security_manager) { create(:user, security_manager_of: group) }
   let_it_be(:developer) { create(:user, developer_of: group) }
   let_it_be(:maintainer) { create(:user, maintainer_of: group) }
   let_it_be(:owner) { create(:user, owner_of: group) }
@@ -64,6 +66,10 @@ RSpec.shared_context 'GroupPolicy context' do
       read_confidential_issues
       read_ci_cd_analytics
     ]
+  end
+
+  let(:security_manager_permissions) do
+    %i[]
   end
 
   let(:developer_permissions) do
@@ -126,3 +132,4 @@ RSpec.shared_context 'GroupPolicy context' do
 
   subject { described_class.new(current_user, group) }
 end
+# rubocop:enable RSpec/MultipleMemoizedHelpers
