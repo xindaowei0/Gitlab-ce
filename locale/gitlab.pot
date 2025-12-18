@@ -13331,12 +13331,6 @@ msgstr ""
 msgid "CICD|No authentication events to display."
 msgstr ""
 
-msgid "CICD|No job data found for the current filter."
-msgstr ""
-
-msgid "CICD|No job data found."
-msgstr ""
-
 msgid "CICD|No resources selected (minimal access only)"
 msgstr ""
 
@@ -13364,9 +13358,6 @@ msgstr ""
 msgid "CICD|Run pipelines triggered by AI agents automatically"
 msgstr ""
 
-msgid "CICD|Search by job name"
-msgstr ""
-
 msgid "CICD|Select the groups and projects authorized to use a CI/CD job token to authenticate requests to this project. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
@@ -13392,9 +13383,6 @@ msgid "CICD|There was a problem fetching authentication logs."
 msgstr ""
 
 msgid "CICD|Turn on incremental logging"
-msgstr ""
-
-msgid "CICD|Unable to load job data. Please try again."
 msgstr ""
 
 msgid "CICD|Unprotected branches will not have access to the cache from protected branches."
@@ -14094,6 +14082,12 @@ msgid "Checking branch validity…"
 msgstr ""
 
 msgid "Checking if merge request can be merged…"
+msgstr ""
+
+msgid "Checking source validity"
+msgstr ""
+
+msgid "Checking source validity…"
 msgstr ""
 
 msgid "Checking username availability…"
@@ -31956,6 +31950,9 @@ msgstr ""
 msgid "GlobalSearch|Issues assigned to me"
 msgstr ""
 
+msgid "GlobalSearch|Key results"
+msgstr ""
+
 msgid "GlobalSearch|Labels"
 msgstr ""
 
@@ -31999,6 +31996,9 @@ msgid "GlobalSearch|No results found. Edit your search and try again."
 msgstr ""
 
 msgid "GlobalSearch|Nothing found…"
+msgstr ""
+
+msgid "GlobalSearch|Objectives"
 msgstr ""
 
 msgid "GlobalSearch|Only first %{max_shown} of not indexed projects is shown"
@@ -32131,6 +32131,9 @@ msgstr ""
 msgid "GlobalSearch|Target branch"
 msgstr ""
 
+msgid "GlobalSearch|Tasks"
+msgstr ""
+
 msgid "GlobalSearch|The search term must be at least 3 characters long."
 msgstr ""
 
@@ -32180,6 +32183,9 @@ msgid "GlobalSearch|What are you searching for?"
 msgstr ""
 
 msgid "GlobalSearch|Wiki"
+msgstr ""
+
+msgid "GlobalSearch|Work items"
 msgstr ""
 
 msgid "GlobalSearch|Your work"
@@ -38552,9 +38558,6 @@ msgstr ""
 msgid "Job|Failed"
 msgstr ""
 
-msgid "Job|Failure rate (%{percentSymbol})"
-msgstr ""
-
 msgid "Job|Finished at"
 msgstr ""
 
@@ -38594,16 +38597,10 @@ msgstr ""
 msgid "Job|Manual"
 msgstr ""
 
-msgid "Job|Mean duration (s)"
-msgstr ""
-
 msgid "Job|No job log"
 msgstr ""
 
 msgid "Job|No search results found"
-msgstr ""
-
-msgid "Job|P95 duration (s)"
 msgstr ""
 
 msgid "Job|Passed"
@@ -38667,9 +38664,6 @@ msgid "Job|Source"
 msgstr ""
 
 msgid "Job|Status"
-msgstr ""
-
-msgid "Job|Success rate (%{percentSymbol})"
 msgstr ""
 
 msgid "Job|The artifacts were removed"
@@ -42305,6 +42299,9 @@ msgid "Merged branches are being deleted. This can take some time depending on t
 msgstr ""
 
 msgid "Merged by"
+msgstr ""
+
+msgid "Merged recently"
 msgstr ""
 
 msgid "Merged this merge request."
@@ -46460,7 +46457,7 @@ msgstr ""
 msgid "Offline nodes automatically deleted after"
 msgstr ""
 
-msgid "OfflineTransfer|Export failed. Entity full paths must be provided."
+msgid "OfflineTransfer|Export failed. Entity types and full paths must be provided."
 msgstr ""
 
 msgid "OfflineTransfer|Export failed. You do not have permission to export the following resources or they do not exist: %{paths}"
@@ -62980,9 +62977,6 @@ msgstr ""
 msgid "SecurityReports|Select a project to add by using the project search field above."
 msgstr ""
 
-msgid "SecurityReports|Select a ref"
-msgstr ""
-
 msgid "SecurityReports|Select action"
 msgstr ""
 
@@ -65603,9 +65597,6 @@ msgstr ""
 msgid "Source branch is protected from force push"
 msgstr ""
 
-msgid "Source branch name"
-msgstr ""
-
 msgid "Source branch will be deleted."
 msgstr ""
 
@@ -65615,10 +65606,16 @@ msgstr ""
 msgid "Source code (%{fileExtension})"
 msgstr ""
 
+msgid "Source is available"
+msgstr ""
+
 msgid "Source is not available"
 msgstr ""
 
 msgid "Source name"
+msgstr ""
+
+msgid "Source name is required"
 msgstr ""
 
 msgid "Source project"
@@ -68805,6 +68802,9 @@ msgid "These guidelines are displayed on the group's or project's members page, 
 msgstr ""
 
 msgid "These guidelines for public avatars are displayed on the user settings page."
+msgstr ""
+
+msgid "These merge requests merged after %{date}. You were an assignee or a reviewer."
 msgstr ""
 
 msgid "These merge requests need a review from you."
@@ -74299,9 +74299,6 @@ msgid "VirtualRegistry|Cache revalidation is disabled. Upstream URL is known to 
 msgstr ""
 
 msgid "VirtualRegistry|Cache: %{size}"
-msgstr ""
-
-msgid "VirtualRegistry|Changing the URL will clear the username and password."
 msgstr ""
 
 msgid "VirtualRegistry|Clear all caches"

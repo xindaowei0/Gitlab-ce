@@ -12,8 +12,11 @@ title: Sourcegraph
 
 {{< /details >}}
 
-> [!note]
-> On GitLab.com, this feature is available for public projects only.
+{{< alert type="note" >}}
+
+On GitLab.com, this feature is available for public projects only.
+
+{{< /alert >}}
 
 [Sourcegraph](https://sourcegraph.com) provides code intelligence features in the GitLab UI.
 When enabled, participating projects display a code intelligence popover in

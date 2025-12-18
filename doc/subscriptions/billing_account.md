@@ -17,8 +17,11 @@ For more information, see [customers that purchased through a reseller](#subscri
 
 You can sign in to Customers Portal either with your GitLab.com account or a one-time sign-in link sent to your email (if you have not yet [linked your Customers Portal account to your GitLab.com account](#link-a-gitlabcom-account)).
 
-> [!note]
-> If you registered for Customers Portal with your GitLab.com account, sign in with this account.
+{{< alert type="note" >}}
+
+If you registered for Customers Portal with your GitLab.com account, sign in with this account.
+
+{{< /alert >}}
 
 To sign in to Customers Portal using your GitLab.com account:
 
@@ -32,8 +35,11 @@ To sign in to Customers Portal with your email and to receive a one-time sign-in
 1. Provide the **Email** for your Customers Portal profile. You will receive an email with a one-time sign-in link.
 1. In the email you received, select **Sign in**.
 
-> [!note]
-> The one-time sign-in link expires in 24 hours and can only be used once.
+{{< alert type="note" >}}
+
+The one-time sign-in link expires in 24 hours and can only be used once.
+
+{{< /alert >}}
 
 ## Confirm Customers Portal email address
 
