@@ -12,8 +12,11 @@ title: Cluster discovery API (certificate-based) (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+
+{{< /alert >}}
 
 ## Discover certificate-based clusters
 

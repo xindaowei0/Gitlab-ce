@@ -12,8 +12,11 @@ title: GitLab for Jira Cloud app
 
 {{< /details >}}
 
-> [!note]
-> This page contains user documentation for the GitLab for Jira Cloud app. For administrator documentation, see [GitLab for Jira Cloud app administration](../../administration/settings/jira_cloud_app.md).
+{{< alert type="note" >}}
+
+This page contains user documentation for the GitLab for Jira Cloud app. For administrator documentation, see [GitLab for Jira Cloud app administration](../../administration/settings/jira_cloud_app.md).
+
+{{< /alert >}}
 
 With the [GitLab for Jira Cloud](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud) app, you can connect GitLab and Jira Cloud to sync development information in real time. You can view this information in the [Jira development panel](development_panel.md).
 
@@ -160,8 +163,11 @@ After you link to a GitLab group:
 
 {{< /history >}}
 
-> [!note]
-> This feature was added as a community contribution and is developed and maintained by the GitLab community only.
+{{< alert type="note" >}}
+
+This feature was added as a community contribution and is developed and maintained by the GitLab community only.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -183,7 +189,7 @@ In Jira Service Management:
 
 In GitLab:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **GitLab for Jira Cloud app**. If the integration is disabled, first [link a GitLab group](#configure-the-gitlab-for-jira-cloud-app)
    which enables the GitLab for Jira Cloud app integration for the group, its subgroups, and projects.
@@ -209,8 +215,11 @@ For more information about deployment tracking in Jira, see [Set up deployment t
 
 {{< /history >}}
 
-> [!note]
-> This feature was added as a community contribution and is developed and maintained by the GitLab community only.
+{{< alert type="note" >}}
+
+This feature was added as a community contribution and is developed and maintained by the GitLab community only.
+
+{{< /alert >}}
 
 You can set up deployment gating to bring change requests from GitLab to Jira Service Management for approval.
 With deployment gating, any GitLab deployments to your selected environments are automatically sent
@@ -237,7 +246,7 @@ To enable deployment gating:
 
 - In GitLab:
 
-  1. On the top bar, select **Search or go to** and find your project.
+  1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
   1. Select **Settings** > **Integrations**.
   1. Select **GitLab for Jira Cloud app**.
   1. Under **Deployment gating**, select the **Enable deployment gating** checkbox.
@@ -255,7 +264,7 @@ To enable deployment gating:
 
 To add the service account to your protected environments in GitLab:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Protected environments** and select **Protect an environment**.
 1. From the **Select environment** dropdown list, select an environment to protect (for example, **staging**).
