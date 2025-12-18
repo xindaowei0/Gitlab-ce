@@ -14,7 +14,7 @@ description: Configure security and compliance administration settings, includin
 
 {{< /details >}}
 
-## Dependency scanning
+## Dependency Scanning
 
 ### SBOM Scan API limits
 
