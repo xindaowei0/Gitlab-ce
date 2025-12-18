@@ -1413,10 +1413,10 @@
     vue-resizable "1.3.4"
     vue-runtime-helpers "^1.1.2"
 
-"@gitlab/eslint-plugin@21.2.1":
-  version "21.2.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/eslint-plugin/-/eslint-plugin-21.2.1.tgz#0cf60fd388139755577ec41e5d06679e5b31d59e"
-  integrity sha512-aa24XQpO+DV6BJXJWWMfPaqPs7uy8ThjmgRUB1G4bzaNf/u0OYTTON+t/+rT/qAVY3x7iDGgbHA1k8o/daa9sA==
+"@gitlab/eslint-plugin@21.3.0":
+  version "21.3.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/eslint-plugin/-/eslint-plugin-21.3.0.tgz#91a534d40b199165c47d35aca6708a05129ca0d7"
+  integrity sha512-A5ogtDsIxQ4Yq+idYZI/Kpn/W7CdrDPfF4Y/U/qp0HJcTtVthLZh5/1r6My6LXaIy9aHCzi2SgZ/fROb+5Cu1g==
   dependencies:
     "@typescript-eslint/eslint-plugin" "^7.14.1"
     confusing-browser-globals "^1.0.11"
@@ -1466,10 +1466,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.152.0.tgz#7b46f31051d764cbc3c9b370d9113f4a79dc046b"
   integrity sha512-k26K51TXOw8vae3GdFe84iKWZsXjTlDFGuJmBo0okf1hU/8xPfD4p/rjjrJVlwmqyQKUZLLbt3C5KcFcX+kjFQ==
 
-"@gitlab/ui@126.3.4":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/12474012288/artifacts/raw/packages/gitlab-ui/gitlab-ui.remove-bootstrap-vue-radio-group-from-gl-form-radio-group.tgz":
   version "126.3.4"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-126.3.4.tgz#b41dc081a0a7a25a76867d2b1a5c878bbeac8a03"
-  integrity sha512-YIq0h/5QUhSntvIaA+m/1CWNn1MyukgDfxQ/By+9Ll5NoLgDLSsPuUgZqxaDZFOuOTcdOcmQ2Jhmtr/gGl7kXQ==
+  resolved "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/jobs/12474012288/artifacts/raw/packages/gitlab-ui/gitlab-ui.remove-bootstrap-vue-radio-group-from-gl-form-radio-group.tgz#69ae071091a70aed45fb7fcabb99e1eae0434529"
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
