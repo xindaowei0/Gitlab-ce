@@ -50,8 +50,11 @@ For tier, choose one:
 - `Premium, Ultimate`
 - `Ultimate`
 
-> [!note]
-> GitLab Dedicated and GitLab Dedicated for Government always include an Ultimate subscription.
+{{< alert type="note" >}}
+
+GitLab Dedicated and GitLab Dedicated for Government always include an Ultimate subscription.
+
+{{< /alert >}}
 
 ### Add-ons
 
@@ -81,9 +84,12 @@ For example:
 - `GitLab Self-Managed, GitLab Dedicated`
 - `GitLab Dedicated, GitLab Dedicated for Government`
 
-> [!note]
-> If you have reviewed a page and it specifically doesn't apply to GitLab Dedicated,
-> [assign metadata](../metadata.md#indicate-gitlab-dedicated-support).
+{{< alert type="note" >}}
+
+If you have reviewed a page and it specifically doesn't apply to GitLab Dedicated,
+[assign metadata](../metadata.md#indicate-gitlab-dedicated-support).
+
+{{< /alert >}}
 
 ### Status
 

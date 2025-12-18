@@ -70,7 +70,6 @@ CREATE TABLE ci_finished_builds
     `date` Date32 MATERIALIZED toStartOfMonth(finished_at),
     `runner_owner_namespace_id` UInt64 DEFAULT 0,
     `stage_id` UInt64 DEFAULT 0,
-    `stage_name` String DEFAULT '',
     PROJECTION build_stats_by_project_pipeline_name_stage
     (
         SELECT
@@ -758,20 +757,6 @@ CREATE TABLE siphon_issues
 ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
 PRIMARY KEY id
 ORDER BY id
-SETTINGS index_granularity = 8192;
-
-CREATE TABLE siphon_knowledge_graph_enabled_namespaces
-(
-    `id` Int64,
-    `root_namespace_id` Int64,
-    `created_at` DateTime64(6, 'UTC'),
-    `updated_at` DateTime64(6, 'UTC'),
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY (root_namespace_id, id)
-ORDER BY (root_namespace_id, id)
 SETTINGS index_granularity = 8192;
 
 CREATE TABLE siphon_label_links

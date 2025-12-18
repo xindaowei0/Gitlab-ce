@@ -210,8 +210,11 @@ Example response:
 
 Adds an SSH key for a given user account.
 
-> [!note]
-> This also adds an audit event.
+{{< alert type="note" >}}
+
+This also adds an audit event.
+
+{{< /alert >}}
 
 Prerequisites:
 
