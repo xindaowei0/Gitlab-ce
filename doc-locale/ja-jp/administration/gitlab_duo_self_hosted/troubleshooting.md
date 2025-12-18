@@ -324,7 +324,7 @@ vLLMの使用中に**404 error**（404エラー）が発生した場合は、次
    {%- endfor %}
    ```
 
-1. vLLMコマンドを実行するときは、必ず`--served-model-name`を指定してください。次に例を示します: 
+1. vLLMコマンドを実行するときは、必ず`--served-model-name`を指定してください。次に例を示します:
 
    ```shell
    vllm serve "mistralai/Mistral-7B-Instruct-v0.3" --port <port> --max-model-len 17776 --served-model-name mistral --chat-template chat_template.jinja
@@ -351,7 +351,7 @@ vLLMの使用中に**404 error**（404エラー）が発生した場合は、次
 1. 必要な機能が有効になっていて、使用可能であることを確認します:
 
    ```shell
-   ::Ai::FeatureSetting.code_suggestions_self_hosted? # Should be true
+   ::Ai::FeatureSetting.exists?(feature: [:code_generations, :code_completions], provider: :self_hosted) # Should be true
    ```
 
 ## GitLabのセットアップを検証する {#verify-gitlab-setup}
