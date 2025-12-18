@@ -208,7 +208,13 @@ export default {
     ),
     handleSaveNote(note, parentElement, errorCallback) {
       return this.saveDiffDiscussion({ note, formData: this.formData })
-        .then(() => this.handleCancelCommentForm())
+        .then((result) => {
+          if (result && result.cancelled) {
+            this.$refs.noteForm.isSubmitting = false; // Reset form state
+            return; // Keep form open
+          }
+          this.handleCancelCommentForm(); // Only close on actual success
+        })
         .catch((e) => {
           const reason = e.response?.data?.errors;
           const errorMessage = reason
