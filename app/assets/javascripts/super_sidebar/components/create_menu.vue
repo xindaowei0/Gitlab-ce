@@ -14,10 +14,10 @@ import {
   TRIGGER_ELEMENT_DISCLOSURE_DROPDOWN,
 } from '~/invite_members/constants';
 import {
+  BASE_ALLOWED_CREATE_TYPES,
   CREATE_NEW_WORK_ITEM_MODAL,
   CREATION_CONTEXT_SUPER_SIDEBAR,
   WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_CREATE_SOURCES,
 } from '~/work_items/constants';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { DROPDOWN_Y_OFFSET } from '../constants';
@@ -57,19 +57,22 @@ export default {
     };
   },
   computed: {
+    allowedWorkItemTypes() {
+      if (this.isGroup) {
+        return [];
+      }
+      return BASE_ALLOWED_CREATE_TYPES;
+    },
     dropdownOffset() {
       return {
         mainAxis: DROPDOWN_Y_OFFSET,
         crossAxis: this.projectStudioEnabled ? -8 : DROPDOWN_X_OFFSET_BASE,
       };
     },
-    isEpicsList() {
-      // If consolidated list is disabled and is group
-      // New epic is show which is similar to epic list experience
-      return !this.workItemPlanningViewEnabled && this.isGroup;
-    },
     preselectedWorkItemType() {
-      return this.isEpicsList ? WORK_ITEM_TYPE_NAME_EPIC : undefined;
+      return !this.workItemPlanningViewEnabled && this.isGroup
+        ? WORK_ITEM_TYPE_NAME_EPIC
+        : undefined;
     },
   },
   methods: {
@@ -103,7 +106,6 @@ export default {
   toggleId: 'create-menu-toggle',
   TRIGGER_ELEMENT_DISCLOSURE_DROPDOWN,
   WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_CREATE_SOURCES,
 };
 </script>
 
@@ -111,13 +113,14 @@ export default {
   <gl-disclosure-dropdown
     v-gl-tooltip.bottom="dropdownOpen ? '' : $options.i18n.createNew"
     category="tertiary"
-    icon="plus"
+    :icon="projectStudioEnabled ? 'plus-square-o' : 'plus'"
     no-caret
     text-sr-only
     :toggle-text="$options.i18n.createNew"
     :toggle-id="$options.toggleId"
     :dropdown-offset="dropdownOffset"
     class="super-sidebar-new-menu-dropdown"
+    :toggle-class="{ '!gl-rounded-lg': projectStudioEnabled }"
     data-testid="new-menu-toggle"
     @shown="dropdownOpen = true"
     @hidden="dropdownOpen = false"
@@ -158,6 +161,7 @@ export default {
     </gl-disclosure-dropdown-group>
     <create-work-item-modal
       v-if="loadCreateWorkItemModal"
+      :allowed-work-item-types="allowedWorkItemTypes"
       :always-show-work-item-type-select="!isGroup"
       :creation-context="$options.CREATION_CONTEXT_SUPER_SIDEBAR"
       :full-path="fullPath"
@@ -165,10 +169,7 @@ export default {
       :is-group="isGroup"
       :preselected-work-item-type="preselectedWorkItemType"
       :visible="isCreateWorkItemModalVisible"
-      :is-epics-list="isEpicsList"
-      from-global-menu
       data-testid="new-work-item-modal"
-      :create-source="$options.WORK_ITEM_CREATE_SOURCES.GLOBAL_NAV"
       @hideModal="isCreateWorkItemModalVisible = false"
     />
   </gl-disclosure-dropdown>

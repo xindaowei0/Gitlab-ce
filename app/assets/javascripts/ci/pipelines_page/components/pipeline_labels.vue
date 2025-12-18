@@ -1,7 +1,7 @@
 <script>
 import { GlLink, GlPopover, GlSprintf, GlTooltipDirective, GlBadge } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { SCHEDULE_ORIGIN, API_ORIGIN, TRIGGER_ORIGIN, AGENT_SESSION_ORIGIN } from '../constants';
+import { SCHEDULE_ORIGIN, API_ORIGIN, TRIGGER_ORIGIN } from '../constants';
 
 export default {
   components: {
@@ -76,9 +76,6 @@ export default {
     hasYamlErrors() {
       return this.pipeline?.flags?.yaml_errors || this.pipeline?.yamlErrors;
     },
-    yamlErrorMessages() {
-      return this.pipeline?.yaml_errors || this.pipeline?.yamlErrorMessages;
-    },
     hasFailureReason() {
       return this.pipeline?.flags?.failure_reason || Boolean(this.pipeline?.failureReason);
     },
@@ -91,15 +88,12 @@ export default {
     stuck() {
       return this.pipeline?.flags?.stuck || this.pipeline?.stuck;
     },
-    isAgentSession() {
-      return this.pipeline?.source === AGENT_SESSION_ORIGIN;
-    },
   },
   buttonClass: '!gl-cursor-default gl-rounded-pill gl-border-none gl-bg-transparent gl-p-0',
 };
 </script>
 <template>
-  <div class="gl-mt-1 gl-leading-24">
+  <div class="label-container gl-mt-1 gl-flex gl-flex-wrap gl-gap-2">
     <gl-badge
       v-if="isScheduled"
       v-gl-tooltip
@@ -147,7 +141,7 @@ export default {
     <button
       v-if="hasYamlErrors"
       v-gl-tooltip
-      :title="yamlErrorMessages"
+      :title="pipeline.yaml_errors"
       :class="$options.buttonClass"
       data-testid="pipeline-url-yaml"
     >
@@ -266,15 +260,6 @@ export default {
       data-testid="pipeline-api-badge"
     >
       <gl-badge variant="info">{{ s__('Pipeline|api') }}</gl-badge>
-    </button>
-    <button
-      v-if="isAgentSession"
-      v-gl-tooltip
-      :title="__('This pipeline ran for an agent session')"
-      :class="$options.buttonClass"
-      data-testid="pipeline-agent-session-badge"
-    >
-      <gl-badge variant="info">{{ s__('Pipeline|agent session') }}</gl-badge>
     </button>
   </div>
 </template>

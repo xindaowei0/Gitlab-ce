@@ -5,18 +5,18 @@ module Observability
     include Gitlab::Utils::StrongMemoize
 
     PATHS = {
-      'services' => 'Observability|Services',
-      'traces-explorer' => 'Observability|Traces explorer',
-      'logs/logs-explorer' => 'Observability|Logs explorer',
-      'metrics-explorer/summary' => 'Observability|Metrics explorer',
-      'infrastructure-monitoring/hosts' => 'Observability|Infrastructure monitoring',
-      'dashboard' => 'Observability|Dashboard',
-      'messaging-queues' => 'Observability|Messaging queues',
-      'api-monitoring/explorer' => 'Observability|API monitoring',
-      'alerts' => 'Observability|Alerts',
-      'exceptions' => 'Observability|Exceptions',
-      'service-map' => 'Observability|Service map',
-      'settings/channels' => 'Observability|Notification channels'
+      'services' => 'Services',
+      'traces-explorer' => 'Traces Explorer',
+      'logs/logs-explorer' => 'Logs Explorer',
+      'metrics-explorer/summary' => 'Metrics Explorer',
+      'infrastructure-monitoring/hosts' => 'Infrastructure Monitoring',
+      'dashboard' => 'Dashboard',
+      'messaging-queues' => 'Messaging Queues',
+      'api-monitoring/explorer' => 'API Monitoring',
+      'alerts' => 'Alerts',
+      'exceptions' => 'Exceptions',
+      'service-map' => 'Service Map',
+      'settings' => 'Settings'
     }.freeze
 
     def initialize(group, path)
@@ -59,13 +59,12 @@ module Observability
       auth_tokens&.dig('status') == :provisioning
     end
 
-    def observability_setting
-      @observability_setting ||= @group.observability_group_o11y_setting
-    end
-    strong_memoize_attr :observability_setting
-
     private
 
     attr_reader :group, :path
+
+    def observability_setting
+      @observability_setting ||= @group.observability_group_o11y_setting
+    end
   end
 end

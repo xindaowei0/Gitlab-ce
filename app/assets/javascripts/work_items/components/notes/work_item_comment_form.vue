@@ -340,8 +340,7 @@ export default {
         return;
       }
 
-      const isUploadingFile = this.$el.querySelector('.uploading-progress-container:not(.hide)');
-      if (this.isSubmitting || isUploadingFile) {
+      if (this.isSubmitting) {
         return;
       }
 
@@ -393,7 +392,6 @@ export default {
             :data-work-item-type-id="workItemTypeId"
             use-bottom-toolbar
             supports-quick-actions
-            :supports-table-of-contents="false"
             :autofocus="autofocus"
             :restricted-tool-bar-items="restrictedToolBarItems"
             @focus="$emit('focus')"

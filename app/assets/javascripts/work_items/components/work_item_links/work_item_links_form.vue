@@ -16,7 +16,6 @@ import {
   WIDGET_TYPE_ITERATION,
   WORK_ITEM_TYPE_NAME_TASK,
   NAME_TO_TEXT_LOWERCASE_MAP,
-  WORK_ITEM_CREATE_SOURCES,
 } from '../../constants';
 import WorkItemProjectsListbox from './work_item_projects_listbox.vue';
 import WorkItemGroupsListbox from './work_item_groups_listbox.vue';
@@ -138,7 +137,6 @@ export default {
           parentId: this.issuableGid,
         },
         confidential: this.parentConfidential || this.confidential,
-        createSource: WORK_ITEM_CREATE_SOURCES.CHILD_ITEMS_WIDGET,
       };
 
       if (this.selectedProjectFullPath && !this.workItemChildIsEpic) {
@@ -233,6 +231,9 @@ export default {
     parentMilestoneId() {
       return this.parentMilestone?.id;
     },
+    canCreateGroupLevelWorkItems() {
+      return this.glFeatures.createGroupLevelWorkItems;
+    },
     hasSuppliedNewItemName() {
       return this.search.length > 0;
     },
@@ -246,8 +247,10 @@ export default {
             // must supply name, project will be ignored in request
             return this.hasSuppliedNewItemName;
           }
-          // must supply name and project
-          return this.hasSuppliedNewItemName && this.hasSelectedProject;
+          if (!this.canCreateGroupLevelWorkItems) {
+            // must supply name and project
+            return this.hasSuppliedNewItemName && this.hasSelectedProject;
+          }
         }
         return this.hasSuppliedNewItemName;
       }

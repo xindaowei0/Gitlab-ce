@@ -5,7 +5,6 @@ require 'spec_helper'
 RSpec.describe SessionsController, feature_category: :system_access do
   include DeviseHelpers
   include LdapHelpers
-  include Authn::WebauthnSpecHelpers
 
   before do
     set_devise_mapping(context: @request)
@@ -738,12 +737,7 @@ RSpec.describe SessionsController, feature_category: :system_access do
 
       context 'remember_me field' do
         it 'sets a remember_user_token cookie when enabled' do
-          allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-            allow(instance).to receive(:execute).and_return(
-              ServiceResponse.success
-            )
-          end
-
+          allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
           allow(controller).to receive(:find_user).and_return(user)
           expect(controller).to receive(:remember_me).with(user).and_call_original
 
@@ -753,12 +747,7 @@ RSpec.describe SessionsController, feature_category: :system_access do
         end
 
         it 'does nothing when disabled' do
-          allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-            allow(instance).to receive(:execute).and_return(
-              ServiceResponse.success
-            )
-          end
-
+          allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
           allow(controller).to receive(:find_user).and_return(user)
           expect(controller).not_to receive(:remember_me)
 
@@ -769,11 +758,7 @@ RSpec.describe SessionsController, feature_category: :system_access do
       end
 
       it 'creates audit event records' do
-        allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-          allow(instance).to receive(:execute).and_return(
-            ServiceResponse.success
-          )
-        end
+        allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
 
         expect { authenticate_2fa(login: user.username, device_response: "{}") }.to change { AuditEvent.count }.by(1)
         .and change { AuditEvents::UserAuditEvent.count }.by(1)
@@ -788,90 +773,11 @@ RSpec.describe SessionsController, feature_category: :system_access do
       end
 
       it "creates an authentication event record" do
-        allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-          allow(instance).to receive(:execute).and_return(
-            ServiceResponse.success
-          )
-        end
+        allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
 
         expect { authenticate_2fa(login: user.username, device_response: "{}") }.to(
           change { AuthenticationEvent.count }.by(1))
         expect(AuthenticationEvent.last.provider).to eq("two-factor-via-webauthn-device")
-      end
-
-      context 'with passkeys' do
-        let(:user) { create(:user, :two_factor_via_webauthn) }
-        let!(:passkey) { create_passkey(user) }
-
-        let(:device_response) { device_response_after_authentication(user, passkey) }
-
-        let(:session_params) { { otp_user_id: user.id, challenge: challenge } }
-        let(:user_params) { { device_response: device_response } }
-
-        def authenticate_2fa_with_passkeys
-          post(:create, params: { user: user_params }, session: session_params)
-        end
-
-        context 'when the :passkeys Feature Flag is enabled' do
-          it 'allows both passkeys & second_factor_authenticators to be used for 2FA' do
-            expect(user).to receive(:get_all_webauthn_credential_ids)
-
-            controller.send(:setup_webauthn_authentication, user)
-          end
-
-          context 'when authenticated with a passkey' do
-            it 'calls 2 passkey interval events (status: attempt & success)' do
-              expect(controller).to receive(:track_passkey_internal_event).twice
-
-              authenticate_2fa_with_passkeys
-            end
-
-            it 'authenticates successfully' do
-              authenticate_2fa_with_passkeys
-
-              expect(response).to redirect_to(root_path)
-              expect(request.env['warden']).to be_authenticated
-              expect(subject.current_user).to eq user
-            end
-          end
-
-          context 'when failed to authenticate with a passkey' do
-            let(:device_response) { 'invalid_response' }
-
-            it 'calls 2 passkey interval events (status: attempt & failure)' do
-              expect(controller).to receive(:track_passkey_internal_event).twice
-
-              authenticate_2fa_with_passkeys
-            end
-
-            it 'shows a flash alert from the authenticate service' do
-              authenticate_2fa_with_passkeys
-
-              expect(request.env['warden']).not_to be_authenticated
-              expect(subject.current_user).to be_nil
-              expect(flash[:alert]).to be_present
-            end
-          end
-        end
-
-        context 'when the :passkeys Feature Flag is disabled' do
-          before do
-            stub_feature_flags(passkeys: false)
-          end
-
-          it 'allows for only second_factor_authenticators to be used for 2FA' do
-            expect(user).not_to receive(:get_all_webauthn_credential_ids)
-            expect(user).to receive(:second_factor_webauthn_registrations)
-
-            controller.send(:setup_webauthn_authentication, user)
-          end
-
-          it 'does not call a passkey interval event' do
-            expect(controller).not_to receive(:track_passkey_internal_event)
-
-            authenticate_2fa_with_passkeys
-          end
-        end
       end
     end
 

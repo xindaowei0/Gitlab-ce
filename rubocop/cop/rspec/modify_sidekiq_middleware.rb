@@ -5,7 +5,8 @@ require 'rubocop-rspec'
 module RuboCop
   module Cop
     module RSpec
-      # Checks for `Sidekiq::Testing.server_middleware` usage in specs.
+      # This cop checks for `Sidekiq::Testing.server_middleware`
+      # usage in specs.
       #
       # @example
       #

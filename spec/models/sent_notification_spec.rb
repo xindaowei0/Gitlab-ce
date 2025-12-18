@@ -2,7 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe SentNotification, :request_store, feature_category: :notifications do
+RSpec.describe SentNotification, :request_store, feature_category: :shared do
+  include SentNotificationHelpers
+
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, group: group) }
@@ -118,103 +120,10 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
     end
   end
 
-  describe 'sliding_list partitioning' do
-    let(:partition_manager) { Gitlab::Database::Partitioning::PartitionManager.new(described_class) }
-    let(:active_partition) { described_class.partitioning_strategy.active_partition }
-
-    describe 'next_partition_if callback' do
-      subject(:value) { described_class.partitioning_strategy.next_partition_if.call(active_partition) }
-
-      context 'when the partition is empty' do
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the partition has records' do
-        before do
-          create(:sent_notification, project: project)
-          create(:sent_notification, project: project)
-        end
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the first record of the partition is older than PARTITION_DURATION' do
-        before do
-          create(:sent_notification,
-            project: project,
-            created_at: (described_class::PARTITION_DURATION + 1.day).ago
-          )
-          create(:sent_notification)
-        end
-
-        it { is_expected.to be(true) }
-      end
-    end
-
-    describe 'detach_partition_if' do
-      subject { described_class.partitioning_strategy.detach_partition_if.call(active_partition) }
-
-      context 'when the partition is empty' do
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the partition has records' do
-        before do
-          create(:sent_notification, project: project)
-          create(:sent_notification, project: project)
-        end
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when partition has records older than retention period, but newest record is within retention period' do
-        before do
-          create(:sent_notification,
-            project: project,
-            created_at: (described_class::RETENTION_PERIOD + 2.days).ago
-          )
-          create(:sent_notification,
-            project: project,
-            created_at: (described_class::RETENTION_PERIOD - 1.day).ago
-          )
-        end
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when the newest record of the partition is older than RETENTION_PERIOD' do
-        before do
-          create(:sent_notification,
-            project: project,
-            created_at: (described_class::RETENTION_PERIOD + 2.days).ago
-          )
-          create(:sent_notification,
-            project: project,
-            created_at: (described_class::RETENTION_PERIOD + 1.day).ago
-          )
-        end
-
-        it { is_expected.to be(true) }
-      end
-    end
-  end
-
-  describe '.create' do
-    it 'sets partition after saving the record' do
-      sent_notification = create(:sent_notification, project: project)
-
-      new = described_class.new(
-        sent_notification.attributes.except('id', 'partition').merge(reply_key: described_class.reply_key)
-      )
-
-      expect { new.save! }.to change { new.partition }.from(nil).to(instance_of(Integer))
-    end
-  end
-
   describe '.for' do
-    let_it_be_with_reload(:sent_notification) { create(:sent_notification, project: project) }
+    let_it_be(:sent_notification) { create(:sent_notification, project: project) }
 
-    subject(:found_sent_notification) { described_class.for(reply_key) }
+    subject { described_class.for(reply_key) }
 
     context 'when reply_key is not a string' do
       let(:reply_key) { nil }
@@ -227,38 +136,22 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
       let(:reply_key) { sent_notification.reply_key }
 
       it { is_expected.to eq(sent_notification) }
-
-      context 'when more than one record exists with the same reply_key' do
-        before do
-          sent_notification.dup.save!
-        end
-
-        it { is_expected.to be_nil }
-      end
     end
 
     context 'when reply key uses partitioned table format' do
-      let_it_be(:sent_notification) { create(:sent_notification, project: project) }
+      let_it_be(:sent_notification) { create_sent_notification(project: project) }
       let_it_be(:reply_key) do
         sent_notification.partitioned_reply_key
       end
 
       it { is_expected.to eq(sent_notification) }
-
-      context 'when more than one record exists with the same reply_key' do
-        before do
-          sent_notification.dup.save!
-        end
-
-        it { is_expected.to be_nil }
-      end
     end
   end
 
   describe '.record' do
     let_it_be(:issue) { create(:issue) }
 
-    subject(:sent_notification) { described_class.record(issue, user.id) }
+    subject { described_class.record(issue, user.id) }
 
     it_behaves_like 'a successful sent notification'
     it_behaves_like 'a non-sticky write'
@@ -281,19 +174,11 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
   describe '.record_note' do
     subject { described_class.record_note(note, note.author.id) }
 
-    context 'for a diff_note_on_merge_request' do
+    context 'for a discussion note' do
       let_it_be(:note) { create(:diff_note_on_merge_request) }
 
       it_behaves_like 'a successful sent notification'
       it_behaves_like 'a non-sticky write'
-
-      it 'sets in_reply_to_discussion_id' do
-        expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
-      end
-    end
-
-    context 'for a discussion note' do
-      let_it_be(:note) { create(:discussion_note) }
 
       it 'sets in_reply_to_discussion_id' do
         expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
@@ -310,14 +195,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
         expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
       end
     end
-
-    context 'for a design note' do
-      let_it_be(:note) { create(:note_on_design, project: project) }
-
-      it 'does not set in_reply_to_discussion_id' do
-        expect(subject.in_reply_to_discussion_id).to be_nil
-      end
-    end
   end
 
   describe '#partitioned_reply_key' do
@@ -325,13 +202,7 @@ RSpec.describe SentNotification, :request_store, feature_category: :notification
 
     subject { sent_notification.partitioned_reply_key }
 
-    it { is_expected.to match(described_class::PARTITIONED_REPLY_KEY_REGEX) }
-
-    context 'when sent_notification is not persisted' do
-      let(:sent_notification) { build(:sent_notification) }
-
-      it { is_expected.to eq(sent_notification.reply_key) }
-    end
+    it { is_expected.to eq(sent_notification.reply_key) }
   end
 
   describe '#unsubscribable?' do

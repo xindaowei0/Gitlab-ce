@@ -9,6 +9,10 @@ class DashboardController < Dashboard::ApplicationController
   prepend_before_action(only: [:issues]) { authenticate_sessionless_user!(:rss) }
   prepend_before_action(only: [:issues_calendar]) { authenticate_sessionless_user!(:ics) }
 
+  before_action only: :merge_requests do
+    push_frontend_feature_flag(:mr_dashboard_drafts_toggle, current_user, type: :beta)
+  end
+
   before_action :event_filter, only: :activity
   before_action :projects, only: [:issues, :merge_requests, :search_merge_requests]
   before_action :set_show_full_reference, only: [:issues, :merge_requests, :search_merge_requests]
@@ -64,7 +68,7 @@ class DashboardController < Dashboard::ApplicationController
   def load_events
     @events =
       case params[:filter]
-      when "your_projects", "projects", "starred"
+      when "projects", "starred"
         load_project_events
       when "followed"
         load_user_events(current_user.followees)
@@ -87,8 +91,10 @@ class DashboardController < Dashboard::ApplicationController
         current_user.authorized_projects
       end
 
-    finder_params = { filter: event_filter }
-    finder_params[:offset] = [params[:offset].to_i, 0].max
+    finder_params = {
+      offset: params[:offset].to_i,
+      filter: event_filter
+    }
 
     if params[:limit].present?
       limit = params[:limit].to_i

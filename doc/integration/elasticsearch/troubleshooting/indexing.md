@@ -62,8 +62,11 @@ have to [reindex](../../advanced_search/elasticsearch.md#zero-downtime-reindexin
 
 ## No search results after indexing all repositories
 
-> [!note]
-> Don't use these instructions for scenarios that only index a [subset of namespaces](../../advanced_search/elasticsearch.md#limit-the-amount-of-namespace-and-project-data-to-index).
+{{< alert type="note" >}}
+
+Don't use these instructions for scenarios that only index a [subset of namespaces](../../advanced_search/elasticsearch.md#limit-the-amount-of-namespace-and-project-data-to-index).
+
+{{< /alert >}}
 
 Make sure you [indexed all the database data](../../advanced_search/elasticsearch.md#enable-advanced-search).
 
@@ -164,35 +167,6 @@ This error occurs when a query has more clauses than defined in the `indices.que
 - [In Elasticsearch 8.1 and later](https://www.elastic.co/guide/en/elasticsearch/reference/8.1/search-settings.html), the setting is deprecated and the value is dynamically determined.
 
 To resolve this issue, increase the value or upgrade Elasticsearch 8.1 or later. Increasing the value may lead to performance degradation.
-
-## Error: `disk usage exceeded flood-stage watermark, index has read-only-allow-delete block`
-
-This error occurs when your Elasticsearch cluster has
-at least one node that is critically low on disk space.
-A cluster that exceeds the default watermark threshold of 95%
-enforces a read-only block that prevents all further write operations.
-This block might cause new index operations to fail and result in outdated search results.
-
-You can check if the cluster is in read-only mode with the following Rake task:
-
-```shell
-sudo gitlab-rake gitlab:elastic:info
-```
-
-Look for output that indicates that `blocks.write` or `blocks.read_only_allow_delete` is `true`.
-
-To check disk usage on your Elasticsearch cluster, run the following command:
-
-```shell
-curl --request GET '<your_ES_cluster>:9200/_cat/allocation?v&pretty'
-```
-
-To resolve this issue, increase your disk volume on full nodes.
-You can estimate cluster size with the following Rake task:
-
-```shell
-sudo gitlab-rake gitlab:elastic:estimate_cluster_size
-```
 
 ## Last resort to recreate an index
 
@@ -306,7 +280,7 @@ These settings limit indexing to 2000 documents per minute.
 
 To adjust worker settings:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **Search**.
 1. Expand **Advanced search**.
 1. Select the **Requeue indexing workers** checkbox.

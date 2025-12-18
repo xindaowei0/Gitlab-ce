@@ -32,20 +32,16 @@ RSpec.describe 'Merge request > User sees merge request file tree sidebar', :js,
     end
   end
 
-  context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/512092' do
-    it_behaves_like 'last entry clickable'
-  end
+  it_behaves_like 'last entry clickable'
 
   context 'when viewing using file-by-file mode' do
     let(:user) { create(:user, view_diffs_file_by_file: true) }
 
-    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/517688' do
-      it_behaves_like 'last entry clickable'
-    end
+    it_behaves_like 'last entry clickable'
 
     context 'when navigating to the next file' do
       before do
-        find_by_testid('gl-pagination-next').click
+        click_link 'Next'
         wait_for_requests
         # when we click the Next button the viewport will be scrolled a bit into the diffs view
         # this will cause for the file tree sidebar height to be recalculated

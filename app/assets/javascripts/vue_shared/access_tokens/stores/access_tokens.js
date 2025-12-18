@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { createAlert } from '~/alert';
-import { smoothScrollTop } from '~/lib/utils/scroll_utils';
+import { smoothScrollTop } from '~/behaviors/smooth_scroll';
 import axios from '~/lib/utils/axios_utils';
 import {
   convertObjectPropsToCamelCase,
@@ -84,11 +84,12 @@ export const useAccessTokens = defineStore('accessTokens', {
         this.page = 1;
         await this.fetchTokens({ clearAlert: false });
       } catch (error) {
-        const message = this.formatErrors(
-          error?.response?.data,
-          s__('AccessTokens|An error occurred while creating the token.'),
-        );
-        this.alert = createAlert({ message, renderMessageHTML: true });
+        const responseData = error?.response?.data;
+        const message =
+          responseData?.error ??
+          responseData?.message ??
+          s__('AccessTokens|An error occurred while creating the token.');
+        this.alert = createAlert({ message });
       } finally {
         smoothScrollTop();
         this.busy = false;
@@ -148,29 +149,6 @@ export const useAccessTokens = defineStore('accessTokens', {
       }
     },
     /**
-     * @param {{error?: string, errors?: string[], message?: string}|null} response
-     * @param {string} defaultMessage
-     */
-    formatErrors(response, defaultMessage) {
-      if (response?.error) {
-        return response?.error;
-      }
-
-      if (response?.errors) {
-        if (response.errors.length === 1) {
-          return response.errors[0];
-        }
-
-        return `<ul class="gl-m-0">${response.errors.map((error) => `<li>${error}</li>`).join('')}</ul>`;
-      }
-
-      if (response?.message) {
-        return response?.message;
-      }
-
-      return defaultMessage;
-    },
-    /**
      * @param {number} tokenId
      */
     async revokeToken(tokenId) {
@@ -192,12 +170,10 @@ export const useAccessTokens = defineStore('accessTokens', {
         // is revoked the page shows `No tokens access tokens` (but there are 20 tokens on page 1).
         this.page = 1;
         await this.fetchTokens({ clearAlert: false });
-      } catch (error) {
-        const message = this.formatErrors(
-          error?.response?.data,
-          s__('AccessTokens|An error occurred while revoking the token.'),
-        );
-        this.alert = createAlert({ message, renderMessageHTML: true });
+      } catch {
+        this.alert = createAlert({
+          message: s__('AccessTokens|An error occurred while revoking the token.'),
+        });
       } finally {
         smoothScrollTop();
         this.busy = false;
@@ -222,11 +198,12 @@ export const useAccessTokens = defineStore('accessTokens', {
         this.page = 1;
         await this.fetchTokens({ clearAlert: false });
       } catch (error) {
-        const message = this.formatErrors(
-          error?.response?.data,
-          s__('AccessTokens|An error occurred while rotating the token.'),
-        );
-        this.alert = createAlert({ message, renderMessageHTML: true });
+        const responseData = error?.response?.data;
+        const message =
+          responseData?.error ??
+          responseData?.message ??
+          s__('AccessTokens|An error occurred while rotating the token.');
+        this.alert = createAlert({ message });
       } finally {
         smoothScrollTop();
         this.busy = false;

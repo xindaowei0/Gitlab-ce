@@ -36,7 +36,7 @@ Prerequisites:
 
 To configure GitLab SAML SSO SCIM:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **SAML SSO**.
 1. Select **Generate a SCIM token**.
 1. For configuration of your identity provider, save the:
@@ -130,7 +130,7 @@ Next, provision the users:
 1. Select the **Edit attribute list for customappsso** link.
 1. Ensure the `id` is the primary and required field, and `externalId` is also required.
 1. Select **Save**, which returns you to the Attribute Mapping configuration page.
-1. To close the **Attribute Mapping** configuration page, select `X` in the upper-right corner.
+1. Close the **Attribute Mapping** configuration page by clicking the `X` in the top right corner.
 
 #### Configure settings
 

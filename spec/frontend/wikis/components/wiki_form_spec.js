@@ -9,7 +9,6 @@ import {
 } from '@gitlab/ui';
 import { mount, shallowMount } from '@vue/test-utils';
 import MockAdapter from 'axios-mock-adapter';
-import * as urlUtils from '~/lib/utils/url_utility';
 import axios from '~/lib/utils/axios_utils';
 import { mockTracking } from 'helpers/tracking_helper';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
@@ -112,7 +111,6 @@ describe('WikiForm', () => {
           csrfToken: '',
           pagePersisted: false,
           drawioUrl: null,
-          glFeatures: { wikiImmersiveEditor: false },
           ...provide,
         },
         stubs: {
@@ -135,8 +133,6 @@ describe('WikiForm', () => {
   }
 
   beforeEach(() => {
-    jest.spyOn(urlUtils, 'getParameterByName').mockReturnValue(null);
-
     trackingSpy = mockTracking(undefined, null, jest.spyOn);
     mock = new MockAdapter(axios);
   });
@@ -156,8 +152,6 @@ describe('WikiForm', () => {
         renderMarkdownPath: pageInfoPersisted.markdownPreviewPath,
         uploadsPath: pageInfoPersisted.uploadsPath,
         autofocus: pageInfoPersisted.persisted,
-        immersive: false,
-        supportsTableOfContents: true,
       }),
     );
 
@@ -663,21 +657,6 @@ describe('WikiForm', () => {
         await findTitle().setValue('updated-title');
         expect(findTitle().element.value).toBe('updated-title');
       });
-    });
-  });
-
-  describe('immersive mode', () => {
-    beforeEach(() => {
-      createWrapper({
-        mountFn: shallowMount,
-        provide: {
-          glFeatures: { wikiImmersiveEditor: true },
-        },
-      });
-    });
-
-    it('enables immersive mode on markdown editor', () => {
-      expect(findMarkdownEditor().props().immersive).toBe(true);
     });
   });
 });

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Groups::DependencyProxiesController, feature_category: :virtual_registry do
+RSpec.describe Groups::DependencyProxiesController do
   let_it_be(:group) { create(:group) }
   let_it_be_with_reload(:dependency_proxy_group_setting) { create(:dependency_proxy_group_setting, group: group) }
   let_it_be(:user) { create(:user) }

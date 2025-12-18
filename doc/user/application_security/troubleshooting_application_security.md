@@ -106,7 +106,7 @@ like [`SAST.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/l
 the following error may occur, depending on your GitLab CI/CD configuration:
 
 ```plaintext
-Unable to run pipeline
+Unable to create pipeline
 
     jobs:sast config key may not be used with `rules`: only/except
 ```
@@ -194,7 +194,7 @@ involve pinning to the previous template versions, for example:
     remote: 'https://gitlab.com/gitlab-org/gitlab/-/raw/12-10-stable-ee/lib/gitlab/ci/templates/Security/SAST.gitlab-ci.yml'
   ```
 
-In addition, a dedicated project containing the versioned legacy templates is available.
+Additionally, we provide a dedicated project containing the versioned legacy templates.
 This can be used for offline setups or for anyone wishing to use [Auto DevOps](../../topics/autodevops/_index.md).
 
 Instructions are available in the [legacy template project](https://gitlab.com/gitlab-org/auto-devops-v12-10).
@@ -214,7 +214,7 @@ to the `Security/Dependency-Scanning.gitlab-ci.yml` and `Security/SAST.gitlab-ci
 templates mean that if you enable the `sast` or `dependency_scanning` jobs by setting the `rules` attribute,
 they fail with the error `(job) is used for configuration only, and its script should not be executed`.
 
-The `sast` or `dependency_scanning` stanzas can be used to make changes to all SAST or dependency scanning,
+The `sast` or `dependency_scanning` stanzas can be used to make changes to all SAST or Dependency Scanning,
 such as changing `variables` or the `stage`, but they cannot be used to define shared `rules`.
 
 There [is an issue open to improve extendability](https://gitlab.com/gitlab-org/gitlab/-/issues/218444).

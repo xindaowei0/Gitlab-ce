@@ -13,7 +13,7 @@ title: 'Tutorial: Set up dependency scanning'
 
 {{< /details >}}
 
-Dependency scanning can automatically find security vulnerabilities in your software dependencies
+Dependency Scanning can automatically find security vulnerabilities in your software dependencies
 while you're developing and testing your applications. For example, dependency scanning lets you
 know if your application uses an external (open source) library that is known to be vulnerable. You
 can then take action to protect your application.
@@ -145,7 +145,7 @@ need to upgrade the `fastify` package.
 
 To fix the vulnerability:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. In the upper right, select **Code** > **Gitpod** and open
    Gitpod in a new tab.
 1. If you are prompted to, select **Continue with GitLab**, then select **Authorize**.

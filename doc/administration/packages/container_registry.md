@@ -2,8 +2,8 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure and manage the GitLab container registry, including storage backends, garbage collection, and authentication.
 title: GitLab container registry administration
+description: Manage your GitLab container registry, which enables each project to store its own Docker images in your preferred backend storage.
 ---
 
 {{< details >}}
@@ -388,97 +388,11 @@ the container registry by themselves, follow the steps below.
 In GitLab, tokens for the container registry expire every five minutes.
 To increase the token duration:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Container Registry**.
 1. For the **Authorization token duration (minutes)**, update the value.
 1. Select **Save changes**.
-
-## Container registry feature flags
-
-Container registry feature flags are environment variable toggles
-that control experimental or transitional functionality in the
-container registry.
-
-Unlike [GitLab application feature flags](../../administration/feature_flags/list.md),
-container registry feature flags:
-
-- Are managed through registry-specific environment variables
-- Are defined in the container registry codebase
-- Require registry reconfiguration to change
-
-### Configure container registry feature flags
-
-The following table lists active container registry feature flags:
-
-| Feature flag | Description | Milestone | Default state | Removal milestone |
-|--------------|-------------|-----------|---------------|-------------------|
-| `REGISTRY_FF_ONGOING_RENAME_CHECK` | Check Redis for projects undergoing rename operations. | 16.2 | Disabled | |
-| `REGISTRY_FF_DYNAMIC_MEDIA_TYPES` | Allow creation of new media types during runtime. | 17.1 | Disabled | |
-| `REGISTRY_FF_BBM` | Control asynchronous batched background migration processes. | 17.2 | Disabled | |
-| `REGISTRY_FF_ENFORCE_LOCKFILES` | Enable lockfile checking for database or legacy metadata storage. | [Introduced](https://gitlab.com/gitlab-org/container-registry/-/issues/1335) in GitLab 17.6. | Disabled | 18.10 (See [issue 1439](https://gitlab.com/gitlab-org/container-registry/-/issues/1439)) |
-
-To configure container registry feature flags,
-follow the instructions for your platform.
-
-{{< tabs >}}
-
-{{< tab title="Linux package" >}}
-
-In `/etc/gitlab/gitlab.rb`, configure the feature flag:
-
-```ruby
-registry['env'] = {
-  '<REGISTRY_FF_FEATURE_NAME>' => 'true' # or 'false' to disable
-}
-```
-
-Then, reconfigure the container registry:
-
-```shell
-sudo gitlab-ctl reconfigure
-sudo gitlab-ctl restart registry
-```
-
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-In `values.yaml`, configure the feature flag:
-
-```yaml
-registry:
-  extraEnv:
-    <REGISTRY_FF_FEATURE_NAME>: "true"  # or "false" to disable
-```
-
-Then, upgrade `values.yaml`:
-
-```shell
-helm upgrade gitlab gitlab/gitlab -f values.yaml
-```
-
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
-
-> [!note]
-> Setting environment variables directly in Docker Compose does not work.
-> You must configure through `gitlab.rb`.
-
-For Docker or Docker Compose, create or edit `gitlab.rb`:
-
-```ruby
-registry['env'] = {
-  '<REGISTRY_FF_FEATURE_NAME>' => 'true'
-}
-```
-
-Mount this configuration in your Docker Compose setup and make sure GitLab reconfigures on startup.
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 ## Configure storage for the container registry
 
@@ -1193,7 +1107,8 @@ Read more about the container registry notifications configuration options in th
 
 {{< alert type="warning" >}}
 
-The threshold parameter was [deprecated](https://gitlab.com/gitlab-org/container-registry/-/issues/1243) in GitLab 17.0, and is planned for removal in 23.0. Use `maxretries` instead. The registry automatically translates existing threshold configurations to equivalent `maxretries` values based on your configured `backoff` duration, and emits a deprecation warning in logs showing the translated value. While your existing configuration continues to work, you should set `maxretries` to avoid automatic translation.
+Support for the `threshold` parameter was [deprecated](https://gitlab.com/gitlab-org/container-registry/-/issues/1243)
+in GitLab 17.0, and is planned for removal in 18.0. Use `maxretries` instead.
 
 {{< /alert >}}
 
@@ -1668,11 +1583,11 @@ The following configuration options should be set in `/etc/gitlab/gitlab.rb` on 
 | `gitlab_rails['registry_key_path']`        | File path where the `internal_key` is stored. Default: [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/recipes/gitlab-rails.rb#L35). |
 | `gitlab_rails['registry_issuer']`          | Token issuer name. Must match between registry and GitLab configurations. Default: [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/attributes/default.rb#L153). |
 
-<!--- start_remove The following content will be removed on remove_date: '2026-08-15' -->
+<!--- start_remove The following content will be removed on remove_date: '2025/08/15' -->
 
 {{< alert type="warning" >}}
 
-Support for authenticating requests using Amazon S3 Signature Version 2 in the container registry is deprecated in GitLab 17.8 and is planned for removal in 19.0. Use Signature Version 4 instead. This is a breaking change. For more information, see [issue 1449](https://gitlab.com/gitlab-org/container-registry/-/issues/1449).
+Support for authenticating requests using Amazon S3 Signature Version 2 in the container registry is deprecated in GitLab 17.8 and is planned for removal in 18.0. Use Signature Version 4 instead. This is a breaking change. For more information, see [issue 1449](https://gitlab.com/gitlab-org/container-registry/-/issues/1449).
 
 {{< /alert >}}
 
@@ -1794,12 +1709,12 @@ for all installations. You can override this behavior using the [`internal_key`]
 The following steps describe the communication flow:
 
 1. GitLab interacts with the registry using the registry's private key. When a registry
-   request is sent, a short-lived (10 minutes), namespace-limited token is generated
-   and signed with the private key.
+request is sent, a short-lived (10 minutes), namespace-limited token is generated
+and signed with the private key.
 1. The registry verifies that the signature matches the registry certificate
-   specified in its configuration and allows the operation.
+specified in its configuration and allows the operation.
 1. GitLab processes background jobs through Sidekiq, which also interacts with the registry.
-   These jobs communicate directly with the registry to handle image deletion.
+These jobs communicate directly with the registry to handle image deletion.
 
 ## Migrate from a third-party registry
 

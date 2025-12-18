@@ -48,8 +48,6 @@ import {
   getWorkItemWidgets,
   updateDraftWorkItemType,
   getDraftWorkItemType,
-  setLastUsedWorkItemTypeIdForNamespace,
-  getLastUsedWorkItemTypeIdForNamespace,
 } from '~/work_items/utils';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { TYPE_EPIC } from '~/issues/constants';
@@ -104,6 +102,9 @@ describe('autocompleteDataSources', () => {
   const pathsWithSnakeCase = {
     members: '/flightjs/Flight/-/autocomplete_sources/members?type=WorkItem&work_item_type_id=1',
     issues: '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
+    issuesAlternative:
+      '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
+    workItems: '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
     mergeRequests:
       '/flightjs/Flight/-/autocomplete_sources/merge_requests?type=WorkItem&work_item_type_id=1',
     labels: '/flightjs/Flight/-/autocomplete_sources/labels?type=WorkItem&work_item_type_id=1',
@@ -114,6 +115,8 @@ describe('autocompleteDataSources', () => {
     contacts: '/flightjs/Flight/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=1',
     wikis: '/flightjs/Flight/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=1',
     epics: '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
+    epicsAlternative:
+      '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
     iterations:
       '/flightjs/Flight/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=1',
     vulnerabilities:
@@ -123,6 +126,9 @@ describe('autocompleteDataSources', () => {
   const pathsWithCamelCase = {
     members: '/flightjs/Flight/-/autocomplete_sources/members?type=WorkItem&work_item_type_id=1',
     issues: '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
+    issuesAlternative:
+      '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
+    workItems: '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
     mergeRequests:
       '/flightjs/Flight/-/autocomplete_sources/merge_requests?type=WorkItem&work_item_type_id=1',
     labels: '/flightjs/Flight/-/autocomplete_sources/labels?type=WorkItem&work_item_type_id=1',
@@ -133,6 +139,8 @@ describe('autocompleteDataSources', () => {
     contacts: '/flightjs/Flight/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=1',
     wikis: '/flightjs/Flight/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=1',
     epics: '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
+    epicsAlternative:
+      '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
     iterations:
       '/flightjs/Flight/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=1',
     vulnerabilities:
@@ -154,6 +162,18 @@ describe('autocompleteDataSources', () => {
         ...pathsWithCamelCase,
         statuses: true,
       });
+    });
+  });
+
+  it('returns autocomplete paths with issuesAlternative and workItems included', () => {
+    expect(autocompleteDataSources(pathsWithCamelCase)).toEqual({
+      ...pathsWithCamelCase,
+      statuses: true,
+      epicsAlternative:
+        '/flightjs/Flight/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=1',
+      issuesAlternative:
+        '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
+      workItems: '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem&work_item_type_id=1',
     });
   });
 });
@@ -462,7 +482,7 @@ describe('updateDraftWorkItemType', () => {
   const workItemType = {
     id: 'gid://gitlab/WorkItemType/1',
     name: WORK_ITEM_TYPE_NAME_ISSUE,
-    iconName: 'work-item-issue',
+    iconName: 'issue-type-issue',
   };
 
   afterEach(() => {
@@ -730,35 +750,6 @@ describe('createMR', () => {
 
     expect(path).toBe(
       '/gitlab-org/gitlab/-/merge_requests/new?merge_request%5Bissue_iid%5D=12&merge_request%5Bsource_branch%5D=source-branch%231&merge_request%5Btarget_branch%5D=target-branch%231',
-    );
-  });
-});
-
-describe('getLastUsedWorkItemTypeIdForNamespace', () => {
-  useLocalStorageSpy();
-
-  afterEach(() => {
-    localStorage.clear();
-  });
-
-  it('calls getItem on localStorage with the correct key', () => {
-    getLastUsedWorkItemTypeIdForNamespace('gitlab-org/gitlab');
-    expect(localStorage.getItem).toHaveBeenCalledWith('freq-wi-type:gitlab-org/gitlab');
-  });
-});
-
-describe('setLastUsedWorkItemTypeIdForNamespace', () => {
-  useLocalStorageSpy();
-
-  afterEach(() => {
-    localStorage.clear();
-  });
-
-  it('calls setItem on localStorage with the correct key and value', () => {
-    setLastUsedWorkItemTypeIdForNamespace('gid://gitlab/WorkItems::Type/1', 'gitlab-org/gitlab');
-    expect(localStorage.setItem).toHaveBeenCalledWith(
-      'freq-wi-type:gitlab-org/gitlab',
-      'gid://gitlab/WorkItems::Type/1',
     );
   });
 });

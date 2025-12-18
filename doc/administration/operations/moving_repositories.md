@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Data Access
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Moving repositories managed by GitLab
@@ -37,7 +37,7 @@ To move repositories:
    while the migration is in progress.
 1. Schedule repository moves for projects, snippets, and group.
 1. If you use [Geo](../geo/_index.md),
-   [resync all repositories](../geo/replication/troubleshooting/synchronization_verification.md#resync-resources-for-the-selected-component).
+   [resync all repositories](../geo/replication/troubleshooting/synchronization_verification.md#resync-all-resources-of-one-component).
 
 ### Move projects
 
@@ -49,7 +49,7 @@ To move all projects by using the API:
    using the API. For example:
 
    ```shell
-   curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+   curl --request POST --header "Private-Token: <your_access_token>" \
         --header "Content-Type: application/json" \
         --data '{"source_storage_name":"<original_storage_name>","destination_storage_name":"<cluster_storage_name>"}' \
         "https://gitlab.example.com/api/v4/project_repository_storage_moves"
@@ -66,7 +66,7 @@ To move all projects by using the API:
    old storage. For example:
 
    ```shell
-   curl --header "PRIVATE-TOKEN: <your_access_token>" --header "Content-Type: application/json" \
+   curl --header "Private-Token: <your_access_token>" --header "Content-Type: application/json" \
    "https://gitlab.example.com/api/v4/projects?repository_storage=<original_storage_name>"
    ```
 

@@ -10,7 +10,7 @@ RSpec.describe UserSettings::PersonalAccessTokensController, feature_category: :
     sign_in(access_token_user)
   end
 
-  describe '#create' do
+  describe '#create', :with_current_organization do
     def created_token
       PersonalAccessToken.order(:created_at).last
     end
@@ -160,32 +160,6 @@ RSpec.describe UserSettings::PersonalAccessTokensController, feature_category: :
       expect(response.body).to include("DTSTART;VALUE=DATE:#{expires_at}")
       expect(response.body).to include("DTEND;VALUE=DATE:#{expires_at}")
       expect(response.body).to include("SUMMARY:#{format(_("Token '%{name}' expires today"), name: token.name)}")
-    end
-  end
-
-  describe '#granular_new' do
-    context 'when granular_personal_access_tokens feature flag is disabled' do
-      before do
-        stub_feature_flags(granular_personal_access_tokens: false)
-      end
-
-      it 'returns 404' do
-        get :granular_new
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-    end
-
-    context 'when feature flag is enabled' do
-      before do
-        stub_feature_flags(granular_personal_access_tokens: true)
-      end
-
-      it 'renders the granular_new template' do
-        get :granular_new
-
-        expect(response).to render_template(:granular_new)
-      end
     end
   end
 end

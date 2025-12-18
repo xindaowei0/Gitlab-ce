@@ -1,56 +1,21 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use the GitLab Workflow extension for VS Code to handle common GitLab tasks directly in VS Code.
 title: Install and set up the GitLab Workflow extension for VS Code
 ---
 
-To use the GitLab Workflow extension for VS Code, choose the installation method that meets your
-needs:
+To install the GitLab Workflow extension for VS Code:
 
-- For standard VS Code, install from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow).
-- For unofficial VS Code versions, install from [Open VSX Registry](https://open-vsx.org/extension/GitLab/gitlab-workflow).
-- For secure local development, install in a [Visual Studio Code Dev Container](#use-the-extension-in-a-visual-studio-code-dev-container).
-
-## Use the extension in a Visual Studio Code Dev Container
-
-For added security, set up the extension and use GitLab Duo in a containerized development
-environment using [VS Code Dev Containers](https://code.visualstudio.com/docs/devcontainers/containers).
-
-Prerequisites:
-
-- [Docker](https://www.docker.com/products/docker-desktop/) is installed and running.
-- The Visual Studio Code [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-  extension is installed in VS Code.
-
-To install the extension in a VS Code Dev Container:
-
-1. Run the **Dev Containers: Add Dev Container Configuration Files** command from the Command
-   Palette.
-1. Add the GitLab Workflow extension to the configuration file:
-
-   ```json
-   // .devcontainer/devcontainer.json
-   {
-   "name": "My Project",
-   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-   "customizations": {
-      "vscode": {
-         "extensions": [
-         "GitLab.gitlab-workflow"
-         ]
-      }
-   }
-   }
-   ```
-
-1. Run the **Dev Containers: Open Folder in Container** command to open your project in a VS Code
-   Dev Container. VS Code automatically installs the extension inside the container.
+- [Go to the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)
+  and install and enable the extension.
+- If you use an unofficial version of VS Code, install the
+  extension from the [Open VSX Registry](https://open-vsx.org/extension/GitLab/gitlab-workflow).
 
 ## Connect to GitLab
 
-After you install and enable the extension, connect it to your GitLab account.
+After you download and install the extension, connect it to your GitLab account.
 
 ### Authenticate with GitLab
 
@@ -68,13 +33,6 @@ After you install and enable the extension, connect it to your GitLab account.
 The extension matches your Git repository remote URL with the GitLab instance URL you specified
 for your token. If you have multiple accounts or projects, you can choose the one you want to use.
 For more details, see [Switch GitLab accounts in VS Code](_index.md#switch-gitlab-accounts-in-vs-code).
-
-{{< alert type="note" >}}
-
-If your GitLab instance or network uses a custom SSL setup,
-you can configure the extension to support self-signed certificates. For more information, see [using the extension with self-signed certificates](ssl.md).
-
-{{< /alert >}}
 
 ### Connect to your repository
 
@@ -111,7 +69,7 @@ The extension shows information in the VS Code status bar if both:
 To configure settings, go to **Settings** > **Extensions** > **GitLab Workflow**.
 Settings can be configured at the user or workspace level.
 
-By default, GitLab Duo Code Suggestions and GitLab Duo Chat are enabled, so if you have
+By default, Code Suggestions and GitLab Duo Chat are enabled, so if you have
 the GitLab Duo add-on and a seat assigned, you should have access.
 
 ### Authentication
@@ -122,7 +80,7 @@ Authenticate using a personal access token or logging in through an OAuth applic
 
 If you are on GitLab Self-Managed or GitLab Dedicated, create a personal access token.
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Personal access tokens**.
 1. Select **Add new token**.
@@ -180,10 +138,3 @@ To install a pre-release build:
 1. Under **Extensions** > **GitLab Workflow**, select **Switch to Pre-release Version**.
 1. Select **Restart Extensions**.
    1. Alternatively **Reload Window** to refresh any outdated webviews after updating.
-
-### Turn off GitLab Duo Chat
-
-To turn off GitLab Duo Chat in VS Code:
-
-1. Go to **Settings** > **Extensions** > **GitLab Workflow**.
-1. Clear the **Enable GitLab Duo Chat assistant** checkbox.

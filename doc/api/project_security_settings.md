@@ -3,7 +3,6 @@ stage: Application Security Testing
 group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project security settings API
-description: API endpoints to list and update project security options like secret push protection.
 ---
 
 {{< details >}}
@@ -57,7 +56,7 @@ Example response:
 }
 ```
 
-## Update the `secret_push_protection_enabled` setting
+## Update `secret_push_protection_enabled` setting
 
 {{< history >}}
 
@@ -65,20 +64,18 @@ Example response:
 
 {{< /history >}}
 
-Updates the `secret_push_protection_enabled` setting for the specified project.
+Update the `secret_push_protection_enabled` setting for the project to the provided value.
+
+Set to `true` to enable [secret push protection](../user/application_security/secret_detection/secret_push_protection/_index.md) for the project.
 
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
-```plaintext
-PUT /projects/:id/security_settings
-```
-
-| Attribute                        | Type              | Required | Description |
-| -------------------------------- | ----------------- | -------- | ----------- |
-| `id`                             | integer or string | Yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a project. |
-| `secret_push_protection_enabled` | boolean           | Yes      | Enables secret push protection for the project. |
+| Attribute           | Type              | Required   | Description                                                                                                                  |
+| ------------------- | ----------------- | ---------- | -----------------------------------------------------------------------------------------------------------------------------|
+| `id`                | integer or string | yes        | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) which the authenticated user is a member of  |
+| `secret_push_protection_enabled`        | boolean | yes        | The value to update `secret_push_protection_enabled` to  |
 
 ```shell
 curl --request PUT \

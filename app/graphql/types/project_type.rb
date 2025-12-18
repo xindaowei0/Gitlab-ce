@@ -5,7 +5,6 @@ module Types
     graphql_name 'Project'
 
     include ::Namespaces::DeletableHelper
-    include Gitlab::Graphql::Authorize::AuthorizeResource
 
     connection_type_class Types::CountableConnectionType
 
@@ -35,10 +34,6 @@ module Types
       authorize: :create_pipeline,
       experiment: { milestone: '15.3' },
       description: 'CI/CD config variable.' do
-      argument :fail_on_cache_miss, GraphQL::Types::Boolean,
-        required: false,
-        default_value: false,
-        description: 'Whether to throw an error if cache is not ready.'
       argument :ref, GraphQL::Types::String,
         required: true,
         description: 'Ref.'
@@ -136,16 +131,6 @@ module Types
       null: false,
       description: 'Path for editing project.'
 
-    field :admin_edit_path, GraphQL::Types::String,
-      null: true,
-      description: 'Admin path for editing project. Only available to admins.',
-      authorize: :admin_all_resources
-
-    field :admin_show_path, GraphQL::Types::String,
-      null: true,
-      description: 'Admin path of the project. Only available to admins.',
-      authorize: :admin_all_resources
-
     field :forks_count, GraphQL::Types::Int,
       null: false,
       calls_gitaly: true, # 4 times
@@ -169,14 +154,8 @@ module Types
 
     field :archived, GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if the project or any ancestor is archived.',
+      description: 'Indicates the archived status of the project.',
       method: :self_or_ancestors_archived?
-
-    field :is_self_archived, GraphQL::Types::Boolean,
-      null: true,
-      description: 'Indicates if the project is archived.',
-      method: :self_archived?,
-      experiment: { milestone: '18.6' }
 
     field :is_self_deletion_in_progress, GraphQL::Types::Boolean,
       null: false,
@@ -256,11 +235,6 @@ module Types
       null: true,
       description: 'Path to the project catalog resource.'
 
-    field :is_published, GraphQL::Types::Boolean,
-      experiment: { milestone: '18.6' },
-      null: true,
-      description: 'Indicates if a project\'s catalog resource is published.'
-
     field :public_jobs, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if there is public access to pipelines and job details of the project, ' \
@@ -330,10 +304,6 @@ module Types
     field :group, 'Types::GroupType',
       null: true,
       description: 'Group of the project.'
-
-    field :root_group, 'Types::GroupType',
-      null: true,
-      description: 'Top-level group of the project.'
 
     field :namespace, Types::NamespaceType,
       null: true,
@@ -572,6 +542,10 @@ module Types
 
     field :services, Types::Projects::ServiceType.connection_type,
       null: true,
+      deprecated: {
+        reason: 'A `Project.integrations` field is proposed instead in [issue 389904](https://gitlab.com/gitlab-org/gitlab/-/issues/389904)',
+        milestone: '15.9'
+      },
       description: 'Project services.',
       resolver: Resolvers::Projects::ServicesResolver
 
@@ -787,9 +761,7 @@ module Types
     field :branch_rules, Types::Projects::BranchRuleType.connection_type,
       null: true,
       description: "Branch rules configured for the project.",
-      resolver: Resolvers::Projects::BranchRulesResolver,
-      connection_extension: Gitlab::Graphql::Extensions::ForwardOnlyExternallyPaginatedArrayExtension,
-      max_page_size: 100
+      resolver: Resolvers::Projects::BranchRulesResolver
 
     field :languages, [Types::Projects::RepositoryLanguageType],
       null: true,
@@ -915,12 +887,6 @@ module Types
       null: false,
       description: "Project's Pages site uses a unique subdomain."
 
-    field :webhook, ::Types::WebHooks::ProjectHookType,
-      null: true,
-      resolver: Resolvers::WebHooks::ProjectHooksResolver.single,
-      experiment: { milestone: '18.5' },
-      description: 'A single project webhook.'
-
     def ci_pipeline_creation_request(request_id:)
       ::Ci::PipelineCreation::Requests.get_request(object, request_id)
     end
@@ -1027,10 +993,6 @@ module Types
       Gitlab::Routing.url_helpers.explore_catalog_path(project.catalog_resource)
     end
 
-    def is_published # rubocop:disable Naming/PredicateName -- disabled to match the field name.
-      project&.catalog_resource&.published?
-    end
-
     def statistics
       Gitlab::Graphql::Loaders::BatchProjectStatisticsLoader.new(object.id).find
     end
@@ -1047,26 +1009,11 @@ module Types
 
       raise Gitlab::Graphql::Errors::ArgumentError, response.message if response.error?
 
-      response.payload[:inputs].all_inputs.map do |input|
-        {
-          name: input.name,
-          type: input.type,
-          default: input.default,
-          description: input.description,
-          regex: input.regex,
-          required?: input.required?,
-          options: input.options,
-          rules: input.rules
-        }
-      end
+      response.payload[:inputs].all_inputs
     end
 
-    def ci_config_variables(ref:, fail_on_cache_miss: false)
+    def ci_config_variables(ref:)
       result = ::Ci::ListConfigVariablesService.new(object, context[:current_user]).execute(ref)
-
-      if result.nil? && fail_on_cache_miss
-        raise_resource_not_available_error! "Failed to retrieve CI/CD variables from cache."
-      end
 
       return if result.nil?
 
@@ -1164,18 +1111,6 @@ module Types
 
     def edit_path
       ::Gitlab::Routing.url_helpers.edit_project_path(project)
-    end
-
-    def admin_show_path
-      ::Gitlab::Routing.url_helpers.admin_namespace_project_path(
-        { id: project.to_param, namespace_id: project.namespace.to_param }
-      )
-    end
-
-    def admin_edit_path
-      ::Gitlab::Routing.url_helpers.edit_admin_namespace_project_path(
-        { id: project.to_param, namespace_id: project.namespace.to_param }
-      )
     end
 
     def grafana_integration

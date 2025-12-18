@@ -86,11 +86,6 @@ export default {
       required: false,
       default: false,
     },
-    supportsTableOfContents: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     drawioEnabled: {
       type: Boolean,
       required: false,
@@ -125,11 +120,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    immersive: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -167,7 +157,6 @@ export default {
       serializerConfig,
       autofocus,
       drawioEnabled,
-      supportsTableOfContents,
       editable,
       enableAutocomplete,
       autocompleteDataSources,
@@ -182,7 +171,6 @@ export default {
         extensions,
         serializerConfig,
         drawioEnabled,
-        supportsTableOfContents,
         enableAutocomplete,
         autocompleteDataSources,
         codeSuggestionsConfig,
@@ -327,7 +315,7 @@ export default {
 </script>
 <template>
   <content-editor-provider :content-editor="contentEditor">
-    <div class="md-area gl-relative" :class="{ immersive }" data-testid="content-editor-container">
+    <div class="md-area gl-relative">
       <gl-loading-icon
         v-if="isLoading"
         size="lg"

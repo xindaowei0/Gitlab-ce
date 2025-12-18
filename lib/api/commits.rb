@@ -23,7 +23,7 @@ module API
     end
 
     rescue_from Oj::ParseError do |e|
-      Gitlab::ErrorTracking.log_exception(e)
+      Gitlab::ErrorTracking.track_exception(e)
 
       message = 'Invalid json'
       render_structured_api_error!({ message: message, error: message }, 400)
@@ -45,7 +45,7 @@ module API
       def web_ide_request?
         return false unless access_token.respond_to?(:application)
 
-        access_token.application&.id == WebIde::DefaultOauthApplication.oauth_application_id
+        access_token.application.id == WebIde::DefaultOauthApplication.oauth_application_id
       end
 
       def track_web_ide_commit_events

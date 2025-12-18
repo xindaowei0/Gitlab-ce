@@ -40,11 +40,16 @@ module ConcurrencyLimit
     end
 
     def schedule_worker(worker)
-      Gitlab::SidekiqSharding::Router.route(worker) do
+      _, pool = Gitlab::SidekiqSharding::Router.get_shard_instance(worker.get_sidekiq_options['store'])
+      Sidekiq::Client.via(pool) do
+        queue = ::Gitlab::SidekiqConfig::WorkerRouter.global.route(worker)
         # Schedules ResumeWorker job to the respective queue of the `worker` we're resuming.
         # This is because `worker_limit` requires reading environment variables unique each sidekiq shard,
         # whereas ResumeWorker (cronjob) always runs in the default queue.
-        Sidekiq::Client.push('class' => self.class, 'args' => [worker.name], 'queue' => queue_for_worker(worker))
+        #
+        # rubocop: disable Cop/SidekiqApiUsage -- valid usage of scheduling to other queue
+        Sidekiq::Client.push('class' => self.class, 'args' => [worker.name], 'queue' => queue)
+        # rubocop: enable Cop/SidekiqApiUsage
       end
     end
 
@@ -68,12 +73,7 @@ module ConcurrencyLimit
       resumed_jobs_num = resume_processing!(worker)
       cleanup_stale_trackers(worker)
 
-      if queue_size(worker) > 0
-        Gitlab::SidekiqSharding::Router.route(worker) do
-          Sidekiq::Client.enqueue_to_in(queue_for_worker(worker), RESCHEDULE_DELAY, self.class, worker.name)
-        end
-      end
-
+      self.class.perform_in(RESCHEDULE_DELAY, worker_name) if queue_size(worker) > 0
       log_extra_metadata_on_done(:resumed_jobs, resumed_jobs_num)
     end
 
@@ -94,15 +94,15 @@ module ConcurrencyLimit
     end
 
     def worker_limit(worker)
+      if Feature.disabled?(:concurrency_limit_current_limit_from_redis, Feature.current_request)
+        return worker.get_concurrency_limit
+      end
+
       Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService.current_limit(worker.name)
     end
 
     def workers
       Gitlab::SidekiqConfig.workers_without_default.map(&:klass)
-    end
-
-    def queue_for_worker(worker)
-      ::Gitlab::SidekiqConfig::WorkerRouter.global.route(worker)
     end
   end
 end

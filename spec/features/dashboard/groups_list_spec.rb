@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_projects do
+RSpec.describe 'Dashboard Groups page', :js, :with_organization_url_helpers, feature_category: :groups_and_projects do
   include ListboxHelpers
 
   let_it_be(:user) { create(:user) }
@@ -224,10 +224,8 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
       end
 
       it 'cannot remove parent group' do
-        click_options_menu(group)
-
         within_testid("groups-list-item-#{group.id}") do
-          expect(page).not_to have_button('Delete')
+          expect(has_testid?('groups-list-item-actions')).to be false
         end
       end
     end

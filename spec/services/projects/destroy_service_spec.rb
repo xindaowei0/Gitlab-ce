@@ -220,20 +220,15 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       allow(project).to receive(:destroy!).and_return(true)
     end
 
-    it "deletes MergeRequestDiffFile records of the merge request" do
-      merge_request_diffs = merge_request.merge_request_diffs
-      expect(merge_request_diffs.size).to eq(1)
+    [MergeRequestDiffCommit, MergeRequestDiffFile].each do |model|
+      it "deletes #{model} records of the merge request" do
+        merge_request_diffs = merge_request.merge_request_diffs
+        expect(merge_request_diffs.size).to eq(1)
 
-      records_count = MergeRequestDiffFile.where(merge_request_diff_id: merge_request_diffs.first.id).count
+        records_count = model.where(merge_request_diff_id: merge_request_diffs.first.id).count
 
-      expect { destroy_project(project, user, {}) }.to change { MergeRequestDiffFile.count }.by(-records_count)
-    end
-
-    it "does not delete MergeRequestDiffCommit records directly (handled by loose foreign key worker)" do
-      merge_request_diffs = merge_request.merge_request_diffs
-      expect(merge_request_diffs.size).to eq(1)
-
-      expect { destroy_project(project, user, {}) }.not_to change { MergeRequestDiffCommit.count }
+        expect { destroy_project(project, user, {}) }.to change { model.count }.by(-records_count)
+      end
     end
 
     it 'deletes MergeRequest::CommitsMetadata records associated to project' do
@@ -347,7 +342,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
   end
 
-  context 'when project has file exports' do
+  context 'when project has exports' do
     let!(:project_with_export) do
       create(:project, :repository, namespace: user.namespace).tap do |project|
         create(
@@ -364,18 +359,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       end.to change(ImportExportUpload, :count).by(-1)
 
       expect(Project.all).not_to include(project_with_export)
-    end
-  end
-
-  context 'when project has bulk import exports' do
-    it 'destroys project and export' do
-      expect_next_instance_of(::Import::BulkImports::RemoveExportUploadsService) do |service|
-        expect(service).to receive(:execute)
-      end
-
-      destroy_project(project, user, {})
-
-      expect(Project.all).not_to include(project)
     end
   end
 

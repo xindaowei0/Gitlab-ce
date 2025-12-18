@@ -41,7 +41,7 @@ Prerequisites:
 
 To compare diff versions:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests**.
 1. Select a merge request.
 1. To view the current diff version for this merge request, select **Changes**.

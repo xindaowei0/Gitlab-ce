@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe ClickHouse::SchemaMigrations::Context, feature_category: :database do
   let(:connection) { instance_double(ClickHouse::Connection) }

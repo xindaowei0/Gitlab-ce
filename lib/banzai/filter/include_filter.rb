@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'gitlab-glfm-markdown'
-
 module Banzai
   module Filter
     # Detect include / transclusion syntax. Include the specified file/url, replacing
@@ -16,7 +14,7 @@ module Banzai
       include Gitlab::Utils::StrongMemoize
 
       # This regex must be able to handle `\n` or `\r\n` line endings
-      REGEX = Regexp.new('^::include\{file=(?<include>.{1,1024})}(?=\R|\z)',
+      REGEX = Regexp.new('^::include\{file=(?<include>.{1,1024})}([\r\n]?$|\z)',
         timeout: Banzai::Filter::Concerns::TimeoutFilterHandler::RENDER_TIMEOUT)
 
       def call
@@ -26,7 +24,13 @@ module Banzai
         @total_included = 0
 
         @text = Gitlab::Utils::Gsub.gsub_with_limit(@text, REGEX, limit: max_includes) do |match_data|
-          read_lines(match_data[:include])
+          filename = match_data[:include]
+
+          if filename
+            read_lines(filename)
+          else
+            match_data[0]
+          end
         end
 
         @text = Banzai::Filter::TruncateSourceFilter.new(@text, context).call if @total_included > 0
@@ -174,11 +178,11 @@ module Banzai
       end
 
       def markdown_link(url)
-        "[#{::GLFMMarkdown.escape_commonmark_inline(url)}](#{::GLFMMarkdown.escape_commonmark_link_destination(url)})"
+        "[#{url}](#{url})"
       end
 
       def error_message(filename, reason)
-        "**Error including '#{markdown_link(filename)}': #{reason}**"
+        "**Error including '#{markdown_link(filename)}' : #{reason}**\n"
       end
     end
   end

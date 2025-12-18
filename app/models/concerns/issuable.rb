@@ -141,13 +141,7 @@ module Issuable
     scope :join_project, -> { joins(:project) }
     scope :inc_notes_with_associations, -> { includes(notes: [:project, :author, :award_emoji]) }
     scope :references_project, -> { references(:project) }
-    scope :non_archived, -> do
-      if Feature.enabled?(:optimize_issuable_non_archived_scope, Feature.current_request, type: :gitlab_com_derisk)
-        join_project.merge(Project.self_and_ancestors_non_archived)
-      else
-        join_project.where(projects: { archived: false })
-      end
-    end
+    scope :non_archived, -> { join_project.where(projects: { archived: false }) }
 
     scope :includes_for_bulk_update, -> do
       associations = %i[
@@ -592,24 +586,11 @@ module Issuable
   end
   # rubocop:enable Metrics/PerceivedComplexity
 
-  def reviewers_hook_attrs(re_requested_reviewer_id: nil)
-    return [] unless allows_reviewers?
-
-    merge_request_reviewers.includes(:reviewer).map do |mr_reviewer|
-      attrs = mr_reviewer.reviewer.hook_attrs.merge(state: mr_reviewer.state)
-      attrs[:re_requested] = !!(re_requested_reviewer_id && mr_reviewer.reviewer.id == re_requested_reviewer_id)
-      attrs
-    end
-  end
-
   def hook_reviewer_changes(old_associations)
     changes = {}
+    old_reviewers = old_associations.fetch(:reviewers, reviewers)
 
-    re_requested_reviewer_id = old_associations.fetch(:re_requested_reviewer_id, nil)
-    old_reviewer_attrs = old_associations.fetch(:reviewers_hook_attrs, [])
-    current_reviewer_attrs = reviewers_hook_attrs(re_requested_reviewer_id: re_requested_reviewer_id)
-
-    changes[:reviewers] = [old_reviewer_attrs, current_reviewer_attrs] if old_reviewer_attrs != current_reviewer_attrs
+    changes[:reviewers] = [old_reviewers.map(&:hook_attrs), reviewers.map(&:hook_attrs)] if old_reviewers != reviewers
 
     changes
   end
@@ -664,7 +645,7 @@ module Issuable
   end
 
   def assignee_username_list
-    assignees.map(&:username).join(',')
+    assignees.map(&:username).to_sentence
   end
 
   def notes_for_participants

@@ -21,7 +21,7 @@ You should use fuzz testing in addition to the other security scanners in [GitLa
 and your own test processes. If you're using [GitLab CI/CD](../../../ci/_index.md),
 you can run fuzz tests as part your CI/CD workflow.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [WebAPI Fuzzing - Advanced Security Testing](https://www.youtube.com/watch?v=oUHsfvLGhDk).
 
 ## Getting started
@@ -63,7 +63,7 @@ To enable API fuzzing:
 
 To view the output of a security scan:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. On the left sidebar, select **Build** > **Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
