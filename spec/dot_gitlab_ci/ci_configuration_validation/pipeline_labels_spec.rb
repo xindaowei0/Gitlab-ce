@@ -29,6 +29,7 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
     let(:expected_job_name) { 'rspec-all frontend_fixture 1/7' }
 
     it_behaves_like 'merge request pipeline'
+    it_behaves_like 'download repo from artifacts'
   end
 
   context 'when MR labeled with `pipeline:expedite pipeline::expedited` is changing app/models/user.rb' do

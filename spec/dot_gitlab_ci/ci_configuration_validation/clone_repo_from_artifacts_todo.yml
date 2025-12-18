@@ -1,0 +1,203 @@
+# This list of jobs _should_ download repo from artifacts
+# See https://gitlab.com/gitlab-org/quality/analytics/team/-/work_items/134
+todo:
+  - audit-event-types-verify
+  - backup gems
+  - bandit-sast
+  - benchmark-markdown
+  - brakeman-sast
+  - build-gdk-image
+  - build-qa-image
+  - build-qa-image as-if-foss
+  - build-vite-prod
+  - build-vite-prod-vue3
+  - bundle-size-review
+  - cache:assets-hash
+  - cache:e2e-ruby-gems
+  - cache:e2e-ruby-gems-e2e-runners
+  - cache:fe-islands-hash
+  - cache:fe-islands-node-modules
+  - cache:node-modules
+  - cache:node-modules-production
+  - cache:orchestrator-gems
+  - cache:ruby-gems
+  - cache:ruby-gems-ubi
+  - cache:workhorse-hash
+  - check-deprecated-files
+  - ci-job-token-policies-verify
+  - cleanup-frontend-fixtures
+  - compile-fe-islands
+  - compile-production-assets
+  - compile-production-assets as-if-foss
+  - compile-test-assets
+  - compile-test-assets vue3
+  - custom-roles-verify
+  - dast-variables-check-docs
+  - db:backup_and_restore
+  - db:backup_and_restore single-db
+  - db:backup_and_restore single-db-ci-connection
+  - db:backup_and_restore single-db-sec-connection
+  - db:check-migrations
+  - db:check-migrations-single-db
+  - db:check-schema
+  - db:docs-up-to-date
+  - db:gitlabcom-database-testing
+  - db:invalidate-old-pipeline-results
+  - db:migrate-non-superuser
+  - db:migrate:multi-version-upgrade
+  - db:migrate:multi-version-upgrade-pg18
+  - db:migrate:reset single-db
+  - db:migrate:reset single-db-ci-connection
+  - db:migrate:reset single-db-sec-connection
+  - db:post_deployment_migrations_validator
+  - db:post_deployment_migrations_validator-single-db
+  - db:post_deployment_migrations_validator-single-db-ci-connection
+  - db:post_deployment_migrations_validator-single-db-sec-connection
+  - db:rollback
+  - db:rollback geo
+  - db:rollback single-db
+  - db:rollback single-db-ci-connection
+  - db:rollback single-db-sec-connection
+  - db:setup pg16
+  - db:setup-ee pg16
+  - dependency-scanning
+  - detect-previous-failed-tests
+  - detect-tests
+  - docs code_quality
+  - docs hugo_build
+  - docs-i18n-lint japanese-vale
+  - docs-i18n-lint links
+  - docs-i18n-lint markdown
+  - docs-i18n-lint paths
+  - docs-lint deprecations-and-removals
+  - docs-lint links
+  - docs-lint markdown
+  - docs-lint mermaid
+  - docs-lint redirects
+  - e2e-test-pipeline-generate
+  - e2e-test-pipeline-generate as-if-foss
+  - e2e:fulfillment-quarantine-report
+  - e2e:observability-backend
+  - e2e:observability-backend-main-branch
+  - e2e:perf-on-cng
+  - e2e:test-on-cng
+  - e2e:test-on-gdk
+  - e2e:test-on-omnibus-ce
+  - e2e:test-on-omnibus-ee
+  - ensure-application-settings-have-definition-file
+  - eslint
+  - eslint-changed-files
+  - eslint-docs
+  - eslint-sast
+  - export-predictive-test-metrics
+  - fail-pipeline-early
+  - feature-flags-usage
+  - flawfinder-sast
+  - generate-apollo-graphql-schema
+  - generate-frontend-fixtures-mapping
+  - gitlab-advanced-sast
+  - gitlab-advanced-sast-cpp
+  - gitlab:setup
+  - gitlab_git_test
+  - gosec-sast
+  - graphql-schema-dump
+  - graphql-verify
+  - haml-lint
+  - jest
+  - jest predictive
+  - jest vue3
+  - jest vue3 check quarantined
+  - jest vue3 check quarantined predictive
+  - jest vue3 predictive
+  - jest-build-cache
+  - jest-build-cache-vue3-ensure-compilable-sfcs
+  - jest-with-fixtures vue3 check quarantined
+  - jest-with-fixtures vue3 check quarantined predictive
+  - kubesec-sast
+  - lint-metrics-yaml
+  - lint-pipeline-yaml
+  - lint-yaml
+  - memory-on-boot
+  - mobsf-android-sast
+  - mobsf-ios-sast
+  - no-ee-check
+  - no-jh-check
+  - nodejs-scan-sast
+  - notify-test-on-omnibus-failure
+  - openapi-doc-check
+  - package_hunter-bundler
+  - package_hunter-yarn
+  - pages
+  - pajamas_adoption
+  - permissions-verify
+  - phpcs-security-audit-sast
+  - ping-appsec-for-dependency-review
+  - ping-appsec-for-sast-findings
+  - pmd-apex-sast
+  - prepare-as-if-foss-branch
+  - qa:metadata-lint
+  - qa:orchestrator-lint
+  - qa:orchestrator-rspec
+  - qa:rspec-internal
+  - qa:selectors
+  - rails-next-dependency-check
+  - retag-gdk-image
+  - review-docs-cleanup
+  - review-docs-deploy
+  - rspec-ee:predictive:trigger
+  - rspec-ee:predictive:trigger single-db
+  - rspec-ee:predictive:trigger single-db-ci-connection
+  - rspec-predictive:pipeline-generate
+  - rspec:artifact-collector as-if-foss
+  - rspec:coverage
+  - rspec:feature-flags
+  - rspec:flaky-tests-report
+  - rspec:merge-auto-explain-logs
+  - rspec:predictive:trigger
+  - rspec:predictive:trigger single-db
+  - rspec:predictive:trigger single-db-ci-connection
+  - rspec:schedule-weekly-report-failures
+  - rspec:undercoverage
+  - rubocop
+  - rubocop-docs
+  - rubocop:docs-site
+  - ruby_syntax
+  - run-dev-fixtures
+  - run-dev-fixtures-ee
+  - sast
+  - secret_detection
+  - security-code-scan-sast
+  - semgrep-appsec-custom-rules
+  - semgrep-sast
+  - setup-test-env
+  - setup-test-env-fips
+  - sobelow-sast
+  - spotbugs-sast
+  - start-as-if-foss
+  - start-release-environments-security-pipeline
+  - static-analysis
+  - static-verification-with-database
+  - sync-security-branch
+  - sync-stable-branch
+  - templates-shellcheck
+  - test-coverage:export-rspec-and-e2e
+  - test-coverage:export-workhorse
+  - test-fe-islands
+  - test-linters
+  - trigger-ai-gateway-tagging
+  - type-check-fe-islands
+  - untamper-fe-islands-lockfile
+  - untamper-my-lockfile
+  - update-tests-metadata
+  - upload-frontend-fixtures
+  - upload-graphql-schema-dump
+  - validate-fe-islands-ci
+  - verify-approvals
+  - verify-tests-metadata
+  - verify-tests-yml
+  - workhorse-coverage
+  - workhorse:test fips
+  - workhorse:test go
+  - workhorse:test no_gitaly_transactions
+  - workhorse:test race
+  - workhorse:verify

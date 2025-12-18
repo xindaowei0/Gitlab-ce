@@ -19,6 +19,7 @@ RSpec.shared_context 'with simulated pipeline attributes and shared project and 
   end
 
   let(:jobs) { pipeline.stages.flat_map { |s| s.statuses.map(&:name) } }
+  let(:merged_yaml) { YAML.safe_load(pipeline.config_metadata.try(:[], :merged_yaml)) }
 
   let_it_be(:group) { create(:group, path: 'gitlab-org') }
   let_it_be(:gitlab_org_gitlab_project) { create(:project, :empty_repo, group: group, path: 'gitlab') }
@@ -134,6 +135,78 @@ RSpec.shared_examples 'merge train pipeline' do
     expect(pipeline.errors).to be_empty
     expect(pipeline.status).to eq('created')
     expect(jobs).to eq(expected_job_names)
+  end
+end
+
+RSpec::Matchers.define :download_repo_from_artifacts do
+  clone_job_name = "clone-gitlab-repo"
+  git_strategy = ['${CI_FETCH_REPO_GIT_STRATEGY}', 'none']
+
+  match do |config|
+    @has_needs = (config["needs"] || []).flatten.any? do |need|
+      need == clone_job_name || (need.is_a?(Hash) && need["job"] == clone_job_name)
+    end
+
+    @has_git_strategy = git_strategy.include?(config.dig("variables", "GIT_STRATEGY"))
+    @has_fetch_repo_git_strategy = config.dig("variables", "CI_FETCH_REPO_GIT_STRATEGY") == "none"
+
+    # Expect jobs to
+    #   * EITHER Set `GIT_STRATEGY: none`
+    #   * OR set `needs: clone-gitlab-repo` and `CI_FETCH_REPO_GIT_STRATEGY: none`
+    @has_git_strategy || (@has_needs && @has_fetch_repo_git_strategy)
+  end
+
+  failure_message do |_config|
+    missing_parts = []
+    missing_parts << "`needs: clone-gitlab-repo`" unless @has_needs
+
+    missing_git_strategy = []
+    missing_git_strategy << "`variables: GIT_STRATEGY=${CI_FETCH_REPO_GIT_STRATEGY}`" unless @has_git_strategy
+    missing_git_strategy << "`variables: CI_FETCH_REPO_GIT_STRATEGY=none`" unless @has_fetch_repo_git_strategy
+
+    missing_parts << missing_git_strategy.join(' OR ')
+
+    "Job is missing #{missing_parts.join(' and ')}"
+  end
+
+  failure_message_when_negated do |_config|
+    "Job already has required configuration and should be removed from todo_list"
+  end
+end
+
+RSpec.shared_examples "download repo from artifacts" do
+  let_it_be(:config) { YAML.safe_load_file(File.expand_path("clone_repo_from_artifacts_todo.yml", __dir__)) }
+
+  let(:legit_excludes) do
+    [
+      # Global keywords
+      # See https://docs.gitlab.com/ci/yaml/#global-keywords
+      "default",
+      "include",
+      "stages",
+      "workflow",
+      "variables",
+
+      # These jobs are excluded from downloading repo from artifacts
+      "clone-gitlab-repo" # This job clones the repo and exposes it as artifact
+    ]
+  end
+
+  let(:todo_list) { config.fetch("todo") }
+
+  it "ensures jobs download repo from artifacts", :aggregate_failures do
+    merged_yaml.each do |job_name, config|
+      next if job_name.start_with?('.') # Skip templates
+      next if legit_excludes.include?(job_name)
+
+      if todo_list.include?(job_name)
+        expect(config).not_to download_repo_from_artifacts,
+          "Job `#{job_name}` is in todo_list but already passes"
+      else
+        expect(config).to download_repo_from_artifacts,
+          "Job `#{job_name}` does not download repo from artifacts"
+      end
+    end
   end
 end
 
