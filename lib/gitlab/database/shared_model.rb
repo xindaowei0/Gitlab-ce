@@ -40,6 +40,12 @@ module Gitlab
           self.overriding_connection = previous_connection
         end
 
+        def ensure_connection_set!
+          return if Feature.disabled?(:enforce_explicit_connection_for_partitioned_shared_models, :instance)
+
+          raise 'connection not set! Using the default is dangerous!' unless overriding_connection
+        end
+
         def connection
           if connection = self.overriding_connection
             connection
