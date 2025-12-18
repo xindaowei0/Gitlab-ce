@@ -86,7 +86,7 @@ of possible security breaches in our code:
 - SQL injections
 
 Remember to run
-[SAST](../../user/application_security/sast/_index.md) and [dependency scanning](../../user/application_security/dependency_scanning/_index.md) on your project (or at least the
+[SAST](../../user/application_security/sast/_index.md) and [Dependency Scanning](../../user/application_security/dependency_scanning/_index.md) on your project (or at least the
 [`gosec` analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/gosec)),
 and to follow our [Security requirements](../code_review.md#security).
 
@@ -176,7 +176,7 @@ If your Go project produces help text for users, consider following the advice g
 
 Dependencies should be kept to the minimum. The introduction of a new
 dependency should be argued in the merge request, as per our [Approval Guidelines](../code_review.md#approval-guidelines).
-[Dependency scanning](../../user/application_security/dependency_scanning/_index.md)
+[Dependency Scanning](../../user/application_security/dependency_scanning/_index.md)
 should be activated on all projects to ensure new dependencies
 security status and license compatibility.
 
@@ -196,7 +196,7 @@ In some cases, such as building a Go project for it to act as a dependency of a
 CI run for another project, removing the `vendor/` directory means the code must
 be downloaded repeatedly, which can lead to intermittent problems due to rate
 limiting or network failures. In these circumstances, you should
-[cache the downloaded code between](../../ci/caching/examples.md#go).
+[cache the downloaded code between](../../ci/caching/_index.md#cache-go-dependencies).
 
 There was a
 [bug on modules checksums](https://github.com/golang/go/issues/29278) in Go versions earlier than v1.11.4, so make

@@ -38,7 +38,7 @@ After you install the extension, connect it to your GitLab account.
 
 If you are on GitLab Self-Managed, create a personal access token.
 
-1. In GitLab, in the upper-right corner, select your avatar.
+1. In GitLab, on the left sidebar, select your avatar. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Personal access tokens**.
 1. Select **Add new token**.
@@ -88,7 +88,7 @@ To install a pre-release build, either:
   To see the alpha release after adding the `alpha` plugin repository, you might need to uninstall and reinstall the GitLab Duo plugin.
   {{< /alert >}}
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a video tutorial of this process, see
 [Install alpha releases of the GitLab Duo plugin for JetBrains](https://www.youtube.com/watch?v=Z9AuKybmeRU).
 <!-- Video published on 2024-04-04 -->

@@ -40,6 +40,20 @@ jest.mock('fuzzaldrin-plus', () => ({
   filter: jest.fn((items) => items),
 }));
 
+describe('escape', () => {
+  it.each`
+    xssPayload                                           | escapedPayload
+    ${'<script>alert(1)</script>'}                       | ${'&lt;script&gt;alert(1)&lt;/script&gt;'}
+    ${'%3Cscript%3E alert(1) %3C%2Fscript%3E'}           | ${'&lt;script&gt; alert(1) &lt;/script&gt;'}
+    ${'%253Cscript%253E alert(1) %253C%252Fscript%253E'} | ${'&lt;script&gt; alert(1) &lt;/script&gt;'}
+  `(
+    'escapes the input string correctly accounting for multiple encoding',
+    ({ xssPayload, escapedPayload }) => {
+      expect(escape(xssPayload)).toBe(escapedPayload);
+    },
+  );
+});
+
 describe('GfmAutoComplete', () => {
   const fetchDataMock = { fetchData: jest.fn() };
   let gfmAutoCompleteCallbacks = GfmAutoComplete.prototype.getDefaultCallbacks.call(fetchDataMock);
@@ -625,30 +639,6 @@ describe('GfmAutoComplete', () => {
         },
       ]);
     });
-
-    it('should include composite_identity_enforced field', () => {
-      expect(
-        membersBeforeSave([
-          {
-            username: 'my-user',
-            name: 'My User',
-            avatar_url: './users.jpg',
-            type: 'User',
-            composite_identity_enforced: true,
-          },
-        ]),
-      ).toEqual([
-        {
-          username: 'my-user',
-          avatarTag:
-            '<img src="./users.jpg" alt="my-user" class="avatar  avatar-inline s24 gl-mr-2"/>',
-          title: 'My User',
-          search: 'MyUser my-user',
-          icon: '',
-          compositeIdentityEnforced: true,
-        },
-      ]);
-    });
   });
 
   describe('Issues.insertTemplateFunction', () => {
@@ -766,37 +756,6 @@ describe('GfmAutoComplete', () => {
         ).toBe(
           '<li>IMG my-group <small><span class="badge badge-warning badge-pill gl-badge sm gl-ml-2">Busy</span></small> <i class="icon"/></li>',
         );
-      });
-
-      describe('when compositeIdentityEnforced is true', () => {
-        it('should add composite identity enforced badge', () => {
-          const result = GfmAutoComplete.Members.templateFunction({
-            avatarTag: 'IMG',
-            username: 'my-user',
-            title: '',
-            icon: '',
-            availabilityStatus: '',
-            compositeIdentityEnforced: true,
-          });
-          expect(result).toContain('IMG my-user');
-          expect(result).toContain('Agent');
-          expect(result).toContain('gl-badge');
-        });
-      });
-
-      describe('when compositeIdentityEnforced is false', () => {
-        it('should not add composite identity enforced badge if compositeIdentityEnforced is false', () => {
-          expect(
-            GfmAutoComplete.Members.templateFunction({
-              avatarTag: 'IMG',
-              username: 'my-user',
-              title: '',
-              icon: '',
-              availabilityStatus: '',
-              compositeIdentityEnforced: false,
-            }),
-          ).toBe('<li>IMG my-user <small></small> </li>');
-        });
       });
 
       describe('nameOrUsernameStartsWith', () => {
@@ -1345,12 +1304,18 @@ describe('GfmAutoComplete', () => {
     const mockWorkItemId = 'gid://gitlab/WorkItem/1';
     const mockWorkItemFullPath = 'gitlab-test';
     const mockWorkItemIid = '1';
+    const originalGon = window.gon;
     const dataSources = {
       issues: `${TEST_HOST}/autocomplete_sources/issues`,
       members: `${TEST_HOST}/autocomplete_sources/members`,
     };
 
     beforeEach(() => {
+      window.gon = {
+        features: {
+          workItemViewForIssues: true,
+        },
+      };
       document.body.dataset.page = 'projects:issues:show';
       setHTMLFixture(`
         <section>
@@ -1369,6 +1334,7 @@ describe('GfmAutoComplete', () => {
     afterEach(() => {
       autocomplete.destroy();
       resetHTMLFixture();
+      window.gon = originalGon;
     });
 
     describe('unlink', () => {
@@ -1604,19 +1570,5 @@ describe('GfmAutoComplete', () => {
 
       defaultSorterSpy.mockRestore();
     });
-  });
-
-  describe('escape', () => {
-    it.each`
-      xssPayload                                           | escapedPayload
-      ${'<script>alert(1)</script>'}                       | ${'&lt;script&gt;alert(1)&lt;/script&gt;'}
-      ${'%3Cscript%3E alert(1) %3C%2Fscript%3E'}           | ${'&lt;script&gt; alert(1) &lt;/script&gt;'}
-      ${'%253Cscript%253E alert(1) %253C%252Fscript%253E'} | ${'&lt;script&gt; alert(1) &lt;/script&gt;'}
-    `(
-      'escapes the input string correctly accounting for multiple encoding',
-      ({ xssPayload, escapedPayload }) => {
-        expect(escape(xssPayload)).toBe(escapedPayload);
-      },
-    );
   });
 });

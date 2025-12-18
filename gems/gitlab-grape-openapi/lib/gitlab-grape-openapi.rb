@@ -40,8 +40,8 @@ module Gitlab
         yield(configuration)
       end
 
-      def generate(options = {})
-        Generator.new(options).generate
+      def generate(api_classes, options = {})
+        Generator.new(api_classes, options).generate
       end
     end
   end

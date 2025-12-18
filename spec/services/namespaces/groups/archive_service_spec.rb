@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Namespaces::Groups::ArchiveService, '#execute', feature_category: :groups_and_projects do
   let_it_be(:user) { create(:user) }
-  let_it_be_with_reload(:group) { create(:group) }
+  let_it_be(:group) { create(:group) }
 
   before_all do
     group.add_owner(user)
@@ -66,8 +66,9 @@ RSpec.describe Namespaces::Groups::ArchiveService, '#execute', feature_category:
     end
 
     context 'when archiving succeeds' do
-      it 'updates the namespace_settings archived attribute' do
-        expect { service_response }.to change { group.namespace_settings.reload.archived }.from(false).to(true)
+      it 'calls archive on the group' do
+        expect(group).to receive(:archive).and_return(true)
+        service_response
       end
 
       it 'returns a success response with the group' do
@@ -82,45 +83,46 @@ RSpec.describe Namespaces::Groups::ArchiveService, '#execute', feature_category:
                                         )
       end
 
-      it 'enqueues UnlinkProjectForksWorker' do
-        expect(Namespaces::UnlinkProjectForksWorker)
-          .to receive(:perform_async).with(group.id, user.id)
+      context 'when destroy_fork_network_on_group_archive feature flag is enabled' do
+        let_it_be(:project1) { create(:project, namespace: group) }
+        let_it_be(:project2) { create(:project, namespace: group) }
 
-        service_response
+        before do
+          stub_feature_flags(destroy_fork_network_on_group_archive: true)
+        end
+
+        it 'enqueues UnlinkProjectForksWorker' do
+          expect(Namespaces::UnlinkProjectForksWorker)
+            .to receive(:perform_async).with(group.id, user.id)
+
+          service_response
+        end
+      end
+
+      context 'when destroy_fork_network_on_group_archive feature flag is disabled' do
+        let_it_be(:project) { create(:project, namespace: group) }
+
+        before do
+          stub_feature_flags(destroy_fork_network_on_group_archive: false)
+        end
+
+        it 'does not enqueue UnlinkProjectForksWorker' do
+          expect(Namespaces::UnlinkProjectForksWorker).not_to receive(:perform_async)
+
+          service_response
+        end
       end
     end
 
     context 'when archiving fails' do
       before do
-        allow(group.namespace_settings).to receive(:update).and_return(false)
+        allow(group).to receive(:archive).and_return(false)
       end
 
       it 'returns an error response with the appropriate message' do
         response = service_response
         expect(response).to be_error
         expect(response.message).to eq("Failed to archive group!")
-      end
-    end
-  end
-
-  context 'when the group is scheduled for deletion' do
-    let_it_be(:deletion_schedule) { create(:group_deletion_schedule, group: group) }
-
-    it 'returns an error response' do
-      response = service_response
-
-      expect(response).to be_error
-      expect(response.message).to eq("Cannot archive group since it is scheduled for deletion.")
-    end
-
-    context 'when archiving subgroup' do
-      let_it_be(:subgroup) { create(:group, parent: group) }
-
-      it 'returns an error response' do
-        response = described_class.new(subgroup, user).execute
-
-        expect(response).to be_error
-        expect(response.message).to eq("Cannot archive group since it is scheduled for deletion.")
       end
     end
   end

@@ -29,7 +29,6 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['job_artifacts']
         end
         params do
           requires :ref_name, type: String,
@@ -38,31 +37,15 @@ module API
           optional :job_token, type: String,
             desc: 'To be used with triggers for multi-project pipelines, ' \
                   'available only on Premium and Ultimate tiers.'
-          optional :search_recent_successful_pipelines, type: Boolean, default: false,
-            desc: 'Search across recent successful pipelines instead of just the latest one.'
         end
         route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_jobs,
-          permissions: :download_job_artifact, boundary_type: :project
+        route_setting :authorization, job_token_policies: :read_jobs
         get ':id/jobs/artifacts/:ref_name/download',
           urgency: :low,
           requirements: { ref_name: /.+/ } do
           authorize_download_artifacts!
 
-          if params[:search_recent_successful_pipelines]
-            not_found! unless Feature.enabled?(:ci_search_recent_successful_pipelines, user_project)
-
-            latest_build = ::Ci::Build.latest_with_artifacts_for_ref(
-              user_project,
-              params[:job],
-              params[:ref_name]
-            )
-
-            not_found!('Job') unless latest_build
-          else
-            latest_build = user_project.latest_successful_build_for_ref!(params[:job], params[:ref_name])
-          end
-
+          latest_build = user_project.latest_successful_build_for_ref!(params[:job], params[:ref_name])
           authorize_read_job_artifacts!(latest_build)
 
           not_found! unless latest_build.artifacts_file&.exists?
@@ -79,7 +62,6 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['job_artifacts']
         end
         params do
           requires :ref_name, type: String,
@@ -92,8 +74,7 @@ module API
         end
         route_setting :authentication, job_token_allowed: true
         route_setting :authorization, job_token_policies: :read_jobs,
-          allow_public_access_for_enabled_project_features: [:repository, :builds],
-          permissions: :download_job_artifact, boundary_type: :project
+          allow_public_access_for_enabled_project_features: [:repository, :builds]
         get ':id/jobs/artifacts/:ref_name/raw/*artifact_path',
           urgency: :low,
           format: false,
@@ -118,7 +99,6 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['job_artifacts']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job'
@@ -127,8 +107,7 @@ module API
                   'available only on Premium and Ultimate tiers.'
         end
         route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_jobs,
-          permissions: :download_job_artifact, boundary_type: :project
+        route_setting :authorization, job_token_policies: :read_jobs
         get ':id/jobs/:job_id/artifacts', urgency: :low do
           authorize_download_artifacts!
 
@@ -146,7 +125,6 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['job_artifacts']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job'
@@ -156,8 +134,7 @@ module API
                   'available only on Premium and Ultimate tiers.'
         end
         route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_jobs,
-          permissions: :download_job_artifact, boundary_type: :project
+        route_setting :authorization, job_token_policies: :read_jobs
         get ':id/jobs/:job_id/artifacts/*artifact_path', urgency: :low, format: false do
           authorize_download_artifacts!
 
@@ -185,12 +162,10 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['job_artifacts']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job'
         end
-        route_setting :authorization, permissions: :preserve_job_artifact, boundary_type: :project
         post ':id/jobs/:job_id/artifacts/keep' do
           build = find_build!(params[:job_id])
           authorize!(:keep_job_artifacts, build)
@@ -210,12 +185,10 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 409, message: 'Conflict' }
           ]
-          tags ['job_artifacts']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job'
         end
-        route_setting :authorization, permissions: :delete_job_artifact, boundary_type: :project
         delete ':id/jobs/:job_id/artifacts' do
           authorize_delete_job_artifact!
           build = find_build!(params[:job_id])
@@ -235,9 +208,7 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 409, message: 'Conflict' }
           ]
-          tags ['job_artifacts']
         end
-        route_setting :authorization, permissions: :delete_artifact, boundary_type: :project
         delete ':id/artifacts' do
           authorize_delete_job_artifact!
 

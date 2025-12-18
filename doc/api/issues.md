@@ -24,7 +24,11 @@ Use this API to manage [issues](../user/project/issues/_index.md). You can:
 If a user is not a member of a private project, a `GET`
 request on that project results in a `404` status code.
 
-Responses in this API are [paginated](rest/_index.md#pagination) and return 20 results by default.
+## Issues pagination
+
+By default, `GET` requests return 20 results at a time because the API results
+are paginated.
+Read more on [pagination](rest/_index.md#pagination).
 
 {{< alert type="note" >}}
 
@@ -1163,15 +1167,6 @@ Example response:
 }
 ```
 
-If the target project has **Issues** [turned off](../user/project/settings/_index.md#toggle-project-features),
-you get the `403` response, along with the message:
-
-```json
-{
-   "message": "403 Forbidden"
-}
-```
-
 Issues created by users on GitLab Premium or Ultimate include the `weight` property:
 
 ```json
@@ -2113,7 +2108,8 @@ The `assignee` column is deprecated. We now show it as a single-sized array `ass
 
 {{< /details >}}
 
-Promotes an issue to an epic by adding a comment with the [`/promote_to` quick action](../user/project/quick_actions.md#promote_to).
+Promotes an issue to an epic by adding a comment with the `/promote`
+[quick action](../user/project/quick_actions.md).
 
 For more information about promoting issues to epics, see
 [Promote an issue to an epic](../user/project/issues/managing_issues.md#promote-an-issue-to-an-epic).

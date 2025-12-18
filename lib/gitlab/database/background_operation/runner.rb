@@ -11,12 +11,9 @@ module Gitlab
 
         def run_operation_job(worker)
           next_job = find_or_create_next_job(worker)
+          return finish_active_operation(worker) unless next_job
 
-          if next_job
-            execute_job_and_handle_failure(worker, next_job)
-          else
-            finish_active_operation(worker)
-          end
+          execute_job_and_handle_failure(worker, next_job)
         end
 
         private
@@ -24,7 +21,6 @@ module Gitlab
         attr_reader :connection, :executor
 
         def execute_job_and_handle_failure(worker, job)
-          worker.execute!
           executor.perform(job)
           adjust_operation(worker)
 

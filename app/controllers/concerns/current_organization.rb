@@ -9,7 +9,7 @@ module CurrentOrganization
     organization = Gitlab::Current::Organization.new(
       params: organization_params,
       user: current_user,
-      rack_env: request.env
+      headers: request.headers
     ).organization
 
     ::Current.organization = organization

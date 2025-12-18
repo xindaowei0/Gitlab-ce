@@ -46,7 +46,7 @@ You can designate a compliance and security policy group using either the GitLab
 
 #### Using the GitLab UI
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Security and Compliance**.
 1. In the **Designate CSP Group** section, select an existing top-level group from the dropdown list.
 1. Select **Save changes**.
@@ -127,8 +127,11 @@ Group administrators and owners can:
 - Create policies and frameworks for specific groups or projects, in addition to centrally-managed policies and frameworks.
 - Understand policy sources with clear indicators that show whether policies come from your team or central administration.
 
-> [!note]
-> The **Policies** page displays only the policies from the compliance and security policy group that are currently applied to your group.
+{{< alert type="note" >}}
+
+The **Policies** page displays only the policies from the compliance and security policy group that are currently applied to your group.
+
+{{< /alert >}}
 
 ### Project administrators and owners
 
@@ -139,8 +142,11 @@ Project administrators and owners can:
 - Create project-specific policies in addition to centrally-managed ones.
 - Understand policy sources with clear indicators that show whether policies come from your project, group, or central administration.
 
-> [!note]
-> The **Policies** page displays only the policies from the compliance and security policy that are currently applied to your group.
+{{< alert type="note" >}}
+
+The **Policies** page displays only the policies from the compliance and security policy that are currently applied to your group.
+
+{{< /alert >}}
 
 ### Developers
 
