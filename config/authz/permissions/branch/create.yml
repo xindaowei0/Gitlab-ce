@@ -1,0 +1,6 @@
+---
+name: create_branch
+description: Grants the ability to create branches
+feature_category: source_code_management
+boundaries:
+  - project

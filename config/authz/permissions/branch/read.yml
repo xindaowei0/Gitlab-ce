@@ -1,0 +1,6 @@
+---
+name: read_branch
+description: Grants the ability to read branches
+feature_category: source_code_management
+boundaries:
+  - project
