@@ -171,8 +171,11 @@ PATCH /groups/:id/-/virtual_registries/cleanup/policy
 | `notify_on_success` | boolean | No | Notify group owners on successful cleanup runs. |
 | `notify_on_failure` | boolean | No | Notify group owners on failed cleanup runs. |
 
-> [!note]
-> You must provide at least one of the optional parameters in your request.
+{{< alert type="note" >}}
+
+You must provide at least one of the optional parameters in your request.
+
+{{< /alert >}}
 
 Example request:
 

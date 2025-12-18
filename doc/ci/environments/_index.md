@@ -219,7 +219,7 @@ final result is `https://example.com`.
 
 The assigned URL for the `review/your-branch-name` environment is visible in the UI.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Set dynamic URLs after a job finished](https://youtu.be/70jDXtOf4Ig).
 
 In the following example a review app creates a new environment for each merge request:
@@ -933,7 +933,7 @@ In the UI, to view the Web terminal, either:
 
   ![Terminal button on environment index](img/environments_terminal_button_on_index_v14_3.png)
 
-- On the page for a specific environment, on the right, select **Terminal** ({{< icon name="terminal" >}}).
+- On the page for a specific environment, on the right, select **Terminal** ({{< icon name="terminal">}}).
 
 Select the button to establish the terminal session.
 It works like any other terminal. You're in the container created

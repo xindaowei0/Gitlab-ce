@@ -50,7 +50,6 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
     end
 
     let_it_be(:internal_job_variable) { create(:ci_job_variable, job: job) }
-    let_it_be(:supply_chain_attestation) { create(:supply_chain_attestation, build: job) }
 
     let(:clone_accessors) do
       %i[pipeline project ref tag options name allow_failure stage_idx yaml_variables
@@ -77,7 +76,7 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
         job_artifacts_requirements_v2 job_artifacts_repository_xray
         job_artifacts_api_fuzzing terraform_state_versions job_artifacts_cyclonedx
         scoped_user_id exit_code job_annotations job_artifacts_annotations
-        job_artifacts_jacoco supply_chain_attestation].freeze
+        job_artifacts_jacoco].freeze
     end
 
     let(:ignore_accessors) do
@@ -121,17 +120,6 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
     end
 
     describe 'clone accessors' do
-      before_all do
-        Ci::ApplicationRecord.connection.execute(<<~SQL)
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_100"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (100);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_101"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (101);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_102"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (102);
-        SQL
-      end
-
       let(:forbidden_associations) do
         Ci::Build.reflect_on_all_associations.each_with_object(Set.new) do |assoc, memo|
           memo << assoc.name unless assoc.macro == :belongs_to
@@ -179,7 +167,7 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
         end
       end
 
-      context 'when the job definitions do not exist' do
+      context 'when the job definitions do not exit' do
         before do
           create(:ci_build_metadata, build: job)
           Ci::JobDefinitionInstance.delete_all
@@ -192,7 +180,7 @@ RSpec.describe Ci::CloneJobService, feature_category: :continuous_integration do
         end
       end
 
-      context 'when a job definition for the metadata attributes already exists' do
+      context 'when a job definition for the metadata attributes already exits' do
         let(:metadata) do
           create(:ci_build_metadata, build: job,
             config_options: job.options,
