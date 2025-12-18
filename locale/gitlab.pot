@@ -10518,6 +10518,9 @@ msgstr ""
 msgid "Auto-cancel redundant pipelines"
 msgstr ""
 
+msgid "Auto-dismiss action"
+msgstr ""
+
 msgid "Auto-dismissed by the vulnerability management policy named '%{policy_name}' as the vulnerability matched the policy criteria in pipeline %{pipeline_link}."
 msgstr ""
 
@@ -14094,12 +14097,6 @@ msgid "Checking branch validity…"
 msgstr ""
 
 msgid "Checking if merge request can be merged…"
-msgstr ""
-
-msgid "Checking source validity"
-msgstr ""
-
-msgid "Checking source validity…"
 msgstr ""
 
 msgid "Checking username availability…"
@@ -31962,9 +31959,6 @@ msgstr ""
 msgid "GlobalSearch|Issues assigned to me"
 msgstr ""
 
-msgid "GlobalSearch|Key results"
-msgstr ""
-
 msgid "GlobalSearch|Labels"
 msgstr ""
 
@@ -32008,9 +32002,6 @@ msgid "GlobalSearch|No results found. Edit your search and try again."
 msgstr ""
 
 msgid "GlobalSearch|Nothing found…"
-msgstr ""
-
-msgid "GlobalSearch|Objectives"
 msgstr ""
 
 msgid "GlobalSearch|Only first %{max_shown} of not indexed projects is shown"
@@ -32143,9 +32134,6 @@ msgstr ""
 msgid "GlobalSearch|Target branch"
 msgstr ""
 
-msgid "GlobalSearch|Tasks"
-msgstr ""
-
 msgid "GlobalSearch|The search term must be at least 3 characters long."
 msgstr ""
 
@@ -32195,9 +32183,6 @@ msgid "GlobalSearch|What are you searching for?"
 msgstr ""
 
 msgid "GlobalSearch|Wiki"
-msgstr ""
-
-msgid "GlobalSearch|Work items"
 msgstr ""
 
 msgid "GlobalSearch|Your work"
@@ -42323,9 +42308,6 @@ msgid "Merged branches are being deleted. This can take some time depending on t
 msgstr ""
 
 msgid "Merged by"
-msgstr ""
-
-msgid "Merged recently"
 msgstr ""
 
 msgid "Merged this merge request."
@@ -60764,6 +60746,9 @@ msgstr ""
 msgid "SecurityOrchestration|%{boldStart}Experiment:%{boldEnd} Try our new advanced policy editor for a more intuitive experience."
 msgstr ""
 
+msgid "SecurityOrchestration|%{boldStart}Experimental feature:%{boldEnd} Try out auto-dismissed actions for vulnerability policy. This feature will be fully available in %{boldStart}18.8.%{boldEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|%{boldStart}Send a bot message%{boldEnd} as comment to merge request creator."
 msgstr ""
 
@@ -62999,6 +62984,9 @@ msgid "SecurityReports|Security scans have run"
 msgstr ""
 
 msgid "SecurityReports|Select a project to add by using the project search field above."
+msgstr ""
+
+msgid "SecurityReports|Select a ref"
 msgstr ""
 
 msgid "SecurityReports|Select action"
@@ -65621,6 +65609,9 @@ msgstr ""
 msgid "Source branch is protected from force push"
 msgstr ""
 
+msgid "Source branch name"
+msgstr ""
+
 msgid "Source branch will be deleted."
 msgstr ""
 
@@ -65630,16 +65621,10 @@ msgstr ""
 msgid "Source code (%{fileExtension})"
 msgstr ""
 
-msgid "Source is available"
-msgstr ""
-
 msgid "Source is not available"
 msgstr ""
 
 msgid "Source name"
-msgstr ""
-
-msgid "Source name is required"
 msgstr ""
 
 msgid "Source project"
@@ -68826,9 +68811,6 @@ msgid "These guidelines are displayed on the group's or project's members page, 
 msgstr ""
 
 msgid "These guidelines for public avatars are displayed on the user settings page."
-msgstr ""
-
-msgid "These merge requests merged after %{date}. You were an assignee or a reviewer."
 msgstr ""
 
 msgid "These merge requests need a review from you."
