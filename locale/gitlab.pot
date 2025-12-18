@@ -42325,9 +42325,6 @@ msgstr ""
 msgid "Merged by"
 msgstr ""
 
-msgid "Merged recently"
-msgstr ""
-
 msgid "Merged this merge request."
 msgstr ""
 
@@ -68828,9 +68825,6 @@ msgstr ""
 msgid "These guidelines for public avatars are displayed on the user settings page."
 msgstr ""
 
-msgid "These merge requests merged after %{date}. You were an assignee or a reviewer."
-msgstr ""
-
 msgid "These merge requests need a review from you."
 msgstr ""
 
@@ -74323,6 +74317,9 @@ msgid "VirtualRegistry|Cache revalidation is disabled. Upstream URL is known to 
 msgstr ""
 
 msgid "VirtualRegistry|Cache: %{size}"
+msgstr ""
+
+msgid "VirtualRegistry|Changing the URL will clear the username and password."
 msgstr ""
 
 msgid "VirtualRegistry|Clear all caches"
