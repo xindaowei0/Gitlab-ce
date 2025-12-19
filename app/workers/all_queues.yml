@@ -4251,16 +4251,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: import_offline_configuration_purge
-  :worker_name: Import::Offline::ConfigurationPurgeWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: import_reassign_placeholder_user_records
   :worker_name: Import::ReassignPlaceholderUserRecordsWorker
   :feature_category: :importers
@@ -4776,16 +4766,6 @@
   :queue_namespace:
 - :name: pages_deactivate_mr_deployments
   :worker_name: Pages::DeactivateMrDeploymentsWorker
-  :feature_category: :pages
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: pages_delete_group_pages_deployments
-  :worker_name: Pages::DeleteGroupPagesDeploymentsWorker
   :feature_category: :pages
   :has_external_dependencies: false
   :urgency: :low

@@ -69,10 +69,8 @@ export default {
         const {
           data: { discussion },
         } = await axios.post(this.endpoints.discussions, {
-          note: {
-            position: this.discussion.position,
-            note: noteBody,
-          },
+          position: this.discussion.position,
+          note_text: noteBody,
         });
         clearDraft(this.autosaveKey);
         this.replaceDiscussion(this.discussion, discussion);
