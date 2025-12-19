@@ -22,6 +22,50 @@ module Gitlab
 
             def assign_pipeline_variables
               @pipeline.variables_attributes = variables_attributes
+              build_pipeline_variables_artifact
+            end
+
+            def build_pipeline_variables_artifact
+              return unless Feature.enabled?(:pipeline_variables_artifact_write, @command.project)
+              return if variables_attributes.blank?
+
+              @pipeline.pipeline_artifacts.build(
+                file_type: :pipeline_variables,
+                project_id: @command.project.id,
+                file: carrierwave_file,
+                size: variables_json.bytesize,
+                file_format: :raw,
+                locked: @pipeline.locked
+              ).tap do
+                Gitlab::AppLogger.info(
+                  message: 'Building pipeline variables artifact',
+                  project_id: @command.project.id,
+                  pipeline_id: @pipeline.id
+                )
+              end
+            end
+
+            def carrierwave_file
+              CarrierWaveStringFile.new_file(
+                file_content: variables_json,
+                filename: ::Ci::PipelineArtifact::DEFAULT_FILE_NAMES.fetch(:pipeline_variables),
+                content_type: 'application/json'
+              )
+            end
+
+            def variables_json
+              @variables_json ||= Gitlab::Json.dump(variables_data)
+            end
+
+            def variables_data
+              variables_attributes.map do |var|
+                {
+                  key: var[:key],
+                  value: var[:secret_value],
+                  variable_type: var[:variable_type] || 'env_var',
+                  raw: var[:raw] || false
+                }
+              end
             end
 
             def assign_source_pipeline
@@ -37,9 +81,11 @@ module Gitlab
             end
 
             def variables_attributes
-              variables = Array(@command.variables_attributes)
-              variables = apply_permissions(variables)
-              validate_uniqueness(variables)
+              @variables_attributes ||= begin
+                variables = Array(@command.variables_attributes)
+                variables = apply_permissions(variables)
+                validate_uniqueness(variables)
+              end
             end
 
             def apply_permissions(variables)

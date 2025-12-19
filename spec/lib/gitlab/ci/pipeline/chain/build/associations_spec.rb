@@ -204,4 +204,90 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Build::Associations, feature_categor
       expect(pipeline.variables).to be_empty
     end
   end
+
+  describe 'pipeline variables artifact' do
+    context 'when feature flag is enabled' do
+      before do
+        stub_feature_flags(pipeline_variables_artifact_write: true)
+      end
+
+      context 'when variables_attributes is present' do
+        it 'builds a pipeline artifact in memory' do
+          expect { step.perform! }.to change { pipeline.pipeline_artifacts.size }.by(1)
+        end
+
+        it 'does not persist the artifact' do
+          step.perform!
+
+          expect(pipeline.pipeline_artifacts.first).not_to be_persisted
+        end
+
+        it 'builds artifact with correct attributes' do
+          step.perform!
+
+          artifact = pipeline.pipeline_artifacts.first
+          expect(artifact.file_type).to eq('pipeline_variables')
+          expect(artifact.file_format).to eq('raw')
+          expect(artifact.project_id).to eq(project.id)
+          expect(artifact.locked).to eq(pipeline.locked)
+        end
+
+        it 'sets the correct file name' do
+          step.perform!
+
+          artifact = pipeline.pipeline_artifacts.first
+          expect(artifact.file.filename).to eq('pipeline_variables.json')
+        end
+
+        it 'stores variables data with correct structure' do
+          step.perform!
+
+          artifact = pipeline.pipeline_artifacts.first
+          stored_data = Gitlab::Json.parse(artifact.file.read)
+
+          expect(stored_data).to contain_exactly(
+            { 'key' => 'first', 'value' => 'world', 'variable_type' => 'env_var', 'raw' => false },
+            { 'key' => 'second', 'value' => 'second_world', 'variable_type' => 'env_var', 'raw' => false }
+          )
+        end
+
+        it 'logs artifact build' do
+          expect(Gitlab::AppLogger).to receive(:info).with(
+            hash_including(
+              message: 'Building pipeline variables artifact',
+              project_id: project.id
+            )
+          )
+
+          step.perform!
+        end
+      end
+
+      context 'when variables_attributes is empty' do
+        let(:variables_attributes) { [] }
+
+        it 'does not build artifact' do
+          expect { step.perform! }.not_to change { pipeline.pipeline_artifacts.size }
+        end
+      end
+
+      context 'when variables_attributes is nil' do
+        let(:variables_attributes) { nil }
+
+        it 'does not build artifact' do
+          expect { step.perform! }.not_to change { pipeline.pipeline_artifacts.size }
+        end
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(pipeline_variables_artifact_write: false)
+      end
+
+      it 'does not build artifact' do
+        expect { step.perform! }.not_to change { pipeline.pipeline_artifacts.size }
+      end
+    end
+  end
 end

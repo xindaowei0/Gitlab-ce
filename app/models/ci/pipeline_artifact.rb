@@ -16,12 +16,14 @@ module Ci
 
     DEFAULT_FILE_NAMES = {
       code_coverage: 'code_coverage.json',
-      code_quality_mr_diff: 'code_quality_mr_diff.json'
+      code_quality_mr_diff: 'code_quality_mr_diff.json',
+      pipeline_variables: 'pipeline_variables.json'
     }.freeze
 
     REPORT_TYPES = {
       code_coverage: :raw,
-      code_quality_mr_diff: :raw
+      code_quality_mr_diff: :raw,
+      pipeline_variables: :raw
     }.freeze
 
     belongs_to :project, class_name: "Project", inverse_of: :pipeline_artifacts
@@ -40,7 +42,8 @@ module Ci
 
     enum :file_type, {
       code_coverage: 1,
-      code_quality_mr_diff: 2
+      code_quality_mr_diff: 2,
+      pipeline_variables: 3
     }
 
     scope :unlocked, -> { joins(:pipeline).merge(::Ci::Pipeline.unlocked) }
@@ -56,7 +59,7 @@ module Ci
         find_by(file_type: file_type)
       end
 
-      def create_or_replace_for_pipeline!(pipeline:, file_type:, file:, size:, locked: :unknown)
+      def create_or_replace_for_pipeline!(pipeline:, file_type:, file:, size:, locked: :unknown, expire_at: EXPIRATION_DATE.from_now)
         transaction do
           pipeline.pipeline_artifacts.find_by_file_type(file_type)&.destroy!
 
@@ -66,7 +69,7 @@ module Ci
             size: size,
             file: file,
             file_format: REPORT_TYPES[file_type],
-            expire_at: EXPIRATION_DATE.from_now,
+            expire_at: expire_at,
             locked: locked
           )
         end

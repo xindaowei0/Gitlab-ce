@@ -38,8 +38,6 @@ FactoryBot.define do
         artifact.file = fixture_file_upload(
           Rails.root.join('spec/fixtures/pipeline_artifacts/code_coverage.json'), 'application/json')
       end
-
-      size { file.size }
     end
 
     trait :with_coverage_multibyte_characters do
@@ -74,8 +72,18 @@ FactoryBot.define do
         artifact.file = fixture_file_upload(
           Rails.root.join('spec/fixtures/pipeline_artifacts/code_quality_mr_diff.json'), 'application/json')
       end
+    end
 
-      size { file.size }
+    trait :with_pipeline_variables do
+      file_type { :pipeline_variables }
+
+      after(:build) do |artifact, _evaluator|
+        artifact.file = CarrierWaveStringFile.new_file(
+          file_content: [].to_json,
+          filename: 'pipeline_variables.json',
+          content_type: 'application/json'
+        )
+      end
     end
   end
 end
