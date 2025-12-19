@@ -36,7 +36,7 @@ The Semgrep analyzer does not scan these files.
 An automated [transition process](#transitioning-from-semgrep-to-gitlab-advanced-sast)
 removes duplicate findings when both analyzers detect the same vulnerability.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview of GitLab Advanced SAST and how it works, see [GitLab Advanced SAST: Accelerating Vulnerability Resolution](https://youtu.be/xDa1MHOcyn8).
 
 For a product tour, see the [GitLab Advanced SAST product tour](https://gitlab.navattic.com/advanced-sast).
@@ -226,10 +226,6 @@ For example, consider a merge request that modifies file B:
 
 Diff-based scanning may not capture the full call graph in the scanned files, which can lead to missed vulnerabilities (false negatives) or resurfacing of resolved ones (false positives). This trade-off reduces scan times and provides faster feedback during development. For comprehensive coverage, a full scan always runs on the default branch.
 
-##### C/C++ header file coverage
-
-Diff-based scanning does not fully support C/C++ header files. Vulnerabilities that span both header and source files can be detected, but those located entirely in header files might not be.
-
 ##### Fixed vulnerabilities not reported
 
 To avoid misleading results, fixed vulnerabilities are excluded in diff-based scanning. Because only a subset of files is analyzed, the complete call graph is not available, making it impossible to confirm if a vulnerability has been fixed.
@@ -348,7 +344,7 @@ GitLab Advanced SAST supports the following languages with cross-function and cr
 
 **Footnotes**:
 
-1. GitLab Advanced SAST CPP requires additional configuration (such as a compilation
+1. GitLab Advanced SAST CPP is in Beta and requires additional configuration (such as a compilation
    database) to be used with GitLab Advanced SAST. For details, see
    [C/C++ configuration](cpp_advanced_sast.md). GitLab Advanced SAST CPP does not exclude Semgrep
    for C/C++ projects; both analyzers run in parallel with different rule sets.

@@ -22,8 +22,11 @@ unauthorized users.
 By default, a protected environment ensures that only people with the
 appropriate privileges can deploy to it, keeping the environment safe.
 
-> [!note]
-> GitLab administrators can use all environments, including protected environments.
+{{< alert type="note" >}}
+
+GitLab administrators can use all environments, including protected environments.
+
+{{< /alert >}}
 
 To protect, update, or unprotect an environment, you need to have at least the
 Maintainer role.

@@ -219,8 +219,8 @@ function main() {
   const e2eTestToSources = loadE2EMappings();
 
   if (Object.keys(e2eTestToSources).length === 0) {
-    console.error('ERROR: No E2E mappings found');
-    return false;
+    console.log('No E2E mappings to merge, skipping...');
+    return;
   }
 
   const e2eSourceToTests = invertMapping(e2eTestToSources);
@@ -233,7 +233,7 @@ function main() {
     console.log('No Jest mapping found, saving E2E mapping only');
     saveMergedMapping(e2eCrystalballFormat);
     console.log('=== Merge complete ===');
-    return true;
+    return;
   }
 
   const mergedMapping = mergeMappings(jestMapping, e2eCrystalballFormat);
@@ -241,7 +241,6 @@ function main() {
 
   saveMergedMapping(mergedMapping);
   console.log('=== Merge complete ===');
-  return true;
 }
 
 module.exports = {
@@ -260,6 +259,5 @@ module.exports = {
 };
 
 if (require.main === module) {
-  const success = main();
-  process.exit(success ? 0 : 1);
+  main();
 }

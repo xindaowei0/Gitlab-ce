@@ -16,7 +16,7 @@ export default {
   },
   methods: {
     ...mapActions(useDiffDiscussions, [
-      'replaceDiscussion',
+      'addNote',
       'updateNote',
       'deleteNote',
       'editNote',
@@ -38,7 +38,7 @@ export default {
         :discussion="discussion"
         :request-last-note-editing="requestLastNoteEditing"
         @toggleDiscussionReplies="toggleDiscussionReplies(discussion)"
-        @discussionUpdated="replaceDiscussion(discussion, $event)"
+        @replyAdded="addNote"
         @noteUpdated="updateNote"
         @noteDeleted="deleteNote"
         @noteEdited="editNote"

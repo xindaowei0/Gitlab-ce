@@ -392,13 +392,12 @@ describe('merge_e2e_frontend_test_mapping', () => {
       fs.writeFileSync.mockImplementation();
     });
 
-    it('fails when no E2E mappings exist', () => {
+    it('skips when no E2E mappings exist', () => {
       glob.sync.mockReturnValue([]);
 
-      const result = main();
+      main();
 
-      expect(result).toBe(false);
-      expect(console.error).toHaveBeenCalledWith('ERROR: No E2E mappings found');
+      expect(console.log).toHaveBeenCalledWith('No E2E mappings to merge, skipping...');
       expect(fs.writeFileSync).not.toHaveBeenCalled();
     });
 

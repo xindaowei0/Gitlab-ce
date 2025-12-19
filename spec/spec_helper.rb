@@ -23,7 +23,6 @@ CrystalballEnv.start!
 
 ENV["RAILS_ENV"] = 'test'
 ENV["IN_MEMORY_APPLICATION_SETTINGS"] = 'true'
-ENV["GITLAB_SECURITY_MANAGER_ROLE"] = 'true'
 
 require_relative '../config/environment'
 
@@ -40,9 +39,10 @@ require 'axe-rspec'
 
 require 'gitlab/rspec_flaky'
 
+rspec_profiling_is_configured = ENV['RSPEC_PROFILING_POSTGRES_URL'].present? || ENV['RSPEC_PROFILING']
 branch_can_be_profiled = ENV['CI_COMMIT_REF_NAME'] == 'master' || ENV['CI_COMMIT_REF_NAME']&.include?('rspec-profile')
 
-require 'rspec_profiling/rspec' if ENV['RSPEC_PROFILING'] && (!ENV.key?('CI') || branch_can_be_profiled)
+require 'rspec_profiling/rspec' if rspec_profiling_is_configured && (!ENV.key?('CI') || branch_can_be_profiled)
 
 Rainbow.enabled = false
 
@@ -440,12 +440,6 @@ RSpec.configure do |config|
       allow_any_instance_of(Gitlab::Auth::CurrentUserMode).to receive(:admin_mode?) do |current_user_mode|
         current_user_mode.send(:user)&.can_access_admin_area?
       end
-    end
-
-    # Security manager is enabled by default via ENV var
-    # Tests can opt out with :disable_security_manager tag
-    if example.metadata[:disable_security_manager]
-      stub_env('GITLAB_SECURITY_MANAGER_ROLE', 'false')
     end
 
     # Make sure specs test by default admin mode setting on, unless forced to the opposite

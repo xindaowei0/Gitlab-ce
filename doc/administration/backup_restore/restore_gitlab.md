@@ -157,8 +157,11 @@ after copying over the GitLab secrets file from the original installation.
 Next, restore the backup, specifying the ID of the backup you wish to
 restore:
 
-> [!warning]
-> The following command overwrites the contents of your GitLab database!
+{{< alert type="warning" >}}
+
+The following command overwrites the contents of your GitLab database!
+
+{{< /alert >}}
 
 ```shell
 # NOTE: "_gitlab_backup.tar" is omitted from the name
