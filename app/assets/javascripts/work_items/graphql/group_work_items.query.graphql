@@ -9,7 +9,7 @@ query groupWorkItems(
   $searchByIid: Boolean = false
   $searchByText: Boolean = true
 ) {
-  namespace: group(fullPath: $fullPath) {
+  workspace: group(fullPath: $fullPath) {
     id
     workItems(
       search: $searchTerm

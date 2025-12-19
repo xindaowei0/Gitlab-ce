@@ -99,18 +99,18 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
     end
 
     context 'with single aggregation' do
-      let(:selected_aggregations) { [:mean_duration] }
+      let(:selected_aggregations) { [:mean_duration_in_seconds] }
 
-      it 'returns only mean_duration grouped by name' do
-        expect(result.first.keys).to contain_exactly('name', 'mean_duration')
+      it 'returns only mean_duration_in_seconds grouped by name' do
+        expect(result.first.keys).to contain_exactly('name', 'mean_duration_in_seconds')
       end
     end
 
     context 'with multiple aggregations' do
-      let(:selected_aggregations) { [:mean_duration, :p95_duration] }
+      let(:selected_aggregations) { [:mean_duration_in_seconds, :p95_duration_in_seconds] }
 
       it 'returns multiple aggregations grouped by name' do
-        expect(result.first.keys).to contain_exactly('name', 'mean_duration', 'p95_duration')
+        expect(result.first.keys).to contain_exactly('name', 'mean_duration_in_seconds', 'p95_duration_in_seconds')
       end
     end
 
@@ -121,8 +121,8 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
         expect do
           result
         end.to raise_error(ArgumentError,
-          "Cannot aggregate columns: [:invalid_aggregation]. Allowed: mean_duration, " \
-            "p50_duration, p75_duration, p90_duration, p95_duration, p99_duration, " \
+          "Cannot aggregate columns: [:invalid_aggregation]. Allowed: mean_duration_in_seconds, " \
+            "p50_duration, p75_duration, p90_duration, p95_duration, p99_duration, p95_duration_in_seconds, " \
             "rate_of_success, rate_of_failed, rate_of_canceled, rate_of_skipped, " \
             "count_success, count_failed, count_canceled, count_skipped, total_count"
         )
@@ -130,24 +130,24 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
     end
   end
 
-  describe '#mean_duration' do
+  describe '#mean_duration_in_seconds' do
     subject(:result) do
       instance.for_project(project.id)
               .select(:name)
-              .mean_duration
+              .mean_duration_in_seconds
               .execute
     end
 
     it 'calculates average duration correctly' do
       is_expected.to include(
-        a_hash_including('name' => 'compile', 'mean_duration' => 1.0),
-        a_hash_including('name' => 'compile-slow', 'mean_duration' => 5.0),
-        a_hash_including('name' => 'rspec', 'mean_duration' => be_within(0.01).of(2.67))
+        a_hash_including('name' => 'compile', 'mean_duration_in_seconds' => 1.0),
+        a_hash_including('name' => 'compile-slow', 'mean_duration_in_seconds' => 5.0),
+        a_hash_including('name' => 'rspec', 'mean_duration_in_seconds' => be_within(0.01).of(2.67))
       )
     end
 
     it 'rounds the result to 2 decimal places' do
-      is_expected.to be_rounded_to_decimal_places('mean_duration', decimal_places: 2)
+      is_expected.to be_rounded_to_decimal_places('mean_duration_in_seconds', decimal_places: 2)
     end
   end
 
@@ -190,23 +190,23 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
   describe 'percentile duration methods' do
     include_context 'with percentile test data'
 
-    describe '#p50' do
+    describe '#p50_duration' do
       it_behaves_like 'percentile duration calculation', '50th', 'p50_duration', expected_value: 1.0
     end
 
-    describe '#p75' do
+    describe '#p75_duration' do
       it_behaves_like 'percentile duration calculation', '75th', 'p75_duration', expected_value: 1.5
     end
 
-    describe '#p90' do
+    describe '#p90_duration' do
       it_behaves_like 'percentile duration calculation', '90th', 'p90_duration', expected_value: 1.8
     end
 
-    describe '#p95' do
-      it_behaves_like 'percentile duration calculation', '95th', 'p95_duration', expected_value: 1.9
+    describe '#p95_duration_in_seconds' do
+      it_behaves_like 'percentile duration calculation', '95th', 'p95_duration_in_seconds', expected_value: 1.9
     end
 
-    describe '#p99' do
+    describe '#p99_duration' do
       it_behaves_like 'percentile duration calculation', '99th', 'p99_duration', expected_value: 1.98
     end
   end
@@ -255,7 +255,7 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
 
         it "calculates rate correctly" do
           is_expected.not_to be_empty
-          expect(result.first.fetch("rate_of_#{status}")).to be_a(Float)
+          expect(result.first.fetch("rate_of_#{status}")).to be_a(Integer)
         end
       end
 
@@ -363,24 +363,24 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
     subject(:result) do
       instance.for_project(project.id)
               .select(:name)
-              .mean_duration
+              .mean_duration_in_seconds
               .order_by(*order_by_args)
               .execute
     end
 
     context 'with aggregated columns' do
-      let(:order_by_args) { [:mean_duration] }
+      let(:order_by_args) { [:mean_duration_in_seconds] }
 
       it 'orders by mean duration correctly' do
-        durations = result.pluck('mean_duration')
+        durations = result.pluck('mean_duration_in_seconds')
         expect(durations).to eq(durations.sort)
       end
 
       context 'with order by desc' do
-        let(:order_by_args) { [:mean_duration, :desc] }
+        let(:order_by_args) { [:mean_duration_in_seconds, :desc] }
 
         it 'orders by mean duration DESC correctly' do
-          durations = result.pluck('mean_duration')
+          durations = result.pluck('mean_duration_in_seconds')
           expect(durations).to eq(durations.sort.reverse)
         end
       end
@@ -460,11 +460,11 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
     subject(:result) do
       instance.for_project(project.id)
               .select([:name, :stage_id])
-              .mean_duration
-              .p95_duration
+              .mean_duration_in_seconds
+              .p95_duration_in_seconds
               .rate_of_success
               .rate_of_failed
-              .order_by(:mean_duration, :desc)
+              .order_by(:mean_duration_in_seconds, :desc)
               .limit(3)
               .execute
     end
@@ -472,12 +472,12 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
     it 'combines multiple operations correctly' do
       expect(result.size).to be <= 3
       expect(result.first.keys).to include(
-        'name', 'stage_id', 'mean_duration',
-        'p95_duration', 'rate_of_success', 'rate_of_failed'
+        'name', 'stage_id', 'mean_duration_in_seconds',
+        'p95_duration_in_seconds', 'rate_of_success', 'rate_of_failed'
       )
 
       # Assert ordering
-      durations = result.pluck('mean_duration')
+      durations = result.pluck('mean_duration_in_seconds')
       expect(durations).to eq(durations.sort.reverse)
     end
   end
@@ -486,8 +486,8 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
     it 'finds top 10 slowest builds by p95 duration' do
       result = instance.for_project(project.id)
                        .select(:name)
-                       .p95_duration
-                       .order_by(:p95_duration, :desc)
+                       .p95_duration_in_seconds
+                       .order_by(:p95_duration_in_seconds, :desc)
                        .limit(10)
                        .execute
 
@@ -536,13 +536,13 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
     it 'generates correct SQL for inspection' do
       sql = instance.for_project(123)
                     .select(:name)
-                    .mean_duration
+                    .mean_duration_in_seconds
                     .to_sql
 
       expect(sql).to include('SELECT')
       expect(sql).to include('ci_finished_builds')
       expect(sql).to include('project_id')
-      expect(sql).to include('mean_duration')
+      expect(sql).to include('mean_duration_in_seconds')
     end
   end
 

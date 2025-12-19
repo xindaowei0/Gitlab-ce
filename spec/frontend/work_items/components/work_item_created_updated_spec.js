@@ -118,7 +118,7 @@ describe('WorkItemCreatedUpdated component', () => {
     await createComponent();
 
     const {
-      data: { namespace: { workItem } = {} },
+      data: { workspace: { workItem } = {} },
     } = workItemByIidResponseFactory();
 
     expect(findWorkItemTypeIcon().props()).toMatchObject({

@@ -720,12 +720,6 @@ class Group < Namespace
     add_member(user, :reporter, current_user: current_user)
   end
 
-  def add_security_manager(user, current_user = nil)
-    return unless Gitlab::Security::SecurityManagerConfig.enabled?
-
-    add_member(user, :security_manager, current_user: current_user)
-  end
-
   def add_developer(user, current_user = nil)
     add_member(user, :developer, current_user: current_user)
   end
@@ -1291,26 +1285,6 @@ class Group < Namespace
     return false unless deletion_schedule
 
     deletion_schedule.marked_for_deletion_on.future?
-  end
-
-  def unarchive_self_and_descendants!
-    NamespaceSetting
-      .where(namespace_id: self_and_descendant_ids, archived: true)
-      .update_all(archived: false)
-  end
-
-  def unarchive_descendants!
-    NamespaceSetting
-      .where(namespace_id: descendant_ids, archived: true)
-      .update_all(archived: false)
-  end
-
-  def unarchive_all_projects!
-    Project
-      .joins(:namespace)
-      .where("namespaces.traversal_ids @> '{?}'", id)
-      .where(archived: true)
-      .update_all(archived: false)
   end
 
   private
