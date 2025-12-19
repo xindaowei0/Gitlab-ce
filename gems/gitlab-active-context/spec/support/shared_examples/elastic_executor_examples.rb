@@ -3,7 +3,7 @@
 RSpec.shared_examples 'an elastic executor' do
   let(:connection) { double('Connection') }
   let(:adapter) do
-    double('Adapter', connection: connection, separator: '_', full_collection_name: ->(name) {
+    double('Adapter', connection: connection, separator: '_', collection_name: ->(name) {
       "prefix_#{name}"
     })
   end

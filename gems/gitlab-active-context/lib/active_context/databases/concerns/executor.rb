@@ -14,7 +14,7 @@ module ActiveContext
           builder = ActiveContext::Databases::CollectionBuilder.new
           yield(builder) if block
 
-          full_name = adapter.full_collection_name(name)
+          full_name = adapter.collection_name(name)
           do_create_collection(
             name: full_name,
             number_of_partitions: number_of_partitions,
@@ -26,7 +26,7 @@ module ActiveContext
         end
 
         def drop_collection(name)
-          full_name = adapter.full_collection_name(name)
+          full_name = adapter.collection_name(name)
           collection = adapter.connection.collections.find_by(name: full_name)
           return unless collection
 

@@ -45,13 +45,13 @@ RSpec.describe ActiveContext::Databases::Concerns::Executor do
       stub_const('ActiveContext::Databases::CollectionBuilder', Class.new)
       allow(ActiveContext::Databases::CollectionBuilder).to receive(:new).and_return(mock_builder)
 
-      allow(adapter).to receive(:full_collection_name).with(name).and_return(full_name)
+      allow(adapter).to receive(:collection_name).with(name).and_return(full_name)
       allow(executor).to receive(:do_create_collection)
       allow(executor).to receive(:create_collection_record)
     end
 
     it 'creates a collection with the correct parameters' do
-      expect(adapter).to receive(:full_collection_name).with(name).and_return(full_name)
+      expect(adapter).to receive(:collection_name).with(name).and_return(full_name)
       expect(executor).to receive(:do_create_collection).with(
         name: full_name,
         number_of_partitions: number_of_partitions,
@@ -94,7 +94,7 @@ RSpec.describe ActiveContext::Databases::Concerns::Executor do
 
   describe '#drop_collection' do
     before do
-      allow(adapter).to receive(:full_collection_name).with(name).and_return(full_name)
+      allow(adapter).to receive(:collection_name).with(name).and_return(full_name)
     end
 
     context 'when collection exists' do

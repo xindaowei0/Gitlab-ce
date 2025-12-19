@@ -8,7 +8,7 @@ RSpec.describe ActiveContext::Databases::Elasticsearch::Executor do
   let(:client) { double('Client', client: raw_client) }
   let(:raw_client) { double('RawClient') }
   let(:adapter) do
-    double('Adapter', connection: connection, separator: '_', full_collection_name: ->(name) {
+    double('Adapter', connection: connection, separator: '_', collection_name: ->(name) {
       "prefix_#{name}"
     })
   end

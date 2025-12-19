@@ -39,7 +39,7 @@ module ActiveContext
           raise NotImplementedError
         end
 
-        def full_collection_name(name)
+        def collection_name(name)
           [prefix, name].compact.join(separator)
         end
 

@@ -113,22 +113,22 @@ RSpec.describe ActiveContext::Databases::Concerns::Adapter do
     end
   end
 
-  describe '#full_collection_name' do
+  describe '#collection_name' do
     it 'joins prefix and name with separator' do
-      expect(adapter.full_collection_name('test_collection')).to eq('gitlab_active_context_test_collection')
+      expect(adapter.collection_name('test_collection')).to eq('gitlab_active_context_test_collection')
     end
 
     context 'with custom prefix' do
       let(:options) { { host: 'localhost', prefix: 'custom_prefix' } }
 
       it 'uses the custom prefix' do
-        expect(adapter.full_collection_name('test_collection')).to eq('custom_prefix_test_collection')
+        expect(adapter.collection_name('test_collection')).to eq('custom_prefix_test_collection')
       end
     end
 
     context 'when name already includes prefix' do
       it 'still adds the prefix' do
-        expect(adapter.full_collection_name('gitlab_active_context_collection'))
+        expect(adapter.collection_name('gitlab_active_context_collection'))
           .to eq('gitlab_active_context_gitlab_active_context_collection')
       end
     end
