@@ -755,8 +755,6 @@
   - 1
 - - pages_deactivate_mr_deployments
   - 1
-- - pages_delete_group_pages_deployments
-  - 1
 - - pages_delete_pages_deployment
   - 1
 - - pages_domain_ssl_renewal
@@ -969,6 +967,8 @@
   - 1
 - - secrets_management_deprovision_project_secrets_manager
   - 1
+- - secrets_management_deprovision_project_secrets_manager_by_path
+  - 1
 - - secrets_management_provision_group_secrets_manager
   - 1
 - - secrets_management_provision_project_secrets_manager
@@ -1065,19 +1065,9 @@
   - 1
 - - security_scan_execution_policies_rule_schedule
   - 1
-- - security_scan_profiles_clean_old_namespace_connections
-  - 1
-- - security_scan_profiles_delete_scan_profiles
-  - 1
-- - security_scan_profiles_process_group_transfer_events
-  - 1
 - - security_scan_profiles_process_project_transfer_events
   - 1
 - - security_scan_result_policies_add_approvers_to_rules
-  - 1
-- - security_scan_result_policies_audit_warn_mode_group_protected_branches_overrides
-  - 1
-- - security_scan_result_policies_audit_warn_mode_group_protected_branches_overrides_group
   - 1
 - - security_scan_result_policies_audit_warn_mode_merge_request_approval_settings
   - 1

@@ -454,7 +454,7 @@ export default {
         };
       },
       update(data) {
-        return data?.namespace?.workItemTypes?.nodes;
+        return data?.workspace?.workItemTypes?.nodes;
       },
       error(error) {
         Sentry.captureException(error);

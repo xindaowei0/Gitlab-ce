@@ -46,7 +46,7 @@ source instance are initially assigned to placeholder users rather than real use
 gives you time to review the import and reassign contributions to the correct users, ensuring accurate attribution while
 maintaining control over the mapping process.
 
-With post-migration mapping, you can:
+The post-migration mapping process allows you to:
 
 - Reassign contributions and memberships from placeholder users to existing users.
 - Create new users for reassignment.
@@ -57,7 +57,7 @@ migrations from:
 
 - [GitLab by direct transfer](../group/import/_index.md)
 - [GitHub](../project/import/github.md)
-- [Bitbucket Server](bitbucket_server.md)
+- [Bitbucket Server](../project/import/bitbucket_server.md)
 - [Gitea](../project/import/gitea.md)
 
 ## Post-migration mapping workflow
@@ -326,9 +326,8 @@ To reassign contributions and memberships to administrators, see
 
 {{< history >}}
 
-- [Introduced on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/544024) in GitLab 18.1 with a feature flag named `group_owner_placeholder_confirmation_bypass`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/548946) in GitLab 18.4.
-- [Generally available on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/569771) in GitLab 18.7. Feature flag `group_owner_placeholder_confirmation_bypass` removed.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17871) in GitLab 18.3 [with a flag](../../administration/feature_flags/list.md) named `group_owner_placeholder_confirmation_bypass`. Disabled by default.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/548946) in GitLab 18.4. Feature flag `group_owner_placeholder_confirmation_bypass` removed.
 
 {{< /history >}}
 
