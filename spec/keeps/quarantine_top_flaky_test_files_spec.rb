@@ -67,6 +67,7 @@ RSpec.describe Keeps::QuarantineTopFlakyTestFiles, feature_category: :tooling do
         'web_url' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/54321',
         'description' => <<~DESC
           | Spec file | spec/models/user_spec.rb |
+          spec/models/user_spec.rb:4
         DESC
       }
     end
@@ -114,15 +115,16 @@ RSpec.describe Keeps::QuarantineTopFlakyTestFiles, feature_category: :tooling do
     end
   end
 
-  describe '#update_file_content' do
-    context 'when RSpec.describe uses standard syntax' do
+  describe '#update_file_content_per_test' do
+    context 'when test uses it_behaves_like' do
       let(:spec_content) do
         <<~RUBY
           # frozen_string_literal: true
 
           RSpec.describe User do
-            it 'creates a new user' do
-              expect(User.create).to be_valid
+            context 'when user is valid' do
+              it_behaves_like 'a valid user' do
+              end
             end
           end
         RUBY
@@ -136,45 +138,113 @@ RSpec.describe Keeps::QuarantineTopFlakyTestFiles, feature_category: :tooling do
         File.write(spec_file_path, spec_content)
       end
 
-      it 'adds quarantine metadata to RSpec.describe block' do
-        result = keep.send(:update_file_content, spec_file_path, 'spec/models/user_spec.rb', flaky_test_file_issue)
+      it 'adds quarantine metadata to shared example' do
+        failing_tests = ['spec/models/user_spec.rb:5']
+        result = keep.send(:update_file_content_per_test, spec_file_path, flaky_test_file_issue, failing_tests)
 
-        expect(result).to include("RSpec.describe User,")
         expect(result).to include(
           "quarantine: { issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/54321', type: 'flaky' }"
         )
       end
     end
+  end
 
-    context 'when RSpec.describe uses parenthesis syntax' do
-      let(:spec_content) do
-        <<~RUBY
-          # frozen_string_literal: true
+  describe '#find_quarantine_line_for_it_example' do
+    it 'finds the line ending with "do\\n" starting from test_line' do
+      file_lines = [
+        "RSpec.describe User do\n",
+        "  it 'creates a new user' do\n",
+        "    expect(User.create).to be_valid\n",
+        "  end\n",
+        "end\n"
+      ]
 
-          RSpec.describe(User) do
-            it 'creates a new user' do
-              expect(User.create).to be_valid
-            end
-          end
-        RUBY
-      end
+      result = keep.send(:find_quarantine_line_for_it_example, file_lines, 1)
 
-      let(:flaky_test_file_issue) do
-        { 'web_url' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/54321' }
-      end
+      expect(result).to eq(1)
+    end
 
-      before do
-        File.write(spec_file_path, spec_content)
-      end
+    it 'returns nil if quarantine already exists' do
+      file_lines = [
+        "RSpec.describe User do\n",
+        "  it 'creates a new user', quarantine: { issue: 'url', type: 'flaky' } do\n",
+        "    expect(User.create).to be_valid\n",
+        "  end\n",
+        "end\n"
+      ]
 
-      it 'adds quarantine metadata to RSpec.describe block' do
-        result = keep.send(:update_file_content, spec_file_path, 'spec/models/user_spec.rb', flaky_test_file_issue)
+      result = keep.send(:find_quarantine_line_for_it_example, file_lines, 1)
 
-        expect(result).to include("RSpec.describe(User,")
-        expect(result).to include(
-          "quarantine: { issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/54321', type: 'flaky' }"
-        )
-      end
+      expect(result).to be_nil
+    end
+
+    it 'returns nil if no line ending with "do\\n" is found within check_lines' do
+      file_lines = [
+        "RSpec.describe User do\n",
+        "  it 'creates a new user'\n",
+        "    expect(User.create).to be_valid\n",
+        "  end\n",
+        "end\n"
+      ]
+
+      result = keep.send(:find_quarantine_line_for_it_example, file_lines, 1, check_lines: 2)
+
+      expect(result).to be_nil
+    end
+  end
+
+  describe '#find_quarantine_line_for_shared_example' do
+    it 'finds the line ending with "do\\n" at or after context line' do
+      file_lines = [
+        "RSpec.describe User do\n",
+        "  context 'when user is valid' do\n",
+        "    it_behaves_like 'a valid user' do\n",
+        "      expect(user).to be_valid\n",
+        "    end\n",
+        "  end\n",
+        "end\n"
+      ]
+
+      # test_line is 2 (it_behaves_like line), finds context at 1, then searches forward from 1
+      # Line 1 ends with "do\n" so returns 1
+      result = keep.send(:find_quarantine_line_for_shared_example, file_lines, 2)
+
+      expect(result).to eq(1)
+    end
+
+    it 'returns nil if quarantine already exists' do
+      file_lines = [
+        "RSpec.describe User do\n",
+        "  context 'when user is valid', quarantine: { issue: 'url', type: 'flaky' } do\n",
+        "    it_behaves_like 'a valid user' do\n",
+        "      expect(user).to be_valid\n",
+        "    end\n",
+        "  end\n",
+        "end\n"
+      ]
+
+      # test_line is 2, context_line will be 1, then line 1 has quarantine so returns nil
+      result = keep.send(:find_quarantine_line_for_shared_example, file_lines, 2)
+
+      expect(result).to be_nil
+    end
+
+    it 'returns nil if no line ending with "do\\n" is found within check_lines' do
+      file_lines = [
+        "RSpec.describe User do\n",
+        "  context 'when user is valid'\n",
+        "    it_behaves_like 'a valid user'\n",
+        "      expect(user).to be_valid\n",
+        "    end\n",
+        "  end\n",
+        "end\n"
+      ]
+
+      # test_line is 2, context_line will be 1, then searches forward from 1
+      # Line 1 doesn't end with "do\n", and with check_lines: 1, only checks line 1
+      result = keep.send(:find_quarantine_line_for_shared_example, file_lines, 2, check_lines: 1)
+
+      expect(result).to be_nil
     end
   end
 end
