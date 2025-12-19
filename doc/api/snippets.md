@@ -245,8 +245,11 @@ Hello World snippet
 
 Create a new snippet.
 
-> [!note]
-> User must have permission to create new snippets.
+{{< alert type="note" >}}
+
+User must have permission to create new snippets.
+
+{{< /alert >}}
 
 ```plaintext
 POST /snippets
@@ -353,8 +356,11 @@ Example response:
 
 Update an existing snippet.
 
-> [!note]
-> User must have permission to change an existing snippet.
+{{< alert type="note" >}}
+
+User must have permission to change an existing snippet.
+
+{{< /alert >}}
 
 ```plaintext
 PUT /snippets/:id
@@ -708,8 +714,11 @@ Example response:
 
 ## Get user agent details
 
-> [!note]
-> Available only for administrators.
+{{< alert type="note" >}}
+
+Available only for administrators.
+
+{{< /alert >}}
 
 ```plaintext
 GET /snippets/:id/user_agent_detail
