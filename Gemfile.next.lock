@@ -1,3 +1,22 @@
+GIT
+  remote: https://gitlab.com/gitlab-org/ruby/gems/gitlab_quality-test_tooling.git
+  revision: 4f66b299ee4d780636abbd95e6fa95912a40b4ec
+  branch: fix-categories-to-teams-method-name
+  specs:
+    gitlab_quality-test_tooling (3.2.0)
+      activesupport (>= 7.0)
+      amatch (~> 0.4.1)
+      fog-google (~> 1.24, >= 1.24.1)
+      gitlab (>= 4.19, < 7.0)
+      http (~> 5.0)
+      influxdb-client (~> 3.1)
+      nokogiri (~> 1.10)
+      parallel (>= 1, < 2)
+      rainbow (>= 3, < 4)
+      rspec-parameterized (>= 1.0, < 3.0)
+      table_print (= 1.5.7)
+      zeitwerk (>= 2, < 3)
+
 PATH
   remote: gems/activerecord-gitlab
   specs:
@@ -435,7 +454,7 @@ GEM
       cork
       nap
       open4 (~> 1.3)
-    click_house-client (0.8.6)
+    click_house-client (0.8.2)
       activerecord (>= 7.0, < 9.0)
       activesupport (>= 7.0, < 9.0)
       addressable (~> 2.8)
@@ -466,9 +485,6 @@ GEM
       safe_yaml (~> 1.0.0)
     crass (1.0.6)
     creole (0.5.0)
-    cronex (0.15.0)
-      tzinfo
-      unicode (>= 0.4.4.5)
     css_parser (1.14.0)
       addressable
     cssbundling-rails (1.4.3)
@@ -501,6 +517,8 @@ GEM
       irb (~> 1.10)
       reline (>= 0.3.8)
     debug_inspector (1.1.0)
+    deckar01-task_list (2.3.4)
+      html-pipeline (~> 2.0)
     declarative (0.0.20)
     declarative_policy (2.0.1)
     deprecation_toolkit (2.2.4)
@@ -743,8 +761,8 @@ GEM
       terminal-table (>= 1.5.1)
     gitlab-chronic (0.10.6)
       numerizer (~> 0.2)
-    gitlab-cloud-connector (1.37.0)
-      activesupport (>= 7.0)
+    gitlab-cloud-connector (1.36.0)
+      activesupport (~> 7.0)
       jwt (~> 2.9)
     gitlab-crystalball (1.1.1)
       git (< 4)
@@ -753,7 +771,7 @@ GEM
       danger (>= 9.3.0)
       danger-gitlab (>= 8.0.0)
       rake (~> 13.0)
-    gitlab-experiment (1.2.0)
+    gitlab-experiment (1.0.0)
       activesupport (>= 3.0)
       request_store (>= 1.0)
     gitlab-fog-azure-rm (2.4.0)
@@ -822,19 +840,6 @@ GEM
       omniauth (>= 1.3, < 3)
       pyu-ruby-sasl (>= 0.0.3.3, < 0.1)
       rubyntlm (~> 0.5)
-    gitlab_quality-test_tooling (3.2.1)
-      activesupport (>= 7.0)
-      amatch (~> 0.4.1)
-      fog-google (~> 1.24, >= 1.24.1)
-      gitlab (>= 4.19, < 7.0)
-      http (~> 5.0)
-      influxdb-client (~> 3.1)
-      nokogiri (~> 1.10)
-      parallel (>= 1, < 2)
-      rainbow (>= 3, < 4)
-      rspec-parameterized (>= 1.0, < 3.0)
-      table_print (= 1.5.7)
-      zeitwerk (>= 2, < 3)
     gitlab_query_language (0.20.11)
       rb_sys (~> 0.9.91)
     globalid (1.1.0)
@@ -1825,11 +1830,10 @@ GEM
     shellany (0.0.1)
     shoulda-matchers (6.4.0)
       activesupport (>= 5.2.0)
-    sidekiq-cron (2.3.1)
-      cronex (>= 0.13.0)
-      fugit (~> 1.8, >= 1.11.1)
+    sidekiq-cron (1.12.0)
+      fugit (~> 1.8)
       globalid (>= 1.0.1)
-      sidekiq (>= 6.5.0)
+      sidekiq (>= 6)
     sigdump (0.2.5)
     signet (0.19.0)
       addressable (~> 2.8)
@@ -2004,7 +2008,6 @@ GEM
     unf (0.1.4)
       unf_ext
     unf_ext (0.0.8.2)
-    unicode (0.4.4.5)
     unicode-display_width (2.4.2)
     unicode-emoji (4.0.4)
     unicode_utils (1.4.0)
@@ -2128,7 +2131,7 @@ DEPENDENCIES
   carrierwave (~> 1.3)
   charlock_holmes (~> 0.7.9)
   circuitbox (= 2.0.0)
-  click_house-client (= 0.8.6)
+  click_house-client (= 0.8.2)
   commonmarker (~> 0.23.10)
   concurrent-ruby (~> 1.1)
   connection_pool (~> 2.5.3)
@@ -2140,6 +2143,7 @@ DEPENDENCIES
   cvss-suite (~> 3.3.0)
   database_cleaner-active_record (~> 2.2.0)
   debug (~> 1.11.0)
+  deckar01-task_list (= 2.3.4)
   declarative_policy (~> 2.0.1)
   deprecation_toolkit (~> 2.2.3)
   derailed_benchmarks
@@ -2188,11 +2192,11 @@ DEPENDENCIES
   gitlab-active-context!
   gitlab-backup-cli!
   gitlab-chronic (~> 0.10.5)
-  gitlab-cloud-connector (~> 1.37)
+  gitlab-cloud-connector (~> 1.35)
   gitlab-crystalball (~> 1.1.0)
   gitlab-dangerfiles (~> 4.10.0)
   gitlab-duo-workflow-service-client (~> 0.6)!
-  gitlab-experiment (~> 1.2.0)
+  gitlab-experiment (~> 1.0.0)
   gitlab-fog-azure-rm (~> 2.4.0)
   gitlab-glfm-markdown (~> 0.0.39)
   gitlab-grape-openapi!
@@ -2217,7 +2221,7 @@ DEPENDENCIES
   gitlab-utils!
   gitlab_chronic_duration (~> 0.12)
   gitlab_omniauth-ldap (~> 2.3.0)
-  gitlab_quality-test_tooling (~> 3.2.1)
+  gitlab_quality-test_tooling!
   gitlab_query_language (~> 0.20.11)
   gon (~> 6.5.0)
   google-apis-androidpublisher_v3 (~> 0.86.0)
@@ -2413,7 +2417,7 @@ DEPENDENCIES
   sentry-sidekiq (~> 5.23.0)
   shoulda-matchers (~> 6.4.0)
   sidekiq!
-  sidekiq-cron (~> 2.3.0)
+  sidekiq-cron (~> 1.12.0)
   sigdump (~> 0.2.4)
   simple_po_parser (~> 1.1.6)
   simplecov (~> 0.22)

@@ -159,6 +159,7 @@ RSpec.describe 'Database schema',
       p_ci_pipeline_variables: %w[project_id],
       p_ci_pipelines_config: %w[partition_id project_id],
       p_ci_stages: %w[project_id],
+      pool_repositories: %w[organization_id],
       p_duo_workflows_checkpoints: %w[project_id namespace_id],
       project_build_artifacts_size_refreshes: %w[last_job_artifact_id],
       project_data_transfers: %w[project_id namespace_id],
@@ -290,14 +291,14 @@ RSpec.describe 'Database schema',
       issues: 35,
       members: 21, # Decrement by 2 after the removal of temporary indexes https://gitlab.com/gitlab-org/gitlab/-/work_items/520189
       merge_requests: 29,
-      namespaces: 27,
+      namespaces: 26,
       notes: 16,
       p_ci_builds: 26,
       p_ci_pipelines: 24,
       packages_package_files: 16,
       packages_packages: 27,
       project_type_ci_runners: 16,
-      projects: 56,
+      projects: 55,
       sbom_occurrences: 25,
       users: 34, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848
       vulnerability_reads: 23
@@ -323,7 +324,7 @@ RSpec.describe 'Database schema',
         next unless schemas_for_connection.include?(table_schema)
 
         describe table do
-          let(:indexes) { connection.indexes(table) << primary_key_index(table, connection) }
+          let(:indexes) { connection.indexes(table) }
           let(:columns) { connection.columns(table) }
           let(:foreign_keys) { to_foreign_keys(Gitlab::Database::PostgresForeignKey.by_constrained_table_name(table)) }
           let(:loose_foreign_keys) do
@@ -435,7 +436,6 @@ RSpec.describe 'Database schema',
                 matching_indexes = duplicate_indexes[btree_index]
 
                 error_message = <<~ERROR
-                    Table: #{table}
                     Duplicate index: #{btree_index.name} with #{matching_indexes.map(&:name)}
                     #{btree_index.name} : #{btree_index.columns.inspect}
                     #{matching_indexes.first.name} : #{matching_indexes.first.columns.inspect}.
@@ -739,40 +739,6 @@ RSpec.describe 'Database schema',
 
   def ignored_jsonb_columns(model)
     ignored_jsonb_columns_map.fetch(model, [])
-  end
-
-  def primary_key_index(table_name, connection)
-    pk_column = connection.primary_key(table_name)
-
-    row = connection.select_one(<<~SQL)
-      SELECT
-        i.relname AS index_name,
-        pg_get_indexdef(d.indexrelid) AS inddef,
-        pg_catalog.obj_description(i.oid, 'pg_class') AS comment,
-        d.indisvalid AS valid
-      FROM
-        pg_class t
-        INNER JOIN pg_index d ON t.oid = d.indrelid
-        INNER JOIN pg_class i ON d.indexrelid = i.oid
-        LEFT JOIN pg_namespace n ON n.oid = t.relnamespace
-      WHERE
-        d.indisprimary = 't'
-        AND t.relname = '#{table_name}'
-        AND n.nspname = 'public'
-    SQL
-
-    using = row["inddef"].match(/USING (\w+)/)[1]
-
-    ActiveRecord::ConnectionAdapters::IndexDefinition.new(
-      table_name,
-      row["index_name"],
-      true,
-      Array(pk_column),
-      using: using.to_sym,
-      nulls_not_distinct: false,
-      comment: row["comment"].presence,
-      valid: row["valid"]
-    )
   end
 
   def ignored_indexes

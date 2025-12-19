@@ -621,10 +621,7 @@ When the user is authenticated and `simple` is not set, this endpoint returns so
 {{< alert type="note" >}}
 
 `last_activity_at` is updated based on [project activity](../user/project/working_with_projects.md#view-project-activity)
-and [project events](events.md). To optimize database performance, this field updates at most once per hour.
-Events occurring within one hour of the last update do not modify the timestamp.
-As a result, `last_activity_at` can be out of date by up to one hour.
-`updated_at` is updated whenever the project record is changed in the database.
+and [project events](events.md). `updated_at` is updated whenever the project record is changed in the database.
 
 {{< /alert >}}
 
@@ -657,8 +654,11 @@ Prerequisites:
 
 - To view [certain attributes](https://gitlab.com/gitlab-org/gitlab/-/blob/520776fa8e5a11b8275b7c597d75246fcfc74c89/lib/api/entities/project.rb#L109-130), you must be an administrator or have the Owner role for the project.
 
-> [!note]
-> Only the projects in the user's (specified in `user_id`) namespace are returned. Projects owned by the user in any group or subgroups are not returned. An empty list is returned if a profile is set to private.
+{{< alert type="note" >}}
+
+Only the projects in the user's (specified in `user_id`) namespace are returned. Projects owned by the user in any group or subgroups are not returned. An empty list is returned if a profile is set to private.
+
+{{< /alert >}}
 
 This endpoint supports [keyset pagination](rest/_index.md#keyset-based-pagination)
 for selected `order_by` options.

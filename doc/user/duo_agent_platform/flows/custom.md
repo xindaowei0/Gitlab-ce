@@ -10,7 +10,7 @@ title: Custom flows
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
 
@@ -22,7 +22,7 @@ title: Custom flows
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578228) in GitLab 18.7 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_flows`. Enabled on GitLab.com.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578228) in GitLab 18.7 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_flows`. Disabled by default.
 
 {{< /history >}}
 
@@ -114,9 +114,6 @@ To enable a flow in a top-level group:
 
 The flow appears in the group's **Automate** > **Flows** page.
 
-A service account is created in the group. The name of the account
-follows this naming convention: `ai-<flow>-<group>`.
-
 ### Enable in a project
 
 Prerequisites:
@@ -140,9 +137,6 @@ To enable a flow in a project:
 1. Select **Enable**.
 
 The flow appears in the project's **Automate** > **Flows** list.
-
-The top-level group's service account is added to the project.
-This account is assigned the Developer role.
 
 ### Disable a flow
 
@@ -184,14 +178,6 @@ To use a flow:
    For example, if you enable a flow called `Code review flow` in the `GitLab Duo` group, the service account user is `ai-code-review-flow-gitlab-duo`.
 1. After the flow has completed the task, you see a confirmation, and either a ready-to-merge change or an inline comment.
 
-{{< alert type="warning" >}}
-The service account can access all projects that both:
-
-- You have access to.
-- The flow has been added to.
-
-{{< /alert >}}
-
 ## Duplicate a flow
 
 To make changes to a flow without overwriting the original, create a copy of an existing flow.
@@ -226,6 +212,20 @@ Prerequisites:
    - To delete a flow:
      1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Delete**.
      1. On the confirmation dialog, select **Delete**.
+
+## Report a flow
+
+You can report an flow if it contains potentially offensive material or poses a risk to your organization.
+
+To report a flow:
+
+1. On the top bar, select **Search or go to** > **Explore**.
+1. Select **AI Catalog**, then select the **Flows** tab.
+1. Select the flow you want to report.
+1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Report to admin**.
+1. Complete the abuse report, then select **Submit**.
+
+An administrator is notified and can choose to hide or delete the flow.
 
 ## Group sharing and flows
 

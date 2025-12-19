@@ -2,9 +2,10 @@ import Vue from 'vue';
 import { MOUNTED } from '~/rapid_diffs/adapter_events';
 import { useDiffDiscussions } from '~/rapid_diffs/stores/diff_discussions';
 import { pinia } from '~/pinia/instance';
-import DiffLineDiscussions from '~/rapid_diffs/app/discussions/diff_line_discussions.vue';
+import DiffDiscussions from '~/rapid_diffs/app/discussions/diff_discussions.vue';
+import NewLineDiscussionForm from '~/rapid_diffs/app/discussions/new_line_discussion_form.vue';
 
-function mountVueApp(el, position, appData) {
+function mountVueApp(el, id, appData) {
   // eslint-disable-next-line no-new
   new Vue({
     el,
@@ -23,8 +24,20 @@ function mountVueApp(el, position, appData) {
         noteableType: appData.noteableType,
       };
     },
+    computed: {
+      // this way we ensure reactivity continues to work without rerendering the whole component
+      discussion() {
+        return useDiffDiscussions().getDiscussionById(id);
+      },
+    },
     render(h) {
-      return h(DiffLineDiscussions, { props: { position } });
+      if (!this.discussion) return null;
+
+      if (this.discussion.isForm) {
+        return h(NewLineDiscussionForm, { props: { discussion: this.discussion } });
+      }
+
+      return h(DiffDiscussions, { props: { discussions: [this.discussion] } });
     },
   });
 }
@@ -97,22 +110,15 @@ function addParallelCells(lineRow) {
 }
 
 function createDiscussionMount(createCell) {
-  return ({ diffElement, position, appData }) => {
+  return ({ diffElement, id, position, appData }) => {
+    if (document.querySelector(`[data-discussion-id="${id}"]`)) return;
+
     const cell = createCell(diffElement, position.old_line, position.new_line);
     if (cell.hasMountedApp) return;
     const mountTarget = document.createElement('div');
     cell.appendChild(mountTarget);
     cell.hasMountedApp = true;
-    mountVueApp(
-      mountTarget,
-      {
-        oldLine: position.old_line,
-        newLine: position.new_line,
-        oldPath: position.old_path,
-        newPath: position.new_path,
-      },
-      appData,
-    );
+    mountVueApp(mountTarget, id, appData);
   };
 }
 
@@ -169,7 +175,7 @@ export const parallelDiscussionsAdapter = {
     newDiscussion(event, button) {
       const [oldLine, newLine] = getParallelPosition(button);
       const { oldPath, newPath } = this.data;
-      const existingDiscussionId = useDiffDiscussions(pinia).replyToLineDiscussion({
+      const existingDiscussionId = useDiffDiscussions(pinia).addNewLineDiscussionForm({
         oldPath,
         newPath,
         oldLine,
@@ -193,7 +199,7 @@ export const inlineDiscussionsAdapter = {
     newDiscussion(event, button) {
       const [oldLine, newLine] = getInlinePosition(button);
       const { oldPath, newPath } = this.data;
-      const existingDiscussionId = useDiffDiscussions(pinia).replyToLineDiscussion({
+      const existingDiscussionId = useDiffDiscussions(pinia).addNewLineDiscussionForm({
         oldPath,
         newPath,
         oldLine,

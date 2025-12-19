@@ -72,13 +72,24 @@ module Ci
       track_if: -> { !importing? },
       ensure_if: -> { !importing? },
       init: ->(pipeline, scope) do
-        scope = { project: pipeline.project } if pipeline && !scope
-        next unless scope
+        # Remove this line with FF `update_init_iid_to_read_from_ci_pipeline_iids`
+        project_actor = pipeline&.project || scope&.dig(:project)
 
-        max_from_pipeline_iids = ::Ci::PipelineIid.where(**scope).maximum(:iid)
-        max_from_pipelines = ::Ci::Pipeline.where(**scope).maximum(:iid)
+        if Feature.enabled?(:update_init_iid_to_read_from_ci_pipeline_iids, project_actor)
+          scope = { project: pipeline.project } if pipeline && !scope
+          next unless scope
 
-        [max_from_pipeline_iids, max_from_pipelines].compact.max || ::Ci::Pipeline.where(**scope).count
+          max_from_pipeline_iids = ::Ci::PipelineIid.where(**scope).maximum(:iid)
+          max_from_pipelines = ::Ci::Pipeline.where(**scope).maximum(:iid)
+
+          [max_from_pipeline_iids, max_from_pipelines].compact.max || ::Ci::Pipeline.where(**scope).count
+        else
+          if pipeline # rubocop:disable Style/IfInsideElse -- Temporary for readability behind feature flag
+            pipeline.project&.all_pipelines&.maximum(:iid) || pipeline.project&.all_pipelines&.count
+          elsif scope
+            ::Ci::Pipeline.where(**scope).maximum(:iid)
+          end
+        end
       end
 
     has_many :stages, ->(pipeline) { in_partition(pipeline).order(position: :asc) },
@@ -616,6 +627,16 @@ module Ci
         .alive
         .joins(:statuses)
         .count
+    end
+
+    # Remove when `ci_refactor_jobs_count_in_alive_pipelines` is removed.
+    def self.legacy_jobs_count_in_alive_pipelines
+      created_after(24.hours.ago).alive.joins(:statuses).count
+    end
+
+    # Remove when `ci_refactor_jobs_count_in_alive_pipelines` is removed.
+    def self.legacy_builds_count_in_alive_pipelines
+      created_after(24.hours.ago).alive.joins(:builds).count
     end
 
     # Returns a Hash containing the latest pipeline for every given

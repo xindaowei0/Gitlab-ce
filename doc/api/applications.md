@@ -17,8 +17,11 @@ Use this API to manage instance-wide OAuth applications that:
 - [Use GitLab as an authentication provider](../integration/oauth_provider.md).
 - [Allow access to GitLab resources on a user's behalf](oauth2.md).
 
-> [!note]
-> You cannot use this API to manage group applications or individual user applications.
+{{< alert type="note" >}}
+
+You cannot use this API to manage group applications or individual user applications.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -95,8 +98,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> The `secret` value is not exposed by this API.
+{{< alert type="note" >}}
+
+The `secret` value is not exposed by this API.
+
+{{< /alert >}}
 
 ## Delete an application
 

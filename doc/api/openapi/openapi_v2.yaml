@@ -49,28 +49,16 @@ tags:
   description: Operations about alert_managements
 - name: branches
   description: Operations about branches
-- name: job_artifacts
-  description: Operations about job_artifacts
-- name: ci_jobs
-  description: Operations about ci_jobs
 - name: secure_files
   description: Operations about secure_files
-- name: pipelines
-  description: Operations about pipelines
 - name: pipeline_schedules
   description: Operations about pipeline_schedules
 - name: cargo_packages
   description: Operations about cargo_packages
 - name: commits
   description: Operations about commits
-- name: draft_notes
-  description: Operations about draft_notes
 - name: issues
   description: Operations about issues
-- name: issue_participants
-  description: Operations about issue_participants
-- name: metric_images
-  description: Operations about metric_images
 - name: pages
   description: Operations about pages
 - name: pages_domains
@@ -103,12 +91,14 @@ tags:
   description: Operations about avatars
 - name: bulk_imports
   description: Operations about bulk_imports
-- name: agents
-  description: Operations about agents
-- name: ci_runners
-  description: Operations about ci_runners
+- name: job
+  description: Operations about jobs
 - name: jobs
   description: Operations about jobs
+- name: runner_controllers
+  description: Operations about runner_controllers
+- name: runner_controller_tokens
+  description: Operations about runner_controller_tokens
 - name: events
   description: Operations about events
 - name: glql
@@ -137,12 +127,12 @@ tags:
   description: Operations about users
 - name: application
   description: Operations about applications
-- name: imports
+- name: import
   description: Operations about imports
 - name: slack
   description: Operations about slacks
-- name: issue_statistics
-  description: Operations about issue_statistics
+- name: issues_statistics
+  description: Operations about issues_statistics
 - name: topics
   description: Operations about topics
 - name: web_commits
@@ -9050,27 +9040,13 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: include_archived
-        description: Includes archived projects in the search. Gated by the :search_api_fork_archived_filters
-          feature flag
-        type: boolean
-        default: false
-        required: false
-      - in: query
         name: fields
-        description: Array of fields you wish to search. Available with advanced search.
+        description: Array of fields you wish to search
         type: array
         items:
           type: string
           enum:
           - title
-        required: false
-      - in: query
-        name: exclude_forks
-        description: Excludes forked projects in the search. Available with exact
-          code search. Gated by the :search_api_fork_archived_filters feature flag
-        type: boolean
-        default: true
         required: false
       - in: query
         name: page
@@ -11083,7 +11059,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: getApiV4ProjectsIdJobsArtifactsRefNameDownload
   "/api/v4/projects/{id}/jobs/artifacts/{ref_name}/raw/*artifact_path":
     get:
@@ -11131,7 +11107,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: getApiV4ProjectsIdJobsArtifactsRefNameRaw*artifactPath
   "/api/v4/projects/{id}/jobs/{job_id}/artifacts":
     get:
@@ -11167,7 +11143,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: getApiV4ProjectsIdJobsJobIdArtifacts
     delete:
       summary: Delete the artifacts files from a job
@@ -11196,7 +11172,7 @@ paths:
         '409':
           description: Conflict
       tags:
-      - job_artifacts
+      - projects
       operationId: deleteApiV4ProjectsIdJobsJobIdArtifacts
   "/api/v4/projects/{id}/jobs/{job_id}/artifacts/*artifact_path":
     get:
@@ -11239,7 +11215,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: getApiV4ProjectsIdJobsJobIdArtifacts*artifactPath
   "/api/v4/projects/{id}/jobs/{job_id}/artifacts/keep":
     post:
@@ -11272,7 +11248,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdArtifactsKeep
   "/api/v4/projects/{id}/artifacts":
     delete:
@@ -11295,7 +11271,7 @@ paths:
         '409':
           description: Conflict
       tags:
-      - job_artifacts
+      - projects
       operationId: deleteApiV4ProjectsIdArtifacts
   "/api/v4/projects/{id}/jobs":
     get:
@@ -11362,7 +11338,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: getApiV4ProjectsIdJobs
   "/api/v4/projects/{id}/jobs/{job_id}":
     get:
@@ -11394,7 +11370,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: getApiV4ProjectsIdJobsJobId
   "/api/v4/projects/{id}/jobs/{job_id}/trace":
     get:
@@ -11426,7 +11402,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: getApiV4ProjectsIdJobsJobIdTrace
   "/api/v4/projects/{id}/jobs/{job_id}/cancel":
     post:
@@ -11465,7 +11441,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdCancel
   "/api/v4/projects/{id}/jobs/{job_id}/retry":
     post:
@@ -11504,7 +11480,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdRetry
   "/api/v4/projects/{id}/jobs/{job_id}/erase":
     post:
@@ -11540,7 +11516,7 @@ paths:
         '409':
           description: Conflict
       tags:
-      - ci_jobs
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdErase
   "/api/v4/projects/{id}/jobs/{job_id}/play":
     post:
@@ -11582,7 +11558,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdPlay
   "/api/v4/projects/{id}/resource_groups":
     get:
@@ -12302,7 +12278,7 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelines
   "/api/v4/projects/{id}/pipeline":
     post:
@@ -12338,7 +12314,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: postApiV4ProjectsIdPipeline
   "/api/v4/projects/{id}/pipelines/latest":
     get:
@@ -12371,7 +12347,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesLatest
   "/api/v4/projects/{id}/pipelines/{pipeline_id}":
     get:
@@ -12405,7 +12381,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineId
     delete:
       summary: Deletes a pipeline
@@ -12432,7 +12408,7 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - pipelines
+      - projects
       operationId: deleteApiV4ProjectsIdPipelinesPipelineId
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/jobs":
     get:
@@ -12511,7 +12487,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdJobs
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/bridges":
     get:
@@ -12584,7 +12560,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdBridges
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/variables":
     get:
@@ -12620,7 +12596,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdVariables
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/test_report":
     get:
@@ -12654,7 +12630,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdTestReport
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/test_report_summary":
     get:
@@ -12688,7 +12664,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdTestReportSummary
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/metadata":
     put:
@@ -12731,7 +12707,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: putApiV4ProjectsIdPipelinesPipelineIdMetadata
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/retry":
     post:
@@ -12767,7 +12743,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: postApiV4ProjectsIdPipelinesPipelineIdRetry
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/cancel":
     post:
@@ -12803,7 +12779,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: postApiV4ProjectsIdPipelinesPipelineIdCancel
   "/api/v4/projects/{id}/pipeline_schedules":
     get:
@@ -18538,7 +18514,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotes
     post:
       description: Create a new draft note
@@ -18573,7 +18549,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotes
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}":
     get:
@@ -18608,7 +18584,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId
     put:
       description: Modify an existing draft note
@@ -18649,7 +18625,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId
     delete:
       description: Delete a draft note
@@ -18679,7 +18655,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: deleteApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}/publish":
     put:
@@ -18714,7 +18690,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteIdPublish
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/bulk_publish":
     post:
@@ -18743,7 +18719,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesBulkPublish
   "/api/v4/projects/{id}/environments":
     get:
@@ -25833,7 +25809,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_MergeRequestBasic"
       tags:
-      - issues
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidRelatedMergeRequests
   "/api/v4/projects/{id}/issues/{issue_iid}/closed_by":
     get:
@@ -25883,7 +25859,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_UserBasic"
       tags:
-      - issue_participants
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidParticipants
   "/api/v4/projects/{id}/issues/{issue_iid}/user_agent_detail":
     get:
@@ -25908,7 +25884,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_UserAgentDetail"
       tags:
-      - issues
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidUserAgentDetail
   "/api/v4/projects/{id}/issues/{issue_iid}/metric_images/authorize":
     post:
@@ -25962,7 +25938,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: postApiV4ProjectsIdIssuesIssueIidMetricImages
     get:
       description: Metric Images for issue
@@ -25982,10 +25958,8 @@ paths:
       responses:
         '200':
           description: Metric Images for issue
-          schema:
-            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidMetricImages
   "/api/v4/projects/{id}/issues/{issue_iid}/metric_images/{metric_image_id}":
     put:
@@ -26022,7 +25996,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
     delete:
       description: Remove a metric image for an issue
@@ -26051,7 +26025,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: deleteApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
   "/api/v4/projects/{id}/ci/lint":
     get:
@@ -38435,7 +38409,7 @@ paths:
         required: false
       - in: query
         name: fields
-        description: Array of fields you wish to search. Available with advanced search.
+        description: Array of fields you wish to search
         type: array
         items:
           type: string
@@ -40486,7 +40460,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - job
       operationId: getApiV4Job
   "/api/v4/job/allowed_agents":
     get:
@@ -40506,7 +40480,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - agents
+      - job
       operationId: getApiV4JobAllowedAgents
   "/api/v4/runners":
     post:
@@ -40534,7 +40508,7 @@ paths:
         '410':
           description: Gone
       tags:
-      - ci_runners
+      - runners
       operationId: postApiV4Runners
     delete:
       summary: Delete a runner by authentication token
@@ -40553,7 +40527,7 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - ci_runners
+      - runners
       operationId: deleteApiV4Runners
     get:
       summary: List available runners
@@ -40676,7 +40650,7 @@ paths:
         '404':
           description: Not Found
       tags:
-      - ci_runners
+      - runners
       operationId: deleteApiV4RunnersManagers
   "/api/v4/runners/verify":
     post:
@@ -40700,7 +40674,7 @@ paths:
         '422':
           description: Runner is orphaned
       tags:
-      - ci_runners
+      - runners
       operationId: postApiV4RunnersVerify
   "/api/v4/runners/reset_authentication_token":
     post:
@@ -40723,7 +40697,7 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - ci_runners
+      - runners
       operationId: postApiV4RunnersResetAuthenticationToken
   "/api/v4/runners/router/discovery":
     get:
@@ -40742,7 +40716,7 @@ paths:
         '501':
           description: 501 Not Implemented
       tags:
-      - ci_runners
+      - runners
       operationId: getApiV4RunnersRouterDiscovery
   "/api/v4/runners/all":
     get:
@@ -41348,6 +41322,223 @@ paths:
       tags:
       - jobs
       operationId: getApiV4JobsIdArtifacts
+  "/api/v4/runner_controllers":
+    get:
+      summary: List runner controllers
+      description: Get all runner controllers.
+      produces:
+      - application/json
+      parameters:
+      - in: query
+        name: page
+        description: Current page number
+        type: integer
+        format: int32
+        default: 1
+        required: false
+        example: 1
+      - in: query
+        name: per_page
+        description: Number of items per page
+        type: integer
+        format: int32
+        default: 20
+        required: false
+        example: 20
+      responses:
+        '200':
+          description: List runner controllers
+          schema:
+            type: array
+            items:
+              "$ref": "#/definitions/API_Entities_Ci_RunnerController"
+        '403':
+          description: Forbidden
+      tags:
+      - runner_controllers
+      operationId: getApiV4RunnerControllers
+    post:
+      summary: Register a runner controller
+      description: Register a new runner controller.
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - name: postApiV4RunnerControllers
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4RunnerControllers"
+      responses:
+        '201':
+          description: Register a runner controller
+          schema:
+            "$ref": "#/definitions/API_Entities_Ci_RunnerController"
+        '403':
+          description: Forbidden
+        '400':
+          description: Bad Request
+      tags:
+      - runner_controllers
+      operationId: postApiV4RunnerControllers
+  "/api/v4/runner_controllers/{id}":
+    get:
+      summary: Get single runner controller
+      description: Get a runner controller by using the ID of the controller.
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: ID of the runner controller
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get single runner controller
+          schema:
+            "$ref": "#/definitions/API_Entities_Ci_RunnerController"
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      tags:
+      - runner_controllers
+      operationId: getApiV4RunnerControllersId
+    delete:
+      summary: Delete a runner controller
+      description: Delete a runner controller by using the ID of the controller.
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: ID of the runner controller
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '403':
+          description: Forbidden
+        '204':
+          description: Delete a runner controller
+          schema:
+            "$ref": "#/definitions/API_Entities_Ci_RunnerController"
+        '404':
+          description: Not found
+      tags:
+      - runner_controllers
+      operationId: deleteApiV4RunnerControllersId
+  "/api/v4/runner_controllers/{runner_controller_id}/tokens":
+    get:
+      summary: List runner controller tokens
+      description: Get all tokens for a specific runner controller.
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: runner_controller_id
+        description: ID of the runner controller
+        type: integer
+        format: int32
+        required: true
+      - in: query
+        name: page
+        description: Current page number
+        type: integer
+        format: int32
+        default: 1
+        required: false
+        example: 1
+      - in: query
+        name: per_page
+        description: Number of items per page
+        type: integer
+        format: int32
+        default: 20
+        required: false
+        example: 20
+      responses:
+        '200':
+          description: List runner controller tokens
+          schema:
+            type: array
+            items:
+              "$ref": "#/definitions/API_Entities_Ci_RunnerControllerToken"
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      tags:
+      - runner_controller_tokens
+      operationId: getApiV4RunnerControllersRunnerControllerIdTokens
+    post:
+      summary: Create a runner controller token
+      description: Create a new token for a specific runner controller.
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: runner_controller_id
+        description: ID of the runner controller
+        type: integer
+        format: int32
+        required: true
+      - name: postApiV4RunnerControllersRunnerControllerIdTokens
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4RunnerControllersRunnerControllerIdTokens"
+      responses:
+        '201':
+          description: Create a runner controller token
+          schema:
+            "$ref": "#/definitions/API_Entities_Ci_RunnerControllerToken"
+        '403':
+          description: Forbidden
+        '400':
+          description: Bad Request
+        '404':
+          description: Not found
+      tags:
+      - runner_controller_tokens
+      operationId: postApiV4RunnerControllersRunnerControllerIdTokens
+  "/api/v4/runner_controllers/{runner_controller_id}/tokens/{id}":
+    get:
+      summary: Get single runner controller token
+      description: Get a token for a specific runner controller by using the ID of
+        the token.
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: runner_controller_id
+        description: ID of the runner controller
+        type: integer
+        format: int32
+        required: true
+      - in: path
+        name: id
+        description: ID of the runner controller token
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get single runner controller token
+          schema:
+            "$ref": "#/definitions/API_Entities_Ci_RunnerControllerToken"
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      tags:
+      - runner_controller_tokens
+      operationId: getApiV4RunnerControllersRunnerControllerIdTokensId
   "/api/v4/group/{id}/-/packages/composer/packages":
     get:
       summary: Composer packages endpoint at group level
@@ -43811,7 +44002,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/API_Entities_Geo_PipelineRefs"
+              "$ref": "#/definitions/EE_API_Entities_Geo_PipelineRefs"
         '401':
           description: 401 Unauthorized
         '404':
@@ -45163,24 +45354,6 @@ paths:
       - namespaces
       operationId: getApiV4NamespacesIdExists
   "/api/v4/offline_exports":
-    post:
-      description: Start a new offline transfer export
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - name: postApiV4OfflineExports
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4OfflineExports"
-      responses:
-        '201':
-          description: Start a new offline transfer export
-      tags:
-      - offline_exports
-      operationId: postApiV4OfflineExports
     get:
       description: List all offline transfer exports
       produces:
@@ -45645,27 +45818,13 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: include_archived
-        description: Includes archived projects in the search. Gated by the :search_api_fork_archived_filters
-          feature flag
-        type: boolean
-        default: false
-        required: false
-      - in: query
         name: fields
-        description: Array of fields you wish to search. Available with advanced search.
+        description: Array of fields you wish to search
         type: array
         items:
           type: string
           enum:
           - title
-        required: false
-      - in: query
-        name: exclude_forks
-        description: Excludes forked projects in the search. Available with exact
-          code search. Gated by the :search_api_fork_archived_filters feature flag
-        type: boolean
-        default: true
         required: false
       - in: query
         name: page
@@ -47149,7 +47308,7 @@ paths:
         '429':
           description: Too Many Requests
       tags:
-      - imports
+      - import
       operationId: postApiV4ImportGithubGists
   "/api/v4/slack/trigger":
     post:
@@ -47410,7 +47569,7 @@ paths:
         '200':
           description: Get currently authenticated user's issues statistics
       tags:
-      - issue_statistics
+      - issues_statistics
       operationId: getApiV4IssuesStatistics
   "/api/v4/metadata":
     get:
@@ -47931,7 +48090,7 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
         "$ref": "#/definitions/API_Entities_SamlGroupLink"
       file_template_project_id:
@@ -48004,7 +48163,7 @@ definitions:
         type: integer
         format: int32
         description: Wiki size in bytes.
-  API_Entities_LdapGroupLink:
+  EE_API_Entities_LdapGroupLink:
     type: object
     properties:
       cn:
@@ -48264,23 +48423,12 @@ definitions:
         type: object
         description: AI-related settings
         properties:
-          duo_agent_platform_enabled:
-            type: boolean
-            description: Whether Duo Agent Platform features are enabled
           duo_workflow_mcp_enabled:
             type: boolean
             description: Enable MCP support for Duo Agent Platform
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
-          prompt_injection_protection_level:
-            type: string
-            description: Prompt injection protection level. One of `no_checks`, `log_only`
-              or `interrupt`
-            enum:
-            - no_checks
-            - log_only
-            - interrupt
           minimum_access_level_execute:
             type: integer
             format: int32
@@ -48538,23 +48686,12 @@ definitions:
         type: object
         description: AI-related settings
         properties:
-          duo_agent_platform_enabled:
-            type: boolean
-            description: Whether Duo Agent Platform features are enabled
           duo_workflow_mcp_enabled:
             type: boolean
             description: Enable MCP support for Duo Agent Platform
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
-          prompt_injection_protection_level:
-            type: string
-            description: Prompt injection protection level. One of `no_checks`, `log_only`
-              or `interrupt`
-            enum:
-            - no_checks
-            - log_only
-            - interrupt
           minimum_access_level_execute:
             type: integer
             format: int32
@@ -48683,9 +48820,10 @@ definitions:
         description: Only allow to merge if all threads are resolved
       enabled_foundational_flows:
         type: array
-        description: References of enabled foundational flows
+        description: IDs of enabled foundational flows
         items:
-          type: string
+          type: integer
+          format: int32
     description: Update a group. Available only for users who can administrate groups.
   API_Entities_GroupDetail:
     type: object
@@ -48787,7 +48925,7 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
         "$ref": "#/definitions/API_Entities_SamlGroupLink"
       file_template_project_id:
@@ -52909,9 +53047,9 @@ definitions:
       membership_state:
         type: string
       member_role:
-        "$ref": "#/definitions/API_Entities_MemberRole"
+        "$ref": "#/definitions/EE_API_Entities_MemberRole"
     description: API_Entities_Member model
-  API_Entities_MemberRole:
+  EE_API_Entities_MemberRole:
     type: object
     properties:
       id:
@@ -63411,7 +63549,7 @@ definitions:
         format: int32
         example: 1
       alert_status:
-        type: string
+        type: symbol
         example: executable
       disabled_until:
         type: string
@@ -68542,6 +68680,60 @@ definitions:
     required:
     - file
     description: Upload a job artifact
+  API_Entities_Ci_RunnerController:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 1
+      description:
+        type: string
+        example: Controller for managing runner
+      created_at:
+        type: string
+        format: date-time
+      updated_at:
+        type: string
+        format: date-time
+    description: API_Entities_Ci_RunnerController model
+  postApiV4RunnerControllers:
+    type: object
+    properties:
+      description:
+        type: string
+        description: Description of the runner controller
+        example: Controller for managing runner
+    description: Register a runner controller
+  API_Entities_Ci_RunnerControllerToken:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 1
+      runner_controller_id:
+        type: integer
+        format: int32
+        example: 1
+      description:
+        type: string
+        example: Controller for managing runner
+      created_at:
+        type: string
+        format: date-time
+      updated_at:
+        type: string
+        format: date-time
+    description: API_Entities_Ci_RunnerControllerToken model
+  postApiV4RunnerControllersRunnerControllerIdTokens:
+    type: object
+    properties:
+      description:
+        type: string
+        description: Description of the runner controller token
+        example: Token for managing runner
+    description: Create a runner controller token
   putApiV4PackagesConanV1FilesPackageNamePackageVersionPackageUsernamePackageChannelRecipeRevisionExportFileName:
     type: object
     properties:
@@ -68640,6 +68832,8 @@ definitions:
         type: string
       default_enabled:
         type: string
+      observed:
+        type: string
       intended_to_rollout_by:
         type: string
     description: API_Entities_Feature_Definition model
@@ -68682,7 +68876,7 @@ definitions:
     required:
     - value
     description: Set or create a feature
-  API_Entities_Geo_PipelineRefs:
+  EE_API_Entities_Geo_PipelineRefs:
     type: object
     properties:
       pipeline_refs:
@@ -68691,7 +68885,7 @@ definitions:
           type: string
         example:
         - refs/pipelines/1
-    description: API_Entities_Geo_PipelineRefs model
+    description: EE_API_Entities_Geo_PipelineRefs model
   postApiV4GeoStatus:
     type: object
     properties:
@@ -70415,78 +70609,6 @@ definitions:
           type: string
         example: my-group1
     description: API_Entities_NamespaceExistence model
-  postApiV4OfflineExports:
-    type: object
-    properties:
-      bucket:
-        type: string
-        description: Name of the object storage bucket where export data is stored
-      source_hostname:
-        type: string
-        description: Hostname or alias of the instance exposed on import
-      aws_s3_configuration:
-        type: object
-        description: AWS S3 object storage configuration
-        properties:
-          aws_access_key_id:
-            type: string
-            description: AWS S3 access key ID
-          aws_secret_access_key:
-            type: string
-            description: AWS S3 secret access key
-          region:
-            type: string
-            description: AWS S3 object storage region
-          path_style:
-            type: boolean
-            description: Use path-style URLs instead of virtual hosted-style URLs
-            default: false
-        required:
-        - aws_access_key_id
-        - aws_secret_access_key
-        - region
-      minio_configuration:
-        type: object
-        description: MinIO or other S3-compatible object storage configuration
-        properties:
-          aws_access_key_id:
-            type: string
-            description: S3-compatible access key ID
-          aws_secret_access_key:
-            type: string
-            description: S3-compatible secret access key
-          region:
-            type: string
-            description: S3-compatible object storage region
-          endpoint:
-            type: string
-            description: Object storage location endpoint
-          path_style:
-            type: boolean
-            description: Use path-style URLs instead of virtual hosted-style URLs
-            default: true
-        required:
-        - aws_access_key_id
-        - aws_secret_access_key
-        - region
-        - endpoint
-      entities:
-        type: array
-        description: List of entities to export
-        items:
-          type: object
-          properties:
-            full_path:
-              type: string
-              description: Relative path of the entity to export
-              example: "'source/full/path' not 'https://example.com/source/full/path'"
-          required:
-          - full_path
-    required:
-    - bucket
-    - source_hostname
-    - entities
-    description: Start a new offline transfer export
   postApiV4Organizations:
     type: object
     properties:
@@ -70987,7 +71109,7 @@ definitions:
         format: int32
         example: 1
       alert_status:
-        type: string
+        type: symbol
         example: executable
       disabled_until:
         type: string

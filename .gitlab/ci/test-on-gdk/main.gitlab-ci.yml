@@ -82,26 +82,26 @@ workflow:
     expire_in: 7 days
     when: always
 
-# ==========================================
-# Test stage
-# ==========================================
-
-gdk-instance:
+.gdk-instance:
   extends:
     - .gdk-qa-base
     - .with-parallel
   variables:
     QA_SCENARIO: Test::Instance::All
 
+# ==========================================
+# Test stage
+# ==========================================
+
 gdk-instance-ff-inverse:
-  extends: gdk-instance
+  extends: .gdk-instance
   variables:
     QA_FEATURE_FLAGS: $FEATURE_FLAGS
   rules:
     - !reference [.rules:test:feature-flags-set, rules]
 
 gdk-instance-gitaly-transactions:
-  extends: gdk-instance
+  extends: .gdk-instance
   variables:
     QA_GITALY_TRANSACTIONS_ENABLED: "true"
   rules:
@@ -111,7 +111,7 @@ gdk-instance-gitaly-transactions:
 # balancing. Adding 5s lag to 1 of the replicas to validate robustness of
 # the load balancer.
 gdk-instance-with-load-balancer:
-  extends: gdk-instance
+  extends: .gdk-instance
   variables:
     WITH_LOAD_BALANCER: "true"
   rules:
@@ -150,12 +150,6 @@ export-code-paths-mapping:
 export-frontend-code-paths-mapping:
   extends:
     - .export-frontend-code-paths-mapping
-
-process-e2e-coverage:
-  extends:
-    - .process-e2e-coverage
-  needs:
-    - job: gdk-instance
 
 notify-slack:
   extends:

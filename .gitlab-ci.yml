@@ -134,6 +134,8 @@ workflow:
     - if: '$CI_MERGE_REQUEST_IID'
       variables:
         <<: [*next-ruby-variables, *default-merge-request-variables]
+        # TEST: Enable Crystalball for validation of coverage export pipeline
+        CRYSTALBALL: "true"
         PIPELINE_NAME: 'Ruby $RUBY_VERSION MR'
     # For the scheduled pipelines, we set specific variables.
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "schedule" && $BUILD_WITH_NEXT_RUBY_VERSION == "true"'

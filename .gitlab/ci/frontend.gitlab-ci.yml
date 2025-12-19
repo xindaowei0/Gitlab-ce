@@ -355,7 +355,8 @@ jest:
       junit: junit_jest.xml
   parallel: 11
   script:
-    - scripts/frontend/jest_ci.js
+    # TEST: Enable coverage for validation of coverage export pipeline
+    - scripts/frontend/jest_ci.js --coverage
 
 jest-with-fixtures:
   extends:
@@ -369,7 +370,8 @@ jest-with-fixtures:
     - !reference [.with-fixtures-needs, needs]
   parallel: 2
   script:
-    - scripts/frontend/jest_ci.js --fixtures
+    # TEST: Enable coverage for validation of coverage export pipeline
+    - scripts/frontend/jest_ci.js --fixtures --coverage
 
 jest vue3:
   extends:

@@ -455,12 +455,6 @@ RSpec.describe Gitlab::Diff::File, feature_category: :shared do
     end
   end
 
-  describe '#code_review_id' do
-    it 'returns a hash' do
-      expect(diff_file.code_review_id).to match(/\A[0-9a-f]{40}\z/)
-    end
-  end
-
   context 'diff file stats' do
     let(:diff_file) do
       described_class.new(diff, diff_refs: commit.diff_refs, repository: project.repository, stats: stats)
@@ -1270,23 +1264,6 @@ RSpec.describe Gitlab::Diff::File, feature_category: :shared do
     it 'returns true for unmodified file' do
       allow(diff_file).to receive(:modified_file?).and_return(false)
       expect(no_preview?).to eq(true)
-    end
-
-    it 'returns false for submodule' do
-      allow(diff_file).to receive(:submodule?).and_return(true)
-      expect(no_preview?).to eq(false)
-    end
-
-    context 'with empty files' do
-      it 'returns true for empty file without content change' do
-        allow(diff_file).to receive_messages(empty?: true, content_changed?: false)
-        expect(no_preview?).to eq(true)
-      end
-
-      it 'returns false for empty file with content change' do
-        allow(diff_file).to receive_messages(empty?: true, content_changed?: true)
-        expect(no_preview?).to eq(false)
-      end
     end
   end
 

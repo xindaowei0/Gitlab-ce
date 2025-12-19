@@ -17,8 +17,6 @@ module Gitlab
           ship
           run_pipeline
           approve
-          submit_review
-          unapprove
         ].freeze
 
         # Tracks the quick action with name `name`.

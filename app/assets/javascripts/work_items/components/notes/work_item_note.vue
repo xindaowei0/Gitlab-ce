@@ -249,7 +249,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItem ?? {};
+        return data.workspace?.workItem ?? {};
       },
       skip() {
         return !this.workItemIid;

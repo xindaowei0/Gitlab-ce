@@ -236,3 +236,9 @@ upload-test-runtime-data:
   extends:
     - .upload-test-runtime-data
     - .rules:report:upload-test-runtime-data
+
+process-e2e-coverage:
+  extends:
+    - .process-e2e-coverage
+  needs:
+    - job: cng-instance

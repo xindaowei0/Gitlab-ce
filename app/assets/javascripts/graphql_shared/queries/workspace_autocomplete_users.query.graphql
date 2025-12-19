@@ -1,6 +1,5 @@
 #import "../fragments/user.fragment.graphql"
 #import "~/graphql_shared/fragments/user_availability.fragment.graphql"
-#import "ee_else_ce/graphql_shared/fragments/user_autocomplete_status.fragment.graphql"
 
 query workspaceAutocompleteUsersSearch(
   $search: String!
@@ -10,19 +9,15 @@ query workspaceAutocompleteUsersSearch(
   groupWorkspace: group(fullPath: $fullPath) @skip(if: $isProject) {
     id
     users: autocompleteUsers(search: $search) {
-      compositeIdentityEnforced @gl_introduced(version: "18.7.0")
       ...User
       ...UserAvailability
-      ...AutocompleteUserStatus
     }
   }
   workspace: project(fullPath: $fullPath) {
     id
     users: autocompleteUsers(search: $search) {
-      compositeIdentityEnforced @gl_introduced(version: "18.7.0")
       ...User
       ...UserAvailability
-      ...AutocompleteUserStatus
     }
   }
 }

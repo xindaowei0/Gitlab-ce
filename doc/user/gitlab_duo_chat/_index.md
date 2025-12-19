@@ -19,7 +19,7 @@ title: GitLab Duo Chat (Classic)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
-{{< /collapsible >}}
+{{< /collapsible>}}
 
 {{< history >}}
 
@@ -44,7 +44,7 @@ contextual, conversational AI. Chat:
 - Integrates directly in the GitLab UI, Web IDE, VS Code, JetBrains IDEs, and Visual Studio.
 - Can include information from your repositories and projects to deliver targeted improvements.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=ZQBAuf-CTAY)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=ZQBAuf-CTAY)
 <!-- Video published on 2024-04-18 -->
 
 Learn about the new [GitLab Duo Chat (Agentic)](agentic_chat.md).
@@ -381,8 +381,8 @@ Prerequisites:
 - You must be an administrator.
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
-1. Select **Change configuration**.
+1. Select **GitLab Duo**.
+1. In the lower-right corner, select **Change configuration**.
 1. Under **GitLab Duo Chat conversations**, select either of the following options:
    - **After the conversation was last updated**.
    - **After the conversation was created**.

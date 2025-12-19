@@ -49,7 +49,6 @@ module Gitlab
           scope :unfinished, -> { with_statuses(:queued, :active, :paused) }
           scope :with_job_arguments, ->(args) { where("job_arguments = ?", args.to_json) } # rubocop:disable Rails/WhereEquals -- to override Rails comparison
           scope :not_on_hold, -> { where('on_hold_until IS NULL OR on_hold_until < NOW()') }
-          scope :for_gitlab_schema, ->(gitlab_schema) { where(gitlab_schema: gitlab_schema) }
 
           scope :executable, -> do
             with_statuses(:queued, :active, :paused).not_on_hold
@@ -94,7 +93,7 @@ module Gitlab
             state :failed, value: 4
 
             event :finish do
-              transition [:queued, :paused, :finished, :active] => :finished
+              transition [:paused, :finished, :active] => :finished
             end
 
             event :failure do
@@ -119,14 +118,6 @@ module Gitlab
                 duration_s: RETRY_DELAY.to_i
               )
             end
-
-            before_transition any => :finished do |migration|
-              migration.finished_at = Time.current
-            end
-
-            before_transition any => :active do |migration|
-              migration.started_at = Time.current
-            end
           end
 
           def job_class
@@ -145,18 +136,15 @@ module Gitlab
           end
 
           def create_job!(min, max)
-            args = {
+            jobs.create!(
               batch_size: batch_size,
               sub_batch_size: sub_batch_size,
               pause_ms: pause_ms,
               min_cursor: min,
               max_cursor: max,
-              worker_partition: partition
-            }
-
-            args[:organization_id] = organization_id if respond_to?(:organization_id)
-
-            jobs.create!(args)
+              worker_partition: partition,
+              organization_id: organization_id
+            )
           end
 
           # Returns the end cursor of the last batch as the starting point for the next batch.
@@ -222,14 +210,13 @@ module Gitlab
         end
 
         class_methods do
-          def schedulable_workers(connection, limit)
+          def schedulable_workers(limit)
             unions = Gitlab::Database::PostgresPartitionedTable.each_partition(table_name).map do |partition|
               partition_name = partition.name
 
               select('id, partition, created_at')
                 .from("#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{partition_name} AS #{table_name}")
                 .executable
-                .for_gitlab_schema(Gitlab::Database.gitlab_schemas_for_connection(connection))
                 .order(created_at: :asc)
                 .limit(limit)
             end

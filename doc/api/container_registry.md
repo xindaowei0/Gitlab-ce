@@ -244,8 +244,11 @@ Get a list of tags for given registry repository.
 
 Responses are [paginated](rest/_index.md#pagination) and return 20 results by default.
 
-> [!note]
-> Offset pagination is deprecated and keyset pagination is now the preferred pagination method.
+{{< alert type="note" >}}
+
+Offset pagination is deprecated and keyset pagination is now the preferred pagination method.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/registry/repositories/:repository_id/tags
@@ -342,7 +345,7 @@ This operation does not delete blobs. To reclaim disk space, [run garbage collec
 
 Delete registry repository tags in bulk based on given criteria.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Use the container registry API to delete all tags except *](https://youtu.be/Hi19bKe_xsg).
 
 ```plaintext
@@ -454,8 +457,11 @@ the container registry has its own endpoints.
 To query those, follow the Registry's built-in mechanism to obtain and use an
 [authentication token](https://distribution.github.io/distribution/spec/auth/token/).
 
-> [!note]
-> These are different from project or personal access tokens in the GitLab application.
+{{< alert type="note" >}}
+
+These are different from project or personal access tokens in the GitLab application.
+
+{{< /alert >}}
 
 ### Obtain token from GitLab
 

@@ -3,7 +3,7 @@ import { GlSingleStat } from '@gitlab/ui/src/charts';
 import { shallowMount } from '@vue/test-utils';
 import PipelinesStats from '~/projects/pipelines/charts/components/pipelines_stats.vue';
 
-const mockFailedPipelinesPath = '/pipelines?status=failed';
+const failedPipelinesLink = '/pipelines?status=failed';
 
 describe('PipelinesStats', () => {
   let wrapper;
@@ -18,6 +18,9 @@ describe('PipelinesStats', () => {
     wrapper = shallowMount(PipelinesStats, {
       propsData: {
         ...props,
+      },
+      provide: {
+        failedPipelinesLink,
       },
     });
   };
@@ -68,12 +71,7 @@ describe('PipelinesStats', () => {
     };
 
     beforeEach(() => {
-      createWrapper({
-        props: {
-          aggregate: mockAggregate,
-          failedPipelinesPath: mockFailedPipelinesPath,
-        },
-      });
+      createWrapper({ props: { aggregate: mockAggregate } });
     });
 
     it('renders stats correctly', () => {
@@ -94,7 +92,7 @@ describe('PipelinesStats', () => {
 
     it('renders the failed pipelines link when failed count is greater than zero', () => {
       expect(findFailedPipelinesLink().attributes()).toMatchObject({
-        href: mockFailedPipelinesPath,
+        href: failedPipelinesLink,
         'data-event-tracking': 'click_view_all_link_in_pipeline_analytics',
       });
     });

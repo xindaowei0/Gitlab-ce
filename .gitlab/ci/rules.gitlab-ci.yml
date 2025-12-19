@@ -206,7 +206,7 @@
   if: '$CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "maintenance"'
 
 .if-missing-clickhouse-coverage-credentials: &if-missing-clickhouse-coverage-credentials
-  if: '$GLCI_DA_CLICKHOUSE_URL == null || $GLCI_CLICKHOUSE_CODE_COVERAGE_DB == null || $GLCI_CLICKHOUSE_METRICS_USERNAME == null || $GLCI_CLICKHOUSE_METRICS_PASSWORD == null'
+  if: '$GLCI_DA_CLICKHOUSE_URL == null || $GLCI_CLICKHOUSE_TEST_COVERAGE_DB == null || $GLCI_CLICKHOUSE_METRICS_USERNAME == null || $GLCI_CLICKHOUSE_METRICS_PASSWORD == null'
 
 .if-coverband-enabled: &if-coverband-enabled
   if: '$COVERBAND_ENABLED == "true"'
@@ -484,7 +484,7 @@
 
 # Spec files only (for Rspec predictive pipeline)
 .spec-only-patterns: &spec-only-patterns
-  - "{,ee/,jh/}spec/**/*"
+  - "{,ee/,jh/}spec/**/*_spec.rb"
 
 # Backend patterns + .ci-patterns
 .backend-patterns: &backend-patterns
@@ -1739,6 +1739,8 @@
 
 .frontend:rules:jest:
   rules:
+    # TEST: Allow MR pipelines for validation of coverage export pipeline
+    - <<: *if-merge-request
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-fork-merge-request
@@ -1809,9 +1811,9 @@
   rules:
     - <<: *if-not-ee
       when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
+    # TEST: Allow MR pipelines for validation of coverage export pipeline
     - <<: *if-merge-request
+    - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-export-coverage
     - <<: *if-default-branch-refs
@@ -2092,7 +2094,6 @@
         DEPENDENCY_UPDATE: "true"
     - <<: *if-merge-request
       changes: *code-qa-patterns
-      when: manual
       allow_failure: true
       variables:
         MR_CODE_PATTERNS: "true"
@@ -2137,6 +2138,14 @@
 
 .qa:rules:e2e:test-on-gdk:
   rules:
+    # TEST: Allow MR pipelines for validation of coverage export pipeline
+    - <<: *if-merge-request
+      variables:
+        <<: *qa-e2e-test-schedule-variables
+        COVERBAND_ENABLED: "true"
+        QA_RUN_IN_PARALLEL: "false"
+        BABEL_ENV: "istanbul"
+        GLCI_EXPORT_COVERAGE: "true"
     # Full suite is already executed against cng deployment which is a proper release environment
     - <<: *if-merge-request-targeting-stable-branch
       when: never
@@ -2160,6 +2169,14 @@
 
 .qa:rules:e2e:test-on-cng:
   rules:
+    # TEST: Allow MR pipelines for validation of coverage export pipeline
+    - <<: *if-merge-request
+      variables:
+        <<: *qa-e2e-test-schedule-variables
+        COVERBAND_ENABLED: "true"
+        QA_RUN_IN_PARALLEL: "false"
+        BABEL_ENV: "istanbul"
+        GLCI_EXPORT_COVERAGE: "true"
     # TODO: Check security fork is able to build cng images before enabling
     - <<: *if-security-merge-request
       when: never
@@ -2171,7 +2188,12 @@
     - !reference [".prevent-tier-1", rules]
     - !reference [".qa:rules:e2e-blocking-base-after", rules]
     - <<: *if-dot-com-gitlab-org-schedule
-      variables: *qa-e2e-test-schedule-variables
+      variables:
+        <<: *qa-e2e-test-schedule-variables
+        COVERBAND_ENABLED: "true"
+        # https://gitlab.com/gitlab-org/gitlab/-/blob/master/babel.config.js
+        # This sets the environmental variable enabling `istanbul` plugin in Babel
+        BABEL_ENV: "istanbul"
 
 .qa:rules:e2e:perf-on-cng:
   rules:
@@ -2755,10 +2777,10 @@
   rules:
     - <<: *if-not-ee
       when: never
+    # TEST: Allow MR pipelines for validation of coverage export pipeline
+    - <<: *if-merge-request
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-merge-request
-      changes: *code-backstage-patterns
     - <<: *if-export-coverage
     - <<: *if-schedule-maintenance
     - <<: *if-merge-request-labels-run-all-rspec
@@ -2768,6 +2790,8 @@
   rules:
     - <<: *if-not-ee
       when: never
+    # TEST: Allow MR pipelines for validation (skip credentials check)
+    - <<: *if-merge-request
     - <<: *if-missing-clickhouse-coverage-credentials
       when: never
     - <<: *if-export-coverage
@@ -2777,6 +2801,8 @@
   rules:
     - <<: *if-not-ee
       when: never
+    # TEST: Allow MR pipelines for validation (skip credentials check)
+    - <<: *if-merge-request
     - <<: *if-missing-clickhouse-coverage-credentials
       when: never
     - <<: *if-export-coverage
@@ -3255,6 +3281,8 @@
   rules:
     - <<: *if-not-ee
       when: never
+    # TEST: Allow MR pipelines for validation of coverage export pipeline
+    - <<: *if-merge-request
     - <<: *if-dot-com-ee-schedule-default-branch-maintenance
     - <<: *if-default-branch-refs
       changes:

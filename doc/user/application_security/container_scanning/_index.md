@@ -18,9 +18,9 @@ Container scanning detects these risks early, before they reach production envir
 vulnerabilities appear in your base images or operating system's packages, container scanning
 identifies them and provides a remediation path for those that it can.
 
-- <i class="fa-youtube-play" aria-hidden="true"></i>
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
   For an overview, see [Container scanning - Advanced Security Testing](https://www.youtube.com/watch?v=C0jn2eN5MAs).
-- <i class="fa-youtube-play" aria-hidden="true"></i> For a video walkthrough, see [How to set up container scanning using GitLab](https://youtu.be/h__mcXpil_4?si=w_BVG68qnkL9x4l1).
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For a video walkthrough, see [How to set up container scanning using GitLab](https://youtu.be/h__mcXpil_4?si=w_BVG68qnkL9x4l1).
 - For an introductory tutorial, see [Scan a Docker container for vulnerabilities](../../../tutorials/container_scanning/_index.md).
 
 Container scanning is often considered part of Software Composition Analysis (SCA). SCA can contain
@@ -176,13 +176,6 @@ Additional ways to see container scanning results:
 
 - [Vulnerability report](../vulnerability_report/_index.md): Shows confirmed vulnerabilities on the default branch.
 - [Container scanning report artifact](../../../ci/yaml/artifacts_reports.md#artifactsreportscontainer_scanning)
-
-## Optimization
-
-GitLab provides two approaches for container scanning:
-
-- Standard container scanning: Scan a single container image per job. Best for simple and distributed workflows.
-- [Multi-container scanning](multi_container_scanning.md): Scan multiple images in parallel using a single configuration file. Best for scanning multiple images efficiently.
 
 ## Roll out
 
@@ -954,15 +947,6 @@ When security findings are identified, GitLab populates the vulnerability report
 {{< alert type="note" >}}
 
 Container scanning for registry populates the vulnerability report only when a new advisory is published to the [GitLab advisory database](../gitlab_advisory_database/_index.md). Support for populating the vulnerability report with all present advisory data, instead of only newly-detected data, is proposed in [epic 11219](https://gitlab.com/groups/gitlab-org/-/epics/11219).
-
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-Vulnerabilities detected by container scanning for registry cannot be automatically marked as
-resolved when you update or remove vulnerable components. These vulnerabilities remain visible
-indefinitely because this feature only generates SBOMs, not the security reports required for
-vulnerability resolution.
 
 {{< /alert >}}
 

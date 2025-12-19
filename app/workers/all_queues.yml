@@ -4201,16 +4201,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: import_bulk_imports_remove_export_upload
-  :worker_name: Import::BulkImports::RemoveExportUploadWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: import_bulk_imports_source_users_attributes
   :worker_name: Import::BulkImports::SourceUsersAttributesWorker
   :feature_category: :importers
@@ -4243,16 +4233,6 @@
   :queue_namespace:
 - :name: import_load_placeholder_references
   :worker_name: Import::LoadPlaceholderReferencesWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: import_offline_configuration_purge
-  :worker_name: Import::Offline::ConfigurationPurgeWorker
   :feature_category: :importers
   :has_external_dependencies: false
   :urgency: :low
@@ -4776,16 +4756,6 @@
   :queue_namespace:
 - :name: pages_deactivate_mr_deployments
   :worker_name: Pages::DeactivateMrDeploymentsWorker
-  :feature_category: :pages
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: pages_delete_group_pages_deployments
-  :worker_name: Pages::DeleteGroupPagesDeploymentsWorker
   :feature_category: :pages
   :has_external_dependencies: false
   :urgency: :low

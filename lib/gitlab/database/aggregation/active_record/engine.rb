@@ -8,8 +8,6 @@ module Gitlab
         class Engine < Gitlab::Database::Aggregation::Engine
           extend ::Gitlab::Utils::Override
 
-          COLUMN_PREFIX = 'aeq_'
-
           override :metrics_mapping
           def self.metrics_mapping
             {
@@ -22,14 +20,7 @@ module Gitlab
           def self.dimensions_mapping
             {
               column: Column,
-              date_bucket: DateBucketDimension
-            }
-          end
-
-          override :filters_mapping
-          def self.filters_mapping
-            {
-              exact_match: ExactMatchFilter
+              timestamp_column: TimestampColumn
             }
           end
 
@@ -40,12 +31,19 @@ module Gitlab
             projections, dimension_aliases, metric_aliases = build_select_list_and_aliases(plan)
 
             relation = context[:scope].select(*projections)
-            relation = apply_filters(relation, plan)
             relation = apply_scope(relation, plan)
             relation = apply_grouping(relation, dimension_aliases)
             relation = apply_order(relation, plan, dimension_aliases, metric_aliases)
 
-            AggregationResult.new(self, plan, relation, column_prefix: COLUMN_PREFIX)
+            AggregationResult.new(self, plan, relation)
+          end
+
+          def run_validations(plan)
+            super
+
+            return unless plan.dimensions.size > 2
+
+            errors.add(:dimensions, s_("AggregationEngine|maximum two dimensions are supported"))
           end
 
           # Returns [projections, dimension_aliases, metric_aliases]
@@ -56,14 +54,14 @@ module Gitlab
 
             plan.dimensions.each do |dimension|
               local_ctx = context.merge(dimension.definition.name => dimension.configuration)
-              alias_name = column_alias(dimension)
+              alias_name = dimension.instance_key
               projections << dimension.definition.to_arel(local_ctx).as(alias_name)
               dimension_aliases << alias_name
             end
 
             plan.metrics.each do |metric|
               local_ctx = context.merge(metric.definition.name => metric.configuration)
-              alias_name = column_alias(metric)
+              alias_name = metric.instance_key
               projections << metric.definition.to_arel(local_ctx).as(alias_name)
               metric_aliases << alias_name
             end
@@ -77,12 +75,6 @@ module Gitlab
             end
           end
 
-          def apply_filters(relation, plan)
-            plan.filters.reduce(relation) do |rel, part|
-              part.definition.apply(rel, part.configuration)
-            end
-          end
-
           def apply_grouping(relation, dimension_aliases)
             return relation if dimension_aliases.empty?
 
@@ -91,7 +83,7 @@ module Gitlab
 
           def apply_order(relation, plan, dimension_aliases, metric_aliases)
             orders = plan.order.map do |order_part|
-              [column_alias(order_part), order_part.direction]
+              [order_part.instance_key, order_part.direction]
             end
 
             if orders.empty?
@@ -99,10 +91,6 @@ module Gitlab
             else
               relation.order(Hash[orders])
             end
-          end
-
-          def column_alias(plan_part)
-            "#{COLUMN_PREFIX}#{plan_part.instance_key}"
           end
         end
       end
