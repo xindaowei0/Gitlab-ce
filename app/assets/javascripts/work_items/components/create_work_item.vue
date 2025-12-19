@@ -267,7 +267,7 @@ export default {
         return this.skipWorkItemQuery;
       },
       update(data) {
-        return data?.namespace?.workItem ?? {};
+        return data?.workspace?.workItem ?? {};
       },
       result() {
         this.initialLoadingWorkItem = false;
@@ -287,7 +287,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace;
+        return data.workspace;
       },
       async result() {
         this.initialLoadingWorkItemTypes = false;

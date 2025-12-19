@@ -233,7 +233,7 @@ export default {
             iid,
           },
           update(data) {
-            return data.namespace?.workItem;
+            return data.workspace?.workItem;
           },
         })
         .catch((error) => {

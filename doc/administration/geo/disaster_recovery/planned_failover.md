@@ -68,8 +68,11 @@ due to unresolved sync errors.
 
 ### Test backup timing in Geo environments
 
-> [!warning]
-> Backups from Geo replica databases might be canceled during active database transactions.
+{{< alert type="warning" >}}
+
+Backups from Geo replica databases might be canceled during active database transactions.
+
+{{< /alert >}}
 
 Test backup procedures ahead of time and consider these strategies:
 
@@ -79,8 +82,11 @@ Test backup procedures ahead of time and consider these strategies:
 
 ### Prepare comprehensive fallback procedures
 
-> [!warning]
-> Plan the rollback decision points before promotion completes, as falling back afterwards might result in data loss.
+{{< alert type="warning" >}}
+
+Plan the rollback decision points before promotion completes, as falling back afterwards might result in data loss.
+
+{{< /alert >}}
 
 Document specific steps to revert to the original primary, including:
 

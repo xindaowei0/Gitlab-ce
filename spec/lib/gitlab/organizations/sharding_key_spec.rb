@@ -46,9 +46,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       ], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213933
       'security_scans.project_id', # NOT NULL constraint NOT VALID
       'keys.organization_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/577246
-      'oauth_applications.organization_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/579291
-      'group_secrets_managers.group_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/583654
-      'project_secrets_managers.project_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/583654
+      'oauth_applications.organization_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/579291
     ]
   end
 
@@ -309,6 +307,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "diff_note_positions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550693",
       'award_emoji' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/514604',
       "oauth_applications" => "https://gitlab.com/gitlab-org/gitlab/-/issues/579291",
+      "scim_oauth_access_tokens" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553107",
       "slack_integrations_scopes" => "https://gitlab.com/gitlab-org/gitlab/-/work_items/583011",
       "slack_api_scopes" => "https://gitlab.com/gitlab-org/gitlab/-/issues/583701"
     }

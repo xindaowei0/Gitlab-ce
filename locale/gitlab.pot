@@ -6939,16 +6939,13 @@ msgstr ""
 msgid "Agent not found for provided id."
 msgstr ""
 
-msgid "AggregationEngine|Unknown granularity \"%{granularity}\""
-msgstr ""
-
 msgid "AggregationEngine|at least one metric is required"
 msgstr ""
 
-msgid "AggregationEngine|duplicated identifiers found: %{identifiers}"
+msgid "AggregationEngine|duplicated identifier found: %{identifier}"
 msgstr ""
 
-msgid "AggregationEngine|maximum size of %{max_size} exceeded for filter `%{key}`"
+msgid "AggregationEngine|maximum two dimensions are supported"
 msgstr ""
 
 msgid "AggregationEngine|the specified identifier is not available: '%{identifier}'"
@@ -14536,9 +14533,6 @@ msgstr ""
 msgid "CiVariables|Environments"
 msgstr ""
 
-msgid "CiVariables|Exit full screen"
-msgstr ""
-
 msgid "CiVariables|Expand variable reference"
 msgstr ""
 
@@ -14549,9 +14543,6 @@ msgid "CiVariables|Export variable to pipelines running on protected branches an
 msgstr ""
 
 msgid "CiVariables|File"
-msgstr ""
-
-msgid "CiVariables|Go full screen"
 msgstr ""
 
 msgid "CiVariables|Group"
@@ -26272,10 +26263,10 @@ msgstr ""
 msgid "DuoProTrial|You have successfully started a Duo Pro trial that will expire on %{exp_date}. To give members access to new GitLab Duo Pro features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Pro seats."
 msgstr ""
 
-msgid "DuoSAST|SAST false positive detection"
+msgid "DuoSAST|SAST False Positive Detection"
 msgstr ""
 
-msgid "DuoSAST|Turn on SAST false positive detection"
+msgid "DuoSAST|Turn on GitLab Duo SAST False Positive Detection"
 msgstr ""
 
 msgid "DuoSAST|Use false positive detection for vulnerabilities on the default branch"
@@ -26290,37 +26281,13 @@ msgstr ""
 msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
 msgstr ""
 
-msgid "DuoWorkflowSettings|Control how GitLab Duo handles potential prompt injection attempts."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Interrupt"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Log only"
-msgstr ""
-
 msgid "DuoWorkflowSettings|Model Context Protocol"
 msgstr ""
 
-msgid "DuoWorkflowSettings|No checks"
+msgid "DuoWorkflowSettings|Turn on MCP support for GitLab Duo Agentic Chat and GitLab Duo Agent Platform"
 msgstr ""
 
-msgid "DuoWorkflowSettings|Prompt injection protection"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Scan and block detected prompt injection attempts."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Scan and log results, but do not block requests."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Turn off scanning entirely. No prompt data is sent to third-party services."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Turn on MCP support for GitLab Duo Chat (Agentic) and GitLab Duo Agent Platform."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Turn on support for Model Context Protocol (MCP)"
+msgid "DuoWorkflowSettings|Turn on Model Context Protocol (MCP) support"
 msgstr ""
 
 msgid "Duplicate entries found for compliance controls for the requirement."
@@ -38546,10 +38513,16 @@ msgstr[1] ""
 msgid "Job|An error occurred while fetching the job header data."
 msgstr ""
 
+msgid "Job|An error occurred while generating an attestation for build artifacts in this job. Please check the configuration, and try again."
+msgstr ""
+
 msgid "Job|Are you sure you want to erase this job log and artifacts?"
 msgstr ""
 
 msgid "Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the job is still running."
+msgstr ""
+
+msgid "Job|Attestation Generation Error"
 msgstr ""
 
 msgid "Job|Browse"
@@ -38630,7 +38603,7 @@ msgstr ""
 msgid "Job|Manual"
 msgstr ""
 
-msgid "Job|Mean duration"
+msgid "Job|Mean duration (s)"
 msgstr ""
 
 msgid "Job|No job log"
@@ -38639,7 +38612,7 @@ msgstr ""
 msgid "Job|No search results found"
 msgstr ""
 
-msgid "Job|P95 duration"
+msgid "Job|P95 duration (s)"
 msgstr ""
 
 msgid "Job|Passed"
@@ -44182,6 +44155,9 @@ msgstr ""
 msgid "New deploy key"
 msgstr ""
 
+msgid "New directory"
+msgstr ""
+
 msgid "New email address added"
 msgstr ""
 
@@ -44293,6 +44269,9 @@ msgid "New snippet"
 msgstr ""
 
 msgid "New subgroup"
+msgstr ""
+
+msgid "New tag"
 msgstr ""
 
 msgid "New test case"
@@ -69011,6 +68990,9 @@ msgstr ""
 msgid "This diff is collapsed."
 msgstr ""
 
+msgid "This directory"
+msgstr ""
+
 msgid "This directory cannot be locked while %{locker} has a lock on \"%{path}\". %{additionalPhrase}"
 msgstr ""
 
@@ -69488,6 +69470,9 @@ msgid "This project will be restored from scheduled deletion."
 msgstr ""
 
 msgid "This release was created with a date in the past. Evidence collection at the moment of the release is unavailable."
+msgstr ""
+
+msgid "This repository"
 msgstr ""
 
 msgid "This repository has never been checked."
@@ -72341,7 +72326,13 @@ msgstr ""
 msgid "UsageQuota|%{percentageRemaining}%% namespace storage remaining."
 msgstr ""
 
+msgid "UsageQuota|%{percent}% of total"
+msgstr ""
+
 msgid "UsageQuota|%{storage_limit_link_start}A namespace storage limit%{link_end} of %{limit} will soon be enforced for the %{strong_start}%{namespace_name}%{strong_end} namespace. %{extra_message}"
+msgstr ""
+
+msgid "UsageQuota|%{value} loose refs"
 msgstr ""
 
 msgid "UsageQuota|An error occured while loading the storage usage details. Please refresh the page to try again."
@@ -72392,10 +72383,19 @@ msgstr ""
 msgid "UsageQuota|Excess storage usage"
 msgstr ""
 
+msgid "UsageQuota|Failed to fetch repository health, try again later."
+msgstr ""
+
+msgid "UsageQuota|Failed to parse Project ID from Repository."
+msgstr ""
+
 msgid "UsageQuota|Filter charts by year"
 msgstr ""
 
 msgid "UsageQuota|Filter projects data by month"
+msgstr ""
+
+msgid "UsageQuota|Generate Report"
 msgstr ""
 
 msgid "UsageQuota|Git repository."
@@ -72432,6 +72432,9 @@ msgid "UsageQuota|Instance runners are disabled in all projects in this namespac
 msgstr ""
 
 msgid "UsageQuota|Job artifacts created by CI/CD."
+msgstr ""
+
+msgid "UsageQuota|Last update: %{date}"
 msgstr ""
 
 msgid "UsageQuota|Learn more about usage quotas."
@@ -72473,6 +72476,9 @@ msgstr ""
 msgid "UsageQuota|No projects to display."
 msgstr ""
 
+msgid "UsageQuota|Objects storage"
+msgstr ""
+
 msgid "UsageQuota|Observability"
 msgstr ""
 
@@ -72494,7 +72500,22 @@ msgstr ""
 msgid "UsageQuota|Recalculate repository usage"
 msgstr ""
 
+msgid "UsageQuota|Recent objects"
+msgstr ""
+
+msgid "UsageQuota|References"
+msgstr ""
+
+msgid "UsageQuota|Regenerate report"
+msgstr ""
+
 msgid "UsageQuota|Registry"
+msgstr ""
+
+msgid "UsageQuota|Repository Health report was not found"
+msgstr ""
+
+msgid "UsageQuota|Repository health"
 msgstr ""
 
 msgid "UsageQuota|Seat utilization"
@@ -72516,6 +72537,12 @@ msgid "UsageQuota|Something went wrong while fetching runner filters"
 msgstr ""
 
 msgid "UsageQuota|Something went wrong while loading Usage quotas Tabs."
+msgstr ""
+
+msgid "UsageQuota|Stale objects"
+msgstr ""
+
+msgid "UsageQuota|Storage breakdown"
 msgstr ""
 
 msgid "UsageQuota|Storage per project included in %{planName} subscription"
@@ -72609,6 +72636,9 @@ msgid "UsageQuota|User settings %{gt} Usage quotas"
 msgstr ""
 
 msgid "UsageQuota|Wiki content."
+msgstr ""
+
+msgid "UsageQuota|You can generate a new report at any time by clicking the button below."
 msgstr ""
 
 msgid "UsageQuota|You have used %{percentageUsed}%% of your total storage."
@@ -76971,9 +77001,6 @@ msgstr ""
 msgid "WorkItem|Canceled"
 msgstr ""
 
-msgid "WorkItem|Cannot be assigned"
-msgstr ""
-
 msgid "WorkItem|Cannot remove status"
 msgstr ""
 
@@ -80502,9 +80529,6 @@ msgid "ciReport|View merge request"
 msgstr ""
 
 msgid "ciReport|View vulnerabilities"
-msgstr ""
-
-msgid "ciReport|Vulnerability was matched by a policy and will be auto-dismissed."
 msgstr ""
 
 msgid "ciReport|in"
