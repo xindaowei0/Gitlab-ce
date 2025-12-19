@@ -290,14 +290,14 @@ RSpec.describe 'Database schema',
       issues: 35,
       members: 21, # Decrement by 2 after the removal of temporary indexes https://gitlab.com/gitlab-org/gitlab/-/work_items/520189
       merge_requests: 29,
-      namespaces: 27,
+      namespaces: 26,
       notes: 16,
       p_ci_builds: 26,
       p_ci_pipelines: 24,
       packages_package_files: 16,
       packages_packages: 27,
       project_type_ci_runners: 16,
-      projects: 56,
+      projects: 55,
       sbom_occurrences: 25,
       users: 34, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848
       vulnerability_reads: 23

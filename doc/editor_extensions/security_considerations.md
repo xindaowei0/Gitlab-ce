@@ -14,17 +14,11 @@ GitLab editor extensions can execute agents locally on your developer workstatio
 
 ### File system access
 
-Agents have different file access levels depending on the operation type.
+Agents can perform file operations (read, write, edit, search, and list) on files that are:
 
-#### File operations
-
-Agents can perform file operations (read, write, edit, search, and list) on:
-
-- Files located in the Git repository of your GitLab project.
-- Files not excluded by `.gitignore` rules.
-- Valid or resolvable symlinks that point to files inside the Git repository.
-
-#### Shell operations on files 
+- Located within a Git repository in your workspace.
+- Not excluded by `.gitignore` rules.
+- Valid or resolvable symlinks, including those that point outside the Git repository.
 
 Shell commands executed by agents can access all files, including those outside of Git repositories and those that match `.gitignore` patterns.
 

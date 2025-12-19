@@ -98,7 +98,7 @@ describe('WorkItemChildrenWrapper', () => {
         disableContent,
         canUpdate,
         showClosed,
-        parent: workItemByIidResponseFactory().data.namespace.workItem,
+        parent: workItemByIidResponseFactory().data.workspace.workItem,
       },
       mocks: {
         $toast,
