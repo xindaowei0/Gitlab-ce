@@ -15,7 +15,7 @@ RSpec.describe 'Repository file tree browser', :js, feature_category: :source_co
     stub_feature_flags(repository_file_tree_browser: true)
     visit project_tree_path(project, project.default_branch)
     wait_for_requests
-    click_button 'Show file tree browser'
+    click_button 'Show file tree browser' unless page.has_css?('.file-tree-browser', visible: true) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
   end
 
   describe 'basic functionality' do
