@@ -97,7 +97,9 @@ function addParallelCells(lineRow) {
 }
 
 function createDiscussionMount(createCell) {
-  return ({ diffElement, position, appData }) => {
+  return ({ diffElement, id, position, appData }) => {
+    if (document.querySelector(`[data-discussion-id="${id}"]`)) return;
+
     const cell = createCell(diffElement, position.old_line, position.new_line);
     if (cell.hasMountedApp) return;
     const mountTarget = document.createElement('div');

@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe QueueReEnqueueBackfillPartitionedUploads, migration: :gitlab_main_org, feature_category: :database do
+RSpec.describe QueueBackfillSlackIntegrationsScopesShardingKey, migration: :gitlab_main_org, feature_category: :integrations do
   let!(:batched_migration) { described_class::MIGRATION }
 
   it 'schedules a new batched migration' do
@@ -15,9 +15,8 @@ RSpec.describe QueueReEnqueueBackfillPartitionedUploads, migration: :gitlab_main
       migration.after -> {
         expect(batched_migration).to have_scheduled_batched_migration(
           gitlab_schema: :gitlab_main_org,
-          table_name: :uploads,
+          table_name: :slack_integrations_scopes,
           column_name: :id,
-          interval: described_class::DELAY_INTERVAL,
           batch_size: described_class::BATCH_SIZE,
           sub_batch_size: described_class::SUB_BATCH_SIZE
         )

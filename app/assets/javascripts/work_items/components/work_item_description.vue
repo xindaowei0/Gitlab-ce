@@ -152,7 +152,7 @@ export default {
         };
       },
       update(data) {
-        return data?.namespace?.workItem || {};
+        return data?.workspace?.workItem || {};
       },
       result() {
         if (this.isEditing) {
@@ -211,7 +211,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace || {};
+        return data.workspace || {};
       },
       skip() {
         return this.isGroup;

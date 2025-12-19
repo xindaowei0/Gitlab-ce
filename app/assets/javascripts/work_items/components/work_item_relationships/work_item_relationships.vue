@@ -104,10 +104,10 @@ export default {
       skip() {
         return !this.workItemIid;
       },
-      update({ namespace }) {
-        if (!namespace?.workItem) return [];
+      update({ workspace }) {
+        if (!workspace?.workItem) return [];
 
-        return findLinkedItemsWidget(namespace.workItem).linkedItems?.nodes || [];
+        return findLinkedItemsWidget(workspace.workItem).linkedItems?.nodes || [];
       },
       async result() {
         // When work items are switched in a modal, the data props are not getting reset.
@@ -303,7 +303,7 @@ export default {
               ...queryArgs,
               data: produce(sourceData, (draftState) => {
                 const linkedItems =
-                  findLinkedItemsWidget(draftState.namespace.workItem).linkedItems?.nodes || [];
+                  findLinkedItemsWidget(draftState.workspace.workItem).linkedItems?.nodes || [];
                 const index = linkedItems.findIndex((item) => {
                   return item.workItem.id === linkedItem.id;
                 });
