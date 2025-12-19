@@ -164,6 +164,7 @@ class Project < ApplicationRecord
     if: -> { catalog_resource && (saved_change_to_name? || saved_change_to_description? || saved_change_to_visibility_level?) }
 
   before_destroy :remove_private_deploy_keys
+  before_destroy :remove_relation_export_uploads
   after_destroy :remove_exports
 
   after_save :update_project_statistics, if: :saved_change_to_namespace_id?
@@ -2799,6 +2800,30 @@ class Project < ApplicationRecord
 
   def regeneration_in_progress?(user)
     (export_enqueued?(user) || export_in_progress?(user)) && export_file_exists?(user)
+  end
+
+  def remove_relation_export_uploads
+    export_job_ids = export_jobs.pluck(:id)
+
+    return if export_job_ids.empty?
+
+    relation_export_upload_ids = Projects::ImportExport::RelationExportUpload
+      .for_project_export_jobs(export_job_ids)
+      .pluck(:id)
+
+    return if relation_export_upload_ids.empty?
+
+    uploads_to_remove = Upload.for_model_type_and_id(
+      Projects::ImportExport::RelationExportUpload,
+      relation_export_upload_ids
+    )
+
+    upload_keys = uploads_to_remove.begin_fast_destroy
+    uploads_to_remove.delete_all
+
+    run_after_commit do
+      Upload.finalize_fast_destroy(upload_keys)
+    end
   end
 
   def remove_exports

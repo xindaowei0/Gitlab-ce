@@ -6403,6 +6403,41 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#remove_relation_export_uploads' do
+    let_it_be(:project) { create(:project) }
+    let_it_be(:user) { create(:user) }
+
+    it 'deletes multiple Upload records for multiple exports' do
+      export_job1 = create(:project_export_job, project: project, user: user)
+      relation_export1 = create(:project_relation_export, project_export_job: export_job1)
+      relation_export_upload1 = create(:relation_export_upload, relation_export: relation_export1)
+      upload1 = create(:upload,
+        model_type: 'Projects::ImportExport::RelationExportUpload',
+        model_id: relation_export_upload1.id,
+        uploader: 'ImportExportUploader',
+        path: 'test/path/export1.tar.gz'
+      )
+
+      export_job2 = create(:project_export_job, project: project, user: user)
+      relation_export2 = create(:project_relation_export, project_export_job: export_job2)
+      relation_export_upload2 = create(:relation_export_upload, relation_export: relation_export2)
+      upload2 = create(:upload,
+        model_type: 'Projects::ImportExport::RelationExportUpload',
+        model_id: relation_export_upload2.id,
+        uploader: 'ImportExportUploader',
+        path: 'test/path/export2.tar.gz'
+      )
+
+      expect(Upload.exists?(upload1.id)).to be(true)
+      expect(Upload.exists?(upload2.id)).to be(true)
+
+      project.destroy!
+
+      expect(Upload.exists?(upload1.id)).to be(false)
+      expect(Upload.exists?(upload2.id)).to be(false)
+    end
+  end
+
   context 'with export' do
     let(:project) { create(:project) }
     let(:export_file) { fixture_file_upload('spec/fixtures/project_export.tar.gz') }
