@@ -11070,6 +11070,25 @@ CREATE SEQUENCE ai_instance_accessible_entity_rules_id_seq
 
 ALTER SEQUENCE ai_instance_accessible_entity_rules_id_seq OWNED BY ai_instance_accessible_entity_rules.id;
 
+CREATE TABLE ai_namespace_accessible_entity_rules (
+    id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    root_namespace_id bigint NOT NULL,
+    through_namespace_id bigint NOT NULL,
+    accessible_entity text NOT NULL,
+    CONSTRAINT check_ecf04aee10 CHECK ((char_length(accessible_entity) <= 255))
+);
+
+CREATE SEQUENCE ai_namespace_accessible_entity_rules_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE ai_namespace_accessible_entity_rules_id_seq OWNED BY ai_namespace_accessible_entity_rules.id;
+
 CREATE TABLE ai_namespace_feature_settings (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -18522,10 +18541,8 @@ CREATE TABLE group_secrets_managers (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    group_id bigint,
-    status smallint DEFAULT 0 NOT NULL,
-    group_path text,
-    CONSTRAINT check_f88f28737e CHECK ((char_length(group_path) <= 64))
+    group_id bigint NOT NULL,
+    status smallint DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE group_secrets_managers_id_seq
@@ -25158,12 +25175,8 @@ CREATE TABLE project_secrets_managers (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id bigint,
-    status smallint DEFAULT 0 NOT NULL,
-    namespace_path text,
-    project_path text,
-    CONSTRAINT check_36f529abba CHECK ((char_length(project_path) <= 64)),
-    CONSTRAINT check_bbdf5d083f CHECK ((char_length(namespace_path) <= 64))
+    project_id bigint NOT NULL,
+    status smallint DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE project_secrets_managers_id_seq
@@ -31874,6 +31887,8 @@ ALTER TABLE ONLY ai_flow_triggers ALTER COLUMN id SET DEFAULT nextval('ai_flow_t
 
 ALTER TABLE ONLY ai_instance_accessible_entity_rules ALTER COLUMN id SET DEFAULT nextval('ai_instance_accessible_entity_rules_id_seq'::regclass);
 
+ALTER TABLE ONLY ai_namespace_accessible_entity_rules ALTER COLUMN id SET DEFAULT nextval('ai_namespace_accessible_entity_rules_id_seq'::regclass);
+
 ALTER TABLE ONLY ai_namespace_feature_settings ALTER COLUMN id SET DEFAULT nextval('ai_namespace_feature_settings_id_seq'::regclass);
 
 ALTER TABLE ONLY ai_self_hosted_models ALTER COLUMN id SET DEFAULT nextval('ai_self_hosted_models_id_seq'::regclass);
@@ -34457,6 +34472,9 @@ ALTER TABLE ONLY ai_flow_triggers
 
 ALTER TABLE ONLY ai_instance_accessible_entity_rules
     ADD CONSTRAINT ai_instance_accessible_entity_rules_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY ai_namespace_accessible_entity_rules
+    ADD CONSTRAINT ai_namespace_accessible_entity_rules_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ai_namespace_feature_settings
     ADD CONSTRAINT ai_namespace_feature_settings_pkey PRIMARY KEY (id);
@@ -40305,6 +40323,10 @@ CREATE INDEX index_ai_flow_triggers_on_project_id ON ai_flow_triggers USING btre
 CREATE INDEX index_ai_flow_triggers_on_user_id ON ai_flow_triggers USING btree (user_id);
 
 CREATE UNIQUE INDEX index_ai_iaer_on_through_namespace_on_accessible_entity ON ai_instance_accessible_entity_rules USING btree (through_namespace_id, accessible_entity);
+
+CREATE INDEX index_ai_naer_on_root_namespace_on_accessible_entity ON ai_namespace_accessible_entity_rules USING btree (root_namespace_id, accessible_entity);
+
+CREATE UNIQUE INDEX index_ai_naer_on_through_namespace_on_accessible_entity ON ai_namespace_accessible_entity_rules USING btree (through_namespace_id, accessible_entity);
 
 CREATE UNIQUE INDEX index_ai_self_hosted_models_on_name ON ai_self_hosted_models USING btree (name);
 
@@ -49697,9 +49719,6 @@ ALTER TABLE ONLY protected_environment_deploy_access_levels
 ALTER TABLE ONLY cluster_agent_migrations
     ADD CONSTRAINT fk_1211a345fb FOREIGN KEY (agent_id) REFERENCES cluster_agents(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY group_secrets_managers
-    ADD CONSTRAINT fk_12159a4355 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE SET NULL;
-
 ALTER TABLE ONLY job_environments
     ADD CONSTRAINT fk_12235a5803 FOREIGN KEY (environment_id) REFERENCES environments(id) ON DELETE CASCADE;
 
@@ -50945,6 +50964,9 @@ ALTER TABLE ONLY bulk_import_entities
 ALTER TABLE ONLY requirements_management_test_reports
     ADD CONSTRAINT fk_88f30752fc FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY ai_namespace_accessible_entity_rules
+    ADD CONSTRAINT fk_891ae02635 FOREIGN KEY (root_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY ml_candidate_params
     ADD CONSTRAINT fk_8972b35c25 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -51007,9 +51029,6 @@ ALTER TABLE ONLY audit_events_streaming_group_namespace_filters
 
 ALTER TABLE ONLY compliance_requirements
     ADD CONSTRAINT fk_8f5fb77fc7 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY project_secrets_managers
-    ADD CONSTRAINT fk_8f88850d11 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY incident_management_oncall_shifts
     ADD CONSTRAINT fk_8f8f23decb FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -52319,6 +52338,9 @@ ALTER TABLE ONLY gpg_signatures
 ALTER TABLE ONLY virtual_registries_container_registry_upstreams
     ADD CONSTRAINT fk_rails_11d127aa33 FOREIGN KEY (registry_id) REFERENCES virtual_registries_container_registries(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY group_secrets_managers
+    ADD CONSTRAINT fk_rails_12159a4355 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY pm_affected_packages
     ADD CONSTRAINT fk_rails_1279c1b9a1 FOREIGN KEY (pm_advisory_id) REFERENCES pm_advisories(id) ON DELETE CASCADE;
 
@@ -53444,6 +53466,9 @@ ALTER TABLE ONLY alert_management_alert_user_mentions
 ALTER TABLE ONLY project_daily_statistics_archived
     ADD CONSTRAINT fk_rails_8e549b272d FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY project_secrets_managers
+    ADD CONSTRAINT fk_rails_8f88850d11 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY organization_details
     ADD CONSTRAINT fk_rails_8facb04bef FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
@@ -53971,6 +53996,9 @@ ALTER TABLE ONLY work_item_current_statuses
 
 ALTER TABLE ONLY group_group_links
     ADD CONSTRAINT fk_rails_d3a0488427 FOREIGN KEY (shared_group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY ai_namespace_accessible_entity_rules
+    ADD CONSTRAINT fk_rails_d43074e6d4 FOREIGN KEY (through_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY vulnerability_issue_links
     ADD CONSTRAINT fk_rails_d459c19036 FOREIGN KEY (vulnerability_id) REFERENCES vulnerabilities(id) ON DELETE CASCADE;

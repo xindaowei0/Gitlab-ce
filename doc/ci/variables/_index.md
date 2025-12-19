@@ -548,8 +548,11 @@ You can specify a pipeline variable when you:
 These variables have higher precedence and can override other defined variables,
 including predefined variables.
 
-> [!warning]
-> You should avoid overriding predefined variables in most cases, as it can cause the pipeline to behave unexpectedly.
+{{< alert type="warning" >}}
+
+You should avoid overriding predefined variables in most cases, as it can cause the pipeline to behave unexpectedly.
+
+{{< /alert >}}
 
 ### Restrict pipeline variables
 
