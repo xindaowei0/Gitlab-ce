@@ -63,8 +63,6 @@ tags:
   description: Operations about cargo_packages
 - name: commits
   description: Operations about commits
-- name: draft_notes
-  description: Operations about draft_notes
 - name: issues
   description: Operations about issues
 - name: issue_participants
@@ -18538,7 +18536,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotes
     post:
       description: Create a new draft note
@@ -18573,7 +18571,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotes
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}":
     get:
@@ -18608,7 +18606,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId
     put:
       description: Modify an existing draft note
@@ -18649,7 +18647,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId
     delete:
       description: Delete a draft note
@@ -18679,7 +18677,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: deleteApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}/publish":
     put:
@@ -18714,7 +18712,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteIdPublish
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/bulk_publish":
     post:
@@ -18743,7 +18741,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesBulkPublish
   "/api/v4/projects/{id}/environments":
     get:
@@ -48273,14 +48271,6 @@ definitions:
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
-          prompt_injection_protection_level:
-            type: string
-            description: Prompt injection protection level. One of `no_checks`, `log_only`
-              or `interrupt`
-            enum:
-            - no_checks
-            - log_only
-            - interrupt
           minimum_access_level_execute:
             type: integer
             format: int32
@@ -48547,14 +48537,6 @@ definitions:
           foundational_agents_default_enabled:
             type: boolean
             description: Whether new foundational agents are enabled by default
-          prompt_injection_protection_level:
-            type: string
-            description: Prompt injection protection level. One of `no_checks`, `log_only`
-              or `interrupt`
-            enum:
-            - no_checks
-            - log_only
-            - interrupt
           minimum_access_level_execute:
             type: integer
             format: int32

@@ -6939,16 +6939,13 @@ msgstr ""
 msgid "Agent not found for provided id."
 msgstr ""
 
-msgid "AggregationEngine|Unknown granularity \"%{granularity}\""
-msgstr ""
-
 msgid "AggregationEngine|at least one metric is required"
 msgstr ""
 
-msgid "AggregationEngine|duplicated identifiers found: %{identifiers}"
+msgid "AggregationEngine|duplicated identifier found: %{identifier}"
 msgstr ""
 
-msgid "AggregationEngine|maximum size of %{max_size} exceeded for filter `%{key}`"
+msgid "AggregationEngine|maximum two dimensions are supported"
 msgstr ""
 
 msgid "AggregationEngine|the specified identifier is not available: '%{identifier}'"
@@ -14536,9 +14533,6 @@ msgstr ""
 msgid "CiVariables|Environments"
 msgstr ""
 
-msgid "CiVariables|Exit full screen"
-msgstr ""
-
 msgid "CiVariables|Expand variable reference"
 msgstr ""
 
@@ -14549,9 +14543,6 @@ msgid "CiVariables|Export variable to pipelines running on protected branches an
 msgstr ""
 
 msgid "CiVariables|File"
-msgstr ""
-
-msgid "CiVariables|Go full screen"
 msgstr ""
 
 msgid "CiVariables|Group"
@@ -26272,10 +26263,10 @@ msgstr ""
 msgid "DuoProTrial|You have successfully started a Duo Pro trial that will expire on %{exp_date}. To give members access to new GitLab Duo Pro features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Pro seats."
 msgstr ""
 
-msgid "DuoSAST|SAST false positive detection"
+msgid "DuoSAST|SAST False Positive Detection"
 msgstr ""
 
-msgid "DuoSAST|Turn on SAST false positive detection"
+msgid "DuoSAST|Turn on GitLab Duo SAST False Positive Detection"
 msgstr ""
 
 msgid "DuoSAST|Use false positive detection for vulnerabilities on the default branch"
@@ -26290,37 +26281,13 @@ msgstr ""
 msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
 msgstr ""
 
-msgid "DuoWorkflowSettings|Control how GitLab Duo handles potential prompt injection attempts."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Interrupt"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Log only"
-msgstr ""
-
 msgid "DuoWorkflowSettings|Model Context Protocol"
 msgstr ""
 
-msgid "DuoWorkflowSettings|No checks"
+msgid "DuoWorkflowSettings|Turn on MCP support for GitLab Duo Agentic Chat and GitLab Duo Agent Platform"
 msgstr ""
 
-msgid "DuoWorkflowSettings|Prompt injection protection"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Scan and block detected prompt injection attempts."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Scan and log results, but do not block requests."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Turn off scanning entirely. No prompt data is sent to third-party services."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Turn on MCP support for GitLab Duo Chat (Agentic) and GitLab Duo Agent Platform."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Turn on support for Model Context Protocol (MCP)"
+msgid "DuoWorkflowSettings|Turn on Model Context Protocol (MCP) support"
 msgstr ""
 
 msgid "Duplicate entries found for compliance controls for the requirement."
@@ -38546,10 +38513,16 @@ msgstr[1] ""
 msgid "Job|An error occurred while fetching the job header data."
 msgstr ""
 
+msgid "Job|An error occurred while generating an attestation for build artifacts in this job. Please check the configuration, and try again."
+msgstr ""
+
 msgid "Job|Are you sure you want to erase this job log and artifacts?"
 msgstr ""
 
 msgid "Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the job is still running."
+msgstr ""
+
+msgid "Job|Attestation Generation Error"
 msgstr ""
 
 msgid "Job|Browse"
@@ -38630,7 +38603,7 @@ msgstr ""
 msgid "Job|Manual"
 msgstr ""
 
-msgid "Job|Mean duration"
+msgid "Job|Mean duration (s)"
 msgstr ""
 
 msgid "Job|No job log"
@@ -38639,7 +38612,7 @@ msgstr ""
 msgid "Job|No search results found"
 msgstr ""
 
-msgid "Job|P95 duration"
+msgid "Job|P95 duration (s)"
 msgstr ""
 
 msgid "Job|Passed"
@@ -44182,6 +44155,9 @@ msgstr ""
 msgid "New deploy key"
 msgstr ""
 
+msgid "New directory"
+msgstr ""
+
 msgid "New email address added"
 msgstr ""
 
@@ -44293,6 +44269,9 @@ msgid "New snippet"
 msgstr ""
 
 msgid "New subgroup"
+msgstr ""
+
+msgid "New tag"
 msgstr ""
 
 msgid "New test case"
@@ -60773,7 +60752,7 @@ msgstr ""
 msgid "SecurityOrchestration|%{boldStart}Experiment:%{boldEnd} Try our new advanced policy editor for a more intuitive experience."
 msgstr ""
 
-msgid "SecurityOrchestration|%{boldStart}Experimental feature:%{boldEnd} Try out auto-dismissed actions for vulnerability policy. This feature is expected to be fully available in %{boldStart}18.8.%{boldEnd}"
+msgid "SecurityOrchestration|%{boldStart}Experimental feature:%{boldEnd} Try out auto-dismissed actions for vulnerability policy. This feature will be fully available in %{boldStart}18.8.%{boldEnd}"
 msgstr ""
 
 msgid "SecurityOrchestration|%{boldStart}Send a bot message%{boldEnd} as comment to merge request creator."
@@ -69011,6 +68990,9 @@ msgstr ""
 msgid "This diff is collapsed."
 msgstr ""
 
+msgid "This directory"
+msgstr ""
+
 msgid "This directory cannot be locked while %{locker} has a lock on \"%{path}\". %{additionalPhrase}"
 msgstr ""
 
@@ -69488,6 +69470,9 @@ msgid "This project will be restored from scheduled deletion."
 msgstr ""
 
 msgid "This release was created with a date in the past. Evidence collection at the moment of the release is unavailable."
+msgstr ""
+
+msgid "This repository"
 msgstr ""
 
 msgid "This repository has never been checked."
@@ -72435,9 +72420,6 @@ msgid "UsageQuota|Job artifacts created by CI/CD."
 msgstr ""
 
 msgid "UsageQuota|Learn more about usage quotas."
-msgstr ""
-
-msgid "UsageQuota|Learn more."
 msgstr ""
 
 msgid "UsageQuota|Loading Usage quotas tabs"
@@ -76971,9 +76953,6 @@ msgstr ""
 msgid "WorkItem|Canceled"
 msgstr ""
 
-msgid "WorkItem|Cannot be assigned"
-msgstr ""
-
 msgid "WorkItem|Cannot remove status"
 msgstr ""
 
@@ -80502,9 +80481,6 @@ msgid "ciReport|View merge request"
 msgstr ""
 
 msgid "ciReport|View vulnerabilities"
-msgstr ""
-
-msgid "ciReport|Vulnerability was matched by a policy and will be auto-dismissed."
 msgstr ""
 
 msgid "ciReport|in"

@@ -634,7 +634,7 @@ export async function saveDiffDiscussion({ note, formData }) {
 
   const confirmSubmit = await detectAndConfirmSensitiveTokens({ content: note });
   if (!confirmSubmit) {
-    return { cancelled: true };
+    return null;
   }
 
   return useNotes()

@@ -13,6 +13,7 @@ import {
   WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
   WORK_ITEM_TYPE_NAME_EPIC,
   WIDGET_TYPE_HIERARCHY,
+  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
   DETAIL_VIEW_QUERY_PARAM_NAME,
   NAME_TO_TEXT_LOWERCASE_MAP,
   NAME_TO_TEXT_MAP,
@@ -55,7 +56,7 @@ export default {
   inject: ['hasSubepicsFeature'],
   provide() {
     return {
-      preventRouterNav: !this.isDrawer,
+      [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: !this.isDrawer,
     };
   },
   props: {
@@ -185,7 +186,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItemTypes?.nodes;
+        return data.workspace?.workItemTypes?.nodes;
       },
       skip() {
         return !this.canUpdate;

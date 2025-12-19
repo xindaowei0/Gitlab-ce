@@ -736,8 +736,8 @@ CREATE TABLE siphon_issues
     `sprint_id` Nullable(Int64),
     `blocking_issues_count` Int64 DEFAULT 0,
     `upvotes_count` Int64 DEFAULT 0,
-    `work_item_type_id` Int64 DEFAULT 0,
-    `namespace_id` Int64 DEFAULT 0,
+    `work_item_type_id` Int64,
+    `namespace_id` Int64,
     `start_date` Nullable(Date32),
     `tmp_epic_id` Nullable(Int64),
     `imported_from` Int8 DEFAULT 0,
@@ -758,20 +758,6 @@ CREATE TABLE siphon_issues
 ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
 PRIMARY KEY id
 ORDER BY id
-SETTINGS index_granularity = 8192;
-
-CREATE TABLE siphon_knowledge_graph_enabled_namespaces
-(
-    `id` Int64,
-    `root_namespace_id` Int64,
-    `created_at` DateTime64(6, 'UTC'),
-    `updated_at` DateTime64(6, 'UTC'),
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY (root_namespace_id, id)
-ORDER BY (root_namespace_id, id)
 SETTINGS index_granularity = 8192;
 
 CREATE TABLE siphon_label_links
@@ -989,7 +975,7 @@ CREATE TABLE siphon_namespaces
     `shared_runners_enabled` Bool DEFAULT true,
     `allow_descendants_override_disabled_shared_runners` Bool DEFAULT false,
     `traversal_ids` Array(Int64) DEFAULT [],
-    `organization_id` Int64 DEFAULT 0,
+    `organization_id` Int64,
     `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
     `_siphon_deleted` Bool DEFAULT false,
     `state` Int8

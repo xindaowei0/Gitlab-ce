@@ -257,7 +257,7 @@ export default {
       },
       update(data) {
         return (
-          findEmailParticipantsWidget(data?.namespace?.workItem)?.emailParticipants?.nodes || []
+          findEmailParticipantsWidget(data?.workspace?.workItem)?.emailParticipants?.nodes || []
         );
       },
     },
@@ -270,7 +270,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItem ?? {};
+        return data.workspace?.workItem ?? {};
       },
       skip() {
         return !this.workItemIid;
