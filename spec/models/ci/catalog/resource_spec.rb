@@ -272,6 +272,104 @@ RSpec.describe Ci::Catalog::Resource, feature_category: :pipeline_composition do
         end
       end
     end
+
+    # rubocop:disable RSpec/MultipleMemoizedHelpers -- Inherits helpers from parent context
+    describe '.visible_to_user_with_access_level' do
+      subject(:resources) { described_class.visible_to_user_with_access_level(current_user, min_access_level) }
+
+      let_it_be(:maintainer_project) { create(:project, :private) }
+      let_it_be(:developer_project) { create(:project, :private) }
+      let_it_be(:reporter_project) { create(:project, :private) }
+      let_it_be(:guest_project) { create(:project, :private) }
+      let_it_be(:owner_project) { create(:project, :private) }
+      let_it_be(:maintainer_resource) { create(:ci_catalog_resource, project: maintainer_project) }
+      let_it_be(:developer_resource) { create(:ci_catalog_resource, project: developer_project) }
+      let_it_be(:reporter_resource) { create(:ci_catalog_resource, project: reporter_project) }
+      let_it_be(:guest_resource) { create(:ci_catalog_resource, project: guest_project) }
+      let_it_be(:owner_resource) { create(:ci_catalog_resource, project: owner_project) }
+
+      before_all do
+        maintainer_project.add_maintainer(current_user)
+        developer_project.add_developer(current_user)
+        reporter_project.add_reporter(current_user)
+        guest_project.add_guest(current_user)
+        owner_project.add_owner(current_user)
+      end
+
+      context 'when min_access_level is MAINTAINER' do
+        let(:min_access_level) { Gitlab::Access::MAINTAINER }
+
+        it 'returns only resources where user has maintainer or higher access' do
+          expect(resources).to include(maintainer_resource, owner_resource)
+          expect(resources).not_to include(developer_resource, reporter_resource, guest_resource)
+        end
+      end
+
+      context 'when min_access_level is DEVELOPER' do
+        let(:min_access_level) { Gitlab::Access::DEVELOPER }
+
+        it 'returns resources where user has developer or higher access' do
+          expect(resources).to include(developer_resource, maintainer_resource, owner_resource)
+          expect(resources).not_to include(reporter_resource, guest_resource)
+        end
+      end
+
+      context 'when min_access_level is REPORTER' do
+        let(:min_access_level) { Gitlab::Access::REPORTER }
+
+        it 'returns resources where user has reporter or higher access' do
+          expect(resources).to include(reporter_resource, developer_resource, maintainer_resource,
+            owner_resource)
+          expect(resources).not_to include(guest_resource)
+        end
+      end
+
+      context 'when min_access_level is GUEST' do
+        let(:min_access_level) { Gitlab::Access::GUEST }
+
+        it 'returns resources where user has guest or higher access' do
+          expect(resources).to include(guest_resource, reporter_resource, developer_resource,
+            maintainer_resource, owner_resource)
+        end
+      end
+
+      context 'when min_access_level is OWNER' do
+        let(:min_access_level) { Gitlab::Access::OWNER }
+
+        it 'returns only resources where user has owner access' do
+          expect(resources).to include(owner_resource)
+          expect(resources).not_to include(maintainer_resource, developer_resource, reporter_resource, guest_resource)
+        end
+      end
+
+      context 'when min_access_level is nil' do
+        let(:min_access_level) { nil }
+
+        it 'falls back to visible_to_user behavior' do
+          expect(resources).to include(guest_resource, reporter_resource, developer_resource,
+            maintainer_resource, owner_resource, internal_namespace_resource, private_namespace_resource)
+        end
+      end
+
+      context 'when user is nil' do
+        let(:current_user) { nil }
+        let(:min_access_level) { Gitlab::Access::MAINTAINER }
+
+        it 'returns none' do
+          expect(resources).to be_empty
+        end
+      end
+
+      context 'with a different user' do
+        let(:current_user) { other_user }
+        let(:min_access_level) { Gitlab::Access::GUEST }
+
+        it "returns resources where the different user has guest or higher access" do
+          expect(resources).to contain_exactly(other_private_namespace_resource)
+        end
+      end
+    end
+    # rubocop:enable RSpec/MultipleMemoizedHelpers
   end
 
   describe '#archived' do
