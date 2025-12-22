@@ -28,10 +28,12 @@ RSpec.shared_context 'with Organization URL helpers' do
       current_organization ||= nil
 
       unless current_organization
+        headers = ActionDispatch::Http::Headers.from_hash(last_request_headers.presence || {})
+
         context = {
           user: try(:warden)&.user,
           params: last_request_params,
-          headers: last_request_headers || {}
+          rack_env: headers.env
         }
 
         current_organization = Gitlab::Current::Organization.new(**context).organization
