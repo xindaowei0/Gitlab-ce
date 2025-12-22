@@ -1159,6 +1159,7 @@ lib/gitlab/checks/
 /doc/user/get_started/get_started_runner.md @rsarangadharan
 /doc/user/get_started/getting_started_gitlab_duo.md @ashrafkhamis
 /doc/user/gitlab_duo/ @ashrafkhamis
+/doc/user/gitlab_duo/customize_duo.md @jglassman1
 /doc/user/gitlab_duo/model_selection.md @fneill
 /doc/user/gitlab_duo/tutorials/ @gl-docsteam
 /doc/user/gitlab_duo_chat/ @jglassman1
@@ -1250,7 +1251,7 @@ lib/gitlab/checks/
 /doc/user/project/repository/ @brendan777
 /doc/user/project/repository/code_explain.md @uchandran
 /doc/user/project/repository/code_suggestions/ @uchandran
-/doc/user/project/repository/knowledge_graph/ @uchandran
+/doc/user/project/repository/knowledge_graph/ @ashrafkhamis
 /doc/user/project/repository/monorepos/ @eread
 /doc/user/project/requirements/ @msedlakjakubowski
 /doc/user/project/service_desk/ @msedlakjakubowski
