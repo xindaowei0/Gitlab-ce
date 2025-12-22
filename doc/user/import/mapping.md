@@ -25,9 +25,15 @@ title: Post-migration contribution and membership mapping
 - Reassigning contributions to service accounts, project bots, and group bots [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/573124) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `user_mapping_service_account_and_bots`. Enabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512211) in GitLab 18.6 for Gitea. Feature flag `gitea_user_mapping` removed.
 - Reassigning contributions to a personal namespace owner when importing to a personal namespace [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211626) in GitLab 18.6. Feature flag `user_mapping_to_personal_namespace_owner` removed.
-- `github_user_mapping` feature flag [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216778) in GitLab 18.8.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by feature flags.
+For more information, see the history.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -40,7 +46,7 @@ source instance are initially assigned to placeholder users rather than real use
 gives you time to review the import and reassign contributions to the correct users, ensuring accurate attribution while
 maintaining control over the mapping process.
 
-With post-migration mapping, you can:
+The post-migration mapping process allows you to:
 
 - Reassign contributions and memberships from placeholder users to existing users.
 - Create new users for reassignment.
@@ -51,7 +57,7 @@ migrations from:
 
 - [GitLab by direct transfer](../group/import/_index.md)
 - [GitHub](../project/import/github.md)
-- [Bitbucket Server](bitbucket_server.md)
+- [Bitbucket Server](../project/import/bitbucket_server.md)
 - [Gitea](../project/import/gitea.md)
 
 ## Post-migration mapping workflow

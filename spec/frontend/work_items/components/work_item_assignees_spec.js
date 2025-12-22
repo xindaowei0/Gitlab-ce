@@ -101,7 +101,7 @@ describe('WorkItemAssignees component', () => {
         iid: NEW_WORK_ITEM_IID,
       },
       data: {
-        namespace: {
+        workspace: {
           id: newWorkItemPath,
           ...workItemQueryResponse.data,
         },

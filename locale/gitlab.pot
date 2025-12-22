@@ -14536,9 +14536,6 @@ msgstr ""
 msgid "CiVariables|Environments"
 msgstr ""
 
-msgid "CiVariables|Exit full screen"
-msgstr ""
-
 msgid "CiVariables|Expand variable reference"
 msgstr ""
 
@@ -14549,9 +14546,6 @@ msgid "CiVariables|Export variable to pipelines running on protected branches an
 msgstr ""
 
 msgid "CiVariables|File"
-msgstr ""
-
-msgid "CiVariables|Go full screen"
 msgstr ""
 
 msgid "CiVariables|Group"
@@ -19123,7 +19117,7 @@ msgstr ""
 msgid "Connect repositories from GitHub"
 msgstr ""
 
-msgid "Connect to the advanced search cluster"
+msgid "Connect to Advanced Search cluster"
 msgstr ""
 
 msgid "Connect with your team and collaborate on a project."
@@ -26290,31 +26284,7 @@ msgstr ""
 msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
 msgstr ""
 
-msgid "DuoWorkflowSettings|Control how GitLab Duo handles potential prompt injection attempts."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Interrupt"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Log only"
-msgstr ""
-
 msgid "DuoWorkflowSettings|Model Context Protocol"
-msgstr ""
-
-msgid "DuoWorkflowSettings|No checks"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Prompt injection protection"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Scan and block detected prompt injection attempts."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Scan and log results, but do not block requests."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Turn off scanning entirely. No prompt data is sent to third-party services."
 msgstr ""
 
 msgid "DuoWorkflowSettings|Turn on MCP support for GitLab Duo Chat (Agentic) and GitLab Duo Agent Platform."
@@ -38630,7 +38600,7 @@ msgstr ""
 msgid "Job|Manual"
 msgstr ""
 
-msgid "Job|Mean duration"
+msgid "Job|Mean duration (s)"
 msgstr ""
 
 msgid "Job|No job log"
@@ -38639,7 +38609,7 @@ msgstr ""
 msgid "Job|No search results found"
 msgstr ""
 
-msgid "Job|P95 duration"
+msgid "Job|P95 duration (s)"
 msgstr ""
 
 msgid "Job|Passed"
@@ -72722,6 +72692,9 @@ msgstr ""
 msgid "Use .gitlab-ci.yml"
 msgstr ""
 
+msgid "Use Advanced Search cluster for semantic search."
+msgstr ""
+
 msgid "Use Amazon Q to streamline development workflow and project upgrades"
 msgstr ""
 
@@ -72786,9 +72759,6 @@ msgid "Use template"
 msgstr ""
 
 msgid "Use the %{strongStart}Test%{strongEnd} option above to create an event."
-msgstr ""
-
-msgid "Use the advanced search cluster for semantic search."
 msgstr ""
 
 msgid "Use the link below to confirm your email address (%{email})"
