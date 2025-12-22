@@ -41,9 +41,9 @@ RSpec.describe Cells::Claimable, feature_category: :cell do
     let(:transaction_record) { instance_double(Cells::TransactionRecord) }
 
     before do
-      allow(Cells::TransactionRecord).to receive(:current_transaction)
-        .with(instance.connection)
-        .and_return(transaction_record)
+      allow(Cells::TransactionRecord)
+        .to receive(:current_transaction).with(instance.connection).and_return(transaction_record)
+      allow(transaction_record).to receive(:track_record)
     end
 
     describe '#cells_claims_save_changes' do
@@ -179,6 +179,37 @@ RSpec.describe Cells::Claimable, feature_category: :cell do
         expect { cells_claims_subject_key }.to raise_error(
           ArgumentError, /subject_key must be a Symbol or a Proc, but got: String/
         )
+      end
+    end
+  end
+
+  describe "#handle_grpc_error" do
+    let(:model) { build(:organization) }
+
+    context "when error is ALREADY_EXISTS" do
+      let(:grpc_error) { GRPC::AlreadyExists.new("conflict") }
+
+      it "returns attribute-specific message" do
+        error_message = model.handle_grpc_error(grpc_error).message
+        expect(error_message).to eq("One of the following attributes has already been taken: path")
+      end
+    end
+
+    context "when error is DEADLINE_EXCEEDED" do
+      let(:grpc_error) { GRPC::DeadlineExceeded.new("timeout") }
+
+      it "returns timeout message" do
+        error_message = model.handle_grpc_error(grpc_error).message
+        expect(error_message).to eq("Request timed out. Please try again.")
+      end
+    end
+
+    context "when error is unknown" do
+      let(:grpc_error) { GRPC::Internal.new("something bad") }
+
+      it "returns generic message" do
+        error_message = model.handle_grpc_error(grpc_error).message
+        expect(error_message).to eq("An error occurred while processing your request")
       end
     end
   end

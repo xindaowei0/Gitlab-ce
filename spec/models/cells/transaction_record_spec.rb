@@ -91,6 +91,15 @@ RSpec.describe Cells::TransactionRecord, feature_category: :cell do
     end
   end
 
+  describe "#track_record" do
+    let(:record) { described_class.new(connection, transaction) }
+    let(:model) { build(:organization) }
+
+    it "stores tracked records" do
+      expect { record.track_record(model) }.to change { record.send(:tracked_records) }.to include(model)
+    end
+  end
+
   describe "transaction lifecycle callbacks" do
     let(:record) { described_class.new(connection, transaction) }
     let(:lease) do
@@ -134,6 +143,21 @@ RSpec.describe Cells::TransactionRecord, feature_category: :cell do
         expect do
           record.before_committed!
         end.to raise_error(described_class::Error, "Attributes can now only be claimed on main DB")
+      end
+
+      context "when GRPC error occurs" do
+        let(:grpc_error) { GRPC::AlreadyExists.new("claim conflict") }
+        let(:model) { build(:organization) }
+
+        before do
+          record.track_record(model)
+          allow(Cells::OutstandingLease).to receive(:create_from_request!).and_raise(grpc_error)
+        end
+
+        it "adds error to tracked records and raises Rollback" do
+          expect { record.before_committed! }.to raise_error(ActiveRecord::Rollback)
+          expect(model.errors[:base]).to include("One of the following attributes has already been taken: path")
+        end
       end
     end
 
@@ -183,6 +207,22 @@ RSpec.describe Cells::TransactionRecord, feature_category: :cell do
         record.before_committed!
         record.rolledback!
         expect { record.rolledback! }.to raise_error(described_class::Error, "Already done")
+      end
+
+      context "when GRPC error occurs" do
+        let(:grpc_error) { GRPC::NotFound.new("resource not found") }
+        let(:model) { build(:organization) }
+
+        before do
+          record.track_record(model)
+          allow(lease).to receive(:send_rollback_update!).and_raise(grpc_error)
+        end
+
+        it "adds error to tracked records and raises GRPC::NotFound" do
+          record.before_committed!
+          expect { record.rolledback! }.to raise_error(GRPC::NotFound)
+          expect(model.errors[:base]).to include("The requested resource does not exist.")
+        end
       end
     end
   end

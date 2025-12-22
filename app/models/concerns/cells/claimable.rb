@@ -36,11 +36,18 @@ module Cells
       end
     end
 
+    def handle_grpc_error(error)
+      error_message = format_grpc_error(error)
+      errors.add(:base, error_message)
+    end
+
     private
 
     def cells_claims_save_changes
       transaction_record = ::Cells::TransactionRecord.current_transaction(connection)
       return unless transaction_record
+
+      transaction_record.track_record(self)
 
       self.class.cells_claims_attributes.each do |attribute, config|
         next unless saved_change_to_attribute?(attribute)
@@ -62,6 +69,8 @@ module Cells
     def cells_claims_destroy_changes
       transaction_record = ::Cells::TransactionRecord.current_transaction(connection)
       return unless transaction_record
+
+      transaction_record.track_record(self)
 
       self.class.cells_claims_attributes.each do |attribute, config|
         transaction_record.destroy_record(
@@ -107,6 +116,19 @@ module Cells
         instance_exec(&subject_key)
       else
         raise ArgumentError, "subject_key must be a Symbol or a Proc, but got: #{subject_key.class}"
+      end
+    end
+
+    def format_grpc_error(error)
+      case error.code
+      when GRPC::Core::StatusCodes::ALREADY_EXISTS
+        "One of the following attributes has already been taken: #{unique_attribute}"
+      when GRPC::Core::StatusCodes::DEADLINE_EXCEEDED
+        "Request timed out. Please try again."
+      when GRPC::Core::StatusCodes::NOT_FOUND
+        "The requested resource does not exist."
+      else
+        "An error occurred while processing your request"
       end
     end
   end

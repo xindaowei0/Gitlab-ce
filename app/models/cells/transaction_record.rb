@@ -65,6 +65,7 @@ module Cells
       @destroy_records = []
       @outstanding_lease = nil
       @done = false
+      @tracked_records = []
     end
 
     def create_record(metadata)
@@ -77,6 +78,10 @@ module Cells
       raise Error, 'Lease already created' if outstanding_lease
 
       destroy_records << metadata
+    end
+
+    def track_record(record)
+      @tracked_records << record
     end
 
     # Always trigger callbacks. See:
@@ -97,6 +102,8 @@ module Cells
         destroy_records: destroy_records,
         deadline: deadline
       )
+    rescue GRPC::BadStatus => error
+      raise_committing_error!(error)
     end
 
     def rolledback!(force_restore_state: false, should_run_callbacks: true) # rubocop:disable Lint/UnusedMethodArgument -- this needs to follow the interface
@@ -109,6 +116,9 @@ module Cells
       outstanding_lease.send_rollback_update!(deadline: deadline)
       outstanding_lease.destroy! # the lease is no longer needed
       @done = true
+    rescue GRPC::BadStatus => e
+      add_error_to_tracked_records(e)
+      raise e
     end
 
     def committed!(should_run_callbacks: true) # rubocop:disable Lint/UnusedMethodArgument -- this needs to follow the interface
@@ -122,10 +132,36 @@ module Cells
 
     private
 
-    attr_reader :create_records, :destroy_records, :done, :outstanding_lease
+    attr_reader :create_records, :destroy_records, :done, :outstanding_lease, :tracked_records
 
     def deadline
       GRPC::Core::TimeConsts.from_relative_time(TIMEOUT_IN_SECONDS)
+    end
+
+    def raise_committing_error!(error)
+      case error.code
+      when GRPC::Core::StatusCodes::ALREADY_EXISTS
+        raise_validation_error!(error)
+      when GRPC::Core::StatusCodes::DEADLINE_EXCEEDED
+        # TODO: Find a good exception class for it
+        raise "Request timed out. Please try again."
+      when GRPC::Core::StatusCodes::NOT_FOUND
+        # TODO: Find a good exception class for it
+        raise "The requested resource does not exist."
+      else
+        # TODO: Find a good exception class for it
+        raise "An error occurred while processing your request"
+      end
+    end
+
+    def raise_validation_error!(error)
+      fields = create_records.map do |record|
+        "#{record.dig(:source, :type)}.#{record.dig(:bucket, :value)}"
+      end
+
+      raise ActiveRecord::RecordInvalid.new(
+        "One of the following attributes has already been taken: #{fields.join(', ')}"
+      )
     end
   end
 end
