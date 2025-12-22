@@ -773,6 +773,17 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
     end
   end
 
+  describe '#parent_ids' do
+    context 'when commit sha does not exist' do
+      let(:commit) { described_class.new(repository, commit_hash, nil, lazy_load_parents: true) }
+      let(:commit_hash) { sample_commit_hash.merge(id: 'non-existent', parent_ids: nil) }
+
+      it 'returns an empty array' do
+        expect(commit.parent_ids).to eq([])
+      end
+    end
+  end
+
   describe 'SHA patterns' do
     shared_examples 'a SHA-matching pattern' do
       let(:expected_match) { sha }
