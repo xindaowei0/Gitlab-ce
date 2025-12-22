@@ -1,6 +1,7 @@
 ---
 API/DescriptionSuccessResponse:
   Exclude:
+    - 'ee/lib/api/vulnerability_exports.rb'
     - 'ee/lib/api/admin/search/migrations.rb'
     - 'ee/lib/api/admin/search/zoekt.rb'
     - 'ee/lib/api/clusters/agent_url_configurations.rb'
