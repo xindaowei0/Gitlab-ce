@@ -13,7 +13,7 @@ RSpec.describe Mutations::WorkItems::SavedViews::Create, feature_category: :port
       name: 'New Saved View',
       filters: {},
       display_settings: {},
-      sort: 'CREATED_ASC' }
+      sort: :created_asc }
   end
 
   let_it_be(:project) { create(:project) }

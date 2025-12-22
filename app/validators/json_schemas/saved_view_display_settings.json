@@ -1,0 +1,28 @@
+{
+  "description": "Display settings data for a saved view",
+  "type": "object",
+  "properties": {
+    "hiddenMetadataKeys": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "assignee",
+          "blocked",
+          "blocking",
+          "dates",
+          "health",
+          "labels",
+          "milestone",
+          "popularity",
+          "weight",
+          "comments",
+          "iteration",
+          "status"
+        ]
+      },
+      "uniqueItems": true,
+      "additionalProperties": false
+    }
+  }
+}

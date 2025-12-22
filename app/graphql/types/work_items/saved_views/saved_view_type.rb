@@ -62,6 +62,7 @@ module Types
           ::Types::WorkItemType.connection_type,
           null: true,
           experiment: { milestone: '18.7' },
+          resolver: ::Resolvers::WorkItems::SavedViews::WorkItemsResolver,
           description: 'Work items associated with the saved view.'
 
         def filters
@@ -81,6 +82,16 @@ module Types
             project = namespace.project
             Gitlab::Routing.url_helpers.subscribe_project_saved_view_url(project, object.id)
           end
+        end
+
+        def display_settings
+          return unless object.display_settings
+
+          object.display_settings.except('version')
+        end
+
+        def sort
+          object.sort&.to_sym
         end
       end
     end
