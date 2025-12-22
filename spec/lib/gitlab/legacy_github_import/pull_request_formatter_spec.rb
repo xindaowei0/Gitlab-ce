@@ -24,8 +24,7 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, :clean_gitlab_r
       source_user_identifier: octocat[:id],
       namespace: project.root_ancestor,
       source_hostname: 'https://gitea.com',
-      import_type: ::Import::SOURCE_GITEA,
-      placeholder_user: create(:user, :import_user)
+      import_type: ::Import::SOURCE_GITEA
     )
   end
 
@@ -573,17 +572,6 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, :clean_gitlab_r
       end
     end
 
-    context 'when direct reassignment is supported' do
-      before do
-        allow(Import::DirectReassignService).to receive(:supported?).and_return(true)
-      end
-
-      it 'does not push any placeholder references' do
-        pull_request.create!
-        expect(cached_references).to be_empty
-      end
-    end
-
     context 'when user contribution mapping is disabled' do
       before do
         project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: false }).save!
@@ -592,48 +580,6 @@ RSpec.describe Gitlab::LegacyGithubImport::PullRequestFormatter, :clean_gitlab_r
       it 'does not push any placeholder references' do
         pull_request.create!
         expect(cached_references).to be_empty
-      end
-    end
-  end
-
-  describe '#target_branch_sha' do
-    context 'when pull request is merged and has merge_base' do
-      let(:merge_base_sha) { 'abc123def456' }
-      let(:merge_commit_sha) { 'merge789commit' }
-      let(:raw_data) do
-        base_data.merge(
-          state: 'closed',
-          merged: true,
-          merged_at: DateTime.now,
-          merge_base: merge_base_sha,
-          base: target_branch.merge(sha: merge_commit_sha)
-        )
-      end
-
-      it 'returns merge_base SHA instead of base SHA' do
-        expect(pull_request.target_branch_sha).to eq(merge_base_sha)
-      end
-    end
-
-    context 'when pull request is not merged' do
-      let(:raw_data) { base_data.merge(state: 'open', merged: false) }
-
-      it 'returns base SHA from target branch' do
-        expect(pull_request.target_branch_sha).to eq(target_sha)
-      end
-    end
-
-    context 'when pull request is merged but has no merge_base' do
-      let(:raw_data) do
-        base_data.merge(
-          state: 'closed',
-          merged: true,
-          merged_at: DateTime.now
-        )
-      end
-
-      it 'returns base SHA from target branch' do
-        expect(pull_request.target_branch_sha).to eq(target_sha)
       end
     end
   end

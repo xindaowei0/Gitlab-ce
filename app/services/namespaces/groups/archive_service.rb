@@ -14,9 +14,6 @@ module Namespaces
       AncestorAlreadyArchivedError = ServiceResponse.error(
         message: 'Cannot archive group since one of the ancestor groups is already archived!'
       )
-      ScheduledDeletionError = ServiceResponse.error(
-        message: 'Cannot archive group since it is scheduled for deletion.'
-      )
       ArchivingFailedError = ServiceResponse.error(
         message: 'Failed to archive group!'
       )
@@ -31,22 +28,10 @@ module Namespaces
 
         return AlreadyArchivedError if group.archived
         return AncestorAlreadyArchivedError if group.ancestors_archived?
-        return ScheduledDeletionError if group.scheduled_for_deletion_in_hierarchy_chain?
-
-        if unarchive_descendants?
-          group.transaction do
-            group.namespace_settings.update!(archived: true)
-            group.unarchive_descendants!
-            group.unarchive_all_projects!
-          end
-        else
-          group.namespace_settings.update!(archived: true)
-        end
+        return ArchivingFailedError unless group.archive
 
         after_archive
         ServiceResponse.success
-      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved
-        ArchivingFailedError
       end
 
       private
@@ -54,7 +39,7 @@ module Namespaces
       def after_archive
         system_hook_service.execute_hooks_for(group, :update)
         publish_events
-        unlink_project_forks
+        unlink_project_forks if Feature.enabled?(:destroy_fork_network_on_group_archive, group)
       end
 
       def unlink_project_forks
@@ -63,10 +48,6 @@ module Namespaces
 
       def error_response(message)
         ServiceResponse.error(message: message)
-      end
-
-      def unarchive_descendants?
-        Feature.enabled?(:cascade_unarchive_group, group, type: :gitlab_com_derisk)
       end
     end
   end

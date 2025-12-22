@@ -46,21 +46,57 @@ To view the version of SSH installed on your system, run `ssh -V`.
 
 ## Supported SSH key types
 
+To communicate with GitLab, you can use the following SSH key types:
+
+- [ED25519](#ed25519-ssh-keys)
+- [ED25519_SK](#ed25519_sk-ssh-keys)
+- [ECDSA_SK](#ecdsa_sk-ssh-keys)
+- [RSA](#rsa-ssh-keys)
+- ECDSA (As noted in [Practical Cryptography With Go](https://leanpub.com/gocrypto/read#leanpub-auto-ecdsa), the security issues related to DSA also apply to ECDSA.)
+
+Administrators can [restrict which keys are permitted and their minimum lengths](../security/ssh_keys_restrictions.md).
+
+### ED25519 SSH keys
+
+The book [Practical Cryptography With Go](https://leanpub.com/gocrypto/read#leanpub-auto-chapter-5-digital-signatures)
+suggests that [ED25519](https://ed25519.cr.yp.to/) keys are more secure and performant than RSA keys.
+
+OpenSSH 6.5 introduced ED25519 SSH keys in 2014, and they should be available on most
+operating systems.
+
+{{< alert type="note" >}}
+
+ED25519 keys might not be fully supported by all FIPS systems. For more information, see [issue 367429](https://gitlab.com/gitlab-org/gitlab/-/issues/367429).
+
+{{< /alert >}}
+
+### ED25519_SK SSH keys
+
+To use ED25519_SK SSH keys on GitLab, your local client and GitLab server
+must have [OpenSSH 8.2](https://www.openssh.com/releasenotes.html#8.2) or later installed.
+
+### ECDSA_SK SSH keys
+
+To use ECDSA_SK SSH keys on GitLab, your local client and GitLab server
+must have [OpenSSH 8.2](https://www.openssh.com/releasenotes.html#8.2) or later installed.
+
+### RSA SSH keys
+
 {{< history >}}
 
 - Maximum RSA key length [changed](https://gitlab.com/groups/gitlab-org/-/epics/11186) in GitLab 16.3.
 
 {{< /history >}}
 
-To communicate with GitLab, you can use the following SSH key types:
+Available documentation suggests ED25519 is more secure than RSA.
 
-| Algorithm           | Notes |
-| ------------------- | ----- |
-| ED25519 (preferred) | More secure and performant than RSA keys. Introduced in OpenSSH 6.5 (2014) and available on most operating systems. Might not be fully supported by all FIPS systems. For more information, see [issue 367429](https://gitlab.com/gitlab-org/gitlab/-/issues/367429). |
-| ED25519_SK          | Requires OpenSSH 8.2 or later on both your local client and the GitLab server. |
-| ECDSA_SK            | Requires OpenSSH 8.2 or later on both your local client and the GitLab server. |
-| RSA                 | Less secure than ED25519. If used, GitLab recommends a key size of at least 2048 bits. Maximum key length is 8192 bits due to Go limitations. Default key size depends on your `ssh-keygen` version. |
-| ECDSA               | [Security issues](https://leanpub.com/gocrypto/read#leanpub-auto-ecdsa) related to DSA also apply to ECDSA keys. |
+If you use an RSA key, the US National Institute of Standards and Technology in
+[Publication 800-57 Part 3 (PDF)](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57Pt3r1.pdf)
+recommends a key size of at least 2048 bits. Due to limitations in Go,
+RSA keys [cannot exceed 8192 bits](ssh_troubleshooting.md#tls-server-sent-certificate-containing-rsa-key-larger-than-8192-bits).
+
+The default key size depends on your version of `ssh-keygen`.
+Review the `man` page for your installed `ssh-keygen` command for details.
 
 ## See if you have an existing SSH key pair
 
@@ -167,16 +203,7 @@ It must uniquely map to a single user.
 
 {{< /history >}}
 
-To use SSH with GitLab, copy your public key to your GitLab account. GitLab cannot
-access your private key.
-
-When you add an SSH key, GitLab checks it against a list of known compromised keys.
-You cannot add compromised keys because the associated private keys are publicly
-known and could be used to access accounts. This restriction cannot be configured.
-
-If your key is blocked, [generate a new SSH key pair](#generate-an-ssh-key-pair).
-
-To add an SSH key to your GitLab account:
+To use SSH with GitLab, copy your public key to your GitLab account:
 
 1. Copy the contents of your public key file. You can do this manually or use a script.
 
@@ -211,7 +238,7 @@ To add an SSH key to your GitLab account:
    {{< /tabs >}}
 
 1. Sign in to GitLab.
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **SSH Keys**.
 1. Select **Add new key**.
@@ -223,24 +250,25 @@ To add an SSH key to your GitLab account:
    `Home Workstation`.
 1. Optional. Select the **Usage type** of the key. It can be used either for `Authentication` or `Signing` or both. `Authentication & Signing` is the default value.
 1. Optional. Update **Expiration date** to modify the default expiration date. For more information, see
-   [SSH key expiration](#ssh-key-expiration).
+[SSH key expiration](#ssh-key-expiration).
 1. Select **Add key**.
 
 ## Verify that you can connect
 
-Verify that your SSH key was added correctly, and that you can connect to the GitLab instance:
+Verify that your SSH key was added correctly.
 
-1. To ensure you connect to the correct server, identify the SSH host key fingerprint:
-   - For GitLab.com, see the [SSH host keys fingerprints](gitlab_com/_index.md#ssh-host-keys-fingerprints) documentation.
-   - For GitLab Self-Managed or GitLab Dedicated, see `https://gitlab.example.com/help/instance_configuration#ssh-host-keys-fingerprints`
+1. To ensure you connect to the correct server, identify the SSH host key fingerprint. For:
+   - GitLab.com, see the [SSH host keys fingerprints](gitlab_com/_index.md#ssh-host-keys-fingerprints) documentation.
+   - GitLab Self-Managed or GitLab Dedicated, see `https://gitlab.example.com/help/instance_configuration#ssh-host-keys-fingerprints`
      where `gitlab.example.com` is the GitLab instance URL.
-1. Open a terminal and run this command:
-   - For GitLab.com, use `ssh -T git@gitlab.com`.
-   - For GitLab Self-Managed or GitLab Dedicated, use `ssh -T git@gitlab.example.com`
-     where `gitlab.example.com` is the GitLab instance URL.
+1. Open a terminal and run this command. Replace `gitlab.example.com` with your
+   GitLab instance URL:
 
-By default, connections use the `git` username, but GitLab Self-Managed or GitLab Dedicated administrators
-can [change the username](https://docs.gitlab.com/omnibus/settings/configuration.html#change-the-name-of-the-git-user-or-group).
+   ```shell
+   ssh -T git@gitlab.example.com
+   ```
+
+   By default, connections use the `git` username, but administrators can [change the username](https://docs.gitlab.com/omnibus/settings/configuration.html#change-the-name-of-the-git-user-or-group).
 
 1. On your first connection, you might need to verify the authenticity of the GitLab host.
    Follow the on-screen prompts if you see a message like:
@@ -257,7 +285,7 @@ can [change the username](https://docs.gitlab.com/omnibus/settings/configuration
    Welcome to GitLab, <username>!
    ```
 
-   If the message doesn't appear, you can
+   If the message doesn't appear, you might need to
    [troubleshoot your SSH connection](ssh_troubleshooting.md#general-ssh-troubleshooting).
 
 ## Update your SSH key passphrase
@@ -358,7 +386,7 @@ You can use [1Password](https://1password.com/) and the [1Password browser exten
 - Use an existing SSH key in your 1Password vault to authenticate with GitLab.
 
 1. Sign in to GitLab.
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **SSH Keys**.
 1. Select **Add new key**.
@@ -390,7 +418,7 @@ on `ssh` command options, see the `man` pages for both `ssh` and `ssh_config`.
 
 To view the SSH keys for your account:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **SSH Keys**.
 
@@ -425,7 +453,7 @@ Prerequisites:
 
 To revoke an SSH key:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **SSH Keys**.
 1. Next to the SSH key you want to revoke, select **Revoke**.
@@ -435,7 +463,7 @@ To revoke an SSH key:
 
 To delete an SSH key:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **SSH Keys**.
 1. Next to the key you want to delete, select **Remove** ({{< icon name="remove" >}}).
@@ -510,7 +538,7 @@ on the files make them readable to you but not accessible to others.
 
 You can set up two-factor authentication (2FA) for
 [Git over SSH](../security/two_factor_authentication.md#2fa-for-git-over-ssh-operations). You should use
-`ED25519_SK` or `ECDSA_SK` SSH keys. For more information, see [supported SSH key types](#supported-ssh-key-types).
+[ED25519_SK](#ed25519_sk-ssh-keys) or [ECDSA_SK](#ecdsa_sk-ssh-keys) SSH keys.
 
 ## Use EGit on Eclipse
 
@@ -564,10 +592,76 @@ Disabling the SSH Keys of a group's [enterprise users](enterprise_user/_index.md
   even if an enterprise user is also an administrator of the group.
 - Disables the existing SSH Keys of the enterprise users.
 
+{{< alert type="warning" >}}
+
+Disabling SSH Keys for enterprise users does not disable deployment keys for [service accounts](profile/service_accounts.md).
+
+{{< /alert >}}
+
 To disable the enterprise users' SSH Keys:
 
-1. On the top bar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
 1. Under **Enterprise users**, select **Disable SSH Keys**.
 1. Select **Save changes**.
+
+When you delete or block an enterprise user account, their personal SSH Keys are automatically revoked.
+
+## Overriding SSH settings on the GitLab server
+
+GitLab integrates with the system-installed SSH daemon and designates a user
+(typically named `git`) through which all access requests are handled. Users
+who connect to the GitLab server over SSH are identified by their SSH key instead
+of their username.
+
+SSH *client* operations performed on the GitLab server are executed as this
+user. You can modify this SSH configuration. For example, you can specify
+a private SSH key for this user to use for authentication requests. However, this practice
+is **not supported** and is strongly discouraged as it presents significant
+security risks.
+
+GitLab checks for this condition, and directs you
+to this section if your server is configured this way. For example:
+
+```shell
+$ gitlab-rake gitlab:check
+
+Git user has default SSH configuration? ... no
+  Try fixing it:
+  mkdir ~/gitlab-check-backup-1504540051
+  sudo mv /var/lib/git/.ssh/id_rsa ~/gitlab-check-backup-1504540051
+  sudo mv /var/lib/git/.ssh/id_rsa.pub ~/gitlab-check-backup-1504540051
+  For more information see:
+  doc/user/ssh.md#overriding-ssh-settings-on-the-gitlab-server
+  Please fix the error above and rerun the checks.
+```
+
+Remove the custom configuration as soon as you can. These customizations
+are **explicitly not supported** and may stop working at any time.
+
+## Verify GitLab SSH ownership and permissions
+
+The GitLab SSH folder and files must have the following permissions:
+
+- The folder `/var/opt/gitlab/.ssh/` must be owned by the `git` group and the `git` user, with permissions set to `700`.
+- The `authorized_keys` file must have permissions set to `600`.
+- The `authorized_keys.lock` file must have permissions set to `644`.
+
+To verify that these permissions are correct, run the following:
+
+```shell
+stat -c "%a %n" /var/opt/gitlab/.ssh/.
+```
+
+### Set permissions
+
+If the permissions are wrong, sign in to the application server and run:
+
+```shell
+cd /var/opt/gitlab/
+chown git:git /var/opt/gitlab/.ssh/
+chmod 700  /var/opt/gitlab/.ssh/
+chmod 600  /var/opt/gitlab/.ssh/authorized_keys
+chmod 644  /var/opt/gitlab/.ssh/authorized_keys.lock
+```

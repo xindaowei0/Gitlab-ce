@@ -1,9 +1,10 @@
 <script>
 import { GlAlert, GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
-import VueDraggable from '~/lib/utils/vue3compat/draggable_compat.vue';
+import VueDraggable from 'vuedraggable';
 import { hasTouchCapability } from '~/lib/utils/touch_detection';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { validateImageName } from '~/lib/utils/file_upload';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
@@ -47,6 +48,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagMixin()],
   inject: ['fullPath'],
   props: {
     workItemId: {
@@ -227,13 +229,16 @@ export default {
         ? s__('DesignManagement|Deselect all')
         : s__('DesignManagement|Select all');
     },
+    issueAsWorkItem() {
+      return Boolean(!this.isGroup && this.glFeatures.workItemViewForIssues);
+    },
     canUseRouter() {
       return (
         canRouterNav({
           fullPath: this.fullPath,
           webUrl: this.workItemWebUrl,
           isGroup: this.isGroup,
-          issueAsWorkItem: !this.isGroup,
+          issueAsWorkItem: this.issueAsWorkItem,
         }) && !this.isBoard
       );
     },
@@ -591,7 +596,6 @@ export default {
             v-bind="$options.dragOptions"
             class="list-unstyled row work-item-design-grid -gl-my-1 gl-gap-y-5"
             :class="{ 'gl-px-3 gl-py-2': hasDesigns, 'gl-hidden': !hasDesigns }"
-            item-key="id"
             @end="onDragEnd"
             @change="onDesignsReorder"
             @input="onDesignMove"

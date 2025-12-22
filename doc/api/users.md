@@ -99,8 +99,11 @@ For example:
 GET /users?username=jack_smith
 ```
 
-> [!note]
-> Username search is case-insensitive.
+{{< alert type="note" >}}
+
+Username search is case-insensitive.
+
+{{< /alert >}}
 
 In addition, you can filter users based on the states `blocked` and `active`.
 It does not support `active=false` or `blocked=false`.
@@ -506,8 +509,11 @@ Example response:
 }
 ```
 
-> [!note]
-> The `plan` and `trial` parameters are only available on GitLab Enterprise Edition.
+{{< alert type="note" >}}
+
+The `plan` and `trial` parameters are only available on GitLab Enterprise Edition.
+
+{{< /alert >}}
 
 Users on [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see
 the `shared_runners_minutes_limit`, `is_auditor`, and `extra_shared_runners_minutes_limit` parameters.
@@ -1272,16 +1278,7 @@ Lists all projects and groups a user is a member of.
 
 Returns the `source_id`, `source_name`, `source_type`, and `access_level` of a membership.
 Source can be of type `Namespace` (representing a group) or `Project`. The response represents only direct memberships. Inherited memberships, for example in subgroups, are not included.
-Access levels are represented by an integer value:
-
-- `0`: No access
-- `5`: Minimal access
-- `10`: Guest
-- `15`: Planner
-- `20`: Reporter
-- `30`: Developer
-- `40`: Maintainer
-- `50`: Owner
+Access levels are represented by an integer value. For more details, read about the meaning of [access level values](access_requests.md#valid-access-levels).
 
 ```plaintext
 GET /users/:id/memberships

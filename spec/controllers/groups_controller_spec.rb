@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GroupsController, factory_default: :keep, feature_category: :code_review_workflow do
+RSpec.describe GroupsController, :with_current_organization, factory_default: :keep, feature_category: :code_review_workflow do
   include ExternalAuthorizationServiceHelpers
   include AdminModeHelper
   include Namespaces::DeletableHelper
@@ -531,16 +531,16 @@ RSpec.describe GroupsController, factory_default: :keep, feature_category: :code
     end
 
     context 'when work_item_planning_view feature flag is enabled' do
-      it 'redirects to work items path without type filter in FOSS' do
+      it 'redirects to work items path with issue type filter' do
         get :issues, params: { id: group.to_param }
 
-        expect(response).to redirect_to(group_work_items_path(group))
+        expect(response).to redirect_to(group_work_items_path(group, params: { 'not[type][]' => 'epic' }))
       end
 
       it 'preserves query parameters except type when redirecting' do
         get :issues, params: { id: group.to_param, search: 'bug', sort: 'created_desc', type: 'old_type' }
 
-        expect(response).to redirect_to(group_work_items_path(group, params: { search: 'bug', sort: 'created_desc' }))
+        expect(response).to redirect_to(group_work_items_path(group, params: { search: 'bug', sort: 'created_desc', 'not[type][]' => 'epic' }))
       end
     end
 

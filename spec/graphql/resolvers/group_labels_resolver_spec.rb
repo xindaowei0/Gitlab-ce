@@ -2,13 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::GroupLabelsResolver, feature_category: :team_planning do
+RSpec.describe Resolvers::GroupLabelsResolver do
   include GraphqlHelpers
 
   using RSpec::Parameterized::TableSyntax
 
   let_it_be(:current_user) { create(:user) }
-  let_it_be(:organization) { create(:common_organization) }
+  let_it_be(:organization) { create(:organization) }
   let_it_be(:group, reload: true) { create(:group, :private, organization: organization) }
   let_it_be(:subgroup, reload: true) { create(:group, :private, parent: group, organization: organization) }
   let_it_be(:sub_subgroup, reload: true) { create(:group, :private, parent: subgroup, organization: organization) }
@@ -79,7 +79,7 @@ RSpec.describe Resolvers::GroupLabelsResolver, feature_category: :team_planning 
           Gitlab::SafeRequestStore.ensure_request_store do
             resolve_labels(group, params).to_a
           end
-        end.not_to exceed_query_limit(control).with_threshold(3)
+        end.not_to exceed_query_limit(control)
       end
     end
 

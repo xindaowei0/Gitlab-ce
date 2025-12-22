@@ -64,15 +64,18 @@ When the `geo_object_storage_verification` feature flag is disabled:
 
 {{< /history >}}
 
-> [!warning]
-> In case of issues, avoid manually deleting individual files as that can lead to [data inconsistencies](#inconsistencies-after-the-migration).
+{{< alert type="warning" >}}
+
+In case of issues, avoid manually deleting individual files as that can lead to [data inconsistencies](#inconsistencies-after-the-migration).
+
+{{< /alert >}}
 
 **Secondary** sites can replicate files stored by the **primary** site regardless of
 whether they are stored on the local file system or in object storage.
 
 To enable GitLab replication:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Geo** > **Sites**.
 1. Select **Edit** on the **secondary** site.
 1. In the **Synchronization Settings** section, find the **Allow this secondary site to replicate content on Object Storage**

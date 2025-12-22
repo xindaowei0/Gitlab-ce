@@ -1,6 +1,7 @@
 ---
 table_name: p_knowledge_graph_replicas
-classes: []
+classes:
+- Ai::KnowledgeGraph::Replica
 feature_categories:
 - knowledge_graph
 description: Represents a replica of a namespace on a Zoekt node
