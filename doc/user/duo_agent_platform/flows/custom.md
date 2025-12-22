@@ -10,7 +10,7 @@ title: Custom flows
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
 
@@ -22,7 +22,7 @@ title: Custom flows
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578228) in GitLab 18.7 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_flows`. Enabled on GitLab.com.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578228) in GitLab 18.7 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_flows`. Disabled by default.
 
 {{< /history >}}
 
@@ -181,7 +181,7 @@ To use a flow:
 1. In your project, open an issue, merge request, or epic.
 1. To trigger the flow, mention, assign, or request a review from the flow service account user. By default, the user has the name `ai-<flow>-<group>`.
 
-   For example, if you enable a flow called `Security scanner` in the `GitLab Duo` group, the service account user is `ai-security-scanner-gitlab-duo`.
+   For example, if you enable a flow called `Code review flow` in the `GitLab Duo` group, the service account user is `ai-code-review-flow-gitlab-duo`.
 1. After the flow has completed the task, you see a confirmation, and either a ready-to-merge change or an inline comment.
 
 {{< alert type="warning" >}}

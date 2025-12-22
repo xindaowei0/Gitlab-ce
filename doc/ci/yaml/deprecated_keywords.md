@@ -37,8 +37,11 @@ default:
 
 ## `only` / `except`
 
-> [!note]
-> `only` and `except` are deprecated. To control when to add jobs to pipelines, use [`rules`](_index.md#rules) instead.
+{{< alert type="note" >}}
+
+`only` and `except` are deprecated. To control when to add jobs to pipelines, use [`rules`](_index.md#rules) instead.
+
+{{< /alert >}}
 
 You can use `only` and `except` to control when to add jobs to pipelines.
 

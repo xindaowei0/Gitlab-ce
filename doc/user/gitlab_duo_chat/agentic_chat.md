@@ -66,7 +66,7 @@ GitLab Duo Chat (Agentic) can:
 - Provide customized responses by using your customized rules.
 - Create commits, when you use Chat in the GitLab UI.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [GitLab Duo Chat (Agentic)](https://youtu.be/uG9-QLAJrrg?si=c25SR7DoRAep7jvQ).
 <!-- Video published on 2025-06-02 -->
 
@@ -245,21 +245,7 @@ Because of LLM context window limits, conversations are truncated to 200,000 tok
 
 Individual conversations expire and are automatically deleted after 30 days of inactivity.
 
-## Customize GitLab Duo Chat in your IDE
-
-Customize how GitLab Duo Chat behaves in your IDE by providing instructions that reflect your coding
-style, team practices, and project requirements.
-
-GitLab Duo Chat supports two approaches:
-
-- Custom rules in `chat-rules.md`: For GitLab only. Best for personal preferences and team
-  standards.
-- Shared rules in `AGENTS.md`: For GitLab and other AI tools that support the specification. Best
-  for project context, monorepo organization, and directory-specific conventions.
-
-You can use both files simultaneously. GitLab Duo Chat applies instructions from all available rule files.
-
-### Create custom rules
+## Create custom rules
 
 {{< history >}}
 
@@ -290,7 +276,7 @@ Conversations that existed before you created any custom rules do not follow tho
 
 {{< /alert >}}
 
-#### Create user-level custom rules
+### Create user-level custom rules
 
 User-level custom rules apply to all of your projects and workspaces.
 
@@ -314,7 +300,7 @@ User-level custom rules apply to all of your projects and workspaces.
 
    You must do this every time you change the custom rules.
 
-#### Create workspace-level custom rules
+### Create workspace-level custom rules
 
 Workspace-level custom rules apply only to a specific project or workspace.
 
@@ -334,7 +320,7 @@ Workspace-level custom rules apply only to a specific project or workspace.
 
 For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](https://about.gitlab.com/blog/custom-rules-duo-agentic-chat-deep-dive/).
 
-#### Update custom rules
+### Update custom rules
 
 To update your custom rules, edit and save the custom rules file. Then, start a new GitLab Duo
 conversation to apply the updated rules.
@@ -367,8 +353,8 @@ GitLab Duo Chat combines available instructions from user-level and workspace-le
 
 Prerequisites:
 
-- For VS Code, [install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) 6.60 or later.
-- For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) 3.26.0 or later.
+- For VS Code, [install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version v6.60 or later.
+- For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.26.0 or later.
 
 {{< alert type="note" >}}
 
@@ -380,7 +366,7 @@ Conversations that existed before you created any `AGENTS.md` files do not follo
 
 User-level `AGENTS.md` files apply to all of your projects and workspaces.
 
-1. In your user configuration directory, create an `AGENTS.md` file:
+1. Create the file in your user configuration directory:
    - If you have set the `GLAB_CONFIG_DIR` environment variable, create the file at: `$GLAB_CONFIG_DIR/AGENTS.md`
    - Otherwise, create the file in your platform's default configuration directory:
      - macOS or Linux:
@@ -389,89 +375,37 @@ User-level `AGENTS.md` files apply to all of your projects and workspaces.
      - Windows: `%APPDATA%\GitLab\duo\AGENTS.md`
 1. Add instructions to the file. For example:
 
-   {{< tabs >}}
-
-   {{< tab title="Personal preferences" >}}
-
    ```markdown
-   # My personal coding preferences
-
-   - Always explain code changes in simple terms for beginners
-   - Use descriptive variable names
-   - Add comments for complex logic
-   - Prefer functional programming patterns when appropriate
+   - I am still learning Rust, explain all Rust code at a beginner level
+   - Be brief in your explanations
    ```
-
-   {{< /tab >}}
-
-   {{< tab title="Team standards" >}}
-
-   ```markdown
-   # Team coding standards
-
-   - Follow our company's style guide for all code
-   - Use TypeScript strict mode
-   - Write unit tests for all new functions
-   - Document all public APIs with JSDoc
-   ```
-
-   {{< /tab >}}
-
-   {{< tab title="Monorepo context" >}}
-
-   ```markdown
-   # Monorepo context
-
-   - This is a monorepo with multiple services
-   - Frontend code is in /apps/web
-   - Backend services are in /services
-   - Shared libraries are in /packages
-   - Follow the architecture decision records in /docs/adr
-   ```
-
-   {{< /tab >}}
-
-   {{< tab title="Security guidelines" >}}
-
-   ```markdown
-   # Security review guidelines
-
-   - Always validate user input
-   - Use parameterized queries for database operations
-   - Implement proper authentication and authorization
-   - Follow OWASP security best practices
-   - Never log sensitive information
-   ```
-
-   {{< /tab >}}
-
-   {{< /tabs >}}
 
 1. Save the file.
 1. To apply the instructions, start a new GitLab Duo conversation.
 
-   You must do this every time you change the `AGENTS.md` file.
+   You must do this every time you change the file.
 
 #### Create workspace-level `AGENTS.md` files
 
 Workspace-level `AGENTS.md` files apply only to a specific project or workspace.
 
-1. In the root of your project workspace, create an `AGENTS.md` file.
+1. In your project root, create a file named `AGENTS.md`.
 1. Add instructions to the file. For example:
 
    ```markdown
-   # Project-specific guidelines
+   # Project Guidelines
 
-   - This project uses React with TypeScript
-   - Follow the component structure in /src/components
-   - Use our custom hooks from /src/hooks
-   - State management uses Redux Toolkit
+   This is a Ruby on Rails application using PostgreSQL.
+
+   - Follow Rails conventions for file organization
+   - Use RSpec for testing
+   - All API endpoints should be documented with OpenAPI
    ```
 
 1. Save the file.
 1. To apply the instructions, start a new GitLab Duo conversation.
 
-   You must do this every time you change the `AGENTS.md` file.
+   You must do this every time you change the file.
 
 #### Use `AGENTS.md` in monorepos and subdirectories
 
@@ -497,24 +431,17 @@ In this example:
 
 This approach helps ensure GitLab Duo follows the appropriate conventions for each part of your project.
 
-To use `AGENTS.md` in a subdirectory:
+#### The difference between `AGENTS.md` and `chat-rules.md`
 
-1. In a subdirectory of your project, create an `AGENTS.md` file.
-1. Add instructions specific to that directory. For example, for a backend service:
+You can use both `AGENTS.md` and `chat-rules.md` to provide instructions for GitLab Duo Chat. Choose which one to use based on your needs:
 
-   ```markdown
-   # Backend service guidelines
+- Use `chat-rules.md` to define instructions for GitLab only.
+- Use `AGENTS.md` to define instructions for GitLab and other AI coding tools
+  that support the `AGENTS.md` specification.
+- Use `AGENTS.md` to define context-specific instructions for projects in nested directories within your workspace.
 
-   - This service uses Node.js with Express
-   - Follow RESTful API conventions
-   - Use async/await for asynchronous operations
-   - Validate all inputs with Joi schemas
-   ```
-
-1. Save the file.
-1. To apply the instructions, start a new GitLab Duo conversation that involves files in that directory.
-
-   You must do this every time you change the `AGENTS.md` file.
+You can use both simultaneously. GitLab Duo Chat applies instructions from all available
+rule files.
 
 ## Select a model
 
