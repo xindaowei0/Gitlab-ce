@@ -2,7 +2,7 @@
 
 module Ci
   module TimedOutBuilds
-    class DropRunningService
+    class DropTimedOutService
       include StuckBuilds::DropHelpers
 
       def execute

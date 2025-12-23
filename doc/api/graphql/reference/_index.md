@@ -33607,7 +33607,6 @@ GPG signature for a signed commit.
 | <a id="groupsubgroupcreationlevel"></a>`subgroupCreationLevel` | [`String`](#string) | Permission level required to create subgroups within the group. |
 | <a id="groupsubscribedsavedviewlimit"></a>`subscribedSavedViewLimit` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 18.8. **Status**: Experiment. Maximum number of subscribed saved views allowed on the namespace. |
 | <a id="groupsubscriptionhistory"></a>`subscriptionHistory` {{< icon name="warning-solid" >}} | [`GitlabSubscriptionHistoryConnection`](#gitlabsubscriptionhistoryconnection) | **Introduced** in GitLab 17.3. **Status**: Experiment. Find subscription history records. |
-| <a id="grouptargetedmessages"></a>`targetedMessages` {{< icon name="warning-solid" >}} | [`[TargetedMessage!]`](#targetedmessage) | **Introduced** in GitLab 18.7. **Status**: Experiment. Targeted messages for the namespace. |
 | <a id="grouptimelogcategories"></a>`timelogCategories` {{< icon name="warning-solid" >}} | [`TimeTrackingTimelogCategoryConnection`](#timetrackingtimelogcategoryconnection) | **Introduced** in GitLab 15.3. **Status**: Experiment. Timelog categories for the namespace. |
 | <a id="grouptotalrepositorysize"></a>`totalRepositorySize` | [`Float`](#float) | Total repository size of all projects in the root namespace in bytes. |
 | <a id="grouptotalrepositorysizeexcess"></a>`totalRepositorySizeExcess` | [`Float`](#float) | Total excess repository size of all projects in the root namespace in bytes. This only applies to namespaces under Project limit enforcement. |
@@ -39849,7 +39848,6 @@ Version of a machine learning model.
 | <a id="namespacestoragesizelimit"></a>`storageSizeLimit` | [`Float`](#float) | The storage limit (in bytes) included with the root namespace plan. This limit only applies to namespaces under namespace limit enforcement. |
 | <a id="namespacesubscribedsavedviewlimit"></a>`subscribedSavedViewLimit` {{< icon name="warning-solid" >}} | [`Int!`](#int) | **Introduced** in GitLab 18.8. **Status**: Experiment. Maximum number of subscribed saved views allowed on the namespace. |
 | <a id="namespacesubscriptionhistory"></a>`subscriptionHistory` {{< icon name="warning-solid" >}} | [`GitlabSubscriptionHistoryConnection`](#gitlabsubscriptionhistoryconnection) | **Introduced** in GitLab 17.3. **Status**: Experiment. Find subscription history records. |
-| <a id="namespacetargetedmessages"></a>`targetedMessages` {{< icon name="warning-solid" >}} | [`[TargetedMessage!]`](#targetedmessage) | **Introduced** in GitLab 18.7. **Status**: Experiment. Targeted messages for the namespace. |
 | <a id="namespacetimelogcategories"></a>`timelogCategories` {{< icon name="warning-solid" >}} | [`TimeTrackingTimelogCategoryConnection`](#timetrackingtimelogcategoryconnection) | **Introduced** in GitLab 15.3. **Status**: Experiment. Timelog categories for the namespace. |
 | <a id="namespacetotalrepositorysize"></a>`totalRepositorySize` | [`Float`](#float) | Total repository size of all projects in the root namespace in bytes. |
 | <a id="namespacetotalrepositorysizeexcess"></a>`totalRepositorySizeExcess` | [`Float`](#float) | Total excess repository size of all projects in the root namespace in bytes. This only applies to namespaces under Project limit enforcement. |
@@ -47147,17 +47145,6 @@ Represents a Suggested Reviewers result set.
 | <a id="tagmessage"></a>`message` | [`String`](#string) | Tagging message. |
 | <a id="tagname"></a>`name` | [`String!`](#string) | Name of the tag. |
 
-### `TargetedMessage`
-
-Represents a targeted message.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="targetedmessageid"></a>`id` | [`ID!`](#id) | ID of the targeted message. |
-| <a id="targetedmessagetargettype"></a>`targetType` | [`String!`](#string) | Type of the targeted message (e.g., banner_page_level). |
-
 ### `TaskCompletionStatus`
 
 Completion status of tasks.
@@ -50671,23 +50658,10 @@ Requires ClickHouse. Premium and Ultimate only.
 | <a id="agentplatformmetricscreatedsessioneventcount"></a>`createdSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_created` event. |
 | <a id="agentplatformmetricsdroppedsessioneventcount"></a>`droppedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_dropped` event. |
 | <a id="agentplatformmetricsfinishedsessioneventcount"></a>`finishedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_finished` event. |
+| <a id="agentplatformmetricsflowmetrics"></a>`flowMetrics` | [`[AgentPlatformFlowMetric!]`](#agentplatformflowmetric) | Aggregated flow metrics for Duo Agent Platform. |
 | <a id="agentplatformmetricsresumedsessioneventcount"></a>`resumedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_resumed` event. |
 | <a id="agentplatformmetricsstartedsessioneventcount"></a>`startedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_started` event. |
 | <a id="agentplatformmetricsstoppedsessioneventcount"></a>`stoppedSessionEventCount` | [`Int`](#int) | Total count of `agent_platform_session_stopped` event. |
-
-#### Fields with arguments
-
-##### `agentPlatformMetrics.flowMetrics`
-
-Aggregated flow metrics for Duo Agent Platform.
-
-Returns [`[AgentPlatformFlowMetric!]`](#agentplatformflowmetric).
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="agentplatformmetricsflowmetricssort"></a>`sort` | [`FlowTypeSort`](#flowtypesort) | Sort results by flow type. |
 
 ### `agentPlatformUserMetrics`
 
@@ -52581,19 +52555,6 @@ Report comparison status.
 | <a id="findingreportscomparerstatuserror"></a>`ERROR` | An error happened while generating the report. |
 | <a id="findingreportscomparerstatusparsed"></a>`PARSED` | Report was generated. |
 | <a id="findingreportscomparerstatusparsing"></a>`PARSING` | Report is being generated. |
-
-### `FlowTypeSort`
-
-Values for Duo Agent Platform flow type sorting.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="flowtypesortmedian_time_asc"></a>`MEDIAN_TIME_ASC` | Sort by median execution time in ascending order. |
-| <a id="flowtypesortmedian_time_desc"></a>`MEDIAN_TIME_DESC` | Sort by median execution time in descending order. |
-| <a id="flowtypesortsessions_count_asc"></a>`SESSIONS_COUNT_ASC` | Sort by sessions count in ascending order. |
-| <a id="flowtypesortsessions_count_desc"></a>`SESSIONS_COUNT_DESC` | Sort by sessions count in descending order. |
-| <a id="flowtypesortusers_count_asc"></a>`USERS_COUNT_ASC` | Sort by unique users count in ascending order. |
-| <a id="flowtypesortusers_count_desc"></a>`USERS_COUNT_DESC` | Sort by unique users count in descending order. |
 
 ### `GeoRegistriesBulkAction`
 
