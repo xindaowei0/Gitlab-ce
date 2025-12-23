@@ -208,7 +208,11 @@ RSpec.describe 'Merge request > User sees diff', :js, feature_category: :code_re
     end
 
     def find_in_page_or_panel_by_scrolling(selector, **options)
-      find_in_panel_by_scrolling(selector, **options)
+      if Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
+        find_in_panel_by_scrolling(selector, **options)
+      else
+        find_by_scrolling(selector, **options)
+      end
     end
   end
 end
