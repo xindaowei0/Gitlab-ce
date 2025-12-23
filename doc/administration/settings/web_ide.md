@@ -45,9 +45,9 @@ the default NGINX installation. GitLab administrators and DevOps engineers
 should adapt this guide to other installation methods.
 
 1. Follow the guide to [insert custom settings into the NGINX configuration](https://docs.gitlab.com/omnibus/settings/nginx/#insert-custom-settings-into-the-nginx-configuration) to create a `server` block that handles requests for the
-   extension host domain. You can use the [GitLab NGINX configuration file](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/support/nginx/gitlab)
-   as a starting point. Make sure to scope the configuration by defining a `location` block only handles requests
-   for the `/assets/` path, for example:
+extension host domain. You can use the [GitLab NGINX configuration file](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/support/nginx/gitlab)
+as a starting point. Make sure to scope the configuration by defining a `location` block only handles requests
+for the `/assets/` path, for example:
 
    ```nginx
    location /assets/ {
@@ -74,7 +74,7 @@ should adapt this guide to other installation methods.
    ```
 
 1. After NGINX is configured, open the GitLab application.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Web IDE**.
 1. In the **Extension host domain** text box, enter the custom extension host domain.

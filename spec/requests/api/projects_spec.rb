@@ -884,13 +884,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           expect(json_response.map { |project| project['id'] }).to contain_exactly(project2.id, project3.id)
         end
       end
-
-      it_behaves_like 'authorizing granular token permissions', :read_project do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
-      end
     end
 
     context 'and imported=true' do
@@ -1352,30 +1345,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
             get api(path, user2)
           end
         end
-      end
-    end
-
-    context 'when page offset is within pagination limit' do
-      subject(:request) { get api(path, user), params: { page: 100, per_page: 20 } }
-
-      it 'does not track internal event' do
-        expect { request }.not_to trigger_internal_events('request_projects_api_high_offset')
-      end
-    end
-
-    context 'when page offset exceeds pagination limit' do
-      subject(:request) { get api(path, user), params: { page: 5000, per_page: 20 } }
-
-      it 'tracks internal event' do
-        expect { request }.to trigger_internal_events('request_projects_api_high_offset')
-          .with(
-            user: user,
-            category: 'InternalEventTracking',
-            additional_properties: {
-              label: '20',
-              value: 5000
-            }
-          )
       end
     end
   end
@@ -1853,13 +1822,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :create_project do
-      let(:boundary_object) { :user }
-      let(:request) do
-        post api(path, personal_access_token: pat), params: { name: 'Test Project' }
-      end
-    end
   end
 
   describe 'GET /users/:user_id/projects/' do
@@ -2015,13 +1977,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response.map { |p| p['id'] }).to contain_exactly(project.id)
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_project do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api("/users/#{user4.id}/projects/", personal_access_token: pat)
-      end
-    end
   end
 
   describe 'GET /users/:user_id/starred_projects/' do
@@ -2067,13 +2022,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response.map { |project| project['id'] }).to contain_exactly(project2.id, project.id)
-        end
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :read_starred_project do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
         end
       end
     end
@@ -2144,13 +2092,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
       def request_with_second_scope
         get api(path, user2)
-      end
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_contributed_project do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
       end
     end
 
@@ -2436,16 +2377,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
     end
-
-    context 'with granular token permissions', :enable_admin_mode do
-      it_behaves_like 'authorizing granular token permissions', :create_project do
-        let(:boundary_object) { :user }
-        let(:user) { admin }
-        let(:request) do
-          post api(path, personal_access_token: pat), params: { name: 'Test Project' }
-        end
-      end
-    end
   end
 
   describe "GET /projects/:id/groups" do
@@ -2465,17 +2396,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     it_behaves_like 'GET request permissions for admin mode' do
       let(:failed_status_code) { :not_found }
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_group_project do
-      let(:boundary_object) { private_project }
-      let(:request) do
-        get api("/projects/#{private_project.id}/groups", personal_access_token: pat)
-      end
-
-      before do
-        private_project.add_developer(user)
-      end
     end
 
     shared_examples_for 'successful groups response' do
@@ -2608,17 +2528,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    it_behaves_like 'authorizing granular token permissions', :read_share_location_project do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api("/projects/#{project.id}/share_locations", personal_access_token: pat)
-      end
-
-      before do
-        project.add_developer(user)
-      end
-    end
-
     context 'when unauthenticated' do
       it 'does not return the groups for the given project' do
         get api(path)
@@ -2701,13 +2610,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     it_behaves_like 'GET request permissions for admin mode' do
       let(:failed_status_code) { :not_found }
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_project do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api("/projects/#{project.id}", personal_access_token: pat)
-      end
     end
 
     it_behaves_like 'rate limited endpoint', rate_limit_key: :project_api do
@@ -3519,13 +3421,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
 
-      it_behaves_like 'authorizing granular token permissions', :read_user_project do
-        let(:boundary_object) { project }
-        let(:request) do
-          get api("/projects/#{project.id}/users", personal_access_token: pat)
-        end
-      end
-
       it 'returns a 404 error if not found' do
         get api("/projects/#{non_existing_record_id}/users", user)
 
@@ -3634,13 +3529,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
             expect(project_fork_target.forked_from_project.id).to eq(project_fork_source.id)
             expect(project_fork_target.fork_network_member).to be_present
             expect(project_fork_target).to be_forked
-          end
-
-          it_behaves_like 'authorizing granular token permissions', :mark_forked_project do
-            let(:boundary_object) { project_fork_target }
-            let(:request) do
-              post api("/projects/#{project_fork_target.id}/fork/#{project_fork_source.id}", personal_access_token: pat)
-            end
           end
         end
 
@@ -3780,13 +3668,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
             expect(project_fork_target).not_to be_forked
           end
 
-          it_behaves_like 'authorizing granular token permissions', :delete_fork_project do
-            let(:boundary_object) { project_fork_target }
-            let(:request) do
-              delete api("/projects/#{project_fork_target.id}/fork", personal_access_token: pat)
-            end
-          end
-
           it_behaves_like '412 response' do
             subject(:request) { api(path, admin, admin_mode: true) }
           end
@@ -3824,17 +3705,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           project_fork_source.reload
           expect(project_fork_source.forks.length).to eq(1)
           expect(project_fork_source.forks).to include(private_fork)
-        end
-
-        it_behaves_like 'authorizing granular token permissions', :read_fork_project do
-          let(:boundary_object) { project_fork_source }
-          let(:request) do
-            get api("/projects/#{project_fork_source.id}/forks", personal_access_token: pat)
-          end
-
-          before do
-            project_fork_source.add_developer(user)
-          end
         end
 
         context 'for a user that can access the forks' do
@@ -3908,14 +3778,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       expect(json_response['expires_at']).to eq(expires_at.to_s)
     end
 
-    it_behaves_like 'authorizing granular token permissions', :share_project do
-      let(:boundary_object) { project }
-      let(:request) do
-        post api("/projects/#{project.id}/share", personal_access_token: pat),
-          params: { group_id: group.id, group_access: Gitlab::Access::DEVELOPER }
-      end
-    end
-
     it 'updates project authorization', :sidekiq_inline do
       expect do
         post api(path, user), params: { group_id: group.id, group_access: Gitlab::Access::DEVELOPER }
@@ -3959,6 +3821,17 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
       expect(response).to have_gitlab_http_status(:bad_request)
       expect(json_response['error']).to eq 'group_access does not have a valid value'
+    end
+
+    it 'returns a 403 when a maintainer tries to create a link with OWNER access' do
+      user = create(:user)
+      project.add_maintainer(user)
+
+      expect do
+        post api(path, user), params: { group_id: group.id, group_access: Gitlab::Access::OWNER }
+      end.to not_change { project.reload.project_group_links.count }
+
+      expect(response).to have_gitlab_http_status(:forbidden)
     end
 
     it "returns a 409 error when link is not saved" do
@@ -4017,17 +3890,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response.length).to eq(3)
         group_ids = json_response.map { |group| group['id'] }
         expect(group_ids).to contain_exactly(direct_group1.id, direct_group2.id, inherited_group.id)
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :read_invited_group_project do
-        let(:boundary_object) { main_project }
-        let(:request) do
-          get api("/projects/#{main_project.id}/invited_groups", personal_access_token: pat)
-        end
-
-        before do
-          main_project.add_developer(user)
-        end
       end
     end
 
@@ -4171,13 +4033,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(project.project_group_links).to be_empty
       end
 
-      it_behaves_like 'authorizing granular token permissions', :delete_group_share_project do
-        let(:boundary_object) { project }
-        let(:request) do
-          delete api("/projects/#{project.id}/share/#{group.id}", personal_access_token: pat)
-        end
-      end
-
       it 'updates project authorization', :sidekiq_inline do
         expect do
           delete api("/projects/#{project.id}/share/#{group.id}", user)
@@ -4239,27 +4094,15 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     let_it_be(:group) { create(:group, owners: user) }
     let_it_be_with_reload(:project) { create(:project, group: group) }
 
-    context 'when project is archived' do
-      before do
-        project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
-      end
+    it 'restores project' do
+      project.update!(archived: true, marked_for_deletion_at: 1.day.ago, deleting_user: user)
 
-      it 'restores project' do
-        post api("/projects/#{project.id}/restore", user)
+      post api("/projects/#{project.id}/restore", user)
 
-        expect(response).to have_gitlab_http_status(:created)
-        expect(json_response['archived']).to be_falsey
-        expect(json_response['marked_for_deletion_at']).to be_falsey
-        expect(json_response['marked_for_deletion_on']).to be_falsey
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :restore_project do
-        let(:boundary_object) { project }
-
-        let(:request) do
-          post api("/projects/#{project.id}/restore", personal_access_token: pat)
-        end
-      end
+      expect(response).to have_gitlab_http_status(:created)
+      expect(json_response['archived']).to be_falsey
+      expect(json_response['marked_for_deletion_at']).to be_falsey
+      expect(json_response['marked_for_deletion_on']).to be_falsey
     end
 
     it 'returns error if project is already being deleted' do
@@ -4282,13 +4125,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       project.add_maintainer(user)
       project2.add_maintainer(user)
       project2.add_developer(project2_user)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :import_member_project do
-      let(:boundary_object) { project2 }
-      let(:request) do
-        post api("/projects/#{project.id}/import_project_members/#{project2.id}", personal_access_token: pat)
-      end
     end
 
     it 'records the query', :request_store, :use_sql_query_cache do
@@ -4416,13 +4252,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     it_behaves_like 'PUT request permissions for admin mode' do
       let(:params) { { visibility: 'internal' } }
       let(:failed_status_code) { :not_found }
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :update_project do
-      let(:boundary_object) { project }
-      let(:request) do
-        put api("/projects/#{project.id}", personal_access_token: pat), params: { name: 'new name' }
-      end
     end
 
     describe 'updating ci_push_repository_for_job_token_allowed attribute' do
@@ -5452,13 +5281,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(response).to have_gitlab_http_status(:created)
         expect(json_response['archived']).to be_truthy
       end
-
-      it_behaves_like 'authorizing granular token permissions', :archive_project do
-        let(:boundary_object) { project }
-        let(:request) do
-          post api("/projects/#{project.id}/archive", personal_access_token: pat)
-        end
-      end
     end
 
     context 'on an archived project' do
@@ -5540,13 +5362,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         project.update!(archived: true)
       end
 
-      it_behaves_like 'authorizing granular token permissions', :archive_project do
-        let(:boundary_object) { project }
-        let(:request) do
-          post api("/projects/#{project.id}/unarchive", personal_access_token: pat)
-        end
-      end
-
       it 'unarchives the project' do
         post api(path, user)
 
@@ -5591,13 +5406,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(response).to have_gitlab_http_status(:created)
         expect(json_response['star_count']).to eq(1)
       end
-
-      it_behaves_like 'authorizing granular token permissions', :star_project do
-        let(:boundary_object) { project }
-        let(:request) do
-          post api("/projects/#{project.id}/star", personal_access_token: pat)
-        end
-      end
     end
 
     context 'on a starred project' do
@@ -5628,13 +5436,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
         expect(response).to have_gitlab_http_status(:created)
         expect(json_response['star_count']).to eq(0)
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :star_project do
-        let(:boundary_object) { project }
-        let(:request) do
-          post api("/projects/#{project.id}/unstar", personal_access_token: pat)
-        end
       end
     end
 
@@ -5673,17 +5474,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     before do
       user.users_star_projects.create!(project_id: public_project.id)
       private_user.users_star_projects.create!(project_id: public_project.id)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_starrer_project do
-      let(:boundary_object) { public_project }
-      let(:request) do
-        get api("/projects/#{public_project.id}/starrers", personal_access_token: pat)
-      end
-
-      before do
-        public_project.add_developer(user)
-      end
     end
 
     it 'returns not_found(404) for not existing project' do
@@ -5749,13 +5539,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
         expect(response).to have_gitlab_http_status(:not_found)
       end
-
-      it_behaves_like 'authorizing granular token permissions', :read_language_project do
-        let(:boundary_object) { project }
-        let(:request) do
-          get api("/projects/#{project.id}/languages", personal_access_token: pat)
-        end
-      end
     end
 
     context 'with not authorized user' do
@@ -5791,13 +5574,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     it_behaves_like 'DELETE request permissions for admin mode' do
       let(:success_status_code) { :accepted }
       let(:failed_status_code) { :not_found }
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :delete_project do
-      let(:boundary_object) { project }
-      let(:request) do
-        delete api("/projects/#{project.id}", personal_access_token: pat)
-      end
     end
 
     context 'when authenticated as user' do
@@ -6278,17 +6054,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['error']).to eq('visibility does not have a valid value')
       end
-
-      it_behaves_like 'authorizing granular token permissions', :create_fork_project do
-        let(:boundary_object) { project }
-        let(:fork_path) { "fork-test-#{SecureRandom.hex(4)}" }
-        let(:request) do
-          post api(path, personal_access_token: pat), params: {
-            path: fork_path,
-            name: fork_path.titleize
-          }
-        end
-      end
     end
 
     context 'when unauthenticated' do
@@ -6332,19 +6097,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         request
 
         expect(response).to have_gitlab_http_status(:created)
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :housekeep_project do
-        let!(:project) { create(:project, namespace: user.namespace) }
-        let(:boundary_object) { project }
-
-        before do
-          project.add_owner(user)
-        end
-
-        let(:request) do
-          post api("/projects/#{project.id}/housekeeping", personal_access_token: pat)
-        end
       end
 
       it 'logs an audit event' do
@@ -6434,13 +6186,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
         expect(response).to have_gitlab_http_status(:created)
       end
-
-      it_behaves_like 'authorizing granular token permissions', :recalculate_storage_project do
-        let(:boundary_object) { project }
-        let(:request) do
-          post api("/projects/#{project.id}/repository_size", personal_access_token: pat)
-        end
-      end
     end
 
     context 'when authenticated as developer' do
@@ -6510,19 +6255,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    it_behaves_like 'authorizing granular token permissions', :transfer_project do
-      let(:group) { build(:group) }
-      let(:boundary_object) { project }
-      let(:request) do
-        put api("/projects/#{project.id}/transfer", personal_access_token: pat),
-          params: { namespace: group.id }
-      end
-
-      before do
-        group.add_owner(user)
-      end
-    end
-
     context 'when authenticated as developer' do
       before do
         group.add_developer(user)
@@ -6561,13 +6293,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         guest_group.add_guest(user)
         maintainer_group.add_maintainer(user)
         owner_group.add_owner(user)
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :read_transfer_location_project do
-        let(:boundary_object) { project }
-        let(:request) do
-          get api("/projects/#{project.id}/transfer_locations", personal_access_token: pat)
-        end
       end
 
       it 'returns 200' do
@@ -6683,20 +6408,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       get api("/projects/#{non_existing_record_id}/storage", user3)
 
       expect(response).to have_gitlab_http_status(:forbidden)
-    end
-
-    context 'with granular token permissions', :enable_admin_mode do
-      before do
-        project.add_developer(admin)
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :read_storage_project do
-        let(:boundary_object) { project }
-        let(:user) { admin }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
-      end
     end
   end
 

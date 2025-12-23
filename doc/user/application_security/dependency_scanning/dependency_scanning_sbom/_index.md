@@ -15,18 +15,18 @@ title: Dependency scanning by using SBOM
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.1 and officially released as an [Experiment](../../../../policy/development_stages_support.md#experiment) in GitLab 17.3 with a flag named `dependency_scanning_using_sbom_reports`.
-- Released [lock file-based dependency scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer as an [Experiment](../../../../policy/development_stages_support.md#experiment) in GitLab 17.4.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) for default branch only in GitLab 17.5.
-- Released as Beta with support for all branches and [Enabled by default with the latest dependency scanning CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/issues/519597) for Cargo, Conda, Cocoapods, and Swift in GitLab 17.9.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.1 and officially released in GitLab 17.3 with a flag named `dependency_scanning_using_sbom_reports`.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.5.
+- Released [lockfile-based dependency scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer as an [Experiment](../../../../policy/development_stages_support.md#experiment) in GitLab 17.4.
+- Released [dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`0.4.0`](https://gitlab.com/components/dependency-scanning/-/tags/0.4.0) in GitLab 17.5 with support for the [lockfile-based dependency scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer.
+- [Enabled by default with the latest dependency scanning CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/issues/519597) for Cargo, Conda, Cocoapods, and Swift in GitLab 17.9.
 - Feature flag `dependency_scanning_using_sbom_reports` removed in GitLab 17.10.
 - Released as Limited Availability on GitLab.com only with a new [V2 CI/CD dependency scanning template](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201175/) in GitLab 18.5. Using the dependency scanning SBOM API behind feature flag `dependency_scanning_sbom_scan_api` disabled by default.
 
 {{< /history >}}
 
-Dependency scanning using CycloneDX Software Bill of Materials (SBOM) analyzes your application's
-dependencies for known vulnerabilities. All dependencies are scanned,
-[including transitive dependencies](../_index.md).
+Dependency scanning using CycloneDX SBOM analyzes your application's dependencies for known
+vulnerabilities. All dependencies are scanned, [including transitive dependencies](../_index.md).
 
 Dependency scanning is often considered part of Software Composition Analysis (SCA). SCA can contain
 aspects of inspecting the items your code uses. These items typically include application and system
@@ -50,47 +50,38 @@ Share any feedback on the new dependency scanning analyzer in this [feedback iss
 
 ## Getting started
 
-If you are new to dependency scanning, follow these steps to enable it for your project.
+Prerequisites:
 
-- Prerequisites for all GitLab instances:
+- A [supported lock file or dependency graph](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/#supported-files)
+  must exist in the repository or must be passed as an artifact to the `dependency-scanning` job.
+- With self-managed runners you need a GitLab Runner with the
+  [`docker`](https://docs.gitlab.com/runner/executors/docker.html) or
+  [`kubernetes`](https://docs.gitlab.com/runner/install/kubernetes.html) executor.
+  - If you're using SaaS runners on GitLab.com, this is enabled by default.
+- [Package metadata](../../../../administration/settings/security_and_compliance.md#choose-package-registry-metadata-to-sync) for all PURL types that you intend to scan must be synced in the GitLab instance. For GitLab.com and GitLab Dedicated this is handled automatically.
 
-  - A [supported lock file or dependency graph](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/#supported-files),
-    either in the repository or created in the CI/CD pipeline and passed as an artifact to the `dependency-scanning` job.
-  - Runners must have the
-    [`docker`](https://docs.gitlab.com/runner/executors/docker.html) or
-    [`kubernetes`](https://docs.gitlab.com/runner/install/kubernetes.html) executor installed. On GitLab.com this is provided by default.
+### Enabling the analyzer
 
-- Additional prerequisites for GitLab Self-Managed only:
+To enable the analyzer, use one of the following options:
 
-  - [Package metadata](../../../../administration/settings/security_and_compliance.md#choose-package-registry-metadata-to-sync)
-    for all PURL types to be scanned must be synchronized in the GitLab instance.
-
-    {{< alert type="note" >}}
-
-    If this data is not available in the GitLab instance, dependency scanning cannot identify
-    vulnerabilities.
-
-    {{< /alert >}}
-
-To enable dependency scanning:
-
-- Include the `v2` dependency scanning CI/CD template `Dependency-Scanning.v2.gitlab-ci.yml` in your
-  project's `.gitlab-ci.yml` file.
+- The `v2` dependency scanning CI/CD template `Dependency-Scanning.v2.gitlab-ci.yml`
 
   ```yaml
   include:
     - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
   ```
 
-### Create lock file or dependency graph
+- A [security policy](#security-policies) with the `v2` template.
 
-If your project doesn't have a supported lock file or dependency graph committed to its repository,
-you need to provide one.
+#### Language-specific instructions
+
+If your project doesn't have a supported lock file dependency graph committed to its
+repository, you need to provide one.
 
 The examples below show how to create a file that is supported by the GitLab analyzer for popular
 languages and package managers. See also the complete list of [Supported languages and files](#supported-languages-and-files).
 
-#### Go
+##### Go
 
 If your project provides only a `go.mod` file, the dependency scanning analyzer can still extract the list of components. However, [dependency path](../../dependency_list/_index.md#dependency-paths) information is not available. Additionally, you might encounter false positives if there are multiple versions of the same module.
 
@@ -122,14 +113,14 @@ go:build:
 
 ```
 
-#### Gradle
+##### Gradle
 
 For Gradle projects use either of the following methods to create a dependency graph.
 
 - Nebula Gradle Dependency Lock Plugin
 - Gradle's HtmlDependencyReportTask
 
-##### Dependency lock plugin
+###### Dependency lock plugin
 
 This method gives information about dependencies which are direct.
 
@@ -187,7 +178,7 @@ generate nebula lockfile:
       - '**/dependencies*.lock'
 ```
 
-##### HtmlDependencyReportTask
+###### HtmlDependencyReportTask
 
 This method gives information about dependencies which are both transitive and direct.
 
@@ -252,7 +243,7 @@ while IFS= read -r -d '' file; do
 done < <(find . -type f -path "*/gradle-html-dependency-report.js -print0)
 ```
 
-#### Maven
+##### Maven
 
 The following example `.gitlab-ci.yml` demonstrates how to enable the analyzer
 on a Maven project. The dependency graph is output as a job artifact
@@ -285,7 +276,7 @@ build:
       - "**/maven.graph.json"
 ```
 
-#### pip
+##### pip
 
 If your project provides a `requirements.txt` lock file generated by the [pip-compile command line tool](https://pip-tools.readthedocs.io/en/latest/cli/pip-compile/),
 the dependency scanning analyzer can extract the list of components and the dependency graph information,
@@ -325,7 +316,7 @@ Because of a [known issue](https://github.com/tox-dev/pipdeptree/issues/107), `p
 as dependencies of the parent package. As a result, dependency scanning marks them as direct dependencies of the project,
 instead of as transitive dependencies.
 
-#### Pipenv
+##### Pipenv
 
 If your project provides only a `Pipfile.lock` file, the dependency scanning analyzer can still extract the list of components. However, [dependency path](../../dependency_list/_index.md#dependency-paths) information is not available.
 
@@ -357,7 +348,7 @@ build:
     paths: ["**/pipenv.graph.json"]
 ```
 
-#### sbt
+##### sbt
 
 To enable the analyzer on an sbt project:
 
@@ -390,10 +381,9 @@ build:
 
 ## Understanding the results
 
-Dependency scanning analyzer outputs:
-
-- A CycloneDX SBOM for each supported lock file or dependency graph export detected.
-- A single dependency scanning report for all scanned SBOM documents (GitLab.com only).
+The dependency scanning analyzer produces a CycloneDX Software Bill of Materials (SBOM) for each supported
+lock file or dependency graph export detected.
+It also generates a single dependency scanning report for all scanned SBOM documents.
 
 ### CycloneDX Software Bill of Materials
 
@@ -456,7 +446,7 @@ stages:
   - merge-cyclonedx-sboms
 
 include:
-  - component: $CI_SERVER_FQDN/components/dependency-scanning/main@1
+  - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
 
 merge cyclonedx sboms:
   stage: merge-cyclonedx-sboms
@@ -480,25 +470,20 @@ for all lock files scanned.
 The dependency scanning report is:
 
 - Named `gl-dependency-scanning-report.json`.
-- Available as a job artifact of the dependency scanning job.
+- Available as a job artifact of the dependency scanning job
 - Uploaded as a `dependency_scanning` report.
 - Saved in the root directory of the project.
 
 ## Optimization
 
-To optimize dependency scanning with SBOM, use any of the following methods:
+To optimize dependency scanning with SBOM according to your requirements you can:
 
-- Exclude paths
-- Limit scanning to a maximum directory depth
+- Exclude files and directories from the scan.
+- Define the max depth to look for files.
 
-### Exclude paths
+### Exclude files and directories from the scan
 
-Exclude paths to optimize scanning performance and focus on relevant repository content.
-
-List excluded paths in the `.gitlab-ci.yml` file:
-
-- If using the dependency scanning template, use the `DS_EXCLUDED_PATHS` CI/CD variable.
-- If using the dependency scanning CI/CD component, use the `excluded_paths` spec input.
+To exclude files or directories from being targeted by the scan use `excluded_paths` spec input or `DS_EXCLUDED_PATHS` with a comma-separated list of patterns in your `.gitlab-ci.yml`.
 
 #### Exclusion patterns
 
@@ -509,44 +494,16 @@ Exclusion patterns follow these rules:
 - Standard glob wildcards are supported (example: `a/**/b` matches `a/b`, `a/x/b`, `a/x/y/b`).
 - Leading and trailing slashes are ignored (example: `/build` and `build/` work the same as `build`).
 
-### Limit scanning to a maximum directory depth
+### Define the max depth to look for files
 
-Limit scanning to a maximum directory depth to optimize scanning performance and reduce the number
-of files analyzed.
-
-The root directory is counted as depth `1`, and each subdirectory increments the depth by 1. The
-default depth is `2`. A value of `-1` scans all directories regardless of depth.
-
-To specify the maximum depth in the `.gitlab-ci.yml` file:
-
-- If using the dependency scanning template, use the `DS_MAX_DEPTH` CI/CD variable.
-- If using the dependency scanning CI/CD component, use the `max_scan_depth` spec input.
-
-In the following example, with `DS_MAX_DEPTH` set to `3`, subdirectories of the `common` directory
-are not scanned.
-
-```plaintext
-timer
-├── integration
-│   ├── doc
-│   └── modules
-└── source
-    ├── common
-    │   ├── cplusplus
-    │   └── go
-    ├── linux
-    ├── macos
-    └── windows
-```
+To optimize the analyzer behavior you may set a maximum depth value. A value of `-1` scans all directories regardless of depth. The default is `2`. To do so, use either `max_scan_depth` spec input or `DS_MAX_DEPTH` CI/CD variable in your `.gitlab-ci.yml`.
 
 ## Roll out
 
-After you are confident in the dependency scanning with SBOM results for a single project, you can
-extend its implementation to multiple projects and groups. For details, see
-[Enforce scanning on multiple projects](#enforce-scanning-on-multiple-projects).
+After you are confident in the dependency scanning with SBOM results for a single project, you can extend its implementation to additional projects:
 
-If you have unique requirements, dependency scanning with SBOM can be run in
-[offline environments](#offline-support).
+- Use [enforced scan execution](../../detect/security_configuration.md#create-a-shared-configuration) to apply dependency scanning with SBOM settings across groups.
+- If you have unique requirements, dependency scanning with SBOM can be run in [offline environments](#offline-support).
 
 ## Supported package types
 
@@ -569,31 +526,31 @@ following [PURL types](https://github.com/package-url/purl-spec/blob/34658984613
 
 ## Supported languages and files
 
-| Language                  | Package manager | File(s)                                         | Description                                                                                                                                                            | Dependency graph support | Static reachability support |
-|---------------------------|-----------------|-------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------|-----------------------------|
-| C#                        | NuGet           | `packages.lock.json`                            | Lock files generated by `nuget`.                                                                                                                                       | {{< yes >}}              | {{< no >}}                  |
-| C/C++                     | Conan           | `conan.lock`                                    | Lock files generated by `conan`.                                                                                                                                       | {{< yes >}}              | {{< no >}}                  |
-| C/C++/Fortran/Go/Python/R | Conda           | `conda-lock.yml`                                | Environment files generated by `conda-lock`.                                                                                                                           | {{< no >}}               | {{< no >}}                  |
-| Dart                      | pub             | `pubspec.lock`, `pub.graph.json`                | Lock files generated by `pub`. Dependency graph derived from `dart pub deps --json > pub.graph.json`.                                                                  | {{< yes >}}              | {{< no >}}                  |
-| Go                        | go              | `go.mod`, `go.graph`                            | Module files generated by the standard `go` toolchain. Dependency graph derived from `go mod graph > go.graph`.                                                        | {{< yes >}}              | {{< no >}}                  |
-| Java                      | ivy             | `ivy-report.xml`                                | Dependency graph exports generated by the `report` Apache Ant task.                                                                                                    | {{< no >}}               | {{< no >}}                  |
-| Java                      | Maven           | `maven.graph.json`                              | Dependency graph exports generated by `mvn dependency:tree -DoutputType=json`.                                                                                         | {{< yes >}}              | {{< no >}}                  |
-| Java/Kotlin               | Gradle          | `dependencies.lock`, `dependencies.direct.lock` | Lock files generated by [gradle-dependency-lock-plugin](https://github.com/nebula-plugins/gradle-dependency-lock-plugin).                                              | {{< yes >}}              | {{< no >}}                  |
-| Java/Kotlin               | Gradle          | `gradle-html-dependency-report.js`              | Dependency graph exports generated by the [htmlDependencyReport](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.diagnostics.DependencyReportTask.html) task. | {{< yes >}}              | {{< no >}}                  |
-| JavaScript/TypeScript     | npm             | `package-lock.json`, `npm-shrinkwrap.json`      | Lock files generated by `npm` v5 or later (earlier versions, which do not generate a `lockfileVersion` attribute, are not supported).                                  | {{< yes >}}              | {{< yes >}}                 |
-| JavaScript/TypeScript     | pnpm            | `pnpm-lock.yaml`                                | Lock files generated by `pnpm`.                                                                                                                                        | {{< yes >}}              | {{< yes >}}                 |
-| JavaScript/TypeScript     | yarn            | `yarn.lock`                                     | Lock files generated by `yarn`.                                                                                                                                        | {{< yes >}}              | {{< yes >}}                 |
-| PHP                       | composer        | `composer.lock`                                 | Lock files generated by `composer`.                                                                                                                                    | {{< yes >}}              | {{< no >}}                  |
-| Python                    | pip             | `pipdeptree.json`                               | Dependency graph exports generated by `pipdeptree --json`.                                                                                                             | {{< yes >}}              | {{< yes >}}                 |
-| Python                    | pip             | `requirements.txt`                              | Dependency lock files generated by `pip-compile`.                                                                                                                      | {{< yes >}}              | {{< yes >}}                 |
-| Python                    | pipenv          | `Pipfile.lock`                                  | Lock files generated by `pipenv`.                                                                                                                                      | {{< no >}}               | {{< no >}}                  |
-| Python                    | pipenv          | `pipenv.graph.json`                             | Dependency graph exports generated by `pipenv graph --json-tree >pipenv.graph.json`.                                                                                   | {{< yes >}}              | {{< yes >}}                 |
-| Python                    | poetry          | `poetry.lock`                                   | Lock files generated by `poetry`.                                                                                                                                      | {{< yes >}}              | {{< yes >}}                 |
-| Python                    | uv              | `uv.lock`                                       | Lock files generated by `uv`.                                                                                                                                          | {{< yes >}}              | {{< yes >}}                 |
-| Ruby                      | bundler         | `Gemfile.lock`, `gems.locked`                   | Lock files generated by `bundler`.                                                                                                                                     | {{< yes >}}              | {{< no >}}                  |
-| Rust                      | cargo           | `Cargo.lock`                                    | Lock files generated by `cargo`.                                                                                                                                       | {{< yes >}}              | {{< no >}}                  |
-| Scala                     | sbt             | `dependencies-compile.dot`                      | Dependency graph exports generated by `sbt dependencyDot`.                                                                                                             | {{< yes >}}              | {{< no >}}                  |
-| Swift                     | swift           | `Package.resolved`                              | Lock files generated by `swift`.                                                                                                                                       | {{< no >}}               | {{< no >}}                  |
+| Language | Package Manager | File(s) | Description | Dependency Graph Support | Static Reachability Support |
+| -------- | --------------- | ------- | ----------- | ------------------------ | --------------------------- |
+| C# | nuget | `packages.lock.json` | Lock files generated by `nuget`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| C/C++ | conan | `conan.lock` | Lock files generated by `conan`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| C/C++/Fortran/Go/Python/R | conda | `conda-lock.yml` | Environment files generated by `conda-lock`. | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
+| Dart | pub | `pubspec.lock`, `pub.graph.json` | Lock files generated by `pub`. Dependency graph derived from `dart pub deps --json > pub.graph.json`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Go | go | `go.mod`, `go.graph` | Module files generated by the standard `go` toolchain. Dependency graph derived from `go mod graph > go.graph`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Java | ivy | `ivy-report.xml` | Dependency graph exports generated by the `report` Apache Ant task. | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
+| Java | maven | `maven.graph.json` | Dependency graph exports generated by `mvn dependency:tree -DoutputType=json`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Java/Kotlin | gradle | `dependencies.lock`, `dependencies.direct.lock` | Lock files generated by [gradle-dependency-lock-plugin](https://github.com/nebula-plugins/gradle-dependency-lock-plugin). | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Java/Kotlin | gradle | `gradle-html-dependency-report.js` | Dependency graph exports generated by the [htmlDependencyReport](https://docs.gradle.org/current/dsl/org.gradle.api.tasks.diagnostics.DependencyReportTask.html) task. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| JavaScript/TypeScript | npm | `package-lock.json`, `npm-shrinkwrap.json` | Lock files generated by `npm` v5 or later (earlier versions, which do not generate a `lockfileVersion` attribute, are not supported). | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| JavaScript/TypeScript | pnpm | `pnpm-lock.yaml` | Lock files generated by `pnpm`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| JavaScript/TypeScript | yarn | `yarn.lock` | Lock files generated by `yarn`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| PHP | composer | `composer.lock` | Lock files generated by `composer`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Python | pip | `pipdeptree.json` | Dependency graph exports generated by `pipdeptree --json`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Python | pip | `requirements.txt` | Dependency lock files generated by `pip-compile`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Python | pipenv | `Pipfile.lock` | Lock files generated by `pipenv`. | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
+| Python | pipenv | `pipenv.graph.json` | Dependency graph exports generated by `pipenv graph --json-tree >pipenv.graph.json`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Python | poetry | `poetry.lock` | Lock files generated by `poetry`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Python | uv | `uv.lock` | Lock files generated by `uv`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Ruby | bundler | `Gemfile.lock`, `gems.locked` | Lock files generated by `bundler`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Rust | cargo | `Cargo.lock` | Lock files generated by `cargo`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Scala | sbt | `dependencies-compile.dot` | Dependency graph exports generated by `sbt dependencyDot`. | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
+| Swift | swift | `Package.resolved` | Lock files generated by `swift`. | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
 
 ### Package hash information
 
@@ -648,7 +605,6 @@ The following spec inputs can be used in combination with the `Dependency-Scanni
 | `analyzer_image_name` | string | `"dependency-scanning"` | The repository of the analyzer image used by the dependency-scanning job. |
 | `analyzer_image_version` | string | `"1"` | The version of the analyzer image used by the dependency-scanning job. |
 | `enable_mr_pipelines` | boolean | `true` | Control whether dependency scanning job runs in MR or branch pipeline. |
-| `additional_ca_cert_bundle` | string |  | CA certificate bundle to trust. The CA bundle provided here is added to the system's certificates and also used by other tools during the scanning process. For more details, see [Custom TLS certificate authority](#custom-tls-certificate-authority). |
 | `pipcompile_requirements_file_name_pattern` | string |  | Custom requirements file name pattern to use when analyzing. The pattern should match file names only, not directory paths. See [doublestar library](https://www.github.com/bmatcuk/doublestar/tree/v1#patterns) for syntax details. |
 | `max_scan_depth` | number | `2` | Defines how many directory levels analyzer should search for supported files. A value of -1 means the analyzer will search all directories regardless of depth. |
 | `excluded_paths` | string | `"**/spec,**/test,**/tests,**/tmp"` | A comma-separated list of paths (globs supported) to exclude from the scan. |
@@ -665,44 +621,19 @@ These variables can replace spec inputs and are also compatible with the beta `l
 
 | CI/CD variables             | Description |
 | ----------------------------|------------ |
-| `ADDITIONAL_CA_CERT_BUNDLE` | CA certificate bundle to trust. The CA bundle provided here is added to the system's certificates and also used by other tools during the scanning process. For more details, see [Custom TLS certificate authority](#custom-tls-certificate-authority). |
-| `ANALYZER_ARTIFACT_DIR`     | Directory where CycloneDX reports (SBOMs) are saved. Default `${CI_PROJECT_DIR}/sca-artifacts`. |
 | `DS_EXCLUDED_ANALYZERS`     | Specify the analyzers (by name) to exclude from dependency scanning. |
 | `DS_EXCLUDED_PATHS`         | Exclude files and directories from the scan based on the paths. A comma-separated list of patterns. Patterns can be globs (see [`doublestar.Match`](https://pkg.go.dev/github.com/bmatcuk/doublestar/v4@v4.0.2#Match) for supported patterns), or file or folder paths (for example, `doc,spec`). See [Exclusion patterns](#exclusion-patterns) for matching rules. This is a pre-filter which is applied before the scan is executed. Applies both for dependency detection and static reachability. Default: `"**/spec,**/test,**/tests,**/tmp,**/node_modules,**/.bundle,**/vendor,**/.git"`. |
 | `DS_MAX_DEPTH`              | Defines how many directory levels deep that the analyzer should search for supported files to scan. A value of `-1` scans all directories regardless of depth. Default: `2`. |
 | `DS_INCLUDE_DEV_DEPENDENCIES` | When set to `"false"`, development dependencies are not reported. Only projects using Composer, Conda, Gradle, Maven, npm, pnpm, Pipenv, Poetry, or uv are supported. Default: `"true"` |
 | `DS_PIPCOMPILE_REQUIREMENTS_FILE_NAME_PATTERN`   | Defines which requirement files to process using glob pattern matching (for example, `requirements*.txt` or `*-requirements.txt`). The pattern should match filenames only, not directory paths. See [glob pattern documentation](https://github.com/bmatcuk/doublestar/tree/v1?tab=readme-ov-file#patterns) for syntax details. |
 | `SECURE_ANALYZERS_PREFIX`   | Override the name of the Docker registry providing the official default images (proxy). |
-| `DS_FF_LINK_COMPONENTS_TO_GIT_FILES`   | Link components in the dependency list to files committed to the repository rather than lock files and graph files generated dynamically in a CI/CD pipeline. This ensures all components are linked to a source file in the repository. Default: `"false"`. |
+| `DS_FF_LINK_COMPONENTS_TO_GIT_FILES`   | Link components in the dependency list to files committed to the repository rather than lockfiles and graph files generated dynamically in a CI/CD pipeline. This ensures all components are linked to a source file in the repository. Default: `"false"`. |
 | `SEARCH_IGNORE_HIDDEN_DIRS` |  Ignore hidden directories. Works both for dependency scanning and static reachability. Default: `"true"`. |
 | `DS_STATIC_REACHABILITY_ENABLED` | Enables [static reachability](../static_reachability.md). Default: `"false"`. |
 | `DS_ENABLE_VULNERABILITY_SCAN`| Enable vulnerability scanning of generated SBOM files. Generates a [dependency scanning report](#dependency-scanning-report). Default: `"true"`. |
 | `DS_API_TIMEOUT` | Dependency scanning SBOM API request timeout in seconds (minimum: `5`, maximum: `300`) Default: `10` |
 | `DS_API_SCAN_DOWNLOAD_DELAY` | Initial delay in seconds before downloading scan results (minimum: 1, maximum: 120) Default: `3` |
 | `SECURE_LOG_LEVEL` | Log level. Default: `"info"`. |
-
-### Custom TLS certificate authority
-
-Dependency scanning allows for use of custom TLS certificates for SSL/TLS connections instead of the
-default shipped with the analyzer container image.
-
-#### Using a custom TLS certificate authority
-
-To use a custom TLS certificate authority, assign the
-[text representation of the X.509 PEM public-key certificate](https://www.rfc-editor.org/rfc/rfc7468#section-5.1)
-to the CI/CD variable `ADDITIONAL_CA_CERT_BUNDLE`.
-
-For example, to configure the certificate in the `.gitlab-ci.yml` file:
-
-```yaml
-variables:
-  ADDITIONAL_CA_CERT_BUNDLE: |
-      -----BEGIN CERTIFICATE-----
-      MIIGqTCCBJGgAwIBAgIQI7AVxxVwg2kch4d56XNdDjANBgkqhkiG9w0BAQsFADCB
-      ...
-      jWgmPqF3vUbZE0EyScetPJquRFRKIesyJuBFMAs=
-      -----END CERTIFICATE-----
-```
 
 ## How it scans an application
 
@@ -745,7 +676,7 @@ flowchart TD
     REPORT --> END
 ```
 
-In the dependency detection phase the analyzer parses available lock files to build a comprehensive inventory of your project's dependencies and their relationship (dependency graph). This inventory is captured in a CycloneDX SBOM (Software Bill of Materials) document.
+In the dependency detection phase the analyzer parses available lockfiles to build a comprehensive inventory of your project's dependencies and their relationship (dependency graph). This inventory is captured in a CycloneDX SBOM (Software Bill of Materials) document.
 
 In the static reachability phase he analyzer parses source files to identify which SBOM components are actively used and marks them accordingly in the SBOM file.
 This allows users to prioritize vulnerabilities based on whether the vulnerable component is reachable.
@@ -765,14 +696,14 @@ For more information see [available spec inputs](#available-spec-inputs) and [av
 
 The generated reports are uploaded to the GitLab instance when the CI job completes and usually processed after pipeline completion.
 
-The SBOM reports are used to support other SBOM based features like the [dependency list](../../dependency_list/_index.md), [license scanning](../../../compliance/license_scanning_of_cyclonedx_files/_index.md) or [continuous vulnerability scanning](../../continuous_vulnerability_scanning/_index.md).
+The SBOM reports are used to support other SBOM based features like the [Dependency List](../../dependency_list/_index.md), [License Scanning](../../../compliance/license_scanning_of_cyclonedx_files/_index.md) or [Continuous Vulnerability Scanning](../../continuous_vulnerability_scanning/_index.md).
 
-The dependency scanning report follows the generic process for [security scanning results](../../detect/security_scanning_results.md)
+The Dependency Scanning report follows the generic process for [security scanning results](../../detect/security_scanning_results.md)
 
 - If the dependency scanning report is declared by a CI/CD job on the default branch: vulnerabilities are created,
-  and can be seen in the [vulnerability report](../../vulnerability_report/_index.md).
+and can be seen in the [vulnerability report](../../vulnerability_report/_index.md).
 - If the dependency scanning report is declared by a CI/CD job on a non-default branch: security findings are created,
-  and can be seen in the [security tab of the pipeline view](../../detect/security_scanning_results.md) and MR security widget.
+and can be seen in the [security tab of the pipeline view](../../detect/security_scanning_results.md) and MR security widget.
 
 ## Offline support
 
@@ -803,7 +734,7 @@ To use the dependency scanning analyzer:
    your [local Docker container registry](../../../packages/container_registry/_index.md):
 
    ```plaintext
-   registry.gitlab.com/security-products/dependency-scanning:1
+   registry.gitlab.com/security-products/dependency-scanning:v1
    ```
 
    The process for importing Docker images into a local offline Docker registry depends on
@@ -826,93 +757,85 @@ To use the dependency scanning analyzer:
      SECURE_ANALYZERS_PREFIX: "docker-registry.example.com/analyzers"
    ```
 
-## Enforce scanning on multiple projects
+## Security policies
 
-Enforce dependency scanning on multiple projects by using a security policy. Dependency scanning
-requires a scannable artifact, either a lock file or dependency graph file. Whether or not the
-scannable artifact is committed to the project's repository determines the choice of policy.
+Use security policies to enforce dependency scanning across multiple projects.
+The appropriate policy type depends on whether your projects have scannable artifacts committed to their repositories.
 
-- If the scannable artifact is committed to the repository, use a
-  [scan execution policy](../../policies/scan_execution_policies.md).
+### Scan execution policies
 
-  For projects that have the scannable artifacts committed to their repositories, a scan execution
-  policy provides the most direct way to enforce dependency scanning.
+[Scan execution policies](../../policies/scan_execution_policies.md) are supported for all projects that have scannable artifacts committed to their repositories. These artifacts include lockfiles, dependency graph files, and other files that can be directly analyzed to identify dependencies.
 
-- If the scannable artifact is not committed to the repository, use a
-  [pipeline execution policy](../../policies/pipeline_execution_policies.md).
+For projects with these artifacts, scan execution policies provide the fastest and most straightforward way to enforce dependency scanning.
 
-  For projects that do not have the scannable artifacts committed to their repositories, you must
-  use a pipeline execution policy. The policy must define a custom CI/CD job to generate scannable
-  artifacts before invoking dependency scanning.
+### Pipeline execution policies
 
-  The pipeline execution policy must:
+For projects that don't have scannable artifacts committed to their repositories,
+you must use [pipeline execution policies](../../policies/pipeline_execution_policies.md).
+These policies use a custom CI/CD job to generate scannable artifacts before invoking dependency scanning.
 
-  - Generate lock files or dependency graph files as part of the CI/CD pipeline.
-  - Customize the dependency detection process for your specific project requirements.
-  - Implement the language-specific instructions for build tools such as Gradle and Maven.
+Pipeline execution policies:
 
-The following example uses the Gradle `nebula` plugin to generate lock files. For other languages
-see [Create lock file or dependency graph](#create-lock-file-or-dependency-graph).
+- Generate lockfiles or dependency graphs as part of your CI/CD pipeline.
+- Customize the dependency detection process for your specific project requirements.
+- Implement the language-specific instructions for build tools like Gradle and Maven.
 
-### Example: Pipeline execution policy for a Gradle project
+#### Example: Pipeline execution policy for a Gradle project
 
-For a Gradle project without a scannable artifact committed to the repository, you must define an
-artifact generation step in the pipeline execution policy. The following example uses the `nebula`
-plugin.
+For a Gradle project without a scannable artifact committed to the repository, a pipeline execution policy with an artifact generation step is required. This example uses the `nebula` plugin.
 
-1. In the dedicated security policy project, create or update the main policy file (for example,
-   `policy.yml`):
+In the dedicated security policies project create or update the main policy file (for example, `policy.yml`):
 
-   ```yaml
-   pipeline_execution_policy:
-   - name: Enforce Gradle dependency scanning with SBOM
-     description: Generate dependency artifact and run dependency scanning.
-     enabled: true
-     pipeline_config_strategy: inject_policy
-     content:
-       include:
-         - project: $SECURITY_POLICIES_PROJECT
-           file: "dependency-scanning.yml"
-   ```
+```yaml
+pipeline_execution_policy:
+- name: Enforce Gradle dependency scanning with SBOM
+  description: Generate dependency artifact and run dependency scanning.
+  enabled: true
+  pipeline_config_strategy: inject_policy
+  content:
+    include:
+      - project: $SECURITY_POLICIES_PROJECT
+        file: "dependency-scanning.yml"
+```
 
-1. Add the `dependency-scanning.yml` policy file:
+Add `dependency-scanning.yml`:
 
-   ```yaml
-   stages:
-     - build
-     - test
+```yaml
+stages:
+  - build
+  - test
 
-   include:
-     - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
+include:
+  - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
 
-   generate nebula lockfile:
-     image: openjdk:11-jdk
-     stage: build
-     script:
-       - |
-         cat << EOF > nebula.gradle
-         initscript {
-             repositories {
-               mavenCentral()
-             }
-             dependencies {
-                 classpath 'com.netflix.nebula:gradle-dependency-lock-plugin:12.7.1'
-             }
-         }
+generate nebula lockfile:
+  image: openjdk:11-jdk
+  stage: build
+  script:
+    - |
+      cat << EOF > nebula.gradle
+      initscript {
+          repositories {
+            mavenCentral()
+          }
+          dependencies {
+              classpath 'com.netflix.nebula:gradle-dependency-lock-plugin:12.7.1'
+          }
+      }
 
-         allprojects {
-             apply plugin: nebula.plugin.dependencylock.DependencyLockPlugin
-         }
-         EOF
-         ./gradlew --init-script nebula.gradle -PdependencyLock.includeTransitives=true -PdependencyLock.lockFile=dependencies.lock generateLock saveLock
-         ./gradlew --init-script nebula.gradle -PdependencyLock.includeTransitives=false -PdependencyLock.lockFile=dependencies.direct.lock generateLock saveLock
-     after_script:
-       - find . -path '*/build/dependencies.lock' -print -delete
-     artifacts:
-       paths:
-         - '**/dependencies.lock'
-         - '**/dependencies.direct.lock'
-   ```
+      allprojects {
+          apply plugin: nebula.plugin.dependencylock.DependencyLockPlugin
+      }
+      EOF
+      ./gradlew --init-script nebula.gradle -PdependencyLock.includeTransitives=true -PdependencyLock.lockFile=dependencies.lock generateLock saveLock
+      ./gradlew --init-script nebula.gradle -PdependencyLock.includeTransitives=false -PdependencyLock.lockFile=dependencies.direct.lock generateLock saveLock
+  after_script:
+    - find . -path '*/build/dependencies.lock' -print -delete
+  artifacts:
+    paths:
+      - '**/dependencies.lock'
+      - '**/dependencies.direct.lock'
+```
 
 This approach ensures that:
 
@@ -920,6 +843,8 @@ This approach ensures that:
 1. Dependency scanning is enforced and has access to the scannable artifacts.
 1. All projects in the policy scope consistently follow the same dependency scanning approach.
 1. Configuration changes can be managed centrally and applied across multiple projects.
+
+For more details on implementing pipeline execution policies for different build tools, refer to the [language-specific instructions](#language-specific-instructions).
 
 ## Other ways of enabling the new dependency scanning feature
 
@@ -938,7 +863,7 @@ Use the `latest` dependency scanning CI/CD template `Dependency-Scanning.latest.
 
 - The (deprecated) Gemnasium analyzer is used by default.
 - To enable the new dependency scanning analyzer, set the CI/CD variable `DS_ENFORCE_NEW_ANALYZER` to `true`.
-- A [supported lock file, dependency graph](#create-lock-file-or-dependency-graph), or [trigger file](#trigger-files-for-the-latest-template) must exist in the repository to create the `dependency-scanning` job in pipelines.
+- A [supported lock file, dependency graph](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/#supported-files), or [trigger file](#trigger-files-for-the-latest-template) must exist in the repository to create the `dependency-scanning` job in pipelines.
 
   ```yaml
   include:
@@ -950,42 +875,39 @@ Use the `latest` dependency scanning CI/CD template `Dependency-Scanning.latest.
 
 Alternatively you can enable the feature using the [Scan Execution Policies](../../policies/scan_execution_policies.md) with the `latest` template and enforce the new dependency scanning analyzer by setting the CI/CD variable `DS_ENFORCE_NEW_ANALYZER` to `true`.
 
+Please make sure you follow the [language-specific instructions](#language-specific-instructions).
 If you wish to customize the analyzer behavior use the [available CI/CD variables](#available-cicd-variables)
 
 #### Trigger files for the `latest` template
 
-Trigger files create a `dependency-scanning` CI/CD job when using the [latest dependency scanning CI/CD template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Dependency-Scanning.latest.gitlab-ci.yml).
+Trigger files create a `dependency-scanning` CI/CD job when using the [latest dependency scanning CI template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Dependency-Scanning.latest.gitlab-ci.yml).
 The analyzer does not scan these files.
-Your project can be supported if you use a trigger file to [create a lock file or dependency graph](#create-lock-file-or-dependency-graph).
+Your project can be supported if you use a trigger file to [build](#language-specific-instructions) a [supported lock file](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/#supported-files).
 
-| Language        | Files                                                     |
-|-----------------|-----------------------------------------------------------|
-| C#/Visual Basic | `*.csproj`, `*.vbproj`                                    |
-| Java            | `pom.xml`                                                 |
-| Java/Kotlin     | `build.gradle`, `build.gradle.kts`                        |
-| Python          | `requirements.pip`, `Pipfile`, `requires.txt`, `setup.py` |
-| Scala           | `build.sbt`                                               |
+| Language | Files |
+| -------- | ------- |
+| C#/Visual Basic | `*.csproj`, `*.vbproj` |
+| Java | `pom.xml` |
+| Java/Kotlin | `build.gradle`, `build.gradle.kts` |
+| Python | `requirements.pip`, `Pipfile`, `requires.txt`, `setup.py` |
+| Scala | `build.sbt` |
 
-### Using the dependency scanning CI/CD component
+### Using the Dependency Scanning CI/CD component
 
-{{< history >}}
+{{< alert type="warning" >}}
 
-- Introduced as a [beta](../../../../policy/development_stages_support.md#beta) in GitLab 17.5. [Dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`0.4.0`](https://gitlab.com/components/dependency-scanning/-/tags/0.4.0).
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/578686) in GitLab 18.8. [Dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`1.0.0`](https://gitlab.com/components/dependency-scanning/-/tags/1.0.0).
+The [dependency scanning CI/CD component] is in Beta and subject to change.
 
-{{< /history >}}
+{{< /alert >}}
 
-Use the
-[dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning)
-to enable the new dependency scanning analyzer. Before choosing this approach, review the current
-[limitations](../../../../ci/components/_index.md#use-a-gitlabcom-component-on-gitlab-self-managed) for GitLab Self-Managed.
+Use the [dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) to enable the new dependency scanning analyzer. Before choosing this approach, review the current [limitations](../../../../ci/components/_index.md) for GitLab Self-Managed.
 
   ```yaml
   include:
-    - component: $CI_SERVER_FQDN/components/dependency-scanning/main@1
+    - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
   ```
 
-You must also [create a lock file or dependency graph](#create-lock-file-or-dependency-graph).
+Please make sure you follow the [language-specific instructions](#language-specific-instructions).
 
 When using the dependency scanning CI/CD component, the analyzer can be customized by configuring the [inputs](https://gitlab.com/explore/catalog/components/dependency-scanning).
 
@@ -1043,32 +965,3 @@ When using SBOM-based dependency scanning on GitLab Self-Managed instances, ther
 Workaround for Self-Managed instances: If you need to pass compliance framework checks that require the "Dependency scanning running" control, you can use the `v2` template (`Jobs/Dependency-Scanning.v2.gitlab-ci.yml`) which generates both SBOM and dependency scanning reports
 
 For more information about compliance controls, see [GitLab compliance controls](../../../compliance/compliance_frameworks/_index.md#gitlab-compliance-controls).
-
-### Error: `failed to verify certificate: x509: certificate signed by unknown authority`
-
-When the dependency scanning analyzer connects to a host the following error might occur. The cause of this
-error is that the certificate used by the dependency scanning analyzer is not trusted by the host.
-
-```plaintext
-failed to verify certificate: x509: certificate signed by unknown authority
-```
-
-To resolve this issue, provide the self-signed certificate in the `ADDITIONAL_CA_CERT_BUNDLE` CI/CD variable.
-This certificate will then be used by the dependency scanning analyzer when connecting to the host.
-
-The value of the `ADDITIONAL_CA_CERT_BUNDLE` environment variable must be the certificate itself:
-
-```yaml
-include:
-  - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
-
-dependency-scanning:
-  variables:
-    ADDITIONAL_CA_CERT_BUNDLE: |
-      -----BEGIN CERTIFICATE-----
-      <...>
-      -----END CERTIFICATE-----
-  before_script:
-    - echo "$ADDITIONAL_CA_CERT_BUNDLE" > /tmp/cacert.pem
-    - export SSL_CERT_FILE="/tmp/cacert.pem"
-```

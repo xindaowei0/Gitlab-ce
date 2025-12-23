@@ -15,7 +15,7 @@ description: Store your container registry's data in a database to manage multip
 
 {{< history >}}
 
-- [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) as a [beta feature](../../policy/development_stages_support.md) in GitLab 16.4.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 16.4 as a [beta feature](../../policy/development_stages_support.md) for GitLab Self-Managed.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 17.3.
 
 {{< /history >}}
@@ -60,10 +60,10 @@ metadata database version.
 ## Known limitations
 
 - Metadata import for existing registries requires a period of read-only time.
+- Geo functionality is limited. Additional features are proposed in [epic 15325](https://gitlab.com/groups/gitlab-org/-/epics/15325).
 - Prior to 18.3, registry regular schema and post-deployment database migrations must be run manually when upgrading versions.
 - No guarantee for registry [zero downtime during upgrades](../../update/zero_downtime.md) on multi-node Linux package environments.
 - Backup and restore jobs do not include the registry database. For more information, see [Backup with metadata database](#backup-with-metadata-database).
-- During metadata imports for existing registries, the `createdAt` and `publishedAt` timestamp values for image tags are set to the import date. This is intentional to ensure consistency, because the legacy registry does not collect tag published dates for all images. While some images have build dates in their metadata, many do not. For more information, see [issue 1384](https://gitlab.com/gitlab-org/container-registry/-/issues/1384).
 
 ## Metadata database feature support
 
@@ -120,7 +120,7 @@ You do not need to do the following in preparation before importing:
 
 - Allocate extra object storage or file system space: The import makes no significant writes to this storage.
 - Run offline garbage collection: While not harmful, offline garbage collection does not shorten the
-  import enough to recoup the time spent running this command.
+import enough to recoup the time spent running this command.
 
 {{< alert type="note" >}}
 
@@ -423,6 +423,12 @@ flowchart TB
     P_Reg -- "Notifications" --> P_Rails
     P_Rails -- "Events" --> S_Rails
     S_Rails --> S_Reg
+
+    classDef primary fill:#d1f7c4
+    classDef secondary fill:#b8d4ff
+
+    class P_Rails,P_Reg,P_MainDB,P_RegDB,P_Obj primary
+    class S_Rails,S_Reg,S_MainDB,S_RegDB,S_Obj secondary
 ```
 
 Use separate database instances on each site because:
@@ -458,4 +464,197 @@ To revert to object storage metadata:
 
 ## Troubleshooting
 
-To review errors and troubleshooting solutions and workarounds, see [Troubleshooting the container registry metadata database](container_registry_metadata_database_troubleshooting.md).
+### Error: `there are pending database migrations`
+
+If the registry has been updated and there are pending schema migrations,
+the registry fails to start with the following error message:
+
+```shell
+FATA[0000] configuring application: there are pending database migrations, use the 'registry database migrate' CLI command to check and apply them
+```
+
+To fix this issue, follow the steps to [apply database migrations](#apply-database-migrations).
+
+Prior to version 18.3, you must manually apply database migrations on each version upgrade.
+
+### Error: `offline garbage collection is no longer possible`
+
+If the registry uses the metadata database and you try to run
+[offline garbage collection](container_registry.md#container-registry-garbage-collection),
+the registry fails with the following error message:
+
+```shell
+ERRO[0000] this filesystem is managed by the metadata database, and offline garbage collection is no longer possible, if you are not using the database anymore, remove the file at the lock_path in this log message lock_path=/docker/registry/lockfiles/database-in-use
+```
+
+You must either:
+
+- Stop using offline garbage collection.
+- If you no longer use the metadata database, delete the indicated lock file at the `lock_path` shown in the error message.
+  For example, remove the `/docker/registry/lockfiles/database-in-use` file.
+
+### Error: `cannot execute <STATEMENT> in a read-only transaction`
+
+The registry could fail to [apply database migrations](#apply-database-migrations)
+with the following error message:
+
+```shell
+err="ERROR: cannot execute CREATE TABLE in a read-only transaction (SQLSTATE 25006)"
+```
+
+Also, the registry could fail with the following error message if you try to run
+[online garbage collection](container_registry.md#performing-garbage-collection-without-downtime):
+
+```shell
+error="processing task: fetching next GC blob task: scanning GC blob task: ERROR: cannot execute SELECT FOR UPDATE in a read-only transaction (SQLSTATE 25006)"
+```
+
+You must verify that read-only transactions are disabled by checking the values of
+`default_transaction_read_only` and `transaction_read_only` in the PostgreSQL console.
+For example:
+
+```sql
+# SHOW default_transaction_read_only;
+ default_transaction_read_only
+ -------------------------------
+ on
+(1 row)
+
+# SHOW transaction_read_only;
+ transaction_read_only
+ -----------------------
+ on
+(1 row)
+```
+
+If either of these values is set to `on`, you must disable it:
+
+1. Edit your `postgresql.conf` and set the following value:
+
+   ```shell
+   default_transaction_read_only=off
+   ```
+
+1. Restart your Postgres server to apply these settings.
+1. Try to [apply database migrations](#apply-database-migrations) again, if applicable.
+1. Restart the registry `sudo gitlab-ctl restart registry`.
+
+### Error: `cannot import all repositories while the tags table has entries`
+
+If you try to [import existing registry metadata](#enable-the-database-for-existing-registries) and encounter the following error:
+
+```shell
+ERRO[0000] cannot import all repositories while the tags table has entries, you must truncate the table manually before retrying,
+see https://docs.gitlab.com/ee/administration/packages/container_registry_metadata_database.html#troubleshooting
+common_blobs=true dry_run=false error="tags table is not empty"
+```
+
+This error happens when there are existing entries in the `tags` table of the registry database,
+which can happen if you:
+
+- Attempted the [one step import](container_registry_metadata_database_one_step_import.md) and encountered errors.
+- Attempted the [three-step import](container_registry_metadata_database_three_step_import.md) process and encountered errors.
+- Stopped the import process on purpose.
+- Tried to run the import again after any of the previous actions.
+- Ran the import against the wrong configuration file.
+
+To resolve this issue, you must delete the existing entries in the tags table.
+You must truncate the table manually on your PostgreSQL instance:
+
+1. Edit `/etc/gitlab/gitlab.rb` and ensure the metadata database is disabled:
+
+   ```ruby
+   registry['database'] = {
+     'enabled' => false,
+   }
+   ```
+
+1. Connect to your registry database using a PostgreSQL client.
+1. Truncate the `tags` table to remove all existing entries:
+
+   ```sql
+   TRUNCATE TABLE tags RESTART IDENTITY CASCADE;
+   ```
+
+1. After truncating the `tags` table, try running the import process again.
+
+### Error: `database-in-use lockfile exists`
+
+If you try to [import existing registry metadata](#enable-the-database-for-existing-registries) and encounter the following error:
+
+```shell
+|  [0s] step two: import tags failed to import metadata: importing all repositories: 1 error occurred:
+    * could not restore lockfiles: database-in-use lockfile exists
+```
+
+This error means that you have previously imported the registry and completed importing all
+repository data (step two) and the `database-in-use` exists in the registry file system.
+You should not run the importer again if you encounter this issue.
+
+If you must proceed, you must delete the `database-in-use` lock file manually from the file system.
+The file is located at `/path/to/rootdirectory/docker/registry/lockfiles/database-in-use`.
+
+### Error: `pre importing all repositories: AccessDenied:`
+
+You might receive an `AccessDenied` error when [importing existing registries](#enable-the-database-for-existing-registries)
+and using AWS S3 as your storage backend:
+
+```shell
+/opt/gitlab/embedded/bin/registry database import --step-one /var/opt/gitlab/registry/config.yml
+  [0s] step one: import manifests
+  [0s] step one: import manifests failed to import metadata: pre importing all repositories: AccessDenied: Access Denied
+```
+
+Ensure that the user executing the command has the
+correct [permission scopes](https://docker-docs.uclv.cu/registry/storage-drivers/s3/#s3-permission-scopes).
+
+### Registry fails to start due to metadata management issues
+
+The registry could fail to start with of the following errors:
+
+#### Error: `registry filesystem metadata in use, please import data before enabling the database`
+
+This error happens when the database is enabled in your configuration `registry['database'] = { 'enabled' => true}`
+but you have not [imported existing registry metadata](#enable-the-database-for-existing-registries) to the metadata database yet.
+
+#### Error: `registry metadata database in use, please enable the database`
+
+This error happens when you have completed the [import of existing registry metadata](#enable-the-database-for-existing-registries) to the metadata database,
+but you have not enabled the database in your configuration.
+
+#### Problems checking or creating the lock files
+
+If you encounter any of the following errors:
+
+- `could not check if filesystem metadata is locked`
+- `could not check if database metadata is locked`
+- `failed to mark filesystem for database only usage`
+- `failed to mark filesystem only usage`
+
+The registry cannot access the configured `rootdirectory`. This error is unlikely to happen if you
+had a working registry previously. Review the error logs for any misconfiguration issues.
+
+### Storage usage not decreasing after deleting tags
+
+By default, the online garbage collector will only start deleting unreferenced layers 48 hours from the time
+that all tags they were associated with were deleted. This delay ensures that the garbage collector does
+not interfere with long-running or interrupted image pushes, as layers are pushed to the registry before
+they are associated with an image and tag.
+
+### Error: `permission denied for schema public (SQLSTATE 42501)`
+
+During a registry migration, you might get one of the following errors:
+
+- `ERROR: permission denied for schema public (SQLSTATE 42501)`
+- `ERROR: relation "public.blobs" does not exist (SQLSTATE 42P01)`
+
+These types of errors are due to a change in PostgreSQL 15+, which removes the default CREATE privileges on the public schema for security reasons.
+By default, only database owners can create objects in the public schema in PostgreSQL 15+.
+
+To resolve the error, run the following command to give a registry user owner privileges of the registry database:
+
+```sql
+ALTER DATABASE <registry_database_name> OWNER TO <registry_user>;
+```
+
+This gives the registry user the necessary permissions to create tables and run migrations successfully.

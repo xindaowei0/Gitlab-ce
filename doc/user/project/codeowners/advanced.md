@@ -133,7 +133,7 @@ become valid in the future and cause unexpected behavior.
 
 To require multiple approvals from Code Owners:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Next to the default branch, select **View details**.
@@ -197,16 +197,8 @@ eligible.
 
 {{< /alert >}}
 
-To make members of a group eligible as Code Owners for projects they don't
-directly belong to, you can
-[invite the group](../../project/members/sharing_projects_groups.md#invite-a-group-to-a-group)
-to a parent group of the project. When you invite a group, its direct members
-become eligible as Code Owners for all projects in the parent group's hierarchy.
-
-Prerequisites:
-
-- You must have the Owner role for the group you are inviting the other group to.
-- When inviting the group, you must assign at least the Developer role.
+You can share a group with a parent group of a project. Members of the shared
+group become eligible as Code Owners for projects in the parent group.
 
 For example, in this hierarchy:
 
@@ -217,12 +209,13 @@ group-x
     └── project-a
 ```
 
-If you invite `engineering-group` to `product-group`, members of
+If you share `engineering-group` with `product-group`, members of
 `engineering-group` become eligible as Code Owners for `project-a`.
 You don't need to directly invite `engineering-group` to `project-a`.
 
-Only direct members of the invited group are eligible as Code Owners.
-Members who inherit membership in the invited group are not eligible.
+The shared group must have at least the Developer role in the parent group.
+Only direct members of the shared group are eligible as Code Owners.
+Members who inherit membership in the shared group are not eligible as Code Owners.
 
 ## Error handling
 

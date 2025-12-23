@@ -13,8 +13,11 @@ description: Configure enterprise authentication with SAML integration for singl
 
 {{< /details >}}
 
-> [!note]
-> For GitLab.com, see [SAML SSO for GitLab.com groups](../user/group/saml_sso/_index.md).
+{{< alert type="note" >}}
+
+For GitLab.com, see [SAML SSO for GitLab.com groups](../user/group/saml_sso/_index.md).
+
+{{< /alert >}}
 
 This page describes how to set up instance-wide SAML single sign on (SSO) for
 GitLab Self-Managed.
@@ -408,8 +411,11 @@ You can configure GitLab to use multiple SAML IdPs if:
 - The `strategy_class` is explicitly set because it cannot be inferred from provider
   name.
 
-> [!note]
-> When you configure multiple SAML IdPs, to ensure that SAML Group Links work, you must configure all SAML IdPs to contain group attributes in the SAML response. For more information, see [SAML Group Links](../user/group/saml_sso/group_sync.md).
+{{< alert type="note" >}}
+
+When you configure multiple SAML IdPs, to ensure that SAML Group Links work, you must configure all SAML IdPs to contain group attributes in the SAML response. For more information, see [SAML Group Links](../user/group/saml_sso/group_sync.md).
+
+{{< /alert >}}
 
 To set up multiple SAML IdPs:
 
@@ -764,8 +770,11 @@ your provider's support.
 
 {{< /history >}}
 
-> [!note]
-> These attributes are case-sensitive.
+{{< alert type="note" >}}
+
+These attributes are case-sensitive.
+
+{{< /alert >}}
 
 | Field           | Supported default keys                                                                                                                                                         |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -2219,8 +2228,11 @@ URL, for example: `https://gitlab.example.com/users/sign_in?auto_sign_in=false`.
 You can use `attribute_statements` to map attribute names in a SAML response to entries
 in the OmniAuth [`info` hash](https://github.com/omniauth/omniauth/wiki/Auth-Hash-Schema#schema-10-and-later).
 
-> [!note]
-> Only use this setting to map attributes that are part of the OmniAuth `info` hash schema.
+{{< alert type="note" >}}
+
+Only use this setting to map attributes that are part of the OmniAuth `info` hash schema.
+
+{{< /alert >}}
 
 For example, if your `SAMLResponse` contains an Attribute called `EmailAddress`,
 specify `{ email: ['EmailAddress'] }` to map the Attribute to the

@@ -1,7 +1,5 @@
 <script>
-export default {
-  name: 'CiResourceHeaderSkeletonLoader',
-};
+export default {};
 </script>
 
 <template>

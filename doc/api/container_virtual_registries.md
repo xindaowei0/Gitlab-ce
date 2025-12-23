@@ -33,9 +33,6 @@ Use this API to:
 - Configure upstream container registries.
 - Manage cached container images and manifests.
 
-For information about pulling container images through a virtual registry, see
-[Container virtual registry](../user/packages/virtual_registry/container/_index.md).
-
 ## Manage virtual registries
 
 Use the following endpoints to create and manage virtual registries for the container registry.
@@ -90,9 +87,6 @@ POST /groups/:id/-/virtual_registries/container/registries
 | `id` | string or integer | Yes | The group ID or full-group path. Must be a top-level group. |
 | `name` | string | Yes | The name of the virtual registry. |
 | `description` | string | No | The description of the virtual registry. |
-
-> [!note]
-> You can create a maximum of 5 virtual registries per group.
 
 Example request:
 
@@ -174,8 +168,11 @@ PATCH /virtual_registries/container/registries/:id
 | `description` | string | No | The description of the virtual registry. |
 | `name` | string | No | The name of the virtual registry. |
 
-> [!note]
-> You must provide at least one of the optional parameters (`name` or `description`) in your request.
+{{< alert type="note" >}}
+
+You must provide at least one of the optional parameters (`name` or `description`) in your request.
+
+{{< /alert >}}
 
 Example request:
 
@@ -191,8 +188,11 @@ If successful, returns a [`200 OK`](rest/troubleshooting.md#status-codes) status
 
 ### Delete a virtual registry
 
-> [!warning]
-> When you delete a virtual registry, you also delete all associated upstream registries that are not shared with other virtual registries, along with their cached container images and manifests.
+{{< alert type="warning" >}}
+
+When you delete a virtual registry, you also delete all associated upstream registries that are not shared with other virtual registries, along with their cached container images and manifests.
+
+{{< /alert >}}
 
 Deletes a specific container virtual registry.
 
@@ -210,34 +210,6 @@ Example request:
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
      --header "Accept: application/json" \
      --url "https://gitlab.example.com/api/v4/virtual_registries/container/registries/1"
-```
-
-If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes) status code.
-
-### Delete cache entries for a virtual registry
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/538327) in GitLab 18.7 [with a flag](../administration/feature_flags/_index.md) named `container_virtual_registries`. Disabled by default.
-
-{{< /history >}}
-
-Schedules all cache entries for deletion in all exclusive upstream registries for a container virtual registry. Cache entries are not scheduled for deletion for upstream registries that are associated with other virtual registries.
-
-```plaintext
-DELETE /virtual_registries/container/registries/:id/cache
-```
-
-| Attribute | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `id` | integer | Yes | The ID of the container virtual registry. |
-
-Example request:
-
-```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Accept: application/json" \
-     --url "https://gitlab.example.com/api/v4/virtual_registries/container/registries/1/cache"
 ```
 
 If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes) status code.
@@ -362,9 +334,6 @@ You cannot add two upstreams with the same URL and credentials (`username` and `
 - Associate an upstream with multiple virtual registries.
 
 {{< /alert >}}
-
-> [!note]
-> You can add a maximum of 5 upstream registries to each virtual registry.
 
 Example request:
 
@@ -537,9 +506,6 @@ POST /virtual_registries/container/registry_upstreams
 | `registry_id` | integer | Yes | The ID of the container virtual registry. |
 | `upstream_id` | integer | Yes | The ID of the container upstream registry. |
 
-> [!note]
-> You can associate a maximum of 5 upstream registries with each virtual registry.
-
 Example request:
 
 ```shell
@@ -582,34 +548,6 @@ curl --request DELETE \
      --header "Content-Type: application/json" \
      --header "Accept: application/json" \
      --url "https://gitlab.example.com/api/v4/virtual_registries/container/registry_upstreams/1"
-```
-
-If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes) status code.
-
-### Delete cache entries for an upstream registry
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/538327) in GitLab 18.7 [with a flag](../administration/feature_flags/_index.md) named `container_virtual_registries`. Disabled by default.
-
-{{< /history >}}
-
-Schedules all cache entries for deletion for a specific upstream registry in a container virtual registry.
-
-```plaintext
-DELETE /virtual_registries/container/upstreams/:id/cache
-```
-
-| Attribute | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `id` | integer | Yes | The ID of the upstream registry. |
-
-Example request:
-
-```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Accept: application/json" \
-     --url "https://gitlab.example.com/api/v4/virtual_registries/container/upstreams/1/cache"
 ```
 
 If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes) status code.

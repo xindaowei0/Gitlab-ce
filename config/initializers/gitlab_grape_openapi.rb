@@ -17,7 +17,7 @@ Gitlab::GrapeOpenapi.configure do |config|
 
   config.servers = [
     Gitlab::GrapeOpenapi::Models::Server.new(
-      url: Gitlab.config.gitlab.url,
+      url: Gitlab::Utils.append_path(Gitlab.config.gitlab.url, "api/v4"),
       description: "GitLab REST API"
     )
   ]
@@ -42,17 +42,4 @@ Gitlab::GrapeOpenapi.configure do |config|
       }
     )
   ]
-
-  config.tag_overrides = {
-    'Ci' => 'CI',
-    'Oauth' => 'OAuth',
-    'Ldap' => 'LDAP',
-    'Npm' => 'NPM',
-    'Dora' => 'DORA',
-    'Vscode' => 'VSCode',
-    'Api' => 'API',
-    'Rpm' => 'RPM',
-    'Github' => 'GitHub',
-    'Saml' => 'SAML'
-  }
 end

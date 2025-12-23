@@ -11,8 +11,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
-    # create AI Setting singleton record to prevent N+1
-    Ai::Setting.instance if Gitlab.ee?
   end
 
   # Override simple_sanitize for our testing purposes
@@ -1412,6 +1410,23 @@ RSpec.describe SearchHelper, feature_category: :global_search do
           count_link: "/search/count?scope=projects",
           link: "/search?scope=projects"
         )
+      end
+
+      it 'recursively includes sub_items with positive conditions' do
+        expect(parse[:issues][:sub_items].keys)
+          .to include(:issue, :incident, :test_case, :requirement, :task, :objective, :key_result, :epic, :ticket)
+      end
+    end
+
+    context 'with negative conditions' do
+      let(:parse) { parse_navigation(navigation) }
+
+      before do
+        navigation[:issues][:sub_items][:issue][:condition] = false
+      end
+
+      it 'excludes sub_items where condition is false' do
+        expect(parse[:issues][:sub_items].keys).not_to include(:issue)
       end
     end
   end

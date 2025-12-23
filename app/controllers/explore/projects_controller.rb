@@ -44,14 +44,6 @@ class Explore::ProjectsController < Explore::ApplicationController
   end
 
   def trending
-    if Feature.enabled?(:retire_trending_projects, current_user)
-      respond_to do |format|
-        format.html { redirect_to explore_root_path }
-        format.json { redirect_to explore_root_path(format: :json), status: :found }
-      end
-      return
-    end
-
     params[:trending] = true
     @projects = load_projects
 
@@ -142,7 +134,7 @@ class Explore::ProjectsController < Explore::ApplicationController
 
     return unless current_organization
 
-    @topic = Projects::Topic.in_organization(current_organization.id).find_by_name_case_insensitive(topic_name)
+    @topic = Projects::Topic.for_organization(current_organization.id).find_by_name_case_insensitive(topic_name)
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

@@ -26,7 +26,6 @@ query getProjectMergeRequestsApprovals(
   $mergedBefore: Time
   $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
-  $or: UnionedMergeRequestFilterInput
   $beforeCursor: String
   $afterCursor: String
   $firstPageSize: Int
@@ -59,7 +58,6 @@ query getProjectMergeRequestsApprovals(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
       before: $beforeCursor
       after: $afterCursor
       first: $firstPageSize

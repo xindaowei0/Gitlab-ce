@@ -40,7 +40,7 @@ describe('WorkItemAttributesWrapper component', () => {
   });
   const workItemParticipantsQueryResponse = {
     data: {
-      namespace: {
+      workspace: {
         __typename: 'Namespace',
         id: workItemQueryResponse.data.workItem.namespace.id,
         workItem: {
