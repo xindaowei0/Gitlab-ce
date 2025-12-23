@@ -5136,6 +5136,9 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Features"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|GitLab AI vendor model"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|GitLab Duo Agent Platform"
 msgstr ""
 
@@ -7077,6 +7080,9 @@ msgstr ""
 msgid "AiPowered|AI logs"
 msgstr ""
 
+msgid "AiPowered|Add Group"
+msgstr ""
+
 msgid "AiPowered|After the conversation was created"
 msgstr ""
 
@@ -7251,10 +7257,19 @@ msgstr ""
 msgid "AiPowered|GitLab Duo Agent Platform is an AI-native coding agent."
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Agents"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Chat conversations"
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Classic"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Core available to all users"
+msgstr ""
+
+msgid "AiPowered|GitLab Duo Flows and External Agents"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Model Selection"
@@ -7272,10 +7287,16 @@ msgstr ""
 msgid "AiPowered|GitLab Duo with Amazon Q"
 msgstr ""
 
+msgid "AiPowered|Group"
+msgstr ""
+
 msgid "AiPowered|Help make the next releases of GitLab better. As a member of the GitLab Early Access Program, you can take part in shaping GitLab by letting us know what you think of GitLab Duo experimental and beta features. How does this program work?"
 msgstr ""
 
 msgid "AiPowered|Indirect connections through GitLab Self-Managed"
+msgstr ""
+
+msgid "AiPowered|Learn more"
 msgstr ""
 
 msgid "AiPowered|Local AI Gateway URL"
@@ -7296,6 +7317,12 @@ msgstr ""
 msgid "AiPowered|Maximum time in seconds to wait for responses from the AI Gateway (up to 600 seconds).%{br}Increasing this value might result in degraded user experience."
 msgstr ""
 
+msgid "AiPowered|Member Access"
+msgstr ""
+
+msgid "AiPowered|Membership grants access to"
+msgstr ""
+
 msgid "AiPowered|Minimum role required to create, duplicate, edit, delete, and show agents and flows."
 msgstr ""
 
@@ -7314,6 +7341,9 @@ msgstr ""
 msgid "AiPowered|Never allow GitLab to process your code and project data for AI-powered features. Your data will not be sent to GitLab Duo anywhere in this namespace."
 msgstr ""
 
+msgid "AiPowered|No access rules configured."
+msgstr ""
+
 msgid "AiPowered|Not enabled"
 msgstr ""
 
@@ -7323,10 +7353,16 @@ msgstr ""
 msgid "AiPowered|On by default"
 msgstr ""
 
+msgid "AiPowered|Only members of these groups will have access to selected AI features."
+msgstr ""
+
 msgid "AiPowered|Participate in the Early Access Program and help make GitLab better"
 msgstr ""
 
 msgid "AiPowered|Purchase Duo Pro seats"
+msgstr ""
+
+msgid "AiPowered|Remove"
 msgstr ""
 
 msgid "AiPowered|Self-hosted beta models and features"
@@ -48583,10 +48619,7 @@ msgstr ""
 msgid "Passed on"
 msgstr ""
 
-msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option. For additional account security, enable two-factor authentication below."
-msgstr ""
-
-msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option. Passkey is now your default 2FA method."
+msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option."
 msgstr ""
 
 msgid "Passkey deleted"
@@ -55123,12 +55156,6 @@ msgid "RapidDiffs|View file at %{codeStart}%{commit}%{codeEnd}"
 msgstr ""
 
 msgid "RapidDiffs|View on %{environment}"
-msgstr ""
-
-msgid "RapidDiffs|View plain diff"
-msgstr ""
-
-msgid "RapidDiffs|View rich diff"
 msgstr ""
 
 msgid "Rate Limits"
@@ -64967,12 +64994,6 @@ msgstr ""
 msgid "SlackIntegration|Slack app not enabled on GitLab instance"
 msgstr ""
 
-msgid "SlackIntegration|Slack slash commands integration is deprecated"
-msgstr ""
-
-msgid "SlackIntegration|Slack slash commands integration will be removed in GitLab 19.0. To run common GitLab operations from Slack, use the GitLab for Slack app instead."
-msgstr ""
-
 msgid "SlackIntegration|Step 1: Create your GitLab for Slack app"
 msgstr ""
 
@@ -67273,19 +67294,22 @@ msgstr ""
 msgid "TargetedMessages|New targeted message"
 msgstr ""
 
-msgid "TargetedMessages|Scheduled deletion of targeted message with id: %{id}."
-msgstr ""
-
 msgid "TargetedMessages|Select a target type"
 msgstr ""
 
 msgid "TargetedMessages|Target Type"
 msgstr ""
 
+msgid "TargetedMessages|Targeted message failed to delete. Please try again."
+msgstr ""
+
 msgid "TargetedMessages|Targeted message was successfully created."
 msgstr ""
 
 msgid "TargetedMessages|Targeted message was successfully created. But %{invalid_namespace_ids_message}"
+msgstr ""
+
+msgid "TargetedMessages|Targeted message was successfully deleted."
 msgstr ""
 
 msgid "TargetedMessages|Targeted message was successfully updated."
@@ -76818,9 +76842,6 @@ msgid_plural "WorkItem|+%d more items"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "WorkItem|140 characters max"
-msgstr ""
-
 msgid "WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}."
 msgstr ""
 
@@ -76861,9 +76882,6 @@ msgid "WorkItem|Add to"
 msgstr ""
 
 msgid "WorkItem|Add up to 10 items at a time."
-msgstr ""
-
-msgid "WorkItem|Add view"
 msgstr ""
 
 msgid "WorkItem|All activity"
@@ -76912,9 +76930,6 @@ msgid "WorkItem|Ancestor"
 msgstr ""
 
 msgid "WorkItem|Ancestor not available"
-msgstr ""
-
-msgid "WorkItem|Anyone with access to this project can add the view, and those with the Planner and above roles can edit it."
 msgstr ""
 
 msgid "WorkItem|Apply template"
@@ -77094,9 +77109,6 @@ msgstr ""
 msgid "WorkItem|Create new work item by email"
 msgstr ""
 
-msgid "WorkItem|Create view"
-msgstr ""
-
 msgid "WorkItem|Created %{timeago}"
 msgstr ""
 
@@ -77209,9 +77221,6 @@ msgid "WorkItem|Existing %{workItemName}"
 msgstr ""
 
 msgid "WorkItem|Existing task"
-msgstr ""
-
-msgid "WorkItem|Existing view"
 msgstr ""
 
 msgid "WorkItem|Export as CSV"
@@ -77467,9 +77476,6 @@ msgstr ""
 msgid "WorkItem|New type"
 msgstr ""
 
-msgid "WorkItem|New view"
-msgstr ""
-
 msgid "WorkItem|No assignees"
 msgstr ""
 
@@ -77566,9 +77572,6 @@ msgstr ""
 msgid "WorkItem|Only 10 items can be added at a time."
 msgstr ""
 
-msgid "WorkItem|Only you can see and edit this view."
-msgstr ""
-
 msgid "WorkItem|Open"
 msgstr ""
 
@@ -77597,9 +77600,6 @@ msgid "WorkItem|Please review the %{linkStart}contribution guidelines%{linkEnd} 
 msgstr ""
 
 msgid "WorkItem|Please select a file to import."
-msgstr ""
-
-msgid "WorkItem|Private"
 msgstr ""
 
 msgid "WorkItem|Progress"
@@ -77720,9 +77720,6 @@ msgid "WorkItem|Select which type you would like to change this item to."
 msgstr ""
 
 msgid "WorkItem|Send email"
-msgstr ""
-
-msgid "WorkItem|Shared"
 msgstr ""
 
 msgid "WorkItem|Show all ancestors"
@@ -77954,9 +77951,6 @@ msgid "WorkItem|Ticket"
 msgstr ""
 
 msgid "WorkItem|Time tracking"
-msgstr ""
-
-msgid "WorkItem|Title is required."
 msgstr ""
 
 msgid "WorkItem|To do"

@@ -106,8 +106,11 @@ We provide two debugging scripts to help administrators verify their self-hosted
 
 After troubleshooting is complete, stop and restart the AI Gateway container **without** `AIGW_AUTH__BYPASS_EXTERNAL=true`.
 
-> [!warning]
-> You must not bypass authentication in production.
+{{< alert type="warning" >}}
+
+You must not bypass authentication in production.
+
+{{< /alert >}}
 
 Verify the output of the commands, and fix accordingly.
 
