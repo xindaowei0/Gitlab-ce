@@ -66,10 +66,10 @@ export default {
           iid: this.workItemIid,
         };
       },
-      update({ namespace }) {
-        if (!namespace?.workItem) return [];
+      update({ workspace }) {
+        if (!workspace?.workItem) return [];
 
-        return findLinkedItemsWidget(namespace.workItem).linkedItems?.nodes || [];
+        return findLinkedItemsWidget(workspace.workItem).linkedItems?.nodes || [];
       },
     },
   },

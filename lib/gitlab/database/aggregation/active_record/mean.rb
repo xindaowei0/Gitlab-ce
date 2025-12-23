@@ -14,7 +14,8 @@ module Gitlab
           end
 
           def to_arel(context)
-            super.average
+            arel_node = expression ? expression.call : context[:scope].arel_table[name]
+            arel_node.average
           end
         end
       end

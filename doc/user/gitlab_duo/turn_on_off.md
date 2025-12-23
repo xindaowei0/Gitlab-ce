@@ -266,7 +266,7 @@ To turn on GitLab Duo experiment and beta features for a top-level group:
 
 1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **GitLab Duo**.
-1. Select **Change configuration**.
+1. Under **GitLab Duo** section, select **Change configuration**.
 1. Under **Feature preview**, select **Turn on experiment and beta GitLab Duo features**.
 1. Select **Save changes**.
 
@@ -308,7 +308,7 @@ To turn on GitLab Duo experiment and beta features for an instance:
 Prerequisites:
 
 - Be an administrator.
-- Have [network connectivity](../../administration/gitlab_duo/configure/gitlab_self_managed.md) enabled.
+- Have [network connectivity](../../administration/gitlab_duo/setup.md) enabled.
 - Have [Silent Mode](../../administration/silent_mode/_index.md) turned off.
 
 To turn on GitLab Duo experiment and beta features for an instance:

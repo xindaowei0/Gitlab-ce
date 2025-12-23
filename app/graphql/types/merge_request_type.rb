@@ -368,7 +368,7 @@ module Types
     end
 
     def security_auto_fix
-      object.author == ::Users::Internal.in_organization(object.project.organization).security_bot
+      object.author == ::Users::Internal.for_organization(object.project.organization).security_bot
     end
 
     def merge_user
@@ -387,11 +387,7 @@ module Types
     # and calling it again with a certain GraphQL query can cause the Rails to to throw
     # a ActiveRecord::UnmodifiableRelation error
     def committers
-      if Feature.enabled?(:load_commits_from_gitaly_in_graphql, object.project)
-        object.commits(load_from_gitaly: true).committers
-      else
-        object.commits.committers
-      end
+      object.commits.committers
     end
 
     def web_path

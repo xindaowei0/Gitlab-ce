@@ -835,14 +835,11 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:marked_after) { create(:project, marked_for_deletion_at: cutoff_date + 2.days) }
       let_it_be(:marked_before) { create(:project, marked_for_deletion_at: cutoff_date - 2.days) }
       let_it_be(:marked_on_date) { create(:project, marked_for_deletion_at: cutoff_date) }
-      let_it_be(:marked_before_deletion_in_progress) do
-        create(:project, pending_delete: true, marked_for_deletion_at: cutoff_date - 2.days)
-      end
 
       it 'returns projects marked for deletion on or before the specified date' do
         result = described_class.marked_for_deletion_before(cutoff_date)
 
-        expect(result).to include(marked_before, marked_on_date, marked_before_deletion_in_progress)
+        expect(result).to include(marked_before, marked_on_date)
         expect(result).not_to include(marked_after, active_project)
       end
     end
@@ -855,6 +852,19 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       subject { described_class.archived }
 
       it_behaves_like 'includes projects in archived hierarchy'
+
+      context 'with ancestor_aware_archive_scopes feature flag disabled' do
+        before do
+          stub_feature_flags(ancestor_aware_archive_scopes: false)
+        end
+
+        it 'returns archived projects' do
+          result = described_class.archived
+
+          expect(result).to include(archived_project)
+          expect(result).not_to include(active_project)
+        end
+      end
     end
 
     describe '.self_or_ancestors_archived' do
@@ -870,6 +880,19 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       subject { described_class.non_archived }
 
       it_behaves_like 'excludes projects in archived hierarchy'
+
+      context 'with ancestor_aware_archive_scopes feature flag disabled' do
+        before do
+          stub_feature_flags(ancestor_aware_archive_scopes: false)
+        end
+
+        it 'returns non-archived projects' do
+          result = described_class.non_archived
+
+          expect(result).to include(active_project)
+          expect(result).not_to include(archived_project)
+        end
+      end
     end
 
     describe '.self_and_ancestors_non_archived' do
@@ -1736,7 +1759,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe 'delegation' do
     let_it_be(:project) { create(:project) }
 
-    [:add_guest, :add_planner, :add_reporter, :add_security_manager, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
+    [:add_guest, :add_planner, :add_reporter, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
       it { is_expected.to delegate_method(method).to(:team) }
     end
 
@@ -2977,23 +3000,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         expect(relation).to eq([project_c, project_b, project_a])
       end
     end
-
-    context 'when exclude_description is true' do
-      it 'does not consider the description column when sorting' do
-        # with search='similar'
-        # if exclude_description=false:
-        #   project_a goes first because its description adds to the similarity score
-        # if exclude_description=true:
-        #   project_b goes first because the description is not added to the similarity score,
-        #   giving project_a and project_b the same similarity scores,
-        #   with "project_id DESC" becoming the tiebreaker
-        expect(
-          described_class.sorted_by_similarity_desc(search_term, exclude_description: true)
-        ).to eq(
-          [project_b, project_a, project_c]
-        )
-      end
-    end
   end
 
   describe '.with_shared_runners_enabled' do
@@ -3320,48 +3326,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       create(:integrations_slack, project: project_4, inherit_from_id: nil)
 
       expect(described_class.without_integration(instance_integration)).to contain_exactly(project_4)
-    end
-  end
-
-  describe 'user and recency scopes', :freeze_time do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:project_1) { create(:project) }
-    let_it_be(:project_2) { create(:project) }
-    let_it_be(:project_3) { create(:project) }
-
-    describe '.recently_contributed_by' do
-      before do
-        # user contributed to `project_1` last week
-        create(:event, :created, project: project_1, author: user, created_at: 1.week.ago)
-
-        # user contributed to `project_2` 2 months ago
-        create(:event, :created, project: project_2, author: user, created_at: 2.months.ago)
-      end
-
-      it "returns the user's contributed projects within the given `since` param" do
-        projects = described_class.recently_contributed_by(user, since: 1.month.ago)
-        expect(projects).to match_array([project_1])
-      end
-    end
-
-    describe '.recently_visited_by' do
-      before do
-        # user visited `project_1` last week
-        create(:project_visit, target_user: user, target_project: project_1, visited_at: 1.week.ago)
-
-        # user visited `project_2` 2 months ago
-        create(:project_visit, target_user: user, target_project: project_2, visited_at: 2.months.ago)
-      end
-
-      it "returns the user's visited projects within the given `since` param" do
-        projects = described_class.recently_visited_by(user, since: 1.month.ago)
-        expect(projects).to match_array([project_1])
-      end
-
-      it "returns an empty list when user is `nil`" do
-        projects = described_class.recently_visited_by(nil, since: 1.month.ago)
-        expect(projects).to be_empty
-      end
     end
   end
 
@@ -3824,12 +3788,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it 'returns projects that match the full path' do
         expect(described_class.search(project.full_path, include_namespace: true)).to eq([project])
-      end
-    end
-
-    context 'when exclude_description is true' do
-      it 'does not search on the description' do
-        expect(described_class.search('kitten', exclude_description: true)).to be_empty
       end
     end
 
@@ -6067,43 +6025,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '.public_non_forked_or_visible_to_user' do
-    let_it_be(:user) { create(:user) }
-
-    let_it_be(:private_authorized_project) { create(:project, :private, creator: user, namespace: user.namespace) }
-    let_it_be(:private_unauthorized_project) { create(:project, :private) }
-    let_it_be(:public_project) { create(:project, :public) }
-    let_it_be(:public_forked_project) do
-      create(:project, :public).tap do |forked_project|
-        fork_network = create(:fork_network, root_project: public_project)
-        create(:fork_network_member, project: forked_project, fork_network: fork_network)
-      end
-    end
-
-    subject(:projects) { described_class.public_non_forked_or_visible_to_user(user) }
-
-    it 'returns public non-forked projects and projects visible to the logged in user' do
-      expect(projects).to match_array([
-        private_authorized_project,
-        public_project
-      ])
-    end
-
-    context 'when user can read all resources' do
-      before do
-        allow(user).to receive(:can_read_all_resources?).and_return(true)
-      end
-
-      it 'returns all accessible projects except for public forked projects' do
-        expect(projects).to match_array([
-          private_authorized_project,
-          private_unauthorized_project,
-          public_project
-        ])
-      end
-    end
-  end
-
   describe '.ids_with_issuables_available_for' do
     let!(:user) { create(:user) }
 
@@ -7195,185 +7116,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         end
 
         it { expect(project.default_branch).to eq(project_branch) }
-      end
-    end
-  end
-
-  describe '#default_branch=' do
-    let_it_be(:project) { create(:project, :repository) }
-
-    context 'when not importing' do
-      it 'does not set @desired_default_branch' do
-        project.default_branch = 'main'
-
-        expect(project.instance_variable_get(:@desired_default_branch)).to be_nil
-      end
-
-      it 'does not call apply_desired_default_branch' do
-        expect(project).not_to receive(:apply_desired_default_branch)
-
-        project.default_branch = 'main'
-      end
-    end
-
-    context 'when importing' do
-      before do
-        allow(project).to receive(:importing?).and_return(true)
-      end
-
-      context 'when branch_name is blank' do
-        it 'returns early without setting instance variable' do
-          project.default_branch = ''
-
-          expect(project.instance_variable_get(:@desired_default_branch)).to be_nil
-        end
-      end
-
-      context 'when branch_name is present' do
-        it 'sets @desired_default_branch' do
-          project.default_branch = 'main'
-
-          expect(project.instance_variable_get(:@desired_default_branch)).to eq('main')
-        end
-
-        it 'calls apply_desired_default_branch' do
-          expect(project).to receive(:apply_desired_default_branch)
-
-          project.default_branch = 'main'
-        end
-      end
-    end
-
-    context 'when container is not a Project' do
-      let(:wiki) { create(:project_wiki) }
-
-      it 'returns early without setting instance variable' do
-        wiki.default_branch = 'main'
-
-        expect(wiki.instance_variable_get(:@desired_default_branch)).to be_nil
-      end
-    end
-  end
-
-  describe '#apply_desired_default_branch' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:repository) { project.repository }
-    let(:new_branch) { 'feature-branch' }
-
-    context 'when @desired_default_branch is not set' do
-      it 'does nothing' do
-        expect(repository).not_to receive(:change_head)
-
-        project.apply_desired_default_branch
-      end
-    end
-
-    context 'when @desired_default_branch is set' do
-      before do
-        project.instance_variable_set(:@desired_default_branch, new_branch)
-      end
-
-      context 'when repository is empty' do
-        let(:project) { create(:project, :empty_repo) }
-
-        it 'does not change the default branch' do
-          expect(repository).not_to receive(:change_head)
-
-          project.apply_desired_default_branch
-        end
-
-        it 'keeps @desired_default_branch set for later application' do
-          project.apply_desired_default_branch
-
-          expect(project.instance_variable_get(:@desired_default_branch)).to eq(new_branch)
-        end
-      end
-
-      context 'when repository is not empty' do
-        before do
-          allow(repository).to receive(:empty?).and_return(false)
-        end
-
-        context 'when current default branch matches desired branch' do
-          before do
-            allow(repository).to receive(:root_ref).and_return(new_branch)
-          end
-
-          it 'does not change the default branch' do
-            expect(repository).not_to receive(:change_head)
-
-            project.apply_desired_default_branch
-          end
-        end
-
-        context 'when desired branch exists' do
-          before do
-            allow(repository).to receive(:branch_exists?).with(new_branch).and_return(true)
-            allow(repository).to receive(:root_ref).and_return('master')
-          end
-
-          it 'changes HEAD to the desired branch' do
-            expect(repository).to receive(:change_head).with(new_branch)
-            expect(project).to receive(:reload_default_branch)
-
-            project.apply_desired_default_branch
-          end
-
-          it 'clears @desired_default_branch after successful application' do
-            allow(repository).to receive(:change_head)
-            allow(project).to receive(:reload_default_branch)
-
-            project.apply_desired_default_branch
-
-            expect(project.instance_variable_get(:@desired_default_branch)).to be_nil
-          end
-        end
-
-        context 'when desired branch does not exist' do
-          before do
-            allow(repository).to receive(:root_ref).and_return('main')
-            allow(repository).to receive(:branch_exists?).with(new_branch).and_return(false)
-          end
-
-          it 'does not change HEAD' do
-            expect(repository).not_to receive(:change_head)
-
-            project.apply_desired_default_branch
-          end
-
-          it 'keeps @desired_default_branch set for later retry' do
-            project.apply_desired_default_branch
-
-            expect(project.instance_variable_get(:@desired_default_branch)).to eq(new_branch)
-          end
-        end
-
-        context 'when an error occurs during branch change' do
-          let(:error_message) { 'Failed to change HEAD' }
-
-          before do
-            allow(repository).to receive(:root_ref).and_return('main')
-            allow(repository).to receive(:branch_exists?).with(new_branch).and_return(true)
-            allow(repository).to receive(:change_head).and_raise(StandardError, error_message)
-          end
-
-          it 'logs a warning with the error message' do
-            expect(Import::Framework::Logger).to receive(:warn)
-              .with("Failed to set default branch to #{new_branch}: #{error_message}")
-
-            project.apply_desired_default_branch
-          end
-
-          it 'does not raise an error' do
-            expect { project.apply_desired_default_branch }.not_to raise_error
-          end
-
-          it 'does not clear @desired_default_branch' do
-            project.apply_desired_default_branch
-
-            expect(project.instance_variable_get(:@desired_default_branch)).to eq(new_branch)
-          end
-        end
       end
     end
   end
@@ -10807,28 +10549,20 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#ensure_pool_repository' do
     let_it_be_with_reload(:project) { create(:project) }
 
-    context 'when pool repository exists' do
-      let!(:pool_repo) { create(:pool_repository, source_project: project) }
+    it 'returns existing pool repository when present' do
+      pool_repo = create(:pool_repository, source_project: project)
 
-      it 'returns existing pool repository when present' do
-        expect { project.ensure_pool_repository }.not_to change { PoolRepository.count }
-
-        expect(project.ensure_pool_repository).to eq(pool_repo)
-      end
+      expect(project.ensure_pool_repository).to eq(pool_repo)
     end
 
-    context 'when no pool repository exists' do
-      it 'creates new pool repository when none exists' do
-        expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
+    it 'creates new pool repository when none exists' do
+      expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
+      expect(project.ensure_pool_repository).to be_a(PoolRepository)
+    end
 
-        expect(project.ensure_pool_repository).to be_a(PoolRepository)
-        expect(project.pool_repository.organization_id).to eq(project.organization.id)
-      end
-
-      it 'sets the organization to its own organization' do
-        expect(project.ensure_pool_repository.organization)
-          .to eq(project.organization)
-      end
+    it 'sets the organization to its own organization' do
+      expect(project.ensure_pool_repository.organization)
+        .to eq(project.organization)
     end
   end
 

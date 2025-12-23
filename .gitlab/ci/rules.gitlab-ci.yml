@@ -484,7 +484,7 @@
 
 # Spec files only (for Rspec predictive pipeline)
 .spec-only-patterns: &spec-only-patterns
-  - "{,ee/,jh/}spec/**/*"
+  - "{,ee/,jh/}spec/**/*_spec.rb"
 
 # Backend patterns + .ci-patterns
 .backend-patterns: &backend-patterns

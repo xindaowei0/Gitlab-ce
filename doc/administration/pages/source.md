@@ -395,8 +395,11 @@ world. Custom domains and TLS are supported.
 
 ## NGINX caveats
 
-> [!note]
-> The following information applies only to self-compiled installations.
+{{< alert type="note" >}}
+
+The following information applies only to self-compiled installations.
+
+{{< /alert >}}
 
 Be extra careful when setting up the domain name in the NGINX configuration. You must
 not remove the backslashes.

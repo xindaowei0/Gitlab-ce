@@ -5,10 +5,20 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+decrease_retries!:
+  file: ee/app/models/ai/active_context/migration.rb
 code_suggestions_self_hosted?:
   file: ee/app/models/ai/feature_setting.rb
 compatible_self_hosted_models:
   file: ee/app/models/ai/feature_setting.rb
+gcp_secret_manager?:
+  file: ee/app/models/ci/secrets/integration.rb
+azure_key_vault?:
+  file: ee/app/models/ci/secrets/integration.rb
+hashicorp_vault?:
+  file: ee/app/models/ci/secrets/integration.rb
+gitlab_secrets_manager?:
+  file: ee/app/models/ci/secrets/integration.rb
 create_new_key!:
   file: ee/app/models/cloud_connector/keys.rb
 trim!:
@@ -125,6 +135,8 @@ from_dependency_scanning?:
   file: ee/app/models/package_metadata/advisory.rb
 set_validity_checks!:
   file: ee/app/models/project_security_setting.rb
+last_linked_owner?:
+  file: ee/app/models/saml_provider.rb
 index_in:
   file: ee/app/models/search/zoekt.rb
 delete_in:
@@ -277,6 +289,8 @@ load_schema!:
   file: app/models/concerns/sha_attribute.rb
 suppress_composite_primary_key:
   file: app/models/concerns/suppress_composite_primary_key_warning.rb
+safe_title:
+  file: app/models/concerns/timebox.rb
 reset_open_transactions_baseline:
   file: app/models/concerns/transactions.rb
 _query_by_sql:
@@ -404,6 +418,8 @@ self_assigned?:
 owner_class_attribute_default:
   file: app/models/user.rb
 inactive_message:
+  file: app/models/user.rb
+find_by_private_commit_email:
   file: app/models/user.rb
 will_save_change_to_login?:
   file: app/models/user.rb
