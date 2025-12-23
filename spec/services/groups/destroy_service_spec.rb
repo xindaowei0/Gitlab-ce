@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
+  include Namespaces::StatefulHelpers
+
   let!(:user)         { create(:user) }
   let!(:group)        { create(:group_with_deletion_schedule, deleted_at: Time.current) }
   let!(:nested_group) { create(:group, parent: group) }
@@ -101,17 +103,8 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
     end
   end
 
-  shared_examples 'marks the group as delete' do |async|
-    it 'marks the group as deleted', :freeze_time do
-      expect(group).to receive(:update_attribute).with(:deleted_at, Time.current)
-
-      destroy_group(group, user, async)
-    end
-  end
-
   describe 'asynchronous delete' do
     it_behaves_like 'group destruction', true
-    it_behaves_like 'marks the group as delete', true
 
     context 'Sidekiq fake' do
       before do
@@ -130,7 +123,12 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
 
   describe 'synchronous delete' do
     it_behaves_like 'group destruction', false
-    it_behaves_like 'marks the group as delete', false
+
+    it 'marks the group as deleted', :freeze_time do
+      expect(group).to receive(:update_attribute).with(:deleted_at, Time.current)
+
+      destroy_group(group, user, false)
+    end
 
     context 'when destroying the group throws an error' do
       before do
@@ -141,6 +139,69 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
         expect { destroy_group(group, user, false) }.to raise_error(StandardError)
 
         expect(group.deleted_at).to be_nil
+      end
+
+      context 'when namespace_state_management feature flag is enabled' do
+        it 'reschedules the deletion by transitioning state back' do
+          expect(group).to receive(:reschedule_deletion!).with(transition_user: user).and_call_original
+
+          expect { destroy_group(group, user, false) }.to raise_error(StandardError)
+          expect(group.state).to eq(Namespaces::Stateful::STATES[:deletion_scheduled])
+        end
+      end
+
+      context 'when namespace_state_management feature flag is disabled' do
+        before do
+          stub_feature_flags(namespace_state_management: false)
+        end
+
+        it 'does not call reschedule_deletion!' do
+          expect(group).not_to receive(:reschedule_deletion!)
+
+          expect { destroy_group(group, user, false) }.to raise_error(StandardError)
+          expect(group.state).to eq(Namespaces::Stateful::STATES[:ancestor_inherited])
+        end
+      end
+    end
+
+    context 'when namespace_state_management feature flag is enabled' do
+      before do
+        set_state(group, :deletion_scheduled)
+      end
+
+      it 'transitions the group state to deletion_in_progress' do
+        expect(group).to receive(:start_deletion!).with(transition_user: user).and_call_original
+
+        expect { destroy_group(group, user, false) }.to change { group.state }
+          .from(Namespaces::Stateful::STATES[:deletion_scheduled])
+          .to(Namespaces::Stateful::STATES[:deletion_in_progress])
+      end
+
+      context 'when user is not authorized to remove the group' do
+        before do
+          user.ban!
+        end
+
+        it 'cancels the deletion and raises an error' do
+          expect(group).to receive(:cancel_deletion!).with(transition_user: user).and_call_original
+          expect(group.deletion_schedule).to receive(:destroy)
+
+          expect { destroy_group(group, user, false) }
+            .to raise_error(described_class::UnauthorizedError, "The user is not authorized to delete the group.")
+          expect(group.state).to eq(Namespaces::Stateful::STATES[:ancestor_inherited])
+        end
+      end
+    end
+
+    context 'when namespace_state_management feature flag is disabled' do
+      before do
+        stub_feature_flags(namespace_state_management: false)
+      end
+
+      it 'does not call start_deletion!' do
+        expect(group).not_to receive(:start_deletion!)
+
+        destroy_group(group, user, false)
       end
     end
   end
@@ -168,11 +229,12 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
   context 'when group owner is blocked' do
     before do
       user.block!
+      stub_feature_flags(namespace_state_management: false)
     end
 
     it 'returns a more descriptive error message' do
       expect { destroy_group(group, user, false) }
-      .to raise_error(described_class::DestroyError, "You can't delete this group because you're blocked.")
+      .to raise_error(described_class::UnauthorizedError, "You can't delete this group because you're blocked.")
     end
   end
 

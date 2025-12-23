@@ -132,7 +132,7 @@ module ApplicationHelper
   end
 
   def project_studio_enabled?
-    true
+    Users::ProjectStudio.new(current_user).enabled?
   end
 
   def body_data

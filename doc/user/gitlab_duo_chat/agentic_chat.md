@@ -261,21 +261,260 @@ You can use both files simultaneously. GitLab Duo Chat applies instructions from
 
 ### Create custom rules
 
-Use custom rules to specify instructions for GitLab Duo Chat to follow for every conversation in
-your IDE. You can only use custom rules with GitLab Duo Chat.
+{{< history >}}
 
-For more information, see [Custom rules](../gitlab_duo/customize_duo/custom_rules.md).
+- Custom rules [added](https://gitlab.com/gitlab-org/gitlab/-/issues/550743) in GitLab 18.2.
+- User-level custom rules [added](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/merge_requests/2452) in GitLab 18.7.
+
+{{< /history >}}
+
+Use custom rules to specify instructions for GitLab Duo Chat to follow for every conversation in
+your IDE.
+
+You can create custom rules at two levels:
+
+- User-level rules: Apply to all of your projects and workspaces.
+- Workspace-level rules: Apply only to a specific project or workspace.
+
+If both user-level and workspace-level rules exist, GitLab Duo Chat applies both to conversations.
+
+Prerequisites:
+
+- For VS Code, [install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version 6.32.2 or later.
+- For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.12.2 or later.
+- For Visual Studio, [install and configure the GitLab extension for Visual Studio](../../editor_extensions/visual_studio/setup.md) version 0.60.0 or later.
+
+{{< alert type="note" >}}
+
+Conversations that existed before you created any custom rules do not follow those rules.
+
+{{< /alert >}}
+
+#### Create user-level custom rules
+
+User-level custom rules apply to all of your projects and workspaces.
+
+1. Create a custom rules file in your user configuration directory:
+   - If you have set the `GLAB_CONFIG_DIR` environment variable, create the file at: `$GLAB_CONFIG_DIR/chat-rules.md`
+   - Otherwise, create the file in your platform's default configuration directory:
+     - macOS or Linux:
+       - If you use the `XDG_CONFIG_HOME` environment variable, create the file at: `$XDG_CONFIG_HOME/gitlab/duo/chat-rules.md`
+       - Otherwise, create the file within your home directory at: `~/.gitlab/duo/chat-rules.md`
+     - Windows: `%APPDATA%\GitLab\duo\chat-rules.md`
+1. Add custom rules to the file. For example:
+
+   ```markdown
+   - Don't put comments in the generated code
+   - Be brief in your explanations
+   - Always use single quotes for JavaScript strings
+   ```
+
+1. Save the file.
+1. To apply the new custom rules, start a new GitLab Duo conversation.
+
+   You must do this every time you change the custom rules.
+
+#### Create workspace-level custom rules
+
+Workspace-level custom rules apply only to a specific project or workspace.
+
+1. In your IDE workspace, create a custom rules file: `.gitlab/duo/chat-rules.md`.
+1. Add custom rules to the file. For example:
+
+   ```markdown
+   - Don't put comments in the generated code
+   - Be brief in your explanations
+   - Always use single quotes for JavaScript strings
+   ```
+
+1. Save the file.
+1. To apply the new custom rules, start a new GitLab Duo conversation.
+
+   You must do this every time you change the custom rules.
+
+For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](https://about.gitlab.com/blog/custom-rules-duo-agentic-chat-deep-dive/).
+
+#### Update custom rules
+
+To update your custom rules, edit and save the custom rules file. Then, start a new GitLab Duo
+conversation to apply the updated rules.
+
+You cannot use Chat to edit your custom rules file directly.
+
+To manage who must approve any changes to custom rules, use [Code Owners](../project/codeowners/_index.md).
 
 ### Create `AGENTS.md` instruction files
 
-Use `AGENTS.md` files to provide instructions for GitLab Duo Chat to follow during conversations in
-your IDE. Unlike custom rules, these instructions are also available for other AI coding tools to
-use.
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/merge_requests/2597) in GitLab 18.7.
+
+{{< /history >}}
+
+Use `AGENTS.md` files to provide instructions for GitLab Duo Chat to follow during conversations in your IDE. Unlike custom rules, these instructions are also available for other AI coding tools to use.
 
 This feature follows the [`AGENTS.md` specification](https://agents.md/), an emerging standard for
 providing context and instructions to AI coding assistants.
 
-For more information, see [`AGENTS.md` customization files](../gitlab_duo/customize_duo/agents_md.md).
+You can create `AGENTS.md` files at multiple levels:
+
+- User-level: Apply to all of your projects and workspaces.
+- Workspace-level: Apply only to a specific project or workspace.
+- Subdirectory-level: Apply only to a specific project within a monorepo
+  or within a project with distinct components.
+
+GitLab Duo Chat combines available instructions from user-level and workspace-level `AGENTS.md` files for all conversations. If a task requires working with files in a directory that contains an additional `AGENTS.md` file, Chat applies those instructions as well.
+
+Prerequisites:
+
+- For VS Code, [install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) 6.60 or later.
+- For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) 3.26.0 or later.
+
+{{< alert type="note" >}}
+
+Conversations that existed before you created any `AGENTS.md` files do not follow those instructions.
+
+{{< /alert >}}
+
+#### Create a user-level `AGENTS.md` file
+
+User-level `AGENTS.md` files apply to all of your projects and workspaces.
+
+1. In your user configuration directory, create an `AGENTS.md` file:
+   - If you have set the `GLAB_CONFIG_DIR` environment variable, create the file at: `$GLAB_CONFIG_DIR/AGENTS.md`
+   - Otherwise, create the file in your platform's default configuration directory:
+     - macOS or Linux:
+       - If you use the `XDG_CONFIG_HOME` environment variable, create the file at: `$XDG_CONFIG_HOME/gitlab/duo/AGENTS.md`
+       - Otherwise, create the file within your home directory at: `~/.gitlab/duo/AGENTS.md`
+     - Windows: `%APPDATA%\GitLab\duo\AGENTS.md`
+1. Add instructions to the file. For example:
+
+   {{< tabs >}}
+
+   {{< tab title="Personal preferences" >}}
+
+   ```markdown
+   # My personal coding preferences
+
+   - Always explain code changes in simple terms for beginners
+   - Use descriptive variable names
+   - Add comments for complex logic
+   - Prefer functional programming patterns when appropriate
+   ```
+
+   {{< /tab >}}
+
+   {{< tab title="Team standards" >}}
+
+   ```markdown
+   # Team coding standards
+
+   - Follow our company's style guide for all code
+   - Use TypeScript strict mode
+   - Write unit tests for all new functions
+   - Document all public APIs with JSDoc
+   ```
+
+   {{< /tab >}}
+
+   {{< tab title="Monorepo context" >}}
+
+   ```markdown
+   # Monorepo context
+
+   - This is a monorepo with multiple services
+   - Frontend code is in /apps/web
+   - Backend services are in /services
+   - Shared libraries are in /packages
+   - Follow the architecture decision records in /docs/adr
+   ```
+
+   {{< /tab >}}
+
+   {{< tab title="Security guidelines" >}}
+
+   ```markdown
+   # Security review guidelines
+
+   - Always validate user input
+   - Use parameterized queries for database operations
+   - Implement proper authentication and authorization
+   - Follow OWASP security best practices
+   - Never log sensitive information
+   ```
+
+   {{< /tab >}}
+
+   {{< /tabs >}}
+
+1. Save the file.
+1. To apply the instructions, start a new GitLab Duo conversation.
+
+   You must do this every time you change the `AGENTS.md` file.
+
+#### Create workspace-level `AGENTS.md` files
+
+Workspace-level `AGENTS.md` files apply only to a specific project or workspace.
+
+1. In the root of your project workspace, create an `AGENTS.md` file.
+1. Add instructions to the file. For example:
+
+   ```markdown
+   # Project-specific guidelines
+
+   - This project uses React with TypeScript
+   - Follow the component structure in /src/components
+   - Use our custom hooks from /src/hooks
+   - State management uses Redux Toolkit
+   ```
+
+1. Save the file.
+1. To apply the instructions, start a new GitLab Duo conversation.
+
+   You must do this every time you change the `AGENTS.md` file.
+
+#### Use `AGENTS.md` in monorepos and subdirectories
+
+For monorepos or projects with distinct components, you can place `AGENTS.md` files in
+subdirectories to provide context-specific instructions for different parts of your codebase.
+
+When GitLab Duo Chat discovers additional `AGENTS.md` files in subdirectories, it reads the relevant file before editing files in that directory. For example:
+
+```plaintext
+/my-project
+  AGENTS.md              # Root instructions (included in all conversations)
+  /frontend
+    AGENTS.md            # Frontend-specific instructions
+  /backend
+    AGENTS.md            # Backend-specific instructions
+```
+
+In this example:
+
+- The root `AGENTS.md` is always included in conversations.
+- When GitLab Duo edits files in `/frontend`, it reads `/frontend/AGENTS.md` first.
+- When GitLab Duo edits files in `/backend`, it reads `/backend/AGENTS.md` first.
+
+This approach helps ensure GitLab Duo follows the appropriate conventions for each part of your project.
+
+To use `AGENTS.md` in a subdirectory:
+
+1. In a subdirectory of your project, create an `AGENTS.md` file.
+1. Add instructions specific to that directory. For example, for a backend service:
+
+   ```markdown
+   # Backend service guidelines
+
+   - This service uses Node.js with Express
+   - Follow RESTful API conventions
+   - Use async/await for asynchronous operations
+   - Validate all inputs with Joi schemas
+   ```
+
+1. Save the file.
+1. To apply the instructions, start a new GitLab Duo conversation that involves files in that directory.
+
+   You must do this every time you change the `AGENTS.md` file.
 
 ## Select a model
 
