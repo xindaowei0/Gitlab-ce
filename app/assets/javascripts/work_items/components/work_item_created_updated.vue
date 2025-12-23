@@ -89,7 +89,7 @@ export default {
         return !this.workItemIid;
       },
       update(data) {
-        return data.namespace?.workItem ?? {};
+        return data.workspace?.workItem ?? {};
       },
     },
   },

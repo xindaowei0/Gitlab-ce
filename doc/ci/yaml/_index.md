@@ -1179,7 +1179,7 @@ An input of `v1.A.B` does not match the regular expression and fails validation.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/582671) in GitLab 18.7.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/582671) in GitLab 18.7 with a flag named `ci_dynamic_pipeline_inputs`. Enabled by default.
 
 {{< /history >}}
 
@@ -5634,8 +5634,11 @@ job:
 
 {{< /history >}}
 
-> [!note]
-> This feature is available for testing, but not ready for production use.
+{{< alert type="note" >}}
+
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Use `run` to define a series of [steps](../steps/_index.md) to be executed in a job. Each step can be either a script or a predefined step.
 

@@ -10,7 +10,7 @@ title: Configure GitLab to access GitLab Duo Self-Hosted
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
-- Offering: GitLab Self-Managed, GitLab Dedicated for Government
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -23,7 +23,6 @@ title: Configure GitLab to access GitLab Duo Self-Hosted
 - Ability to set AI Gateway URL using UI [added](https://gitlab.com/gitlab-org/gitlab/-/issues/473143) in GitLab 17.9.
 - Generally available in GitLab 17.9.
 - Changed to include Premium in GitLab 18.0.
-- [Enabled on GitLab Dedicated for Government](https://gitlab.com/gitlab-org/gitlab/-/issues/569874) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -50,10 +49,13 @@ To configure access between your GitLab instance and your local AI Gateway:
 1. Under **Local AI Gateway URL**, enter your AI Gateway URL.
 1. Select **Save changes**.
 
-> [!note]
-> If your AI Gateway URL points to a local network or private IP address (for example, `172.31.x.x` or internal hostnames like `ip-172-xx-xx-xx.region.compute.internal`), GitLab might block the request for security reasons. To allow requests to this address, [add the address to the IP allowlist](../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
+{{< alert type="note" >}}
 
-## Configure timeout for the AI Gateway
+If your AI Gateway URL points to a local network or private IP address (for example, `172.31.x.x` or internal hostnames like `ip-172-xx-xx-xx.region.compute.internal`), GitLab might block the request for security reasons. To allow requests to this address, [add the address to the IP allowlist](../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
+
+{{< /alert >}}
+
+### Configure timeout for the AI Gateway
 
 {{< history >}}
 
@@ -61,8 +63,12 @@ To configure access between your GitLab instance and your local AI Gateway:
 
 {{< /history >}}
 
-To conserve resources and prevent long-running queries, configure the timeout for GitLab requests to the AI Gateway when waiting for model responses.
-Use longer timeouts for self-hosted models with large context windows or complex queries.
+Prerequisites:
+
+- You must be an administrator.
+
+Configure the timeout for GitLab requests to the AI Gateway when using self-hosted models. You can use longer timeouts for models
+that need extended processing times for large context windows or complex queries.
 
 You can configure a timeout between 60 and 600 seconds (10 minutes). If you don't set the timeout, GitLab uses the default timeout of 60 seconds.
 
@@ -74,7 +80,7 @@ To configure the AI Gateway timeout:
 1. Under **AI Gateway request timeout**, enter the timeout value in seconds (between 60 and 600).
 1. Select **Save changes**.
 
-### Determine the timeout value
+#### Determine the timeout value
 
 The timeout value depends on your specific deployment and use case.
 
@@ -180,8 +186,11 @@ Some regions are not supported by cross-region inferencing. For these regions, d
 
 ## Turn on self-hosted beta models and features
 
-> [!note]
-> Turning on beta self-hosted models and features also accepts the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
+{{< alert type="note" >}}
+
+Turning on beta self-hosted models and features also accepts the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
+
+{{< /alert >}}
 
 To enable self-hosted beta models and features:
 
