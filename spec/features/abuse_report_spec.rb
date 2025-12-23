@@ -88,23 +88,25 @@ RSpec.describe 'Abuse reports', :js, feature_category: :insider_threat do
         expect(page).to have_content 'Thank you for your report'
       end
 
-      it 'allows multiple users to report the same user', :js,
-        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/563735' do
-        fill_and_submit_abuse_category_form
-        fill_and_submit_report_abuse_form
+      with_and_without_sign_in_form_vue do
+        it 'allows multiple users to report the same user', :js,
+          quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/563735' do
+          fill_and_submit_abuse_category_form
+          fill_and_submit_report_abuse_form
 
-        expect(page).to have_content 'Thank you for your report'
+          expect(page).to have_content 'Thank you for your report'
 
-        gitlab_sign_out
-        gitlab_sign_in(reporter2)
+          gitlab_sign_out
+          gitlab_sign_in(reporter2)
 
-        visit user_path(abusive_user)
+          visit user_path(abusive_user)
 
-        find_by_testid('user-profile-actions').click
-        fill_and_submit_abuse_category_form
-        fill_and_submit_report_abuse_form
+          find_by_testid('user-profile-actions').click
+          fill_and_submit_abuse_category_form
+          fill_and_submit_report_abuse_form
 
-        expect(page).to have_content 'Thank you for your report'
+          expect(page).to have_content 'Thank you for your report'
+        end
       end
 
       it_behaves_like 'cancel report'

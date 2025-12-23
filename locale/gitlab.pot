@@ -5136,6 +5136,9 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Features"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|GitLab AI vendor model"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|GitLab Duo Agent Platform"
 msgstr ""
 
@@ -48583,10 +48586,7 @@ msgstr ""
 msgid "Passed on"
 msgstr ""
 
-msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option. For additional account security, enable two-factor authentication below."
-msgstr ""
-
-msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option. Passkey is now your default 2FA method."
+msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option."
 msgstr ""
 
 msgid "Passkey deleted"
@@ -67267,19 +67267,22 @@ msgstr ""
 msgid "TargetedMessages|New targeted message"
 msgstr ""
 
-msgid "TargetedMessages|Scheduled deletion of targeted message with id: %{id}."
-msgstr ""
-
 msgid "TargetedMessages|Select a target type"
 msgstr ""
 
 msgid "TargetedMessages|Target Type"
 msgstr ""
 
+msgid "TargetedMessages|Targeted message failed to delete. Please try again."
+msgstr ""
+
 msgid "TargetedMessages|Targeted message was successfully created."
 msgstr ""
 
 msgid "TargetedMessages|Targeted message was successfully created. But %{invalid_namespace_ids_message}"
+msgstr ""
+
+msgid "TargetedMessages|Targeted message was successfully deleted."
 msgstr ""
 
 msgid "TargetedMessages|Targeted message was successfully updated."
