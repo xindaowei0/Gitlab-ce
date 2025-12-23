@@ -145,6 +145,8 @@ tags:
   description: Operations about user_counts
 - name: user
   description: Operations about users
+- name: appearance
+  description: Operations about appearances
 - name: application
   description: Operations about applications
 - name: imports
@@ -46751,7 +46753,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_Appearance"
       tags:
-      - application
+      - appearance
       operationId: getApiV4ApplicationAppearance
     put:
       description: Modify appearance
@@ -46851,7 +46853,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_Appearance"
       tags:
-      - application
+      - appearance
       operationId: putApiV4ApplicationAppearance
   "/api/v4/application/statistics":
     get:
