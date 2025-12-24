@@ -184,6 +184,21 @@ The **GitLab Duo Code Review requests by role** chart displays the number of Git
 
 Higher author adoption indicates teams embracing automated review workflows.
 
+## GitLab Duo Code Review comments sentiment
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/574005) in GitLab 18.8.
+
+{{< /history >}}
+
+The **GitLab Duo Code Review comments sentiment** chart displays the sentiment of GitLab Duo Code Review comments over the last 180 days, measured by 👍 and 👎 reaction rates. The chart shows:
+
+- **Approval rate**: The percentage of GitLab Duo Code Review comments that received 👍 reactions
+- **Disapproval rate**: The percentage of GitLab Duo Code Review comments that received 👎 reactions
+
+**Expect negativity bias:** users flag problems but rarely acknowledge good suggestions, even when applying them. Low reaction rates are normal — focus on whether code improves and reviews complete faster. Rising 👎 rates signal issues; stable or declining rates indicate healthy adoption.
+
 ## GitLab Duo metrics by user
 
 {{< history >}}
