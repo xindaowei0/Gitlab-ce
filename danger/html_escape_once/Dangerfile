@@ -1,3 +1,0 @@
-# frozen_string_literal: true
-
-html_escape_once.check_html_escape_once_calls

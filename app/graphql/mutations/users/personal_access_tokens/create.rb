@@ -7,7 +7,7 @@ module Mutations
         graphql_name 'PersonalAccessTokenCreate'
         description 'Creates a personal access token for the current user.'
 
-        field :token, GraphQL::Types::String,
+        field :token, Types::Authz::PersonalAccessTokens::PersonalAccessTokenType,
           null: true,
           description: 'Created personal access token.'
 
@@ -52,7 +52,7 @@ module Mutations
 
           return { errors: Array(response.message) } if response.error?
 
-          { token: token.token, errors: [] }
+          { token: token, errors: [] }
         end
 
         private
@@ -70,8 +70,8 @@ module Mutations
         def prepare_granular_scope_attrs(input)
           base_attrs = input.to_h.except(:resource_ids)
 
-          case input.access.to_sym
-          when ::Authz::GranularScope::Access::SELECTED_MEMBERSHIPS
+          case input.access
+          when 'selected_memberships'
             input.resource_ids.map do |gid|
               resource = ::Gitlab::Graphql::Lazy.force(GitlabSchema.object_from_id(gid))
 
@@ -79,7 +79,7 @@ module Mutations
 
               base_attrs.merge(namespace: boundary!(resource).namespace)
             end
-          when ::Authz::GranularScope::Access::PERSONAL_PROJECTS
+          when 'personal_projects'
             base_attrs.merge(namespace: boundary!(current_user).namespace)
           else
             # namespace_id is nil for all_memberships, user, and instance access

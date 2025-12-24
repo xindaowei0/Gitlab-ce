@@ -107,8 +107,11 @@ To view your reference architecture:
 1. At the top of the page, select **Configuration**.
 1. From the tenant overview page, locate the **Reference architecture** field.
 
-> [!note]
-> To confirm the number of Gitaly nodes in your tenant architecture, [submit a support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
+{{< alert type="note" >}}
+
+To confirm the number of Gitaly nodes in your tenant architecture, [submit a support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
+
+{{< /alert >}}
 
 ### Example storage calculations
 

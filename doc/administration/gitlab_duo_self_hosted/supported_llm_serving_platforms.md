@@ -10,7 +10,7 @@ title: GitLab Duo Self-Hosted supported platforms
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
-- Offering: GitLab Self-Managed, GitLab Dedicated for Government
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -22,7 +22,6 @@ title: GitLab Duo Self-Hosted supported platforms
 - Feature flag `ai_custom_model` removed in GitLab 17.8.
 - Generally available in GitLab 17.9.
 - Changed to include Premium in GitLab 18.0.
-- [Enabled on GitLab Dedicated for Government](https://gitlab.com/gitlab-org/gitlab/-/issues/569874) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -135,8 +134,11 @@ Examples:
 
 When running vLLM in production, you can significantly reduce latency by using the `--disable-log-requests` flag to disable request logging.
 
-> [!note]
-> Use this flag only when you do not need detailed request logging.
+{{< alert type="note" >}}
+
+Use this flag only when you do not need detailed request logging.
+
+{{< /alert >}}
 
 Disabling request logging minimizes the overhead introduced by verbose logs, especially under high load, and can help improve performance levels.
 

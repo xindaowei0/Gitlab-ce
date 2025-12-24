@@ -44,9 +44,7 @@ RSpec.describe Preloaders::UsersMaxAccessLevelByProjectPreloader, feature_catego
         end
       end
 
-      # Threshold accounts for organization admin privilege checks added when
-      # aligning ProjectPolicy with GroupPolicy. These are cached per request.
-      expect(policy_queries).not_to exceed_query_limit(1).with_threshold(2)
+      expect(policy_queries).not_to exceed_query_limit(1)
     end
   end
 end

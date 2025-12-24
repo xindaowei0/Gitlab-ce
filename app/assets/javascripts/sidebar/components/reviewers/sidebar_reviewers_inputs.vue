@@ -1,10 +1,10 @@
 <script>
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { sidebarState } from '~/sidebar/sidebar_state';
+import { state } from './sidebar_reviewers.vue';
 
 export default {
   data() {
-    return sidebarState;
+    return state;
   },
   computed: {
     reviewers() {
