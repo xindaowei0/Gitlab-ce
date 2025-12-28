@@ -1622,6 +1622,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       Gitlab::Access::MINIMAL_ACCESS      | _("Minimal Access")
       Gitlab::Access::GUEST               | _('Guest')
       Gitlab::Access::REPORTER            | _('Reporter')
+      Gitlab::Access::SECURITY_MANAGER    | _('Security Manager')
       Gitlab::Access::DEVELOPER           | _('Developer')
       Gitlab::Access::MAINTAINER          | _('Maintainer')
       Gitlab::Access::OWNER               | _('Owner')

@@ -803,10 +803,19 @@ module ProjectsHelper
       Gitlab::Access::GUEST => _('Guest'),
       Gitlab::Access::PLANNER => _('Planner'),
       Gitlab::Access::REPORTER => _('Reporter'),
+      **(
+
+        if ::Gitlab::Security::SecurityManagerConfig.enabled?
+          { Gitlab::Access::SECURITY_MANAGER => _('Security Manager') }
+        else
+          {}
+        end
+
+      ),
       Gitlab::Access::DEVELOPER => _('Developer'),
       Gitlab::Access::MAINTAINER => _('Maintainer'),
       Gitlab::Access::OWNER => _('Owner')
-    }
+    }.compact
   end
 
   def configure_oauth_import_message(provider, help_url)

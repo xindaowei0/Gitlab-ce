@@ -59991,6 +59991,9 @@ msgstr ""
 msgid "Security Finding not found"
 msgstr ""
 
+msgid "Security Manager"
+msgstr ""
+
 msgid "Security Policy project already exists, but is not linked."
 msgstr ""
 
@@ -72061,9 +72064,6 @@ msgstr ""
 msgid "UpdateProject|Could not set the default branch. Do you have a branch named 'HEAD' in your repository? (%{linkStart}How do I fix this?%{linkEnd})"
 msgstr ""
 
-msgid "UpdateProject|Job token scope cannot be disabled for this project because it is enforced for the instance. Contact your administrator to modify this setting."
-msgstr ""
-
 msgid "UpdateProject|Learn more."
 msgstr ""
 
@@ -75893,6 +75893,18 @@ msgid "Webhooks|+ Mask another portion of URL"
 msgstr ""
 
 msgid "Webhooks|A URL is required."
+msgstr ""
+
+msgid "Webhooks|A group member is created, updated, or removed."
+msgstr ""
+
+msgid "Webhooks|A project is created or removed."
+msgstr ""
+
+msgid "Webhooks|A subgroup is created or removed."
+msgstr ""
+
+msgid "Webhooks|A vulnerability is created or updated."
 msgstr ""
 
 msgid "Webhooks|A webhook in this group was automatically disabled after it was retried multiple times."

@@ -6,6 +6,13 @@ RSpec.describe Types::MemberAccessLevelEnum, feature_category: :groups_and_proje
   specify { expect(described_class.graphql_name).to eq('MemberAccessLevel') }
 
   it 'exposes all the existing access levels' do
-    expect(described_class.values.keys).to include(*%w[GUEST PLANNER REPORTER DEVELOPER MAINTAINER OWNER])
+    expect(described_class.values.keys).to include(*%w[GUEST PLANNER REPORTER SECURITY_MANAGER DEVELOPER MAINTAINER
+      OWNER])
+  end
+
+  ## This test should be removed after the rollout of the security manager feature flag.
+  it 'exposes all the existing access levels even when security manager disabled', :disable_security_manager do
+    expect(described_class.values.keys).to include(*%w[GUEST PLANNER REPORTER SECURITY_MANAGER DEVELOPER MAINTAINER
+      OWNER])
   end
 end

@@ -49,13 +49,13 @@ module Gitlab
       'de' => 94,
       'en' => 100,
       'eo' => 0,
-      'es' => 52,
+      'es' => 51,
       'fil_PH' => 0,
-      'fr' => 96,
+      'fr' => 95,
       'gl_ES' => 0,
       'ga_IE' => 99,
       'id_ID' => 0,
-      'it' => 88,
+      'it' => 87,
       'ja' => 97,
       'ko' => 99,
       'nb_NO' => 14,
@@ -67,9 +67,9 @@ module Gitlab
       'si_LK' => 7,
       'tr_TR' => 4,
       'uk' => 28,
-      'zh_CN' => 82,
+      'zh_CN' => 83,
       'zh_HK' => 0,
-      'zh_TW' => 86
+      'zh_TW' => 85
     }.freeze
     private_constant :TRANSLATION_LEVELS
 
