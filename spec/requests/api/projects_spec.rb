@@ -6686,10 +6686,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     end
 
     context 'with granular token permissions', :enable_admin_mode do
-      before do
-        project.add_developer(admin)
-      end
-
       it_behaves_like 'authorizing granular token permissions', :read_storage_project do
         let(:boundary_object) { project }
         let(:user) { admin }
