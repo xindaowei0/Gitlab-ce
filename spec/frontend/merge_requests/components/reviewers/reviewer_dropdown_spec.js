@@ -28,6 +28,7 @@ const createMockUser = ({ id = 1, name = 'Administrator', username = 'root' } = 
   webUrl: `/${username}`,
   webPath: `/${username}`,
   status: null,
+  compositeIdentityEnforced: false,
   mergeRequestInteraction: {
     canMerge: true,
     applicableApprovalRules: [],

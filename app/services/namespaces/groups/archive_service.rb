@@ -17,6 +17,9 @@ module Namespaces
       ScheduledDeletionError = ServiceResponse.error(
         message: 'Cannot archive group since it is scheduled for deletion.'
       )
+      ArchivingFailedError = ServiceResponse.error(
+        message: 'Failed to archive group!'
+      )
 
       Error = Class.new(StandardError)
       UpdateError = Class.new(Error)
@@ -32,32 +35,21 @@ module Namespaces
 
         if unarchive_descendants?
           group.transaction do
-            archive_group
+            group.namespace_settings.update!(archived: true)
             group.unarchive_descendants!
             group.unarchive_all_projects!
           end
         else
-          archive_group
+          group.namespace_settings.update!(archived: true)
         end
 
         after_archive
         ServiceResponse.success
-      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved, StateMachines::InvalidTransition
-        message = "Failed to archive group! #{group.errors.full_messages.to_sentence}".strip
-        ServiceResponse.error(message: message)
+      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved
+        ArchivingFailedError
       end
 
       private
-
-      def archive_group
-        Namespace.transaction do
-          if Feature.enabled?(:namespace_state_management, group.root_ancestor)
-            group.archive!(transition_user: current_user)
-          end
-
-          group.namespace_settings.update!(archived: true)
-        end
-      end
 
       def after_archive
         system_hook_service.execute_hooks_for(group, :update)
