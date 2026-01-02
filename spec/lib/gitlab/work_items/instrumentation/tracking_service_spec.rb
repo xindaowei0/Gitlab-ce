@@ -7,6 +7,8 @@ RSpec.describe Gitlab::WorkItems::Instrumentation::TrackingService, feature_cate
   let_it_be(:project) { create(:project, developers: user) }
   let_it_be(:work_item) { create(:work_item, project: project) }
 
+  let(:other_user) { create(:user) }
+
   let(:service) { described_class.new(**service_params) }
   let(:service_params) { base_params.merge(additional_params) }
   let(:base_params) { { work_item: work_item, current_user: user } }
@@ -41,7 +43,8 @@ RSpec.describe Gitlab::WorkItems::Instrumentation::TrackingService, feature_cate
           described_class.new(
             work_item: work_item,
             current_user: user,
-            event: nil
+            event: nil,
+            old_associations: {}
           )
         end.not_to raise_error
       end
@@ -81,18 +84,6 @@ RSpec.describe Gitlab::WorkItems::Instrumentation::TrackingService, feature_cate
   end
 
   describe '#execute', :clean_gitlab_redis_shared_state do
-    context 'when event is nil' do
-      let(:additional_params) { { event: nil } }
-
-      it 'does not trigger any events and returns early' do
-        expect(service).not_to receive(:track_internal_event)
-
-        result = service.execute
-
-        expect(result).to be_nil
-      end
-    end
-
     context 'when event is provided directly' do
       let(:additional_params) { { event: ::Gitlab::WorkItems::Instrumentation::EventActions::NOTE_DESTROY } }
 
@@ -100,6 +91,115 @@ RSpec.describe Gitlab::WorkItems::Instrumentation::TrackingService, feature_cate
         expect { service.execute }
           .to trigger_internal_events('work_item_note_destroy')
           .with(expected_properties)
+      end
+    end
+
+    context 'when detecting changes automatically' do
+      let(:additional_params) { { old_associations: old_associations } }
+      let(:old_associations) { {} }
+
+      before do
+        allow(work_item).to receive(:previous_changes).and_return(previous_changes)
+      end
+
+      context 'with no changes' do
+        let(:previous_changes) { {} }
+
+        it 'does not trigger any events' do
+          expect { service.execute }.not_to trigger_internal_events
+        end
+      end
+
+      [
+        %w[title work_item_title_update],
+        %w[description work_item_description_update],
+        %w[milestone_id work_item_milestone_update],
+        %w[weight work_item_weight_update],
+        %w[sprint_id work_item_iteration_update],
+        %w[health_status work_item_health_status_update],
+        %w[due_date work_item_due_date_update],
+        %w[start_date work_item_start_date_update],
+        %w[time_estimate work_item_time_estimate_update]
+      ].each do |attribute, event_name|
+        context "when #{attribute} changes" do
+          let(:previous_changes) { { attribute => %w[old new] } }
+
+          it "triggers #{event_name}" do
+            expect { service.execute }
+              .to trigger_internal_events(event_name)
+              .with(expected_properties)
+          end
+        end
+      end
+
+      {
+        assignees: {
+          old: ->(user) { [user] },
+          new: ->(other) { [other] },
+          event: 'work_item_assignees_update'
+        },
+        confidential: {
+          old: ->(_) { false },
+          new: ->(_) { true },
+          event: 'work_item_confidentiality_enable'
+        },
+        labels: {
+          old: ->(_) { ['bug'] },
+          new: ->(_) { %w[bug feature] },
+          event: 'work_item_labels_update'
+        },
+        total_time_spent: {
+          old: ->(_) { 1800 },
+          new: ->(_) { 5400 },
+          event: 'work_item_time_spent_update'
+        }
+      }.each do |association, config|
+        context "when #{association} changes" do
+          let(:old_associations) { { association => config[:old].call(user) } }
+          let(:previous_changes) { {} }
+
+          before do
+            allow(work_item).to receive(association).and_return(config[:new].call(other_user))
+          end
+
+          it "triggers #{config[:event]}" do
+            expect { service.execute }
+              .to trigger_internal_events(config[:event])
+              .with(expected_properties)
+          end
+        end
+
+        context "when #{association} does not change" do
+          let(:value) { config[:old].call(user) }
+          let(:old_associations) { { association => value } }
+          let(:previous_changes) { {} }
+
+          before do
+            allow(work_item).to receive(association).and_return(value)
+          end
+
+          it "does not trigger #{config[:event]}" do
+            expect { service.execute }.not_to trigger_internal_events(config[:event])
+          end
+        end
+
+        context 'with multiple simultaneous changes' do
+          let(:previous_changes) { { 'title' => %w[old new], 'description' => %w[old new] } }
+          let(:old_associations) { { assignees: [user] } }
+
+          before do
+            allow(work_item).to receive(:assignees).and_return([other_user])
+          end
+
+          it 'triggers all relevant events' do
+            expect { service.execute }
+              .to trigger_internal_events(
+                'work_item_title_update',
+                'work_item_description_update',
+                'work_item_assignees_update'
+              ).with(expected_properties)
+          end
+        end
       end
     end
   end

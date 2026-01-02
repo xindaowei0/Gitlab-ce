@@ -5,7 +5,7 @@ class DropVirtualRegistriesPackagesMavenCacheLocalEntries < Gitlab::Database::Mi
 
   disable_ddl_transaction!
 
-  milestone '18.8'
+  milestone '18.7'
 
   TABLE_NAME = :virtual_registries_packages_maven_cache_local_entries
 

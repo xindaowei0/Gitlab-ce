@@ -10,16 +10,17 @@ export const initSignInForm = () => {
 
   const railsFields = parseRailsFormFields(el);
 
-  const { appData } = el.dataset;
+  const {
+    dataset: { appData },
+  } = el;
 
   const {
     signInPath,
-    passkeysSignInPath,
+    signInPathIsScoped,
     isUnconfirmedEmail,
     newUserConfirmationPath,
     newPasswordPath,
     showCaptcha,
-    isRememberMeEnabled,
   } = convertObjectPropsToCamelCase(JSON.parse(appData));
 
   return new Vue({
@@ -30,12 +31,11 @@ export const initSignInForm = () => {
         props: {
           railsFields,
           signInPath,
-          passkeysSignInPath,
+          signInPathIsScoped,
           isUnconfirmedEmail,
           newUserConfirmationPath,
           newPasswordPath,
           showCaptcha,
-          isRememberMeEnabled,
         },
       });
     },

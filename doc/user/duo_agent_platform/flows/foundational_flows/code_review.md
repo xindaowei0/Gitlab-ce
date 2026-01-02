@@ -24,7 +24,6 @@ title: Code Review Flow
 {{< history >}}
 
 - Introduced as [a beta](../../../../policy/development_stages_support.md) in GitLab [18.6](https://gitlab.com/groups/gitlab-org/-/epics/18645) [with a flag](../../../../administration/feature_flags/_index.md) named `duo_code_review_on_agent_platform`. Disabled by default.
-- Feature flag `duo_code_review_on_agent_platform` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217209) in GitLab 18.8.
 
 {{< /history >}}
 
@@ -46,7 +45,7 @@ This flow:
 
 This flow is available in the GitLab UI only.
 
-The Code Review Flow is [different from GitLab Duo Code Review (Classic)](#differences-from-gitlab-duo-code-review-classic).
+The Code Review Flow is [different from classic GitLab Duo Code Review](#differences-from-classic-gitlab-duo-code-review).
 
 ## Use the flow
 
@@ -85,12 +84,18 @@ guide GitLab Duo to:
 - Target specific file patterns with tailored review criteria.
 - Provide more detailed explanations for certain types of changes.
 
-To configure custom instructions, see [customize instructions for GitLab Duo](../../../gitlab_duo/customize_duo/review_instructions.md).
+To configure custom instructions, see [customize instructions for GitLab Duo](../../../project/merge_requests/duo_in_merge_requests.md#customize-review-instructions-for-gitlab-duo).
 
-## Differences from GitLab Duo Code Review (Classic)
+### Custom code review comments
 
-While the Code Review Flow provides the same core functionality as
-[GitLab Duo Code Review (Classic)](../../../project/merge_requests/duo_in_merge_requests.md#gitlab-duo-code-review-classic),
+You can customize the format of code review comments for GitLab Duo to follow.
+
+To configure custom comments, see [customized code review comments](../../../project/merge_requests/duo_in_merge_requests.md#customized-code-review-comments).
+
+## Differences from classic GitLab Duo Code Review
+
+While the Code Review Flow provides the same core functionality as the classic
+[GitLab Duo Code Review](../../../project/merge_requests/duo_in_merge_requests.md#gitlab-duo-code-review),
 the GitLab Duo Agent Platform implementation offers:
 
 - Improved context awareness: Better understanding of repository structure and cross-file dependencies.

@@ -543,14 +543,10 @@ class Project < ApplicationRecord
   accepts_nested_attributes_for :error_tracking_setting, update_only: true
 
   with_options to: :project_namespace, allow_nil: true do
-    delegate :deletion_schedule,
-      :allowed_work_item_types,
-      :allowed_work_item_type?,
-      :supports_work_items?,
-      :archive,
-      :unarchive,
-      :schedule_deletion,
-      :cancel_deletion
+    delegate :deletion_schedule
+    delegate :allowed_work_item_types
+    delegate :allowed_work_item_type?
+    delegate :supports_work_items?
   end
 
   delegate :merge_requests_access_level, :forking_access_level, :issues_access_level, :wiki_access_level, :snippets_access_level, :builds_access_level, :repository_access_level, :package_registry_access_level, :pages_access_level, :metrics_dashboard_access_level, :analytics_access_level, :operations_access_level, :security_and_compliance_access_level, :container_registry_access_level, :environments_access_level, :feature_flags_access_level, :monitor_access_level, :releases_access_level, :infrastructure_access_level, :model_experiments_access_level, :model_registry_access_level, to: :project_feature, allow_nil: true
@@ -2152,7 +2148,7 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def create_labels
-    Label.templates.in_organization(organization).each do |label|
+    Label.templates.for_organization(organization).each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
       params = label.attributes
                     .slice(*Label.column_names)
@@ -3817,7 +3813,7 @@ class Project < ApplicationRecord
       self.topics.delete_all
       self.topics = @topic_list.map do |topic_name|
         Projects::Topic
-          .in_organization(organization_id)
+          .for_organization(organization_id)
           .where('lower(name) = ?', topic_name.downcase)
           .order(total_projects_count: :desc)
           .first_or_create(name: topic_name, title: topic_name, slug: Gitlab::Slug::Path.new(topic_name).generate)
