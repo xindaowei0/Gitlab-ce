@@ -22313,7 +22313,7 @@ msgstr ""
 msgid "DORA4Metrics|Took 1 day or less to restore service when a service incident or a defect that impacts users occurs."
 msgstr ""
 
-msgid "DORA4Metrics|Took 7 days or less to go from code committed to code successfully running in production."
+msgid "DORA4Metrics|Took 7 days or fewer to go from code committed to code successfully running in production."
 msgstr ""
 
 msgid "DORA4Metrics|Took between 2 to 6 days to restore service when a service incident or a defect that impacts users occurs."
@@ -47645,7 +47645,7 @@ msgstr ""
 msgid "One or more of your personal access tokens have expired."
 msgstr "Один чи кілька ваших персональних токенів доступу прострочено."
 
-msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or fewer:"
 msgstr "Термін дії одного або декількох ваших токенів особистого доступу закінчиться через %{days_to_expire} днів або раніше:"
 
 msgid "One-time password authenticator (OTP)"
@@ -80535,7 +80535,7 @@ msgstr ""
 msgid "Your current password is required to register a two-factor authenticator app."
 msgstr ""
 
-msgid "Your deploy token will expire in %{days_to_expire} days or less"
+msgid "Your deploy token will expire in %{days_to_expire} days or fewer"
 msgstr ""
 
 msgid "Your deployment services will be broken, you will need to manually fix the services after renaming."
@@ -80665,7 +80665,7 @@ msgstr ""
 msgid "Your personal access tokens have expired"
 msgstr "Ваші персональні токени доступу закінчилися"
 
-msgid "Your personal access tokens will expire in %{days_to_expire} days or less"
+msgid "Your personal access tokens will expire in %{days_to_expire} days or fewer"
 msgstr ""
 
 msgid "Your profile"

@@ -1,6 +1,6 @@
 <%= _('Hi %{username}!') % { username: sanitize_name(@user.name) } %>
 
-<%= _('One or more of your personal access tokens will expire in %{days_to_expire} days or less:') % { days_to_expire: @days_to_expire } %>
+<%= _('One or more of your personal access tokens will expire in %{days_to_expire} days or fewer:') % { days_to_expire: @days_to_expire } %>
 
 <% @token_names.each do |token| %>
   - <%= token %>

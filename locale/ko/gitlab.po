@@ -21635,7 +21635,7 @@ msgstr "사용 개요를 보려면 %{linkStart}백그라운드 집계%{linkEnd}�
 msgid "DORA4Metrics|Took 1 day or less to restore service when a service incident or a defect that impacts users occurs."
 msgstr "사용자에게 영향을 미치는 서비스 인시던트 또는 결함이 발생한 경우 서비스를 복원하는 데 1일 미만이 소요되었습니다."
 
-msgid "DORA4Metrics|Took 7 days or less to go from code committed to code successfully running in production."
+msgid "DORA4Metrics|Took 7 days or fewer to go from code committed to code successfully running in production."
 msgstr "커밋된 코드에서 프로덕션 환경에서 성공적으로 실행되는 코드로 이동하는 데 7일 이하가 소요되었습니다."
 
 msgid "DORA4Metrics|Took between 2 to 6 days to restore service when a service incident or a defect that impacts users occurs."
@@ -46706,7 +46706,7 @@ msgstr "하나 이상의 개인 액세스 토큰이 만료되었습니다."
 msgid "One or more of your personal access tokens have expired."
 msgstr "하나 이상의 개인 액세스 토큰이 만료되었습니다."
 
-msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or fewer:"
 msgstr "개인 액세스 토큰이 %{days_to_expire}일 이내에 만료됩니다."
 
 msgid "One-time password authenticator (OTP)"
@@ -79170,7 +79170,7 @@ msgstr "새 장치를 등록하려면 현재 비밀번호가 필요합니다."
 msgid "Your current password is required to register a two-factor authenticator app."
 msgstr "이중 인증기 앱을 등록하려면 현재 비밀번호가 필요합니다."
 
-msgid "Your deploy token will expire in %{days_to_expire} days or less"
+msgid "Your deploy token will expire in %{days_to_expire} days or fewer"
 msgstr "배포 토큰이 %{days_to_expire}일 이내에 만료됩니다"
 
 msgid "Your deployment services will be broken, you will need to manually fix the services after renaming."
@@ -79297,7 +79297,7 @@ msgstr "%{token_name} 이름의 당신의 개인 억세스 토큰이 교체되�
 msgid "Your personal access tokens have expired"
 msgstr "개인 액세스 토큰이 만료되었습니다."
 
-msgid "Your personal access tokens will expire in %{days_to_expire} days or less"
+msgid "Your personal access tokens will expire in %{days_to_expire} days or fewer"
 msgstr "개인 액세스 토큰이 %{days_to_expire}일 이내에 만료됩니다."
 
 msgid "Your profile"

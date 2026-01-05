@@ -21635,7 +21635,7 @@ msgstr "使用状況の概要を表示するには、%{linkStart}バックグラ
 msgid "DORA4Metrics|Took 1 day or less to restore service when a service incident or a defect that impacts users occurs."
 msgstr "サービスインシデントまたはユーザーに影響を与える欠陥が発生した際に、1日以内にサービスを復元しました。"
 
-msgid "DORA4Metrics|Took 7 days or less to go from code committed to code successfully running in production."
+msgid "DORA4Metrics|Took 7 days or fewer to go from code committed to code successfully running in production."
 msgstr "コードのコミットから本番環境でコードが正常に実行されるまでに最大7日間かかりました。"
 
 msgid "DORA4Metrics|Took between 2 to 6 days to restore service when a service incident or a defect that impacts users occurs."
@@ -46706,7 +46706,7 @@ msgstr "1つ以上のパーソナルアクセストークンの期限が切れ�
 msgid "One or more of your personal access tokens have expired."
 msgstr "1つ以上のパーソナルアクセストークンの期限が切れました。"
 
-msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or fewer:"
 msgstr "1つ以上のパーソナルアクセストークンが%{days_to_expire}日以内に失効します"
 
 msgid "One-time password authenticator (OTP)"
@@ -79170,7 +79170,7 @@ msgstr "新しいデバイスを登録するには、現在のパスワードが
 msgid "Your current password is required to register a two-factor authenticator app."
 msgstr "現在のパスワードは、2要素認証アプリを登録するために必要です。"
 
-msgid "Your deploy token will expire in %{days_to_expire} days or less"
+msgid "Your deploy token will expire in %{days_to_expire} days or fewer"
 msgstr "デプロイトークンは%{days_to_expire}日以内に有効期限が切れます"
 
 msgid "Your deployment services will be broken, you will need to manually fix the services after renaming."
@@ -79297,7 +79297,7 @@ msgstr "パーソナルアクセストークン%{token_name}がローテーシ�
 msgid "Your personal access tokens have expired"
 msgstr "パーソナルアクセストークンの有効期限が切れました"
 
-msgid "Your personal access tokens will expire in %{days_to_expire} days or less"
+msgid "Your personal access tokens will expire in %{days_to_expire} days or fewer"
 msgstr "パーソナルアクセストークンは%{days_to_expire}日で有効期限が切れます"
 
 msgid "Your profile"

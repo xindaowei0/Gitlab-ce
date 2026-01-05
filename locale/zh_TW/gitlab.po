@@ -21635,7 +21635,7 @@ msgstr "要查看使用概覽，您必須 %{linkStart}啟用背景匯總%{linkEn
 msgid "DORA4Metrics|Took 1 day or less to restore service when a service incident or a defect that impacts users occurs."
 msgstr "發生影響使用者的服務事件或缺陷時，需要 1 天或更短的時間來恢復服務。"
 
-msgid "DORA4Metrics|Took 7 days or less to go from code committed to code successfully running in production."
+msgid "DORA4Metrics|Took 7 days or fewer to go from code committed to code successfully running in production."
 msgstr "從程式碼提交到程式碼在正式環境中成功運行只需要 7 天或更短的時間。"
 
 msgid "DORA4Metrics|Took between 2 to 6 days to restore service when a service incident or a defect that impacts users occurs."
@@ -46706,7 +46706,7 @@ msgstr "您的一個或多個個人存取令牌已過期。"
 msgid "One or more of your personal access tokens have expired."
 msgstr "您的一個或多個個人存取令牌已過期。"
 
-msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or fewer:"
 msgstr "您的一個或多個個人存取令牌將在 %{days_to_expire} 天或更短的時間內到期："
 
 msgid "One-time password authenticator (OTP)"
@@ -79170,7 +79170,7 @@ msgstr "註冊新設備時需要輸入您目前的密碼。"
 msgid "Your current password is required to register a two-factor authenticator app."
 msgstr "需要您當前的密碼來註冊雙因子驗證程式。"
 
-msgid "Your deploy token will expire in %{days_to_expire} days or less"
+msgid "Your deploy token will expire in %{days_to_expire} days or fewer"
 msgstr ""
 
 msgid "Your deployment services will be broken, you will need to manually fix the services after renaming."
@@ -79297,7 +79297,7 @@ msgstr ""
 msgid "Your personal access tokens have expired"
 msgstr "您的個人存取令牌 已過期"
 
-msgid "Your personal access tokens will expire in %{days_to_expire} days or less"
+msgid "Your personal access tokens will expire in %{days_to_expire} days or fewer"
 msgstr "您的個人存取令牌將在 %{days_to_expire} 天或更短的時間內到期"
 
 msgid "Your profile"

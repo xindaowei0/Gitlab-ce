@@ -21861,7 +21861,7 @@ msgstr "Pour voir la vue d'ensemble de l'utilisation, vous devez %{linkStart}act
 msgid "DORA4Metrics|Took 1 day or less to restore service when a service incident or a defect that impacts users occurs."
 msgstr "1 jour ou moins est nécessaire pour restaurer le service en cas d'incident ou de défaut ayant un impact sur les utilisateurs."
 
-msgid "DORA4Metrics|Took 7 days or less to go from code committed to code successfully running in production."
+msgid "DORA4Metrics|Took 7 days or fewer to go from code committed to code successfully running in production."
 msgstr "7 jours ou moins sont nécessaires pour passer d'un code validé à un code fonctionnant avec succès en production."
 
 msgid "DORA4Metrics|Took between 2 to 6 days to restore service when a service incident or a defect that impacts users occurs."
@@ -47019,7 +47019,7 @@ msgstr "Un ou plusieurs de vos jetons d'accès personnels ont expiré."
 msgid "One or more of your personal access tokens have expired."
 msgstr "Un ou plusieurs de vos jetons d'accès personnels ont expiré."
 
-msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or fewer:"
 msgstr "Un ou plusieurs de vos jetons d'accès personnels expireront dans %{days_to_expire} jours ou moins :"
 
 msgid "One-time password authenticator (OTP)"
@@ -79625,7 +79625,7 @@ msgstr "Vous devez saisir votre mot de passe actuel pour enregistrer un nouvel a
 msgid "Your current password is required to register a two-factor authenticator app."
 msgstr "Votre mot de passe actuel est requis pour enregistrer une application d'authentification à deux facteurs."
 
-msgid "Your deploy token will expire in %{days_to_expire} days or less"
+msgid "Your deploy token will expire in %{days_to_expire} days or fewer"
 msgstr ""
 
 msgid "Your deployment services will be broken, you will need to manually fix the services after renaming."
@@ -79753,7 +79753,7 @@ msgstr "Votre jeton d'accès personnel, intitulé %{token_name}, a été remplac
 msgid "Your personal access tokens have expired"
 msgstr "Vos jetons d'accès personnels ont expiré"
 
-msgid "Your personal access tokens will expire in %{days_to_expire} days or less"
+msgid "Your personal access tokens will expire in %{days_to_expire} days or fewer"
 msgstr "Vos jetons d'accès personnels expireront dans %{days_to_expire} jours ou moins"
 
 msgid "Your profile"

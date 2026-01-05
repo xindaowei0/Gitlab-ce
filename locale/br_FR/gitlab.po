@@ -18747,7 +18747,7 @@ msgstr ""
 msgid "DORA4Metrics|Took 1 day or less to restore service when a service incident or a defect that impacts users occurs."
 msgstr ""
 
-msgid "DORA4Metrics|Took 7 days or less to go from code committed to code successfully running in production."
+msgid "DORA4Metrics|Took 7 days or fewer to go from code committed to code successfully running in production."
 msgstr ""
 
 msgid "DORA4Metrics|Took between 2 to 6 days to restore service when a service incident or a defect that impacts users occurs."
@@ -40749,7 +40749,7 @@ msgstr ""
 msgid "One or more of your personal access tokens have expired."
 msgstr ""
 
-msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or fewer:"
 msgstr ""
 
 msgid "One-time password authenticator has been deleted!"
@@ -68557,7 +68557,7 @@ msgstr ""
 msgid "Your personal access tokens have expired"
 msgstr ""
 
-msgid "Your personal access tokens will expire in %{days_to_expire} days or less"
+msgid "Your personal access tokens will expire in %{days_to_expire} days or fewer"
 msgstr ""
 
 msgid "Your profile"

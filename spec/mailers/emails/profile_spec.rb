@@ -163,14 +163,14 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     subject { Notify.access_token_about_to_expire_email(user, ['example token']) }
 
     it { is_expected.to deliver_to(user) }
-    it { is_expected.to have_subject(/^Your personal access tokens will expire in 7 days or less$/i) }
+    it { is_expected.to have_subject(/^Your personal access tokens will expire in 7 days or fewer$/i) }
     it { is_expected.to have_body_text(/#{user_settings_personal_access_tokens_path}/) }
     it { is_expected.to have_body_text(/example token/) }
 
     context 'when passed days_to_expire parameter' do
       subject { Notify.access_token_about_to_expire_email(user, ['example token'], days_to_expire: 42) }
 
-      it { is_expected.to have_subject(/^Your personal access tokens will expire in 42 days or less$/i) }
+      it { is_expected.to have_subject(/^Your personal access tokens will expire in 42 days or fewer$/i) }
       it { is_expected.to have_body_text('42') }
     end
   end
@@ -188,7 +188,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     it { is_expected.to deliver_to(user) }
 
     it 'has subject containing deploy token expiry notice' do
-      expect(mail.subject).to include("Your deploy token will expire in 7 days or less")
+      expect(mail.subject).to include("Your deploy token will expire in 7 days or fewer")
     end
 
     it { is_expected.to have_body_text(/#{project_settings_repository_path(project)}/) }
@@ -218,7 +218,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       end
 
       it 'has subject containing deploy token expiry notice' do
-        expect(mail.subject).to include("#{project.name} | Your deploy token will expire in 30 days or less")
+        expect(mail.subject).to include("#{project.name} | Your deploy token will expire in 30 days or fewer")
       end
 
       it { is_expected.to have_body_text('30') }
@@ -234,7 +234,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       end
 
       it 'has the correct subject' do
-        is_expected.to have_subject(/^Your resource access tokens will expire in 7 days or less$/i)
+        is_expected.to have_subject(/^Your resource access tokens will expire in 7 days or fewer$/i)
       end
 
       it 'includes a link to access tokens page' do

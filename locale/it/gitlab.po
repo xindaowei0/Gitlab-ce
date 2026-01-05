@@ -21861,7 +21861,7 @@ msgstr "Per visualizzare una panoramica dell'utilizzo, devi %{linkStart}abilitar
 msgid "DORA4Metrics|Took 1 day or less to restore service when a service incident or a defect that impacts users occurs."
 msgstr "È stato necessario 1 giorno o meno per ripristinare il servizio a causa di un evento imprevisto o di un errore che ha avuto un impatto sugli utenti."
 
-msgid "DORA4Metrics|Took 7 days or less to go from code committed to code successfully running in production."
+msgid "DORA4Metrics|Took 7 days or fewer to go from code committed to code successfully running in production."
 msgstr "Sono stati necessari fino a 7 giorni per passare dall'esecuzione del commit a una corretta produzione del codice."
 
 msgid "DORA4Metrics|Took between 2 to 6 days to restore service when a service incident or a defect that impacts users occurs."
@@ -47019,7 +47019,7 @@ msgstr "Uno o più dei tuoi token di accesso personale sono scaduti."
 msgid "One or more of your personal access tokens have expired."
 msgstr "Uno o più token di accesso personale sono scaduti."
 
-msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or fewer:"
 msgstr "I tuoi token di accesso personale scadranno tra %{days_to_expire} giorni o meno:"
 
 msgid "One-time password authenticator (OTP)"
@@ -79625,7 +79625,7 @@ msgstr "È necessaria la tua password corrente per effettuare il register di un 
 msgid "Your current password is required to register a two-factor authenticator app."
 msgstr "La tua password corrente è necessaria per registrare un'app di autenticazione a due fattori."
 
-msgid "Your deploy token will expire in %{days_to_expire} days or less"
+msgid "Your deploy token will expire in %{days_to_expire} days or fewer"
 msgstr "Il tuo token di deployment scade tra %{days_to_expire} giorni o meno"
 
 msgid "Your deployment services will be broken, you will need to manually fix the services after renaming."
@@ -79753,7 +79753,7 @@ msgstr "Il tuo token di accesso personale denominato %{token_name} è stato ruot
 msgid "Your personal access tokens have expired"
 msgstr "I tuoi token di accesso personale sono scaduti"
 
-msgid "Your personal access tokens will expire in %{days_to_expire} days or less"
+msgid "Your personal access tokens will expire in %{days_to_expire} days or fewer"
 msgstr "I tuoi token di accesso personale scadranno tra %{days_to_expire} giorni o meno"
 
 msgid "Your profile"

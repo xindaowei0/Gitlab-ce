@@ -82,7 +82,7 @@ module Emails
         to: recipient.notification_email_or_default,
         subject: subject(
           safe_format(
-            _("Your resource access tokens will expire in %{days_to_expire} or less"),
+            _("Your resource access tokens will expire in %{days_to_expire} or fewer"),
             days_to_expire: pluralize(@days_to_expire, _('day'))
           )
         )
@@ -115,7 +115,7 @@ module Emails
       email_with_layout(
         to: @user.notification_email_or_default,
         subject: subject(
-          _("Your personal access tokens will expire in %{days_to_expire} days or less") % {
+          _("Your personal access tokens will expire in %{days_to_expire} days or fewer") % {
             days_to_expire: @days_to_expire
           }
         )
@@ -175,7 +175,7 @@ module Emails
       email_with_layout(
         to: @user.notification_email_or_default,
         subject: subject(
-          _("Your deploy token will expire in %{days_to_expire} days or less") % {
+          _("Your deploy token will expire in %{days_to_expire} days or fewer") % {
             days_to_expire: @days_to_expire
           }
         )

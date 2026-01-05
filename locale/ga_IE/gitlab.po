@@ -22539,7 +22539,7 @@ msgstr "Chun forbhreathnú úsáide a fheiceáil, ní mór duit %{linkStart}comh
 msgid "DORA4Metrics|Took 1 day or less to restore service when a service incident or a defect that impacts users occurs."
 msgstr "Thóg sé 1 lá nó níos lú chun an tseirbhís a athbhunú nuair a tharlaíonn eachtra seirbhíse nó locht a théann i bhfeidhm ar úsáideoirí."
 
-msgid "DORA4Metrics|Took 7 days or less to go from code committed to code successfully running in production."
+msgid "DORA4Metrics|Took 7 days or fewer to go from code committed to code successfully running in production."
 msgstr "Thóg sé 7 lá nó níos lú dul ón gcód atá tiomanta don chód a bhí ag rith go rathúil i dtáirgeadh."
 
 msgid "DORA4Metrics|Took between 2 to 6 days to restore service when a service incident or a defect that impacts users occurs."
@@ -47958,7 +47958,7 @@ msgstr "Tá ceann amháin nó níos mó de do chomharthaí rochtana pearsanta in
 msgid "One or more of your personal access tokens have expired."
 msgstr "Tá ceann amháin nó níos mó de do chomharthaí rochtana pearsanta in éag."
 
-msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
+msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or fewer:"
 msgstr "Rachaidh ceann amháin nó níos mó de do chomharthaí rochtana pearsanta in éag i laethanta %{days_to_expire} nó níos lú:"
 
 msgid "One-time password authenticator (OTP)"
@@ -80990,7 +80990,7 @@ msgstr "Teastaíonn do phasfhocal reatha chun gléas nua a chlárú."
 msgid "Your current password is required to register a two-factor authenticator app."
 msgstr "Teastaíonn do phasfhocal reatha chun aip fíordheimhnithe dhá fhachtóir a chlárú."
 
-msgid "Your deploy token will expire in %{days_to_expire} days or less"
+msgid "Your deploy token will expire in %{days_to_expire} days or fewer"
 msgstr "Rachaidh do chomhartha imscartha in éag i gceann %{days_to_expire} lá nó níos lú"
 
 msgid "Your deployment services will be broken, you will need to manually fix the services after renaming."
@@ -81121,7 +81121,7 @@ msgstr "Tá do chomhartha rochtana pearsanta, darb ainm %{token_name}, rothlaith
 msgid "Your personal access tokens have expired"
 msgstr "Tá do chomharthaí rochtana pearsanta in éag"
 
-msgid "Your personal access tokens will expire in %{days_to_expire} days or less"
+msgid "Your personal access tokens will expire in %{days_to_expire} days or fewer"
 msgstr "Rachaidh do chomharthaí rochtana pearsanta in éag i laethanta %{days_to_expire} nó níos lú"
 
 msgid "Your profile"
