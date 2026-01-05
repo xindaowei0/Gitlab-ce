@@ -13,7 +13,7 @@ RSpec.shared_examples 'rich text editor - media' do
     end
 
     it 'displays correct media bubble menu for images', :js do
-      display_media_bubble_menu '[data-testid="content_editor_editablebox"] img[src]', 'dk.png'
+      display_media_bubble_menu '[data-testid="content_editor_editablebox"] img[src]', 'retina_image.png'
 
       expect_media_bubble_menu_to_be_visible
     end
@@ -30,7 +30,7 @@ RSpec.shared_examples 'rich text editor - media' do
       click_attachment_button
 
       switch_to_content_editor
-      display_media_bubble_menu '[data-testid="content_editor_editablebox"] img[src]', 'dk.png'
+      display_media_bubble_menu '[data-testid="content_editor_editablebox"] img[src]', 'retina_image.png'
 
       within content_editor_testid do
         drag_element(find('[data-testid="image-resize-se"]'), -200, -200)
@@ -41,8 +41,10 @@ RSpec.shared_examples 'rich text editor - media' do
 
       textarea_value = page.find('textarea').value
 
-      expect(textarea_value).to start_with('![dk.png](/uploads/')
-      expect(textarea_value).to end_with('/dk.png){width=260 height=182}')
+      expect(textarea_value).to start_with('![retina_image.png](/uploads/')
+
+      # Actual image resolution is 1326x650 and it gets resized to 663x325 on upload
+      expect(textarea_value).to end_with('/retina_image.png){width=663 height=325}')
     end
   end
 end
