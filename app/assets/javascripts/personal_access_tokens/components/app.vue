@@ -17,6 +17,7 @@ import {
 import CreatePersonalAccessTokenButton from './create_personal_access_token_button.vue';
 import PersonalAccessTokensTable from './personal_access_tokens_table.vue';
 import PersonalAccessTokenDrawer from './personal_access_token_drawer.vue';
+import CreatedPersonalAccessToken from './create_granular_token/created_personal_access_token.vue';
 
 export default {
   name: 'PersonalAccessTokensApp',
@@ -29,6 +30,7 @@ export default {
     PersonalAccessTokensTable,
     CreatePersonalAccessTokenButton,
     PersonalAccessTokenDrawer,
+    CreatedPersonalAccessToken,
   },
   data() {
     return {
@@ -45,6 +47,7 @@ export default {
         last: null,
         before: null,
       },
+      newToken: null,
     };
   },
   apollo: {
@@ -97,6 +100,9 @@ export default {
       );
     },
   },
+  mounted() {
+    this.checkForNewToken();
+  },
   methods: {
     handleFilter() {
       this.$apollo.queries.tokens.refetch();
@@ -126,6 +132,18 @@ export default {
     selectToken(token) {
       this.selectedToken = token;
     },
+    checkForNewToken() {
+      const hash = window.location.hash.substring(1);
+      const params = new URLSearchParams(hash);
+
+      if (params.get('created') === 'true') {
+        this.newToken = decodeURIComponent(params.get('secret'));
+
+        this.$apollo.queries.tokens.refetch();
+
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    },
   },
   i18n: {
     pageTitle: s__('AccessTokens|Personal access tokens'),
@@ -147,6 +165,8 @@ export default {
         {{ $options.i18n.pageDescription }}
       </template>
     </page-heading>
+
+    <created-personal-access-token v-model="newToken" />
 
     <div class="gl-my-5 gl-flex gl-flex-col gl-gap-3 @md/panel:gl-flex-row">
       <gl-filtered-search
