@@ -29,6 +29,11 @@ export default {
       default: false,
     },
   },
+  computed: {
+    query() {
+      return this.$route.query;
+    },
+  },
   methods: {
     isTabActive(tabName) {
       return tabName === this.currentTab;
@@ -38,6 +43,14 @@ export default {
     },
     formatNumber(count) {
       return this.truncateCounts ? numberToMetricPrefix(count) : formatNumber(count);
+    },
+    tabAttributes(tab) {
+      return {
+        href: this.$router.resolve({
+          path: this.$route.path,
+          query: { ...this.query, state: tab.name },
+        }).href,
+      };
     },
   },
 };
@@ -53,6 +66,7 @@ export default {
       <gl-tab
         v-for="tab in tabs"
         :key="tab.id"
+        :title-link-attributes="tabAttributes(tab)"
         :active="isTabActive(tab.name)"
         @click="$emit('click', tab.name)"
       >

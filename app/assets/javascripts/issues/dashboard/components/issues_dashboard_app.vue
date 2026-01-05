@@ -425,6 +425,14 @@ export default {
       };
     },
   },
+  watch: {
+    urlParams: {
+      handler(query) {
+        this.$router.push({ query });
+      },
+      deep: true,
+    },
+  },
   created() {
     this.autocompleteCache = new AutocompleteCache();
   },

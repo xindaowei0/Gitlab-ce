@@ -7,6 +7,16 @@ import IssuableTabs from '~/vue_shared/issuable/list/components/issuable_tabs.vu
 
 import { mockIssuableListProps } from '../mock_data';
 
+const $router = {
+  resolve: jest.fn().mockImplementation((to = {}) => {
+    const queryString = Object.entries(to.query)
+      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+      .join('&');
+
+    return { href: `${to.path}?${queryString}` };
+  }),
+};
+
 const createComponent = ({
   tabs = mockIssuableListProps.tabs,
   tabCounts = mockIssuableListProps.tabCounts,
@@ -24,6 +34,10 @@ const createComponent = ({
     slots: {
       'nav-actions': `<button class="js-new-issuable">New issuable</button>`,
       title: '<h1 class="title">Tab title slot</h1>',
+    },
+    mocks: {
+      $router,
+      $route: { path: '/issues', query: { sort: 'created_date' } },
     },
   });
 
@@ -65,6 +79,19 @@ describe('IssuableTabs', () => {
       const tabs = findAllGlTabs();
 
       expect(tabs).toHaveLength(mockIssuableListProps.tabs.length);
+    });
+
+    it('renders gl-tab with correct href value preserving other query params', async () => {
+      wrapper = createComponent({ mountFn: mount });
+      await nextTick();
+
+      const links = wrapper.findAll('.nav-link');
+
+      mockIssuableListProps.tabs.forEach((tab, index) => {
+        expect(links.at(index).attributes('href')).toBe(
+          `/issues?sort=created_date&state=${tab.name}`,
+        );
+      });
     });
 
     it('renders gl-badge component within a tab', async () => {

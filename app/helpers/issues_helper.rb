@@ -200,6 +200,7 @@ module IssuesHelper
 
   def dashboard_issues_list_data(current_user)
     {
+      base_path: issues_dashboard_path,
       autocomplete_award_emojis_path: autocomplete_award_emojis_path,
       autocomplete_users_path: autocomplete_users_path,
       calendar_path: url_for(safe_params.merge(calendar_url_options)),

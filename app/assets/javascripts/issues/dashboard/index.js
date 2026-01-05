@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
+import VueRouter from 'vue-router';
 import IssuesDashboardApp from 'ee_else_ce/issues/dashboard/components/issues_dashboard_app.vue';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { parseBoolean } from '~/lib/utils/common_utils';
@@ -12,6 +13,13 @@ export function mountIssuesDashboardApp() {
   }
 
   Vue.use(VueApollo);
+  Vue.use(VueRouter);
+
+  const router = new VueRouter({
+    mode: 'history',
+    base: el.dataset.basePath,
+    routes: [{ path: '/:filter' }],
+  });
 
   const {
     autocompleteAwardEmojisPath,
@@ -38,6 +46,7 @@ export function mountIssuesDashboardApp() {
 
   return new Vue({
     el,
+    router,
     name: 'IssuesDashboardRoot',
     apolloProvider,
     provide: {

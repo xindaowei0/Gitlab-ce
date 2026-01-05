@@ -52,6 +52,10 @@ import {
 jest.mock('~/sentry/sentry_browser_wrapper');
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 
+const $router = {
+  push: jest.fn(),
+};
+
 describe('IssuesDashboardApp component', () => {
   let axiosMock;
   let wrapper;
@@ -128,6 +132,9 @@ describe('IssuesDashboardApp component', () => {
       stubs: {
         GlIntersperse: true,
         IssuableList,
+      },
+      mocks: {
+        $router,
       },
     });
   };

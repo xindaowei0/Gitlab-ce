@@ -303,7 +303,9 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
       stub_feature_flags(issue_date_filter: false)
 
       expected = {
+        base_path: issues_dashboard_path,
         autocomplete_award_emojis_path: autocomplete_award_emojis_path,
+        autocomplete_users_path: autocomplete_users_path,
         calendar_path: '#',
         dashboard_labels_path: dashboard_labels_path(format: :json, include_ancestor_groups: true),
         dashboard_milestones_path: dashboard_milestones_path(format: :json),
