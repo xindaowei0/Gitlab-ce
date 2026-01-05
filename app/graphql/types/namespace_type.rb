@@ -233,6 +233,12 @@ module Types
       experiment: { milestone: '18.8' },
       method: :itself
 
+    field :root_namespace, 'Types::NamespaceType',
+      null: false,
+      method: :root_ancestor,
+      scopes: [:api, :read_api, :ai_workflows],
+      description: 'Top-level namespace of the namespace.'
+
     markdown_field :description_html, null: true, &:namespace_details
 
     def achievements_path
