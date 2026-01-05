@@ -53687,6 +53687,9 @@ msgstr ""
 msgid "Projects contributed to"
 msgstr ""
 
+msgid "Projects couldn't be loaded. Refresh the page to try again."
+msgstr ""
+
 msgid "Projects help you organize your work. They contain your file repository, issues, merge requests, and so much more."
 msgstr ""
 
@@ -54055,13 +54058,28 @@ msgstr ""
 msgid "Projects|Copy project ID: %{id}"
 msgstr ""
 
+msgid "Projects|No inactive projects found."
+msgstr ""
+
 msgid "Projects|No projects found."
+msgstr ""
+
+msgid "Projects|No starred projects found."
+msgstr ""
+
+msgid "Projects|No trending projects found."
 msgstr ""
 
 msgid "Projects|Project ID copied to clipboard."
 msgstr ""
 
 msgid "Projects|Projects that are archived or pending deletion will appear here."
+msgstr ""
+
+msgid "Projects|Projects that are trending will appear here."
+msgstr ""
+
+msgid "Projects|Projects that has the most stars will appear here."
 msgstr ""
 
 msgid "Projects|Projects where you contribute code, create issues or epics, or participate in discussions will appear here."
