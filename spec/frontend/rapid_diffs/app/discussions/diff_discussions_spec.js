@@ -60,15 +60,11 @@ describe('DiffDiscussions', () => {
     expect(useDiffDiscussions().toggleDiscussionReplies).toHaveBeenCalledWith(discussion);
   });
 
-  it('handles discussionUpdated event', () => {
-    const discussion = { id: '1' };
-    const updatedDiscussion = { id: '1', notes: [{ id: 'new-note' }] };
+  it('handles replyAdded event', () => {
+    const note = { id: '1' };
     createComponent({ discussions: [{ id: '1' }] });
-    wrapper.findComponent(NoteableDiscussion).vm.$emit('discussionUpdated', updatedDiscussion);
-    expect(useDiffDiscussions().replaceDiscussion).toHaveBeenCalledWith(
-      discussion,
-      updatedDiscussion,
-    );
+    wrapper.findComponent(NoteableDiscussion).vm.$emit('replyAdded', note);
+    expect(useDiffDiscussions().addNote).toHaveBeenCalledWith(note);
   });
 
   it('handles noteUpdated event', () => {

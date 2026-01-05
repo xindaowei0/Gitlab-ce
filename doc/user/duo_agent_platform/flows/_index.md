@@ -50,8 +50,10 @@ Flows are available in IDEs and the GitLab UI.
 - In the UI, they run directly in GitLab CI/CD, helping you automate common development tasks without the need to leave your browser.
 - In IDEs, the software development flow is available in VS Code, Visual Studio, and JetBrains. Support for other flows is being proposed.
 
-For more information about how flows execute in CI/CD, see [the flow execution documentation](execution.md).
-For information about the security of flows, see [the composite identity documentation](../security.md).
+For more information about flows executing in CI/CD, see [the flow execution documentation](execution.md).
+
+For more focused pieces of work, like understanding selected code,
+use [GitLab Duo Chat (Agentic)](../../gitlab_duo_chat/agentic_chat.md).
 
 ## Prerequisites
 
@@ -79,13 +81,6 @@ To view flows that are running for your project:
 To view a history of flows you've run in your project:
 
 - On the **Flows** tab, scroll down and view **Recent agent sessions**.
-
-## Customize flows with `AGENTS.md`
-
-Use `AGENTS.md` files to provide context and instructions for GitLab Duo to follow while executing
-foundational and custom flows.
-
-For more information, see [`AGENTS.md` customization files](../../gitlab_duo/customize_duo/agents_md.md).
 
 ## Give feedback
 
