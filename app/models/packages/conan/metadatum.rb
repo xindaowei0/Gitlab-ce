@@ -12,7 +12,7 @@ class Packages::Conan::Metadatum < ApplicationRecord
     presence: true,
     format: { with: Gitlab::Regex.conan_recipe_user_channel_regex }
 
-  validate :ensure_username_with_channel
+  validate :username_channel_none_values
 
   def recipe
     "#{package.name}/#{package.version}@#{package_username}/#{package_channel}"
@@ -31,16 +31,19 @@ class Packages::Conan::Metadatum < ApplicationRecord
   end
 
   def self.validate_username_and_channel(username, channel)
-    return if channel == NONE_VALUE || username != NONE_VALUE
+    return if (username != NONE_VALUE && channel != NONE_VALUE) ||
+      (username == NONE_VALUE && channel == NONE_VALUE)
 
-    yield if block_given?
+    none_field = username == NONE_VALUE ? :username : :channel
+
+    yield(none_field)
   end
 
   private
 
-  def ensure_username_with_channel
-    self.class.validate_username_and_channel(package_username, package_channel) do
-      errors.add(:package_username, _('must be specified when channel is provided'))
+  def username_channel_none_values
+    self.class.validate_username_and_channel(package_username, package_channel) do |none_field|
+      errors.add(:"package_#{none_field}", _("can't be solely blank"))
     end
   end
 end

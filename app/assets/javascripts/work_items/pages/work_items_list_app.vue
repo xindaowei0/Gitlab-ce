@@ -60,7 +60,7 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
-import { setPageFullWidth, setPageDefaultWidth, isLoggedIn } from '~/lib/utils/common_utils';
+import { setPageFullWidth, setPageDefaultWidth } from '~/lib/utils/common_utils';
 import { __, s__, n__, formatNumber } from '~/locale';
 import {
   OPERATOR_IS,
@@ -227,6 +227,7 @@ export default {
     'hasCustomFieldsFeature',
     'isGroup',
     'isProject',
+    'isSignedIn',
     'showNewWorkItem',
     'workItemType',
     'canReadCrmOrganization',
@@ -288,8 +289,7 @@ export default {
       namespaceId: null,
       displaySettings: {},
       workItemTypes: [],
-      isLoggedIn: isLoggedIn(),
-      isSortKeyInitialized: !this.isLoggedIn,
+      isSortKeyInitialized: !this.isSignedIn,
       hasWorkItems: null,
       workItemsCount: null,
     };
@@ -329,7 +329,7 @@ export default {
         this.isSortKeyInitialized = true;
       },
       skip() {
-        return !this.workItemTypeId || !this.isLoggedIn;
+        return !this.workItemTypeId || !this.isSignedIn;
       },
       error(error) {
         this.isSortKeyInitialized = true;
@@ -672,7 +672,7 @@ export default {
         });
       }
 
-      if (this.isLoggedIn) {
+      if (this.isSignedIn) {
         tokens.push({
           type: TOKEN_TYPE_CONFIDENTIAL,
           title: TOKEN_TITLE_CONFIDENTIAL,
@@ -894,7 +894,7 @@ export default {
       return this.displaySettings?.namespacePreferences?.hiddenMetadataKeys || [];
     },
     showImportExportButtons() {
-      return !this.isGroup && this.isLoggedIn;
+      return !this.isGroup && this.isSignedIn;
     },
     currentTabCount() {
       return this.tabCounts[this.state] ?? 0;
@@ -1157,7 +1157,7 @@ export default {
       this.sortKey = sortKey;
       this.pageParams = getInitialPageParams(this.pageSize);
 
-      if (this.isLoggedIn) {
+      if (this.isSignedIn) {
         this.saveSortPreference(sortKey);
       }
 
