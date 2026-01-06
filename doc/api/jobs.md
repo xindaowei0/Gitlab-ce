@@ -898,8 +898,11 @@ Example of response:
 }
 ```
 
-> [!note]
-> Prior to GitLab 17.0, this endpoint does not support trigger jobs.
+{{< alert type="note" >}}
+
+Prior to GitLab 17.0, this endpoint does not support trigger jobs.
+
+{{< /alert >}}
 
 ## Erase a job
 

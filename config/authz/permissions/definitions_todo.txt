@@ -449,6 +449,7 @@ read_all_workspaces
 read_analytics
 read_application_setting
 read_application_statistics
+read_approval_rule
 read_approvers
 read_attestation
 read_billable_member
@@ -730,7 +731,6 @@ retry_failed_status_checks
 revoke_token
 rollover_issues
 rotate_token
-security_manager_access
 set_confidentiality
 set_emails_disabled
 set_epic_created_at
@@ -766,6 +766,7 @@ unschedule_job
 update_admin_role
 update_alert_management_alert
 update_alert_management_metric_image
+update_approval_rule
 update_approvers
 update_branch_rule
 update_build

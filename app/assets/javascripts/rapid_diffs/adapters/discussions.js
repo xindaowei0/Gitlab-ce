@@ -4,8 +4,9 @@ import { useDiffDiscussions } from '~/rapid_diffs/stores/diff_discussions';
 import { pinia } from '~/pinia/instance';
 import DiffLineDiscussions from '~/rapid_diffs/app/discussions/diff_line_discussions.vue';
 
-function mountVueApp({ el, position, appData, onEmpty }) {
-  const instance = new Vue({
+function mountVueApp(el, position, appData) {
+  // eslint-disable-next-line no-new
+  new Vue({
     el,
     pinia,
     provide() {
@@ -23,14 +24,7 @@ function mountVueApp({ el, position, appData, onEmpty }) {
       };
     },
     render(h) {
-      return h(DiffLineDiscussions, {
-        props: { position },
-        on: {
-          empty() {
-            if (onEmpty()) instance.$destroy();
-          },
-        },
-      });
+      return h(DiffLineDiscussions, { props: { position } });
     },
   });
 }
@@ -103,29 +97,24 @@ function addParallelCells(lineRow) {
 }
 
 function createDiscussionMount(createCell) {
-  return ({ diffElement, position, appData }) => {
+  return ({ diffElement, id, position, appData }) => {
+    if (document.querySelector(`[data-discussion-id="${id}"]`)) return;
+
     const cell = createCell(diffElement, position.old_line, position.new_line);
     if (cell.hasMountedApp) return;
     const mountTarget = document.createElement('div');
     cell.appendChild(mountTarget);
     cell.hasMountedApp = true;
-    mountVueApp({
-      el: mountTarget,
-      position: {
+    mountVueApp(
+      mountTarget,
+      {
         oldLine: position.old_line,
         newLine: position.new_line,
         oldPath: position.old_path,
         newPath: position.new_path,
       },
       appData,
-      onEmpty() {
-        const row = cell.parentElement;
-        // parallel view can have discussions on both sides, we should only remove the whole row if the last discussion was removed
-        if (Array.from(row.querySelectorAll('td:not(:empty)')).length > 1) return false;
-        row.remove();
-        return true;
-      },
-    });
+    );
   };
 }
 
@@ -182,7 +171,7 @@ export const parallelDiscussionsAdapter = {
     newDiscussion(event, button) {
       const [oldLine, newLine] = getParallelPosition(button);
       const { oldPath, newPath } = this.data;
-      const existingDiscussionId = useDiffDiscussions(pinia).replyToLineDiscussion({
+      const existingDiscussionId = useDiffDiscussions(pinia).addNewLineDiscussionForm({
         oldPath,
         newPath,
         oldLine,
@@ -206,7 +195,7 @@ export const inlineDiscussionsAdapter = {
     newDiscussion(event, button) {
       const [oldLine, newLine] = getInlinePosition(button);
       const { oldPath, newPath } = this.data;
-      const existingDiscussionId = useDiffDiscussions(pinia).replyToLineDiscussion({
+      const existingDiscussionId = useDiffDiscussions(pinia).addNewLineDiscussionForm({
         oldPath,
         newPath,
         oldLine,

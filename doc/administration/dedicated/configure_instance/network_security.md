@@ -87,20 +87,17 @@ In your support ticket, specify:
   and [GitLab agent server for Kubernetes](../../clusters/kas.md).
   For example, `registry.company.com` and `kas.company.com`.
 
-## Custom certificate authorities for external services
+## Custom certificate authorities
 
-GitLab Dedicated validates certificates when connecting to external services over HTTPS.
-By default, GitLab Dedicated trusts only publicly recognized certificate authorities and rejects
-connections to services with certificates from untrusted certificate authorities.
+By default, GitLab trusts only publicly recognized certificate authorities
+and rejects connections to services with certificates from untrusted sources.
 
-If your external services use certificates from a private or internal certificate
-authority, you must add that certificate authority to your GitLab Dedicated instance.
+If your GitLab Dedicated instance needs to connect to external services
+with certificates from a private or internal certificate authority,
+you must add custom certificates to your instance.
 
-You might need custom certificate authorities to:
-
-- Connect to internal webhook endpoints
-- Pull images from private container registries
-- Integrate with on-premises services behind corporate public key infrastructure
+For example, you might need to add custom certificates to connect to
+internal webhook endpoints or private container registries.
 
 ### Add a custom certificate
 
@@ -388,8 +385,11 @@ PHZs are commonly used with reverse PrivateLink to create readable domain names 
 
 In some cases, you can also use PHZs to create aliases that resolve to publicly accessible DNS names. For example, you can create an internal DNS name that resolves to a public endpoint when you need internal systems to access a service through its private name.
 
-> [!note]
-> Changes to private hosted zones can disrupt services that use these records for up to five minutes.
+{{< alert type="note" >}}
+
+Changes to private hosted zones can disrupt services that use these records for up to five minutes.
+
+{{< /alert >}}
 
 ### PHZ domain structure
 

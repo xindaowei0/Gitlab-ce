@@ -17,8 +17,11 @@ Read them carefully to understand how each one works.
 
 ## Auto Build
 
-> [!note]
-> Auto Build is not supported if Docker in Docker is not available for your GitLab Runners, like in OpenShift clusters. The OpenShift support in GitLab is tracked [in a dedicated epic](https://gitlab.com/groups/gitlab-org/-/epics/2068).
+{{< alert type="note" >}}
+
+Auto Build is not supported if Docker in Docker is not available for your GitLab Runners, like in OpenShift clusters. The OpenShift support in GitLab is tracked [in a dedicated epic](https://gitlab.com/groups/gitlab-org/-/epics/2068).
+
+{{< /alert >}}
 
 Auto Build creates a build of the application using an existing `Dockerfile` or
 Heroku buildpacks. The resulting Docker image is pushed to the
@@ -206,7 +209,7 @@ warnings on [Ultimate](https://about.gitlab.com/pricing/) licenses.
 
 For more information, see [Secret Detection](../../user/application_security/secret_detection/_index.md).
 
-## Auto dependency scanning
+## Auto Dependency Scanning
 
 {{< details >}}
 
@@ -215,15 +218,15 @@ For more information, see [Secret Detection](../../user/application_security/sec
 
 {{< /details >}}
 
-Dependency scanning analyzes the project's dependencies and checks for potential security issues.
-The Auto dependency scanning stage is skipped on licenses other than
+Dependency Scanning runs analysis on the project's dependencies and checks for potential security issues.
+The Auto Dependency Scanning stage is skipped on licenses other than
 [Ultimate](https://about.gitlab.com/pricing/).
 
 After creating the report, it's uploaded as an artifact which you can later download and
 check out. The merge request widget displays any security warnings detected,
 
 For more information, see
-[dependency scanning](../../user/application_security/dependency_scanning/_index.md).
+[Dependency Scanning](../../user/application_security/dependency_scanning/_index.md).
 
 ## Auto container scanning
 

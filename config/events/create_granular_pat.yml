@@ -1,0 +1,21 @@
+---
+description: Creation of Granular Personal Access Token
+internal_events: true
+status: active
+action: create_granular_pat
+identifiers:
+  - user
+additional_properties:
+  scopes:
+    description: Scopes of the created Granular Personal Access Token
+  permissions:
+    description: Permissions per scope
+product_group: authorization
+product_categories:
+  - permissions
+milestone: '18.8'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217754
+tiers:
+  - free
+  - premium
+  - ultimate

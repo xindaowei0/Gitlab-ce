@@ -10,7 +10,7 @@ title: Troubleshooting GitLab Duo Self-Hosted
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
-- Offering: GitLab Self-Managed, GitLab Dedicated for Government
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -22,7 +22,6 @@ title: Troubleshooting GitLab Duo Self-Hosted
 - Feature flag `ai_custom_model` removed in GitLab 17.8.
 - Generally available in GitLab 17.9.
 - Changed to include Premium in GitLab 18.0.
-- [Enabled on GitLab Dedicated for Government](https://gitlab.com/gitlab-org/gitlab/-/issues/569874) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -106,8 +105,11 @@ We provide two debugging scripts to help administrators verify their self-hosted
 
 After troubleshooting is complete, stop and restart the AI Gateway container **without** `AIGW_AUTH__BYPASS_EXTERNAL=true`.
 
-> [!warning]
-> You must not bypass authentication in production.
+{{< alert type="warning" >}}
+
+You must not bypass authentication in production.
+
+{{< /alert >}}
 
 Verify the output of the commands, and fix accordingly.
 
@@ -116,7 +118,7 @@ raise an issue on the issue tracker.
 
 ## GitLab Duo health check is not working
 
-When you [run a health check for GitLab Duo](../../administration/gitlab_duo/configure/gitlab_self_managed.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI Gateway`.
+When you [run a health check for GitLab Duo](../../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI Gateway`.
 
 To resolve, first check if GitLab Duo features are functioning correctly. For example, send a message to GitLab Duo Chat.
 
@@ -367,7 +369,7 @@ If you are experiencing issues accessing Code Suggestions after setup, try the f
 1. Check if the necessary features are enabled and available:
 
    ```shell
-   ::Ai::FeatureSetting.exists?(feature: [:code_generations, :code_completions], provider: :self_hosted) # Should be true
+   ::Ai::FeatureSetting.code_suggestions_self_hosted? # Should be true
    ```
 
 ## Error A1000

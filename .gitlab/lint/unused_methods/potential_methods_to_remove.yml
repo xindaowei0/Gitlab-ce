@@ -5,8 +5,18 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+code_suggestions_self_hosted?:
+  file: ee/app/models/ai/feature_setting.rb
 compatible_self_hosted_models:
   file: ee/app/models/ai/feature_setting.rb
+gcp_secret_manager?:
+  file: ee/app/models/ci/secrets/integration.rb
+azure_key_vault?:
+  file: ee/app/models/ci/secrets/integration.rb
+hashicorp_vault?:
+  file: ee/app/models/ci/secrets/integration.rb
+gitlab_secrets_manager?:
+  file: ee/app/models/ci/secrets/integration.rb
 create_new_key!:
   file: ee/app/models/cloud_connector/keys.rb
 trim!:
@@ -123,6 +133,8 @@ from_dependency_scanning?:
   file: ee/app/models/package_metadata/advisory.rb
 set_validity_checks!:
   file: ee/app/models/project_security_setting.rb
+last_linked_owner?:
+  file: ee/app/models/saml_provider.rb
 index_in:
   file: ee/app/models/search/zoekt.rb
 delete_in:

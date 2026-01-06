@@ -40,8 +40,9 @@ To review a merge request:
 
 1. On the top bar, select **Search or go to** and find your project.
 1. Either:
-   - Press <kbd>Shift</kbd>+<kbd>r</kbd> to go to your **Merge requests** page.
-   - In the upper-right corner, select **Merge requests** ({{< icon name="merge-request" >}}).
+   - Press <kbd>Shift</kbd>+<kbd>r</kbd> to go to your **Review requests** page.
+   - On the left sidebar, select **Merge requests** ({{< icon name="merge-request" >}}) > **Review requests**.
+<!-- When the feature flag paneled_view is removed, refer only to the button icon -->
 
 ## Understand the structure of merge requests
 
@@ -368,7 +369,7 @@ your review. It's time to think broadly, one last time.
      addresses your feedback.
 
 1. Optional. Write a summary of your review. GitLab Premium and Ultimate users can select
-   **Add summary** ({{< icon name="tanuki-ai" >}}) to create a summary for you. Include any
+   **Add summary** ({{< icon name="tanuki-ai">}}) to create a summary for you. Include any
    quick actions you want performed.
 
 You can also use the [`/submit_review` quick action](../../user/project/quick_actions.md#submit_review) in the text of a non-review comment.

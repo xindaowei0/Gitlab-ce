@@ -108,7 +108,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItemTypes?.nodes;
+        return data.workspace?.workItemTypes?.nodes;
       },
     },
   },

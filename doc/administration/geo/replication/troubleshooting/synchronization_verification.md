@@ -321,8 +321,11 @@ When you trigger a resync or reverification action, the system marks matching re
 reverification background workers pick up these records and process them according to normal queue priority.
 This mechanism allows you to expedite the processing of failed resources without immediately blocking on the operation.
 
-> [!note]
-> It is not possible to reverify a record which is not successfully synced. Only a synced record can be verified.
+{{< alert type="note" >}}
+
+It is not possible to reverify a record which is not successfully synced. Only a synced record can be verified.
+
+{{< /alert >}}
 
 It is possible to trigger bulk actions from the UI or from the Rails console.
 
@@ -481,8 +484,11 @@ The same errors are also reflected in the UI under **Admin** > **Geo** > **Sites
 
 #### Clean up inconsistencies
 
-> [!warning]
-> Ensure you have a recent and working backup at hand before issuing any deletion commands.
+{{< alert type="warning" >}}
+
+Ensure you have a recent and working backup at hand before issuing any deletion commands.
+
+{{< /alert >}}
 
 To remove those errors, first identify which particular resources are affected. Then, run the appropriate `destroy` commands to ensure the deletion is propagated across all Geo sites and their databases. Based on the previous scenario, an **upload** is causing those errors which is used as an example below.
 
@@ -1014,8 +1020,11 @@ end
 
 **Resolution:**
 
-> [!warning]
-> Ensure you have a recent and working backup before deleting any upload records. Coordinate with your team to confirm these uploads are safe to remove.
+{{< alert type="warning" >}}
+
+Ensure you have a recent and working backup before deleting any upload records. Coordinate with your team to confirm these uploads are safe to remove.
+
+{{< /alert >}}
 
 Remove problematic uploads after confirmation:
 
@@ -1091,8 +1100,11 @@ end
 
 **Resolution:**
 
-> [!warning]
-> Removing LFS objects affects all projects that reference them. Ensure you have backups and coordinate with project maintainers before deletion.
+{{< alert type="warning" >}}
+
+Removing LFS objects affects all projects that reference them. Ensure you have backups and coordinate with project maintainers before deletion.
+
+{{< /alert >}}
 
 Remove LFS objects with missing files:
 
@@ -1429,8 +1441,11 @@ to transfer each affected repository from the primary to the secondary site.
 
 ## Find repository check failures in a Geo secondary site
 
-> [!note]
-> All repositories data types have been migrated to the Geo Self-Service Framework in GitLab 16.3. There is an [issue to implement this functionality back in the Geo Self-Service Framework](https://gitlab.com/gitlab-org/gitlab/-/issues/426659).
+{{< alert type="note" >}}
+
+All repositories data types have been migrated to the Geo Self-Service Framework in GitLab 16.3. There is an [issue to implement this functionality back in the Geo Self-Service Framework](https://gitlab.com/gitlab-org/gitlab/-/issues/426659).
+
+{{< /alert >}}
 
 For GitLab 16.2 and earlier:
 
@@ -1448,8 +1463,11 @@ Repository check failures on a Geo secondary site do not necessarily imply a rep
 [Start a Rails console session](../../../operations/rails_console.md#starting-a-rails-console-session)
 to enact the following, basic troubleshooting steps.
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 ### Get the number of repositories that failed the repository check
 
@@ -1559,6 +1577,22 @@ To do this:
 The Git repository should now be resynced from the primary site to the secondary site. Monitor the sync
 process through the Geo admin interface, or by checking the repository's sync status in the Rails console.
 
+## Stuck sync or verification counts due to worker errors
+
+If `BulkMarkPendingBatchWorker` or `BulkMarkVerificationPendingBatchWorker` is throwing errors like "Cannot obtain exclusive lease" and repeatedly throwing errors, and sync/verification counts are stuck, you can simply drop the Sidekiq jobs, which will recover. This happens after "resync all" or "reverify all" operations at times. For more information, see [issue 573613](https://gitlab.com/gitlab-org/gitlab/-/issues/573613) for details.
+
+To drop the jobs for synchronization issues:
+
+```ruby
+Feature.enable(:"drop_sidekiq_jobs_Geo::BulkMarkPendingBatchWorker")
+```
+
+For verification issues, use:
+
+```ruby
+Feature.enable(:"drop_sidekiq_jobs_Geo::BulkMarkVerificationPendingBatchWorker")
+```
+
 ## Infrastructure and performance considerations
 
 Some synchronization issues are caused by infrastructure-level problems or performance constraints.
@@ -1581,8 +1615,11 @@ Reduce concurrency settings on the **primary** site via [UI](../tuning.md#changi
 
 In some cases, you may need to manually mark an object type as synced after resolving underlying issues. This scenario occurs when the issue can only be fixed via a manual upload of the file to the object bucket in the secondary site. Normally that operation should not be needed, but can happen due to version bugs. The following shows a way to mark those manually uploaded object types (in this case uploads) as synced.
 
-> [!warning]
-> Only mark objects as synced if you have verified that the files are actually present and accessible on the secondary site.
+{{< alert type="warning" >}}
+
+Only mark objects as synced if you have verified that the files are actually present and accessible on the secondary site.
+
+{{< /alert >}}
 
 ```ruby
 def mark_upload_synced(upload_id)

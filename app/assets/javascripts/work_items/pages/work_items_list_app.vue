@@ -8,15 +8,14 @@ import {
   GlIcon,
   GlSkeletonLoader,
   GlModalDirective,
-  GlAlert,
 } from '@gitlab/ui';
 import produce from 'immer';
 import { isEmpty, unionBy } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import IssueCardStatistics from 'ee_else_ce/work_items/list/components/issue_card_statistics.vue';
-import IssueCardTimeInfo from 'ee_else_ce/work_items/list/components/issue_card_time_info.vue';
+import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
+import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import {
   convertToApiParams,
   convertToSearchQuery,
@@ -27,7 +26,7 @@ import {
   getInitialPageParams,
   getSortOptions,
   groupMultiSelectFilterTokens,
-} from 'ee_else_ce/work_items/list/utils';
+} from 'ee_else_ce/issues/list/utils';
 import axios from '~/lib/utils/axios_utils';
 import { TYPENAME_NAMESPACE, TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -39,6 +38,8 @@ import {
   WORKSPACE_PROJECT,
 } from '~/issues/constants';
 import { AutocompleteCache } from '~/issues/dashboard/utils';
+import EmptyStateWithAnyIssues from '~/issues/list/components/empty_state_with_any_issues.vue';
+import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
   CREATED_DESC,
@@ -52,8 +53,8 @@ import {
   urlSortParams,
   UPDATED_DESC,
   RELATIVE_POSITION_ASC,
-} from '~/work_items/list/constants';
-import searchLabelsQuery from '~/work_items/list/graphql/search_labels.query.graphql';
+} from '~/issues/list/constants';
+import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
 import { fetchPolicies } from '~/lib/graphql';
@@ -115,6 +116,7 @@ import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_
 import getWorkItemsQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_full.query.graphql';
 import getWorkItemsSlimQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_slim.query.graphql';
 import getWorkItemsCountOnlyQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_count_only.query.graphql';
+import searchProjectsQuery from '~/issues/list/queries/search_projects.query.graphql';
 import hasWorkItemsQuery from '~/work_items/graphql/list/has_work_items.query.graphql';
 import { initWorkItemsFeedback } from '~/work_items_feedback';
 import CreateWorkItemModal from '../components/create_work_item_modal.vue';
@@ -136,9 +138,6 @@ import {
   WORK_ITEM_CREATE_SOURCES,
 } from '../constants';
 import workItemsReorderMutation from '../graphql/work_items_reorder.mutation.graphql';
-import EmptyStateWithAnyIssues from '../list/components/empty_state_with_any_issues.vue';
-import EmptyStateWithoutAnyIssues from '../list/components/empty_state_without_any_issues.vue';
-import searchProjectsQuery from '../list/graphql/search_projects.query.graphql';
 import { findHierarchyWidget } from '../utils';
 import getUserWorkItemsPreferences from '../graphql/get_user_preferences.query.graphql';
 
@@ -198,7 +197,6 @@ export default {
     GlSkeletonLoader,
     NewResourceDropdown,
     WorkItemsSavedViewsSelectors,
-    GlAlert,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -348,7 +346,7 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.namespace?.workItems.nodes ?? [];
+        return data?.namespace.workItems.nodes ?? [];
       },
       skip() {
         return isEmpty(this.pageParams) || this.metadataLoading;
@@ -375,7 +373,7 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.namespace?.workItems.nodes ?? [];
+        return data?.namespace.workItems.nodes ?? [];
       },
       skip() {
         return isEmpty(this.pageParams) || this.metadataLoading;
@@ -398,7 +396,7 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.namespace?.workItems.count || 0;
+        return data?.namespace.workItems.count || 0;
       },
       skip() {
         return isEmpty(this.pageParams) || this.metadataLoading || !this.isPlanningViewsEnabled;
@@ -414,7 +412,7 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.[this.namespace]?.workItemStateCounts ?? {};
+        return data?.[this.namespace].workItemStateCounts ?? {};
       },
       skip() {
         return this.isPlanningViewsEnabled || isEmpty(this.pageParams) || this.metadataLoading;
@@ -433,14 +431,14 @@ export default {
         };
       },
       update(data) {
-        return data?.namespace?.workItems.nodes.length > 0 || false;
+        return data?.namespace.workItems.nodes.length > 0 || false;
       },
       error(error) {
         this.error = s__('WorkItem|An error occurred while getting work item counts.');
         Sentry.captureException(error);
       },
       result({ data }) {
-        const count = data?.namespace?.workItems.nodes.length || 0;
+        const count = data?.namespace.workItems.nodes.length || 0;
         if (!this.isInitialLoadComplete) {
           this.hasAnyIssues = Boolean(count);
           this.isInitialLoadComplete = true;
@@ -456,7 +454,7 @@ export default {
         };
       },
       update(data) {
-        return data?.namespace?.workItemTypes?.nodes;
+        return data?.workspace?.workItemTypes?.nodes;
       },
       error(error) {
         Sentry.captureException(error);
@@ -929,9 +927,7 @@ export default {
     },
     workItemTypeId() {
       const workItemTypeName = this.workItemType || WORK_ITEM_TYPE_NAME_ISSUE;
-      return (
-        this.workItemTypes?.find((workItemType) => workItemType.name === workItemTypeName)?.id || ''
-      );
+      return this.workItemTypes?.find((workItemType) => workItemType.name === workItemTypeName)?.id;
     },
     shouldLoad() {
       return !this.isInitialLoadComplete || (!this.isSortKeyInitialized && !this.error);
@@ -1015,7 +1011,7 @@ export default {
       });
     },
     handleListDataResults(listData) {
-      this.pageInfo = listData?.namespace?.workItems.pageInfo ?? {};
+      this.pageInfo = listData?.namespace.workItems.pageInfo ?? {};
 
       if (listData?.namespace) {
         document.title = this.calculateDocumentTitle(listData);
@@ -1448,7 +1444,7 @@ export default {
 <template>
   <gl-loading-icon v-if="shouldLoad" class="gl-mt-5" size="lg" />
 
-  <div v-else-if="shouldShowList" :class="{ 'work-item-list-container': isPlanningViewsEnabled }">
+  <div v-else-if="shouldShowList">
     <div v-if="showLocalBoard">
       <local-board :work-item-list-data="workItems" @back="showLocalBoard = false" />
     </div>
@@ -1468,7 +1464,7 @@ export default {
         :active-issuable="activeItem"
         :current-tab="state"
         :default-page-size="pageSize"
-        :error="isPlanningViewsEnabled ? undefined : error"
+        :error="error"
         :has-next-page="pageInfo.hasNextPage"
         :has-previous-page="pageInfo.hasPreviousPage"
         :initial-filter-value="filterTokens"
@@ -1565,11 +1561,6 @@ export default {
 
         <template #list-header>
           <template v-if="isPlanningViewsEnabled">
-            <div v-if="error" class="gl-mt-5">
-              <gl-alert variant="danger" :dismissible="hasWorkItems" @dismiss="error = undefined">
-                {{ error }}
-              </gl-alert>
-            </div>
             <template v-if="!workItemsSavedViewsEnabled">
               <work-item-list-heading>
                 <div class="gl-flex gl-justify-end gl-gap-3">
@@ -1674,7 +1665,7 @@ export default {
           <issue-card-statistics :issue="issuable" />
         </template>
 
-        <template v-if="!error" #empty-state>
+        <template #empty-state>
           <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab">
             <empty-state-with-any-issues
               v-if="hasAnyIssues"
