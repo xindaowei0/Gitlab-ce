@@ -10,8 +10,7 @@ class PoolRepository < ApplicationRecord
   belongs_to :source_project, class_name: 'Project'
 
   belongs_to :organization,
-    class_name: 'Organizations::Organization',
-    optional: true
+    class_name: 'Organizations::Organization'
 
   has_many :member_projects, class_name: 'Project'
 
