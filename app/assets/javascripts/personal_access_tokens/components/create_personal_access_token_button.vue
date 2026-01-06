@@ -8,14 +8,14 @@ export default {
     GlDisclosureDropdown,
     GlBadge,
   },
-  inject: ['accessTokenGranularNewUrl'],
+  inject: ['accessTokenGranularNew'],
   props: {},
   computed: {
     dropdownItems() {
       return [
         {
           text: this.$options.i18n.fineGrainedToken,
-          href: this.accessTokenGranularNewUrl,
+          href: this.accessTokenGranularNew,
           description: this.$options.i18n.fineGrainedTokenDescription,
           badge: this.$options.i18n.beta,
         },

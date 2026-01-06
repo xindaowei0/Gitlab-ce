@@ -8,7 +8,7 @@ describe('CreatePersonalAccessTokenButton', () => {
   const createComponent = () => {
     wrapper = shallowMountExtended(CreatePersonalAccessTokenButton, {
       provide: {
-        accessTokenGranularNewUrl: '/granular/new',
+        accessTokenGranularNew: '/granular/new',
       },
     });
   };

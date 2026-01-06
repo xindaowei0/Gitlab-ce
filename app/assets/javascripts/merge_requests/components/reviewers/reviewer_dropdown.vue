@@ -193,7 +193,7 @@ export default {
 
       const {
         data: {
-          namespace: { users = [] },
+          workspace: { users = [] },
         },
       } = await this.$apollo.query({
         query: userAutocompleteWithMRPermissionsQuery,

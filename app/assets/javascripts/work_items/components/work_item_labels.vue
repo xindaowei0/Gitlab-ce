@@ -208,10 +208,10 @@ export default {
         return !this.searchStarted;
       },
       update(data) {
-        return data.namespace?.labels?.nodes ?? [];
+        return data.workspace?.labels?.nodes ?? [];
       },
       result({ data }) {
-        const labels = data?.namespace?.labels?.nodes || [];
+        const labels = data?.workspace?.labels?.nodes || [];
         this.labelsCache = unionBy(this.labelsCache, labels, 'id');
       },
       error() {

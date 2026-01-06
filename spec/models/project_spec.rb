@@ -786,18 +786,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
 
-    describe '.self_aimed_for_deletion' do
-      let_it_be(:active_project) { create(:project) }
-      let_it_be(:for_deletion_project) { create(:project, marked_for_deletion_at: Date.current) }
-
-      it 'returns projects marked for deletion' do
-        result = described_class.self_aimed_for_deletion
-
-        expect(result).to include(for_deletion_project)
-        expect(result).not_to include(active_project)
-      end
-    end
-
     describe '.self_or_ancestors_aimed_for_deletion' do
       subject { described_class.self_or_ancestors_aimed_for_deletion }
 
@@ -810,18 +798,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it 'returns projects not marked for deletion' do
         result = described_class.not_aimed_for_deletion
-
-        expect(result).to include(active_project)
-        expect(result).not_to include(for_deletion_project)
-      end
-    end
-
-    describe '.self_not_aimed_for_deletion' do
-      let_it_be(:active_project) { create(:project) }
-      let_it_be(:for_deletion_project) { create(:project, marked_for_deletion_at: Date.current) }
-
-      it 'returns projects not marked for deletion' do
-        result = described_class.self_not_aimed_for_deletion
 
         expect(result).to include(active_project)
         expect(result).not_to include(for_deletion_project)
@@ -881,19 +857,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it_behaves_like 'includes projects in archived hierarchy'
     end
 
-    describe '.self_archived' do
-      let_it_be(:archived_group) { create(:group, :archived) }
-      let_it_be(:active_project) { create(:project, group: archived_group, archived: false) }
-      let_it_be(:archived_project) { create(:project, archived: true) }
-
-      it 'returns archived projects' do
-        result = described_class.self_archived
-
-        expect(result).to include(archived_project)
-        expect(result).not_to include(active_project)
-      end
-    end
-
     describe '.self_or_ancestors_archived' do
       subject { described_class.self_or_ancestors_archived }
 
@@ -909,34 +872,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it_behaves_like 'excludes projects in archived hierarchy'
     end
 
-    describe '.self_non_archived' do
-      let_it_be(:active_project) { create(:project, archived: false) }
-      let_it_be(:archived_project) { create(:project, archived: true) }
-
-      it 'returns non-archived projects' do
-        result = described_class.self_non_archived
-
-        expect(result).to include(active_project)
-        expect(result).not_to include(archived_project)
-      end
-    end
-
     describe '.self_and_ancestors_non_archived' do
       subject { described_class.self_and_ancestors_non_archived }
 
       it_behaves_like 'excludes projects in archived hierarchy'
-    end
-
-    describe '.self_active' do
-      let_it_be(:active_project) { create(:project, archived: false) }
-      let_it_be(:inactive_project) { create(:project, archived: true) }
-
-      it 'returns active projects' do
-        result = described_class.self_active
-
-        expect(result).to include(active_project)
-        expect(result).not_to include(inactive_project)
-      end
     end
 
     describe '.self_and_ancestors_active' do
@@ -944,18 +883,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it_behaves_like 'excludes projects in archived hierarchy'
       it_behaves_like 'excludes projects in hierarchy marked for deletion'
-    end
-
-    describe '.self_inactive' do
-      let_it_be(:active_project) { create(:project, archived: false) }
-      let_it_be(:inactive_project) { create(:project, archived: true) }
-
-      it 'returns inactive projects' do
-        result = described_class.self_inactive
-
-        expect(result).to include(inactive_project)
-        expect(result).not_to include(active_project)
-      end
     end
 
     describe '.self_or_ancestors_inactive' do
@@ -10417,71 +10344,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'checks self (project) and root ancestor feature flag' do
       let(:feature_flag) { :enforce_locked_labels_on_merge }
       let(:feature_flag_method) { :supports_lock_on_merge? }
-    end
-  end
-
-  describe '#work_item_new_url_format_enabled?' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, group: group) }
-
-    context 'when work_items_consolidated_list is enabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      context 'when work_item_new_url_format is enabled for the project' do
-        before do
-          stub_feature_flags(work_item_new_url_format: project)
-        end
-
-        it 'returns true' do
-          expect(project.work_item_new_url_format_enabled?).to eq(true)
-        end
-      end
-
-      context 'when work_item_new_url_format is enabled for the parent group' do
-        before do
-          stub_feature_flags(work_item_new_url_format: group)
-        end
-
-        it 'returns true' do
-          expect(project.work_item_new_url_format_enabled?).to eq(true)
-        end
-      end
-
-      context 'when work_item_new_url_format is disabled' do
-        before do
-          stub_feature_flags(work_item_new_url_format: false)
-        end
-
-        it 'returns false' do
-          expect(project.work_item_new_url_format_enabled?).to eq(false)
-        end
-      end
-    end
-
-    context 'when work_items_consolidated_list is disabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: false)
-      end
-
-      it 'returns false' do
-        expect(project.work_item_new_url_format_enabled?).to eq(false)
-      end
-    end
-
-    context 'when project has no group' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:project_without_group) { create(:project, namespace: user.namespace) }
-
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-        stub_feature_flags(work_item_new_url_format: project_without_group)
-      end
-
-      it 'returns true based on project flag' do
-        expect(project_without_group.work_item_new_url_format_enabled?).to eq(true)
-      end
     end
   end
 

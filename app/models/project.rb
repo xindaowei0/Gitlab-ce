@@ -687,8 +687,6 @@ class Project < ApplicationRecord
   scope :with_visibility_level_greater_than, ->(level) { where("visibility_level > ?", level) }
 
   scope :aimed_for_deletion, -> { where.not(marked_for_deletion_at: nil).without_deleted }
-  scope :self_aimed_for_deletion, -> { where.not(marked_for_deletion_at: nil).without_deleted }
-
   scope :self_or_ancestors_aimed_for_deletion, -> do
     left_joins(:group)
       .where.not(marked_for_deletion_at: nil)
@@ -697,8 +695,6 @@ class Project < ApplicationRecord
   end
 
   scope :not_aimed_for_deletion, -> { where(marked_for_deletion_at: nil).without_deleted }
-  scope :self_not_aimed_for_deletion, -> { where(marked_for_deletion_at: nil).without_deleted }
-
   scope :self_and_ancestors_not_aimed_for_deletion, -> do
     left_joins(:group)
       .where(marked_for_deletion_at: nil)
@@ -865,7 +861,6 @@ class Project < ApplicationRecord
   scope :visible_to_user_and_access_level, ->(user, access_level) { where(id: user.authorized_projects.where('project_authorizations.access_level >= ?', access_level).select(:id).reorder(nil)) }
 
   scope :archived, -> { self_or_ancestors_archived }
-  scope :self_archived, -> { where(archived: true) }
   scope :self_or_ancestors_archived, -> do
     left_joins(:group)
       .where(archived: true)
@@ -873,17 +868,13 @@ class Project < ApplicationRecord
   end
 
   scope :non_archived, -> { self_and_ancestors_non_archived }
-  scope :self_non_archived, -> { where(archived: false) }
   scope :self_and_ancestors_non_archived, -> do
     left_joins(:group)
       .where(archived: false)
       .where.not(Group.self_or_ancestors_archived_setting_subquery.exists)
   end
 
-  scope :self_active, -> { self_non_archived.self_not_aimed_for_deletion }
   scope :self_and_ancestors_active, -> { self_and_ancestors_non_archived.self_and_ancestors_not_aimed_for_deletion }
-
-  scope :self_inactive, -> { self_archived.or(self_aimed_for_deletion) }
   scope :self_or_ancestors_inactive, -> { self_or_ancestors_archived.or(self_or_ancestors_aimed_for_deletion) }
 
   scope :with_push, -> { joins(:events).merge(Event.pushed_action) }
@@ -3616,10 +3607,6 @@ class Project < ApplicationRecord
     return true if group&.work_items_consolidated_list_enabled?(user) || Feature.enabled?(:work_item_planning_view, type: :wip)
 
     user.present? && Feature.enabled?(:work_items_consolidated_list_user, user)
-  end
-
-  def work_item_new_url_format_enabled?
-    work_items_consolidated_list_enabled? && (group&.work_item_new_url_format_enabled? || Feature.enabled?(:work_item_new_url_format, self, type: :gitlab_com_derisk))
   end
 
   def enqueue_record_project_target_platforms
