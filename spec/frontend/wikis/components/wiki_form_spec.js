@@ -679,9 +679,5 @@ describe('WikiForm', () => {
     it('enables immersive mode on markdown editor', () => {
       expect(findMarkdownEditor().props().immersive).toBe(true);
     });
-
-    it('passes the form actions to the markdown editor #header slot', () => {
-      expect(findMarkdownEditor().find('[data-testid="wiki-form-actions"]').exists()).toBe(true);
-    });
   });
 });

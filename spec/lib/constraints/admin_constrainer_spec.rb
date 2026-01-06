@@ -1,8 +1,8 @@
 # frozen_string_literal: true
-
+#
 require 'spec_helper'
 
-RSpec.describe Authz::AdminConstraint do
+RSpec.describe Constraints::AdminConstrainer do
   let(:user) { create(:user) }
 
   let(:session) { {} }

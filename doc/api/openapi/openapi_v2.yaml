@@ -29,8 +29,6 @@ tags:
   description: Operations about award_emoji
 - name: badges
   description: Operations about badges
-- name: custom_attributes
-  description: Operations about custom_attributes
 - name: groups
   description: Operations about groups
 - name: ldap
@@ -93,8 +91,6 @@ tags:
   description: Operations about pages_domains
 - name: project_avatar
   description: Operations about project_avatars
-- name: webhooks
-  description: Operations about webhooks
 - name: projects_job_token_scope
   description: Operations about projects_job_token_scopes
 - name: project_snippets
@@ -135,8 +131,8 @@ tags:
   description: Operations about events
 - name: glql
   description: Operations about glqls
-- name: ssh_keys
-  description: Operations about ssh_keys
+- name: keys
+  description: Operations about keys
 - name: markdown
   description: Operations about markdowns
 - name: namespaces
@@ -952,7 +948,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - groups
       operationId: getApiV4GroupsIdCustomAttributes
   "/api/v4/groups/{id}/custom_attributes/{key}":
     get:
@@ -976,7 +972,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - groups
       operationId: getApiV4GroupsIdCustomAttributesKey
     put:
       description: Set a custom attribute on a group
@@ -1003,10 +999,8 @@ paths:
       responses:
         '200':
           description: Set a custom attribute on a group
-          schema:
-            "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - groups
       operationId: putApiV4GroupsIdCustomAttributesKey
     delete:
       description: Delete a custom attribute on a group
@@ -1027,7 +1021,7 @@ paths:
         '204':
           description: Delete a custom attribute on a group
       tags:
-      - custom_attributes
+      - groups
       operationId: deleteApiV4GroupsIdCustomAttributesKey
   "/api/v4/groups":
     get:
@@ -31462,7 +31456,7 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - webhooks
+      - projects
       operationId: getApiV4ProjectsIdHooksHookIdEvents
   "/api/v4/projects/{id}/hooks/{hook_id}/test/{trigger}":
     post:
@@ -31519,7 +31513,7 @@ paths:
         '429':
           description: Too many requests
       tags:
-      - webhooks
+      - projects
       operationId: postApiV4ProjectsIdHooksHookIdTestTrigger
   "/api/v4/projects/{id}/hooks/{hook_id}/events/{hook_log_id}/resend":
     post:
@@ -31555,7 +31549,7 @@ paths:
         '429':
           description: Too many requests
       tags:
-      - webhooks
+      - projects
       operationId: postApiV4ProjectsIdHooksHookIdEventsHookLogIdResend
   "/api/v4/projects/import/authorize":
     post:
@@ -34796,7 +34790,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - projects
       operationId: getApiV4ProjectsIdCustomAttributes
   "/api/v4/projects/{id}/custom_attributes/{key}":
     get:
@@ -34820,7 +34814,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - projects
       operationId: getApiV4ProjectsIdCustomAttributesKey
     put:
       description: Set a custom attribute on a project
@@ -34847,10 +34841,8 @@ paths:
       responses:
         '200':
           description: Set a custom attribute on a project
-          schema:
-            "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - projects
       operationId: putApiV4ProjectsIdCustomAttributesKey
     delete:
       description: Delete a custom attribute on a project
@@ -34871,7 +34863,7 @@ paths:
         '204':
           description: Delete a custom attribute on a project
       tags:
-      - custom_attributes
+      - projects
       operationId: deleteApiV4ProjectsIdCustomAttributesKey
   "/api/v4/projects/{id}/restore":
     post:
@@ -44568,7 +44560,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_SSHKeyWithUser"
       tags:
-      - ssh_keys
+      - keys
       operationId: getApiV4KeysId
   "/api/v4/keys":
     get:
@@ -44591,7 +44583,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_UserWithAdmin"
       tags:
-      - ssh_keys
+      - keys
       operationId: getApiV4Keys
   "/api/v4/markdown":
     post:

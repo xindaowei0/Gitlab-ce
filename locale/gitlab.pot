@@ -25216,9 +25216,6 @@ msgstr ""
 msgid "Display view"
 msgstr ""
 
-msgid "Displaying frequently visited projects"
-msgstr ""
-
 msgid "Do not display content for customer experience improvement and offers from third parties"
 msgstr ""
 
@@ -34502,9 +34499,6 @@ msgid "HomePageMergeRequestsWidget|The number of merge requests is not available
 msgstr ""
 
 msgid "HomePageMergeRequestsWidget|Waiting for your review"
-msgstr ""
-
-msgid "HomePageProjectsWidget|Your projects are not available. Please refresh the page to try again."
 msgstr ""
 
 msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
@@ -53726,9 +53720,6 @@ msgstr ""
 msgid "Projects with write access"
 msgstr ""
 
-msgid "Projects you visit will appear here."
-msgstr ""
-
 msgid "ProjectsEdit|An error occurred updating this project. Please try again."
 msgstr ""
 
@@ -55088,9 +55079,6 @@ msgstr ""
 msgid "Queued"
 msgstr ""
 
-msgid "Quick access"
-msgstr ""
-
 msgid "Quick actions can be used in description and comment boxes."
 msgstr ""
 
@@ -55216,12 +55204,6 @@ msgid "Rate limit period (in seconds)"
 msgstr ""
 
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
-msgstr ""
-
-msgid "Rate limits for specific Groups API endpoints."
-msgstr ""
-
-msgid "Rate limits for specific Projects API endpoints."
 msgstr ""
 
 msgid "Rate limits for specific Users API endpoints."
@@ -72488,19 +72470,10 @@ msgstr ""
 msgid "UsageQuota|Excess storage usage"
 msgstr ""
 
-msgid "UsageQuota|Failed to fetch repository health, try again later."
-msgstr ""
-
-msgid "UsageQuota|Failed to parse Project ID from Repository."
-msgstr ""
-
 msgid "UsageQuota|Filter charts by year"
 msgstr ""
 
 msgid "UsageQuota|Filter projects data by month"
-msgstr ""
-
-msgid "UsageQuota|Generate Report"
 msgstr ""
 
 msgid "UsageQuota|Git repository."
@@ -72600,9 +72573,6 @@ msgid "UsageQuota|Recalculate repository usage"
 msgstr ""
 
 msgid "UsageQuota|Registry"
-msgstr ""
-
-msgid "UsageQuota|Repository Health report was not found"
 msgstr ""
 
 msgid "UsageQuota|Seat utilization"
@@ -72717,9 +72687,6 @@ msgid "UsageQuota|User settings %{gt} Usage quotas"
 msgstr ""
 
 msgid "UsageQuota|Wiki content."
-msgstr ""
-
-msgid "UsageQuota|You can generate a new report at any time by clicking the button below."
 msgstr ""
 
 msgid "UsageQuota|You have used %{percentageUsed}%% of your total storage."
@@ -78349,28 +78316,20 @@ msgstr ""
 msgid "Workspaces|Creating"
 msgstr ""
 
+msgid "Workspaces|Defines the workspace's development environment."
+msgstr ""
+
 msgid "Workspaces|Devfile"
 msgstr ""
 
-msgid "Workspaces|Devfile Validation Rules."
-msgstr ""
-
-msgid "Workspaces|Devfile is invalid."
+msgid "Workspaces|Devfile location"
 msgstr ""
 
 msgid "Workspaces|Each workspace is a secure cloud environment for your GitLab project. Quickly switch between projects, live preview, and compile code on any device."
 msgstr ""
 
-msgid "Workspaces|Encountered error while attempting to validate the Devfile."
-msgstr ""
-
 msgid "Workspaces|Error"
 msgstr ""
-
-msgid "Workspaces|Error processing the Devfile."
-msgid_plural "Workspaces|%{count} errors processing the Devfile."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Workspaces|Failed"
 msgstr ""
@@ -78417,9 +78376,6 @@ msgstr ""
 msgid "Workspaces|Learn more."
 msgstr ""
 
-msgid "Workspaces|More Information."
-msgstr ""
-
 msgid "Workspaces|Name"
 msgstr ""
 
@@ -78444,10 +78400,16 @@ msgstr ""
 msgid "Workspaces|Open workspace"
 msgstr ""
 
+msgid "Workspaces|Path to devfile"
+msgstr ""
+
 msgid "Workspaces|Project"
 msgstr ""
 
 msgid "Workspaces|Project reference"
+msgstr ""
+
+msgid "Workspaces|Provide a relative path if the devfile is not in the project's root directory."
 msgstr ""
 
 msgid "Workspaces|Restart"
@@ -78499,6 +78461,9 @@ msgid "Workspaces|This group has no agents. Start by creating an agent."
 msgstr ""
 
 msgid "Workspaces|This group has no available agents. Select the %{strongStart}All agents%{strongEnd} tab and allow at least one agent."
+msgstr ""
+
+msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
 msgstr ""
 
 msgid "Workspaces|Unable to complete request. Please try again."
@@ -81013,6 +80978,9 @@ msgid "has too deep level of nesting"
 msgstr ""
 
 msgid "help"
+msgstr ""
+
+msgid "hours"
 msgstr ""
 
 msgid "http:"

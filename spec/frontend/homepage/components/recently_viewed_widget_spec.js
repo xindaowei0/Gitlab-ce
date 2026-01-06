@@ -4,10 +4,11 @@ import { GlIcon, GlSkeletonLoader } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import RecentlyViewedItems from '~/homepage/components/recently_viewed_items.vue';
+import RecentlyViewedWidget from '~/homepage/components/recently_viewed_widget.vue';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 import RecentlyViewedItemsQuery from 'ee_else_ce/homepage/graphql/queries/recently_viewed_items.query.graphql';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import BaseWidget from '~/homepage/components/base_widget.vue';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import {
   EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
@@ -20,7 +21,7 @@ jest.mock('~/sentry/sentry_browser_wrapper', () => ({
   captureException: jest.fn(),
 }));
 
-describe('RecentlyViewedItems', () => {
+describe('RecentlyViewedWidget', () => {
   let wrapper;
 
   const mockRecentlyViewedResponse = {
@@ -75,10 +76,10 @@ describe('RecentlyViewedItems', () => {
   const recentlyViewedQuerySuccessHandler = jest.fn().mockResolvedValue(mockRecentlyViewedResponse);
   const recentlyViewedQueryErrorHandler = jest.fn().mockRejectedValue(new Error('GraphQL Error'));
 
-  const createComponent = ({ recentlyViewedHandler = recentlyViewedQuerySuccessHandler } = {}) => {
-    const mockApollo = createMockApollo([[RecentlyViewedItemsQuery, recentlyViewedHandler]]);
+  const createComponent = ({ queryHandler = recentlyViewedQuerySuccessHandler } = {}) => {
+    const mockApollo = createMockApollo([[RecentlyViewedItemsQuery, queryHandler]]);
 
-    wrapper = shallowMountExtended(RecentlyViewedItems, {
+    wrapper = shallowMountExtended(RecentlyViewedWidget, {
       apolloProvider: mockApollo,
     });
   };
@@ -97,6 +98,7 @@ describe('RecentlyViewedItems', () => {
   const findItemLinks = () => wrapper.findAll('a[href^="/"]');
   const findItemIcons = () => wrapper.findAllComponents(GlIcon);
   const findTooltipComponents = () => wrapper.findAllComponents(TooltipOnTruncate);
+  const findBaseWidget = () => wrapper.findComponent(BaseWidget);
 
   describe('loading state', () => {
     it('shows skeleton loaders while fetching data', () => {
@@ -117,7 +119,7 @@ describe('RecentlyViewedItems', () => {
 
   describe('error state', () => {
     beforeEach(async () => {
-      createComponent({ recentlyViewedHandler: recentlyViewedQueryErrorHandler });
+      createComponent({ queryHandler: recentlyViewedQueryErrorHandler });
       await waitForPromises();
     });
 
@@ -146,11 +148,25 @@ describe('RecentlyViewedItems', () => {
       };
 
       const emptyQueryHandler = jest.fn().mockResolvedValue(emptyResponse);
-      createComponent({ recentlyViewedHandler: emptyQueryHandler });
+      createComponent({ queryHandler: emptyQueryHandler });
       await waitForPromises();
 
       expect(findEmptyState().exists()).toBe(true);
       expect(findItemsList().exists()).toBe(false);
+    });
+
+    it('does not show empty state when loading', () => {
+      createComponent();
+
+      expect(findEmptyState().exists()).toBe(false);
+    });
+
+    it('does not show empty state when there are items', async () => {
+      createComponent();
+      await waitForPromises();
+
+      expect(findEmptyState().exists()).toBe(false);
+      expect(findItemsList().exists()).toBe(true);
     });
   });
 
@@ -179,10 +195,26 @@ describe('RecentlyViewedItems', () => {
       };
 
       const emptyQueryHandler = jest.fn().mockResolvedValue(emptyResponse);
-      createComponent({ recentlyViewedHandler: emptyQueryHandler });
+      createComponent({ queryHandler: emptyQueryHandler });
       await waitForPromises();
 
       expect(wrapper.vm.items).toEqual([]);
+    });
+  });
+
+  describe('refresh functionality', () => {
+    beforeEach(async () => {
+      createComponent();
+      await waitForPromises();
+    });
+
+    it('refreshes on becoming visible again', async () => {
+      const refetchSpy = jest.spyOn(wrapper.vm.$apollo.queries.items, 'refetch');
+      findBaseWidget().vm.$emit('visible');
+      await waitForPromises();
+
+      expect(refetchSpy).toHaveBeenCalled();
+      refetchSpy.mockRestore();
     });
   });
 
@@ -227,7 +259,7 @@ describe('RecentlyViewedItems', () => {
       };
 
       const manyItemsHandler = jest.fn().mockResolvedValue(manyItemsResponse);
-      createComponent({ recentlyViewedHandler: manyItemsHandler });
+      createComponent({ queryHandler: manyItemsHandler });
       await waitForPromises();
 
       expect(findItemLinks()).toHaveLength(10);
@@ -312,21 +344,6 @@ describe('RecentlyViewedItems', () => {
         },
         undefined,
       );
-    });
-  });
-
-  describe('refresh functionality', () => {
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-    });
-
-    it('refreshes on becoming visible again', async () => {
-      const refetchSpy = jest.spyOn(wrapper.vm.$apollo.queries.items, 'refetch');
-
-      await wrapper.trigger('visible');
-
-      expect(refetchSpy).toHaveBeenCalled();
     });
   });
 });

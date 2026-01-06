@@ -327,11 +327,7 @@ export default {
 </script>
 <template>
   <content-editor-provider :content-editor="contentEditor">
-    <div
-      class="md-area"
-      data-testid="content-editor-container"
-      :class="{ 'immersive !gl-border-none !gl-bg-inherit': immersive, 'gl-relative': !immersive }"
-    >
+    <div class="md-area gl-relative" :class="{ immersive }" data-testid="content-editor-container">
       <gl-loading-icon
         v-if="isLoading"
         size="lg"
@@ -345,32 +341,15 @@ export default {
       />
       <content-editor-alert />
       <div data-testid="content-editor" :class="{ 'is-focused': focused }">
-        <div
-          data-testid="content-editor-header"
-          :class="{
-            'gl-sticky gl-top-0 gl-z-3 gl-bg-default': immersive,
-          }"
+        <formatting-toolbar
+          ref="toolbar"
+          :supports-quick-actions="supportsQuickActions"
+          :hide-attachment-button="disableAttachments"
+          :new-comment-template-paths-prop="newCommentTemplatePaths"
+          @enableMarkdownEditor="$emit('enableMarkdownEditor')"
         >
-          <slot name="header"></slot>
-          <formatting-toolbar
-            ref="toolbar"
-            :supports-quick-actions="supportsQuickActions"
-            :hide-attachment-button="disableAttachments"
-            :new-comment-template-paths-prop="newCommentTemplatePaths"
-            :class="{ 'gl-pt-0': immersive }"
-            @enableMarkdownEditor="$emit('enableMarkdownEditor')"
-          >
-            <template #header-buttons>
-              <slot name="header-buttons"></slot>
-              <editor-mode-switcher
-                v-if="immersive"
-                size="small"
-                value="richText"
-                @switch="handleEditorModeChanged"
-              />
-            </template>
-          </formatting-toolbar>
-        </div>
+          <template #header-buttons><slot name="header-buttons"></slot></template>
+        </formatting-toolbar>
         <div v-if="showPlaceholder" class="gl-absolute gl-px-5 gl-pt-4 gl-text-disabled">
           {{ placeholder }}
         </div>
@@ -388,8 +367,6 @@ export default {
         <table-bubble-menu />
       </div>
       <div
-        v-if="!immersive"
-        data-testid="content-editor-footer"
         class="gl-border-t gl-flex gl-flex-row gl-items-center gl-justify-between gl-rounded-bl-base gl-rounded-br-base gl-border-default gl-px-2"
       >
         <editor-mode-switcher size="small" value="richText" @switch="handleEditorModeChanged" />

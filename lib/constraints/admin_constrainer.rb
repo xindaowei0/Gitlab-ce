@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module Authz
-  class AdminConstraint
+module Constraints
+  class AdminConstrainer
     def matches?(request)
       if Gitlab::CurrentSettings.admin_mode
         admin_mode_enabled?(request)
