@@ -112,6 +112,13 @@ RSpec.describe Projects::TreeController, feature_category: :source_code_manageme
           request
           expect(response).to be_ok
         end
+
+        it 'pushes convert_to_gl_ci_flow_registry feature flag' do
+          expect(controller).to receive(:push_frontend_feature_flag).with(:convert_to_gl_ci_flow_registry,
+            user).at_least(:once)
+          allow(controller).to receive(:push_frontend_feature_flag).and_call_original
+          request
+        end
       end
 
       context "valid branch, valid path" do
