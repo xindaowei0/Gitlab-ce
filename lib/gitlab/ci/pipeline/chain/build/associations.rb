@@ -8,6 +8,7 @@ module Gitlab
           class Associations < Chain::Base
             include Gitlab::Allowable
             include Chain::Helpers
+            include Gitlab::Utils::StrongMemoize
 
             def perform!
               assign_pipeline_variables
@@ -22,6 +23,45 @@ module Gitlab
 
             def assign_pipeline_variables
               @pipeline.variables_attributes = variables_attributes
+              build_pipeline_variables_artifact
+            end
+
+            def build_pipeline_variables_artifact
+              return unless Feature.enabled?(:pipeline_variables_artifact_write, project)
+              return if variables_attributes.blank?
+
+              @pipeline.pipeline_artifacts.build(
+                file_type: :pipeline_variables,
+                project_id: @command.project.id,
+                file: carrierwave_file,
+                size: variables_json.bytesize,
+                file_format: :raw,
+                locked: @pipeline.locked
+              )
+            end
+
+            def carrierwave_file
+              CarrierWaveStringFile.new_file(
+                file_content: variables_json,
+                filename: ::Ci::PipelineArtifact::DEFAULT_FILE_NAMES.fetch(:pipeline_variables),
+                content_type: 'application/json'
+              )
+            end
+
+            def variables_json
+              Gitlab::Json.dump(variables_data)
+            end
+            strong_memoize_attr :variables_json
+
+            def variables_data
+              variables_attributes.map do |var|
+                {
+                  key: var[:key],
+                  value: var[:secret_value],
+                  variable_type: var[:variable_type] || 'env_var',
+                  raw: var.fetch(:raw) { ::Ci::Variable.column_defaults['raw'] }
+                }
+              end
             end
 
             def assign_source_pipeline
@@ -41,6 +81,7 @@ module Gitlab
               variables = apply_permissions(variables)
               validate_uniqueness(variables)
             end
+            strong_memoize_attr :variables_attributes
 
             def apply_permissions(variables)
               # On demand DAST validation pipelines are created by the GitLab backend.

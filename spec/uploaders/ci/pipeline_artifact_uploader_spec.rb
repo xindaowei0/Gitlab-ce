@@ -36,4 +36,44 @@ RSpec.describe Ci::PipelineArtifactUploader do
 
     it { is_expected.to match(%r[#{uploader.root}/#{uploader.class.base_dir}\h{2}/\h{2}/\h{64}/pipelines/#{pipeline_artifact.pipeline_id}/artifacts/#{pipeline_artifact.id}/code_coverage.json]) }
   end
+
+  describe 'conditional encryption' do
+    let(:test_content) { [{ key: 'TEST_VAR', value: 'test_value' }].to_json }
+
+    context 'when file_type is pipeline_variables' do
+      let(:pipeline_artifact) { create(:ci_pipeline_artifact, :with_pipeline_variables) }
+      let(:uploader) { pipeline_artifact.file }
+
+      it 'encrypts the stored file' do
+        expect(uploader.file.read).not_to eq(test_content)
+      end
+
+      it 'decrypts the file when reading' do
+        expect(uploader.read).to eq(test_content)
+      end
+    end
+
+    context 'when file_type is code_coverage' do
+      let(:pipeline_artifact) { create(:ci_pipeline_artifact, :with_coverage_report) }
+      let(:uploader) { pipeline_artifact.file }
+
+      it 'does not encrypt content' do
+        expect(uploader.file.read).to eq(uploader.read)
+      end
+    end
+  end
+
+  describe '#encryption_key' do
+    let(:pipeline_artifact) { create(:ci_pipeline_artifact, file_type: :pipeline_variables) }
+
+    it 'derives key from project_id only' do
+      expected_key = OpenSSL::HMAC.digest(
+        'SHA256',
+        Gitlab::Application.credentials.db_key_base,
+        "pipeline_vars:#{pipeline_artifact.project_id}"
+      )
+
+      expect(uploader.send(:encryption_key)).to eq(expected_key)
+    end
+  end
 end

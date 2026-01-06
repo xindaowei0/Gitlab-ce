@@ -125,6 +125,22 @@ RSpec.describe Ci::PipelineArtifact, type: :model, feature_category: :job_artifa
   describe '.report_exists?' do
     subject(:pipeline_artifact) { described_class.report_exists?(file_type) }
 
+    context 'when file_type is pipeline_variables' do
+      let(:file_type) { :pipeline_variables }
+
+      context 'when pipeline artifact has a pipeline variables artifact' do
+        before do
+          create(:ci_pipeline_artifact, :with_pipeline_variables)
+        end
+
+        it { is_expected.to be_truthy }
+      end
+
+      context 'when pipeline artifact does not have a pipeline variables artifact' do
+        it { is_expected.to be_falsey }
+      end
+    end
+
     context 'when file_type is code_coverage' do
       let(:file_type) { :code_coverage }
 
@@ -172,6 +188,24 @@ RSpec.describe Ci::PipelineArtifact, type: :model, feature_category: :job_artifa
 
   describe '.find_by_file_type' do
     subject(:pipeline_artifact) { described_class.find_by_file_type(file_type) }
+
+    context 'when file_type is pipeline_variables' do
+      let(:file_type) { :pipeline_variables }
+
+      context 'when pipeline artifact has a pipeline variables artifact' do
+        before do
+          create(:ci_pipeline_artifact, :with_pipeline_variables)
+        end
+
+        it 'returns a pipeline artifact with a pipeline variables artifact' do
+          expect(pipeline_artifact.file_type).to eq('pipeline_variables')
+        end
+      end
+
+      context 'when pipeline artifact does not have a pipeline variables artifact' do
+        it { is_expected.to be_nil }
+      end
+    end
 
     context 'when file_type is code_coverage' do
       let(:file_type) { :code_coverage }
