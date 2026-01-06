@@ -225,8 +225,28 @@ RSpec.describe Admin::RunnersController, "routing" do
 end
 
 RSpec.describe Admin::ApplicationSettingsController, 'routing', feature_category: :global_search do
+  it 'redirects /templates to #templates' do
+    expect(get('/admin/application_settings/templates')).to route_to('admin/application_settings#templates')
+    expect(patch('/admin/application_settings/templates')).to route_to('admin/application_settings#templates')
+  end
+
   it 'redirects /search to #search' do
     expect(get('/admin/application_settings/search')).to route_to('admin/application_settings#search')
     expect(patch('/admin/application_settings/search')).to route_to('admin/application_settings#search')
+  end
+
+  it 'redirects /security_and_compliance to #security_and_compliance' do
+    expect(get('/admin/application_settings/security_and_compliance')).to route_to('admin/application_settings#security_and_compliance')
+    expect(patch('/admin/application_settings/security_and_compliance')).to route_to('admin/application_settings#security_and_compliance')
+  end
+
+  it 'redirects /namespace_storage to #namespace_storage' do
+    expect(get('/admin/application_settings/namespace_storage')).to route_to('admin/application_settings#namespace_storage')
+    expect(patch('/admin/application_settings/namespace_storage')).to route_to('admin/application_settings#namespace_storage')
+  end
+
+  it 'redirects /analytics to #analytics' do
+    expect(get('/admin/application_settings/analytics')).to route_to('admin/application_settings#analytics')
+    expect(patch('/admin/application_settings/analytics')).to route_to('admin/application_settings#analytics')
   end
 end
