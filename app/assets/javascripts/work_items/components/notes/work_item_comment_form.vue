@@ -257,7 +257,7 @@ export default {
       },
       update(data) {
         return (
-          findEmailParticipantsWidget(data?.namespace?.workItem)?.emailParticipants?.nodes || []
+          findEmailParticipantsWidget(data?.workspace?.workItem)?.emailParticipants?.nodes || []
         );
       },
     },
@@ -270,7 +270,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItem ?? {};
+        return data.workspace?.workItem ?? {};
       },
       skip() {
         return !this.workItemIid;
@@ -393,7 +393,6 @@ export default {
             :data-work-item-type-id="workItemTypeId"
             use-bottom-toolbar
             supports-quick-actions
-            :supports-table-of-contents="false"
             :autofocus="autofocus"
             :restricted-tool-bar-items="restrictedToolBarItems"
             @focus="$emit('focus')"

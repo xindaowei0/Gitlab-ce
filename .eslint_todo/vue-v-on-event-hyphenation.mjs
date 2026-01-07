@@ -3,6 +3,8 @@
  */
 export default {
   files: [
+    'app/assets/javascripts/add_context_commits_modal/components/add_context_commits_modal_wrapper.vue',
+    'app/assets/javascripts/add_context_commits_modal/components/review_tab_container.vue',
     'app/assets/javascripts/admin/abuse_report/components/abuse_report_app.vue',
     'app/assets/javascripts/admin/abuse_report/components/report_header.vue',
     'app/assets/javascripts/admin/abuse_reports/components/abuse_reports_filtered_search_bar.vue',
@@ -102,6 +104,7 @@ export default {
     'app/assets/javascripts/groups_projects/components/filtered_search_and_sort.vue',
     'app/assets/javascripts/ide/components/oauth_application_callout.vue',
     'app/assets/javascripts/issuable/components/related_issuable_item.vue',
+    'app/assets/javascripts/issues/list/components/issues_list_app.vue',
     'app/assets/javascripts/issues/show/components/app.vue',
     'app/assets/javascripts/issues/show/components/form.vue',
     'app/assets/javascripts/issues/show/components/header_actions.vue',
@@ -287,6 +290,8 @@ export default {
     'ee/app/assets/javascripts/group_links/group_link_role_selector/components/group_link_role_selector.vue',
     'ee/app/assets/javascripts/insights/components/insights_chart.vue',
     'ee/app/assets/javascripts/integrations/jira/issues_show/components/sidebar/jira_issues_sidebar_root.vue',
+    'ee/app/assets/javascripts/issues/list/components/issues_list_app.vue',
+    'ee/app/assets/javascripts/issues/list/components/new_issue_dropdown.vue',
     'ee/app/assets/javascripts/issues_analytics/components/issues_analytics.vue',
     'ee/app/assets/javascripts/iterations/components/iteration_cadence_list_item.vue',
     'ee/app/assets/javascripts/iterations/components/iteration_report.vue',

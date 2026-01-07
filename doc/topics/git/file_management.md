@@ -247,8 +247,11 @@ To configure file locks for a specific file type:
 
 1. Push the `.gitattributes` file to the remote repository for the changes to take effect.
 
-> [!note]
-> After a file type is registered as lockable, it is automatically marked as read-only.
+{{< alert type="note" >}}
+
+After a file type is registered as lockable, it is automatically marked as read-only.
+
+{{< /alert >}}
 
 #### Configure file locks without LFS
 
@@ -323,8 +326,11 @@ In the GitLab UI:
 - The repository file tree displays an LFS badge for files tracked by Git LFS.
 - Exclusively-locked files show a padlock icon.
 
-> [!note]
-> When you rename an exclusively-locked file, the lock is lost. You must lock it again to keep it locked.
+{{< alert type="note" >}}
+
+When you rename an exclusively-locked file, the lock is lost. You must lock it again to keep it locked.
+
+{{< /alert >}}
 
 ### Lock and edit a file
 

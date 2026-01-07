@@ -1,7 +1,7 @@
 <script>
 import { GlAvatarLabeled, GlBadge, GlIcon } from '@gitlab/ui';
 import { TYPE_ISSUE, TYPE_MERGE_REQUEST } from '~/issues/constants';
-import { __, s__ } from '~/locale';
+import { __ } from '~/locale';
 
 const AVAILABILITY_STATUS = {
   NOT_SET: 'NOT_SET',
@@ -37,22 +37,13 @@ export default {
     isAgent() {
       return this.user?.compositeIdentityEnforced;
     },
-    isDisabled() {
-      return this.user?.status?.disabledForDuoUsage === true;
-    },
-    disabledReason() {
-      return this.user?.status?.disabledForDuoUsageReason || s__('WorkItem|Cannot be assigned');
-    },
     hasCannotMergeIcon() {
       return this.issuableType === TYPE_MERGE_REQUEST && !this.user.canMerge;
-    },
-    subLabel() {
-      return this.isDisabled ? this.disabledReason : `@${this.user.username}`;
     },
   },
   i18n: {
     busy: __('Busy'),
-    agent: __('AI'),
+    agent: __('Agent'),
   },
 };
 </script>
@@ -61,11 +52,9 @@ export default {
   <gl-avatar-labeled
     :size="32"
     :label="user.name"
-    :sub-label="subLabel"
-    :is-disabled="isDisabled"
+    :sub-label="`@${user.username}`"
     :src="user.avatarUrl || user.avatar || user.avatar_url"
     class="sidebar-participant gl-relative gl-items-center"
-    :class="{ 'sidebar-participant-disabled': isDisabled }"
   >
     <template #meta>
       <gl-icon
@@ -81,7 +70,7 @@ export default {
       <gl-badge v-if="isBusy" variant="warning" data-testid="busy-badge">
         {{ $options.i18n.busy }}
       </gl-badge>
-      <gl-badge v-if="isAgent" variant="neutral" data-testid="sidebar-participant-agent-badge">
+      <gl-badge v-if="isAgent" variant="neutral" data-testid="agent-badge">
         {{ $options.i18n.agent }}
       </gl-badge>
     </div>

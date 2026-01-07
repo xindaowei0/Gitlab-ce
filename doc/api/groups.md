@@ -589,8 +589,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> To distinguish between a project in the group and a project shared to the group, the `namespace` attribute can be used. When a project has been shared to the group, its `namespace` differs from the group the request is being made for.
+{{< alert type="note" >}}
+
+To distinguish between a project in the group and a project shared to the group, the `namespace` attribute can be used. When a project has been shared to the group, its `namespace` differs from the group the request is being made for.
+
+{{< /alert >}}
 
 ### List shared projects
 
@@ -1413,8 +1416,11 @@ Parameters:
 
 The response is `202 Accepted` if the user has authorization.
 
-> [!note]
-> You cannot delete a GitLab.com group that is linked to a subscription. You must first [link the subscription](../subscriptions/manage_subscription.md#link-subscription-to-a-group) with a different group.
+{{< alert type="note" >}}
+
+You cannot delete a GitLab.com group that is linked to a subscription. You must first [link the subscription](../subscriptions/manage_subscription.md#link-subscription-to-a-group) with a different group.
+
+{{< /alert >}}
 
 #### Restore a group marked for deletion
 
@@ -1710,8 +1716,11 @@ Example response:
 
 Transfers a project to another group namespace. Alternatively, use the [transfer a project to a new namespace](projects.md#transfer-a-project-to-a-new-namespace) endpoint instead.
 
-> [!note]
-> The transfer process may fail if tagged packages exist in the project's repository.
+{{< alert type="note" >}}
+
+The transfer process may fail if tagged packages exist in the project's repository.
+
+{{< /alert >}}
 
 Prerequisites:
 

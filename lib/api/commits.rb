@@ -23,7 +23,7 @@ module API
     end
 
     rescue_from Oj::ParseError do |e|
-      Gitlab::ErrorTracking.log_exception(e)
+      Gitlab::ErrorTracking.track_exception(e)
 
       message = 'Invalid json'
       render_structured_api_error!({ message: message, error: message }, 400)
@@ -74,7 +74,6 @@ module API
         bad_request!('branch is required') if attrs[:branch].blank?
         bad_request!('commit_message is required') if attrs[:commit_message].blank?
         bad_request!('actions is required') if attrs[:actions].blank?
-        bad_request!('actions must be an array') unless attrs[:actions].is_a?(Array)
 
         if attrs.key?(:start_sha) && attrs.key?(:start_branch)
           bad_request!('start_branch, start_sha are mutually exclusive')
@@ -198,8 +197,7 @@ module API
         limit = [per_page, Kaminari.config.max_per_page].min
         offset = (page - 1) * limit
 
-        path = params[:path].presence || ''
-        path = path.sub(%r{^/+}, '') # remove the leading slashes
+        path = params[:path]
         before = params[:until]
         after = params[:since]
         ref = params[:ref_name].presence || user_project.default_branch unless params[:all]
