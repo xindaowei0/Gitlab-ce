@@ -22,6 +22,8 @@ class BulkImports::Entity < ApplicationRecord
 
   self.table_name = 'bulk_import_entities'
 
+  ignore_column :source_xid_convert_to_bigint, remove_with: '18.9', remove_after: '2026-02-22'
+
   FailedError = Class.new(StandardError)
 
   belongs_to :bulk_import, optional: false
