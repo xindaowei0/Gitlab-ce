@@ -105,7 +105,7 @@ RSpec.describe EmailsHelper, feature_category: :shared do
     end
 
     with_them do
-      it { is_expected.to start_with "You're receiving this email because" }
+      it { is_expected.to start_with "You&#39;re receiving this email because" }
 
       it { is_expected.to include reason_text }
 

@@ -47,7 +47,7 @@ module EmailsHelper
     }
 
     content_tag :script, type: 'application/ld+json' do
-      data.to_json.html_safe
+      json_escape(data.to_json)
     end
   end
 
@@ -247,10 +247,10 @@ module EmailsHelper
 
     case format
     when :html
-      settings_link_to = generate_link(_('two-factor authentication settings'), url).html_safe
-      _("If you want to re-enable two-factor authentication, visit the %{settings_link_to} page.").html_safe % {
-        settings_link_to: settings_link_to
-      }
+      settings_link_to = generate_link(_('two-factor authentication settings'), url)
+      safe_format(
+        _("If you want to re-enable two-factor authentication, visit the %{settings_link_to} page."),
+        settings_link_to: settings_link_to)
     else
       _('If you want to re-enable two-factor authentication, visit %{two_factor_link}') % {
         two_factor_link: url
@@ -263,15 +263,12 @@ module EmailsHelper
 
     case format
     when :html
-      settings_link_to = generate_link(_("two-factor authentication settings"), url).html_safe
-      s_("TwoFactorEmailNotification|To manage your two-factor authentication, visit the %{settings_link_to} page.")
-      .html_safe % {
-        settings_link_to: settings_link_to
-      }
+      settings_link_to = link_to('two-factor authentication settings', url, target: :_blank, rel: 'noopener noreferrer')
+      safe_format(
+        s_("TwoFactorEmailNotification|To manage your two-factor authentication, visit the %{settings_link_to} page."),
+        settings_link_to: settings_link_to)
     else
-      s_("TwoFactorEmailNotification|To manage your two-factor authentication, visit %{two_factor_link}") % {
-        two_factor_link: url
-      }
+      "To manage your two-factor authentication, visit #{url}"
     end
   end
 
@@ -284,10 +281,10 @@ module EmailsHelper
 
     case format
     when :html
-      settings_link_to = generate_link(_('email address settings'), url).html_safe
-      _("If you want to remove this email address, visit the %{settings_link_to} page.").html_safe % {
-        settings_link_to: settings_link_to
-      }
+      settings_link_to = generate_link(_('email address settings'), url)
+      safe_format(
+        _("If you want to remove this email address, visit the %{settings_link_to} page."),
+        settings_link_to: settings_link_to)
     else
       _('If you want to remove this email address, visit %{profile_link}') %
         { profile_link: url }
@@ -299,10 +296,14 @@ module EmailsHelper
 
     case format
     when :html
-      link_to = generate_link(url, url).html_safe
-      _('An administrator changed the password for your GitLab account on %{link_to}.').html_safe % { link_to: link_to }
+      link_to = generate_link(url, url)
+      safe_format(
+        _('An administrator changed the password for your GitLab account on %{link_to}.'),
+        link_to: link_to)
     else
-      _('An administrator changed the password for your GitLab account on %{link_to}.') % { link_to: url }
+      safe_format(
+        _('An administrator changed the password for your GitLab account on %{link_to}.'),
+        link_to: url)
     end
   end
 
@@ -318,13 +319,12 @@ module EmailsHelper
 
     case format
     when :html
-      link_to = generate_link(member_source.human_name, url).html_safe
+      link_to = generate_link(member_source.human_name, url)
       safe_format(
         _("Your membership in %{link_to} %{project_or_group_name} will expire in %{days_formatted}."),
         link_to: link_to,
         project_or_group_name: member_source.model_name.singular,
-        days_formatted: days_formatted
-      )
+        days_formatted: days_formatted)
     else
       _("Your membership in %{project_or_group} %{project_or_group_name} will expire in %{days_formatted}.") % {
         project_or_group: member_source.human_name,
@@ -346,12 +346,11 @@ module EmailsHelper
 
     case format
     when :html
-      link_to = generate_link("#{member_source.class.name.downcase} membership", url).html_safe
+      link_to = generate_link("#{member_source.class.name.downcase} membership", url)
       safe_format(
         _('For additional information, review your %{link_to} or contact your %{project_or_group} owner.'),
         link_to: link_to,
-        project_or_group: project_or_group
-      )
+        project_or_group: project_or_group)
     else
       _('For additional information, review your %{project_or_group} membership: %{url} or contact your ' \
         '%{project_or_group} owner.') % {
@@ -377,10 +376,10 @@ module EmailsHelper
 
     case format
     when :html
-      link_to = generate_link('group membership', url).html_safe
-      _('For additional information, review your %{link_to} or contact your group owner.').html_safe % {
-        link_to: link_to
-      }
+      link_to = generate_link('group membership', url)
+      safe_format(
+        _('For additional information, review your %{link_to} or contact your group owner.'),
+        link_to: link_to)
     else
       _('For additional information, review your group membership: %{link_to} or contact your group owner.') % {
         link_to: url
@@ -389,10 +388,11 @@ module EmailsHelper
   end
 
   def instance_access_request_text(user, format: nil)
-    _('%{username} has asked for a GitLab account on your instance %{host}:').html_safe % {
+    safe_format(
+      _('%{username} has asked for a GitLab account on your instance %{host}:'),
       username: sanitize_name(user.name),
       host: gitlab_host_link(format)
-    }
+    )
   end
 
   def instance_access_request_link(user, format: nil)
@@ -400,22 +400,27 @@ module EmailsHelper
 
     case format
     when :html
-      user_page = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % { url: url }
-      _("Click %{link_start}here%{link_end} to view the request.").html_safe % {
+      user_page = tag.a(
+        url,
+        href: url,
+        target: "_blank",
+        rel: "noopener noreferrer"
+      )
+      safe_format(
+        _("Click %{link_start}here%{link_end} to view the request."),
         link_start: user_page,
-        link_end: '</a>'.html_safe
-      }
+        link_end: '</a>')
     else
       _('Click %{link_to} to view the request.') % { link_to: url }
     end
   end
 
-  def link_start(url)
-    '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % { url: url }
-  end
-
-  def link_end
-    '</a>'.html_safe
+  def link(url)
+    tag.a(
+      url,
+      href: url,
+      target: "_blank",
+      rel: "noopener noreferrer")
   end
 
   def contact_your_administrator_text
@@ -429,27 +434,45 @@ module EmailsHelper
       added_reviewers = new_reviewers - previous_reviewers
       removed_reviewers = previous_reviewers - new_reviewers
 
-      added_reviewers_text = if added_reviewers.any?
-                               n_(
-                                 '%{reviewer_names} was added as a reviewer.',
-                                 '%{reviewer_names} were added as reviewers.',
-                                 added_reviewers.size) % {
-                                   reviewer_names: format_reviewers_string(added_reviewers, html_tag)
-                                 }
-                             end
+      added_reviewers_text =
+        if added_reviewers.any?
+          reviewers = format_reviewers_string(added_reviewers, html_tag)
 
-      removed_reviewers_text = if removed_reviewers.any?
-                                 n_(
-                                   '%{reviewer_names} was removed from reviewers.',
-                                   '%{reviewer_names} were removed from reviewers.',
-                                   removed_reviewers.size) % {
-                                     reviewer_names: format_reviewers_string(removed_reviewers, html_tag)
-                                   }
-                               end
+          if html_tag.present?
+            safe_join([reviewers, ' ',
+              n_(
+                'was added as a reviewer.',
+                'were added as reviewers.',
+                added_reviewers.size)])
+          else
+            n_(
+              '%{reviewer_names} was added as a reviewer.',
+              '%{reviewer_names} were added as reviewers.',
+              added_reviewers.size) % { reviewer_names: reviewers }
+          end
+        end
 
-      line_delimiter = html_tag.present? ? '<br>' : "\n"
+      removed_reviewers_text =
+        if removed_reviewers.any?
+          reviewers = format_reviewers_string(removed_reviewers, html_tag)
 
-      [added_reviewers_text, removed_reviewers_text].compact.join(line_delimiter).html_safe
+          if html_tag.present?
+            safe_join([reviewers, ' ',
+              n_(
+                'was removed from reviewers.',
+                'were removed from reviewers.',
+                removed_reviewers.size)])
+          else
+            n_(
+              '%{reviewer_names} was removed from reviewers.',
+              '%{reviewer_names} were removed from reviewers.',
+              removed_reviewers.size) % { reviewer_names: reviewers }
+          end
+        end
+
+      line_delimiter = html_tag.present? ? tag.br : "\n"
+
+      safe_join([added_reviewers_text, removed_reviewers_text].compact, line_delimiter)
     end
   end
 
@@ -501,168 +524,170 @@ module EmailsHelper
     unsubscribe_url:,
     format:
   )
-    unsubscribe_link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % {
-      url: unsubscribe_url
-    }
-    unsubscribe_link_end = '</a>'.html_safe
+    unsubscribe_link_start = tag.a(
+      unsubscribe_url,
+      href: unsubscribe_url,
+      target: "_blank",
+      rel: "noopener noreferrer")
+    unsubscribe_link_end = '</a>'
 
-    manage_notifications_link_start =
-      '<a href="%{url}" target="_blank" rel="noopener noreferrer" class="mng-notif-link">'.html_safe % {
-        url: profile_notifications_url
-      }
-    manage_notifications_link_end = '</a>'.html_safe
+    manage_notifications_link_start = tag.a(
+      profile_notifications_url,
+      href: profile_notifications_url,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "mng-notif-link")
+    manage_notifications_link_end = '</a>'
 
-    help_link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer" class="help-link">'.html_safe % {
-      url: help_url
-    }
-    help_link_end = '</a>'.html_safe
+    help_link_start = tag.a(
+      help_url,
+      href: help_url,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "help-link")
+    help_link_end = '</a>'
 
     case reason
     when NotificationReason::OWN_ACTIVITY
-      _(
-        "You're receiving this email because of your activity on %{host}. " \
+      safe_format(
+        _("You're receiving this email because of your activity on %{host}. " \
           "%{unsubscribe_link_start}Unsubscribe%{unsubscribe_link_end} from this thread &middot; " \
           "%{manage_notifications_link_start}Manage all notifications%{manage_notifications_link_end} &middot; " \
-          "%{help_link_start}Help%{help_link_end}"
-      ).html_safe % {
+          "%{help_link_start}Help%{help_link_end}"),
         host: gitlab_host_link(format),
         unsubscribe_link_start: unsubscribe_link_start,
         unsubscribe_link_end: unsubscribe_link_end,
         manage_notifications_link_start: manage_notifications_link_start,
         manage_notifications_link_end: manage_notifications_link_end,
         help_link_start: help_link_start,
-        help_link_end: help_link_end
-      }
+        help_link_end: help_link_end)
     when NotificationReason::ASSIGNED
-      _(
-        "You're receiving this email because you have been assigned an item on %{host}. " \
+      safe_format(
+        _("You're receiving this email because you have been assigned an item on %{host}. " \
           "%{unsubscribe_link_start}Unsubscribe%{unsubscribe_link_end} from this thread &middot; " \
           "%{manage_notifications_link_start}Manage all notifications%{manage_notifications_link_end} &middot; " \
-          "%{help_link_start}Help%{help_link_end}"
-      ).html_safe % {
+          "%{help_link_start}Help%{help_link_end}"),
         host: gitlab_host_link(format),
         unsubscribe_link_start: unsubscribe_link_start,
         unsubscribe_link_end: unsubscribe_link_end,
         manage_notifications_link_start: manage_notifications_link_start,
         manage_notifications_link_end: manage_notifications_link_end,
         help_link_start: help_link_start,
-        help_link_end: help_link_end
-      }
+        help_link_end: help_link_end)
     when NotificationReason::MENTIONED
-      _(
-        "You're receiving this email because you have been mentioned on %{host}. " \
+      safe_format(
+        _("You're receiving this email because you have been mentioned on %{host}. " \
           "%{unsubscribe_link_start}Unsubscribe%{unsubscribe_link_end} from this thread &middot; " \
           "%{manage_notifications_link_start}Manage all notifications%{manage_notifications_link_end} &middot; " \
-          "%{help_link_start}Help%{help_link_end}"
-      ).html_safe % {
+          "%{help_link_start}Help%{help_link_end}"),
         host: gitlab_host_link(format),
         unsubscribe_link_start: unsubscribe_link_start,
         unsubscribe_link_end: unsubscribe_link_end,
         manage_notifications_link_start: manage_notifications_link_start,
         manage_notifications_link_end: manage_notifications_link_end,
-        help_link_start: help_link_start,
-        help_link_end: help_link_end
-      }
+        help_link_start: help_link_start, help_link_end: help_link_end)
     else
-      _(
-        "You're receiving this email because of your account on %{host}. " \
+      safe_format(
+        _("You're receiving this email because of your account on %{host}. " \
           "%{unsubscribe_link_start}Unsubscribe%{unsubscribe_link_end} from this thread &middot; " \
           "%{manage_notifications_link_start}Manage all notifications%{manage_notifications_link_end} &middot; " \
-          "%{help_link_start}Help%{help_link_end}"
-      ).html_safe % {
+          "%{help_link_start}Help%{help_link_end}"),
         host: gitlab_host_link(format),
         unsubscribe_link_start: unsubscribe_link_start,
         unsubscribe_link_end: unsubscribe_link_end,
         manage_notifications_link_start: manage_notifications_link_start,
         manage_notifications_link_end: manage_notifications_link_end,
         help_link_start: help_link_start,
-        help_link_end: help_link_end
-      }
+        help_link_end: help_link_end)
     end
   end
 
   def notification_reason_text_with_manage_label_subscriptions_and_help_links(manage_label_subscriptions_url:, format:)
-    manage_label_subscriptions_link_start =
-      '<a href="%{url}" target="_blank" rel="noopener noreferrer" class="mng-notif-link">'.html_safe % {
-        url: manage_label_subscriptions_url
-      }
-    manage_label_subscriptions_link_end = '</a>'.html_safe
+    manage_label_subscriptions_link_start = tag.a(
+      manage_label_subscriptions_url,
+      href: manage_label_subscriptions_url,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "mng-notif-link")
+    manage_label_subscriptions_link_end = '</a>'
 
-    help_link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer" class="help-link">'.html_safe % {
-      url: help_url
-    }
-    help_link_end = '</a>'.html_safe
+    help_link_start = tag.a(
+      help_url,
+      href: help_url,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "help-link")
+    help_link_end = '</a>'
 
-    _(
-      "You're receiving this email because of your account on %{host}. %{manage_label_subscriptions_link_start}" \
+    safe_format(
+      _("You're receiving this email because of your account on %{host}. %{manage_label_subscriptions_link_start}" \
         "Manage label subscriptions%{manage_label_subscriptions_link_end} &middot; " \
-        "%{help_link_start}Help%{help_link_end}"
-    ).html_safe % {
+        "%{help_link_start}Help%{help_link_end}"),
       host: gitlab_host_link(format),
       manage_label_subscriptions_link_start: manage_label_subscriptions_link_start,
       manage_label_subscriptions_link_end: manage_label_subscriptions_link_end,
       help_link_start: help_link_start,
-      help_link_end: help_link_end
-    }
+      help_link_end: help_link_end)
   end
 
   def notification_reason_text_with_manage_notifications_and_help_links(reason:, format:)
-    manage_notifications_link_start =
-      '<a href="%{url}" target="_blank" rel="noopener noreferrer" class="mng-notif-link">'.html_safe % {
-        url: profile_notifications_url
-      }
-    manage_notifications_link_end = '</a>'.html_safe
+    manage_notifications_link_start = tag.a(
+      profile_notifications_url,
+      href: profile_notifications_url,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "mng-notif-link")
+    manage_notifications_link_end = '</a>'
 
-    help_link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer" class="help-link">'.html_safe % {
-      url: help_url
-    }
-    help_link_end = '</a>'.html_safe
+    help_link_start = tag.a(
+      help_url,
+      href: help_url,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "help-link")
+    help_link_end = '</a>'
 
     case reason
     when NotificationReason::MENTIONED
-      _(
-        "You're receiving this email because you have been mentioned on %{host}. " \
+      safe_format(
+        _("You're receiving this email because you have been mentioned on %{host}. " \
           "%{manage_notifications_link_start}Manage all notifications%{manage_notifications_link_end} &middot; " \
-          "%{help_link_start}Help%{help_link_end}"
-      ).html_safe % {
+          "%{help_link_start}Help%{help_link_end}"),
         host: gitlab_host_link(format),
         manage_notifications_link_start: manage_notifications_link_start,
         manage_notifications_link_end: manage_notifications_link_end,
         help_link_start: help_link_start,
-        help_link_end: help_link_end
-      }
+        help_link_end: help_link_end)
     else
-      _(
-        "You're receiving this email because of your account on %{host}. %{manage_notifications_link_start}Manage " \
-          "all notifications%{manage_notifications_link_end} &middot; %{help_link_start}Help%{help_link_end}"
-      ).html_safe % {
+      safe_format(
+        _("You're receiving this email because of your account on %{host}. %{manage_notifications_link_start}Manage " \
+          "all notifications%{manage_notifications_link_end} &middot; %{help_link_start}Help%{help_link_end}"),
         host: gitlab_host_link(format),
         manage_notifications_link_start: manage_notifications_link_start,
         manage_notifications_link_end: manage_notifications_link_end,
         help_link_start: help_link_start,
-        help_link_end: help_link_end
-      }
+        help_link_end: help_link_end)
     end
   end
 
   def notification_reason_text_without_links(reason:, format:)
     case reason
     when NotificationReason::OWN_ACTIVITY
-      _("You're receiving this email because of your activity on %{host}.").html_safe % {
-        host: gitlab_host_link(format)
-      }
+      safe_format(
+        _("You're receiving this email because of your activity on %{host}."),
+        host: gitlab_host_link(format))
     when NotificationReason::ASSIGNED
-      _("You're receiving this email because you have been assigned an item on %{host}.").html_safe % {
-        host: gitlab_host_link(format)
-      }
+      safe_format(
+        _("You're receiving this email because you have been assigned an item on %{host}."),
+        host: gitlab_host_link(format))
     when NotificationReason::MENTIONED
-      _("You're receiving this email because you have been mentioned on %{host}.").html_safe % {
-        host: gitlab_host_link(format)
-      }
+      safe_format(
+        _("You're receiving this email because you have been mentioned on %{host}."),
+        host: gitlab_host_link(format))
     else
-      _("You're receiving this email because of your account on %{host}.").html_safe % {
-        host: gitlab_host_link(format)
-      }
+      safe_format(
+        _("You're receiving this email because of your account on %{host}."),
+        host: gitlab_host_link(format))
     end
   end
 end
