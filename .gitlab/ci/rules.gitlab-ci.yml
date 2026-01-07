@@ -484,7 +484,7 @@
 
 # Spec files only (for Rspec predictive pipeline)
 .spec-only-patterns: &spec-only-patterns
-  - "{,ee/,jh/}spec/**/*"
+  - "{,ee/,jh/}spec/**/*_spec.rb"
 
 # Backend patterns + .ci-patterns
 .backend-patterns: &backend-patterns
@@ -826,7 +826,6 @@
 .code-backstage-qa-patterns: &code-backstage-qa-patterns
   - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - "eslint.config.mjs"
-  - ".eslint_todo/*.mjs"
   - ".browserslistrc"
   - ".stylelintrc"
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
@@ -1630,7 +1629,7 @@
     - <<: *if-merge-request-labels-frontend-and-feature-flag
       changes: *setup-test-env-patterns
     - <<: *if-default-refs
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
 
 .frontend:rules:default-frontend-jobs-with-docs-changes:
   rules:
@@ -1652,14 +1651,14 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-fork-merge-request
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
     - if: '$ENABLE_RSPEC_FRONTEND_FIXTURE == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
     # From .frontend:rules:jest
     - <<: *if-automated-merge-request
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
     - <<: *if-security-merge-request
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
     - <<: *if-merge-request-labels-run-all-jest
     - <<: *if-merge-request-labels-frontend-and-feature-flag
       changes: *setup-test-env-patterns
@@ -1677,7 +1676,7 @@
       when: never
     # From .frontend:rules:default-frontend-jobs
     - <<: *if-default-refs
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
 
 # .frontend:rules:default-frontend-jobs, with a additional rules when MR is not approved
 .frontend:rules:compile-storybook:
@@ -1696,7 +1695,7 @@
       when: never
     # From .frontend:rules:default-frontend-jobs
     - <<: *if-default-refs
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
 
 .frontend:rules:test-storybook:
   rules:
@@ -1746,9 +1745,9 @@
       when: never
     - if: '$ENABLE_JEST == "true"'
     - <<: *if-automated-merge-request
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
     - <<: *if-security-merge-request
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
     - <<: *if-merge-request-labels-run-all-jest
     - <<: *if-merge-request-labels-frontend-and-feature-flag
       changes: *setup-test-env-patterns
@@ -1759,7 +1758,7 @@
     - <<: *if-merge-request-not-approved
       when: never
     - <<: *if-default-refs
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
 
 .frontend:rules:fe-islands:
   rules:
@@ -1773,7 +1772,7 @@
 .frontend:rules:jest:predictive:
   rules:
     - <<: *if-fork-merge-request
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
     - !reference [".frontend:rules:predictive-default-rules", rules]
     - <<: *if-merge-request-labels-frontend-and-feature-flag
       when: never
@@ -1804,7 +1803,7 @@
       when: never
     # From .frontend:rules:default-frontend-jobs
     - <<: *if-default-refs
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
 
 .frontend:rules:coverage-frontend:
   rules:
@@ -1816,7 +1815,7 @@
       when: never
     - <<: *if-export-coverage
     - <<: *if-default-branch-refs
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
 
 .frontend:rules:bundle-size-review:
   rules:
@@ -1879,7 +1878,7 @@
 .frontend:rules:update-frontend-fixtures:
   rules:
     - if: $CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/gitlab" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
-      changes: *code-backstage-spec-patterns
+      changes: *code-backstage-patterns
 
 .frontend:rules:update-fe-islands:
   rules:
@@ -2140,8 +2139,6 @@
   rules:
     # Full suite is already executed against cng deployment which is a proper release environment
     - <<: *if-merge-request-targeting-stable-branch
-      when: never
-    - <<: *if-security-merge-request
       when: never
     - !reference [".qa:rules:e2e-blocking-base-before", rules]
     # Run tests automatically for MRs that touch Ruby version files

@@ -17,7 +17,7 @@ Gitlab::GrapeOpenapi.configure do |config|
 
   config.servers = [
     Gitlab::GrapeOpenapi::Models::Server.new(
-      url: Gitlab.config.gitlab.url,
+      url: Gitlab::Utils.append_path(Gitlab.config.gitlab.url, "api/v4"),
       description: "GitLab REST API"
     )
   ]

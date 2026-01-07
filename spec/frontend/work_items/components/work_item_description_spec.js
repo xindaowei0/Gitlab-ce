@@ -70,7 +70,7 @@ describe('WorkItemDescription', () => {
 
   const mockWorkspacePermissionsResponse = {
     data: {
-      namespace: {
+      workspace: {
         id: 'gid://gitlab/Project/1',
         userPermissions: {
           generateDescription: true,
@@ -156,12 +156,11 @@ describe('WorkItemDescription', () => {
   };
 
   describe('editing description', () => {
-    it('passes correct autocompletion data, preview markdown sources, enables quick actions and table of contents', async () => {
+    it('passes correct autocompletion data and preview markdown sources and enables quick actions', async () => {
       await createComponent({ isEditing: true });
 
       expect(findMarkdownEditor().props()).toMatchObject({
         supportsQuickActions: true,
-        supportsTableOfContents: true,
         renderMarkdownPath: markdownPaths.markdownPreviewPath,
         autocompleteDataSources: markdownPaths.autocompleteSourcesPath,
       });
@@ -815,7 +814,7 @@ describe('WorkItemDescription', () => {
       beforeEach(async () => {
         const workspacePermissionsHandlerNoPermission = jest.fn().mockResolvedValue({
           data: {
-            namespace: {
+            workspace: {
               id: 'gid://gitlab/Project/1',
               userPermissions: {
                 generateDescription: false,
@@ -842,7 +841,7 @@ describe('WorkItemDescription', () => {
       beforeEach(async () => {
         const workspacePermissionsHandlerNullWorkspace = jest.fn().mockResolvedValue({
           data: {
-            namespace: null,
+            workspace: null,
           },
         });
 
