@@ -5,13 +5,16 @@ require 'spec_helper'
 RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_category: :team_planning do
   include_context 'with work item request context'
 
-  let_it_be(:user) { create(:user) }
   let(:current_user) { developer }
 
   let_it_be(:child_item1) { create(:work_item, :task, project: project, id: 1200) }
   let_it_be(:child_item2) { create(:work_item, :task, confidential: true, project: project, id: 1400) }
   let_it_be(:child_link1) { create(:parent_link, work_item_parent: work_item, work_item: child_item1) }
   let_it_be(:child_link2) { create(:parent_link, work_item_parent: work_item, work_item: child_item2) }
+
+  before do
+    stub_feature_flags(work_item_view_for_issues: true)
+  end
 
   context 'when project is archived' do
     before do
@@ -569,7 +572,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
         end
 
         let_it_be(:other_user_todo) do
-          create(:todo, state: :pending, target: work_item, target_type: work_item.class.name, user: user)
+          create(:todo, state: :pending, target: work_item, target_type: work_item.class.name, user: create(:user))
         end
 
         let(:work_item_fields) do
@@ -684,22 +687,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
               )
             )
           )
-        end
-
-        it 'does not perform read_emoji authorization checks' do
-          expect(Ability).not_to receive(:allowed?).with(
-            current_user, :read_emoji, anything
-          )
-
-          post_graphql(query, current_user: current_user)
-        end
-
-        context 'when user does not have access' do
-          let(:current_user) { user }
-
-          it 'does not return widget information' do
-            expect(work_item_data).to be_nil
-          end
         end
       end
 
@@ -1218,7 +1205,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
           end
 
           context 'when the user is unauthorized' do
-            let(:current_user) { user }
+            let(:current_user) { create(:user) }
 
             it_behaves_like 'a failure to find anything'
           end
@@ -1729,30 +1716,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
       end
     end
 
-    describe 'external author' do
-      let_it_be(:email) { 'user@example.com' }
-      let_it_be(:work_item) { create(:work_item, :ticket, project: project, service_desk_reply_to: email) }
-
-      let(:work_item_fields) do
-        <<~GRAPHQL
-          id
-          externalAuthor
-        GRAPHQL
-      end
-
-      it 'contains the email' do
-        expect(work_item_data).to include('externalAuthor' => email)
-      end
-
-      context 'when user has the guest role' do
-        let(:current_user) { guest }
-
-        it 'contains the obfuscated email' do
-          expect(work_item_data).to include('externalAuthor' => 'us*****@e*****.c**')
-        end
-      end
-    end
-
     describe 'contacts widget' do
       let(:work_item_fields) do
         <<~GRAPHQL
@@ -1821,7 +1784,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
   end
 
   context 'when the user can not read the work item' do
-    let(:current_user) { user }
+    let(:current_user) { create(:user) }
 
     before do
       post_graphql(query)

@@ -46,25 +46,22 @@ module API
             end
             strong_memoize_attr :module_namespace
 
-            def projects
-              ::Packages::ProjectsFinder.new(
-                current_user: current_user,
-                group: module_namespace,
-                params: { within_public_package_registry: true }
-              ).execute
-            end
-
             def finder_params
               {
                 package_type: :terraform_module,
                 package_name: "#{params[:module_name]}/#{params[:module_system]}",
                 package_version: params[:module_version],
-                exact_name: true
+                exact_name: true,
+                within_public_package_registry: true
               }.compact
             end
 
             def packages
-              ::Packages::PackagesFinder.new(projects, finder_params).execute
+              ::Packages::GroupPackagesFinder.new(
+                current_user,
+                module_namespace,
+                finder_params
+              ).execute
             end
             strong_memoize_attr :packages
 

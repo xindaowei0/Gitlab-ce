@@ -1,7 +1,5 @@
 <script>
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
-
-export default normalizeRender({
+export default {
   props: {
     hasUnsavedChanges: {
       type: Boolean,
@@ -24,5 +22,5 @@ export default normalizeRender({
     },
   },
   render: () => null,
-});
+};
 </script>

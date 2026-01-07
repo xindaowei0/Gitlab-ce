@@ -1,9 +1,9 @@
 <% audit_event_types_by_feature_category = Gitlab::Audit::Type::Definition.definitions.map(&:last).group_by(&:feature_category) %>
 <% def boolean_to_docs(boolean) %>
 <%   if boolean %>
-<%     "{{< yes >}}" %>
+<%     "{{< icon name=\"check-circle\" >}} Yes" %>
 <%   else %>
-<%     "{{< no >}}" %>
+<%     "{{< icon name=\"dotted-circle\" >}} No" %>
 <%   end %>
 <% end %>
 <% def humanize(feature_category) %>

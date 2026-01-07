@@ -8,10 +8,7 @@ RSpec.describe RapidDiffs::CommitAppComponent, feature_category: :code_review_wo
   let(:user_permissions) { { can_create_note: true } }
   let(:noteable_type) { 'Commit' }
   let(:preview_markdown_endpoint) { '/preview_markdown_endpoint' }
-  let(:register_path) { '/register_path' }
-  let(:sign_in_path) { '/sign_in_path' }
   let(:markdown_docs_path) { '/markdown_docs_path' }
-  let(:report_abuse_path) { '/report_abuse' }
 
   let(:presenter) do
     instance_double(
@@ -20,11 +17,7 @@ RSpec.describe RapidDiffs::CommitAppComponent, feature_category: :code_review_wo
       user_permissions: user_permissions,
       noteable_type: noteable_type,
       preview_markdown_endpoint: preview_markdown_endpoint,
-      register_path: register_path,
-      sign_in_path: sign_in_path,
-      report_abuse_path: report_abuse_path,
-      markdown_docs_path: markdown_docs_path,
-      environment: nil
+      markdown_docs_path: markdown_docs_path
     )
   end
 
@@ -34,7 +27,6 @@ RSpec.describe RapidDiffs::CommitAppComponent, feature_category: :code_review_wo
     allow(RapidDiffs::AppComponent).to receive(:new).and_return(app_component)
     allow(app_component).to receive(:render_in).and_yield(app_component)
     allow(app_component).to receive(:with_before_diffs_list).and_yield
-    allow(app_component).to receive(:with_after_diffs_list).and_yield
   end
 
   it "renders app with correct arguments" do
@@ -45,9 +37,6 @@ RSpec.describe RapidDiffs::CommitAppComponent, feature_category: :code_review_wo
         user_permissions: user_permissions,
         noteable_type: noteable_type,
         preview_markdown_endpoint: preview_markdown_endpoint,
-        register_path: register_path,
-        sign_in_path: sign_in_path,
-        report_abuse_path: report_abuse_path,
         markdown_docs_path: markdown_docs_path
       },
       extra_prefetch_endpoints: [discussions_endpoint]
@@ -62,7 +51,7 @@ RSpec.describe RapidDiffs::CommitAppComponent, feature_category: :code_review_wo
     it "renders before_diffs_list slot with new discussion toggle" do
       render_component
 
-      expect(page).to have_selector('[data-new-discussion-toggle][data-click="newDiscussion"][hidden]', visible: :all)
+      expect(page).to have_selector('[data-new-discussion-toggle][hidden]', visible: :all)
     end
   end
 
@@ -74,12 +63,6 @@ RSpec.describe RapidDiffs::CommitAppComponent, feature_category: :code_review_wo
 
       expect(page).not_to have_selector('[data-new-discussion-toggle]', visible: :all)
     end
-  end
-
-  it "renders commit timeline container in after_diffs_list slot" do
-    render_component
-
-    expect(page).to have_selector('[data-commit-timeline]', visible: :all)
   end
 
   def render_component

@@ -5,7 +5,7 @@ module Groups
     DestroyError = Class.new(StandardError)
 
     def async_execute
-      mark_deletion_in_progress
+      mark_deleted
 
       job_id = GroupDestroyWorker.perform_async(group.id, current_user.id)
       Gitlab::AppLogger.info("User #{current_user.id} scheduled a deletion of group ID #{group.id} with job ID #{job_id}")
@@ -13,8 +13,10 @@ module Groups
 
     # rubocop: disable CodeReuse/ActiveRecord
     def execute
-      authorize_group_deletion
-      mark_deletion_in_progress
+      # TODO - add a policy check here https://gitlab.com/gitlab-org/gitlab/-/issues/353082
+      raise DestroyError, "You can't delete this group because you're blocked." if current_user.blocked?
+
+      mark_deleted
 
       group.projects.includes(:project_feature).find_each do |project|
         # Execute the destruction of the models immediately to ensure atomic cleanup.
@@ -36,7 +38,6 @@ module Groups
       user_ids_for_project_authorizations_refresh = obtain_user_ids_for_project_authorizations_refresh
 
       destroy_associated_users
-      ::Import::BulkImports::RemoveExportUploadsService.new(group).execute
 
       group.destroy
 
@@ -49,47 +50,20 @@ module Groups
       publish_event
 
       group
-    rescue Exception => e # rubocop:disable Lint/RescueException -- Namespace.transaction can raise Exception
-      log_payload = {
-        group_id: group.id,
-        current_user: current_user&.id,
-        error_class: e.class,
-        error_message: e.message,
-        error_backtrace: e.backtrace
-      }
-
-      reschedule_deletion
-      Gitlab::AppLogger.error(log_payload.merge(message: "Rescheduling group deletion"))
-
-      raise e
+    rescue Exception # rubocop:disable Lint/RescueException -- Namespace.transaction can raise Exception
+      unmark_deleted
+      raise
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     private
 
-    def authorize_group_deletion
-      # TODO - add a policy check here https://gitlab.com/gitlab-org/gitlab/-/issues/353082
-      raise DestroyError, "You can't delete this group because you're blocked." if current_user.blocked?
+    def mark_deleted
+      group.update_attribute(:deleted_at, Time.current)
     end
 
-    def mark_deletion_in_progress
-      Group.transaction do
-        if Feature.enabled?(:namespace_state_management, group.root_ancestor) && !group.deletion_in_progress?
-          group.start_deletion!(transition_user: current_user)
-        end
-
-        group.update_attribute(:deleted_at, Time.current)
-      end
-    end
-
-    def reschedule_deletion
-      Group.transaction do
-        if Feature.enabled?(:namespace_state_management, group.root_ancestor)
-          group.reschedule_deletion!(transition_user: current_user)
-        end
-
-        group.update_attribute(:deleted_at, nil)
-      end
+    def unmark_deleted
+      group.update_attribute(:deleted_at, nil)
     end
 
     def any_groups_shared_with_this_group?
@@ -126,7 +100,7 @@ module Groups
 
       group.run_after_commit do
         bot_ids.each do |user_id|
-          DeleteUserWorker.perform_async(current_user_id, user_id, 'skip_authorization' => true)
+          DeleteUserWorker.perform_async(current_user_id, user_id, skip_authorization: true)
         end
       end
     end

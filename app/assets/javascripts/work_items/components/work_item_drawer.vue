@@ -9,6 +9,7 @@ import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
 import {
   DETAIL_VIEW_QUERY_PARAM_NAME,
   DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME,
+  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
 } from '~/work_items/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl, setUrlParams, updateHistory, removeParams } from '~/lib/utils/url_utility';
@@ -34,6 +35,7 @@ export default {
   mixins: [glFeatureFlagMixin()],
   inject: {
     preventRouterNav: {
+      from: INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
       default: false,
     },
     isGroup: {},
@@ -79,6 +81,9 @@ export default {
     headerReference() {
       const path = this.activeItemFullPath.substring(this.activeItemFullPath.lastIndexOf('/') + 1);
       return `${path}#${this.activeItem.iid}`;
+    },
+    issueAsWorkItem() {
+      return !this.isGroup && this.glFeatures.workItemViewForIssues;
     },
     getDrawerHeight() {
       return `calc(${getContentWrapperHeight()} + var(--top-bar-height))`;
@@ -156,7 +161,7 @@ export default {
           fullPath: this.fullPath,
           webUrl: workItem.webUrl,
           isGroup: this.isGroup,
-          issueAsWorkItem: !this.isGroup,
+          issueAsWorkItem: this.issueAsWorkItem,
         });
 
       if (shouldRouterNav) {
@@ -289,6 +294,7 @@ export default {
     '.js-tanuki-bot-chat-toggle',
     '#super-sidebar-search',
     '#chat-component',
+    '.glql-popover',
     '.user-popover',
   ],
   DRAWER_Z_INDEX,

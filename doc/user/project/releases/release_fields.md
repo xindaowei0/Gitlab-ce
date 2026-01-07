@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Release fields
 ---
@@ -54,10 +54,9 @@ and [can be downloaded](../repository/_index.md#download-repository-source-code)
 
 ### Links
 
-A link is a URL which can point to whatever you like: documentation, built
+A link is any URL which can point to whatever you like: documentation, built
 binaries, or other related materials. These can be both internal or external
 links from your GitLab instance.
-The URL must use one of the schemes `http`, `https`, or `ftp`.
 Each link as an asset has the following attributes:
 
 | Attribute   | Required | Description |

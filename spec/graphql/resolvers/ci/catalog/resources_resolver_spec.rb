@@ -29,7 +29,6 @@ RSpec.describe Resolvers::Ci::Catalog::ResourcesResolver, feature_category: :pip
   let(:project_path) { nil }
   let(:verification_level) { nil }
   let(:topics) { [] }
-  let(:min_access_level) { nil }
 
   let(:args) do
     {
@@ -38,8 +37,7 @@ RSpec.describe Resolvers::Ci::Catalog::ResourcesResolver, feature_category: :pip
       search: search,
       scope: scope,
       verification_level: verification_level,
-      topics: topics,
-      min_access_level: min_access_level
+      topics: topics
     }.compact
   end
 
@@ -76,7 +74,7 @@ RSpec.describe Resolvers::Ci::Catalog::ResourcesResolver, feature_category: :pip
 
       context 'with scope argument' do
         it 'defaults to :all and returns all catalog resources' do
-          expect(result.items.to_a.size).to be(3)
+          expect(result.items.count).to be(3)
           expect(result.items.pluck(:name)).to contain_exactly('public', 'internal', 'z private test')
         end
 
@@ -88,103 +86,17 @@ RSpec.describe Resolvers::Ci::Catalog::ResourcesResolver, feature_category: :pip
             internal_public_project = create(:project, :internal, name: 'internal public', namespace: namespace)
             create(:ci_catalog_resource, :published, project: internal_public_project)
 
-            expect(result.items.to_a.size).to be(4)
+            expect(result.items.count).to be(4)
             expect(result.items.pluck(:name)).to contain_exactly('public', 'internal public', 'internal',
               'z private test')
           end
-
-          # rubocop:disable RSpec/MultipleMemoizedHelpers -- Inherits helpers from parent context
-          context 'with min_access_level argument' do
-            let_it_be(:access_level_user) { create(:user) }
-            let_it_be(:maintainer_project) { create(:project, :private, name: 'maintainer project') }
-            let_it_be(:developer_project) { create(:project, :private, name: 'developer project') }
-            let_it_be(:reporter_project) { create(:project, :private, name: 'reporter project') }
-            let_it_be(:owner_project) { create(:project, :private, name: 'owner project') }
-            let_it_be(:maintainer_resource) { create(:ci_catalog_resource, :published, project: maintainer_project) }
-            let_it_be(:developer_resource) { create(:ci_catalog_resource, :published, project: developer_project) }
-            let_it_be(:reporter_resource) { create(:ci_catalog_resource, :published, project: reporter_project) }
-            let_it_be(:owner_resource) { create(:ci_catalog_resource, :published, project: owner_project) }
-
-            let(:ctx) { { current_user: access_level_user } }
-
-            before_all do
-              maintainer_project.add_maintainer(access_level_user)
-              developer_project.add_developer(access_level_user)
-              reporter_project.add_reporter(access_level_user)
-              owner_project.add_owner(access_level_user)
-            end
-
-            context 'when min_access_level is MAINTAINER' do
-              let(:min_access_level) { 'MAINTAINER' }
-
-              it 'returns only resources where user has maintainer or higher access' do
-                expect(result.items.pluck(:name)).to contain_exactly('maintainer project', 'owner project')
-              end
-            end
-
-            context 'when min_access_level is DEVELOPER' do
-              let(:min_access_level) { 'DEVELOPER' }
-
-              it 'returns resources where user has developer or higher access' do
-                expect(result.items.pluck(:name)).to contain_exactly('developer project', 'maintainer project',
-                  'owner project')
-              end
-            end
-
-            context 'when min_access_level is REPORTER' do
-              let(:min_access_level) { 'REPORTER' }
-
-              it 'returns resources where user has reporter or higher access' do
-                expect(result.items.pluck(:name)).to contain_exactly('reporter project', 'developer project',
-                  'maintainer project', 'owner project')
-              end
-            end
-
-            context 'when min_access_level is OWNER' do
-              let(:min_access_level) { 'OWNER' }
-
-              it 'returns only resources where user has owner access' do
-                expect(result.items.pluck(:name)).to contain_exactly('owner project')
-              end
-            end
-
-            context 'when min_access_level is not provided' do
-              let(:min_access_level) { nil }
-
-              it 'returns all visible resources regardless of access level' do
-                expect(result.items.pluck(:name)).to include('reporter project', 'developer project',
-                  'maintainer project', 'owner project')
-              end
-            end
-
-            context 'when combined with other filters' do
-              let(:min_access_level) { 'MAINTAINER' }
-
-              context 'with search' do
-                let(:search) { 'maintainer' }
-
-                it 'returns resources matching both min_access_level and search' do
-                  expect(result.items.pluck(:name)).to contain_exactly('maintainer project')
-                end
-              end
-
-              context 'with sort' do
-                let(:sort) { 'NAME_ASC' }
-
-                it 'returns filtered resources in sorted order' do
-                  expect(result.items.pluck(:name)).to eq(['maintainer project', 'owner project'])
-                end
-              end
-            end
-          end
-          # rubocop:enable RSpec/MultipleMemoizedHelpers
         end
 
         context 'when the scope is invalid' do
           let(:scope) { 'INVALID' }
 
           it 'defaults to :all and returns all catalog resources' do
-            expect(result.items.to_a.size).to be(3)
+            expect(result.items.count).to be(3)
             expect(result.items.pluck(:name)).to contain_exactly('public', 'internal', 'z private test')
           end
         end
@@ -292,65 +204,9 @@ RSpec.describe Resolvers::Ci::Catalog::ResourcesResolver, feature_category: :pip
       let_it_be(:user) { nil }
 
       it 'returns only public projects' do
-        expect(result.items.to_a.size).to be(1)
+        expect(result.items.count).to be(1)
         expect(result.items.pluck(:name)).to contain_exactly('public')
       end
-    end
-  end
-
-  describe 'preloads' do
-    before_all do
-      namespace.add_reporter(user)
-      internal_project.add_reporter(user)
-    end
-
-    it 'avoids N+1 queries when accessing versions and archived fields' do
-      # Create versions with components for resources
-      version1 = create(:ci_catalog_resource_version, catalog_resource: public_resource,
-        project: public_namespace_project)
-      create(:ci_catalog_resource_component, version: version1, catalog_resource: public_resource,
-        project: public_namespace_project)
-
-      version2 = create(:ci_catalog_resource_version, catalog_resource: private_resource,
-        project: private_namespace_project)
-      create(:ci_catalog_resource_component, version: version2, catalog_resource: private_resource,
-        project: private_namespace_project)
-
-      # Query that requests versions and archived fields
-      query = <<~GQL
-        query {
-          ciCatalogResources {
-            nodes {
-              id
-              archived
-              versions {
-                nodes {
-                  id
-                  components {
-                    nodes {
-                      id
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      GQL
-
-      control = ActiveRecord::QueryRecorder.new do
-        GitlabSchema.execute(query, context: { current_user: user }).to_h
-      end
-
-      # Add more resources with versions
-      version3 = create(:ci_catalog_resource_version, catalog_resource: internal_resource,
-        project: internal_project)
-      create(:ci_catalog_resource_component, version: version3, catalog_resource: internal_resource,
-        project: internal_project)
-
-      expect do
-        GitlabSchema.execute(query, context: { current_user: user }).to_h
-      end.not_to exceed_query_limit(control)
     end
   end
 end

@@ -340,7 +340,7 @@ RSpec.describe IssuablesHelper, feature_category: :team_planning do
         it 'returns "Ghost user" for updated by data' do
           edited_issuable = create(:issue, author: user, description: 'issue text', last_edited_by: destroyed_user, created_at: 3.days.ago, updated_at: 1.day.ago, last_edited_at: 2.days.ago)
           @project = edited_issuable.project
-          ghost_user = Users::Internal.in_organization(@project.organization).ghost
+          ghost_user = Users::Internal.for_organization(@project.organization).ghost
 
           expected = {
             updatedAt: edited_issuable.last_edited_at.to_time.iso8601,
@@ -462,6 +462,39 @@ RSpec.describe IssuablesHelper, feature_category: :team_planning do
         it 'returns nil' do
           expect(helper.issuable_initial_data(issue)[:movedToIssueUrl]).to be_nil
         end
+      end
+    end
+  end
+
+  describe '#issuable_type_selector_data' do
+    using RSpec::Parameterized::TableSyntax
+
+    let_it_be(:project) { create(:project) }
+
+    where(:issuable_type, :issuable_display_type, :is_issue_allowed, :is_incident_allowed) do
+      :issue         | 'issue'    | true  | false
+      :incident      | 'incident' | false | true
+    end
+
+    with_them do
+      let(:issuable) { build_stubbed(issuable_type) }
+
+      before do
+        allow(helper).to receive(:create_issue_type_allowed?).with(project, :issue).and_return(is_issue_allowed)
+        allow(helper).to receive(:create_issue_type_allowed?).with(project, :incident).and_return(is_incident_allowed)
+        assign(:project, project)
+      end
+
+      it 'returns the correct data for the issuable type selector' do
+        expected_data = {
+          selected_type: issuable_display_type,
+          is_issue_allowed: is_issue_allowed.to_s,
+          is_incident_allowed: is_incident_allowed.to_s,
+          issue_path: new_project_issue_path(project),
+          incident_path: new_project_issue_path(project, { issuable_template: 'incident', issue: { issue_type: 'incident' } })
+        }
+
+        expect(helper.issuable_type_selector_data(issuable)).to match(expected_data)
       end
     end
   end

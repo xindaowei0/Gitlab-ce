@@ -68,8 +68,11 @@ due to unresolved sync errors.
 
 ### Test backup timing in Geo environments
 
-> [!warning]
-> Backups from Geo replica databases might be canceled during active database transactions.
+{{< alert type="warning" >}}
+
+Backups from Geo replica databases might be canceled during active database transactions.
+
+{{< /alert >}}
 
 Test backup procedures ahead of time and consider these strategies:
 
@@ -79,8 +82,11 @@ Test backup procedures ahead of time and consider these strategies:
 
 ### Prepare comprehensive fallback procedures
 
-> [!warning]
-> Plan the rollback decision points before promotion completes, as falling back afterwards might result in data loss.
+{{< alert type="warning" >}}
+
+Plan the rollback decision points before promotion completes, as falling back afterwards might result in data loss.
+
+{{< /alert >}}
 
 Document specific steps to revert to the original primary, including:
 
@@ -309,7 +315,7 @@ ensure these processes are close to 100% as possible during active use.
 
 On the secondary site:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Geo** > **Sites**.
    Replicated objects (shown in green) should be close to 100%,
    and there should be no failures (shown in red). If a large proportion of
@@ -338,7 +344,7 @@ For more information, see [automatic background verification](background_verific
 
 On the primary site:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Messages**.
 1. Add a message notifying users on the maintenance window. To estimate the time needed to finish
    syncing, go to **Geo** > **Sites**.
@@ -375,7 +381,7 @@ To ensure that all data replicates to a secondary site, disable updates (write r
 on the primary site to give the secondary site time to catch up:
 
 1. Enable [maintenance mode](../../maintenance_mode/_index.md) on the primary site.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Monitoring** > **Background jobs**.
 1. On the Sidekiq dashboard, select **Cron**.
 1. Select `Disable All` to disable non-Geo periodic background jobs.
@@ -393,7 +399,7 @@ on the primary site to give the secondary site time to catch up:
 1. If you are manually replicating any data not managed by Geo, trigger the
    final replication process now.
 1. On the primary site:
-   1. In the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
    1. On the left sidebar, select **Monitoring** > **Background jobs**.
    1. On the Sidekiq dashboard, select **Queues**. Wait for all queues, except
       those with `geo` in the name, to drop to 0.
@@ -408,7 +414,7 @@ on the primary site to give the secondary site time to catch up:
       - The Geo log cursor is up to date (0 events behind).
 
 1. On the secondary site:
-   1. In the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
    1. On the left sidebar, select **Monitoring** > **Background jobs**.
    1. On the Sidekiq dashboard, select **Queues**. Wait for all the `geo`
       queues to drop to 0 queued and 0 running jobs.
@@ -429,13 +435,6 @@ When the promotion completes, the maintenance window is over, and your new prima
 begins to diverge from the old one. If problems occur at this point, [failing back](bring_primary_back.md)
 back to the old primary site is possible, but likely to result
 in the loss of any data uploaded to the new primary in the meantime.
-
-Re-enable all non-Geo periodic background jobs that were [disabled earlier](#prevent-updates-to-the-primary-site) on the new primary site:
-
-1. In the upper-right corner, select **Admin**.
-1. Select **Monitoring** > **Background jobs**.
-1. On the Sidekiq dashboard, select **Cron**.
-1. Select **Enable All** to re-enable all periodic background jobs.
 
 Don't forget to remove the broadcast message after the failover is complete.
 

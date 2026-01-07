@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
-# The point of this shared example is to confirm that WebAuthn authenticators worked independently of OTP devices.
-#
-# See https://gitlab.com/gitlab-org/gitlab/-/issues/378844 for the reason.
-#
-RSpec.shared_examples 'OTP devices work independently of WebAuthn authenticators' do |device_type|
+RSpec.shared_examples 'hardware device for 2fa' do |device_type|
   include Features::TwoFactorHelpers
   include Spec::Support::Helpers::ModalHelpers
 
@@ -37,6 +33,7 @@ RSpec.shared_examples 'OTP devices work independently of WebAuthn authenticators
         device = register_device(device_type, password: user.password)
         expect(page).to have_content("Your #{device_type} device was registered")
         copy_recovery_codes
+        manage_two_factor_authentication
 
         expect(page).to have_content(device.name)
       end
@@ -44,21 +41,26 @@ RSpec.shared_examples 'OTP devices work independently of WebAuthn authenticators
 
     describe 'when 2FA via OTP is enabled' do
       it 'allows registering a new device with a name' do
-        visit profile_two_factor_auth_path
-        expect(page).to have_content(_("You've already registered an OTP authenticator. To register a new OTP authenticator, delete the current one."))
+        visit profile_account_path
+        manage_two_factor_authentication
+        expect(page).to have_content(_("You've already enabled two-factor authentication using a one-time password authenticator. In order to register a different device, you must first delete this authenticator."))
+
         device = register_device(device_type, password: user.password)
         expect(page).to have_content("Your #{device_type} device was registered")
         copy_recovery_codes
+        manage_two_factor_authentication
 
         expect(page).to have_content(device.name)
       end
 
       it 'allows deleting a device' do
-        visit profile_two_factor_auth_path
-        expect(page).to have_content(_("You've already registered an OTP authenticator. To register a new OTP authenticator, delete the current one."))
+        visit profile_account_path
+        manage_two_factor_authentication
+        expect(page).to have_content(_("You've already enabled two-factor authentication using a one-time password authenticator. In order to register a different device, you must first delete this authenticator."))
 
         first_device = register_device(device_type, password: user.password)
         copy_recovery_codes
+        manage_two_factor_authentication
         second_device = register_device(device_type, name: 'My other device', password: user.password)
 
         expect(page).to have_content(first_device.name)
@@ -101,7 +103,7 @@ RSpec.shared_examples 'OTP devices work independently of WebAuthn authenticators
 
     describe 'when a device is registered' do
       before do
-        visit profile_two_factor_auth_path
+        manage_two_factor_authentication
         register_device(device_type, password: user.password)
         gitlab_sign_out
         gitlab_sign_in(user)
@@ -111,36 +113,6 @@ RSpec.shared_examples 'OTP devices work independently of WebAuthn authenticators
         click_button(_('Sign in via 2FA code'))
 
         assert_fallback_ui(page)
-      end
-    end
-  end
-
-  describe 'authentication', :js do
-    let(:otp_required_for_login) { true }
-    let(:user) { create(:user, webauthn_xid: WebAuthn.generate_user_id, otp_required_for_login: otp_required_for_login) }
-    let!(:webauthn_device) do
-      add_webauthn_device(app_id, user)
-    end
-
-    describe 'when 2FA via OTP is disabled' do
-      let(:otp_required_for_login) { false }
-
-      it 'allows logging in with the WebAuthn device' do
-        gitlab_sign_in(user)
-
-        webauthn_device.respond_to_webauthn_authentication
-
-        expect(page).to have_css('.sign-out-link', visible: :hidden)
-      end
-    end
-
-    describe 'when 2FA via OTP is enabled' do
-      it 'allows logging in with the WebAuthn device' do
-        gitlab_sign_in(user)
-
-        webauthn_device.respond_to_webauthn_authentication
-
-        expect(page).to have_css('.sign-out-link', visible: :hidden)
       end
     end
   end

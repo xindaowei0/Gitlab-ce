@@ -13,6 +13,7 @@ RSpec.describe WorkItemPolicy, :aggregate_failures, feature_category: :team_plan
   let_it_be(:non_member_user) { create(:user) }
   let_it_be(:author) { create(:user) }
   let_it_be(:assignee) { create(:user) }
+  let_it_be(:support_bot) { Users::Internal.support_bot }
 
   let_it_be(:guest) { create(:user, guest_of: [private_project, public_project]) }
   let_it_be(:guest_author) { create(:user, guest_of: [private_project, public_project]) }
@@ -43,8 +44,6 @@ RSpec.describe WorkItemPolicy, :aggregate_failures, feature_category: :team_plan
       let(:incident) { create(:work_item, :incident, project: private_project) }
 
       let_it_be(:incident_work_item) { create(:work_item, :incident, project: private_project) }
-
-      let_it_be(:support_bot) { Users::Internal.in_organization(private_project.organization_id).support_bot }
 
       it_behaves_like 'checks abilities for project level work items'
       it_behaves_like 'prevents access to project-level {issues|work_items} with type Epic', :work_item do
@@ -92,8 +91,6 @@ RSpec.describe WorkItemPolicy, :aggregate_failures, feature_category: :team_plan
       let(:not_persisted_project_work_item) { build(:work_item, project: public_project) }
 
       let_it_be(:incident_work_item) { create(:work_item, :incident, project: public_project) }
-
-      let_it_be(:support_bot) { Users::Internal.in_organization(public_project.organization_id).support_bot }
 
       it_behaves_like 'checks abilities for project level work items'
       it_behaves_like 'prevents access to project-level {issues|work_items} with type Epic', :work_item do

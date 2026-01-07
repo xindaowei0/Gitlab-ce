@@ -1,4 +1,5 @@
 <script>
+import Draggable from 'vuedraggable';
 import { cloneDeep } from 'lodash';
 import { produce } from 'immer';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -10,7 +11,6 @@ import { ESC_KEY } from '~/lib/utils/keys';
 import { s__ } from '~/locale';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
-import Draggable from '~/lib/utils/vue3compat/draggable_compat.vue';
 
 import {
   optimisticUserPermissions,
@@ -39,6 +39,11 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    workItemType: {
+      type: String,
+      required: false,
+      default: '',
     },
     workItemId: {
       type: String,
@@ -224,27 +229,25 @@ export default {
         this.updateInProgress = false;
       }
     },
-    fetchChildWorkItem({ iid }) {
-      this.$apollo
-        .query({
-          query: workItemByIidQuery,
-          variables: {
-            fullPath: this.fullPath,
-            iid,
-          },
-          update(data) {
-            return data.namespace?.workItem;
-          },
-        })
-        .catch((error) => {
-          Sentry.captureException(error);
-        });
+    addWorkItemQuery({ iid }) {
+      this.$apollo.addSmartQuery('prefetchedWorkItem', {
+        query: workItemByIidQuery,
+        variables: {
+          fullPath: this.fullPath,
+          iid,
+        },
+        update(data) {
+          return data.workspace?.workItem;
+        },
+      });
     },
     prefetchWorkItem({ iid }) {
-      this.prefetch = setTimeout(
-        () => this.fetchChildWorkItem({ iid }),
-        DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
-      );
+      if (this.workItemType !== WORK_ITEM_TYPE_NAME_OBJECTIVE) {
+        this.prefetch = setTimeout(
+          () => this.addWorkItemQuery({ iid }),
+          DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
+        );
+      }
     },
     clearPrefetching() {
       if (this.prefetch) {
@@ -575,7 +578,6 @@ export default {
       'sortable-container gl-cursor-grab': canReorder,
       'disabled-content': disableList,
     }"
-    item-key="id"
     :move="onMove"
     @start="handleDragOnStart"
     @end="handleDragOnEnd"

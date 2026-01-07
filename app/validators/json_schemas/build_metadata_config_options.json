@@ -195,9 +195,6 @@
         "sast": {
           "$ref": "#/definitions/reportPath"
         },
-        "scip": {
-          "$ref": "#/definitions/reportPath"
-        },
         "secret_detection": {
           "$ref": "#/definitions/reportPath"
         },
@@ -355,9 +352,6 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "pipeline_execution_policy_job": {
-          "type": "boolean"
-        },
         "name": {
           "type": "string"
         },
@@ -366,12 +360,6 @@
         },
         "variables_override": {
           "$ref": "#/definitions/executionPolicyVariablesOverrideDefinition"
-        },
-        "project_id": {
-          "type": "integer"
-        },
-        "sha": {
-          "type": "string"
         }
       }
     },
@@ -399,7 +387,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "alias": true,
             "entrypoint": true,
             "executor_opts": {
               "type": "object",

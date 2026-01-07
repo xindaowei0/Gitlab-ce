@@ -13,10 +13,11 @@ title: GitLab Dedicated network access and security
 
 {{< /details >}}
 
-## Custom domains
+## Bring your own domain (BYOD)
 
-You can configure a custom domain to access your GitLab Dedicated
-instance instead of the default `your-tenant.gitlab-dedicated.com`.
+By default, your GitLab Dedicated instance is accessible at a URL like `your-tenant.gitlab-dedicated.com`.
+With bring your own domain (BYOD), you can use your own custom domain name to access your GitLab Dedicated instance and its services.
+For example, you could access your instance at `gitlab.company.com` instead of `your-tenant.gitlab-dedicated.com`.
 
 When you add a custom domain:
 
@@ -87,40 +88,31 @@ In your support ticket, specify:
   and [GitLab agent server for Kubernetes](../../clusters/kas.md).
   For example, `registry.company.com` and `kas.company.com`.
 
-## Custom certificate authorities for external services
+## Custom certificate authority
 
-GitLab Dedicated validates certificates when connecting to external services over HTTPS.
-By default, GitLab Dedicated trusts only publicly recognized certificate authorities and rejects
-connections to services with certificates from untrusted certificate authorities.
+If your GitLab Dedicated instance connects to external services with certificates from a private
+or internal certificate authority (CA), you must add that CA to your instance. By default, GitLab
+trusts only publicly recognized certificate authorities and rejects connections to services with
+certificates from untrusted sources.
 
-If your external services use certificates from a private or internal certificate
-authority, you must add that certificate authority to your GitLab Dedicated instance.
+For example, you might need to add a certificate authority to connect to:
 
-You might need custom certificate authorities to:
+- Internal webhook endpoints
+- Private container registries
 
-- Connect to internal webhook endpoints
-- Pull images from private container registries
-- Integrate with on-premises services behind corporate public key infrastructure
-
-### Add a custom certificate
-
-Certificate chain blocks (multiple certificates in a single text block) are not supported.
-If you have multiple certificates in your chain, add each certificate separately.
-
-To add a custom certificate:
+### Add a custom certificate with Switchboard
 
 1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
 1. At the top of the page, select **Configuration**.
 1. Expand **Custom certificates**.
 1. Select **+ Add Certificate**.
-1. Paste a single certificate into the text box. Include the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines.
+1. Paste the certificate into the text box.
 1. Select **Save**.
-1. Repeat steps 4-6 for each additional certificate in your chain.
 1. Scroll up to the top of the page and select whether to apply the changes immediately or during the next maintenance window.
 
-If you cannot use Switchboard to add a custom certificate,
-open a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650)
-and attach each custom certificate as a separate file.
+### Add a custom certificate with a Support Request
+
+If you are unable to use Switchboard to add a custom certificate, you can open a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650) and attach your custom public certificate files to request this change.
 
 ## AWS Private Link connectivity
 
@@ -140,9 +132,6 @@ during onboarding or randomly selected.
 Prerequisites:
 
 - Your VPC must be in the same region as your GitLab Dedicated instance.
-- Use IAM principals with role names only. Do not include role paths.
-  - Valid: `arn:aws:iam::AWS_ACCOUNT_ID:role/RoleName`
-  - Invalid: `arn:aws:iam::AWS_ACCOUNT_ID:role/somepath/AnotherRoleName`
 
 To create an inbound private link:
 
@@ -388,8 +377,11 @@ PHZs are commonly used with reverse PrivateLink to create readable domain names 
 
 In some cases, you can also use PHZs to create aliases that resolve to publicly accessible DNS names. For example, you can create an internal DNS name that resolves to a public endpoint when you need internal systems to access a service through its private name.
 
-> [!note]
-> Changes to private hosted zones can disrupt services that use these records for up to five minutes.
+{{< alert type="note" >}}
+
+Changes to private hosted zones can disrupt services that use these records for up to five minutes.
+
+{{< /alert >}}
 
 ### PHZ domain structure
 
@@ -425,7 +417,7 @@ To add a private hosted zone:
      Only links with the `Available` or `Pending Acceptance` status are shown.
      - For other PHZ entries, provide a list of DNS aliases.
 1. Select **Save**.
-   Your PHZ entry and any aliases should appear in the list.
+Your PHZ entry and any aliases should appear in the list.
 1. Scroll to the top of the page, and select whether to apply the changes immediately or during the next maintenance window.
 
 ### Add a private hosted zone with a support request

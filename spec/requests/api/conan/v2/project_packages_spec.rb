@@ -315,21 +315,15 @@ RSpec.describe API::Conan::V2::ProjectPackages, feature_category: :package_regis
 
     subject(:request) { get api(url), headers: headers }
 
-    context 'with multiple recipe revisions' do
-      before do
-        create(:conan_recipe_revision, :processing, package: package)
-      end
+    it 'returns the latest revision' do
+      request
 
-      it 'returns the latest default revision' do
-        request
+      expect(response).to have_gitlab_http_status(:ok)
 
-        expect(response).to have_gitlab_http_status(:ok)
+      recipe_revision = package.conan_recipe_revisions.first
 
-        recipe_revision = package.conan_recipe_revisions.first
-
-        expect(json_response['revision']).to eq(recipe_revision.revision)
-        expect(json_response['time']).to eq(recipe_revision.created_at.iso8601(3))
-      end
+      expect(json_response['revision']).to eq(recipe_revision.revision)
+      expect(json_response['time']).to eq(recipe_revision.created_at.iso8601(3))
     end
 
     context 'when package has no revisions' do
@@ -520,21 +514,15 @@ RSpec.describe API::Conan::V2::ProjectPackages, feature_category: :package_regis
 
     subject(:request) { get api(url), headers: headers }
 
-    context 'with multiple recipe revisions' do
-      before do
-        create(:conan_package_revision, :processing, package: package)
-      end
+    it 'returns the latest revision' do
+      request
 
-      it 'returns the latest default revision' do
-        request
+      expect(response).to have_gitlab_http_status(:ok)
 
-        expect(response).to have_gitlab_http_status(:ok)
+      package_revision = package.conan_package_revisions.first
 
-        package_revision = package.conan_package_revisions.first
-
-        expect(json_response['revision']).to eq(package_revision.revision)
-        expect(json_response['time']).to eq(package_revision.created_at.iso8601(3))
-      end
+      expect(json_response['revision']).to eq(package_revision.revision)
+      expect(json_response['time']).to eq(package_revision.created_at.iso8601(3))
     end
 
     context 'when recipe revision does not exist' do

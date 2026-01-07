@@ -15,21 +15,21 @@ Keeping up with the latest version of Vue ensures that the GitLab frontend lever
 
 **Current Status**
 
-- **As of November 2025**: The GitLab Monolith is using Vue 2.x with [frontend islands](https://gitlab.com/gitlab-org/gitlab/-/issues/577797) that use Vue 3.x
-- **Progress**: [See Epic](https://gitlab.com/groups/gitlab-org/-/epics/6252)
+- **As of December 2023**: GitLab is currently using Vue 2.x.
+- **Progress**: (Brief description of progress)
 
 **Responsible Team**
 
-- **Working Group**: [Vue.js 3 Migration Working Group](https://handbook.gitlab.com/handbook/company/working-groups/vuejs-3-migration/) (disbanded)
-- **Slack Channel**: [#vue3_migration](https://gitlab.enterprise.slack.com/archives/C02719N90MP)
+- **Working Group**: [Vue.js 3 Migration Working Group](https://handbook.gitlab.com/handbook/company/working-groups/vuejs-3-migration/)
+- **Facilitator**: Sam Beckham, Engineering Manager, Manage:Foundations
 
 **Milestones and Timelines**
 
-See the [Epic](https://gitlab.com/groups/gitlab-org/-/epics/6252) for up to date timelines.
+- (Key milestones, expected completions)
 
 **Challenges and Dependencies**
 
-- Getting time for dedicated engineers to work on the migration effort
+- (Any major challenges)
 
 **Success Metrics**
 

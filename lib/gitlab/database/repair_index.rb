@@ -247,8 +247,7 @@ module Gitlab
             'references' => [
               {
                 'table' => 'container_repository_states',
-                'column' => 'container_repository_id',
-                'delete_orphaned' => true
+                'column' => 'container_repository_id'
               }
             ]
           }
@@ -333,29 +332,13 @@ module Gitlab
         connection.execute(sql) # rubocop:disable Database/AvoidUsingConnectionExecute -- Required for TimeoutHelpers
       end
 
-      def execute_local(sql, read_only: false, disable_index_scans: false)
+      def execute_local(sql, read_only: false)
         logger.info("SQL: #{sql}")
 
         return if dry_run && !read_only
 
         disable_statement_timeout do
-          with_index_scans_disabled(disable_index_scans) do
-            yield
-          end
-        end
-      end
-
-      def with_index_scans_disabled(disable)
-        if disable
-          execute('SET enable_indexscan = OFF')
-          execute('SET enable_bitmapscan = OFF')
-        end
-
-        yield
-      ensure
-        if disable
-          execute('RESET enable_indexscan')
-          execute('RESET enable_bitmapscan')
+          yield
         end
       end
 
@@ -370,7 +353,7 @@ module Gitlab
           index_name: connection.quote(index_name)
         )
 
-        execute_local(sql, read_only: true, disable_index_scans: true) do
+        execute_local(sql, read_only: true) do
           connection.select_value(sql)
         end.present?
       end
@@ -422,7 +405,6 @@ module Gitlab
           ref_column = ref['column']
           column_type = ref['type']
           deduplication_column = ref['deduplication_column']
-          delete_orphaned = ref['delete_orphaned']
 
           unless table_exists?(ref_table)
             logger.info("Reference table '#{ref_table}' does not exist in database #{database_name}. Skipping.")
@@ -431,28 +413,10 @@ module Gitlab
 
           if column_type == 'array'
             handle_array_references(ref_table, ref_column, id_mapping)
-          elsif delete_orphaned
-            delete_orphaned_references(ref_table, ref_column, id_mapping)
           elsif deduplication_column.present?
             handle_duplicate_references(ref_table, ref_column, deduplication_column, id_mapping)
           else
             update_references(ref_table, ref_column, id_mapping)
-          end
-        end
-      end
-
-      def delete_orphaned_references(ref_table, ref_column, id_mapping)
-        logger.info("Deleting orphaned references in '#{ref_table}' for column '#{ref_column}'...")
-
-        id_mapping.keys.each_slice(BATCH_SIZE) do |bad_ids_batch|
-          bad_ids_quoted = bad_ids_batch.map { |id| connection.quote(id) }.join(',')
-
-          sql = "DELETE FROM #{connection.quote_table_name(ref_table)} WHERE " \
-            "#{connection.quote_column_name(ref_column)} IN (#{bad_ids_quoted})"
-
-          execute_local(sql) do
-            deleted_count = connection.delete(sql)
-            logger.info("Deleted #{deleted_count} orphaned references in '#{ref_table}'")
           end
         end
       end
@@ -470,7 +434,7 @@ module Gitlab
             bad_ids: bad_ids_quoted
           )
 
-          records = execute_local(sql, read_only: true, disable_index_scans: true) do
+          records = execute_local(sql, read_only: true) do
             connection.select_all(sql)
           end
 
@@ -515,7 +479,7 @@ module Gitlab
             bad_id: connection.quote(bad_id)
           )
 
-          records_with_both = execute_local(sql, read_only: true, disable_index_scans: true) do
+          records_with_both = execute_local(sql, read_only: true) do
             connection.select_values(sql)
           end
 
@@ -576,7 +540,7 @@ module Gitlab
           not_null_conditions: not_null_conditions
         )
 
-        execute_local(sql, read_only: true, disable_index_scans: true) do
+        execute_local(sql, read_only: true) do
           connection.select_all(sql)
         end
       end

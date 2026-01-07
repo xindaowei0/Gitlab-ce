@@ -70,12 +70,6 @@ module Gitlab
               next unless inputs_defined?
 
               inputs_spec = inputs_value || {}
-
-              if inputs_spec.size > 50
-                errors.add(:inputs, "has too many entries (maximum 50)")
-                next
-              end
-
               builder = ::Ci::Inputs::Builder.new(inputs_spec)
 
               builder.validate_input_params!({})
@@ -239,7 +233,7 @@ module Gitlab
             return artifacts_value unless pages_job?
 
             artifacts = artifacts_value || {}
-            artifacts[:paths] ||= []
+            artifacts = artifacts.reverse_merge(paths: [])
 
             return artifacts if artifacts[:paths].include?(pages_publish_path)
 
