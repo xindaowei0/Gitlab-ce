@@ -61,13 +61,13 @@ RSpec.describe BuildDetailsEntity, feature_category: :continuous_integration do
 
         let(:pipeline) { create(:ci_pipeline, project: forked_project) }
 
-        let(:merge_request) do
-          create(:merge_request, source_project: forked_project, target_project: project, source_branch: build.ref)
-        end
-
         before do
           allow(build).to receive(:merge_request).and_return(merge_request)
           forked_project.add_developer(user)
+        end
+
+        let(:merge_request) do
+          create(:merge_request, source_project: forked_project, target_project: project, source_branch: build.ref)
         end
 
         it 'contains the needed key value pairs' do
@@ -324,20 +324,9 @@ RSpec.describe BuildDetailsEntity, feature_category: :continuous_integration do
     describe 'metadata timeout fields' do
       subject(:metadata) { serialized_entity[:metadata] }
 
-      before_all do
-        Ci::ApplicationRecord.connection.execute(<<~SQL)
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_100"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (100);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_101"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (101);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_102"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (102);
-        SQL
-      end
-
       context 'when metadata exists' do
         before do
-          create(:ci_build_metadata, build: build)
+          stub_feature_flags(stop_writing_builds_metadata: false)
         end
 
         it 'returns default values' do

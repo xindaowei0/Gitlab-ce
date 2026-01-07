@@ -1,12 +1,12 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
+import Draggable from 'vuedraggable';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { ESC_KEY } from '~/lib/utils/keys';
-import Draggable from '~/lib/utils/vue3compat/draggable_compat.vue';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
 import WorkItemLinkChild from '~/work_items/components/work_item_links/work_item_link_child.vue';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
@@ -98,7 +98,7 @@ describe('WorkItemChildrenWrapper', () => {
         disableContent,
         canUpdate,
         showClosed,
-        parent: workItemByIidResponseFactory().data.namespace.workItem,
+        parent: workItemByIidResponseFactory().data.workspace.workItem,
       },
       mocks: {
         $toast,
@@ -148,19 +148,24 @@ describe('WorkItemChildrenWrapper', () => {
   });
 
   it.each`
-    description     | workItemType
-    ${'prefetches'} | ${'Issue'}
-    ${'prefetches'} | ${'Epic'}
+    description            | workItemType   | prefetch
+    ${'prefetches'}        | ${'Issue'}     | ${true}
+    ${'does not prefetch'} | ${'Objective'} | ${false}
   `(
     '$description work-item-link-child on mouseover when workItemType is "$workItemType"',
-    async ({ workItemType }) => {
+    async ({ workItemType, prefetch }) => {
       createComponent({ workItemType });
       findFirstWorkItemLinkChildItem().vm.$emit('mouseover', childrenWorkItems[0]);
       await nextTick();
       await waitForPromises();
 
       jest.advanceTimersByTime(DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
-      expect(getWorkItemQueryHandler).toHaveBeenCalled();
+
+      if (prefetch) {
+        expect(getWorkItemQueryHandler).toHaveBeenCalled();
+      } else {
+        expect(getWorkItemQueryHandler).not.toHaveBeenCalled();
+      }
     },
   );
 
@@ -335,7 +340,7 @@ describe('WorkItemChildrenWrapper', () => {
         },
       };
 
-      wrapper.findComponent(Draggable).vm.$attrs.move(mockEvt, mockOriginalEvt);
+      wrapper.findComponent(Draggable).vm.move(mockEvt, mockOriginalEvt);
 
       jest.runAllTimers();
       await nextTick();

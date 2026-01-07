@@ -1,11 +1,4 @@
 import * as commonUtils from '~/lib/utils/common_utils';
-import { setHTMLFixture } from 'helpers/fixtures';
-import setWindowLocation from 'helpers/set_window_location_helper';
-import { scrollPastCoveringElements } from '~/lib/utils/sticky';
-import { getCoveringElement, observeIntersectionOnce } from '~/lib/utils/viewport';
-
-jest.mock('~/lib/utils/viewport');
-jest.mock('~/lib/utils/sticky');
 
 describe('common_utils', () => {
   describe('getPagePath', () => {
@@ -59,71 +52,181 @@ describe('common_utils', () => {
   });
 
   describe('handleLocationHash', () => {
-    const hash = '#target';
-    const getTarget = () => document.querySelector(hash);
-
-    let scrollIntoView;
-
     beforeEach(() => {
-      scrollIntoView = jest.spyOn(Element.prototype, 'scrollIntoView');
-      setHTMLFixture(`<div id="target"></div><div id="user-content-h1"></div>`);
+      jest.spyOn(window.document, 'getElementById');
     });
 
-    it('scrolls to target element', async () => {
-      observeIntersectionOnce.mockResolvedValue({ isIntersecting: false });
-      getCoveringElement.mockResolvedValue(null);
-      setWindowLocation(hash);
-      await commonUtils.handleLocationHash();
-      expect(scrollIntoView).toHaveBeenCalled();
-      expect(scrollPastCoveringElements).toHaveBeenCalledWith(getTarget());
+    afterEach(() => {
+      window.history.pushState({}, null, '');
     });
 
-    it('scrolls to covered target element', async () => {
-      observeIntersectionOnce.mockResolvedValue({ isIntersecting: true });
-      getCoveringElement.mockResolvedValue({});
-      setWindowLocation(hash);
-      await commonUtils.handleLocationHash();
-      expect(scrollIntoView).toHaveBeenCalled();
-      expect(scrollPastCoveringElements).toHaveBeenCalledWith(getTarget());
+    function expectGetElementIdToHaveBeenCalledWith(elementId) {
+      expect(window.document.getElementById).toHaveBeenCalledWith(elementId);
+    }
+
+    it('decodes hash parameter', () => {
+      window.history.pushState({}, null, '#random-hash');
+      commonUtils.handleLocationHash();
+
+      expectGetElementIdToHaveBeenCalledWith('random-hash');
+      expectGetElementIdToHaveBeenCalledWith('user-content-random-hash');
     });
 
-    it('scrolls to user content target element', async () => {
-      scrollPastCoveringElements.mockResolvedValue();
-      observeIntersectionOnce.mockResolvedValue({ isIntersecting: false });
-      getCoveringElement.mockResolvedValue(null);
-      setWindowLocation('#h1');
-      await commonUtils.handleLocationHash();
-      expect(scrollIntoView).toHaveBeenCalled();
-      expect(scrollPastCoveringElements).toHaveBeenCalledWith(
-        document.querySelector('#user-content-h1'),
-      );
+    it('decodes cyrillic hash parameter', () => {
+      window.history.pushState({}, null, '#definição');
+      commonUtils.handleLocationHash();
+
+      expectGetElementIdToHaveBeenCalledWith('definição');
+      expectGetElementIdToHaveBeenCalledWith('user-content-definição');
     });
 
-    it('does nothing if hash is not present', async () => {
-      await commonUtils.handleLocationHash();
-      expect(scrollIntoView).not.toHaveBeenCalled();
+    it('decodes encoded cyrillic hash parameter', () => {
+      window.history.pushState({}, null, '#defini%C3%A7%C3%A3o');
+      commonUtils.handleLocationHash();
+
+      expectGetElementIdToHaveBeenCalledWith('definição');
+      expectGetElementIdToHaveBeenCalledWith('user-content-definição');
     });
 
-    it('does nothing if target does not exist', async () => {
-      setHTMLFixture(``);
-      setWindowLocation(hash);
-      await commonUtils.handleLocationHash();
-      expect(scrollIntoView).not.toHaveBeenCalled();
+    it(`does not scroll when ${commonUtils.NO_SCROLL_TO_HASH_CLASS} is set on target`, () => {
+      jest.spyOn(window, 'scrollBy');
+
+      document.body.innerHTML += `
+        <div id="parent">
+          <a href="#test">Link</a>
+          <div style="height: 2000px;"></div>
+          <div id="test" style="height: 2000px;" class="${commonUtils.NO_SCROLL_TO_HASH_CLASS}"></div>
+        </div>
+      `;
+
+      window.history.pushState({}, null, '#test');
+      commonUtils.handleLocationHash();
+      jest.runOnlyPendingTimers();
+
+      try {
+        expect(window.scrollBy).not.toHaveBeenCalled();
+      } finally {
+        document.getElementById('parent').remove();
+      }
     });
 
-    it('does nothing if target has js-no-scroll-to-hash class', async () => {
-      getTarget().classList.add('js-no-scroll-to-hash');
-      setWindowLocation(hash);
-      await commonUtils.handleLocationHash();
-      expect(scrollIntoView).not.toHaveBeenCalled();
+    it('scrolls element into view', () => {
+      document.body.innerHTML += `
+        <div id="parent">
+          <div style="height: 2000px;"></div>
+          <div id="test" style="height: 2000px;"></div>
+        </div>
+      `;
+
+      window.history.pushState({}, null, '#test');
+      commonUtils.handleLocationHash();
+
+      expectGetElementIdToHaveBeenCalledWith('test');
+
+      expect(window.scrollY).toBe(document.getElementById('test').offsetTop);
+
+      document.getElementById('parent').remove();
     });
 
-    it('does nothing if target is already visible and is not covered', async () => {
-      observeIntersectionOnce.mockResolvedValue({ isIntersecting: true });
-      getCoveringElement.mockResolvedValue(null);
-      setWindowLocation(hash);
-      await commonUtils.handleLocationHash();
-      expect(scrollIntoView).not.toHaveBeenCalled();
+    it('scrolls user content element into view', () => {
+      document.body.innerHTML += `
+        <div id="parent">
+          <div style="height: 2000px;"></div>
+          <div id="user-content-test" style="height: 2000px;"></div>
+        </div>
+      `;
+
+      window.history.pushState({}, null, '#test');
+      commonUtils.handleLocationHash();
+
+      expectGetElementIdToHaveBeenCalledWith('test');
+      expectGetElementIdToHaveBeenCalledWith('user-content-test');
+
+      expect(window.scrollY).toBe(document.getElementById('user-content-test').offsetTop);
+
+      document.getElementById('parent').remove();
+    });
+
+    it('scrolls to element with offset from navbar', () => {
+      jest.spyOn(window, 'scrollBy');
+      document.body.innerHTML += `
+        <div id="parent">
+          <div class="header-logged-out" style="position: fixed; top: 0; height: 50px;"></div>
+          <div style="height: 2000px; margin-top: 50px;"></div>
+          <div id="user-content-test" style="height: 2000px;"></div>
+        </div>
+      `;
+
+      window.history.pushState({}, null, '#test');
+      commonUtils.handleLocationHash();
+      jest.advanceTimersByTime(1);
+
+      expectGetElementIdToHaveBeenCalledWith('test');
+      expectGetElementIdToHaveBeenCalledWith('user-content-test');
+
+      expect(window.scrollY).toBe(document.getElementById('user-content-test').offsetTop - 50);
+      expect(window.scrollBy).toHaveBeenCalledWith(0, -50);
+
+      document.getElementById('parent').remove();
+    });
+
+    it('Scrolls element to correct height on issue page', () => {
+      jest.spyOn(window, 'scrollBy');
+      const stickyHeaderHeight = 50;
+      const topPadding = 8;
+
+      const expectedOffset = stickyHeaderHeight + topPadding;
+
+      document.body.dataset.page = 'projects:issues:show';
+      document.body.innerHTML += `
+      <div id="parent">
+        <div class="issue-sticky-header" style="position: fixed; top: 0px; height: ${stickyHeaderHeight}px;"></div>
+        <div style="height: 2000px; margin-top: ${stickyHeaderHeight}px;"></div>
+        <div id="user-content-test" style="height: 2000px;"></div>
+      </div>
+      `;
+      window.history.pushState({}, null, '#test');
+      commonUtils.handleLocationHash();
+      jest.advanceTimersByTime(1);
+
+      expectGetElementIdToHaveBeenCalledWith('test');
+      expectGetElementIdToHaveBeenCalledWith('user-content-test');
+
+      expect(window.scrollBy).toHaveBeenCalledWith(0, -1 * expectedOffset);
+
+      document.getElementById('parent').remove();
+    });
+
+    it('Scrolls element to correct height on MR page', () => {
+      jest.spyOn(window, 'scrollBy');
+      const stickyHeaderHeight = 100;
+      const fixedTabsHeight = 50;
+      const topPadding = 8;
+
+      const expectedOffset = stickyHeaderHeight + topPadding;
+
+      document.body.dataset.page = 'projects:merge_requests:show';
+
+      document.body.innerHTML += `
+      <div id="parent">
+        <div class="js-tabs-affix outer" style="height: ${fixedTabsHeight}px;"></div>
+        <div class="merge-request-sticky-header" style="position: fixed; top: 0px; height: ${stickyHeaderHeight}px;">
+          <div class="js-tabs-affix inner" style="height: ${fixedTabsHeight}px;"></div>
+        </div>
+        <div style="height: 2000px; margin-top: ${stickyHeaderHeight * 2}px;"></div>
+        <div id="user-content-test" style="height: 2000px;"></div>
+      </div>
+      `;
+      window.history.pushState({}, null, '#test');
+      commonUtils.handleLocationHash();
+      jest.advanceTimersByTime(1);
+
+      expectGetElementIdToHaveBeenCalledWith('test');
+      expectGetElementIdToHaveBeenCalledWith('user-content-test');
+
+      expect(window.scrollBy).toHaveBeenCalledWith(0, -1 * expectedOffset);
+
+      document.getElementById('parent').remove();
     });
   });
 
@@ -148,6 +251,225 @@ describe('common_utils', () => {
       expect(commonUtils.buildUrlWithCurrentLocation('?page=2')).toEqual(
         `${window.location.pathname}?page=2`,
       );
+    });
+  });
+
+  describe('findParentPanelScrollingEl', () => {
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('handles null/undefined elements', () => {
+      expect(commonUtils.findParentPanelScrollingEl(null)).toBeNull();
+      expect(commonUtils.findParentPanelScrollingEl(undefined)).toBeNull();
+    });
+
+    describe('when element is inside a panel', () => {
+      it.each`
+        panelType    | panelClass            | innerClass
+        ${'static'}  | ${'js-static-panel'}  | ${'js-static-panel-inner'}
+        ${'dynamic'} | ${'js-dynamic-panel'} | ${'js-dynamic-panel-inner'}
+      `('returns $panelType panel inner element', ({ panelClass, innerClass }) => {
+        document.body.innerHTML = `
+        <div class="${panelClass}">
+          <div class="${innerClass}">
+            <div id="test" />
+          </div>
+        </div>
+      `;
+
+        const element = document.getElementById('test');
+        const inner = document.querySelector(`.${innerClass}`);
+
+        expect(commonUtils.findParentPanelScrollingEl(element)).toBe(inner);
+      });
+    });
+
+    describe('when element is not inside a proper panel', () => {
+      it.each`
+        scenario      | html
+        ${'no panel'} | ${'<div id="test" />'}
+        ${'no inner'} | ${'<div class="js-static-panel"><div id="test" /></div>'}
+      `('returns null for $scenario', ({ html }) => {
+        document.body.innerHTML = html;
+        const element = document.getElementById('test');
+
+        expect(commonUtils.findParentPanelScrollingEl(element)).toBeNull();
+      });
+    });
+  });
+
+  describe('scrollToElement*', () => {
+    let parentElem;
+    let elem;
+    const windowHeight = 550;
+    const elemTop = 100;
+    const parentId = 'parent_scroll_test';
+    const id = 'scroll_test';
+
+    beforeEach(() => {
+      parentElem = document.createElement('div');
+      parentElem.id = parentId;
+      elem = document.createElement('div');
+      elem.id = id;
+      parentElem.appendChild(elem);
+      document.body.appendChild(parentElem);
+
+      window.innerHeight = windowHeight;
+      window.mrTabs = { currentAction: 'show' };
+
+      jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+      jest.spyOn(parentElem, 'scrollTo').mockImplementation(() => {});
+      jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: elemTop });
+    });
+
+    afterEach(() => {
+      window.scrollTo.mockRestore();
+      parentElem.scrollTo.mockRestore();
+      Element.prototype.getBoundingClientRect.mockRestore();
+      elem.remove();
+      parentElem.remove();
+    });
+
+    describe('scrollToElement with HTMLElement', () => {
+      it('scrolls to element', () => {
+        commonUtils.scrollToElement(elem);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
+
+      it('scrolls to element with offset', () => {
+        const offset = 50;
+        commonUtils.scrollToElement(elem, { offset });
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop + offset,
+        });
+      });
+
+      it('scrolls to element within a parent', () => {
+        commonUtils.scrollToElement(elem, { parent: parentElem });
+        expect(parentElem.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
+    });
+
+    describe('scrollToElement with Selector', () => {
+      it('scrolls to element', () => {
+        commonUtils.scrollToElement(`#${id}`);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
+
+      it('scrolls to element with offset', () => {
+        const offset = 50;
+        commonUtils.scrollToElement(`#${id}`, { offset });
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop + offset,
+        });
+      });
+
+      it('scrolls to element within a parent', () => {
+        commonUtils.scrollToElement(`#${id}`, { parent: `#${parentId}` });
+        expect(parentElem.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
+    });
+
+    describe('scrollToElementWithContext', () => {
+      // This is what the implementation of scrollToElementWithContext
+      // scrolls to, in case we change tha implementation
+      // it needs to be adjusted
+      const elementTopWithContext = elemTop - windowHeight * 0.1;
+
+      it('with HTMLElement scrolls with context', () => {
+        commonUtils.scrollToElementWithContext(elem);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elementTopWithContext,
+        });
+      });
+
+      it('with Selector scrolls with context', () => {
+        commonUtils.scrollToElementWithContext(`#${id}`);
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elementTopWithContext,
+        });
+      });
+
+      it('passes through behaviour', () => {
+        commonUtils.scrollToElementWithContext(`#${id}`, { behavior: 'smooth' });
+        expect(window.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elementTopWithContext,
+        });
+      });
+    });
+
+    describe('when project studio is enabled', () => {
+      beforeEach(() => {
+        window.gon = {
+          features: {
+            projectStudioEnabled: true,
+          },
+        };
+      });
+
+      it('scrolls the static panel', () => {
+        const staticPanelContainer = document.createElement('div');
+        staticPanelContainer.classList.add('js-static-panel');
+
+        const staticPanelScroller = document.createElement('div');
+        staticPanelScroller.classList.add('js-static-panel-inner');
+
+        staticPanelContainer.appendChild(staticPanelScroller);
+
+        staticPanelScroller.appendChild(elem);
+
+        document.body.appendChild(staticPanelContainer);
+
+        jest.spyOn(staticPanelScroller, 'scrollTo').mockImplementation(() => {});
+        jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: elemTop });
+
+        commonUtils.scrollToElement(elem);
+        expect(staticPanelScroller.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
+
+      it('scrolls the dynamic panel', () => {
+        const dynamicPanelContainer = document.createElement('div');
+        dynamicPanelContainer.classList.add('js-dynamic-panel');
+
+        const dynamicPanelScroller = document.createElement('div');
+        dynamicPanelScroller.classList.add('js-dynamic-panel-inner');
+
+        dynamicPanelContainer.appendChild(dynamicPanelScroller);
+
+        dynamicPanelScroller.appendChild(elem);
+
+        document.body.appendChild(dynamicPanelContainer);
+
+        jest.spyOn(dynamicPanelScroller, 'scrollTo').mockImplementation(() => {});
+        jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: elemTop });
+
+        commonUtils.scrollToElement(elem);
+        expect(dynamicPanelScroller.scrollTo).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          top: elemTop,
+        });
+      });
     });
   });
 

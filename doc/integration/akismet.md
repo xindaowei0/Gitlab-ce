@@ -22,8 +22,11 @@ Detected spam is rejected, and an entry is added in the **Spam log** section of 
 
 Privacy note: GitLab submits the user's IP and user agent to Akismet.
 
-> [!note]
-> GitLab submits all issues to Akismet.
+{{< alert type="note" >}}
+
+GitLab submits all issues to Akismet.
+
+{{< /alert >}}
 
 Akismet configuration is available to users on GitLab Self-Managed. Akismet is already enabled on
 GitLab SaaS (GitLab.com), where its configuration and management are handled by GitLab Inc.
@@ -43,7 +46,7 @@ To use Akismet:
 1. Sign in or create a new account.
 1. Select **Show** to reveal the API key, and copy the API key's value.
 1. Sign in to GitLab as an administrator.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **Reporting**.
 1. Expand **Spam and Anti-bot Protection**.
 1. Select the **Enable Akismet** checkbox.

@@ -205,8 +205,6 @@ module MergeRequests
       end
 
       reviewer_ids = User.id_in(params[:reviewer_ids]).select do |reviewer|
-        link_composite_identity(reviewer) if reviewer.composite_identity_enforced? && reviewer.service_account?
-
         user_can_read?(merge_request, reviewer)
       end.map(&:id)
 
@@ -331,25 +329,6 @@ module MergeRequests
 
     def invalidate_all_users_cache_count(merge_request)
       invalidate_cache_counts(merge_request, users: [*merge_request.assignees, *merge_request.reviewers, merge_request.author].uniq)
-    end
-
-    override :change_state
-    def change_state(merge_request, state_event)
-      case state_event
-      when 'close'
-        close_service.new(**close_service.constructor_container_arg(project), current_user: current_user)
-                     .execute(merge_request, skip_reset: true)
-      else
-        super
-      end
-    end
-
-    def reopen_service
-      MergeRequests::ReopenService
-    end
-
-    def close_service
-      MergeRequests::CloseService
     end
   end
 end

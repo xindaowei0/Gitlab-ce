@@ -7,7 +7,6 @@ import { TYPENAME_COMMIT_STATUS } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { __, s__ } from '~/locale';
 import { JOB_GRAPHQL_ERRORS, forwardDeploymentFailureModalId, PASSED_STATUS } from '~/ci/constants';
-// eslint-disable-next-line no-restricted-imports
 import GetJob from '../../graphql/queries/get_job.query.graphql';
 import JobSidebarRetryButton from './job_sidebar_retry_button.vue';
 
@@ -22,7 +21,7 @@ export default {
     retryJobLabel: s__('Job|Retry'),
     runAgainJobButtonLabel: s__('Job|Run again'),
     forceCancelJobButtonLabel: s__('Job|Force cancel'),
-    forceCancelJobButtonTooltip: s__('Job|Force cancel a job stuck in canceling state'),
+    forceCancelJobButtonTooltip: s__('Job|Force cancel a job stuck in `canceling` state'),
     forceCancelJobConfirmText: s__(
       'Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the job is still running.',
     ),
@@ -134,7 +133,7 @@ export default {
             category="secondary"
             variant="confirm"
             data-testid="job-new-issue"
-            icon="work-item-new"
+            icon="issue-new"
           />
           <gl-button
             v-if="restJob.terminal_path"

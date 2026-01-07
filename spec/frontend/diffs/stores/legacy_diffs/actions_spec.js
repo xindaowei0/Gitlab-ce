@@ -38,8 +38,7 @@ import {
 import { mergeUrlParams } from '~/lib/utils/url_utility';
 import eventHub from '~/notes/event_hub';
 import diffsEventHub from '~/diffs/event_hub';
-import { handleLocationHash, historyPushState } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
+import { handleLocationHash, historyPushState, scrollToElement } from '~/lib/utils/common_utils';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { useNotes } from '~/notes/store/legacy_notes';
@@ -47,7 +46,7 @@ import { globalAccessorPlugin } from '~/pinia/plugins';
 import { diffMetadata } from '../../mock_data/diff_metadata';
 
 jest.mock('~/alert');
-jest.mock('~/lib/utils/scroll_utils');
+
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 confirmAction.mockResolvedValueOnce(false);
 
@@ -87,6 +86,7 @@ describe('legacyDiffs actions', () => {
     jest.spyOn(window.history, 'pushState');
     jest.spyOn(commonUtils, 'historyPushState');
     jest.spyOn(commonUtils, 'handleLocationHash').mockImplementation(() => null);
+    jest.spyOn(commonUtils, 'scrollToElement').mockImplementation(() => null);
     jest.spyOn(utils, 'convertExpandLines').mockImplementation(() => null);
     jest.spyOn(utils, 'idleCallback').mockImplementation(() => null);
     ['requestAnimationFrame', 'requestIdleCallback'].forEach((method) => {
@@ -113,6 +113,10 @@ describe('legacyDiffs actions', () => {
       const projectPath = '/root/project';
       const dismissEndpoint = '/-/user_callouts';
       const showSuggestPopover = false;
+      const mrReviews = {
+        a: ['z', 'hash:a'],
+        b: ['y', 'hash:a'],
+      };
       const diffViewType = 'inline';
 
       return testAction(
@@ -126,6 +130,7 @@ describe('legacyDiffs actions', () => {
           projectPath,
           dismissEndpoint,
           showSuggestPopover,
+          mrReviews,
           diffViewType,
         },
         {
@@ -150,8 +155,21 @@ describe('legacyDiffs actions', () => {
               projectPath,
               dismissEndpoint,
               showSuggestPopover,
+              mrReviews,
               diffViewType,
             },
+          },
+          {
+            type: store[types.SET_DIFF_FILE_VIEWED],
+            payload: { id: 'z', seen: true },
+          },
+          {
+            type: store[types.SET_DIFF_FILE_VIEWED],
+            payload: { id: 'a', seen: true },
+          },
+          {
+            type: store[types.SET_DIFF_FILE_VIEWED],
+            payload: { id: 'y', seen: true },
           },
         ],
         [],
@@ -1509,7 +1527,7 @@ describe('legacyDiffs actions', () => {
           expect(historyPushState).toHaveBeenCalledWith(new URL(`${TEST_HOST}#test`), {
             skipScrolling: true,
           });
-          expect(scrollToElement).toHaveBeenCalledWith('.diff-files-holder', { behavior: 'auto' });
+          expect(scrollToElement).toHaveBeenCalledWith('.diff-files-holder', { duration: 0 });
         });
 
         it('loads the file and then scrolls to it', async () => {
@@ -1522,8 +1540,8 @@ describe('legacyDiffs actions', () => {
           expect(commonUtils.historyPushState).toHaveBeenCalledWith(new URL(`${TEST_HOST}/#test`), {
             skipScrolling: true,
           });
-          expect(scrollToElement).toHaveBeenCalledWith('.diff-files-holder', {
-            behavior: 'auto',
+          expect(commonUtils.scrollToElement).toHaveBeenCalledWith('.diff-files-holder', {
+            duration: 0,
           });
           expect(store.fetchFileByFile).toHaveBeenCalledWith();
         });
@@ -1614,7 +1632,7 @@ describe('legacyDiffs actions', () => {
       store.renderFileForDiscussionId('123');
 
       expect($emit).toHaveBeenCalledTimes(1);
-      expect(scrollToElement).toHaveBeenCalledTimes(1);
+      expect(commonUtils.scrollToElement).toHaveBeenCalledTimes(1);
     });
 
     it('jumps to discussion on already rendered and expanded file', () => {
@@ -1625,7 +1643,7 @@ describe('legacyDiffs actions', () => {
 
       expect(store[types.SET_FILE_COLLAPSED]).not.toHaveBeenCalled();
       expect($emit).toHaveBeenCalledTimes(1);
-      expect(scrollToElement).not.toHaveBeenCalled();
+      expect(commonUtils.scrollToElement).not.toHaveBeenCalled();
     });
   });
 
@@ -2187,6 +2205,37 @@ describe('legacyDiffs actions', () => {
     );
   });
 
+  describe('reviewFile', () => {
+    const file = {
+      id: '123',
+      file_hash: 'xyz',
+      file_identifier_hash: 'abc',
+      load_collapsed_diff_url: 'gitlab-org/gitlab-test/-/merge_requests/1/diffs',
+    };
+    it.each`
+      reviews                         | diffFile | reviewed
+      ${{ abc: ['123', 'hash:xyz'] }} | ${file}  | ${true}
+      ${{}}                           | ${file}  | ${false}
+    `(
+      'sets reviews ($reviews) to localStorage and state for file $file if it is marked reviewed=$reviewed',
+      ({ reviews, diffFile, reviewed }) => {
+        store.$patch({ mrReviews: { abc: ['123'] } });
+
+        store.reviewFile({
+          file: diffFile,
+          reviewed,
+        });
+
+        expect(localStorage.setItem).toHaveBeenCalledTimes(1);
+        expect(localStorage.setItem).toHaveBeenCalledWith(
+          'gitlab-org/gitlab-test/-/merge_requests/1-file-reviews',
+          JSON.stringify(reviews),
+        );
+        expect(store[types.SET_MR_FILE_REVIEWS]).toHaveBeenCalledWith(reviews);
+      },
+    );
+  });
+
   describe('toggleFileCommentForm', () => {
     it('commits TOGGLE_FILE_COMMENT_FORM', () => {
       const file = getDiffFileMock();
@@ -2735,14 +2784,6 @@ describe('legacyDiffs actions', () => {
 
     it('does not commit SET_CURRENT_DIFF_FILE if hash starts with note_', () => {
       return testAction(store.setCurrentFileHash, 'note_filehash', {}, [], []);
-    });
-  });
-
-  describe('setFileViewEffectsProcessed', () => {
-    it('set viewEffectsProcessed field on the file', () => {
-      store.diffFiles = [{ file_hash: 'foo' }];
-      store.setFileViewEffectsProcessed(store.diffFiles[0], true);
-      expect(store.diffFiles[0].viewEffectsProcessed).toBe(true);
     });
   });
 });

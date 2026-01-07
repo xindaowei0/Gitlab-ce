@@ -82,7 +82,7 @@ Your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 build:
-  image: $CI_REGISTRY/group/project/docker:24.0.5-cli
+  image: $CI_REGISTRY/group/project/docker:24.0.5
   services:
     - name: $CI_REGISTRY/group/project/docker:24.0.5-dind
       alias: docker
@@ -107,7 +107,7 @@ Your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 build:
-  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5-cli
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5
   services:
     - name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5-dind
       alias: docker
@@ -134,7 +134,7 @@ If you're using DinD on your runners, your `.gitlab-ci.yml` file should look sim
 
 ```yaml
 build:
-  image: docker:24.0.5-cli
+  image: docker:24.0.5
   stage: build
   services:
     - docker:24.0.5-dind
@@ -148,7 +148,7 @@ You can use [CI/CD variables](../../../ci/variables/_index.md) in your `.gitlab-
 
 ```yaml
 build:
-  image: docker:24.0.5-cli
+  image: docker:24.0.5
   stage: build
   services:
     - docker:24.0.5-dind
@@ -162,7 +162,8 @@ build:
 
 In the previous example:
 
-- `$CI_REGISTRY_IMAGE` resolves to the address of the registry tied to this project.
+- `$CI_REGISTRY_IMAGE` resolves to the address of the registry tied
+to this project.
 - `$IMAGE_TAG` is a custom variable that combines the registry address with `$CI_COMMIT_REF_SLUG`, the image tag. The [`$CI_COMMIT_REF_NAME` predefined variable](../../../ci/variables/predefined_variables.md#predefined-variables) resolves to the branch or tag name and can contain forward slashes. Image tags cannot contain forward slashes. Use `$CI_COMMIT_REF_SLUG` instead.
 
 The following example splits CI/CD tasks into four pipeline stages, including two tests that run in parallel.
@@ -171,7 +172,7 @@ The `build` is stored in the container registry and used by subsequent stages th
 
 ```yaml
 default:
-  image: docker:24.0.5-cli
+  image: docker:24.0.5
   services:
     - docker:24.0.5-dind
   before_script:

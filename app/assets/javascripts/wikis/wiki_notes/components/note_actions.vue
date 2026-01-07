@@ -130,13 +130,13 @@ export default {
       return null;
     },
     resolveButtonTitle() {
-      if (!this.isResolved) {
-        return __('Resolve thread');
-      }
+      let title = __('Resolve thread');
+
       if (this.resolvedBy) {
-        return sprintf(__('Resolved by %{name}'), { name: this.resolvedBy.name });
+        title = sprintf(__('Resolved by %{name}'), { name: this.resolvedBy.name });
       }
-      return __('Resolved');
+
+      return title;
     },
   },
   methods: {
@@ -187,7 +187,7 @@ export default {
     <gl-button
       v-if="canResolve"
       ref="resolveButton"
-      v-gl-tooltip.hover
+      v-gl-tooltip
       data-testid="wiki-note-resolve-button"
       category="tertiary"
       class="note-action-button"

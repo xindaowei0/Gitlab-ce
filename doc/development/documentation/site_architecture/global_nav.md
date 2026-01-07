@@ -15,7 +15,7 @@ we want them to find topics nearby that are related to the content they're readi
 At the highest level, our global nav is **workflow-based**. Navigation needs to help users build a mental model of how to use GitLab.
 The levels under each of the higher workflow-based topics are the names of features. For example:
 
-**Use GitLab** (_workflow_) > **Build your application** (_workflow_) > **Get started** (_feature_) > **CI/CD** (_feature_) > **Pipelines** (_feature_)
+**Use GitLab** (_workflow_) **> Build your application** (_workflow_) **> Get started** (_feature_)**> CI/CD** (_feature_) **> Pipelines** (_feature_)
 
 While some older sections of the nav are alphabetical, the nav should primarily be workflow-based.
 
@@ -67,13 +67,7 @@ Documentation pages can be said to belong in the following groups:
 With these groups in mind, the following are general rules for where new items should be added.
 
 - User documentation belongs in **Use GitLab**.
-- Administration documentation belongs under **Administer**. This documentation often includes sections that mention:
-
-  - Changing the `gitlab.rb` or `gitlab.yml` files.
-  - Accessing the rails console or running Rake tasks.
-  - Doing things in the **Admin** area.
-  - Tasks that can only be done by an instance administrator.
-
+- Administration documentation belongs under **Administer**.
 - Other documentation belongs at the top-level, but care must be taken to not create an enormously
   long top-level navigation, which defeats the purpose of it.
 
@@ -169,7 +163,7 @@ For example:
     - title: Find your way around GitLab
       url: 'tutorials/gitlab_navigation/'
       submenu:
-        - title: 'Tutorial: Navigate the GitLab interface'
+        - title: 'Tutorial: Use the left sidebar to navigate GitLab'
           url: 'tutorials/left_sidebar/'
 ```
 
@@ -223,7 +217,7 @@ Examples of relative URLs:
 The navigation Vue.js component [`sidebar_menu.vue`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/themes/gitlab-docs/src/components/sidebar_menu.vue)
 is fed by the [data file](#data-file) and builds the global nav.
 
-The global nav contains links from all [six upstream projects](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/doc/architecture.md).
+The global nav contains links from all [five upstream projects](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/doc/architecture.md).
 The [global nav URL](#urls) has a different prefix depending on the documentation file you change.
 
 | Repository                                                                     | Link prefix | Final URL |
@@ -233,7 +227,6 @@ The [global nav URL](#urls) has a different prefix depending on the documentatio
 | <https://gitlab.com/gitlab-org/omnibus-gitlab/tree/master/doc>                 | `omnibus/`  | `https://docs.gitlab.com/omnibus/` |
 | <https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/tree/master/doc> | `operator`  | `https://docs.gitlab.com/operator/` |
 | <https://gitlab.com/gitlab-org/gitlab-runner/-/tree/main/docs>                 | `runner/`   | `https://docs.gitlab.com/runner/` |
-| <https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source>                    | `cli/`      | `https://docs.gitlab.com/cli/` |
 
 ### CSS classes
 

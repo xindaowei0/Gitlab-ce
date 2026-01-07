@@ -423,10 +423,6 @@ module GraphqlHelpers
     field + wrap_fields(fields || all_graphql_fields_for(type)).to_s
   end
 
-  def aliased_graphql_field(alias_name, actual_field, attributes = {})
-    "#{GraphqlHelpers.fieldnamerize(alias_name)}: #{field_with_params(actual_field, attributes)}"
-  end
-
   def page_info_selection
     "pageInfo { hasNextPage hasPreviousPage endCursor startCursor }"
   end
@@ -475,10 +471,6 @@ module GraphqlHelpers
     FIELDS
   end
 
-  DEFAULT_EXCLUSIONS = [
-    'aiCatalogItems' # FieldCallCount limit
-  ].freeze
-
   def all_graphql_fields_for(class_name, max_depth: 3, excluded: [])
     # pulling _all_ fields can generate a _huge_ query (like complexity 180,000),
     # and significantly increase spec runtime. so limit the depth by default
@@ -493,8 +485,6 @@ module GraphqlHelpers
 
     type = class_name.respond_to?(:kind) ? class_name : GitlabSchema.types[class_name.to_s]
     raise "#{class_name} is not a known type in the GitlabSchema" unless type
-
-    excluded += DEFAULT_EXCLUSIONS
 
     # We can't guess arguments, so skip fields that require them
     skip = ->(name, field) { excluded.include?(name) || required_arguments?(field) }

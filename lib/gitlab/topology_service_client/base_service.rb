@@ -11,41 +11,23 @@ module Gitlab
         @timeout = timeout
       end
 
-      def cell_id
-        @cell_id ||= Gitlab.config.cell.id
-      end
-
       private
 
       def client
         @client ||= service_class.new(
           topology_service_address,
           service_credentials,
-          interceptors: build_interceptors,
+          interceptors: [MetadataInterceptor.new],
           **options
         )
       end
 
-      def build_interceptors
-        interceptors = [
-          Labkit::Correlation::GRPC::ClientInterceptor.instance,
-          Gitlab::Cells::TopologyService::MetadataClient.new(
-            Gitlab.config.cell.topology_service_client.metadata)
-        ]
-
-        # Add metrics interceptor if metrics are enabled
-        if ::Gitlab::Metrics.prometheus_metrics_enabled?
-          interceptors << MetricsInterceptor.new(
-            cell_id: cell_id,
-            topology_service_address: topology_service_address
-          )
-        end
-
-        interceptors
-      end
-
       def options
         { timeout: @timeout || DEFAULT_TIMEOUT_IN_SECONDS }
+      end
+
+      def cell_id
+        @cell_id ||= Gitlab.config.cell.id
       end
 
       def service_credentials

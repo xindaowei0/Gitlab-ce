@@ -27,6 +27,7 @@ module Gitlab
       # It maps table names prefixes to gitlab_schemas.
       # The order of keys matter. Prefixes that contain other prefixes should come first.
       IMPLICIT_GITLAB_SCHEMAS = {
+        '_test_gitlab_main_clusterwide_' => :gitlab_main_clusterwide,
         '_test_gitlab_main_cell_' => :gitlab_main_cell,
         '_test_gitlab_main_org_' => :gitlab_main_org,
         '_test_gitlab_main_' => :gitlab_main,
@@ -83,8 +84,7 @@ module Gitlab
         # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl
         self.table_schema(name) || raise(
           UnknownSchemaError,
-          "Could not find gitlab schema for table #{name}: Any new or deleted tables must be added to the database dictionary. " \
-          "Use `bin/rake gitlab:db:dictionary:generate` to create a new dictionary file. " \
+          "Could not find gitlab schema for table #{name}: Any new or deleted tables must be added to the database dictionary " \
           "See https://docs.gitlab.com/ee/development/database/database_dictionary.html"
         )
         # rubocop:enable Gitlab/DocumentationLinks/HardcodedUrl

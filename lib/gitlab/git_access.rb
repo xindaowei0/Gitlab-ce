@@ -189,7 +189,7 @@ module Gitlab
     end
 
     def check_for_console_messages
-      return console_messages unless key? || deploy_key?
+      return console_messages unless key?
 
       key_status = Gitlab::Auth::KeyStatusChecker.new(actor)
 
@@ -205,12 +205,12 @@ module Gitlab
     end
 
     def check_valid_actor!
-      if key? || deploy_key?
-        if !actor.valid?
-          raise ForbiddenError, "Your SSH key #{actor.errors[:key].first}."
-        elsif actor.expired?
-          raise ForbiddenError, "Your SSH key has expired."
-        end
+      return unless key?
+
+      if !actor.valid?
+        raise ForbiddenError, "Your SSH key #{actor.errors[:key].first}."
+      elsif actor.expired?
+        raise ForbiddenError, "Your SSH key has expired."
       end
     end
 
@@ -345,7 +345,7 @@ module Gitlab
         raise ForbiddenError, error_message(:read_only)
       end
 
-      if project&.self_or_ancestors_archived?
+      if project&.archived?
         raise ForbiddenError, error_message(:archived)
       end
 
@@ -417,7 +417,7 @@ module Gitlab
     end
 
     def key?
-      actor.is_a?(Key) && actor.regular_key?
+      actor.is_a?(Key)
     end
 
     def can_read_project?

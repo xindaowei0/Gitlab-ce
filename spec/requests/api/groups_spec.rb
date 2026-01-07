@@ -696,18 +696,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       let_it_be(:project4) { create(:project, namespace: group1, path: 'test1', visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
       let_it_be(:project5) { create(:project, namespace: group1, path: 'test2', visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
 
-      before do
-        # Stub to prevent cascading settings queries from auto_duo_code_review_settings_available?
-        # These queries are unrelated to what this N+1 spec is testing.
-        # Added in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216006
-        # TODO: Remove this workaround once https://gitlab.com/gitlab-org/gitlab/-/issues/442164 is addressed
-        if Gitlab.ee?
-          # rubocop:disable RSpec/AnyInstanceOf -- Need to stub all project instances for N+1 spec
-          allow_any_instance_of(EE::Project).to receive(:auto_duo_code_review_settings_available?).and_return(false)
-          # rubocop:enable RSpec/AnyInstanceOf
-        end
-      end
-
       it "returns one of user1's groups", :aggregate_failures do
         # TODO remove this in https://gitlab.com/gitlab-org/gitlab/-/issues/545723.
         allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(108)
@@ -1822,16 +1810,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
           create(:project, group: subgroup2)
 
           group1.reload
-
-          # Stub to prevent cascading settings queries from auto_duo_code_review_settings_available?
-          # These queries are unrelated to what this N+1 spec is testing.
-          # Added in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216006
-          # TODO: Remove this workaround once https://gitlab.com/gitlab-org/gitlab/-/issues/442164 is addressed
-          if Gitlab.ee?
-            # rubocop:disable RSpec/AnyInstanceOf -- Need to stub all project instances for N+1 spec
-            allow_any_instance_of(EE::Project).to receive(:auto_duo_code_review_settings_available?).and_return(false)
-            # rubocop:enable RSpec/AnyInstanceOf
-          end
         end
 
         it "returns projects including those in subgroups", :aggregate_failures do
@@ -1921,16 +1899,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
 
       it 'avoids N+1 queries', :aggregate_failures do
-        # Stub to prevent cascading settings queries from auto_duo_code_review_settings_available?
-        # These queries are unrelated to what this N+1 spec is testing.
-        # Added in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216006
-        # TODO: Remove this workaround once https://gitlab.com/gitlab-org/gitlab/-/issues/442164 is addressed
-        if Gitlab.ee?
-          # rubocop:disable RSpec/AnyInstanceOf -- Need to stub all project instances for N+1 spec
-          allow_any_instance_of(EE::Project).to receive(:auto_duo_code_review_settings_available?).and_return(false)
-          # rubocop:enable RSpec/AnyInstanceOf
-        end
-
         get api("/groups/#{group1.id}/projects", user1)
         expect(response).to have_gitlab_http_status(:ok)
 
@@ -3871,80 +3839,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
           expect(response).to have_gitlab_http_status(:created)
           expect(json_response['parent_id']).to eq(new_parent_group.id)
         end
-      end
-    end
-  end
-
-  describe 'POST /groups/:id/transfer_to_organization' do
-    let_it_be(:organization) { create(:organization) }
-    let_it_be(:group_to_transfer) { create(:group, :private) }
-    let_it_be(:subgroup) { create(:group, :private, parent: group_to_transfer) }
-
-    before do
-      group_to_transfer.add_owner(user1)
-    end
-
-    context 'when authenticated as group owner' do
-      it 'initiates the transfer' do
-        expect_next_instance_of(Organizations::Groups::TransferService) do |service|
-          expect(service).to receive(:async_execute).and_return(
-            ServiceResponse.success(message: 'Group transfer to organization initiated')
-          )
-        end
-
-        post api("/groups/#{group_to_transfer.id}/transfer_to_organization", user1),
-          params: { organization_id: organization.id }
-
-        expect(response).to have_gitlab_http_status(:accepted)
-        expect(json_response['id']).to eq(group_to_transfer.id)
-      end
-
-      context 'when service returns error' do
-        it 'returns bad request' do
-          expect_next_instance_of(Organizations::Groups::TransferService) do |service|
-            expect(service).to receive(:async_execute).and_return(
-              ServiceResponse.error(message: 'Group must be a top-level group')
-            )
-          end
-
-          post api("/groups/#{subgroup.id}/transfer_to_organization", user1),
-            params: { organization_id: organization.id }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to include('Group must be a top-level group')
-        end
-      end
-    end
-
-    context 'when organization does not exist' do
-      it 'returns not found' do
-        post api("/groups/#{group_to_transfer.id}/transfer_to_organization", user1),
-          params: { organization_id: non_existing_record_id }
-
-        expect(response).to have_gitlab_http_status(:not_found)
-        expect(json_response['message']).to eq('404 Organization Not Found')
-      end
-    end
-
-    context 'when user is not group owner' do
-      before do
-        group_to_transfer.add_developer(user2) # Add this line
-      end
-
-      it 'returns forbidden' do
-        post api("/groups/#{group_to_transfer.id}/transfer_to_organization", user2),
-          params: { organization_id: organization.id }
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
-    context 'when not authenticated' do
-      it 'returns unauthorized' do
-        post api("/groups/#{group_to_transfer.id}/transfer_to_organization"),
-          params: { organization_id: organization.id }
-
-        expect(response).to have_gitlab_http_status(:unauthorized)
       end
     end
   end

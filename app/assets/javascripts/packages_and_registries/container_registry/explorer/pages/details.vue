@@ -89,7 +89,6 @@ export default {
         !this.hidePartialCleanupWarning
       );
     },
-    // eslint-disable-next-line vue/no-unused-properties -- tracking() is required by Tracking mixin.
     tracking() {
       return {
         label: 'registry_image_delete',
@@ -134,7 +133,6 @@ export default {
         v-model="deleteAlertType"
         :garbage-collection-help-page-path="$options.garbageCollectionHelpUrl"
         :is-admin="config.isAdmin"
-        :show-admin-tip="!config.isMetadataDatabaseEnabled"
         class="gl-my-2"
       />
 

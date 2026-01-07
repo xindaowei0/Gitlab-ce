@@ -56,12 +56,12 @@ const mockNotesWidgetResponse = mockWorkItemNotesResponse.data.workItem.widgets.
 );
 
 const mockMoreNotesWidgetResponse =
-  mockMoreWorkItemNotesResponse.data.namespace.workItem.widgets.find(
+  mockMoreWorkItemNotesResponse.data.workspace.workItem.widgets.find(
     (widget) => widget.type === WIDGET_TYPE_NOTES,
   );
 
 const mockWorkItemNotesWidgetResponseWithComments =
-  mockWorkItemNotesResponseWithComments().data.namespace.workItem.widgets.find(
+  mockWorkItemNotesResponseWithComments().data.workspace.workItem.widgets.find(
     (widget) => widget.type === WIDGET_TYPE_NOTES,
   );
 
@@ -130,7 +130,6 @@ describe('WorkItemNotes component', () => {
     isWorkItemConfidential = false,
     parentId = null,
     propsData = {},
-    isGroup = false,
   } = {}) => {
     setHTMLFixture(`
       <div class="work-item-overview">
@@ -161,9 +160,6 @@ describe('WorkItemNotes component', () => {
           },
         },
       ),
-      provide: {
-        isGroup,
-      },
       propsData: {
         fullPath: 'test-path',
         workItemId,
@@ -627,10 +623,10 @@ describe('WorkItemNotes component', () => {
     it('should pass the correct `autoCompleteDataSources` to group work item comment note', async () => {
       const groupWorkItemNotes = {
         data: {
-          namespace: {
+          workspace: {
             id: 'gid://gitlab/Group/24',
             workItem: {
-              ...mockWorkItemNotesResponseWithComments().data.namespace.workItem,
+              ...mockWorkItemNotesResponseWithComments().data.workspace.workItem,
               namespace: {
                 id: 'gid://gitlab/Group/24',
                 __typename: 'Namespace',
@@ -641,7 +637,6 @@ describe('WorkItemNotes component', () => {
       };
       createComponent({
         defaultWorkItemNotesQueryHandler: jest.fn().mockResolvedValue(groupWorkItemNotes),
-        isGroup: true,
       });
       await waitForPromises();
 

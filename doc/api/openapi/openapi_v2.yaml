@@ -29,18 +29,8 @@ tags:
   description: Operations about award_emoji
 - name: badges
   description: Operations about badges
-- name: custom_attributes
-  description: Operations about custom_attributes
 - name: groups
   description: Operations about groups
-- name: ldap
-  description: Operations about ldaps
-- name: audit_events
-  description: Operations about audit_events
-- name: group
-  description: Operations about groups
-- name: group_ssh_certificates
-  description: Operations about group_ssh_certificates
 - name: runners
   description: Operations about runners
 - name: group_avatar
@@ -51,100 +41,66 @@ tags:
   description: Operations about members
 - name: personal_access_tokens
   description: Operations about personal_access_tokens
-- name: search
-  description: Operations about searches
 - name: wikis
   description: Operations about wikis
 - name: alert_management
   description: Operations about alert_managements
 - name: branches
   description: Operations about branches
-- name: ci_catalog
-  description: Operations about ci_catalogs
-- name: job_artifacts
-  description: Operations about job_artifacts
-- name: ci_jobs
-  description: Operations about ci_jobs
 - name: secure_files
   description: Operations about secure_files
-- name: pipelines
-  description: Operations about pipelines
-- name: pipeline_schedules
-  description: Operations about pipeline_schedules
-- name: ci_triggers
-  description: Operations about ci_triggers
 - name: cargo_packages
   description: Operations about cargo_packages
 - name: commits
   description: Operations about commits
-- name: draft_notes
-  description: Operations about draft_notes
 - name: issues
   description: Operations about issues
-- name: issue_participants
-  description: Operations about issue_participants
-- name: metric_images
-  description: Operations about metric_images
-- name: merge_request_approvals
-  description: Operations about merge_request_approvals
 - name: pages
   description: Operations about pages
 - name: pages_domains
   description: Operations about pages_domains
 - name: project_avatar
   description: Operations about project_avatars
-- name: webhooks
-  description: Operations about webhooks
 - name: projects_job_token_scope
   description: Operations about projects_job_token_scopes
 - name: project_snippets
   description: Operations about project_snippets
-- name: project_protected_branches
-  description: Operations about project_protected_branches
 - name: protected_tags
   description: Operations about protected_tags
 - name: remote_mirrors
   description: Operations about remote_mirrors
-- name: repositories
-  description: Operations about repositories
-- name: attestations
-  description: Operations about attestations
 - name: tags
   description: Operations about tags
 - name: batched_background_migrations
   description: Operations about batched_background_migrations
-- name: database_dictionary
-  description: Operations about database_dictionaries
+- name: admin
+  description: Operations about admins
 - name: migrations
   description: Operations about migrations
 - name: broadcast_messages
   description: Operations about broadcast_messages
 - name: applications
   description: Operations about applications
-- name: avatars
+- name: avatar
   description: Operations about avatars
 - name: bulk_imports
   description: Operations about bulk_imports
-- name: agents
-  description: Operations about agents
-- name: ci_runners
-  description: Operations about ci_runners
+- name: job
+  description: Operations about jobs
 - name: jobs
   description: Operations about jobs
 - name: events
   description: Operations about events
-- name: glql
-  description: Operations about glqls
-- name: ssh_keys
-  description: Operations about ssh_keys
+- name: keys
+  description: Operations about keys
 - name: markdown
   description: Operations about markdowns
 - name: namespaces
   description: Operations about namespaces
-- name: offline_exports
-  description: Operations about offline_exports
 - name: organizations
   description: Operations about organizations
+- name: search
+  description: Operations about searches
 - name: snippets
   description: Operations about snippets
 - name: hooks
@@ -153,18 +109,18 @@ tags:
   description: Operations about usage_data
 - name: metrics
   description: Operations about metrics
-- name: users
-  description: Operations about users
+- name: user_counts
+  description: Operations about user_counts
 - name: user
   description: Operations about users
 - name: application
   description: Operations about applications
-- name: application_statistics
-  description: Operations about application_statistics
-- name: imports
+- name: import
   description: Operations about imports
-- name: issue_statistics
-  description: Operations about issue_statistics
+- name: slack
+  description: Operations about slacks
+- name: issues_statistics
+  description: Operations about issues_statistics
 - name: topics
   description: Operations about topics
 - name: web_commits
@@ -950,7 +906,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - groups
       operationId: getApiV4GroupsIdCustomAttributes
   "/api/v4/groups/{id}/custom_attributes/{key}":
     get:
@@ -974,7 +930,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - groups
       operationId: getApiV4GroupsIdCustomAttributesKey
     put:
       description: Set a custom attribute on a group
@@ -1001,10 +957,8 @@ paths:
       responses:
         '200':
           description: Set a custom attribute on a group
-          schema:
-            "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - groups
       operationId: putApiV4GroupsIdCustomAttributesKey
     delete:
       description: Delete a custom attribute on a group
@@ -1025,7 +979,7 @@ paths:
         '204':
           description: Delete a custom attribute on a group
       tags:
-      - custom_attributes
+      - groups
       operationId: deleteApiV4GroupsIdCustomAttributesKey
   "/api/v4/groups":
     get:
@@ -2146,42 +2100,6 @@ paths:
       tags:
       - groups
       operationId: postApiV4GroupsIdTransfer
-  "/api/v4/groups/{id}/transfer_to_organization":
-    post:
-      description: Transfer a group to an organization
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a group
-        type: string
-        required: true
-      - name: postApiV4GroupsIdTransferToOrganization
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4GroupsIdTransferToOrganization"
-      responses:
-        '201':
-          description: Transfer a group to an organization
-          schema:
-            "$ref": "#/definitions/API_Entities_GroupDetail"
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Group or Organization not found
-        '422':
-          description: Unprocessable entity
-      tags:
-      - groups
-      operationId: postApiV4GroupsIdTransferToOrganization
   "/api/v4/groups/{id}/share":
     post:
       description: Share a group with a group
@@ -2288,7 +2206,7 @@ paths:
         '201':
           description: Sync a group with LDAP.
       tags:
-      - ldap
+      - groups
       operationId: postApiV4GroupsIdLdapSync
   "/api/v4/groups/{id}/audit_events":
     get:
@@ -2337,9 +2255,9 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/API_Entities_AuditEvent"
+              "$ref": "#/definitions/EE_API_Entities_AuditEvent"
       tags:
-      - audit_events
+      - groups
       operationId: getApiV4GroupsIdAuditEvents
   "/api/v4/groups/{id}/audit_events/{audit_event_id}":
     get:
@@ -2362,7 +2280,7 @@ paths:
         '200':
           description: Get a specific audit event in this group.
           schema:
-            "$ref": "#/definitions/API_Entities_AuditEvent"
+            "$ref": "#/definitions/EE_API_Entities_AuditEvent"
       tags:
       - groups
       operationId: getApiV4GroupsIdAuditEventsAuditEventId
@@ -2435,7 +2353,7 @@ paths:
             items:
               "$ref": "#/definitions/API_Entities_UserPublic"
       tags:
-      - group
+      - groups
       operationId: getApiV4GroupsIdSamlUsers
   "/api/v4/groups/{id}/provisioned_users":
     get:
@@ -2540,7 +2458,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/API_Entities_SshCertificate"
+              "$ref": "#/definitions/EE_API_Entities_SshCertificate"
         '401':
           description: Unauthorized
         '403':
@@ -2548,7 +2466,7 @@ paths:
         '404':
           description: 404 Not Found
       tags:
-      - group_ssh_certificates
+      - groups
       operationId: getApiV4GroupsIdSshCertificates
     post:
       summary: Add a Groups::SshCertificate.
@@ -2572,7 +2490,7 @@ paths:
         '201':
           description: Create a ssh certificate for a group.
           schema:
-            "$ref": "#/definitions/API_Entities_SshCertificate"
+            "$ref": "#/definitions/EE_API_Entities_SshCertificate"
         '400':
           description: Bad request
         '401':
@@ -2582,7 +2500,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - group_ssh_certificates
+      - groups
       operationId: postApiV4GroupsIdSshCertificates
   "/api/v4/groups/{id}/ssh_certificates/{ssh_certificates_id}":
     delete:
@@ -2613,7 +2531,7 @@ paths:
         '422':
           description: Unprocessable entity
       tags:
-      - group_ssh_certificates
+      - groups
       operationId: deleteApiV4GroupsIdSshCertificatesSshCertificatesId
   "/api/v4/groups/{id}/runners":
     get:
@@ -7711,7 +7629,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_Member"
       tags:
-      - members
+      - groups
       operationId: postApiV4GroupsIdMembersUserIdOverride
     delete:
       description: Remove an LDAP group member access level override.
@@ -7735,7 +7653,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_Member"
       tags:
-      - members
+      - groups
       operationId: deleteApiV4GroupsIdMembersUserIdOverride
   "/api/v4/groups/{id}/members/{member_id}/approve":
     put:
@@ -7760,7 +7678,7 @@ paths:
         '200':
           description: Approves a pending member
       tags:
-      - members
+      - groups
       operationId: putApiV4GroupsIdMembersMemberIdApprove
   "/api/v4/groups/{id}/members/approve_all":
     post:
@@ -7779,7 +7697,7 @@ paths:
         '201':
           description: Approves all pending members
       tags:
-      - members
+      - groups
       operationId: postApiV4GroupsIdMembersApproveAll
   "/api/v4/groups/{id}/pending_members":
     get:
@@ -7812,7 +7730,7 @@ paths:
         '200':
           description: Lists all pending members for a group including invited users
       tags:
-      - members
+      - groups
       operationId: getApiV4GroupsIdPendingMembers
   "/api/v4/groups/{id}/billable_members":
     get:
@@ -7898,7 +7816,7 @@ paths:
         '200':
           description: Changes the state of the memberships of a user in the group
       tags:
-      - members
+      - groups
       operationId: putApiV4GroupsIdMembersUserIdState
   "/api/v4/groups/{id}/billable_members/{user_id}/memberships":
     get:
@@ -7938,9 +7856,9 @@ paths:
           description: Get the direct memberships of a billable user of a top-level
             group.
           schema:
-            "$ref": "#/definitions/API_Entities_BillableMembership"
+            "$ref": "#/definitions/EE_API_Entities_BillableMembership"
       tags:
-      - members
+      - groups
       operationId: getApiV4GroupsIdBillableMembersUserIdMemberships
   "/api/v4/groups/{id}/billable_members/{user_id}/indirect":
     get:
@@ -7981,9 +7899,9 @@ paths:
           description: Get the indirect memberships of a billable user of a top-level
             group.
           schema:
-            "$ref": "#/definitions/API_Entities_BillableMembership"
+            "$ref": "#/definitions/EE_API_Entities_BillableMembership"
       tags:
-      - members
+      - groups
       operationId: getApiV4GroupsIdBillableMembersUserIdIndirect
   "/api/v4/groups/{id}/billable_members/{user_id}":
     delete:
@@ -8006,7 +7924,7 @@ paths:
         '204':
           description: Removes a billable member from a group or project.
       tags:
-      - members
+      - groups
       operationId: deleteApiV4GroupsIdBillableMembersUserId
   "/api/v4/groups/{id}/merge_requests":
     get:
@@ -8390,9 +8308,7 @@ paths:
         '200':
           description: List group merge requests
           schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_MergeRequestBasic"
+            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
         '401':
           description: Unauthorized
         '404':
@@ -8655,7 +8571,6 @@ paths:
         example: k813f89485474661234z7109cve5709eFFFFFFFF
       - in: query
         name: same_file_name
-        description: The symbol file name
         type: string
         required: true
       responses:
@@ -9028,14 +8943,14 @@ paths:
       operationId: postApiV4GroupsIdAccessTokensSelfRotate
   "/api/v4/groups/{id}/(-/)search":
     get:
-      summary: Search on GitLab within a group
+      summary: Search on GitLab
       description: This feature was introduced in GitLab 10.5.
       produces:
       - application/json
       parameters:
       - in: path
         name: id
-        description: The ID or URL-encoded path of the group
+        description: The ID of a group
         type: string
         required: true
       - in: query
@@ -9074,27 +8989,13 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: include_archived
-        description: Includes archived projects in the search. Gated by the :search_api_fork_archived_filters
-          feature flag
-        type: boolean
-        default: false
-        required: false
-      - in: query
         name: fields
-        description: Array of fields you wish to search. Available with advanced search.
+        description: Array of fields you wish to search
         type: array
         items:
           type: string
           enum:
           - title
-        required: false
-      - in: query
-        name: exclude_forks
-        description: Excludes forked projects in the search. Available with exact
-          code search. Gated by the :search_api_fork_archived_filters feature flag
-        type: boolean
-        default: true
         required: false
       - in: query
         name: page
@@ -9114,9 +9015,8 @@ paths:
         example: 20
       responses:
         '200':
-          description: Search on GitLab within a group
+          description: Search on GitLab
       tags:
-      - search
       - groups
       operationId: getApiV4GroupsId(-)search
   "/api/v4/groups/{id}/wikis":
@@ -11059,7 +10959,7 @@ paths:
         '422':
           description: Unprocessable entity
       tags:
-      - ci_catalog
+      - projects
       operationId: postApiV4ProjectsIdCatalogPublish
   "/api/v4/projects/{id}/jobs/artifacts/{ref_name}/download":
     get:
@@ -11090,13 +10990,6 @@ paths:
           only on Premium and Ultimate tiers.
         type: string
         required: false
-      - in: query
-        name: search_recent_successful_pipelines
-        description: Search across recent successful pipelines instead of just the
-          latest one.
-        type: boolean
-        default: false
-        required: false
       responses:
         '200':
           description: Download the artifacts archive from a job
@@ -11107,7 +11000,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: getApiV4ProjectsIdJobsArtifactsRefNameDownload
   "/api/v4/projects/{id}/jobs/artifacts/{ref_name}/raw/*artifact_path":
     get:
@@ -11155,7 +11048,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: getApiV4ProjectsIdJobsArtifactsRefNameRaw*artifactPath
   "/api/v4/projects/{id}/jobs/{job_id}/artifacts":
     get:
@@ -11191,7 +11084,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: getApiV4ProjectsIdJobsJobIdArtifacts
     delete:
       summary: Delete the artifacts files from a job
@@ -11220,79 +11113,8 @@ paths:
         '409':
           description: Conflict
       tags:
-      - job_artifacts
+      - projects
       operationId: deleteApiV4ProjectsIdJobsJobIdArtifacts
-  "/api/v4/projects/{id}/jobs/{job_id}/artifacts/tree":
-    get:
-      summary: List all files in the artifacts archive
-      description: Lists all files and directories in the artifacts archive without
-        extracting them
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: job_id
-        description: ID of a job
-        type: integer
-        format: int32
-        required: true
-        example: 42
-      - in: query
-        name: path
-        description: Path to browse in the artifacts archive. Defaults to root directory.
-        type: string
-        default: ''
-        required: false
-        example: coverage/reports
-      - in: query
-        name: recursive
-        description: If `true`, return all entries recursively.
-        type: boolean
-        default: false
-        required: false
-      - in: query
-        name: job_token
-        description: CI/CD job token for multi-project pipelines. Premium and Ultimate
-          only.
-        type: string
-        required: false
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: List all files in the artifacts archive
-          schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_Ci_JobArtifactEntry"
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - job_artifacts
-      operationId: getApiV4ProjectsIdJobsJobIdArtifactsTree
   "/api/v4/projects/{id}/jobs/{job_id}/artifacts/*artifact_path":
     get:
       summary: Download a specific file from artifacts archive
@@ -11334,7 +11156,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: getApiV4ProjectsIdJobsJobIdArtifacts*artifactPath
   "/api/v4/projects/{id}/jobs/{job_id}/artifacts/keep":
     post:
@@ -11367,7 +11189,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - job_artifacts
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdArtifactsKeep
   "/api/v4/projects/{id}/artifacts":
     delete:
@@ -11390,7 +11212,7 @@ paths:
         '409':
           description: Conflict
       tags:
-      - job_artifacts
+      - projects
       operationId: deleteApiV4ProjectsIdArtifacts
   "/api/v4/projects/{id}/jobs":
     get:
@@ -11457,7 +11279,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: getApiV4ProjectsIdJobs
   "/api/v4/projects/{id}/jobs/{job_id}":
     get:
@@ -11489,7 +11311,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: getApiV4ProjectsIdJobsJobId
   "/api/v4/projects/{id}/jobs/{job_id}/trace":
     get:
@@ -11521,7 +11343,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: getApiV4ProjectsIdJobsJobIdTrace
   "/api/v4/projects/{id}/jobs/{job_id}/cancel":
     post:
@@ -11560,7 +11382,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdCancel
   "/api/v4/projects/{id}/jobs/{job_id}/retry":
     post:
@@ -11582,11 +11404,6 @@ paths:
         type: integer
         format: int32
         required: true
-      - name: postApiV4ProjectsIdJobsJobIdRetry
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4ProjectsIdJobsJobIdRetry"
       responses:
         '201':
           description: Retry a specific job of a project
@@ -11599,7 +11416,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdRetry
   "/api/v4/projects/{id}/jobs/{job_id}/erase":
     post:
@@ -11635,7 +11452,7 @@ paths:
         '409':
           description: Conflict
       tags:
-      - ci_jobs
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdErase
   "/api/v4/projects/{id}/jobs/{job_id}/play":
     post:
@@ -11677,7 +11494,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - projects
       operationId: postApiV4ProjectsIdJobsJobIdPlay
   "/api/v4/projects/{id}/resource_groups":
     get:
@@ -11788,35 +11605,6 @@ paths:
       tags:
       - ci_resource_groups
       operationId: putApiV4ProjectsIdResourceGroupsKey
-  "/api/v4/projects/{id}/resource_groups/{key}/current_job":
-    get:
-      description: Show current job for a specific resource group
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project owned by the authenticated
-          user
-        type: string
-        required: true
-      - in: path
-        name: key
-        description: The key of the resource group
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Show current job for a specific resource group
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_JobBasic"
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-      tags:
-      - ci_resource_groups
-      operationId: getApiV4ProjectsIdResourceGroupsKeyCurrentJob
   "/api/v4/projects/{id}/resource_groups/{key}/upcoming_jobs":
     get:
       description: List upcoming jobs for a specific resource group
@@ -12397,7 +12185,7 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelines
   "/api/v4/projects/{id}/pipeline":
     post:
@@ -12433,7 +12221,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: postApiV4ProjectsIdPipeline
   "/api/v4/projects/{id}/pipelines/latest":
     get:
@@ -12466,7 +12254,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesLatest
   "/api/v4/projects/{id}/pipelines/{pipeline_id}":
     get:
@@ -12500,7 +12288,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineId
     delete:
       summary: Deletes a pipeline
@@ -12527,7 +12315,7 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - pipelines
+      - projects
       operationId: deleteApiV4ProjectsIdPipelinesPipelineId
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/jobs":
     get:
@@ -12606,7 +12394,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdJobs
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/bridges":
     get:
@@ -12679,7 +12467,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdBridges
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/variables":
     get:
@@ -12715,7 +12503,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdVariables
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/test_report":
     get:
@@ -12749,7 +12537,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdTestReport
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/test_report_summary":
     get:
@@ -12783,7 +12571,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: getApiV4ProjectsIdPipelinesPipelineIdTestReportSummary
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/metadata":
     put:
@@ -12826,7 +12614,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: putApiV4ProjectsIdPipelinesPipelineIdMetadata
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/retry":
     post:
@@ -12862,7 +12650,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: postApiV4ProjectsIdPipelinesPipelineIdRetry
   "/api/v4/projects/{id}/pipelines/{pipeline_id}/cancel":
     post:
@@ -12898,7 +12686,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipelines
+      - projects
       operationId: postApiV4ProjectsIdPipelinesPipelineIdCancel
   "/api/v4/projects/{id}/pipeline_schedules":
     get:
@@ -12951,7 +12739,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: getApiV4ProjectsIdPipelineSchedules
     post:
       description: Create a new pipeline schedule
@@ -12985,7 +12773,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: postApiV4ProjectsIdPipelineSchedules
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}":
     get:
@@ -13018,7 +12806,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: getApiV4ProjectsIdPipelineSchedulesPipelineScheduleId
     put:
       description: Edit a pipeline schedule
@@ -13059,7 +12847,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: putApiV4ProjectsIdPipelineSchedulesPipelineScheduleId
     delete:
       description: Delete a pipeline schedule
@@ -13091,7 +12879,7 @@ paths:
         '412':
           description: Precondition Failed
       tags:
-      - pipeline_schedules
+      - projects
       operationId: deleteApiV4ProjectsIdPipelineSchedulesPipelineScheduleId
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/pipelines":
     get:
@@ -13105,22 +12893,6 @@ paths:
         type: string
         required: true
         example: 18
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
       - in: path
         name: pipeline_schedule_id
         description: The pipeline schedule ID
@@ -13128,80 +12900,6 @@ paths:
         format: int32
         required: true
         example: 13
-      - in: query
-        name: scope
-        description: The scope of pipelines
-        type: string
-        enum:
-        - running
-        - pending
-        - finished
-        - branches
-        - tags
-        required: false
-        example: pending
-      - in: query
-        name: status
-        description: The status of pipelines
-        type: string
-        enum:
-        - created
-        - waiting_for_resource
-        - preparing
-        - waiting_for_callback
-        - pending
-        - running
-        - success
-        - failed
-        - canceling
-        - canceled
-        - skipped
-        - manual
-        - scheduled
-        required: false
-        example: pending
-      - in: query
-        name: updated_before
-        description: 'Return pipelines updated before the specified datetime. Format:
-          ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
-        type: string
-        format: date-time
-        required: false
-        example: '2015-12-24T15:51:21.880Z'
-      - in: query
-        name: updated_after
-        description: 'Return pipelines updated after the specified datetime. Format:
-          ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
-        type: string
-        format: date-time
-        required: false
-        example: '2015-12-24T15:51:21.880Z'
-      - in: query
-        name: created_before
-        description: 'Return pipelines created before the specified datetime. Format:
-          ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
-        type: string
-        format: date-time
-        required: false
-        example: '2015-12-24T15:51:21.880Z'
-      - in: query
-        name: created_after
-        description: 'Return pipelines created after the specified datetime. Format:
-          ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
-        type: string
-        format: date-time
-        required: false
-        example: '2015-12-24T15:51:21.880Z'
-      - in: query
-        name: sort
-        description: Sort pipelines
-        type: string
-        default: asc
-        enum:
-        - asc
-        - desc
-        required: false
-        example: desc
       responses:
         '200':
           description: Get all pipelines triggered from a pipeline schedule
@@ -13216,7 +12914,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: getApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdPipelines
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/take_ownership":
     post:
@@ -13253,7 +12951,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: postApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdTakeOwnership
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/play":
     post:
@@ -13287,7 +12985,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: postApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdPlay
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/variables":
     post:
@@ -13329,47 +13027,9 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: postApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariables
   "/api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/variables/{key}":
-    get:
-      description: Get a single pipeline schedule variable
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-        example: 18
-      - in: path
-        name: pipeline_schedule_id
-        description: The pipeline schedule id
-        type: integer
-        format: int32
-        required: true
-        example: 13
-      - in: path
-        name: key
-        description: The key of the variable
-        type: string
-        required: true
-        example: NEW_VARIABLE
-      responses:
-        '200':
-          description: Get a single pipeline schedule variable
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_Variable"
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - pipeline_schedules
-      operationId: getApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariablesKey
     put:
       description: Edit a pipeline schedule variable
       produces:
@@ -13415,7 +13075,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: putApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariablesKey
     delete:
       description: Delete a pipeline schedule variable
@@ -13453,7 +13113,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - pipeline_schedules
+      - projects
       operationId: deleteApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdVariablesKey
   "/api/v4/projects/{id}/(ref/{ref}/)trigger/pipeline":
     post:
@@ -13494,7 +13154,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_triggers
+      - projects
       operationId: postApiV4ProjectsId(refRef)triggerPipeline
   "/api/v4/projects/{id}/triggers":
     get:
@@ -13538,7 +13198,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_triggers
+      - projects
       operationId: getApiV4ProjectsIdTriggers
     post:
       description: Create a trigger token
@@ -13572,7 +13232,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_triggers
+      - projects
       operationId: postApiV4ProjectsIdTriggers
   "/api/v4/projects/{id}/triggers/{trigger_id}":
     get:
@@ -13605,7 +13265,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_triggers
+      - projects
       operationId: getApiV4ProjectsIdTriggersTriggerId
     put:
       description: Update a trigger token
@@ -13645,7 +13305,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_triggers
+      - projects
       operationId: putApiV4ProjectsIdTriggersTriggerId
     delete:
       description: Delete a trigger token
@@ -13677,7 +13337,7 @@ paths:
         '412':
           description: Precondition Failed
       tags:
-      - ci_triggers
+      - projects
       operationId: deleteApiV4ProjectsIdTriggersTriggerId
   "/api/v4/projects/{id}/variables":
     get:
@@ -14788,8 +14448,6 @@ paths:
           description: Forbidden
         '404':
           description: Not found
-        '409':
-          description: Another update to this commit status is in progress
       tags:
       - projects
       operationId: postApiV4ProjectsIdStatusesSha
@@ -18633,7 +18291,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotes
     post:
       description: Create a new draft note
@@ -18668,7 +18326,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotes
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}":
     get:
@@ -18703,7 +18361,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId
     put:
       description: Modify an existing draft note
@@ -18744,7 +18402,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId
     delete:
       description: Delete a draft note
@@ -18774,7 +18432,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: deleteApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}/publish":
     put:
@@ -18809,7 +18467,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteIdPublish
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/bulk_publish":
     post:
@@ -18838,7 +18496,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - draft_notes
+      - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesBulkPublish
   "/api/v4/projects/{id}/environments":
     get:
@@ -25928,7 +25586,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_MergeRequestBasic"
       tags:
-      - issues
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidRelatedMergeRequests
   "/api/v4/projects/{id}/issues/{issue_iid}/closed_by":
     get:
@@ -25978,7 +25636,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_UserBasic"
       tags:
-      - issue_participants
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidParticipants
   "/api/v4/projects/{id}/issues/{issue_iid}/user_agent_detail":
     get:
@@ -26003,7 +25661,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_UserAgentDetail"
       tags:
-      - issues
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidUserAgentDetail
   "/api/v4/projects/{id}/issues/{issue_iid}/metric_images/authorize":
     post:
@@ -26055,9 +25713,9 @@ paths:
         '201':
           description: Upload a metric image for an issue
           schema:
-            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
+            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: postApiV4ProjectsIdIssuesIssueIidMetricImages
     get:
       description: Metric Images for issue
@@ -26077,10 +25735,8 @@ paths:
       responses:
         '200':
           description: Metric Images for issue
-          schema:
-            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: getApiV4ProjectsIdIssuesIssueIidMetricImages
   "/api/v4/projects/{id}/issues/{issue_iid}/metric_images/{metric_image_id}":
     put:
@@ -26115,9 +25771,9 @@ paths:
         '200':
           description: Update a metric image for an issue
           schema:
-            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
+            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
     delete:
       description: Remove a metric image for an issue
@@ -26144,9 +25800,9 @@ paths:
         '200':
           description: Remove a metric image for an issue
           schema:
-            "$ref": "#/definitions/API_Entities_IssuableMetricImage"
+            "$ref": "#/definitions/EE_API_Entities_IssuableMetricImage"
       tags:
-      - metric_images
+      - projects
       operationId: deleteApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId
   "/api/v4/projects/{id}/ci/lint":
     get:
@@ -27415,9 +27071,7 @@ paths:
         '200':
           description: List project merge requests
           schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_MergeRequestBasic"
+            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
         '401':
           description: Unauthorized
         '404':
@@ -28211,7 +27865,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - merge_request_approvals
+      - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
     post:
       summary: 'Deprecated in 16.0: Use the merge request approvals API instead. Change
@@ -28243,9 +27897,9 @@ paths:
           description: 'Deprecated in 16.0: Use the merge request approvals API instead.
             Change approval-related configuration'
           schema:
-            "$ref": "#/definitions/API_Entities_ApprovalState"
+            "$ref": "#/definitions/EE_API_Entities_ApprovalState"
       tags:
-      - merge_request_approvals
+      - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals
       deprecated: true
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approve":
@@ -28281,7 +27935,7 @@ paths:
         '401':
           description: Unauthorized
       tags:
-      - merge_request_approvals
+      - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidApprove
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/unapprove":
     post:
@@ -28311,7 +27965,7 @@ paths:
         '401':
           description: Unauthorized
       tags:
-      - merge_request_approvals
+      - projects
       operationId: postApiV4ProjectsIdMergeRequestsMergeRequestIidUnapprove
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/reset_approvals":
     put:
@@ -28342,7 +27996,6 @@ paths:
           description: Not found
       tags:
       - merge_requests
-      - merge_request_approvals
       operationId: putApiV4ProjectsIdMergeRequestsMergeRequestIidResetApprovals
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_state":
     get:
@@ -28365,9 +28018,9 @@ paths:
         '200':
           description: Get approval state of merge request
           schema:
-            "$ref": "#/definitions/API_Entities_MergeRequestApprovalState"
+            "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalState"
       tags:
-      - merge_request_approvals
+      - projects
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalState
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/versions":
     get:
@@ -28901,7 +28554,6 @@ paths:
         example: k813f89485474661234z7109cve5709eFFFFFFFF
       - in: query
         name: same_file_name
-        description: The symbol file name
         type: string
         required: true
       responses:
@@ -29726,7 +29378,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_PagesDomain"
       tags:
-      - pages_domains
+      - projects
       operationId: postApiV4ProjectsIdPagesDomains
   "/api/v4/projects/{id}/pages/domains/{domain}":
     get:
@@ -29751,7 +29403,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_PagesDomain"
       tags:
-      - pages_domains
+      - projects
       operationId: getApiV4ProjectsIdPagesDomainsDomain
     put:
       description: Updates a pages domain
@@ -29780,7 +29432,7 @@ paths:
         '200':
           description: Updates a pages domain
       tags:
-      - pages_domains
+      - projects
       operationId: putApiV4ProjectsIdPagesDomainsDomain
     delete:
       description: Delete a pages domain
@@ -29802,7 +29454,7 @@ paths:
         '204':
           description: Delete a pages domain
       tags:
-      - pages_domains
+      - projects
       operationId: deleteApiV4ProjectsIdPagesDomainsDomain
   "/api/v4/projects/{id}/pages/domains/{domain}/verify":
     put:
@@ -29829,7 +29481,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_PagesDomain"
       tags:
-      - pages_domains
+      - projects
       operationId: putApiV4ProjectsIdPagesDomainsDomainVerify
   "/api/v4/projects/{id}/avatar":
     get:
@@ -30419,34 +30071,6 @@ paths:
       tags:
       - projects
       operationId: deleteApiV4ProjectsIdRegistryProtectionRepositoryRulesProtectionRuleId
-  "/api/v4/projects/{id}/registry/protection/tag/rules":
-    get:
-      summary: Gets a list of container protection tag rules for a project
-      description: This feature was introduced in GitLab 18.7.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project.
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Gets a list of container protection tag rules for a project
-          schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_Projects_ContainerRegistry_Protection_TagRule"
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not Found
-      tags:
-      - projects
-      operationId: getApiV4ProjectsIdRegistryProtectionTagRules
   "/api/v4/projects/{id}/debian_distributions":
     post:
       summary: Create a Debian Distribution
@@ -31460,7 +31084,7 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - webhooks
+      - projects
       operationId: getApiV4ProjectsIdHooksHookIdEvents
   "/api/v4/projects/{id}/hooks/{hook_id}/test/{trigger}":
     post:
@@ -31517,7 +31141,7 @@ paths:
         '429':
           description: Too many requests
       tags:
-      - webhooks
+      - projects
       operationId: postApiV4ProjectsIdHooksHookIdTestTrigger
   "/api/v4/projects/{id}/hooks/{hook_id}/events/{hook_log_id}/resend":
     post:
@@ -31553,7 +31177,7 @@ paths:
         '429':
           description: Too many requests
       tags:
-      - webhooks
+      - projects
       operationId: postApiV4ProjectsIdHooksHookIdEventsHookLogIdResend
   "/api/v4/projects/import/authorize":
     post:
@@ -31596,25 +31220,10 @@ paths:
         required: false
       - in: formData
         name: namespace
-        description: "(deprecated) The ID or path of the namespace to import the project
-          to. Defaults to the current user's namespace."
+        description: The ID or name of the namespace that the project will be imported
+          into. Defaults to the current user's namespace.
         type: string
         required: false
-      - in: formData
-        name: namespace_id
-        description: The ID of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: integer
-        format: int32
-        required: false
-        example: 1
-      - in: formData
-        name: namespace_path
-        description: The path of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: string
-        required: false
-        example: new_path/gitlab
       - in: formData
         name: overwrite
         description: If there is a project in the same namespace and with the same
@@ -32174,11 +31783,6 @@ paths:
       - in: formData
         name: override_params[duo_remote_flows_enabled]
         description: Enable GitLab Duo remote flows for this project
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_sast_fp_detection_enabled]
-        description: Enable GitLab Duo SAST false positive detection for this project
         type: boolean
         required: false
       - in: formData
@@ -32313,25 +31917,10 @@ paths:
         required: false
       - in: formData
         name: namespace
-        description: "(deprecated) The ID or path of the namespace to import the project
-          to. Defaults to the current user's namespace."
+        description: The ID or name of the namespace that the project will be imported
+          into. Defaults to the current user's namespace.
         type: string
         required: false
-      - in: formData
-        name: namespace_id
-        description: The ID of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: integer
-        format: int32
-        required: false
-        example: 1
-      - in: formData
-        name: namespace_path
-        description: The path of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: string
-        required: false
-        example: new_path/gitlab
       - in: formData
         name: overwrite
         description: If there is a project in the same namespace and with the same
@@ -32891,11 +32480,6 @@ paths:
       - in: formData
         name: override_params[duo_remote_flows_enabled]
         description: Enable GitLab Duo remote flows for this project
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_sast_fp_detection_enabled]
-        description: Enable GitLab Duo SAST false positive detection for this project
         type: boolean
         required: false
       - in: formData
@@ -33109,25 +32693,10 @@ paths:
         required: false
       - in: formData
         name: namespace
-        description: "(deprecated) The ID or path of the namespace to import the project
-          to. Defaults to the current user's namespace."
+        description: The ID or name of the namespace that the project will be imported
+          into. Defaults to the current user's namespace.
         type: string
         required: false
-      - in: formData
-        name: namespace_id
-        description: The ID of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: integer
-        format: int32
-        required: false
-        example: 1
-      - in: formData
-        name: namespace_path
-        description: The path of the namespace that the project will be imported into.
-          Defaults to the current user's namespace.
-        type: string
-        required: false
-        example: new_path/gitlab
       - in: formData
         name: overwrite
         description: If there is a project in the same namespace and with the same
@@ -33687,11 +33256,6 @@ paths:
       - in: formData
         name: override_params[duo_remote_flows_enabled]
         description: Enable GitLab Duo remote flows for this project
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_sast_fp_detection_enabled]
-        description: Enable GitLab Duo SAST false positive detection for this project
         type: boolean
         required: false
       - in: formData
@@ -34794,7 +34358,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - projects
       operationId: getApiV4ProjectsIdCustomAttributes
   "/api/v4/projects/{id}/custom_attributes/{key}":
     get:
@@ -34818,7 +34382,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - projects
       operationId: getApiV4ProjectsIdCustomAttributesKey
     put:
       description: Set a custom attribute on a project
@@ -34845,10 +34409,8 @@ paths:
       responses:
         '200':
           description: Set a custom attribute on a project
-          schema:
-            "$ref": "#/definitions/API_Entities_CustomAttribute"
       tags:
-      - custom_attributes
+      - projects
       operationId: putApiV4ProjectsIdCustomAttributesKey
     delete:
       description: Delete a custom attribute on a project
@@ -34869,7 +34431,7 @@ paths:
         '204':
           description: Delete a custom attribute on a project
       tags:
-      - custom_attributes
+      - projects
       operationId: deleteApiV4ProjectsIdCustomAttributesKey
   "/api/v4/projects/{id}/restore":
     post:
@@ -36339,7 +35901,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/API_Entities_AuditEvent"
+              "$ref": "#/definitions/EE_API_Entities_AuditEvent"
       tags:
       - projects
       operationId: getApiV4ProjectsIdAuditEvents
@@ -36364,7 +35926,7 @@ paths:
         '200':
           description: Get a specific audit event in this project.
           schema:
-            "$ref": "#/definitions/API_Entities_AuditEvent"
+            "$ref": "#/definitions/EE_API_Entities_AuditEvent"
       tags:
       - projects
       operationId: getApiV4ProjectsIdAuditEventsAuditEventId
@@ -36414,7 +35976,7 @@ paths:
         '401':
           description: 401 Unauthorized
       tags:
-      - project_protected_branches
+      - projects
       operationId: getApiV4ProjectsIdProtectedBranches
     post:
       description: Protect a single branch
@@ -36448,7 +36010,7 @@ paths:
         '401':
           description: 401 Unauthorized
       tags:
-      - project_protected_branches
+      - projects
       operationId: postApiV4ProjectsIdProtectedBranches
   "/api/v4/projects/{id}/protected_branches/{name}":
     get:
@@ -36478,7 +36040,7 @@ paths:
         '401':
           description: 401 Unauthorized
       tags:
-      - project_protected_branches
+      - projects
       operationId: getApiV4ProjectsIdProtectedBranchesName
     patch:
       description: Update a protected branch
@@ -36518,7 +36080,7 @@ paths:
         '400':
           description: 400 Bad request
       tags:
-      - project_protected_branches
+      - projects
       operationId: patchApiV4ProjectsIdProtectedBranchesName
     delete:
       description: Unprotect a single branch
@@ -36545,7 +36107,7 @@ paths:
         '401':
           description: 401 Unauthorized
       tags:
-      - project_protected_branches
+      - projects
       operationId: deleteApiV4ProjectsIdProtectedBranchesName
   "/api/v4/projects/{id}/protected_tags":
     get:
@@ -37634,7 +37196,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_TreeObject"
       tags:
-      - repositories
+      - projects
       operationId: getApiV4ProjectsIdRepositoryTree
   "/api/v4/projects/{id}/repository/blobs/{sha}/raw":
     get:
@@ -37658,7 +37220,7 @@ paths:
         '200':
           description: Get raw blob contents from the repository
       tags:
-      - repositories
+      - projects
       operationId: getApiV4ProjectsIdRepositoryBlobsShaRaw
   "/api/v4/projects/{id}/repository/blobs/{sha}":
     get:
@@ -37682,7 +37244,7 @@ paths:
         '200':
           description: Get a blob from the repository
       tags:
-      - repositories
+      - projects
       operationId: getApiV4ProjectsIdRepositoryBlobsSha
   "/api/v4/projects/{id}/repository/archive":
     get:
@@ -37731,7 +37293,7 @@ paths:
         '200':
           description: Get an archive of the repository
       tags:
-      - repositories
+      - projects
       operationId: getApiV4ProjectsIdRepositoryArchive
   "/api/v4/projects/{id}/repository/compare":
     get:
@@ -37783,7 +37345,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_Compare"
       tags:
-      - repositories
+      - projects
       operationId: getApiV4ProjectsIdRepositoryCompare
   "/api/v4/projects/{id}/repository/health":
     get:
@@ -37809,7 +37371,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_RepositoryHealth"
       tags:
-      - repositories
+      - projects
       operationId: getApiV4ProjectsIdRepositoryHealth
   "/api/v4/projects/{id}/repository/contributors":
     get:
@@ -37871,7 +37433,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_Contributor"
       tags:
-      - repositories
+      - projects
       operationId: getApiV4ProjectsIdRepositoryContributors
   "/api/v4/projects/{id}/repository/merge_base":
     get:
@@ -37900,7 +37462,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_Commit"
       tags:
-      - repositories
+      - projects
       operationId: getApiV4ProjectsIdRepositoryMergeBase
   "/api/v4/projects/{id}/repository/changelog":
     get:
@@ -37968,7 +37530,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_Changelog"
       tags:
-      - repositories
+      - projects
       operationId: getApiV4ProjectsIdRepositoryChangelog
     post:
       summary: Generates a changelog section for a release and commits it in a changelog
@@ -37995,7 +37557,7 @@ paths:
           description: Generates a changelog section for a release and commits it
             in a changelog file
       tags:
-      - repositories
+      - projects
       operationId: postApiV4ProjectsIdRepositoryChangelog
   "/api/v4/projects/{id}/access_tokens/self/rotate":
     post:
@@ -38481,7 +38043,7 @@ paths:
       operationId: getApiV4ProjectsIdPackagesRubygemsApiV1Dependencies
   "/api/v4/projects/{id}/(-/)search":
     get:
-      summary: Search on GitLab within a project
+      summary: Search on GitLab
       description: This feature was introduced in GitLab 10.5.
       produces:
       - application/json
@@ -38533,7 +38095,7 @@ paths:
         required: false
       - in: query
         name: fields
-        description: Array of fields you wish to search. Available with advanced search.
+        description: Array of fields you wish to search
         type: array
         items:
           type: string
@@ -38558,9 +38120,8 @@ paths:
         example: 20
       responses:
         '200':
-          description: Search on GitLab within a project
+          description: Search on GitLab
       tags:
-      - search
       - projects
       operationId: getApiV4ProjectsId(-)search
   "/api/v4/projects/{id}/repository/submodules/{submodule}":
@@ -38606,7 +38167,7 @@ paths:
     get:
       summary: Fetch the list of all attestations for a specific project and artifact
         hash
-      description: This feature was introduced in GitLab 18.7
+      description: This feature was introduced in GitLab 18.5
       produces:
       - application/json
       parameters:
@@ -38624,38 +38185,15 @@ paths:
         '200':
           description: Fetch the list of all attestations for a specific project and
             artifact hash
-          schema:
-            "$ref": "#/definitions/API_Entities_SupplyChain_Attestation"
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
         '404':
-          description: Artifact SHA-256 not found
+          description: Artifact not found
       tags:
-      - attestations
+      - projects
       operationId: getApiV4ProjectsIdAttestationsSubjectDigest
-  "/api/v4/projects/{id}/attestations/{attestation_iid}/download":
-    get:
-      summary: Fetch a specific bundle by iid
-      description: This feature was introduced in GitLab 18.7
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: path
-        name: attestation_iid
-        description: The iid of the attestation
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Fetch a specific bundle by iid
-        '404':
-          description: Artifact SHA-256 not found
-      tags:
-      - attestations
-      operationId: getApiV4ProjectsIdAttestationsAttestationIidDownload
   "/api/v4/projects/{id}/repository/tags":
     get:
       description: Get a project repository tags
@@ -39776,7 +39314,7 @@ paths:
         '404':
           description: 404 Not found
       tags:
-      - database_dictionary
+      - admin
       operationId: getApiV4AdminDatabasesDatabaseNameDictionaryTablesTableName
   "/api/v4/admin/clusters":
     get:
@@ -40167,7 +39705,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_Avatar"
       tags:
-      - avatars
+      - avatar
       operationId: getApiV4Avatar
   "/api/v4/bulk_imports":
     post:
@@ -40584,7 +40122,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - ci_jobs
+      - job
       operationId: getApiV4Job
   "/api/v4/job/allowed_agents":
     get:
@@ -40604,7 +40142,7 @@ paths:
         '404':
           description: Not found
       tags:
-      - agents
+      - job
       operationId: getApiV4JobAllowedAgents
   "/api/v4/runners":
     post:
@@ -40632,7 +40170,7 @@ paths:
         '410':
           description: Gone
       tags:
-      - ci_runners
+      - runners
       operationId: postApiV4Runners
     delete:
       summary: Delete a runner by authentication token
@@ -40651,7 +40189,7 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - ci_runners
+      - runners
       operationId: deleteApiV4Runners
     get:
       summary: List available runners
@@ -40774,7 +40312,7 @@ paths:
         '404':
           description: Not Found
       tags:
-      - ci_runners
+      - runners
       operationId: deleteApiV4RunnersManagers
   "/api/v4/runners/verify":
     post:
@@ -40798,7 +40336,7 @@ paths:
         '422':
           description: Runner is orphaned
       tags:
-      - ci_runners
+      - runners
       operationId: postApiV4RunnersVerify
   "/api/v4/runners/reset_authentication_token":
     post:
@@ -40821,27 +40359,8 @@ paths:
         '403':
           description: Forbidden
       tags:
-      - ci_runners
+      - runners
       operationId: postApiV4RunnersResetAuthenticationToken
-  "/api/v4/runners/router/discovery":
-    get:
-      summary: Discover Job Router information
-      description: This endpoint can be used by the runner to retrieve information
-        about the Job Router.
-      produces:
-      - application/json
-      responses:
-        '200':
-          description: Discover Job Router information
-          schema:
-            "$ref": "#/definitions/API_Entities_Ci_JobRouter_DiscoveryInformation"
-        '403':
-          description: 403 Forbidden
-        '501':
-          description: 501 Not Implemented
-      tags:
-      - ci_runners
-      operationId: getApiV4RunnersRouterDiscovery
   "/api/v4/runners/all":
     get:
       summary: List all runners
@@ -40953,13 +40472,6 @@ paths:
         type: integer
         format: int32
         required: true
-      - in: query
-        name: include_projects
-        description: Include projects in the response. Set to false to improve performance
-          for runners with many projects.
-        type: boolean
-        default: true
-        required: false
       responses:
         '200':
           description: Get runner's details
@@ -41059,51 +40571,6 @@ paths:
       tags:
       - runners
       operationId: getApiV4RunnersIdManagers
-  "/api/v4/runners/{id}/projects":
-    get:
-      summary: List runner's projects
-      description: Get a paginated list of all projects associated with the specified
-        runner. Access is restricted based on user permissions.
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of a runner
-        type: integer
-        format: int32
-        required: true
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      responses:
-        '200':
-          description: Get projects associated with a runner
-          schema:
-            "$ref": "#/definitions/API_Entities_BasicProjectDetails"
-        '401':
-          description: Unauthorized
-        '403':
-          description: No access granted
-        '404':
-          description: Runner not found
-      tags:
-      - runners
-      - projects
-      operationId: getApiV4RunnersIdProjects
   "/api/v4/runners/{id}/jobs":
     get:
       summary: List runner's jobs
@@ -43909,7 +43376,7 @@ paths:
           schema:
             type: array
             items:
-              "$ref": "#/definitions/API_Entities_Geo_PipelineRefs"
+              "$ref": "#/definitions/EE_API_Entities_Geo_PipelineRefs"
         '401':
           description: 401 Unauthorized
         '404':
@@ -43935,7 +43402,7 @@ paths:
         '200':
           description: Posts the current node status to the primary site
           schema:
-            "$ref": "#/definitions/API_Entities_GeoNodeStatus"
+            "$ref": "#/definitions/EE_API_Entities_GeoNodeStatus"
         '400':
           description: 400 Bad Request
         '401':
@@ -43945,8 +43412,7 @@ paths:
       operationId: postApiV4GeoStatus
   "/api/v4/geo/proxy_git_ssh/info_refs_upload_pack":
     post:
-      summary: Internal endpoint that returns info refs upload pack for clone or pull
-        operations
+      summary: Internal endpoint that returns info refs upload pack for git clone/pull
       description: |-
         Responsible for making HTTP GET /repo.git/info/refs?service=git-upload-pack
                           request from secondary gitlab-shell to primary
@@ -43972,7 +43438,7 @@ paths:
       operationId: postApiV4GeoProxyGitSshInfoRefsUploadPack
   "/api/v4/geo/proxy_git_ssh/upload_pack":
     post:
-      summary: Internal endpoint that posts git-upload-pack for clone or pull operations
+      summary: Internal endpoint that posts git-upload-pack for git clone/pull
       description: |-
         Responsible for making HTTP POST /repo.git/git-upload-pack
                           request from secondary gitlab-shell to primary
@@ -44073,36 +43539,6 @@ paths:
       tags:
       - geo
       operationId: postApiV4GeoNodeProxyIdGraphql
-  "/api/v4/glql":
-    post:
-      summary: Execute GLQL query
-      description: Execute a GLQL (GitLab Query Language) query
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - name: postApiV4Glql
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4Glql"
-      responses:
-        '200':
-          description: Execute GLQL query
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '403':
-          description: Forbidden
-        '429':
-          description: Too Many Requests
-        '500':
-          description: Internal server error
-      tags:
-      - glql
-      operationId: postApiV4Glql
   "/api/v4/integrations/slack/events":
     post:
       description: Receive Slack events
@@ -44566,7 +44002,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_SSHKeyWithUser"
       tags:
-      - ssh_keys
+      - keys
       operationId: getApiV4KeysId
   "/api/v4/keys":
     get:
@@ -44589,7 +44025,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_UserWithAdmin"
       tags:
-      - ssh_keys
+      - keys
       operationId: getApiV4Keys
   "/api/v4/markdown":
     post:
@@ -44990,9 +44426,7 @@ paths:
         '200':
           description: List merge requests
           schema:
-            type: array
-            items:
-              "$ref": "#/definitions/API_Entities_MergeRequestBasic"
+            "$ref": "#/definitions/API_Entities_MergeRequestBasic"
         '401':
           description: Unauthorized
         '422':
@@ -45260,90 +44694,6 @@ paths:
       tags:
       - namespaces
       operationId: getApiV4NamespacesIdExists
-  "/api/v4/offline_exports":
-    post:
-      description: Start a new offline transfer export
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - name: postApiV4OfflineExports
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4OfflineExports"
-      responses:
-        '201':
-          description: Start a new offline transfer export
-      tags:
-      - offline_exports
-      operationId: postApiV4OfflineExports
-    get:
-      description: List all offline transfer exports
-      produces:
-      - application/json
-      parameters:
-      - in: query
-        name: page
-        description: Current page number
-        type: integer
-        format: int32
-        default: 1
-        required: false
-        example: 1
-      - in: query
-        name: per_page
-        description: Number of items per page
-        type: integer
-        format: int32
-        default: 20
-        required: false
-        example: 20
-      - in: query
-        name: sort
-        description: Return offline transfer exports sorted in created by `asc` or
-          `desc` order.
-        type: string
-        default: desc
-        enum:
-        - asc
-        - desc
-        required: false
-      - in: query
-        name: status
-        description: Return offline transfer exports with specified status
-        type: string
-        enum:
-        - created
-        - started
-        - finished
-        - failed
-        required: false
-      responses:
-        '200':
-          description: List all offline transfer exports
-      tags:
-      - offline_exports
-      operationId: getApiV4OfflineExports
-  "/api/v4/offline_exports/{id}":
-    get:
-      description: Get offline transfer export details
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID of user's offline transfer export
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '200':
-          description: Get offline transfer export details
-      tags:
-      - offline_exports
-      operationId: getApiV4OfflineExportsId
   "/api/v4/organizations":
     post:
       summary: Create an organization
@@ -45377,11 +44727,6 @@ paths:
       - application/json
       parameters:
       - in: query
-        name: domain
-        description: The domain of the GitLab Pages site to filter on.
-        type: string
-        required: false
-      - in: query
         name: page
         description: Current page number
         type: integer
@@ -45403,7 +44748,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_PagesDomainBasic"
       tags:
-      - pages_domains
+      - pages
       operationId: getApiV4PagesDomains
   "/api/v4/personal_access_tokens/self":
     get:
@@ -45743,27 +45088,13 @@ paths:
         type: boolean
         required: false
       - in: query
-        name: include_archived
-        description: Includes archived projects in the search. Gated by the :search_api_fork_archived_filters
-          feature flag
-        type: boolean
-        default: false
-        required: false
-      - in: query
         name: fields
-        description: Array of fields you wish to search. Available with advanced search.
+        description: Array of fields you wish to search
         type: array
         items:
           type: string
           enum:
           - title
-        required: false
-      - in: query
-        name: exclude_forks
-        description: Excludes forked projects in the search. Available with exact
-          code search. Gated by the :search_api_fork_archived_filters feature flag
-        type: boolean
-        default: true
         required: false
       - in: query
         name: page
@@ -46735,7 +46066,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_UserCounts"
       tags:
-      - users
+      - user_counts
       operationId: getApiV4UserCounts
   "/api/v4/user/runners":
     post:
@@ -46952,7 +46283,7 @@ paths:
           schema:
             "$ref": "#/definitions/API_Entities_ApplicationStatistics"
       tags:
-      - application_statistics
+      - application
       operationId: getApiV4ApplicationStatistics
   "/api/v4/discover-cert-based-clusters":
     get:
@@ -47247,7 +46578,7 @@ paths:
         '429':
           description: Too Many Requests
       tags:
-      - imports
+      - import
       operationId: postApiV4ImportGithubGists
   "/api/v4/slack/trigger":
     post:
@@ -47269,7 +46600,7 @@ paths:
         '401':
           description: Unauthorized
       tags:
-      - integrations
+      - slack
       operationId: postApiV4SlackTrigger
   "/api/v4/issues_statistics":
     get:
@@ -47508,7 +46839,7 @@ paths:
         '200':
           description: Get currently authenticated user's issues statistics
       tags:
-      - issue_statistics
+      - issues_statistics
       operationId: getApiV4IssuesStatistics
   "/api/v4/metadata":
     get:
@@ -48029,9 +47360,9 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
-        "$ref": "#/definitions/API_Entities_SamlGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
         type: string
       wiki_access_level:
@@ -48049,8 +47380,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: string
       web_based_commit_signing_enabled:
-        type: string
-      allow_personal_snippets:
         type: string
     description: API_Entities_Group model
   API_Entities_Namespace_RootStorageStatistics:
@@ -48104,7 +47433,7 @@ definitions:
         type: integer
         format: int32
         description: Wiki size in bytes.
-  API_Entities_LdapGroupLink:
+  EE_API_Entities_LdapGroupLink:
     type: object
     properties:
       cn:
@@ -48124,7 +47453,7 @@ definitions:
         type: integer
         format: int32
         example: 12
-  API_Entities_SamlGroupLink:
+  EE_API_Entities_SamlGroupLink:
     type: object
     properties:
       name:
@@ -48330,12 +47659,6 @@ definitions:
       duo_remote_flows_availability:
         type: boolean
         description: Enable GitLab Duo remote flows for this group
-      duo_foundational_flows_availability:
-        type: boolean
-        description: Enable GitLab foundational Duo flows for this group
-      duo_sast_fp_detection_availability:
-        type: boolean
-        description: Enable GitLab Duo SAST false position detection for this group
       amazon_q_auto_review_enabled:
         type: boolean
         description: Enable Amazon Q auto review for merge request
@@ -48345,81 +47668,13 @@ definitions:
       model_prompt_cache_enabled:
         type: boolean
         description: Enable model prompt cache for this group
-      foundational_agents_statuses:
-        type: array
-        description: Whether each foundational agent has been enabled or disabled.
-        items:
-          type: object
-          properties:
-            reference:
-              type: string
-              description: Reference of the foundational agent.
-            enabled:
-              type: boolean
-              description: Whether foundational agent has been enabled or disabled.
-          required:
-          - reference
-          - enabled
       ai_settings_attributes:
         type: object
         description: AI-related settings
         properties:
-          duo_agent_platform_enabled:
-            type: boolean
-            description: Whether Duo Agent Platform features are enabled
           duo_workflow_mcp_enabled:
             type: boolean
             description: Enable MCP support for Duo Agent Platform
-          foundational_agents_default_enabled:
-            type: boolean
-            description: Whether new foundational agents are enabled by default
-          prompt_injection_protection_level:
-            type: string
-            description: Prompt injection protection level. One of `no_checks`, `log_only`
-              or `interrupt`
-            enum:
-            - no_checks
-            - log_only
-            - interrupt
-          minimum_access_level_execute:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform.
-              This field is behind a feature flag.
-            enum:
-            - 10
-            - 15
-            - 20
-            - 30
-            - 40
-            - 50
-          minimum_access_level_execute_async:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform
-              features in CI/CD. This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
-          minimum_access_level_manage:
-            type: integer
-            format: int32
-            description: The minimum access level required to manage Duo Agent Platform.
-              This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
-          minimum_access_level_enable_on_projects:
-            type: integer
-            format: int32
-            description: The minimum access level required to enable Duo Agent Platform.
-              This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
     required:
     - name
     - path
@@ -48604,12 +47859,6 @@ definitions:
       duo_remote_flows_availability:
         type: boolean
         description: Enable GitLab Duo remote flows for this group
-      duo_foundational_flows_availability:
-        type: boolean
-        description: Enable GitLab foundational Duo flows for this group
-      duo_sast_fp_detection_availability:
-        type: boolean
-        description: Enable GitLab Duo SAST false position detection for this group
       amazon_q_auto_review_enabled:
         type: boolean
         description: Enable Amazon Q auto review for merge request
@@ -48619,81 +47868,13 @@ definitions:
       model_prompt_cache_enabled:
         type: boolean
         description: Enable model prompt cache for this group
-      foundational_agents_statuses:
-        type: array
-        description: Whether each foundational agent has been enabled or disabled.
-        items:
-          type: object
-          properties:
-            reference:
-              type: string
-              description: Reference of the foundational agent.
-            enabled:
-              type: boolean
-              description: Whether foundational agent has been enabled or disabled.
-          required:
-          - reference
-          - enabled
       ai_settings_attributes:
         type: object
         description: AI-related settings
         properties:
-          duo_agent_platform_enabled:
-            type: boolean
-            description: Whether Duo Agent Platform features are enabled
           duo_workflow_mcp_enabled:
             type: boolean
             description: Enable MCP support for Duo Agent Platform
-          foundational_agents_default_enabled:
-            type: boolean
-            description: Whether new foundational agents are enabled by default
-          prompt_injection_protection_level:
-            type: string
-            description: Prompt injection protection level. One of `no_checks`, `log_only`
-              or `interrupt`
-            enum:
-            - no_checks
-            - log_only
-            - interrupt
-          minimum_access_level_execute:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform.
-              This field is behind a feature flag.
-            enum:
-            - 10
-            - 15
-            - 20
-            - 30
-            - 40
-            - 50
-          minimum_access_level_execute_async:
-            type: integer
-            format: int32
-            description: The minimum access level required to execute Duo Agent Platform
-              features in CI/CD. This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
-          minimum_access_level_manage:
-            type: integer
-            format: int32
-            description: The minimum access level required to manage Duo Agent Platform.
-              This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
-          minimum_access_level_enable_on_projects:
-            type: integer
-            format: int32
-            description: The minimum access level required to enable Duo Agent Platform.
-              This field is behind a feature flag.
-            enum:
-            - 30
-            - 40
-            - 50
       prevent_sharing_groups_outside_hierarchy:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
@@ -48772,24 +47953,6 @@ definitions:
       web_based_commit_signing_enabled:
         type: boolean
         description: Enable web based commit signing for this group
-      only_allow_merge_if_pipeline_succeeds:
-        type: boolean
-        description: Only allow to merge if builds succeed
-      allow_merge_on_skipped_pipeline:
-        type: boolean
-        description: Allow to merge if pipeline is skipped
-      only_allow_merge_if_all_discussions_are_resolved:
-        type: boolean
-        description: Only allow to merge if all threads are resolved
-      enabled_foundational_flows:
-        type: array
-        description: References of enabled foundational flows
-        items:
-          type: string
-      allow_personal_snippets:
-        type: boolean
-        description: Allow creation of personal snippets for enterprise users of this
-          group
     description: Update a group. Available only for users who can administrate groups.
   API_Entities_GroupDetail:
     type: object
@@ -48891,9 +48054,9 @@ definitions:
       ldap_access:
         type: string
       ldap_group_links:
-        "$ref": "#/definitions/API_Entities_LdapGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_LdapGroupLink"
       saml_group_links:
-        "$ref": "#/definitions/API_Entities_SamlGroupLink"
+        "$ref": "#/definitions/EE_API_Entities_SamlGroupLink"
       file_template_project_id:
         type: string
       wiki_access_level:
@@ -48911,8 +48074,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: string
       web_based_commit_signing_enabled:
-        type: string
-      allow_personal_snippets:
         type: string
       shared_with_groups:
         type: string
@@ -48942,12 +48103,6 @@ definitions:
       ip_restriction_ranges:
         type: string
       allowed_email_domains_list:
-        type: string
-      only_allow_merge_if_pipeline_succeeds:
-        type: string
-      allow_merge_on_skipped_pipeline:
-        type: string
-      only_allow_merge_if_all_discussions_are_resolved:
         type: string
       unique_project_download_limit:
         type: string
@@ -49367,10 +48522,6 @@ definitions:
         type: string
       duo_remote_flows_enabled:
         type: string
-      duo_foundational_flows_enabled:
-        type: string
-      duo_sast_fp_detection_enabled:
-        type: string
       web_based_commit_signing_enabled:
         type: string
       spp_repository_pipeline_access:
@@ -49558,16 +48709,6 @@ definitions:
           to.If not provided, the source group will be promoted to a top-level group.
     description: Transfer a group to a new parent group or promote a subgroup to a
       top-level group
-  postApiV4GroupsIdTransferToOrganization:
-    type: object
-    properties:
-      organization_id:
-        type: integer
-        format: int32
-        description: The ID of the organization to transfer the group to
-    required:
-    - organization_id
-    description: Transfer a group to an organization
   postApiV4GroupsIdShare:
     type: object
     properties:
@@ -49607,7 +48748,7 @@ definitions:
     required:
     - token
     description: Revoke a single token
-  API_Entities_AuditEvent:
+  EE_API_Entities_AuditEvent:
     type: object
     properties:
       id:
@@ -49624,7 +48765,7 @@ definitions:
         type: string
       created_at:
         type: string
-    description: API_Entities_AuditEvent model
+    description: EE_API_Entities_AuditEvent model
   API_Entities_UserPublic:
     type: object
     properties:
@@ -49770,7 +48911,7 @@ definitions:
         type: string
       active:
         type: string
-  API_Entities_SshCertificate:
+  EE_API_Entities_SshCertificate:
     type: object
     properties:
       id:
@@ -49786,7 +48927,7 @@ definitions:
         type: string
         format: date-time
         example: '2022-01-31T15:10:45.080Z'
-    description: API_Entities_SshCertificate model
+    description: EE_API_Entities_SshCertificate model
   postApiV4GroupsIdSshCertificates:
     type: object
     properties:
@@ -51521,10 +50662,6 @@ definitions:
       jira_allowed_statuses_as_string:
         type: string
         description: Comma-separated list of allowed Jira issue statuses.
-      comment_on_event_enabled:
-        type: boolean
-        description: Enable comments inside Jira issues on each GitLab event (commit
-          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -53015,9 +52152,9 @@ definitions:
       membership_state:
         type: string
       member_role:
-        "$ref": "#/definitions/API_Entities_MemberRole"
+        "$ref": "#/definitions/EE_API_Entities_MemberRole"
     description: API_Entities_Member model
-  API_Entities_MemberRole:
+  EE_API_Entities_MemberRole:
     type: object
     properties:
       id:
@@ -53053,6 +52190,8 @@ definitions:
         type: boolean
       remove_project:
         type: boolean
+      admin_security_attributes:
+        type: boolean
       manage_security_policy_link:
         type: boolean
       admin_compliance_framework:
@@ -53081,8 +52220,6 @@ definitions:
         type: boolean
       admin_runners:
         type: boolean
-      admin_security_attributes:
-        type: boolean
       admin_security_testing:
         type: boolean
       admin_terraform_state:
@@ -53092,8 +52229,6 @@ definitions:
       admin_web_hook:
         type: boolean
       read_compliance_dashboard:
-        type: boolean
-      read_security_scan_profiles:
         type: boolean
       read_admin_cicd:
         type: boolean
@@ -53108,8 +52243,6 @@ definitions:
       read_code:
         type: boolean
       read_runners:
-        type: boolean
-      read_security_attribute:
         type: boolean
       read_admin_subscription:
         type: boolean
@@ -53175,7 +52308,7 @@ definitions:
     required:
     - state
     description: Changes the state of the memberships of a user in the group
-  API_Entities_BillableMembership:
+  EE_API_Entities_BillableMembership:
     type: object
     properties:
       id:
@@ -53199,7 +52332,7 @@ definitions:
             type: string
           custom_role:
             type: string
-    description: API_Entities_BillableMembership model
+    description: EE_API_Entities_BillableMembership model
   API_Entities_MergeRequestBasic:
     type: object
     properties:
@@ -54159,29 +53292,6 @@ definitions:
         type: string
         example: https://gitlab.example.com/explore/catalog/my-namespace/my-component-project
     description: API_Entities_Ci_Catalog_Resources_Version model
-  API_Entities_Ci_JobArtifactEntry:
-    type: object
-    properties:
-      name:
-        type: string
-        example: index.html
-      path:
-        type: string
-        example: coverage/index.html
-      type:
-        type: string
-        enum:
-        - file
-        - directory
-        example: file
-      size:
-        type: integer
-        format: int32
-        example: 12345
-      mode:
-        type: string
-        example: '100644'
-    description: API_Entities_Ci_JobArtifactEntry model
   API_Entities_Ci_Job:
     type: object
     properties:
@@ -54433,7 +53543,6 @@ definitions:
         - annotations
         - repository_xray
         - jacoco
-        - scip
         example: archive
       size:
         type: integer
@@ -54498,15 +53607,6 @@ definitions:
         description: Force cancellation for a job with a state of `canceling`
         example: true
     description: Cancel a specific job of a project
-  postApiV4ProjectsIdJobsJobIdRetry:
-    type: object
-    properties:
-      inputs:
-        type: object
-        description: Input values for the job
-        example:
-          environment: production
-    description: Retry a specific job of a project
   postApiV4ProjectsIdJobsJobIdPlay:
     type: object
     properties:
@@ -56646,12 +55746,10 @@ definitions:
                     type: string
                     description: Start line type for multi-line note
                   old_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: Start old_line line number
                   new_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: Start new_line line number
               end:
                 type: object
@@ -56664,12 +55762,10 @@ definitions:
                     type: string
                     description: End line type for multi-line note
                   old_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: End old_line line number
                   new_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: End new_line line number
         required:
         - base_sha
@@ -56750,12 +55846,10 @@ definitions:
                     type: string
                     description: Start line type for multi-line note
                   old_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: Start old_line line number
                   new_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: Start new_line line number
               end:
                 type: object
@@ -56768,12 +55862,10 @@ definitions:
                     type: string
                     description: End line type for multi-line note
                   old_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: End old_line line number
                   new_line:
-                    type: integer
-                    format: int32
+                    type: string
                     description: End new_line line number
         required:
         - base_sha
@@ -57334,11 +56426,9 @@ definitions:
         - hidden
       file:
         type: file
-        description: The package file to publish (generated by Multipart middleware)
+        description: The package file to be published (generated by Multipart middleware)
       select:
         type: string
-        description: Response format selector. If set to "package_file", returns the
-          created package file object in the response
         enum:
         - package_file
     required:
@@ -58177,10 +57267,6 @@ definitions:
       jira_allowed_statuses_as_string:
         type: string
         description: Comma-separated list of allowed Jira issue statuses.
-      comment_on_event_enabled:
-        type: boolean
-        description: Enable comments inside Jira issues on each GitLab event (commit
-          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -60041,10 +59127,6 @@ definitions:
       jira_allowed_statuses_as_string:
         type: string
         description: Comma-separated list of allowed Jira issue statuses.
-      comment_on_event_enabled:
-        type: boolean
-        description: Enable comments inside Jira issues on each GitLab event (commit
-          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -61666,7 +60748,7 @@ definitions:
     required:
     - file
     description: Upload a metric image for an issue
-  API_Entities_IssuableMetricImage:
+  EE_API_Entities_IssuableMetricImage:
     type: object
     properties:
       id:
@@ -61681,7 +60763,7 @@ definitions:
         type: string
       url_text:
         type: string
-    description: API_Entities_IssuableMetricImage model
+    description: EE_API_Entities_IssuableMetricImage model
   putApiV4ProjectsIdIssuesIssueIidMetricImagesMetricImageId:
     type: object
     properties:
@@ -61938,7 +61020,7 @@ definitions:
       milestone_id:
         type: integer
         format: int32
-        description: The global ID of a milestone to assign the merge request to.
+        description: The global ID of a milestone to assign the merge reques to.
       remove_source_branch:
         type: boolean
         description: Flag indicating if a merge request should remove the source branch
@@ -62384,7 +61466,7 @@ definitions:
       milestone_id:
         type: integer
         format: int32
-        description: The global ID of a milestone to assign the merge request to.
+        description: The global ID of a milestone to assign the merge reques to.
       remove_source_branch:
         type: boolean
         description: Flag indicating if a merge request should remove the source branch
@@ -62478,16 +61560,13 @@ definitions:
       sha:
         type: string
         description: When present, must have the HEAD SHA of the source branch
-      publish_review:
-        type: boolean
-        description: When `true` submits pending review comments
       approval_password:
         type: string
         description: Current user's password if project is set to require explicit
           auth on approval
         example: secret
     description: Approve a merge request
-  API_Entities_MergeRequestApprovalState:
+  EE_API_Entities_MergeRequestApprovalState:
     type: object
     properties:
       approval_rules_overwritten:
@@ -62495,9 +61574,9 @@ definitions:
       rules:
         type: array
         items:
-          "$ref": "#/definitions/API_Entities_MergeRequestApprovalStateRule"
-    description: API_Entities_MergeRequestApprovalState model
-  API_Entities_MergeRequestApprovalStateRule:
+          "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalStateRule"
+    description: EE_API_Entities_MergeRequestApprovalState model
+  EE_API_Entities_MergeRequestApprovalStateRule:
     type: object
     properties:
       id:
@@ -62534,7 +61613,7 @@ definitions:
         type: string
         example: Backend
       source_rule:
-        "$ref": "#/definitions/API_Entities_MergeRequestApprovalRule_SourceRule"
+        "$ref": "#/definitions/EE_API_Entities_MergeRequestApprovalRule_SourceRule"
       overridden:
         type: boolean
       code_owner:
@@ -62545,7 +61624,7 @@ definitions:
           "$ref": "#/definitions/API_Entities_UserBasic"
       approved:
         type: boolean
-  API_Entities_MergeRequestApprovalRule_SourceRule:
+  EE_API_Entities_MergeRequestApprovalRule_SourceRule:
     type: object
     properties:
       approvals_required:
@@ -62565,7 +61644,7 @@ definitions:
     - approvals_required
     description: 'Deprecated in 16.0: Use the merge request approvals API instead.
       Change approval-related configuration'
-  API_Entities_ApprovalState:
+  EE_API_Entities_ApprovalState:
     type: object
     properties:
       id:
@@ -62631,7 +61710,7 @@ definitions:
       approval_rules_left:
         type: array
         items:
-          "$ref": "#/definitions/API_Entities_ApprovalRuleShort"
+          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
       has_approval_rules:
         type: boolean
       merge_request_approvers_available:
@@ -62641,9 +61720,9 @@ definitions:
       invalid_approvers_rules:
         type: array
         items:
-          "$ref": "#/definitions/API_Entities_ApprovalRuleShort"
-    description: API_Entities_ApprovalState model
-  API_Entities_ApprovalRuleShort:
+          "$ref": "#/definitions/EE_API_Entities_ApprovalRuleShort"
+    description: EE_API_Entities_ApprovalState model
+  EE_API_Entities_ApprovalRuleShort:
     type: object
     properties:
       id:
@@ -63155,27 +62234,6 @@ definitions:
         - admin
         - ''
     description: Update a container protection rule for a project
-  API_Entities_Projects_ContainerRegistry_Protection_TagRule:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      project_id:
-        type: integer
-        format: int32
-        example: 123
-      tag_name_pattern:
-        type: string
-        example: v*-release
-      minimum_access_level_for_push:
-        type: string
-        example: maintainer
-      minimum_access_level_for_delete:
-        type: string
-        example: maintainer
-    description: API_Entities_Projects_ContainerRegistry_Protection_TagRule model
   postApiV4ProjectsIdDebianDistributions:
     type: object
     properties:
@@ -63540,7 +62598,7 @@ definitions:
         format: int32
         example: 1
       alert_status:
-        type: string
+        type: symbol
         example: executable
       disabled_until:
         type: string
@@ -64726,9 +63784,6 @@ definitions:
       duo_remote_flows_enabled:
         type: boolean
         description: Enable GitLab Duo remote flows for this project
-      duo_sast_fp_detection_enabled:
-        type: boolean
-        description: Enable GitLab Duo SAST false positive detection for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -65172,9 +64227,6 @@ definitions:
       duo_remote_flows_enabled:
         type: boolean
         description: Enable GitLab Duo remote flows for this project
-      duo_sast_fp_detection_enabled:
-        type: boolean
-        description: Enable GitLab Duo SAST false positive detection for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -65619,10 +64671,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: string
       duo_remote_flows_enabled:
-        type: string
-      duo_foundational_flows_enabled:
-        type: string
-      duo_sast_fp_detection_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -66103,9 +65151,6 @@ definitions:
       duo_remote_flows_enabled:
         type: boolean
         description: Enable GitLab Duo remote flows for this project
-      duo_sast_fp_detection_enabled:
-        type: boolean
-        description: Enable GitLab Duo SAST false positive detection for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -67332,50 +66377,6 @@ definitions:
     - commit_sha
     - branch
     description: Update existing submodule reference in repository
-  API_Entities_SupplyChain_Attestation:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 1
-      iid:
-        type: integer
-        format: int32
-        example: 14
-      created_at:
-        type: string
-        format: date-time
-        example: '2025-09-17T02:26:10.898Z'
-      updated_at:
-        type: string
-        format: date-time
-        example: '2025-09-17T02:26:10.898Z'
-      expire_at:
-        type: string
-        format: date-time
-        example: '2025-09-17T02:26:10.898Z'
-      project_id:
-        type: integer
-        format: int32
-      build_id:
-        type: integer
-        format: int32
-      status:
-        type: string
-        example: success
-      predicate_kind:
-        type: string
-        example: provenance
-      predicate_type:
-        type: string
-        example: https://slsa.dev/provenance/v1
-      subject_digest:
-        type: string
-        example: 5db1fee4b5703808c48078a76768b155b421b210c0761cd6a5d223f4d99f1eaa
-      download_url:
-        type: string
-    description: API_Entities_SupplyChain_Attestation model
   API_Entities_Tag:
     type: object
     properties:
@@ -68257,13 +67258,6 @@ definitions:
     required:
     - token
     description: Reset runner authentication token with current token
-  API_Entities_Ci_JobRouter_DiscoveryInformation:
-    type: object
-    properties:
-      server_url:
-        type: string
-        example: wss://kas.example.com
-    description: API_Entities_Ci_JobRouter_DiscoveryInformation model
   API_Entities_Ci_RunnerDetails:
     type: object
     properties:
@@ -68520,7 +67514,7 @@ definitions:
         description: Job's authentication token
       state:
         type: string
-        description: 'Job''s status: running, success, failed'
+        description: 'Job''s status: pending, running, success, failed'
       checksum:
         type: string
         description: Job's trace CRC32 checksum
@@ -68601,7 +67595,6 @@ definitions:
         - annotations
         - repository_xray
         - jacoco
-        - scip
         default: archive
     description: Authorize uploading job artifact
   postApiV4JobsIdArtifacts:
@@ -68652,7 +67645,6 @@ definitions:
         - annotations
         - repository_xray
         - jacoco
-        - scip
         default: archive
       artifact_format:
         type: string
@@ -68811,7 +67803,7 @@ definitions:
     required:
     - value
     description: Set or create a feature
-  API_Entities_Geo_PipelineRefs:
+  EE_API_Entities_Geo_PipelineRefs:
     type: object
     properties:
       pipeline_refs:
@@ -68820,15 +67812,12 @@ definitions:
           type: string
         example:
         - refs/pipelines/1
-    description: API_Entities_Geo_PipelineRefs model
+    description: EE_API_Entities_Geo_PipelineRefs model
   postApiV4GeoStatus:
     type: object
     properties:
       data:
         type: object
-        description: |-
-          Object that contains status information
-                        and replication metrics for the Geo node
         properties:
           geo_node_id:
             type: integer
@@ -68881,9 +67870,6 @@ definitions:
             description: Gitlab revision
           status:
             type: object
-            description: |-
-              Object that contains information on replication and verification
-                              status metrics for GitLab resources on Geo nodes
             properties:
               projects_count:
                 type: integer
@@ -69012,46 +67998,6 @@ definitions:
                 type: integer
                 format: int32
                 description: Packages files verification failed count
-              packages_nuget_symbols_count:
-                type: integer
-                format: int32
-                description: NuGet symbols count
-              packages_nuget_symbols_checksum_total_count:
-                type: integer
-                format: int32
-                description: NuGet symbols checksum total count
-              packages_nuget_symbols_checksummed_count:
-                type: integer
-                format: int32
-                description: NuGet symbols checksummed count
-              packages_nuget_symbols_checksum_failed_count:
-                type: integer
-                format: int32
-                description: NuGet symbols checksum failed count
-              packages_nuget_symbols_synced_count:
-                type: integer
-                format: int32
-                description: NuGet symbols synced count
-              packages_nuget_symbols_failed_count:
-                type: integer
-                format: int32
-                description: NuGet symbols failed count
-              packages_nuget_symbols_registry_count:
-                type: integer
-                format: int32
-                description: NuGet symbols registry count
-              packages_nuget_symbols_verification_total_count:
-                type: integer
-                format: int32
-                description: NuGet symbols verification total count
-              packages_nuget_symbols_verified_count:
-                type: integer
-                format: int32
-                description: NuGet symbols verified count
-              packages_nuget_symbols_verification_failed_count:
-                type: integer
-                format: int32
-                description: NuGet symbols verification failed count
               terraform_state_versions_count:
                 type: integer
                 format: int32
@@ -69431,7 +68377,7 @@ definitions:
         required:
         - geo_node_id
     description: Posts the current node status to the primary site
-  API_Entities_GeoNodeStatus:
+  EE_API_Entities_GeoNodeStatus:
     type: object
     properties:
       geo_node_id:
@@ -69780,26 +68726,6 @@ definitions:
         type: string
       uploads_verification_failed_count:
         type: string
-      packages_nuget_symbols_count:
-        type: string
-      packages_nuget_symbols_checksum_total_count:
-        type: string
-      packages_nuget_symbols_checksummed_count:
-        type: string
-      packages_nuget_symbols_checksum_failed_count:
-        type: string
-      packages_nuget_symbols_synced_count:
-        type: string
-      packages_nuget_symbols_failed_count:
-        type: string
-      packages_nuget_symbols_registry_count:
-        type: string
-      packages_nuget_symbols_verification_total_count:
-        type: string
-      packages_nuget_symbols_verified_count:
-        type: string
-      packages_nuget_symbols_verification_failed_count:
-        type: string
       git_fetch_event_count_weekly:
         type: string
       git_push_event_count_weekly:
@@ -69880,10 +68806,6 @@ definitions:
         type: string
       uploads_verified_in_percentage:
         type: string
-      packages_nuget_symbols_synced_in_percentage:
-        type: string
-      packages_nuget_symbols_verified_in_percentage:
-        type: string
       repositories_count:
         type: string
       replication_slots_count:
@@ -69937,7 +68859,7 @@ definitions:
             type: string
           node:
             type: string
-    description: API_Entities_GeoNodeStatus model
+    description: EE_API_Entities_GeoNodeStatus model
   StorageShardEntity:
     type: object
     properties:
@@ -69951,14 +68873,13 @@ definitions:
         description: Secret token to authenticate by gitlab shell
       data:
         type: object
-        description: Object that contains the payload data for the Geo operation
         properties:
           gl_id:
             type: string
-            description: ID of the user performing the operation
+            description: GitLab identifier of user that initiated the clone/pull
           primary_repo:
             type: string
-            description: Primary repository to clone or pull from
+            description: Primary repository to clone/pull
         required:
         - gl_id
         - primary_repo
@@ -69973,19 +68894,13 @@ definitions:
     properties:
       secret_token:
         type: string
-        description: |-
-          Secret token used to authenticate requests from gitlab-shell
-                          to Geo proxy endpoints
       data:
         type: object
-        description: Object that contains the payload data for the Geo operation
         properties:
           gl_id:
             type: string
-            description: ID of the user performing the operation
           primary_repo:
             type: string
-            description: Primary repository to clone or pull from
         required:
         - gl_id
         - primary_repo
@@ -70004,19 +68919,13 @@ definitions:
     properties:
       secret_token:
         type: string
-        description: |-
-          Secret token used to authenticate requests from gitlab-shell
-                          to Geo proxy endpoints
       data:
         type: object
-        description: Object that contains the payload data for the Geo operation
         properties:
           gl_id:
             type: string
-            description: ID of the user performing the operation
           primary_repo:
             type: string
-            description: Primary repository to push to
         required:
         - gl_id
         - primary_repo
@@ -70031,19 +68940,13 @@ definitions:
     properties:
       secret_token:
         type: string
-        description: |-
-          Secret token used to authenticate requests from gitlab-shell
-                          to Geo proxy endpoints
       data:
         type: object
-        description: Object that contains the payload data for the Geo operation
         properties:
           gl_id:
             type: string
-            description: ID of the user performing the operation
           primary_repo:
             type: string
-            description: Primary repository to push to
         required:
         - gl_id
         - primary_repo
@@ -70057,15 +68960,6 @@ definitions:
     description: |-
       Responsible for making HTTP POST /repo.git/info/refs?service=git-receive-pack
                         request from secondary gitlab-shell to primary
-  postApiV4Glql:
-    type: object
-    properties:
-      glql_yaml:
-        type: string
-        description: The full GLQL code block containing YAML configuration and query
-    required:
-    - glql_yaml
-    description: Execute GLQL query
   postApiV4IntegrationsSlackEvents:
     type: object
     properties:
@@ -70544,78 +69438,6 @@ definitions:
           type: string
         example: my-group1
     description: API_Entities_NamespaceExistence model
-  postApiV4OfflineExports:
-    type: object
-    properties:
-      bucket:
-        type: string
-        description: Name of the object storage bucket where export data is stored
-      source_hostname:
-        type: string
-        description: Hostname or alias of the instance exposed on import
-      aws_s3_configuration:
-        type: object
-        description: AWS S3 object storage configuration
-        properties:
-          aws_access_key_id:
-            type: string
-            description: AWS S3 access key ID
-          aws_secret_access_key:
-            type: string
-            description: AWS S3 secret access key
-          region:
-            type: string
-            description: AWS S3 object storage region
-          path_style:
-            type: boolean
-            description: Use path-style URLs instead of virtual hosted-style URLs
-            default: false
-        required:
-        - aws_access_key_id
-        - aws_secret_access_key
-        - region
-      minio_configuration:
-        type: object
-        description: MinIO or other S3-compatible object storage configuration
-        properties:
-          aws_access_key_id:
-            type: string
-            description: S3-compatible access key ID
-          aws_secret_access_key:
-            type: string
-            description: S3-compatible secret access key
-          region:
-            type: string
-            description: S3-compatible object storage region
-          endpoint:
-            type: string
-            description: Object storage location endpoint
-          path_style:
-            type: boolean
-            description: Use path-style URLs instead of virtual hosted-style URLs
-            default: true
-        required:
-        - aws_access_key_id
-        - aws_secret_access_key
-        - region
-        - endpoint
-      entities:
-        type: array
-        description: List of entities to export
-        items:
-          type: object
-          properties:
-            full_path:
-              type: string
-              description: Relative path of the entity to export
-              example: "'source/full/path' not 'https://example.com/source/full/path'"
-          required:
-          - full_path
-    required:
-    - bucket
-    - source_hostname
-    - entities
-    description: Start a new offline transfer export
   postApiV4Organizations:
     type: object
     properties:
@@ -71116,7 +69938,7 @@ definitions:
         format: int32
         example: 1
       alert_status:
-        type: string
+        type: symbol
         example: executable
       disabled_until:
         type: string

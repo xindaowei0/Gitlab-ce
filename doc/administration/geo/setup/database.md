@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Learn how to set up, configure, and manage GitLab Geo database replication to keep primary and secondary sites synchronized, including requirements, replication methods, and troubleshooting guidance.
@@ -603,8 +603,11 @@ data before running `pg_basebackup`.
 
 The replication process is now complete.
 
-> [!note]
-> The replication process only copies the data from the primary site's database to the secondary site's database. To complete your secondary site configuration, [add the secondary site on your primary site](../replication/configuration.md#step-3-add-the-secondary-site).
+{{< alert type="note" >}}
+
+The replication process only copies the data from the primary site's database to the secondary site's database. To complete your secondary site configuration, [add the secondary site on your primary site](../replication/configuration.md#step-3-add-the-secondary-site).
+
+{{< /alert >}}
 
 ### PgBouncer support (optional)
 

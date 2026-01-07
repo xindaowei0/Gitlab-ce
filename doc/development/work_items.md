@@ -70,6 +70,19 @@ Some terms have been used in the past but have since become confusing and are no
 | ---               | ---         | ---               | ---       |
 | issue type        | A former way to refer to classes of work item | _Tasks are an **issue type**_ | _Tasks are a **work item type**_ |
 
+## Work items development
+
+During development, work items progress through three stages, managed by using feature flags:
+
+1. `work_items_alpha` for internal team testing ([`gitlab-org/plan-stage`](https://gitlab.com/gitlab-org/plan-stage)).
+1. `work_items_beta` for broader internal GitLab testing ([`gitlab-org`](https://gitlab.com/gitlab-org) and [`gitlab-com`](https://gitlab.com/gitlab-com)).
+1. `work_items`, enabled by default for SaaS and self-managed environments.
+
+_Other groups may be included. For the latest information, query the feature flags within [chatops](feature_flags/controls.md)._
+
+For more information about these feature flags, see
+[Work Items Architecture Blueprint](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/work_items/#feature-flags).
+
 ## Migration strategy
 
 WI model will be built on top of the existing `Issue` model and we'll gradually migrate `Issue`
@@ -333,7 +346,7 @@ class AddTicketWorkItemType < Gitlab::Database::Migration[2.1]
       name: TICKET_NAME,
       namespace_id: nil,
       base_type: TICKET_ENUM_VALUE,
-      icon_name: 'work-item-issue'
+      icon_name: 'issue-type-issue'
     )
 
     return say('Ticket work item type create record failed, skipping creation') if new_ticket_work_item_type.new_record?
@@ -364,9 +377,10 @@ class AddTicketWorkItemType < Gitlab::Database::Migration[2.1]
 end
 ```
 
-### Update `Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter`
+<!-- markdownlint-disable-next-line MD044 -->
+### Update Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter
 
-The [`BaseTypeImporter`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/database_importers/work_items/base_type_importer.rb)
+The [BaseTypeImporter](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/database_importers/work_items/base_type_importer.rb)
 is where we can clearly visualize the structure of the types we have and what widgets are associated with each of them.
 `BaseTypeImporter` is the single source of truth for fresh GitLab installs and also our test suite. This should always
 reflect what we change with migrations.

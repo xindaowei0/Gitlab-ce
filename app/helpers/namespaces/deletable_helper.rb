@@ -80,10 +80,12 @@ module Namespaces
 
     def delete_delayed_namespace_message(namespace)
       messages = {
-        group: _('This action will permanently delete this group, including its subgroups and projects, ' \
-          'on %{date}. Scheduled pipelines will not run during deletion.'),
-        project: _('This action will permanently delete this project, including all its resources, ' \
-          'on %{date}. Scheduled pipelines will not run during deletion.')
+        group: _('This action will place this group, including its subgroups and projects, ' \
+          'in a pending deletion state for %{deletion_adjourned_period} days, ' \
+          'and delete it permanently on %{date}.'),
+        project: _('This action will place this project, including all its resources, ' \
+          'in a pending deletion state for %{deletion_adjourned_period} days, ' \
+          'and delete it permanently on %{date}.')
       }
 
       safe_format(
@@ -118,23 +120,15 @@ module Namespaces
       remove_form_id: nil,
       permanently_remove: false,
       button_text: nil,
-      has_security_policy_project: false
-    )
+      has_security_policy_project: false)
       {
         remove_form_id: remove_form_id,
-        button_text: button_text.nil? ? _('Delete') : button_text,
+        button_text: button_text.nil? ? _('Delete group') : button_text,
         button_testid: 'remove-group-button',
         disabled: (group.linked_to_subscription? || has_security_policy_project).to_s,
         confirm_danger_message: confirm_remove_group_message(group, permanently_remove),
         phrase: group.full_path,
-        html_confirmation_message: 'true',
-        form_path: group_path(group),
-        confirm_phrase: group.full_path,
-        full_name: group.full_name,
-        subgroups_count: group.subgroup_count,
-        projects_count: group.project_count,
-        marked_for_deletion: group.scheduled_for_deletion_in_hierarchy_chain?.to_s,
-        permanent_deletion_date: permanent_deletion_date_formatted
+        html_confirmation_message: 'true'
       }
     end
 
@@ -142,22 +136,23 @@ module Namespaces
       return _permanently_delete_group_message(group) if permanently_remove || group.self_deletion_scheduled?
 
       safe_format(
-        _("This group and its contents, including subgroups and projects, will be permanently deleted on %{date}. " \
-          "After this point, your data cannot be recovered. " \
-          "Scheduled pipelines will not run during deletion."),
+        _("The contents of this group, its subgroups and projects will be permanently deleted after " \
+          "%{deletion_adjourned_period} days on %{date}. After this point, your data cannot be recovered."),
         deletion_adjourned_period: group.deletion_adjourned_period,
         date: tag.strong(permanent_deletion_date_formatted)
       )
     end
 
-    def project_delete_delayed_button_data(project)
-      _project_delete_button_shared_data(project).merge({
+    def project_delete_delayed_button_data(project, button_text = nil)
+      _project_delete_button_shared_data(project, button_text).merge({
+        restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
+        delayed_deletion_date: permanent_deletion_date_formatted,
         form_path: project_path(project)
       })
     end
 
-    def project_delete_immediately_button_data(project)
-      _project_delete_button_shared_data(project, s_('ProjectSettings|Delete immediately')).merge({
+    def project_delete_immediately_button_data(project, button_text = nil)
+      _project_delete_button_shared_data(project, button_text).merge({
         form_path: project_path(project, permanently_delete: true)
       })
     end
@@ -182,11 +177,16 @@ module Namespaces
 
     def restore_namespace_scheduled_for_deletion_message(namespace)
       messages = {
-        group: _("This group will be restored from scheduled deletion."),
-        project: _("This project will be restored from scheduled deletion.")
+        group: _("This group has been scheduled for deletion on %{date}. " \
+          "To cancel the scheduled deletion, you can restore this group, including all its resources."),
+        project: _("This project has been scheduled for deletion on %{date}. " \
+          "To cancel the scheduled deletion, you can restore this project, including all its resources.")
       }
 
-      message_for_namespace(namespace, messages)
+      safe_format(
+        message_for_namespace(namespace, messages),
+        date: tag.strong(permanent_deletion_date_formatted(namespace))
+      )
     end
 
     def _permanently_delete_group_message(group)
@@ -244,13 +244,11 @@ module Namespaces
         confirm_phrase: delete_confirm_phrase(project),
         name_with_namespace: project.name_with_namespace,
         is_fork: project.forked? ? 'true' : 'false',
-        issues_count: issues_count,
-        merge_requests_count: merge_requests_count,
-        forks_count: forks_count,
-        stars_count: project.star_count,
-        button_text: button_text.presence || _('Delete'),
-        permanent_deletion_date: permanent_deletion_date_formatted,
-        marked_for_deletion: project.scheduled_for_deletion_in_hierarchy_chain?.to_s
+        issues_count: number_with_delimiter(issues_count),
+        merge_requests_count: number_with_delimiter(merge_requests_count),
+        forks_count: number_with_delimiter(forks_count),
+        stars_count: number_with_delimiter(project.star_count),
+        button_text: button_text.presence || _('Delete project')
       }
     end
   end

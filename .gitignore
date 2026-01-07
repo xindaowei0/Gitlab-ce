@@ -77,7 +77,6 @@ node_modules
 /.gitlab_workhorse_secret
 /.gitlab_pages_secret
 /.gitlab_kas_secret
-/.gitlab_openbao_authentication_token_secret
 /.gitlab_suggested_reviewers_secret
 /.gitlab_zoekt_username
 /.gitlab_zoekt_password
@@ -131,7 +130,3 @@ config/helpers/tailwind/css_in_js.js
 
 # Rubocop cop documentation generation
 .yardoc
-
-# yalc for temporary testing
-.yalc
-yalc.lock

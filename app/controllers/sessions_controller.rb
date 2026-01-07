@@ -36,9 +36,6 @@ class SessionsController < Devise::SessionsController
   before_action :save_failed_login, if: :action_new_and_failed_login?
   before_action :load_recaptcha
   before_action :set_invite_params, only: [:new]
-  before_action only: [:new] do
-    push_frontend_feature_flag(:passkeys, Feature.current_request)
-  end
 
   after_action :log_failed_login, if: :action_new_and_failed_login?
   after_action :verify_known_sign_in, only: [:create]
@@ -67,12 +64,6 @@ class SessionsController < Devise::SessionsController
     set_minimum_password_length
 
     super
-  end
-
-  def new_passkey
-    return unless Feature.enabled?(:passkeys, Feature.current_request)
-
-    handle_passwordless_flow
   end
 
   def create
@@ -115,25 +106,7 @@ class SessionsController < Devise::SessionsController
     end
   end
 
-  def sign_in_path
-    return render_404 unless Feature.enabled?(:two_step_sign_in, Feature.current_request)
-
-    respond_to do |format|
-      format.json do
-        render json: { sign_in_path: determine_sign_in_path }
-      end
-      format.html do
-        render_404
-      end
-    end
-  end
-
   private
-
-  # Overridden in EE
-  def determine_sign_in_path
-    nil
-  end
 
   override :after_pending_invitations_hook
   def after_pending_invitations_hook
@@ -239,11 +212,6 @@ class SessionsController < Devise::SessionsController
     params.require(:user).permit(:login, :password, :remember_me, :otp_attempt, :device_response)
   end
 
-  def passwordless_passkey_params
-    permitted_list = [:device_response, :remember_me]
-    params.permit(permitted_list)
-  end
-
   def find_user
     strong_memoize(:find_user) do
       if user_params[:login]
@@ -335,7 +303,6 @@ class SessionsController < Devise::SessionsController
       target: user,
       message: "Signed in with #{options[:with]} authentication",
       authentication_event: true,
-      organization: user.organization, # rubocop:disable Gitlab/AvoidUserOrganization -- Current.organization is not available on this context
       authentication_provider: options[:with],
       additional_details: {
         with: options[:with]

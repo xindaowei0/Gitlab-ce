@@ -52,9 +52,7 @@ module EmailsHelper
   end
 
   def sanitize_name(name)
-    # RFC3986_PARSER does not expose :URI_REF (removed in newer RFC),
-    # so we use the legacy RFC2396_PARSER for backward-compatible URI_REF matching.
-    if ::URI::RFC2396_PARSER.regexp[:URI_REF].match?(name)
+    if URI::DEFAULT_PARSER.regexp[:URI_REF].match?(name)
       name.tr('.', '_')
     else
       name
@@ -228,18 +226,6 @@ module EmailsHelper
 
   def two_factor_authentication_disabled_text
     _('Two-factor authentication has been disabled for your GitLab account.')
-  end
-
-  def manage_passkeys(format: nil)
-    case format
-    when :html
-      url = generate_link('', profile_two_factor_auth_url)
-      safe_format(_('%{link_start}Visit your account settings%{link_end} to manage your passkeys and other ' \
-        'authentication methods.'), tag_pair(url, :link_start, :link_end))
-    else
-      format(_('To manage your passkeys and other authentication methods, visit %{two_factor_link}'),
-        two_factor_link: profile_two_factor_auth_url)
-    end
   end
 
   def re_enable_two_factor_authentication_text(format: nil)

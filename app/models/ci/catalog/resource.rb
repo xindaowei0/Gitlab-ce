@@ -63,7 +63,7 @@ module Ci
       scope :order_by_last_30_day_usage_count_desc, -> { reorder(last_30_day_usage_count: :desc) }
       scope :order_by_last_30_day_usage_count_asc, -> { reorder(last_30_day_usage_count: :asc) }
 
-      delegate :avatar_path, :star_count, :full_path, to: :project
+      delegate :avatar_path, :star_count, :full_path, :archived, to: :project
 
       enum :state, { unpublished: 0, published: 1 }
 
@@ -86,25 +86,11 @@ module Ci
           where_exists(user.authorizations_for_projects(related_project_column: 'catalog_resources.project_id'))
         end
 
-        def visible_to_user_with_access_level(user, min_access_level)
-          return none unless user
-          return visible_to_user(user) unless min_access_level
-
-          where_exists(user.authorizations_for_projects(
-            min_access_level: min_access_level,
-            related_project_column: 'catalog_resources.project_id'
-          ))
-        end
-
         # Used by Ci::ProcessSyncEventsService
         def sync!(event)
           # There may be orphaned records since this table does not enforce FKs
           event.catalog_resource&.sync_with_project!
         end
-      end
-
-      def archived
-        project.self_or_ancestors_archived?
       end
 
       def to_param

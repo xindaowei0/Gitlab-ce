@@ -48,8 +48,6 @@ The following built-in dashboards are available:
 
 - [**Value Streams Dashboard**](value_streams_dashboard.md) displays metrics related to DevOps performance, security exposure, and workstream optimization.
 - [**GitLab Duo and SDLC trends**](duo_and_sdlc_trends.md) displays the impact of AI tools on software development lifecycle (SDLC) metrics for a project or group.
-- [**DORA Metrics Dashboard**](dora_metrics_charts.md) displays the evolution of each DORA metric over time.
-- [**Merge request analytics**](merge_request_analytics.md) displays metrics for merge request throughput and mean time to merge.
 
 ## Custom dashboards
 
@@ -71,7 +69,7 @@ Prerequisites:
 
 To view a list of dashboards (both built-in and custom) for a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Analyze** > **Analytics dashboards**.
 1. From the list of available dashboards, select the dashboard you want to view.
 
@@ -91,7 +89,7 @@ Prerequisites:
 
 To view a list of dashboards (both built-in and custom) for a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Analyze** > **Analytics dashboards**.
 1. From the list of available dashboards, select the dashboard you want to view.
 
@@ -105,14 +103,17 @@ Prerequisites:
 
 ### Group dashboards
 
-> [!note]
-> [Issue 411572](https://gitlab.com/gitlab-org/gitlab/-/issues/411572) proposes connecting this feature to group-level dashboards.
+{{< alert type="note" >}}
+
+[Issue 411572](https://gitlab.com/gitlab-org/gitlab/-/issues/411572) proposes connecting this feature to group-level dashboards.
+
+{{< /alert >}}
 
 To change the location of a group's custom dashboards:
 
-1. On the top bar, select **Search or go to** and find the project you want to store your dashboard files in.
+1. On the left sidebar, select **Search or go to** and find the project you want to store your dashboard files in.
    The project must belong to the group for which you create the dashboards.
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **Analytics**.
 1. In the **Analytics Dashboards** section, select your dashboard files project.
 1. Select **Save changes**.
@@ -124,15 +125,18 @@ dashboards are usually defined in the project where the analytics data is retrie
 However, you can also have a separate project for dashboards.
 This setup is recommended if you want to enforce specific access rules to the dashboard definitions or share dashboards across multiple projects.
 
-> [!note]
-> You can share dashboards only between projects that are located in the same group.
+{{< alert type="note" >}}
+
+You can share dashboards only between projects that are located in the same group.
+
+{{< /alert >}}
 
 To change the location of project dashboards:
 
-1. Either:
-   - On the top bar, select **Search or go to** and find your project.
-   - In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository** to create the project to store your dashboard files.
-1. On the top bar, select **Search or go to** and find the analytics project.
+1. On the left sidebar, select **Search or go to** and find your project,
+   or select **Create new** ({{< icon name="plus" >}}) and **New project/repository**
+   to create the project to store your dashboard files.
+1. On the left sidebar, select **Search or go to** and find the analytics project.
 1. Select **Settings** > **Analytics**.
 1. In the **Analytics Dashboards** section, select your dashboard files project.
 1. Select **Save changes**.
@@ -195,7 +199,6 @@ You can define different charts and add visualization options to some of them, s
 - Column chart, with the options listed in the [ECharts documentation](https://echarts.apache.org/en/option.html).
 - Data table.
 - Single stat, with the only option to set `decimalPlaces` (number, default value is 0).
-
 This process can also be followed for user-created dashboards. Each visualization must be written with the following
 required fields:
 

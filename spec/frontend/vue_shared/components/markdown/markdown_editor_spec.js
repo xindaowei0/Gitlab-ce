@@ -130,7 +130,7 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
 
     expect(mock.history.post).toHaveLength(1);
     expect(mock.history.post[0].url).toBe(
-      `${window.location.origin}/api/markdown?render_quick_actions=true&no_header_anchors=true`,
+      `${window.location.origin}/api/markdown?render_quick_actions=true`,
     );
   });
 
@@ -141,18 +141,7 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
 
     expect(mock.history.post).toHaveLength(1);
     expect(mock.history.post[0].url).toBe(
-      `${window.location.origin}/api/markdown?render_quick_actions=false&no_header_anchors=true`,
-    );
-  });
-
-  it('passes no_header_anchors=false to renderMarkdownPath if table of contents are supported', async () => {
-    buildWrapper({ propsData: { supportsTableOfContents: true } });
-
-    await enableContentEditor();
-
-    expect(mock.history.post).toHaveLength(1);
-    expect(mock.history.post[0].url).toBe(
-      `${window.location.origin}/api/markdown?render_quick_actions=false&no_header_anchors=false`,
+      `${window.location.origin}/api/markdown?render_quick_actions=false`,
     );
   });
 
@@ -700,21 +689,5 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
       await nextTick();
       expect(focusSpy).toHaveBeenCalled();
     });
-  });
-
-  it('does not enable immersive mode on content editor by default', async () => {
-    buildWrapper();
-    await enableContentEditor();
-    await nextTick();
-
-    expect(findContentEditor().props().immersive).toBe(false);
-  });
-
-  it('passes on immersive mode to content editor', async () => {
-    buildWrapper({ propsData: { immersive: true } });
-    await enableContentEditor();
-    await nextTick();
-
-    expect(findContentEditor().props().immersive).toBe(true);
   });
 });

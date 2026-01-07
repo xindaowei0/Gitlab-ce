@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Data Access
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Gitaly
@@ -202,5 +202,8 @@ your assumptions, resulting in performance degradation, instability, and even da
   [distributed reads](praefect/_index.md#distributed-reads), that depend on the gRPC interface and database
   to determine repository state.
 
-> [!warning]
-> Accessing Git repositories directly is done at your own risk and is not supported.
+{{< alert type="warning" >}}
+
+Accessing Git repositories directly is done at your own risk and is not supported.
+
+{{< /alert >}}

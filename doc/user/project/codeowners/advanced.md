@@ -6,13 +6,6 @@ description: Use Code Owners to define experts for your codebase, and set review
 title: Advanced `CODEOWNERS` configuration
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
 The `CODEOWNERS` file helps you define who is responsible for specific files and directories.
 You can use pattern matching, sections, and inheritance rules to assign reviewers to merge requests
 and require their approval before merging.
@@ -133,7 +126,7 @@ become valid in the future and cause unexpected behavior.
 
 To require multiple approvals from Code Owners:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Next to the default branch, select **View details**.
@@ -178,51 +171,41 @@ The eligible Code Owners are:
 - Project A: the members of Group X only, because Project A doesn't belong to Subgroup Y.
 - Project B: the members of both Group X and Subgroup Y.
 
-### Groups shared with parent groups
+### Invite subgroups to parent groups
 
-{{< history >}}
+Inviting Subgroup Y to a parent group of Project A
+[is not supported](https://gitlab.com/gitlab-org/gitlab/-/issues/288851). To set Subgroup Y as
+Code Owners, [invite this group directly to the project](#invite-subgroups-to-projects-in-parent-groups) itself.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203298) in GitLab 18.5 [with a flag](../../../administration/feature_flags/_index.md) named `check_inherited_groups_for_codeowners`. Disabled by default.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/566627) in GitLab 18.6.
+{{< alert type="note" >}}
 
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-When this feature is disabled, only groups directly invited to a project are
-eligible as Code Owners. Groups shared with the project's parent groups are not
-eligible.
+For approval to be required, groups as Code Owners must have a direct membership
+(not inherited membership) in the project. Approval can only be optional for groups
+that inherit membership. Members in the Code Owners group also must be direct members,
+and not inherit membership from any parent groups.
 
 {{< /alert >}}
 
-To make members of a group eligible as Code Owners for projects they don't
-directly belong to, you can
-[invite the group](../../project/members/sharing_projects_groups.md#invite-a-group-to-a-group)
-to a parent group of the project. When you invite a group, its direct members
-become eligible as Code Owners for all projects in the parent group's hierarchy.
+### Invite subgroups to projects in parent groups
 
-Prerequisites:
+You can [invite](../members/sharing_projects_groups.md) Subgroup Y to Project A
+so that their members also become eligible Code Owners.
 
-- You must have the Owner role for the group you are inviting the other group to.
-- When inviting the group, you must assign at least the Developer role.
-
-For example, in this hierarchy:
-
-```plaintext
-group-x
-├── engineering-group
-└── product-group
-    └── project-a
+```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
+graph LR
+    accTitle: Diagram of subgroup inheritance
+    accDescr: Inviting a subgroup directly to a project affects whether their approvals can be made required.
+    A[Parent group X] -->|owns| B[Project A]
+    A -->|also contains| C[Subgroup Y]
+    C -.->D{Invite Subgroup Y<br/>to Project A?} -.->|yes| E[Members of Subgroup Y<br/>can submit Approvals]
+    D{Invite Subgroup Y<br/>to Project A?} -.->|no| F[Members of Subgroup Y<br />cannot submit Approvals]
+    E -.->|Add Subgroup Y<br/> as Code Owner to Project A| I[Approvals can be<br/>required] -.-> B
+    F -.-> |Add Subgroup Y<br/> as Code Owners to Project A| J[Approvals can only<br/>be optional] -.-> B
 ```
 
-If you invite `engineering-group` to `product-group`, members of
-`engineering-group` become eligible as Code Owners for `project-a`.
-You don't need to directly invite `engineering-group` to `project-a`.
-
-Only direct members of the invited group are eligible as Code Owners.
-Members who inherit membership in the invited group are not eligible.
+If you do not invite Subgroup Y to Project A, but make them Code Owners, their approval
+of the merge request becomes optional.
 
 ## Error handling
 

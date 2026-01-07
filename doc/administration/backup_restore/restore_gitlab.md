@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Geo
+stage: Data Access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Restore GitLab
 ---
@@ -157,8 +157,11 @@ after copying over the GitLab secrets file from the original installation.
 Next, restore the backup, specifying the ID of the backup you wish to
 restore:
 
-> [!warning]
-> The following command overwrites the contents of your GitLab database!
+{{< alert type="warning" >}}
+
+The following command overwrites the contents of your GitLab database!
+
+{{< /alert >}}
 
 ```shell
 # NOTE: "_gitlab_backup.tar" is omitted from the name
@@ -391,9 +394,7 @@ Backup files use a naming scheme [starting with a backup ID](backup_archive_proc
 
 During a restore from backup, the restore script prompts for confirmation:
 
-<!-- vale gitlab_base.Spelling = NO -->
 - If the **Write to authorized_keys** setting is enabled, before the restore script deletes and rebuilds the `authorized_keys` file.
-<!-- vale gitlab_base.Spelling = YES -->
 - When restoring the database, before the restore script removes all existing tables.
 - After restoring the database, if there were errors in restoring the schema, before continuing because further problems are likely.
 

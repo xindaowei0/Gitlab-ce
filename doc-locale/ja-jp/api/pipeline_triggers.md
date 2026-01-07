@@ -8,13 +8,13 @@ title: パイプライントリガートークンAPI
 {{< details >}}
 
 - プラン: Free、Premium、Ultimate
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- 製品: GitLab.com、GitLab Self-Managed、GitLab Dedicated
 
 {{< /details >}}
 
-このAPIを使用して、[パイプラインをトリガー](../ci/triggers/_index.md)します。
+[APIを介したパイプラインのトリガー](../ci/triggers/_index.md)について詳細を確認できます。
 
-## プロジェクトのトリガートークンのリストを取得する {#list-project-trigger-tokens}
+## プロジェクトトリガートークンをリストする
 
 プロジェクトのパイプライントリガートークンのリストを取得します。
 
@@ -24,11 +24,10 @@ GET /projects/:id/triggers
 
 | 属性 | 型           | 必須 | 説明 |
 |-----------|----------------|----------|-------------|
-| `id`      | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`      | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/triggers"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/triggers"
 ```
 
 ```json
@@ -47,7 +46,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 
 認証済みユーザーがトリガートークンを作成した場合、トリガートークンは完全に表示されます。他のユーザーが作成したトリガートークンは、4文字に短縮されます。
 
-## トリガートークンの詳細を取得する {#get-trigger-token-details}
+## トリガートークンの詳細を取得する
 
 プロジェクトのパイプライントリガートークンの詳細を取得します。
 
@@ -57,12 +56,11 @@ GET /projects/:id/triggers/:trigger_id
 
 | 属性    | 型           | 必須 | 説明 |
 |--------------|----------------|----------|-------------|
-| `id`         | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`         | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `trigger_id` | 整数        | はい      | トリガーID |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/triggers/5"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/triggers/5"
 ```
 
 ```json
@@ -77,7 +75,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 }
 ```
 
-## トリガートークンを作成する {#create-a-trigger-token}
+## トリガートークンを作成する
 
 プロジェクトのパイプライントリガートークンを作成します。
 
@@ -88,13 +86,11 @@ POST /projects/:id/triggers
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
 | `description` | 文字列         | はい      | トリガー名 |
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form description="my description" \
-  --url "https://gitlab.example.com/api/v4/projects/1/triggers"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form description="my description" "https://gitlab.example.com/api/v4/projects/1/triggers"
 ```
 
 ```json
@@ -109,7 +105,7 @@ curl --request POST \
 }
 ```
 
-## パイプライントリガートークンを更新する {#update-a-pipeline-trigger-token}
+## パイプライントリガートークンを更新する
 
 プロジェクトのパイプライントリガートークンを更新します。
 
@@ -119,15 +115,13 @@ PUT /projects/:id/triggers/:trigger_id
 
 | 属性     | 型           | 必須 | 説明 |
 |---------------|----------------|----------|-------------|
-| `id`          | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`          | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `trigger_id`  | 整数        | はい      | トリガーID |
 | `description` | 文字列         | いいえ       | トリガー名 |
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form description="my description" \
-  --url "https://gitlab.example.com/api/v4/projects/1/triggers/10"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form description="my description" "https://gitlab.example.com/api/v4/projects/1/triggers/10"
 ```
 
 ```json
@@ -142,7 +136,7 @@ curl --request PUT \
 }
 ```
 
-## パイプライントリガートークンを削除する {#remove-a-pipeline-trigger-token}
+## パイプライントリガートークンを削除する
 
 プロジェクトのパイプライントリガートークンを削除します。
 
@@ -152,22 +146,18 @@ DELETE /projects/:id/triggers/:trigger_id
 
 | 属性    | 型           | 必須 | 説明 |
 |--------------|----------------|----------|-------------|
-| `id`         | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
+| `id`         | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths) |
 | `trigger_id` | 整数        | はい      | トリガーID |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/triggers/5"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/triggers/5"
 ```
 
-## トークンでパイプラインをトリガーする {#trigger-a-pipeline-with-a-token}
+## トークンでパイプラインをトリガーする
 
 {{< history >}}
 
-- `inputs`属性は、GitLab 17.10で`ci_inputs_for_pipelines`[フラグ](../administration/feature_flags/_index.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/519958)されました。デフォルトでは無効になっています。
-- `inputs`属性は、GitLab 17.11で[GitLab.com、GitLab Self-Managed、GitLab Dedicatedで有効](https://gitlab.com/gitlab-org/gitlab/-/issues/525504)になりました。
-- `inputs`属性は、GitLab 18.1で[一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/536548)になりました。機能フラグ`ci_inputs_for_pipelines`は削除されました。
+- `inputs`属性は、GitLab 17.10で`ci_inputs_for_pipelines`という名前の[フラグ](../administration/feature_flags.md)とともに[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/519958)されました。デフォルトでは無効になっています。
 
 {{< /history >}}
 
@@ -185,11 +175,11 @@ POST /projects/:id/trigger/pipeline
 
 | 属性   | 型           | 必須 | 説明 |
 |-------------|----------------|----------|-------------|
-| `id`        | 整数または文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths)。 |
+| `id`        | 整数/文字列 | はい      | プロジェクトのIDまたは[URLエンコードされたパス](rest/_index.md#namespaced-paths)。 |
 | `ref`       | 文字列         | はい      | パイプラインを実行するブランチまたはタグ。 |
 | `token`     | 文字列         | はい      | トリガートークンまたはCI/CDジョブトークン。 |
 | `variables` | ハッシュ           | いいえ       | パイプライン変数を含むキーと値の文字列のマップ。例: `{ VAR1: "value1", VAR2: "value2" }`。 |
-| `inputs`    | ハッシュ           | いいえ       | パイプラインの作成時に使用するインプットのマップ（キーと値のペア）。 |
+| `inputs`    | ハッシュ           | いいえ       | パイプラインの作成時に使用するインプットのマップ（キーと値のペア）。必要な機能フラグ: `ci_inputs_for_pipelines` |
 
 [変数](../ci/variables/_index.md)を使用したリクエストの例:
 
@@ -197,19 +187,21 @@ POST /projects/:id/trigger/pipeline
 curl --request POST \
   --form "variables[VAR1]=value1" \
   --form "variables[VAR2]=value2" \
-  --url "https://gitlab.example.com/api/v4/projects/123/trigger/pipeline?token=2cb1840fb9dfc9fb0b7b1609cd29cb&ref=main"
+  "https://gitlab.example.com/api/v4/projects/123/trigger/pipeline?token=2cb1840fb9dfc9fb0b7b1609cd29cb&ref=main"
 ```
 
-[インプット](../ci/inputs/_index.md)を使用したリクエストの例:
+[インプット](../ci/yaml/inputs.md)を使用したリクエストの例:
+
+_必要な[機能フラグ](feature_flags.md): `ci_inputs_for_pipelines`_
 
 ```shell
 curl --request POST \
   --header "Content-Type: application/json" \
   --data '{"inputs": {"environment": "environment", "scan_security": false, "level": 3}}' \
-  --url "https://gitlab.example.com/api/v4/projects/123/trigger/pipeline?token=2cb1840fb9dfc9fb0b7b1609cd29cb&ref=main"
+  "https://gitlab.example.com/api/v4/projects/123/trigger/pipeline?token=2cb1840fb9dfc9fb0b7b1609cd29cb&ref=main"
 ```
 
-レスポンス例:
+応答の例:
 
 ```json
 {
@@ -250,7 +242,6 @@ curl --request POST \
     "details_path": "/test-group/test-project/-/pipelines/257",
     "illustration": null,
     "favicon": "/assets/ci_favicons/favicon_status_created-4b975aa976d24e5a3ea7cd9a5713e6ce2cd9afd08b910415e96675de35f64955.png"
-  },
-  "archived": false
+  }
 }
 ```

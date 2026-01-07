@@ -13,7 +13,7 @@ description: Manage your GitLab container registry with the REST API.
 
 {{< /details >}}
 
-Use this API to manage the [GitLab container registry](../user/packages/container_registry/_index.md).
+Use these API endpoints to work with the [GitLab container registry](../user/packages/container_registry/_index.md).
 
 To authenticate with these endpoints from a CI/CD job, pass the [`$CI_JOB_TOKEN`](../ci/jobs/ci_job_token.md)
 variable as the `JOB-TOKEN` header. The job token only has access to the container registry
@@ -65,13 +65,16 @@ Example response:
 }
 ```
 
+## Container registry pagination
+
+By default, `GET` requests return 20 results at a time because the API results
+are [paginated](rest/_index.md#pagination).
+
 ## List registry repositories
 
 ### Within a project
 
 Get a list of registry repositories in a project.
-
-Responses are [paginated](rest/_index.md#pagination) and return 20 results by default.
 
 ```plaintext
 GET /projects/:id/registry/repositories
@@ -124,8 +127,6 @@ Example response:
 {{< /history >}}
 
 Get a list of registry repositories in a group.
-
-Responses are [paginated](rest/_index.md#pagination) and return 20 results by default.
 
 ```plaintext
 GET /groups/:id/registry/repositories
@@ -242,10 +243,11 @@ curl --request DELETE \
 
 Get a list of tags for given registry repository.
 
-Responses are [paginated](rest/_index.md#pagination) and return 20 results by default.
+{{< alert type="note" >}}
 
-> [!note]
-> Offset pagination is deprecated and keyset pagination is now the preferred pagination method.
+Offset pagination is deprecated and keyset pagination is now the preferred pagination method.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/registry/repositories/:repository_id/tags
@@ -342,7 +344,7 @@ This operation does not delete blobs. To reclaim disk space, [run garbage collec
 
 Delete registry repository tags in bulk based on given criteria.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Use the container registry API to delete all tags except *](https://youtu.be/Hi19bKe_xsg).
 
 ```plaintext
@@ -454,8 +456,11 @@ the container registry has its own endpoints.
 To query those, follow the Registry's built-in mechanism to obtain and use an
 [authentication token](https://distribution.github.io/distribution/spec/auth/token/).
 
-> [!note]
-> These are different from project or personal access tokens in the GitLab application.
+{{< alert type="note" >}}
+
+These are different from project or personal access tokens in the GitLab application.
+
+{{< /alert >}}
 
 ### Obtain token from GitLab
 

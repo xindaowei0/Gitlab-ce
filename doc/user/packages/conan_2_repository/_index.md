@@ -199,7 +199,7 @@ Prerequisites:
   with the package registry.
 
 1. Create another package following the [Conan 2 package](../workflows/build_packages.md#conan-2)
-   guide. In the root of your project, create a file called `conanfile.txt`.
+guide. In the root of your project, create a file called `conanfile.txt`.
 
 1. Add the Conan recipe to the `[requires]` section of the file:
 
@@ -278,14 +278,9 @@ To search by full or partial package name, or by exact recipe, run the
 The scope of your search depends on your Conan remote configuration. Your search includes all
 packages in the target project, as long as you have permission to access it.
 
-The limit of the search results is 500 packages, and the results are sorted by the most recently published packages.
-
 {{< alert type="note" >}}
 
-When searching for packages, the Conan v2 CLI displays only package details
-for packages uploaded with Conan v2. Packages uploaded with Conan v1 appear in search results,
-but their details are not shown. This is because Conan v2 expects package references without the
-`recipe_hash` field, which is present in packages uploaded with Conan v1.
+The limit of the search results is 500 packages, and the results are sorted by the most recently published packages.
 
 {{< /alert >}}
 

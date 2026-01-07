@@ -59,17 +59,6 @@ RSpec.describe Banzai::Filter::References::ProjectReferenceFilter, feature_categ
     expect(doc.css('a').first.attr('class')).to eq 'gfm gfm-project has-tooltip'
   end
 
-  it 'adds data-original for the redactor, preserving the input' do
-    entered = reference.upcase
-    expect(entered).not_to eq(reference)
-
-    doc = reference_filter("Hey #{entered}")
-    a = doc.css('a').first
-
-    expect(a.content).to eq(reference) # Text content is canonicalised (when visible) ...
-    expect(a.attr('data-original')).to eq_html(entered) # ... but original input is preserved for redaction.
-  end
-
   context 'in group context' do
     let(:group) { create(:group) }
     let(:project) { create(:project, group: group) }
@@ -94,10 +83,8 @@ RSpec.describe Banzai::Filter::References::ProjectReferenceFilter, feature_categ
 
   describe '#projects_hash' do
     it 'returns a Hash containing all Projects' do
-      frag = Nokogiri::HTML.fragment("<p></p>")
-      frag.css('p').first.content = get_reference(project)
-
-      filter = described_class.new(frag, project: project)
+      document = Nokogiri::HTML.fragment("<p>#{get_reference(project)}</p>")
+      filter = described_class.new(document, project: project)
 
       expect(filter.send(:projects_hash)).to eq({ project.full_path => project })
     end
@@ -105,36 +92,10 @@ RSpec.describe Banzai::Filter::References::ProjectReferenceFilter, feature_categ
 
   describe '#projects' do
     it 'returns the projects mentioned in a document' do
-      frag = Nokogiri::HTML.fragment("<p></p>")
-      frag.css('p').first.content = get_reference(project)
-
-      filter = described_class.new(frag, project: project)
+      document = Nokogiri::HTML.fragment("<p>#{get_reference(project)}</p>")
+      filter = described_class.new(document, project: project)
 
       expect(filter.send(:projects)).to eq([project.full_path])
-    end
-
-    it 'correctly locates project mentions in hrefs' do
-      frag = Nokogiri::HTML.fragment("<p></p>")
-
-      a = frag.document.create_element('a')
-      frag.css('p').first.add_child(a)
-      a['href'] = get_reference(project)
-
-      filter = described_class.new(frag, project: project)
-
-      expect(filter.send(:projects)).to eq([project.full_path])
-    end
-
-    it 'does not locate project mentions where it ought not look' do
-      frag = Nokogiri::HTML.fragment("<p></p>")
-
-      a = frag.document.create_element('a')
-      frag.css('p').first.add_child(a)
-      a['data-elsewhere'] = get_reference(project)
-
-      filter = described_class.new(frag, project: project)
-
-      expect(filter.send(:projects)).to eq([])
     end
   end
 
@@ -171,9 +132,5 @@ RSpec.describe Banzai::Filter::References::ProjectReferenceFilter, feature_categ
   it_behaves_like 'limits the number of filtered items' do
     let(:text) { "#{reference} #{reference} #{reference}" }
     let(:ends_with) { "</a> #{CGI.escapeHTML(reference)}" }
-  end
-
-  it_behaves_like 'ReferenceFilter#references_in' do
-    let(:filter_instance) { described_class.new(nil, { project: nil }) }
   end
 end

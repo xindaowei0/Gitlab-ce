@@ -4,7 +4,6 @@ require "spec_helper"
 
 RSpec.shared_context "with diff file component tests" do
   let_it_be(:diff_file) { build(:diff_file) }
-  let_it_be(:rich_diff_file) { build(:diff_file) }
   let(:web_component_selector) { 'diff-file' }
   let(:web_component) { page.find(web_component_selector) }
   let(:repository) { diff_file.repository }
@@ -13,13 +12,6 @@ RSpec.shared_context "with diff file component tests" do
   let(:sample_commit) { instance_double(Commit, raw_diffs: [diff_file]) }
 
   before do
-    allow(diff_file).to receive(:rendered).and_return(rich_diff_file)
-    allow(rich_diff_file).to receive_messages(
-      total_blob_lines: 1,
-      highlighted_diff_lines: [
-        Gitlab::Diff::Line.new('rich', 'new', 0, 1, 1, rich_text: ' <img src="rich.png">'.html_safe)
-      ]
-    )
     allow(repository).to receive(:commit).with(RepoHelpers.sample_commit.id).and_return(sample_commit)
   end
 
@@ -30,17 +22,10 @@ RSpec.shared_context "with diff file component tests" do
     expect(page).to have_selector("details[data-file-body]")
   end
 
-  it "renders rich diff" do
-    render_component(plain_view: false)
-    expect(page).to have_selector("img[src='rich.png']")
-  end
-
   it "renders server data" do
     render_component
     diff_path = "/#{namespace.to_param}/#{project.to_param}/-/blob/#{diff_file.content_sha}/#{diff_file.file_path}"
     expect(file_data['diff_lines_path']).to eq("#{diff_path}/diff_lines")
-    expect(file_data['old_path']).to eq(diff_file.old_path)
-    expect(file_data['new_path']).to eq(diff_file.new_path)
   end
 
   it "enables virtual rendering" do
@@ -65,6 +50,7 @@ RSpec.shared_context "with diff file component tests" do
         expect(file_data['viewer']).to eq('no_preview')
         expect(web_component).to have_css("[data-virtual='no_preview']")
         expect(web_component).to have_css("[style*='--virtual-paragraphs-count: 2']")
+        expect(web_component).to have_css("[style*='--virtual-action-buttons-present: 1']")
       end
     end
 
@@ -114,17 +100,7 @@ RSpec.shared_context "with diff file component tests" do
       expect(file_data['viewer']).to eq('no_preview')
       expect(web_component).to have_css("[data-virtual='no_preview']")
       expect(web_component).to have_css("[style*='--virtual-paragraphs-count: 2']")
-    end
-  end
-
-  context "when is rendered diff" do
-    before do
-      allow(diff_file).to receive(:rendered?).and_return(true)
-    end
-
-    it "disables virtual rendering" do
-      render_component
-      expect(web_component).not_to have_css("[data-virtual]")
+      expect(web_component).to have_css("[style*='--virtual-action-buttons-present: 1']")
     end
   end
 
@@ -133,7 +109,7 @@ RSpec.shared_context "with diff file component tests" do
   end
 
   # This should be overridden in the including spec
-  def render_component(**_args)
+  def render_component
     raise "Override render_component in the including spec"
   end
 end

@@ -25,8 +25,7 @@ module Groups
         result = ServiceResponse.error(message: resource.errors.full_messages.to_sentence)
         raise ActiveRecord::Rollback
       rescue DeletionScheduleDestroyingFailedError
-        message = ([_('Could not restore the group')] + resource.errors.full_messages).to_sentence
-        result = ServiceResponse.error(message: message)
+        result = ServiceResponse.error(message: _('Could not restore the group'))
         raise ActiveRecord::Rollback
       end
 
@@ -45,14 +44,7 @@ module Groups
     end
 
     def destroy_deletion_schedule!
-      deletion_schedule_destroyed = ApplicationRecord.transaction do
-        result = Feature.disabled?(:namespace_state_management, resource.root_ancestor) ||
-          resource.cancel_deletion(transition_user: current_user)
-
-        result && resource.deletion_schedule.destroy
-      end
-
-      return if deletion_schedule_destroyed
+      return if resource.deletion_schedule.destroy
 
       raise DeletionScheduleDestroyingFailedError
     end

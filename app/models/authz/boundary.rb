@@ -9,14 +9,12 @@ module Authz
                        when ::Project
                          ProjectBoundary
                        when ::User
-                         PersonalProjectsBoundary
-                       when GranularScope::Access::ALL_MEMBERSHIPS,
-                          GranularScope::Access::USER,
-                          GranularScope::Access::INSTANCE
+                         UserBoundary
+                       when nil
                          NilBoundary
                        end
 
-      strategy_class&.new(boundary)
+      strategy_class.new(boundary)
     end
 
     class Base
@@ -26,6 +24,10 @@ module Authz
 
       def initialize(boundary)
         @boundary = boundary
+      end
+
+      def namespace
+        boundary
       end
 
       def path
@@ -38,58 +40,23 @@ module Authz
     end
 
     class GroupBoundary < Base
-      def access
-        GranularScope::Access::SELECTED_MEMBERSHIPS
-      end
-
-      def namespace
-        boundary
-      end
-
-      def member?(user)
-        boundary.member?(user)
-      end
     end
 
     class ProjectBoundary < Base
-      def access
-        GranularScope::Access::SELECTED_MEMBERSHIPS
-      end
-
       def namespace
         boundary.project_namespace
       end
-
-      def member?(user)
-        boundary.member?(user)
-      end
     end
 
-    class PersonalProjectsBoundary < Base
-      def access
-        GranularScope::Access::PERSONAL_PROJECTS
-      end
-
+    class UserBoundary < Base
       def namespace
         boundary.namespace
-      end
-
-      def member?(user)
-        namespace.member?(user)
       end
     end
 
     class NilBoundary < Base
-      def access
-        boundary
-      end
-
       def namespace
         nil
-      end
-
-      def member?(_)
-        true
       end
 
       def path

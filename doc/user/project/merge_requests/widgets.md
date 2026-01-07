@@ -46,7 +46,7 @@ for environments. If it's the first deployment of the branch, the link
 returns a `404` error until done. During the deployment, GitLab disables the
 stop button. If the pipeline fails to deploy, GitLab hides the deployment information.
 
-![Merge request widgets showing the post-merge pipeline status](img/post_merge_pipeline_v16_0.png)
+![Merge request pipeline](img/post_merge_pipeline_v16_0.png)
 
 For more information, [read about pipelines](../../../ci/pipelines/_index.md).
 
@@ -78,7 +78,7 @@ faster to preview proposed modifications.
 {{< /details >}}
 
 To view a list of licenses that detected for your project's dependencies,
-configure [license compliance](../../compliance/license_scanning_of_cyclonedx_files/_index.md)
+configure [License Compliance](../../compliance/license_scanning_of_cyclonedx_files/_index.md)
 for your project.
 
 ![Example of the license compliance information shown on a merge request.](img/license_compliance_widget_v15_3.png)

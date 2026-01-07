@@ -34,9 +34,6 @@ module Types
     field :description, GraphQL::Types::String, null: true,
       scopes: [:api, :read_api, :ai_workflows],
       description: 'Description of the work item.'
-    field :external_author, GraphQL::Types::String, null: true,
-      description: 'Email address of non-GitLab user reporting the issue. For guests, the email address is obfuscated.',
-      experiment: { milestone: '18.8' }
     field :id, Types::GlobalIDType[::WorkItem], null: false,
       scopes: [:api, :read_api, :ai_workflows],
       description: 'Global ID of the work item.'
@@ -125,9 +122,6 @@ module Types
     field :hidden, GraphQL::Types::Boolean, null: true,
       method: :hidden?,
       description: 'Indicates the work item is hidden because the author has been banned.'
-
-    field :web_path, GraphQL::Types::String, null: true,
-      description: 'Web path of the object.'
 
     markdown_field :title_html, null: true
     markdown_field :description_html, null: true

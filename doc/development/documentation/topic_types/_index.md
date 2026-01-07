@@ -54,7 +54,6 @@ In general, for topic titles:
 - Follow [capitalization](../styleguide/_index.md#topic-titles) guidelines.
 - Do not repeat text from earlier topic titles. For example, if the page is about merge requests,
   instead of `Troubleshooting merge requests`, use only `Troubleshooting`.
-- Review the specific guidance for the topic type. For example, do not use `Overview` or `Introduction` for [concept topic titles](concept.md#concept-topic-titles).
 - Avoid using hyphens to separate information.
   For example, instead of `Internal analytics - Architecture`, use `Internal analytics architecture` or `Architecture of internal analytics`.
 
@@ -65,8 +64,8 @@ See also [guidelines for heading levels in Markdown](../styleguide/_index.md#hea
 If inline links are not sufficient, you can create a section called **Related topics**
 and include an unordered list of related topics. This topic should be above the Troubleshooting section.
 
-The link text should be brief and scannable.
-Use topic titles (not complete sentences) and do not end them with periods.
+Links in this section should be brief and scannable. They are usually not
+full sentences, and so should not end in a period.
 
 ```markdown
 ## Related topics

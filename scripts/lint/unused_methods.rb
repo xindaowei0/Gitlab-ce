@@ -15,7 +15,7 @@ start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 # Build an array of filename globs to process.
 # Only search file types that might use or define a method.
 #
-extensions = %w[rb haml erb].flat_map { |ext| ["{ee/,}app/**/*.#{ext}", "{ee/,}lib/**/*.#{ext}", "gems/**/*.#{ext}"] }
+extensions = %w[rb haml erb].flat_map { |ext| ["{ee/,}app/**/*.#{ext}", "{ee/,}lib/**/*.#{ext}"] }
 
 # Build a hash of all the source files to search.
 # Key is filename, value is an array of the lines.
@@ -99,21 +99,13 @@ if current_unused_names.size > potential_methods_count
 
   exit 1
 elsif unused.size < potential_methods_count
-  removed_method_names = potential_methods.keys - unused.collect { |h| h[:method].to_sym }
-  removed = potential_methods.select { |k, _| removed_method_names.include?(k) }
-
   warning = <<~UPDATE_UNUSED
   🏆 It appears you have removed unused methods. Thank you!
 
-  Please update potential_methods_to_remove.yml and remove entries for these methods.\n
+  Please update potential_methods_to_remove.yml with the current list of unused methods.
   UPDATE_UNUSED
 
   print Rainbow(warning).yellow.bright
-
-  removed.each do |k, v|
-    puts Rainbow("#{k}:").yellow.bright
-    puts Rainbow("  file: #{v[:file]}").yellow.bright
-  end
 
   exit 1
 end

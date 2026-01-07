@@ -39,7 +39,7 @@ but have several advantages:
 Instead of creating your own components, you can also search for published components
 that have the functionality you need in the [CI/CD Catalog](#cicd-catalog).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an introduction and hands-on examples, see [Efficient DevSecOps workflows with reusable CI/CD components](https://www.youtube.com/watch?v=-yvfSFKAgbA).
 <!-- Video published on 2024-01-22. DRI: Developer Relations, https://gitlab.com/groups/gitlab-com/marketing/developer-relations/-/epics/399 -->
 
@@ -101,8 +101,11 @@ The repository must contain:
     using the component. Other files in these directories are not released with the component,
     but can be used for things like tests or building container images.
 
-> [!note]
-> Optionally, each component can also have its own `README.md` file that provides more detailed information, and can be linked from the top-level `README.md` file. This helps to provide a better overview of your component project and how to use it.
+{{< alert type="note" >}}
+
+Optionally, each component can also have its own `README.md` file that provides more detailed information, and can be linked from the top-level `README.md` file. This helps to provide a better overview of your component project and how to use it.
+
+{{< /alert >}}
 
 You should also:
 
@@ -258,44 +261,6 @@ When referencing the component:
 Pre-release versions are never fetched when using partial version selection. To fetch
 a pre-release version, specify the full version, for example `1.0.1-rc`.
 
-### Use component context in components
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438275) in GitLab 18.6 as a [beta](../../policy/development_stages_support.md#beta) [with a flag](../../administration/feature_flags/_index.md) named `ci_component_context_interpolation`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/571986) in GitLab 18.7. Feature flag `ci_component_context_interpolation` removed.
-
-{{< /history >}}
-
-Components can access metadata about themselves with a component context [CI/CD expression](../yaml/expressions.md).
-Use this expression in component templates to reference the version, commit SHA, and other
-metadata dynamically.
-
-To use component context in a component, you must:
-
-1. Declare which component context fields the component needs in the [`spec:component`](../yaml/_index.md#speccomponent) header.
-   `spec:component` supports `name`, `sha`, `version`, and `reference` fields.
-1. Reference the context fields using the CI/CD expression `$[[ component.field-name ]]` in the component template.
-
-For example, a component that references a Docker image built with the same version:
-
-```yaml
-spec:
-  component: [name, version, reference]
-  inputs:
-    image_tag:
-      default: latest
----
-
-build-image:
-  image: registry.example.com/$[[ component.name ]]:$[[ component.version ]]
-  script:
-    - echo "Building with component version $[[ component.version ]]"
-    - echo "Component reference: $[[ component.reference ]]"
-```
-
-You can also use component context to [reference versioned resources](examples.md#use-component-context-to-reference-versioned-resources).
-
 ## Write a component
 
 This section describes some best practices for creating high quality component projects.
@@ -380,7 +345,7 @@ ensure-job-added:
   script:
     - |
       route="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/jobs"
-      count=`curl --silent --header "JOB-TOKEN: ${CI_JOB_TOKEN}" "$route" | jq 'map(select(.name | contains("component job of my-component"))) | length'`
+      count=`curl --silent "$route" | jq 'map(select(.name | contains("component job of my-component"))) | length'`
       if [ "$count" != "1" ]; then
         exit 1; else
         echo "Component Job present"
@@ -402,8 +367,11 @@ create-release:
 After committing and pushing changes, the pipeline tests the component, then creates
 a release if the earlier jobs pass.
 
-> [!note]
-> Authentication is necessary if the project is private.
+{{< alert type="note" >}}
+
+Authentication is necessary if the project is private.
+
+{{< /alert >}}
 
 #### Test a component against sample files
 
@@ -641,7 +609,7 @@ For a click-through demo, see [the CI/CD Catalog beta Product Tour](https://gitl
 
 To access the CI/CD Catalog and view the published components that are available to you:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**.
 1. Select **Explore**.
 1. Select **CI/CD Catalog**.
 
@@ -673,7 +641,7 @@ Prerequisites:
 
 To set the project as a catalog project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **General**.
 1. Expand **Visibility, project features, permissions**.
 1. Turn on the **CI/CD Catalog project** toggle.

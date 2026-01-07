@@ -43,8 +43,11 @@ When you use hosted runners:
   This means that the available free disk space for your jobs to use is reduced.
 - [Untagged](../../yaml/_index.md#tags) jobs run on the `small` Linux x86-64 runner.
 
-> [!note]
-> Jobs handled by hosted runners on GitLab.com time out after 3 hours, regardless of the timeout configured in a project.
+{{< alert type="note" >}}
+
+Jobs handled by hosted runners on GitLab.com time out after 3 hours, regardless of the timeout configured in a project.
+
+{{< /alert >}}
 
 ### Security of hosted runners for GitLab.com
 
@@ -71,7 +74,7 @@ For more information on how runners are authenticating and executing the job pay
 In addition to isolating runners on the network, each ephemeral runner VM only serves a single job and is deleted straight after the job execution.
 In the following example, three jobs are executed in a project's pipeline. Each of these jobs runs in a dedicated ephemeral VM.
 
-![CI/CD pipeline stages running on separate isolated VMs: build, test, deploy.](img/build_isolation_v17_9.png)
+![Job isolation](img/build_isolation_v17_9.png)
 
 The build job ran on `runner-ns46nmmj-project-43717858`, test job on `f131a6a2runner-new2m-od-project-43717858` and deploy job on `runner-tmand5m-project-43717858`.
 
@@ -102,9 +105,9 @@ For more information about the cost factor applied to the machine type based on 
 
 ### SLO & Release cycle for hosted runners for GitLab.com
 
-The SLO objective is to make 90% of CI/CD jobs start executing in 120 seconds or less. The error rate should be less than 0.5%.
+Our SLO objective is to make 90% of CI/CD jobs start executing in 120 seconds or less. The error rate should be less than 0.5%.
 
-GitLab aims to update to the latest version of [GitLab Runner](https://docs.gitlab.com/runner/#gitlab-runner-versions) within a week of its release.
+We aim to update to the latest version of [GitLab Runner](https://docs.gitlab.com/runner/#gitlab-runner-versions) within a week of its release.
 You can find all GitLab Runner breaking changes under [Deprecations and removals](../../../update/deprecations.md).
 
 ## Hosted runners for GitLab community contributions
@@ -121,7 +124,7 @@ If you want to [contribute to GitLab](https://about.gitlab.com/community/contrib
 These runners are backed by the same machine type as our `small` Linux x86-64 runners.
 Unlike hosted runners for GitLab.com, hosted runners for GitLab community contributions are re-used up to 40 times.
 
-Because everyone is encouraged to contribute, these runners are free of charge.
+As we want to encourage people to contribute, these runners are free of charge.
 
 ## Hosted runners for GitLab Dedicated
 

@@ -13,7 +13,7 @@ title: Branches API
 
 {{< /details >}}
 
-Use this API to manage [Git branches](../user/project/repository/branches/_index.md).
+Use the branches API to manage a project's Git branches programmatically.
 
 To change the branch protections configured for a project, use the [protected branches API](protected_branches.md).
 
@@ -23,8 +23,11 @@ Get a list of repository branches from a project, sorted by name alphabetically.
 use regular expressions to find specific branch patterns. Returns detailed information about the branch,
 including its protection status, merge status, and commit details.
 
-> [!note]
-> This endpoint can be accessed without authentication if the repository is publicly accessible.
+{{< alert type="note" >}}
+
+This endpoint can be accessed without authentication if the repository is publicly accessible.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/repository/branches
@@ -116,8 +119,11 @@ Example response:
 
 Get a single project repository branch.
 
-> [!note]
-> This endpoint can be accessed without authentication if the repository is publicly accessible.
+{{< alert type="note" >}}
+
+This endpoint can be accessed without authentication if the repository is publicly accessible.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/repository/branches/:branch
@@ -303,8 +309,11 @@ Example response:
 
 Delete a branch from the repository.
 
-> [!note]
-> In the case of an error, an explanation message is provided.
+{{< alert type="note" >}}
+
+In the case of an error, an explanation message is provided.
+
+{{< /alert >}}
 
 ```plaintext
 DELETE /projects/:id/repository/branches/:branch
@@ -339,8 +348,11 @@ For more information, see [Handle sensitive information](../topics/git/undo.md#h
 
 Deletes all branches that are merged into the project's default branch.
 
-> [!note]
-> [Protected branches](../user/project/repository/branches/protected.md) are not deleted as part of this operation.
+{{< alert type="note" >}}
+
+[Protected branches](../user/project/repository/branches/protected.md) are not deleted as part of this operation.
+
+{{< /alert >}}
 
 ```plaintext
 DELETE /projects/:id/repository/merged_branches

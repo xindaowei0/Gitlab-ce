@@ -3,20 +3,16 @@
  */
 
 import $ from 'jquery';
-import { isFunction, escape, partial, toLower } from 'lodash';
+import { isFunction, defer, escape, partial, toLower } from 'lodash';
 import { PanelBreakpointInstance } from '~/panel_breakpoint_instance';
 import Cookies from '~/lib/utils/cookies';
 import { SCOPED_LABEL_DELIMITER } from '~/sidebar/components/labels/labels_select_widget/constants';
-import {
-  CI_CONFIG_PATH_EXTENSION,
-  DEFAULT_CI_CONFIG_PATH,
-  NO_SCROLL_TO_HASH_CLASS,
-} from '~/lib/utils/constants';
-import { getCoveringElement, observeIntersectionOnce } from '~/lib/utils/viewport';
-import { scrollPastCoveringElements } from '~/lib/utils/sticky';
+import { DEFAULT_CI_CONFIG_PATH, CI_CONFIG_PATH_EXTENSION } from '~/lib/utils/constants';
 import { convertToCamelCase, convertToSnakeCase } from './text_utility';
 import { isObject } from './type_utility';
 import { getLocationHash } from './url_utility';
+
+export const NO_SCROLL_TO_HASH_CLASS = 'js-no-scroll-to-hash';
 
 export const getPagePath = (index = 0) => {
   const { page = '' } = document.body.dataset;
@@ -65,7 +61,18 @@ export const disableButtonIfEmptyField = (fieldSelector, buttonSelector, eventNa
   });
 };
 
-export const handleLocationHash = async () => {
+/**
+ * Return the given element's offset height, or 0 if the element doesn't exist.
+ * Probably not useful outside of handleLocationHash.
+ *
+ * @param {HTMLElement} element The element to measure.
+ * @returns {number} The element's offset height.
+ */
+const getElementOffsetHeight = (element) => element?.offsetHeight ?? 0;
+
+// automatically adjust scroll position for hash urls taking the height of the navbar into account
+// https://github.com/twitter/bootstrap/issues/1768
+export const handleLocationHash = () => {
   let hash = getLocationHash();
   if (!hash) return;
 
@@ -74,14 +81,59 @@ export const handleLocationHash = async () => {
 
   const target = document.getElementById(hash) || document.getElementById(`user-content-${hash}`);
 
-  if (!target || target.classList.contains(NO_SCROLL_TO_HASH_CLASS)) return;
+  // Allow targets to opt out of scroll behavior
+  if (target?.classList.contains(NO_SCROLL_TO_HASH_CLASS)) return;
 
-  const { isIntersecting } = await observeIntersectionOnce(target);
-  const covered = await getCoveringElement(target);
-  if (isIntersecting && !covered) return;
+  const fixedTabs = document.querySelector('.js-tabs-affix');
+  const fixedDiffStats = document.querySelector('.js-diff-files-changed');
+  const headerLoggedOut = document.querySelector('.header-logged-out');
+  const fixedTopBar = document.querySelector('.top-bar-fixed');
+  const performanceBar = document.querySelector('#js-peek');
+  const topPadding = 8;
+  const diffFileHeader = document.querySelector('.js-file-title');
+  const getFixedIssuableTitle = () => document.querySelector('.issue-sticky-header');
+  const getMRStickyHeader = () => document.querySelector('.merge-request-sticky-header');
+  const isIssuePage = isInIssuePage();
+  const isEpicPage = isInEpicPage();
+  const isWorkItemPage = isInWorkItemPage();
 
-  target.scrollIntoView(true);
-  await scrollPastCoveringElements(target);
+  let adjustment = 0;
+  let fixedIssuableTitleOffset = 0;
+
+  adjustment -= getElementOffsetHeight(headerLoggedOut);
+  adjustment -= getElementOffsetHeight(fixedTabs);
+  adjustment -= getElementOffsetHeight(fixedDiffStats);
+  adjustment -= getElementOffsetHeight(fixedTopBar);
+  adjustment -= getElementOffsetHeight(performanceBar);
+  adjustment -= getElementOffsetHeight(diffFileHeader);
+
+  if (isIssuePage) {
+    adjustment -= topPadding;
+    fixedIssuableTitleOffset = getElementOffsetHeight(getFixedIssuableTitle());
+    adjustment -= fixedIssuableTitleOffset;
+  }
+
+  if (isInMRPage()) {
+    adjustment -= topPadding;
+    adjustment -= getElementOffsetHeight(getMRStickyHeader()) - getElementOffsetHeight(fixedTabs);
+  }
+
+  if (target?.scrollIntoView) {
+    target.scrollIntoView(true);
+  }
+
+  setTimeout(() => {
+    window.scrollBy(0, adjustment);
+  });
+
+  if (isIssuePage || isEpicPage || isWorkItemPage) {
+    if (fixedIssuableTitleOffset === 0) {
+      setTimeout(() => {
+        fixedIssuableTitleOffset = -1 * getElementOffsetHeight(getFixedIssuableTitle());
+        window.scrollBy(0, fixedIssuableTitleOffset);
+      }, 200);
+    }
+  }
 };
 
 // Check if element scrolled into viewport from above or below
@@ -124,7 +176,7 @@ export const isMetaEnterKeyPair = (e) => isMetaKey(e) && e.key === 'Enter';
 /**
  * Get the current computed outer height for given selector.
  */
-const getOuterHeight = (selector) => {
+export const getOuterHeight = (selector) => {
   const element = document.querySelector(selector);
 
   if (!element) {
@@ -177,12 +229,76 @@ export const contentTop = () => {
   }, 0);
 };
 
+export const findParentPanelScrollingEl = (element) => {
+  if (!element) return null;
+  const staticPanel = element.closest('.js-static-panel');
+  if (staticPanel) {
+    return staticPanel.querySelector('.js-static-panel-inner');
+  }
+  const dynamicPanel = element.closest('.js-dynamic-panel');
+  if (dynamicPanel) {
+    return dynamicPanel.querySelector('.js-dynamic-panel-inner');
+  }
+  return null;
+};
+
+/**
+ * Scrolls to the top of a particular element.
+ *
+ * @param {jQuery | HTMLElement | String} element The target jQuery element, HTML element, or query selector to scroll to.
+ * @param {Object} [options={}] Object containing additional options.
+ * @param {Number} [options.duration=200] The scroll animation duration.
+ * @param {Number} [options.offset=0] The scroll offset.
+ * @param {String} [options.behavior=smooth|auto] The scroll animation behavior.
+ * @param {HTMLElement | String} [options.parent] The parent HTML element or query selector to scroll.
+ */
+export const scrollToElement = (element, options = {}) => {
+  let scrollingEl = window;
+  let el = element;
+  if (element instanceof $) {
+    // eslint-disable-next-line prefer-destructuring
+    el = element[0];
+  } else if (typeof el === 'string') {
+    el = document.querySelector(element);
+  }
+  if (window.gon?.features?.projectStudioEnabled) {
+    scrollingEl = findParentPanelScrollingEl(el) || window;
+  }
+
+  if (el && el.getBoundingClientRect) {
+    // In the previous implementation, jQuery naturally deferred this scrolling.
+    // Unfortunately, we're quite coupled to this implementation detail now.
+    defer(() => {
+      const {
+        duration = 200,
+        offset = 0,
+        behavior = duration ? 'smooth' : 'auto',
+        parent,
+      } = options;
+      const scrollTop = scrollingEl.scrollTop ?? scrollingEl.pageYOffset;
+      const y = el.getBoundingClientRect().top + scrollTop + offset - contentTop();
+
+      if (parent && typeof parent === 'string') {
+        scrollingEl = document.querySelector(parent);
+      } else if (parent) {
+        scrollingEl = parent;
+      }
+
+      scrollingEl.scrollTo({ top: y, behavior });
+    });
+  }
+};
+
+export const scrollToElementWithContext = (element, options) => {
+  const offsetMultiplier = -0.1;
+  return scrollToElement(element, { ...options, offset: window.innerHeight * offsetMultiplier });
+};
+
 /**
  * Returns a function that can only be invoked once between
  * each browser screen repaint.
  * @param {Function} fn
  */
-
 export const debounceByAnimationFrame = (fn) => {
   let requestId;
 
@@ -737,25 +853,3 @@ export const hasCiConfigExtension = (path) => {
  */
 export const isElementStuck = (el) =>
   el.getBoundingClientRect().top <= parseInt(getComputedStyle(el).top, 10);
-
-/**
- * Force fluid layout for a single component. Useful when using VueRouter to avoid
- * Rails-based layout changes persisting unintentionally.
- */
-export function setPageFullWidth() {
-  const wrappers = document.querySelectorAll('.container-fluid.container-limited');
-
-  wrappers.forEach((el) => {
-    el.classList.add('not-container-limited');
-    el.classList.remove('container-limited');
-  });
-}
-
-export function setPageDefaultWidth() {
-  const wrappers = document.querySelectorAll('.container-fluid.not-container-limited');
-
-  wrappers.forEach((el) => {
-    el.classList.add('container-limited');
-    el.classList.remove('not-container-limited');
-  });
-}

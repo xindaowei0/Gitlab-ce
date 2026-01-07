@@ -1,16 +1,28 @@
 # frozen_string_literal: true
 
 module Users
-  class DismissibleAlertComponent < Pajamas::AlertComponent
-    include UserDismissible
+  class DismissibleAlertComponent < BaseDismissibleAlertComponent
+    include Wrappable
+    extend ::Gitlab::Utils::Override
 
-    def initialize(args = {})
-      @dismiss_options = args.delete(:dismiss_options)
-      @wrapper_options = args.delete(:wrapper_options)
+    private
 
-      verify_callout_setup!
+    override :dismiss_endpoint
+    def dismiss_endpoint
+      ::Gitlab::Routing.url_helpers.callouts_path
+    end
 
-      super(**args.merge(dismissible: true, alert_options: build_html_options(args[:alert_options])))
+    override :callout_class
+    def callout_class
+      Users::Callout
+    end
+
+    override :user_dismissed_alert?
+    def user_dismissed_alert?
+      user.dismissed_callout?(
+        feature_name: dismiss_options[:feature_id],
+        ignore_dismissal_earlier_than: dismiss_options[:ignore_dismissal_earlier_than]
+      )
     end
   end
 end

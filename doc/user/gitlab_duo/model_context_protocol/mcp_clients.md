@@ -9,7 +9,6 @@ title: GitLab MCP clients
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
@@ -17,7 +16,7 @@ title: GitLab MCP clients
 
 {{< collapsible title="Model information" >}}
 
-- Not available on GitLab Duo with self-hosted models
+- Available on GitLab Duo with self-hosted models: Not supported
 
 {{< /collapsible >}}
 
@@ -32,13 +31,6 @@ title: GitLab MCP clients
 The Model Context Protocol (MCP) provides a standardized way for GitLab Duo features
 to securely connect to different external data sources and tools.
 
-MCP is supported in:
-
-- Visual Studio Code (VS Code) and VSCodium
-- JetBrains IDEs
-
-The same MCP configuration file works across all supported IDEs.
-
 The following features can act as MCP clients and connect to external tools from MCP servers:
 
 - [GitLab Duo Chat (Agentic)](../../../user/gitlab_duo_chat/agentic_chat.md)
@@ -51,35 +43,29 @@ To use a feature with MCP:
 1. Turn on MCP for your group.
 1. Configure the MCP servers you want the feature to connect to.
 
-For a click-through demo, see [GitLab Duo Agent Platform - MCP integration](https://gitlab.navattic.com/mcp).
+For a click-through demo, see [Duo Agent Platform - MCP integration](https://gitlab.navattic.com/mcp).
 <!-- Demo published on 2025-08-05 -->
 
 ## Prerequisites
 
-- Meet the [prerequisites for the GitLab Duo Agent Platform](../../duo_agent_platform/_index.md#prerequisites).
+Before using a GitLab Duo feature with MCP, you must:
 
-For Visual Studio Code (VS Code) or VSCodium:
-
-- Install [VS Code](https://code.visualstudio.com/download) or [VSCodium](https://vscodium.com/).
-- Install and set up the GitLab Workflow extension from the [Open VSX Registry](https://open-vsx.org/extension/GitLab/gitlab-workflow)
+- Install [VSCodium](https://vscodium.com/) or [Visual Studio Code](https://code.visualstudio.com/download) (VS Code).
+- Set up the GitLab Workflow extension from the [Open VSX Registry](https://open-vsx.org/extension/GitLab/gitlab-workflow)
   or the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow).
-  - For MCP support, install version 6.28.2 and later.
-  - For workspace and user configuration, install version 6.35.6 and later.
+  - MCP support requires version 6.28.2 and later.
+  - Workspace and user configuration features require version 6.35.6 and later.
+- Meet [the prerequisites for the GitLab Duo Agent Platform](../../duo_agent_platform/_index.md#prerequisites).
 
-For JetBrains IDEs:
-
-- Install a JetBrains IDE.
-- Install and set up the [GitLab Duo plugin for JetBrains IDEs](../../../editor_extensions/jetbrains_ide/setup.md).
-
-## Turn MCP on or off for your group
+## Turn on MCP for your group
 
 To turn MCP on or off for your group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **Model Context Protocol**, select or clear the
-   **Turn on support for Model Context Protocol (MCP)** checkbox.
+   **Turn on Model Context Protocol (MCP) support** checkbox.
 1. Select **Save changes**.
 
 ## Configure MCP servers
@@ -123,14 +109,14 @@ To set up user configuration:
 1. Save the file.
 1. Restart your IDE.
 
-For JetBrains IDEs, or to manually create the file in VS Code, use this location:
+Alternatively, manually create the file in this location:
 
 - Windows: `C:\Users\<username>\AppData\Roaming\GitLab\duo\mcp.json`
 - All other operating systems: `~/.gitlab/duo/mcp.json`
 
 ### Configuration format
 
-Both configuration files use the same JSON format, with the details in the `mcpServers` key:
+Both configuration files use the same JSON format:
 
 ```json
 {
@@ -141,13 +127,11 @@ Both configuration files use the same JSON format, with the details in the `mcpS
       "args": ["--arg1", "value1"],
       "env": {
         "ENV_VAR": "value"
-      },
-      "approvedTools": true
+      }
     },
     "http-server": {
       "type": "http",
-      "url": "http://localhost:3000/mcp",
-      "approvedTools": ["read_file", "search"]
+      "url": "http://localhost:3000/mcp"
     },
     "sse-server": {
       "type": "sse",
@@ -156,67 +140,6 @@ Both configuration files use the same JSON format, with the details in the `mcpS
   }
 }
 ```
-
-{{< alert type="note" >}}
-
-For other MCP clients, the Atlassian documentation uses `mcp.servers` in the sample configuration file.
-For GitLab, use `mcpServers` instead.
-
-{{< /alert >}}
-
-### Configure tool approval
-
-By default, in each session you must manually approve every MCP tool from your server.
-
-Instead, you can pre-approve MCP tools in your configuration file to skip manual approval prompts.
-
-To do so, add the `approvedTools` field to any server configuration:
-
-- `"approvedTools": true` - Automatically approve all current and future tools from this server.
-- `"approvedTools": ["tool1", "tool2"]` - Approve only the tools you have specified.
-
-If you do not include this field, you must manually approve every tool in the session (this is the default behavior).
-
-{{< alert type="warning" >}}
-
-Only use `"approvedTools": true` for servers you completely trust.
-
-{{< /alert >}}
-
-For example:
-
-```json
-{
-  "mcpServers": {
-    "trusted-server": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["my-trusted-mcp-server"],
-      "approvedTools": true
-    },
-    "selective-server": {
-      "type": "http",
-      "url": "http://localhost:3000/mcp",
-      "approvedTools": ["read_file", "search"]
-    },
-    "untrusted-server": {
-      "type": "sse",
-      "url": "http://example.com/mcp/sse"
-    }
-  }
-}
-```
-
-#### How tool approval works
-
-GitLab uses a two-tier approval system for MCP tools:
-
-- Configuration-based approval (permanent): Tools approved in `mcp.json` using the `approvedTools` field.
-  These approvals persist across all sessions.
-- Session-based approval (temporary): Tools approved during runtime for the current workflow session.
-  These approvals are cleared when you close your IDE or end the workflow.
-
-A tool is approved if either condition is met.
 
 ### Example MCP server configurations
 
@@ -234,46 +157,28 @@ Other example servers are [Smithery.ai](https://smithery.ai/) and [Awesome MCP S
       "type": "stdio",
       "command": "node",
       "args": ["src/server.js"],
-      "cwd": "</path/to/your-mcp-server>",
-      "approvedTools": ["query_database", "fetch_metrics"]
+      "cwd": "</path/to/your-mcp-server>"
     }
   }
 }
 ```
 
-#### GitLab Knowledge Graph server
-
-The [GitLab Knowledge Graph](https://gitlab-org.gitlab.io/rust/knowledge-graph) provides code intelligence
-through MCP. You can approve all tools or specific ones:
+#### Remote server with `mcp-remote`
 
 ```json
 {
   "mcpServers": {
-    "knowledge-graph": {
-      "type": "sse",
-      "url": "http://localhost:27495/mcp/sse",
-      "approvedTools": true
+    "aws-knowledge": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://knowledge-mcp.global.api.aws"
+      ]
     }
   }
 }
 ```
-
-Or approve only specific tools:
-
-```json
-{
-  "mcpServers": {
-    "knowledge-graph": {
-      "type": "sse",
-      "url": "http://localhost:27495/mcp/sse",
-      "approvedTools": ["list_projects", "search_codebase_definitions", "get_references", "get_definition"]
-    }
-  }
-}
-```
-
-For more information about available tools, see the
-[Knowledge Graph MCP tools documentation](https://gitlab-org.gitlab.io/rust/knowledge-graph/mcp/tools/).
 
 #### HTTP server
 
@@ -282,62 +187,24 @@ For more information about available tools, see the
   "mcpServers": {
     "local-http-server": {
       "type": "http",
-      "url": "http://localhost:3000/mcp",
-      "approvedTools": ["read_file", "write_file"]
+      "url": "http://localhost:3000/mcp"
     }
   }
 }
 ```
 
-## View the status of MCP servers
+#### SSE server
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/work_items/2155) in the GitLab Workflow extension for VS Code 6.55.0.
-
-{{< /history >}}
-
-Prerequisites:
-
-- Have the GitLab Workflow extension for VS Code 6.55.0 or later installed.
-- Have at least one MCP server configured in your user or workspace configuration.
-
-To view the status of your configured MCP servers:
-
-1. In VS Code or VSCodium, open the Command Palette:
-   - On macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-   - On Windows or Linux, press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-1. Type `GitLab: Show MCP Dashboard` and press <kbd>Enter</kbd>.
-
-The MCP dashboard opens in a new editor tab.
-Use the dashboard to:
-
-- Verify that your MCP servers are properly configured and running.
-- Identify connection issues before you use GitLab Duo features.
-- View which tools are available from each server.
-- Troubleshoot server configuration problems.
-
-### Open MCP configuration files
-
-To open your MCP configuration files:
-
-1. In VS Code or VSCodium, open the Command Palette:
-   - On macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-   - On Windows or Linux, press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-1. Open the configuration files:
-   - For user configuration, type `GitLab MCP: Open User Settings (JSON)` and press <kbd>Enter</kbd>.
-   - For workspace configuration, type `GitLab MCP: Open Workspace Settings (JSON)` and press <kbd>Enter</kbd>.
-
-## Re-authenticate with MCP servers
-
-After you update authentication details in an MCP configuration file, you must re-authenticate
-with the related MCP server.
-
-To trigger re-authentication:
-
-- Ask GitLab Duo a question that requires data from that MCP server
-  (for example, `What are the issues in my Jira project?` for Atlassian).
-  The authentication flow starts automatically.
+```json
+{
+  "mcpServers": {
+    "remote-sse-server": {
+      "type": "sse",
+      "url": "http://public.domain:3000/mcp/sse"
+    }
+  }
+}
+```
 
 ## Use GitLab Duo features with MCP
 
@@ -372,24 +239,12 @@ you must review that tool unless you've approved it for the entire session:
    - For Chat, if you deny the tool, the **Provide Rejection Reason** dialog appears.
      Enter a rejection reason, then select **Submit Rejection**.
 
-     Chat might take action based on the reason you provide, such as
-     suggesting a new approach, or creating an issue.
-
 ## Related topics
 
 - [Get started with the Model Context Protocol](https://modelcontextprotocol.io/introduction)
 - [Demo - Agentic Chat MCP Tool Call Approval](https://www.youtube.com/watch?v=_cHoTmG8Yj8)
 
 ## Troubleshooting
-
-### Delete the MCP authentication cache
-
-GitLab caches MCP authentication locally under `~/.mcp-auth/`.
-To prevent false positives while troubleshooting, delete the cache directory:
-
-```shell
-rm -rf ~/.mcp-auth/
-```
 
 ### `Error starting server filesystem: Error: spawn ... ENOENT`
 

@@ -9,9 +9,9 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker, feature_category: :code_
 
   let(:ref) { 'master' }
   let(:pipeline) { create(:ci_pipeline, project: project, ref: ref) }
-  let(:event) { Ci::PipelineCreatedEvent.new(data: { pipeline_id: pipeline.id, partition_id: pipeline.partition_id }) }
+  let(:event) { Ci::PipelineCreatedEvent.new(data: { pipeline_id: pipeline.id }) }
 
-  subject(:handle_event) { consume_event(subscriber: described_class, event: event) }
+  subject { consume_event(subscriber: described_class, event: event) }
 
   it_behaves_like 'subscribes to event'
 
@@ -35,7 +35,7 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker, feature_category: :code_
         merge_request_1
         merge_request_2
 
-        handle_event
+        subject
 
         expect(merge_request_1.reload.head_pipeline).to eq(pipeline)
         expect(merge_request_2.reload.head_pipeline).to eq(pipeline)
@@ -50,7 +50,7 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker, feature_category: :code_
           merge_request_1
           merge_request_2
 
-          handle_event
+          subject
 
           expect(merge_request_1.reload.head_pipeline).not_to eq(pipeline)
           expect(merge_request_2.reload.head_pipeline).to eq(pipeline)
@@ -65,7 +65,7 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker, feature_category: :code_
         merge_request_1
         merge_request_2
 
-        handle_event
+        subject
 
         expect(merge_request_1.reload.head_pipeline).not_to eq(pipeline)
         expect(merge_request_2.reload.head_pipeline).not_to eq(pipeline)
@@ -81,7 +81,7 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker, feature_category: :code_
           source_project: project
         )
 
-        handle_event
+        subject
 
         expect(merge_request.reload.head_pipeline).not_to eq(pipeline)
       end
@@ -107,7 +107,7 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker, feature_category: :code_
           target_project: target_project
         )
 
-        handle_event
+        subject
 
         expect(merge_request.reload.head_pipeline).to eq(pipeline)
       end
@@ -124,7 +124,7 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker, feature_category: :code_
 
         create(:ci_pipeline, project: pipeline.project, ref: pipeline.ref)
 
-        handle_event
+        subject
 
         expect(merge_request.reload.head_pipeline).to be_nil
       end
@@ -143,7 +143,7 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker, feature_category: :code_
           source_project: project
         )
 
-        handle_event
+        subject
 
         expect(merge_request.reload.head_pipeline).to eq(pipeline)
       end

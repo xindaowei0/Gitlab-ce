@@ -115,7 +115,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :organization 
       end
 
       context 'when the user is signed in' do
-        let_it_be(:user) { create(:user, organization: organization) }
+        let_it_be(:user) { create(:user) }
 
         before do
           sign_in(user)
@@ -233,7 +233,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :organization 
       end
 
       context 'when the user is signed in' do
-        let_it_be(:user) { create(:user, organization: organization) }
+        let_it_be(:user) { create(:user) }
 
         before do
           sign_in(user)
@@ -308,11 +308,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :organization 
                 delete groups_organization_path(organization, id: group.to_param), params: params, as: :json
               end
 
-              describe 'when the :allow_immediate_namespaces_deletion application setting is false' do
-                before do
-                  stub_application_setting(allow_immediate_namespaces_deletion: false)
-                end
-
+              describe 'forbidden by the :disallow_immediate_deletion feature flag' do
                 it 'returns error' do
                   Sidekiq::Testing.fake! do
                     expect { gitlab_request }.not_to change { GroupDestroyWorker.jobs.size }
@@ -322,13 +318,19 @@ RSpec.describe Organizations::GroupsController, feature_category: :organization 
                 end
               end
 
-              it 'deletes the group immediately' do
-                expect(GroupDestroyWorker).to receive(:perform_async)
+              context 'when the :disallow_immediate_deletion feature flag is disabled' do
+                before do
+                  stub_feature_flags(disallow_immediate_deletion: false)
+                end
 
-                gitlab_request
+                it 'deletes the group immediately' do
+                  expect(GroupDestroyWorker).to receive(:perform_async)
 
-                expect(response).to have_gitlab_http_status(:ok)
-                expect(json_response['message']).to include "Group '#{group.name}' is being deleted."
+                  gitlab_request
+
+                  expect(response).to have_gitlab_http_status(:ok)
+                  expect(json_response['message']).to include "Group '#{group.name}' is being deleted."
+                end
               end
             end
 

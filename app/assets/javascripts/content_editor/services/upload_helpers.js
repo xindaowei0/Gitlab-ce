@@ -3,7 +3,7 @@ import { VARIANT_DANGER } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { __, sprintf } from '~/locale';
 import { bytesToMiB } from '~/lib/utils/number_utils';
-import { getLimitedMediaDimensions } from '~/lib/utils/media_utils';
+import { getRetinaDimensions } from '~/lib/utils/image_utils';
 import TappablePromise from '~/lib/utils/tappable_promise';
 import { ALERT_EVENT } from '../constants';
 
@@ -71,16 +71,9 @@ export const acceptedMimes = {
 const extractAttachmentLinkUrl = (html) => {
   const parser = new DOMParser();
   const { body } = parser.parseFromString(html, 'text/html');
-
-  // Try to find a link first (for attachments)
-  const element =
-    body.querySelector('a') ||
-    body.querySelector('img') ||
-    body.querySelector('video') ||
-    body.querySelector('audio');
-
-  const src = element?.getAttribute('href') || element?.getAttribute('src');
-  const { canonicalSrc } = element?.dataset || {};
+  const link = body.querySelector('a');
+  const src = link.getAttribute('href');
+  const { canonicalSrc } = link.dataset;
 
   return { src, canonicalSrc };
 };
@@ -163,7 +156,7 @@ const uploadMedia = async ({ type, editor, file, uploadsPath, renderMarkdown, ev
     attrs: { uploading: fileId, src: objectUrl, alt: file.name },
   };
   let selectionIncrement = 0;
-  getLimitedMediaDimensions(file)
+  getRetinaDimensions(file)
     .then(({ width, height } = {}) => {
       if (width && height) {
         chain(editor).updateAttributes(type, { width, height }).run();
@@ -189,7 +182,7 @@ const uploadMedia = async ({ type, editor, file, uploadsPath, renderMarkdown, ev
     .tap((progress) => {
       chain(editor).setMeta('uploadProgress', { uploading: fileId, progress }).run();
     })
-    .then(({ canonicalSrc, src }) => {
+    .then(({ canonicalSrc }) => {
       // the position might have changed while uploading, so we need to find it again
       ({ node, position } = findUploadedFilePosition(editor, fileId));
 
@@ -199,7 +192,7 @@ const uploadMedia = async ({ type, editor, file, uploadsPath, renderMarkdown, ev
         editor.state.tr.setMeta('preventAutolink', true).setNodeMarkup(position, undefined, {
           ...node.attrs,
           uploading: false,
-          src,
+          src: objectUrl,
           alt: file.name,
           canonicalSrc,
         }),

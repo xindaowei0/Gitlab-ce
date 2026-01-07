@@ -16,7 +16,7 @@ Puma is a fast, multi-threaded, and highly concurrent HTTP 1.1 server for
 Ruby applications. It runs the core Rails application that provides the user-facing
 features of GitLab.
 
-## Tuning memory use
+## Reducing memory use
 
 To reduce memory use, Puma forks worker processes. Each time a worker is created,
 it shares memory with the primary process. The worker uses additional memory only
@@ -89,8 +89,11 @@ RSS limit set through `per_worker_max_memory_mb`.
 
 The default Puma [timeout is 60 seconds](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/initializers/rack_timeout.rb).
 
-> [!note]
-> The `puma['worker_timeout']` setting does not set the maximum request duration.
+{{< alert type="note" >}}
+
+The `puma['worker_timeout']` setting does not set the maximum request duration.
+
+{{< /alert >}}
 
 To change the worker timeout to 600 seconds:
 
@@ -151,7 +154,7 @@ for details.
 When running Puma in single mode, some features are not supported:
 
 - [Phased restart](https://gitlab.com/gitlab-org/gitlab/-/issues/300665)
-- [Memory killers](#tuning-memory-use)
+- [Memory killers](#reducing-memory-use)
 
 For more information, see [epic 5303](https://gitlab.com/groups/gitlab-org/-/epics/5303).
 

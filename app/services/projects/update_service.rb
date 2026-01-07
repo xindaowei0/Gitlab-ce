@@ -55,7 +55,14 @@ module Projects
     private
 
     def update_project!
-      project.update!(params.except(*non_assignable_project_params))
+      if Feature.disabled?(:replicate_deletion_schedule_operations, project)
+        return project.update!(params.except(*non_assignable_project_params))
+      end
+
+      project.transaction do
+        project.deletion_schedule&.destroy! if params[:remove_deletion_schedule]
+        project.update!(params.except(*non_assignable_project_params))
+      end
     end
 
     def ensure_ci_cd_settings
@@ -79,18 +86,6 @@ module Projects
       validate_renaming_project_with_tags
       validate_restrict_user_defined_variables_change
       validate_pages_primary_domain
-      validate_ci_inbound_job_token_scope_change
-    end
-
-    def validate_ci_inbound_job_token_scope_change
-      return unless ::Gitlab::CurrentSettings.enforce_ci_inbound_job_token_scope_enabled?
-      return unless params[:ci_inbound_job_token_scope_enabled] == false
-
-      raise_api_error(
-        s_('UpdateProject|Job token scope cannot be disabled for this project ' \
-          'because it is enforced for the instance. ' \
-          'Contact your administrator to modify this setting.')
-      )
     end
 
     def validate_restrict_user_defined_variables_change
@@ -366,7 +361,7 @@ module Projects
     end
 
     def non_assignable_project_params
-      [:default_branch]
+      [:default_branch, :remove_deletion_schedule]
     end
   end
 end

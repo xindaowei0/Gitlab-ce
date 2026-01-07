@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Tenant Services
+stage: Data access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Redis replication and failover providing your own instance
 ---
@@ -262,7 +262,7 @@ which ideally should not have Redis or Sentinels in the same machine:
    ```yaml
    # resque.yaml
    production:
-     url: redis://:redis-password-goes-here@gitlab-redis/
+     url: redis://:redi-password-goes-here@gitlab-redis/
      sentinels:
        -
          host: 10.0.0.1

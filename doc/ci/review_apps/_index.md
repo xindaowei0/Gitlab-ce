@@ -28,8 +28,11 @@ These environments help streamline the development workflow by:
 - Enabling stakeholders to preview changes with a URL.
 - Facilitating faster feedback cycles before changes reach production.
 
-> [!note]
-> If you have a Kubernetes cluster, you can set up review apps automatically using [Auto DevOps](../../topics/autodevops/_index.md).
+{{< alert type="note" >}}
+
+If you have a Kubernetes cluster, you can set up review apps automatically using [Auto DevOps](../../topics/autodevops/_index.md).
+
+{{< /alert >}}
 
 ## Review app workflow
 
@@ -76,6 +79,14 @@ flowchart TD
     Testing --> Approval
     Approval --> Merge
     Merge --> Production
+
+    classDef devNode fill:#e1e1e1,stroke:#666,stroke-width:1px
+    classDef reviewNode fill:#fff0dd,stroke:#f90,stroke-width:1px
+    classDef finalNode fill:#d5f5ff,stroke:#0095cd,stroke-width:1px
+
+    class TopicBranch,Commit,CreateMR devNode
+    class Pipeline,ReviewApp,Testing,Feedback,NewCommits reviewNode
+    class Approval,Merge,Production finalNode
 ```
 
 ## Configure review apps
@@ -90,7 +101,7 @@ Prerequisites:
 
 To configure review apps in your project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build** > **Pipeline editor**.
 1. In your `.gitlab-ci.yml` file, add a job that creates a [dynamic environment](../environments/_index.md#create-a-dynamic-environment).
    You can use a [predefined CI/CD variable](../variables/predefined_variables.md) to differentiate
@@ -119,7 +130,7 @@ GitLab provides a built-in template that's configured for merge request pipeline
 
 To use and customize this template:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Operate** > **Environments**.
 1. Select **Enable review apps**.
 1. From the **Enable Review Apps** dialog that appears, copy the YAML template:

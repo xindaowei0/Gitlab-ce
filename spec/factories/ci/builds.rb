@@ -45,11 +45,15 @@ FactoryBot.define do
         create(:ci_runner_machine_build, build: build, runner_manager: evaluator.runner_manager)
       end
 
-      job_definition_values = {
-        id_tokens: evaluator.id_tokens,
-        tag_list: evaluator.tag_list
-      }.compact
-      Ci::JobFactoryHelpers.mutate_temp_job_definition(build, **job_definition_values) if job_definition_values.any?
+      if evaluator.id_tokens
+        # TODO: Remove this when FF `stop_writing_builds_metadata` is removed.
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/552065
+        if Feature.disabled?(:stop_writing_builds_metadata, build.project)
+          build.metadata.write_attribute(:id_tokens, evaluator.id_tokens)
+        end
+
+        Ci::JobFactoryHelpers.mutate_temp_job_definition(build, id_tokens: evaluator.id_tokens)
+      end
     end
 
     trait :with_token do
@@ -62,15 +66,39 @@ FactoryBot.define do
       end
     end
 
+    trait :waiting_for_runner_ack do
+      pending
+
+      transient do
+        ack_runner_manager { nil }
+      end
+
+      after(:create) do |build, evaluator|
+        # Use provided runner_manager or create one
+        runner_manager =
+          evaluator.ack_runner_manager || begin
+            # Ensure build has a runner
+            runner = build.runner || create(:ci_runner, :with_runner_manager)
+            build.update!(runner: runner) unless build.runner
+
+            # Create a runner_manager for the runner, if needed
+            runner.runner_managers.first || create(:ci_runner_machine, runner: runner)
+          end
+
+        # Set waiting for runner ack
+        build.set_waiting_for_runner_ack(runner_manager.id)
+      end
+    end
+
     trait :with_build_name do
       after(:create) do |build, _|
         create(:ci_build_name, build: build)
       end
     end
 
-    trait :with_job_source do
+    trait :with_build_source do
       after(:create) do |build, _|
-        create(:ci_build_source, job: build)
+        create(:ci_build_source, build: build)
       end
     end
 

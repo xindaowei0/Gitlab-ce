@@ -18,9 +18,9 @@ title: Group labels API
 
 {{< /history >}}
 
-Use this API to manage [group labels](../user/project/labels.md#types-of-labels).
-
-For project labels, use the [project labels API](labels.md).
+This API supports managing [group labels](../user/project/labels.md#types-of-labels).
+It allows users to list, create, update, and delete group labels. Furthermore, users can subscribe to and
+unsubscribe from group labels.
 
 ## List group labels
 
@@ -195,8 +195,11 @@ Example response:
 }
 ```
 
-> [!note]
-> An older endpoint `PUT /groups/:id/labels` with `name` in the parameters is still available, but deprecated.
+{{< alert type="note" >}}
+
+An older endpoint `PUT /groups/:id/labels` with `name` in the parameters is still available, but deprecated.
+
+{{< /alert >}}
 
 ## Delete a group label
 
@@ -215,8 +218,11 @@ DELETE /groups/:id/labels/:label_id
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/labels/bug"
 ```
 
-> [!note]
-> An older endpoint `DELETE /groups/:id/labels` with `name` in the parameters is still available, but deprecated.
+{{< alert type="note" >}}
+
+An older endpoint `DELETE /groups/:id/labels` with `name` in the parameters is still available, but deprecated.
+
+{{< /alert >}}
 
 ## Subscribe to a group label
 
