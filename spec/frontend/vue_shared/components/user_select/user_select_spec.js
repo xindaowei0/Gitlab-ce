@@ -23,6 +23,7 @@ import {
   participantsQueryResponse,
   mockUser1,
   mockUser2,
+  mockDisabledUser,
 } from 'jest/sidebar/mock_data';
 
 const assignee = {
@@ -230,7 +231,17 @@ describe('User select dropdown', () => {
       });
 
       it('moves issuable author to the top of unassigned list', () => {
-        expect(findUnselectedParticipantByIndex(0).props('user')).toMatchObject({ ...mockUser2 });
+        expect(findUnselectedParticipantByIndex(0).props('user')).toMatchObject({
+          id: mockUser2.id,
+          name: mockUser2.name,
+          username: mockUser2.username,
+          webUrl: mockUser2.webUrl,
+          webPath: mockUser2.webPath,
+          compositeIdentityEnforced: mockUser2.compositeIdentityEnforced,
+          status: {
+            availability: 'NOT_SET',
+          },
+        });
       });
     });
 
@@ -249,8 +260,14 @@ describe('User select dropdown', () => {
       });
 
       it('moves issuable author on top of unassigned list after current user', () => {
-        expect(findUnselectedParticipantByIndex(0).props('user')).toEqual(mockUser2);
-        expect(findUnselectedParticipantByIndex(1).props('user')).toMatchObject(mockUser1);
+        expect(findUnselectedParticipantByIndex(0).props('user')).toMatchObject({
+          id: mockUser2.id,
+          username: mockUser2.username,
+        });
+        expect(findUnselectedParticipantByIndex(1).props('user')).toMatchObject({
+          id: mockUser1.id,
+          username: mockUser1.username,
+        });
       });
     });
 
@@ -470,7 +487,7 @@ describe('User select dropdown', () => {
       findSearchField().vm.$emit('input', 'ro');
       await waitForSearch();
 
-      expect(findUnselectedParticipants()).toHaveLength(3);
+      expect(findUnselectedParticipants()).toHaveLength(4);
     });
 
     it('renders a list of found users only if no external participants match search term', async () => {
@@ -482,7 +499,7 @@ describe('User select dropdown', () => {
       findSearchField().vm.$emit('input', 'roo');
       await waitForSearch();
 
-      expect(findUnselectedParticipants()).toHaveLength(2);
+      expect(findUnselectedParticipants()).toHaveLength(3);
     });
 
     it('shows a message about no matches if search returned an empty list', async () => {
@@ -550,6 +567,118 @@ describe('User select dropdown', () => {
 
     it('renders a `Cannot merge` tooltip for a user that does not have merge permission', () => {
       expect(findUnselectedParticipants().at(1).attributes('title')).toBe('Cannot merge');
+    });
+  });
+
+  describe('when assignee is disabled', () => {
+    describe('and assignee is not selected', () => {
+      const createDisabledUserMocks = (users) => ({
+        participantsHandler: jest.fn().mockResolvedValue({
+          data: {
+            namespace: {
+              __typename: 'Project',
+              id: '1',
+              issuable: {
+                __typename: 'Issue',
+                id: 'gid://gitlab/Issue/1',
+                iid: '1',
+                participants: {
+                  count: users.length,
+                  nodes: users,
+                },
+              },
+            },
+          },
+        }),
+        searchHandler: jest.fn().mockResolvedValue({
+          data: {
+            namespace: {
+              __typename: 'Project',
+              id: '1',
+              users,
+            },
+          },
+        }),
+      });
+
+      it('renders disabled assignee', async () => {
+        const { participantsHandler, searchHandler } = createDisabledUserMocks([
+          mockUser1,
+          mockUser2,
+          mockDisabledUser,
+        ]);
+
+        createComponent({
+          participantsQueryHandler: participantsHandler,
+          searchQueryHandler: searchHandler,
+        });
+        await waitForPromises();
+
+        const disabledUser = findUnselectedParticipants()
+          .wrappers.find(
+            (w) => w.findComponent(SidebarParticipant).props('user')?.username === 'disabled',
+          )
+          ?.findComponent(SidebarParticipant)
+          .props('user');
+
+        expect(disabledUser).toMatchObject({
+          username: 'disabled',
+          status: {
+            disabledForDuoUsage: true,
+            disabledForDuoUsageReason: 'Out of credits',
+          },
+        });
+      });
+
+      it('shows disabled assignee with disabled status', async () => {
+        const { participantsHandler, searchHandler } = createDisabledUserMocks([
+          mockDisabledUser,
+          mockUser2,
+        ]);
+
+        createComponent({
+          props: { value: [], currentUser: mockUser1 },
+          participantsQueryHandler: participantsHandler,
+          searchQueryHandler: searchHandler,
+        });
+        await waitForPromises();
+
+        const disabledUser = findUnselectedParticipants()
+          .wrappers.find(
+            (w) => w.findComponent(SidebarParticipant).props('user')?.username === 'disabled',
+          )
+          ?.findComponent(SidebarParticipant)
+          .props('user');
+
+        expect(disabledUser?.status?.disabledForDuoUsage).toBe(true);
+      });
+    });
+
+    describe('and assignee is already selected', () => {
+      beforeEach(async () => {
+        createComponent({
+          props: {
+            value: [mockDisabledUser],
+            currentUser: mockUser1,
+            iid: null,
+          },
+          searchQueryHandler: jest.fn().mockResolvedValue({
+            data: {
+              namespace: {
+                users: [mockDisabledUser, mockUser2],
+              },
+            },
+          }),
+        });
+        await waitForPromises();
+      });
+
+      it('allows disabled user to be removed', async () => {
+        findSelectedParticipants().at(0).trigger('click');
+        await nextTick();
+
+        expect(wrapper.emitted('input')).toEqual([[[]]]);
+      });
     });
   });
 });

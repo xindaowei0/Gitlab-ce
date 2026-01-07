@@ -179,8 +179,11 @@ For details on how to enable introspection, see your GraphQL framework documenta
 
 The GraphQL support in API security testing is able to query a GraphQL endpoint for the schema.
 
-> [!note]
-> The GraphQL endpoint must support introspection queries for this method to work correctly.
+{{< alert type="note" >}}
+
+The GraphQL endpoint must support introspection queries for this method to work correctly.
+
+{{< /alert >}}
 
 To configure API security testing to use a GraphQL endpoint URL that provides information about the target API to test:
 

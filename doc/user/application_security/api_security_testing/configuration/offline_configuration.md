@@ -23,14 +23,20 @@ The Docker image for API security testing must be pulled (downloaded) from the p
 
 Once the Docker image is hosted locally, the `SECURE_ANALYZERS_PREFIX` variable is set with the location of the local registry. The variable must be set such that concatenating `/api-security:2` results in a valid image location.
 
-> [!note]
-> API security testing and API fuzzing both use the same underlying Docker image `api-security:2`.
+{{< alert type="note" >}}
+
+API security testing and API fuzzing both use the same underlying Docker image `api-security:2`.
+
+{{< /alert >}}
 
 For example, the below line sets a registry for the image `registry.gitlab.com/security-products/api-security:2`:
 
 `SECURE_ANALYZERS_PREFIX: "registry.gitlab.com/security-products"`
 
-> [!note]
-> Setting `SECURE_ANALYZERS_PREFIX` changes the Docker image registry location for all GitLab Secure templates.
+{{< alert type="note" >}}
+
+Setting `SECURE_ANALYZERS_PREFIX` changes the Docker image registry location for all GitLab Secure templates.
+
+{{< /alert >}}
 
 For more information, see [Offline environments](../../offline_deployments/_index.md).
