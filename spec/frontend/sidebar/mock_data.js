@@ -353,7 +353,7 @@ export const issuableStartDateResponse = (startDate = null) => ({
 
 export const epicParticipantsResponse = () => ({
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Group',
       issuable: {
@@ -438,7 +438,6 @@ export const issuableQueryResponse = {
           webPath: '/root',
           status: null,
           type: userTypes.human,
-          compositeIdentityEnforced: false,
         },
         assignees: {
           nodes: [
@@ -453,7 +452,6 @@ export const issuableQueryResponse = {
               webPath: '/franc',
               status: null,
               type: userTypes.human,
-              compositeIdentityEnforced: false,
             },
           ],
         },
@@ -527,7 +525,7 @@ export const searchQueryResponse = {
 
 export const searchAutocompleteQueryResponse = {
   data: {
-    namespace: {
+    workspace: {
       __typename: 'Project',
       id: '',
       users: [
@@ -585,7 +583,6 @@ export const updateIssueAssigneesMutationResponse = {
               webPath: '/root',
               status: null,
               type: userTypes.human,
-              compositeIdentityEnforced: false,
             },
           ],
           __typename: 'UserConnection',
@@ -618,7 +615,6 @@ export const subscriptionResponse = {
             webUrl: '/root',
             webPath: '/root',
             status: null,
-            compositeIdentityEnforced: false,
           },
         ],
       },
@@ -681,7 +677,7 @@ export const searchResponseOnMR = {
 
 export const searchAutocompleteResponseOnMR = {
   data: {
-    namespace: {
+    workspace: {
       __typename: 'Project',
       id: '1',
       users: [
@@ -732,7 +728,7 @@ export const projectMembersResponse = {
 
 export const projectAutocompleteCustomResponse = {
   data: {
-    namespace: {
+    project: {
       id: '1',
       projectMembers: {
         nodes: [
@@ -749,7 +745,7 @@ export const projectAutocompleteCustomResponse = {
 
 export const projectAutocompleteMembersResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Project',
       users: [
@@ -837,7 +833,7 @@ export const groupMembersResponse = {
 
 export const participantsQueryResponse = {
   data: {
-    namespace: {
+    workspace: {
       __typename: 'Project',
       id: '1',
       issuable: {
@@ -900,7 +896,6 @@ export const mrAssigneesQueryResponse = {
           webPath: '/root',
           status: null,
           type: userTypes.human,
-          compositeIdentityEnforced: false,
           mergeRequestInteraction: {
             canMerge: true,
           },
@@ -949,7 +944,7 @@ export const mockMilestone2 = {
 
 export const mockProjectMilestonesResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Project/1',
       attributes: {
         nodes: [mockMilestone1, mockMilestone2],
@@ -962,7 +957,7 @@ export const mockProjectMilestonesResponse = {
 
 export const mockGroupMilestonesResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Group/1',
       attributes: {
         nodes: [mockMilestone1, mockMilestone2],

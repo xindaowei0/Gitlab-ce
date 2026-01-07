@@ -919,6 +919,181 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
       end
     end
 
+    describe 'when updating pages access level', feature_category: :pages do
+      context 'when pages_access_level is not provided' do
+        before do
+          stub_pages_setting(access_control: true)
+        end
+
+        it 'does not raise validation error' do
+          result = update_project(project, user, name: 'new-name')
+
+          expect(result[:status]).to eq(:success)
+        end
+      end
+
+      context 'when pages_access_level is blank' do
+        before do
+          stub_pages_setting(access_control: true)
+        end
+
+        it 'raise api error' do
+          result = update_project(project, user, {
+            name: 'new-name',
+            pages_access_level: ''
+          })
+
+          expect(result[:status]).to eq(:api_error)
+          expect(result[:message]).to include('Pages access level is not allowed for the project visibility level')
+        end
+      end
+
+      context 'when pages access control is false' do
+        before do
+          stub_pages_setting(access_control: false)
+        end
+
+        it 'does not validate pages access level' do
+          result = update_project(project, user, pages_access_level: 'public')
+
+          expect(result[:status]).to eq(:success)
+        end
+      end
+
+      context 'when pages_access_control_forced_by_ancestor is true' do
+        using RSpec::Parameterized::TableSyntax
+
+        before do
+          stub_pages_setting(access_control: true)
+          allow(project).to receive(:pages_access_control_forced_by_ancestor?).and_return(true)
+        end
+
+        describe 'with different project visibilities and pages access levels' do
+          where(:visibility_level, :pages_access_level, :should_succeed) do
+            Gitlab::VisibilityLevel::PRIVATE  | 'disabled' | true
+            Gitlab::VisibilityLevel::PRIVATE  | 'private'  | true
+            Gitlab::VisibilityLevel::PRIVATE  | 'enabled'  | false
+            Gitlab::VisibilityLevel::PRIVATE  | 'public'   | false
+            Gitlab::VisibilityLevel::INTERNAL | 'disabled' | true
+            Gitlab::VisibilityLevel::INTERNAL | 'private'  | true
+            Gitlab::VisibilityLevel::INTERNAL | 'enabled'  | true
+            Gitlab::VisibilityLevel::INTERNAL | 'public'   | false
+            Gitlab::VisibilityLevel::PUBLIC   | 'disabled' | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'private'  | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'enabled'  | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'public'   | false
+          end
+
+          with_them do
+            before do
+              project.update!(visibility_level: visibility_level)
+            end
+
+            it 'validates pages access level correctly' do
+              result = update_project(project, user, pages_access_level: pages_access_level)
+
+              if should_succeed
+                expect(result[:status]).to eq(:success)
+              else
+                expect(result[:status]).to eq(:api_error)
+
+                if pages_access_level == 'public'
+                  expect(result[:message]).to include('Pages access level cannot be public when public access is disabled')
+                else
+                  expect(result[:message]).to include('Pages access level is not allowed for the project visibility level')
+                end
+              end
+            end
+          end
+        end
+
+        describe 'when changing visibility level and pages_access_level together' do
+          where(:new_visibility_level, :pages_access_level, :should_succeed) do
+            Gitlab::VisibilityLevel::PRIVATE  | 'disabled' | true
+            Gitlab::VisibilityLevel::PRIVATE  | 'private'  | true
+            Gitlab::VisibilityLevel::PRIVATE  | 'enabled'  | false
+            Gitlab::VisibilityLevel::PRIVATE  | 'public'   | false
+            Gitlab::VisibilityLevel::INTERNAL | 'disabled' | true
+            Gitlab::VisibilityLevel::INTERNAL | 'private'  | true
+            Gitlab::VisibilityLevel::INTERNAL | 'enabled'  | true
+            Gitlab::VisibilityLevel::INTERNAL | 'public'   | false
+            Gitlab::VisibilityLevel::PUBLIC   | 'disabled' | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'private'  | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'enabled'  | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'public'   | false
+          end
+
+          with_them do
+            before do
+              project.update!(visibility_level: Gitlab::VisibilityLevel::INTERNAL)
+            end
+
+            it 'validates both visibility and pages access level changes' do
+              result = update_project(project, user,
+                visibility_level: new_visibility_level,
+                pages_access_level: pages_access_level
+              )
+
+              if should_succeed
+                expect(result[:status]).to eq(:success)
+              else
+                expect(result[:status]).to eq(:api_error)
+
+                if pages_access_level == 'public'
+                  expect(result[:message]).to include('Pages access level cannot be public when public access is disabled')
+                else
+                  expect(result[:message]).to include('Pages access level is not allowed for the project visibility level')
+                end
+              end
+            end
+          end
+        end
+      end
+
+      context 'when pages_access_control_forced_by_ancestor is false' do
+        using RSpec::Parameterized::TableSyntax
+
+        before do
+          stub_pages_setting(access_control: true)
+          allow(project).to receive(:pages_access_control_forced_by_ancestor?).and_return(false)
+        end
+
+        describe 'with different project visibilities and pages access levels' do
+          where(:visibility_level, :pages_access_level, :should_succeed) do
+            Gitlab::VisibilityLevel::PRIVATE  | 'disabled' | true
+            Gitlab::VisibilityLevel::PRIVATE  | 'private'  | true
+            Gitlab::VisibilityLevel::PRIVATE  | 'enabled'  | false
+            Gitlab::VisibilityLevel::PRIVATE  | 'public'   | true
+            Gitlab::VisibilityLevel::INTERNAL | 'disabled' | true
+            Gitlab::VisibilityLevel::INTERNAL | 'private'  | true
+            Gitlab::VisibilityLevel::INTERNAL | 'enabled'  | true
+            Gitlab::VisibilityLevel::INTERNAL | 'public'   | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'disabled' | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'private'  | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'enabled'  | true
+            Gitlab::VisibilityLevel::PUBLIC   | 'public'   | false
+          end
+
+          with_them do
+            before do
+              project.update!(visibility_level: visibility_level)
+            end
+
+            it 'validates pages access level correctly' do
+              result = update_project(project, user, pages_access_level: pages_access_level)
+
+              if should_succeed
+                expect(result[:status]).to eq(:success)
+              else
+                expect(result[:status]).to eq(:api_error)
+                expect(result[:message]).to include('Pages access level is not allowed for the project visibility level')
+              end
+            end
+          end
+        end
+      end
+    end
+
     describe 'when project has missing CI/CD settings record' do
       before do
         project.ci_cd_settings.destroy!

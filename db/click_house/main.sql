@@ -71,8 +71,27 @@ CREATE TABLE ci_finished_builds
     `runner_owner_namespace_id` UInt64 DEFAULT 0,
     `stage_id` UInt64 DEFAULT 0,
     `stage_name` String DEFAULT '',
-    `version` DateTime64(6, 'UTC') DEFAULT now(),
-    `deleted` Bool DEFAULT false,
+    PROJECTION build_stats_by_project_pipeline_name_stage
+    (
+        SELECT
+            project_id,
+            pipeline_id,
+            name,
+            stage_id,
+            countIf(status = 'success') AS success_count,
+            countIf(status = 'failed') AS failed_count,
+            countIf(status = 'canceled') AS canceled_count,
+            count() AS total_count,
+            sum(duration) AS sum_duration,
+            avg(duration) AS avg_duration,
+            quantile(0.95)(duration) AS p95_duration,
+            quantilesTDigest(0.5, 0.75, 0.9, 0.99)(duration) AS duration_quantiles
+        GROUP BY
+            project_id,
+            pipeline_id,
+            name,
+            stage_id
+    ),
     PROJECTION build_stats_by_project_pipeline_name_stage_name
     (
         SELECT
@@ -95,7 +114,7 @@ CREATE TABLE ci_finished_builds
             stage_name
     )
 )
-ENGINE = ReplacingMergeTree(version, deleted)
+ENGINE = ReplacingMergeTree
 PARTITION BY toYear(finished_at)
 ORDER BY (status, runner_type, project_id, finished_at, id)
 SETTINGS index_granularity = 8192, use_async_block_ids_cache = true, deduplicate_merge_projection_mode = 'rebuild';

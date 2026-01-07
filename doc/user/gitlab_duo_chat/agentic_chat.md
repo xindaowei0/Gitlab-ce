@@ -86,9 +86,15 @@ You can use GitLab Duo Chat in:
 - Ability for Chat to remember your most recent conversation [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203653) in GitLab 18.4.
 - New navigation and GitLab Duo sidebar introduced on GitLab.com in GitLab 18.6 with a [flag](../../administration/feature_flags/_index.md) named `paneled_view`. Enabled by default.
 - Classic navigation instructions removed in GitLab 18.7.
-- New navigation and GitLab Duo sidebar [generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/574049) in GitLab 18.8. Feature flag `paneled_view` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of the new navigation and GitLab Duo sidebar is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -246,16 +252,30 @@ style, team practices, and project requirements.
 
 GitLab Duo Chat supports two approaches:
 
-- [Custom rules](../gitlab_duo/customize_duo/custom_rules.md) in `chat-rules.md`: For GitLab only.
-  Best for personal preferences and team standards.
-- [Shared rules in `AGENTS.md`](../gitlab_duo/customize_duo/agents_md.md): For GitLab and other AI
-  tools that support the `AGENTS.md` specification. Best for project context, monorepo organization,
-  and directory-specific conventions.
+- Custom rules in `chat-rules.md`: For GitLab only. Best for personal preferences and team
+  standards.
+- Shared rules in `AGENTS.md`: For GitLab and other AI tools that support the specification. Best
+  for project context, monorepo organization, and directory-specific conventions.
 
-You can use both files simultaneously. GitLab Duo Chat applies instructions from all available rule
-files.
+You can use both files simultaneously. GitLab Duo Chat applies instructions from all available rule files.
 
-Learn more about how to [customize GitLab Duo](../gitlab_duo/customize_duo/_index.md).
+### Create custom rules
+
+Use custom rules to specify instructions for GitLab Duo Chat to follow for every conversation in
+your IDE. You can only use custom rules with GitLab Duo Chat.
+
+For more information, see [Custom rules](../gitlab_duo/customize_duo/custom_rules.md).
+
+### Create `AGENTS.md` instruction files
+
+Use `AGENTS.md` files to provide instructions for GitLab Duo Chat to follow during conversations in
+your IDE. Unlike custom rules, these instructions are also available for other AI coding tools to
+use.
+
+This feature follows the [`AGENTS.md` specification](https://agents.md/), an emerging standard for
+providing context and instructions to AI coding assistants.
+
+For more information, see [`AGENTS.md` customization files](../gitlab_duo/customize_duo/agents_md.md).
 
 ## Select a model
 

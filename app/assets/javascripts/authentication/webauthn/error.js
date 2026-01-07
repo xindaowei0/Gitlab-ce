@@ -1,13 +1,13 @@
 import { __ } from '~/locale';
 import { WEBAUTHN_AUTHENTICATE, WEBAUTHN_REGISTER } from './constants';
-import { isSecureContext } from './util';
+import { isHTTPS } from './util';
 
 export default class WebAuthnError {
   constructor(error, flowType) {
     this.error = error;
     this.errorName = error.name || 'UnknownError';
     this.message = this.message.bind(this);
-    this.httpsDisabled = !isSecureContext();
+    this.httpsDisabled = !isHTTPS();
     this.flowType = flowType;
   }
 

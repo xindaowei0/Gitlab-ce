@@ -94,14 +94,14 @@ export default {
         return !this.searchStarted;
       },
       update(data) {
-        return this.isGroup ? data.groupNamespace?.users : data.namespace?.users;
+        return this.isGroup ? data.groupWorkspace?.users : data.workspace?.users;
       },
       result({ data }) {
         if (!data) {
           // when data is not available, skip the update
           return;
         }
-        const users = this.isGroup ? data?.groupNamespace?.users : data?.namespace?.users;
+        const users = this.isGroup ? data?.groupWorkspace?.users : data?.workspace?.users;
         this.localUsers = unionBy(this.localUsers, users, 'id');
       },
       error() {

@@ -110,7 +110,7 @@ The following is an example of what a job annotations report might look like:
 
 {{< /details >}}
 
-The `api_fuzzing` report collects [API fuzzing bugs](../../user/application_security/api_fuzzing/_index.md)
+The `api_fuzzing` report collects [API Fuzzing bugs](../../user/application_security/api_fuzzing/_index.md)
 as artifacts.
 
 GitLab can display the results of one or more reports in:
@@ -407,7 +407,7 @@ For more information, see:
 ## `artifacts:reports:secret_detection`
 
 The `secret-detection` report collects [detected secrets](../../user/application_security/secret_detection/pipeline/_index.md).
-The collected secret detection report is uploaded to GitLab.
+The collected Secret Detection report is uploaded to GitLab.
 
 GitLab can display the results of one or more reports in:
 
