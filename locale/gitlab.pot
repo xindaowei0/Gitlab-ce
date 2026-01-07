@@ -2406,9 +2406,6 @@ msgstr ""
 msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt certificate for GitLab Pages domain '%{domain}'"
 msgstr ""
 
-msgid "AI"
-msgstr ""
-
 msgid "AI Agent was successfully deleted"
 msgstr ""
 
@@ -7011,6 +7008,9 @@ msgstr ""
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
 msgstr ""
 
+msgid "Agent"
+msgstr ""
+
 msgid "Agent Information"
 msgstr ""
 
@@ -11430,7 +11430,7 @@ msgstr ""
 msgid "BillingPlans|You have successfully started an Ultimate and GitLab Duo Enterprise trial that will expire on %{exp_date}. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
 msgstr ""
 
-msgid "BillingPlans|Your %{platform} is on %{planName}"
+msgid "BillingPlans|Your group is on %{planName}"
 msgstr ""
 
 msgid "BillingPlans|a trial of Ultimate + Duo Enterprise"
@@ -11440,12 +11440,6 @@ msgid "BillingPlans|billed annually at %{price_per_year}"
 msgstr ""
 
 msgid "BillingPlans|group"
-msgstr ""
-
-msgid "BillingPlans|groups"
-msgstr ""
-
-msgid "BillingPlans|instance"
 msgstr ""
 
 msgid "BillingPlans|monthly"
@@ -11458,12 +11452,6 @@ msgid "BillingPlans|per user"
 msgstr ""
 
 msgid "BillingPlans|per user/month,"
-msgstr ""
-
-msgid "BillingPlans|projects"
-msgstr ""
-
-msgid "BillingPlans|users"
 msgstr ""
 
 msgid "BillingPlan|Upgrade"
@@ -36837,9 +36825,6 @@ msgstr ""
 msgid "Invalid name %{input} was given for this default stage, allowed names: %{names}"
 msgstr ""
 
-msgid "Invalid name for the compliance control %{name}"
-msgstr ""
-
 msgid "Invalid passkey data received. Try creating a new passkey."
 msgstr ""
 
@@ -40875,9 +40860,6 @@ msgid "MarkdownEditor|Replace"
 msgstr ""
 
 msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
-msgstr ""
-
-msgid "MarkdownEditor|Toggle section"
 msgstr ""
 
 msgid "MarkdownEditor|header"
@@ -62127,9 +62109,6 @@ msgstr ""
 msgid "SecurityOrchestration|The schedule is snoozed until %{until}."
 msgstr ""
 
-msgid "SecurityOrchestration|The security findings remain in their current status and are still visible, but will no longer block the merge request."
-msgstr ""
-
 msgid "SecurityOrchestration|Then automatically %{boldStart}dismiss%{boldEnd} these vulnerabilities with the %{reason} reason."
 msgstr ""
 
@@ -74461,86 +74440,6 @@ msgid "VirtualRegistries|Configure Virtual Registries settings."
 msgstr ""
 
 msgid "VirtualRegistries|Virtual Registries"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} %{date}."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} %{iconPlaceholder}Cleanup failed on %{date}."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} Never run."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} %{date}."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} Not scheduled."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} Running."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{size} saved."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Automatically delete unused caches from the virtual registry to save storage space. %{linkStart}How do cleanup policies work?%{linkEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Cache cleanup failed. No cache entries were removed."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Create policy"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Delete caches not accessed in last %{strongStart}%{days} day%{strongEnd}"
-msgid_plural "VirtualRegistryCleanupPolicy|Delete caches not accessed in last %{strongStart}%{days} days%{strongEnd}"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "VirtualRegistryCleanupPolicy|Disabled"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Edit policy"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Enabled"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|No cleanup policy yet. Create a policy to delete caches and save space."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Running"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every day%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every month%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every three months%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every two weeks%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every week%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}if cleanup fails%{strongEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}when cleanup runs%{strongEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}when cleanup runs%{strongEnd} and %{strongStart}if cleanup fails%{strongEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Something went wrong while fetching the cleanup policy."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Virtual registry cache cleanup policy"
 msgstr ""
 
 msgid "VirtualRegistry|%d artifact"
