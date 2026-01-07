@@ -163,7 +163,6 @@ export default {
         directoryList.push({
           id: `${treePath}-${tree.id}-${index}`,
           path: treePath,
-          parentPath: path,
           routerPath: buildURLwithRefType({
             path: joinPaths(
               '/-/tree',
@@ -199,7 +198,6 @@ export default {
           id: `${blobPath}-${blob.id}-${index}`,
           fileHash: blob.sha,
           path: blobPath,
-          parentPath: path,
           routerPath: buildURLwithRefType({
             path: joinPaths(
               '/-/blob',
@@ -228,7 +226,6 @@ export default {
           id: `${submodulePath}-${submodule.id}-${index}`,
           fileHash: submodule.sha,
           path: submodulePath,
-          parentPath: path,
           webUrl: submodule.webUrl,
           name: submodule.name,
           submodule: true,
@@ -413,76 +410,6 @@ export default {
         return;
       }
 
-      // Home/End
-      if (event.key === 'Home' || event.key === 'End') {
-        event.preventDefault();
-        const index = event.key === 'Home' ? 0 : items.length - 1;
-        if (items.length) {
-          this.activeItemId = items[index].id;
-          this.$nextTick(() => this.$refs.activeItem?.[0]?.focus());
-        }
-        return;
-      }
-
-      // Asterisk (*)
-      if (event.key === '*' && item) {
-        event.preventDefault();
-        items
-          .filter((i) => i.type === 'tree' && !i.opened && i.parentPath === item.parentPath)
-          .forEach((i) => this.toggleDirectory(i.path, { toggleClose: false }));
-      }
-
-      // a-z
-      if (/^[a-zA-Z]$/.test(event.key)) {
-        event.preventDefault();
-        const key = event.key.toLowerCase();
-        const idx = items.findIndex((i) => i.id === this.activeItemId);
-
-        // Search after current, then wrap to beginning
-        const match =
-          items.slice(idx + 1).find((i) => i.name?.[0]?.toLowerCase() === key) ||
-          items.slice(0, idx + 1).find((i) => i.name?.[0]?.toLowerCase() === key);
-
-        if (match) {
-          this.activeItemId = match.id;
-          this.$nextTick(() => this.$refs.activeItem?.[0]?.focus());
-        }
-        return;
-      }
-
-      // Right Arrow
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        if (item?.type === 'tree' && !item.opened) {
-          this.toggleDirectory(item.path, { toggleClose: false });
-          return;
-        }
-        const child = items[current + 1];
-        if (item?.type === 'tree' && child?.level > item.level) {
-          this.activeItemId = child.id;
-          this.$nextTick(() => this.$refs.activeItem?.[0]?.focus());
-        }
-        return;
-      }
-
-      // Left Arrow
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        if (item?.type === 'tree' && item.opened) {
-          this.toggleDirectory(item.path);
-          return;
-        }
-        const parent = items
-          .slice(0, current)
-          .reverse()
-          .find((i) => i.level === item.level - 1);
-        if (parent) {
-          this.activeItemId = parent.id;
-          this.$nextTick(() => this.$refs.activeItem?.[0]?.focus());
-        }
-        return;
-      }
-
       // Arrow keys (Up/Down)
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 
@@ -567,6 +494,7 @@ export default {
           :key="`${item.path}-${item.type}`"
           :ref="item.id === activeItemId ? 'activeItem' : undefined"
           :data-item-id="item.id"
+          :aria-current="isCurrentPath(item.path)"
           role="treeitem"
           :aria-expanded="item.opened"
           :aria-selected="isCurrentPath(item.path)"
@@ -575,7 +503,7 @@ export default {
           :aria-posinset="siblingInfo(item)[1]"
           :aria-label="item.name"
           :tabindex="item.id === activeItemId ? 0 : -1"
-          class="gl-action-neutral-colors gl-w-fit gl-min-w-full gl-rounded-lg focus-visible:gl-focus-inset"
+          class="gl-action-neutral-colors gl-rounded-lg focus-visible:gl-focus-inset"
           :style="isCurrentPath(item.path) ? activeStyles : {}"
           @click="activeItemId = item.id"
         >
@@ -593,7 +521,7 @@ export default {
               'tree-list-parent': item.level > 0,
             }"
             :file-classes="isCurrentPath(item.path) ? 'gl-font-bold' : 'gl-text-subtle'"
-            class="gl-relative !gl-mx-0"
+            class="gl-relative !gl-mx-0 gl-w-fit gl-min-w-full"
             truncate-middle
             @clickTree="(options) => toggleDirectory(item.path, options)"
             @clickSubmodule="handleClickSubmodule"

@@ -125,7 +125,6 @@ Group permission for [analytics](analytics/_index.md) features including value s
 
 | Action                                                             | Guest | Planner | Reporter | Developer | Maintainer | Owner |
 | ------------------------------------------------------------------ | :---: | :-----: | :------: | :-------: | :--------: | :---: |
-| View [GitLab Duo and SDLC trends](analytics/duo_and_sdlc_trends.md)                        |       |         |    ✓     |     ✓     |     ✓      |   ✓   |
 | View [insights](project/insights/_index.md)                        |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
 | View [insights](project/insights/_index.md) charts                 |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
 | View [issue analytics](group/issues_analytics/_index.md)           |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |
@@ -884,21 +883,25 @@ For more information, see
 {{< history >}}
 
 - Support for inviting users with Minimal Access role [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106438) in GitLab 15.9.
+- Minimal Access users made non-billable [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210596) in GitLab 18.7.
 
 {{< /history >}}
 
 Users with the Minimal Access role do not:
 
 - Automatically have access to projects and subgroups in that top-level group.
-  Owners must explicitly add these users to the specific subgroups and
-  projects.
-- Count as licensed seats on GitLab Self-Managed Ultimate subscriptions or any GitLab.com subscriptions, provided the user has no other role anywhere in the instance or in the GitLab.com namespace.
+- Count as licensed seats, provided the user has no other role anywhere in the instance or in the namespace.
+
+If a user with the Minimal Access role is granted a higher role (Guest or higher) in any project or subgroup, they become billable and consume a license seat based on their highest role.
+
+Owners must explicitly add these users to the specific subgroups and
+projects.
 
 You can use the Minimal Access role with [SAML SSO for GitLab.com groups](group/saml_sso/_index.md)
 to control access to groups and projects in the group hierarchy. You can set the default role to
 Minimal Access for members automatically added to the top-level group through SSO.
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **SAML SSO**.
 1. From the **Default membership role** dropdown list, select **Minimal Access**.
 1. Select **Save changes**.

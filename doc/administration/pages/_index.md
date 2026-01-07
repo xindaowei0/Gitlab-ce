@@ -66,10 +66,6 @@ supporting custom domains, a secondary IP is not needed.
 
 This section describes the prerequisites for configuring GitLab Pages.
 
-> [!note]
-> If your GitLab instance and the Pages daemon are deployed in a private network or behind a firewall,
-> your GitLab Pages websites are only accessible to devices and users with access to the private network.
-
 ### Wildcard domains
 
 Before configuring Pages for wildcard domains, you must:
@@ -79,13 +75,8 @@ Before configuring Pages for wildcard domains, you must:
    | GitLab domain        | Pages domain        | Does it work? |
    | -------------------- | ------------------- | ------------- |
    | `example.com`        | `example.io`        | {{< icon name="check-circle" >}} Yes |
-   | `example.com`        | `pages.example.com` | {{< icon name="dotted-circle" >}} No <sup>1</sup> |
+   | `example.com`        | `pages.example.com` | {{< icon name="dotted-circle" >}} No |
    | `gitlab.example.com` | `pages.example.com` | {{< icon name="check-circle" >}} Yes |
-
-   **Footnotes**:
-
-   1. If the Pages domain is a subdomain of your GitLab instance domain,
-      all deployed Pages sites can access GitLab session cookies.
 
 1. Configure a **wildcard DNS record**.
 1. Optional. Have a **wildcard certificate** for that domain if you decide to
@@ -103,19 +94,20 @@ Before configuring Pages for single-domain sites, you must:
    | GitLab domain        | Pages domain        | Supported |
    | -------------------- | ------------------- | ------------- |
    | `example.com`        | `example.io`        | {{< icon name="check-circle" >}} Yes |
-   | `example.com`        | `pages.example.com` | {{< icon name="dotted-circle" >}} No <sup>1</sup> |
+   | `example.com`        | `pages.example.com` | {{< icon name="dotted-circle" >}} No |
    | `gitlab.example.com` | `pages.example.com` | {{< icon name="check-circle" >}} Yes |
-
-   **Footnotes**:
-
-   1. If the Pages domain is a subdomain of your GitLab instance domain,
-      all deployed Pages sites can access GitLab session cookies.
 
 1. Configure a **DNS record**.
 1. Optional. If you decide to serve Pages under HTTPS, have a **TLS certificate** for that domain.
 1. Optional but recommended. Enable [instance runners](../../ci/runners/_index.md)
    so that your users don't have to bring their own.
 1. For custom domains, have a **secondary IP**.
+
+{{< alert type="note" >}}
+
+If your GitLab instance and the Pages daemon are deployed in a private network or behind a firewall, your GitLab Pages websites are only accessible to devices/users that have access to the private network.
+
+{{< /alert >}}
 
 ### Add the domain to the Public Suffix List
 
@@ -202,8 +194,11 @@ This example contains the following:
 - `192.0.2.1`: The primary IP of your GitLab instance.
 - `192.0.2.2`: The secondary IP, which is dedicated to GitLab Pages. It must be different than the primary IP.
 
-> [!note]
-> You should not use the GitLab domain to serve user pages. For more information, see [Security](#security).
+{{< alert type="note" >}}
+
+You should not use the GitLab domain to serve user pages. For more information see the [security section](#security).
+
+{{< /alert >}}
 
 ## Configuration
 
@@ -238,7 +233,7 @@ To configure GitLab Pages to use wildcard domains:
 
 The resulting URL scheme is `http://<namespace>.example.io/<project_slug>`.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [How to Enable GitLab Pages for GitLab CE and EE](https://youtu.be/dD8c7WNcc6s).
 <!-- Video published on 2017-02-22 -->
 
@@ -298,7 +293,7 @@ public internet.
 Prerequisites:
 
 - You've configured [wildcard DNS](#dns-configuration).
-- You have a TLS certificate. It can be either wildcard or any other type meeting the [requirements](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manually-add-ssltls-certificates).
+- You have a TLS certificate. It can be either wildcard or any other type meeting the [requirements](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manual-addition-of-ssltls-certificates).
 
 1. Place the wildcard TLS certificate for `*.example.io` and the key inside `/etc/gitlab/ssl`.
 1. In `/etc/gitlab/gitlab.rb` specify the following configuration:
@@ -325,8 +320,11 @@ Prerequisites:
 
 The resulting URL scheme is `https://<namespace>.example.io/<project_slug>`.
 
-> [!warning]
-> Only one wildcard can be assigned to an instance.
+{{< alert type="warning" >}}
+
+Multiple wildcards for one instance is not supported. Only one wildcard per instance can be assigned.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -576,7 +574,7 @@ Prerequisites:
 
 - You've configured wildcard DNS.
 - You have a TLS certificate. It can be either wildcard or any other type meeting the
-  [requirements](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manually-add-ssltls-certificates).
+  [requirements](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manual-addition-of-ssltls-certificates).
 - Secondary IP.
 
 1. Place the wildcard TLS certificate for `*.example.io` and the key inside `/etc/gitlab/ssl`.
@@ -611,7 +609,7 @@ Prerequisites:
 ### Custom domain verification
 
 To prevent malicious users from hijacking domains that don't belong to them,
-GitLab supports [custom domain verification](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md).
+GitLab supports [custom domain verification](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#steps).
 When adding a custom domain, users are required to prove they own it by
 adding a GitLab-controlled verification code to the DNS records for that domain.
 
@@ -627,7 +625,7 @@ domain as a custom domain to their project.
 If your user base is private or otherwise trusted, you can disable the
 verification requirement:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Pages**.
 1. Clear the **Require users to prove ownership of custom domains** checkbox.
@@ -642,7 +640,7 @@ sites served under a custom domain.
 To enable it:
 
 1. Choose an email address on which you want to receive notifications about expiring domains.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Pages**.
 1. Enter the email address for receiving notifications and accept the Terms of Service for Let's Encrypt.
@@ -702,7 +700,7 @@ Prerequisites:
 
 To change the scope Pages uses:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Applications**.
 1. Expand **GitLab Pages**.
 1. Clear the `api` scope's checkbox and select the desired scope's checkbox (for example,
@@ -711,23 +709,21 @@ To change the scope Pages uses:
 
 #### Disable public access to all Pages sites
 
-You can enforce access control for all GitLab Pages websites hosted
-on your GitLab instance. When you enable this setting, only authenticated users
-can access Pages websites. All projects lose the **Everyone** visibility level option
-and are restricted to project members or everyone with access, depending on the
-project's visibility setting.
+You can enforce Access Control for all GitLab Pages websites hosted
+on your GitLab instance. By doing so, only authenticated users have access to them.
+This setting overrides Access Control set by users in individual projects.
 
 This can be helpful to restrict information published with Pages websites to the users
 of your instance only.
 
 Prerequisites:
 
-- Be an administrator of the instance.
+- You must have administrator access to the instance.
 - You must enable Access Control first for the setting to show in the Admin area.
 
 To disable public access to all Pages sites:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Pages**.
 1. Select the **Disable public access to Pages sites** checkbox.
@@ -758,7 +754,7 @@ Prerequisites:
 
 To disable unique domains by default:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Pages**.
 1. Clear the **Enable unique domains by default** checkbox.
@@ -818,7 +814,7 @@ The certificate's Common Name field is ignored.
 
 Prerequisites:
 
-- Your instance uses the Linux package installation method.
+- Your instance must use the Linux package installation method.
 
 To configure the certificates in your GitLab Pages server:
 
@@ -1008,7 +1004,7 @@ Prerequisites:
 
 To set the global maximum pages size for a project:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Pages**.
 1. In **Maximum size of pages**, enter a value. The default is `100`.
@@ -1029,7 +1025,7 @@ Prerequisites:
 
 To set the maximum size of each GitLab Pages site in a group, overriding the inherited setting:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Pages**.
 1. Enter a value under **Maximum size** in MB.
@@ -1050,7 +1046,7 @@ Prerequisites:
 
 To set the maximum size of GitLab Pages site in a project, overriding the inherited setting:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Deploy** > **Pages**.
 1. In **Maximum size of pages**, enter the size in MB.
 1. Select **Save changes**.
@@ -1063,7 +1059,7 @@ Prerequisites:
 
 To set the maximum number of GitLab Pages custom domains for a project:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Pages**.
 1. Enter a value for **Maximum number of custom domains per project**. Use `0` for unlimited domains.
@@ -1079,13 +1075,13 @@ To set the maximum number of GitLab Pages custom domains for a project:
 
 Prerequisites:
 
-- Be an administrator of the instance.
+- You must have administrator access to the instance.
 
 To configure the default duration for the instance after which
 [parallel deployments](../../user/project/pages/_index.md#parallel-deployments)
 are deleted:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Pages**.
 1. Enter a value for **Default expiration for parallel deployments in seconds**.

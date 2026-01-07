@@ -25,12 +25,16 @@ RSpec.describe Gitlab::Ci::Config::Header::Input, feature_category: :pipeline_co
   end
 
   describe 'rules configurations' do
+    before do
+      stub_feature_flags(ci_dynamic_pipeline_inputs: true)
+    end
+
     context 'when rules are valid' do
       let(:config) do
         {
           rules: [
-            { if: '$[[ inputs.environment ]] == "production"', options: %w[option_a option_b], default: 'option_a' },
-            { options: %w[option_c option_d], default: 'option_c' }
+            { if: '$[[ inputs.environment ]] == "production"', options: %w[option_a option_b] },
+            { options: %w[option_c option_d] }
           ]
         }
       end
@@ -51,6 +55,28 @@ RSpec.describe Gitlab::Ci::Config::Header::Input, feature_category: :pipeline_co
       it 'is valid' do
         expect(entry).to be_valid
         expect(entry.errors).to be_empty
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(ci_dynamic_pipeline_inputs: false)
+      end
+
+      let(:config) do
+        {
+          rules: [
+            { if: '$[[ inputs.environment ]] == "production"', options: %w[option_a option_b] }
+          ]
+        }
+      end
+
+      it 'is not valid' do
+        expect(entry).not_to be_valid
+      end
+
+      it 'reports error about rules not being supported' do
+        expect(entry.errors).to include('environment rules is not yet supported')
       end
     end
 
@@ -75,7 +101,7 @@ RSpec.describe Gitlab::Ci::Config::Header::Input, feature_category: :pipeline_co
         end
 
         it 'reports error about rule type' do
-          expect(entry.errors).to eq(['`environment` input: should be a hash'])
+          expect(entry.errors).to eq(['environment:rules:rule config should be a hash'])
         end
       end
 
@@ -93,7 +119,7 @@ RSpec.describe Gitlab::Ci::Config::Header::Input, feature_category: :pipeline_co
         end
 
         it 'reports error about unknown keys' do
-          expect(entry.errors).to eq(['`environment` input: contains unknown keys: invalid_key'])
+          expect(entry.errors).to eq(['environment:rules:rule config contains unknown keys: invalid_key'])
         end
       end
 
@@ -109,9 +135,25 @@ RSpec.describe Gitlab::Ci::Config::Header::Input, feature_category: :pipeline_co
         end
 
         it 'reports error about missing options or default' do
-          error_message = "`environment` input: rule must define 'options' with at least one value and a 'default'"
+          expect(entry.errors).to eq([
+            'environment:rules:rule config rule with \'if\' must define \'options\' or \'default\''
+          ])
+        end
+      end
 
-          expect(entry.errors).to eq([error_message])
+      context 'when fallback rule has no options' do
+        let(:config) do
+          {
+            rules: [{ default: 'value_a' }]
+          }
+        end
+
+        it 'is not valid' do
+          expect(entry).not_to be_valid
+        end
+
+        it 'reports error about missing options' do
+          expect(entry.errors).to eq(['environment:rules:rule config fallback rule must define \'options\''])
         end
       end
 

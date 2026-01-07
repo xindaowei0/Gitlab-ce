@@ -95,7 +95,7 @@ module API
         optional :not, type: Hash, desc: 'Returns merge requests that do not match the parameters supplied' do
           use :merge_requests_negatable_params, prefix: '`<Negated>` '
 
-          optional :reviewer_id, type: Integer,
+          optional :reviewer_id, types: Integer,
             desc: '`<Negated>` Returns merge requests which have the user as a reviewer with the given user `id`. `None` returns merge requests with no reviewers. `Any` returns merge requests with any reviewer. Mutually exclusive with `reviewer_username`.'
           mutually_exclusive :reviewer_id, :reviewer_username
         end
@@ -151,13 +151,6 @@ module API
 
       def self.sort_options_help
         sort_options.map { |y| "`#{y}`" }.to_sentence(last_word_connector: ' or ')
-      end
-
-      def self.create_merge_request_mcp_params
-        [
-          :id, :title, :source_branch, :target_branch, :target_project_id,
-          :assignee_ids, :reviewer_ids, :description, :labels, :milestone_id
-        ]
       end
 
       # No-op method for CE - EE will override this to apply context exclusion

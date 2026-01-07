@@ -1046,10 +1046,7 @@ module API
     def handle_job_token_failure!(project)
       if current_user&.from_ci_job_token? && current_user.ci_job_token_scope
         source_project = current_user.ci_job_token_scope.current_project
-
-        error_message = format("Authentication by CI/CD job token not allowed from %{source_project_path} to project #%{target_project_id}.",
-          source_project_path: source_project.path,
-          target_project_id: project.id)
+        error_message = format("Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.", source_project_path: source_project.path, target_project_path: project.path)
 
         forbidden!(error_message)
       else
@@ -1071,13 +1068,13 @@ module API
       when 0
         'This action is unauthorized for CI/CD job tokens.'
       when 1
-        format("Insufficient permissions to access this resource in project #%{project_id}. " \
+        format("Insufficient permissions to access this resource in project %{project}. " \
           "The following token permission is required: %{policy}.",
-          project_id: project.id, policy: policies[0])
+          project: project.path, policy: policies[0])
       else
-        format("Insufficient permissions to access this resource in project #%{project_id}. " \
+        format("Insufficient permissions to access this resource in project %{project}. " \
           "The following token permissions are required: %{policies}.",
-          project_id: project.id, policies: policies.to_sentence)
+          project: project.path, policies: policies.to_sentence)
       end
     end
 
@@ -1119,10 +1116,9 @@ module API
     def boundary_for_endpoint
       return unless access_token.try(:granular?)
 
-      access = authorization_settings[:boundary_type]
-      case access
-      when :user, :instance
-        ::Authz::Boundary.for(access)
+      case authorization_settings[:boundary_type]
+      when :standalone
+        ::Authz::Boundary.for(nil)
       when :group
         group = find_group(params[:group_id] || params[:id])
         ::Authz::Boundary.for(group) if group

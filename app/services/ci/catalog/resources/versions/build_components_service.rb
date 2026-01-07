@@ -71,7 +71,7 @@ module Ci
 
             {
               name: component_name,
-              spec: components_project.extract_spec(blob.data, path: blob.path),
+              spec: components_project.extract_spec(blob.data),
               component_type: 'template'
             }
           end

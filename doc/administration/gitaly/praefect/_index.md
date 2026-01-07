@@ -517,8 +517,11 @@ To roll back a Gitaly Cluster (Praefect), assuming multiple Praefect nodes:
 
 ## Migrate to Gitaly Cluster (Praefect)
 
-> [!warning]
-> Some [known issues](#known-issues) exist in Gitaly Cluster (Praefect). Review the following information before you continue.
+{{< alert type="warning" >}}
+
+Some [known issues](#known-issues) exist in Gitaly Cluster (Praefect). Review the following information before you continue.
+
+{{< /alert >}}
 
 Before migrating to Gitaly Cluster (Praefect):
 

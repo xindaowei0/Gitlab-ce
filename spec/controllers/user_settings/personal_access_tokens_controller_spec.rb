@@ -10,7 +10,7 @@ RSpec.describe UserSettings::PersonalAccessTokensController, feature_category: :
     sign_in(access_token_user)
   end
 
-  describe '#create' do
+  describe '#create', :with_current_organization do
     def created_token
       PersonalAccessToken.order(:created_at).last
     end
@@ -163,14 +163,14 @@ RSpec.describe UserSettings::PersonalAccessTokensController, feature_category: :
     end
   end
 
-  describe '#granular_new' do
+  describe '#new' do
     context 'when granular_personal_access_tokens feature flag is disabled' do
       before do
         stub_feature_flags(granular_personal_access_tokens: false)
       end
 
       it 'returns 404' do
-        get :granular_new
+        get :new
 
         expect(response).to have_gitlab_http_status(:not_found)
       end
@@ -181,10 +181,10 @@ RSpec.describe UserSettings::PersonalAccessTokensController, feature_category: :
         stub_feature_flags(granular_personal_access_tokens: true)
       end
 
-      it 'renders the granular_new template' do
-        get :granular_new
+      it 'renders the new template' do
+        get :new
 
-        expect(response).to render_template(:granular_new)
+        expect(response).to render_template(:new)
       end
     end
   end

@@ -4,8 +4,10 @@ module Namespaces
   module Stateful
     extend ActiveSupport::Concern
 
+    # setting ancestor_inherited default as nil state means this namespace
+    # doesn't have its own state and it inherits behavior from ancestors.
     STATES = {
-      ancestor_inherited: nil, # nil means this namespace inherits behavior from ancestors.
+      ancestor_inherited: nil,
       archived: 1,
       deletion_scheduled: 2,
       creation_in_progress: 3,
@@ -15,65 +17,97 @@ module Namespaces
     }.with_indifferent_access.freeze
 
     included do
-      include TransitionContext
-      include StateQuerying
-      include TransitionCallbacks
-      include StatePreservation
-      include TransitionValidation
-      include TransitionLogging
-
-      # TODO: Remove `transition ancestor_inherited:` after backfills are complete https://gitlab.com/groups/gitlab-org/-/epics/17956
       state_machine :state, initial: :ancestor_inherited do
-        STATES.each_key do |state_name|
-          state state_name.to_sym, value: STATES[state_name]
+        state :ancestor_inherited, value: STATES[:ancestor_inherited]
+        state :archived, value: STATES[:archived]
+        state :deletion_scheduled, value: STATES[:deletion_scheduled]
+        state :creation_in_progress, value: STATES[:creation_in_progress]
+        state :deletion_in_progress, value: STATES[:deletion_in_progress]
+        state :transfer_in_progress, value: STATES[:transfer_in_progress]
+        state :maintenance, value: STATES[:maintenance]
+
+        event :start_transfer do
+          transition [:ancestor_inherited] => :transfer_in_progress
         end
 
-        before_transition :validate_ancestors_state
-        before_transition :handle_state_preservation
+        event :complete_transfer do
+          transition [:transfer_in_progress] => :ancestor_inherited
+        end
+
         before_transition :update_state_metadata
-        before_transition on: :schedule_deletion, do: :ensure_transition_user
-        before_transition on: :schedule_deletion, do: :set_deletion_schedule_data
-        before_transition on: :cancel_deletion, do: :clear_deletion_schedule_data
+        after_failure :handle_transition_failure
 
-        event :archive do
-          transition ancestor_inherited: :archived
+        after_transition any => any do |namespace, transition|
+          Gitlab::AppLogger.info(
+            message: 'Namespace state transition',
+            namespace_id: namespace.id,
+            from_state: transition.from_name,
+            to_state: transition.to_name,
+            event: transition.event,
+            user_id: transition.args.dig(0, :current_user)&.id,
+            correlation_id: transition.args.dig(0, :correlation_id) || Labkit::Correlation::CorrelationId.current_id
+          )
         end
+      end
 
-        event :unarchive do
-          transition archived: :ancestor_inherited
-          transition ancestor_inherited: :ancestor_inherited
-        end
+      # Returns the effective state for this namespace, considering ancestor inheritance.
+      # If the namespace has its own explicit state (not ancestor_inherited), returns that state.
+      # Otherwise, traverses up the ancestor hierarchy to find the first ancestor with an explicit state.
+      # Returns :ancestor_inherited if no ancestor has an explicit state.
+      #
+      # @return [Symbol] the effective state name
+      def effective_state
+        # Namespace has explicit state of its own or is a root namespace
+        return state_name if !ancestor_inherited? || parent_id.nil?
 
-        event :schedule_deletion do
-          transition %i[ancestor_inherited archived] => :deletion_scheduled
-        end
+        # Return state from closest ancestor
+        closest_ancestor_state =
+          self.class
+              .where(id: traversal_ids)
+              .where.not(state: STATES[:ancestor_inherited])
+              .order(Arel.sql("array_length(traversal_ids, 1) DESC"))
+              .pick(:state)
 
-        event :start_deletion do
-          transition %i[ancestor_inherited archived deletion_scheduled] => :deletion_in_progress
-        end
+        STATES.key(closest_ancestor_state)&.to_sym
+      end
 
-        event :reschedule_deletion do
-          transition deletion_in_progress: :ancestor_inherited,
-            if: :restore_to_ancestor_inherited_on_reschedule_deletion?
-          transition deletion_in_progress: :archived, if: :restore_to_archived_on_reschedule_deletion?
-          transition deletion_in_progress: :deletion_scheduled,
-            if: :restore_to_deletion_scheduled_on_reschedule_deletion?
-          transition deletion_in_progress: :deletion_scheduled
-          transition ancestor_inherited: :deletion_scheduled
-        end
+      def update_state_metadata(transition, error: nil)
+        options = transition.args.first || {}
+        current_user = options[:current_user]
+        correlation_id = options[:correlation_id] || Labkit::Correlation::CorrelationId.current_id
 
-        event :cancel_deletion do
-          transition %i[deletion_scheduled deletion_in_progress] => :archived,
-            if: :restore_to_archived_on_cancel_deletion?
-          transition %i[deletion_scheduled deletion_in_progress] => :ancestor_inherited
-          transition ancestor_inherited: :archived, if: :restore_to_archived_on_cancel_deletion?
-          transition ancestor_inherited: :ancestor_inherited
-        end
+        metadata_update = {
+          last_updated_at: Time.current,
+          last_error: error,
+          last_changed_by_user_id: current_user&.id,
+          correlation_id: correlation_id
+        }
 
-        after_transition :log_transition
+        namespace_details.state_metadata.merge!(metadata_update)
+      end
 
-        after_failure :update_state_metadata_on_failure
-        after_failure :log_transition_failure
+      def handle_transition_failure(transition)
+        error_message = if errors[:state].present?
+                          errors[:state].join(', ')
+                        else
+                          "Unknown transition failure"
+                        end
+
+        update_state_metadata(transition, error: error_message)
+        namespace_details.save!
+
+        options = transition.args.first || {}
+        correlation_id = options[:correlation_id] || Labkit::Correlation::CorrelationId.current_id
+
+        Gitlab::AppLogger.error(
+          message: 'Namespace state transition failed',
+          namespace_id: id,
+          event: transition.event,
+          current_state: state_name,
+          error: error_message,
+          user_id: options[:current_user]&.id,
+          correlation_id: correlation_id
+        )
       end
     end
   end

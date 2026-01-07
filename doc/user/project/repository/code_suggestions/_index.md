@@ -43,10 +43,10 @@ title: Code Suggestions
 
 Use GitLab Duo Code Suggestions to write code more efficiently by using generative AI to suggest code while you're developing.
 
-- <i class="fa-youtube-play" aria-hidden="true"></i>
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
   [View a click-through demo](https://gitlab.navattic.com/code-suggestions).
   <!-- Video published on 2023-12-09 --> <!-- Demo published on 2024-02-01 -->
-- <i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://youtu.be/ds7SG1wgcVM)
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://youtu.be/ds7SG1wgcVM)
 
 ## Prerequisites
 
@@ -120,7 +120,7 @@ Code Suggestions uses code completion and code generation:
 Code Suggestions always uses both of these features. You cannot use only code
 generation or only code completion.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [View a code completion vs. code generation comparison demo](https://www.youtube.com/watch?v=9dsyqMt9yg4).
 <!-- Video published on 2024-09-26 -->
 
@@ -223,7 +223,7 @@ This also turns off prompt caching for [GitLab Duo Chat (Agentic)](../../../gitl
 
 On GitLab.com:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Disable the **Prompt caching** toggle.
@@ -231,10 +231,10 @@ On GitLab.com:
 
 On GitLab Self-Managed:
 
-1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
-1. Select **Change configuration**.
-1. Under **Prompt cache**, clear the **Turn on prompt caching** checkbox.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. Select **GitLab Duo**.
+1. Select **Change Configuration**.
+1. Under **Prompt Cache**, clear the **Turn on prompt caching** checkbox.
 1. Select **Save changes**.
 
 ## Response time
@@ -279,19 +279,19 @@ Prerequisites:
 
 {{< tab title="In 17.4 and later" >}}
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Under **Connection method**, choose an option:
    - To minimize latency for code completion requests, select **Direct connections**.
-   - To disable direct connections for all users, select **Indirect connections through GitLab Self-Managed**.
+   - To disable direct connections for all users, select **Indirect connections through the GitLab Self-Managed instance**.
 1. Select **Save changes**.
 
 {{< /tab >}}
 
 {{< tab title="In 17.3 and earlier" >}}
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **AI-native features**.
 1. Choose an option:

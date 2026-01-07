@@ -112,7 +112,7 @@ RSpec.describe Gitlab::GrapeOpenapi::Models::Operation do
         it 'does not include deprecated field in output' do
           operation.deprecated = false
 
-          expect(operation.to_h[:deprecated]).to be_nil
+          expect(operation.to_h).not_to have_key(:deprecated)
         end
       end
     end

@@ -392,7 +392,7 @@ module API
 
         if response.success?
           status 200
-          present_group_details(params, group.reset, with_projects: params[:with_projects])
+          present_group_details(params, group, with_projects: params[:with_projects])
         else
           render_api_error!(response.message, 422)
         end
@@ -758,7 +758,6 @@ The following criteria must be met:
 
 This feature is gated by the :group_agnostic_token_revocation feature flag.
         DETAIL
-        tags ['groups']
       end
       params do
         requires :id, type: String, desc: 'The ID of a top-level group'

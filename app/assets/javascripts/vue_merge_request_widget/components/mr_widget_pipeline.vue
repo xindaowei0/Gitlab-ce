@@ -98,6 +98,11 @@ export default {
       required: false,
       default: '',
     },
+    iid: {
+      type: String,
+      required: false,
+      default: null,
+    },
     mrTroubleshootingDocsPath: {
       type: String,
       required: true,
@@ -370,6 +375,7 @@ export default {
               :merge-request-path="mergeRequestPath"
               :target-project-full-path="targetProjectFullPath"
               :source-branch="sourceBranch"
+              :merge-request-iid="iid"
             />
           </div>
         </div>

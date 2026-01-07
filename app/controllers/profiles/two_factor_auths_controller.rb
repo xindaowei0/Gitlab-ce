@@ -8,7 +8,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     if: :current_password_required?
   before_action :update_current_user_otp!, only: [:show]
 
-  helper_method :current_password_required?, :passkey_via_2fa_enabled?
+  helper_method :current_password_required?
 
   feature_category :system_access
 
@@ -100,11 +100,11 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     result = TwoFactor::DestroyService.new(current_user, user: current_user).execute
 
     if result[:status] == :success
-      redirect_to profile_two_factor_auth_url,
+      redirect_to profile_account_path,
         status: :found,
         notice: _('Two-factor authentication has been disabled successfully!')
     else
-      redirect_to profile_two_factor_auth_url, status: :found, alert: result[:message]
+      redirect_to profile_account_path, status: :found, alert: result[:message]
     end
   end
 

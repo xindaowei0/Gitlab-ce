@@ -15,10 +15,11 @@ title: Dependency scanning by using SBOM
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.1 and officially released as an [Experiment](../../../../policy/development_stages_support.md#experiment) in GitLab 17.3 with a flag named `dependency_scanning_using_sbom_reports`.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.1 and officially released in GitLab 17.3 with a flag named `dependency_scanning_using_sbom_reports`.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.5.
 - Released [lock file-based dependency scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer as an [Experiment](../../../../policy/development_stages_support.md#experiment) in GitLab 17.4.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) for default branch only in GitLab 17.5.
-- Released as Beta with support for all branches and [Enabled by default with the latest dependency scanning CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/issues/519597) for Cargo, Conda, Cocoapods, and Swift in GitLab 17.9.
+- Released [dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`0.4.0`](https://gitlab.com/components/dependency-scanning/-/tags/0.4.0) in GitLab 17.5 with support for the [lock file-based dependency scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer.
+- [Enabled by default with the latest dependency scanning CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/issues/519597) for Cargo, Conda, Cocoapods, and Swift in GitLab 17.9.
 - Feature flag `dependency_scanning_using_sbom_reports` removed in GitLab 17.10.
 - Released as Limited Availability on GitLab.com only with a new [V2 CI/CD dependency scanning template](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201175/) in GitLab 18.5. Using the dependency scanning SBOM API behind feature flag `dependency_scanning_sbom_scan_api` disabled by default.
 
@@ -456,7 +457,7 @@ stages:
   - merge-cyclonedx-sboms
 
 include:
-  - component: $CI_SERVER_FQDN/components/dependency-scanning/main@1
+  - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
 
 merge cyclonedx sboms:
   stage: merge-cyclonedx-sboms
@@ -480,25 +481,20 @@ for all lock files scanned.
 The dependency scanning report is:
 
 - Named `gl-dependency-scanning-report.json`.
-- Available as a job artifact of the dependency scanning job.
+- Available as a job artifact of the dependency scanning job
 - Uploaded as a `dependency_scanning` report.
 - Saved in the root directory of the project.
 
 ## Optimization
 
-To optimize dependency scanning with SBOM, use any of the following methods:
+To optimize dependency scanning with SBOM according to your requirements you can:
 
-- Exclude paths
-- Limit scanning to a maximum directory depth
+- Exclude files and directories from the scan.
+- Define the max depth to look for files.
 
-### Exclude paths
+### Exclude files and directories from the scan
 
-Exclude paths to optimize scanning performance and focus on relevant repository content.
-
-List excluded paths in the `.gitlab-ci.yml` file:
-
-- If using the dependency scanning template, use the `DS_EXCLUDED_PATHS` CI/CD variable.
-- If using the dependency scanning CI/CD component, use the `excluded_paths` spec input.
+To exclude files or directories from being targeted by the scan use `excluded_paths` spec input or `DS_EXCLUDED_PATHS` with a comma-separated list of patterns in your `.gitlab-ci.yml`.
 
 #### Exclusion patterns
 
@@ -509,35 +505,9 @@ Exclusion patterns follow these rules:
 - Standard glob wildcards are supported (example: `a/**/b` matches `a/b`, `a/x/b`, `a/x/y/b`).
 - Leading and trailing slashes are ignored (example: `/build` and `build/` work the same as `build`).
 
-### Limit scanning to a maximum directory depth
+### Define the max depth to look for files
 
-Limit scanning to a maximum directory depth to optimize scanning performance and reduce the number
-of files analyzed.
-
-The root directory is counted as depth `1`, and each subdirectory increments the depth by 1. The
-default depth is `2`. A value of `-1` scans all directories regardless of depth.
-
-To specify the maximum depth in the `.gitlab-ci.yml` file:
-
-- If using the dependency scanning template, use the `DS_MAX_DEPTH` CI/CD variable.
-- If using the dependency scanning CI/CD component, use the `max_scan_depth` spec input.
-
-In the following example, with `DS_MAX_DEPTH` set to `3`, subdirectories of the `common` directory
-are not scanned.
-
-```plaintext
-timer
-├── integration
-│   ├── doc
-│   └── modules
-└── source
-    ├── common
-    │   ├── cplusplus
-    │   └── go
-    ├── linux
-    ├── macos
-    └── windows
-```
+To optimize the analyzer behavior you may set a maximum depth value. A value of `-1` scans all directories regardless of depth. The default is `2`. To do so, use either `max_scan_depth` spec input or `DS_MAX_DEPTH` CI/CD variable in your `.gitlab-ci.yml`.
 
 ## Roll out
 
@@ -648,7 +618,6 @@ The following spec inputs can be used in combination with the `Dependency-Scanni
 | `analyzer_image_name` | string | `"dependency-scanning"` | The repository of the analyzer image used by the dependency-scanning job. |
 | `analyzer_image_version` | string | `"1"` | The version of the analyzer image used by the dependency-scanning job. |
 | `enable_mr_pipelines` | boolean | `true` | Control whether dependency scanning job runs in MR or branch pipeline. |
-| `additional_ca_cert_bundle` | string |  | CA certificate bundle to trust. The CA bundle provided here is added to the system's certificates and also used by other tools during the scanning process. For more details, see [Custom TLS certificate authority](#custom-tls-certificate-authority). |
 | `pipcompile_requirements_file_name_pattern` | string |  | Custom requirements file name pattern to use when analyzing. The pattern should match file names only, not directory paths. See [doublestar library](https://www.github.com/bmatcuk/doublestar/tree/v1#patterns) for syntax details. |
 | `max_scan_depth` | number | `2` | Defines how many directory levels analyzer should search for supported files. A value of -1 means the analyzer will search all directories regardless of depth. |
 | `excluded_paths` | string | `"**/spec,**/test,**/tests,**/tmp"` | A comma-separated list of paths (globs supported) to exclude from the scan. |
@@ -665,7 +634,6 @@ These variables can replace spec inputs and are also compatible with the beta `l
 
 | CI/CD variables             | Description |
 | ----------------------------|------------ |
-| `ADDITIONAL_CA_CERT_BUNDLE` | CA certificate bundle to trust. The CA bundle provided here is added to the system's certificates and also used by other tools during the scanning process. For more details, see [Custom TLS certificate authority](#custom-tls-certificate-authority). |
 | `ANALYZER_ARTIFACT_DIR`     | Directory where CycloneDX reports (SBOMs) are saved. Default `${CI_PROJECT_DIR}/sca-artifacts`. |
 | `DS_EXCLUDED_ANALYZERS`     | Specify the analyzers (by name) to exclude from dependency scanning. |
 | `DS_EXCLUDED_PATHS`         | Exclude files and directories from the scan based on the paths. A comma-separated list of patterns. Patterns can be globs (see [`doublestar.Match`](https://pkg.go.dev/github.com/bmatcuk/doublestar/v4@v4.0.2#Match) for supported patterns), or file or folder paths (for example, `doc,spec`). See [Exclusion patterns](#exclusion-patterns) for matching rules. This is a pre-filter which is applied before the scan is executed. Applies both for dependency detection and static reachability. Default: `"**/spec,**/test,**/tests,**/tmp,**/node_modules,**/.bundle,**/vendor,**/.git"`. |
@@ -680,29 +648,6 @@ These variables can replace spec inputs and are also compatible with the beta `l
 | `DS_API_TIMEOUT` | Dependency scanning SBOM API request timeout in seconds (minimum: `5`, maximum: `300`) Default: `10` |
 | `DS_API_SCAN_DOWNLOAD_DELAY` | Initial delay in seconds before downloading scan results (minimum: 1, maximum: 120) Default: `3` |
 | `SECURE_LOG_LEVEL` | Log level. Default: `"info"`. |
-
-### Custom TLS certificate authority
-
-Dependency scanning allows for use of custom TLS certificates for SSL/TLS connections instead of the
-default shipped with the analyzer container image.
-
-#### Using a custom TLS certificate authority
-
-To use a custom TLS certificate authority, assign the
-[text representation of the X.509 PEM public-key certificate](https://www.rfc-editor.org/rfc/rfc7468#section-5.1)
-to the CI/CD variable `ADDITIONAL_CA_CERT_BUNDLE`.
-
-For example, to configure the certificate in the `.gitlab-ci.yml` file:
-
-```yaml
-variables:
-  ADDITIONAL_CA_CERT_BUNDLE: |
-      -----BEGIN CERTIFICATE-----
-      MIIGqTCCBJGgAwIBAgIQI7AVxxVwg2kch4d56XNdDjANBgkqhkiG9w0BAQsFADCB
-      ...
-      jWgmPqF3vUbZE0EyScetPJquRFRKIesyJuBFMAs=
-      -----END CERTIFICATE-----
-```
 
 ## How it scans an application
 
@@ -803,7 +748,7 @@ To use the dependency scanning analyzer:
    your [local Docker container registry](../../../packages/container_registry/_index.md):
 
    ```plaintext
-   registry.gitlab.com/security-products/dependency-scanning:1
+   registry.gitlab.com/security-products/dependency-scanning:v1
    ```
 
    The process for importing Docker images into a local offline Docker registry depends on
@@ -928,8 +873,11 @@ In case this is not possible you can choose one of the following ways:
 
 ### Using the `latest` template
 
-> [!warning]
-> The `latest` template is not considered stable and may include breaking changes. See [template editions](../../detect/security_configuration.md#template-editions).
+{{< alert type="warning" >}}
+
+The `latest` template is not considered stable and may include breaking changes. See [template editions](../../detect/security_configuration.md#template-editions).
+
+{{< /alert >}}
 
 Use the `latest` dependency scanning CI/CD template `Dependency-Scanning.latest.gitlab-ci.yml` to enable a GitLab provided analyzer.
 
@@ -963,23 +911,22 @@ Your project can be supported if you use a trigger file to [create a lock file o
 | Python          | `requirements.pip`, `Pipfile`, `requires.txt`, `setup.py` |
 | Scala           | `build.sbt`                                               |
 
-### Using the dependency scanning CI/CD component
+### Using the Dependency Scanning CI/CD component
 
-{{< history >}}
+{{< alert type="warning" >}}
 
-- Introduced as a [beta](../../../../policy/development_stages_support.md#beta) in GitLab 17.5. [Dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`0.4.0`](https://gitlab.com/components/dependency-scanning/-/tags/0.4.0).
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/578686) in GitLab 18.8. [Dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`1.0.0`](https://gitlab.com/components/dependency-scanning/-/tags/1.0.0).
+The [dependency scanning CI/CD component] is in Beta and subject to change.
 
-{{< /history >}}
+{{< /alert >}}
 
 Use the
 [dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning)
 to enable the new dependency scanning analyzer. Before choosing this approach, review the current
-[limitations](../../../../ci/components/_index.md#use-a-gitlabcom-component-on-gitlab-self-managed) for GitLab Self-Managed.
+[limitations](../../../../ci/components/_index.md) for GitLab Self-Managed.
 
   ```yaml
   include:
-    - component: $CI_SERVER_FQDN/components/dependency-scanning/main@1
+    - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
   ```
 
 You must also [create a lock file or dependency graph](#create-lock-file-or-dependency-graph).
@@ -988,8 +935,11 @@ When using the dependency scanning CI/CD component, the analyzer can be customiz
 
 ### Bringing your own SBOM
 
-> [!warning]
-> Third-party SBOM support is technically possible but highly subject to change as we complete official support with this [epic](https://www.gitlab.com/groups/gitlab-org/-/epics/14760).
+{{< alert type="warning" >}}
+
+Third-party SBOM support is technically possible but highly subject to change as we complete official support with this [epic](https://www.gitlab.com/groups/gitlab-org/-/epics/14760).
+
+{{< /alert >}}
 
 Use your own CycloneDX SBOM document generated with a 3rd party CycloneDX SBOM generator or a custom tool as [a CI/CD artifact report](../../../../ci/yaml/artifacts_reports.md#artifactsreportscyclonedx) in a custom CI job.
 
@@ -1037,32 +987,3 @@ When using SBOM-based dependency scanning on GitLab Self-Managed instances, ther
 Workaround for Self-Managed instances: If you need to pass compliance framework checks that require the "Dependency scanning running" control, you can use the `v2` template (`Jobs/Dependency-Scanning.v2.gitlab-ci.yml`) which generates both SBOM and dependency scanning reports
 
 For more information about compliance controls, see [GitLab compliance controls](../../../compliance/compliance_frameworks/_index.md#gitlab-compliance-controls).
-
-### Error: `failed to verify certificate: x509: certificate signed by unknown authority`
-
-When the dependency scanning analyzer connects to a host the following error might occur. The cause of this
-error is that the certificate used by the dependency scanning analyzer is not trusted by the host.
-
-```plaintext
-failed to verify certificate: x509: certificate signed by unknown authority
-```
-
-To resolve this issue, provide the self-signed certificate in the `ADDITIONAL_CA_CERT_BUNDLE` CI/CD variable.
-This certificate will then be used by the dependency scanning analyzer when connecting to the host.
-
-The value of the `ADDITIONAL_CA_CERT_BUNDLE` environment variable must be the certificate itself:
-
-```yaml
-include:
-  - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
-
-dependency-scanning:
-  variables:
-    ADDITIONAL_CA_CERT_BUNDLE: |
-      -----BEGIN CERTIFICATE-----
-      <...>
-      -----END CERTIFICATE-----
-  before_script:
-    - echo "$ADDITIONAL_CA_CERT_BUNDLE" > /tmp/cacert.pem
-    - export SSL_CERT_FILE="/tmp/cacert.pem"
-```

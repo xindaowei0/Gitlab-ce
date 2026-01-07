@@ -14,7 +14,6 @@ class Repository
   REF_ENVIRONMENTS = 'environments'
   REF_PIPELINES = 'pipelines'
   REF_TMP = 'tmp'
-  REF_WORKLOADS = 'workloads'
 
   ARCHIVE_CACHE_TIME = 60 # Cache archives referred to by a (mutable) ref for 1 minute
   ARCHIVE_CACHE_TIME_IMMUTABLE = 3600 # Cache archives referred to by an immutable reference for 1 hour
@@ -37,7 +36,6 @@ class Repository
   attr_accessor :full_path, :shard, :disk_path, :container, :repo_type
 
   delegate :lfs_enabled?, to: :container
-  delegate :run_after_commit_or_now, to: :container
 
   delegate_missing_to :raw_repository
 
@@ -503,8 +501,6 @@ class Repository
     expire_status_cache
 
     repository_event(:create_repository)
-
-    container.after_create_repository
   end
 
   # Runs code just before a repository is deleted.
@@ -1027,8 +1023,7 @@ class Repository
         start_branch_name: start_branch_name,
         start_repository: start_project.repository.raw_repository,
         dry_run: dry_run,
-        target_sha: target_sha,
-        sign: sign_commits?
+        target_sha: target_sha
       )
     end
   end
@@ -1236,8 +1231,7 @@ class Repository
       start_sha: merge_request.diff_start_sha,
       end_sha: merge_request.diff_head_sha,
       author: merge_request.author,
-      message: message,
-      sign: sign_commits?
+      message: message
     )
   end
 

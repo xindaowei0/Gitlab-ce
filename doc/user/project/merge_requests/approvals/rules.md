@@ -47,7 +47,7 @@ Prerequisites:
 
 To add a merge request approval rule:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, in the **Approval rules** section, select
    **Add approval rule**.
@@ -82,7 +82,7 @@ Prerequisites:
 
 To edit a merge request approval rule:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, in the **Approval rules** section, next to the rule you want to edit, select **Edit**.
 1. On the right sidebar, edit the fields:
@@ -102,7 +102,7 @@ Prerequisites:
 
 To delete a merge request approval rule:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, next to the rule you want to delete, select the trash can ({{< icon name="remove" >}}).
 1. Select **Remove approvers**.
@@ -116,7 +116,7 @@ reduces the number of approvals left (the **Approvals** column) for all rules th
 
 ![Merge request approvals widget](img/mr_approvals_widget_v16_0.png)
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Multiple Approvers](https://www.youtube.com/watch?v=8JQJ5821FrA).
 
 ## Get notified about all merge requests you can approve
@@ -147,7 +147,7 @@ To override approvers of a merge request:
 1. When [creating a new merge request](../creating_merge_requests.md), scroll to the **Approval Rules** section,
    and add or remove your desired approval rules before selecting **Create merge request**.
 1. When viewing an existing merge request:
-   1. On the top bar, select **Search or go to** and find your project.
+   1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    1. Select **Code** > **Merge requests** and find your merge request.
    1. Select **Edit**.
    1. Scroll to the **Approval Rules** section.
@@ -218,7 +218,7 @@ To enable approval permissions for these users without granting them push access
    The users must have at least the Planner role.
 1. [Share the project with your group](../../members/sharing_projects_groups.md#invite-a-group-to-a-project),
    with at least the Reporter role.
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, in the **Approval rules** section:
    - For a new rule, select **Add approval rule** and target the protected branch.
@@ -293,7 +293,7 @@ users were not explicitly listed in the approval rules.
 If you add [code owners](../../codeowners/_index.md) to your repository, the owners of files
 become eligible approvers in the project. To enable this merge request approval rule:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, in the **Approval rules** section, locate the **All eligible users** rule.
 1. In the **Approvals required** column, enter the number of approvals required.

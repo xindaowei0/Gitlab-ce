@@ -5,16 +5,14 @@ RSpec.shared_context 'ProjectPolicy context' do
   let_it_be_with_reload(:guest) { create(:user) }
   let_it_be_with_reload(:planner) { create(:user) }
   let_it_be_with_reload(:reporter) { create(:user) }
-  let_it_be_with_reload(:security_manager) { create(:user) }
   let_it_be_with_reload(:developer) { create(:user) }
   let_it_be_with_reload(:maintainer) { create(:user) }
   let_it_be_with_reload(:inherited_guest) { create(:user) }
   let_it_be_with_reload(:inherited_planner) { create(:user) }
   let_it_be_with_reload(:inherited_reporter) { create(:user) }
-  let_it_be_with_reload(:inherited_security_manager) { create(:user) }
   let_it_be_with_reload(:inherited_developer) { create(:user) }
   let_it_be_with_reload(:inherited_maintainer) { create(:user) }
-  let_it_be_with_reload(:organization) { create(:common_organization) }
+  let_it_be_with_reload(:organization) { create(:organization) }
   let_it_be_with_reload(:owner) { create(:user, namespace: create(:user_namespace, organization: organization)) }
   let_it_be_with_reload(:organization_owner) { create(:user, :organization_owner, organizations: [organization]) }
   let_it_be_with_reload(:admin) { create(:admin) }
@@ -32,7 +30,7 @@ RSpec.shared_context 'ProjectPolicy context' do
       read_issue_board read_issue read_issue_iid read_issue_link
       read_label read_issue_board_list read_milestone read_note read_project
       read_project_for_iids read_project_member read_project_metadata read_release read_snippet
-      read_wiki upload_file export_work_items
+      read_wiki upload_file
     ]
   end
 
@@ -42,7 +40,7 @@ RSpec.shared_context 'ProjectPolicy context' do
         admin_issue admin_work_item admin_issue_board admin_issue_board_list admin_label
         admin_milestone admin_wiki read_confidential_issues update_issue
         reopen_issue read_internal_note destroy_issue
-        download_wiki_code create_wiki
+        download_wiki_code create_wiki export_work_items
       ]
   end
 
@@ -55,12 +53,8 @@ RSpec.shared_context 'ProjectPolicy context' do
       read_harbor_registry read_deployment read_environment read_merge_request
       read_pipeline read_prometheus
       read_sentry_issue update_issue create_merge_request_in
-      read_external_emails read_internal_note
+      read_external_emails read_internal_note export_work_items
     ]
-  end
-
-  let(:base_security_manager_permissions) do
-    %i[security_manager_access]
   end
 
   let(:team_member_reporter_permissions) do
@@ -127,13 +121,11 @@ RSpec.shared_context 'ProjectPolicy context' do
   # Used in EE specs
   let(:additional_guest_permissions) { [] }
   let(:additional_reporter_permissions) { [] }
-  let(:additional_security_manager_permissions) { [] }
   let(:additional_maintainer_permissions) { [] }
   let(:additional_owner_permissions) { [] }
 
   let(:guest_permissions) { base_guest_permissions + additional_guest_permissions }
   let(:reporter_permissions) { base_reporter_permissions + additional_reporter_permissions }
-  let(:security_manager_permissions) { base_security_manager_permissions + additional_security_manager_permissions }
   let(:maintainer_permissions) { base_maintainer_permissions + additional_maintainer_permissions }
   let(:owner_permissions) { base_owner_permissions + additional_owner_permissions }
 
@@ -141,7 +133,6 @@ RSpec.shared_context 'ProjectPolicy context' do
     group.add_guest(inherited_guest)
     group.add_planner(inherited_planner)
     group.add_reporter(inherited_reporter)
-    group.add_security_manager(inherited_security_manager)
     group.add_developer(inherited_developer)
     group.add_maintainer(inherited_maintainer)
 
@@ -149,7 +140,6 @@ RSpec.shared_context 'ProjectPolicy context' do
       project.add_guest(guest)
       project.add_planner(planner)
       project.add_reporter(reporter)
-      project.add_security_manager(security_manager)
       project.add_developer(developer)
       project.add_maintainer(maintainer)
       project.add_owner(owner)

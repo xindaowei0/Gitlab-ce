@@ -18,6 +18,7 @@ Gitlab::Application.config.to_prepare do
       AuditEvents::ProjectAuditEvent,
       AuditEvents::InstanceAuditEvent,
       BatchedGitRefUpdates::Deletion,
+      Ci::BuildMetadata,
       Ci::BuildExecutionConfig,
       Ci::BuildName,
       Ci::BuildTag,
@@ -66,7 +67,6 @@ Gitlab::Application.config.to_prepare do
         Search::Zoekt::Task,
         Ai::EventsCount,
         Ai::UsageEvent,
-        Geo::PipelineArtifactState,
         Vulnerabilities::Archive,
         Vulnerabilities::ArchivedRecord,
         Vulnerabilities::ArchiveExport,
@@ -87,6 +87,9 @@ Gitlab::Application.config.to_prepare do
         Vulnerabilities::Backups::VulnerabilityUserMention,
         Ai::ActiveContext::Code::EnabledNamespace,
         Ai::ActiveContext::Code::Repository,
+        Ai::KnowledgeGraph::EnabledNamespace,
+        Ai::KnowledgeGraph::Replica,
+        Ai::KnowledgeGraph::Task,
         Ai::DuoWorkflows::Checkpoint
       ])
   else

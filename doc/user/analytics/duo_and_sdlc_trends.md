@@ -75,7 +75,6 @@ The **Metric trends** table displays metrics for the last six months, with month
 - Duo RCA usage [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/556726) in GitLab 18.4. Feature flag `duo_rca_usage_rate` removed.
 - Duo features usage [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/207562) in GitLab 18.6.
 - Duo Code Review requests and GitLab Duo Code Review comments [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/573979) in GitLab 18.7.
-- Duo Agent Platform chats and flows [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/583375) in GitLab 18.7.
 
 {{< /history >}}
 
@@ -90,8 +89,20 @@ The **Metric trends** table displays metrics for the last six months, with month
   The baseline for the AI Usage trend is the total number of code contributors, not only users with GitLab Duo seats.
   This baseline gives a more accurate representation of AI usage by team members.
 
+  {{< alert type="note" >}}
+
+  Usage rate for Code Suggestions is calculated with data starting from GitLab 16.11.
+
+  {{< /alert >}}
+
 - **Duo RCA usage**: Monthly user engagement with GitLab Duo Root Cause Analysis.
   Tracks the percentage of GitLab Duo users who use GitLab Duo Chat to troubleshoot a failed CI/CD job from a merge request.
+
+  {{< alert type="note" >}}
+
+  Usage rate for GitLab Duo RCA is calculated with data starting from GitLab 18.0.
+
+  {{< /alert >}}
 
 - **Duo features usage**: Number of contributors who used any GitLab Duo feature.
 
@@ -100,9 +111,11 @@ The **Metric trends** table displays metrics for the last six months, with month
 
 - **Duo Code Review comments**: Number of comments posted by GitLab Duo Code Review on merge request diffs.
 
-- **Duo Agent Platform chats**: Number of chat sessions initiated through GitLab Duo Agent Platform.
+  {{< alert type="note" >}}
 
-- **Duo Agent Platform flows**: Number of agent flows (excluding chats) executed through GitLab Duo Agent Platform.
+  Usage data for Duo Code Review requests and comments is calculated with data starting from GitLab 18.3.
+
+  {{< /alert >}}
 
 ### Development metrics
 
@@ -122,7 +135,7 @@ The Pipeline metrics table displays metrics for the pipelines run in the selecte
 - **Success rate**: Percentage of pipeline runs that completed successfully.
 - **Failure rate**: Percentage of pipeline runs that completed with failures.
 
-## GitLab Duo Code Suggestions acceptance by language
+## Code Suggestions acceptance rate by language
 
 {{< history >}}
 
@@ -130,31 +143,9 @@ The Pipeline metrics table displays metrics for the pipelines run in the selecte
 
 {{< /history >}}
 
-The **GitLab Duo Code Suggestions acceptance by language** chart displays the number of Code Suggestions accepted by programming language for the last 30 days.
+The **Code Suggestions acceptance rate by language** chart displays the acceptance rate of Code Suggestions broken down by programming language for the last 30 days.
 
-Hover over a bar to view for each language:
-
-- **Suggestions accepted**: Number of suggestions accepted by users.
-- **Suggestions shown**: Number of suggestions shown to users.
-- **Acceptance rate**: Percentage of suggestions accepted.
-  Calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
-
-## GitLab Duo Code Suggestions acceptance by IDE
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/550064) in GitLab 18.7.
-
-{{< /history >}}
-
-The **GitLab Duo Code Suggestions acceptance by IDE** chart displays the number of Code Suggestions accepted by IDE for the last 30 days.
-
-Hover over a bar to view for each IDE:
-
-- **Suggestions accepted**: Number of suggestions accepted by users.
-- **Suggestions shown**: Number of suggestions shown to users.
-- **Acceptance rate**: Percentage of suggestions accepted.
-  Calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
+The acceptance rate for each language is calculated as the number of accepted code suggestions divided by the total number of code suggestions shown.
 
 ## Code generation volume trends
 
@@ -184,20 +175,11 @@ The **GitLab Duo Code Review requests by role** chart displays the number of Git
 
 Higher author adoption indicates teams embracing automated review workflows.
 
-## GitLab Duo metrics by user
+{{< alert type="note" >}}
 
-{{< history >}}
+Usage data for Code Review requests is calculated with data starting from GitLab 18.3.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/574420) in GitLab 18.7.
-
-{{< /history >}}
-
-The user metrics tables display usage of different GitLab Duo features by individual users over the last 30 days.
-
-- **GitLab Duo Code Suggestions usage by user**: Number of code suggestions accepted, and the code suggestions acceptance rate.
-- **GitLab Duo Code Review usage by user**: Number of code reviews requested as the merge request author from GitLab Duo, and number of reactions (:thumbsup: and :thumbsdown:) to code review comments.
-- **GitLab Duo Root Cause Analysis usage by user**: Number of troubleshooting requests from GitLab Duo.
-- **GitLab Duo usage by user**: Number of Duo events made by the user.
+{{< /alert >}}
 
 ## View GitLab Duo and SDLC trends
 
@@ -206,19 +188,8 @@ Prerequisites:
 - [Code Suggestions](../project/repository/code_suggestions/_index.md) must be enabled.
 - For GitLab Self-Managed, [ClickHouse for contribution analytics](../group/contribution_analytics/_index.md#contribution-analytics-with-clickhouse) must be configured.
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Analytics Dashboards**.
 1. Select **GitLab Duo and SDLC trends**.
 
 To retrieve GitLab Duo and SDLC metrics, you can also use the `AiMetrics`, `AiUserMetrics`, and `AiUsageData` [GraphQL APIs](../../api/graphql/duo_and_sdlc_trends.md).
-
-## Metric data availability
-
-The following table displays the GitLab versions when usage data calculation started for GitLab Duo metrics:
-
-| GitLab Duo metric | Data calculation start |
-|--------|------------------------------|
-| Code Suggestions usage rate | GitLab 16.11 |
-| Root Cause Analysis usage | GitLab 18.0 |
-| Code Review requests and comments | GitLab 18.3 |
-| Agent Platform chats and flows | GitLab 18.7 |

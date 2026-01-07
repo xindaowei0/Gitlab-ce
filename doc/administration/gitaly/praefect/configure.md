@@ -34,8 +34,11 @@ The minimum recommended configuration for a Gitaly Cluster (Praefect) requires:
 - 3 Praefect nodes
 - 3 Gitaly nodes (1 primary, 2 secondary)
 
-> [!note]
-> [Disk requirements](../_index.md#disk-requirements) apply to Gitaly nodes.
+{{< alert type="note" >}}
+
+[Disk requirements](../_index.md#disk-requirements) apply to Gitaly nodes.
+
+{{< /alert >}}
 
 You should configure an odd number of Gitaly nodes so that transactions have a tie-breaker in case one of the
 Gitaly nodes fails in a mutating RPC call.
@@ -171,8 +174,11 @@ with secure tokens as you complete the setup process.
 
 We note in the instructions below where these secrets are required.
 
-> [!note]
-> Linux package installations can use `gitlab-secrets.json` for `GITLAB_SHELL_SECRET_TOKEN`.
+{{< alert type="note" >}}
+
+Linux package installations can use `gitlab-secrets.json` for `GITLAB_SHELL_SECRET_TOKEN`.
+
+{{< /alert >}}
 
 ### Customize time server setting
 
@@ -1066,8 +1072,11 @@ Prerequisites:
 
 ### Gitaly
 
-> [!note]
-> Complete these steps for each Gitaly node.
+{{< alert type="note" >}}
+
+Complete these steps for each Gitaly node.
+
+{{< /alert >}}
 
 To complete this section you need:
 
@@ -1224,8 +1233,11 @@ For more information on Gitaly server configuration, see our
    gitlab-ctl restart gitaly
    ```
 
-> [!note]
-> The previous steps must be completed for each Gitaly node!
+{{< alert type="note" >}}
+
+The previous steps must be completed for each Gitaly node!
+
+{{< /alert >}}
 
 After all Gitaly nodes are configured, run the Praefect connection
 checker to verify Praefect can connect to all Gitaly servers in the Praefect
@@ -1473,7 +1485,7 @@ Particular attention should be shown to:
 
 1. Check that the Praefect storage is configured to store new repositories:
 
-   1. In the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
    1. On the left sidebar, select **Settings** > **Repository**.
    1. Expand the **Repository storage** section.
 

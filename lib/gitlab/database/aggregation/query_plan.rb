@@ -6,92 +6,116 @@ module Gitlab
       class QueryPlan
         include ActiveModel::Validations
 
-        attr_reader :engine, :request
+        class Dimension
+          attr_reader :definition, :configuration
 
-        validate :validate_request
-        validate :validate_parts
-        validate :validate_instance_keys_uniqueness
+          def initialize(definition, configuration)
+            @definition = definition
+            @configuration = configuration
+          end
 
-        def initialize(engine, request)
-          @engine = engine
-          @request = request
-        end
-
-        def filters
-          @filters ||= begin
-            definitions = engine.class.filters.index_by(&:identifier)
-            request.filters.map do |configuration|
-              Filter.new(definitions[configuration[:identifier]], configuration)
-            end
+          def instance_key
+            definition.instance_key(configuration).to_s
           end
         end
 
-        def dimensions
-          @dimensions ||= begin
-            definitions = engine.class.dimensions.index_by(&:identifier)
-            request.dimensions.map do |configuration|
-              Dimension.new(definitions[configuration[:identifier]], configuration)
-            end
+        class Metric
+          attr_reader :definition, :configuration
+
+          def initialize(definition, configuration)
+            @definition = definition
+            @configuration = configuration
+          end
+
+          def instance_key
+            definition.instance_key(configuration).to_s
           end
         end
 
-        def metrics
-          @metrics ||= begin
-            definitions = engine.class.metrics.index_by(&:identifier)
-            request.metrics.map do |configuration|
-              Metric.new(definitions[configuration[:identifier]], configuration)
-            end
+        class Order
+          attr_reader :plan_part, :configuration
+
+          def initialize(plan_part, configuration)
+            @plan_part = plan_part
+            @configuration = configuration
+          end
+
+          delegate :instance_key, to: :plan_part
+
+          def direction
+            configuration[:direction]
           end
         end
 
-        def order
-          @order ||= request.order.map do |configuration|
-            plan_part = orderable_parts.detect do |plan_part|
+        attr_reader :dimensions, :metrics, :order
+
+        def self.build(request, engine)
+          dimension_definitions = engine.dimensions.index_by(&:identifier)
+          metric_definitions = engine.metrics.index_by(&:identifier)
+
+          plan = new
+          request.dimensions.each do |dimension|
+            dimension_column_configuration = dimension_definitions[dimension[:identifier]]
+            if dimension_column_configuration.nil?
+              add_error_for(plan, :dimensions, dimension[:identifier])
+              break
+            end
+
+            plan.add_dimension(dimension_column_configuration, dimension)
+          end
+
+          request.metrics.each do |metric|
+            metric_column_configuration = metric_definitions[metric[:identifier]]
+            if metric_column_configuration.nil?
+              add_error_for(plan, :metrics, metric[:identifier])
+              break
+            end
+
+            plan.add_metric(metric_column_configuration, metric)
+          end
+
+          request.order.each do |configuration|
+            plan_part = plan.parts.detect do |plan_part|
               configuration.except(:direction) == plan_part.configuration
             end
 
-            Order.new(plan_part, configuration)
+            unless plan_part
+              add_error_for(plan, :order, configuration[:identifier])
+              break
+            end
+
+            plan.add_order(plan_part, configuration)
           end
+
+          plan
         end
 
-        def orderable_parts
-          dimensions + metrics
+        def self.add_error_for(plan, object, identifier)
+          plan.errors.add(object,
+            format(s_("AggregationEngine|the specified identifier is not available: '%{identifier}'"),
+              identifier: identifier))
+        end
+
+        def initialize
+          @dimensions = []
+          @metrics = []
+          @order = []
         end
 
         def parts
-          filters + dimensions + metrics + order
+          dimensions + metrics
         end
 
-        private
-
-        def validate_parts
-          parts.reject(&:valid?).each do |invalid_part|
-            errors.merge!(invalid_part.errors)
-          end
+        def add_dimension(definition, configuration)
+          @dimensions << Dimension.new(definition, configuration)
         end
 
-        def validate_request
-          return unless request.metrics.empty?
-
-          errors.add(:metrics,
-            s_("AggregationEngine|at least one metric is required"))
+        def add_metric(definition, configuration)
+          @metrics << Metric.new(definition, configuration)
         end
 
-        def validate_instance_keys_uniqueness
-          return unless errors.empty?
-
-          instance_keys = (dimensions + metrics).group_by(&:instance_key)
-          duplicates = instance_keys.select { |_value, occurrences| occurrences.size > 1 }.values.flatten
-
-          return unless duplicates.any?
-
-          identifiers = duplicates.map(&:definition).map(&:identifier).uniq
-
-          placeholder = { identifiers: identifiers.join(', ') }
-          errors.add(
-            :base,
-            format(s_("AggregationEngine|duplicated identifiers found: %{identifiers}"), placeholder)
-          )
+        def add_order(plan_part, configuration)
+          @order << Order.new(plan_part, configuration)
         end
       end
     end

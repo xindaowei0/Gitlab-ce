@@ -3,12 +3,9 @@
 module Import
   module Offline
     class Export < ApplicationRecord
-      include AfterCommitQueue
-
       self.table_name = 'import_offline_exports'
 
       KNOWN_IMPORT_HOSTS = %w[github.com bitbucket.org gitea.com].freeze
-      PURGE_CONFIGURATION_DELAY = 24.hours
 
       belongs_to :user
       belongs_to :organization, class_name: 'Organizations::Organization'
@@ -19,8 +16,6 @@ module Import
 
       validates :source_hostname, :status, presence: true
       validate :validate_source_hostname
-
-      scope :order_by_created_at, ->(direction) { order(created_at: direction) }
 
       state_machine :status, initial: :created do
         state :created, value: 0
@@ -39,14 +34,6 @@ module Import
         event :fail_op do
           transition any => :failed
         end
-
-        after_transition any => [:finished, :failed] do |export|
-          export.run_after_commit { export.schedule_configuration_purge }
-        end
-      end
-
-      def self.all_human_statuses
-        state_machine.states.map(&:human_name)
       end
 
       def validate_source_hostname
@@ -59,12 +46,6 @@ module Import
         return if uri && uri.scheme && uri.host && uri.path.blank? && uri.query.blank?
 
         errors.add(:source_hostname, :invalid, message: 'must contain only scheme and host')
-      end
-
-      def schedule_configuration_purge
-        return unless configuration
-
-        ::Import::Offline::ConfigurationPurgeWorker.perform_in(PURGE_CONFIGURATION_DELAY, configuration.id)
       end
     end
   end

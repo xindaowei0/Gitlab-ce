@@ -51,8 +51,11 @@ export default {
       required: false,
       default: () => ({}),
     },
+    pipelineVariables: {
+      type: Array,
+      required: true,
+    },
   },
-  emits: ['validity-change', 'variables-updated'],
   data() {
     return {
       ciConfigVariables: null,
@@ -118,6 +121,10 @@ export default {
 
       this.mergeParams(variables, CI_VARIABLE_TYPE_ENV_VAR, this.variableParams);
       this.mergeParams(variables, CI_VARIABLE_TYPE_FILE, this.fileParams);
+
+      this.pipelineVariables.forEach((variable) => {
+        this.mergeParams(variables, variable.variableType, { [variable.key]: variable.value });
+      });
 
       this.currentRefVariables = variables;
     },

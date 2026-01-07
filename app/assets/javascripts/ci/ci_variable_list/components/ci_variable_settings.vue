@@ -61,15 +61,6 @@ export default {
       required: true,
     },
   },
-  emits: [
-    'add-variable',
-    'delete-variable',
-    'handle-next-page',
-    'handle-prev-page',
-    'search-environment-scope',
-    'sort-changed',
-    'update-variable',
-  ],
   data() {
     return {
       selectedVariable: {},

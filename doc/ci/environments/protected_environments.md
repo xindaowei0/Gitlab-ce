@@ -22,8 +22,11 @@ unauthorized users.
 By default, a protected environment ensures that only people with the
 appropriate privileges can deploy to it, keeping the environment safe.
 
-> [!note]
-> GitLab administrators can use all environments, including protected environments.
+{{< alert type="note" >}}
+
+GitLab administrators can use all environments, including protected environments.
+
+{{< /alert >}}
 
 To protect, update, or unprotect an environment, you need to have at least the
 Maintainer role.
@@ -39,7 +42,7 @@ Prerequisites:
 
 To protect an environment:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Protected environments**.
 1. Select **Protect an environment**.
@@ -273,7 +276,7 @@ To protect a group-level environment, make sure your environments have the corre
 
 {{< /history >}}
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Protected environments**.
 1. From the **Environment** list, select the [deployment tier of environments](_index.md#deployment-tier-of-environments) you want to protect.

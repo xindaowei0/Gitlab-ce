@@ -8,7 +8,13 @@ class FinalizeIssuesTraversalIdsBackfill < Gitlab::Database::Migration[2.3]
   disable_ddl_transaction!
 
   def up
-    # no-op: This migration has been requeued by RequeueBackfillNamespaceTraversalIdsOnIssues
+    ensure_batched_background_migration_is_finished(
+      job_class_name: 'BackfillNamespaceTraversalIdsOnIssues',
+      table_name: :issues,
+      column_name: :id,
+      job_arguments: [],
+      finalize: true
+    )
   end
 
   def down; end

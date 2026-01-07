@@ -32,7 +32,7 @@ Before starting, ensure you:
    lib/api/<resource_name>.rb
 ```
 
-   Example: For jobs resource, open `lib/api/ci/jobs.rb`
+   Example: For jobs, open `lib/api/jobs.rb`
 
 1. Review all endpoints defined in the file. Look for HTTP methods and routes:
 
@@ -98,6 +98,7 @@ The generator creates a template. Fill in all required fields:
 name: read_job
 description: Grants the ability to read CI/CD jobs
 feature_category: continuous_integration
+available_for_tokens: true
 boundaries:
   - group
   - project
@@ -110,13 +111,16 @@ boundaries:
 | `name` | Permission name (auto-populated) | Matches the permission name |
 | `description` | Human-readable description of what the permission allows | Describe the capability granted |
 | `feature_category` | GitLab feature category | Found in `lib/api/<resource>.rb` - search for `feature_category` |
+| `available_for_tokens` | Indicates if this permission can be assigned to a granular token | Set to `true` for granular PAT permissions |
 | `boundaries` | List of organizational levels where the permission applies | Determined by the route pattern - `project` for `/projects/:id/...`, `group` for `/groups/:id/...`, `user` for `/users/:id/...`, `instance` for no prefix |
 
-### Step 4: Assign permissions to Permission Groups
+### Step 4: Define Permission Groups (Optional)
 
-Permission groups bundle one or more permissions that can be enabled for a granular PAT. They maintain granularity at the API endpoint level while providing a simpler, more user-friendly experience in the UI. Instead of presenting users with many individual permissions, permission groups enable them to grant multiple related capabilities at once.
+**Goal:** Group related permissions together for easier token configuration.
 
-Define permission groups in `config/authz/permission_groups/assignable_permissions/<category>/<resource>/<action>.yml`. The following example shows a YAML file for the `config/authz/permission_groups/assignable_permissions/ci_cd/job/run.yml` permission group:
+Permission groups allow you to bundle multiple related permissions under a single logical group. This is useful when you want to maintain granularity at the API endpoint level while providing a simpler, more user-friendly experience in the UI. Instead of presenting users with many individual permissions, you can offer broader permission groups that grant multiple related capabilities at once.
+
+You can define permission groups in `config/authz/permission_groups/<resource>/<action>.yml`. The following example shows a YAML file for the `config/authz/permission_groups/job/run.yml` permission group:
 
 ```yaml
 ---
@@ -125,12 +129,13 @@ description: Grants the ability to run jobs
 permissions:
   - play_job
   - retry_job
+available_for_tokens: true
 boundaries:
   - group
   - project
 ```
 
-Each permission included in the group should exist as an individual permission. Only permissions assigned to permission group(s) can be used to authorize API requests using granular PATs.
+Each permission included in the group should exist as an individual permission, with a `false` value for the `available_for_tokens` key.
 
 ### Step 5: Add Authorization Decorators to API Endpoints
 
@@ -175,8 +180,8 @@ The `boundary_object` must match the `boundary_type`:
 |---------------|-----------------|
 | `:project` | `project` |
 | `:group` | `group` |
-| `:user` | `:user` |
-| `:instance` | `:instance` |
+| `:user` | `user` |
+| `:instance` | `nil` or not specified |
 
 ### Step 7: Create Merge Request
 
@@ -221,9 +226,9 @@ This MR enables granular Personal Access Token (PAT) permissions for [Resource N
 
 ```ruby
 # Enable feature flag
-Feature.enable(:granular_personal_access_tokens)
+Feature.enable(:authorize_granular_pats)
 
-user = User.human.first
+user = User.first
 
 # Create granular token
 token = PersonalAccessTokens::CreateService.new(
@@ -233,13 +238,12 @@ token = PersonalAccessTokens::CreateService.new(
   params: { expires_at: 1.month.from_now, scopes: ['granular'], granular: true, name: 'gPAT' }
 ).execute[:personal_access_token]
 
-# Get the appropriate boundary object (project, group, :user, or :instance)
-boundary = Authz::Boundary.for(user.projects.first)
+# Get the appropriate boundary object (project, group, or user)
+project = user.projects.first
 
 # Create scope with the permission being tested (replace :read_job with your permission)
-scope = Authz::GranularScope.new(namespace: boundary.namespace, access: boundary.access, permissions: [:read_job])
+scope = Authz::GranularScope.new(namespace: project.project_namespace, permissions: [:read_job])
 
-# Add the scope to the token
 Authz::GranularScopeService.new(token).add_granular_scopes(scope)
 
 # Copy the API endpoint URL with the token (replace with your endpoint)
@@ -263,7 +267,7 @@ Closes #[issue_number]
 
 ### Reviewers
 
-Tag someone from the authorization team `_@GitLab-org/software-supply-chain-security/authorization/approvers_` for review.
+Tag the authorization team _@GitLab-org/software-supply-chain-security/authorization/approvers_ for review.
 ````
 
 ## Edge Cases and Special Considerations

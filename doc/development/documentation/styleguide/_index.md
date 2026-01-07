@@ -59,7 +59,7 @@ the documentation helps others efficiently accomplish tasks and solve problems.
 
 ## Writing for localization
 
-We follow guidelines that help us write for a global audience.
+The GitLab documentation is not localized, but we follow guidelines that help us write for a global audience.
 
 [The GitLab voice](#the-gitlab-voice) dictates that we write clearly and directly with translation in mind.
 Our style guide, [word list](word_list.md), and [Vale rules](../testing/_index.md) ensure consistency in the documentation.
@@ -192,6 +192,15 @@ GitLab documentation uses the following shortcodes:
 - [Feature tables](#feature-tables)
   - Yes
   - No
+
+If a page has shortcodes and HTML tags on adjacent lines, there must be a newline between them.
+For example, in the [deprecations page](../../../update/deprecations.md):
+
+```markdown
+</div>
+
+{{</* alert type="note" */>}}
+```
 
 ## Language
 
@@ -656,16 +665,16 @@ Use lists to present information in a format that is easier to scan.
 - Start all items with a capital letter.
 - Give all items the same punctuation.
 - Do not use a period if the item is not a complete sentence.
-- Use a period after every complete sentence, or where the list item forms a complete sentence when combined with the introductory phrase.
+- Use a period after every complete sentence.
   Do not use semicolons or commas.
 - Add a colon (`:`) after the introductory phrase.
   For example:
 
   ```markdown
-  The basket contains these fruits:
+  To complete a task:
 
-  - Bananas
-  - Apples
+  - Do this thing.
+  - Do this other thing.
   ```
 
 - Do not use [bold](#bold) formatting to define keywords or concepts in a list. Use bold for UI element labels only. For example:
@@ -675,26 +684,6 @@ Use lists to present information in a format that is easier to scan.
 
   For keywords and concepts, consider a [reference topic](../topic_types/reference.md) or
   [description list](#description-lists-in-markdown) for alternative formatting.
-
-- Avoid using list items to complete an introductory phrase. This format can be difficult to localize
-  into languages that use different sentence structures.
-  For example, use:
-
-  ```markdown
-  You can get the license key in the following ways:
-
-  - Copy the license key from the email.
-  - Download the file.
-  ```
-
-  Instead of:
-
-  ```markdown
-  You can get the license key by:
-
-  - Copying it from the email.
-  - Downloading the file.
-  ```
 
 ### Choose between an ordered or unordered list
 
@@ -807,8 +796,11 @@ To create a guide, follow this example:
 
    This is an item with an alert.
 
-   > [!note]
-   > This is a note.
+   {{</* alert type="note" */>}}
+
+   This is a note.
+
+   {{</* /alert */>}}
 
 {{</* /guide */>}}
 ```
@@ -825,8 +817,11 @@ This code renders on the GitLab documentation site as:
 
    An item with an alert.
 
-   > [!note]
-   > This is a note.
+   {{< alert type="note" >}}
+
+   This is a note.
+
+   {{< /alert >}}
 
 {{< /guide >}}
 
@@ -972,17 +967,17 @@ Use sentence case for table headers. For example, `Keyword value` or `Project na
 
 ### Feature tables
 
-When creating tables of lists of features (such as the features
+When creating tables of lists of features (such the features
 available to each role on the [Permissions](../../../user/permissions.md#project-permissions)
-page), use these shortcodes:
+page), use these phrases:
 
-| Option | Markdown          | Renders     | Notes |
-|--------|-------------------|-------------|-------|
-| No     | `{{</* no */>}}`  | {{< no >}}  | Renders a hidden `span` for screen readers: `<span class="gl-sr-only">no</span>` |
-| Yes    | `{{</* yes */>}}` | {{< yes >}} | Renders a visible checkmark icon and a hidden `span` for screen readers: `<span class="gl-sr-only">yes</span>` |
+| Option | Markdown                                          | Displayed result |
+|--------|---------------------------------------------------|------------------|
+| No     | `{{</* no */>}}`          |  Hidden `span` for accessibility: `<span class="gl-sr-only">no</span>` |
+| Yes    | `{{</* yes */>}}` | {{< yes >}} |
 
-Do not use these shortcodes in API documentation or inline text. For API documentation, follow
-the [API topic template](../restful_api_styleguide.md#api-topic-template).
+Do not use these SVG icons in API documentation.
+Instead, follow the [API topic template](../restful_api_styleguide.md#api-topic-template).
 
 ### Footnotes
 
@@ -1095,8 +1090,11 @@ To link to another documentation (`.md`) file in the same repository:
 - Use an inline link with a relative file path. For example, `[GitLab.com settings](../user/gitlab_com/_index.md)`.
 - Put the entire link on a single line, even if the link is very long. ([Vale](../testing/vale.md) rule: [`MultiLineLinks.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/MultiLineLinks.yml)).
 
-> [!note]
-> In the GitLab repository, do not link to the `/development` directory from any other directory.
+{{< alert type="note" >}}
+
+In the GitLab repository, do not link to the `/development` directory from any other directory.
+
+{{< /alert >}}
 
 To link to a file outside of the documentation files, for example to link from development
 documentation to a specific code file:
@@ -1263,28 +1261,36 @@ When documenting how to navigate the GitLab UI:
   - Do: To view the changes, in the merge request, select the link.
   - Do not: Select the link in the merge request to view the changes.
 
+### Names for menus
+
+Use these terms when referring to the main GitLab user interface
+elements:
+
+- **Left sidebar**: This is the navigation sidebar on the left of the user
+  interface.
+  - Do not use the phrase `context switcher` or `switch contexts`. Instead, try to direct the user to the exact location with a set of repeatable steps.
+  - Do not use the phrase `the **Explore** menu` or `the **Your work** sidebar`. Instead, use `the left sidebar`.
+- **Right sidebar**: This is the navigation sidebar on the right of the user
+  interface, specific to the open issue, merge request, or epic.
+
 ### Names for UI elements
+
+All UI elements [should be **bold**](#bold). The `>` in the navigation path should not be bold.
+
+Guidance for individual UI elements is in [the word list](word_list.md).
 
 In the [redesigned](../../../user/interface_redesign.md) GitLab UI, use the following names:
 
 ![Wireframe of a typical GitLab application page composition.](img/layout_external_names_v18_6.svg)
 
 1. **Top bar**
-1. **Left sidebar**: The navigation sidebar on the left of the user interface.
-   - Do not use the phrase `the **Explore** menu` or `the **Your work** sidebar`. Instead, use `the left sidebar`.
-1. **... panel**: Based on the primary context. For example, if the context is a merge request, refer to it as the **merge request panel**.
-1. **Details panel**: Supports the primary context. Specific to the selected issue or epic.
+1. **Left sidebar**
+1. **... panel** based on the primary context. For example, if the context is a merge request, refer to it as the **merge request panel**.
+1. **Details panel** supports the primary context
 1. **GitLab Duo panel**
 1. **GitLab Duo sidebar**
 
-The **right sidebar** is the navigation sidebar on the right of the user interface,
-specific to an open issue, merge request, or epic.
-
 With the exception of **GitLab Duo**, use lowercase for all above terms.
-
-All UI elements [should be **bold**](#bold). The `>` in the navigation path should not be bold.
-
-Additional guidance for individual UI elements is in [the word list](word_list.md).
 
 ### How to write navigation task steps
 
@@ -1295,7 +1301,7 @@ use these steps instead.
 To open project settings:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1303,7 +1309,7 @@ To open project settings:
 To open group settings:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1311,7 +1317,7 @@ To open group settings:
 To open settings for a top-level group:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
@@ -1320,7 +1326,7 @@ To open settings for a top-level group:
 To open either project or group settings:
 
 ```markdown
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1328,19 +1334,19 @@ To open either project or group settings:
 To create a project:
 
 ```markdown
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 ```
 
 To create a group:
 
 ```markdown
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New group**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 ```
 
 To open the **Admin** area:
 
 ```markdown
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 ```
 
@@ -1349,14 +1355,14 @@ You do not have to repeat `On the left sidebar` in your second step.
 To open the **Your work** menu item:
 
 ```markdown
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Your work**.
 ```
 
 To select your avatar:
 
 ```markdown
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 ```
 
 To save the selection in some dropdown lists:
@@ -1371,14 +1377,14 @@ To save the selection in some dropdown lists:
 To view all your projects:
 
 ```markdown
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my projects**.
 ```
 
 To view all your groups:
 
 ```markdown
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my groups**.
 ```
 
@@ -1418,7 +1424,7 @@ Use the phrase **Complete the fields**.
 
 For example:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Push rules**.
 1. Complete the fields.
@@ -1999,14 +2005,20 @@ For a click-through demo, see [Demo Title](https://link-to-demo).
 
 Use alert boxes to call attention to information. Use them sparingly, and never have an alert box immediately follow another alert box.
 
-Alert boxes are generated by using [Markdown alerts](../../../user/markdown.md#alerts):
+Alert boxes are generated by using a Hugo shortcode:
 
 ```plaintext
-> [!note]
-> The text inside the alert box goes here.
+{{</* alert type="note" */>}}
+
+This is something to note.
+
+{{</* /alert */>}}
 ```
 
-The valid alert types are `flag`, `note`, `warning`, and `disclaimer`. The alert type is case-insensitive.
+The valid alert types are `flag`, `note`, `warning`, and `disclaimer`.
+
+Alert boxes render only on the GitLab documentation site (<https://docs.gitlab.com>).
+In the GitLab product help, alert boxes appear as plain text.
 
 ### Flag
 
@@ -2025,30 +2037,42 @@ Instead of adding a note:
 
 If you must use a note, use this format:
 
-```plaintext
-> [!note]
-> This is something to note.
+```markdown
+{{</* alert type="note" */>}}
+
+This is something to note.
+
+{{</* /alert */>}}
 ```
 
 It renders on the GitLab documentation site as:
 
-> [!note]
-> This is something to note.
+{{< alert type="note" >}}
+
+This is something to note.
+
+{{< /alert >}}
 
 ### Warning
 
 Use a warning to indicate deprecated features, or to provide a warning about
 procedures that have the potential for data loss.
 
-```plaintext
-> [!warning]
-> This is something to be warned about.
+```markdown
+{{</* alert type="warning" */>}}
+
+This is something to be warned about.
+
+{{</* /alert */>}}
 ```
 
 It renders on the GitLab documentation site as:
 
-> [!warning]
-> This is something to be warned about.
+{{< alert type="warning" >}}
+
+This is something to be warned about.
+
+{{< /alert >}}
 
 ### Disclaimer
 
@@ -2060,12 +2084,12 @@ any other text.
 Add a disclaimer like this:
 
 ```plaintext
-> [!disclaimer]
+{{</* alert type="disclaimer" /*/>}}
 ```
 
-It renders on the GitLab documentation site with the disclaimer text:
+It renders on the GitLab documentation site as:
 
-> [!disclaimer]
+{{< alert type="disclaimer" />}}
 
 If all of the content on the page is not available, use the disclaimer about forward-looking statements once at the top of the page.
 
@@ -2090,9 +2114,11 @@ you should avoid them.
 
 On the documentation site, you can format text to display as tabs.
 
-> [!warning]
-> Do not put version history bullets, topic headings, HTML, or tabs in tabs. Only use paragraphs, lists,
-> alert boxes, and code blocks. Other styles might not render properly. When in doubt, keep things simple.
+{{< alert type="warning" >}}
+
+Do not put version history bullets, topic headings, HTML, or tabs in tabs. Only use paragraphs, lists, alert boxes, and code blocks. Other styles might not render properly. When in doubt, keep things simple.
+
+{{< /alert >}}
 
 To create a set of tabs, follow this example:
 

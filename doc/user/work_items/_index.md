@@ -64,12 +64,15 @@ When you enable this feature, it:
 - Adds **Plan** > **Work items** to the left sidebar.
 - Pins **Work items** on the left sidebar for projects and groups, if you had previously pinned
   **Plan** > **Issues** or **Plan** > **Epics**.
-- Removes **Settings** > **Issues** from the left sidebar in groups.
-- Adds **Settings** > **Work items** to the left sidebar in groups.
+
+Prerequisites:
+
+- In the Free tier, your administrator must enable the [flag](../../administration/feature_flags/_index.md) named `namespace_level_work_items`.
+- In the Premium and Ultimate tiers, your administrator must enable the [flag](../../administration/feature_flags/_index.md) named `work_item_epics`.
 
 To view work items for a project or group:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Work items**.
 
 ### Filter work items
@@ -187,7 +190,7 @@ GitLab saves your display preferences at different levels:
 
 To configure display preferences:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Epics** or **Plan** > **Issues**.
 1. In the upper-right corner, select **Display options** ({{< icon name="preferences" >}}).
 1. Under **Fields**, turn on or turn off the metadata you want to display:

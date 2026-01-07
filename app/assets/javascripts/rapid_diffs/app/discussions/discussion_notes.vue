@@ -1,12 +1,13 @@
 <script>
 import ToggleRepliesWidget from '~/notes/components/toggle_replies_widget.vue';
-import SystemNote from './system_note.vue';
 import NoteableNote from './noteable_note.vue';
 
 export default {
   name: 'DiscussionNotes',
   components: {
-    SystemNote,
+    // System note is not migrated yet since we don't need it
+    // Refactor this to static import once the component is migrated
+    SystemNote: () => import('~/vue_shared/components/notes/system_note.vue'),
     NoteableNote,
     ToggleRepliesWidget,
   },
@@ -24,11 +25,6 @@ export default {
       type: Boolean,
       required: false,
       default: true,
-    },
-    individual: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   computed: {
@@ -51,7 +47,7 @@ export default {
     <noteable-note
       v-else
       :note="firstNote"
-      :show-reply-button="userPermissions.can_create_note && !individual"
+      :show-reply-button="userPermissions.can_create_note"
       @noteDeleted="$emit('noteDeleted', firstNote)"
       @noteUpdated="$emit('noteUpdated', $event)"
       @noteEdited="$emit('noteEdited', { note: firstNote, value: $event })"

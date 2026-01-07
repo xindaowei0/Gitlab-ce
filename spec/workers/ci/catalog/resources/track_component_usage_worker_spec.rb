@@ -28,32 +28,8 @@ RSpec.describe Ci::Catalog::Resources::TrackComponentUsageWorker, feature_catego
     it_behaves_like 'an idempotent worker' do
       let(:job_args) { [project.id, user.id, [component_hash]] }
 
-      it 'tracks ci_component_included event with correct properties' do
-        expect { perform }
-          .to trigger_internal_events('ci_component_included')
-          .with(
-            category: 'InternalEventTracking',
-            project: project,
-            namespace: project.namespace,
-            user: user,
-            label: "#{component.project.full_path}/#{component.name}",
-            value: 1,
-            property: version.sha
-          )
-      end
-
-      it 'tracks ci_catalog_component_included event with correct properties' do
-        expect { perform }
-          .to trigger_internal_events('ci_catalog_component_included')
-          .with(
-            category: 'InternalEventTracking',
-            project: project,
-            namespace: project.namespace,
-            user: user,
-            label: "#{component.project.full_path}/#{component.name}",
-            value: 1,
-            property: component.version.name
-          )
+      it 'tracks the component usage event' do
+        expect { perform }.to trigger_internal_events('ci_catalog_component_included')
       end
 
       it 'creates a component usage record' do
@@ -86,52 +62,20 @@ RSpec.describe Ci::Catalog::Resources::TrackComponentUsageWorker, feature_catego
                'name' => component.name }])
         end.not_to change { Ci::Catalog::Resources::Components::LastUsage.count }
       end
-
-      it 'skips catalog component processing when project is missing' do
-        missing_project_hash = { 'project_id' => non_existing_record_id, 'sha' => version.sha,
-                                 'name' => component.name }
-
-        expect do
-          described_class.new.perform(project.id, user.id, [component_hash, missing_project_hash])
-        end.to change { Ci::Catalog::Resources::Components::LastUsage.count }.by(1)
-      end
     end
 
-    context 'when component does not exist in the catalog' do
-      let_it_be(:non_catalog_project) { create(:project, :public) }
-
-      let(:non_catalog_component_hash) do
+    context 'when component does not exist' do
+      let(:invalid_component_hash) do
         {
-          'project_id' => non_catalog_project.id,
-          'sha' => 'abc123',
-          'name' => 'my_component'
+          'project_id' => component.project.id,
+          'sha' => version.sha,
+          'name' => 'nonexistent_component'
         }
       end
 
-      it 'tracks ci_component_included event with correct properties' do
+      it 'does not track usage' do
         expect do
-          described_class.new.perform(project.id, user.id, [non_catalog_component_hash])
-        end.to trigger_internal_events('ci_component_included')
-          .with(
-            category: 'InternalEventTracking',
-            project: project,
-            namespace: project.namespace,
-            user: user,
-            label: "#{non_catalog_project.full_path}/my_component",
-            value: 1,
-            property: 'abc123'
-          )
-      end
-
-      it 'does not track ci_catalog_component_included event' do
-        expect do
-          described_class.new.perform(project.id, user.id, [non_catalog_component_hash])
-        end.not_to trigger_internal_events('ci_catalog_component_included')
-      end
-
-      it 'does not create a component usage record' do
-        expect do
-          described_class.new.perform(project.id, user.id, [non_catalog_component_hash])
+          described_class.new.perform(project.id, user.id, [invalid_component_hash])
         end.not_to change { Ci::Catalog::Resources::Components::LastUsage.count }
       end
     end
@@ -175,8 +119,7 @@ RSpec.describe Ci::Catalog::Resources::TrackComponentUsageWorker, feature_catego
       end
 
       it 'tracks the exception to Sentry' do
-        # Both ci_component_included and ci_catalog_component_included events fail
-        expect(Gitlab::ErrorTracking).to receive(:track_exception).with(instance_of(StandardError)).twice
+        expect(Gitlab::ErrorTracking).to receive(:track_exception).with(instance_of(StandardError))
 
         perform
       end
@@ -208,36 +151,6 @@ RSpec.describe Ci::Catalog::Resources::TrackComponentUsageWorker, feature_catego
           described_class.new.perform(project.id, user.id, [component_hash, component_hash2])
         end.to change { Ci::Catalog::Resources::Components::LastUsage.count }.by(1)
       end
-    end
-
-    it 'avoids N+1 database queries' do
-      component2 = create(:ci_catalog_resource_component, version: version, name: 'another_component')
-      component3 = create(:ci_catalog_resource_component, version: version, name: 'third_component')
-
-      component_hash2 = {
-        'project_id' => component2.project.id,
-        'sha' => version.sha,
-        'name' => component2.name
-      }
-
-      component_hash3 = {
-        'project_id' => component3.project.id,
-        'sha' => version.sha,
-        'name' => component3.name
-      }
-
-      # First run creates LastUsage records for component and component2
-      described_class.new.perform(project.id, user.id, [component_hash, component_hash2])
-
-      # Control run with 2 components (component_hash update + component3 insert)
-      control = ActiveRecord::QueryRecorder.new do
-        described_class.new.perform(project.id, user.id, [component_hash, component_hash3])
-      end
-
-      # This run has: component_hash update + component2 update + component3 insert
-      expect do
-        described_class.new.perform(project.id, user.id, [component_hash, component_hash2, component_hash3])
-      end.not_to exceed_query_limit(control)
     end
   end
 end

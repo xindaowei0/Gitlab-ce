@@ -2,7 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Post-migration contribution and membership mapping
+title: Contribution and membership mapping
 ---
 
 {{< details >}}
@@ -25,9 +25,15 @@ title: Post-migration contribution and membership mapping
 - Reassigning contributions to service accounts, project bots, and group bots [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/573124) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `user_mapping_service_account_and_bots`. Enabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512211) in GitLab 18.6 for Gitea. Feature flag `gitea_user_mapping` removed.
 - Reassigning contributions to a personal namespace owner when importing to a personal namespace [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211626) in GitLab 18.6. Feature flag `user_mapping_to_personal_namespace_owner` removed.
-- `github_user_mapping` feature flag [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216778) in GitLab 18.8.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by feature flags.
+For more information, see the history.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -35,26 +41,16 @@ To leave feedback about this feature, add a comment to [issue 502565](https://gi
 
 {{< /alert >}}
 
-When you import groups or projects into GitLab with post-migration mapping, user contributions and memberships from the
-source instance are initially assigned to placeholder users rather than real users on the destination instance. This
-gives you time to review the import and reassign contributions to the correct users, ensuring accurate attribution while
-maintaining control over the mapping process.
+When you import groups or projects into GitLab, user contributions and memberships from the source instance are initially assigned to placeholder users rather than real users on the destination instance. This gives you time to review the import and reassign contributions to the correct users, ensuring accurate attribution while maintaining control over the mapping process.
 
-With post-migration mapping, you can:
+The mapping process allows you to reassign placeholders to existing users, create new users for reassignment, or choose to keep certain contributions assigned to placeholders to preserve historical context.
 
-- Reassign contributions and memberships from placeholder users to existing users.
-- Create new users for reassignment.
-- Keep certain contributions assigned to placeholder users to preserve historical context.
-
-Post-migration user contribution and membership mapping is available on GitLab.com and GitLab Self-Managed by default for
-migrations from:
-
-- [GitLab by direct transfer](../group/import/_index.md)
-- [GitHub](../project/import/github.md)
-- [Bitbucket Server](bitbucket_server.md)
-- [Gitea](gitea.md)
-
-## Post-migration mapping workflow
+This method of user contribution and membership mapping is available by default for
+[direct transfer](../group/import/_index.md), [GitHub importer](../project/import/github.md),
+[Bitbucket Server importer](../project/import/bitbucket_server.md), and [Gitea importer](../project/import/gitea.md) on
+GitLab.com and GitLab Self-Managed.
+For information on the other method available for GitLab Self-Managed with disabled feature flags,
+see the documentation for each importer.
 
 Any memberships and contributions you import are first mapped to [placeholder users](#placeholder-users).
 These placeholders are created on the destination instance even if
@@ -128,7 +124,7 @@ Placeholder users do not count towards license limits.
 
 A placeholder user is created for each user on the source instance, except in the following scenarios:
 
-- You're importing a project from [Gitea](gitea.md), and the user was deleted on Gitea before the import.
+- You're importing a project from [Gitea](../project/import/gitea.md), and the user was deleted on Gitea before the import.
   Contributions from these users are mapped to the user who imported the project, not to a placeholder user.
 - You have exceeded your [placeholder user limit](#placeholder-user-limits). Contributions from any new users after exceeding your limit are
   mapped to a single non-functional user called `Import User`.
@@ -168,7 +164,7 @@ Prerequisites:
 Placeholder users are created on the destination instance while a group or project is imported.
 To view placeholder users created during imports to a top-level group and its subgroups:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
@@ -194,7 +190,7 @@ Prerequisites:
 Placeholder users are created on the destination instance while a group or project is imported.
 To filter for placeholder users created during imports for an entire instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. In the search box, filter users by **type**.
 
@@ -266,7 +262,7 @@ A GitLab administrator can [set a placeholder limit](../../administration/instan
 
 To view your current placeholder user usage and limits:
 
-1. On the top bar, select **Search or go to** and find your group. This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar. This group must be at the top level.
 1. Select **Settings** > **Usage quotas**.
 1. Select the **Import** tab.
 
@@ -320,11 +316,17 @@ To reassign contributions and memberships to administrators, see
 
 {{< history >}}
 
-- [Introduced on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/544024) in GitLab 18.1 with a feature flag named `group_owner_placeholder_confirmation_bypass`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17871) in GitLab 18.3 [with a flag](../../administration/feature_flags/list.md) named `group_owner_placeholder_confirmation_bypass`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/548946) in GitLab 18.4.
-- [Generally available on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/569771) in GitLab 18.7. Feature flag `group_owner_placeholder_confirmation_bypass` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -333,7 +335,7 @@ Prerequisites:
 To bypass confirmation for [enterprise users](../enterprise_user/_index.md)
 when you reassign placeholders:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Settings** > **General**.
 1. Expand **Permissions and group features**.
@@ -424,7 +426,7 @@ Prerequisites:
 You can reassign contributions and memberships in the top-level group.
 To request reassignment of contributions and memberships:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
@@ -477,7 +479,7 @@ All other rows are skipped.
 
 To request reassignment of contributions and memberships by using a CSV file:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
 1. Select **Reassign with CSV**.
@@ -537,7 +539,7 @@ When you reassign contributions in bulk, the entire namespace and users with the
 
 To keep placeholder users one at a time:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
@@ -548,7 +550,7 @@ To keep placeholder users one at a time:
 
 To keep placeholder users in bulk:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
@@ -557,7 +559,7 @@ To keep placeholder users in bulk:
 
 To undo the operation:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
@@ -568,7 +570,7 @@ To undo the operation:
 
 Before a user accepts a reassignment request, you can cancel the request:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
@@ -579,7 +581,7 @@ Before a user accepts a reassignment request, you can cancel the request:
 
 If a user is not acting on a reassignment request, you can prompt them again by sending another email:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
@@ -590,7 +592,7 @@ If a user is not acting on a reassignment request, you can prompt them again by 
 
 To view the reassignment status of all placeholder users:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
@@ -663,19 +665,3 @@ be undone. Accepting the reassignment might cause contributions to be incorrectl
 
 The contribution reassignment process starts only after you accept the reassignment request by selecting
 **Approve reassignment** in GitLab. The process doesn't start by selecting links in the email.
-
-## Alternative mapping method
-
-An alternative to post-migration mapping is a method that maps during a migration.
-This method is not recommended, and any problems found are unlikely to be fixed.
-
-The alternative method of mapping:
-
-- Requires some preparation before migration, including disabling feature flags.
-- Is available for migrations from:
-  - GitHub.
-  - Bitbucket Server.
-  - Gitea (for GitLab 18.5 and earlier).
-- Is available for migrations to GitLab Self-Managed and GitLab Dedicated.
-
-For more information, see the alternative method of mapping documentation for each importer.

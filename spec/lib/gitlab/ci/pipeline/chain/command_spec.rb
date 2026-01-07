@@ -168,12 +168,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
         it { is_expected.to eq('1.0.0') }
       end
 
-      context 'for workload ref' do
-        let(:origin_ref) { 'refs/workloads/abc123' }
-
-        it { is_expected.to eq('refs/workloads/abc123') }
-      end
-
       context 'for other refs' do
         let(:origin_ref) { 'refs/merge-requests/11/head' }
 
@@ -470,6 +464,21 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
 
       it 'observes only the current_pipeline_size' do
         expect(histogram).to receive(:observe).with({ plan: project.actual_plan_name }, 10)
+
+        observe_jobs_count
+      end
+    end
+
+    context 'when ci_refactor_jobs_count_in_alive_pipelines feature flag is disabled' do
+      let(:legacy_jobs_count) { 100 }
+
+      before do
+        stub_feature_flags(ci_refactor_jobs_count_in_alive_pipelines: false)
+        allow(project.all_pipelines).to receive(:legacy_jobs_count_in_alive_pipelines).and_return(legacy_jobs_count)
+      end
+
+      it 'observes legacy_jobs_count_in_alive_pipelines' do
+        expect(histogram).to receive(:observe).with({ plan: project.actual_plan_name }, legacy_jobs_count)
 
         observe_jobs_count
       end

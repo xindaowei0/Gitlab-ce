@@ -37,7 +37,7 @@ Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Protected tags**.
 1. Select **Add new**.
@@ -129,7 +129,7 @@ Inherited project membership from parent groups is not sufficient for protected 
 You can specify a wildcard protected tag, which protects all tags
 matching the wildcard. For example:
 
-| Wildcard protected tag | Matching tags                 |
+| Wildcard Protected Tag | Matching Tags                 |
 |------------------------|-------------------------------|
 | `v*`                   | `v1.0.0`, `version-9.1`       |
 | `*-deploy`             | `march-deploy`, `1.0-deploy`  |
@@ -183,7 +183,7 @@ Prerequisites:
 
 To allow a deploy key to create a protected tag:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Protected tags**.
 1. From the **Tag** dropdown list, select the tag you want to protect.
@@ -200,26 +200,6 @@ The permissions to create protected tags define if a user can:
 These permissions ensure that only authorized users can trigger and manage
 CI/CD processes for protected tags.
 
-## Unprotect a protected tag
-
-You can unprotect a tag to remove the protection rule.
-The tag itself remains in the repository.
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-To unprotect a tag:
-
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
-1. Expand **Protected tags**.
-1. Next to the protected tag rule you want to remove, select **Unprotect**.
-
-> [!warning]
-> After you unprotect a tag pattern, any user with at least the Developer role
-> can delete tags matching that pattern.
-
 ## Delete a protected tag
 
 You can manually delete protected tags with the GitLab API, or the
@@ -231,7 +211,7 @@ Prerequisites:
 
 To do this:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Tags**.
 1. Next to the tag you want to delete, select **Delete** ({{< icon name="remove" >}}).
 1. On the confirmation dialog, enter the tag name and select **Yes, delete protected tag**.

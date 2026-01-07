@@ -13,10 +13,6 @@ module Resolvers
 
       alias_method :user, :object
 
-      argument :search, GraphQL::Types::String,
-        required: false,
-        description: 'Query to search personal access tokens by name.'
-
       argument :sort,
         Types::Authz::AccessTokens::SortEnum,
         required: false,
@@ -33,13 +29,9 @@ module Resolvers
         required: false,
         description: 'Filter personal access tokens by their revoked status.'
 
-      argument :expires_before, Types::DateType,
-        required: false,
-        description: 'Filter personal access tokens that expire before the specified date.'
-
       argument :expires_after, Types::DateType,
         required: false,
-        description: 'Filter personal access tokens that expire after the specified date.'
+        description: 'Filter personal access tokens that expire after the timestamp.'
 
       argument :created_after, Types::TimeType,
         required: false,
@@ -64,18 +56,15 @@ module Resolvers
         {
           scopes: {
             granular_scopes: [:namespace]
-          },
-          last_used_ips: [:last_used_ips]
+          }
         }
       end
 
       def filter_params(args)
         {
-          search: args[:search],
           state: args[:state],
           sort: args[:sort],
           expires_after: args[:expires_after],
-          expires_before: args[:expires_before],
           created_after: args[:created_after],
           last_used_after: args[:last_used_after]
         }.tap do |params|

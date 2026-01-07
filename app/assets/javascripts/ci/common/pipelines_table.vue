@@ -77,7 +77,6 @@ export default {
       },
     },
   },
-  emits: ['cancel-pipeline', 'refresh-pipelines-table', 'retry-pipeline'],
   computed: {
     tableFields() {
       return [
@@ -129,7 +128,7 @@ export default {
 
       if (this.useFailedJobsWidget) {
         pipelines = pipelines.map((p) => {
-          return this.failedJobsCount(p) > 0 ? { ...p, _showDetails: true } : p;
+          return p.failed_builds_count > 0 ? { ...p, _showDetails: true } : p;
         });
       }
 
@@ -141,7 +140,7 @@ export default {
       return !item.isLoading && this.useFailedJobsWidget;
     },
     failedJobsCount(pipeline) {
-      return pipeline?.failed_builds_count || pipeline?.failedJobsCount || 0;
+      return pipeline?.failed_builds_count || 0;
     },
     getDownstreamPipelines(pipeline) {
       const downstream = pipeline.triggered || pipeline?.downstream?.nodes;
@@ -204,6 +203,15 @@ export default {
           }),
         },
       ];
+    },
+    getMergeRequestIid() {
+      if (this.mergeRequestPath) {
+        const match = this.mergeRequestPath.match(/merge_requests\/(\d+)/);
+
+        return match ? parseInt(match[1], 10) : null;
+      }
+
+      return null;
     },
   },
   TBODY_TR_ATTR: {
@@ -288,6 +296,7 @@ export default {
               :hover-message="__('Fix pipeline with Duo')"
               :agent-privileges="$options.FIX_PIPELINE_AGENT_PRIVILEGES"
               :source-branch="currentBranch(item)"
+              :merge-request-id="getMergeRequestIid()"
               :additional-context="getAdditionalContext(item)"
               workflow-definition="fix_pipeline/v1"
               size="medium"
@@ -299,7 +308,7 @@ export default {
       <template #row-details="{ item }">
         <pipeline-failed-jobs-widget
           v-if="displayFailedJobsWidget(item)"
-          :pipeline-iid="item.iid.toString()"
+          :pipeline-iid="item.iid"
           :pipeline-path="item.path"
           :project-path="getProjectPath(item)"
           class="-gl-my-3 -gl-ml-4"

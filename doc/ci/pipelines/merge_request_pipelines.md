@@ -132,7 +132,7 @@ running the pipeline in the parent project uses the parent project's trusted run
 Fork merge requests can contain malicious code that tries to steal secrets in the parent project
 when the pipeline runs, even before merge. As a reviewer, carefully check the changes
 in the merge request before triggering the pipeline. Unless you trigger the pipeline
-through the API or the [`/rebase` quick action](../../user/project/quick_actions.md#rebase),
+through the API or the [`/rebase` quick action](../../user/project/quick_actions.md#issues-merge-requests-and-epics),
 GitLab shows a warning that you must accept before the pipeline runs. Otherwise, **no warning displays**.
 
 {{< /alert >}}
@@ -197,11 +197,12 @@ Merge request pipelines from forked repositories cannot access these protected r
 
 Prerequisites:
 
-- Have the Maintainer or Owner role in the project.
+- You must have the Maintainer role in the project.
 
 To control access to protected variables and runners:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
+   If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Variables**.
 1. Under **Access protected resources in merge request pipelines**, select or clear

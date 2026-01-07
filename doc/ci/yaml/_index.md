@@ -1175,68 +1175,6 @@ An input of `v1.A.B` does not match the regular expression and fails validation.
 
 ---
 
-##### `spec:inputs:rules`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/582671) in GitLab 18.7.
-
-{{< /history >}}
-
-Use `spec:inputs:rules` to define conditional `options` and `default` values for an input
-based on the values of other inputs.
-
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
-in a header section.
-
-**Supported values**: An array of rule objects. Each rule can have:
-
-- `if`: A conditional expression to check input values, using [`$[[ inputs.input-id ]]` syntax](../inputs/_index.md#define-input-parameters-with-specinputs).
-- `options`: An array of allowed values for the input.
-- `default`: The default value for the input when this rule matches.
-
-**Example of `spec:inputs:rules`**:
-
-```yaml
-spec:
-  inputs:
-    environment:
-      options: ['development', 'production']
-      default: 'development'
-
-    instance_type:
-      description: 'VM instance size'
-      rules:
-        - if: $[[ inputs.environment ]] == 'development'
-          options: ['small', 'medium']
-          default: 'small'
-        - if: $[[ inputs.environment ]] == 'production'
-          options: ['large', 'xlarge']
-          default: 'large'
----
-
-deploy:
-  script: echo "Deploying $[[ inputs.instance_type ]] instance"
-```
-
-In this example, when `environment` is `development`, users can only select `small` or
-`medium` instances. When `environment` is `production`, only `large` or `xlarge` instances
-are available.
-
-**Additional details**:
-
-- Rules are evaluated in order. The first rule with a matching `if` condition is used.
-- A rule without an `if` condition acts as a fallback when no other rules match.
-- Fallback rules must define `options` with at least one value.
-- All rules with `options` must also define a `default` value that exists in the `options` list.
-- You cannot use both `rules` and top-level `options` or `default` for the same input.
-
-**Related topics**:
-
-- [Define conditional input options with `spec:inputs:rules`](../inputs/_index.md#define-conditional-input-options-with-specinputsrules).
-
----
-
 ##### `spec:inputs:type`
 
 By default, inputs expect strings. Use `spec:inputs:type` to set a different required
@@ -1272,7 +1210,7 @@ spec:
 
 ---
 
-#### `spec:include`
+##### `spec:include`
 
 {{< history >}}
 
@@ -1337,7 +1275,7 @@ deploy:
 
 ---
 
-#### `spec:component`
+##### `spec:component`
 
 {{< history >}}
 
@@ -4439,8 +4377,8 @@ This example creates 5 jobs that run in parallel, named `test 1/5` to `test 5/5`
 - A pipeline with jobs that use `parallel` might:
   - Create more jobs running in parallel than available runners. Excess jobs are queued
     and marked `pending` while waiting for an available runner.
-  - Fail with a `job_activity_limit_exceeded` error if creating the pipeline would cause
-    the total number of jobs across all active pipelines to [exceed the instance limit](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines).
+  - Create too many jobs, and the pipeline fails with a `job_activity_limit_exceeded` error.
+    The maximum number of jobs that can exist in active pipelines is [limited at the instance-level](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines).
 
 **Related topics**:
 
@@ -5634,8 +5572,11 @@ job:
 
 {{< /history >}}
 
-> [!note]
-> This feature is available for testing, but not ready for production use.
+{{< alert type="note" >}}
+
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Use `run` to define a series of [steps](../steps/_index.md) to be executed in a job. Each step can be either a script or a predefined step.
 

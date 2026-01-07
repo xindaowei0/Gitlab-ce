@@ -51,6 +51,7 @@ RSpec.describe 'Database schema',
         stage_event_hash_id state_id sprint_id],
       analytics_cycle_analytics_stage_aggregations: %w[last_issues_id last_merge_requests_id],
       audit_events: %w[author_id entity_id target_id],
+      authentication_event_archived_records: %w[user_id],
       user_audit_events: %w[author_id user_id target_id],
       group_audit_events: %w[author_id group_id target_id],
       project_audit_events: %w[author_id project_id target_id],
@@ -102,6 +103,7 @@ RSpec.describe 'Database schema',
       dep_ci_build_trace_sections: %w[build_id],
       deploy_keys_projects: %w[deploy_key_id],
       deployments: %w[deployable_id user_id],
+      deployment_merge_requests: %w[project_id],
       draft_notes: %w[discussion_id commit_id],
       epics: %w[updated_by_id last_edited_by_id state_id],
       events: %w[target_id],
@@ -133,9 +135,6 @@ RSpec.describe 'Database schema',
       namespace_descendants: %w[namespace_id],
       notes: %w[author_id commit_id noteable_id updated_by_id resolved_by_id discussion_id],
       award_emoji_archived: %w[user_id awardable_id namespace_id organization_id], # temp table
-      slack_integrations_scopes_archived: %w[
-        slack_api_scope_id slack_integration_id project_id group_id organization_id
-      ], # Temp table
       notification_settings: %w[source_id],
       oauth_access_grants: %w[resource_owner_id application_id],
       oauth_access_grant_archived_records: %w[resource_owner_id application_id],
@@ -160,6 +159,7 @@ RSpec.describe 'Database schema',
       p_ci_pipeline_variables: %w[project_id],
       p_ci_pipelines_config: %w[partition_id project_id],
       p_ci_stages: %w[project_id],
+      pool_repositories: %w[organization_id],
       p_duo_workflows_checkpoints: %w[project_id namespace_id],
       project_build_artifacts_size_refreshes: %w[last_job_artifact_id],
       project_data_transfers: %w[project_id namespace_id],
@@ -170,7 +170,6 @@ RSpec.describe 'Database schema',
       repository_languages: %w[programming_language_id],
       routes: %w[source_id],
       security_findings: %w[project_id],
-      security_finding_enrichments: %w[project_id cve_enrichment_id],
       sent_notifications: %w[project_id noteable_id recipient_id commit_id in_reply_to_discussion_id namespace_id], # namespace_id FK will be added to partitioned table
       p_sent_notifications: %w[project_id noteable_id recipient_id commit_id in_reply_to_discussion_id],
       slack_integrations: %w[team_id user_id bot_user_id], # these are external Slack IDs
@@ -210,12 +209,11 @@ RSpec.describe 'Database schema',
       users: %w[color_mode_id color_scheme_id created_by_id theme_id managing_group_id accepted_term_id],
       user_preferences: %w[dark_color_scheme_id],
       users_star_projects: %w[user_id],
-      vulnerabilities: %w[partition_id],
       vulnerability_finding_links: %w[project_id],
       vulnerability_flags: %w[project_id workflow_id],
       vulnerability_historical_statistics: %w[security_project_tracked_context_id], # cannot be a foreign key yet
-      vulnerability_identifiers: %w[external_id partition_id],
-      vulnerability_occurrences: %w[security_project_tracked_context_id partition_id], # cannot be a foreign key yet
+      vulnerability_identifiers: %w[external_id],
+      vulnerability_occurrences: %w[security_project_tracked_context_id], # cannot be a foreign key yet
       vulnerability_occurrence_identifiers: %w[project_id],
       vulnerability_scanners: %w[external_id],
       vulnerability_statistics: %w[security_project_tracked_context_id], # cannot be a foreign key yet
@@ -244,11 +242,11 @@ RSpec.describe 'Database schema',
       backup_vulnerability_severity_overrides: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_state_transitions: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
       backup_vulnerability_user_mentions: %w[vulnerability_id], # having a FK on this table prevents partitions from being detached
-      vulnerability_reads: %w[cluster_agent_id security_project_tracked_context_id vulnerability_occurrence_id partition_id], # tracked_contexts cannot be a foreign key yet. vulnerability_occurrence_id foreign key will be added at a later date
+      vulnerability_reads: %w[cluster_agent_id security_project_tracked_context_id vulnerability_occurrence_id], # tracked_contexts cannot be a foreign key yet. vulnerability_occurrence_id foreign key will be added at a later date
       # See: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/87584
       # Fixes performance issues with the deletion of web-hooks with many log entries
       web_hook_logs: %w[web_hook_id],
-      web_hook_logs_daily: %w[web_hook_id organization_id group_id project_id],
+      web_hook_logs_daily: %w[web_hook_id],
       ml_candidates: %w[internal_id],
       value_stream_dashboard_counts: %w[namespace_id],
       vulnerability_export_parts: %w[start_id end_id],
@@ -276,8 +274,7 @@ RSpec.describe 'Database schema',
       security_trainings: %w[training_provider_id provider_id], # training_provider_id is a fixed items model reference.
       background_operation_jobs_cell_local: %w[worker_id], # background operation workers partitions have to dropped independently.
       background_operation_jobs: %w[worker_id], # background operation workers partitions have to dropped independently.
-      sbom_occurrence_refs: %w[pipeline_id project_id],
-      sbom_occurrences: %w[partition_id]
+      sbom_occurrence_refs: %w[pipeline_id project_id]
     }.with_indifferent_access.freeze
   end
 
@@ -289,17 +286,17 @@ RSpec.describe 'Database schema',
       events: 16,
       group_type_ci_runners: 16,
       instance_type_ci_runners: 16,
-      issues: 35,
+      issues: 34,
       members: 21, # Decrement by 2 after the removal of temporary indexes https://gitlab.com/gitlab-org/gitlab/-/work_items/520189
       merge_requests: 29,
-      namespaces: 27,
+      namespaces: 26,
       notes: 16,
       p_ci_builds: 26,
       p_ci_pipelines: 24,
       packages_package_files: 16,
       packages_packages: 27,
       project_type_ci_runners: 16,
-      projects: 54, # Decrement by 2 after the removal of temporary indexes https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217449
+      projects: 55,
       sbom_occurrences: 25,
       users: 34, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848
       vulnerability_reads: 23
@@ -325,7 +322,7 @@ RSpec.describe 'Database schema',
         next unless schemas_for_connection.include?(table_schema)
 
         describe table do
-          let(:indexes) { connection.indexes(table) << primary_key_index(table, connection) }
+          let(:indexes) { connection.indexes(table) }
           let(:columns) { connection.columns(table) }
           let(:foreign_keys) { to_foreign_keys(Gitlab::Database::PostgresForeignKey.by_constrained_table_name(table)) }
           let(:loose_foreign_keys) do
@@ -437,7 +434,6 @@ RSpec.describe 'Database schema',
                 matching_indexes = duplicate_indexes[btree_index]
 
                 error_message = <<~ERROR
-                    Table: #{table}
                     Duplicate index: #{btree_index.name} with #{matching_indexes.map(&:name)}
                     #{btree_index.name} : #{btree_index.columns.inspect}
                     #{matching_indexes.first.name} : #{matching_indexes.first.columns.inspect}.
@@ -741,40 +737,6 @@ RSpec.describe 'Database schema',
 
   def ignored_jsonb_columns(model)
     ignored_jsonb_columns_map.fetch(model, [])
-  end
-
-  def primary_key_index(table_name, connection)
-    pk_column = connection.primary_key(table_name)
-
-    row = connection.select_one(<<~SQL)
-      SELECT
-        i.relname AS index_name,
-        pg_get_indexdef(d.indexrelid) AS inddef,
-        pg_catalog.obj_description(i.oid, 'pg_class') AS comment,
-        d.indisvalid AS valid
-      FROM
-        pg_class t
-        INNER JOIN pg_index d ON t.oid = d.indrelid
-        INNER JOIN pg_class i ON d.indexrelid = i.oid
-        LEFT JOIN pg_namespace n ON n.oid = t.relnamespace
-      WHERE
-        d.indisprimary = 't'
-        AND t.relname = '#{table_name}'
-        AND n.nspname = 'public'
-    SQL
-
-    using = row["inddef"].match(/USING (\w+)/)[1]
-
-    ActiveRecord::ConnectionAdapters::IndexDefinition.new(
-      table_name,
-      row["index_name"],
-      true,
-      Array(pk_column),
-      using: using.to_sym,
-      nulls_not_distinct: false,
-      comment: row["comment"].presence,
-      valid: row["valid"]
-    )
   end
 
   def ignored_indexes

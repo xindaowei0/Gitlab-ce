@@ -19,9 +19,15 @@ description: Learn about an upcoming redesign of GitLab user interface.
   Disabled by default.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/work_items/574049) in GitLab 18.6.
 - Toggle [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/212303) in GitLab 18.7.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/574049) in GitLab 18.8. Feature flag `paneled_view` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 This interface redesign prepares the GitLab UI for AI-native workflows where intelligent agents
 work alongside development teams.
@@ -29,11 +35,35 @@ This modernized interface centralizes AI interactions in a persistent sidebar, i
 a panel-based layout that accommodates both traditional development tasks and AI-assisted workflows,
 and reduces navigation complexity.
 
+To test this feature on GitLab Self-Managed: Contact your GitLab administrator.
+Provide feedback in [issue 577554](https://gitlab.com/gitlab-org/gitlab/-/issues/577554).
+
 ![Projects page with the new UI.](img/paneled_view_projects_v18_7.png)
+
+## Turn new navigation on or off
+
+Prerequisites:
+
+- Your administrator must have enabled all the related feature flags for your user.
+  For specific flags, see the History section at the top of this page.
+
+You can tell that you're using the older navigation if your user avatar is on the left sidebar.
+
+To turn on the new navigation style:
+
+1. On the left sidebar, select your avatar.
+1. Turn on the **New UI** toggle.
+
+The page refreshes, and you can start exploring the new GitLab UI!
+
+To turn off the new navigation style:
+
+1. In the upper-right corner, select your avatar.
+1. Turn off the **New UI** toggle.
 
 ## What's new
 
-With the new UI, you get a modern design with more rounded edges and the following changes.
+When you turn on the new UI, you get a modern design with more rounded edges and the following changes.
 
 ### Search bar moves to the center
 
@@ -61,7 +91,7 @@ They open in a sidebar and can stay open as you move across GitLab.
 
 ### Improved opening work items in the details panel
 
-You could already open work items in a drawer.
+You could already open [work items in a drawer](project/issues/managing_issues.md#open-issues-in-a-drawer).
 GitLab now uses a details panel that fits in better with the context of your work.
 
 To open the item in the full page view, either:

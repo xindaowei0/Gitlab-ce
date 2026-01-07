@@ -67,8 +67,7 @@ Example response:
     },
     "expires_at": "2012-10-22",
     "access_level": 30,
-    "group_saml_identity": null,
-    "is_using_seat": true
+    "group_saml_identity": null
   },
   {
     "id": 2,
@@ -386,8 +385,11 @@ Example response:
 }
 ```
 
-> [!note]
-> If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+{{< alert type="note" >}}
+
+If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+
+{{< /alert >}}
 
 To enable **Manage Non-Billable Promotions**,
 you must first enable the `enable_member_promotion_management` application setting.
@@ -473,8 +475,11 @@ Example response:
 }
 ```
 
-> [!note]
-> If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+{{< alert type="note" >}}
+
+If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+
+{{< /alert >}}
 
 To enable **Manage non-billable promotions**,
 you must first enable the `enable_member_promotion_management` application setting.

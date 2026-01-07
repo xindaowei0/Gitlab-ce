@@ -395,8 +395,11 @@ world. Custom domains and TLS are supported.
 
 ## NGINX caveats
 
-> [!note]
-> The following information applies only to self-compiled installations.
+{{< alert type="note" >}}
+
+The following information applies only to self-compiled installations.
+
+{{< /alert >}}
 
 Be extra careful when setting up the domain name in the NGINX configuration. You must
 not remove the backslashes.
@@ -490,7 +493,7 @@ The default for the maximum size of unpacked archives per project is 100 MB.
 
 To change this value:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Pages**.
 1. Update the value for **Maximum size of pages (MB)**.

@@ -58,7 +58,7 @@ describe('Registry Breadcrumb', () => {
     });
   });
 
-  describe('when is details route', () => {
+  describe('when is not rootRoute', () => {
     beforeEach(() => {
       mountComponent({ $route: defaultRoutes[1] });
     });

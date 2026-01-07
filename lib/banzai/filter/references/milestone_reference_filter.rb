@@ -127,15 +127,15 @@ module Banzai
             .milestone_url(milestone, only_path: context[:only_path])
         end
 
-        def object_link_content_html(object, matches)
-          html = super
+        def object_link_text(object, matches)
+          milestone_link = escape_once(super)
           reference = object.project&.to_reference_base(project)
 
-          i = doc.document.create_element('i')
-          i.content = "in #{reference}"
-          html += " #{i.to_html}" if reference.present?
-
-          html
+          if reference.present?
+            "#{milestone_link} <i>in #{reference}</i>".html_safe
+          else
+            milestone_link
+          end
         end
 
         def object_link_title(object, matches)

@@ -195,8 +195,6 @@ module Types
 
       field :total_jobs, GraphQL::Types::Int, null: false, method: :total_size, description: "Total number of jobs in the pipeline."
 
-      field :failed_jobs_count, GraphQL::Types::Int, null: false, description: "Number of failed jobs in the pipeline, including trigger jobs and external jobs."
-
       field :failure_reason, GraphQL::Types::String, null: true, description: "Reason why the pipeline failed."
 
       field :triggered_by_path, GraphQL::Types::String, null: true, description: "Path that triggered the pipeline."
@@ -212,6 +210,9 @@ module Types
       field :ref_text, GraphQL::Types::String, null: false, description: "Reference text from the presenter.", calls_gitaly: true
 
       field :merge_request, Types::MergeRequestType, null: true, description: "MR which the Pipeline is attached to."
+
+      field :source_branch_merge_request, Types::MergeRequestType, null: true,
+        description: 'MR associated with the pipeline source branch. Only populated for branch pipelines without an explicit merge_request_id.'
 
       field :stuck, GraphQL::Types::Boolean, method: :stuck?, null: false, description: "If the pipeline is stuck."
 
@@ -294,14 +295,6 @@ module Types
 
       def has_scheduled_actions?
         object.association(:scheduled_actions).loaded? ? object.scheduled_actions.any? : object.scheduled_actions.exists?
-      end
-
-      def failed_jobs_count
-        BatchLoader::GraphQL.for(object).batch do |pipelines, loader|
-          pipelines.each do |pipeline|
-            loader.call(pipeline, pipeline.limited_failed_jobs.size)
-          end
-        end
       end
 
       alias_method :pipeline, :object

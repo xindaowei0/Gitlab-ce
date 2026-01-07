@@ -280,11 +280,6 @@ include:
     - .rspec-base
     - .use-pg17
 
-.rspec-base-pg18:
-  extends:
-    - .rspec-base
-    - .use-pg18
-
 .rspec-ee-base-pg16:
   needs:
     - !reference [.rspec-base, needs]
@@ -327,11 +322,6 @@ include:
     - .rspec-base
     - .use-pg17-es7-ee
 
-.rspec-ee-base-pg18:
-  extends:
-    - .rspec-base
-    - .use-pg18-es7-ee
-
 .ci-config-validation-base:
   extends:
     - .rspec-base-pg16
@@ -343,16 +333,11 @@ include:
   extends:
     - .rails-job-base
     - .rails:rules:ee-and-foss-migration
-    - .use-pg17
+    - .use-pg16
   stage: test
   needs: ["setup-test-env"]
-
+# rspec job base specs
 ######################
-# lint stage base job
-.lint-base:
-  extends:
-    - .repo-from-artifacts
-    - .default-retry
 
 ############################
 # rspec job parallel configs

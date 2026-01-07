@@ -8,7 +8,7 @@ RSpec.describe Authz::PermissionGroups::Assignable, feature_category: :permissio
       name: 'action_resource',
       description: 'Grants action on resource',
       feature_category: 'feature_category_name',
-      # include read_resource twice to ensure uniqueness is handled
+      # include read_project twice to ensure uniqueness is handled
       permissions: %w[read_resource write_resource read_resource]
     }
   end
@@ -16,18 +16,12 @@ RSpec.describe Authz::PermissionGroups::Assignable, feature_category: :permissio
   let(:file_path) { 'path/to/resource/action.yml' }
   let(:assignable) { described_class.new(definition, file_path) }
 
-  it_behaves_like 'loadable from yaml' do
-    let(:definition_name) { :edit_wiki }
-  end
-
-  it_behaves_like 'yaml backed permission'
-
   describe 'class methods' do
     let(:another_assignable) do
       described_class.new({
         name: 'modify_resource',
         description: 'Grants action on other resource',
-        permissions: %w[write_resource delete_other_resource write_other_resource]
+        permissions: %w[delete_other_resource write_other_resource]
       }, 'path/to/other_resource/modify.yml')
     end
 
@@ -39,9 +33,9 @@ RSpec.describe Authz::PermissionGroups::Assignable, feature_category: :permissio
     end
 
     describe '.all_permissions' do
-      it 'returns all unique permissions across all assignables' do
-        unique_permissions = %i[read_resource write_resource delete_other_resource write_other_resource]
-        expect(described_class.all_permissions).to match_array(unique_permissions)
+      it 'returns all permissions across all assignables' do
+        expect(described_class.all_permissions)
+          .to match_array([*assignable.permissions, *another_assignable.permissions])
       end
     end
 
@@ -51,6 +45,10 @@ RSpec.describe Authz::PermissionGroups::Assignable, feature_category: :permissio
           .to match_array([another_assignable])
       end
     end
+  end
+
+  it_behaves_like 'loadable yaml permission or permission group' do
+    let(:definition_name) { :edit_wiki }
   end
 
   describe 'instance methods' do
@@ -64,13 +62,15 @@ RSpec.describe Authz::PermissionGroups::Assignable, feature_category: :permissio
       subject { assignable.category }
 
       context 'when not nested under a category directory' do
-        let(:file_path) { "#{described_class::BASE_PATH}/resource/action.yml" }
+        let(:file_path) { "#{described_class::BASE_PATH}resource/action.yml" }
 
-        it { is_expected.to eq('') }
+        it 'returns feature_category' do
+          is_expected.to eq('feature_category_name')
+        end
       end
 
       context 'when nested under a category directory' do
-        let(:file_path) { "#{described_class::BASE_PATH}/resource_category/resource/action.yml" }
+        let(:file_path) { "#{described_class::BASE_PATH}resource_category/resource/action.yml" }
 
         it 'returns the name of the category directory' do
           is_expected.to eq('resource_category')

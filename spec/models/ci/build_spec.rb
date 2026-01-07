@@ -83,7 +83,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     it_behaves_like 'including partition key for relation', :inputs
     it_behaves_like 'including partition key for relation', :trace_chunks
-    it_behaves_like 'including partition key for relation', :job_source
+    it_behaves_like 'including partition key for relation', :build_source
     it_behaves_like 'including partition key for relation', :job_artifacts
     it_behaves_like 'including partition key for relation', :job_annotations
     it_behaves_like 'including partition key for relation', :runner_manager_build
@@ -217,17 +217,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     describe 'with_secure_reports_from_metadata_config_options' do
-      before_all do
-        Ci::ApplicationRecord.connection.execute(<<~SQL)
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_100"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (100);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_101"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (101);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_102"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (102);
-        SQL
-      end
-
       let_it_be(:pipeline) { create(:ci_empty_pipeline) }
       let_it_be(:build) { create(:ci_build, pipeline: pipeline) }
       let_it_be_with_refind(:build_metadata) { create(:ci_build_metadata, build: build) }
@@ -358,41 +347,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
               end
             end
           end
-        end
-      end
-    end
-
-    describe 'stage jobs updated subscription trigger' do
-      let(:stage) { create(:ci_stage, pipeline: pipeline, project: project, name: 'deploy') }
-      let(:build_with_stage) { create(:ci_build, pipeline: pipeline, ci_stage: stage) }
-
-      %w[cancel! drop! run! skip! success!].each do |action|
-        shared_examples "when build receives #{action} event" do
-          it 'triggers GraphQL subscription ciStageUpdated' do
-            expect(GraphqlTriggers).to receive(:ci_stage_updated).with(build_with_stage)
-
-            build_with_stage.public_send(action)
-          end
-        end
-
-        it_behaves_like "when build receives #{action} event"
-      end
-
-      context 'with ci_stage_subscription feature flag disabled' do
-        before do
-          stub_feature_flags(ci_stage_subscription: false)
-        end
-
-        %w[cancel! drop! run! skip! success!].each do |action|
-          shared_examples "when build receives #{action} event" do
-            it 'does not trigger GraphQL subscription ciStageUpdated' do
-              expect(GraphqlTriggers).not_to receive(:ci_stage_updated).with(build_with_stage)
-
-              build_with_stage.public_send(action)
-            end
-          end
-
-          it_behaves_like "when build receives #{action} event"
         end
       end
     end
@@ -2306,12 +2260,23 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         it 'parses job_definition tags correctly' do
           expect(tag_list).to match_array(expected_tags)
         end
+
+        context 'when ci_build_uses_job_definition_tag_list FF is disabled' do
+          before do
+            stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
+          end
+
+          it 'parses job_definition tags correctly' do
+            expect(tag_list).to match_array(expected_tags)
+          end
+        end
       end
     end
 
     context 'when tags are preloaded' do
       it 'does not trigger queries' do
         build_with_tags = described_class.eager_load_tags.id_in([build]).to_a.first
+        build_with_tags.project # Preload project being used in ci_build_uses_job_definition_tag_list FF check
 
         expect { build_with_tags.tag_list }.not_to exceed_all_query_limit(0)
         expect(build_with_tags.tag_list).to eq(['tag'])
@@ -2331,6 +2296,16 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'returns tag_list from job_definition config' do
         is_expected.to eq(job_definition_tags)
+      end
+
+      context 'when ci_build_uses_job_definition_tag_list FF is disabled' do
+        before do
+          stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
+        end
+
+        it 'returns tag_list from tags relation' do
+          is_expected.to contain_exactly('tag')
+        end
       end
     end
 
@@ -2983,7 +2958,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_JOB_URL', value: project.web_url + "/-/jobs/#{build.id}", public: true, masked: false },
           { key: 'CI_JOB_TOKEN', value: 'my-token', public: false, masked: true },
           { key: 'CI_JOB_STARTED_AT', value: build.started_at&.iso8601, public: true, masked: false },
-          { key: 'CI_JOB_STARTED_AT_SLUG', value: build.started_at && Gitlab::Utils.slugify(build.started_at.iso8601), public: true, masked: false },
           { key: 'CI_REGISTRY_USER', value: 'gitlab-ci-token', public: true, masked: false },
           { key: 'CI_REGISTRY_PASSWORD', value: 'my-token', public: false, masked: true },
           { key: 'CI_REPOSITORY_URL', value: build.repo_url, public: false, masked: false },
@@ -4529,20 +4503,17 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe 'state transition: pending: :running' do
-    let_it_be_with_reload(:runner) { create(:ci_runner, :with_runner_manager) }
+    let_it_be_with_reload(:runner) { create(:ci_runner) }
     let_it_be_with_reload(:pipeline) { create(:ci_pipeline, project: project) }
 
     let(:job) { create(:ci_build, :pending, runner: runner, pipeline: pipeline) }
-    let(:runner_manager) { runner.runner_managers.sole }
-
-    subject(:run!) { job.run!(runner_manager) }
 
     before do
       job.project.update_attribute(:build_timeout, 1800)
     end
 
     def run_job_without_exception
-      run!
+      job.run!
     rescue StateMachines::InvalidTransition
     end
 
@@ -4565,48 +4536,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     shared_examples 'saves data on transition' do
       it 'saves timeout' do
-        expect { run! }.to change { job.reload.timeout_value }.from(nil).to(expected_timeout)
+        expect { job.run! }.to change { job.reload.timeout_value }.from(nil).to(expected_timeout)
       end
 
-      it 'saves timeout_source and runner_manager' do
-        expect { run! }
-          .to change { job.reload.timeout_source_value }.from('unknown_timeout_source').to(expected_timeout_source)
-          .and change { job.reload.runner_manager }.from(nil).to(runner.runner_managers.sole)
-      end
-
-      context "when runner doesn't have a runner_manager" do
-        let(:runner_manager) { nil }
-
-        it 'sets job to running and does not save runner_manager' do
-          expect(build).not_to receive(:runner_manager=)
-
-          expect { run! }
-            .to change { job.reload.status }.to('running')
-            .and not_change { job.reload.runner_manager }.from(nil)
-
-          expect(build).to be_valid
-        end
-      end
-
-      context 'when runner_manager_build creation fails' do
-        before do
-          # Stub the runner_manager= setter to raise a validation error
-          allow(job).to receive(:runner_manager=).and_wrap_original do |method, *args|
-            method.call(*args)
-
-            # After the association is set, make the autosave fail
-            job.runner_manager_build.errors.add(:base, 'Simulated validation error')
-            raise ActiveRecord::RecordInvalid, job.runner_manager_build
-          end
-        end
-
-        it 'rolls back the transaction and does not change job status' do
-          expect { run! }.to raise_error(ActiveRecord::RecordInvalid)
-
-          job.reload
-          expect(job.status).to eq('pending')
-          expect(job.runner_manager).to be_nil
-        end
+      it 'saves timeout_source' do
+        expect { job.run! }.to change { job.reload.timeout_source_value }.from('unknown_timeout_source').to(expected_timeout_source)
       end
 
       context 'when Ci::Build#update_timeout_state fails update' do
@@ -5949,6 +5883,27 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           )
         end
       end
+
+      context 'when ci_build_uses_job_definition_tag_list feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
+        end
+
+        context 'when builds have job_definition with tag_list' do
+          let!(:build_with_job_def_tags) do
+            create(:ci_build, tag_list: %w[tag1 tag2], pipeline: pipeline).tap do |build|
+              stub_ci_job_definition(build, tag_list: %w[docker ruby])
+            end
+          end
+
+          it 'ignores job_definition and uses tags table' do
+            expect(matchers.map(&:build_ids)).to contain_exactly(
+              [build_without_tags.id],
+              match_array([build_with_tags.id, other_build_with_tags.id, build_with_job_def_tags.id])
+            )
+          end
+        end
+      end
     end
   end
 
@@ -6372,6 +6327,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     before do
       stub_application_setting(ci_jwt_signing_key: OpenSSL::PKey::RSA.generate(3072).to_s)
+      stub_feature_flags(ci_id_token_environment_sub_claims: true)
 
       project.ci_cd_settings.update!(
         id_token_sub_claim_components: %w[project_path environment_protected deployment_tier]
@@ -6492,24 +6448,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     with_them do
       it { is_expected.to eq(expected_token) }
-    end
-  end
-
-  describe '#project_integrations' do
-    context 'when project is nil' do
-      before do
-        build.project = nil
-      end
-
-      it 'returns nil for integration accessors' do
-        expect(build.harbor_integration).to be_nil
-      end
-    end
-
-    context 'when project exists' do
-      it 'executes the query path through integration accessors' do
-        expect(build.harbor_integration).to be_nil
-      end
     end
   end
 

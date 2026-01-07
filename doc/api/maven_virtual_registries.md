@@ -9,23 +9,15 @@ title: Maven virtual registry API
 
 - Tier: Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
 
 {{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161615) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
-- Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1. Disabled by default. Feature flag `virtual_registry_maven` removed.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
-
-{{< /history >}}
 
 {{< alert type="flag" >}}
 
 The availability of these endpoints is controlled by a feature flag.
 For more information, see the history.
+These endpoints are available in [beta](../policy/development_stages_support.md#beta).
+Review the documentation carefully before you use them.
 
 {{< /alert >}}
 
@@ -44,6 +36,10 @@ Use the following endpoints to create and manage Maven virtual registries.
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161615) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
 - `downloads_count` and `downloaded_at` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201790) in GitLab 18.4.
 
 {{< /history >}}
@@ -85,6 +81,15 @@ Example response:
 
 ### Create a virtual registry
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161615) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
+
 Creates a Maven virtual registry for a group.
 
 ```plaintext
@@ -123,6 +128,15 @@ Example response:
 
 ### Get a virtual registry
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161615) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
+
 Gets a specific Maven virtual registry.
 
 ```plaintext
@@ -158,6 +172,15 @@ Example response:
 
 ### Update a virtual registry
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189070) in GitLab 18.0 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
+
 Updates a specific Maven virtual registry.
 
 ```plaintext
@@ -184,8 +207,20 @@ If successful, returns a [`200 OK`](rest/troubleshooting.md#status-codes) status
 
 ### Delete a virtual registry
 
-> [!warning]
-> Deleting a virtual registry also deletes all associated upstream registries that are not shared with other virtual registries, along with their cache entries.
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161615) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
+
+{{< alert type="warning" >}}
+
+Deleting a virtual registry also deletes all associated upstream registries that are not shared with other virtual registries, along with their cache entries.
+
+{{< /alert >}}
 
 Deletes a specific Maven virtual registry.
 
@@ -297,7 +332,7 @@ Example response:
 
 {{< /history >}}
 
-Tests the connection to a Maven upstream registry that has not yet been added to the virtual registry. This endpoint validates connectivity and credentials before creating the upstream registry.
+Tests the connection to a Maven upstream registry that hasn't been added to the virtual registry yet. This endpoint validates connectivity and credentials before creating the upstream registry.
 
 ```plaintext
 POST /groups/:id/-/virtual_registries/packages/maven/upstreams/test
@@ -307,13 +342,16 @@ Supported attributes:
 
 | Attribute | Type | Required | Description |
 |:----------|:-----|:---------|:------------|
-| `id` | string/integer | Yes | The group ID or full group path. Must be a top-level group. |
-| `url` | string | Yes | The URL of the upstream registry. |
-| `password` | string | No | The password of the upstream registry. |
-| `username` | string | No | The username of the upstream registry. |
+| `id` | string/integer | yes | The group ID or full group path. Must be a top-level group. |
+| `url` | string | yes | The URL of the upstream registry. |
+| `username` | string | no | The username of the upstream registry. |
+| `password` | string | no | The password of the upstream registry. |
 
-> [!note]
-> You must include both the `username` and `password` in the request, or neither. If not set, a public (anonymous) request is used to test the connection.
+{{< alert type="note" >}}
+
+You must include both the `username` and `password` in the request, or neither. If not set, a public (anonymous) request is used to test the connection.
+
+{{< /alert >}}
 
 #### Test workflow
 
@@ -326,7 +364,7 @@ The `test` endpoint sends a HEAD request to the provided upstream URL using a te
 | 401 | Authentication failed | `{ "success": false, "result": "Error: 401 - Unauthorized" }` |
 | 403 | Access forbidden | `{ "success": false, "result": "Error: 403 - Forbidden" }` |
 | 5XX | Upstream server error | `{ "success": false, "result": "Error: 5XX - Server Error" }` |
-| Network errors | Connection or timeout issues | `{ "success": false, "result": "Error: Connection timeout" }` |
+| Network errors | Connection/timeout issues | `{ "success": false, "result": "Error: Connection timeout" }` |
 
 Example request:
 
@@ -346,6 +384,15 @@ Example response:
 ```
 
 ### List all upstream registries for a virtual registry
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162019) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
 
 Lists all upstream registries for a Maven virtual registry.
 
@@ -395,6 +442,10 @@ Example response:
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162019) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
 - `metadata_cache_validity_hours` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/556138) in GitLab 18.3.
 
 {{< /history >}}
@@ -407,14 +458,14 @@ POST /virtual_registries/packages/maven/registries/:id/upstreams
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer | Yes | The ID of the Maven virtual registry. |
-| `url` | string | Yes | The URL of the upstream registry. |
-| `cache_validity_hours` | integer | No | The cache validity period. Defaults to 24 hours. |
-| `description` | string | No | The description of the upstream registry. |
-| `metadata_cache_validity_hours` | integer | No | The metadata cache validity period. Defaults to 24 hours. |
-| `name` | string | No | The name of the upstream registry. |
-| `password` | string | No | The password of the upstream registry. |
-| `username` | string | No | The username of the upstream registry. |
+| `id` | integer | yes | The ID of the Maven virtual registry. |
+| `url` | string | yes | The URL of the upstream registry. |
+| `username` | string | no | The username of the upstream registry. |
+| `password` | string | no | The password of the upstream registry. |
+| `name` | string | no | The name of the upstream registry. |
+| `description` | string | no | The description of the upstream registry. |
+| `cache_validity_hours` | integer | no | The cache validity period. Defaults to 24 hours. |
+| `metadata_cache_validity_hours` | integer | no | The metadata cache validity period. Defaults to 24 hours. |
 
 {{< alert type="note" >}}
 
@@ -458,6 +509,15 @@ Example response:
 ```
 
 ### Get an upstream registry
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162019) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
 
 Gets a specific upstream registry for a Maven virtual registry.
 
@@ -507,6 +567,10 @@ Example response:
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162019) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
 - `metadata_cache_validity_hours` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/556138) in GitLab 18.3.
 
 {{< /history >}}
@@ -519,14 +583,14 @@ PATCH /virtual_registries/packages/maven/upstreams/:id
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer | Yes | The ID of the upstream registry. |
-| `cache_validity_hours` | integer | No | The cache validity period. Defaults to 24 hours. |
-| `description` | string | No | The description of the upstream registry. |
-| `metadata_cache_validity_hours` | integer | No | The metadata cache validity period. Defaults to 24 hours. |
-| `name` | string | No | The name of the upstream registry. |
-| `password` | string | No | The password of the upstream registry. |
-| `url` | string | No | The URL of the upstream registry. |
-| `username` | string | No | The username of the upstream registry. |
+| `id` | integer | yes | The ID of the upstream registry. |
+| `url` | string | no | The URL of the upstream registry. |
+| `name` | string | no | The name of the upstream registry. |
+| `description` | string | no | The description of the upstream registry. |
+| `username` | string | no | The username of the upstream registry. |
+| `password` | string | no | The password of the upstream registry. |
+| `cache_validity_hours` | integer | no | The cache validity period. Defaults to 24 hours. |
+| `metadata_cache_validity_hours` | integer | no | The metadata cache validity period. Defaults to 24 hours. |
 
 {{< alert type="note" >}}
 
@@ -548,6 +612,15 @@ curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" \
 If successful, returns a [`200 OK`](rest/troubleshooting.md#status-codes) status code.
 
 ### Update an upstream registry position
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186890) in GitLab 18.0 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
 
 Updates the position of an upstream registry in an ordered list for a Maven virtual registry.
 
@@ -572,6 +645,15 @@ curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" \
 If successful, returns a [`200 OK`](rest/troubleshooting.md#status-codes) status code.
 
 ### Delete an upstream registry
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162019) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
 
 Deletes a specific upstream registry for a Maven virtual registry.
 
@@ -721,8 +803,11 @@ The endpoint performs a HEAD request to the upstream URL using the test path to 
 | 5XX | Upstream server error | `{ "success": false, "result": "Error: 5XX - Server Error" }` |
 | Network errors | Connection/timeout issues | `{ "success": false, "result": "Error: Connection timeout" }` |
 
-> [!note]
-> Both `2XX` (found) and `404` (not found) responses indicate successful connectivity and authentication to the upstream registry. The test validates that GitLab can reach and authenticate with the upstream, not whether a specific artifact exists.
+{{< alert type="note" >}}
+
+Both `2XX` (found) and `404` (not found) responses indicate successful connectivity and authentication to the upstream registry. The test validates that GitLab can reach and authenticate with the upstream, not whether a specific artifact exists.
+
+{{< /alert >}}
 
 Example request:
 
@@ -740,110 +825,20 @@ Example response:
 }
 ```
 
-### Test connection to an upstream registry with override parameters
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/565897) in GitLab 18.7 [with a flag](../administration/feature_flags/_index.md) named `maven_virtual_registry`. Enabled by default.
-
-{{< /history >}}
-
-Tests the connection to an existing Maven upstream registry with optional parameter overrides.
-
-This way, you can test changes to the URL, username, or password before updating the upstream registry configuration.
-
-```plaintext
-POST /virtual_registries/packages/maven/upstreams/:id/test
-```
-
-Supported attributes:
-
-| Attribute | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `id` | integer | Yes | The ID of the upstream registry. |
-| `password` | string | No | The override password for testing. |
-| `url` | string | No | The override URL for testing. If provided, tests connection to this URL instead of the upstream's configured URL. |
-| `username` | string | No | The override username for testing. |
-
-#### How the test works
-
-The endpoint performs a HEAD request to the upstream URL
-using the test path to validate connectivity and authentication.
-If the upstream has a cached artifact, the relative path of the
-upstream is used for testing. Otherwise, a placeholder path is used.
-
-The test behavior depends on the parameters provided:
-
-- No parameters: Tests the upstream with its current configuration (existing URL, username, and password)
-- URL override: Tests connectivity to the new URL, username and password must be provided together or not at all
-- Credential override: Tests the existing URL with new credentials
-
-The response received from the HEAD request is interpreted as follows:
-
-| Upstream Response | Meaning | Result |
-|:------------------|:--------|:-------|
-| 2XX | Success. Upstream accessible | `{ "success": true }` |
-| 404 | Success. Upstream accessible, but test artifact not found | `{ "success": true }` |
-| 401 | Authentication failed | `{ "success": false, "result": "Error: 401 - Unauthorized" }` |
-| 403 | Access forbidden | `{ "success": false, "result": "Error: 403 - Forbidden" }` |
-| 5XX | Upstream server error | `{ "success": false, "result": "Error: 5XX - Server Error" }` |
-| Network errors | Connection or timeout issues | `{ "success": false, "result": "Error: Connection timeout" }` |
-
-> [!note]
-> Both `2XX` (found) and `404` (not found) responses indicate successful connectivity and authentication to the upstream registry. The test does not validate whether a specific artifact exists.
-
-Example request (test existing configuration):
-
-```shell
-curl --request POST \
-     --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Content-Type: application/json" \
-     --url "https://gitlab.example.com/api/v4/virtual_registries/packages/maven/upstreams/1/test"
-```
-
-Example request (test with URL override and no credentials):
-
-```shell
-curl --request POST \
-     --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Content-Type: application/json" \
-     --data '{"url": "<https://new-repo.example.com/maven2>"}' \
-     --url "https://gitlab.example.com/api/v4/virtual_registries/packages/maven/upstreams/1/test"
-```
-
-Example request (test with URL and credential override):
-
-```shell
-curl --request POST \
-     --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Content-Type: application/json" \
-     --data '{"url": "<https://new-repo.example.com/maven2>", "username": "<newuser>", "password": "<newpass>"}' \
-     --url "https://gitlab.example.com/api/v4/virtual_registries/packages/maven/upstreams/1/test"
-```
-
-Example request (test with credential override):
-
-```shell
-curl --request POST \
-     --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Content-Type: application/json" \
-     --data '{"username": "<newuser>", "password": "<newpass>"}' \
-     --url "https://gitlab.example.com/api/v4/virtual_registries/packages/maven/upstreams/1/test"
-```
-
-Example response:
-
-```json
-{
-  "success": true
-}
-```
-
 ## Manage cache entries
 
 Use the following endpoints to manage cache entries for a Maven virtual registry.
 
 ### List upstream registry cache entries
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162614) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
 
 Lists cache entries for a Maven upstream registry.
 
@@ -855,10 +850,10 @@ Supported attributes:
 
 | Attribute | Type | Required | Description |
 |:----------|:-----|:---------|:------------|
-| `id` | integer | Yes | The ID of the upstream registry. |
-| `page` | integer | No | The page number. Defaults to 1. |
-| `per_page` | integer | No | The number of items per page. Defaults to 20. |
-| `search` | string | No | The search query for the relative path of the package (for example, `foo/bar/mypkg`). |
+| `id` | integer | yes | The ID of the upstream registry. |
+| `search` | string | no | The search query for the relative path of the package (for example, `foo/bar/mypkg`). |
+| `page` | integer | no | The page number. Defaults to 1. |
+| `per_page` | integer | no | The number of items per page. Defaults to 20. |
 
 Example request:
 
@@ -893,6 +888,15 @@ Example response:
 
 ### Delete an upstream registry cache entry
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162614) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
+
 Deletes a specific cache entry for a Maven upstream registry.
 
 ```plaintext
@@ -901,7 +905,7 @@ DELETE /virtual_registries/packages/maven/cache_entries/*id
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | string | Yes | The base64-encoded upstream ID and relative path of the cache entry (for example, 'Zm9vL2Jhci9teXBrZy5wb20='). |
+| `id` | string | yes | The base64-encoded upstream ID and relative path of the cache entry (for example, 'Zm9vL2Jhci9teXBrZy5wb20='). |
 
 Example request:
 
@@ -917,8 +921,11 @@ If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes
 
 Use the following endpoints to manage package operations for a Maven virtual registry.
 
-> [!warning]
-> These endpoints are intended for internal use by GitLab, and generally not meant for manual consumption.
+{{< alert type="warning" >}}
+
+These endpoints are intended for internal use by GitLab, and generally not meant for manual consumption.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -930,6 +937,15 @@ see [Maven virtual registry](../user/packages/virtual_registry/maven/_index.md).
 
 ### Download a package
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/160891) in GitLab 17.3 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
+
 Downloads a package from a Maven virtual registry. To access this resource, you must [authenticate with the registry](../user/packages/package_registry/supported_functionality.md#authenticate-with-the-registry).
 
 ```plaintext
@@ -940,8 +956,8 @@ Supported attributes:
 
 | Attribute | Type | Required | Description |
 |:----------|:-----|:---------|:------------|
-| `id` | integer | Yes | The ID of the Maven virtual registry. |
-| `path` | string | Yes | The full package path (for example, `foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar`). |
+| `id` | integer | yes | The ID of the Maven virtual registry. |
+| `path` | string | yes | The full package path (for example, `foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar`). |
 
 Example request:
 
@@ -961,6 +977,15 @@ the following response headers:
 
 ### Upload a package
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163641) in GitLab 17.4 [with a flag](../administration/feature_flags/_index.md) named `virtual_registry_maven`. Disabled by default.
+- Feature flag [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) to `maven_virtual_registry` in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/540276) from experiment to beta in GitLab 18.1.
+- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197432) in GitLab 18.2.
+
+{{< /history >}}
+
 Uploads a package to a Maven virtual registry. This endpoint is accessible only by [GitLab Workhorse](../development/workhorse/_index.md).
 
 ```plaintext
@@ -969,9 +994,9 @@ POST /virtual_registries/packages/maven/:id/*path/upload
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer | Yes | The ID of the Maven virtual registry. |
-| `file` | file | Yes | The file being uploaded. |
-| `path` | string | Yes | The full package path (for example, `foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar`). |
+| `id` | integer | yes | The ID of the Maven virtual registry. |
+| `path` | string | yes | The full package path (for example, `foo/bar/mypkg/1.0-SNAPSHOT/mypkg-1.0-SNAPSHOT.jar`). |
+| `file` | file | yes | The file being uploaded. |
 
 Request headers:
 

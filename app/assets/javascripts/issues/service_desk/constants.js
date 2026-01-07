@@ -23,7 +23,7 @@ import {
   NORMAL_FILTER,
   WILDCARD_FILTER,
   URL_PARAM,
-} from '~/work_items/list/constants';
+} from '~/issues/list/constants';
 
 export const SERVICE_DESK_BOT_USERNAME = 'support-bot';
 export const ISSUE_REFERENCE = /^#\d+$/;

@@ -84,19 +84,17 @@ RSpec.describe Search::Scopes, feature_category: :global_search do
       end
     end
 
-    context 'when requested_search_type is not basic or blank', unless: Gitlab.ee? do
-      it 'includes scopes available for basic search when advanced search type is requested in CE' do
+    context 'when requested_search_type is not basic or blank' do
+      it 'excludes scopes for advanced search type in CE' do
         scopes = described_class.available_for_context(context: :global, requested_search_type: :advanced)
-        # In CE, when advanced is requested, fall back to basic search scopes
-        expect(scopes).to include('projects', 'issues', 'merge_requests', 'milestones', 'users', 'snippet_titles')
-        expect(scopes).not_to include('blobs', 'commits', 'notes', 'wiki_blobs')
+        # In CE without advanced search, no scopes should be available for advanced type
+        expect(scopes).to be_empty
       end
 
-      it 'includes scopes available for basic search when zoekt search type is requested in CE' do
+      it 'excludes scopes for zoekt search type in CE' do
         scopes = described_class.available_for_context(context: :global, requested_search_type: :zoekt)
-        # In CE, when zoekt is requested, fall back to basic search scopes
-        expect(scopes).to include('projects', 'issues', 'merge_requests', 'milestones', 'users', 'snippet_titles')
-        expect(scopes).not_to include('blobs', 'commits', 'notes', 'wiki_blobs')
+        # In CE without zoekt, no scopes should be available for zoekt type
+        expect(scopes).to be_empty
       end
     end
 
@@ -134,14 +132,58 @@ RSpec.describe Search::Scopes, feature_category: :global_search do
 
         # Should not be empty - allows scope determination to work
         # The actual validation error will be shown by search_type_errors
+        expect(result).not_to be_empty
         expect(result).to include('issues', 'merge_requests', 'blobs')
       end
 
       it 'allows scope determination for global context with invalid search_type' do
         result = described_class.available_for_context(context: :global, requested_search_type: 'xyz')
 
+        expect(result).not_to be_empty
         expect(result).to include('projects', 'issues', 'merge_requests')
       end
+    end
+  end
+
+  describe '.hidden_by_work_item_scope?' do
+    let(:user) { build(:user) }
+
+    context 'when user is nil' do
+      it 'returns false' do
+        expect(described_class.hidden_by_work_item_scope?(:issues, nil)).to be false
+      end
+    end
+
+    context 'when work_item_scope_frontend feature flag is disabled' do
+      before do
+        stub_feature_flags(work_item_scope_frontend: false)
+      end
+
+      it 'returns false for issues scope' do
+        expect(described_class.hidden_by_work_item_scope?(:issues, user)).to be false
+      end
+
+      it 'returns false for epics scope' do
+        expect(described_class.hidden_by_work_item_scope?(:epics, user)).to be false
+      end
+
+      it 'returns false for other scopes' do
+        expect(described_class.hidden_by_work_item_scope?(:projects, user)).to be false
+      end
+    end
+
+    it 'returns true for issues scope' do
+      expect(described_class.hidden_by_work_item_scope?(:issues, user)).to be true
+    end
+
+    it 'returns true for epics scope' do
+      expect(described_class.hidden_by_work_item_scope?(:epics, user)).to be true
+    end
+
+    it 'returns false for other scopes' do
+      expect(described_class.hidden_by_work_item_scope?(:projects, user)).to be false
+      expect(described_class.hidden_by_work_item_scope?(:merge_requests, user)).to be false
+      expect(described_class.hidden_by_work_item_scope?(:blobs, user)).to be false
     end
   end
 end

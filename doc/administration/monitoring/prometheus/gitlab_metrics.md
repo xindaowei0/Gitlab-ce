@@ -15,7 +15,7 @@ title: GitLab Prometheus metrics
 To enable the GitLab Prometheus metrics:
 
 1. Sign in to GitLab as a user with administrator access.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Metrics and profiling**.
 1. Find the **Metrics - Prometheus** section, and select **Enable GitLab Prometheus metrics endpoint**.
 1. [Restart GitLab](../../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
@@ -580,7 +580,7 @@ Metrics to track various [Git LFS](https://git-lfs.com/) functionality.
 | `gitlab_sli_lfs_validate_link_objects_total`       | Counter | 16.10 | Number of validated LFS linked objects in total |
 | `gitlab_sli_lfs_validate_link_objects_error_total` | Counter | 16.10 | Number of validated LFS linked object errors in total |
 
-## Secret detection partner token verification metrics
+## Secret Detection Partner Token verification metrics
 
 {{< details >}}
 
@@ -595,7 +595,7 @@ Metrics to track various [Git LFS](https://git-lfs.com/) functionality.
 
 {{< /history >}}
 
-Metrics to track secret detection partner token verification with external partner APIs (AWS, GCP, Postman, etc.).
+Metrics to track Secret Detection partner token verification with external partner APIs (AWS, GCP, Postman, etc.).
 
 | Metric                                            | Type      | Since | Labels                                        | Description |
 |:--------------------------------------------------|:----------|:------|:----------------------------------------------|:------------|

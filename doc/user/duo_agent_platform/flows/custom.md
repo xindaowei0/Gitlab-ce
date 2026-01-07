@@ -10,7 +10,7 @@ title: Custom flows
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
-- Status: Beta
+- Status: Experiment
 
 {{< /details >}}
 
@@ -22,7 +22,7 @@ title: Custom flows
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578228) in GitLab 18.7 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_flows`. Enabled on GitLab.com.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/578228) in GitLab 18.7 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_flows`. Disabled by default.
 
 {{< /history >}}
 
@@ -59,7 +59,7 @@ Prerequisites:
 
 To view a list of flows associated with your project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Automate** > **Flows**.
    - To view flows enabled in the project, select the **Enabled** tab.
    - To view flows managed by the project, select the **Managed** tab.
@@ -74,7 +74,7 @@ Prerequisites:
 
 To create a flow:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Automate** > **Flows**.
 1. Select **New flow**.
 1. Under **Basic information**:
@@ -105,7 +105,7 @@ Prerequisites:
 
 To enable a flow in a top-level group:
 
-1. On the top bar, select **Search or go to** > **Explore**.
+1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **AI Catalog**, then select the **Flows** tab.
 1. Select the flow you want to enable.
 1. In the upper-right corner, select **Enable in group**.
@@ -113,9 +113,6 @@ To enable a flow in a top-level group:
 1. Select **Enable**.
 
 The flow appears in the group's **Automate** > **Flows** page.
-
-A service account is created in the group. The name of the account
-follows this naming convention: `ai-<flow>-<group>`.
 
 ### Enable in a project
 
@@ -126,7 +123,7 @@ Prerequisites:
 
 To enable a flow in a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Automate** > **Flows**.
 1. In the upper-right corner, select **Enable flow from group**.
 1. From the dropdown list, select the flow you want to enable.
@@ -141,9 +138,6 @@ To enable a flow in a project:
 
 The flow appears in the project's **Automate** > **Flows** list.
 
-The top-level group's service account is added to the project.
-This account is assigned the Developer role.
-
 ### Disable a flow
 
 Prerequisites:
@@ -153,7 +147,7 @@ Prerequisites:
 
 To disable a flow:
 
-1. On the top bar, select **Search or go to** and find your group or project.
+1. On the left sidebar, select **Search or go to** and find your group or project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Automate** > **Flows**.
 1. Find the flow you want to remove and select **Actions** ({{< icon name="ellipsis_v" >}}) > **Disable**.
 1. On the confirmation dialog, select **Disable**.
@@ -181,16 +175,8 @@ To use a flow:
 1. In your project, open an issue, merge request, or epic.
 1. To trigger the flow, mention, assign, or request a review from the flow service account user. By default, the user has the name `ai-<flow>-<group>`.
 
-   For example, if you enable a flow called `Security scanner` in the `GitLab Duo` group, the service account user is `ai-security-scanner-gitlab-duo`.
+   For example, if you enable a flow called `Code review flow` in the `GitLab Duo` group, the service account user is `ai-code-review-flow-gitlab-duo`.
 1. After the flow has completed the task, you see a confirmation, and either a ready-to-merge change or an inline comment.
-
-{{< alert type="warning" >}}
-The service account can access all projects that both:
-
-- You have access to.
-- The flow has been added to.
-
-{{< /alert >}}
 
 ## Duplicate a flow
 
@@ -202,7 +188,7 @@ Prerequisites:
 
 To duplicate a flow:
 
-1. On the top bar, select **Search or go to** > **Explore**.
+1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **AI Catalog**, then select the **Flows** tab.
 1. Select the flow you want to duplicate.
 1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Duplicate**.
@@ -217,7 +203,7 @@ Prerequisites:
 
 - You must be a member of the managing project and have at least the Maintainer role.
 
-1. On the top bar, select **Search or go to** > **Explore**.
+1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **AI Catalog**, then select the **Flows** tab.
 1. Select the flow you want to manage.
    - To edit a flow:
@@ -227,17 +213,16 @@ Prerequisites:
      1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Delete**.
      1. On the confirmation dialog, select **Delete**.
 
-## Group sharing and flows
+## Report a flow
 
-When you enable a flow in a group, a related service account is automatically created. The service account:
+You can report an flow if it contains potentially offensive material or poses a risk to your organization.
 
-- Uses [composite identity authentication](../security.md) to ensure that the flow can never access more than the user who runs the flow.
-- Is added as a member to any project under the top-level group that enables the flow, so the flow can't access resources outside that group.
-- Is granted access to any additional groups that are shared with the top-level group. The service account is treated like any other group member for group sharing.
+To report a flow:
 
-{{< alert type="note" >}}
+1. On the left sidebar, select **Search or go to** > **Explore**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **AI Catalog**, then select the **Flows** tab.
+1. Select the flow you want to report.
+1. In the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}) > **Report to admin**.
+1. Complete the abuse report, then select **Submit**.
 
-Sharing flow service accounts across multiple top-level groups can create unintended access
-permissions and security risks.
-
-{{< /alert >}}
+An administrator is notified and can choose to hide or delete the flow.

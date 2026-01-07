@@ -6,7 +6,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
   include ContainerRegistryHelpers
   include ProjectForksHelper
   include BatchDestroyDependentAssociationsHelper
-  include Namespaces::StatefulHelpers
 
   let_it_be(:user) { create(:user) }
 
@@ -17,7 +16,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
   before do
     stub_container_registry_config(enabled: true)
     stub_container_registry_tags(repository: :any, tags: [])
-    stub_gitlab_api_client_to_support_gitlab_api(supported: false)
   end
 
   shared_examples 'deleting the project' do
@@ -49,6 +47,10 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
   end
 
   shared_examples 'deleting the project with pipeline and build' do
+    before do
+      stub_gitlab_api_client_to_support_gitlab_api(supported: false)
+    end
+
     context 'with pipeline and build related records', :sidekiq_inline do # which has optimistic locking
       let!(:pipeline) { create(:ci_pipeline, project: project) }
       let!(:build) { create(:ci_build, :artifacts, :with_runner_session, pipeline: pipeline) }
@@ -184,29 +186,16 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
   end
 
   context 'when the deleting user does not have access' do
-    let_it_be(:unauthorized_user) { create(:user) }
-
     before do
       project.update!(pending_delete: true)
-      set_state(project.project_namespace, :deletion_scheduled)
     end
 
     it 'unsets the pending_delete on project' do
-      expect(destroy_project(project, unauthorized_user)).to be(false)
+      expect(destroy_project(project, create(:user))).to be(false)
 
       project.reload
 
       expect(project.pending_delete).to be_falsey
-    end
-
-    context 'when project state is deletion_scheduled' do
-      it 'transitions state to deletion_in_progress' do
-        expect(project).to receive(:cancel_deletion!).with(transition_user: unauthorized_user).and_call_original
-
-        expect { destroy_project(project, unauthorized_user) }.to change { project.reload.state }
-         .from(Namespaces::Stateful::STATES[:deletion_scheduled])
-         .to(Namespaces::Stateful::STATES[:ancestor_inherited])
-      end
     end
   end
 
@@ -222,32 +211,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
 
     it_behaves_like 'deleting the project'
-  end
-
-  describe 'project state transition' do
-    before do
-      project.add_owner(user)
-    end
-
-    context 'when project state is ancestor_inherited' do
-      it 'transitions the project state to deletion_in_progress' do
-        expect(project).to receive(:start_deletion!).with(transition_user: user)
-
-        destroy_project(project, user, {})
-      end
-
-      context 'when project is already in deletion_in_progress state' do
-        before do
-          allow(project).to receive(:deletion_in_progress?).and_return(true)
-        end
-
-        it 'does not call start_deletion!' do
-          expect(project).not_to receive(:start_deletion!)
-
-          destroy_project(project, user, {})
-        end
-      end
-    end
   end
 
   context "deleting a project with merge requests" do
@@ -384,7 +347,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
   end
 
-  context 'when project has file exports' do
+  context 'when project has exports' do
     let!(:project_with_export) do
       create(:project, :repository, namespace: user.namespace).tap do |project|
         create(
@@ -401,18 +364,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       end.to change(ImportExportUpload, :count).by(-1)
 
       expect(Project.all).not_to include(project_with_export)
-    end
-  end
-
-  context 'when project has bulk import exports' do
-    it 'destroys project and export' do
-      expect_next_instance_of(::Import::BulkImports::RemoveExportUploadsService) do |service|
-        expect(service).to receive(:execute)
-      end
-
-      destroy_project(project, user, {})
-
-      expect(Project.all).not_to include(project)
     end
   end
 
@@ -471,32 +422,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
 
     it_behaves_like 'deleting the project with pipeline and build'
-
-    describe 'project state transition' do
-      before do
-        project.add_owner(user)
-      end
-
-      context 'when project state is ancestor_inherited' do
-        it 'transitions the project state to deletion_in_progress before scheduling the job' do
-          expect(project).to receive(:start_deletion!).with(transition_user: user)
-
-          destroy_project(project, user, {})
-        end
-
-        context 'when project is already in deletion_in_progress state' do
-          before do
-            allow(project).to receive(:deletion_in_progress?).and_return(true)
-          end
-
-          it 'does not call start_deletion!' do
-            expect(project).not_to receive(:start_deletion!)
-
-            destroy_project(project, user, {})
-          end
-        end
-      end
-    end
 
     context 'errors' do
       context 'when `remove_legacy_registry_tags` fails' do
@@ -928,6 +853,10 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
   end
 
   context 'error while destroying', :sidekiq_inline do
+    before do
+      stub_gitlab_api_client_to_support_gitlab_api(supported: false)
+    end
+
     let!(:pipeline) { create(:ci_pipeline, project: project) }
     let!(:builds) { create_list(:ci_build, 2, :artifacts, pipeline: pipeline) }
     let!(:build_trace) { create(:ci_build_trace_chunk, build: builds[0]) }
@@ -945,21 +874,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       expect(project.gitlab_shell.repository_exists?(project.repository_storage, path + '.git')).to be_falsey
       expect(project.all_pipelines).to be_empty
       expect(project.builds).to be_empty
-    end
-
-    context 'when project state is deletion_scheduled' do
-      before do
-        set_state(project.project_namespace, :deletion_scheduled)
-        allow(project).to receive(:destroy!).and_raise(StandardError)
-      end
-
-      it 'calls reschedule_deletion to transition state back' do
-        expect(project).to receive(:reschedule_deletion!).with(transition_user: user).and_call_original
-
-        destroy_project(project, user, {})
-
-        expect(project.reload.state).to eq(Namespaces::Stateful::STATES[:deletion_scheduled])
-      end
     end
   end
 

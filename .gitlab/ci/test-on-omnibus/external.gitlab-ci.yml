@@ -3,7 +3,7 @@
 
 include:
   - project: gitlab-org/quality/pipeline-common
-    ref: 11.18.1
+    ref: 11.18.0
     file:
       - /ci/base.gitlab-ci.yml
 
@@ -41,12 +41,6 @@ cache-gitlab-qa:
 
 # only run full "instance" suite when pipeline is added in external project
 instance:
-  extends:
-    - .parallel
-    - .omnibus-e2e
-  variables:
-    QA_SCENARIO: Test::Instance::Image
-    QA_RUN_IN_PARALLEL: true
   rules:
     - !reference [.rules:test:smoke-for-omnibus-mr, rules]
     - if: $QA_SUITES =~ /Test::Instance::All/

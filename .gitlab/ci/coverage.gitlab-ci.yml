@@ -10,8 +10,8 @@
     - !reference [.default-utils-before_script, before_script]
     - eval "bundle install ${BUNDLE_INSTALL_FLAGS}"
   variables:
-    CLICKHOUSE_URL: $GLCI_DA_CLICKHOUSE_URL
-    CLICKHOUSE_DATABASE: $GLCI_CLICKHOUSE_CODE_COVERAGE_DB
+    CLICKHOUSE_URL: $GLCI_CLICKHOUSE_METRICS_URL
+    CLICKHOUSE_DATABASE: $GLCI_CLICKHOUSE_TEST_COVERAGE_DB
     CLICKHOUSE_USERNAME: $GLCI_CLICKHOUSE_METRICS_USERNAME
     # Note: GLCI_CLICKHOUSE_METRICS_PASSWORD is read directly from the environment
     # by the test-coverage script and is not passed via CLI for security reasons
@@ -23,17 +23,19 @@ test-coverage:export-rspec-and-e2e:
   stage: post-qa
   needs:
     - job: e2e:test-on-gdk
-      optional: true
     - job: rspec:coverage
-      optional: true
     - job: update-tests-metadata
-      optional: true
   script:
-    - ruby scripts/coverage/download_e2e_artifacts_from_child_pipeline.rb
+    - ruby scripts/coverage/download_e2e_coverage_from_child_pipeline.rb
     - ruby scripts/coverage/merge_backend_coverage.rb
-    - echo "Merging E2E test mappings with Crystalball mappings..."
-    - ruby scripts/coverage/merge_e2e_backend_test_mapping.rb
-    - ruby scripts/coverage/backend_coverage_exporter.rb || true
+    - echo "Exporting merged RSpec + E2E coverage to ClickHouse..."
+    - bundle exec test-coverage
+        --test-reports 'rspec/rspec-*.json'
+        --coverage-report 'coverage-backend/coverage.lcov'
+        --test-map 'crystalball/packed-mapping.json.gz'
+        --clickhouse-url "${CLICKHOUSE_URL}"
+        --clickhouse-database "${CLICKHOUSE_DATABASE}"
+        --clickhouse-username "${CLICKHOUSE_USERNAME}"
   artifacts:
     paths:
       - coverage-backend/
@@ -41,10 +43,12 @@ test-coverage:export-rspec-and-e2e:
       - coverage/
       - crystalball/
       - rspec/
-      - e2e-test-reports/
     expire_in: 7d
 
-test-coverage:export-jest-and-e2e:
+# Job is temporary disabled as it relies on `process-frontend-coverage` job that
+# was causing master pipeline failures.
+# Example https://gitlab.com/gitlab-org/gitlab/-/jobs/12319670339
+.test-coverage:export-jest-and-e2e:
   extends:
     - .coverage-export-base
     - .with-ci-node-image
@@ -53,28 +57,31 @@ test-coverage:export-jest-and-e2e:
   stage: post-qa
   needs:
     - job: e2e:test-on-gdk
-      optional: true
     - job: coverage-frontend
-      optional: true
   before_script:
     - !reference [.default-utils-before_script, before_script]
     - eval "bundle install ${BUNDLE_INSTALL_FLAGS}"
     - source scripts/utils.sh
     - yarn_install_script
   script:
-    - ruby scripts/coverage/download_e2e_artifacts_from_child_pipeline.rb
-    - echo "Merging Jest + E2E coverage..."
-    - node scripts/frontend/merge_coverage_frontend.js
-    - echo "Merging E2E test mappings with Jest mappings..."
-    - node scripts/frontend/merge_e2e_frontend_test_mapping.js
-    - ruby scripts/coverage/frontend_coverage_exporter.rb || true
+    - ruby scripts/coverage/download_e2e_frontend_coverage_from_child_pipeline.rb
+    - |
+      echo "Merging Jest + E2E coverage..."
+      node scripts/frontend/merge_coverage_frontend.js
+    - echo "Exporting merged Jest + E2E coverage to ClickHouse..."
+    - bundle exec test-coverage
+        --test-reports 'jest-reports/**/*.json'
+        --coverage-report 'coverage-frontend/lcov.info'
+        --test-map 'jest-test-mapping/jest-source-to-test.json'
+        --clickhouse-url "${CLICKHOUSE_URL}"
+        --clickhouse-database "${CLICKHOUSE_DATABASE}"
+        --clickhouse-username "${CLICKHOUSE_USERNAME}"
   artifacts:
     paths:
       - coverage-frontend/
       - coverage-e2e-frontend/
       - jest-reports/
       - jest-test-mapping/
-      - e2e-test-reports/
     expire_in: 7d
 
 test-coverage:export-workhorse:
@@ -83,9 +90,15 @@ test-coverage:export-workhorse:
     - .workhorse:rules:workhorse-coverage
   needs:
     - job: workhorse-coverage
-      optional: true
   script:
-    - ruby scripts/coverage/workhorse_coverage_exporter.rb || true
+    - echo "Exporting Workhorse Go coverage to ClickHouse..."
+    - bundle exec test-coverage
+        --test-reports 'workhorse-test-reports/workhorse-tests.json'
+        --coverage-report 'workhorse/coverage.lcov'
+        --test-map 'workhorse-test-mapping/workhorse-source-to-test.json'
+        --clickhouse-url "${CLICKHOUSE_URL}"
+        --clickhouse-database "${CLICKHOUSE_DATABASE}"
+        --clickhouse-username "${CLICKHOUSE_USERNAME}"
   artifacts:
     paths:
       - workhorse/

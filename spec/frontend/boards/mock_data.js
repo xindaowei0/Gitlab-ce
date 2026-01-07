@@ -950,7 +950,7 @@ export const mockLabel2 = {
 
 export const mockProjectLabelsResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Project/1',
       labels: {
         nodes: [mockLabel1, mockLabel2],
@@ -962,7 +962,7 @@ export const mockProjectLabelsResponse = {
 
 export const mockGroupLabelsResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Group/1',
       labels: {
         nodes: [mockLabel1, mockLabel2],

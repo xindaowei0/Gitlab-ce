@@ -60,7 +60,7 @@ Some organizations prefer additional separation based on package lifecycle or st
 
 Create a new top-level group for artifact management:
 
-1. On the top bar, select **Create new** ({{< icon name="plus" >}}) and **New group**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Create group**.
 1. In the **Group name** text box, enter `Artifact Management` or similar.
 1. In **Group URL**, keep the generated path.
@@ -69,7 +69,7 @@ Create a new top-level group for artifact management:
 
 Create projects for each package type you need:
 
-1. On the top bar, select **Search or go to** and find your artifact management group.
+1. On the left sidebar, select **Search or go to** and find your artifact management group. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the left sidebar, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create blank project**.
 1. Enter a **Project name** for your desired package type. For example, `java-packages` or `node-packages`.
@@ -351,7 +351,7 @@ For more information, see [Maven virtual registry](../virtual_registry/maven/_in
    </mirrors>
 ```
 
-The virtual registry supports multiple token types, including personal access tokens, group deploy tokens, group access tokens, and CI/CD job tokens. Each token type uses a different HTTP header name. For more information, see [Authenticate to the virtual registry](../virtual_registry/_index.md#authenticate-to-the-virtual-registry).
+The virtual registry supports multiple token types, including personal access tokens, group deploy tokens, group access tokens, and CI/CD job tokens. Each token type uses a different HTTP header name. For complete authentication examples for all token types, see [Authentication with Maven clients](../virtual_registry/maven/_index.md#authentication-with-maven-clients).
 
 The following example implements a personal access token:
 

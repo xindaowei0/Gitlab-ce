@@ -27,7 +27,7 @@ import ciPipelineStatusesUpdatedSubscription from '~/ci/pipelines_page/graphql/s
 import {
   setIdTypePreferenceMutationResponse,
   setIdTypePreferenceMutationResponseWithErrors,
-} from 'jest/work_items/list/mock_data';
+} from 'jest/issues/list/mock_data';
 import {
   mockPipelinesData,
   mockPipelinesCount,
@@ -353,6 +353,24 @@ describe('Pipelines app', () => {
         }
       },
     );
+
+    it('refetches query when scope is null', async () => {
+      createComponent();
+
+      expect(successHandler).toHaveBeenCalledTimes(1);
+
+      findTabs().vm.$emit('onChangeTab', 'finished');
+
+      await waitForPromises();
+
+      expect(successHandler).toHaveBeenCalledTimes(2);
+
+      findTabs().vm.$emit('onChangeTab', 'all');
+
+      await waitForPromises();
+
+      expect(successHandler).toHaveBeenCalledTimes(3);
+    });
   });
 
   describe('nav links', () => {

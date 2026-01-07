@@ -460,11 +460,6 @@ Gitlab/Json:
     - 'lib/quality/**/*'
     - 'tooling/danger/**/*'
 
-Gitlab/JsonSafeParse:
-  Description: 'Prefer Gitlab::Json.safe_parse over Gitlab::Json.parse for untrusted input'
-  Enabled: true
-  SafeAutoCorrect: false # Default parse_limits may not work always
-
 Gitlab/AvoidUploadedFileFromParams:
   Enabled: true
   Exclude:
@@ -593,7 +588,6 @@ Gitlab/AvoidUserOrganization:
     - 'lib/gitlab/current/organization.rb'
     - 'spec/**/*'
     - 'ee/spec/**/*'
-    - 'ee/db/fixtures/development/**/*'
 
 Gitlab/DisallowCurrentOrganizationIdSafeNavigation:
   Description: 'Use `Current.organization.id` instead of `Current.organization&.id`. `Current.organization` is expected to be assigned.'
@@ -1449,10 +1443,6 @@ Tailwind/StringInterpolation:
   - '{,ee/,jh/}app/views/**/*.haml'
 
 Cop/ActiveRecordDependent:
-  Exclude:
-    # We need to allow `dependent:` clauses in the `User` model for batched deletion
-    # during `User#destroy`. See: https://gitlab.com/gitlab-org/gitlab/-/issues/378217
-    - app/models/user.rb
   Include:
     - ee/app/models/**/*.rb
 
@@ -1510,10 +1500,4 @@ Gitlab/NoHelpersInPresenters:
     - '{,ee/,jh/}app/presenters/**/*.rb'
 
 Gitlab/PreventOrganizationFirst:
-  Enabled: true
-
-Gitlab/AvoidDefaultOrganization:
-  Enabled: true
-
-Gitlab/AvoidConstDefaultOrganizationId:
   Enabled: true
