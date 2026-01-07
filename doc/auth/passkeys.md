@@ -4,6 +4,8 @@ group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Passkeys
 description: Passwordless authentication and 2FA using passkeys
+ignore_in_report: true
+noindex: true
 ---
 
 {{< details >}}
@@ -51,7 +53,7 @@ This approach ensures that if GitLab servers are compromised, attackers cannot u
 To view information about your registered passkeys, including the passkey name, device type,
 and usage details:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Select **Manage authentication**.
@@ -69,7 +71,7 @@ Prerequisites:
 
 To add a passkey:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Select **Manage authentication**.
@@ -107,8 +109,11 @@ To use a passkey as a 2FA method:
 1. When prompted, authenticate with your passkey.
 1. Follow the prompts on your device to authenticate using your fingerprint, face recognition, or device PIN.
 
-> [!note]
-> If your passkey is unavailable on the current device, use your backup 2FA method instead.
+{{< alert type="note" >}}
+
+If your passkey is unavailable on the current device, use your backup 2FA method instead.
+
+{{< /alert >}}
 
 ## Delete a passkey
 
@@ -117,7 +122,7 @@ If you delete your only passkey, GitLab will also disable passkey sign-in for yo
 
 To delete a passkey:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Select **Manage authentication**.
@@ -128,8 +133,11 @@ To delete a passkey:
    - If you have multiple passkeys, select **Delete passkey**.
    - If you have a single passkey, select **Disable passkey sign-in**.
 
-> [!warning]
-> Deleted passkeys cannot be recovered. You must add a new passkey if you want to authenticate with the device again.
+{{< alert type="warning" >}}
+
+Deleted passkeys cannot be recovered. You must add a new passkey if you want to authenticate with the device again.
+
+{{< /alert >}}
 
 ## Troubleshooting
 

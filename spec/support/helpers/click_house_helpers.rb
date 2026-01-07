@@ -35,7 +35,6 @@ module ClickHouseHelpers
         %i[id project_id pipeline_id status finished_at created_at started_at queued_at runner_id name
           stage_id]).symbolize_keys
           .merge(
-            stage_name: build.stage_name,
             runner_run_untagged: build.runner&.run_untagged,
             runner_type: Ci::Runner.runner_types[build.runner&.runner_type],
             runner_owner_namespace_id: build.runner&.owner_runner_namespace&.namespace_id,
@@ -68,18 +67,7 @@ module ClickHouseHelpers
     ActiveRecord.default_timezone
   end
 
-  def clickhouse_fixture(table_or_models, *args, &block)
-    case table_or_models
-    when String, Symbol then clickhouse_raw_fixture(table_or_models, *args, &block)
-    else clickhouse_model_fixture(table_or_models)
-    end
-  end
-
-  def clickhouse_model_fixture(models)
-    clickhouse_raw_fixture(models.first.class.clickhouse_table_name, models.map(&:to_clickhouse_csv_row))
-  end
-
-  def clickhouse_raw_fixture(table, data, db = :main, &block)
+  def clickhouse_fixture(table, data, db = :main)
     return if data.empty?
 
     if data.map { |row| row.keys.sort }.uniq.size > 1
@@ -89,21 +77,15 @@ module ClickHouseHelpers
     structure = data.first.keys
 
     rows = data.map do |row|
-      structure.map do |col|
+      cols = structure.map do |col|
         val = row[col].is_a?(Hash) ? row[col].to_json : row[col]
-        val.is_a?(Arel::Nodes::SqlLiteral) ? val : ClickHouseHelpers.quote(val)
+        ClickHouseHelpers.quote(val)
       end
+
+      "(#{cols.join(', ')})"
     end
 
-    query = if block
-              yield(rows, structure)
-            else
-              values_data = rows.map do |cols|
-                "(#{cols.join(', ')})"
-              end.join(',')
-
-              "INSERT INTO #{table} (#{structure.join(', ')}) VALUES #{values_data}"
-            end
+    query = "INSERT INTO #{table} (#{structure.join(', ')}) VALUES #{rows.join(',')}"
 
     ClickHouse::Client.execute(query, db)
   end

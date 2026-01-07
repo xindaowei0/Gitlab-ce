@@ -74,6 +74,58 @@ A new `maxretries` parameter has been added to control how many times an event w
 </div>
 </div>
 
+<div class="milestone-wrapper" data-milestone="21.0">
+
+## GitLab 21.0
+
+<div class="deprecation " data-milestone="21.0">
+
+### Container Registry legacy metadata storage
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">18.5</span>
+- Removal in GitLab <span class="milestone">21.0</span>
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/571531).
+
+</div>
+
+The GitLab container registry's legacy metadata storage approach is deprecated in favor of the container registry metadata database.
+
+GitLab.com already uses the metadata database. This deprecation affects GitLab Self-Managed instances currently using the legacy container registry that stores metadata information directly in the storage backend (whether object storage or a local filesystem).
+
+The legacy metadata storage method will remain supported in maintenance mode, but will not receive new features or improvements. We strongly recommend migrating to the container registry metadata database at your earliest convenience.
+
+This change only affects how the container registry stores metadata about your images and tags. Your choice of storage backend (object storage or filesystem) remains the same. You can continue using [object storage](https://docs.gitlab.com/administration/packages/container_registry/#use-object-storage) or filesystem storage with the metadata database.
+
+To migrate from legacy metadata storage to the metadata database, follow the [container registry metadata database migration guide](https://docs.gitlab.com/administration/packages/container_registry_metadata_database/). The migration process involves enabling the metadata database feature and running the import tool to transfer your existing registry data.
+
+The metadata database provides better performance, reliability, and enables new container registry features that are not available with the legacy metadata storage approach.
+
+</div>
+</div>
+
+<div class="milestone-wrapper" data-milestone="20.0">
+
+## GitLab 20.0
+
+<div class="deprecation breaking-change" data-milestone="20.0">
+
+### GitLab Runner Docker Machine executor is deprecated
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.5</span>
+- Removal in GitLab <span class="milestone">20.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/498268).
+
+</div>
+
+The [GitLab Runner Docker Machine executor](https://docs.gitlab.com/runner/executors/docker_machine/) is deprecated and will be fully removed from the product as a supported feature in GitLab 20.0 (May 2027). The replacement for Docker Machine, [GitLab Runner Autoscaler](https://docs.gitlab.com/runner/runner_autoscale/) with GitLab developed plugins for Amazon Web Services (AWS) EC2, Google Compute Engine (GCE) and Microsoft Azure virtual machines (VMs) is generally available. With this announcement, the GitLab Runner team will no longer accept community contributions for the GitLab maintained Docker Machine fork, or resolve newly identified bugs.
+
+</div>
+</div>
+
 <div class="milestone-wrapper" data-milestone="19.0">
 
 ## GitLab 19.0
@@ -103,6 +155,37 @@ To migrate to the `azure_v2` driver:
 1. Test the new configuration in a non-production environment before deploying to production.
 
 For more information about updating your storage driver configuration, see [use object storage](https://docs.gitlab.com/administration/packages/container_registry/#use-object-storage).
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="19.0">
+
+### CodeClimate-based Code Quality scanning will be removed
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.3</span>
+- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/471677).
+
+</div>
+
+In GitLab 19.0, we will remove CodeClimate-based Code Quality scanning.
+This change was previously scheduled for GitLab 18.0 and has now been delayed.
+
+In its place, you should use quality tools directly in your CI/CD pipeline and [provide the tool's report as an artifact](https://docs.gitlab.com/ci/testing/code_quality/#import-code-quality-results-from-a-cicd-job).
+We've already documented how to integrate many tools directly, and you can integrate them by following the [documentation](https://docs.gitlab.com/ci/testing/code_quality/#integrate-common-tools-with-code-quality).
+
+We expect to implement this change by:
+
+1. Changing the [`Code-Quality.gitlab-ci.yml` CI/CD template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Code-Quality.gitlab-ci.yml) to no longer execute scans. Today, this template runs CodeClimate-based scans. (We plan to change the template rather than delete it to reduce the impact on any pipelines that still `include` the template after 19.0.)
+1. No longer running CodeClimate-based scanning as part of Auto DevOps.
+
+Effective immediately, CodeClimate-based scanning will receive only [limited updates](https://docs.gitlab.com/update/terminology/#deprecation).
+After End of Support in GitLab 19.0, we won't provide further updates.
+However, we won't delete previously published container images or remove the ability to run them by using custom CI/CD pipeline job definitions.
+
+For more details, see [Scan code for quality violations](https://docs.gitlab.com/ci/testing/code_quality/#scan-code-for-quality-violations).
 
 </div>
 
@@ -165,6 +248,28 @@ If you encounter any issues after making these changes, try regenerating your AW
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
+### Coverage-guided fuzz testing is deprecated
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">18.0</span>
+- End of Support in GitLab <span class="milestone">18.0</span>
+- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/517841).
+
+</div>
+
+Coverage-guided fuzz testing is deprecated and will not be supported
+from GitLab 18.0. The feature will be completely removed in GitLab 19.0.
+
+Coverage-guided fuzz testing integrated several open-source fuzzers into GitLab.
+If you are impacted, you can integrate your open-source fuzzers as standalone applications,
+or migrate to another security feature like [GitLab Advanced SAST](https://docs.gitlab.com/ee/user/application_security/sast/gitlab_advanced_sast.html).
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="19.0">
+
 ### Design Management deprecated
 
 <div class="deprecation-notes">
@@ -193,6 +298,50 @@ In GitLab 19.0, GitLab will begin deprecation of Design Management. Design Manag
 
 The Audit Event APIs for instances, groups, and projects currently support optional keyset pagination. In GitLab 18.0
 we will enforce keyset pagination on these APIs.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="19.0">
+
+### GitLab Advanced SAST will be enabled by default
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.9</span>
+- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/513685).
+
+</div>
+
+In GitLab 19.0, we will update the [SAST CI/CD templates](https://docs.gitlab.com/user/application_security/sast#stable-vs-latest-sast-templates) to enable [GitLab Advanced SAST](https://docs.gitlab.com/user/application_security/sast/gitlab_advanced_sast) by default in projects with GitLab Ultimate.
+Before this change, the GitLab Advanced SAST analyzer is enabled only if you set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true`.
+This change was previously scheduled for GitLab 18.0 and has now been delayed.
+
+Advanced SAST delivers more accurate results by using cross-file, cross-function scanning and a new ruleset.
+Advanced SAST takes over coverage for [supported languages](https://docs.gitlab.com/user/application_security/sast/gitlab_advanced_sast#supported-languages) and disables scanning for that language in the previous scanner.
+An automated process migrates results from previous scanners after the first scan on each project's default branch, if they're still detected.
+
+Because it scans your project in more detail, Advanced SAST may take more time to scan your project.
+If needed, you can [disable GitLab Advanced SAST](https://docs.gitlab.com/user/application_security/sast/gitlab_advanced_sast#disable-gitlab-advanced-sast-scanning) by setting the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `false`.
+You can set this variable in your project, group, or policy now to prevent Advanced SAST from being enabled by default in GitLab 19.0.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="19.0">
+
+### Replace GraphQL field `take_ownership_pipeline_schedule` with `admin_pipeline_schedule` in PipelineSchedulePermissions
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">15.9</span>
+- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/391941).
+
+</div>
+
+The GraphQL field `take_ownership_pipeline_schedule` will be deprecated. To
+determine if a user can take ownership of a pipeline schedule, use the
+`admin_pipeline_schedule` field instead.
 
 </div>
 
@@ -244,31 +393,6 @@ For more information about updating your storage driver configuration, see [use 
 
 </div>
 
-<div class="deprecation breaking-change" data-milestone="19.0">
-
-### Slack slash commands
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.7</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/work_items/569345).
-
-</div>
-
-The [Slack slash commands integration](https://docs.gitlab.com/user/project/integrations/slack_slash_commands/) is
-deprecated in favor of the [GitLab for Slack app](https://docs.gitlab.com/user/project/integrations/gitlab_slack_application/),
-which provides a more secure integration method with the same capabilities.
-
-From GitLab 19.0, users will no longer be able to configure or use the Slack slash commands integration. This
-integration is only available on GitLab Self-Managed and GitLab Dedicated instances. If you're on GitLab.com, you
-don't need to do anything.
-
-If you're on GitLab Self-Managed or GitLab Dedicated, to find out if you're impacted, see
-[issue 569345](https://gitlab.com/gitlab-org/gitlab/-/work_items/569345#am-i-impacted).
-
-</div>
-
 <div class="deprecation " data-milestone="19.0">
 
 ### The `ci_job_token_scope_enabled` projects API attribute is deprecated
@@ -313,38 +437,41 @@ These changes affect you if your pipelines use the [`auto-build-image`](https://
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### Trending tab in Explore > Projects is deprecated
+### Updating CI/CD job tokens to JWT standard
 
 <div class="deprecation-notes">
 
-- Announced in GitLab <span class="milestone">18.8</span>
+- Announced in GitLab <span class="milestone">17.9</span>
 - Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/583607).
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/509578).
 
 </div>
 
-The **Trending** tab in **Explore** > **Projects** and its associated GraphQL arguments are deprecated in GitLab 18.8 and will be removed in GitLab 19.0.
-Starting in 18.8, the **Trending** tab will redirect to the **Most starred** tab.
+In GitLab 19.0, CI/CD job tokens will switch from a string token format to the JWT token format. This changes impacts new and existing CI/CD job tokens in all projects. If you experience issues, you can still [use the legacy format for your CI/CD tokens](https://docs.gitlab.com/ci/jobs/ci_job_token#use-legacy-format-for-cicd-tokens) until the GitLab 20.0 release.
 
-**What's being removed**
+Known issues:
 
-- The **Trending** tab on the **Explore** > **Projects** page
-- The trending argument in the following GraphQL types:
-  - `Query.adminProjects`
-  - `Query.projects`
-  - `Organization.projects`
+1. GitLab Runner's AWS Fargate Drive 0.5.0 and earlier is incompatible with the JWT standard. Jobs will fail with a `file name too long` error. Users of the [AWS Fargate custom executor driver](https://docs.gitlab.com/runner/configuration/runner_autoscale_aws_fargate/) must upgrade to 0.5.1 or later. For migration instructions, see [the documentation](https://gitlab.com/gitlab-org/ci-cd/custom-executor-drivers/fargate/-/tree/master/docs).
+1. The much longer JWT standard breaks the `echo $CI_JOB_TOKEN | base64` command used in some CI/CD configuration files. You can use the `echo $CI_JOB_TOKEN | base64 -w0` command instead.
 
-**Why we're making this change**
+</div>
 
-The trending algorithm only considers public projects, making it ineffective for GitLab Self-Managed instances that primarily use internal or private visibility. The algorithm's limitations and lack of search capability have led to explicit removal requests from Self-Managed users. Rather than investing in significant improvements, we're focusing resources on enhancing existing discovery mechanisms.
+<div class="deprecation breaking-change" data-milestone="19.0">
 
-**Action required**
+### `bin_path` and `use_bundled_binaries` configuration options in Gitaly
 
-UI users: The **Trending** tab will redirect to **Most starred** in 18.8 before full removal in 19.0. We recommend using:
+<div class="deprecation-notes">
 
-- The **Active** tab for recently updated projects
-- The **All** tab for comprehensive browsing with search
-- The **Most starred** tab for popular projects
+- Announced in GitLab <span class="milestone">18.2</span>
+- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/9181).
+
+</div>
+
+Support for using `bin_path` and `use_bundled_binaries` configuration options in Gitaly is deprecated and will be
+removed in GitLab 19.0.
+
+The Git binaries provided by Gitaly will be the only supported way to execute Git.
 
 </div>
 
@@ -361,6 +488,24 @@ UI users: The **Trending** tab will redirect to **Most starred** in 18.8 before 
 </div>
 
 With the [upcoming default behavior change to the CI/CD job token](https://docs.gitlab.com/update/deprecations/#default-cicd-job-token-ci_job_token-scope-changed) in GitLab 18.0, we are also deprecating the associated `ciJobTokenScopeAddProject` GraphQL mutation in favor of `ciJobTokenScopeAddGroupOrProject`.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="19.0">
+
+### `workflow:rules` templates
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.0</span>
+- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/456394).
+
+</div>
+
+The [`workflow:rules`](https://docs.gitlab.com/ci/yaml/workflow/#workflowrules-templates) templates are deprecated and no longer recommended for use. Using these templates greatly limits the flexibility of your pipelines and makes it hard to use new `workflow` features.
+
+This is one small step towards moving away from CI/CD templates in preference of [CI/CD components](https://docs.gitlab.com/ci/components/). You can search the [CI/CD Catalog](https://docs.gitlab.com/ci/components/#cicd-catalog) for a replacement, or [add `workflow:rules`](https://docs.gitlab.com/ci/yaml/workflow/) to your pipeline explicitly.
 
 </div>
 </div>
@@ -685,14 +830,14 @@ required, security patches will be backported within the latest 3 minor releases
 Specifically, the following analyzers will no longer be updated after the GitLab 18.0 release:
 
 - GitLab Advanced SAST: version 1
-- Container scanning: version 7
+- Container Scanning: version 7
 - Gemnasium: version 5
 - DAST: version 5
 - DAST API: version 4
 - Fuzz API: version 4
 - IaC scanning: version 5
-- Pipeline secret detection: version 6
-- Static application security testing (SAST): version 5 of [all analyzers](https://docs.gitlab.com/user/application_security/sast/analyzers/)
+- Pipeline Secret Detection: version 6
+- Static Application Security Testing (SAST): version 5 of [all analyzers](https://docs.gitlab.com/user/application_security/sast/analyzers/)
   - `kics`
   - `kubesec`
   - `pmd-apex`
@@ -972,12 +1117,16 @@ To prepare for this change, we recommend reviewing and updating your GraphQL que
 
 </div>
 
-> [!note]
-> This change affects you only if you're using the [GitLab NGINX chart](https://docs.gitlab.com/charts/charts/nginx/),
-> and you have set your own NGINX RBAC rules.
->
-> If you're using your own [external NGINX chart](https://docs.gitlab.com/charts/advanced/external-nginx/),
-> or you're using the GitLab NGINX chart without any NGINX RBAC rules changes, this deprecation doesn't apply to you.
+{{< alert type="note" >}}
+This change affects you only if you're using the
+[GitLab NGINX chart](https://docs.gitlab.com/charts/charts/nginx/), and
+you have set your own NGINX RBAC rules.
+
+If you're using your own
+[external NGINX chart](https://docs.gitlab.com/charts/advanced/external-nginx/),
+or you're using the GitLab NGINX chart without any NGINX RBAC rules
+changes, this deprecation doesn't apply to you.
+{{< /alert >}}
 
 In GitLab 17.6 (Helm chart 8.6), the GitLab chart updated the default NGINX
 controller image from version 1.3.1 to 1.11.2. This new version requires new
@@ -988,10 +1137,14 @@ ultimately create those rules. This change is also backported to:
 - GitLab 17.4.3 (Helm chart 8.4.3)
 - GitLab 17.3.6 (Helm chart 8.3.6)
 
-> [!note]
-> The latest patch versions of Helm chart 8.3 to 8.7 contain the NGINX controller version 1.11.2.
-> Later chart versions include version 1.11.5, since it contains various
-> security fixes. GitLab 18.0 will default to controller version 1.11.5.
+{{< alert type="note" >}}
+
+The latest patch versions of Helm chart 8.3 to 8.7 contain the NGINX
+controller version 1.11.2.
+Later chart versions include version 1.11.5, since it contains various
+security fixes. GitLab 18.0 will default to controller version 1.11.5.
+
+{{< /alert >}}
 
 If you manage your own NGINX RBAC rules, it means that you have set
 `nginx-ingress.rbac.create` to `false`. In that case, from GitLab 17.3 (Helm
@@ -1831,7 +1984,7 @@ These three variables will be removed in GitLab 17.0.
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Dependency scanning incorrect SBOM metadata properties
+### Dependency Scanning incorrect SBOM metadata properties
 
 <div class="deprecation-notes">
 
@@ -1846,7 +1999,7 @@ GitLab 17.0 removes support for the following metadata properties in CycloneDX S
 - `gitlab:dependency_scanning:input_file`
 - `gitlab:dependency_scanning:package_manager`
 
-These properties were added in GitLab 15.7 to the SBOM produced by dependency scanning. However, these properties were incorrect and didn't align with the [GitLab CycloneDX property taxonomy](https://docs.gitlab.com/development/sec/cyclonedx_property_taxonomy/).
+These properties were added in GitLab 15.7 to the SBOM produced by Dependency Scanning. However, these properties were incorrect and didn't align with the [GitLab CycloneDX property taxonomy](https://docs.gitlab.com/development/sec/cyclonedx_property_taxonomy/).
 The following correct properties were added in GitLab 15.11 to address this:
 
 - `gitlab:dependency_scanning:input_file:path`
@@ -1858,7 +2011,7 @@ The incorrect properties were kept for backward compatibility. They are now depr
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Dependency scanning support for sbt 1.0.X
+### Dependency Scanning support for sbt 1.0.X
 
 <div class="deprecation-notes">
 
@@ -1870,7 +2023,7 @@ The incorrect properties were kept for backward compatibility. They are now depr
 
 Supporting very old versions of sbt is preventing us from improving our support for additional use cases with this package manager without increasing our maintenance cost.
 
-Version 1.1.0 of sbt was released 6 years ago, and users are advised to upgrade from 1.0.x as dependency scanning will no longer work.
+Version 1.1.0 of sbt was released 6 years ago, and users are advised to upgrade from 1.0.x as Dependency Scanning will no longer work.
 
 </div>
 
@@ -1892,7 +2045,7 @@ The GraphQL fields, `isTemporaryStorageIncreaseEnabled` and `temporaryStorageInc
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Deprecate Grype scanner for container scanning
+### Deprecate Grype scanner for Container Scanning
 
 <div class="deprecation-notes">
 
@@ -1902,7 +2055,7 @@ The GraphQL fields, `isTemporaryStorageIncreaseEnabled` and `temporaryStorageInc
 
 </div>
 
-Support for the Grype scanner in the GitLab container scanning analyzer is deprecated in
+Support for the Grype scanner in the GitLab Container Scanning analyzer is deprecated in
 GitLab 16.9.
 
 From GitLab 17.0, the Grype analyzer will no longer be maintained, except for limited fixes as
@@ -1946,7 +2099,7 @@ Users are advised to use [License scanning of CycloneDX files](https://docs.gitl
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Deprecate Python 3.9 in dependency scanning and license scanning
+### Deprecate Python 3.9 in Dependency Scanning and License Scanning
 
 <div class="deprecation-notes">
 
@@ -1956,9 +2109,9 @@ Users are advised to use [License scanning of CycloneDX files](https://docs.gitl
 
 </div>
 
-From GitLab 16.9, dependency scanning and license scanning support for Python 3.9 is deprecated. In GitLab 17.0, Python 3.10 is the default version for the dependency scanning CI/CD job.
+From GitLab 16.9, Dependency Scanning and License Scanning support for Python 3.9 is deprecated. In GitLab 17.0, Python 3.10 is the default version for the Dependency Scanning CI/CD job.
 
-From GitLab 17.0, dependency scanning and license scanning features won't support projects that require Python 3.9 without a
+From GitLab 17.0, Dependency Scanning and License Scanning features won't support projects that require Python 3.9 without a
 [compatible lockfile](https://docs.gitlab.com/user/application_security/dependency_scanning/#obtaining-dependency-information-by-parsing-lockfiles).
 
 </div>
@@ -2680,7 +2833,7 @@ settings for the group using either the GitLab UI or GraphQL API.
 
 <div class="deprecation breaking-change" data-milestone="17.0">
 
-### Maven versions below 3.8.8 support in dependency scanning and license scanning
+### Maven versions below 3.8.8 support in Dependency Scanning and License Scanning
 
 <div class="deprecation-notes">
 
@@ -2690,7 +2843,7 @@ settings for the group using either the GitLab UI or GraphQL API.
 
 </div>
 
-GitLab 17.0 drops dependency scanning and license scanning support for Maven versions below 3.8.8.
+GitLab 17.0 drops Dependency Scanning and License Scanning support for Maven versions below 3.8.8.
 
 Users are advised to upgrade to 3.8.8 or greater.
 
@@ -3008,14 +3161,14 @@ required, security patches will be backported within the latest 3 minor releases
 Specifically, the following analyzers are being deprecated and will no longer be updated after
 the GitLab 17.0 release:
 
-- Container scanning: version 6
-- Dependency scanning: version 4
+- Container Scanning: version 6
+- Dependency Scanning: version 4
 - DAST: version 4
 - DAST API: version 3
 - Fuzz API: version 3
 - IaC scanning: version 4
-- Secret detection: version 5
-- Static application security testing (SAST): version 4 of [all analyzers](https://docs.gitlab.com/user/application_security/sast/analyzers/)
+- Secret Detection: version 5
+- Static Application Security Testing (SAST): version 4 of [all analyzers](https://docs.gitlab.com/user/application_security/sast/analyzers/)
   - `brakeman`
   - `flawfinder`
   - `kubesec`
@@ -3293,11 +3446,11 @@ The [`after_script`](https://docs.gitlab.com/ci/yaml/#after_script) CI/CD keywor
 
 </div>
 
-Today in GitLab, a project's dependency list is generated using content from `dependency_files` in the dependency scanning report. However, to maintain consistency with the group dependency list, starting with GitLab 17.0, the project's dependency list will use CycloneDX SBOM report artifacts, stored in the PostgreSQL database. As such, the `dependency_files` property of the dependency scanning report schema is deprecated, and will be removed in 17.0.
+Today in GitLab, a project's dependency list is generated using content from `dependency_files` in the Dependency Scanning report. However, to maintain consistency with the group dependency list, starting with GitLab 17.0, the project's dependency list will use CycloneDX SBOM report artifacts, stored in the PostgreSQL database. As such, the `dependency_files` property of the Dependency Scanning report schema is deprecated, and will be removed in 17.0.
 
 As a part of this deprecation, the [`dependency_path`](https://docs.gitlab.com/user/application_security/dependency_list/#dependency-paths) will also be deprecated and removed in 17.0. GitLab will move forward with the implementation of the [dependency graph using the CycloneDX specification](https://gitlab.com/gitlab-org/gitlab/-/issues/441118) to provide similar information.
 
-Additionally, the container scanning CI job [will no longer produce a dependency scanning report](https://gitlab.com/gitlab-org/gitlab/-/issues/439782) to provide the list of Operating System components as this is replaced with the CycloneDX SBOM report. The `CS_DISABLE_DEPENDENCY_LIST` environment variable for container scanning is no longer in use and will also be removed in 17.0.
+Additionally, the Container Scanning CI job [will no longer produce a Dependency Scanning report](https://gitlab.com/gitlab-org/gitlab/-/issues/439782) to provide the list of Operating System components as this is replaced with the CycloneDX SBOM report. The `CS_DISABLE_DEPENDENCY_LIST` environment variable for Container Scanning is no longer in use and will also be removed in 17.0.
 
 </div>
 
@@ -3660,6 +3813,40 @@ However, enabling the bundled Grafana will no longer work from GitLab 16.3.
 
 <div class="deprecation breaking-change" data-milestone="16.3">
 
+### License Compliance CI Template
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">15.9</span>
+- Removal in GitLab <span class="milestone">16.3</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/387561).
+
+</div>
+
+**Update**: We previously announced we would remove the existing License Compliance CI template in GitLab 16.0. However, due to performance issues with the [license scanning of CycloneDX files](https://docs.gitlab.com/user/compliance/license_scanning_of_cyclonedx_files/) we will do this in 16.3 instead.
+
+The GitLab [**License Compliance**](https://docs.gitlab.com/user/compliance/license_approval_policies/) CI/CD template is now deprecated and is scheduled for removal in the GitLab 16.3 release.
+
+To continue using GitLab for license compliance, remove the **License Compliance** template from your CI/CD pipeline and add the **Dependency Scanning** template. The **Dependency Scanning** template is now capable of gathering the required license information, so it is no longer necessary to run a separate license compliance job.
+
+Before you remove the **License Compliance** CI/CD template, verify that the instance has been upgraded to a version that supports the new method of license scanning.
+
+To begin using the Dependency Scanner quickly at scale, you may set up a scan execution policy at the group level to enforce the SBOM-based license scan for all projects in the group. Then, you may remove the inclusion of the `Jobs/License-Scanning.gitlab-ci.yml` template from your CI/CD configuration.
+
+If you wish to continue using the legacy license compliance feature, you can do so by setting the `LICENSE_MANAGEMENT_VERSION CI` variable to `4`. This variable can be set at the project, group, or instance level. This configuration change will allow you to continue using an existing version of license compliance without having to adopt the new approach.
+
+Bugs and vulnerabilities in this legacy analyzer will no longer be fixed.
+
+| CI Pipeline Includes | GitLab <= 15.8 | 15.9 <= GitLab < 16.3 | GitLab >= 16.3 |
+| ------------- | ------------- | ------------- | ------------- |
+| Both DS and LS templates | License data from LS job is used | License data from LS job is used | License data from DS job is used |
+| DS template is included but LS template is not | No license data | License data from DS job is used | License data from DS job is used |
+| LS template is included but DS template is not | License data from LS job is used | License data from LS job is used | No license data |
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="16.3">
+
 ### RSA key size limits
 
 <div class="deprecation-notes">
@@ -3689,40 +3876,6 @@ You might notice this issue because your logs include an error like `tls: server
 </div>
 
 Twitter OAuth 1.0a OmniAuth is being deprecated and removed on GitLab.com in GitLab 16.3 due to low use, lack of gem support, and the lack of a functional sign-in option for this feature. If you sign in to GitLab.com with Twitter, you can sign in with a password or another [supported OmniAuth provider](https://gitlab.com/users/sign_in).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="16.3">
-
-### license compliance CI Template
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">15.9</span>
-- Removal in GitLab <span class="milestone">16.3</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/387561).
-
-</div>
-
-**Update**: We previously announced we would remove the existing license compliance CI/CD template in GitLab 16.0. However, due to performance issues with the [license scanning of CycloneDX files](https://docs.gitlab.com/user/compliance/license_scanning_of_cyclonedx_files/) we will do this in 16.3 instead.
-
-The GitLab [license compliance](https://docs.gitlab.com/user/compliance/license_approval_policies/) CI/CD template is now deprecated and is scheduled for removal in the GitLab 16.3 release.
-
-To continue using GitLab for license compliance, remove the license compliance template from your CI/CD pipeline and add the dependency scanning template. The dependency scanning template is now capable of gathering the required license information, so it is no longer necessary to run a separate license compliance job.
-
-Before you remove the license compliance CI/CD template, verify that the instance has been upgraded to a version that supports the new method of license scanning.
-
-To begin using the Dependency Scanner quickly at scale, you may set up a scan execution policy at the group level to enforce the SBOM-based license scan for all projects in the group. Then, you may remove the inclusion of the `Jobs/License-Scanning.gitlab-ci.yml` template from your CI/CD configuration.
-
-If you wish to continue using the legacy license compliance feature, you can do so by setting the `LICENSE_MANAGEMENT_VERSION CI` variable to `4`. This variable can be set at the project, group, or instance level. This configuration change will allow you to continue using an existing version of license compliance without having to adopt the new approach.
-
-Bugs and vulnerabilities in this legacy analyzer will no longer be fixed.
-
-| CI Pipeline Includes | GitLab <= 15.8 | 15.9 <= GitLab < 16.3 | GitLab >= 16.3 |
-| ------------- | ------------- | ------------- | ------------- |
-| Both DS and LS templates | License data from LS job is used | License data from LS job is used | License data from DS job is used |
-| DS template is included but LS template is not | No license data | License data from DS job is used | License data from DS job is used |
-| LS template is included but DS template is not | License data from LS job is used | License data from LS job is used | No license data |
 
 </div>
 </div>
@@ -3950,6 +4103,22 @@ config file locations instead, for example `config/redis.cache.yml` or
 
 <div class="deprecation breaking-change" data-milestone="16.0">
 
+### Container Scanning variables that reference Docker
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">15.4</span>
+- Removal in GitLab <span class="milestone">16.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/371840).
+
+</div>
+
+All Container Scanning variables that are prefixed by `DOCKER_` in variable name are deprecated. This includes the `DOCKER_IMAGE`, `DOCKER_PASSWORD`, `DOCKER_USER`, and `DOCKERFILE_PATH` variables. Support for these variables will be removed in the GitLab 16.0 release. Use the [new variable names](https://docs.gitlab.com/user/application_security/container_scanning/#available-cicd-variables) `CS_IMAGE`, `CS_REGISTRY_PASSWORD`, `CS_REGISTRY_USER`, and `CS_DOCKERFILE_PATH` in place of the deprecated names.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="16.0">
+
 ### Container registry pull-through cache
 
 <div class="deprecation-notes">
@@ -3961,22 +4130,6 @@ config file locations instead, for example `config/redis.cache.yml` or
 </div>
 
 The container registry [pull-through cache](https://docs.docker.com/docker-hub/mirror/) is deprecated in GitLab 15.8 and will be removed in GitLab 16.0. The pull-through cache is part of the upstream [Docker Distribution project](https://github.com/distribution/distribution). However, we are removing the pull-through cache in favor of the GitLab Dependency Proxy, which allows you to proxy and cache container images from Docker Hub. Removing the pull-through cache allows us also to remove the upstream client code without sacrificing functionality.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="16.0">
-
-### Container scanning variables that reference Docker
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">15.4</span>
-- Removal in GitLab <span class="milestone">16.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/371840).
-
-</div>
-
-All container scanning variables that are prefixed by `DOCKER_` in variable name are deprecated. This includes the `DOCKER_IMAGE`, `DOCKER_PASSWORD`, `DOCKER_USER`, and `DOCKERFILE_PATH` variables. Support for these variables will be removed in the GitLab 16.0 release. Use the [new variable names](https://docs.gitlab.com/user/application_security/container_scanning/#available-cicd-variables) `CS_IMAGE`, `CS_REGISTRY_PASSWORD`, `CS_REGISTRY_USER`, and `CS_DOCKERFILE_PATH` in place of the deprecated names.
 
 </div>
 
@@ -4056,7 +4209,7 @@ These three variables will be removed in GitLab 16.0.
 
 <div class="deprecation breaking-change" data-milestone="16.0">
 
-### Dependency scanning support for Java 13, 14, 15, and 16
+### Dependency Scanning support for Java 13, 14, 15, and 16
 
 <div class="deprecation-notes">
 
@@ -4066,7 +4219,7 @@ These three variables will be removed in GitLab 16.0.
 
 </div>
 
-GitLab has deprecated dependency scanning support for Java versions 13, 14, 15, and 16 and plans to remove that support in the upcoming GitLab 16.0 release. This is consistent with [Oracle support policy](https://www.oracle.com/java/technologies/java-se-support-roadmap.html) as Oracle Premier and Extended Support for these versions has ended. This also allows GitLab to focus dependency scanning Java support on LTS versions moving forward.
+GitLab has deprecated Dependency Scanning support for Java versions 13, 14, 15, and 16 and plans to remove that support in the upcoming GitLab 16.0 release. This is consistent with [Oracle support policy](https://www.oracle.com/java/technologies/java-se-support-roadmap.html) as Oracle Premier and Extended Support for these versions has ended. This also allows GitLab to focus Dependency Scanning Java support on LTS versions moving forward.
 
 </div>
 
@@ -4174,7 +4327,7 @@ will be able to import projects to that group.
 
 </div>
 
-In GitLab 16.0 the GitLab dependency scanning analyzer will begin reporting development dependencies for both Python/pipenv and PHP/composer projects. Users who do not wish to have these development dependencies reported should set `DS_INCLUDE_DEV_DEPENDENCIES: false` in their CI/CD file.
+In GitLab 16.0 the GitLab Dependency Scanning analyzer will begin reporting development dependencies for both Python/pipenv and PHP/composer projects. Users who do not wish to have these development dependencies reported should set `DS_INCLUDE_DEV_DEPENDENCIES: false` in their CI/CD file.
 
 </div>
 
@@ -4473,7 +4626,7 @@ Update any scripts or bookmarks that reference the legacy URLs. GitLab APIs are 
 
 <div class="deprecation breaking-change" data-milestone="16.0">
 
-### License-Check and the Policies tab on the license compliance page
+### License-Check and the Policies tab on the License Compliance page
 
 <div class="deprecation-notes">
 
@@ -4483,7 +4636,7 @@ Update any scripts or bookmarks that reference the legacy URLs. GitLab APIs are 
 
 </div>
 
-The **License-Check feature** is now deprecated and is scheduled for removal in GitLab 16.0. Additionally, the policies tab on the license compliance page and all APIs related to the License-Check feature are deprecated and planned for removal in GitLab 16.0. Users who wish to continue to enforce approvals based on detected licenses are encouraged to create a new [license approval policy](https://docs.gitlab.com/user/compliance/license_approval_policies/) instead.
+The **License-Check feature** is now deprecated and is scheduled for removal in GitLab 16.0. Additionally, the Policies tab on the License Compliance page and all APIs related to the License-Check feature are deprecated and planned for removal in GitLab 16.0. Users who wish to continue to enforce approvals based on detected licenses are encouraged to create a new [License Approval policy](https://docs.gitlab.com/user/compliance/license_approval_policies/) instead.
 
 </div>
 
@@ -4847,16 +5000,16 @@ If you are not using the default included templates, or have pinned your analyze
 Users of GitLab 13.0-15.10 will continue to experience analyzer updates as normal until the release of GitLab 16.0, following which all newly fixed bugs and released features will be released only in the new major version of the analyzers. We do not backport bugs and features to deprecated versions as per our [maintenance policy](https://docs.gitlab.com/policy/maintenance/). As required, security patches will be backported within the latest 3 minor releases.
 Specifically, the following are being deprecated and will no longer be updated after 16.0 GitLab release:
 
-- API fuzzing: version 2
-- Container scanning: version 5
+- API Fuzzing: version 2
+- Container Scanning: version 5
 - Coverage-guided fuzz testing: version 3
-- Dependency scanning: version 3
-- Dynamic application security testing (DAST): version 3
+- Dependency Scanning: version 3
+- Dynamic Application Security Testing (DAST): version 3
 - DAST API: version 2
 - IaC scanning: version 3
-- License scanning: version 4
-- Secret detection: version 4
-- Static application security testing (SAST): version 3 of [all analyzers](https://docs.gitlab.com/user/application_security/sast/#supported-languages-and-frameworks)
+- License Scanning: version 4
+- Secret Detection: version 4
+- Static Application Security Testing (SAST): version 3 of [all analyzers](https://docs.gitlab.com/user/application_security/sast/#supported-languages-and-frameworks)
   - `brakeman`: version 3
   - `flawfinder`: version 3
   - `kubesec`: version 3
@@ -4891,15 +5044,15 @@ In all updated templates, we're updating the definition of variables like `SAST_
 
 The following templates will be updated:
 
-- API fuzzing: [`API-Fuzzing.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml)
-- Container scanning: [`Container-Scanning.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Container-Scanning.gitlab-ci.yml)
-- Coverage-guided fuzzing: [`Coverage-Fuzzing.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/Coverage-Fuzzing.gitlab-ci.yml)
+- API Fuzzing: [`API-Fuzzing.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml)
+- Container Scanning: [`Container-Scanning.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Container-Scanning.gitlab-ci.yml)
+- Coverage-Guided Fuzzing: [`Coverage-Fuzzing.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/Coverage-Fuzzing.gitlab-ci.yml)
 - DAST: [`DAST.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/DAST.gitlab-ci.yml)
 - DAST API: [`DAST-API.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/DAST-API.gitlab-ci.yml)
-- Dependency scanning: [`Dependency-Scanning.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Dependency-Scanning.gitlab-ci.yml)
+- Dependency Scanning: [`Dependency-Scanning.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Dependency-Scanning.gitlab-ci.yml)
 - IaC scanning: [`SAST-IaC.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST-IaC.gitlab-ci.yml)
 - SAST: [`SAST.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml)
-- Secret detection: [`Secret-Detection.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Secret-Detection.gitlab-ci.yml)
+- Secret Detection: [`Secret-Detection.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Secret-Detection.gitlab-ci.yml)
 
 We recommend that you test your pipelines before the 16.0 release if you use one of the templates listed above and you use the `_DISABLED` variables but set a value other than `"true"`.
 
@@ -5768,7 +5921,7 @@ in the Vulnerability Report.
 
 <div class="deprecation breaking-change" data-milestone="15.0">
 
-### Dependency scanning Python 3.9 and 3.6 image deprecation
+### Dependency Scanning Python 3.9 and 3.6 image deprecation
 
 <div class="deprecation-notes">
 
@@ -5778,7 +5931,7 @@ in the Vulnerability Report.
 
 </div>
 
-For those using dependency scanning for Python projects, we are deprecating the default `gemnasium-python:2` image which uses Python 3.6 as well as the custom `gemnasium-python:2-python-3.9` image which uses Python 3.9. The new default image as of GitLab 15.0 will be for Python 3.9 as it is a [supported version](https://endoflife.date/python) and 3.6 [is no longer supported](https://endoflife.date/python).
+For those using Dependency Scanning for Python projects, we are deprecating the default `gemnasium-python:2` image which uses Python 3.6 as well as the custom `gemnasium-python:2-python-3.9` image which uses Python 3.9. The new default image as of GitLab 15.0 will be for Python 3.9 as it is a [supported version](https://endoflife.date/python) and 3.6 [is no longer supported](https://endoflife.date/python).
 
 For users using Python 3.9 or 3.9-compatible projects, you should not need to take action and dependency scanning should begin to work in GitLab 15.0. If you wish to test the new container now please run a test pipeline in your project with this container (which will be removed in 15.0). Use the Python 3.9 image:
 
@@ -5802,7 +5955,7 @@ gemnasium-python-dependency_scanning:
 
 <div class="deprecation breaking-change" data-milestone="15.0">
 
-### Dependency scanning default Java version changed to 17
+### Dependency Scanning default Java version changed to 17
 
 <div class="deprecation-notes">
 
@@ -5811,7 +5964,7 @@ gemnasium-python-dependency_scanning:
 
 </div>
 
-In GitLab 15.0, for dependency scanning, the default version of Java that the scanner expects will be updated from 11 to 17. Java 17 is [the most up-to-date Long Term Support (LTS) version](https://en.wikipedia.org/wiki/Java_version_history). Dependency scanning continues to support the same [range of versions (8, 11, 13, 14, 15, 16, 17)](https://docs.gitlab.com/user/application_security/dependency_scanning/#supported-languages-and-package-managers), only the default version is changing. If your project uses the previous default of Java 11, be sure to [set the `DS_Java_Version` variable to match](https://docs.gitlab.com/user/application_security/dependency_scanning/#configuring-specific-analyzers-used-by-dependency-scanning).
+In GitLab 15.0, for Dependency Scanning, the default version of Java that the scanner expects will be updated from 11 to 17. Java 17 is [the most up-to-date Long Term Support (LTS) version](https://en.wikipedia.org/wiki/Java_version_history). Dependency scanning continues to support the same [range of versions (8, 11, 13, 14, 15, 16, 17)](https://docs.gitlab.com/user/application_security/dependency_scanning/#supported-languages-and-package-managers), only the default version is changing. If your project uses the previous default of Java 11, be sure to [set the `DS_Java_Version` variable to match](https://docs.gitlab.com/user/application_security/dependency_scanning/#configuring-specific-analyzers-used-by-dependency-scanning).
 
 </div>
 
@@ -5830,15 +5983,15 @@ In GitLab 15.0, for dependency scanning, the default version of Java that the sc
 versions earlier than 14.0.0 will no longer be supported in GitLab 15.0. Reports that do not pass validation
 against the schema version declared in the report will also no longer be supported as of GitLab 15.0.
 
-Third-party tools that [integrate with GitLab by outputting a dependency scanning security report](https://docs.gitlab.com/development/integrations/secure/#report)
+Third-party tools that [integrate with GitLab by outputting a Dependency scanning security report](https://docs.gitlab.com/development/integrations/secure/#report)
 as a pipeline job artifact are affected. You must ensure that all output reports adhere to the correct
 schema with a minimum version of 14.0.0. Reports with a lower version or that fail to validate
 against the declared schema version will not be processed, and vulnerability
-findings will not display in MRs, pipelines, or vulnerability reports.
+findings will not display in MRs, pipelines, or Vulnerability Reports.
 
 To help with the transition, from GitLab 14.10, non-compliant reports will cause a
 [warning to be displayed](https://gitlab.com/gitlab-org/gitlab/-/issues/335789#note_672853791)
-in the vulnerability report.
+in the Vulnerability Report.
 
 </div>
 
@@ -6021,7 +6174,7 @@ We decided to remove the GitLab Serverless features as they never really resonat
 
 <div class="deprecation " data-milestone="15.0">
 
-### Godep support in license compliance
+### Godep support in License Compliance
 
 <div class="deprecation-notes">
 
@@ -6033,7 +6186,7 @@ We decided to remove the GitLab Serverless features as they never really resonat
 
 The Godep dependency manager for Go was deprecated in 2020 by Go and
 has been replaced with Go modules.
-To reduce our maintenance cost we are deprecating license compliance for Godep projects as of 14.7
+To reduce our maintenance cost we are deprecating License Compliance for Godep projects as of 14.7
 and will remove it in GitLab 15.0
 
 </div>
@@ -6146,7 +6299,7 @@ In GitLab 15.0 and later, the default value for this configuration option will c
 
 <div class="deprecation breaking-change" data-milestone="15.0">
 
-### Legacy approval status names from license compliance API
+### Legacy approval status names from License Compliance API
 
 <div class="deprecation-notes">
 
@@ -6158,7 +6311,7 @@ In GitLab 15.0 and later, the default value for this configuration option will c
 
 We deprecated legacy names for approval status of license policy (`blacklisted`, `approved`) in the `managed_licenses` API but they are still used in our API queries and responses. They will be removed in 15.0.
 
-If you are using our license compliance API you should stop using the `approved` and `blacklisted` query parameters, they are now `allowed` and `denied`. In 15.0 the responses will also stop using `approved` and `blacklisted` so you need to adjust any of your custom tools to use the old and new values so they do not break with the 15.0 release.
+If you are using our License Compliance API you should stop using the `approved` and `blacklisted` query parameters, they are now `allowed` and `denied`. In 15.0 the responses will also stop using `approved` and `blacklisted` so you need to adjust any of your custom tools to use the old and new values so they do not break with the 15.0 release.
 
 </div>
 
@@ -6432,7 +6585,7 @@ This change will also help GitLab remain consistent in its tiering strategy with
 
 <div class="deprecation breaking-change" data-milestone="15.0">
 
-### Retire-JS dependency scanning tool
+### Retire-JS Dependency Scanning tool
 
 <div class="deprecation-notes">
 
@@ -6442,9 +6595,9 @@ This change will also help GitLab remain consistent in its tiering strategy with
 
 </div>
 
-As of 14.8 the retire.js job is being deprecated from dependency scanning. It will continue to be included in our CI/CD template while deprecated. We are removing retire.js from dependency scanning on May 22, 2022 in GitLab 15.0. JavaScript scanning functionality will not be affected as it is still being covered by Gemnasium.
+As of 14.8 the retire.js job is being deprecated from Dependency Scanning. It will continue to be included in our CI/CD template while deprecated. We are removing retire.js from Dependency Scanning on May 22, 2022 in GitLab 15.0. JavaScript scanning functionality will not be affected as it is still being covered by Gemnasium.
 
-If you have explicitly excluded retire.js using DS_EXCLUDED_ANALYZERS you will need to clean up (remove the reference) in 15.0. If you have customized your pipeline's dependency scanning configuration related to the `retire-js-dependency_scanning` job you will want to switch to gemnasium-dependency_scanning before the removal in 15.0, to prevent your pipeline from failing. If you have not used the DS_EXCLUDED_ANALYZERS to reference retire.js, or customized your template specifically for retire.js, you will not need to take action.
+If you have explicitly excluded retire.js using DS_EXCLUDED_ANALYZERS you will need to clean up (remove the reference) in 15.0. If you have customized your pipeline's Dependency Scanning configuration related to the `retire-js-dependency_scanning` job you will want to switch to gemnasium-dependency_scanning before the removal in 15.0, to prevent your pipeline from failing. If you have not used the DS_EXCLUDED_ANALYZERS to reference retire.js, or customized your template specifically for retire.js, you will not need to take action.
 
 </div>
 
@@ -6586,8 +6739,8 @@ Starting in GitLab 14.8, new versions of GitLab Secure and Protect analyzers are
 
 We will update the default value of [GitLab-managed CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/gitlab/ci/templates/Security) to reflect this change:
 
-- For all analyzers except container scanning, we will update the variable `SECURE_ANALYZERS_PREFIX` to the new image registry location.
-- For container scanning, the default image address is already updated. There is no `SECURE_ANALYZERS_PREFIX` variable for container scanning.
+- For all analyzers except Container Scanning, we will update the variable `SECURE_ANALYZERS_PREFIX` to the new image registry location.
+- For Container Scanning, the default image address is already updated. There is no `SECURE_ANALYZERS_PREFIX` variable for Container Scanning.
 
 In a future release, we will stop publishing images to `registry.gitlab.com/gitlab-org/security-products/analyzers`.
 Once this happens, you must take action if you manually pull images and push them into a separate registry. This is commonly the case for [offline deployments](https://docs.gitlab.com/user/application_security/offline_deployments/).
@@ -6618,15 +6771,15 @@ If you are not using the default inclusion templates, or have pinned your analyz
 Users of GitLab 12.0-14.10 will continue to experience analyzer updates as normal until the release of GitLab 15.0, following which all newly fixed bugs and newly released features in the new major versions of the analyzers will not be available in the deprecated versions because we do not backport bugs and new features as per our [maintenance policy](https://docs.gitlab.com/policy/maintenance/). As required security patches will be backported within the latest 3 minor releases.
 Specifically, the following are being deprecated and will no longer be updated after 15.0 GitLab release:
 
-- API security: version 1
-- Container scanning: version 4
+- API Security: version 1
+- Container Scanning: version 4
 - Coverage-guided fuzz testing: version 2
-- Dependency scanning: version 2
-- Dynamic application security testing (DAST): version 2
-- Infrastructure as Code (IaC) scanning: version 1
-- License scanning: version 3
-- Secret detection: version 3
-- Static application security testing (SAST): version 2 of [all analyzers](https://docs.gitlab.com/user/application_security/sast/#supported-languages-and-frameworks), except `gosec` which is currently at version 3
+- Dependency Scanning: version 2
+- Dynamic Application Security Testing (DAST): version 2
+- Infrastructure as Code (IaC) Scanning: version 1
+- License Scanning: version 3
+- Secret Detection: version 3
+- Static Application Security Testing (SAST): version 2 of [all analyzers](https://docs.gitlab.com/user/application_security/sast/#supported-languages-and-frameworks), except `gosec` which is currently at version 3
   - `bandit`: version 2
   - `brakeman`: version 2
   - `eslint`: version 2
@@ -6860,7 +7013,7 @@ In milestone 15.0, we will completely remove `Version` from `PackageType`.
 
 </div>
 
-The API fuzzing configuration snippet is now being generated client-side and does not require an
+The API Fuzzing configuration snippet is now being generated client-side and does not require an
 API request anymore. We are therefore deprecating the `apiFuzzingCiConfigurationCreate` mutation
 which isn't being used in GitLab anymore.
 
@@ -7024,7 +7177,7 @@ The `type` and `types` CI/CD keywords will be removed in GitLab 15.0. Pipelines 
 
 <div class="deprecation breaking-change" data-milestone="15.0">
 
-### bundler-audit dependency scanning tool
+### bundler-audit Dependency Scanning tool
 
 <div class="deprecation-notes">
 
@@ -7034,9 +7187,9 @@ The `type` and `types` CI/CD keywords will be removed in GitLab 15.0. Pipelines 
 
 </div>
 
-As of 14.6 bundler-audit is being deprecated from dependency scanning. It will continue to be in our CI/CD template while deprecated. We are removing bundler-audit from dependency scanning on May 22, 2022 in 15.0. After this removal Ruby scanning functionality will not be affected as it is still being covered by Gemnasium.
+As of 14.6 bundler-audit is being deprecated from Dependency Scanning. It will continue to be in our CI/CD template while deprecated. We are removing bundler-audit from Dependency Scanning on May 22, 2022 in 15.0. After this removal Ruby scanning functionality will not be affected as it is still being covered by Gemnasium.
 
-If you have explicitly excluded bundler-audit using DS_EXCLUDED_ANALYZERS you will need to clean up (remove the reference) in 15.0. If you have customized your pipeline's dependency scanning configuration, for example to edit the `bundler-audit-dependency_scanning` job, you will want to switch to gemnasium-dependency_scanning before removal in 15.0, to prevent your pipeline from failing. If you have not used the DS_EXCLUDED_ANALYZERS to reference bundler-audit, or customized your template specifically for bundler-audit, you will not need to take action.
+If you have explicitly excluded bundler-audit using DS_EXCLUDED_ANALYZERS you will need to clean up (remove the reference) in 15.0. If you have customized your pipeline's Dependency Scanning configuration, for example to edit the `bundler-audit-dependency_scanning` job, you will want to switch to gemnasium-dependency_scanning before removal in 15.0, to prevent your pipeline from failing. If you have not used the DS_EXCLUDED_ANALYZERS to reference bundler-audit, or customized your template specifically for bundler-audit, you will not need to take action.
 
 </div>
 </div>
@@ -7178,91 +7331,7 @@ The following changes have been removed from their original milestone and are be
 
 <div class="deprecation breaking-change">
 
-### CodeClimate-based Code Quality scanning will be removed
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.3</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/471677).
-
-</div>
-
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
-
-In GitLab 19.0, we will remove CodeClimate-based Code Quality scanning.
-This change was previously scheduled for GitLab 18.0 and has now been delayed.
-
-In its place, you should use quality tools directly in your CI/CD pipeline and [provide the tool's report as an artifact](https://docs.gitlab.com/ci/testing/code_quality/#import-code-quality-results-from-a-cicd-job).
-We've already documented how to integrate many tools directly, and you can integrate them by following the [documentation](https://docs.gitlab.com/ci/testing/code_quality/#integrate-common-tools-with-code-quality).
-
-We expect to implement this change by:
-
-1. Changing the [`Code-Quality.gitlab-ci.yml` CI/CD template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Code-Quality.gitlab-ci.yml) to no longer execute scans. Today, this template runs CodeClimate-based scans. (We plan to change the template rather than delete it to reduce the impact on any pipelines that still `include` the template after 19.0.)
-1. No longer running CodeClimate-based scanning as part of Auto DevOps.
-
-Effective immediately, CodeClimate-based scanning will receive only [limited updates](https://docs.gitlab.com/update/terminology/#deprecation).
-After End of Support in GitLab 19.0, we won't provide further updates.
-However, we won't delete previously published container images or remove the ability to run them by using custom CI/CD pipeline job definitions.
-
-For more details, see [Scan code for quality violations](https://docs.gitlab.com/ci/testing/code_quality/#scan-code-for-quality-violations).
-
-</div>
-
-<div class="deprecation ">
-
-### Container Registry legacy metadata storage
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.5</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/571531).
-
-</div>
-
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
-
-The GitLab container registry's legacy metadata storage approach is deprecated in favor of the container registry metadata database.
-
-GitLab.com already uses the metadata database. This deprecation affects GitLab Self-Managed instances currently using the legacy container registry that stores metadata information directly in the storage backend (whether object storage or a local filesystem).
-
-The legacy metadata storage method will remain supported in maintenance mode, but will not receive new features or improvements. We strongly recommend migrating to the container registry metadata database at your earliest convenience.
-
-This change only affects how the container registry stores metadata about your images and tags. Your choice of storage backend (object storage or filesystem) remains the same. You can continue using [object storage](https://docs.gitlab.com/administration/packages/container_registry/#use-object-storage) or filesystem storage with the metadata database.
-
-To migrate from legacy metadata storage to the metadata database, follow the [container registry metadata database migration guide](https://docs.gitlab.com/administration/packages/container_registry_metadata_database/). The migration process involves enabling the metadata database feature and running the import tool to transfer your existing registry data.
-
-The metadata database provides better performance, reliability, and enables new container registry features that are not available with the legacy metadata storage approach.
-
-</div>
-
-<div class="deprecation breaking-change">
-
-### Coverage-guided fuzz testing is deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.0</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/517841).
-
-</div>
-
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
-
-Coverage-guided fuzz testing is deprecated and will not be supported
-from GitLab 18.0. The feature will be completely removed in GitLab 19.0.
-
-Coverage-guided fuzz testing integrated several open-source fuzzers into GitLab.
-If you are impacted, you can integrate your open-source fuzzers as standalone applications,
-or migrate to another security feature like [GitLab Advanced SAST](https://docs.gitlab.com/ee/user/application_security/sast/gitlab_advanced_sast.html).
-
-</div>
-
-<div class="deprecation breaking-change">
-
-### Dependency scanning for JavaScript vendored libraries
+### Dependency Scanning for JavaScript vendored libraries
 
 <div class="deprecation-notes">
 
@@ -7270,23 +7339,25 @@ or migrate to another security feature like [GitLab Advanced SAST](https://docs.
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/501308).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
 
-The [dependency scanning for JavaScript vendored libraries](https://docs.gitlab.com/user/application_security/dependency_scanning/#javascript) feature
-provided by the Gemnasium analyzer for dependency scanning is deprecated in GitLab 17.9.
+{{< /alert >}}
 
-While this functionality will continue to work when using the Gemnasium analyzer, it will not be available after migrating to the new dependency scanning analyzer.
+The [Dependency Scanning for JavaScript vendored libraries](https://docs.gitlab.com/user/application_security/dependency_scanning/#javascript) feature
+provided by the Gemnasium analyzer for Dependency Scanning is deprecated in GitLab 17.9.
+
+While this functionality will continue to work when using the Gemnasium analyzer, it will not be available after migrating to the new Dependency Scanning analyzer.
 See details in [the migration guide](https://docs.gitlab.com/user/application_security/dependency_scanning/migration_guide_to_sbom_based_scans/)
 
-A replacement feature will be developed with [dependency scanning on vendored libraries](https://gitlab.com/groups/gitlab-org/-/epics/7186) but no timeline has been set for its delivery.
+A replacement feature will be developed with [Dependency Scanning on vendored libraries](https://gitlab.com/groups/gitlab-org/-/epics/7186) but no timeline has been set for its delivery.
 
 </div>
 
 <div class="deprecation breaking-change">
 
-### Dependency scanning upgrades to the GitLab SBOM vulnerability scanner
+### Dependency Scanning upgrades to the GitLab SBOM Vulnerability Scanner
 
 <div class="deprecation-notes">
 
@@ -7294,88 +7365,44 @@ A replacement feature will be developed with [dependency scanning on vendored li
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/501308).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
 
-The dependency scanning feature is upgrading to the GitLab SBOM vulnerability scanner. As part of this change, the Gemnasium analyzer (previously used in CI/CD pipelines) is deprecated in GitLab 17.9.
+{{< /alert >}}
 
-It is replaced with the [dependency scanning using SBOM](https://docs.gitlab.com/user/application_security/dependency_scanning/dependency_scanning_sbom/) feature and
-the [new dependency scanning analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning) that focuses on detecting dependencies and their relationships (dependency graph) and relies on GitLab's built-in SBOM vulnerability scanner, which is already employed by
-[continuous vulnerability scanning](https://docs.gitlab.com/user/application_security/continuous_vulnerability_scanning/), to identify their vulnerabilities.
+The Dependency Scanning feature is upgrading to the GitLab SBOM Vulnerability Scanner. As part of this change, the Gemnasium analyzer (previously used in CI/CD pipelines) is deprecated in GitLab 17.9.
+
+It is replaced with the [Dependency Scanning using SBOM](https://docs.gitlab.com/user/application_security/dependency_scanning/dependency_scanning_sbom/) feature and
+the [new Dependency Scanning analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning) that focuses on detecting dependencies and their relationships (dependency graph) and relies on GitLab's build-in SBOM Vulnerability Scanner, which is already employed by
+[Continuous Vulnerability Scanning](https://docs.gitlab.com/user/application_security/continuous_vulnerability_scanning/), to identify their vulnerabilities.
 
 As of GitLab 18.5, this new feature is in Limited Availability. Until the majority of users have migrated to the new dependency scanning feature, GitLab will continue to support the Gemnasium analyzer. Only then,
 the Gemnasium analyzer will reach [end of support](https://docs.gitlab.com/update/terminology/#end-of-support).
 
 Due to the significant changes and feature removals this upgrade introduces, it will not be implemented automatically. Existing CI/CD jobs
-using the Gemnasium analyzer will continue to function by default to prevent disruption to CI/CD configurations.
+using the Gemnasium analyzer will continue to function by default to prevent disruption to CI configurations.
 
 Please review the fully detailed changes below and consult [the migration guide](https://docs.gitlab.com/user/application_security/dependency_scanning/migration_guide_to_sbom_based_scans/) to assist you with the transition.
 
-- To prevent disruptions to your CI/CD configuration, when your application uses the stable dependency scanning CI/CD template (`Dependency-Scanning.gitlab-ci.yml`), dependency scanning uses only the existing CI/CD jobs based on the Gemnasium analyzer.
-- When your application uses the latest dependency scanning CI/CD template (`Dependency-Scanning.latest.gitlab-ci.yml`), dependency scanning uses the existing CI/CD jobs based on the Gemnasium analyzer and the new dependency scanning analyzer also runs on the supported file types.
-  You can also opt-in to enforce the new dependency scanning analyzer for all projects.
+- To prevent disruptions to your CI/CD configuration, when your application uses the stable Dependency Scanning CI/CD template (`Dependency-Scanning.gitlab-ci.yml`), Dependency Scanning uses only the existing CI/CD jobs based on the Gemnasium analyzer.
+- When your application uses the latest Dependency Scanning CI/CD template (`Dependency-Scanning.latest.gitlab-ci.yml`), Dependency Scanning uses the existing CI/CD jobs based on the Gemnasium analyzer and the new Dependency Scanning analyzer also runs on the supported file types.
+You can also opt-in to enforce the new Dependency Scanning analyzer for all projects.
 - Other migration paths might be considered as the feature gains maturity.
 - The [Gemnasium analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/gemnasium/) project is deprecated, as well as the corresponding container images (all tags and variants): `gemnasium`, `gemnasium-maven`, `gemnasium-python`.
-  These images will not be removed from the GitLab container registry.
-- The following CI/CD variables associated with the Gemnasium analyzer are also deprecated. While these variables will continue to work when using the Gemnasium analyzer, they will not be effective after migrating to the new dependency scanning analyzer.
-  If a variable is also used in another context, the deprecation only applies to the dependency scanning feature (for example, `GOOS` and `GOARCH` are not specific to the dependency scanning feature).
-  `DS_EXCLUDED_ANALYZERS`, `DS_GRADLE_RESOLUTION_POLICY`, `DS_IMAGE_SUFFIX`, `DS_JAVA_VERSION`, `DS_PIP_DEPENDENCY_PATH`, `DS_PIP_VERSION`, `DS_REMEDIATE_TIMEOUT`, `DS_REMEDIATE`, `GEMNASIUM_DB_LOCAL_PATH`, `GEMNASIUM_DB_REF_NAME`, `GEMNASIUM_DB_REMOTE_URL`,
-  `GEMNASIUM_DB_UPDATE_DISABLED`, `GEMNASIUM_LIBRARY_SCAN_ENABLED`, `GOARCH`, `GOFLAGS`, `GOOS`, `GOPRIVATE`, `GRADLE_CLI_OPTS`, `GRADLE_PLUGIN_INIT_PATH`, `MAVEN_CLI_OPTS`, `PIP_EXTRA_INDEX_URL`, `PIP_INDEX_URL`, `PIPENV_PYPI_MIRROR`, `SBT_CLI_OPTS`.
-- The following [CI/CD components](https://gitlab.com/components/dependency-scanning/#components) are deprecated: Android, Rust, Swift, CocoaPods. These are replaced by
-  [the main dependency scanning CI/CD component](https://gitlab.com/components/dependency-scanning/-/tree/main/templates/main?ref_type=heads) that covers all supported languages and package managers.
+These images will not be removed from the GitLab container registry.
+- The following CI/CD variables associated with the Gemnasium analyzer are also deprecated. While these variables will continue to work when using the Gemnasium analyzer, they will not be effective after migrating to the new Dependency Scanning analyzer.
+If a variable is also used in another context, the deprecation only applies to the Dependency Scanning feature (for example, `GOOS` and `GOARCH` are not specific to the Dependency Scanning feature).
+`DS_EXCLUDED_ANALYZERS`, `DS_GRADLE_RESOLUTION_POLICY`, `DS_IMAGE_SUFFIX`, `DS_JAVA_VERSION`, `DS_PIP_DEPENDENCY_PATH`, `DS_PIP_VERSION`, `DS_REMEDIATE_TIMEOUT`, `DS_REMEDIATE`, `GEMNASIUM_DB_LOCAL_PATH`, `GEMNASIUM_DB_REF_NAME`, `GEMNASIUM_DB_REMOTE_URL`,
+`GEMNASIUM_DB_UPDATE_DISABLED`, `GEMNASIUM_LIBRARY_SCAN_ENABLED`, `GOARCH`, `GOFLAGS`, `GOOS`, `GOPRIVATE`, `GRADLE_CLI_OPTS`, `GRADLE_PLUGIN_INIT_PATH`, `MAVEN_CLI_OPTS`, `PIP_EXTRA_INDEX_URL`, `PIP_INDEX_URL`, `PIPENV_PYPI_MIRROR`, `SBT_CLI_OPTS`.
+- The following [CI/CD components](https://gitlab.com/components/dependency-scanning/#components) are deprecated: Android, Rust, Swift, Cocoapods. These are replaced by
+[the main Dependency Scanning CI/CD component](https://gitlab.com/components/dependency-scanning/-/tree/main/templates/main?ref_type=heads) that covers all supported languages and package managers.
 - The [Resolve a vulnerability](https://docs.gitlab.com/user/application_security/vulnerabilities/#resolve-a-vulnerability) feature **for Yarn projects** is deprecated in GitLab 17.9.
-  While this functionality will continue to work when using the Gemnasium analyzer, it will not be available after migrating to the new dependency scanning analyzer.
-  See the corresponding [deprecation announcement](https://docs.gitlab.com/update/deprecations/#resolve-a-vulnerability-for-dependency-scanning-on-yarn-projects) for more details.
-- The [dependency scanning for JavaScript vendored libraries](https://docs.gitlab.com/user/application_security/dependency_scanning/#javascript) feature is deprecated in GitLab 17.9.
-  While this functionality will continue to work when using the Gemnasium analyzer, it will not be available after migrating to the new dependency scanning analyzer.
-  See the corresponding [deprecation announcement](https://docs.gitlab.com/update/deprecations/#dependency-scanning-for-javascript-vendored-libraries) for more details.
-
-</div>
-
-<div class="deprecation breaking-change">
-
-### GitLab Advanced SAST will be enabled by default
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.9</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/513685).
-
-</div>
-
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
-
-In GitLab 19.0, we will update the [SAST CI/CD templates](https://docs.gitlab.com/user/application_security/sast#stable-vs-latest-sast-templates) to enable [GitLab Advanced SAST](https://docs.gitlab.com/user/application_security/sast/gitlab_advanced_sast) by default in projects with GitLab Ultimate.
-Before this change, the GitLab Advanced SAST analyzer is enabled only if you set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true`.
-This change was previously scheduled for GitLab 18.0 and has now been delayed.
-
-Advanced SAST delivers more accurate results by using cross-file, cross-function scanning and a new ruleset.
-Advanced SAST takes over coverage for [supported languages](https://docs.gitlab.com/user/application_security/sast/gitlab_advanced_sast#supported-languages) and disables scanning for that language in the previous scanner.
-An automated process migrates results from previous scanners after the first scan on each project's default branch, if they're still detected.
-
-Because it scans your project in more detail, Advanced SAST may take more time to scan your project.
-If needed, you can [disable GitLab Advanced SAST](https://docs.gitlab.com/user/application_security/sast/gitlab_advanced_sast#disable-gitlab-advanced-sast-scanning) by setting the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `false`.
-You can set this variable in your project, group, or policy now to prevent Advanced SAST from being enabled by default in GitLab 19.0.
-
-</div>
-
-<div class="deprecation breaking-change">
-
-### GitLab Runner Docker Machine executor is deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.5</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/498268).
-
-</div>
-
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
-
-The [GitLab Runner Docker Machine executor](https://docs.gitlab.com/runner/executors/docker_machine/) is deprecated and will be fully removed from the product as a supported feature in GitLab 20.0 (May 2027). The replacement for Docker Machine, [GitLab Runner Autoscaler](https://docs.gitlab.com/runner/runner_autoscale/) with GitLab developed plugins for Amazon Web Services (AWS) EC2, Google Compute Engine (GCE) and Microsoft Azure virtual machines (VMs) is generally available. With this announcement, the GitLab Runner team will no longer accept community contributions for the GitLab maintained Docker Machine fork, or resolve newly identified bugs.
+While this functionality will continue to work when using the Gemnasium analyzer, it will not be available after migrating to the new Dependency Scanning analyzer.
+See the corresponding [deprecation announcement](https://docs.gitlab.com/update/deprecations/#resolve-a-vulnerability-for-dependency-scanning-on-yarn-projects) for more details.
+- The [Dependency Scanning for JavaScript vendored libraries](https://docs.gitlab.com/user/application_security/dependency_scanning/#javascript) feature is deprecated in GitLab 17.9.
+While this functionality will continue to work when using the Gemnasium analyzer, it will not be available after migrating to the new Dependency Scanning analyzer.
+See the corresponding [deprecation announcement](https://docs.gitlab.com/update/deprecations/#dependency-scanning-for-javascript-vendored-libraries) for more details.
 
 </div>
 
@@ -7389,9 +7416,11 @@ The [GitLab Runner Docker Machine executor](https://docs.gitlab.com/runner/execu
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/387937).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 The `runnerPlatforms` and `runnerSetup` queries to get GitLab Runner platforms and installation instructions
 are deprecated and will be removed from the GraphQL API. For installation instructions, see the
@@ -7409,9 +7438,11 @@ are deprecated and will be removed from the GraphQL API. For installation instru
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/groups/gitlab-org/configure/-/epics/8).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 The certificate-based integration with Kubernetes [will be deprecated and removed](https://about.gitlab.com/blog/2021/11/15/deprecating-the-cert-based-kubernetes-integration/).
 
@@ -7438,9 +7469,11 @@ For updates and details about this deprecation, see [epic 8](https://gitlab.com/
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/groups/gitlab-org/configure/-/epics/8).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 The certificate-based integration with Kubernetes will be [deprecated and removed](https://about.gitlab.com/blog/2021/11/15/deprecating-the-cert-based-kubernetes-integration/). As a GitLab.com user, on new namespaces, you will no longer be able to integrate GitLab and your cluster using the certificate-based approach as of GitLab 15.0. The integration for current users will be enabled per namespace.
 
@@ -7463,9 +7496,11 @@ GitLab Self-Managed customers can still use the feature [with a feature flag](ht
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/414236).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 You can use GraphQL to query the amount of storage used by the GitLab Dependency Proxy. However, the `dependencyProxyTotalSizeInBytes` field is limited to about 2 gigabytes, which is not always large enough for the Dependency Proxy. As a result, `dependencyProxyTotalSizeInBytes` is deprecated.
 
@@ -7483,9 +7518,11 @@ Use `dependencyProxyTotalSizeBytes` instead, introduced in GitLab 16.1.
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/458835).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 Grouping the vulnerability report by OWASP top 10 2017 is deprecated, replaced by grouping by OWASP top 10 2021.
 In the future we will support the most recent version of OWASP top 10 for grouping on the vulnerability report.
@@ -7503,9 +7540,11 @@ Along with this change we are also deprecating and removing the 2017 GraphQL API
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/502382).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 GitLab believes in secure-by-default practices. To honor this, we are making some changes to support least privilege principles relating to the use of CI/CD variables.
 Today, users with the Developer role or higher are able to use [pipeline variables](https://docs.gitlab.com/ci/variables/#use-pipeline-variables) by default, without any verification or opt-in.
@@ -7525,9 +7564,11 @@ Starting in 17.7, `no one allowed` is the default for all new projects in new na
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/components/opentofu/-/issues/43#note_1913822299).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 We introduced the OpenTofu CI/CD template in 16.8 as CI/CD components were not available for GitLab Self-Managed yet.
 With the introduction of [GitLab CI/CD components for GitLab Self-Managed](https://docs.gitlab.com/ci/components/#use-a-gitlabcom-component-in-a-self-managed-instance)
@@ -7547,9 +7588,11 @@ For information about migrating from the CI/CD template to the component, see th
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/573447).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 With the introduction of [custom stages](https://gitlab.com/gitlab-org/gitlab/-/issues/475152) in pipeline execution policies (available in GitLab 17.9), we've introduced the configuration option `inject_policy` to replace the deprecated `inject_ci`.
 
@@ -7569,9 +7612,11 @@ To prepare for the pending removal, update all pipeline execution policies that 
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/480914).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 Rate limits will be enabled by default for commonly used [User](https://docs.gitlab.com/administration/settings/user_and_ip_rate_limits/),
 [Project](https://docs.gitlab.com/administration/settings/rate_limit_on_projects_api/), and [Group](https://docs.gitlab.com/administration/settings/rate_limit_on_groups_api/) endpoints.
@@ -7594,9 +7639,11 @@ Instance administrators can set higher or lower limits as needed in the Admin ar
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/459869).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 The `migrationState` field in the `ContainerRepositoryType` of the GitLab GraphQL API is deprecated. This deprecation is part of our efforts to streamline and improve our API.
 
@@ -7614,9 +7661,11 @@ To prepare for this change, we recommend reviewing and updating your GraphQL que
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/424417).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 The `previousStageJobsOrNeeds` field in GraphQL will be removed as it has been replaced by the `previousStageJobs` and `needs` fields.
 
@@ -7624,27 +7673,7 @@ The `previousStageJobsOrNeeds` field in GraphQL will be removed as it has been r
 
 <div class="deprecation breaking-change">
 
-### Replace GraphQL field `take_ownership_pipeline_schedule` with `admin_pipeline_schedule` in PipelineSchedulePermissions
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">15.9</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/391941).
-
-</div>
-
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
-
-The GraphQL field `take_ownership_pipeline_schedule` will be deprecated. To
-determine if a user can take ownership of a pipeline schedule, use the
-`admin_pipeline_schedule` field instead.
-
-</div>
-
-<div class="deprecation breaking-change">
-
-### Resolve a vulnerability for dependency scanning on Yarn projects
+### Resolve a vulnerability for Dependency Scanning on Yarn projects
 
 <div class="deprecation-notes">
 
@@ -7652,14 +7681,16 @@ determine if a user can take ownership of a pipeline schedule, use the
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/501308).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 The [Resolve a vulnerability](https://docs.gitlab.com/user/application_security/vulnerabilities/#resolve-a-vulnerability) feature for Yarn projects
-provided by the Gemnasium analyzer for dependency scanning is deprecated in GitLab 17.9.
+provided by the Gemnasium analyzer for Dependency Scanning is deprecated in GitLab 17.9.
 
-While this functionality will continue to work when using the Gemnasium analyzer, it will not be available after migrating to the new dependency scanning analyzer.
+While this functionality will continue to work when using the Gemnasium analyzer, it will not be available after migrating to the new Dependency Scanning analyzer.
 See details in [the migration guide](https://docs.gitlab.com/user/application_security/dependency_scanning/migration_guide_to_sbom_based_scans/)
 
 A replacement feature is planned as part of the [Auto Remediation vision](https://gitlab.com/groups/gitlab-org/-/epics/7186) but no timeline has been set for its delivery.
@@ -7676,9 +7707,11 @@ A replacement feature is planned as part of the [Auto Remediation vision](https:
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/515371#note_2319368251).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 The following endpoints in the public REST API will be removed:
 
@@ -7711,9 +7744,11 @@ You shouldn't experience any impact as a result of this change, as these are end
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/630).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 We are moving the `agentk` container registry from
 [its project-specific registry](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/container_registry/1223205)
@@ -7732,50 +7767,6 @@ the new `agentk` image will start deploying from the new location seamlessly in 
 
 <div class="deprecation breaking-change">
 
-### Updating CI/CD job tokens to JWT standard
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.9</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/509578).
-
-</div>
-
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
-
-In GitLab 19.0, CI/CD job tokens will switch from a string token format to the JWT token format. This changes impacts new and existing CI/CD job tokens in all projects. If you experience issues, you can still [use the legacy format for your CI/CD tokens](https://docs.gitlab.com/ci/jobs/ci_job_token#use-legacy-format-for-cicd-tokens) until the GitLab 20.0 release.
-
-Known issues:
-
-1. GitLab Runner's AWS Fargate Drive 0.5.0 and earlier is incompatible with the JWT standard. Jobs will fail with a `file name too long` error. Users of the [AWS Fargate custom executor driver](https://docs.gitlab.com/runner/configuration/runner_autoscale_aws_fargate/) must upgrade to 0.5.1 or later. For migration instructions, see [the documentation](https://gitlab.com/gitlab-org/ci-cd/custom-executor-drivers/fargate/-/tree/master/docs).
-1. The much longer JWT standard breaks the `echo $CI_JOB_TOKEN | base64` command used in some CI/CD configuration files. You can use the `echo $CI_JOB_TOKEN | base64 -w0` command instead.
-
-</div>
-
-<div class="deprecation breaking-change">
-
-### `bin_path` and `use_bundled_binaries` configuration options in Gitaly
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.2</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/9181).
-
-</div>
-
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
-
-Support for using `bin_path` and `use_bundled_binaries` configuration options in Gitaly is deprecated and will be
-removed in GitLab 19.0.
-
-The Git binaries provided by Gitaly will be the only supported way to execute Git.
-
-</div>
-
-<div class="deprecation breaking-change">
-
 ### `kpt`-based `agentk` is deprecated
 
 <div class="deprecation-notes">
@@ -7784,9 +7775,11 @@ The Git binaries provided by Gitaly will be the only supported way to execute Gi
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/issues/656).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 We'll remove support for the `kpt`-based installation of the agent for Kubernetes.
 Instead, you should install the agent with one of the supported installation methods:
@@ -7809,9 +7802,11 @@ To migrate from `kpt` to Helm, follow [the agent installation documentation](htt
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/473759).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 The GraphQL field `mergeTrainIndex` and `mergeTrainsCount` in `MergeRequest` are deprecated. To
 determine the position of the merge request on the merge train use the
@@ -7830,9 +7825,11 @@ use `count` from `cars` in `MergeTrains::TrainType` instead.
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/439199).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 
 In 16.10, scan result policies were renamed to merge request approval policies to more accurately reflect the change in scope and capability for the policy type.
 
@@ -7849,7 +7846,7 @@ The following changes have been canceled.
 
 <div class="deprecation breaking-change">
 
-### Container scanning default severity threshold set to `medium`
+### Container Scanning default severity threshold set to `medium`
 
 <div class="deprecation-notes">
 
@@ -7857,15 +7854,17 @@ The following changes have been canceled.
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/515358).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been canceled.
+This change has been canceled.
 
-The container scanning security feature generates a lot of security findings and this volume is often difficult for engineering teams to manage.
+{{< /alert >}}
+
+The Container Scanning security feature generates a lot of security findings and this volume is often difficult for engineering teams to manage.
 By changing the severity threshold to `medium`, we provide a more reasonable default to our users, where any findings with a severity below `medium` are not reported.
 Starting with GitLab 18.0, the default value for the `CS_SEVERITY_THRESHOLD` environment variable is set to `medium` instead of `unknown`. As a result, the security findings with the `low` and `unknown`
 severity levels will no longer be reported by default. Consequently, any vulnerablity with these severities that were previously reported on the default branch will be marked as no longer detected
-upon the next execution of container scanning.
+upon the next execution of Container Scanning.
 To continue showing these findings, you must configure the `CS_SEVERITY_THRESHOLD` variable to the desired level.
 
 </div>
@@ -7880,9 +7879,11 @@ To continue showing these findings, you must configure the `CS_SEVERITY_THRESHOL
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/439301).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been canceled.
+This change has been canceled.
+
+{{< /alert >}}
 
 The CI/CD [artifact report](https://docs.gitlab.com/ci/yaml/artifacts_reports/) type is deprecated in GitLab 16.9, and will be removed in GitLab 18.0. CI/CD configurations using this keyword will stop working in GitLab 18.0.
 
@@ -7901,9 +7902,11 @@ Instead, you should use [License scanning of CycloneDX files](https://docs.gitla
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/519133).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been canceled.
+This change has been canceled.
+
+{{< /alert >}}
 
 In GitLab 18.0, we will update the SAST CI/CD template to remove analyzer jobs that have reached End of Support in previous releases.
 The following jobs will be removed from `SAST.gitlab-ci.yml` and `SAST.latest.gitlab-ci.yml`:
@@ -7936,9 +7939,11 @@ upgrading to 18.0 to avoid disruptions to your CI/CD pipelines.
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/470641).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been canceled.
+This change has been canceled.
+
+{{< /alert >}}
 
 Container registries under `registry.gitlab.com/gitlab-org/security-products/`
 are no longer accessible in GitLab 18.0. [Since GitLab 14.8](https://docs.gitlab.com/update/deprecations/#secure-and-protect-analyzer-images-published-in-new-location)
@@ -7967,9 +7972,11 @@ to ensure the correct locations are being used to mirror the required scanner im
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/512564).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been canceled.
+This change has been canceled.
+
+{{< /alert >}}
 
 In GitLab 18.0, we will update SAST and IaC scanning to explicitly [disable the use of the CI/CD job cache](https://docs.gitlab.com/ci/caching/#disable-cache-for-specific-jobs) by default.
 
@@ -7997,9 +8004,11 @@ If you need to use the cache when scanning a project, you can restore the previo
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/476160).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been canceled.
+This change has been canceled.
+
+{{< /alert >}}
 
 This planned change to the secret detection analyzer is cancelled. You can still use the root user by default.
 
@@ -8015,9 +8024,11 @@ This planned change to the secret detection analyzer is cancelled. You can still
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/513409).
 
 </div>
+{{< alert type="note" >}}
 
-> [!note]
-> This change has been canceled.
+This change has been canceled.
+
+{{< /alert >}}
 
 The SpotBugs [SAST analyzer](https://docs.gitlab.com/user/application_security/sast/#supported-languages-and-frameworks)
 can perform a build when the artifacts to be scanned aren't present. While this usually works well for simple projects, it can fail on more complex builds.
@@ -8032,4 +8043,4 @@ This is not a change in functionality, so we have marked this announcement "Canc
 </div>
 </div>
 
-> [!disclaimer]
+{{< alert type="disclaimer" />}}

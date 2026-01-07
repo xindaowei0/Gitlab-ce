@@ -26,7 +26,10 @@ export default {
     };
   },
   computed: {
-    ...mapState(['userLists', 'alerts', 'count', 'pageInfo', 'isLoading', 'hasError']),
+    ...mapState(['userLists', 'alerts', 'count', 'pageInfo', 'isLoading', 'hasError', 'options']),
+    canUserRotateToken() {
+      return this.rotateInstanceIdPath !== '';
+    },
     shouldRenderPagination() {
       return (
         !this.isLoading &&
@@ -40,6 +43,9 @@ export default {
     },
     shouldRenderErrorState() {
       return this.hasError && !this.isLoading;
+    },
+    shouldRenderUserLists() {
+      return !this.isLoading && this.userLists.length > 0 && !this.hasError;
     },
     hasNewPath() {
       return !isEmpty(this.newUserListPath);

@@ -1,11 +1,9 @@
 <script>
 import { computed } from 'vue';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 import workItemMetadataQuery from 'ee_else_ce/work_items/graphql/work_item_metadata.query.graphql';
 
-export default normalizeRender({
-  name: 'WorkItemMetadataProvider',
+export default {
   provide() {
     // We provide the metadata values as computed properties
     // so that they can be reactive and update when the Apollo query updates.
@@ -22,9 +20,6 @@ export default normalizeRender({
       hasLinkedItemsEpicsFeature: computed(() => this.metadata.hasLinkedItemsEpicsFeature),
       hasIssueDateFilterFeature: computed(() => this.metadata.hasIssueDateFilterFeature),
       hasStatusFeature: computed(() => this.metadata?.hasWorkItemStatusFeature),
-      hasBlockedIssuesFeature: computed(() => this.metadata.hasBlockedIssuesFeature),
-      hasGroupBulkEditFeature: computed(() => this.metadata.hasGroupBulkEditFeature),
-      hasCustomFieldsFeature: computed(() => this.metadata.hasCustomFieldsFeature),
       issuesListPath: computed(() => this.metadata.issuesList),
       contributionGuidePath: computed(() => this.metadata.contributionGuidePath),
       epicsListPath: computed(() => this.metadata.epicsList),
@@ -46,32 +41,8 @@ export default normalizeRender({
       canAdminLabel: computed(() => Boolean(this.metadata?.adminLabel)),
       canCreateProjects: computed(() => Boolean(this.metadata?.createProjects)),
       canBulkEditEpics: computed(() => Boolean(this.metadata?.bulkAdminEpic)),
+      // newCommentTemplatePaths not included as it is already available on the `WorkItem` type.
       isGroup: computed(() => this.metadata.id?.includes(TYPENAME_GROUP) || false),
-      calendarPath: computed(() => this.metadata.calendarPath),
-      rssPath: computed(() => this.metadata.rssPath),
-      autocompleteAwardEmojisPath: computed(() => this.metadata.autocompleteAwardEmojisPath),
-      newTrialPath: computed(() => this.metadata.newTrialPath),
-      newIssuePath: computed(() => this.metadata.newIssuePath),
-      groupPath: computed(() => this.metadata.groupPath),
-      releasesPath: computed(() => this.metadata.releasesPath),
-      projectImportJiraPath: computed(() => this.metadata.projectImportJiraPath),
-      exportCsvPath: computed(() => this.metadata.exportCsvPath),
-      canBulkUpdate: computed(() => Boolean(this.metadata?.adminIssue)),
-      canEdit: computed(() => Boolean(this.metadata?.adminProject)),
-      canImportWorkItems: computed(() => Boolean(this.metadata?.importWorkItems)),
-      groupId: computed(() => this.metadata?.groupId),
-      isIssueRepositioningDisabled: computed(() =>
-        Boolean(this.metadata?.isIssueRepositioningDisabled),
-      ),
-      maxAttachmentSize: computed(() => this.metadata?.maxAttachmentSize),
-      showNewWorkItem: computed(() => Boolean(this.metadata?.showNewWorkItem)),
-      showNewIssueLink: computed(() => Boolean(this.metadata?.showNewWorkItem)),
-      timeTrackingLimitToHours: computed(() => Boolean(this.metadata?.timeTrackingLimitToHours)),
-      duoRemoteFlowsAvailability: computed(() => Boolean(this.metadata?.hasDuoRemoteFlowsFeature)),
-      hasProjects: computed(() => Boolean(this.metadata?.hasProjects)),
-      canReadCrmOrganization: computed(() => Boolean(this.metadata?.readCrmOrganization)),
-      canReadCrmContact: computed(() => Boolean(this.metadata?.readCrmContact)),
-      projectNamespaceFullPath: computed(() => this.metadata?.namespaceFullPath),
     };
   },
   props: {
@@ -99,14 +70,13 @@ export default normalizeRender({
           ...(namespace.availableFeatures || {}),
           ...(namespace.linkPaths || {}),
           ...(namespace.userPermissions || {}),
-          ...(namespace.metadata || {}),
           id: namespace.id,
         };
       },
     },
   },
   render() {
-    return this.$scopedSlots.default?.();
+    return this.$scopedSlots.default();
   },
-});
+};
 </script>

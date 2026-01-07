@@ -24,8 +24,11 @@ title: JaCoCo coverage report
 For JaCoCo coverage reports to work, you must generate a properly formatted [JaCoCo XML file](https://www.jacoco.org/jacoco/trunk/coverage/jacoco.xml)
 that provides [line coverage](https://www.eclemma.org/jacoco/trunk/doc/counters.html).
 
-> [!note]
-> Aggregated reports from multi-module projects are not supported. To contribute to aggregated report support, see [issue 491015](https://gitlab.com/gitlab-org/gitlab/-/issues/491015).
+{{< alert type="note" >}}
+
+Aggregated reports from multi-module projects are not supported. To contribute to aggregated report support, see [issue 491015](https://gitlab.com/gitlab-org/gitlab/-/issues/491015).
+
+{{< /alert >}}
 
 The JaCoCo coverage reports visualization supports:
 
@@ -72,15 +75,12 @@ test-jdk11:
         path: target/site/jacoco/jacoco.xml
 ```
 
-In this example:
+In this example, the `mvn` command generates the JaCoCo coverage report. The `path`
+points to the generated report.
 
-- The `mvn` command generates the JaCoCo coverage report.
-- The `path` points to the generated report.
+If the job generates multiple reports, [use a wildcard in the artifact path](_index.md#configure-coverage-visualization).
 
-If the job generates multiple reports,
-use a [wildcard in the artifact path](../../jobs/job_artifacts.md#with-wildcards).
-
-## Relative file path correction
+## Relative File Paths Correction
 
 ## File path conversion
 

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Admin::UsersController, feature_category: :user_management do
+RSpec.describe Admin::UsersController, :with_current_organization, feature_category: :user_management do
   let(:user) { create(:user) }
 
   let_it_be_with_reload(:admin) { create(:admin, organizations: [current_organization]) }
@@ -150,7 +150,7 @@ RSpec.describe Admin::UsersController, feature_category: :user_management do
 
       context "when the user is internal" do
         before do
-          user.update!(user_type: :security_bot)
+          user.update!(user_type: :migration_bot)
         end
 
         it 'sets impersonation_error_text' do
@@ -1125,7 +1125,7 @@ RSpec.describe Admin::UsersController, feature_category: :user_management do
 
       context "when the user is internal" do
         before do
-          user.update!(user_type: :security_bot)
+          user.update!(user_type: :migration_bot)
         end
 
         it "shows a notice" do

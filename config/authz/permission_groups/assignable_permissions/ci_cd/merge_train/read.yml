@@ -1,7 +1,0 @@
----
-name: read_merge_train
-description: Grants the ability to read merge trains
-boundaries:
-  - project
-permissions:
-  - read_merge_train

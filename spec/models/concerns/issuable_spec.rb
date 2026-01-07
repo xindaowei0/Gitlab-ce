@@ -99,18 +99,6 @@ RSpec.describe Issuable, feature_category: :team_planning do
     it { expect(issuable_class).to respond_to(:closed) }
     it { expect(issuable_class).to respond_to(:assigned) }
 
-    describe '.non_archived' do
-      let_it_be(:archived_project) { create(:project, :archived) }
-      let_it_be(:non_archived_project) { create(:project) }
-      let_it_be(:mr_in_archived_project) { create(:merge_request, source_project: archived_project, target_project: archived_project) }
-      let_it_be(:mr_in_non_archived_project) { create(:merge_request, source_project: non_archived_project, target_project: non_archived_project) }
-
-      it 'excludes merge requests from archived projects' do
-        expect(MergeRequest.non_archived).to include(mr_in_non_archived_project)
-        expect(MergeRequest.non_archived).not_to include(mr_in_archived_project)
-      end
-    end
-
     describe '.includes_for_bulk_update' do
       before do
         stub_const('Example', Class.new(ActiveRecord::Base))

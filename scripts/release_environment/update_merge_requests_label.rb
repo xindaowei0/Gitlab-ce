@@ -15,14 +15,14 @@ class UpdateMergeRequestsLabel
     return if deployment_mrs.empty?
 
     @logger.info(
-      message: "Found merge requests for deployment.",
+      "Found merge requests for deployment.",
       deployment_id: deployment_id,
       merge_request_count: deployment_mrs.count
     )
 
     deployment_mrs.each do |mr|
       @logger.info(
-        message: "Adding label 'workflow::release-environment' to merge request.",
+        "Adding label 'workflow::release-environment' to merge request.",
         merge_request_url: mr.web_url
       )
       labels = mr.labels
@@ -37,7 +37,7 @@ class UpdateMergeRequestsLabel
         )
       rescue StandardError => e
         @logger.error(
-          message: "Could not add label 'workflow::release-environment' to merge request.",
+          "Could not add label 'workflow::release-environment' to merge request.",
           error_message: e.message,
           merge_request_url: mr.web_url
         )
@@ -51,7 +51,7 @@ class UpdateMergeRequestsLabel
     @client.get("/projects/#{PROJECT_ID}/deployments/#{deployment_id}/merge_requests")
   rescue StandardError => e
     @logger.error(
-      message: "Could not retrieve merge requests for deployment.",
+      "Could not retrieve merge requests for deployment.",
       error_message: e.message,
       deployment_id: deployment_id
     )

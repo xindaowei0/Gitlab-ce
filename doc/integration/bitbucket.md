@@ -123,13 +123,16 @@ sign-in form. Select the icon to begin the authentication process. Bitbucket ask
 the user to sign in and authorize the GitLab application. If successful, the user
 is returned to GitLab and signed in.
 
-> [!note]
-> For multi-node architectures, the Bitbucket provider configuration must also be included on the Sidekiq nodes to be able to import projects.
+{{< alert type="note" >}}
+
+For multi-node architectures, the Bitbucket provider configuration must also be included on the Sidekiq nodes to be able to import projects.
+
+{{< /alert >}}
 
 ## Bitbucket project import
 
 After the previous configuration is set up, you can use Bitbucket to sign in to
-GitLab and [start importing your projects](../user/import/bitbucket_cloud.md).
+GitLab and [start importing your projects](../user/project/import/bitbucket.md).
 
 If you want to import projects from Bitbucket, but don't want to enable signing in,
 you can [disable Sign-Ins in the **Admin** area](omniauth.md#enable-or-disable-sign-in-with-an-omniauth-provider-without-disabling-import-sources).

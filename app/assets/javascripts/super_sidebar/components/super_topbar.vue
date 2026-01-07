@@ -4,7 +4,6 @@ import { __, s__ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import BrandLogo from 'jh_else_ce/super_sidebar/components/brand_logo.vue';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import { EVENT_OPEN_GLOBAL_SEARCH } from '~/vue_shared/global_search/constants';
 import SuperSidebarToggle from './super_sidebar_toggle.vue';
 import CreateMenu from './create_menu.vue';
 import UserMenu from './user_menu.vue';
@@ -80,16 +79,6 @@ export default {
       );
     },
   },
-  methods: {
-    onSearchButtonDrop(event) {
-      const text = event.dataTransfer.getData('text/plain');
-      if (text) {
-        document.dispatchEvent(
-          new CustomEvent(EVENT_OPEN_GLOBAL_SEARCH, { detail: { searchText: text } }),
-        );
-      }
-    },
-  },
 };
 </script>
 
@@ -130,8 +119,6 @@ export default {
       <promo-menu
         v-if="!isLoggedIn"
         :pricing-url="sidebarData.compare_plans_url"
-        :allow-sign-up="allowSignUp"
-        :sign-in-visible="signInVisible"
         class="gl-hidden lg:gl-flex"
       />
 
@@ -143,16 +130,14 @@ export default {
       v-gl-modal="$options.SEARCH_MODAL_ID"
       button-text-classes="gl-flex gl-items-center"
       category="tertiary"
-      class="topbar-search-button !gl-rounded-[.75rem] !gl-bg-default !gl-pl-3 hover:!gl-border-alpha-dark-40 md:!gl-pr-2 dark:!gl-bg-alpha-light-8 dark:hover:!gl-border-alpha-light-36"
+      class="topbar-search-button gl-max-w-88 !gl-rounded-[.75rem] !gl-bg-default !gl-pl-3 !gl-pr-2 hover:!gl-border-alpha-dark-40 dark:!gl-bg-alpha-light-8 dark:hover:!gl-border-alpha-light-36"
       data-testid="super-topbar-search-button"
-      @drop.prevent="onSearchButtonDrop"
-      @dragover.prevent
     >
       <gl-icon name="search" class="gl-shrink-0" />
-      <span class="topbar-search-button-placeholder gl-min-w-[20vw] gl-truncate gl-text-left">{{
+      <span class="topbar-search-button-placeholder gl-min-w-[24vw] gl-text-left">{{
         $options.i18n.searchBtnText
       }}</span>
-      <kbd class="gl-mr-1 gl-hidden gl-shrink-0 gl-rounded-base gl-shadow-none md:gl-block">/</kbd>
+      <kbd class="gl-mr-1 gl-hidden gl-shrink-0 gl-shadow-none md:gl-block">/</kbd>
     </gl-button>
 
     <div class="gl-flex gl-justify-end gl-gap-3">
@@ -206,8 +191,6 @@ export default {
           v-if="!isLoggedIn"
           :sidebar-data="sidebarData"
           :pricing-url="sidebarData.compare_plans_url"
-          :allow-sign-up="allowSignUp"
-          :sign-in-visible="signInVisible"
           class="gl-flex lg:gl-hidden"
         />
       </template>

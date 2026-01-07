@@ -77,7 +77,7 @@ The following languages and package managers are supported by Libbehave:
   - Reads `**/installed.json` files
   - Reads `**/composer.lock` files
   - Reads `**/php/.registry/.channel.*/*.reg"` files
-- Ruby ([RubyGems](https://rubygems.org))
+- Ruby ([Rubygems](https://rubygems.org))
   - Reads `**/Gemfile.lock` files
   - Reads `**/specifications/**/*.gemspec` files
   - Reads `**/*.gemspec` files
@@ -140,7 +140,7 @@ You can use CI/CD variables to customize the [CI component](https://gitlab.com/s
 
 The following variables configure the behavior of how Libbehave runs.
 
-| CI/CD variable                        | CLI argument | Default | Description                                                          |
+| CI/CD variable                        | CLI Argument | Default | Description                                                          |
 |---------------------------------------|--------------|---------|----------------------------------------------------------------------|
 | `CI_MERGE_REQUEST_SOURCE_BRANCH_NAME` | `-source`    | `""`    | Source branch to diff against (for example, feature-branch)          |
 | `CI_MERGE_REQUEST_TARGET_BRANCH_NAME` | `-target`    | `""`    | Target branch to diff against (for example, main)                    |
@@ -151,7 +151,7 @@ The following variables configure the behavior of how Libbehave runs.
 
 The following flags are available, but are untested and should be left at their default values:
 
-| CI/CD variable         | CLI argument     | Default       | Description                 |
+| CI/CD variable         | CLI Argument     | Default       | Description                 |
 |------------------------|------------------|---------------|-----------------------------|
 | `BEHAVE_RULE_PATHS`    | `-rules`         | `"/dist"`     | The path to the rule files. |
 | `BEHAVE_TARGET_DIR`    | `-dir`           | `""`          | The target directory to run behave against. |
@@ -190,7 +190,11 @@ Each language has its own known issues.
 All package files such as `Gemfile.lock` and `requirements.txt` must provide explicit versions.
 Version ranges are not supported.
 
+<!-- markdownlint-disable MD003 -->
+<!-- markdownlint-disable MD020 -->
 #### C\#
+<!-- markdownlint-disable MD020 -->
+<!-- markdownlint-enable MD003 -->
 
 - Property or variable replacement in `.props` or `.csproj` files do not account for nested project files.
   It replaces any variable that matches a global set of extracted variables and their values.

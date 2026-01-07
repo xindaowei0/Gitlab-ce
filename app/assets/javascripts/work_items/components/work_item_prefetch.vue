@@ -1,9 +1,8 @@
 <script>
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 
-export default normalizeRender({
+export default {
   name: 'WorkItemPrefetch',
   inject: {
     fullPath: {
@@ -28,6 +27,7 @@ export default normalizeRender({
     };
   },
   apollo: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     workItem: {
       query() {
         return workItemByIidQuery;
@@ -42,7 +42,7 @@ export default normalizeRender({
         return !this.fullPath || this.skipQuery;
       },
       update(data) {
-        return data.namespace?.workItem ?? {};
+        return data.workspace?.workItem ?? {};
       },
     },
   },
@@ -65,5 +65,5 @@ export default normalizeRender({
       clearPrefetching: this.clearPrefetching,
     });
   },
-});
+};
 </script>
