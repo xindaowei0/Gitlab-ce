@@ -498,7 +498,7 @@
   - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
   # Spec support files
   - "{,ee/,jh/}spec/{support,factories,fixtures,tooling/fixtures}/**/*"
-  - "{,ee/,jh/}spec/{*.rb,.rspec}"
+  - "{,ee/,jh/}spec/**/{*.rb,.rspec}"
   # CI changes
   - "{,jh/}.gitlab-ci.yml"
   - "{,jh/}.gitlab/ci/**/*"
@@ -611,7 +611,7 @@
   - "{,ee/,jh/}fixtures/**/*"
   - "{,ee/,jh/}rubocop/**/*"
   - "{,ee/,jh/}spec/{support,factories,fixtures,tooling/fixtures}/**/*"
-  - "{,ee/,jh/}spec/{*.rb,.rspec}"
+  - "{,ee/,jh/}spec/**/{*.rb,.rspec}"
   - "scripts/**/*"
   - "tooling/**/*"
 
@@ -723,7 +723,7 @@
   - "scripts/**/*"
   - "tooling/**/*"
   - "{,ee/,jh/}spec/{support,factories,fixtures,tooling/fixtures}/**/*"
-  - "{,ee/,jh/}spec/{*.rb,.rspec}"
+  - "{,ee/,jh/}spec/**/{*.rb,.rspec}"
   # FE island changes
   - "ee/frontend_islands/{apps,packages}/**/package.json"
   - "ee/frontend_islands/{apps,packages}/**/tsconfig*.json"
@@ -858,7 +858,7 @@
   - "scripts/**/*"
   - "tooling/**/*"
   - "{,ee/,jh/}spec/{support,factories,fixtures,tooling/fixtures}/**/*"
-  - "{,ee/,jh/}spec/{*.rb,.rspec}"
+  - "{,ee/,jh/}spec/**/{*.rb,.rspec}"
   # QA changes
   - ".dockerignore"
   - "{,jh/}qa/**/*"
