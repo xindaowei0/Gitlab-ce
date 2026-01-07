@@ -42,6 +42,10 @@ module Gitlab
           record_observation(observation, destination_dir: per_migration_result_dir)
         end
 
+        def observe_empty_table(connection:)
+          FileUtils.mkdir_p(@result_dir)
+        end
+
         private
 
         attr_reader :observer_classes
