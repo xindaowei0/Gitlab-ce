@@ -1,3 +1,0 @@
-# frozen_string_literal: true
-
-security_e2e_tests.check!

@@ -222,8 +222,11 @@ In this response:
 - `false` indicates the notification is turned off.
 - `null` indicates the notification uses the default setting.
 
-> [!note]
-> The `new_epic` attribute is available only in the Premium and Ultimate tiers.
+{{< alert type="note" >}}
+
+The `new_epic` attribute is available only in the Premium and Ultimate tiers.
+
+{{< /alert >}}
 
 ## Update group or project notification settings
 
@@ -320,5 +323,8 @@ In this response:
 - `false` indicates the notification is turned off.
 - `null` indicates the notification uses the default setting.
 
-> [!note]
-> The `new_epic` attribute is available only in the Premium and Ultimate tiers.
+{{< alert type="note" >}}
+
+The `new_epic` attribute is available only in the Premium and Ultimate tiers.
+
+{{< /alert >}}

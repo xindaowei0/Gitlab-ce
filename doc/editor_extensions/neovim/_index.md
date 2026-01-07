@@ -14,7 +14,7 @@ To install and configure the extension, see [Install and set up](setup.md).
 ## Disable `gitlab.statusline`
 
 By default, this plugin enables `gitlab.statusline`, which uses the built-in `statusline`
-to show the status of the GitLab Duo Code Suggestions integration. If you want to disable `gitlab.statusline`,
+to show the status of the Code Suggestions integration. If you want to disable `gitlab.statusline`,
 add this to your configuration:
 
 ```lua
@@ -49,7 +49,6 @@ in the `gitlab.vim` repository.
 
 ## Related topics
 
-- [Security considerations for editor extensions](../security_considerations.md)
 - [Neovim troubleshooting](neovim_troubleshooting.md)
 - [View source code](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim)
 - [GitLab Language Server documentation](../language_server/_index.md)

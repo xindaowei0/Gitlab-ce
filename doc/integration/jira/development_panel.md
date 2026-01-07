@@ -18,7 +18,7 @@ To set up the Jira development panel:
 - **For Jira Cloud**, use the [GitLab for Jira Cloud app](connect-app.md) developed and maintained by GitLab.
 - **For Jira Data Center or Jira Server**, use the [Jira DVCS connector](dvcs/_index.md) developed and maintained by Atlassian.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Jira development panel integration](https://www.youtube.com/watch?v=VjVTOmMl85M).
 
 ## Feature availability
@@ -32,20 +32,20 @@ For an overview, see [Jira development panel integration](https://www.youtube.co
 
 This table shows the features available with the Jira DVCS connector and the GitLab for Jira Cloud app:
 
-| Feature                              | Jira DVCS connector | GitLab for Jira Cloud app |
-|:-------------------------------------|:--------------------|:--------------------------|
-| Smart Commits                        | {{< yes >}}         | {{< yes >}}               |
-| Sync merge requests                  | {{< yes >}}         | {{< yes >}}               |
-| Sync branches                        | {{< yes >}}         | {{< yes >}}               |
-| Sync commits                         | {{< yes >}}         | {{< yes >}}               |
-| Sync existing data                   | {{< yes >}}         | {{< yes >}} (see [GitLab data synced to Jira](connect-app.md#gitlab-data-synced-to-jira)) |
-| Sync builds                          | {{< no >}}          | {{< yes >}}               |
-| Sync deployments                     | {{< no >}}          | {{< yes >}}               |
-| Sync feature flags                   | {{< no >}}          | {{< yes >}}               |
-| Sync interval                        | Up to 60 minutes    | Real time                 |
-| Delete branches                      | {{< no >}}          | {{< yes >}}               |
-| Create a merge request from a branch | {{< yes >}}         | {{< yes >}}               |
-| Create a branch from a Jira issue    | {{< no >}}          | {{< yes >}}               |
+| Feature                              | Jira DVCS connector    | GitLab for Jira Cloud app |
+|:-------------------------------------|:-----------------------|:--------------------------|
+| Smart Commits                        | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes    |
+| Sync merge requests                  | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes    |
+| Sync branches                        | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes    |
+| Sync commits                         | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes    |
+| Sync existing data                   | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes (see [GitLab data synced to Jira](connect-app.md#gitlab-data-synced-to-jira)) |
+| Sync builds                          | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes    |
+| Sync deployments                     | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes    |
+| Sync feature flags                   | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes    |
+| Sync interval                        | Up to 60 minutes       | Real time                 |
+| Delete branches                      | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes    |
+| Create a merge request from a branch | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes    |
+| Create a branch from a Jira issue    | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes    |
 
 ## Connected projects in GitLab
 

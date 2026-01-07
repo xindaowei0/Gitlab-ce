@@ -25,7 +25,7 @@ RSpec.describe Issuable::RelatedLinksCreateWorker, feature_category: :portfolio_
     # Ensure support bot user is created so creation doesn't count towards query limit
     # and we don't try to obtain an exclusive lease within a transaction.
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    create(:support_bot)
+    Users::Internal.support_bot_id
   end
 
   subject { described_class.new.perform(params) }
@@ -53,24 +53,6 @@ RSpec.describe Issuable::RelatedLinksCreateWorker, feature_category: :portfolio_
 
     it_behaves_like 'an idempotent worker' do
       let(:job_args) { params }
-    end
-
-    context 'with tracking work item events' do
-      let(:work_item) { issuable }
-      let(:current_user) { user }
-
-      context 'for relates_to links' do
-        before do
-          params.merge!(link_ids: [link1.id], link_type: 'relates_to')
-        end
-
-        def execute_service
-          described_class.new.perform(params)
-        end
-
-        it_behaves_like 'tracks work item event', :work_item, :current_user,
-          Gitlab::WorkItems::Instrumentation::EventActions::RELATED_ITEM_ADD, :execute_service
-      end
     end
 
     context 'when params contain errors' do

@@ -11,6 +11,7 @@ import {
 } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PreviewItem from '~/batch_comments/components/preview_item.vue';
 import { useBatchComments } from '~/batch_comments/store';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
@@ -65,9 +66,9 @@ export default {
     SummarizeMyReview: () =>
       import('ee_component/batch_comments/components/summarize_my_review.vue'),
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: {
     canSummarize: { default: false },
-    diffsPath: { default: '' },
   },
   data() {
     return {
@@ -158,9 +159,7 @@ export default {
       }
 
       if (draft.position && !this.isOnLatestDiff(draft)) {
-        const url = new URL(
-          setUrlParams({ commit_id: draft.position.head_sha }, { url: this.diffsPath }),
-        );
+        const url = new URL(setUrlParams({ commit_id: draft.position.head_sha }));
         url.hash = `draft_${draft.id}`;
         visitUrl(url.toString());
       } else {
@@ -181,7 +180,7 @@ export default {
       try {
         const { note, reviewer_state: reviewerState } = this.noteData;
 
-        if (this.draftsCount > 0) {
+        if (this.draftsCount > 0 && this.glFeatures.mrReviewBatchSubmit) {
           await this.publishReviewInBatches(this.noteData);
         } else {
           await this.publishReview({ ...this.noteData });
@@ -270,7 +269,6 @@ export default {
     placeholder: __('Write a comment or drag your files here…'),
     'aria-label': __('Comment'),
     'data-testid': 'comment-textarea',
-    class: 'gl-leading-[1.5]',
   },
   restrictedToolbarItems: ['full-screen'],
   REVIEW_STATES,
@@ -326,7 +324,6 @@ export default {
               :force-autosize="false"
               :autosave-key="autosaveKey"
               supports-quick-actions
-              :supports-table-of-contents="false"
               autofocus
               @input="$emit('input', $event)"
               @keydown.meta.enter="submitReview"

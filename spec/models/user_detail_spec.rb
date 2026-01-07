@@ -324,45 +324,146 @@ RSpec.describe UserDetail, feature_category: :system_access do
     end
 
     describe '#discord' do
-      let(:error_message) { _('must contain only a discord user ID.') }
-
       it { is_expected.to validate_length_of(:discord).is_at_most(500) }
 
-      it { is_expected.to allow_value('1234567890123456789').for(:discord) }
-      it { is_expected.not_to allow_value('123456789').for(:discord).with_message(error_message) }
+      context 'when discord is set' do
+        let_it_be(:user_detail) { create(:user).user_detail }
+
+        it 'accepts a valid discord user id' do
+          user_detail.discord = '1234567890123456789'
+
+          expect(user_detail).to be_valid
+        end
+
+        it 'throws an error when other url format is wrong' do
+          user_detail.discord = '123456789'
+
+          expect(user_detail).not_to be_valid
+          expect(user_detail.errors.full_messages).to match_array([_('Discord must contain only a discord user ID.')])
+        end
+      end
     end
 
     describe '#bluesky' do
-      let(:error_message) { _('must contain only a bluesky did:plc identifier.') }
+      context 'when bluesky is set' do
+        let_it_be(:user_detail) { build(:user_detail) }
 
-      it { is_expected.to allow_value('did:plc:ewvi7nxzyoun6zhxrhs64oiz').for(:bluesky) }
-      it { is_expected.not_to allow_value('a' * 33).for(:bluesky).with_message(error_message) }
+        let(:value) { 'did:plc:ewvi7nxzyoun6zhxrhs64oiz' }
 
-      it do
-        is_expected.not_to allow_value('did:plc:ewvi7nxzyoun6zhxrhs64OIZ').for(:bluesky).with_message(error_message)
+        before do
+          user_detail.bluesky = value
+        end
+
+        it 'accepts a valid bluesky did id' do
+          expect(user_detail).to be_valid
+        end
+
+        shared_examples 'throws an error' do
+          it do
+            expect(user_detail).not_to be_valid
+            expect(user_detail.errors.full_messages)
+              .to match_array([_('Bluesky must contain only a bluesky did:plc identifier.')])
+          end
+        end
+
+        context 'when bluesky is set to a wrong format' do
+          context 'when bluesky did:plc is too long' do
+            let(:value) { 'a' * 33 }
+
+            it_behaves_like 'throws an error'
+          end
+
+          context 'when bluesky did:plc is wrong' do
+            let(:value) { 'did:plc:ewvi7nxzyoun6zhxrhs64OIZ' }
+
+            it_behaves_like 'throws an error'
+          end
+
+          context 'when bluesky other bluesky did: formats are used' do
+            let(:value) { 'did:web:example.com' }
+
+            it_behaves_like 'throws an error'
+          end
+        end
       end
-
-      it { is_expected.not_to allow_value('did:web:example.com').for(:bluesky).with_message(error_message) }
     end
 
     describe '#mastodon' do
-      let(:error_message) { _('must contain only a mastodon handle.') }
-
       it { is_expected.to validate_length_of(:mastodon).is_at_most(500) }
-      it { is_expected.to allow_value('@robin@example.com').for(:mastodon) }
-      it { is_expected.not_to allow_value('@robin').for(:mastodon).with_message(error_message) }
+
+      context 'when mastodon is set' do
+        let_it_be(:user_detail) { create(:user).user_detail }
+
+        it 'accepts a valid mastodon username' do
+          user_detail.mastodon = '@robin@example.com'
+
+          expect(user_detail).to be_valid
+        end
+
+        it 'throws an error when mastodon username format is wrong' do
+          user_detail.mastodon = '@robin'
+
+          expect(user_detail).not_to be_valid
+          expect(user_detail.errors.full_messages)
+            .to match_array([_('Mastodon must contain only a mastodon handle.')])
+        end
+      end
     end
 
     describe '#orcid' do
-      let(:error_message) { _('must contain only a valid ORCID.') }
+      context 'when orcid is set' do
+        let_it_be(:user_detail) { create(:user).user_detail }
 
-      it { is_expected.to allow_value('1234-1234-1234-1234').for(:orcid) }
-      it { is_expected.to allow_value('1234-1234-1234-123X').for(:orcid) }
+        it 'accepts a valid orcid username' do
+          user_detail.orcid = '1234-1234-1234-1234'
 
-      it { is_expected.not_to allow_value('1234-1234-1234-1234-1234').for(:orcid).with_message(error_message) }
-      it { is_expected.not_to allow_value('1234-1234').for(:orcid).with_message(error_message) }
-      it { is_expected.not_to allow_value('abcd-abcd-abcd-abcd').for(:orcid).with_message(error_message) }
-      it { is_expected.not_to allow_value('1234-1234-1234-123Y').for(:orcid).with_message(error_message) }
+          expect(user_detail).to be_valid
+        end
+
+        it 'accepts a valid orcid username' do
+          user_detail.orcid = '1234-1234-1234-123X'
+
+          expect(user_detail).to be_valid
+        end
+
+        context 'when orcid is wrong' do
+          shared_examples 'throws an error' do
+            before do
+              user_detail.orcid = orcid
+            end
+
+            it 'throws an error' do
+              expect(user_detail).not_to be_valid
+              expect(user_detail.errors.full_messages)
+                .to match_array([_('Orcid must contain only a valid ORCID.')])
+            end
+          end
+
+          context 'when the format is too long' do
+            let(:orcid) { '1234-1234-1234-1234-1234' }
+
+            it_behaves_like 'throws an error'
+          end
+
+          context 'when the format is too short' do
+            let(:orcid) { '1234-1234' }
+
+            it_behaves_like 'throws an error'
+          end
+
+          context 'when the format is letters' do
+            let(:orcid) { 'abcd-abcd-abcd-abcd' }
+
+            it_behaves_like 'throws an error'
+          end
+
+          context 'when the format end with another letter than X' do
+            let(:orcid) { '1234-1234-1234-123Y' }
+
+            it_behaves_like 'throws an error'
+          end
+        end
+      end
     end
 
     describe '#location' do
@@ -439,61 +540,50 @@ RSpec.describe UserDetail, feature_category: :system_access do
   end
 
   describe '#sanitize_attrs' do
-    using RSpec::Parameterized::TableSyntax
+    shared_examples 'sanitizes html' do |attr|
+      it 'sanitizes html tags' do
+        details = build_stubbed(:user_detail, attr => '<a href="//evil.com">https://example.com<a>')
+        expect { details.sanitize_attrs }.to change { details[attr] }.to('https://example.com')
+      end
 
-    subject { build(:user_detail, field => input).tap(&:validate) }
+      it 'sanitizes iframe scripts' do
+        details = build_stubbed(:user_detail, attr => '<iframe src=javascript:alert()><iframe>')
+        expect { details.sanitize_attrs }.to change { details[attr] }.to('')
+      end
 
-    where(:field, :input, :expected) do
-      # HTML tags sanitization - all fields
-      :bluesky      | '<a href="//evil.com">did:plc:ewvi7nxzyoun6zhxrhs64oiz<a>'   | 'did:plc:ewvi7nxzyoun6zhxrhs64oiz'
-      :discord      | '<a href="//evil.com">1234567890987654321<a>'                | '1234567890987654321'
-      :linkedin     | '<a href="//evil.com">https://example.com<a>'                | 'https://example.com'
-      :mastodon     | '<a href="//evil.com">@robin@example.com<a>'                 | '@robin@example.com'
-      :orcid        | '<a href="//evil.com">1234-1234-1234-1234<a>'                | '1234-1234-1234-1234'
-      :twitter      | '<a href="//evil.com">https://example.com<a>'                | 'https://example.com'
-      :website_url  | '<a href="//evil.com">https://example.com<a>'                | 'https://example.com'
-      :github       | '<a href="//evil.com">https://example.com<a>'                | 'https://example.com'
-      :location     | '<a href="//evil.com">https://example.com<a>'                | 'https://example.com'
-      :organization | '<a href="//evil.com">https://example.com<a>'                | 'https://example.com'
-
-      # iframe scripts sanitization
-      :bluesky      | '<iframe src=javascript:alert()><iframe>'                    | ''
-      :discord      | '<iframe src=javascript:alert()><iframe>'                    | ''
-      :linkedin     | '<iframe src=javascript:alert()><iframe>'                    | ''
-      :mastodon     | '<iframe src=javascript:alert()><iframe>'                    | ''
-      :orcid        | '<iframe src=javascript:alert()>1234-1234-1234-1234<iframe>' | ''
-      :twitter      | '<iframe src=javascript:alert()><iframe>'                    | ''
-      :website_url  | '<iframe src=javascript:alert()><iframe>'                    | ''
-      :github       | '<iframe src=javascript:alert()><iframe>'                    | ''
-      :location     | '<iframe src=javascript:alert()><iframe>'                    | ''
-      :organization | '<iframe src=javascript:alert()><iframe>'                    | ''
-
-      # js scripts sanitization
-      :bluesky      | '<script>alert("Test")</script>'                             | ''
-      :discord      | '<script>alert("Test")</script>'                             | ''
-      :linkedin     | '<script>alert("Test")</script>'                             | ''
-      :mastodon     | '<script>alert("Test")</script>'                             | ''
-      :orcid        | '<script>alert("Test")1234-1234-1234-1234</script>'          | ''
-      :twitter      | '<script>alert("Test")</script>'                             | ''
-      :website_url  | '<script>alert("Test")</script>'                             | ''
-      :github       | '<script>alert("Test")</script>'                             | ''
-      :location     | '<script>alert("Test")</script>'                             | ''
-      :organization | '<script>alert("Test")</script>'                             | ''
-
-      # HTML entities encoding - fields that encode & to &amp;
-      :linkedin     | 'test&attr'                                                  | 'test&amp;attr'
-      :twitter      | 'test&attr'                                                  | 'test&amp;attr'
-      :website_url  | 'http://example.com?test&attr'                               | 'http://example.com?test&amp;attr'
-      :github       | 'test&attr'                                                  | 'test&amp;attr'
-
-      # HTML entities NOT encoded - location, organization preserve &
-      :location     | 'test&attr'                                                  | 'test&attr'
-      :organization | 'test&attr'                                                  | 'test&attr'
+      it 'sanitizes js scripts' do
+        details = build_stubbed(:user_detail, attr => '<script>alert("Test")</script>')
+        expect { details.sanitize_attrs }.to change { details[attr] }.to('')
+      end
     end
 
-    with_them do
-      it { is_expected.to be_valid }
-      it { is_expected.to have_attributes field => expected }
+    %i[linkedin twitter website_url].each do |attr|
+      it_behaves_like 'sanitizes html', attr
+
+      it 'encodes HTML entities' do
+        details = build_stubbed(:user_detail, attr => 'test&attr')
+        expect { details.sanitize_attrs }.to change { details[attr] }.to('test&amp;attr')
+      end
+    end
+
+    %i[location organization].each do |attr|
+      it_behaves_like 'sanitizes html', attr
+
+      it 'does not encode HTML entities' do
+        details = build_stubbed(:user_detail, attr => 'test&attr')
+        expect { details.sanitize_attrs }.not_to change { details[attr] }
+      end
+    end
+
+    it 'sanitizes on validation' do
+      details = build(:user_detail)
+
+      expect(details)
+        .to receive(:sanitize_attrs)
+        .at_least(:once)
+        .and_call_original
+
+      details.valid?
     end
   end
 

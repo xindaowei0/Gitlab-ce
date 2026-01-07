@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Release links API
 ---
@@ -26,8 +26,11 @@ GitLab supports asset links with the following protocols:
 - `https`
 - `ftp`
 
-> [!note]
-> To interact with project releases directly, see the [project release API](_index.md).
+{{< alert type="note" >}}
+
+To interact with project releases directly, see the [project release API](_index.md).
+
+{{< /alert >}}
 
 ## List links of a release
 
@@ -156,8 +159,11 @@ PUT /projects/:id/releases/:tag_name/assets/links/:link_id
 | `direct_asset_path`  | string         | no       | Optional path for a [direct asset link](../../user/project/releases/release_fields.md#permanent-links-to-release-assets). |
 | `link_type`          | string         | no       | The type of the link: `other`, `runbook`, `image`, `package`. Defaults to `other`. |
 
-> [!note]
-> You have to specify at least one of `name` or `url`
+{{< alert type="note" >}}
+
+You have to specify at least one of `name` or `url`
+
+{{< /alert >}}
 
 Example request:
 

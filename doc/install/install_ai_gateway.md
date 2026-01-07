@@ -6,7 +6,7 @@ description: Gateway between GitLab and large language models.
 title: Install the GitLab AI gateway
 ---
 
-The [AI gateway](../administration/gitlab_duo/gateway.md)
+The [AI gateway](../user/gitlab_duo/gateway.md)
 is a combination of two services that give access to AI-native GitLab Duo features:
 
 - AI Gateway service
@@ -23,8 +23,6 @@ Prerequisites:
 - Use a valid hostname that is accessible in your network. Do not use `localhost`.
 - Ensure you have approximately 340 MB (compressed) for the `linux/amd64` architecture and
   a minimum of 512 MB of RAM.
-- Ensure the container has access to at least two CPUs for
-  the `ai_gateway` and `duo-workflow-service` services.
 - Generate a JWT signing key for GitLab Duo Agent Platform functionality:
 
   ```shell
@@ -62,44 +60,44 @@ If your GitLab version is `vX.Y.*-ee`, use the AI gateway Docker image with the 
 
 Newer features are available from nightly builds, but backwards compatibility is not guaranteed.
 
-> [!note]
-> Using the nightly version is **not recommended** because it can cause incompatibility if your GitLab version is behind or ahead of the AI gateway release. Always use an explicit version tag.
+{{< alert type="note" >}}
+
+Using the nightly version is **not recommended** because it can cause incompatibility if your GitLab version is behind or ahead of the AI gateway release. Always use an explicit version tag.
+
+{{< /alert >}}
 
 ### Start a container from the image
 
-1. Run the following command to start the container:
+1. Run the following command, replacing `<your_gitlab_instance>` and `<your_gitlab_domain>` with your GitLab instance's URL and domain:
 
    ```shell
    docker run -d -p 5052:5052 -p 50052:50052 \
     -e AIGW_GITLAB_URL=<your_gitlab_instance> \
     -e AIGW_GITLAB_API_URL=https://<your_gitlab_domain>/api/v4/ \
     -e DUO_WORKFLOW_SELF_SIGNED_JWT__SIGNING_KEY="$(cat duo_workflow_jwt.key)" \
-    registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:<ai-gateway-tag>
+    registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:<ai-gateway-tag> \
    ```
 
-   Replace the following placeholders:
-
-   - `<your_gitlab_instance>`: Your GitLab instance URL (for example, `https://gitlab.example.com`).
-   - `<your_gitlab_domain>`: Your domain (for example, `gitlab.example.com`).
-   - `<ai-gateway-tag>`: Version matching your GitLab instance. If your GitLab version is `vX.Y.0`, use `self-hosted-vX.Y.0-ee`.
-
+   Replace `<ai-gateway-tag>` with the version that matches your GitLab instance. For example, if your GitLab version is `vX.Y.0`, use `self-hosted-vX.Y.0-ee`.
    From the container host, accessing `http://localhost:5052` should return `{"error":"No authorization header presented"}`.
 
 1. Ensure that ports `5052` and `50052` are forwarded to the container from the host.
-1. For GitLab instances that use an offline license, in the AIGW container,
-   set `-e DUO_WORKFLOW_AUTH__OIDC_CUSTOMER_PORTAL_URL=` (empty string).
-   This configuration:
-   - Forces the GitLab Duo Workflow Service to authenticate
-     exclusively against the local GitLab instance.
-   - Eliminates the 20-second delay caused by unreachable CustomersDot calls.
 1. Configure the [AI gateway URL](../administration/gitlab_duo_self_hosted/configure_duo_features.md#configure-access-to-the-local-ai-gateway) and the [GitLab Duo Agent Platform service URL](../administration/gitlab_duo_self_hosted/configure_duo_features.md#configure-access-to-the-gitlab-duo-agent-platform).
-1. Configure the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable based on your model setup:
-   - If you are using a self-hosted model without TLS, set the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable to `false` in your GitLab instance:
 
-     - For Linux package installations: In `gitlab_rails['env']`, set `'DUO_AGENT_PLATFORM_SERVICE_SECURE' => false`.
-     - For self-compiled installations: In `/etc/default/gitlab`, set `export DUO_AGENT_PLATFORM_SERVICE_SECURE=false`.
+1. If you are going to use your own self-hosted model for GitLab Duo Agent Platform, and the URL is not set up with TLS, you must set the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable in your GitLab instance:
+   - For Linux package installations, in `gitlab_rails['env']`, set `'DUO_AGENT_PLATFORM_SERVICE_SECURE' => false`
+   - For self-compiled installations, in `/etc/default/gitlab`, set `export DUO_AGENT_PLATFORM_SERVICE_SECURE=false`
 
-   - If you are using a [GitLab AI vendor model](../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md#gitlab-ai-vendor-models), do not set the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable.
+1. If you are going to use a [GitLab AI vendor model](../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md#gitlab-ai-vendor-models) for GitLab Duo Agent Platform, you must not set the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable in your GitLab instance.
+
+If you encounter issues loading the PEM file, resulting in errors like `JWKError`, you may need to resolve an SSL certificate error.
+
+To fix this issue, set the appropriate certificate bundle path in the Docker container by using the following environment variables:
+
+- `SSL_CERT_FILE=/path/to/ca-bundle.pem`
+- `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.pem`
+
+Replace `/path/to/ca-bundle.pem` with the actual path to your certificate bundle.
 
 ## Set up Docker with NGINX and SSL
 
@@ -111,14 +109,11 @@ is implemented.
 
 {{< /alert >}}
 
-To use SSL for an AI gateway instance, use:
+You can set up SSL for an AI gateway instance by using Docker,
+NGINX as a reverse proxy, and Let's Encrypt for SSL certificates.
 
-- Docker
-- NGINX as a reverse proxy
-- Let's Encrypt for SSL certificates
-
-NGINX manages the secure connection with external clients. It decrypts incoming HTTPS requests before
-it passes them to the AI gateway.
+NGINX manages the secure connection with external clients, decrypting incoming HTTPS requests before
+passing them to the AI gateway.
 
 Prerequisites:
 
@@ -230,8 +225,8 @@ http {
         listen 8443 ssl;
         http2 on;
 
-        ssl_certificate /etc/nginx/ssl/server.crt;
-        ssl_certificate_key /etc/nginx/ssl/server.key;
+        ssl_certificate /etc/nginx/ssl/fullchain.pem;
+        ssl_certificate_key /etc/nginx/ssl/privkey.pem;
 
         ssl_protocols TLSv1.2 TLSv1.3;
         ssl_ciphers HIGH:!aNULL:!MD5;
@@ -247,13 +242,13 @@ http {
 
 ### Set up SSL certificate by using Let's Encrypt
 
-To set up an SSL certificate:
+Now set up an SSL certificate:
 
 - For Docker-based NGINX servers, Certbot
   [provides an automated way to implement Let's Encrypt certificates](https://phoenixnap.com/kb/letsencrypt-docker).
 - Alternatively, you can use the [Certbot manual installation](https://eff-certbot.readthedocs.io/en/stable/using.html#manual).
 
-### Create an environment file
+### Create environment file
 
 Create a `.env` file to store the JWT signing key:
 
@@ -261,11 +256,13 @@ Create a `.env` file to store the JWT signing key:
 echo "DUO_WORKFLOW_SELF_SIGNED_JWT__SIGNING_KEY=\"$(cat duo_workflow_jwt.key)\"" > .env
 ```
 
-### Create a Docker Compose file
+### Create Docker-compose file
 
 Now create a `docker-compose.yaml` file.
 
 ```yaml
+version: '3.8'
+
 services:
   nginx-proxy:
     image: nginx:alpine
@@ -287,9 +284,10 @@ grpc-proxy:
     ports:
       - "8443:8443"
     volumes:
+      # SSL certificates for GitLab Duo Agent Platform endpoint (distinct from AI Gateway endpoint)
       - /path/to/grpc-nginx.conf:/etc/nginx/nginx.conf:ro
-      - /path/to/fullchain.pem:/etc/nginx/ssl/server.crt:ro
-      - /path/to/privkey.pem:/etc/nginx/ssl/server.key:ro
+      - /path/to/fullchain.pem:/etc/nginx/ssl/fullchain.pem:ro
+      - /path/to/privkey.pem:/etc/nginx/ssl/privkey.pem:ro
     networks:
       - proxy-network
     depends_on:
@@ -321,7 +319,7 @@ To deploy and validate the solution:
 1. Start the `nginx` and `AIGW` containers and verify that they're running:
 
    ```shell
-   docker compose up
+   docker-compose up
    docker ps
    ```
 
@@ -397,7 +395,7 @@ https://gitlab.com/api/v4/projects/gitlab-org%2fcharts%2fai-gateway-helm-chart/p
 
 You can find the list of AI gateway versions that can be used as `image.tag` in the [container registry](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/3809284?orderBy=PUBLISHED_AT&search%5B%5D=self-hosted).
 
-This step can take a few seconds in order for all resources to be allocated
+This step can take will take a few seconds in order for all resources to be allocated
 and the AI gateway to start.
 
 You might need to set up your own **Ingress Controller** for the AI gateway if your existing `nginx` Ingress controller does not serve services in a different namespace. Make sure Ingress is set up correctly for multi-namespace deployments.
@@ -533,7 +531,7 @@ For information on alternative ways to install the AI gateway, see
 
 ## Health check and debugging
 
-To debug issues with your GitLab Duo Self-Hosted installation, run the following command:
+To debug issues with your self-hosted Duo installation, run the following command:
 
 ```shell
 sudo gitlab-rake gitlab:duo:verify_self_hosted_setup
@@ -542,19 +540,19 @@ sudo gitlab-rake gitlab:duo:verify_self_hosted_setup
 Ensure that:
 
 - The AI gateway URL is correctly configured (through `Ai::Setting.instance.ai_gateway_url`).
-- GitLab Duo access has been explicitly enabled for the root user through `/admin/code_suggestions`.
+- Duo access has been explicitly enabled for the root user through `/admin/code_suggestions`.
 
 If access issues persist, check that authentication is correctly configured, and that the health check passes.
 
 In case of persistent issues, the error message may suggest bypassing authentication with `AIGW_AUTH__BYPASS_EXTERNAL=true`, but only do this for troubleshooting.
 
-You can also run a [health check](../administration/gitlab_duo/configure/gitlab_self_managed.md#run-a-health-check-for-gitlab-duo) by going to **Admin** > **GitLab Duo**.
+You can also run a [health check](../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo) by going to **Admin** > **GitLab Duo**.
 
 These tests are performed for offline environments:
 
 | Test | Description |
 |-----------------|-------------|
-| Network | Tests whether: <br>- The AI gateway URL has been properly configured in the database through the `ai_settings` table.<br> - Your instance can connect to the configured URL.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../administration/gitlab_duo/configure/gitlab_self_managed.md). Although the environment variable `AI_GATEWAY_URL` is still supported for legacy compatibility, configuring the URL through the database is recommended for better manageability. |
+| Network | Tests whether: <br>- The AI gateway URL has been properly configured in the database through the `ai_settings` table.<br> - Your instance can connect to the configured URL.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../user/gitlab_duo/setup.md). Although the environment variable `AI_GATEWAY_URL` is still supported for legacy compatibility, configuring the URL through the database is recommended for better manageability. |
 | License | Tests whether your license has the ability to access Code Suggestions feature. |
 | System exchange | Tests whether Code Suggestions can be used in your instance. If the system exchange assessment fails, users might not be able to use GitLab Duo features. |
 
@@ -636,7 +634,7 @@ You can deploy a single AI gateway to support multiple GitLab instances, or depl
 
 The AI gateway is available in multiple regions globally to ensure optimal performance for users regardless of location, through:
 
-- Improved response times for GitLab Duo features.
+- Improved response times for Duo features.
 - Reduced latency for geographically distributed users.
 - Data sovereignty requirements compliance.
 
@@ -712,16 +710,3 @@ A `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certi
 when the AI gateway tries to connect to a GitLab instance or model endpoint using either a certificate signed by a custom certificate authority (CA), or a self-signed certificate.
 
 To resolve this, see [Connect to a GitLab instance or model endpoint with a self-signed SSL certificate](#connect-to-a-gitlab-instance-or-model-endpoint-with-a-self-signed-ssl-certificate).
-
-### SSL certificate errors when loading PEM files
-
-If you get an error that says `JWKError` while loading the PEM file into the Docker container,
-you might need to resolve an SSL certificate error.
-
-To fix this issue, use the following environment variables to set the appropriate
-certificate bundle path in the Docker container:
-
-- `SSL_CERT_FILE=/path/to/ca-bundle.pem`
-- `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.pem`
-
-Replace `/path/to/ca-bundle.pem` with the path to your certificate bundle.

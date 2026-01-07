@@ -1,5 +1,5 @@
 query namespaceMergeRequestsEnabled($fullPath: ID!) {
-  namespace(fullPath: $fullPath) {
+  workspace: namespace(fullPath: $fullPath) {
     id
     mergeRequestsEnabled
   }
