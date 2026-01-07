@@ -114,8 +114,11 @@ auth:
     rootcertbundle: /root/certs/certbundle
 ```
 
-> [!warning]
-> If `auth` is not set up, users can pull Docker images without authentication.
+{{< alert type="warning" >}}
+
+If `auth` is not set up, users can pull Docker images without authentication.
+
+{{< /alert >}}
 
 ## Container registry domain configuration
 
@@ -391,92 +394,6 @@ To increase the token duration:
 1. For the **Authorization token duration (minutes)**, update the value.
 1. Select **Save changes**.
 
-## Container registry feature flags
-
-Container registry feature flags are environment variable toggles
-that control experimental or transitional functionality in the
-container registry.
-
-Unlike [GitLab application feature flags](../../administration/feature_flags/list.md),
-container registry feature flags:
-
-- Are managed through registry-specific environment variables
-- Are defined in the container registry codebase
-- Require registry reconfiguration to change
-
-### Configure container registry feature flags
-
-The following table lists active container registry feature flags:
-
-| Feature flag | Description | Milestone | Default state | Removal milestone |
-|--------------|-------------|-----------|---------------|-------------------|
-| `REGISTRY_FF_ONGOING_RENAME_CHECK` | Check Redis for projects undergoing rename operations. | 16.2 | Disabled | |
-| `REGISTRY_FF_DYNAMIC_MEDIA_TYPES` | Allow creation of new media types during runtime. | 17.1 | Disabled | |
-| `REGISTRY_FF_BBM` | Control asynchronous batched background migration processes. | 17.2 | Disabled | |
-| `REGISTRY_FF_ENFORCE_LOCKFILES` | Enable lockfile checking for database or legacy metadata storage. | [Introduced](https://gitlab.com/gitlab-org/container-registry/-/issues/1335) in GitLab 17.6. | Disabled | 18.10 (See [issue 1439](https://gitlab.com/gitlab-org/container-registry/-/issues/1439)) |
-
-To configure container registry feature flags,
-follow the instructions for your platform.
-
-{{< tabs >}}
-
-{{< tab title="Linux package" >}}
-
-In `/etc/gitlab/gitlab.rb`, configure the feature flag:
-
-```ruby
-registry['env'] = {
-  '<REGISTRY_FF_FEATURE_NAME>' => 'true' # or 'false' to disable
-}
-```
-
-Then, reconfigure the container registry:
-
-```shell
-sudo gitlab-ctl reconfigure
-sudo gitlab-ctl restart registry
-```
-
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-In `values.yaml`, configure the feature flag:
-
-```yaml
-registry:
-  extraEnv:
-    <REGISTRY_FF_FEATURE_NAME>: "true"  # or "false" to disable
-```
-
-Then, upgrade `values.yaml`:
-
-```shell
-helm upgrade gitlab gitlab/gitlab -f values.yaml
-```
-
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
-
-> [!note]
-> Setting environment variables directly in Docker Compose does not work.
-> You must configure through `gitlab.rb`.
-
-For Docker or Docker Compose, create or edit `gitlab.rb`:
-
-```ruby
-registry['env'] = {
-  '<REGISTRY_FF_FEATURE_NAME>' => 'true'
-}
-```
-
-Mount this configuration in your Docker Compose setup and make sure GitLab reconfigures on startup.
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
 ## Configure storage for the container registry
 
 {{< alert type="note" >}}
@@ -492,8 +409,11 @@ you should configure an object lifecycle policy with your storage provider.
 
 {{< /alert >}}
 
-> [!warning]
-> Do not directly modify the files or objects stored by the container registry. Anything other than the registry writing or deleting these entries can lead to instance-wide data consistency and instability issues from which recovery may not be possible.
+{{< alert type="warning" >}}
+
+Do not directly modify the files or objects stored by the container registry. Anything other than the registry writing or deleting these entries can lead to instance-wide data consistency and instability issues from which recovery may not be possible.
+
+{{< /alert >}}
 
 You can configure the container registry to use various storage backends by
 configuring a storage driver. By default the GitLab container registry
@@ -1185,8 +1105,11 @@ response to events happening in the registry.
 Read more about the container registry notifications configuration options in the
 [Docker Registry notifications documentation](https://distribution.github.io/distribution/about/notifications/).
 
-> [!warning]
-> The threshold parameter was [deprecated](https://gitlab.com/gitlab-org/container-registry/-/issues/1243) in GitLab 17.0, and is planned for removal in 23.0. Use `maxretries` instead. The registry automatically translates existing threshold configurations to equivalent `maxretries` values based on your configured `backoff` duration, and emits a deprecation warning in logs showing the translated value. While your existing configuration continues to work, you should set `maxretries` to avoid automatic translation.
+{{< alert type="warning" >}}
+
+The threshold parameter was [deprecated](https://gitlab.com/gitlab-org/container-registry/-/issues/1243) in GitLab 17.0, and is planned for removal in 23.0. Use `maxretries` instead. The registry automatically translates existing threshold configurations to equivalent `maxretries` values based on your configured `backoff` duration, and emits a deprecation warning in logs showing the translated value. While your existing configuration continues to work, you should set `maxretries` to avoid automatic translation.
+
+{{< /alert >}}
 
 You can configure multiple endpoints for the container registry.
 
@@ -1309,8 +1232,11 @@ projects_and_size.each do |ps|
 end
 ```
 
-> [!note]
-> The script calculates size based on container image layers. Because layers can be shared across multiple projects, the results are approximate but give a good indication of relative disk usage between projects.
+{{< alert type="note" >}}
+
+The script calculates size based on container image layers. Because layers can be shared across multiple projects, the results are approximate but give a good indication of relative disk usage between projects.
+
+{{< /alert >}}
 
 To remove image tags by running the cleanup policy, run the following commands in the
 [GitLab Rails console](../operations/rails_console.md):
@@ -1658,8 +1584,11 @@ The following configuration options should be set in `/etc/gitlab/gitlab.rb` on 
 
 <!--- start_remove The following content will be removed on remove_date: '2026-08-15' -->
 
-> [!warning]
-> Support for authenticating requests using Amazon S3 Signature Version 2 in the container registry is deprecated in GitLab 17.8 and is planned for removal in 19.0. Use Signature Version 4 instead. This is a breaking change. For more information, see [issue 1449](https://gitlab.com/gitlab-org/container-registry/-/issues/1449).
+{{< alert type="warning" >}}
+
+Support for authenticating requests using Amazon S3 Signature Version 2 in the container registry is deprecated in GitLab 17.8 and is planned for removal in 19.0. Use Signature Version 4 instead. This is a breaking change. For more information, see [issue 1449](https://gitlab.com/gitlab-org/container-registry/-/issues/1449).
+
+{{< /alert >}}
 
 <!--- end_remove -->
 

@@ -42,7 +42,7 @@ describe('ScopeSidebarNavigation', () => {
 
   const createComponent = (
     initialState,
-    provide = { glFeatures: {} },
+    provide = { glFeatures: { workItemScopeFrontend: true } },
     gqlHandler = blobCountHandler,
   ) => {
     const requestHandlers = [[getBlobSearchCountQuery, gqlHandler]];
@@ -91,7 +91,7 @@ describe('ScopeSidebarNavigation', () => {
     });
 
     it('renders all nav item components', () => {
-      expect(findNavItems()).toHaveLength(11);
+      expect(findNavItems()).toHaveLength(14);
     });
 
     it('has all proper links', () => {
@@ -106,7 +106,8 @@ describe('ScopeSidebarNavigation', () => {
     describe('when sets proper state with url scope set', () => {
       beforeEach(() => {
         const navigationItemsClone = [...MOCK_NAVIGATION_ITEMS];
-        navigationItemsClone[3].is_active = true;
+        navigationItemsClone[3].is_active = false;
+        navigationItemsClone[3].items[1].is_active = true;
         getterSpies.navigationItems = jest.fn(() => navigationItemsClone);
 
         createComponent();
@@ -114,23 +115,23 @@ describe('ScopeSidebarNavigation', () => {
 
       it('has correct active item', () => {
         expect(findNavItemActive().exists()).toBe(true);
-        expect(findNavItemActiveLabel().text()).toBe('Issues');
+        expect(findNavItemActiveLabel().text()).toBe('Epics');
       });
     });
 
-    describe('when sets proper state', () => {
+    describe('when sets proper state with Feature Flag off', () => {
       beforeEach(() => {
         const navigationItemsClone = [...MOCK_NAVIGATION_ITEMS];
         navigationItemsClone[3].is_active = true;
 
         getterSpies.navigationItems = jest.fn(() => navigationItemsClone);
-        createComponent({});
+        createComponent({}, { glFeatures: { workItemScopeFrontend: false } });
       });
 
-      it('renders all navigation items', () => {
+      it('does not render work items subitems', () => {
         expect(findNavItemActive().exists()).toBe(true);
-        expect(findNavItemActiveLabel().text()).toBe('Issues');
-        expect(findNavItems()).toHaveLength(11);
+        expect(findNavItemActiveLabel().text()).toBe('Work items');
+        expect(findNavItems()).toHaveLength(10);
       });
     });
   });
@@ -220,7 +221,7 @@ describe('ScopeSidebarNavigation', () => {
               regex: 'false',
             },
           },
-          {},
+          { glFeatures: { workItemScopeFrontend: true } },
           mockQueryError,
         );
         jest.runOnlyPendingTimers();
@@ -371,7 +372,7 @@ describe('ScopeSidebarNavigation', () => {
         it(`test ${name}`, () => {
           getterSpies.currentScope.mockReturnValue(currentScope);
           createComponent(initialState, {
-            glFeatures: { ...features },
+            glFeatures: { ...features, workItemScopeFrontend: true },
           });
 
           expect(wrapper.vm.legacyBlobsCount).toBe(expected);

@@ -11,7 +11,6 @@ mutation mergeRequestSetAssignees($iid: String!, $assigneeUsernames: [String!]!,
         nodes {
           ...UserWithType
           ...UserAvailability
-          compositeIdentityEnforced @gl_introduced(version: "18.8.0")
           mergeRequestInteraction {
             canMerge
           }

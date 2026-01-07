@@ -145,8 +145,11 @@ Create a commit by posting a JSON payload
 POST /projects/:id/repository/commits
 ```
 
-> [!note]
-> This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
+{{< alert type="note" >}}
+
+This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
+
+{{< /alert >}}
 
 | Attribute        | Type           | Required | Description |
 |------------------|----------------|----------|-------------|
@@ -162,8 +165,11 @@ POST /projects/:id/repository/commits
 | `start_sha`      | string         | No       | SHA of the commit to start the new branch from. |
 | `stats`          | boolean        | No       | Include commit stats. Default is `true`. |
 
-> [!note]
-> Large requests with many actions may be subject to size limits. For more information, see [Commits API limits](../administration/instance_limits.md#commits-and-files-api-limits).
+{{< alert type="note" >}}
+
+Large requests with many actions may be subject to size limits. For more information, see [Commits API limits](../administration/instance_limits.md#commits-and-files-api-limits).
+
+{{< /alert >}}
 
 | `actions[]` Attribute | Type    | Required | Description |
 |-----------------------|---------|----------|-------------|
