@@ -3309,6 +3309,9 @@ msgstr ""
 msgid "AISummary|View summary"
 msgstr ""
 
+msgid "AI|AI vulnerability management"
+msgstr ""
+
 msgid "AI|Accept & Insert"
 msgstr ""
 
@@ -3340,9 +3343,6 @@ msgid "AI|Enable Auto Review"
 msgstr ""
 
 msgid "AI|Error occurred when starting the AI False Positive Detection workflow."
-msgstr ""
-
-msgid "AI|Explain or Resolve with AI"
 msgstr ""
 
 msgid "AI|Explain this code."
