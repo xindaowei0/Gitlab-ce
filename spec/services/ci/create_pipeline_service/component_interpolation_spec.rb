@@ -20,7 +20,7 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
     let_it_be(:component_yaml) do
       <<~YAML
       spec:
-        component: [name, sha, version, reference]
+        component: [name, sha]
         inputs:
           compiler:
             default: gcc
@@ -33,7 +33,7 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
       test:
         script:
           - echo "Building with $[[ inputs.compiler ]] and optimization level $[[ inputs.optimization_level ]]"
-          - echo "Component $[[ component.name ]] / $[[ component.sha ]] / $[[ component.version ]] / $[[ component.reference ]]"
+          - echo "Component $[[ component.name ]] / $[[ component.sha ]]"
       YAML
     end
 
@@ -80,74 +80,24 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
           test_job = pipeline.builds.find { |build| build.name == 'test' }
           expect(test_job.options[:script]).to eq([
             'echo "Building with gcc and optimization level 2"',
-            "echo \"Component #{component_name} / #{component_sha} / #{component_version} / #{component_version}\""
+            "echo \"Component #{component_name} / #{component_sha}\""
           ])
         end
-      end
 
-      context 'when the component path is with a partial version' do
-        let_it_be(:component_path) do
-          "#{Gitlab.config.gitlab.host}/#{components_project.full_path}/#{component_name}@0.1"
-        end
+        context 'when the FF ci_component_context_interpolation is disabled' do
+          before do
+            stub_feature_flags(ci_component_context_interpolation: false)
+          end
 
-        it 'creates a pipeline with correct jobs' do
-          response = execute
-          pipeline = response.payload
+          it 'does not create a pipeline' do
+            response = execute
+            pipeline = response.payload
 
-          expect(response).to be_success
-          expect(pipeline).to be_created_successfully
+            expect(response).to be_error
+            expect(response.message).to include('unknown interpolation provided: `name` in `component.name`')
 
-          expect(pipeline.builds.map(&:name)).to contain_exactly('test')
-
-          test_job = pipeline.builds.find { |build| build.name == 'test' }
-          expect(test_job.options[:script]).to eq([
-            'echo "Building with gcc and optimization level 2"',
-            "echo \"Component #{component_name} / #{component_sha} / #{component_version} / 0.1\""
-          ])
-        end
-      end
-
-      context 'when the component path is with latest' do
-        let_it_be(:component_path) do
-          "#{Gitlab.config.gitlab.host}/#{components_project.full_path}/#{component_name}@~latest"
-        end
-
-        it 'creates a pipeline with correct jobs' do
-          response = execute
-          pipeline = response.payload
-
-          expect(response).to be_success
-          expect(pipeline).to be_created_successfully
-
-          expect(pipeline.builds.map(&:name)).to contain_exactly('test')
-
-          test_job = pipeline.builds.find { |build| build.name == 'test' }
-          expect(test_job.options[:script]).to eq([
-            'echo "Building with gcc and optimization level 2"',
-            "echo \"Component #{component_name} / #{component_sha} / #{component_version} / ~latest\""
-          ])
-        end
-      end
-
-      context 'when the component path is with sha' do
-        let_it_be(:component_path) do
-          "#{Gitlab.config.gitlab.host}/#{components_project.full_path}/#{component_name}@#{component_sha}"
-        end
-
-        it 'creates a pipeline with correct jobs without version' do
-          response = execute
-          pipeline = response.payload
-
-          expect(response).to be_success
-          expect(pipeline).to be_created_successfully
-
-          expect(pipeline.builds.map(&:name)).to contain_exactly('test')
-
-          test_job = pipeline.builds.find { |build| build.name == 'test' }
-          expect(test_job.options[:script]).to eq([
-            'echo "Building with gcc and optimization level 2"',
-            "echo \"Component #{component_name} / #{component_sha} /  / #{component_sha}\""
-          ])
+            expect(pipeline).not_to be_created_successfully
+          end
         end
       end
     end

@@ -12,8 +12,6 @@ title: External Status Checks API
 
 {{< /details >}}
 
-Use this API to manage [external status checks](../user/project/merge_requests/status_checks.md).
-
 ## Get project external status check services
 
 You can request information about a project's external status check services using the following endpoint:
@@ -163,8 +161,11 @@ POST /projects/:id/merge_requests/:merge_request_iid/status_check_responses
 | `external_status_check_id` | integer | yes      | ID of an external status check                                                                    |
 | `status`                   | string  | no       | Set to `pending` to mark the check as pending, `passed` to pass the check, or `failed` to fail it |
 
-> [!note]
-> `sha` must be the SHA at the `HEAD` of the merge request's source branch.
+{{< alert type="note" >}}
+
+`sha` must be the SHA at the `HEAD` of the merge request's source branch.
+
+{{< /alert >}}
 
 ## Retry failed status check for a merge request
 

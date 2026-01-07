@@ -18,16 +18,16 @@ RSpec.describe 'Pipeline Editor', :js, feature_category: :pipeline_composition d
 
   let(:valid_content) do
     <<~YAML
-      ---
-      stages:
-        - Build
-        - Test
-      job_a:
-        script: echo hello
-        stage: Build
-      job_b:
-        script: echo hello from job b
-        stage: Test
+    ---
+    stages:
+      - Build
+      - Test
+    job_a:
+      script: echo hello
+      stage: Build
+    job_b:
+      script: echo hello from job b
+      stage: Test
     YAML
   end
 
@@ -217,6 +217,7 @@ RSpec.describe 'Pipeline Editor', :js, feature_category: :pipeline_composition d
     def switch_to_branch(branch)
       # close button for the popover
       find_by_testid('close-button').click
+
       within_testid 'branch-selector' do
         toggle_listbox
         select_listbox_item(branch, exact_text: true)

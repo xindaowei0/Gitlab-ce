@@ -14,7 +14,7 @@ import {
   GlDropdownDivider,
   GlSprintf,
   GlTooltipDirective,
-  GlKeysetPagination,
+  GlPagination,
 } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
@@ -39,6 +39,9 @@ const isValidErrorId = (errorId) => {
 };
 export const tableDataClass = 'gl-flex @md/panel:gl-table-cell gl-items-center';
 export default {
+  FIRST_PAGE: 1,
+  PREV_PAGE: 1,
+  NEXT_PAGE: 2,
   i18n: I18N_ERROR_TRACKING_LIST,
   fields: [
     {
@@ -103,7 +106,7 @@ export default {
     GlForm,
     GlFormInput,
     GlSprintf,
-    GlKeysetPagination,
+    GlPagination,
     TimeAgo,
     ErrorTrackingActions,
     TimelineChart,
@@ -149,6 +152,7 @@ export default {
   data() {
     return {
       errorSearchQuery: '',
+      pageValue: this.$options.FIRST_PAGE,
       isAlertDismissed: false,
     };
   },
@@ -165,10 +169,10 @@ export default {
       return !isEmpty(this.pagination);
     },
     previousPage() {
-      return this.pagination.previous;
+      return this.pagination.previous ? this.$options.PREV_PAGE : null;
     },
     nextPage() {
-      return this.pagination.next;
+      return this.pagination.next ? this.$options.NEXT_PAGE : null;
     },
     errorTrackingHelpUrl() {
       return helpPagePath('operations/integrated_error_tracking');
@@ -224,6 +228,10 @@ export default {
     },
     goToPrevPage() {
       this.fetchPaginatedResults(this.pagination.previous.cursor);
+    },
+    goToPage(page) {
+      window.scrollTo(0, 0);
+      return page === this.$options.PREV_PAGE ? this.goToPrevPage() : this.goToNextPage();
     },
     isCurrentSortField(field) {
       return field === this.sortField;
@@ -470,13 +478,14 @@ export default {
             </gl-link>
           </template>
         </gl-table>
-        <gl-keyset-pagination
+        <gl-pagination
           v-show="!loading"
           v-if="paginationRequired"
-          :has-next-page="!!nextPage"
-          :has-previous-page="!!previousPage"
-          @next="goToNextPage"
-          @prev="goToPrevPage"
+          :prev-page="previousPage"
+          :next-page="nextPage"
+          :value="pageValue"
+          align="center"
+          @input="goToPage"
         />
       </template>
     </div>

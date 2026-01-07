@@ -69,7 +69,7 @@ export default {
         return !this.searchStarted;
       },
       update(data) {
-        return data.namespace?.labels?.nodes ?? [];
+        return data.workspace?.labels?.nodes ?? [];
       },
       error(error) {
         createAlert({

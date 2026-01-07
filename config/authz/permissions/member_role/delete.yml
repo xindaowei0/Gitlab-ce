@@ -1,6 +1,4 @@
 ---
 name: delete_member_role
 description: Grants the ability to delete member roles
-boundaries:
-  - group
-  - instance
+feature_category: system_access

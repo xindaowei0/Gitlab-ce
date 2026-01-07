@@ -2,7 +2,6 @@
 
 class Groups::ApplicationController < ApplicationController
   include RoutableActions
-  include EnforcesStepUpAuthenticationForNamespace
   include ControllerWithCrossProjectAccessCheck
   include SortingHelper
   include SortingPreference
@@ -11,11 +10,12 @@ class Groups::ApplicationController < ApplicationController
 
   skip_before_action :authenticate_user!
   before_action :group
-  before_action :enforce_step_up_auth_for_namespace
   before_action :set_sorting
   requires_cross_project_access
 
-  before_action :set_group_markdown_flags
+  before_action do
+    push_namespace_setting(:math_rendering_limits_enabled, @group)
+  end
 
   private
 
@@ -101,18 +101,6 @@ class Groups::ApplicationController < ApplicationController
     else
       super
     end
-  end
-
-  def enforce_step_up_auth_for_namespace
-    # Use @group instance variable instead of calling group method
-    # to avoid triggering find_routable! when the :group before_action was skipped
-    enforce_step_up_auth_for(@group)
-  end
-
-  def set_group_markdown_flags
-    push_namespace_setting(:math_rendering_limits_enabled, @group)
-    push_force_frontend_feature_flag(:allow_iframes_in_markdown,
-      @group&.allow_iframes_in_markdown_feature_flag_enabled? == true)
   end
 end
 

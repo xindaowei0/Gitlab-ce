@@ -34,7 +34,7 @@ RSpec.describe 'User password', feature_category: :system_access do
       let_it_be(:verified_email) { create(:email, :confirmed, user: user, email: 'second@example.com') }
       let_it_be(:unverified_email) { create(:email, user: user, email: 'unverified@example.com') }
 
-      subject(:submit_form) do
+      before do
         perform_enqueued_jobs do
           visit new_user_password_path
           fill_in 'user_email', with: email
@@ -44,24 +44,9 @@ RSpec.describe 'User password', feature_category: :system_access do
 
       context 'when user enters the primary email' do
         let(:email) { user.email }
-        let(:new_password) { '5upers3cret!' }
 
-        it 'sends reset instructions email' do
-          submit_form
-
-          mail = find_email_for(email)
-          expect(mail.subject).to eq('Reset password instructions')
-          body = Nokogiri::HTML::DocumentFragment.parse(mail.body.parts.last.to_s)
-          reset_password_link = body.css('#cta a').attribute('href').value
-
-          visit reset_password_link
-          expect(page).to have_content('Change your password')
-
-          fill_in 'user_password', with: new_password
-          fill_in 'user_password_confirmation', with: new_password
-          click_button 'Change your password'
-
-          expect(page).to have_content('Your password has been changed successfully.')
+        it 'send the email to the correct email address' do
+          expect(ActionMailer::Base.deliveries.first.to).to include(email)
         end
       end
 
@@ -69,7 +54,6 @@ RSpec.describe 'User password', feature_category: :system_access do
         let(:email) { verified_email.email }
 
         it 'send the email to the correct email address' do
-          submit_form
           expect(ActionMailer::Base.deliveries.first.to).to include(email)
         end
       end
@@ -78,7 +62,6 @@ RSpec.describe 'User password', feature_category: :system_access do
         let(:email) { unverified_email.email }
 
         it 'does not send an email' do
-          submit_form
           expect(ActionMailer::Base.deliveries.count).to eq(0)
         end
       end

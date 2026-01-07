@@ -54,17 +54,13 @@ module Ci
           project: project,
           protected: build.protected?,
           namespace: project.namespace,
-          tag_ids: build_tags_ids(build),
+          tag_ids: build.tags_ids,
           instance_runners_enabled: shared_runners_enabled?(project)
         }
 
         args.store(:namespace_traversal_ids, project.namespace.traversal_ids) if group_runners_enabled?(project)
 
         args
-      end
-
-      def build_tags_ids(build)
-        Ci::Tag.find_or_create_all_with_like_by_name(build.tag_list).map(&:id).sort
       end
 
       def shared_runners_enabled?(project)

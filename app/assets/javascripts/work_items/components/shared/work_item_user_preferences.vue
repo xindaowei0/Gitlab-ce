@@ -10,11 +10,10 @@ import produce from 'immer';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { InternalEvents } from '~/tracking';
-import { isLoggedIn } from '~/lib/utils/common_utils';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import updateWorkItemsDisplaySettings from '~/work_items/graphql/update_user_preferences.mutation.graphql';
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
-import getUserWorkItemsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
+import getUserWorkItemsDisplaySettingsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
 import { WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS, METADATA_KEYS } from '~/work_items/constants';
 
 export default {
@@ -30,7 +29,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [InternalEvents.mixin()],
-  inject: ['isGroupIssuesList'],
+  inject: ['isSignedIn', 'isGroupIssuesList'],
   i18n: {
     displayOptions: s__('WorkItems|Display options'),
     yourPreferences: s__('WorkItems|Your preferences'),
@@ -57,20 +56,11 @@ export default {
       required: false,
       default: false,
     },
-    workItemTypeId: {
-      type: String,
-      required: true,
-    },
-    sortKey: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
       isDropdownVisible: false,
       isLoading: false,
-      isLoggedIn: isLoggedIn(),
     };
   },
   computed: {
@@ -124,7 +114,6 @@ export default {
                 displaySettings: {
                   hiddenMetadataKeys: newHiddenKeys,
                 },
-                sort: this.sortKey,
                 __typename: 'WorkItemTypesUserPreference',
               },
               __typename: 'WorkItemUserPreferenceUpdatePayload',
@@ -140,8 +129,8 @@ export default {
           ) => {
             cache.updateQuery(
               {
-                query: getUserWorkItemsPreferences,
-                variables: { namespace: this.fullPath, workItemTypeId: this.workItemTypeId },
+                query: getUserWorkItemsDisplaySettingsPreferences,
+                variables: { namespace: this.fullPath },
               },
               (existingData) =>
                 produce(existingData, (draftData) => {
@@ -193,8 +182,8 @@ export default {
           ) => {
             cache.updateQuery(
               {
-                query: getUserWorkItemsPreferences,
-                variables: { namespace: this.fullPath, workItemTypeId: this.workItemTypeId },
+                query: getUserWorkItemsDisplaySettingsPreferences,
+                variables: { namespace: this.fullPath },
               },
               (existingData) =>
                 produce(existingData, (draftData) => {
@@ -225,7 +214,7 @@ export default {
 </script>
 <template>
   <gl-disclosure-dropdown
-    v-if="isLoggedIn"
+    v-if="isSignedIn"
     v-gl-tooltip="tooltipText"
     icon="preferences"
     text-sr-only
@@ -234,7 +223,7 @@ export default {
     no-caret
     placement="bottom-end"
     :auto-close="false"
-    class="@sm/panel:gl-mt-0"
+    class="gl-mt-[10px] @sm/panel:gl-mt-0"
     @shown="showDropdown"
     @hidden="hideDropdown"
   >

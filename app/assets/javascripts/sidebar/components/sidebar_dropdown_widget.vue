@@ -111,12 +111,11 @@ export default {
         };
       },
       update(data) {
-        return data.workspace?.issuable || data.namespace?.issuable || {};
+        return data.workspace?.issuable || {};
       },
       result({ data }) {
         if (this.glFeatures?.epicWidgetEditConfirmation && this.isEpicAttribute) {
-          this.hasCurrentAttribute =
-            data?.workspace?.issuable.hasEpic || data?.namespace?.issuable.hasEpic;
+          this.hasCurrentAttribute = data?.workspace?.issuable.hasEpic;
         }
       },
       skip() {

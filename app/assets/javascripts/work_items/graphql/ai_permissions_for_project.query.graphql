@@ -1,5 +1,5 @@
 query projectGenerateDescriptionPermissions($fullPath: ID!) {
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     userPermissions {
       generateDescription

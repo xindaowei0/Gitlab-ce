@@ -10,13 +10,30 @@ milestone: '12.8'
 gitlab_schema: gitlab_main_org
 desired_sharding_key:
   project_id:
+    awaiting_backfill_on_parent: true
     references: projects
     backfill_via:
       parent:
-        foreign_key: deployment_id
-        table: deployments
+        foreign_key: cluster_id
+        table: clusters
         sharding_key: project_id
-        belongs_to: deployment
-sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/583002
+        belongs_to: cluster
+  group_id:
+    awaiting_backfill_on_parent: true
+    references: namespaces
+    backfill_via:
+      parent:
+        foreign_key: cluster_id
+        table: clusters
+        sharding_key: group_id
+        belongs_to: cluster
+  organization_id:
+    awaiting_backfill_on_parent: true
+    references: organizations
+    backfill_via:
+      parent:
+        foreign_key: cluster_id
+        table: clusters
+        sharding_key: organization_id
+        belongs_to: cluster
 table_size: small
-desired_sharding_key_migration_job_name: BackfillDeploymentClustersProjectId

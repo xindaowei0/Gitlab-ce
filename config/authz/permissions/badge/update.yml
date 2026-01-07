@@ -1,6 +1,4 @@
 ---
 name: update_badge
 description: Grants the ability to update badges
-boundaries:
-  - project
-  - group
+feature_category: groups_and_projects

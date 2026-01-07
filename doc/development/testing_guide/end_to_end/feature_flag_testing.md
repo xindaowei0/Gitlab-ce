@@ -51,7 +51,7 @@ If work has been done behind the feature flag but the definition file has not be
 
 If a feature flag value is changed on staging or production through a ChatOps command, a `GitLab ChatOps` message is sent in Slack to the corresponding E2E run channel, either [#e2e-run-staging](https://gitlab.enterprise.slack.com/archives/CBS3YKMGD) or [#e2e-run-production](https://gitlab.enterprise.slack.com/archives/CCNNKFP8B).
 
-![GitLab ChatOps Slack message example.](img/gitlab-chatops-message_v18_0.png)
+![GitLab Chatops Slack message example](img/gitlab-chatops-message_v18_0.png)
 
 Once the pipeline completes, a followup message with the results is sent to the same Slack channel. If the pipeline failed, it includes a link to the debugging instructions below.
 
@@ -69,9 +69,7 @@ To view the individual test errors, click the `Pipeline` link and view the faili
 
 1. In case the test hasn't failed recently but is flaky, search for a failure issue for the test:
 
-   - From the issues list in the [Test Failure Issues](https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues)
-     project, search the path of the test, for example `browser_ui/2_plan/issue/create_issue_spec.rb`,
-     and exclude test case issue types.
+   - From the [GitLab project](https://gitlab.com/gitlab-org/gitlab/-/issues), search the path of the test, for example `browser_ui/2_plan/issue/create_issue_spec.rb`, and exclude test case issue types.
 
    ![Failed issue search example](img/failure-issue-search_v18_0.png)
 

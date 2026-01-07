@@ -51,7 +51,7 @@ Parent and child pipelines have a maximum depth of two levels of child pipelines
 A parent pipeline can trigger many child pipelines, and these child pipelines can trigger
 their own child pipelines. You cannot trigger another level of child pipelines.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Nested Dynamic Pipelines](https://youtu.be/C5j3ju9je2M).
 
 ## Multi-project pipelines
@@ -190,7 +190,7 @@ targeting content that changed or to build a matrix of targets and architectures
 
 The artifact containing the generated YAML file must be within [instance limits](../../administration/instance_limits.md#maximum-size-of-the-ci-artifacts-archive).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Create child pipelines using dynamically generated configurations](https://youtu.be/nMdfus2JWHM).
 
 For an example project that generates a dynamic child pipeline, see
@@ -469,45 +469,6 @@ to the right of the [pipeline graph](_index.md#view-pipelines).
 In [pipeline mini graphs](_index.md#pipeline-mini-graphs), the downstream pipeline
 displays to the right of the mini graph.
 
-## View child pipeline reports in merge requests
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18311) in GitLab 18.6.
-
-{{< /history >}}
-
-You can view reports from child pipelines in merge request widgets. This provides a
-unified view of test results and quality checks across your pipeline hierarchy
-without manually navigating through multiple pipelines to identify failures.
-
-The following report types from child pipelines are supported:
-
-- Unit test reports (Junit)
-- Code quality reports
-- Terraform reports
-- Metric reports
-
-Test results from child pipelines also appear in the parent pipeline's **Tests** tab.
-
-To ensure complete report information in merge request widgets,
-child pipelines that generate [artifacts reports](../yaml/artifacts_reports.md) should use
-[`strategy: depend`](../yaml/_index.md#triggerstrategy) or [`strategy: mirror`](../yaml/_index.md#triggerstrategy).
-
-For example:
-
-```yaml
-test-backend:
-  trigger:
-    include: backend-tests.yml
-    strategy: depend
-
-test-frontend:
-  trigger:
-    include: frontend-tests.yml
-    strategy: depend
-```
-
 ## Fetch artifacts from an upstream pipeline
 
 {{< details >}}
@@ -545,7 +506,7 @@ upstream pipeline:
        PARENT_PIPELINE_ID: $CI_PIPELINE_ID
    ```
 
-1. Use `needs:pipeline:job` in a job in the downstream pipeline to fetch the artifacts for a successful job.
+1. Use `needs:pipeline:job` in a job in the downstream pipeline to fetch the artifacts.
 
    ```yaml
    test:
@@ -584,7 +545,7 @@ upstream pipeline:
      trigger: my/downstream_project   # Path to the project to trigger a pipeline in
    ```
 
-1. Use `needs:project` in a job in the downstream pipeline to fetch the artifacts from a successful job.
+1. Use `needs:project` in a job in the downstream pipeline to fetch the artifacts.
 
    ```yaml
    test:
@@ -607,15 +568,6 @@ upstream pipeline:
 {{< /tab >}}
 
 {{< /tabs >}}
-
-{{< alert type="warning" >}}
-
-Make sure the upstream job finishes before the downstream job starts, otherwise you cannot fetch the artifacts.
-Use [`needs`](../yaml/_index.md#needs) to make the downstream job wait for the upstream job.
-
-For more information, see [issue 356016](https://gitlab.com/gitlab-org/gitlab/-/issues/356016).
-
-{{< /alert >}}
 
 ### Fetch artifacts from an upstream merge request pipeline
 
@@ -733,8 +685,11 @@ a few different methods, based on where the variable is created or defined.
 
 ### Pass YAML-defined CI/CD variables
 
-> [!note]
-> Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility.
+{{< alert type="note" >}}
+
+Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility.
+
+{{< /alert >}}
 
 You can use the `variables` keyword to pass CI/CD variables to a downstream pipeline.
 These variables are pipeline variables for [variable precedence](../variables/_index.md#cicd-variable-precedence).

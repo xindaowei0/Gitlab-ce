@@ -273,9 +273,9 @@ describe('WorkItemDescriptionRendered', () => {
         await nextTick();
 
         expect(findCreateWorkItemModal().props()).toEqual({
+          allowedWorkItemTypes: [],
           alwaysShowWorkItemTypeSelect: false,
           asDropdownItem: false,
-          createSource: null,
           creationContext: CREATION_CONTEXT_DESCRIPTION_CHECKLIST,
           description: `lly really long title
 
@@ -294,8 +294,6 @@ and even more`,
             'item 2 with a really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really rea',
           visible: true,
           preselectedWorkItemType: WORK_ITEM_TYPE_NAME_TASK,
-          isEpicsList: false,
-          fromGlobalMenu: false,
         });
 
         findCreateWorkItemModal().vm.$emit('workItemCreated');

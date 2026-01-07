@@ -10,10 +10,9 @@ module RapidDiffs
       end
 
       def virtual_rendering_params
-        return if @diff_file.empty?
-
         {
-          paragraphs_count: paragraphs_count
+          paragraphs_count: paragraphs_count,
+          action_buttons_present: action_buttons_present? ? 1 : 0
         }
       end
 
@@ -24,11 +23,6 @@ module RapidDiffs
       end
 
       def change_description
-        if @diff_file.empty?
-          return _('Empty file added.') if @diff_file.new_file?
-          return _('Empty file deleted.') if @diff_file.deleted_file?
-        end
-
         if @diff_file.new_file?
           _("File added.")
         elsif @diff_file.deleted_file?
@@ -54,8 +48,6 @@ module RapidDiffs
       end
 
       def no_preview_reason
-        return if @diff_file.empty?
-
         if @diff_file.too_large?
           _("File size exceeds preview limit.")
         elsif @diff_file.collapsed?
@@ -77,8 +69,16 @@ module RapidDiffs
         @diff_file.diffable_text? && !@diff_file.too_large?
       end
 
-      def file_changed?
-        !@diff_file.new_file? && @diff_file.content_changed?
+      def viewable_changed?
+        @diff_file.content_changed?
+      end
+
+      def viewable?
+        @diff_file.deleted_file? || @diff_file.new_file? || @diff_file.renamed_file? || @diff_file.mode_changed?
+      end
+
+      def action_buttons_present?
+        expandable_inline? || expandable? || viewable_changed? || viewable?
       end
 
       def important?
@@ -103,6 +103,13 @@ module RapidDiffs
             yield
           end
         end
+      end
+
+      def paths
+        {
+          old_path: @diff_file.old_path,
+          new_path: @diff_file.new_path
+        }
       end
 
       def project

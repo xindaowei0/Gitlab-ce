@@ -23,9 +23,6 @@ class ProjectPolicy < BasePolicy
   desc "User has reporter access"
   condition(:reporter) { team_access_level >= Gitlab::Access::REPORTER }
 
-  desc "User has security manager access"
-  condition(:security_manager) { Gitlab::Security::SecurityManagerConfig.enabled? && team_access_level == Gitlab::Access::SECURITY_MANAGER }
-
   desc "User has developer access"
   condition(:developer) { team_access_level >= Gitlab::Access::DEVELOPER }
 
@@ -72,7 +69,7 @@ class ProjectPolicy < BasePolicy
   condition(:external_user) { user.external? }
 
   desc "Project is archived"
-  condition(:archived, scope: :subject, score: 0) { project.self_or_ancestors_archived? }
+  condition(:archived, scope: :subject, score: 0) { project_archived_or_ancestors_archived? }
 
   desc "Project user pipeline variables minimum override role"
   condition(:project_pipeline_override_role_owner) { project.ci_pipeline_variables_minimum_override_role == 'owner' }
@@ -320,6 +317,8 @@ class ProjectPolicy < BasePolicy
     !Gitlab.config.terraform_state.enabled
   end
 
+  condition(:namespace_catalog_available) { namespace_catalog_available? }
+
   desc "User has either planner or reporter access"
   condition(:planner_or_reporter_access) do
     can?(:reporter_access) || can?(:planner_access)
@@ -347,7 +346,6 @@ class ProjectPolicy < BasePolicy
   rule { guest }.enable :guest_access
   rule { planner }.enable :planner_access
   rule { reporter }.enable :reporter_access
-  rule { security_manager }.enable :security_manager_access
   rule { developer }.enable :developer_access
   rule { maintainer }.enable :maintainer_access
   rule { owner | admin | organization_owner }.enable :owner_access
@@ -358,7 +356,6 @@ class ProjectPolicy < BasePolicy
     enable :guest_access
     enable :planner_access
     enable :reporter_access
-    enable :security_manager_access
     enable :developer_access
     enable :maintainer_access
 
@@ -401,6 +398,7 @@ class ProjectPolicy < BasePolicy
     enable :read_snippet
     enable :read_project_member
     enable :read_note
+    enable :create_project
     enable :create_issue
     enable :create_note
     enable :upload_file
@@ -410,7 +408,6 @@ class ProjectPolicy < BasePolicy
     enable :read_analytics
     enable :read_insights
     enable :read_upload
-    enable :export_work_items
   end
 
   rule { internal_pages & ~anonymous & ~external_user }.policy do
@@ -426,7 +423,6 @@ class ProjectPolicy < BasePolicy
     enable :admin_issue_board
     enable :admin_issue_board_list
     enable :update_issue
-    enable :destroy_issue
     enable :reopen_issue
     enable :admin_issue
     enable :admin_work_item
@@ -442,12 +438,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_wiki
     enable :read_internal_note
     enable :read_merge_request
-    enable :read_code
-    enable :download_code
-  end
-
-  rule { private_project & planner }.policy do
-    prevent :create_merge_request_in
+    enable :export_work_items
   end
 
   rule { can?(:reporter_access) & can?(:create_issue) }.enable :create_incident
@@ -465,6 +456,8 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:create_issue) }.enable :create_task
 
+  # These abilities are not allowed to admins that are not members of the project,
+  # that's why they are defined separately.
   rule { guest & can?(:download_code) }.enable :build_download_code
   rule { guest & can?(:read_container_image) }.enable :build_read_container_image
 
@@ -504,6 +497,7 @@ class ProjectPolicy < BasePolicy
     enable :read_external_emails
     enable :read_internal_note
     enable :read_grafana
+    enable :export_work_items
     enable :create_design
     enable :update_design
     enable :move_design
@@ -882,7 +876,6 @@ class ProjectPolicy < BasePolicy
     prevent :create_build
     prevent :admin_build
     prevent :destroy_build
-    prevent :admin_cicd_variables
 
     prevent :read_pipeline_schedule
     prevent :create_pipeline_schedule
@@ -1246,8 +1239,8 @@ class ProjectPolicy < BasePolicy
     enable :read_project_metadata
   end
 
-  rule { can?(:read_project) & ~anonymous }.policy do
-    enable :create_saved_view
+  rule { can?(:developer_access) & namespace_catalog_available }.policy do
+    enable :read_namespace_catalog
   end
 
   rule { public_project & model_registry_enabled }.policy do
@@ -1293,6 +1286,10 @@ class ProjectPolicy < BasePolicy
   rule { can?(:read_project) }.enable :read_attestation
 
   private
+
+  def project_archived_or_ancestors_archived?
+    project.archived? || (Feature.enabled?(:archive_group, project.root_ancestor) && project.self_or_ancestors_archived?)
+  end
 
   def team_member?
     return false if @user.nil?
@@ -1348,8 +1345,8 @@ class ProjectPolicy < BasePolicy
     return ::Gitlab::Access::REPORTER if alert_bot?
     return ::Gitlab::Access::REPORTER if support_bot? && service_desk_enabled?
 
-    # NOTE: max_member_access_for_user is cached
-    project.max_member_access_for_user(@user)
+    # NOTE: max_member_access has its own cache
+    project.team.max_member_access(@user.id)
   end
 
   def access_allowed_to?(feature)
@@ -1399,6 +1396,10 @@ class ProjectPolicy < BasePolicy
 
   def project
     @subject
+  end
+
+  def namespace_catalog_available?
+    false
   end
 end
 

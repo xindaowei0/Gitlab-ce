@@ -249,55 +249,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         expect(pipeline.limited_failed_builds).not_to include(retried_build)
       end
     end
-
-    describe '#limited_failed_jobs' do
-      let_it_be(:pipeline) { create(:ci_pipeline) }
-
-      before do
-        stub_const("#{described_class}::COUNT_FAILED_JOBS_LIMIT", 3)
-      end
-
-      it 'returns the latest failed jobs up to the limit for the pipeline' do
-        over_limit = described_class::COUNT_FAILED_JOBS_LIMIT + 1
-        create_list(:ci_build, over_limit, :failed, pipeline: pipeline)
-        create_list(:ci_build, over_limit, :success, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_jobs.count).to eq(described_class::COUNT_FAILED_JOBS_LIMIT)
-        expect(pipeline.limited_failed_jobs).to all(be_failed)
-        expect(pipeline.limited_failed_jobs).to all(have_attributes(pipeline: pipeline))
-      end
-
-      it 'includes all job types (builds, bridges, and generic statuses)' do
-        create(:ci_build, :failed, pipeline: pipeline)
-        create(:ci_bridge, :failed, pipeline: pipeline)
-        create(:generic_commit_status, :failed, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_jobs.count).to eq(3)
-        expect(pipeline.limited_failed_jobs.map(&:class)).to contain_exactly(
-          Ci::Build, Ci::Bridge, GenericCommitStatus
-        )
-      end
-
-      it 'does not include retried jobs' do
-        retried_build = create(:ci_build, :failed, :retried, pipeline: pipeline)
-        latest_build = create(:ci_build, :failed, pipeline: pipeline)
-        retried_bridge = create(:ci_bridge, :failed, :retried, pipeline: pipeline)
-        latest_bridge = create(:ci_bridge, :failed, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_jobs).to include(latest_build, latest_bridge)
-        expect(pipeline.limited_failed_jobs).not_to include(retried_build, retried_bridge)
-      end
-
-      it 'does not include successful jobs' do
-        create(:ci_build, :failed, pipeline: pipeline)
-        create(:ci_build, :success, pipeline: pipeline)
-        create(:ci_bridge, :failed, pipeline: pipeline)
-        create(:ci_bridge, :success, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_jobs.count).to eq(2)
-        expect(pipeline.limited_failed_jobs).to all(be_failed)
-      end
-    end
   end
 
   describe 'state machine transitions' do
@@ -372,53 +323,25 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     let(:pipeline) { build(:ci_pipeline, user: user) }
 
     %w[run! succeed! drop! skip! cancel! block! delay!].each do |action|
-      context 'with rate limiting enabled' do
-        before do
-          allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                    .with(:ci_pipeline_statuses_subscription, scope: pipeline.project)
-                                                    .and_return(true)
-        end
-
-        it 'does not trigger GraphQL subscription ciPipelineStatusUpdated' do
-          expect(GraphqlTriggers).not_to receive(:ci_pipeline_statuses_updated).with(pipeline)
-
-          pipeline.public_send(action)
-        end
-      end
-
-      context 'with rate limiting disabled' do
-        before do
-          allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-                                                    .with(:ci_pipeline_statuses_subscription, scope: pipeline.project)
-                                                    .and_return(false)
-        end
-
-        context "when pipeline receives #{action} event" do
-          it 'triggers GraphQL subscription ciPipelineStatusesUpdated' do
-            expect(GraphqlTriggers).to receive(:ci_pipeline_statuses_updated).with(pipeline)
+      context "when pipeline receives #{action} event" do
+        context 'without a schedule' do
+          it 'triggers only GraphQL subscription ciPipelineStatusUpdated' do
+            expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
+            expect(GraphqlTriggers).not_to receive(:ci_pipeline_schedule_status_updated)
 
             pipeline.public_send(action)
           end
+        end
 
-          context 'without a schedule' do
-            it 'triggers only GraphQL subscription ciPipelineStatusUpdated' do
-              expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-              expect(GraphqlTriggers).not_to receive(:ci_pipeline_schedule_status_updated)
+        context 'with a schedule' do
+          let(:schedule) { create(:ci_pipeline_schedule, :nightly, project: project) }
+          let(:pipeline) { build(:ci_pipeline, pipeline_schedule: schedule, project: project, user: user) }
 
-              pipeline.public_send(action)
-            end
-          end
+          it 'triggers both GraphQL subscriptions' do
+            expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
+            expect(GraphqlTriggers).to receive(:ci_pipeline_schedule_status_updated).with(schedule)
 
-          context 'with a schedule' do
-            let(:schedule) { create(:ci_pipeline_schedule, :nightly, project: project) }
-            let(:pipeline) { build(:ci_pipeline, pipeline_schedule: schedule, project: project, user: user) }
-
-            it 'triggers both GraphQL subscriptions' do
-              expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-              expect(GraphqlTriggers).to receive(:ci_pipeline_schedule_status_updated).with(schedule)
-
-              pipeline.public_send(action)
-            end
+            pipeline.public_send(action)
           end
         end
       end
@@ -585,18 +508,9 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.tag' do
-    let_it_be(:pipeline) { create(:ci_pipeline) }
-    let_it_be(:tag_pipeline) { create(:ci_pipeline, :tag) }
-
-    subject { described_class.tag }
-
-    it { is_expected.to contain_exactly(tag_pipeline) }
-  end
-
   describe '.no_tag' do
     let_it_be(:pipeline) { create(:ci_pipeline) }
-    let_it_be(:tag_pipeline) { create(:ci_pipeline, :tag) }
+    let_it_be(:tag_pipeline) { create(:ci_pipeline, tag: true) }
 
     subject { described_class.no_tag }
 
@@ -633,18 +547,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
     let(:iid) { '1234' }
     let!(:pipeline) { create(:ci_pipeline, iid: '1234') }
-
-    it 'returns the pipeline' do
-      is_expected.to contain_exactly(pipeline)
-    end
-  end
-
-  describe '.for_pipeline_schedule' do
-    subject { described_class.for_pipeline_schedule(pipeline_schedule) }
-
-    let(:pipeline_schedule) { create(:ci_pipeline_schedule) }
-    let!(:pipeline) { create(:ci_pipeline, pipeline_schedule: pipeline_schedule) }
-    let!(:_) { create(:ci_pipeline) }
 
     it 'returns the pipeline' do
       is_expected.to contain_exactly(pipeline)
@@ -706,16 +608,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       it 'returns the newer pipeline' do
         is_expected.to contain_exactly(new_pipeline)
-      end
-    end
-
-    describe '.created_on_or_after', :freeze_time do
-      let_it_be(:new_pipeline_1) { create(:ci_pipeline, created_at: 1.day.ago) }
-
-      subject { described_class.created_on_or_after(1.day.ago) }
-
-      it 'returns the newer pipeline', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/17341' do
-        is_expected.to contain_exactly(new_pipeline, new_pipeline_1)
       end
     end
 
@@ -859,7 +751,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
     context 'with tag pipeline' do
       let(:branch) { 'v1.0' }
-      let!(:pipeline) { create(:ci_pipeline, :tag, ref: 'v1.0') }
+      let!(:pipeline) { create(:ci_pipeline, ref: 'v1.0', tag: true) }
 
       it 'returns nothing' do
         is_expected.to be_empty
@@ -1044,18 +936,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.order_created_at_asc_id_asc', :freeze_time do
-    subject(:pipelines_ordered_by_created_at_id) { described_class.order_created_at_asc_id_asc }
-
-    let_it_be(:pipeline1) { create(:ci_pipeline, project: project, created_at: 1.week.ago) }
-    let_it_be(:pipeline2) { create(:ci_pipeline, project: project, created_at: 1.day.ago) }
-    let_it_be(:pipeline3) { create(:ci_pipeline, project: project, created_at: 1.day.ago) }
-
-    it 'returns pipelines sorted by created_at ascending and id ascending' do
-      expect(pipelines_ordered_by_created_at_id).to eq([pipeline1, pipeline2, pipeline3])
-    end
-  end
-
   describe '.jobs_count_in_alive_pipelines' do
     before do
       ::Ci::HasStatus::ALIVE_STATUSES.each do |status|
@@ -1074,6 +954,27 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it 'includes all jobs in alive pipelines created in the last 24 hours' do
       expect(described_class.jobs_count_in_alive_pipelines)
         .to eq(::Ci::HasStatus::ALIVE_STATUSES.count * 2)
+    end
+  end
+
+  describe '.builds_count_in_alive_pipelines' do
+    before do
+      ::Ci::HasStatus::ALIVE_STATUSES.each do |status|
+        alive_pipeline = create(:ci_pipeline, status: status, project: project)
+        create(:ci_build, pipeline: alive_pipeline)
+        create(:ci_bridge, pipeline: alive_pipeline)
+      end
+
+      completed_pipeline = create(:ci_pipeline, :success, project: project)
+      create(:ci_build, pipeline: completed_pipeline)
+
+      old_pipeline = create(:ci_pipeline, :running, project: project, created_at: 2.days.ago)
+      create(:ci_build, pipeline: old_pipeline)
+    end
+
+    it 'includes all builds in alive pipelines created in the last 24 hours' do
+      expect(described_class.builds_count_in_alive_pipelines)
+        .to eq(::Ci::HasStatus::ALIVE_STATUSES.count)
     end
   end
 
@@ -1214,13 +1115,13 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     subject { pipeline.tag_pipeline? }
 
     context 'when pipeline is for a tag' do
-      let(:pipeline) { create(:ci_pipeline, :tag) }
+      let(:pipeline) { create(:ci_pipeline, tag: true) }
 
       it { is_expected.to be_truthy }
     end
 
     context 'when pipeline is not for a tag' do
-      let(:pipeline) { create(:ci_pipeline) }
+      let(:pipeline) { create(:ci_pipeline, tag: false) }
 
       it { is_expected.to be_falsy }
     end
@@ -1230,13 +1131,13 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     subject { pipeline.type }
 
     context 'when pipeline is for a branch' do
-      let(:pipeline) { create(:ci_pipeline) }
+      let(:pipeline) { create(:ci_pipeline, tag: false) }
 
       it { is_expected.to eq('branch') }
     end
 
     context 'when pipeline is for a tag' do
-      let(:pipeline) { create(:ci_pipeline, :tag) }
+      let(:pipeline) { create(:ci_pipeline, tag: true) }
 
       it { is_expected.to eq('tag') }
     end
@@ -1382,15 +1283,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         is_expected.to eq(merge_request.source_branch)
       end
     end
-
-    context 'for workload pipeline' do
-      let_it_be(:workload_ref) { 'refs/workloads/abc123' }
-      let(:pipeline) { create(:ci_pipeline, ref: workload_ref) }
-
-      it 'returns the workload ref as-is' do
-        is_expected.to eq(workload_ref)
-      end
-    end
   end
 
   describe '#source_ref_slug' do
@@ -1502,196 +1394,13 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe 'internal ID' do
+  describe 'modules' do
     it_behaves_like 'AtomicInternalId', validate_presence: false do
       let(:internal_id_attribute) { :iid }
       let(:instance) { build(:ci_pipeline) }
       let(:scope) { :project }
       let(:scope_attrs) { { project: instance.project } }
       let(:usage) { :ci_pipelines }
-    end
-
-    # The `init` function is called to recalculate the initial iid value when the InternalId
-    # record for ci_pipelines is not present, so we first flush it before generating next iid.
-    describe 'has_internal_id init function' do
-      let(:last_pipeline_count) { 3 }
-      let(:last_max_iid_from_pipelines) { 4 }
-      let(:last_max_iid_from_pipeline_iids) { 4 }
-      let(:new_pipeline) { build(:ci_pipeline, project: project) }
-
-      before do
-        reset_initial_data_state
-        expect_initial_data_state
-      end
-
-      shared_examples 'calculates the correct Internal ID initial value' do
-        it 'generates the expected next iid' do
-          expect(generate_next_iid).to eq(initial_value + 1)
-          expect(generate_next_iid_without_pipeline_subject).to eq(initial_value + 1)
-          expect(generate_next_iid_without_scope).to eq(initial_value + 1)
-          expect(generate_next_iid_without_scope_and_pipeline_subject).to eq(1)
-        end
-
-        it 'successfully persists new pipeline' do
-          expect { new_pipeline.save! }.not_to raise_error
-          expect(new_pipeline.reload.iid).to eq(initial_value + 1)
-        end
-      end
-
-      it_behaves_like 'calculates the correct Internal ID initial value' do
-        let(:initial_value) { last_max_iid_from_pipelines }
-      end
-
-      # This scenario shouldn't happen after iid backfill in https://gitlab.com/gitlab-org/gitlab/-/issues/582338
-      context 'when max iid from ci_pipelines > max iid from ci_pipeline_iids' do
-        let(:last_max_iid_from_pipelines) { last_max_iid_from_pipeline_iids + 1 }
-
-        it_behaves_like 'calculates the correct Internal ID initial value' do
-          let(:initial_value) { last_max_iid_from_pipelines }
-        end
-      end
-
-      # This scenario shouldn't happen in normal use; included for test coverage
-      context 'when max iid from ci_pipelines < max iid from ci_pipeline_iids' do
-        let(:last_max_iid_from_pipeline_iids) { last_max_iid_from_pipelines + 1 }
-
-        it_behaves_like 'calculates the correct Internal ID initial value' do
-          let(:initial_value) { last_max_iid_from_pipeline_iids }
-        end
-      end
-
-      # This scenario shouldn't happen after iid backfill in https://gitlab.com/gitlab-org/gitlab/-/issues/582338
-      context 'when iids are populated in ci_pipelines but not in ci_pipeline_iids' do
-        let(:last_max_iid_from_pipeline_iids) { nil }
-
-        it_behaves_like 'calculates the correct Internal ID initial value' do
-          let(:initial_value) { last_max_iid_from_pipelines }
-        end
-      end
-
-      # This scenario shouldn't happen in normal use; included for test coverage
-      context 'when iids are populated in ci_pipeline_iids but not in ci_pipelines' do
-        let(:last_max_iid_from_pipelines) { nil }
-
-        it_behaves_like 'calculates the correct Internal ID initial value' do
-          let(:initial_value) { last_max_iid_from_pipeline_iids }
-        end
-      end
-
-      context 'when iids are neither populated in ci_pipelines nor ci_pipeline_iids' do
-        let(:last_max_iid_from_pipelines) { nil }
-        let(:last_max_iid_from_pipeline_iids) { nil }
-
-        it_behaves_like 'calculates the correct Internal ID initial value' do
-          let(:initial_value) { last_pipeline_count }
-        end
-      end
-
-      context 'when there are no existing pipelines nor pipeline iids' do
-        let(:last_pipeline_count) { 0 }
-        let(:last_max_iid_from_pipelines) { nil }
-        let(:last_max_iid_from_pipeline_iids) { nil }
-
-        it_behaves_like 'calculates the correct Internal ID initial value' do
-          let(:initial_value) { last_pipeline_count }
-        end
-      end
-
-      private
-
-      # Resets the data state to match the specified max_iid
-      # and pipeline count values; count must be <= max_iid
-      def reset_initial_data_state
-        described_class.delete_all
-        Ci::PipelineIid.delete_all
-
-        if last_pipeline_count > 0
-          (last_pipeline_count - 1).downto(0).each do |j|
-            if last_max_iid_from_pipelines
-              create(:ci_pipeline, project: project, iid: last_max_iid_from_pipelines - j)
-            else
-              create(:ci_pipeline, project: project).tap { |pipeline| pipeline.update_column(:iid, nil) }
-            end
-          end
-        end
-
-        # DB triggers on ci_pipelines automatically create records in ci_pipeline_iids,
-        # so we clear it again so we can set them manually.
-        Ci::PipelineIid.delete_all
-
-        if last_max_iid_from_pipeline_iids
-          iid_record_hashes = last_max_iid_from_pipeline_iids.downto(1).map { |j| { project_id: project.id, iid: j } }
-          Ci::PipelineIid.insert_all(iid_record_hashes)
-        end
-
-        InternalId.flush_records!(project: project, usage: :ci_pipelines)
-      end
-
-      def expect_initial_data_state
-        expect(described_class.where(project: project).count).to eq(last_pipeline_count)
-        expect(described_class.where(project: project).maximum(:iid)).to eq(last_max_iid_from_pipelines)
-        expect(Ci::PipelineIid.where(project: project).maximum(:iid)).to eq(last_max_iid_from_pipeline_iids)
-      end
-
-      def generate_next_iid
-        InternalId.flush_records!(project: project, usage: :ci_pipelines)
-
-        # `after(:build)` for :ci_pipeline factory calls ensure_project_iid! so it's already generated
-        new_pipeline.iid
-      end
-
-      def generate_next_iid_without_pipeline_subject
-        new_pipeline.iid = nil
-        InternalId.flush_records!(project: project, usage: :ci_pipelines)
-
-        allow_next_instance_of(InternalId::ImplicitlyLockingInternalIdGenerator) do |instance|
-          allow(instance)
-            .to receive(:initial_value)
-            .and_wrap_original do |orig, *args|
-              args[0] = Ci::Pipeline # When the subject is a class, #initial_value sets it to nil
-              orig.call(*args)
-            end
-        end
-
-        new_pipeline.ensure_project_iid!
-        new_pipeline.iid
-      end
-
-      def generate_next_iid_without_scope
-        new_pipeline.iid = nil
-        InternalId.flush_records!(project: project, usage: :ci_pipelines)
-
-        allow_next_instance_of(InternalId::ImplicitlyLockingInternalIdGenerator) do |instance|
-          allow(instance)
-            .to receive(:initial_value)
-            .and_wrap_original do |orig, *args|
-              args[1] = nil
-              orig.call(*args)
-            end
-        end
-
-        new_pipeline.ensure_project_iid!
-        new_pipeline.iid
-      end
-
-      # This case generally shouldn't happen but we're just ensuring test coverage
-      def generate_next_iid_without_scope_and_pipeline_subject
-        new_pipeline.iid = nil
-        InternalId.flush_records!(project: project, usage: :ci_pipelines)
-
-        allow_next_instance_of(InternalId::ImplicitlyLockingInternalIdGenerator) do |instance|
-          allow(instance)
-            .to receive(:initial_value)
-            .and_wrap_original do |orig, *args|
-              args[0] = Ci::Pipeline
-              args[1] = nil
-              orig.call(*args)
-            end
-        end
-
-        new_pipeline.ensure_project_iid!
-        new_pipeline.iid
-      end
     end
   end
 
@@ -1947,7 +1656,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     subject { pipeline.protected_ref? }
 
     context 'when pipeline is for a branch' do
-      let(:pipeline) { create(:ci_pipeline, project: project) }
+      let(:pipeline) { create(:ci_pipeline, tag: false, project: project) }
 
       it 'checks if the branch ref is protected' do
         expect(project).to receive(:protected_for?).with("refs/heads/#{pipeline.ref}").and_return(true)
@@ -1957,7 +1666,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     context 'when pipeline is for a tag' do
-      let(:pipeline) { create(:ci_pipeline, :tag, project: project) }
+      let(:pipeline) { create(:ci_pipeline, tag: true, project: project) }
 
       it 'checks if the tag ref is protected' do
         expect(project).to receive(:protected_for?).with("refs/tags/#{pipeline.ref}").and_return(true)
@@ -2416,51 +2125,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
           )
           expect(unique_pipeline_pass).to eq(1)
         end
-      end
-    end
-
-    describe 'observability export' do
-      let_it_be_with_reload(:pipeline) { create(:ci_pipeline, :running, status: :running, project: project) }
-      let(:observability_setting) { instance_double(Observability::GroupO11ySetting) }
-
-      shared_context 'with observability settings' do
-        before do
-          allow(Observability::GroupO11ySetting).to receive(:observability_setting_for)
-            .with(project)
-            .and_return(observability_setting)
-        end
-      end
-
-      shared_context 'without observability settings' do
-        before do
-          allow(Observability::GroupO11ySetting).to receive(:observability_setting_for)
-            .with(project)
-            .and_return(nil)
-        end
-      end
-
-      shared_examples 'does not enqueue ExportWorker' do
-        it 'does not enqueue ExportWorker' do
-          expect(Ci::Observability::ExportWorker).not_to receive(:perform_async)
-          pipeline.succeed!
-        end
-      end
-
-      context 'when transitioning to completed status' do
-        include_context 'with observability settings'
-
-        %i[drop! skip! succeed! cancel!].each do |command|
-          it "enqueues ExportWorker on transition to #{command}" do
-            expect(Ci::Observability::ExportWorker).to receive(:perform_async).with(pipeline.id)
-            pipeline.send(command)
-          end
-        end
-      end
-
-      context 'when observability settings are not present' do
-        include_context 'without observability settings'
-
-        it_behaves_like 'does not enqueue ExportWorker'
       end
     end
 
@@ -2945,7 +2609,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     subject { pipeline.send(:git_ref) }
 
     context 'when ref is branch' do
-      let(:pipeline) { create(:ci_pipeline) }
+      let(:pipeline) { create(:ci_pipeline, tag: false) }
 
       it 'returns branch ref' do
         is_expected.to eq(Gitlab::Git::BRANCH_REF_PREFIX + pipeline.ref.to_s)
@@ -2953,7 +2617,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     context 'when ref is tag' do
-      let(:pipeline) { create(:ci_pipeline, :tag) }
+      let(:pipeline) { create(:ci_pipeline, tag: true) }
 
       it 'returns branch ref' do
         is_expected.to eq(Gitlab::Git::TAG_REF_PREFIX + pipeline.ref.to_s)
@@ -3422,7 +3086,8 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
     context 'when kubernetes is active' do
       context 'when user configured kubernetes from CI/CD > Clusters' do
-        let!(:cluster) { create(:cluster, :instance, :provided_by_user) }
+        let!(:cluster) { create(:cluster, :project, :provided_by_gcp) }
+        let(:project) { cluster.project }
 
         it 'returns true' do
           expect(pipeline).to have_kubernetes_active
@@ -3862,56 +3527,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.latest_pipeline_per_ref' do
-    let(:refs_with_shas) { [%w[master 234], %w[develop 123]] }
-
-    let_it_be(:develop_123) do
-      create(
-        :ci_empty_pipeline, status: :success,
-        ref: 'develop', sha: '123'
-      )
-    end
-
-    let_it_be(:develop_123_2) do
-      create(
-        :ci_empty_pipeline, status: :success,
-        ref: 'develop', sha: '123'
-      )
-    end
-
-    let_it_be(:master_123) do
-      create(
-        :ci_empty_pipeline, status: :success,
-        ref: 'master', sha: '123'
-      )
-    end
-
-    let_it_be(:develop_234) do
-      create(
-        :ci_empty_pipeline, status: :success,
-        ref: 'develop', sha: '234'
-      )
-    end
-
-    let_it_be(:master_234) do
-      create(
-        :ci_empty_pipeline, status: :success,
-        ref: 'master', sha: '234'
-      )
-    end
-
-    let_it_be(:master_234_2) do
-      create(
-        :ci_empty_pipeline, status: :success,
-        ref: 'master', sha: '234'
-      )
-    end
-
-    subject { described_class.latest_pipeline_per_ref(refs_with_shas) }
-
-    it { is_expected.to contain_exactly(master_234_2, develop_123_2) }
-  end
-
   describe '.latest_successful_ids_per_project' do
     let(:projects) { create_list(:project, 2) }
     let!(:pipeline1) { create(:ci_pipeline, :success, project: projects[0]) }
@@ -4215,7 +3830,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       context "when there is a build #{status}" do
         before do
           create(:ci_build, status, pipeline: pipeline)
-          pipeline.update!(status: status)
         end
 
         it 'is not cancelable' do
@@ -4231,18 +3845,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         it 'is not cancelable' do
           expect(pipeline.cancelable?).to be_falsey
         end
-      end
-    end
-
-    context "when pipeline is finished with a manual job" do
-      before do
-        create(:ci_build, :success, pipeline: pipeline)
-        create(:ci_build, :manual, pipeline: pipeline)
-        pipeline.update!(status: 'success')
-      end
-
-      it 'is not cancelable' do
-        expect(pipeline.cancelable?).to be_falsey
       end
     end
   end
@@ -4656,17 +4258,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   describe '#environments_in_self_and_project_descendants' do
     subject { pipeline.environments_in_self_and_project_descendants }
 
-    before_all do
-      Ci::ApplicationRecord.connection.execute(<<~SQL)
-        CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_100"
-          PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (100);
-        CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_101"
-          PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (101);
-        CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_102"
-          PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (102);
-      SQL
-    end
-
     shared_examples_for 'fetches environments in self and project descendant pipelines' do |factory_type|
       context 'when pipeline is not child nor parent' do
         let_it_be(:pipeline) { create(:ci_pipeline, :created) }
@@ -4701,7 +4292,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
           before do
             job.job_environment.destroy!
-            create(:ci_build_metadata, build: job, expanded_environment_name: job.expanded_environment_name)
+            job.ensure_metadata.update!(expanded_environment_name: job.expanded_environment_name)
           end
 
           it 'includes environments from both sources' do
@@ -5174,6 +4765,16 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it 'does not return builds from previous child pipelines' do
           expect(builds).to contain_exactly(build, new_child_build)
+        end
+
+        context 'when feature flag show_child_reports_in_mr_page is disabled' do
+          before do
+            stub_feature_flags(show_child_reports_in_mr_page: false)
+          end
+
+          it 'returns all child pipeline builds' do
+            expect(builds).to contain_exactly(build, child_build, new_child_build)
+          end
         end
       end
     end
@@ -5684,6 +5285,14 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         let_it_be(:child_pipeline) { create(:ci_pipeline, :with_codequality_report, child_of: pipeline) }
 
         it { expect(subject).to be_truthy }
+
+        context 'with FF show_child_reports_in_mr_page disabled' do
+          before do
+            stub_feature_flags(show_child_reports_in_mr_page: false)
+          end
+
+          it { expect(subject).to be_falsey }
+        end
       end
     end
   end
@@ -5713,6 +5322,16 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         it 'aggregates reports from all pipelines' do
           expect(subject.total).to include(time: 1.26, count: 6, success: 0, failed: 0, skipped: 0, error: 6)
         end
+
+        context 'when FF show_child_reports_in_mr_page is disabled' do
+          before do
+            stub_feature_flags(show_child_reports_in_mr_page: false)
+          end
+
+          it 'only shows parent summary' do
+            expect(subject.total).to include(time: 0.84, count: 4, success: 0, failed: 0, skipped: 0, error: 4)
+          end
+        end
       end
     end
 
@@ -5730,6 +5349,16 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it 'aggregates reports from all pipelines' do
           expect(subject.total).to include(time: 0.42, count: 2, success: 0, failed: 0, skipped: 0, error: 2)
+        end
+
+        context 'when FF show_child_reports_in_mr_page is disabled' do
+          before do
+            stub_feature_flags(show_child_reports_in_mr_page: false)
+          end
+
+          it 'only shows parent summary' do
+            expect(subject.total).to include(time: 0, count: 0, success: 0, failed: 0, skipped: 0, error: 0)
+          end
         end
       end
     end
@@ -5783,6 +5412,18 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
           expect(subject.success_count).to be(5)
           expect(subject.failed_count).to be(5)
         end
+
+        context 'when FF show_child_reports_in_mr_page is disabled' do
+          before do
+            stub_feature_flags(show_child_reports_in_mr_page: false)
+          end
+
+          it 'only shows parent summary' do
+            expect(subject.total_count).to be(7)
+            expect(subject.success_count).to be(5)
+            expect(subject.failed_count).to be(2)
+          end
+        end
       end
     end
 
@@ -5831,6 +5472,16 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
           expect(subject.total_count).to be(3)
           expect(subject.success_count).to be(0)
           expect(subject.failed_count).to be(3)
+        end
+
+        context 'when FF show_child_reports_in_mr_page is disabled' do
+          before do
+            stub_feature_flags(show_child_reports_in_mr_page: false)
+          end
+
+          it 'only shows parent summary' do
+            expect(subject.total_count).to be(0)
+          end
         end
       end
     end
@@ -5914,6 +5565,16 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         it 'returns codequality report with collected data' do
           expect(codequality_reports.degradations_count).to eq(3)
         end
+
+        context 'with FF show_child_reports_in_mr_page disabled' do
+          before do
+            stub_feature_flags(show_child_reports_in_mr_page: false)
+          end
+
+          it 'returns codequality reports without degradations' do
+            expect(codequality_reports.degradations).to be_empty
+          end
+        end
       end
     end
   end
@@ -5937,6 +5598,16 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it 'returns a terraform plan with child data' do
           expect(terraform_reports.plans.count).to eq(3)
+        end
+
+        context 'with FF show_child_reports_in_mr_page disabled' do
+          before do
+            stub_feature_flags(show_child_reports_in_mr_page: false)
+          end
+
+          it 'does not show child pipeline reports' do
+            expect(terraform_reports.plans.count).to eq(2)
+          end
         end
       end
     end
@@ -6299,30 +5970,9 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     context 'when pipeline is for a tag' do
-      let(:pipeline) { create(:ci_pipeline, :tag) }
+      let(:pipeline) { create(:ci_pipeline, tag: true) }
 
       it { is_expected.to eq(Gitlab::Git::TAG_REF_PREFIX + pipeline.source_ref.to_s) }
-    end
-
-    context 'when pipeline is for a workload' do
-      let_it_be(:workload_ref) { 'refs/workloads/abc123' }
-      let(:pipeline) { create(:ci_pipeline, ref: workload_ref) }
-
-      it 'returns the workload ref as-is' do
-        is_expected.to eq(workload_ref)
-      end
-    end
-
-    context 'when pipeline is neither branch, tag, merge request, nor workload' do
-      let(:pipeline) { build(:ci_pipeline, ref: 'unknown', tag: false) }
-
-      before do
-        allow(pipeline).to receive_messages(branch?: false, tag?: false, merge_request?: false, workload?: false)
-      end
-
-      it 'returns nil' do
-        is_expected.to be_nil
-      end
     end
   end
 
@@ -6868,7 +6518,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   end
 
   it_behaves_like 'it has loose foreign keys' do
-    let(:worker_class) { LooseForeignKeys::CiPipelinesBuildsCleanupCronWorker }
     let(:factory_name) { :ci_pipeline }
   end
 
@@ -6917,7 +6566,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     subject { pipeline.jobs_git_ref }
 
     context 'when tag is true' do
-      let(:pipeline) { build(:ci_pipeline, :tag) }
+      let(:pipeline) { build(:ci_pipeline, tag: true) }
 
       it 'returns a tag ref' do
         is_expected.to start_with(Gitlab::Git::TAG_REF_PREFIX)
@@ -6925,7 +6574,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     context 'when tag is false' do
-      let(:pipeline) { build(:ci_pipeline) }
+      let(:pipeline) { build(:ci_pipeline, tag: false) }
 
       it 'returns a branch ref' do
         is_expected.to start_with(Gitlab::Git::BRANCH_REF_PREFIX)

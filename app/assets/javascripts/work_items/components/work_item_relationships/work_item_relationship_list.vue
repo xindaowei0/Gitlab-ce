@@ -1,9 +1,9 @@
 <script>
+import DraggableList from 'vuedraggable';
+
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import { scrollToElement } from '~/lib/utils/scroll_utils';
 import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
 import { visitUrl } from '~/lib/utils/url_utility';
-import DraggableList from '~/lib/utils/vue3compat/draggable_compat.vue';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
@@ -19,7 +19,6 @@ export default {
   RELATIONSHIP_TYPE_ENUM,
   components: {
     WorkItemLinkChildContents,
-    DraggableList,
   },
   props: {
     parentWorkItemId: {
@@ -73,7 +72,6 @@ export default {
     return {
       dragCancelled: false,
       updateInProgress: false,
-      lastActiveElement: null,
     };
   },
   computed: {
@@ -96,14 +94,6 @@ export default {
         sort: false,
         'data-relationship-type': this.relationshipType,
       };
-    },
-  },
-  watch: {
-    activeChildItemId(newVal) {
-      if (!newVal && this.lastActiveElement) {
-        scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
-        this.lastActiveElement = null;
-      }
     },
   },
   methods: {
@@ -209,10 +199,6 @@ export default {
         visitUrl(linkedItem.workItem.webUrl);
       } else {
         this.$emit('showModal', { event, child: linkedItem.workItem });
-        this.$nextTick(() => {
-          this.lastActiveElement = event.target;
-          scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
-        });
       }
     },
   },
@@ -231,7 +217,6 @@ export default {
       :is="listRootComponent"
       v-bind="listOptions"
       ref="list"
-      :item-key="(linkedItem) => linkedItem.workItem.id"
       class="work-items-list content-list"
       :class="{
         'sortable-container gl-cursor-grab': canReorder,

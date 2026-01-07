@@ -43,10 +43,6 @@ module UserSettings
       end
     end
 
-    def granular_new
-      render_404 unless Feature.enabled?(:granular_personal_access_tokens, current_user)
-    end
-
     def create
       result = ::PersonalAccessTokens::CreateService.new(
         current_user: current_user,

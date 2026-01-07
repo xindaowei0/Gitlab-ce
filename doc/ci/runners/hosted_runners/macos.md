@@ -113,14 +113,14 @@ variables:
   HOMEBREW_NO_AUTO_UPDATE: 1
 ```
 
-## Optimizing CocoaPods
+## Optimizing Cocoapods
 
-If you use CocoaPods in a project, you should consider the following optimizations to improve CI performance.
+If you use Cocoapods in a project, you should consider the following optimizations to improve CI performance.
 
-**CocoaPods CDN**
+**Cocoapods CDN**
 
 You can use content delivery network (CDN) access to download packages from the CDN instead of having to clone an entire
-project repository. CDN access is available in CocoaPods 1.8 or later and is supported by all GitLab hosted runners on macOS.
+project repository. CDN access is available in Cocoapods 1.8 or later and is supported by all GitLab hosted runners on macOS.
 
 To enable CDN access, ensure your Podfile starts with:
 
@@ -130,7 +130,7 @@ source 'https://cdn.cocoapods.org/'
 
 **Use GitLab caching**
 
-Use caching in CocoaPods packages in GitLab to only run `pod install`
+Use caching in Cocoapods packages in GitLab to only run `pod install`
 when pods change, which can improve build performance.
 
 To [configure caching](../../caching/_index.md) for your project:
@@ -169,6 +169,3 @@ but it does increase the overall size of your project's repository.
   performance cores. You can't control core allocation or scheduling, which might lead to inconsistencies.
 - The availability of AWS bare metal macOS machines used for hosted runners on macOS is limited. Jobs might experience extended queuing times when no machines are available.
 - Hosted runner instances on macOS sometimes do not respond to requests, which results in jobs hanging until the maximum job duration is reached.
-- macOS uses a case-insensitive file system by default.
-  This behavior can result in unexpected errors if you have duplicate file paths that are equal except case.
-  These duplicate paths could be in the Git working tree or Git refs where branches and tags are stored.

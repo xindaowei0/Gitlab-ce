@@ -18,8 +18,11 @@ is limited. This limit is tracked with an instance runner compute quota on the G
 
 Admin-managed instance runners are those [managed by the GitLab instance administrator](../../administration/cicd/compute_minutes.md).
 
-> [!note]
-> On GitLab.com instance runners are both admin-managed and GitLab-hosted because the instance is managed by GitLab.
+{{< alert type="note" >}}
+
+On GitLab.com instance runners are both admin-managed and GitLab-hosted because the instance is managed by GitLab.
+
+{{< /alert >}}
 
 ## Compute quota enforcement
 
@@ -60,7 +63,7 @@ Project and group runners are not affected by the compute quota and continue pro
 
 ## View usage
 
-You can view the compute usage (including [additional minutes](../../subscriptions/gitlab_com/compute_minutes.md)) for a group or personal namespace to understand
+You can view the compute usage for a group or personal namespace to understand
 compute usage trends and how many compute minutes remain.
 
 In some cases, the quota limit is replaced by one of the following labels:
@@ -76,7 +79,8 @@ Prerequisites:
 
 To view compute usage for your group:
 
-1. On the top bar, select **Search or go to** and find your group. The group must not be a subgroup.
+1. On the left sidebar, select **Search or go to** and
+   find your group. The group must not be a subgroup.
 1. Select **Settings** > **Usage quotas**.
 1. Select the **Pipelines** tab.
 
@@ -88,7 +92,7 @@ subgroups, sorted in descending order of compute usage.
 
 You can view the compute usage for your personal namespace:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Usage quotas**.
 

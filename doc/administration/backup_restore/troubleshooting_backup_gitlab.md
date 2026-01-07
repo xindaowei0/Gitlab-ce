@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Geo
+stage: Data Access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting GitLab backups
 ---
@@ -53,8 +53,11 @@ You can determine if your database contains values that can't be decrypted by us
 
 You must directly modify GitLab data to work around your lost secrets file.
 
-> [!warning]
-> Be sure to create a full database backup before attempting any changes.
+{{< alert type="warning" >}}
+
+Be sure to create a full database backup before attempting any changes.
+
+{{< /alert >}}
 
 ### Disable user two-factor authentication (2FA)
 

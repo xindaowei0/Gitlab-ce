@@ -16,7 +16,6 @@ query getYourWorkUserProjects(
   currentUser {
     id
     contributedProjects(
-      active: true
       first: $first
       last: $last
       before: $before
@@ -36,7 +35,6 @@ query getYourWorkUserProjects(
       count
     }
     starredProjects(
-      active: true
       first: $first
       last: $last
       before: $before

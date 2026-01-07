@@ -1279,11 +1279,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
     context 'when project is already marked for deletion' do
       let_it_be(:project) { create(:project, group: group, marked_for_deletion_at: Date.current) }
 
-      describe 'when the :allow_immediate_namespaces_deletion application setting is false' do
-        before do
-          stub_application_setting(allow_immediate_namespaces_deletion: false)
-        end
-
+      describe 'forbidden by the :disallow_immediate_deletion feature flag' do
         subject(:request) { delete :destroy, params: { namespace_id: project.namespace, id: project, permanently_delete: true } }
 
         it 'returns error' do
@@ -1295,15 +1291,21 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         end
       end
 
-      context 'when permanently_delete param is set' do
-        it 'deletes project right away' do
-          expect(ProjectDestroyWorker).to receive(:perform_async)
+      context 'when the :disallow_immediate_deletion feature flag is disabled' do
+        before do
+          stub_feature_flags(disallow_immediate_deletion: false)
+        end
 
-          delete :destroy, params: { namespace_id: project.namespace, id: project, permanently_delete: true }
+        context 'when permanently_delete param is set' do
+          it 'deletes project right away' do
+            expect(ProjectDestroyWorker).to receive(:perform_async)
 
-          expect(project.reload.pending_delete).to eq(true)
-          expect(response).to have_gitlab_http_status(:found)
-          expect(response).to redirect_to(dashboard_projects_path)
+            delete :destroy, params: { namespace_id: project.namespace, id: project, permanently_delete: true }
+
+            expect(project.reload.pending_delete).to eq(true)
+            expect(response).to have_gitlab_http_status(:found)
+            expect(response).to redirect_to(dashboard_projects_path)
+          end
         end
       end
 
@@ -1696,30 +1698,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         expect(json_response['body']).to include(expanded_path)
       end
     end
-
-    context 'when Markdown is previewed on commit' do
-      let(:preview_markdown_params) do
-        {
-          namespace_id: public_project.namespace,
-          project_id: public_project,
-          target_type: 'Commit',
-          text: <<~MARKDOWN
-            [[_TOC_]]
-
-            # Hello
-            ## Tere
-            ### よしよし
-          MARKDOWN
-        }
-      end
-
-      it 'does not render TOCs' do
-        post :preview_markdown, params: preview_markdown_params
-
-        expect(json_response['body']).to include('TOC')
-        expect(json_response['body']).not_to include('<h1 id')
-      end
-    end
   end
 
   describe '#ensure_canonical_path' do
@@ -1891,26 +1869,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
             expect(response).to redirect_to(edit_project_path(project, anchor: 'js-project-advanced-settings'))
             expect(flash[:alert]).to be_nil
-          end
-        end
-
-        context 'when export is already in progress' do
-          it 'returns 302 with alert if export already queued' do
-            create(:project_export_job, :queued, project: project, user: user)
-
-            post action, params: { namespace_id: project.namespace, id: project }
-
-            expect(response).to redirect_to(edit_project_path(project, anchor: 'js-project-advanced-settings'))
-            expect(flash[:alert]).to include('An export is already running or queued for this project.')
-          end
-
-          it 'returns 302 with alert if export already started' do
-            create(:project_export_job, :started, project: project, user: user)
-
-            post action, params: { namespace_id: project.namespace, id: project }
-
-            expect(response).to redirect_to(edit_project_path(project, anchor: 'js-project-advanced-settings'))
-            expect(flash[:alert]).to include('An export is already running or queued for this project.')
           end
         end
       end

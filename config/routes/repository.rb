@@ -121,8 +121,6 @@ resources :commit, only: [:show], constraints: { id: Gitlab::Git::Commit::SHA_PA
     get :diff_files_metadata
     get :diffs_stats
     get :diff_file
-    get :discussions
-    post :discussions, to: 'commit#create_discussions'
   end
 end
 

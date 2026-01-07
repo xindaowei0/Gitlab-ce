@@ -101,11 +101,13 @@ module API
             values: ::Gitlab::Auth.resource_bot_scopes.map(&:to_s),
             desc: "The permissions of the token",
             documentation: { example: %w[api read_repository] }
-          optional :expires_at,
+          requires :expires_at,
             type: Date,
-            desc: "The expiration date of the token. If 'Require personal access token expiry' is enabled, you must provide a valid value, if not, the token will never expire.",
+            desc: "The expiration date of the token",
+            default: PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now,
             documentation: {
-              example: '2026-02-14T17:26:19.810Z'
+              example: '2026-02-14T17:26:19.810Z',
+              default: "As default, the current time + #{PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS} days will be calculated"
             }
           optional :access_level,
             type: Integer,
@@ -120,7 +122,7 @@ module API
           token_response = ::ResourceAccessTokens::CreateService.new(
             current_user,
             resource,
-            declared(params, include_missing: false)
+            declared_params
           ).execute
 
           if token_response.success?

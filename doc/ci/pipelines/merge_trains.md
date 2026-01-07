@@ -76,7 +76,7 @@ If `A` then completes successfully, it merges into the target branch, and `C` co
 to run. Any new merge requests added to the train include the `A` changes now in
 the target branch, and the `C` changes from the merge train.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch this video for a demonstration on [how parallel execution of merge trains can prevent commits from breaking the default branch](https://www.youtube.com/watch?v=D4qCqXgZkHQ).
 
 ### Automatic pipeline cancellation
@@ -113,7 +113,7 @@ Prerequisites:
 
 To enable merge trains:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Merge requests**.
 1. In GitLab 16.4 and earlier, in the **Merge method** section, verify that **Merge commit** is selected.
    In GitLab 16.5 and later, you can use any merge method.
@@ -153,7 +153,7 @@ The merge train details page shows active merge requests in the queue and merged
 
 To access the merge train details from the list of merge requests:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests**.
 1. Above the list of merge requests, select **Merge trains**.
 1. Optional. Filter the merge trains by target branch.
@@ -284,7 +284,7 @@ Prerequisites:
 
 To enable skipping the train without pipeline restarts:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge options** section, ensure the **Enable merged results pipelines**
    and **Enable merge trains** options are enabled.
@@ -302,7 +302,7 @@ or restarted.
 ### Merge request dropped from the merge train
 
 If a merge request becomes unmergeable while a merge train pipeline is running,
-the merge train drops your merge request automatically. Common causes include:
+the merge train drops your merge request automatically. For example, this could be caused by:
 
 - Changing the merge request to a [draft](../../user/project/merge_requests/drafts.md).
 - A merge conflict.

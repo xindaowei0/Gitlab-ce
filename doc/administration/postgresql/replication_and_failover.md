@@ -2,7 +2,6 @@
 stage: Data Access
 group: Database Operations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Set up PostgreSQL replication and automated failover for Linux package installations using Patroni, PgBouncer, and Consul.
 title: PostgreSQL replication and failover for Linux package installations
 ---
 
@@ -840,8 +839,11 @@ before making changes as some of the options carry a risk of potential data
 loss if not fully understood. The [replication mode](https://patroni.readthedocs.io/en/latest/replication_modes.html)
 configured determines the amount of tolerable data loss.
 
-> [!warning]
-> Replication is not a backup strategy! There is no replacement for a well-considered and tested backup solution.
+{{< alert type="warning" >}}
+
+Replication is not a backup strategy! There is no replacement for a well-considered and tested backup solution.
+
+{{< /alert >}}
 
 Linux package installations default [`synchronous_commit`](https://www.postgresql.org/docs/16/runtime-config-wal.html#GUC-SYNCHRONOUS-COMMIT) to `on`.
 
@@ -1195,8 +1197,11 @@ leader of the new cluster:
 The `pg_dump` and `pg_dumpall` commands are in `/opt/gitlab/embedded/bin`. In these commands,
 `EXISTING_CLUSTER_LEADER` is the host address of the leader node of the existing cluster.
 
-> [!note]
-> The `gitlab-psql` user must be able to authenticate the existing leader from the new leader node.
+{{< alert type="note" >}}
+
+The `gitlab-psql` user must be able to authenticate the existing leader from the new leader node.
+
+{{< /alert >}}
 
 #### Replicate data from the existing cluster
 

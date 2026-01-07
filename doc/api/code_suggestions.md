@@ -1,12 +1,12 @@
 ---
-stage: AI-powered
+stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Documentation for the REST API for Code Suggestions.
 title: Code Suggestions API
 ---
 
-Use this API to access the [GitLab Duo Code Suggestions](../user/project/repository/code_suggestions/_index.md) feature.
+Use this API to access the [Code Suggestions](../user/project/repository/code_suggestions/_index.md) feature.
 
 ## Generate code completions
 
@@ -22,16 +22,26 @@ Use this API to access the [GitLab Duo Code Suggestions](../user/project/reposit
 - Requirement to generate a JWT before calling this endpoint was [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/127863) in GitLab 16.3.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/416371) in GitLab 16.8. [Feature flag `code_suggestions_completion_api`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138174) removed.
 - `context` and `user_instruction` attributes [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) in GitLab 17.1 [with a flag](../administration/feature_flags/_index.md) named `code_suggestions_context`. Disabled by default.
-- `context` and `user_instruction` attributes [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) in GitLab 18.6. Feature flag `code_suggestions_context` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of the `context` and `user_instruction` attributes is controlled by a feature flag.
+For more information, see the history.
+These attributes are available for testing, but are not ready for production use.
+
+{{< /alert >}}
 
 ```plaintext
 POST /code_suggestions/completions
 ```
 
-> [!note]
-> This endpoint rate-limits each user to 60 requests per 1-minute window.
+{{< alert type="note" >}}
+
+This endpoint rate-limits each user to 60 requests per 1-minute window.
+
+{{< /alert >}}
 
 Use the AI abstraction layer to generate code completions.
 
@@ -137,12 +147,13 @@ Example request:
 
 ```shell
 curl --request POST \
-  --url "https://gitlab.example.com/api/v4/code_suggestions/enabled" \
-  --header "PRIVATE-TOKEN: <YOUR_ACCESS_TOKEN>" \
+  --url "https://gitlab.example.com/api/v4/code_suggestions/enabled"
+  --header "Private-Token: <YOUR_ACCESS_TOKEN>" \
   --header "Content-Type: application/json" \
   --data '{
       "project_path": "group/project_name"
-    }'
+    }' \
+
 ```
 
 ## Fetch direct connection details for the AI gateway
@@ -158,8 +169,11 @@ curl --request POST \
 POST /code_suggestions/direct_access
 ```
 
-> [!note]
-> This endpoint rate-limits each user to 10 requests per 5-minute window.
+{{< alert type="note" >}}
+
+This endpoint rate-limits each user to 10 requests per 5-minute window.
+
+{{< /alert >}}
 
 Returns user-specific connection details which can be used by IDEs/clients to send `completion` requests directly to
 AI gateway, including headers that must be proxied to the AI gateway as well as the required authentication token.
@@ -200,8 +214,11 @@ Example response:
 POST /code_suggestions/connection_details
 ```
 
-> [!note]
-> This endpoint rate-limits each user to 10 requests per 1-minute window.
+{{< alert type="note" >}}
+
+This endpoint rate-limits each user to 10 requests per 1-minute window.
+
+{{< /alert >}}
 
 Returns user-specific connection details which can be used by IDEs/clients for telemetry, including metadata about
 the GitLab instance the user is connected to.

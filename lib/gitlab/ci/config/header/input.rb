@@ -8,26 +8,28 @@ module Gitlab
         # Input parameter used for interpolation with the CI configuration.
         #
         class Input < ::Gitlab::Config::Entry::Node
-          include ::Gitlab::Ci::Config::Entry::BaseInput
-          include ::Gitlab::Config::Entry::Configurable
+          include ::Gitlab::Config::Entry::Validatable
+          include ::Gitlab::Config::Entry::Attributable
 
-          ADDITIONAL_ALLOWED_KEYS = %i[rules].freeze
-          ALLOWED_KEYS = (COMMON_ALLOWED_KEYS + ADDITIONAL_ALLOWED_KEYS).freeze
+          ALLOWED_KEYS = %i[default description options regex type].freeze
+          ALLOWED_OPTIONS_LIMIT = 50
 
-          entry :rules, Gitlab::Ci::Config::Header::Input::Rules,
-            description: 'Conditional options and defaults for the input.',
-            inherit: true
+          attributes ALLOWED_KEYS, prefix: :input
 
           validations do
             validates :config, type: Hash, allowed_keys: ALLOWED_KEYS
-            validates :config, mutually_exclusive_keys: %i[rules options]
-            validates :config, mutually_exclusive_keys: %i[rules default]
-          end
+            validates :key, alphanumeric: true
+            validates :input_description, alphanumeric: true, allow_nil: true
+            validates :input_regex, type: String, allow_nil: true
+            validates :input_type, allow_nil: true,
+              allowed_values: ::Ci::Inputs::Builder.input_types
+            validates :input_options, type: Array, allow_nil: true
 
-          def input_rules
-            return unless config.is_a?(Hash) && config.key?(:rules)
-
-            config[:rules]
+            validate do
+              if input_options&.size.to_i > ALLOWED_OPTIONS_LIMIT
+                errors.add(:config, "cannot define more than #{ALLOWED_OPTIONS_LIMIT} options")
+              end
+            end
           end
         end
       end

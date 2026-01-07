@@ -67,7 +67,7 @@ After you have created and copied your API token, configure GitLab to reject com
 
 To enable the integration for your project:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **Integrations**.
 1. Select **GitGuardian**.
 1. In **Enable integration**, select the **Active** checkbox.
@@ -87,7 +87,7 @@ GitLab is now ready to reject commits based on GitGuardian policies.
 
 You can skip GitGuardian secret detection, if needed. The options to skip
 secret detection for all commits in a push are identical to the options for
-[native secret detection](../../application_security/secret_detection/secret_push_protection/_index.md#skip-secret-push-protection). Either:
+[Native Secret Detection](../../application_security/secret_detection/secret_push_protection/_index.md#skip-secret-push-protection). Either:
 
 - Add `[skip secret push protection]` to one of the commit messages.
 - Use the `secret_push_protection.skip_all` [push option](../../../topics/git/commit.md#push-options-for-gitguardian-integration).

@@ -1,14 +1,9 @@
 import { reportToSentry } from '~/ci/utils';
-import { NEEDS_PROPERTY, ALL_JOBS_FROM_PREVIOUS_STAGE_PROPERTY } from '../constants';
-
-/**
- * Extract all job names from a stage's groups
- * @param {Array} groups - Array of groups from a stage
- * @returns {Array} - Array of job names
- */
-const extractJobNamesFromGroups = (groups = []) => {
-  return groups.flatMap((g) => (g.jobs || []).map((j) => j.name));
-};
+import {
+  NEEDS_PROPERTY,
+  PREVIOUS_STAGE_JOBS_PROPERTY,
+  PREVIOUS_STAGE_JOBS_UNION_NEEDS_PROPERTY,
+} from '../constants';
 
 const unwrapGroups = (stages) => {
   return stages.map((stage, idx) => {
@@ -17,7 +12,7 @@ const unwrapGroups = (stages) => {
     } = stage;
 
     /*
-      Being performance conscious here means we don't want to spread and copy the
+      Being peformance conscious here means we don't want to spread and copy the
       group value just to add one parameter.
     */
     /* eslint-disable no-param-reassign */
@@ -38,116 +33,54 @@ const unwrapNodesWithName = (jobArray, prop, field = 'name') => {
 
   return jobArray.map((job) => {
     if (job[prop]) {
-      const items = job[prop].nodes || job[prop];
-      return { ...job, [prop]: items.map((item) => item[field] || '') };
+      return { ...job, [prop]: job[prop].nodes.map((item) => item[field] || '') };
     }
     return job;
   });
 };
 
-const unwrapJobWithNeeds = (denodedJobArray, previousStageJobNames = []) => {
-  const needsUnwrapped = unwrapNodesWithName(denodedJobArray, NEEDS_PROPERTY);
+const createPreviousStageJobsOrNeeds = (job) => {
+  const previousStageJobs = job[PREVIOUS_STAGE_JOBS_PROPERTY] || [];
+  const needs = job[NEEDS_PROPERTY] || [];
 
-  return needsUnwrapped.map((job) => {
-    const needs = job[NEEDS_PROPERTY] || [];
-
-    const unionNeeds = [...new Set([...previousStageJobNames, ...needs])];
-
-    return {
-      ...job,
-      [NEEDS_PROPERTY]: needs,
-      [ALL_JOBS_FROM_PREVIOUS_STAGE_PROPERTY]: unionNeeds,
-    };
-  });
+  const combined = [...previousStageJobs, ...needs];
+  return [...new Set(combined)];
 };
 
-/**
- * Enrich stages with the needs and previousStageJobs
- * @param {Array} stages - Stages array
- * @param {Object} needsData - Needs data object
- * @returns {Array} - Stages enriched with job needs
- */
-const enrichStagesWithNeeds = (stages, needsData) => {
-  const needsMap = new Map();
-  needsData.stages.nodes
-    .flatMap((stage) => stage.groups.nodes)
-    .flatMap((group) => group.jobs.nodes)
-    .forEach((job) => {
-      needsMap.set(job.name, job.needs?.nodes || []);
-    });
+const unwrapJobWithNeeds = (denodedJobArray) => {
+  const previousStageJobsUnwrapped = unwrapNodesWithName(
+    denodedJobArray,
+    PREVIOUS_STAGE_JOBS_PROPERTY,
+  );
 
-  return stages.map((stage, stageIdx) => {
-    const previousStageJobNames =
-      stageIdx > 0 ? extractJobNamesFromGroups(stages[stageIdx - 1].groups) : [];
+  const needsUnwrapped = unwrapNodesWithName(previousStageJobsUnwrapped, NEEDS_PROPERTY);
 
-    return {
-      ...stage,
-      groups: stage.groups.map((group) => {
-        const jobsWithNeeds = group.jobs.map((job) => ({
-          ...job,
-          needs: needsMap.get(job.name) || [],
-        }));
+  const jobsWithUnion = needsUnwrapped.map((job) => ({
+    ...job,
+    [PREVIOUS_STAGE_JOBS_UNION_NEEDS_PROPERTY]: createPreviousStageJobsOrNeeds(job),
+  }));
 
-        return {
-          ...group,
-          jobs: unwrapJobWithNeeds(jobsWithNeeds, previousStageJobNames),
-        };
-      }),
-    };
-  });
+  return jobsWithUnion;
 };
 
-const unwrapStagesWithLookup = (denodedStages) => {
+const unwrapStagesWithNeedsAndLookup = (denodedStages) => {
   const unwrappedNestedGroups = unwrapGroups(denodedStages);
 
   const lookupMap = {};
-  const processedStages = [];
 
   const nodes = unwrappedNestedGroups.map(({ node, lookup }) => {
     const { groups } = node;
-
     const groupsWithJobs = groups.map((group, idx) => {
-      const jobs = unwrapJobWithNeeds(group.jobs.nodes, []);
+      const jobs = unwrapJobWithNeeds(group.jobs.nodes);
 
       lookupMap[group.name] = { ...lookup, groupIdx: idx };
       return { ...group, jobs };
     });
 
-    const processedNode = { ...node, groups: groupsWithJobs };
-    processedStages.push(processedNode);
-
-    return processedNode;
+    return { ...node, groups: groupsWithJobs };
   });
 
   return { stages: nodes, lookup: lookupMap };
 };
 
-/**
- * Unwrap stages from mutation format (without .nodes wrappers)
- * @param {Array} stages - Stages array from ciLint mutation
- * @returns {Array} - Stages with unwrapped job needs
- */
-const unwrapStagesFromMutation = (stages) => {
-  return stages.map((stage, stageIndex) => {
-    // Get all job names from the previous stage for non-DAG jobs
-    const previousStageJobNames =
-      stageIndex > 0 ? extractJobNamesFromGroups(stages[stageIndex - 1].groups) : [];
-
-    return {
-      ...stage,
-      groups: (stage.groups || []).map((group) => ({
-        ...group,
-        jobs: unwrapJobWithNeeds(group.jobs || [], previousStageJobNames),
-      })),
-    };
-  });
-};
-
-export {
-  unwrapGroups,
-  unwrapJobWithNeeds,
-  unwrapNodesWithName,
-  enrichStagesWithNeeds,
-  unwrapStagesWithLookup,
-  unwrapStagesFromMutation,
-};
+export { unwrapGroups, unwrapJobWithNeeds, unwrapNodesWithName, unwrapStagesWithNeedsAndLookup };

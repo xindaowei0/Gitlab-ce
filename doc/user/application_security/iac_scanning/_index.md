@@ -28,14 +28,14 @@ With GitLab Ultimate, IaC scanning results are also processed so you can:
 
 ## Getting started
 
-If you are new to IaC scanning, follow these steps to enable it for your project.
+If you are new to IaC scanning, the following steps show
+how you can quickly enable IaC scanning for your project.
 
 Prerequisites:
 
 - IaC scanning requires the AMD64 architecture. Microsoft Windows is not supported.
 - Minimum of 4 GB RAM to ensure consistent performance.
-- The `test` stage is required in the `.gitlab-ci.yml` file. If your project defines its own
-  `stages` list, make sure the `test` stage is included.
+- The `test` stage is required in the `.gitlab-ci.yml` file.
 - On GitLab Self-Managed you need GitLab Runner with the
   [`docker`](https://docs.gitlab.com/runner/executors/docker.html) or
   [`kubernetes`](https://docs.gitlab.com/runner/install/kubernetes.html) executor.
@@ -43,31 +43,26 @@ Prerequisites:
 
 To enable IaC scanning:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. If your project does not already have one, create a `.gitlab-ci.yml` file in the root directory.
-1. At the top of the `.gitlab-ci.yml` file, add one of the following:
+1. At the top of the `.gitlab-ci.yml` file, add one of the following lines:
 
-   Using a template:
+Using a template:
 
-     ```yaml
-     include:
-       - template: Jobs/SAST-IaC.gitlab-ci.yml
-     ```
+   ```yaml
+   include:
+     - template: Jobs/SAST-IaC.gitlab-ci.yml
+   ```
 
-   Or using a CI/CD component:
+Or using a CI/CD component:
 
-     ```yaml
-     include:
-       - component: gitlab.com/components/sast/iac-sast@main
-     ```
+   ```yaml
+   include:
+     - component: gitlab.com/components/sast/iac-sast@main
+   ```
 
-At this point, IaC scanning is enabled in your pipeline:
-
-- The IaC scanning job runs on every pipeline and executes the KICS analyzer.
-- The analyzer determines whether the project contains supported IaC files.
-- If supported files are found, the analyzer scans for vulnerabilities.
-- If no supported files are found, the job completes with no findings.
-
+At this point, IaC scanning is enabled in your pipeline.
+If supported IaC source code is present, the default rules automatically scan for vulnerabilities when a pipeline runs.
 The corresponding job appears under the test stage in your pipeline.
 
 You can see a working example in
@@ -83,7 +78,7 @@ After completing these steps, you can:
 
 You can review vulnerabilities in a pipeline:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. On the left sidebar, select **Build** > **Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
@@ -157,17 +152,11 @@ Supported configuration formats:
 
 {{< /details >}}
 
-You can optimize IaC scanning to reduce noise and focus on relevant findings:
+You can customize IaC scanning by:
 
-- Disable specific rules by using a `sast-ruleset.toml` file.
-- Override rule attributes (like severity) by using a `sast-ruleset.toml` file.
-- Disable scanning of specific files by using KICS annotations in those files.
-
-Use a `sast-ruleset.toml` file to disable rules or override rule attributes. This approach provides:
-
-- Integration with GitLab vulnerability management to automatically resolve existing findings when rules are disabled.
-- Version-controlled documentation of your security policy decisions.
-- Ability to share rulesets across multiple projects when you roll out IaC scanning.
+- Disabling a rule for all files.
+- Disabling scanning of a file, entirely or only for a rule.
+- Overriding a rule's attributes.
 
 ### Ruleset definition
 
@@ -185,8 +174,7 @@ Every IaC scanning rule is contained in a `ruleset` section, which contains:
 
 ### Disable rules
 
-You can disable specific IaC scanning rules. Findings previously detected by disabled rules are
-[automatically resolved](#automatic-vulnerability-resolution).
+You can disable specific IaC scanning rules.
 
 To disable analyzer rules:
 
@@ -299,7 +287,7 @@ Prerequisites:
    [local Docker container registry](../../packages/container_registry/_index.md):
 
    ```plaintext
-   registry.gitlab.com/security-products/kics:6
+   registry.gitlab.com/security-products/kics:5
    ```
 
    The IaC analyzer's image is [periodically updated](../detect/vulnerability_scanner_maintenance.md)
@@ -326,7 +314,7 @@ For example, you might need to avoid a regression in a later release.
 
 To use a specific analyzer version:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build** > **Pipeline editor**.
 1. Add the `SAST_ANALYZER_IMAGE_TAG` CI/CD variable, after the line that includes the
    `SAST-IaC.gitlab-ci.yml` template.

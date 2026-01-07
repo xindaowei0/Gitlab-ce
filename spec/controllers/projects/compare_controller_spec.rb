@@ -76,16 +76,45 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
     let(:straight) { nil }
     let(:page) { nil }
 
+    before do
+      stub_feature_flags(rapid_diffs_on_compare_show: false)
+    end
+
     context 'when the refs exist in the same project' do
-      let(:from_project_id) { nil }
-      let(:from_ref) { 'improve%2Fawesome' }
-      let(:to_ref) { 'feature' }
+      context 'when we set the white space param' do
+        let(:from_project_id) { nil }
+        let(:from_ref) { '08f22f25' }
+        let(:to_ref) { '66eceea0' }
+        let(:whitespace) { 1 }
 
-      it 'sets the commits ivar' do
-        show_request
+        it 'shows some diffs with ignore whitespace change option' do
+          allow(controller.current_user).to receive(:show_whitespace_in_diffs).and_return(false)
 
-        expect(response).to be_successful
-        expect(assigns(:commits).length).to be >= 1
+          show_request
+
+          expect(response).to be_successful
+          diff_file = assigns(:diffs).diff_files.first
+          expect(diff_file).not_to be_nil
+          expect(assigns(:commits).length).to be >= 1
+          # without whitespace option, there are more than 2 diff_splits
+          diff_splits = diff_file.diff.diff.split("\n")
+          expect(diff_splits.length).to be <= 2
+        end
+      end
+
+      context 'when we do not set the white space param' do
+        let(:from_project_id) { nil }
+        let(:from_ref) { 'improve%2Fawesome' }
+        let(:to_ref) { 'feature' }
+        let(:whitespace) { nil }
+
+        it 'sets the diffs and commits ivars' do
+          show_request
+
+          expect(response).to be_successful
+          expect(assigns(:diffs).diff_files.first).not_to be_nil
+          expect(assigns(:commits).length).to be >= 1
+        end
       end
     end
 
@@ -102,6 +131,22 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
         control = RedisCommands::Recorder.new(pattern: 'markdown_cache') { show_request }
 
         expect(control).not_to exceed_redis_command_calls_limit(:hmset, 10)
+      end
+
+      context "when feature flag is disabled" do
+        before do
+          stub_feature_flags(limit_commit_markdown_preload: false)
+        end
+
+        it 'preloads all commits' do
+          stub_const("MergeRequestDiff::COMMITS_SAFE_SIZE", 10)
+
+          allow(Gitlab::MarkdownCache::Redis::Store).to receive(:new).at_least(21).times.and_call_original
+
+          control = RedisCommands::Recorder.new(pattern: 'markdown_cache') { show_request }
+
+          expect(control).not_to exceed_redis_command_calls_limit(:hmset, 10)
+        end
       end
     end
 
@@ -128,10 +173,11 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
       let(:to_ref) { 'feature' }
       let(:whitespace) { nil }
 
-      it 'shows commits' do
+      it 'shows the diff' do
         show_request
 
         expect(response).to be_successful
+        expect(assigns(:diffs).diff_files.first).not_to be_nil
         expect(assigns(:commits).length).to be >= 1
       end
     end
@@ -152,6 +198,8 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
 
           expect(response).to be_successful
           expect(assigns(:commits).length).to be >= 2
+          expect(assigns(:diffs).raw_diff_files.size).to be >= 2
+          expect(assigns(:diffs).diff_files.first).to be_present
         end
       end
 
@@ -161,11 +209,12 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
 
         let(:straight) { "true" }
 
-        it 'the commits are empty' do
+        it 'the commits are empty, but the removed lines are visible as diffs' do
           show_request
 
           expect(response).to be_successful
           expect(assigns(:commits).length).to eq 0
+          expect(assigns(:diffs).diff_files.size).to be >= 4
         end
       end
 
@@ -175,11 +224,12 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
 
         let(:straight) { "false" }
 
-        it 'the additional commits are not visible' do
+        it 'the additional commits are not visible in diffs and commits' do
           show_request
 
           expect(response).to be_successful
           expect(assigns(:commits).length).to eq 0
+          expect(assigns(:diffs).diff_files.size).to eq 0
         end
       end
     end
@@ -194,6 +244,7 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
         show_request
 
         expect(response).to be_successful
+        expect(assigns(:diffs)).to be_empty
         expect(assigns(:commits)).to be_empty
       end
     end
@@ -216,13 +267,14 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
         }
       end
 
-      it 'does not show commits' do
+      it 'does not show the diff' do
         allow(controller).to receive(:source_project).and_return(project)
         expect(project).to receive(:default_merge_request_target).and_return(private_fork)
 
         show_request
 
         expect(response).to be_successful
+        expect(assigns(:diffs)).to be_empty
         expect(assigns(:commits)).to be_empty
       end
     end
@@ -232,10 +284,11 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
       let(:from_ref) { 'non-existent-source-ref' }
       let(:to_ref) { 'feature' }
 
-      it 'sets empty commit ivar' do
+      it 'sets empty diff and commit ivars' do
         show_request
 
         expect(response).to be_successful
+        expect(assigns(:diffs)).to eq([])
         expect(assigns(:commits)).to eq([])
       end
     end
@@ -245,10 +298,11 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
       let(:from_ref) { 'improve%2Fawesome' }
       let(:to_ref) { 'non-existent-target-ref' }
 
-      it 'sets empty commit ivar' do
+      it 'sets empty diff and commit ivars' do
         show_request
 
         expect(response).to be_successful
+        expect(assigns(:diffs)).to eq([])
         expect(assigns(:commits)).to eq([])
       end
     end
@@ -376,15 +430,31 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
       let(:page) { 1 }
 
       shared_examples 'valid compare page' do
-        it 'shows commits' do
+        it 'shows the diff' do
           show_request
 
           expect(response).to be_successful
+          expect(assigns(:diffs).diff_files.first).to be_present
           expect(assigns(:commits).length).to be >= 1
         end
       end
 
       it_behaves_like 'valid compare page'
+
+      it 'only loads blobs in the current page' do
+        stub_const('Projects::CompareController::COMMIT_DIFFS_PER_PAGE', 1)
+
+        expect_next_instance_of(Repository) do |repository|
+          # This comparison contains 4 changed files but we expect only the blobs for the first one to be loaded
+          expect(repository).to receive(:blobs_at).with(
+            contain_exactly([from_ref, '.gitmodules'], [to_ref, '.gitmodules']), anything
+          ).and_call_original
+        end
+
+        show_request
+
+        expect(response).to be_successful
+      end
 
       context 'when from_ref is HEAD ref' do
         let(:from_ref) { 'HEAD' }
@@ -797,155 +867,150 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
   describe 'GET #rapid_diffs' do
     subject(:send_request) { get :show, params: request_params }
 
-    let(:format) { nil }
+    let(:format) { :html }
     let(:request_params) do
       {
         namespace_id: project.namespace,
         project_id: project,
         from: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9',
-        to: '5937ac0a7beb003549fc5fd26fc247adbce4a52e',
-        format: format
+        to: '5937ac0a7beb003549fc5fd26fc247adbce4a52e'
       }
     end
 
-    context 'when format is not supported' do
-      let(:format) { :png }
+    it 'renders rapid_diffs template' do
+      send_request
 
-      it 'returns a 404 error' do
-        send_request
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-    end
-  end
-
-  describe 'Get #diff_files_metadata' do
-    let(:params) do
-      {
-        namespace_id: project.namespace,
-        project_id: project,
-        from: from,
-        to: to
-      }
+      expect(response).to render_template(:rapid_diffs)
     end
 
-    let(:send_request) { get :diff_files_metadata, params: params }
-
-    context 'with valid params' do
-      let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
-      let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
-
-      include_examples 'diff files metadata'
-    end
-
-    context 'with invalid params' do
-      let(:from) { '0123456789' }
-      let(:to) { '987654321' }
-
-      include_examples 'missing diff files metadata'
-    end
-  end
-
-  describe 'GET #diffs_stats' do
-    let(:params) do
-      {
-        namespace_id: project.namespace,
-        project_id: project,
-        from: from,
-        to: to
-      }
-    end
-
-    let(:send_request) { get :diffs_stats, params: params }
-
-    context 'with valid params' do
-      let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
-      let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
-
-      include_examples 'diffs stats' do
-        let(:expected_stats) do
-          {
-            added_lines: 15,
-            removed_lines: 6,
-            diffs_count: 4
-          }
-        end
+    describe 'Get #diff_files_metadata' do
+      let(:params) do
+        {
+          namespace_id: project.namespace,
+          project_id: project,
+          from: from,
+          to: to
+        }
       end
 
-      context 'when diffs overflow' do
-        include_examples 'overflow' do
+      let(:send_request) { get :diff_files_metadata, params: params }
+
+      context 'with valid params' do
+        let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
+        let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
+
+        include_examples 'diff files metadata'
+      end
+
+      context 'with invalid params' do
+        let(:from) { '0123456789' }
+        let(:to) { '987654321' }
+
+        include_examples 'missing diff files metadata'
+      end
+    end
+
+    describe 'GET #diffs_stats' do
+      let(:params) do
+        {
+          namespace_id: project.namespace,
+          project_id: project,
+          from: from,
+          to: to
+        }
+      end
+
+      let(:send_request) { get :diffs_stats, params: params }
+
+      context 'with valid params' do
+        let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
+        let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
+
+        include_examples 'diffs stats' do
           let(:expected_stats) do
             {
-              visible_count: 4,
-              email_path: nil,
-              diff_path: nil
+              added_lines: 15,
+              removed_lines: 6,
+              diffs_count: 4
             }
           end
         end
+
+        context 'when diffs overflow' do
+          include_examples 'overflow' do
+            let(:expected_stats) do
+              {
+                visible_count: 4,
+                email_path: nil,
+                diff_path: nil
+              }
+            end
+          end
+        end
+      end
+
+      context 'with invalid params' do
+        let(:from) { '0123456789' }
+        let(:to) { '987654321' }
+
+        include_examples 'missing diffs stats'
       end
     end
 
-    context 'with invalid params' do
-      let(:from) { '0123456789' }
-      let(:to) { '987654321' }
+    describe 'GET #diff_file' do
+      let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
+      let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
 
-      include_examples 'missing diffs stats'
-    end
-  end
+      let(:diff_file) { compare.diffs.diff_files.first }
+      let(:old_path) { diff_file.old_path }
+      let(:new_path) { diff_file.new_path }
+      let(:ignore_whitespace_changes) { false }
+      let(:view) { 'inline' }
 
-  describe 'GET #diff_file' do
-    let(:from) { '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9' }
-    let(:to) { '5937ac0a7beb003549fc5fd26fc247adbce4a52e' }
+      let(:params) do
+        {
+          namespace_id: project.namespace,
+          project_id: project,
+          from: from,
+          to: to,
+          old_path: old_path,
+          new_path: new_path,
+          ignore_whitespace_changes: ignore_whitespace_changes,
+          view: view
+        }.compact
+      end
 
-    let(:diff_file) { compare.diffs.diff_files.first }
-    let(:old_path) { diff_file.old_path }
-    let(:new_path) { diff_file.new_path }
-    let(:ignore_whitespace_changes) { false }
-    let(:view) { 'inline' }
+      let(:send_request) { get :diff_file, params: params }
 
-    let(:params) do
-      {
-        namespace_id: project.namespace,
-        project_id: project,
-        from: from,
-        to: to,
-        old_path: old_path,
-        new_path: new_path,
-        ignore_whitespace_changes: ignore_whitespace_changes,
-        view: view
-      }.compact
-    end
-
-    let(:send_request) { get :diff_file, params: params }
-
-    let(:compare) do
-      CompareService.new(project, to).execute(project, from)
-    end
-
-    before do
-      sign_in(user)
-    end
-
-    include_examples 'diff file endpoint'
-
-    context 'with whitespace-only diffs' do
-      let(:ignore_whitespace_changes) { true }
-      let(:diffs_collection) { instance_double(Gitlab::Diff::FileCollection::Base, diff_files: [diff_file]) }
+      let(:compare) do
+        CompareService.new(project, to).execute(project, from)
+      end
 
       before do
-        allow(diff_file).to receive(:whitespace_only?).and_return(true)
+        sign_in(user)
       end
 
-      it 'makes a call to diffs_resource with ignore_whitespace_change: false' do
-        allow(controller).to receive(:diffs_resource).and_return(diffs_collection)
+      include_examples 'diff file endpoint'
 
-        expect(controller).to receive(:diffs_resource).with(
-          hash_including(ignore_whitespace_change: false)
-        ).and_return(diffs_collection)
+      context 'with whitespace-only diffs' do
+        let(:ignore_whitespace_changes) { true }
+        let(:diffs_collection) { instance_double(Gitlab::Diff::FileCollection::Base, diff_files: [diff_file]) }
 
-        send_request
+        before do
+          allow(diff_file).to receive(:whitespace_only?).and_return(true)
+        end
 
-        expect(response).to have_gitlab_http_status(:success)
+        it 'makes a call to diffs_resource with ignore_whitespace_change: false' do
+          allow(controller).to receive(:diffs_resource).and_return(diffs_collection)
+
+          expect(controller).to receive(:diffs_resource).with(
+            hash_including(ignore_whitespace_change: false)
+          ).and_return(diffs_collection)
+
+          send_request
+
+          expect(response).to have_gitlab_http_status(:success)
+        end
       end
     end
   end

@@ -3,8 +3,6 @@
 module Ci
   module StuckBuilds
     module DropHelpers
-      BATCH_SIZE = 100
-
       def drop(builds, failure_reason:)
         fetch(builds) do |build|
           drop_build :outdated, build, failure_reason
@@ -23,7 +21,7 @@ module Ci
       def fetch(builds)
         loop do
           jobs = builds.includes(:tags, :runner, project: [:namespace, :route])
-            .limit(BATCH_SIZE)
+            .limit(100)
             .to_a
 
           break if jobs.empty?

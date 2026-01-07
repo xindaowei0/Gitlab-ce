@@ -1,7 +1,6 @@
 <script>
 import { historyPushState, historyReplaceState } from '~/lib/utils/common_utils';
 import { mergeUrlParams, setUrlParams } from '~/lib/utils/url_utility';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 
 export const HISTORY_PUSH_UPDATE_METHOD = 'push';
 export const HISTORY_REPLACE_UPDATE_METHOD = 'replace';
@@ -14,7 +13,7 @@ export const URL_MERGE_PARAMS_STRATEGY = 'merge';
  * by using updateQuery method in the scoped slot.
  * note: do not use both prop and updateQuery method.
  */
-export default normalizeRender({
+export default {
   props: {
     query: {
       type: Object,
@@ -59,12 +58,7 @@ export default normalizeRender({
     updateQuery(newQuery) {
       const url =
         this.urlParamsUpdateStrategy === URL_SET_PARAMS_STRATEGY
-          ? setUrlParams(this.query, {
-              url: window.location.href,
-              clearParams: true,
-              railsArraySyntax: true,
-              decodeParams: true,
-            })
+          ? setUrlParams(this.query, window.location.href, true, true, true)
           : mergeUrlParams(newQuery, window.location.href, { spreadArrays: true });
 
       if (this.historyUpdateMethod === HISTORY_PUSH_UPDATE_METHOD) {
@@ -77,5 +71,5 @@ export default normalizeRender({
   render() {
     return this.$scopedSlots.default?.({ updateQuery: this.updateQuery });
   },
-});
+};
 </script>

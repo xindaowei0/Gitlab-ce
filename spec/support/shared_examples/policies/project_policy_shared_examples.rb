@@ -62,7 +62,7 @@ RSpec.shared_examples 'project policies as anonymous' do
     context 'when a project has pending invites' do
       let(:group) { create(:group, :public) }
       let(:project) { create(:project, :public, namespace: group) }
-      let(:user_permissions) { [:create_merge_request_in, :create_project, :create_issue, :create_note, :upload_file, :award_emoji, :create_incident, :admin_issue_link, :export_work_items] }
+      let(:user_permissions) { [:create_merge_request_in, :create_project, :create_issue, :create_note, :upload_file, :award_emoji, :create_incident, :admin_issue_link] }
       let(:anonymous_permissions) { base_guest_permissions - user_permissions }
       let(:current_user) { anonymous }
 
@@ -109,7 +109,6 @@ RSpec.shared_examples 'deploy token does not get confused with user' do
     expect_disallowed(*guest_permissions)
     expect_disallowed(*reporter_permissions)
     expect_disallowed(*team_member_reporter_permissions)
-    expect_disallowed(*security_manager_permissions)
     expect_disallowed(*developer_permissions)
     expect_disallowed(*maintainer_permissions)
     expect_disallowed(*owner_permissions)
@@ -119,7 +118,7 @@ end
 
 RSpec.shared_examples 'project policies as guest' do
   let(:reporter_public_build_permissions) do
-    reporter_permissions - [:read_build, :read_pipeline, :export_work_items]
+    reporter_permissions - [:read_build, :read_pipeline]
   end
 
   context 'as a direct project member' do
@@ -130,7 +129,6 @@ RSpec.shared_examples 'project policies as guest' do
       specify do
         expect_allowed(*guest_permissions)
         expect_allowed(*public_permissions)
-        expect_disallowed(*security_manager_permissions)
         expect_disallowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
         expect_disallowed(*owner_permissions)
@@ -145,7 +143,6 @@ RSpec.shared_examples 'project policies as guest' do
         expect_allowed(*guest_permissions)
         expect_disallowed(*reporter_public_build_permissions)
         expect_disallowed(*team_member_reporter_permissions)
-        expect_disallowed(*security_manager_permissions)
         expect_disallowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
         expect_disallowed(*owner_permissions)
@@ -199,7 +196,6 @@ RSpec.shared_examples 'project policies as guest' do
         expect_allowed(*guest_permissions)
         expect_disallowed(*reporter_public_build_permissions)
         expect_disallowed(*team_member_reporter_permissions)
-        expect_disallowed(*security_manager_permissions)
         expect_disallowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
         expect_disallowed(*owner_permissions)
@@ -220,7 +216,7 @@ RSpec.shared_examples 'project policies as planner' do
     disallowed_reporter_public_permissions +
       %i[
         fork_project read_commit_status read_container_image read_deployment
-        read_environment create_merge_request_in
+        read_environment create_merge_request_in download_code
       ]
   end
 
@@ -235,7 +231,6 @@ RSpec.shared_examples 'project policies as planner' do
         expect_allowed(*planner_permissions)
         expect_allowed(*(base_reporter_permissions - disallowed_reporter_public_permissions))
         expect_disallowed(*disallowed_reporter_public_permissions)
-        expect_disallowed(*(security_manager_permissions - planner_permissions))
         expect_disallowed(*(developer_permissions - [:create_wiki]))
         expect_disallowed(*(maintainer_permissions - [:admin_wiki]))
         expect_disallowed(*(owner_permissions - [:destroy_issue]))
@@ -249,14 +244,11 @@ RSpec.shared_examples 'project policies as planner' do
       specify do
         expect_allowed(*guest_permissions)
         expect_allowed(*planner_permissions)
-        expect_allowed(:read_code, :download_code)
         expect_allowed(*(base_reporter_permissions - disallowed_reporter_permissions))
-        expect_disallowed(:create_merge_request_in)
         expect_disallowed(*disallowed_reporter_permissions)
-        expect_disallowed(*(security_manager_permissions - planner_permissions))
         expect_disallowed(*(developer_permissions - [:create_wiki]))
         expect_disallowed(*(maintainer_permissions - [:admin_wiki]))
-        expect_disallowed(*(owner_permissions - [:destroy_issue]))
+        expect_disallowed(*owner_permissions)
       end
 
       it_behaves_like 'deploy token does not get confused with user' do
@@ -308,14 +300,11 @@ RSpec.shared_examples 'project policies as planner' do
       specify do
         expect_allowed(*guest_permissions)
         expect_allowed(*planner_permissions)
-        expect_allowed(:read_code, :download_code)
         expect_allowed(*(base_reporter_permissions - disallowed_reporter_permissions))
-        expect_disallowed(:create_merge_request_in)
         expect_disallowed(*disallowed_reporter_permissions)
-        expect_disallowed(*(security_manager_permissions - planner_permissions))
         expect_disallowed(*(developer_permissions - [:create_wiki]))
         expect_disallowed(*(maintainer_permissions - [:admin_wiki]))
-        expect_disallowed(*(owner_permissions - [:destroy_issue]))
+        expect_disallowed(*owner_permissions)
       end
     end
   end
@@ -328,9 +317,9 @@ RSpec.shared_examples 'project policies as reporter' do
 
     specify do
       expect_allowed(*guest_permissions)
+      expect_allowed(*(planner_permissions - %i[create_wiki admin_wiki]))
       expect_allowed(*reporter_permissions)
       expect_allowed(*team_member_reporter_permissions)
-      expect_disallowed(*security_manager_permissions)
       expect_disallowed(*developer_permissions)
       expect_disallowed(*maintainer_permissions)
       expect_disallowed(*owner_permissions)
@@ -352,56 +341,12 @@ RSpec.shared_examples 'project policies as reporter' do
 
       specify do
         expect_allowed(*guest_permissions)
+        expect_allowed(*(planner_permissions - %i[create_wiki admin_wiki]))
         expect_allowed(*reporter_permissions)
         expect_allowed(*team_member_reporter_permissions)
-        expect_disallowed(*security_manager_permissions)
         expect_disallowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
         expect_disallowed(*owner_permissions)
-      end
-    end
-  end
-end
-
-RSpec.shared_examples 'project policies as security_manager' do
-  context 'abilities for non-public projects' do
-    let(:project) { private_project }
-    let(:current_user) { security_manager }
-
-    specify do
-      expect_allowed(*guest_permissions)
-      expect_allowed(*(security_manager_permissions - planner_permissions))
-      expect_allowed(*reporter_permissions)
-      expect_allowed(*team_member_reporter_permissions)
-      expect_allowed(*security_manager_permissions)
-      expect_disallowed(*(developer_permissions - security_manager_permissions))
-      expect_disallowed(*(maintainer_permissions - security_manager_permissions))
-      expect_disallowed(*(owner_permissions - security_manager_permissions))
-    end
-
-    it_behaves_like 'deploy token does not get confused with user' do
-      let(:user_id) { security_manager.id }
-    end
-
-    it_behaves_like 'archived project policies' do
-      let(:regular_abilities) { security_manager_permissions }
-    end
-  end
-
-  context 'as an inherited member from the group' do
-    context 'abilities for private projects' do
-      let(:project) { private_project_in_group }
-      let(:current_user) { inherited_security_manager }
-
-      specify do
-        expect_allowed(*guest_permissions)
-        expect_allowed(*(security_manager_permissions - planner_permissions))
-        expect_allowed(*reporter_permissions)
-        expect_allowed(*team_member_reporter_permissions)
-        expect_allowed(*security_manager_permissions)
-        expect_disallowed(*(developer_permissions - security_manager_permissions))
-        expect_disallowed(*(maintainer_permissions - security_manager_permissions))
-        expect_disallowed(*(owner_permissions - security_manager_permissions))
       end
     end
   end
@@ -414,9 +359,9 @@ RSpec.shared_examples 'project policies as developer' do
 
     specify do
       expect_allowed(*guest_permissions)
+      expect_allowed(*(planner_permissions - %i[admin_wiki]))
       expect_allowed(*reporter_permissions)
       expect_allowed(*team_member_reporter_permissions)
-      expect_allowed(*(developer_permissions - security_manager_permissions))
       expect_allowed(*developer_permissions)
       expect_disallowed(*maintainer_permissions)
       expect_disallowed(*owner_permissions)
@@ -438,9 +383,9 @@ RSpec.shared_examples 'project policies as developer' do
 
       specify do
         expect_allowed(*guest_permissions)
+        expect_allowed(*(planner_permissions - %i[admin_wiki]))
         expect_allowed(*reporter_permissions)
         expect_allowed(*team_member_reporter_permissions)
-        expect_allowed(*(developer_permissions - security_manager_permissions))
         expect_allowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
         expect_disallowed(*owner_permissions)
@@ -456,9 +401,9 @@ RSpec.shared_examples 'project policies as maintainer' do
 
     it do
       expect_allowed(*guest_permissions)
+      expect_allowed(*planner_permissions)
       expect_allowed(*reporter_permissions)
       expect_allowed(*team_member_reporter_permissions)
-      expect_allowed(*(maintainer_permissions - security_manager_permissions))
       expect_allowed(*developer_permissions)
       expect_allowed(*maintainer_permissions)
       expect_disallowed(*owner_permissions)
@@ -484,7 +429,6 @@ RSpec.shared_examples 'project policies as owner' do
       expect_allowed(*planner_permissions)
       expect_allowed(*reporter_permissions)
       expect_allowed(*team_member_reporter_permissions)
-      expect_allowed(*security_manager_permissions)
       expect_allowed(*developer_permissions)
       expect_allowed(*maintainer_permissions)
       expect_allowed(*owner_permissions)
@@ -509,8 +453,7 @@ RSpec.shared_examples 'project policies as organization owner' do
       expect_allowed(*guest_permissions)
       expect_allowed(*planner_permissions)
       expect_allowed(*reporter_permissions)
-      expect_allowed(*team_member_reporter_permissions)
-      expect_allowed(*security_manager_permissions)
+      expect_disallowed(*team_member_reporter_permissions)
       expect_allowed(*developer_permissions)
       expect_allowed(*maintainer_permissions)
       expect_allowed(*owner_permissions)
@@ -542,8 +485,7 @@ RSpec.shared_examples 'project policies as admin with admin mode' do
       expect_allowed(*guest_permissions)
       expect_allowed(*planner_permissions)
       expect_allowed(*reporter_permissions)
-      expect_allowed(*team_member_reporter_permissions)
-      expect_allowed(*security_manager_permissions)
+      expect_disallowed(*team_member_reporter_permissions)
       expect_allowed(*developer_permissions)
       expect_allowed(*maintainer_permissions)
       expect_allowed(*admin_permissions)

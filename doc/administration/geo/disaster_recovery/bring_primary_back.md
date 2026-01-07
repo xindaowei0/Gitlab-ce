@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Bring a demoted primary site back online
@@ -18,8 +18,11 @@ restore your original configuration. This process consists of two steps:
 1. Making the old **primary** site a **secondary** site.
 1. Promoting a **secondary** site to a **primary** site.
 
-> [!warning]
-> If you have any doubts about the consistency of the data on this site, we recommend setting it up from scratch.
+{{< alert type="warning" >}}
+
+If you have any doubts about the consistency of the data on this site, we recommend setting it up from scratch.
+
+{{< /alert >}}
 
 ## Configure the former **primary** site to be a **secondary** site
 

@@ -36,9 +36,9 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
 
   context 'handling packages' do
     let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, namespace: group) }
+    let_it_be(:new_group) { create(:group) }
 
-    let!(:new_group) { create(:group) }
+    let_it_be(:project) { create(:project, namespace: group) }
 
     before do
       group.add_owner(user)
