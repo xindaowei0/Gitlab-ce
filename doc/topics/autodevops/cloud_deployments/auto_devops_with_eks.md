@@ -1,12 +1,12 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Use Auto DevOps to deploy an application to Amazon Elastic Kubernetes Service (EKS)
 ---
 
-This tutorial gets you started with [Auto DevOps](../_index.md)
-using an example of how to deploy an application to Amazon Elastic Kubernetes Service (EKS).
+In this tutorial, we'll help you to get started with [Auto DevOps](../_index.md)
+through an example of how to deploy an application to Amazon Elastic Kubernetes Service (EKS).
 
 The tutorial uses the GitLab native Kubernetes integration, so you don't need
 to create a Kubernetes cluster manually using the AWS console.
@@ -44,10 +44,13 @@ If you prefer, you can also create a cluster manually using `eksctl`.
 Use a GitLab project template to get started. As the name suggests,
 those projects provide a bare-bones application built on some well-known frameworks.
 
-> [!warning]
-> Create the application project in the group hierarchy at the same level or below the project for cluster management. Otherwise, it fails to [authorize the agent](../../../user/clusters/agent/ci_cd_workflow.md#authorize-agent-access).
+{{< alert type="warning" >}}
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+Create the application project in the group hierarchy at the same level or below the project for cluster management. Otherwise, it fails to [authorize the agent](../../../user/clusters/agent/ci_cd_workflow.md#authorize-agent-access).
+
+{{< /alert >}}
+
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create from template**.
 1. Select the **Ruby on Rails** template.
 1. Give your project a name, optionally a description, and make it public so that
@@ -55,13 +58,13 @@ those projects provide a bare-bones application built on some well-known framewo
    [GitLab Ultimate plan](https://about.gitlab.com/pricing/).
 1. Select **Create project**.
 
-Now you have an application project to deploy to the EKS cluster.
+Now you have an application project you are going to deploy to the EKS cluster.
 
 ## Configure the agent
 
-Next, configure the GitLab agent for Kubernetes so you can use it to deploy the application project.
+Next, we'll configure the GitLab agent for Kubernetes so we can use it to deploy the application project.
 
-1. Go to the project [you created to manage the cluster](#create-a-kubernetes-cluster).
+1. Go to the project [we created to manage the cluster](#create-a-kubernetes-cluster).
 1. Go to the [agent configuration file](../../../user/clusters/agent/install/_index.md#create-an-agent-configuration-file) (`.gitlab/agents/eks-agent/config.yaml`) and edit it.
 1. Configure `ci_access:projects` attribute. Use the application project path as `id`:
 
@@ -77,7 +80,7 @@ After your cluster is running, you must install NGINX Ingress Controller as a
 load balancer to route traffic from the internet to your application.
 Install the NGINX Ingress Controller
 through the GitLab [Cluster management project template](../../../user/clusters/management_project_template.md),
-or manually using the command line:
+or manually via the command line:
 
 1. Ensure you have `kubectl` and Helm installed on your machine.
 1. Create an IAM role to access the cluster.
@@ -131,7 +134,7 @@ While Auto DevOps is enabled by default, Auto DevOps can be disabled for
 the entire instance (for GitLab Self-Managed instances) and for individual groups. Complete
 these steps to enable Auto DevOps if it's disabled:
 
-1. On the top bar, select **Search or go to** and find the application project.
+1. On the left sidebar, select **Search or go to** and find the application project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Auto DevOps**.
 1. Select **Default to Auto DevOps pipeline** to display more options.
@@ -145,7 +148,7 @@ these steps to enable Auto DevOps if it's disabled:
    - template: Auto-DevOps.gitlab-ci.yml
    ```
 
-The commit should trigger a pipeline. The next section explains what each job does in the pipeline.
+The commit should trigger a pipeline. In the next section, we explain what each job does in the pipeline.
 
 ## Deploy the application
 
@@ -170,16 +173,16 @@ The jobs are separated into stages:
   - The `code_quality` job checks the code quality and is allowed to fail
     ([Auto Code Quality](../stages.md#auto-code-quality))
   - The `container_scanning` job checks the Docker container if it has any
-    vulnerabilities and is allowed to fail ([auto container scanning](../stages.md#auto-container-scanning))
+    vulnerabilities and is allowed to fail ([Auto Container Scanning](../stages.md#auto-container-scanning))
   - The `dependency_scanning` job checks if the application has any dependencies
     susceptible to vulnerabilities and is allowed to fail
-    ([Auto dependency scanning](../stages.md#auto-dependency-scanning))
+    ([Auto Dependency Scanning](../stages.md#auto-dependency-scanning))
   - Jobs suffixed with `-sast` run static analysis on the current code to check for potential
     security issues, and are allowed to fail ([Auto SAST](../stages.md#auto-sast))
-  - The `secret-detection` job checks for leaked secrets and is allowed to fail ([auto secret detection](../stages.md#auto-secret-detection))
+  - The `secret-detection` job checks for leaked secrets and is allowed to fail ([Auto Secret Detection](../stages.md#auto-secret-detection))
 
 - **Review** - Pipelines on the default branch include this stage with a `dast_environment_deploy` job.
-  To learn more, see [dynamic application security testing (DAST)](../../../user/application_security/dast/_index.md).
+  To learn more, see [Dynamic Application Security Testing (DAST)](../../../user/application_security/dast/_index.md).
 
 - **Production** - After the tests and checks finish, the application deploys in
   Kubernetes ([Auto Deploy](../stages.md#auto-deploy)).
@@ -222,7 +225,7 @@ takes you to the pod's logs page.
 
 Although the example shows only one pod hosting the application at the moment, you can add
 more pods by defining the [`REPLICAS` CI/CD variable](../cicd_variables.md)
-in **Settings** > **CI/CD** > **Variables**.
+in **Settings > CI/CD > Variables**.
 
 ### Work with branches
 
@@ -263,7 +266,7 @@ bin/rails test test/controllers/welcome_controller_test.rb:4
 To fix the broken test:
 
 1. Return to your merge request.
-1. In the upper-right corner, select **Code**, then select **Open in Web IDE**.
+1. In the upper right corner, select **Code**, then select **Open in Web IDE**.
 1. In the left-hand directory of files, find the `test/controllers/welcome_controller_test.rb`
    file, and select it to open it.
 1. Change line 7 to say `You're on Rails! Powered by GitLab Auto DevOps.`

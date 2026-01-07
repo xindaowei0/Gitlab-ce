@@ -99,7 +99,7 @@ Follow these steps to provide the bearer token with `FUZZAPI_OVERRIDES_ENV`:
    ```
 
 1. To validate that authentication is working, run an API fuzzing test and review the fuzzing logs
-   and the test APIs application logs. See the [overrides section](#overrides) for more information about override commands.
+   and the test API's application logs. See the [overrides section](#overrides) for more information about override commands.
 
 #### Token generated at test runtime
 
@@ -137,7 +137,7 @@ variables:
 ```
 
 To validate that authentication is working, run an API fuzzing test and review the fuzzing logs and
-the test APIs application logs.
+the test API's application logs.
 
 #### Token has short expiration
 
@@ -181,7 +181,7 @@ variables:
 ```
 
 To validate that authentication is working, run an API fuzzing test and review the fuzzing logs and
-the test APIs application logs.
+the test API's application logs.
 
 ## API fuzzing profiles
 
@@ -444,8 +444,11 @@ Optionally:
 
 - `FUZZAPI_PRE_SCRIPT`: Script to install runtimes or dependencies before the analyzer starts.
 
-> [!warning]
-> To execute scripts in Alpine Linux you must first use the command [`chmod`](https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html) to set the [execution permission](https://www.gnu.org/software/coreutils/manual/html_node/Setting-Permissions.html). For example, to set the execution permission of `script.py` for everyone, use the command: `sudo chmod a+x script.py`. If needed, you can version your `script.py` with the execution permission already set.
+{{< alert type="warning" >}}
+
+To execute scripts in Alpine Linux you must first use the command [`chmod`](https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html) to set the [execution permission](https://www.gnu.org/software/coreutils/manual/html_node/Setting-Permissions.html). For example, to set the execution permission of `script.py` for everyone, use the command: `sudo chmod a+x script.py`. If needed, you can version your `script.py` with the execution permission already set.
+
+{{< /alert >}}
 
 ```yaml
 stages:
@@ -644,15 +647,14 @@ variables:
   FUZZAPI_EXCLUDE_PATHS: /auth
 ```
 
-To exclude `/auth`, and child resources (`/auth/child`), use a wildcard:
+To exclude `/auth`, and child resources (`/auth/child`), we use a wildcard.
 
 ```yaml
 variables:
   FUZZAPI_EXCLUDE_PATHS: /auth*
 ```
 
-To exclude multiple paths, use the `;` character to separate the paths. This example
-shows how to do so by excluding `/auth*` and `/v1/*`.
+To exclude multiple paths we can use the `;` character. In this example we exclude `/auth*` and `/v1/*`.
 
 ```yaml
 variables:
@@ -764,13 +766,13 @@ The exclude parameters uses `body-json` when the request uses a content type `ap
 
 To exclude the property `password` on each entry of an array of `users` at the root level, set the `body-json` property's value to an array with the JSON Path expression `[ "$.users[*].paswword" ]`.
 
-The JSON Path expression starts with `$` to refer to the root node and uses `.` to refer to the current node. Next, it uses `users` to refer to a property. The characters `[` and `]` enclose the array index you want to use. You can use `*` to specify any index instead of providing a specific number. After the index reference, the `.` character refers to any given selected index in the array, followed by a property name `password`.
+The JSON Path expression starts with `$` to refer to the root node and uses `.` to refer to the current node. Then, it uses `users` to refer to a property and the characters `[` and `]` to enclose the index in the array you want to use, instead of providing a number as an index you use `*` to specify any index. After the index reference, we find `.` which now refers to any given selected index in the array, preceded by a property name `password`.
 
 For instance, the JSON document looks like this:
 
 ```json
 {
-  "body-json": [ "$.users[*].password" ]
+  "body-json": [ "$.users[*].paswword" ]
 }
 ```
 
@@ -902,8 +904,11 @@ In your job output you can check if any URLs matched any provided regular expres
 2021-05-27 21:51:08 [INF] API Fuzzing: ------------------------------------------------
 ```
 
-> [!note]
-> Each value in `FUZZAPI_EXCLUDE_URLS` is a regular expression. Characters such as `.` , `*` and `$` among many others have special meanings in [regular expressions](https://en.wikipedia.org/wiki/Regular_expression#Standards).
+{{< alert type="note" >}}
+
+Each value in `FUZZAPI_EXCLUDE_URLS` is a regular expression. Characters such as `.` , `*` and `$` among many others have special meanings in [regular expressions](https://en.wikipedia.org/wiki/Regular_expression#Standards).
+
+{{< /alert >}}
 
 ### Examples
 

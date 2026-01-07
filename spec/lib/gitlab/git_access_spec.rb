@@ -255,9 +255,7 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
     end
 
     context 'key is expired' do
-      before do
-        actor.expires_at = 2.days.ago
-      end
+      let(:actor) { create(:deploy_key, :expired) }
 
       it 'does not allow expired keys' do
         expect { pull_access_check }.to raise_forbidden('Your SSH key has expired.')
@@ -282,7 +280,7 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
         stub_application_setting(rsa_key_restriction: ApplicationSetting::FORBIDDEN_KEY_VALUE)
       end
 
-      it 'does not allow keys which are forbidden' do
+      it 'does not allow keys which are too small' do
         expect(actor).not_to be_valid
         expect { pull_access_check }.to raise_forbidden(/Your SSH key type is forbidden/)
         expect { push_access_check }.to raise_forbidden(/Your SSH key type is forbidden/)
@@ -291,7 +289,7 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
   end
 
   it_behaves_like '#check with a key that is not valid' do
-    let(:actor) { build(:rsa_key_2048, user: user) }
+    let(:actor) { build(:deploy_key, user: user) }
   end
 
   it_behaves_like '#check with a key that is not valid' do
@@ -733,7 +731,7 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
 
           context 'when is not member of the project' do
             context 'pull code' do
-              it { expect { pull_access_check }.not_to raise_error }
+              it { expect { pull_access_check }.to raise_forbidden(described_class::ERROR_MESSAGES[:download]) }
             end
           end
         end
@@ -798,6 +796,10 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
   describe '#check_push_access!' do
     let(:unprotected_branch) { 'unprotected_branch' }
 
+    before do
+      merge_into_protected_branch
+    end
+
     let(:changes) do
       { any: Gitlab::GitAccess::ANY,
         push_new_branch: "#{Gitlab::Git::SHA1_BLANK_SHA} 570e7b2ab refs/heads/wow",
@@ -809,10 +811,6 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
         push_new_tag: "#{Gitlab::Git::SHA1_BLANK_SHA} 570e7b2ab refs/tags/v7.8.9",
         push_all: ['6f6d7e7ed 570e7b2ab refs/heads/master', '6f6d7e7ed 570e7b2ab refs/heads/feature'],
         merge_into_protected_branch: "0b4bc9a #{merge_into_protected_branch} refs/heads/feature" }
-    end
-
-    before do
-      merge_into_protected_branch
     end
 
     def merge_into_protected_branch
@@ -1128,28 +1126,13 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
     end
   end
 
-  context 'when archived' do
-    let(:group) { create(:group, maintainers: user) }
-    let(:project) { create(:project, :repository, group: group) }
+  context 'when the project is archived' do
+    let(:project) { create(:project, :repository, :archived) }
 
-    context 'when project is archived' do
-      before do
-        project.update!(archived: true)
-      end
+    it 'denies push access' do
+      project.add_maintainer(user)
 
-      it 'denies push access' do
-        expect { push_access_check }.to raise_forbidden(described_class::ERROR_MESSAGES[:archived])
-      end
-    end
-
-    context 'when group is archived' do
-      before do
-        group.update!(archived: true)
-      end
-
-      it 'denies push access' do
-        expect { push_access_check }.to raise_forbidden(described_class::ERROR_MESSAGES[:archived])
-      end
+      expect { push_access_check }.to raise_forbidden(described_class::ERROR_MESSAGES[:archived])
     end
   end
 

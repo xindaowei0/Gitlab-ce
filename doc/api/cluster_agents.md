@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Kubernetes agent API
 ---
@@ -59,7 +59,7 @@ Example request:
 
 ```shell
 curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents"
 ```
 
@@ -140,7 +140,7 @@ Example request:
 
 ```shell
 curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/1"
 ```
 
@@ -204,7 +204,7 @@ Example request:
 
 ```shell
 curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --header "Content-Type: application/json" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents" \
   --data '{"name":"some-agent"}'
@@ -251,7 +251,7 @@ Example request:
 
 ```shell
 curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/1"
 ```
 
@@ -296,7 +296,7 @@ Example request:
 
 ```shell
 curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/tokens"
 ```
 
@@ -325,8 +325,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> The `last_used_at` field for a token is only returned when getting a single agent token.
+{{< alert type="note" >}}
+
+The `last_used_at` field for a token is only returned when getting a single agent token.
+
+{{< /alert >}}
 
 ## Get a single agent token
 
@@ -373,7 +376,7 @@ Example request:
 
 ```shell
 curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/token/1"
 ```
 
@@ -437,14 +440,17 @@ The response is the new token with the following fields:
 | `last_used_at`       | string or null | ISO8601 datetime when the token was last used.                    |
 | `token`              | string         | The secret token value.                                           |
 
-> [!note]
-> The `token` is only returned in the response of the `POST` endpoint and cannot be retrieved afterwards.
+{{< alert type="note" >}}
+
+The `token` is only returned in the response of the `POST` endpoint and cannot be retrieved afterwards.
+
+{{< /alert >}}
 
 Example request:
 
 ```shell
 curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --header "Content-Type: application/json" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/tokens" \
   --data '{"name":"some-token"}'
@@ -494,7 +500,7 @@ Example request:
 
 ```shell
 curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/tokens/1"
 ```
 
@@ -551,7 +557,7 @@ Example request:
 
 ```shell
 curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/url_configurations"
 ```
 
@@ -568,8 +574,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> Either `public_key` or `client_cert` is set, but never both.
+{{< alert type="note" >}}
+
+Either `public_key` or `client_cert` is set, but never both.
+
+{{< /alert >}}
 
 ### Get a single agent URL configuration
 
@@ -607,7 +616,7 @@ Example request:
 
 ```shell
 curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/url_configurations/1"
 ```
 
@@ -622,8 +631,11 @@ Example response:
 }
 ```
 
-> [!note]
-> Either `public_key` or `client_cert` is set, but never both.
+{{< alert type="note" >}}
+
+Either `public_key` or `client_cert` is set, but never both.
+
+{{< /alert >}}
 
 ### Create an agent URL configuration
 
@@ -667,7 +679,7 @@ Example request to create a URL configuration with a JWT token:
 
 ```shell
 curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --header "Content-Type: application/json" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/url_configurations" \
   --data '{"url":"grpcs://agent.example.com:4242"}'
@@ -688,7 +700,7 @@ Example request to create a URL configuration using mTLS with a client certifica
 
 ```shell
 curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+  --header "Private-Token: <your_access_token>" \
   --header "Content-Type: application/json" \
   --url "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/url_configurations" \
   --data '{"url":"grpcs://agent.example.com:4242", \
@@ -707,8 +719,11 @@ Example response for mTLS:
 }
 ```
 
-> [!note]
-> If the `client_cert` and `client_key` are not provided, a private-public key pair is generated and JWT authentication is used instead of mTLS.
+{{< alert type="note" >}}
+
+If the `client_cert` and `client_key` are not provided, a private-public key pair is generated and JWT authentication is used instead of mTLS.
+
+{{< /alert >}}
 
 ### Delete an agent URL configuration
 
@@ -731,5 +746,5 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/url_configurations/1
+curl --request DELETE --header "Private-Token: <your_access_token>" "https://gitlab.example.com/api/v4/projects/20/cluster_agents/5/url_configurations/1
 ```

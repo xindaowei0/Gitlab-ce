@@ -13,7 +13,6 @@ import {
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
   isItemDisplayable,
-  trackCrudCollapse,
 } from '../../utils';
 import {
   LINKED_CATEGORIES_MAP,
@@ -21,8 +20,7 @@ import {
   NAME_TO_TEXT_MAP,
   WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY,
-  WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_COLLAPSED,
-  WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_EXPANDED,
+  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
 } from '../../constants';
 
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
@@ -44,7 +42,7 @@ export default {
   },
   provide() {
     return {
-      preventRouterNav: true,
+      [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: true,
     };
   },
   props: {
@@ -103,10 +101,10 @@ export default {
       skip() {
         return !this.workItemIid;
       },
-      update({ namespace }) {
-        if (!namespace?.workItem) return [];
+      update({ workspace }) {
+        if (!workspace?.workItem) return [];
 
-        return findLinkedItemsWidget(namespace.workItem).linkedItems?.nodes || [];
+        return findLinkedItemsWidget(workspace.workItem).linkedItems?.nodes || [];
       },
       async result() {
         // When work items are switched in a modal, the data props are not getting reset.
@@ -302,7 +300,7 @@ export default {
               ...queryArgs,
               data: produce(sourceData, (draftState) => {
                 const linkedItems =
-                  findLinkedItemsWidget(draftState.namespace.workItem).linkedItems?.nodes || [];
+                  findLinkedItemsWidget(draftState.workspace.workItem).linkedItems?.nodes || [];
                 const index = linkedItems.findIndex((item) => {
                   return item.workItem.id === linkedItem.id;
                 });
@@ -324,13 +322,6 @@ export default {
     },
     displayableLinks(items) {
       return items.filter((item) => isItemDisplayable(item.workItem, this.showClosed));
-    },
-    handleCrudCollapsed(collapsed) {
-      trackCrudCollapse(
-        collapsed
-          ? WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_COLLAPSED
-          : WORK_ITEM_RELATIONSHIPS_COLLAPSE_TRACKING_ACTION_EXPANDED,
-      );
     },
   },
   i18n: {
@@ -358,8 +349,6 @@ export default {
     is-collapsible
     persist-collapsed-state
     data-testid="work-item-relationships"
-    @click-collapsed="handleCrudCollapsed(true)"
-    @click-expanded="handleCrudCollapsed(false)"
   >
     <template #count>
       <gl-badge

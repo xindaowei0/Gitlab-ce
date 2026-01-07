@@ -11,8 +11,7 @@ import UserMenu from '~/super_sidebar/components/user_menu.vue';
 import PromoMenu from '~/super_sidebar/components/promo_menu.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import { stubComponent } from 'helpers/stub_component';
-import { defaultOrganization as mockCurrentOrganization } from 'jest/organizations/mock_data';
-import { EVENT_OPEN_GLOBAL_SEARCH } from '~/vue_shared/global_search/constants';
+import { defaultOrganization as currentOrganization } from 'jest/organizations/mock_data';
 import { sidebarData as mockSidebarData } from '../mock_data';
 
 describe('SuperTopbar', () => {
@@ -21,7 +20,7 @@ describe('SuperTopbar', () => {
   const OrganizationSwitcherStub = stubComponent(OrganizationSwitcher);
   const SearchModalStub = stubComponent(SearchModal);
 
-  const findSkipToLink = () => wrapper.findByTestId('super-topbar-skip-to');
+  const findSkipToLink = () => wrapper.findByTestId('super-sidebar-skip-to');
   const findAdminLink = () => wrapper.findByTestId('topbar-admin-link');
   const findSigninButton = () => wrapper.findByTestId('topbar-signin-button');
   const findSignupButton = () => wrapper.findByTestId('topbar-signup-button');
@@ -84,53 +83,21 @@ describe('SuperTopbar', () => {
     });
 
     describe('Organization switcher', () => {
-      describe.each`
-        isFeatureFlagEnabled | isLoggedIn | currentOrganization        | hasMultipleOrganizations | expected
-        ${false}             | ${false}   | ${undefined}               | ${false}                 | ${false}
-        ${false}             | ${false}   | ${undefined}               | ${true}                  | ${false}
-        ${false}             | ${false}   | ${mockCurrentOrganization} | ${false}                 | ${false}
-        ${false}             | ${false}   | ${mockCurrentOrganization} | ${true}                  | ${false}
-        ${false}             | ${true}    | ${undefined}               | ${false}                 | ${false}
-        ${false}             | ${true}    | ${undefined}               | ${true}                  | ${false}
-        ${false}             | ${true}    | ${mockCurrentOrganization} | ${false}                 | ${false}
-        ${false}             | ${true}    | ${mockCurrentOrganization} | ${true}                  | ${false}
-        ${true}              | ${false}   | ${undefined}               | ${false}                 | ${false}
-        ${true}              | ${false}   | ${undefined}               | ${true}                  | ${false}
-        ${true}              | ${false}   | ${mockCurrentOrganization} | ${false}                 | ${false}
-        ${true}              | ${false}   | ${mockCurrentOrganization} | ${true}                  | ${false}
-        ${true}              | ${true}    | ${undefined}               | ${false}                 | ${false}
-        ${true}              | ${true}    | ${undefined}               | ${true}                  | ${false}
-        ${true}              | ${true}    | ${mockCurrentOrganization} | ${false}                 | ${false}
-        ${true}              | ${true}    | ${mockCurrentOrganization} | ${true}                  | ${true}
-      `(
-        'when `ui_for_organizations` feature flag is $isFeatureFlagEnabled, logged in state is $isLoggedIn, current organization $currentOrganization, and has_multiple_organizations is $hasMultipleOrganizations',
-        ({
-          isFeatureFlagEnabled,
-          isLoggedIn,
-          currentOrganization,
-          hasMultipleOrganizations,
-          expected,
-        }) => {
-          beforeEach(async () => {
-            window.gon.current_organization = currentOrganization;
-            createComponent(
-              {
-                sidebarData: {
-                  ...mockSidebarData,
-                  is_logged_in: isLoggedIn,
-                  has_multiple_organizations: hasMultipleOrganizations,
-                },
-              },
-              { glFeatures: { uiForOrganizations: isFeatureFlagEnabled } },
-            );
-            await waitForPromises();
-          });
+      it('does not render the organization switcher', () => {
+        expect(findOrganizationSwitcher().exists()).toBe(false);
+      });
 
-          it(`expects organization switcher existence to be ${expected}`, () => {
-            expect(findOrganizationSwitcher().exists()).toBe(expected);
-          });
-        },
-      );
+      describe('when `ui_for_organizations` feature flag is enabled, user is logged in and current organization is set', () => {
+        beforeEach(async () => {
+          window.gon.current_organization = currentOrganization;
+          createComponent({ is_logged_in: true }, { glFeatures: { uiForOrganizations: true } });
+          await waitForPromises();
+        });
+
+        it('renders the organization switcher', () => {
+          expect(findOrganizationSwitcher().exists()).toBe(true);
+        });
+      });
     });
 
     describe('Search', () => {
@@ -145,52 +112,6 @@ describe('SuperTopbar', () => {
 
       it('should render search modal', () => {
         expect(findSearchModal().exists()).toBe(true);
-      });
-
-      describe('drag and drop on search button', () => {
-        it('dispatches EVENT_OPEN_GLOBAL_SEARCH with dropped text when text is dropped on search button', () => {
-          const dispatchEventSpy = jest.spyOn(document, 'dispatchEvent');
-          const droppedText = 'search this text';
-
-          const dropEvent = {
-            preventDefault: jest.fn(),
-            dataTransfer: {
-              getData: jest.fn().mockReturnValue(droppedText),
-            },
-          };
-
-          findSearchButton().vm.$emit('drop', dropEvent);
-
-          expect(dispatchEventSpy).toHaveBeenCalledWith(
-            expect.objectContaining({
-              type: EVENT_OPEN_GLOBAL_SEARCH,
-              detail: { searchText: droppedText },
-            }),
-          );
-
-          dispatchEventSpy.mockRestore();
-        });
-
-        it('does not dispatch event when dropped text is empty', () => {
-          const dispatchEventSpy = jest.spyOn(document, 'dispatchEvent');
-
-          const dropEvent = {
-            preventDefault: jest.fn(),
-            dataTransfer: {
-              getData: jest.fn().mockReturnValue(''),
-            },
-          };
-
-          findSearchButton().vm.$emit('drop', dropEvent);
-
-          expect(dispatchEventSpy).not.toHaveBeenCalledWith(
-            expect.objectContaining({
-              type: EVENT_OPEN_GLOBAL_SEARCH,
-            }),
-          );
-
-          dispatchEventSpy.mockRestore();
-        });
       });
     });
 
@@ -316,15 +237,6 @@ describe('SuperTopbar', () => {
         });
 
         expect(findPromoMenu().exists()).toBe(true);
-
-        createComponent({
-          sidebarData: {
-            ...mockSidebarData,
-            is_logged_in: 'false',
-          },
-        });
-
-        expect(findPromoMenu().exists()).toBe(true);
       });
 
       it('does not render when user is logged in', () => {
@@ -345,15 +257,6 @@ describe('SuperTopbar', () => {
             },
           });
           expect(findSigninButton().exists()).toBe(false);
-
-          createComponent({
-            sidebarData: {
-              ...mockSidebarData,
-              is_logged_in: 'false',
-              sign_in_visible: 'false',
-            },
-          });
-          expect(findSigninButton().exists()).toBe(false);
         });
 
         it('renders', () => {
@@ -361,14 +264,6 @@ describe('SuperTopbar', () => {
             sidebarData: {
               ...mockSidebarData,
               is_logged_in: false,
-            },
-          });
-          expect(findSigninButton().attributes('href')).toBe(mockSidebarData.sign_in_path);
-
-          createComponent({
-            sidebarData: {
-              ...mockSidebarData,
-              is_logged_in: 'false',
             },
           });
           expect(findSigninButton().attributes('href')).toBe(mockSidebarData.sign_in_path);
@@ -394,15 +289,6 @@ describe('SuperTopbar', () => {
             },
           });
           expect(findSignupButton().exists()).toBe(false);
-
-          createComponent({
-            sidebarData: {
-              ...mockSidebarData,
-              is_logged_in: 'false',
-              allow_signup: 'false',
-            },
-          });
-          expect(findSignupButton().exists()).toBe(false);
         });
 
         it('renders register when not in SaaS mode', () => {
@@ -410,14 +296,6 @@ describe('SuperTopbar', () => {
             sidebarData: {
               ...mockSidebarData,
               is_logged_in: false,
-            },
-          });
-          expect(findSignupButton().text()).toBe('Register');
-
-          createComponent({
-            sidebarData: {
-              ...mockSidebarData,
-              is_logged_in: 'false',
             },
           });
           expect(findSignupButton().text()).toBe('Register');
@@ -432,17 +310,6 @@ describe('SuperTopbar', () => {
               sidebarData: {
                 ...mockSidebarData,
                 is_logged_in: false,
-              },
-            },
-            { isSaas: true },
-          );
-          expect(findSignupButton().text()).toBe('Get free trial');
-
-          createComponent(
-            {
-              sidebarData: {
-                ...mockSidebarData,
-                is_logged_in: 'false',
               },
             },
             { isSaas: true },

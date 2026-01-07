@@ -961,7 +961,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         let(:ci_inbound_job_token_scope_enabled) { false }
 
         before do
-          allow(::Gitlab::CurrentSettings).to receive(:enforce_ci_inbound_job_token_scope_enabled?).and_return(false)
           project.update!(ci_inbound_job_token_scope_enabled: true)
           project.reload
         end
@@ -1001,20 +1000,88 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           expect { service_action }.not_to trigger_internal_events('disable_inbound_job_token_scope')
         end
       end
+    end
 
-      context 'when instance-level enforcement is enabled and trying to disable' do
-        let(:ci_inbound_job_token_scope_enabled) { false }
+    describe 'with `remove_deletion_schedule` param' do
+      subject(:service_action) { update_project(project, admin, **params) }
 
-        before do
-          allow(::Gitlab::CurrentSettings).to receive(:enforce_ci_inbound_job_token_scope_enabled?).and_return(true)
-          project.update!(ci_inbound_job_token_scope_enabled: true)
-          project.reload
+      context 'when true' do
+        let(:params) { { remove_deletion_schedule: true } }
+
+        context 'when project is marked for deletion' do
+          let_it_be_with_reload(:project) { create(:project, :aimed_for_deletion) }
+
+          it 'destroys deletion schedule' do
+            service_action
+
+            expect(project.project_namespace.reload.deletion_schedule).to be_nil
+          end
+
+          context 'when deletion schedule destroy failed' do
+            before do
+              allow(project.deletion_schedule)
+                .to receive(:destroy!).and_raise(ActiveRecord::RecordNotDestroyed, 'destroy failed')
+            end
+
+            it 'returns error result', :aggregate_failures do
+              result = service_action
+
+              expect(result[:status]).to eq(:error)
+              expect(result[:message]).to eq('Project could not be updated!')
+            end
+
+            it 'does not destroy deletion schedule' do
+              service_action
+
+              expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
+            end
+
+            context 'when updating other columns' do
+              let(:params) { { remove_deletion_schedule: true, description: 'new' } }
+
+              it 'does not persist other changes' do
+                service_action
+
+                expect(project.reload.description).not_to eq('new')
+              end
+            end
+          end
+
+          context 'when `replicate_deletion_schedule_operations` flag is disabled' do
+            before do
+              stub_feature_flags(replicate_deletion_schedule_operations: false)
+            end
+
+            it 'does not destroy deletion schedule', :aggregate_failures do
+              result = service_action
+
+              expect(result[:status]).to eq(:success)
+              expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
+            end
+          end
         end
 
-        it { is_expected.to include(status: :api_error, message: include('enforced for the instance')) }
+        context 'when project is not marked for deletion' do
+          let_it_be(:project) { create(:project) }
 
-        it 'does not update the setting' do
-          expect { service_action }.not_to change { project.reload.ci_inbound_job_token_scope_enabled }
+          it 'does not raise error' do
+            result = service_action
+
+            expect(result[:status]).to eq(:success)
+          end
+        end
+      end
+
+      context 'when false' do
+        let_it_be(:project) { create(:project, :aimed_for_deletion) }
+
+        let(:params) { { remove_deletion_schedule: false } }
+
+        it 'does not destroy deletion schedule', :aggregate_failures do
+          result = service_action
+
+          expect(result[:status]).to eq(:success)
+          expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
         end
       end
     end

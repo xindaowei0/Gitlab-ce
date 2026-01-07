@@ -2,7 +2,7 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Project labels API
+title: Labels API
 ---
 
 {{< details >}}
@@ -18,9 +18,7 @@ title: Project labels API
 
 {{< /history >}}
 
-Use this API to manage [project labels](../user/project/labels.md).
-
-For group labels, use the [group labels API](group_labels.md).
+Interact with [labels](../user/project/labels.md) using the REST API.
 
 ## List labels
 
@@ -231,8 +229,11 @@ curl --request DELETE \
   --url "https://gitlab.example.com/api/v4/projects/1/labels/bug"
 ```
 
-> [!note]
-> An older endpoint `DELETE /projects/:id/labels` with `name` in the parameters is still available, but deprecated.
+{{< alert type="note" >}}
+
+An older endpoint `DELETE /projects/:id/labels` with `name` in the parameters is still available, but deprecated.
+
+{{< /alert >}}
 
 ## Edit an existing label
 
@@ -280,8 +281,11 @@ Example response:
 }
 ```
 
-> [!note]
-> An older endpoint `PUT /projects/:id/labels` with `name` or `label_id` in the parameters is still available, but deprecated.
+{{< alert type="note" >}}
+
+An older endpoint `PUT /projects/:id/labels` with `name` or `label_id` in the parameters is still available, but deprecated.
+
+{{< /alert >}}
 
 ## Promote a project label to a group label
 
@@ -319,8 +323,11 @@ Example response:
 }
 ```
 
-> [!note]
-> An older endpoint `PUT /projects/:id/labels/promote` with `name` in the parameters is still available, but deprecated.
+{{< alert type="note" >}}
+
+An older endpoint `PUT /projects/:id/labels/promote` with `name` in the parameters is still available, but deprecated.
+
+{{< /alert >}}
 
 ## Subscribe to a label
 

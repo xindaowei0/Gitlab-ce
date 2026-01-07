@@ -9,7 +9,7 @@ import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import { s__ } from '~/locale';
 import { removeParams, updateHistory } from '~/lib/utils/url_utility';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
-import { mapWorkItemWidgetsToIssuableFields } from '~/work_items/list/utils';
+import { mapWorkItemWidgetsToIssuableFields } from '~/issues/list/utils';
 import {
   DraggableItemTypes,
   flashAnimationDuration,
@@ -33,6 +33,9 @@ export default {
     BoardAddNewColumnTrigger,
     BoardColumn,
     BoardDrawerWrapper,
+    BoardContentSidebar: () => import('~/boards/components/board_content_sidebar.vue'),
+    EpicBoardContentSidebar: () =>
+      import('ee_component/boards/components/epic_board_content_sidebar.vue'),
     EpicsSwimlanes: () => import('ee_component/boards/components/epics_swimlanes.vue'),
     GlAlert,
     WorkItemDrawer,
@@ -75,6 +78,10 @@ export default {
       required: true,
     },
     addColumnFormVisible: {
+      type: Boolean,
+      required: true,
+    },
+    useWorkItemDrawer: {
       type: Boolean,
       required: true,
     },
@@ -331,7 +338,10 @@ export default {
       @setFilters="$emit('setFilters', $event)"
     >
       <template #create-list-button>
-        <div v-if="!addColumnFormVisible" class="gl-sticky gl-top-0 gl-inline-block gl-pl-3">
+        <div
+          v-if="!addColumnFormVisible"
+          class="gl-sticky gl-top-5 gl-mt-5 gl-inline-block gl-pl-3"
+        >
           <board-add-new-column-trigger
             v-if="canAdminList"
             :is-new-list-showing="addColumnFormVisible"
@@ -341,7 +351,7 @@ export default {
       </template>
       <div v-if="addColumnFormVisible" class="gl-pl-2">
         <board-add-new-column
-          class="gl-sticky"
+          class="gl-sticky gl-top-5"
           :filter-params="filterParams"
           :list-query-variables="listQueryVariables"
           :board-id="boardId"
@@ -351,7 +361,11 @@ export default {
         />
       </div>
     </epics-swimlanes>
-    <board-drawer-wrapper :backlog-list-id="backlogListId" :closed-list-id="closedListId">
+    <board-drawer-wrapper
+      v-if="useWorkItemDrawer"
+      :backlog-list-id="backlogListId"
+      :closed-list-id="closedListId"
+    >
       <template
         #default="{
           activeIssuable,
@@ -381,5 +395,20 @@ export default {
         />
       </template>
     </board-drawer-wrapper>
+
+    <template v-else>
+      <board-content-sidebar
+        v-if="isIssueBoard"
+        :backlog-list-id="backlogListId"
+        :closed-list-id="closedListId"
+        data-testid="issue-boards-sidebar"
+      />
+      <epic-board-content-sidebar
+        v-else-if="isEpicBoard"
+        :backlog-list-id="backlogListId"
+        :closed-list-id="closedListId"
+        data-testid="epic-boards-sidebar"
+      />
+    </template>
   </div>
 </template>

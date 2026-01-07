@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Data Access
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Configure Gitaly Cluster (Praefect)
@@ -34,8 +34,11 @@ The minimum recommended configuration for a Gitaly Cluster (Praefect) requires:
 - 3 Praefect nodes
 - 3 Gitaly nodes (1 primary, 2 secondary)
 
-> [!note]
-> [Disk requirements](../_index.md#disk-requirements) apply to Gitaly nodes.
+{{< alert type="note" >}}
+
+[Disk requirements](../_index.md#disk-requirements) apply to Gitaly nodes.
+
+{{< /alert >}}
 
 You should configure an odd number of Gitaly nodes so that transactions have a tie-breaker in case one of the
 Gitaly nodes fails in a mutating RPC call.
@@ -171,8 +174,11 @@ with secure tokens as you complete the setup process.
 
 We note in the instructions below where these secrets are required.
 
-> [!note]
-> Linux package installations can use `gitlab-secrets.json` for `GITLAB_SHELL_SECRET_TOKEN`.
+{{< alert type="note" >}}
+
+Linux package installations can use `gitlab-secrets.json` for `GITLAB_SHELL_SECRET_TOKEN`.
+
+{{< /alert >}}
 
 ### Customize time server setting
 
@@ -781,9 +787,9 @@ Note the following:
   [Gitaly TLS enabled](../tls_support.md), you must set the `SSL_CERT_DIR` or `SSL_CERT_FILE`
   environment variable so that the Gitaly certificate is trusted. For example:
 
-  ```shell
-  SSL_CERT_DIR=/etc/gitlab/trusted-certs sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dial-nodes
-  ```
+   ```shell
+   SSL_CERT_DIR=/etc/gitlab/trusted-certs sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dial-nodes
+   ```
 
 - You can configure Praefect servers with both an unencrypted listening address
   `listen_addr` and an encrypted listening address `tls_listen_addr` at the same time.
@@ -1066,8 +1072,11 @@ Prerequisites:
 
 ### Gitaly
 
-> [!note]
-> Complete these steps for each Gitaly node.
+{{< alert type="note" >}}
+
+Complete these steps for each Gitaly node.
+
+{{< /alert >}}
 
 To complete this section you need:
 
@@ -1224,8 +1233,11 @@ For more information on Gitaly server configuration, see our
    gitlab-ctl restart gitaly
    ```
 
-> [!note]
-> The previous steps must be completed for each Gitaly node!
+{{< alert type="note" >}}
+
+The previous steps must be completed for each Gitaly node!
+
+{{< /alert >}}
 
 After all Gitaly nodes are configured, run the Praefect connection
 checker to verify Praefect can connect to all Gitaly servers in the Praefect
@@ -1473,7 +1485,7 @@ Particular attention should be shown to:
 
 1. Check that the Praefect storage is configured to store new repositories:
 
-   1. In the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**.
    1. On the left sidebar, select **Settings** > **Repository**.
    1. Expand the **Repository storage** section.
 
@@ -1504,174 +1516,6 @@ gitlab_rails['repositories_storages'] = {
 
 See [Mixed Configuration](../configure_gitaly.md#mixed-configuration) for further information on
 running multiple Gitaly storages.
-
-#### Configure multiple virtual storages
-
-You can configure multiple virtual storages to organize repositories into separate Gitaly Cluster (Praefect) clusters.
-Each virtual storage operates independently with its own set of Gitaly nodes and replication settings.
-
-To configure multiple virtual storages:
-
-1. On each Praefect node, edit `/etc/gitlab/gitlab.rb` to add multiple entries in the `virtual_storage` array:
-
-   ```ruby
-   praefect['configuration'] = {
-      # ...
-      virtual_storage: [
-         {
-            name: 'storage-1',
-            default_replication_factor: 3,
-            node: [
-               {
-                  storage: 'gitaly-1',
-                  address: 'tcp://GITALY_HOST_1:8075',
-                  token: 'PRAEFECT_INTERNAL_TOKEN'
-               },
-               {
-                  storage: 'gitaly-2',
-                  address: 'tcp://GITALY_HOST_2:8075',
-                  token: 'PRAEFECT_INTERNAL_TOKEN'
-               },
-               {
-                  storage: 'gitaly-3',
-                  address: 'tcp://GITALY_HOST_3:8075',
-                  token: 'PRAEFECT_INTERNAL_TOKEN'
-               }
-            ]
-         },
-         {
-            name: 'storage-2',
-            default_replication_factor: 2,
-            node: [
-               {
-                  storage: 'gitaly-4',
-                  address: 'tcp://GITALY_HOST_4:8075',
-                  token: 'PRAEFECT_INTERNAL_TOKEN'
-               },
-               {
-                  storage: 'gitaly-5',
-                  address: 'tcp://GITALY_HOST_5:8075',
-                  token: 'PRAEFECT_INTERNAL_TOKEN'
-               },
-               {
-                  storage: 'gitaly-6',
-                  address: 'tcp://GITALY_HOST_6:8075',
-                  token: 'PRAEFECT_INTERNAL_TOKEN'
-               }
-            ]
-         }
-      ]
-   }
-   ```
-
-1. Save the changes and [reconfigure Praefect](../../restart_gitlab.md#reconfigure-a-linux-package-installation):
-
-   ```shell
-   gitlab-ctl reconfigure
-   ```
-
-1. On the GitLab server, edit `/etc/gitlab/gitlab.rb` to configure both virtual storages:
-
-   ```ruby
-   gitlab_rails['repositories_storages'] = {
-     "storage-1" => {
-       "gitaly_address" => "tcp://PRAEFECT_1_LOADBALANCER_HOST:2305",
-       "gitaly_token" => 'PRAEFECT_EXTERNAL_TOKEN'
-     },
-     "storage-2" => {
-       "gitaly_address" => "tcp://PRAEFECT_2_LOADBALANCER_HOST:2305",
-       "gitaly_token" => 'PRAEFECT_EXTERNAL_TOKEN'
-     }
-   }
-   ```
-
-1. Save the changes and [reconfigure GitLab](../../restart_gitlab.md#reconfigure-a-linux-package-installation):
-
-   ```shell
-   gitlab-ctl reconfigure
-   ```
-
-1. Verify the configuration:
-
-   ```shell
-   gitlab-rake gitlab:gitaly:check
-   ```
-
-After configuration, you can:
-
-- Assign storage weights to control which storage is used for new repositories. See
-  [Repository storage weights](../../repository_storage_paths.md#configure-where-new-repositories-are-stored).
-- Move existing repositories between storages. See [Move repositories](../../operations/moving_repositories.md).
-
-#### Configure mixed standalone and cluster storages
-
-You can configure GitLab to use both standalone Gitaly instances and Gitaly Cluster (Praefect) virtual storages
-simultaneously. You might do this during migration or when only some repositories require high availability.
-
-To configure a mixed setup:
-
-1. Ensure your standalone Gitaly instance is configured to listen on TCP. On the standalone Gitaly node,
-   edit `/etc/gitlab/gitlab.rb`:
-
-   ```ruby
-   gitaly['configuration'] = {
-      # ...
-      listen_addr: '0.0.0.0:8075'
-   }
-   ```
-
-1. Configure authentication for the standalone Gitaly instance:
-
-   ```ruby
-   gitaly['configuration'] = {
-      # ...
-      auth: {
-         token: 'GITALY_AUTH_TOKEN',
-      },
-   }
-   ```
-
-1. Save and [reconfigure](../../restart_gitlab.md#reconfigure-a-linux-package-installation):
-
-   ```shell
-   gitlab-ctl reconfigure
-   ```
-
-1. On the GitLab server, edit `/etc/gitlab/gitlab.rb` to configure both standalone and cluster storages:
-
-   ```ruby
-   gitlab_rails['repositories_storages'] = {
-     'default' => {
-       'gitaly_address' => 'tcp://STANDALONE_GITALY_HOST:8075',
-       'gitaly_token' => 'GITALY_AUTH_TOKEN'
-     },
-     'cluster' => {
-       'gitaly_address' => 'tcp://PRAEFECT_LOADBALANCER_HOST:2305',
-       'gitaly_token' => 'PRAEFECT_EXTERNAL_TOKEN'
-     }
-   }
-   ```
-
-1. Save and [reconfigure GitLab](../../restart_gitlab.md#reconfigure-a-linux-package-installation):
-
-   ```shell
-   gitlab-ctl reconfigure
-   ```
-
-1. Verify both storages are accessible:
-
-   ```shell
-   gitlab-rake gitlab:gitaly:check
-   ```
-
-In this configuration:
-
-- The `default` storage connects directly to a standalone Gitaly node.
-- The `cluster` storage connects to Gitaly Cluster (Praefect) through the load balancer.
-- GitLab treats both storages equally and can store repositories on either storage.
-- You can [configure storage weights](../../repository_storage_paths.md#configure-where-new-repositories-are-stored) to prefer one storage over another for new repositories.
-
-For more information, see [Mixed Configuration](../configure_gitaly.md#mixed-configuration).
 
 ### Grafana
 

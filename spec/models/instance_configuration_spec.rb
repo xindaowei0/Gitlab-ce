@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe InstanceConfiguration, feature_category: :configuration do
+RSpec.describe InstanceConfiguration do
   context 'without cache' do
     describe '#settings' do
       describe '#ssh_algorithms_hashes' do
@@ -96,7 +96,7 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
       describe '#size_limits' do
         before do
           Gitlab::CurrentSettings.current_application_settings.update!(
-            max_attachment_size: 100,
+            max_attachment_size: 10,
             receive_max_input_size: 20,
             max_import_size: 30,
             max_export_size: 40,
@@ -112,7 +112,7 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
         it 'returns size limits from application settings' do
           size_limits = subject.settings[:size_limits]
 
-          expect(size_limits[:max_attachment_size]).to eq(100.megabytes)
+          expect(size_limits[:max_attachment_size]).to eq(10.megabytes)
           expect(size_limits[:receive_max_input_size]).to eq(20.megabytes)
           expect(size_limits[:max_import_size]).to eq(30.megabytes)
           expect(size_limits[:max_export_size]).to eq(40.megabytes)
@@ -152,12 +152,12 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
       end
 
       describe '#package_file_size_limits' do
-        let_it_be(:premium_plan) { create(:plan, name: 'premium') }
-        let_it_be(:ultimate_plan) { create(:plan, name: 'ultimate') }
+        let_it_be(:plan1) { create(:plan, name: 'plan1', title: 'Plan 1') }
+        let_it_be(:plan2) { create(:plan, name: 'plan2', title: 'Plan 2') }
 
         before do
           create(:plan_limits,
-            plan: premium_plan,
+            plan: plan1,
             conan_max_file_size: 1001,
             helm_max_file_size: 1008,
             maven_max_file_size: 1002,
@@ -168,7 +168,7 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
             generic_packages_max_file_size: 1007
           )
           create(:plan_limits,
-            plan: ultimate_plan,
+            plan: plan2,
             conan_max_file_size: 1101,
             helm_max_file_size: 1108,
             maven_max_file_size: 1102,
@@ -183,18 +183,18 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
         it 'returns package file size limits' do
           file_size_limits = subject.settings[:package_file_size_limits]
 
-          expect(file_size_limits[:Premium]).to eq({ conan: 1001, helm: 1008, maven: 1002, npm: 1003, nuget: 1004, pypi: 1005, terraform_module: 1006, generic: 1007 })
-          expect(file_size_limits[:Ultimate]).to eq({ conan: 1101, helm: 1108, maven: 1102, npm: 1103, nuget: 1104, pypi: 1105, terraform_module: 1106, generic: 1107 })
+          expect(file_size_limits[:Plan1]).to eq({ conan: 1001, helm: 1008, maven: 1002, npm: 1003, nuget: 1004, pypi: 1005, terraform_module: 1006, generic: 1007 })
+          expect(file_size_limits[:Plan2]).to eq({ conan: 1101, helm: 1108, maven: 1102, npm: 1103, nuget: 1104, pypi: 1105, terraform_module: 1106, generic: 1107 })
         end
       end
 
       describe '#ci_cd_limits' do
-        let_it_be(:premium) { create(:plan, name: 'premium') }
-        let_it_be(:ultimate) { create(:plan, name: 'ultimate') }
+        let_it_be(:plan1) { create(:plan, name: 'plan1', title: 'Plan 1') }
+        let_it_be(:plan2) { create(:plan, name: 'plan2', title: 'Plan 2') }
 
         before do
           create(:plan_limits,
-            plan: premium,
+            plan: plan1,
             ci_pipeline_size: 1001,
             ci_active_jobs: 1002,
             ci_project_subscriptions: 1004,
@@ -204,7 +204,7 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
             ci_registered_project_runners: 1008
           )
           create(:plan_limits,
-            plan: ultimate,
+            plan: plan2,
             ci_pipeline_size: 1101,
             ci_active_jobs: 1102,
             ci_project_subscriptions: 1104,
@@ -218,7 +218,7 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
         it 'returns CI/CD limits' do
           ci_cd_size_limits = subject.settings[:ci_cd_limits]
 
-          expect(ci_cd_size_limits[:Premium]).to eq({
+          expect(ci_cd_size_limits[:Plan1]).to eq({
             ci_active_jobs: 1002,
             ci_needs_size_limit: 1006,
             ci_pipeline_schedules: 1005,
@@ -227,7 +227,7 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
             ci_registered_group_runners: 1007,
             ci_registered_project_runners: 1008
           })
-          expect(ci_cd_size_limits[:Ultimate]).to eq({
+          expect(ci_cd_size_limits[:Plan2]).to eq({
             ci_active_jobs: 1102,
             ci_needs_size_limit: 1106,
             ci_pipeline_schedules: 1105,
@@ -274,28 +274,7 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
             raw_blob_request_limit: 1021,
             search_rate_limit: 1022,
             search_rate_limit_unauthenticated: 1000,
-            users_get_by_id_limit: 1023,
-            pipeline_limit_per_project_user_sha: 1024,
-            users_api_limit_followers: 1025,
-            users_api_limit_following: 1026,
-            users_api_limit_status: 1027,
-            users_api_limit_ssh_keys: 1028,
-            users_api_limit_ssh_key: 1029,
-            users_api_limit_gpg_keys: 1030,
-            users_api_limit_gpg_key: 1031,
-            groups_api_limit: 1032,
-            group_api_limit: 1033,
-            group_projects_api_limit: 1034,
-            group_shared_groups_api_limit: 1035,
-            group_invited_groups_api_limit: 1036,
-            group_archive_unarchive_api_limit: 1037,
-            projects_api_limit: 1038,
-            project_api_limit: 1039,
-            projects_api_rate_limit_unauthenticated: 1040,
-            user_projects_api_limit: 1041,
-            user_contributed_projects_api_limit: 1042,
-            user_starred_projects_api_limit: 1043,
-            project_members_api_limit: 1044
+            users_get_by_id_limit: 1023
           )
         end
 
@@ -321,27 +300,6 @@ RSpec.describe InstanceConfiguration, feature_category: :configuration do
           expect(rate_limits[:search_rate_limit]).to eq({ enabled: true, requests_per_period: 1022, period_in_seconds: 60 })
           expect(rate_limits[:search_rate_limit_unauthenticated]).to eq({ enabled: true, requests_per_period: 1000, period_in_seconds: 60 })
           expect(rate_limits[:users_get_by_id]).to eq({ enabled: true, requests_per_period: 1023, period_in_seconds: 600 })
-          expect(rate_limits[:pipeline_creation]).to eq({ enabled: true, requests_per_period: 1024, period_in_seconds: 60 })
-          expect(rate_limits[:users_api_followers]).to eq({ enabled: true, requests_per_period: 1025, period_in_seconds: 60 })
-          expect(rate_limits[:users_api_following]).to eq({ enabled: true, requests_per_period: 1026, period_in_seconds: 60 })
-          expect(rate_limits[:users_api_status]).to eq({ enabled: true, requests_per_period: 1027, period_in_seconds: 60 })
-          expect(rate_limits[:users_api_ssh_keys]).to eq({ enabled: true, requests_per_period: 1028, period_in_seconds: 60 })
-          expect(rate_limits[:users_api_ssh_key]).to eq({ enabled: true, requests_per_period: 1029, period_in_seconds: 60 })
-          expect(rate_limits[:users_api_gpg_keys]).to eq({ enabled: true, requests_per_period: 1030, period_in_seconds: 60 })
-          expect(rate_limits[:users_api_gpg_key]).to eq({ enabled: true, requests_per_period: 1031, period_in_seconds: 60 })
-          expect(rate_limits[:groups_api]).to eq({ enabled: true, requests_per_period: 1032, period_in_seconds: 60 })
-          expect(rate_limits[:group_api]).to eq({ enabled: true, requests_per_period: 1033, period_in_seconds: 60 })
-          expect(rate_limits[:group_projects_api]).to eq({ enabled: true, requests_per_period: 1034, period_in_seconds: 60 })
-          expect(rate_limits[:group_shared_groups_api]).to eq({ enabled: true, requests_per_period: 1035, period_in_seconds: 60 })
-          expect(rate_limits[:group_invited_groups_api]).to eq({ enabled: true, requests_per_period: 1036, period_in_seconds: 60 })
-          expect(rate_limits[:group_archive_unarchive_api]).to eq({ enabled: true, requests_per_period: 1037, period_in_seconds: 60 })
-          expect(rate_limits[:projects_api]).to eq({ enabled: true, requests_per_period: 1038, period_in_seconds: 60 })
-          expect(rate_limits[:project_api]).to eq({ enabled: true, requests_per_period: 1039, period_in_seconds: 60 })
-          expect(rate_limits[:projects_api_unauthenticated]).to eq({ enabled: true, requests_per_period: 1040, period_in_seconds: 60 })
-          expect(rate_limits[:user_projects_api]).to eq({ enabled: true, requests_per_period: 1041, period_in_seconds: 60 })
-          expect(rate_limits[:user_contributed_projects_api]).to eq({ enabled: true, requests_per_period: 1042, period_in_seconds: 60 })
-          expect(rate_limits[:user_starred_projects_api]).to eq({ enabled: true, requests_per_period: 1043, period_in_seconds: 60 })
-          expect(rate_limits[:project_members_api]).to eq({ enabled: true, requests_per_period: 1044, period_in_seconds: 60 })
         end
       end
     end

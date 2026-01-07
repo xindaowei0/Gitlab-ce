@@ -2,7 +2,7 @@
 stage: none
 group: Tutorials
 info: For assistance with this tutorials page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-description: Gitの基本。
+description: Git basics.
 title: 'チュートリアル: Gitについて学ぶ'
 ---
 
@@ -10,9 +10,10 @@ GitLabはGitベースのプラットフォームであるため、Gitを理解�
 
 | トピック | 説明 | 初心者向け |
 |-------|-------------|--------------------|
-| [初めてのGitコミットを行う](make_first_git_commit/_index.md) | プロジェクトを作成し、ファイルを編集し、コマンドラインからGitリポジトリに変更をコミットします。 | {{< icon name="star" >}} |
-| [Git入門](https://university.gitlab.com/courses/introduction-to-git) | この自習形式のコースで、Gitの基本を学びましょう。 | {{< icon name="star" >}} |
-| [Take advantage of Git rebase（Gitリベースを活用する）](https://about.gitlab.com/blog/2022/10/06/take-advantage-of-git-rebase/) | ワークフローで`rebase`コマンドを使用する方法について学習します。 | |
-| [Gitコミットメッセージを更新する](update_commit_messages/_index.md) | コミットメッセージを更新し、変更をGitLabにプッシュする方法について学習します。 | |
-| [GitリモートURLを更新する](update_git_remote_url/_index.md) | 変更された場合に、ローカルプロジェクトでGitリモートURLを更新する方法について説明します。 | |
-| [Gitチートシート](https://about.gitlab.com/images/press/git-cheat-sheet.pdf) | 一般的なGitコマンドのPDFをダウンロードします。 | |
+| [初めてのGitコミットを行う](make_first_git_commit/_index.md) | プロジェクトを作成し、ファイルを編集し、コマンドラインからGitリポジトリに変更をコミットします | {{< icon name="star" >}} |
+| [コマンドラインでGitの使用を開始する](../topics/git/commands.md) | Gitをセットアップし、リポジトリのクローンを作成し、ブランチを操作する方法について学習します | {{< icon name="star" >}} |
+| [Gitリベースを活用する](https://about.gitlab.com/blog/2022/10/06/take-advantage-of-git-rebase/) | ワークフローで`rebase`コマンドを使用する方法について学習します | |
+| [Gitコミットメッセージを更新する](update_commit_messages/_index.md) | コミットメッセージを更新し、変更をGitLabにプッシュする方法について学習します | |
+| [Gitチートシート](https://about.gitlab.com/images/press/git-cheat-sheet.pdf) | 一般的なGitコマンドのPDFをダウンロードします | |
+| [Git-ing started with Git](https://www.youtube.com/watch?v=Ce5nz5n41z4)（GitでGitを開始する（英語）） | Gitの基本に関する動画チュートリアル | |
+| [GitLabソースコード管理のチュートリアル](https://www.youtube.com/watch?v=wTQ3aXJswtM) | GitLabワークフローに関する動画チュートリアル | |

@@ -49,7 +49,7 @@ network. For more details, read
 
 ## Complete these steps in GitLab
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Integrations**.
 1. Select **irker (IRC gateway)**.
 1. Ensure that the **Active** toggle is enabled.

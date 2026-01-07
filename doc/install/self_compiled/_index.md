@@ -538,8 +538,11 @@ Make sure to replace `<X-Y-stable>` with the stable branch that matches the
 version you want to install. For example, if you want to install 11.8 you would
 use the branch name `11-8-stable`.
 
-> [!warning]
-> You can change `<X-Y-stable>` to `master` if you want the "bleeding edge" version, but never install `master` on a production server!
+{{< alert type="warning" >}}
+
+You can change `<X-Y-stable>` to `master` if you want the "bleeding edge" version, but never install `master` on a production server!
+
+{{< /alert >}}
 
 ### Configure It
 
@@ -651,8 +654,11 @@ connection [must be to the same database](../../administration/postgresql/_index
 
 ### Install Gems
 
-> [!note]
-> As of Bundler 1.5.2, you can invoke `bundle install -jN` (where `N` is the number of your processor cores) and enjoy parallel gems installation with measurable difference in completion time (~60% faster). Check the number of your cores with `nproc`. For more information, see this [post](https://thoughtbot.com/blog/parallel-gem-installing-using-bundler).
+{{< alert type="note" >}}
+
+As of Bundler 1.5.2, you can invoke `bundle install -jN` (where `N` is the number of your processor cores) and enjoy parallel gems installation with measurable difference in completion time (~60% faster). Check the number of your cores with `nproc`. For more information, see this [post](https://thoughtbot.com/blog/parallel-gem-installing-using-bundler).
+
+{{< /alert >}}
 
 Make sure you have `bundle` (run `bundle -v`):
 
@@ -1036,8 +1042,11 @@ sudo -u git -H bundle exec rake gitlab:check RAILS_ENV=production
 
 If all items are green, congratulations on successfully installing GitLab!
 
-> [!note]
-> Supply the `SANITIZE=true` environment variable to `gitlab:check` to omit project names from the output of the check command.
+{{< alert type="note" >}}
+
+Supply the `SANITIZE=true` environment variable to `gitlab:check` to omit project names from the output of the check command.
+
+{{< /alert >}}
 
 ### Initial Login
 
@@ -1183,7 +1192,7 @@ prometheus:
 
 ## Troubleshooting
 
-### Message: `You appear to have cloned an empty repository.`
+### "You appear to have cloned an empty repository."
 
 If you see this message when attempting to clone a repository hosted by GitLab,
 this is likely due to an outdated NGINX or Apache configuration, or a missing or
@@ -1191,7 +1200,7 @@ misconfigured GitLab Workhorse instance. Double-check that you've
 [installed Go](#4-go), [installed GitLab Workhorse](#install-gitlab-workhorse),
 and correctly [configured NGINX](#site-configuration).
 
-### `google-protobuf` error: `LoadError: /lib/x86_64-linux-gnu/libc.so.6: version 'GLIBC_2.14' not found`
+### `google-protobuf` "LoadError: /lib/x86_64-linux-gnu/libc.so.6: version 'GLIBC_2.14' not found"
 
 This can happen on some platforms for some versions of the
 `google-protobuf` gem. The workaround is to install a source-only

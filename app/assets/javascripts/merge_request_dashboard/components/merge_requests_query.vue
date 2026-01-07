@@ -3,14 +3,13 @@ import { clamp } from 'lodash';
 import { fetchPolicies } from '~/lib/graphql';
 import { HTTP_STATUS_SERVICE_UNAVAILABLE } from '~/lib/utils/http_status';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 import { QUERIES } from '../constants';
 import eventHub from '../event_hub';
 
 const PER_PAGE = 20;
 const RETRY_COUNT = 3;
 
-export default normalizeRender({
+export default {
   apollo: {
     mergeRequests: {
       query() {
@@ -39,15 +38,6 @@ export default normalizeRender({
         }
       },
       result({ data, error }) {
-        if (
-          (this.retryCount === RETRY_COUNT &&
-            error?.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE) ||
-          !error
-        ) {
-          this.loadedCount += 1;
-          this.loading = false;
-        }
-
         if (this.fromSubscription) {
           this.newMergeRequestIds = data?.currentUser?.mergeRequests?.nodes.reduce(
             (acc, mergeRequest) => {
@@ -63,51 +53,46 @@ export default normalizeRender({
         } else {
           this.updateCurrentMergeRequestIds();
 
-          if (
-            !data?.currentUser?.mergeRequests?.pageInfo?.hasNextPage &&
-            this.loadedCount === 1 &&
-            window.gon.dot_com
-          ) {
-            const initialMergeRequestsLength = data?.currentUser?.mergeRequests?.nodes?.length;
-
-            this.$nextTick(() => {
-              const countWatcher = this.$watch(
-                'count',
-                () => {
-                  if (this.count !== null) {
-                    if (
-                      initialMergeRequestsLength !== null &&
-                      this.count > initialMergeRequestsLength &&
-                      this.loadedCount === 1
-                    ) {
-                      // eslint-disable-next-line @gitlab/require-i18n-strings
-                      Sentry.captureException(new Error('Count mismatch - possible SAML issue'), {
-                        level: 'debug',
-                        tags: {
-                          samlBannerVisible: Boolean(
-                            document.querySelector('.js-saml-reauth-notice'),
-                          ).toString(),
-                          gitlabTeamMember: [
-                            ...document.querySelectorAll('.js-saml-reauth-notice a'),
-                          ]
-                            .some((el) => el.innerText === 'gitlab-com')
-                            .toString(),
-                        },
-                        extra: {
-                          error,
-                          count: this.count,
-                          mergeRequestsCount: initialMergeRequestsLength,
-                        },
-                      });
-                    }
-
-                    this.$nextTick(() => countWatcher());
+          if (!data?.currentUser?.mergeRequests?.pageInfo?.hasNextPage && window.gon.dot_com) {
+            const countWatcher = this.$watch(
+              'count',
+              () => {
+                if (this.count !== null) {
+                  if (this.count > this.mergeRequests?.nodes?.length) {
+                    // eslint-disable-next-line @gitlab/require-i18n-strings
+                    Sentry.captureException(new Error('Count mismatch - possible SAML issue'), {
+                      level: 'debug',
+                      tags: {
+                        samlBannerVisible: Boolean(
+                          document.querySelector('.js-saml-reauth-notice'),
+                        ).toString(),
+                        gitlabTeamMember: [...document.querySelectorAll('.js-saml-reauth-notice a')]
+                          .some((el) => el.innerText === 'gitlab-com')
+                          .toString(),
+                      },
+                      extra: {
+                        error,
+                        count: this.count,
+                        mergeRequestsCount: this.mergeRequests?.nodes?.length,
+                      },
+                    });
                   }
-                },
-                { immediate: true },
-              );
-            });
+
+                  this.$nextTick(() => countWatcher());
+                }
+              },
+              { immediate: true },
+            );
           }
+        }
+
+        if (
+          (this.retryCount === RETRY_COUNT &&
+            error?.networkError?.statusCode === HTTP_STATUS_SERVICE_UNAVAILABLE) ||
+          !error
+        ) {
+          this.loadedCount += 1;
+          this.loading = false;
         }
       },
     },
@@ -116,7 +101,7 @@ export default normalizeRender({
         return QUERIES[this.query].countQuery;
       },
       update(d) {
-        return d.currentUser?.mergeRequests?.count ?? null;
+        return d.currentUser?.mergeRequests?.count ?? 0;
       },
       variables() {
         return this.mergeRequestQueryVariables;
@@ -260,5 +245,5 @@ export default normalizeRender({
       draftsCount: this.draftsCount,
     });
   },
-});
+};
 </script>

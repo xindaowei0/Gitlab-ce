@@ -557,7 +557,7 @@ def disable_two_factor!
       otp_grace_period_started_at: nil,
       otp_backup_codes:            nil
     )
-    self.second_factor_webauthn_registrations.destroy_all # rubocop: disable DestroyAll
+    self.webauthn_registrations.destroy_all # rubocop: disable DestroyAll
   end
 end
 
@@ -734,8 +734,11 @@ ApplicationSetting.current
 
 ### Open object in `irb`
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 Sometimes it is easier to go through a method if you are in the context of the object. You can shim into the namespace of `Object` to let you open `irb` in the context of any object:
 

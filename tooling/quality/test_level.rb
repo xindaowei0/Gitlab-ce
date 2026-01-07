@@ -17,11 +17,9 @@ module Quality
       ],
       unit: %w[
         bin
-        cells
         channels
         components
         config
-        constraints
         contracts
         db
         dependencies

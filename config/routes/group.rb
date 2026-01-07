@@ -38,13 +38,6 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
   ) do
     get :work_items, to: 'work_items#rss', constraints: ->(req) { req.format == :atom }
     get :work_items, to: 'work_items#calendar', constraints: ->(req) { req.format == :ics }
-
-    resources :saved_views, only: [], path: 'work_items/saved_views' do
-      member do
-        get :subscribe
-      end
-    end
-
     namespace :settings do
       resource :ci_cd, only: [:show, :update], controller: 'ci_cd' do
         put :reset_registration_token
@@ -200,12 +193,9 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
 
     namespace :observability do
       resource :o11y_service_settings, only: [:update, :edit, :destroy]
-      resource :setup, only: [:show], controller: 'setup'
-      resource :access_requests, only: [:create]
+      resource :access_requests, only: [:new, :create]
     end
     resources :observability, only: [:show]
-
-    resources :step_up_auths, only: [:new]
 
     post :preview_markdown
 

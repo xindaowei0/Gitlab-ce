@@ -1,7 +1,24 @@
 # frozen_string_literal: true
 
+require 'gitlab-http'
+
 require_relative 'helpers/groups'
-require_relative 'helpers/gitlab_api_helper'
+
+Gitlab::HTTP_V2.configure do |config|
+  config.allowed_internal_uris = []
+  config.log_exception_proc = ->(exception, extra_info) do
+    p exception
+    p extra_info
+  end
+  config.silent_mode_log_info_proc = ->(message, http_method) do
+    p message
+    p http_method
+  end
+  config.log_with_level_proc = ->(log_level, message_params) do
+    p log_level
+    p message_params
+  end
+end
 
 module Keeps
   # This is an implementation of a ::Gitlab::Housekeeper::Keep.
@@ -16,7 +33,8 @@ module Keeps
   #   -k Keeps::QuarantineFlakyTests
   # ```
   class QuarantineFlakyTests < ::Gitlab::Housekeeper::Keep
-    QUERY_URL_TEMPLATE = "https://gitlab.com/api/v4/projects/69718754/issues/?order_by=updated_at&state=opened&labels[]=test&labels[]=failure::flaky-test&labels[]=%<flakiness_label>s&not[labels][]=QA&not[labels][]=quarantine&per_page=20"
+    MINIMUM_REMAINING_RATE = 25
+    QUERY_URL_TEMPLATE = "https://gitlab.com/api/v4/projects/278964/issues/?order_by=updated_at&state=opened&labels[]=test&labels[]=failure::flaky-test&labels[]=%<flakiness_label>s&not[labels][]=QA&not[labels][]=quarantine&per_page=20"
     # https://rubular.com/r/OoeQIEwPkL1m7E
     EXAMPLE_LINE_REGEX = /\bit (?<description_and_metadata>[\w'",: \#\{\}]*(?:,\n)?[\w\'",: ]+?) do$/m
     FLAKINESS_LABELS = %w[flakiness::1 flakiness::2 severity::1].freeze
@@ -45,10 +63,6 @@ module Keeps
 
     def groups_helper
       @groups_helper ||= ::Keeps::Helpers::Groups.new
-    end
-
-    def gitlab_api_helper
-      @gitlab_api_helper ||= ::Keeps::Helpers::GitlabApiHelper.new
     end
 
     def very_flaky_issues_query_url(flakiness_label)
@@ -125,9 +139,76 @@ module Keeps
     end
 
     def each_very_flaky_issue(url)
-      gitlab_api_helper.query_api(url) do |flaky_test_issue|
+      query_api(url) do |flaky_test_issue|
         yield(flaky_test_issue)
       end
+    end
+
+    def query_api(url)
+      get_result = {}
+
+      begin
+        print '.'
+        url = get_result.fetch(:next_page_url) { url }
+
+        puts "query_api: #{url}"
+        get_result = get(url)
+
+        results = get_result.delete(:results)
+
+        case results
+        when Array
+          results.each { |result| yield(result) }
+        else
+          raise "Unexpected response: #{results.inspect}"
+        end
+
+        rate_limit_wait(get_result)
+      end while get_result.delete(:more_pages)
+    end
+
+    def get(url)
+      http_response = Gitlab::HTTP_V2.get( # rubocop:disable Gitlab/HttpV2 -- Not running inside rails application
+        url,
+        headers: {
+          'User-Agent' => "GitLab-Housekeeper/#{self.class.name}",
+          'Content-type' => 'application/json',
+          'PRIVATE-TOKEN': ENV['HOUSEKEEPER_GITLAB_API_TOKEN']
+        }
+      )
+
+      {
+        more_pages: (http_response.headers['x-next-page'].to_s != ""),
+        next_page_url: next_page_url(url, http_response),
+        results: http_response.parsed_response,
+        ratelimit_remaining: http_response.headers['ratelimit-remaining'],
+        ratelimit_reset_at: http_response.headers['ratelimit-reset']
+      }
+    end
+
+    def next_page_url(url, http_response)
+      return unless http_response.headers['x-next-page'].present?
+
+      next_page = "&page=#{http_response.headers['x-next-page']}"
+
+      if url.include?('&page')
+        url.gsub(/&page=\d+/, next_page)
+      else
+        url + next_page
+      end
+    end
+
+    def rate_limit_wait(get_result)
+      ratelimit_remaining = get_result.fetch(:ratelimit_remaining)
+      ratelimit_reset_at = get_result.fetch(:ratelimit_reset_at)
+
+      return if ratelimit_remaining.nil? || ratelimit_reset_at.nil?
+      return if ratelimit_remaining.to_i >= MINIMUM_REMAINING_RATE
+
+      ratelimit_reset_at = Time.at(ratelimit_reset_at.to_i)
+
+      puts "Rate limit almost exceeded, sleeping for #{ratelimit_reset_at - Time.now} seconds"
+      sleep(1) until Time.now >= ratelimit_reset_at
     end
 
     def construct_change(change, filename, description, flaky_issue)

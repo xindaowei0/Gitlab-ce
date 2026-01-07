@@ -1,8 +1,0 @@
----
-name: create_approval_rule
-description: Grants the ability to create approval rules
-boundaries:
-  - group
-  - project
-permissions:
-  - create_approval_rule

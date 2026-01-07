@@ -3,12 +3,11 @@
 FactoryBot.define do
   factory :granular_scope, class: 'Authz::GranularScope' do
     organization { namespace&.organization || association(:common_organization) }
-    namespace { boundary ? boundary.namespace : association(:namespace) }
-    permissions { [:create_member_role] }
-    access { boundary&.access }
+    namespace
+    permissions { [:create_issue] }
 
-    transient do
-      boundary { nil }
+    trait :standalone do
+      namespace { nil }
     end
   end
 end

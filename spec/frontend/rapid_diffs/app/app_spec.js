@@ -1,11 +1,9 @@
 import { createTestingPinia } from '@pinia/testing';
-import { nextTick } from 'vue';
 import { setHTMLFixture } from 'helpers/fixtures';
-import setWindowLocation from 'helpers/set_window_location_helper';
 import { RapidDiffsFacade } from '~/rapid_diffs/app';
 import { initViewSettings } from '~/rapid_diffs/app/view_settings';
 import { DiffFile } from '~/rapid_diffs/web_components/diff_file';
-import { statuses, useDiffsList } from '~/rapid_diffs/stores/diffs_list';
+import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
 import { pinia } from '~/pinia/instance';
 import { initHiddenFilesWarning } from '~/rapid_diffs/app/init_hidden_files_warning';
 import { initFileBrowser } from '~/rapid_diffs/app/file_browser';
@@ -18,6 +16,7 @@ import { disableBrokenContentVisibility } from '~/rapid_diffs/app/quirks/content
 import { useApp } from '~/rapid_diffs/stores/app';
 
 jest.mock('~/lib/graphql');
+jest.mock('~/awards_handler');
 jest.mock('~/rapid_diffs/app/view_settings');
 jest.mock('~/rapid_diffs/app/init_hidden_files_warning');
 jest.mock('~/rapid_diffs/app/file_browser');
@@ -39,7 +38,6 @@ describe('Rapid Diffs App Facade', () => {
   };
   const getHiddenFilesWarningTarget = () => document.querySelector('[data-hidden-files-warning]');
   const getDiffFile = () => document.querySelector('diff-file');
-  const getLoadingIndicator = () => document.querySelector('[data-list-loading]');
 
   const createApp = (data = {}) => {
     setHTMLFixture(
@@ -56,7 +54,6 @@ describe('Rapid Diffs App Facade', () => {
           <div data-file-browser-toggle></div>
           <div data-hidden-files-warning></div>
           <div data-stream-remaining-diffs></div>
-          <div data-list-loading></div>
         </div>
       `,
     );
@@ -153,22 +150,6 @@ describe('Rapid Diffs App Facade', () => {
     expect(useApp().appVisible).toBe(true);
   });
 
-  it('shows loading indicator when streaming', async () => {
-    createApp();
-    app.init();
-    useDiffsList(pinia).status = statuses.streaming;
-    await nextTick();
-    expect(getLoadingIndicator().hidden).toBe(false);
-  });
-
-  it('hides loading indicator when not streaming', async () => {
-    createApp();
-    app.init();
-    useDiffsList(pinia).status = statuses.idle;
-    await nextTick();
-    expect(getLoadingIndicator().hidden).toBe(true);
-  });
-
   it('delegates clicks', () => {
     const onClick = jest.fn();
     createApp();
@@ -190,27 +171,5 @@ describe('Rapid Diffs App Facade', () => {
     expect(onVisible).toHaveBeenCalled();
     trigger(getDiffFile(), { entry: { isIntersecting: false, target: getDiffFile() } });
     expect(onInvisible).toHaveBeenCalled();
-  });
-
-  describe('appData', () => {
-    it('provides legacyFileFragment with line numbers', () => {
-      setWindowLocation('#1234567890123456789012345678901234567890_10_20');
-      createApp();
-      app.init();
-      expect(app.appData.legacyFileFragment).toMatchObject({
-        fileHash: '1234567890123456789012345678901234567890',
-        oldLine: '10',
-        newLine: '20',
-      });
-    });
-
-    it('provides legacyFileFragment without line numbers', () => {
-      setWindowLocation('#1234567890123456789012345678901234567890');
-      createApp();
-      app.init();
-      expect(app.appData.legacyFileFragment).toMatchObject({
-        fileHash: '1234567890123456789012345678901234567890',
-      });
-    });
   });
 });

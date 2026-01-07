@@ -22,7 +22,6 @@ module API
       before { authenticate! }
 
       desc "Get a commit's statuses" do
-        tags ['commit_statuses']
         success code: 200, model: Entities::CommitStatus
         failure [
           { code: 401, message: 'Unauthorized' },
@@ -70,14 +69,12 @@ module API
       # rubocop: enable CodeReuse/ActiveRecord
 
       desc 'Post status to a commit' do
-        tags ['commit_statuses']
         success code: 200, model: Entities::CommitStatus
         failure [
           { code: 400, message: 'Bad request' },
           { code: 401, message: 'Unauthorized' },
           { code: 403, message: 'Forbidden' },
-          { code: 404, message: 'Not found' },
-          { code: 409, message: 'Another update to this commit status is in progress' }
+          { code: 404, message: 'Not found' }
         ]
       end
       params do

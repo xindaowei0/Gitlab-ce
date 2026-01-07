@@ -1,6 +1,4 @@
 ---
 name: create_member_role
 description: Grants the ability to create member roles
-boundaries:
-  - group
-  - instance
+feature_category: system_access

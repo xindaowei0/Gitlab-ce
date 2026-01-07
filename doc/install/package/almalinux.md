@@ -25,13 +25,10 @@ supported distributions and architectures.
 - OS requirements:
   - AlmaLinux 8
   - AlmaLinux 9
-  - AlmaLinux 10
   - Red Hat Enterprise Linux 8
   - Red Hat Enterprise Linux 9
-  - Red Hat Enterprise Linux 10
   - Oracle Linux 8
   - Oracle Linux 9
-  - Oracle Linux 10
   - Any distribution compatible with a supported Red Hat Enterprise Linux version
 - See the [installation requirements](../requirements.md) to learn about the
   minimum hardware requirements.
@@ -205,8 +202,11 @@ features, integrations, documentation, and behind the scenes stories from our de
 For critical security updates related to bugs and system performance, sign up
 for our dedicated security newsletter.
 
-> [!note]
-> If you do not opt-in to the security newsletter, you will not receive security alerts.
+{{< alert type="note" >}}
+
+If you do not opt-in to the security newsletter, you will not receive security alerts.
+
+{{< /alert >}}
 
 ## Recommended next steps
 

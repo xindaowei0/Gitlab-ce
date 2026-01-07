@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Geo sites API
@@ -18,7 +18,7 @@ title: Geo sites API
 
 {{< /history >}}
 
-Use this API to manage [Geo sites](../administration/geo/_index.md).
+Use the Geo sites API to manage Geo site endpoints.
 
 Prerequisites:
 
@@ -1047,5 +1047,8 @@ Example response:
   }
 ```
 
-> [!note]
-> The `health_status` parameter can only be in a "Healthy" or "Unhealthy" state, while the `health` parameter can be empty, "Healthy", or contain the actual error message.
+{{< alert type="note" >}}
+
+The `health_status` parameter can only be in a "Healthy" or "Unhealthy" state, while the `health` parameter can be empty, "Healthy", or contain the actual error message.
+
+{{< /alert >}}

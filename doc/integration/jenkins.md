@@ -39,7 +39,7 @@ when you push code to your repository or create a merge request in GitLab. The
 Jenkins pipeline status displays on merge request widgets and the GitLab
 project's home page.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview of the Jenkins integration for GitLab, see
 [GitLab workflow with Jira issues and Jenkins pipelines](https://youtu.be/Jn-_fyra7xQ).
 
@@ -135,7 +135,7 @@ Configure the GitLab integration with Jenkins in one of the following ways.
 You should use this approach for Jenkins integrations if you can provide GitLab
 with your Jenkins server URL and authentication information.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Integrations**.
 1. Select **Jenkins**.
 1. Select the **Active** checkbox.

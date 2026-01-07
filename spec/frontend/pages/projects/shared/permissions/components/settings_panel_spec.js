@@ -142,6 +142,10 @@ describe('Settings Panel', () => {
     wrapper.find(
       'input[name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"]',
     );
+  const findExtendedPratExpiryWebhooksExecute = () =>
+    wrapper.find(
+      'input[name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"]',
+    );
   const findConfirmDangerButton = () => wrapper.findComponent(ConfirmDanger);
   const findEnvironmentsSettings = () => wrapper.findComponent({ ref: 'environments-settings' });
   const findFeatureFlagsSettings = () => wrapper.findComponent({ ref: 'feature-flags-settings' });
@@ -276,36 +280,6 @@ describe('Settings Panel', () => {
       expect(findIssuesSettingsRow().findComponent(GlToggle).props('label')).toBe(
         settingsPanel.i18n.cve_request_toggle_label,
       );
-    });
-
-    describe('work_item_planning_view feature flag', () => {
-      it('shows "Work items" label when feature flag is enabled', () => {
-        wrapper = mountComponent({ glFeatures: { workItemPlanningView: true } });
-
-        expect(findIssuesSettingsRow().props('label')).toBe('Work items');
-      });
-
-      it('shows "Issues" label when feature flag is disabled', () => {
-        wrapper = mountComponent({ glFeatures: { workItemPlanningView: false } });
-
-        expect(findIssuesSettingsRow().props('label')).toBe('Issues');
-      });
-
-      it('shows work items help text when feature flag is enabled', () => {
-        wrapper = mountComponent({ glFeatures: { workItemPlanningView: true } });
-
-        expect(findIssuesSettingsRow().props('helpText')).toBe(
-          'Plan and track work with flexible objects and views.',
-        );
-      });
-
-      it('shows issues help text when feature flag is disabled', () => {
-        wrapper = mountComponent({ glFeatures: { workItemPlanningView: false } });
-
-        expect(findIssuesSettingsRow().props('helpText')).toBe(
-          'Flexible tool to collaboratively develop ideas and plan work in this project.',
-        );
-      });
     });
   });
 
@@ -835,6 +809,24 @@ describe('Settings Panel', () => {
       wrapper = mountComponent();
 
       expect(findWarnAboutPuc().exists()).toBe(true);
+    });
+  });
+
+  describe('Setting to allow webhook execution for extended intervals', () => {
+    it('should have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is enabled', () => {
+      wrapper = mountComponent({
+        glFeatures: { extendedExpiryWebhookExecutionSetting: true },
+      });
+
+      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(true);
+    });
+
+    it('should not have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is disabled', () => {
+      wrapper = mountComponent({
+        glFeatures: { extendedExpiryWebhookExecutionSetting: false },
+      });
+
+      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(false);
     });
   });
 

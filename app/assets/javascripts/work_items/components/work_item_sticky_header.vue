@@ -2,13 +2,10 @@
 import { GlIntersectionObserver, GlButton, GlLink } from '@gitlab/ui';
 import HiddenBadge from '~/issuable/components/hidden_badge.vue';
 import LockedBadge from '~/issuable/components/locked_badge.vue';
-import ArchivedBadge from '~/issuable/components/archived_badge.vue';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
-import { STATE_CLOSED } from '~/work_items/constants';
 import { findNotesWidget } from '../utils';
 import TodosToggle from './shared/todos_toggle.vue';
 import WorkItemStateBadge from './work_item_state_badge.vue';
@@ -19,7 +16,6 @@ export default {
     HiddenBadge,
     ImportedBadge,
     LockedBadge,
-    ArchivedBadge,
     GlIntersectionObserver,
     TodosToggle,
     ConfidentialityBadge,
@@ -27,7 +23,6 @@ export default {
     WorkItemNotificationsWidget,
     GlButton,
     GlLink,
-    WorkItemTypeIcon,
   },
   mixins: [glFeatureFlagMixin()],
   props: {
@@ -50,11 +45,6 @@ export default {
       default: () => [],
     },
     isDrawer: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    archived: {
       type: Boolean,
       required: false,
       default: false,
@@ -99,7 +89,6 @@ export default {
     },
   },
   WORKSPACE_PROJECT,
-  STATE_CLOSED,
   TITLE_CLASS: 'gl-mr-auto gl-block gl-truncate gl-pr-3 gl-font-bold gl-text-strong',
 };
 </script>
@@ -120,9 +109,8 @@ export default {
         <div
           class="work-item-sticky-header-text gl-mx-auto gl-flex gl-items-center gl-gap-3 gl-px-5 @xl/panel:gl-px-6"
         >
-          <archived-badge v-if="archived" :issuable-type="workItemType" />
           <work-item-state-badge
-            v-else-if="workItemState === $options.STATE_CLOSED"
+            v-if="workItemState"
             :work-item-state="workItemState"
             :promoted-to-epic-url="workItem.promotedToEpicUrl"
             :duplicated-to-work-item-url="workItem.duplicatedToWorkItemUrl"
@@ -137,13 +125,6 @@ export default {
           <locked-badge v-if="isDiscussionLocked" :issuable-type="workItemType" />
           <hidden-badge v-if="workItem.hidden" />
           <imported-badge v-if="workItem.imported" />
-          <work-item-type-icon
-            v-if="workItemType"
-            class="gl-align-middle"
-            :work-item-type="workItemType"
-            show-tooltip-on-hover
-            icon-class="gl-fill-icon-subtle"
-          />
           <span v-if="isDrawer" :class="$options.TITLE_CLASS">
             {{ workItem.title }}
           </span>

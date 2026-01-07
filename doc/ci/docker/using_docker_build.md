@@ -130,12 +130,12 @@ To use Docker-in-Docker with TLS enabled:
      --executor docker \
      --description "My Docker Runner" \
      --tag-list "tls-docker-runner" \
-     --docker-image "docker:24.0.5-cli" \
+     --docker-image "docker:24.0.5" \
      --docker-privileged \
      --docker-volumes "/certs/client"
    ```
 
-   - This command registers a new runner to use the `docker:24.0.5-cli` image (if none is specified at the job level).
+   - This command registers a new runner to use the `docker:24.0.5` image (if none is specified at the job level).
      To start the build and service containers, it uses the `privileged` mode.
      If you want to use Docker-in-Docker,
      you must always use `privileged = true` in your Docker containers.
@@ -152,7 +152,7 @@ To use Docker-in-Docker with TLS enabled:
      executor = "docker"
      [runners.docker]
        tls_verify = false
-       image = "docker:24.0.5-cli"
+       image = "docker:24.0.5"
        privileged = true
        disable_cache = false
        volumes = ["/certs/client", "/cache"]
@@ -165,7 +165,7 @@ To use Docker-in-Docker with TLS enabled:
 
    ```yaml
    default:
-     image: docker:24.0.5-cli
+     image: docker:24.0.5
      services:
        - docker:24.0.5-dind
      before_script:
@@ -216,7 +216,7 @@ The following is a sample `config.toml` with temporary volume shared between bui
   token = TOKEN
   executor = "docker"
   [runners.docker]
-    image = "docker:24.0.5-cli"
+    image = "docker:24.0.5"
     privileged = true
     volumes = ["/runner/services/docker"] # Temporary volume shared between build and service containers.
 ```
@@ -232,7 +232,7 @@ job:
     DOCKER_HOST: "unix:///runner/services/docker/docker.sock"
   services:
     - docker:24.0.5-dind
-  image: docker:24.0.5-cli
+  image: docker:24.0.5
   script:
     - docker version
 ```
@@ -252,7 +252,7 @@ that you are using.
      --executor docker \
      --description "My Docker Runner" \
      --tag-list "no-tls-docker-runner" \
-     --docker-image "docker:24.0.5-cli" \
+     --docker-image "docker:24.0.5" \
      --docker-privileged
    ```
 
@@ -265,7 +265,7 @@ that you are using.
      executor = "docker"
      [runners.docker]
        tls_verify = false
-       image = "docker:24.0.5-cli"
+       image = "docker:24.0.5"
        privileged = true
        disable_cache = false
        volumes = ["/cache"]
@@ -278,7 +278,7 @@ that you are using.
 
    ```yaml
    default:
-     image: docker:24.0.5-cli
+     image: docker:24.0.5
      services:
        - docker:24.0.5-dind
      before_script:
@@ -343,7 +343,7 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
 
    ```yaml
    default:
-     image: docker:24.0.5-cli
+     image: docker:24.0.5
      services:
        - name: docker:24.0.5-dind
          variables:
@@ -410,7 +410,7 @@ For example:
 
    ```yaml
    default:
-     image: docker:24.0.5-cli
+     image: docker:24.0.5
      services:
        - name: docker:24.0.5-dind
          variables:
@@ -489,7 +489,7 @@ To mount the Docker socket with the Docker executor, add `"/var/run/docker.sock:
      --executor "docker" \
      --description "docker-runner" \
      --tag-list "socket-binding-docker-runner" \
-     --docker-image "docker:24.0.5-cli" \
+     --docker-image "docker:24.0.5" \
      --docker-volumes "/var/run/docker.sock:/var/run/docker.sock"
    ```
 
@@ -502,7 +502,7 @@ To mount the Docker socket with the Docker executor, add `"/var/run/docker.sock:
      executor = "docker"
      [runners.docker]
        tls_verify = false
-       image = "docker:24.0.5-cli"
+       image = "docker:24.0.5"
        privileged = false
        disable_cache = false
        volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache"]
@@ -514,7 +514,7 @@ To mount the Docker socket with the Docker executor, add `"/var/run/docker.sock:
 
    ```yaml
    default:
-     image: docker:24.0.5-cli
+     image: docker:24.0.5
      before_script:
        - docker info
 
@@ -556,7 +556,7 @@ To mount the Docker socket with the Kubernetes executor, add `"/var/run/docker.s
 
    ```yaml
    default:
-     image: docker:24.0.5-cli
+     image: docker:24.0.5
      before_script:
        - docker info
    build:
@@ -586,16 +586,16 @@ the implications of this method are:
   work as expected. Volume mounting is done in the context of the host
   machine, not the build container. For example:
 
-  ```shell
-  docker run --rm -t -i -v $(pwd)/src:/home/app/src test-image:latest run_app_tests
-  ```
+   ```shell
+   docker run --rm -t -i -v $(pwd)/src:/home/app/src test-image:latest run_app_tests
+   ```
 
 You do not need to include the `docker:24.0.5-dind` service, like you do when
 you use the Docker-in-Docker executor:
 
 ```yaml
 default:
-  image: docker:24.0.5-cli
+  image: docker:24.0.5
   before_script:
     - docker info
 
@@ -877,8 +877,11 @@ of this file. You can do this with a command like:
 kubectl create configmap docker-daemon --namespace gitlab-runner --from-file /tmp/daemon.json
 ```
 
-> [!note]
-> You must use the namespace that the Kubernetes executor for GitLab Runner uses to create job pods.
+{{< alert type="note" >}}
+
+You must use the namespace that the Kubernetes executor for GitLab Runner uses to create job pods.
+
+{{< /alert >}}
 
 After the ConfigMap is created, you can update the `config.toml`
 file to mount the file to `/etc/docker/daemon.json`. This update
@@ -908,8 +911,11 @@ When using Docker-in-Docker, Docker downloads all layers of your image every tim
 
 ## Use the OverlayFS driver
 
-> [!note]
-> The instance runners on GitLab.com use the `overlay2` driver by default.
+{{< alert type="note" >}}
+
+The instance runners on GitLab.com use the `overlay2` driver by default.
+
+{{< /alert >}}
 
 By default, when using `docker:dind`, Docker uses the `vfs` storage driver, which
 copies the file system on every run. You can avoid this disk-intensive operation by using a different driver, for example `overlay2`.

@@ -25,12 +25,12 @@ server's FQDN, and that you have access to a different server with Internet acce
 
 {{< /alert >}}
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a video walkthrough of this process, see [Offline GitLab Installation: Downloading & Installing](https://www.youtube.com/watch?v=TJaq4ua2Prw).
 
 ### Download the GitLab package
 
-You should [download the GitLab package](../../update/package/_index.md#upgrade-with-a-downloaded-package) and relevant dependencies using a server of the same operating system type that has access to the Internet.
+You should [manually download the GitLab package](../../update/package/_index.md#upgrade-by-using-a-downloaded-package) and relevant dependencies using a server of the same operating system type that has access to the Internet.
 
 If your offline environment has no local network access, you must manually transport the relevant package through physical media, such as a USB drive.
 
@@ -63,13 +63,13 @@ sudo cd /path/to/mount
 sudo dpkg -i <package_name>.deb
 ```
 
-[Use the relevant commands for your operating system to install the package](../../update/package/_index.md#upgrade-with-a-downloaded-package) but make sure to specify an `http`
-URL for the `EXTERNAL_URL` installation step. Once installed, you can manually
-configure the SSL yourself.
+[Use the relevant commands for your operating system to install the package](../../update/package/_index.md#upgrade-by-using-a-downloaded-package) but make sure to specify an `http`
+URL for the `EXTERNAL_URL` installation step. Once installed, we can manually
+configure the SSL ourselves.
 
-You should set up a domain for IP resolution rather than bind to the server's IP address.
-A domain provides a stable target for the certificate's Common Name (CN) and simplifies the long-term
-resolution.
+It is strongly recommended to set up a domain for IP resolution rather than bind
+to the server's IP address. This better ensures a stable target for our certs' CN
+and makes long-term resolution simpler.
 
 The following example for Ubuntu specifies the `EXTERNAL_URL` using HTTP and installs the GitLab package:
 
@@ -148,7 +148,7 @@ sudo cp /etc/gitlab/ssl/my-host.internal.crt /etc/gitlab-runner/certs/ca.crt
 
 ## Enabling GitLab Runner
 
-[Following a similar process to the steps for installing our GitLab Runner as a Docker service](https://docs.gitlab.com/runner/install/docker.html#install-the-docker-image-and-start-the-container), you must first register your runner:
+[Following a similar process to the steps for installing our GitLab Runner as a Docker service](https://docs.gitlab.com/runner/install/docker.html#install-the-docker-image-and-start-the-container), we must first register our runner:
 
 ```shell
 $ sudo docker run --rm -it -v /etc/gitlab-runner:/etc/gitlab-runner gitlab/gitlab-runner register
@@ -173,14 +173,14 @@ ruby:2.6
 Runner registered successfully. Feel free to start it, but if it's running already the config should be automatically reloaded!
 ```
 
-Next, you must add some additional configuration to your runner.
+Now we must add some additional configuration to our runner:
 
 Make the following changes to `/etc/gitlab-runner/config.toml`:
 
 - Add Docker socket to volumes `volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache"]`
 - Add `pull_policy = "if-not-present"` to the executor configuration
 
-Now you can start your runner:
+Now we can start our runner:
 
 ```shell
 sudo docker run -d --restart always --name gitlab-runner -v /etc/gitlab-runner:/etc/gitlab-runner -v /var/run/docker.sock:/var/run/docker.sock gitlab/gitlab-runner:latest
@@ -247,7 +247,7 @@ Note the following in relation to use of the Package Metadata Database:
 Package metadata is stored in the following Google Cloud Provider (GCP) buckets which are maintained and owned by GitLab:
 
 - License Scanning - `prod-export-license-bucket-1a6c642fc4de57d4`
-- Dependency scanning - `prod-export-advisory-bucket-1a6c642fc4de57d4`
+- Dependency Scanning - `prod-export-advisory-bucket-1a6c642fc4de57d4`
 
 ### Using the gsutil tool to download the package metadata exports
 
@@ -266,7 +266,7 @@ Package metadata is stored in the following Google Cloud Provider (GCP) buckets 
    export PKG_METADATA_BUCKET=prod-export-license-bucket-1a6c642fc4de57d4
    export DATA_DIR="licenses"
 
-   # For dependency scanning
+   # For Dependency Scanning
    export PKG_METADATA_BUCKET=prod-export-advisory-bucket-1a6c642fc4de57d4
    export DATA_DIR="advisories"
    ```
@@ -371,7 +371,7 @@ For License Scanning:
 */30 * * * * gsutil -m rsync -r -d -y "^v1\/" gs://prod-export-license-bucket-1a6c642fc4de57d4 $GITLAB_RAILS_ROOT_DIR/vendor/package_metadata/licenses
 ```
 
-For dependency scanning:
+For Dependency Scanning:
 
 ```plaintext
 */30 * * * * gsutil -m rsync -r -d gs://prod-export-advisory-bucket-1a6c642fc4de57d4 $GITLAB_RAILS_ROOT_DIR/vendor/package_metadata/advisories
@@ -379,7 +379,7 @@ For dependency scanning:
 
 ### Change note
 
-The directory for package metadata changed with the release of 16.2 from `vendor/package_metadata_db` to `vendor/package_metadata/licenses`. If this directory already exists on the instance and dependency scanning needs to be added then you need to take the following steps.
+The directory for package metadata changed with the release of 16.2 from `vendor/package_metadata_db` to `vendor/package_metadata/licenses`. If this directory already exists on the instance and Dependency Scanning needs to be added then you need to take the following steps.
 
 1. Rename the licenses directory: `mv vendor/package_metadata_db vendor/package_metadata/licenses`.
 1. Update any automation scripts or commands saved to change `vendor/package_metadata_db` to `vendor/package_metadata/licenses`.

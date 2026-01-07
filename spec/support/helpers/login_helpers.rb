@@ -93,10 +93,6 @@ module LoginHelpers
   # two_factor_auth - If two-factor authentication is enabled (default: false)
   # password - password to attempt to login with (default: user.password)
   def gitlab_sign_in_with(user, remember: false, two_factor_auth: false, password: nil, visit: true)
-    # Feature specs for when sign_in_form_vue is enabled will be added in
-    # https://gitlab.com/gitlab-org/gitlab/-/work_items/574984
-    stub_feature_flags(sign_in_form_vue: false)
-
     visit new_user_session_path if visit
 
     fill_in "user_login", with: user.email
@@ -106,7 +102,7 @@ module LoginHelpers
     # `app/assets/javascripts/authentication/password/components/password_input.vue`.
     expect(page).not_to have_selector('.js-password') if javascript_test?
 
-    fill_in "user_password", with: password || user.password
+    fill_in "user_password", with: (password || user.password)
 
     check 'user_remember_me' if remember
 
@@ -149,12 +145,7 @@ module LoginHelpers
   end
 
   def fake_successful_webauthn_authentication
-    allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-      allow(instance).to receive(:execute).and_return(
-        ServiceResponse.success
-      )
-    end
-
+    allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
     FakeWebauthnDevice.new(page, nil).fake_webauthn_authentication
   end
 

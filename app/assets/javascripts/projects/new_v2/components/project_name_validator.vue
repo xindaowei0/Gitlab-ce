@@ -21,10 +21,7 @@ export default {
         return data.namespace.projects.nodes || [];
       },
       skip() {
-        return (
-          this.namespaceFullPath === null ||
-          (this.projectPath === null && this.projectName === null)
-        );
+        return this.projectPath === null && this.projectName === null;
       },
       debounce: DEBOUNCE_DELAY,
     },
@@ -32,8 +29,7 @@ export default {
   props: {
     namespaceFullPath: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     projectPath: {
       type: String,

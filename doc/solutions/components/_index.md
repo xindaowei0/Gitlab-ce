@@ -16,12 +16,6 @@ GitLab Solution to provide end to end DevSecOps workflow.
 
 [Mobile Apps](workflow_mobileapps.md)
 
-## Duo Adoption Metrics
-
-GitLab Solution to provide metrics on Duo Adoption.
-
-[Duo Adoption Metrics](duo_adoption_metrics.md)
-
 ## Integrated DevSecOps
 
 GitLab Solution to provide an integrated end to end DevSecOps workflow.
@@ -32,9 +26,9 @@ GitLab Solution to provide an integrated end to end DevSecOps workflow.
 
 ## By Use Cases
 
-GitLab Solution Packages to provide rules and policies to enforce standards and application security tests.
+GitLab Solution Packages to provide rules and policies to enforce standards and application security tests
 
-[Secret detection](secret_detection.md)
+[Secret Detection](secret_detection.md)
 
 [OSS License Check](oss_license_check.md)
 

@@ -333,7 +333,6 @@ RSpec.describe Projects::UpdateRepositoryStorageService, feature_category: :sour
               expect(new_pool_repository.state).to eq('ready')
               expect(new_pool_repository.source_project).to eq(nil)
               expect(new_pool_repository.disk_path).to eq(pool_repository.disk_path)
-              expect(new_pool_repository.organization).to eq(pool_repository.organization)
             end
           end
 
@@ -411,6 +410,7 @@ RSpec.describe Projects::UpdateRepositoryStorageService, feature_category: :sour
         expect(result).to be_success
         expect(project).not_to be_repository_read_only
         expect(project.repository_storage).to eq(storage_destination)
+        expect(project.project_repository.shard_name).to eq(storage_destination)
       end
     end
 

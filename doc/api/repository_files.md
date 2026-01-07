@@ -13,7 +13,7 @@ title: Repository files API
 
 {{< /details >}}
 
-Use this API to manage [repository files](../user/project/repository/_index.md).
+You can fetch, create, update, and delete files in your repository with this API.
 You can also [configure rate limits](../administration/settings/files_api_rate_limits.md)
 for this API.
 
@@ -272,8 +272,11 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/13083/repository/files/app%2Fmodels%2Fkey%2Erb/raw?ref=main"
 ```
 
-> [!note]
-> Like [Get file from repository](repository_files.md#get-file-from-repository), you can use `HEAD` to get just file metadata.
+{{< alert type="note" >}}
+
+Like [Get file from repository](repository_files.md#get-file-from-repository), you can use `HEAD` to get just file metadata.
+
+{{< /alert >}}
 
 ## Create new file in repository
 
@@ -290,8 +293,11 @@ see the [commits API](commits.md#create-a-commit-with-multiple-files-and-actions
 POST /projects/:id/repository/files/:file_path
 ```
 
-> [!note]
-> This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
+{{< alert type="note" >}}
+
+This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
+
+{{< /alert >}}
 
 Supported attributes:
 
@@ -349,8 +355,11 @@ refer to the [commits API](commits.md#create-a-commit-with-multiple-files-and-ac
 PUT /projects/:id/repository/files/:file_path
 ```
 
-> [!note]
-> This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
+{{< alert type="note" >}}
+
+This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
+
+{{< /alert >}}
 
 Supported attributes:
 
@@ -394,7 +403,7 @@ Example response:
 }
 ```
 
-If the commit fails for any reason, the API returns a `400 Bad Request` error with a non-specific
+If the commit fails for any reason we return a `400 Bad Request` error with a non-specific
 error message. Possible causes for a failed commit include:
 
 - The `file_path` contained `/../` (attempted directory traversal).

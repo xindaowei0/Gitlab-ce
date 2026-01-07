@@ -107,7 +107,7 @@ and [package repositories](#authenticate-to-the-debian-package-repositories).
 
 To create, read, update, or delete a distribution, you need one of the following:
 
-- [Personal access token](../../profile/personal_access_tokens.md),
+- [Personal access token](../../../api/rest/authentication.md#personalprojectgroup-access-tokens),
   using `--header "PRIVATE-TOKEN: <personal_access_token>"`
 - [Deploy token](../../project/deploy_tokens/_index.md)
   using `--header "Deploy-Token: <deploy_token>"`
@@ -119,7 +119,7 @@ To create, read, update, or delete a distribution, you need one of the following
 To publish a package, or install a private package, you need to use basic authentication,
 with one of the following:
 
-- [Personal access token](../../profile/personal_access_tokens.md),
+- [Personal access token](../../../api/rest/authentication.md#personalprojectgroup-access-tokens),
   using `<username>:<personal_access_token>`
 - [Deploy token](../../project/deploy_tokens/_index.md)
   using `<deploy_token_name>:<deploy_token>`
@@ -285,17 +285,3 @@ To download a source package:
    ```shell
    sudo apt-get source -t <codename> <package-name>
    ```
-
-## Delete a Debian package
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).

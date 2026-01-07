@@ -5,12 +5,8 @@ require 'spec_helper'
 RSpec.describe Gitlab::Ci::Build::Context::Global, feature_category: :pipeline_composition do
   let(:pipeline)       { create(:ci_pipeline) }
   let(:yaml_variables) { {} }
-  let(:logger) { instance_double(Gitlab::Ci::Pipeline::Logger) }
 
-  let(:context) do
-    allow(logger).to receive(:instrument).and_yield
-    described_class.new(pipeline, yaml_variables: yaml_variables, logger: logger)
-  end
+  let(:context) { described_class.new(pipeline, yaml_variables: yaml_variables) }
 
   shared_examples 'variables collection' do
     it { is_expected.to include('CI_COMMIT_REF_NAME' => 'master') }
@@ -26,6 +22,14 @@ RSpec.describe Gitlab::Ci::Build::Context::Global, feature_category: :pipeline_c
     end
 
     it_behaves_like 'with passed yaml variables'
+
+    context 'when FF `stop_writing_builds_metadata` is disabled' do
+      before do
+        stub_feature_flags(stop_writing_builds_metadata: false)
+      end
+
+      it_behaves_like 'with passed yaml variables'
+    end
   end
 
   describe '#variables' do

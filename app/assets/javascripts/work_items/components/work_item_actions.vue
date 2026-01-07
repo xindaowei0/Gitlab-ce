@@ -15,7 +15,7 @@ import {
 import { nextTick } from 'vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
-import { __, s__, sprintf } from '~/locale';
+import { __, s__ } from '~/locale';
 import { getModifierKey } from '~/constants';
 import Tracking from '~/tracking';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
@@ -25,8 +25,9 @@ import { isLoggedIn } from '~/lib/utils/common_utils';
 
 import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_change_type_modal.vue';
 import {
+  sprintfWorkItem,
+  BASE_ALLOWED_CREATE_TYPES,
   CREATION_CONTEXT_RELATED_ITEM,
-  NAME_TO_TEXT_LOWERCASE_MAP,
   STATE_CLOSED,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
@@ -255,7 +256,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItemTypes?.nodes;
+        return data.workspace?.workItemTypes?.nodes;
       },
       skip() {
         return !this.canUpdateMetadata || this.workItemType !== WORK_ITEM_TYPE_NAME_KEY_RESULT;
@@ -287,31 +288,35 @@ export default {
   computed: {
     i18n() {
       return {
-        deleteWorkItem: sprintf(s__('WorkItem|Delete %{workItemType}'), {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
-        }),
-        convertError: sprintf(
+        deleteWorkItem: sprintfWorkItem(s__('WorkItem|Delete %{workItemType}'), this.workItemType),
+        convertError: sprintfWorkItem(
           s__(
             'WorkItem|Something went wrong while promoting the %{workItemType}. Please try again.',
           ),
-          { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] },
+          this.workItemType,
         ),
-        copyCreateNoteEmail: sprintf(s__('WorkItem|Copy %{workItemType} email address'), {
-          workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
-        }),
-        copyReferenceError: sprintf(
+        copyCreateNoteEmail: sprintfWorkItem(
+          s__('WorkItem|Copy %{workItemType} email address'),
+          this.workItemType,
+        ),
+        copyReferenceError: sprintfWorkItem(
           s__(
             'WorkItem|Something went wrong while copying the %{workItemType} reference. Please try again.',
           ),
-          { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] },
+          this.workItemType,
         ),
-        copyCreateNoteEmailError: sprintf(
+        copyCreateNoteEmailError: sprintfWorkItem(
           s__(
             'WorkItem|Something went wrong while copying the %{workItemType} email address. Please try again.',
           ),
-          { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] },
+          this.workItemType,
         ),
       };
+    },
+    newRelatedItemLabel() {
+      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC
+        ? sprintfWorkItem(s__('WorkItem|New related %{workItemType}'), this.workItemType)
+        : s__('WorkItem|New related item');
     },
     areYouSureDeleteMessage() {
       const message = this.hasChildren
@@ -321,9 +326,7 @@ export default {
         : s__(
             'WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed.',
           );
-      return sprintf(message, {
-        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
-      });
+      return sprintfWorkItem(message, this.workItemType);
     },
     canPromoteToObjective() {
       return this.canUpdateMetadata && this.workItemType === WORK_ITEM_TYPE_NAME_KEY_RESULT;
@@ -384,6 +387,20 @@ export default {
     showStateItem() {
       return this.canUpdate && !(this.workItemState === STATE_CLOSED && this.isDiscussionLocked);
     },
+    allowedWorkItemTypes() {
+      if (this.isGroup) {
+        return [];
+      }
+
+      if (this.glFeatures.okrsMvc && this.hasOkrsFeature) {
+        return BASE_ALLOWED_CREATE_TYPES.concat(
+          WORK_ITEM_TYPE_NAME_KEY_RESULT,
+          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        );
+      }
+
+      return BASE_ALLOWED_CREATE_TYPES;
+    },
     showMoveButton() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE && this.canMove;
     },
@@ -406,7 +423,6 @@ export default {
   methods: {
     copyToClipboard(text, message) {
       if (this.isModal) {
-        // eslint-disable-next-line no-restricted-properties
         navigator.clipboard.writeText(text);
       }
       toast(message);
@@ -581,7 +597,7 @@ export default {
       category="tertiary"
       :auto-close="false"
       no-caret
-      placement="bottom-end"
+      right
       @shown="showDropdown"
       @hidden="hideDropdown"
     >
@@ -633,7 +649,7 @@ export default {
       >
         <template #list-item>
           <gl-icon name="plus" class="gl-mr-2" variant="subtle" />
-          {{ s__('WorkItem|New related item') }}
+          {{ newRelatedItemLabel }}
         </template>
       </gl-disclosure-dropdown-item>
 
@@ -654,7 +670,7 @@ export default {
         @action="showChangeTypeModal"
       >
         <template #list-item>
-          <gl-icon name="work-item-issue" class="gl-mr-2" variant="subtle" />
+          <gl-icon name="issue-type-issue" class="gl-mr-2" variant="subtle" />
           {{ $options.i18n.changeWorkItemType }}
         </template>
       </gl-disclosure-dropdown-item>
@@ -827,6 +843,7 @@ export default {
     </gl-modal>
 
     <create-work-item-modal
+      :allowed-work-item-types="allowedWorkItemTypes"
       :always-show-work-item-type-select="!isGroup"
       :creation-context="$options.CREATION_CONTEXT_RELATED_ITEM"
       :full-path="fullPath"

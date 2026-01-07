@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Issues::UpdateService, :mailer, :request_store, feature_category: :team_planning do
+RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning do
   let_it_be(:user) { create(:user) }
   let_it_be(:user2) { create(:user) }
   let_it_be(:user3) { create(:user) }
@@ -153,19 +153,19 @@ RSpec.describe Issues::UpdateService, :mailer, :request_store, feature_category:
           end
         end
 
-        context 'when upserting has no effect' do
+        context 'when upserting raises an error' do
           before do
-            allow(WorkItems::Description).to receive(:upsert).and_return(ActiveRecord::Result.new([], []))
+            allow(WorkItems::Description).to receive(:upsert).and_raise(ActiveRecord::ActiveRecordError)
           end
 
           it 'does not save the updates on the record and tracks the error' do
-            expect(Gitlab::AppLogger).to receive(:info).with(
+            expect(Gitlab::ErrorTracking).to receive(:track_exception).with(
+              a_kind_of(ActiveRecord::ActiveRecordError),
               hash_including(
                 issue_id: issue.id,
-                message: /^Failed to upsert work_item_description/i
+                message: /^Failed to upsert description/i
               )
             )
-            expect(Gitlab::AppLogger).to receive(:info).and_call_original
 
             expect { update_issue(opts) }.to not_change { issue.reload.description }
               .and not_change { issue.state_id }
@@ -1266,32 +1266,6 @@ RSpec.describe Issues::UpdateService, :mailer, :request_store, feature_category:
         update_issue(assignee_ids: [create(:user).id])
 
         expect(issue.reload.assignees).to eq([user3])
-      end
-
-      context 'when assignee is a service account with composite_identity_enforced' do
-        let_it_be(:new_assignee) { create(:user, :service_account, composite_identity_enforced: true, developer_of: project) }
-
-        it 'assigns the user' do
-          expect(::Gitlab::Auth::Identity).to receive(:link_from_scoped_user).and_call_original
-
-          update_issue(assignee_ids: [new_assignee.id])
-
-          expect(issue.reload.assignees).to eq([new_assignee])
-        end
-      end
-
-      context 'when assignee is a regular user account with composite_identity_enforced' do
-        let_it_be(:new_assignee) { create(:user, developer_of: project) }
-
-        before do
-          new_assignee.composite_identity_enforced!
-          allow(User).to receive(:id_in).and_return([new_assignee])
-        end
-
-        it 'does not link the identities' do
-          expect(::Gitlab::Auth::Identity).not_to receive(:link_from_scoped_user)
-          update_issue(assignee_ids: [new_assignee.id])
-        end
       end
 
       context "when issuable feature is private" do

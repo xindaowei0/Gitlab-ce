@@ -1,5 +1,5 @@
 import { cloneDeep } from 'lodash';
-import { WIDGET_TYPE_HIERARCHY, STATE_CLOSED } from '~/work_items/constants';
+import { WIDGET_TYPE_HIERARCHY } from '~/work_items/constants';
 import {
   addHierarchyChild,
   removeHierarchyChild,
@@ -119,71 +119,67 @@ describe('work items graphql cache utils', () => {
   describe('addHierarchyChildren', () => {
     it('updates the work item with new children', () => {
       const mockCache = {
-        identify: jest.fn().mockReturnValue(`WorkItem:${id}`),
-        modify: jest.fn(),
+        readQuery: () => mockCacheData,
+        writeQuery: jest.fn(),
       };
 
       addHierarchyChildren({
         cache: mockCache,
         id,
-        workItem: workItemHierarchyResponse.data.namespace.workItem,
+        workItem: workItemHierarchyResponse.data.workspace.workItem,
         childrenIds: [childrenWorkItems[1].id, childrenWorkItems[0].id],
       });
 
-      const { fields } = mockCache.modify.mock.calls[0][0];
-      const result = fields.widgets([
-        {
-          __typename: 'WorkItemWidgetHierarchy',
-          type: 'HIERARCHY',
-          children: {
-            nodes: [{ __typename: 'WorkItem', id: 'gid://gitlab/WorkItem/99', state: 'OPEN' }],
+      expect(mockCache.writeQuery).toHaveBeenCalledWith({
+        query: getWorkItemTreeQuery,
+        variables: { id },
+        data: {
+          workItem: {
+            id: 'gid://gitlab/WorkItem/10',
+            title: 'Work item',
+            widgets: [
+              {
+                type: WIDGET_TYPE_HIERARCHY,
+                hasChildren: true,
+                count: 3,
+                children: {
+                  nodes: [
+                    childrenWorkItems[0],
+                    {
+                      id: 'gid://gitlab/WorkItem/20',
+                      title: 'Child',
+                    },
+                    // closed work item
+                    childrenWorkItems[1],
+                  ],
+                },
+              },
+            ],
           },
-          count: 1,
-          hasChildren: true,
         },
-      ]);
-
-      const updated = result.find((w) => w.type === 'HIERARCHY');
-
-      expect(updated).toEqual(
-        expect.objectContaining({
-          __typename: 'WorkItemWidgetHierarchy',
-          children: expect.objectContaining({
-            nodes: expect.arrayContaining([
-              expect.objectContaining({ id: childrenWorkItems[0].id }),
-              expect.objectContaining({ id: 'gid://gitlab/WorkItem/99' }),
-              expect.objectContaining({ id: childrenWorkItems[1].id }),
-            ]),
-          }),
-          hasChildren: true,
-          count: 3,
-        }),
-      );
-
-      // Optional: ensure open children come before closed ones
-      const openIndex = updated.children.nodes.findIndex((n) => n.state !== STATE_CLOSED);
-      const closedIndex = updated.children.nodes.findIndex((n) => n.state === STATE_CLOSED);
-      if (closedIndex !== -1) expect(openIndex).toBeLessThan(closedIndex);
+      });
     });
 
     it('does not update the work item when there is no cache data', () => {
       const mockCache = {
-        identify: jest.fn().mockReturnValue(undefined), // simulate missing cache entity
-        modify: jest.fn(),
+        readQuery: () => {},
+        writeQuery: jest.fn(),
       };
 
-      // Should not throw
-      expect(() =>
-        addHierarchyChildren({
-          cache: mockCache,
-          id,
-          workItem: workItemHierarchyResponse.data.namespace.workItem,
-          childrenIds: [childrenWorkItems[1].id, childrenWorkItems[0].id],
-        }),
-      ).not.toThrow();
+      const children = [
+        {
+          id: 'gid://gitlab/WorkItem/30',
+          title: 'New child 1',
+        },
+        {
+          id: 'gid://gitlab/WorkItem/31',
+          title: 'New child 3',
+        },
+      ];
 
-      // Should not modify cache at all
-      expect(mockCache.modify).not.toHaveBeenCalled();
+      addHierarchyChildren({ cache: mockCache, id, workItem: children });
+
+      expect(mockCache.writeQuery).not.toHaveBeenCalled();
     });
   });
 
@@ -276,9 +272,9 @@ describe('work items graphql cache utils', () => {
       expect(mockWriteQuery).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            namespace: expect.objectContaining({
+            workspace: expect.objectContaining({
               workItem: expect.objectContaining({
-                title: mockCreateWorkItemDraftData.namespace.workItem.title,
+                title: mockCreateWorkItemDraftData.workspace.workItem.title,
                 widgets: expect.arrayContaining(restoredDraftDataWidgets),
               }),
             }),
@@ -291,7 +287,7 @@ describe('work items graphql cache utils', () => {
       description                         | locationSearchString          | expectedTitle                                           | expectedWidgets
       ${'restores cache with empty form'} | ${'?vulnerability_id=1'}      | ${''}                                                   | ${restoredDraftDataWidgetsEmpty}
       ${'restores cache with empty form'} | ${'?discussion_to_resolve=1'} | ${''}                                                   | ${restoredDraftDataWidgetsEmpty}
-      ${'restores cache with draft'}      | ${'?type=ISSUE'}              | ${mockCreateWorkItemDraftData.namespace.workItem.title} | ${restoredDraftDataWidgets}
+      ${'restores cache with draft'}      | ${'?type=ISSUE'}              | ${mockCreateWorkItemDraftData.workspace.workItem.title} | ${restoredDraftDataWidgets}
     `(
       '$description when URL params include $locationSearchString',
       async ({ locationSearchString, expectedTitle, expectedWidgets }) => {
@@ -302,7 +298,7 @@ describe('work items graphql cache utils', () => {
         expect(mockWriteQuery).toHaveBeenCalledWith(
           expect.objectContaining({
             data: expect.objectContaining({
-              namespace: expect.objectContaining({
+              workspace: expect.objectContaining({
                 workItem: expect.objectContaining({
                   title: expectedTitle,
                   widgets: expect.arrayContaining(expectedWidgets),
@@ -316,8 +312,8 @@ describe('work items graphql cache utils', () => {
   });
 
   describe('updateCacheAfterCreatingNote', () => {
-    const findDiscussions = ({ namespace }) =>
-      findNotesWidget(namespace.workItem).discussions.nodes;
+    const findDiscussions = ({ workspace }) =>
+      findNotesWidget(workspace.workItem).discussions.nodes;
 
     it('adds a new discussion to the notes widget', () => {
       const currentNotes = mockWorkItemNotesByIidResponse.data;

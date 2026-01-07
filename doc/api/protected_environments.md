@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Protected environments API
 ---
@@ -14,8 +14,11 @@ title: Protected environments API
 
 Use this API to interact with [protected environments](../ci/environments/protected_environments.md).
 
-> [!note]
-> For group-level protected environments, see [group-level protected environments API](group_protected_environments.md)
+{{< alert type="note" >}}
+
+For group-level protected environments, see [group-level protected environments API](group_protected_environments.md)
+
+{{< /alert >}}
 
 ## Valid access levels
 

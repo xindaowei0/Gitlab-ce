@@ -4,8 +4,6 @@ require 'spec_helper'
 
 RSpec.describe 'User edit profile', feature_category: :user_profile do
   include Features::NotesHelpers
-  include ListboxHelpers
-  include EmailHelpers
 
   let_it_be_with_reload(:user) { create(:user) }
 
@@ -138,19 +136,9 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
       end
 
       it 'with the correct password successfully updates' do
-        perform_enqueued_jobs do
-          confirm_password(user.password)
-          expect(page).to have_text("Profile was successfully updated")
-        end
+        confirm_password(user.password)
 
-        mail = find_email_for('new-email@example.com')
-        expect(mail.subject).to eq('Confirmation instructions')
-
-        body = Nokogiri::HTML::DocumentFragment.parse(mail.body.parts.last.to_s)
-        confirmation_link = body.css('#cta a').attribute('href').value
-
-        expect { visit confirmation_link }.to change { user.reload.confirmed_at }
-        expect(page).to have_content('Your email address has been successfully confirmed.')
+        expect(page).to have_text("Profile was successfully updated")
       end
 
       it 'with the incorrect password fails to update' do
@@ -310,13 +298,24 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
         end
 
         it 'shows author as busy in the assignee dropdown' do
-          expect(page).not_to have_css('[data-testid="busy-badge"]')
-
-          within_testid('work-item-assignees') do
+          page.within('.assignee') do
             click_button('Edit')
-
-            expect(page).to have_css('[data-testid="busy-badge"]')
+            wait_for_requests
           end
+
+          page.within '.dropdown-menu-user' do
+            expect(page).to have_content("#{user.name} Busy")
+          end
+        end
+
+        it 'displays the assignee busy status' do
+          click_button 'assign yourself'
+          wait_for_requests
+
+          visit project_issue_path(project, issue)
+          wait_for_requests
+
+          expect(page.find('.issuable-assignees')).to have_content("#{user.name} Busy")
         end
       end
     end

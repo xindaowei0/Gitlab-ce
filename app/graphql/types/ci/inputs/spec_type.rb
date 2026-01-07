@@ -40,14 +40,6 @@ module Types
         field :regex, GraphQL::Types::String,
           null: true,
           description: 'Regular expression pattern that the input value must match if provided.'
-
-        field :rules, [Types::Ci::Inputs::RuleType], # rubocop:disable GraphQL/FieldHashKey -- field requires custom method
-          null: true,
-          description: 'Conditional rules for dynamic input options.'
-
-        def rules
-          object[:rules]
-        end
       end
     end
   end

@@ -23,7 +23,7 @@ title: Flows
 {{< history >}}
 
 - Introduced as [a beta](../../../policy/development_stages_support.md) in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `duo_workflow`. Enabled by default.
-- Additional flags are required for foundational flows.
+- Additional flags are required for individual flows.
 
 {{< /history >}}
 
@@ -36,42 +36,35 @@ For more information, see the history.
 
 A flow is a combination of one or more agents working together to solve a complex problem.
 
-GitLab provides two types of flows:
-
-- [Foundational flows](foundational_flows/_index.md) are pre-built,
-  production-ready workflows created by GitLab for common development
-  tasks.
-- [Custom flows](custom.md) are workflows you create to automate your
-  team's specific processes. You define the workflow steps and agents, and define triggers to control when the
-  flow runs.
-
 Flows are available in IDEs and the GitLab UI.
 
-- In the UI, they run directly in GitLab CI/CD, helping you automate common development tasks without the need to leave your browser.
-- In IDEs, the software development flow is available in VS Code, Visual Studio, and JetBrains. Support for other flows is being proposed.
+- In the UI, they run directly in GitLab CI/CD,
+  helping you automate common development tasks without the need to leave your browser.
+- In IDEs, flows are available in VS Code and JetBrains.
 
-For more information about how flows execute in CI/CD, see [the flow execution documentation](execution.md).
-For information about the security of flows, see [the composite identity documentation](../security.md).
+## Available flows
 
-## Prerequisites
+The following flows are available:
 
-To use flows:
+- [Fix your CI/CD pipeline](fix_pipeline.md).
+- [Convert a Jenkinsfile to `.gitlab-ci.yml` file](convert_to_gitlab_ci.md).
+- [Convert an issue to a merge request](issue_to_mr.md).
+- Work with any aspect of [software development](software_development.md). In this flow,
+  you describe your needs and GitLab Duo understands your repository, the codebase,
+  and its structure.
 
-- You must meet the [prerequisites](../_index.md#prerequisites).
+For more focused pieces of work, like understanding selected code,
+use [GitLab Duo Chat (Agentic)](../../gitlab_duo_chat/agentic_chat.md).
 
-To execute flows in the GitLab UI:
+## Turn on flows
 
-- You must turn on flows with [the GitLab Duo settings](../../gitlab_duo/turn_on_off.md).
-- Before you add or execute a flow for the first time, you must
-  [allow members to be added to the group your project is in](../troubleshooting.md#allow-members-to-be-added-to-projects).
-- To use flows that create code, you must
-  [configure push rules to allow a service account](../troubleshooting.md#configure-push-rules-to-allow-a-service-account).
+To turn flows on or off, use [the GitLab Duo settings](../../gitlab_duo/turn_on_off.md).
 
 ## Monitor running flows in the GitLab UI
 
 To view flows that are running for your project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Automate** > **Sessions**.
 
 ## View flow history in the IDEs
@@ -80,20 +73,30 @@ To view a history of flows you've run in your project:
 
 - On the **Flows** tab, scroll down and view **Recent agent sessions**.
 
-## Customize flows with `AGENTS.md`
+## Supported APIs and permissions
 
-Use `AGENTS.md` files to provide context and instructions for GitLab Duo to follow while executing
-foundational and custom flows.
+In the GitLab UI, flows have access to the following GitLab APIs:
 
-For more information, see [`AGENTS.md` customization files](../../gitlab_duo/customize_duo/agents_md.md).
+- [Projects API](../../../api/projects.md)
+- [Issues API](../../../api/issues.md)
+- [Merge Requests API](../../../api/merge_requests.md)
+- [Repository Files API](../../../api/repository_files.md)
+- [Branches API](../../../api/branches.md)
+- [Commits API](../../../api/commits.md)
+- [CI Pipelines API](../../../api/pipelines.md)
+- [Labels API](../../../api/labels.md)
+- [Epics API](../../../api/epics.md)
+- [Notes API](../../../api/notes.md)
+- [Search API](../../../api/search.md)
+
+Flows use each user's permissions and respect all project access controls and security policies.
 
 ## Give feedback
 
-Flows are part of GitLab AI-powered development platform. Your feedback helps us improve these workflows.
+Agents flows are part of GitLab AI-powered development platform. Your feedback helps us improve these workflows.
 To report issues or suggest improvements for flows,
 [complete this survey](https://gitlab.fra1.qualtrics.com/jfe/form/SV_9GmCPTV7oH9KNuu).
 
 ## Related topics
 
 - [Configure where flows run](execution.md)
-- [Foundational flows](foundational_flows/_index.md)

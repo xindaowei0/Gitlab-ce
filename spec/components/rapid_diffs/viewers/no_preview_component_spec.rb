@@ -20,53 +20,6 @@ RSpec.describe RapidDiffs::Viewers::NoPreviewComponent, type: :component, featur
   end
 
   describe 'change type' do
-    context 'with an empty file added' do
-      before do
-        allow(diff_file).to receive_messages(empty?: true, new_file?: true)
-      end
-
-      it 'shows empty file added message' do
-        render_component
-        expect(page).to have_text('Empty file added.')
-        expect(page).not_to have_link("View file")
-      end
-
-      it 'does not include virtual rendering params' do
-        expect(virtual_rendering_params).to be_nil
-      end
-    end
-
-    context 'with an empty file deleted' do
-      before do
-        allow(diff_file).to receive_messages(empty?: true, new_file?: false, deleted_file?: true)
-      end
-
-      it 'shows empty file deleted message' do
-        render_component
-        expect(page).to have_text('Empty file deleted.')
-        expect(page).not_to have_link("View file")
-      end
-
-      it 'does not include virtual rendering params' do
-        expect(virtual_rendering_params).to be_nil
-      end
-    end
-
-    context 'with an empty file that is neither new nor deleted' do
-      before do
-        allow(diff_file).to receive_messages(empty?: true, new_file?: false, deleted_file?: false)
-      end
-
-      it 'shows changed file message' do
-        render_component
-        expect(page).to have_text('File changed.')
-      end
-
-      it 'does not include virtual rendering params' do
-        expect(virtual_rendering_params).to be_nil
-      end
-    end
-
     context 'with a changed file' do
       before do
         allow(diff_file).to receive(:content_changed?).and_return(true)
@@ -223,6 +176,12 @@ RSpec.describe RapidDiffs::Viewers::NoPreviewComponent, type: :component, featur
         allow(diff_file).to receive(:diffable_text?).and_return(true)
       end
 
+      it 'shows preview button' do
+        render_component
+        expect(page).to have_button("Show file contents")
+        verify_virtual_rendering_params
+      end
+
       context 'when diff is collapsed' do
         before do
           allow(diff_file).to receive_messages(collapsed?: true, too_large?: false)
@@ -239,7 +198,7 @@ RSpec.describe RapidDiffs::Viewers::NoPreviewComponent, type: :component, featur
             allow(diff_file).to receive_messages(too_large?: true)
           end
 
-          it 'shows view file links' do
+          it 'shows preview button' do
             render_component
             expect(page).to have_link("View original file")
             expect(page).to have_link("View changed file")
@@ -324,6 +283,10 @@ RSpec.describe RapidDiffs::Viewers::NoPreviewComponent, type: :component, featur
   end
 
   def verify_virtual_rendering_params
-    expect(virtual_rendering_params).to eq(paragraphs_count: page.find_all('p').count)
+    action_buttons_present = page.has_selector?('[data-testid="rd-no-preview-action"]') ? 1 : 0
+    expect(virtual_rendering_params).to eq(
+      paragraphs_count: page.find_all('p').count,
+      action_buttons_present: action_buttons_present
+    )
   end
 end

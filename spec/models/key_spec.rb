@@ -5,15 +5,8 @@ require 'spec_helper'
 RSpec.describe Key, :mailer, feature_category: :system_access do
   it_behaves_like 'having unique enum values'
 
-  it_behaves_like 'cells claimable model',
-    subject_type: Cells::Claimable::CLAIMS_SUBJECT_TYPE::ORGANIZATION,
-    subject_key: :organization_id,
-    source_type: Cells::Claimable::CLAIMS_SOURCE_TYPE::RAILS_TABLE_KEYS,
-    claiming_attributes: [:key]
-
   describe "Associations" do
     it { is_expected.to belong_to(:user) }
-    it { is_expected.to belong_to(:organization) }
     it { is_expected.to have_many(:todos).dependent(:destroy) }
   end
 
@@ -23,7 +16,6 @@ RSpec.describe Key, :mailer, feature_category: :system_access do
 
     it { is_expected.to validate_presence_of(:key) }
     it { is_expected.to validate_length_of(:key).is_at_most(5000) }
-
     it { is_expected.to allow_value(attributes_for(:rsa_key_2048)[:key]).for(:key) }
     it { is_expected.to allow_value(attributes_for(:rsa_key_4096)[:key]).for(:key) }
     it { is_expected.to allow_value(attributes_for(:rsa_key_5120)[:key]).for(:key) }
@@ -302,35 +294,14 @@ RSpec.describe Key, :mailer, feature_category: :system_access do
     end
 
     describe '.regular_keys' do
-      let_it_be(:personal_key) { create(:personal_key, type: nil) }
-      let_it_be(:key) { create(:key, type: 'Key') }
+      let_it_be(:personal_key) { create(:personal_key) }
+      let_it_be(:key) { create(:key) }
       let_it_be(:deploy_key) { create(:deploy_key) }
 
-      it 'includes keys with nil type' do
-        expect(described_class.regular_keys).to include(personal_key)
+      it 'does not return keys of type DeployKey' do
+        expect(described_class.all).to match_array([personal_key, key, deploy_key])
+        expect(described_class.regular_keys).to match_array([personal_key, key])
       end
-
-      it "includes keys with 'Key' type" do
-        expect(described_class.regular_keys).to include(key)
-      end
-
-      it "does not include keys with 'DeployKey' type" do
-        expect(described_class.regular_keys).not_to include(deploy_key)
-      end
-    end
-  end
-
-  describe '.regular_key_types' do
-    it 'includes nil' do
-      expect(described_class.regular_key_types).to include(nil)
-    end
-
-    it "includes 'Key'" do
-      expect(described_class.regular_key_types).to include('Key')
-    end
-
-    it "does not include 'DeployKey'" do
-      expect(described_class.regular_key_types).not_to include('DeployKey')
     end
   end
 
@@ -456,23 +427,6 @@ RSpec.describe Key, :mailer, feature_category: :system_access do
     subject { build(:key) }
 
     it_behaves_like 'meets ssh key restrictions'
-
-    context 'when OpenSSL::OpenSSLError is raised' do
-      let(:key) { build(:key) }
-      let(:error_message) { 'OpenSSL error occurred' }
-
-      before do
-        allow_next_instance_of(Gitlab::SSHPublicKey) do |instance|
-          allow(instance).to receive(:bits).and_raise(OpenSSL::OpenSSLError, error_message)
-        end
-      end
-
-      it 'adds the error to the key attribute' do
-        key.valid?
-
-        expect(key.errors[:key]).to eq(['is not a valid SSH key'])
-      end
-    end
   end
 
   context 'callbacks' do
@@ -570,26 +524,6 @@ RSpec.describe Key, :mailer, feature_category: :system_access do
       expect(build(:key, usage_type: :signing)).to be_signing
       expect(build(:key, usage_type: :auth_and_signing)).to be_signing
       expect(build(:key, usage_type: :auth)).not_to be_signing
-    end
-  end
-
-  describe '#regular_key?' do
-    context 'when type is nil' do
-      it 'returns true' do
-        expect(build(:key, type: nil).regular_key?).to be(true)
-      end
-    end
-
-    context "when type is 'Key'" do
-      it 'returns true' do
-        expect(build(:key, type: 'Key').regular_key?).to be(true)
-      end
-    end
-
-    context "when type is 'DeployKey'" do
-      it 'returns false' do
-        expect(build(:deploy_key).regular_key?).to be(false)
-      end
     end
   end
 end

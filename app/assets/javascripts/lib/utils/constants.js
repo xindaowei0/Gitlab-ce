@@ -10,7 +10,6 @@ export const BV_HIDE_TOOLTIP = 'bv::hide::tooltip';
 export const BV_SHOW_TOOLTIP = 'bv::show::tooltip';
 export const BV_DROPDOWN_SHOW = 'bv::dropdown::show';
 export const BV_DROPDOWN_HIDE = 'bv::dropdown::hide';
-export const BV_HIDE_POPOVER = 'bv::hide::popover';
 
 // We set the drawer's z-index to 252 to clear flash messages that might
 // be displayed in the page and that have a z-index of 251.
@@ -24,5 +23,3 @@ export const CI_CONFIG_PATH_EXTENSION = /(\.gitlab-ci\.yml)/;
 export const PREFERS_DARK = '(prefers-color-scheme: dark)';
 
 export const IMAGE_FORMATS = /^[\w.\-+]+\.(png|jpg|jpeg|gif|bmp|tiff|ico|webp)$/;
-
-export const NO_SCROLL_TO_HASH_CLASS = 'js-no-scroll-to-hash';

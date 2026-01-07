@@ -19,7 +19,7 @@ review the sessions, and revoke any you don't recognize.
 
 To list all active sessions:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Active sessions**.
 
@@ -34,7 +34,7 @@ exceeds 100, the oldest ones are deleted.
 
 To revoke an active session:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Active sessions**.
 1. Select **Revoke** next to a session. The current session cannot be revoked, as this would sign you out of GitLab.
@@ -61,8 +61,6 @@ To revoke all sessions for all users:
 
    ```ruby
    ActiveSession.list(User.all)
-   ```
-
 1. Revoke all sessions with the following command:
 
    ```ruby

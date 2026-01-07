@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Geo
+stage: Data Access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Back up your self-managed GitLab instance using gitlab-backup command, including database, repositories, and configuration files.
 title: Back up GitLab
@@ -762,9 +762,6 @@ support incremental backups for all subtasks.
 Incremental repository backups can be faster than full repository backups because they only pack changes since the last backup into the backup bundle for each repository.
 The incremental backup archives are not linked to each other: each archive is a self-contained backup of the instance. There must be an existing backup
 to create an incremental backup from.
-
-To restore an incremental backup to a new GitLab instance (no pre-existing data), you must create the incremental backup from a full backup.
-Do not skip any backup components when creating the base backup.
 
 Use the `PREVIOUS_BACKUP=<backup-id>` option to choose the backup to use. By default, a backup file is created
 as documented in the [Backup ID](backup_archive_process.md#backup-id) section. You can override the `<backup-id>` portion of the filename by setting the

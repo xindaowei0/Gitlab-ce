@@ -8,16 +8,10 @@ class Key < ApplicationRecord
   include FromUnion
   include Todoable
   include CreatedAtFilterable
-  include Cells::Claimable
-
-  cells_claims_attribute :key, type: CLAIMS_BUCKET_TYPE::SSH_KEYS
-
-  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::ORGANIZATION, subject_key: :organization_id
 
   sha256_attribute :fingerprint_sha256
 
   belongs_to :user
-  belongs_to :organization, class_name: 'Organizations::Organization'
 
   has_many :ssh_signatures, class_name: 'CommitSignatures::SshSignature'
 
@@ -75,11 +69,7 @@ class Key < ApplicationRecord
   scope :expires_after, ->(date) { where(arel_table[:expires_at].gteq(date)) }
 
   def self.regular_keys
-    where(type: regular_key_types)
-  end
-
-  def self.regular_key_types
-    [nil, 'Key']
+    where(type: ['Key', nil])
   end
 
   def key=(value)
@@ -166,10 +156,6 @@ class Key < ApplicationRecord
 
   def to_reference
     fingerprint
-  end
-
-  def regular_key?
-    type.in?(self.class.regular_key_types)
   end
 
   private

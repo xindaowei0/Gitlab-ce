@@ -7,7 +7,7 @@ access_api
 access_code_suggestions
 access_description_composer
 access_duo_agentic_chat
-access_duo_classic_chat
+access_duo_chat
 access_duo_features
 access_generate_commit_message
 access_git
@@ -147,6 +147,7 @@ approve_deployment
 approve_merge_request
 approve_user
 archive_group
+archive_project
 assign_default_duo_group
 assign_runner
 audit_event_definitions
@@ -162,6 +163,7 @@ build_service_proxy_enabled
 bulk_admin_epic
 cache_blob
 cancel_build
+cancel_pipeline
 change_commit_committer_check
 change_commit_committer_name_check
 change_group
@@ -234,8 +236,12 @@ create_organization
 create_package
 create_pages
 create_path_lock
+create_pipeline
+create_pipeline_schedule
+create_project
 create_project_secrets
 create_projects
+create_protected_branch
 create_protected_tags
 create_release
 create_requirement
@@ -253,6 +259,7 @@ create_terraform_state
 create_test_case
 create_timelog
 create_todo
+create_trigger
 create_user_personal_access_token
 create_virtual_registry
 create_vulnerability
@@ -261,6 +268,7 @@ create_vulnerability_export
 create_vulnerability_feedback
 create_vulnerability_state_transition
 create_web_ide_terminal
+create_wiki
 create_work_item
 create_workspace
 daily_statistics
@@ -275,6 +283,7 @@ delete_o11y_settings
 delete_pipl_user
 delete_project_secrets
 delete_project_subscription
+delete_runner
 delete_service_account
 delete_tag
 delete_user
@@ -302,6 +311,7 @@ destroy_issue_board_list
 destroy_issue_link
 destroy_iteration
 destroy_label
+destroy_licenses
 destroy_merge_request
 destroy_milestone
 destroy_note
@@ -368,6 +378,7 @@ import_work_items
 invite_group_members
 invite_member
 invite_project_members
+jailbreak
 keep_job_artifacts
 link
 link_forked_project
@@ -409,6 +420,8 @@ override_group_member
 owner_access
 pages_multiple_versions
 planner_access
+play_job
+play_pipeline_schedule
 project_bot_access
 promote_to_epic
 provide_status_check_response
@@ -449,6 +462,7 @@ read_all_workspaces
 read_analytics
 read_application_setting
 read_application_statistics
+read_approval_rule
 read_approvers
 read_attestation
 read_billable_member
@@ -494,6 +508,7 @@ read_custom_field
 read_customizable_dashboards
 read_cycle_analytics
 read_dedicated_hosted_runner_usage
+read_dependency
 read_dependency_list_export
 read_dependency_proxy
 read_deploy_board
@@ -584,11 +599,13 @@ read_member_access_request
 read_merge_request
 read_merge_request_closing_issue
 read_merge_request_iid
+read_merge_train
 read_merge_train_car
 read_milestone
 read_model_experiments
 read_model_registry
 read_namespace
+read_namespace_catalog
 read_namespace_cluster_agent_mapping
 read_namespace_via_membership
 read_nested_project_resources
@@ -607,10 +624,14 @@ read_pages_content
 read_pages_deployments
 read_parent
 read_path_locks
+read_pipeline
 read_pipeline_metadata
+read_pipeline_schedule
 read_pipeline_schedule_variables
+read_pipeline_variable
 read_pod_logs
 read_pro_ai_analytics
+read_project
 read_project_audit_events
 read_project_for_iids
 read_project_level_analytics_dashboard
@@ -624,6 +645,7 @@ read_project_security_dashboard
 read_project_security_exclusions
 read_project_subscription
 read_prometheus
+read_protected_branch
 read_protected_tags
 read_reject_non_dco_commits
 read_reject_unsigned_commits
@@ -638,6 +660,7 @@ read_resource_label_event
 read_resource_milestone_event
 read_resource_state_event
 read_resource_weight_event
+read_runner
 read_runner_cloud_provisioning_info
 read_runner_gke_provisioning_info
 read_runner_manager
@@ -652,6 +675,7 @@ read_scan
 read_secret_push_protection_info
 read_secure_files
 read_security_attribute
+read_security_category
 read_security_configuration
 read_security_inventory
 read_security_orchestration_policies
@@ -697,6 +721,7 @@ read_vulnerability_scanner
 read_vulnerability_statistics
 read_web_hook
 read_web_ide_terminal
+read_wiki
 read_wiki_page
 read_work_item
 read_work_item_lifecycle
@@ -726,10 +751,10 @@ reset_merge_request_approvals
 resolve_note
 resolve_vulnerability_with_ai
 retry_failed_status_checks
+retry_job
 revoke_token
 rollover_issues
 rotate_token
-security_manager_access
 set_confidentiality
 set_emails_disabled
 set_epic_created_at
@@ -765,6 +790,7 @@ unschedule_job
 update_admin_role
 update_alert_management_alert
 update_alert_management_metric_image
+update_approval_rule
 update_approvers
 update_branch_rule
 update_build
@@ -811,8 +837,10 @@ update_package
 update_pages
 update_pages_deployments
 update_pipeline
+update_pipeline_schedule
 update_project_member
 update_project_secrets
+update_protected_branch
 update_protected_tags
 update_release
 update_requirement
@@ -830,6 +858,7 @@ update_subscription_limit
 update_terraform_state
 update_timelog
 update_todo
+update_trigger
 update_user
 update_user_achievement
 update_user_status
@@ -837,6 +866,7 @@ update_virtual_registry
 update_vulnerability
 update_vulnerability_feedback
 update_web_ide_terminal
+update_wiki
 update_work_item
 update_workspace
 upload_alert_management_metric_image

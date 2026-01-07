@@ -3,10 +3,7 @@
 module API
   # External applications API
   class Applications < ::API::Base
-    before do
-      set_current_organization
-      authenticated_as_admin!
-    end
+    before { authenticated_as_admin! }
 
     feature_category :system_access
 
@@ -14,7 +11,6 @@ module API
       desc 'Create a new application' do
         detail 'This feature was introduced in GitLab 10.5'
         success code: 200, model: Entities::ApplicationWithSecret
-        tags ['applications']
       end
       params do
         requires :name, type: String, desc: 'Name of the application.', documentation: { example: 'MyApplication' }
@@ -32,7 +28,6 @@ module API
       end
       post do
         application = Authn::OauthApplication.new(declared_params)
-        application.organization = Current.organization
 
         if application.save
           present application, with: Entities::ApplicationWithSecret
@@ -45,7 +40,6 @@ module API
         detail 'List all registered applications'
         success Entities::Application
         is_array true
-        tags ['applications']
       end
       get do
         applications = ApplicationsFinder.new.execute
@@ -55,7 +49,6 @@ module API
       desc 'Delete an application' do
         detail 'Delete a specific application'
         success code: 204
-        tags ['applications']
       end
       params do
         requires :id, type: Integer, desc: 'The ID of the application (not the application_id)'
@@ -72,7 +65,6 @@ module API
       desc 'Renew an application secret' do
         detail 'Renew the secret of a specific application'
         success code: 200, model: Entities::ApplicationWithSecret
-        tags ['applications']
       end
       params do
         requires :id, type: Integer, desc: 'The ID of the application (not the application_id)'

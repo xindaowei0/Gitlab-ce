@@ -33,8 +33,11 @@ and `gitlab.example.com` with the URL of your GitLab instance.
 
 ## Configure the vault
 
-> [!warning]
-> JWTs are credentials, which can grant access to resources. Be careful where you paste them!
+{{< alert type="warning" >}}
+
+JWTs are credentials, which can grant access to resources. Be careful where you paste them!
+
+{{< /alert >}}
 
 Consider a scenario where you store passwords for your staging and production databases in a Vault server.
 This scenario assumes you use the [KV v2](https://developer.hashicorp.com/vault/docs/secrets/kv#kv-version-2) secret engine.
@@ -226,7 +229,7 @@ to provide details about your Vault server:
 
 - `VAULT_SERVER_URL`: The URL of your Vault server, for example `https://vault.example.com:8200`.
 - `VAULT_AUTH_ROLE`: Optional. Name of the Vault JWT Auth role to use when attempting to authenticate. In this tutorial,
-  you already created two roles with the names `myproject-staging` and `myproject-production`. If no role is specified,
+  we already created two roles with the names `myproject-staging` and `myproject-production`. If no role is specified,
   Vault uses the [default role](https://developer.hashicorp.com/vault/api-docs/auth/jwt#default_role)
   specified when the authentication method was configured.
 - `VAULT_AUTH_PATH`: Optional. The path where the authentication method is mounted.

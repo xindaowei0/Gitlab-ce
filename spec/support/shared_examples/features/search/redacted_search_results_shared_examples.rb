@@ -51,6 +51,7 @@ RSpec.shared_examples 'a redacted search results' do
         .with(
           hash_including(
             message: "redacted_search_results",
+            current_user_id: user.id,
             query: search,
             "meta.search.type": search_service.search_type,
             "meta.search.level": search_service.level,
@@ -125,6 +126,7 @@ RSpec.shared_examples 'a redacted search results' do
         .with(
           hash_including(
             message: "redacted_search_results",
+            current_user_id: user.id,
             query: search,
             filtered: array_including(
               [
@@ -159,6 +161,7 @@ RSpec.shared_examples 'a redacted search results' do
         .with(
           hash_including(
             message: "redacted_search_results",
+            current_user_id: user.id,
             query: search,
             filtered: array_including(
               [
@@ -190,6 +193,7 @@ RSpec.shared_examples 'a redacted search results' do
         .with(
           hash_including(
             message: "redacted_search_results",
+            current_user_id: user.id,
             query: search,
             filtered: array_including(
               [
@@ -215,6 +219,7 @@ RSpec.shared_examples 'a redacted search results' do
         .with(
           hash_including(
             message: "redacted_search_results",
+            current_user_id: user.id,
             query: search,
             filtered: array_including(
               [
@@ -240,6 +245,7 @@ RSpec.shared_examples 'a redacted search results' do
         .with(
           hash_including(
             message: "redacted_search_results",
+            current_user_id: user.id,
             query: search,
             filtered: array_including(
               [
@@ -253,7 +259,7 @@ RSpec.shared_examples 'a redacted search results' do
     end
 
     context 'with :with_api_entity_associations' do
-      it_behaves_like "redaction limits N+1 queries", limit: 17
+      it_behaves_like "redaction limits N+1 queries", limit: 15
     end
   end
 
@@ -269,6 +275,7 @@ RSpec.shared_examples 'a redacted search results' do
         .with(
           hash_including(
             message: "redacted_search_results",
+            current_user_id: user.id,
             query: search,
             filtered: array_including(
               [
@@ -298,6 +305,7 @@ RSpec.shared_examples 'a redacted search results' do
         .with(
           hash_including(
             message: "redacted_search_results",
+            current_user_id: user.id,
             query: search,
             filtered: array_including(
               [

@@ -1,5 +1,4 @@
 import {
-  ACTION_COPY_ID,
   ACTION_EDIT,
   ACTION_DELETE,
   ACTION_DELETE_IMMEDIATELY,
@@ -24,7 +23,7 @@ export const availableGraphQLProjectActions = ({
 
   // Rules
   const canEdit = userPermissions.viewEditPage;
-  const canArchive = userPermissions.archiveProject && !archived && !markedForDeletion;
+  const canArchive = userPermissions.archiveProject && !archived;
   const canUnarchive = userPermissions.archiveProject && archived;
   const canRestore = userPermissions.removeProject && isSelfDeletionScheduled;
   // Projects that are not marked for deletion can be deleted (delayed)
@@ -38,7 +37,6 @@ export const availableGraphQLProjectActions = ({
 
   // Actions mapped to rules
   const actions = {
-    [ACTION_COPY_ID]: true,
     [ACTION_EDIT]: canEdit,
     [ACTION_ARCHIVE]: canArchive,
     [ACTION_UNARCHIVE]: canUnarchive,

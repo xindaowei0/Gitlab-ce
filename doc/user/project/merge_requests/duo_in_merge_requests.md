@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use AI-assisted features for relevant information about a merge request.
@@ -24,7 +24,7 @@ GitLab Duo is designed to provide contextually relevant information during the l
 {{< collapsible title="Model information" >}}
 
 - LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md)
+- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /collapsible >}}
 
@@ -51,25 +51,13 @@ to create a merge request description.
 
 The description is inserted where your cursor was.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=CKjkVsfyFd8&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=CKjkVsfyFd8&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
 
 Provide feedback on this feature in [issue 443236](https://gitlab.com/gitlab-org/gitlab/-/issues/443236).
 
 Data usage: The diff of changes between the source branch's head and the target branch is sent to the large language model.
 
-## Use GitLab Duo to review your code
-
-GitLab Duo can review your merge request for potential errors and provide feedback on alignment to standards.
-
-Add GitLab Duo as a reviewer using one of:
-
-- GitLab Duo Code Review (Classic): The classic code review functionality.
-- Code Review Flow: The new flow available through the GitLab Duo Agent Platform. Offers improved context awareness and agentic capabilities.
-
-The two options have different requirements and prerequisites. However, you request a review and interact with GitLab Duo the same way. Both options also support automatic reviews, custom
-instructions, and custom comments.
-
-### GitLab Duo Code Review (Classic)
+## Have GitLab Duo review your code
 
 {{< details >}}
 
@@ -82,7 +70,7 @@ instructions, and custom comments.
 {{< collapsible title="Model information" >}}
 
 - LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md)
+- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /collapsible >}}
 
@@ -100,13 +88,13 @@ instructions, and custom comments.
 
 {{< /history >}}
 
-When your merge request is ready to be reviewed, use GitLab Duo Code Review (Classic) to perform an initial review:
+When your merge request is ready to be reviewed, use GitLab Duo Code Review to perform an initial review:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests** and find your merge request.
 1. In a comment box, enter the quick action `/assign_reviewer @GitLabDuo`, or assign GitLab Duo as reviewer.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=SG3bhD1YjeY&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW&index=2)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=SG3bhD1YjeY&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW&index=2)
 
 Provide feedback on this feature in issue [517386](https://gitlab.com/gitlab-org/gitlab/-/issues/517386).
 
@@ -117,15 +105,7 @@ Data usage: When you use this feature, the following data is sent to the large l
 - File contents before changes applied (for context)
 - Merge request diffs
 - Filenames
-- [Custom instructions](#customize-review-instructions-for-gitlab-duo)
-
-### Code Review Flow
-
-The Code Review Flow is available through the GitLab Duo Agent Platform and uses agentic AI for enhanced review capabilities.
-
-After you enable the flow, you can mention or assign `@GitLabDuo` on your MR for a review.
-
-For setup and requirements, see [Code Review Flow](../../duo_agent_platform/flows/foundational_flows/code_review.md).
+- [Custom instructions](#customize-instructions-for-gitlab-duo-code-review)
 
 ### Interact with GitLab Duo in reviews
 
@@ -156,30 +136,45 @@ Prerequisites:
 
 To enable `@GitLabDuo` to automatically review merge requests:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Merge requests**.
 1. In the **GitLab Duo Code Review** section, select **Enable automatic reviews by GitLab Duo**.
 1. Select **Save changes**.
 
 ### Automatic reviews from GitLab Duo for groups and applications
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Add-on: GitLab Duo Enterprise
+- Offering: GitLab.com
+- Status: Beta
+
+{{< /details >}}
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/554070) in GitLab 18.4 as a [beta](../../../policy/development_stages_support.md#beta) [with a flag](../../../administration/feature_flags/_index.md) named `cascading_auto_duo_code_review_settings`. Disabled by default.
-- Feature flag `cascading_auto_duo_code_review_settings` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213240) in GitLab 18.7.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Use group or application settings to enable automatic reviews for multiple projects.
 
 Prerequisites:
 
-- To turn on automatic reviews for groups, have the Owner role for the group.
-- To turn on automatic reviews for all projects, be an administrator.
+- To enable automatic reviews for groups, you must have the Owner role for the group.
+- To enable automatic reviews for all projects, you must be an administrator.
 
 To enable automatic reviews for groups:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand the **Merge requests** section.
 1. In the **GitLab Duo Code Review** section, select **Enable automatic reviews by GitLab Duo**.
@@ -187,21 +182,105 @@ To enable automatic reviews for groups:
 
 To enable automatic reviews for all projects:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. In the **GitLab Duo Code Review** section, select **Enable automatic reviews by GitLab Duo**.
 1. Select **Save changes**.
 
 Settings cascade from application to group to project. More specific settings override broader ones.
 
-### Customize review instructions for GitLab Duo
+### Customize instructions for GitLab Duo Code Review
 
-You can create custom MR review instructions to ensure consistent and specific
-code review standards in your project.
+{{< history >}}
 
-Both GitLab Duo Code Review (Classic) and Code Review Flow support custom code review instructions.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/545136) in GitLab 18.2 as a [beta](../../../policy/development_stages_support.md#beta) [with a flag](../../../administration/feature_flags/_index.md) named `duo_code_review_custom_instructions`. Disabled by default.
+- Feature flag `duo_code_review_custom_instructions` [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199802) in GitLab 18.3.
+- Feature flag `duo_code_review_custom_instructions` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202262) in GitLab 18.4.
 
-For more information, see [customize review instructions for GitLab Duo](../../../user/gitlab_duo/customize_duo/review_instructions.md)
+{{< /history >}}
+
+GitLab Duo Code Review can help ensure consistent code review standards in your project.
+Define a glob pattern for files, and create custom instructions for files matching that
+pattern. For example, enforce Ruby style conventions only on Ruby files, and Go style
+conventions on Go files. GitLab Duo appends your custom instructions to its standard review
+criteria.
+
+To configure custom instructions:
+
+1. In the root of your repository, create a `.gitlab/duo` directory if it doesn't already exist.
+1. In the `.gitlab/duo` directory, create a file named `mr-review-instructions.yaml`.
+1. Add your custom instructions using this format:
+
+```yaml
+instructions:
+  - name: <instruction_group_name>
+    fileFilters:
+      - <glob_pattern_1>
+      - <glob_pattern_2>
+      - !<exclude_pattern>  # Exclude files matching this pattern
+    instructions: |
+      <your_custom_review_instructions>
+```
+
+For example:
+
+```yaml
+instructions:
+  - name: Ruby Style Guide
+    fileFilters:
+      - "*.rb"
+      - "lib/**/*.rb"
+      - "!spec/**/*.rb"  # Exclude test files
+    instructions: |
+      1. Ensure all methods have proper documentation
+      2. Follow Ruby style guide conventions
+      3. Prefer symbols over strings for hash keys
+
+  - name: TypeScript Source Files
+    fileFilters:
+      - "**/*.ts"
+      - "!**/*.test.ts"  # Exclude test files
+      - "!**/*.spec.ts"  # Exclude spec files
+    instructions: |
+      1. Ensure proper TypeScript types (avoid 'any')
+      2. Follow naming conventions
+      3. Document complex functions
+
+  - name: All Files Except Tests
+    fileFilters:
+      - "!**/*.test.*"   # Exclude all test files
+      - "!**/*.spec.*"   # Exclude all spec files
+      - "!test/**/*"     # Exclude test directories
+      - "!spec/**/*"     # Exclude spec directories
+    instructions: |
+      1. Follow consistent code style
+      2. Add meaningful comments for complex logic
+      3. Ensure proper error handling
+
+  - name: Test Coverage
+    fileFilters:
+      - "spec/**/*_spec.rb"
+    instructions: |
+      1. Test both happy paths and edge cases
+      2. Include error scenarios
+      3. Use shared examples to reduce duplication
+```
+
+### Customized code review comments
+
+When GitLab Duo Code Review generates code review comments based on your custom instructions, they follow this format:
+
+```plaintext
+According to custom instructions in '[instruction_name]': [specific feedback]
+```
+
+For example:
+
+```plaintext
+According to custom instructions in 'Ruby Style Guide': This method should have proper documentation explaining its purpose and parameters.
+```
+
+The `instruction_name` value corresponds to the `name` property from your `.gitlab/duo/mr-review-instructions.yaml` file. Standard GitLab Duo comments don't use this citation format.
 
 ## Summarize a code review
 
@@ -217,7 +296,7 @@ For more information, see [customize review instructions for GitLab Duo](../../.
 {{< collapsible title="Model information" >}}
 
 - LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md)
+- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /collapsible >}}
 
@@ -233,14 +312,14 @@ For more information, see [customize review instructions for GitLab Duo](../../.
 
 When you've completed your review of a merge request and are ready to [submit your review](reviews/_index.md#submit-a-review), use GitLab Duo Code Review Summary to generate a summary of your comments.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests** and find the merge request you want to review.
 1. When you are ready to submit your review, select **Finish review**.
 1. Select **Add Summary**.
 
 The summary is displayed in the comment box. You can edit and refine the summary before you submit your review.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=Bx6Zajyuy9k)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=Bx6Zajyuy9k)
 
 Provide feedback on this experimental feature in [issue 408991](https://gitlab.com/gitlab-org/gitlab/-/issues/408991).
 
@@ -262,7 +341,7 @@ Data usage: When you use this feature, the following data is sent to the large l
 
 - LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 - LLM for Amazon Q: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md)
+- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
 {{< /collapsible >}}
 
@@ -280,13 +359,13 @@ Data usage: When you use this feature, the following data is sent to the large l
 When preparing to merge your merge request, edit the proposed merge commit message
 by using GitLab Duo Merge Commit Message Generation.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code** > **Merge requests** and find your merge request.
 1. Select the **Edit commit message** checkbox on the merge widget.
 1. Select **Generate commit message**.
 1. Review the commit message provided and choose **Insert** to add it to the commit.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=fUHPNT4uByQ)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=fUHPNT4uByQ)
 
 Data usage: When you use this feature, the following data is sent to the large language model:
 
@@ -297,42 +376,3 @@ Data usage: When you use this feature, the following data is sent to the large l
 
 - [Control GitLab Duo availability](../../gitlab_duo/turn_on_off.md)
 - [All GitLab Duo features](../../gitlab_duo/_index.md)
-
-## Troubleshooting
-
-When working with GitLab Duo in Merge Requests, you might encounter the following issues.
-
-### Response not received
-
-If you ask GitLab Duo for a review by mentioning or replying to `@GitLabDuo`,
-and do not receive a response, this might be because you do not have the
-appropriate GitLab Duo add-on.
-
-To check your GitLab Duo add-on, ask your group Owner to check the group's
-[GitLab Duo seat assignments](../../../subscriptions/subscription-add-ons.md#view-assigned-gitlab-duo-users).
-
-To change your GitLab Duo add-on, contact your administrator.
-
-### Unable to assign GitLab Duo to review
-
-If you cannot assign GitLab Duo as a reviewer, it might be because you do not
-have the appropriate GitLab Duo add-on.
-
-To check your GitLab Duo add-on, ask your group Owner to check the group's
-[GitLab Duo seat assignments](../../../subscriptions/subscription-add-ons.md#view-assigned-gitlab-duo-users).
-
-To change your GitLab Duo add-on, contact your administrator.
-
-### Error: `GitLab Duo Code Review was not automatically added...`
-
-If you try to create a merge request with automatic reviews from GitLab Duo
-turned on, you might get the following error message:
-
-```plaintext
-GitLab Duo Code Review was not automatically added because your account requires
-GitLab Duo Enterprise. Contact your administrator to upgrade your account.
-```
-
-Contact your administrator to ask them to
-[purchase a GitLab Duo Enterprise seat](../../../subscriptions/subscription-add-ons.md#purchase-gitlab-duo)
-and assign it to you.

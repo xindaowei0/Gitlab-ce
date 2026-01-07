@@ -14,19 +14,13 @@ RSpec.describe 'dashboard/projects/_blank_state_welcome.html.haml' do
       it 'has a doc_url' do
         render
 
-        expect(rendered).to have_link(href: Gitlab.doc_url)
+        expect(rendered).to have_link(href: Gitlab::Saas.doc_url)
       end
 
       it "shows create project panel" do
         render
 
         expect(rendered).to include(_('Create a project'))
-      end
-
-      it 'links to starred explore projects' do
-        render
-
-        expect(rendered).to have_link(_('Explore public projects'), href: starred_explore_projects_path)
       end
     end
 

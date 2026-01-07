@@ -85,6 +85,7 @@ class Gitlab::Seeder::TriageOps
     pipeline:run-as-if-jh
     pipeline:run-flaky-tests
     pipeline:run-praefect-with-db
+    pipeline:run-review-app
     pipeline:run-single-db
     pipeline:skip-undercoverage
     pipeline:update-cache
@@ -179,7 +180,7 @@ class Gitlab::Seeder::TriageOps
     hook_params = {
       enable_ssl_verification: false,
       token: WEBHOOK_TOKEN,
-      url: WEBHOOK_URL.gsub("$PORT$", ENV.fetch('TRIAGE_OPS_WEBHOOK_PORT', '8080'))
+      url: WEBHOOK_URL.gsub("$PORT$", ENV.fetch('TRIAGE_OPS_WEBHOOK_PORT', '8091'))
     }
     # Subscribe the hook to all possible events.
     all_group_hook_events = GroupHook.triggers.values

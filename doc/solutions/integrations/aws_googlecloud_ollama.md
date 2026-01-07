@@ -2,7 +2,6 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-description: Step-by-step guide for deploying GitLab Duo Self-Hosted with a self-hosted LLM on Ollama, covering AWS and Google Cloud setups, AI Gateway integration, and feature configuration.
 title: 'GitLab Duo Self-Hosted: Complete AWS/Google Cloud Deployment Guide with Ollama Integration'
 ---
 
@@ -55,7 +54,7 @@ We will install GitLab, GitLab AI Gateway and Ollama each in their own separate 
 | **AI Gateway** | e2-medium     | t2.medium   | Ubuntu 24 | 20 GB    |
 | **Ollama**     | n1-standard-4 | g4dn.xlarge | Ubuntu 24 | 50 GB    |
 
-For more information about the component and its purpose, see [AI Gateway](../../administration/gitlab_duo/gateway.md).
+For more information about the component and its purpose, see [AI Gateway](../../user/gitlab_duo/gateway.md).
 
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%
@@ -69,8 +68,11 @@ flowchart LR
 
 These components work together to realize the Self-Hosted AI functionality. This guide provides detailed instructions for building a complete self-hosted AI environment using Ollama as the LLM server.
 
-> [!note]
-> While for a full production environment, the [official documentation](../../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md) recommends more powerful GPU instances such as 1x NVIDIA A100 (40 GB), the g4dn.xlarge instance type should be sufficient for evaluation purposes with a small team of users.
+{{< alert type="note" >}}
+
+While for a full production environment, the [official documentation](../../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md) recommends more powerful GPU instances such as 1x NVIDIA A100 (40 GB), the g4dn.xlarge instance type should be sufficient for evaluation purposes with a small team of users.
+
+{{< /alert >}}
 
 #### Networking
 
@@ -276,8 +278,11 @@ During the initial setup and testing phase, you can set AIGW_AUTH__BYPASS_EXTERN
 
 ![Enable Duo for root user](img/self_hosted_model/duo_enable_root_v17_10.png)
 
-> [!note]
-> Enabling Duo for just the root user is sufficient for initial setup and testing. Additional users can be granted Duo access later if needed, within your seat license limitations.
+{{< alert type="note" >}}
+
+Enabling Duo for just the root user is sufficient for initial setup and testing. Additional users can be granted Duo access later if needed, within your seat license limitations.
+
+{{< /alert >}}
 
 ### Configure GitLab Duo Self-Hosted in GitLab
 
@@ -321,7 +326,7 @@ These settings establish the connection between your GitLab instance and the sel
 ## Verification
 
 1. Create a test group in GitLab
-1. The GitLab Duo Chat icon should appear in the upper-right corner
+1. The GitLab Duo Chat icon should appear in the top right corner
 1. This indicates successful integration between GitLab and the AI Gateway
 
 ![Talk in Duo Chat](img/self_hosted_model/self-hosted-model-talk-in-duochat_v17_10.png)
