@@ -31,8 +31,6 @@ module Search
     end
 
     def allowed_scopes
-      return legacy_allowed_scopes unless Feature.enabled?(:search_scope_registry, :instance)
-
       Search::Scopes.available_for_context(
         context: :global,
         container: searched_container,
@@ -54,10 +52,6 @@ module Search
       end
 
       DEFAULT_SCOPE
-    end
-
-    def legacy_allowed_scopes
-      LEGACY_ALLOWED_SCOPES
     end
 
     # Global search doesn't have a container
