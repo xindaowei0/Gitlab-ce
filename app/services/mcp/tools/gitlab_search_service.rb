@@ -2,23 +2,19 @@
 
 module Mcp
   module Tools
-    class SearchService < AggregatedService
+    class GitlabSearchService < AggregatedService
       include Gitlab::Utils::StrongMemoize
       extend ::Gitlab::Utils::Override
 
-      # description and input_schema
-      # rely upon the database and are defined
-      # as methods for lazy loading
-      register_version '0.1.0', {}
+      register_version '0.1.0', {
+        # description and input_schema
+        # rely upon the database and are defined
+        # as methods for lazy loading
+      }
 
       override :tool_name
       def self.tool_name
-        'search'
-      end
-
-      override :tool_aliases
-      def self.tool_aliases
-        ['gitlab_search']
+        'gitlab_search'
       end
 
       override :description
@@ -190,4 +186,4 @@ module Mcp
   end
 end
 
-Mcp::Tools::SearchService.prepend_mod
+Mcp::Tools::GitlabSearchService.prepend_mod

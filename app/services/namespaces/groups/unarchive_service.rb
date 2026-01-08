@@ -43,7 +43,10 @@ module Namespaces
 
       def unarchive_group
         Namespace.transaction do
-          group.unarchive!(transition_user: current_user)
+          if Feature.enabled?(:namespace_state_management, group.root_ancestor)
+            group.unarchive!(transition_user: current_user)
+          end
+
           group.namespace_settings.update!(archived: false)
         end
       end
