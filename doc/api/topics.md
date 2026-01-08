@@ -264,8 +264,11 @@ Supported attributes:
 | `source_topic_id` | integer | Yes      | ID of source project topic |
 | `target_topic_id` | integer | Yes      | ID of target project topic |
 
-> [!note]
-> The `source_topic_id` and `target_topic_id` must belong to the same organization.
+{{< alert type="note" >}}
+
+The `source_topic_id` and `target_topic_id` must belong to the same organization.
+
+{{< /alert >}}
 
 Example request:
 

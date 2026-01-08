@@ -176,7 +176,6 @@ class User < ApplicationRecord
   has_many :expiring_soon_and_unnotified_keys, -> { expiring_soon_and_not_notified }, class_name: 'Key'
   has_many :deploy_keys, -> { where(type: 'DeployKey') }, dependent: :nullify
   has_many :gpg_keys, dependent: :destroy
-  has_many :gpg_key_subkeys, dependent: :destroy
 
   has_many :emails, dependent: :destroy
   has_many :personal_access_tokens, dependent: :destroy
@@ -516,6 +515,7 @@ class User < ApplicationRecord
     :enabled_following, :enabled_following=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
+    :new_ui_enabled, :new_ui_enabled=,
     :text_editor, :text_editor=,
     :default_text_editor_enabled, :default_text_editor_enabled=,
     :merge_request_dashboard_list_type, :merge_request_dashboard_list_type=,

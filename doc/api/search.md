@@ -148,8 +148,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> The `assignee` column is deprecated. It is shown as a single-sized array `assignees` to conform to the GitLab EE API.
+{{< alert type="note" >}}
+
+The `assignee` column is deprecated. It is shown as a single-sized array `assignees` to conform to the GitLab EE API.
+
+{{< /alert >}}
 
 ### Scope: `merge_requests`
 
@@ -362,8 +365,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> `filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+{{< alert type="note" >}}
+
+`filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+
+{{< /alert >}}
 
 ### Scope: `commits`
 
@@ -451,8 +457,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> `filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+{{< alert type="note" >}}
+
+`filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+
+{{< /alert >}}
 
 ### Scope: `notes`
 
@@ -617,8 +626,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+{{< alert type="note" >}}
+
+The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+
+{{< /alert >}}
 
 ### Scope: `merge_requests`
 
@@ -790,8 +802,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> `filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+{{< alert type="note" >}}
+
+`filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+
+{{< /alert >}}
 
 ### Scope: `commits`
 
@@ -877,8 +892,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> `filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+{{< alert type="note" >}}
+
+`filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+
+{{< /alert >}}
 
 ### Scope: `notes`
 
@@ -1009,8 +1027,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+{{< alert type="note" >}}
+
+The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+
+{{< /alert >}}
 
 ### Scope: `merge_requests`
 
@@ -1182,8 +1203,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> `filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+{{< alert type="note" >}}
+
+`filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+
+{{< /alert >}}
 
 ### Scope: `commits`
 
@@ -1259,8 +1283,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> `filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+{{< alert type="note" >}}
+
+`filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
+
+{{< /alert >}}
 
 ### Scope: `notes`
 
