@@ -355,6 +355,42 @@ describe('FilteredSearchBarRoot', () => {
         expect(wrapper.emitted('onFilter')[0]).toEqual([mockFilters]);
       });
     });
+
+    describe('onTokenComplete', () => {
+      const mockFilters = [tokenValueAuthor];
+
+      beforeEach(async () => {
+        createComponent({ propsData: { initialFilterValue: mockFilters } });
+        await nextTick();
+      });
+
+      it('when the user finishes a token, "token-complete" is emitted', async () => {
+        findGlFilteredSearch().vm.$emit('token-complete', mockFilters);
+
+        await nextTick();
+
+        const inputs = wrapper.emitted('token-complete');
+        expect(inputs[inputs.length - 1][0]).toEqual(mockFilters);
+      });
+    });
+
+    describe('onTokenDestroy', () => {
+      const mockFilters = [tokenValueAuthor];
+
+      beforeEach(async () => {
+        createComponent({ propsData: { initialFilterValue: mockFilters } });
+        await nextTick();
+      });
+
+      it('when the user deletes a token, "token-destroy" is emitted', async () => {
+        findGlFilteredSearch().vm.$emit('token-destroy', mockFilters);
+
+        await nextTick();
+
+        const inputs = wrapper.emitted('token-destroy');
+        expect(inputs[inputs.length - 1][0]).toEqual(mockFilters);
+      });
+    });
   });
 
   describe('template', () => {

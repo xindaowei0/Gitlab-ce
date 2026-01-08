@@ -139,6 +139,38 @@ describe('RunnerList', () => {
     }).toThrow('Invalid prop: custom validator check failed');
   });
 
+  describe('onTokenComplete', () => {
+    beforeEach(async () => {
+      createComponent({ propsData: { initialFilterValue: mockFilters } });
+      await nextTick();
+    });
+
+    it('when the user finishes a token, "token-complete" is emitted', async () => {
+      findGlFilteredSearch().vm.$emit('token-complete', mockFilters);
+
+      await nextTick();
+
+      const inputs = wrapper.emitted('token-complete');
+      expect(inputs[inputs.length - 1][0]).toEqual(mockFilters);
+    });
+  });
+
+  describe('onTokenDestroy', () => {
+    beforeEach(async () => {
+      createComponent({ propsData: { initialFilterValue: mockFilters } });
+      await nextTick();
+    });
+
+    it('when the user deletes a token, "token-destroy" is emitted', async () => {
+      findGlFilteredSearch().vm.$emit('token-destroy', mockFilters);
+
+      await nextTick();
+
+      const inputs = wrapper.emitted('token-destroy');
+      expect(inputs[inputs.length - 1][0]).toEqual(mockFilters);
+    });
+  });
+
   describe('when a search is preselected', () => {
     beforeEach(() => {
       createComponent({
