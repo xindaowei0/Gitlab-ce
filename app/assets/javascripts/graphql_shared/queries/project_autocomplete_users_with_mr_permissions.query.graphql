@@ -6,12 +6,11 @@ query projectAutocompleteUsersSearchWithMRPermissions(
   $fullPath: ID!
   $mergeRequestId: MergeRequestID!
 ) {
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     users: autocompleteUsers(search: $search) {
       ...User
       ...UserAvailability
-      compositeIdentityEnforced @gl_introduced(version: "18.7.0")
       mergeRequestInteraction(id: $mergeRequestId) {
         canMerge
       }

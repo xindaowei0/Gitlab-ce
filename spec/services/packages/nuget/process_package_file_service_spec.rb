@@ -3,10 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Packages::Nuget::ProcessPackageFileService, feature_category: :package_registry do
-  # Use `let` instead of `let_it_be` because the "0 byte package file" context
-  # mocks `package_file.file`. With `let_it_be`, the same uploader instance is
-  # reused across examples, causing the mock to leak to other tests.
-  let(:package_file) { create(:package_file, :nuget) }
+  let_it_be(:package_file) { build(:package_file, :nuget) }
 
   let(:service) { described_class.new(package_file) }
 
@@ -50,7 +47,9 @@ RSpec.describe Packages::Nuget::ProcessPackageFileService, feature_category: :pa
       let(:package_file) { build(:package_file, :nuget) }
 
       before do
-        allow(package_file.file).to receive(:size).and_return(0)
+        allow_next_instance_of(Packages::PackageFileUploader) do |instance|
+          allow(instance).to receive(:size).and_return(0)
+        end
       end
 
       it_behaves_like 'raises an error', 'invalid package file'

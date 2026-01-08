@@ -143,6 +143,8 @@ event_feed_summary:
   file: app/helpers/events_helper.rb
 group_title_link:
   file: app/helpers/groups_helper.rb
+has_dismissed_ide_environments_callout?:
+  file: app/helpers/ide_helper.rb
 integration_issue_type:
   file: app/helpers/integrations_helper.rb
 integration_todo_target_type:
@@ -341,6 +343,8 @@ saved_change_to_parent?:
   file: app/models/namespace.rb
 saved_change_to_path_or_parent?:
   file: app/models/namespace.rb
+user_admin?:
+  file: app/models/personal_access_token.rb
 import_scheduled?:
   file: app/models/project.rb
 updating_remote_mirror?:

@@ -1322,9 +1322,6 @@ msgstr ""
 msgid "%{relation_type} epic is not present."
 msgstr ""
 
-msgid "%{relative_time} ago"
-msgstr ""
-
 msgid "%{releases} release"
 msgid_plural "%{releases} releases"
 msgstr[0] ""
@@ -2409,9 +2406,6 @@ msgstr ""
 msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt certificate for GitLab Pages domain '%{domain}'"
 msgstr ""
 
-msgid "AI"
-msgstr ""
-
 msgid "AI Agent was successfully deleted"
 msgstr ""
 
@@ -2661,9 +2655,6 @@ msgstr ""
 msgid "AICatalog|Configuration is required."
 msgstr ""
 
-msgid "AICatalog|Configure"
-msgstr ""
-
 msgid "AICatalog|Connects to an AI model provider outside GitLab."
 msgstr ""
 
@@ -2901,9 +2892,6 @@ msgstr ""
 msgid "AICatalog|Foundational agent"
 msgstr ""
 
-msgid "AICatalog|Foundational agents and flows are built, tested, and supported by GitLab, and can help accelerate your productivity. Get started by configuring them now."
-msgstr ""
-
 msgid "AICatalog|Foundational flow"
 msgstr ""
 
@@ -2971,9 +2959,6 @@ msgid "AICatalog|New agent"
 msgstr ""
 
 msgid "AICatalog|New flow"
-msgstr ""
-
-msgid "AICatalog|New foundational agents and flows now available"
 msgstr ""
 
 msgid "AICatalog|No triggers configured. %{linkStart}Add a trigger%{linkEnd} to make this %{itemType} available."
@@ -7014,6 +6999,9 @@ msgstr ""
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
 msgstr ""
 
+msgid "Agent"
+msgstr ""
+
 msgid "Agent Information"
 msgstr ""
 
@@ -7161,7 +7149,7 @@ msgstr ""
 msgid "AiPowered|AI logs"
 msgstr ""
 
-msgid "AiPowered|Add group"
+msgid "AiPowered|Add Group"
 msgstr ""
 
 msgid "AiPowered|After the conversation was created"
@@ -7314,9 +7302,6 @@ msgstr ""
 msgid "AiPowered|Failed to enable composite identity for GitLab Duo Agent Platform."
 msgstr ""
 
-msgid "AiPowered|Failed to load groups"
-msgstr ""
-
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
 msgstr ""
 
@@ -7341,6 +7326,9 @@ msgstr ""
 msgid "AiPowered|GitLab Duo Agent Platform is an AI-native coding agent."
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Agents"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Chat conversations"
 msgstr ""
 
@@ -7348,6 +7336,9 @@ msgid "AiPowered|GitLab Duo Classic"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Core available to all users"
+msgstr ""
+
+msgid "AiPowered|GitLab Duo Flows and External Agents"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Model Selection"
@@ -7422,9 +7413,6 @@ msgstr ""
 msgid "AiPowered|No access rules configured"
 msgstr ""
 
-msgid "AiPowered|No groups found"
-msgstr ""
-
 msgid "AiPowered|Not enabled"
 msgstr ""
 
@@ -7444,12 +7432,6 @@ msgid "AiPowered|Purchase Duo Pro seats"
 msgstr ""
 
 msgid "AiPowered|Remove"
-msgstr ""
-
-msgid "AiPowered|Select a group to continue"
-msgstr ""
-
-msgid "AiPowered|Select group"
 msgstr ""
 
 msgid "AiPowered|Self-hosted beta models and features"
@@ -10210,106 +10192,16 @@ msgstr ""
 msgid "Attempted to update the pipeline trigger token but failed"
 msgstr ""
 
-msgid "Attestations"
-msgstr ""
-
-msgid "Attestations|Attestation"
-msgstr ""
-
 msgid "Attestations|Attestations"
-msgstr ""
-
-msgid "Attestations|Build"
-msgstr ""
-
-msgid "Attestations|Build Config Digest"
-msgstr ""
-
-msgid "Attestations|Build Config URI"
-msgstr ""
-
-msgid "Attestations|Build Signer Digest"
-msgstr ""
-
-msgid "Attestations|Build Signer URI"
-msgstr ""
-
-msgid "Attestations|Build Trigger"
-msgstr ""
-
-msgid "Attestations|Certificate"
-msgstr ""
-
-msgid "Attestations|Commit"
-msgstr ""
-
-msgid "Attestations|Created"
-msgstr ""
-
-msgid "Attestations|Digest"
-msgstr ""
-
-msgid "Attestations|Issuer"
 msgstr ""
 
 msgid "Attestations|No attestations found for this project"
 msgstr ""
 
-msgid "Attestations|Predicate"
-msgstr ""
-
-msgid "Attestations|Runner Environment"
-msgstr ""
-
-msgid "Attestations|Runner Invocation URI"
-msgstr ""
-
 msgid "Attestations|Sign and verify SLSA provenance with a CI/CD Component."
 msgstr ""
 
-msgid "Attestations|Source Repository Digest"
-msgstr ""
-
-msgid "Attestations|Source Repository Identifier"
-msgstr ""
-
-msgid "Attestations|Source Repository Owner Identifier"
-msgstr ""
-
-msgid "Attestations|Source Repository Owner URI"
-msgstr ""
-
-msgid "Attestations|Source Repository Ref"
-msgstr ""
-
-msgid "Attestations|Source Repository URI"
-msgstr ""
-
-msgid "Attestations|Source Repository Visibility"
-msgstr ""
-
-msgid "Attestations|Subject"
-msgstr ""
-
-msgid "Attestations|Subjects"
-msgstr ""
-
-msgid "Attestations|This attestation does not exist"
-msgstr ""
-
-msgid "Attestations|Unable to parse attestation certificate."
-msgstr ""
-
-msgid "Attestations|Unable to parse attestation metadata"
-msgstr ""
-
 msgid "Attestations|View SLSA Component documentation"
-msgstr ""
-
-msgid "Attestations|View job for this attestation"
-msgstr ""
-
-msgid "Attestations|Workflow"
 msgstr ""
 
 msgid "Attribute 'container-overrides' is not yet supported"
@@ -11526,7 +11418,7 @@ msgstr ""
 msgid "BillingPlans|You have successfully started an Ultimate and GitLab Duo Enterprise trial that will expire on %{exp_date}. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
 msgstr ""
 
-msgid "BillingPlans|Your %{platform} is on %{planName}"
+msgid "BillingPlans|Your group is on %{planName}"
 msgstr ""
 
 msgid "BillingPlans|a trial of Ultimate + Duo Enterprise"
@@ -11536,12 +11428,6 @@ msgid "BillingPlans|billed annually at %{price_per_year}"
 msgstr ""
 
 msgid "BillingPlans|group"
-msgstr ""
-
-msgid "BillingPlans|groups"
-msgstr ""
-
-msgid "BillingPlans|instance"
 msgstr ""
 
 msgid "BillingPlans|monthly"
@@ -11554,12 +11440,6 @@ msgid "BillingPlans|per user"
 msgstr ""
 
 msgid "BillingPlans|per user/month,"
-msgstr ""
-
-msgid "BillingPlans|projects"
-msgstr ""
-
-msgid "BillingPlans|users"
 msgstr ""
 
 msgid "BillingPlan|Upgrade"
@@ -27513,12 +27393,6 @@ msgstr ""
 msgid "EnvironmentsDashboard|This dashboard displays 3 environments per project, and is linked to the Operations Dashboard. When you add or remove a project from one dashboard, GitLab adds or removes the project from the other. %{linkStart}More information%{linkEnd}"
 msgstr ""
 
-msgid "Environments|%{requestLinkStart}Request version support%{requestLinkEnd} or %{apiLinkStart}use API%{apiLinkEnd} to set resource path."
-msgstr ""
-
-msgid "Environments|(available version - %{version})"
-msgstr ""
-
 msgid "Environments|A freeze period is in effect from %{startTime} to %{endTime}. Deployments might fail during this time. For more information, see the %{docsLinkStart}deploy freeze documentation%{docsLinkEnd}."
 msgstr ""
 
@@ -27726,9 +27600,6 @@ msgstr ""
 msgid "Environments|The description is displayed to anyone who can see this environment."
 msgstr ""
 
-msgid "Environments|The preferred version of your resource is not supported:"
-msgstr ""
-
 msgid "Environments|There are no deployments for this environment yet. %{linkStart}Learn more about setting up deployments.%{linkEnd}"
 msgstr ""
 
@@ -27739,9 +27610,6 @@ msgid "Environments|This action will %{docsStart}roll back this environment%{doc
 msgstr ""
 
 msgid "Environments|Unable to access the following resources from this environment. Check your authorization on the following and try again:"
-msgstr ""
-
-msgid "Environments|Unable to discover supported Flux resource versions."
 msgstr ""
 
 msgid "Environments|Updating"
@@ -33297,12 +33165,6 @@ msgstr ""
 msgid "GroupProjectArchiveSettings|Make your project read-only. You can still access its data, work items, and merge requests."
 msgstr ""
 
-msgid "GroupProjectArchiveSettings|To archive this group, you must restore it from deletion."
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|To archive this project, you must restore it from deletion."
-msgstr ""
-
 msgid "GroupProjectUnarchiveSettings|An error occurred while unarchiving the group. Please refresh the page and try again."
 msgstr ""
 
@@ -36949,9 +36811,6 @@ msgid "Invalid login or password"
 msgstr ""
 
 msgid "Invalid name %{input} was given for this default stage, allowed names: %{names}"
-msgstr ""
-
-msgid "Invalid name for the compliance control %{name}"
 msgstr ""
 
 msgid "Invalid passkey data received. Try creating a new passkey."
@@ -40991,9 +40850,6 @@ msgstr ""
 msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr ""
 
-msgid "MarkdownEditor|Toggle section"
-msgstr ""
-
 msgid "MarkdownEditor|header"
 msgstr ""
 
@@ -41439,9 +41295,6 @@ msgid "Maximum time that users are allowed to skip the setup of two-factor authe
 msgstr ""
 
 msgid "Maximum time, in seconds, for a web terminal websocket connection. 0 for unlimited."
-msgstr ""
-
-msgid "Maximum trigrams per file"
 msgstr ""
 
 msgid "Maximum unauthenticated API requests per rate limit period per IP"
@@ -59148,9 +59001,6 @@ msgstr ""
 msgid "ScanResultPolicy|For scanners that require builds, when a project does not have a build pipeline."
 msgstr ""
 
-msgid "ScanResultPolicy|Global Settings"
-msgstr ""
-
 msgid "ScanResultPolicy|Grant bypass permissions to users based on their organizational role or custom role assignments."
 msgstr ""
 
@@ -59388,9 +59238,6 @@ msgstr ""
 msgid "ScanResultPolicy|Service accounts"
 msgstr ""
 
-msgid "ScanResultPolicy|Severity and status settings will apply to all scan rules"
-msgstr ""
-
 msgid "ScanResultPolicy|Severity is:"
 msgstr ""
 
@@ -59428,9 +59275,6 @@ msgid "ScanResultPolicy|When %{scanners} finds scanner-specific conditions in an
 msgstr ""
 
 msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} %{boldDescription} all the following criteria:"
-msgstr ""
-
-msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} vulnerability type that matches all the following criteria:"
 msgstr ""
 
 msgid "ScanResultPolicy|When a security policy fails for an unspecified reason."
@@ -62242,9 +62086,6 @@ msgid "SecurityOrchestration|The schedule is snoozed until %{until} for reason: 
 msgstr ""
 
 msgid "SecurityOrchestration|The schedule is snoozed until %{until}."
-msgstr ""
-
-msgid "SecurityOrchestration|The security findings remain in their current status and are still visible, but will no longer block the merge request."
 msgstr ""
 
 msgid "SecurityOrchestration|Then automatically %{boldStart}dismiss%{boldEnd} these vulnerabilities with the %{reason} reason."
@@ -74580,86 +74421,6 @@ msgstr ""
 msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} %{date}."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} %{iconPlaceholder}Cleanup failed on %{date}."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} Never run."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} %{date}."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} Not scheduled."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} Running."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{size} saved."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Automatically delete unused caches from the virtual registry to save storage space. %{linkStart}How do cleanup policies work?%{linkEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Cache cleanup failed. No cache entries were removed."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Create policy"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Delete caches not accessed in last %{strongStart}%{days} day%{strongEnd}"
-msgid_plural "VirtualRegistryCleanupPolicy|Delete caches not accessed in last %{strongStart}%{days} days%{strongEnd}"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "VirtualRegistryCleanupPolicy|Disabled"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Edit policy"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Enabled"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|No cleanup policy yet. Create a policy to delete caches and save space."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Running"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every day%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every month%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every three months%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every two weeks%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every week%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}if cleanup fails%{strongEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}when cleanup runs%{strongEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}when cleanup runs%{strongEnd} and %{strongStart}if cleanup fails%{strongEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Something went wrong while fetching the cleanup policy."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Virtual registry cache cleanup policy"
-msgstr ""
-
 msgid "VirtualRegistry|%d artifact"
 msgid_plural "VirtualRegistry|%d artifacts"
 msgstr[0] ""
@@ -74837,9 +74598,6 @@ msgstr ""
 msgid "VirtualRegistry|Failed to delete cache entry."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to fetch cache entries count."
-msgstr ""
-
 msgid "VirtualRegistry|Failed to fetch cache entries."
 msgstr ""
 
@@ -74853,6 +74611,9 @@ msgid "VirtualRegistry|Failed to fetch upstream summary."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to remove upstream. Try again."
+msgstr ""
+
+msgid "VirtualRegistry|Failed to search cache entries."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to update position of the upstream. Try again."
@@ -77246,9 +77007,6 @@ msgstr ""
 msgid "WorkItem|Add view"
 msgstr ""
 
-msgid "WorkItem|Added"
-msgstr ""
-
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -77364,9 +77122,6 @@ msgid "WorkItem|Blocking"
 msgstr ""
 
 msgid "WorkItem|Blue"
-msgstr ""
-
-msgid "WorkItem|Browse views"
 msgstr ""
 
 msgid "WorkItem|Cancel"
@@ -77567,9 +77322,6 @@ msgstr ""
 msgid "WorkItem|Edit work item"
 msgstr ""
 
-msgid "WorkItem|Edit your search and try again."
-msgstr ""
-
 msgid "WorkItem|Email participants"
 msgstr ""
 
@@ -77598,6 +77350,9 @@ msgid "WorkItem|Existing %{workItemName}"
 msgstr ""
 
 msgid "WorkItem|Existing task"
+msgstr ""
+
+msgid "WorkItem|Existing view"
 msgstr ""
 
 msgid "WorkItem|Export as CSV"
@@ -77835,9 +77590,6 @@ msgstr ""
 msgid "WorkItem|New %{workItemType}"
 msgstr ""
 
-msgid "WorkItem|New View"
-msgstr ""
-
 msgid "WorkItem|New custom field"
 msgstr ""
 
@@ -77916,13 +77668,7 @@ msgstr ""
 msgid "WorkItem|No parent"
 msgstr ""
 
-msgid "WorkItem|No results found"
-msgstr ""
-
 msgid "WorkItem|No template"
-msgstr ""
-
-msgid "WorkItem|No views currently exist"
 msgstr ""
 
 msgid "WorkItem|None"
@@ -77997,9 +77743,6 @@ msgstr ""
 msgid "WorkItem|Private"
 msgstr ""
 
-msgid "WorkItem|Private: only you can see and edit this view."
-msgstr ""
-
 msgid "WorkItem|Progress"
 msgstr ""
 
@@ -78046,9 +77789,6 @@ msgid "WorkItem|Rose"
 msgstr ""
 
 msgid "WorkItem|Save and overwrite"
-msgstr ""
-
-msgid "WorkItem|Search by view name or description"
 msgstr ""
 
 msgid "WorkItem|Search existing items or enter an item's URL or reference ID"
@@ -78445,12 +78185,6 @@ msgid "WorkItem|View current version"
 msgstr ""
 
 msgid "WorkItem|View on a roadmap"
-msgstr ""
-
-msgid "WorkItem|Views"
-msgstr ""
-
-msgid "WorkItem|Views created by you or shared by others will show up here."
 msgstr ""
 
 msgid "WorkItem|Weight"
