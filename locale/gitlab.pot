@@ -77369,6 +77369,9 @@ msgstr ""
 msgid "WorkItem|Browse views"
 msgstr ""
 
+msgid "WorkItem|Bug"
+msgstr ""
+
 msgid "WorkItem|Cancel"
 msgstr ""
 
@@ -77564,6 +77567,9 @@ msgstr ""
 msgid "WorkItem|Edit statuses"
 msgstr ""
 
+msgid "WorkItem|Edit type name and icon"
+msgstr ""
+
 msgid "WorkItem|Edit work item"
 msgstr ""
 
@@ -77666,10 +77672,13 @@ msgstr ""
 msgid "WorkItem|History only"
 msgstr ""
 
-msgid "WorkItem|How do I use configure work item types?"
+msgid "WorkItem|How do I use custom fields?"
 msgstr ""
 
-msgid "WorkItem|How do I use custom fields?"
+msgid "WorkItem|How do I use or configure work item types?"
+msgstr ""
+
+msgid "WorkItem|Icon"
 msgstr ""
 
 msgid "WorkItem|Import CSV"
@@ -77817,7 +77826,13 @@ msgstr ""
 msgid "WorkItem|Must be a valid hex color."
 msgstr ""
 
+msgid "WorkItem|Name"
+msgstr ""
+
 msgid "WorkItem|Name is already taken."
+msgstr ""
+
+msgid "WorkItem|Name is required"
 msgstr ""
 
 msgid "WorkItem|Name is required."
@@ -78043,6 +78058,9 @@ msgid "WorkItem|Resources"
 msgstr ""
 
 msgid "WorkItem|Rose"
+msgstr ""
+
+msgid "WorkItem|Save"
 msgstr ""
 
 msgid "WorkItem|Save and overwrite"
@@ -78513,6 +78531,9 @@ msgstr ""
 msgid "WorkItem|epic"
 msgstr ""
 
+msgid "WorkItem|icon picker"
+msgstr ""
+
 msgid "WorkItem|incident"
 msgstr ""
 
@@ -78544,6 +78565,9 @@ msgid "WorkItem|on track"
 msgstr ""
 
 msgid "WorkItem|relates to"
+msgstr ""
+
+msgid "WorkItem|required"
 msgstr ""
 
 msgid "WorkItem|requirement"

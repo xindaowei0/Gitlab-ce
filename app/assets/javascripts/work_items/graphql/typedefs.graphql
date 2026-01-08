@@ -122,10 +122,28 @@ input LocalUpdateNewWorkItemInput {
   status: LocalStatusInput
 }
 
+input LocalCreateWorkItemTypeInput {
+  name: String!
+  iconName: String!
+}
+
+input LocalUpdateWorkItemTypeInput {
+  id: ID!
+  name: String!
+  iconName: String!
+}
+
+type WorkItemTypePayload {
+  workItemType: WorkItemType
+  errors: [String!]
+}
+
 extend type Mutation {
   updateNewWorkItem(input: LocalUpdateNewWorkItemInput!): LocalWorkItemPayload
   localUpdateWorkItem(input: LocalUpdateWorkItemInput!): LocalWorkItemPayload
   updateActiveDesignDiscussion(id: ID!, source: String!): Boolean
+  createWorkItemType(input: LocalCreateWorkItemTypeInput!): WorkItemTypePayload
+  updateWorkItemType(input: LocalUpdateWorkItemTypeInput!): WorkItemTypePayload
 }
 
 type ActiveDesignDiscussion {
