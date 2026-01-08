@@ -32148,6 +32148,9 @@ msgstr ""
 msgid "GlobalSearch|Could not load search results. Refresh the page to try again."
 msgstr ""
 
+msgid "GlobalSearch|Dead queue length"
+msgstr ""
+
 msgid "GlobalSearch|Epics"
 msgstr ""
 
@@ -68554,6 +68557,9 @@ msgid "The number of documents waiting for full indexing. This includes new cont
 msgstr ""
 
 msgid "The number of documents waiting for updates to existing indexed content. These represent changes to previously indexed files, commits, or metadata."
+msgstr ""
+
+msgid "The number of failed items in the dead queue requiring manual intervention. These items have failed processing in the retry queue and must be manually addressed."
 msgstr ""
 
 msgid "The number of projects that have no repository data indexed. A value of 0 means all projects have had repository data indexed at least once, though some may need updates. This metric tracks only projects completely missing repository data from the index, not those needing incremental updates."
