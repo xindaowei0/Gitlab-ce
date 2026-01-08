@@ -1,4 +1,4 @@
-import { GlLoadingIcon, GlAlert } from '@gitlab/ui';
+import { GlLoadingIcon } from '@gitlab/ui';
 import { cloneDeep } from 'lodash';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
@@ -7,14 +7,14 @@ import VueRouter from 'vue-router';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import axios from '~/lib/utils/axios_utils';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import IssueCardStatistics from 'ee_else_ce/work_items/list/components/issue_card_statistics.vue';
-import IssueCardTimeInfo from 'ee_else_ce/work_items/list/components/issue_card_time_info.vue';
+import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
+import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import WorkItemBulkEditSidebar from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue';
 import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
 import WorkItemListHeading from '~/work_items/components/work_item_list_heading.vue';
 import WorkItemsSavedViewsSelectors from '~/work_items/components/shared/work_items_saved_views_selectors.vue';
-import EmptyStateWithoutAnyIssues from '~/work_items/list/components/empty_state_without_any_issues.vue';
-import EmptyStateWithAnyIssues from '~/work_items/list/components/empty_state_with_any_issues.vue';
+import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
+import EmptyStateWithAnyIssues from '~/issues/list/components/empty_state_with_any_issues.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert, VARIANT_INFO } from '~/alert';
@@ -26,7 +26,7 @@ import {
   UPDATED_DESC,
   urlSortParams,
   RELATIVE_POSITION_ASC,
-} from '~/work_items/list/constants';
+} from '~/issues/list/constants';
 import getUserWorkItemsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
@@ -79,7 +79,6 @@ import {
 } from '~/work_items/constants';
 import { routes } from '~/work_items/router/routes';
 import workItemsReorderMutation from '~/work_items/graphql/work_items_reorder.mutation.graphql';
-import { isLoggedIn } from '~/lib/utils/common_utils';
 import {
   workItemsQueryResponseCombined,
   workItemsQueryResponseNoLabels,
@@ -98,7 +97,6 @@ jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 jest.mock('~/sentry/sentry_browser_wrapper');
 jest.mock('~/lib/utils/url_utility');
 jest.mock('~/alert');
-jest.mock('~/lib/utils/common_utils');
 
 const showToast = jest.fn();
 
@@ -159,7 +157,6 @@ const findChildItem2 = () => wrapper.findAllComponents(IssuableItem).at(1);
 const findSubChildIndicator = (item) => item.find('[data-testid="sub-child-work-item-indicator"]');
 const findNewResourceDropdown = () => wrapper.findComponent(NewResourceDropdown);
 const findWorkItemListActions = () => wrapper.findComponent(WorkItemListActions);
-const findGlAlert = () => wrapper.findComponent(GlAlert);
 
 const mountComponent = ({
   provide = {},
@@ -179,7 +176,6 @@ const mountComponent = ({
   isIssueRepositioningDisabled = false,
   hasProjects = true,
   stubs = {},
-  isLoggedInValue = true,
 } = {}) => {
   window.gon = {
     ...window.gon,
@@ -195,8 +191,6 @@ const mountComponent = ({
       ...routes({ fullPath: '/work_item' }),
     ],
   });
-
-  isLoggedIn.mockReturnValue(isLoggedInValue);
 
   wrapper = shallowMountExtended(WorkItemsListApp, {
     router,
@@ -233,6 +227,7 @@ const mountComponent = ({
       hasCustomFieldsFeature: false,
       hasStatusFeature: false,
       isGroup: true,
+      isSignedIn: true,
       showNewWorkItem: true,
       workItemType: null,
       canCreateWorkItem: false,
@@ -366,7 +361,7 @@ describe('when work items are fetched', () => {
         sort: CREATED_DESC,
         state: STATUS_OPEN,
         firstPageSize: 20,
-        types: ['ISSUE', 'INCIDENT', 'TASK', 'TICKET'],
+        types: ['ISSUE', 'INCIDENT', 'TASK'],
         excludeGroupWorkItems: false,
       }),
     );
@@ -400,21 +395,6 @@ describe('when work items are fetched', () => {
 
     expect(findSubChildIndicator(findChildItem1()).exists()).toBe(true);
     expect(findSubChildIndicator(findChildItem2()).exists()).toBe(false);
-  });
-
-  describe('when workItemPlanningView flag is enabled', () => {
-    beforeEach(async () => {
-      mountComponent({ workItemPlanningView: true });
-      await waitForPromises();
-    });
-
-    it('passes undefined as error to IssuableList', () => {
-      expect(findIssuableList().props('error')).toBe('');
-    });
-
-    it('does not display error alert when there is no error', () => {
-      expect(findGlAlert().exists()).toBe(false);
-    });
   });
 
   describe('when isGroupIssuesList is true', () => {
@@ -662,24 +642,6 @@ describe.each`
     await nextTick();
 
     expect(wrapper.text()).not.toContain(message);
-  });
-
-  describe('when workItemPlanningView flag is enabled', () => {
-    beforeEach(async () => {
-      mountComponent({
-        [handlerName]: jest.fn().mockRejectedValue(new Error('ERROR')),
-        workItemPlanningView: true,
-      });
-      await waitForPromises();
-    });
-
-    it('passes empty string as error to IssuableList', () => {
-      expect(findIssuableList().props('error')).toBe('');
-    });
-
-    it('displays error alert in the component', () => {
-      expect(findGlAlert().text()).toContain(message);
-    });
   });
 });
 
@@ -1196,7 +1158,7 @@ describe('events', () => {
 
     describe('when user is signed out', () => {
       it('does not call mutation to save sort preference', async () => {
-        mountComponent({ isLoggedInValue: false });
+        mountComponent({ provide: { isSignedIn: false } });
         await waitForPromises();
 
         findIssuableList().vm.$emit('sort', CREATED_DESC);
@@ -1240,6 +1202,9 @@ describe('work item drawer', () => {
 
         mountComponent({
           mockPreferencesHandler: mockHandler,
+          provide: {
+            isSignedIn: true,
+          },
         });
 
         await waitForPromises();

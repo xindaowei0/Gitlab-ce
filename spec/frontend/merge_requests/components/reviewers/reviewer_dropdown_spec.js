@@ -1,7 +1,7 @@
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlCollapsibleListbox } from '@gitlab/ui';
-import { shallowMount, mount } from '@vue/test-utils';
+import { shallowMount } from '@vue/test-utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { mockTracking, triggerEvent } from 'helpers/tracking_helper';
@@ -20,12 +20,7 @@ let setReviewersMutationMock;
 
 Vue.use(VueApollo);
 
-const createMockUser = ({
-  id = 1,
-  name = 'Administrator',
-  username = 'root',
-  compositeIdentityEnforced = false,
-} = {}) => ({
+const createMockUser = ({ id = 1, name = 'Administrator', username = 'root' } = {}) => ({
   __typename: 'UserCore',
   id: `gid://gitlab/User/${id}`,
   avatarUrl:
@@ -33,7 +28,6 @@ const createMockUser = ({
   webUrl: `/${username}`,
   webPath: `/${username}`,
   status: null,
-  compositeIdentityEnforced,
   mergeRequestInteraction: {
     canMerge: true,
     applicableApprovalRules: [],
@@ -42,19 +36,18 @@ const createMockUser = ({
   name,
 });
 
-function createComponent({
+function createComponent(
   adminMergeRequest = true,
   propsData = { selectedReviewers: [createMockUser()] },
   customUsers = null,
-  mountFn = shallowMount,
-} = {}) {
+) {
   const defaultUsers = [
     createMockUser(),
     createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
   ];
   autocompleteUsersMock = jest.fn().mockResolvedValue({
     data: {
-      namespace: {
+      workspace: {
         id: 1,
         users: customUsers || defaultUsers,
       },
@@ -90,7 +83,7 @@ function createComponent({
     },
   );
 
-  wrapper = mountFn(ReviewerDropdown, {
+  wrapper = shallowMount(ReviewerDropdown, {
     apolloProvider,
     propsData,
     provide: {
@@ -107,7 +100,7 @@ const findDropdown = () => wrapper.findComponent(GlCollapsibleListbox);
 describe('Reviewer dropdown component', () => {
   describe('when user does not have permission', () => {
     beforeEach(async () => {
-      createComponent({ adminMergeRequest: false });
+      createComponent(false);
 
       await waitForPromises();
     });
@@ -119,7 +112,7 @@ describe('Reviewer dropdown component', () => {
 
   describe('when user has permission', () => {
     beforeEach(async () => {
-      createComponent({ adminMergeRequest: true });
+      createComponent(true);
 
       await waitForPromises();
     });
@@ -183,7 +176,7 @@ describe('Reviewer dropdown component', () => {
 
     describe('with the user not already selected', () => {
       beforeEach(async () => {
-        createComponent({ adminMergeRequest: true, propsData: {} });
+        createComponent(true, {});
 
         await waitForPromises();
       });
@@ -232,15 +225,11 @@ describe('Reviewer dropdown component', () => {
       describe('when current user is not selected', () => {
         describe('when current user is in the first page of query results', () => {
           beforeEach(async () => {
-            createComponent({
-              adminMergeRequest: true,
-              propsData: { selectedReviewers: [] },
-              customUsers: [
-                createMockUser(),
-                createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-                createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
-              ],
-            });
+            createComponent(true, { selectedReviewers: [] }, [
+              createMockUser(),
+              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
+              createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
+            ]);
             await waitForPromises();
 
             findDropdown().vm.$emit('shown');
@@ -261,14 +250,10 @@ describe('Reviewer dropdown component', () => {
 
         describe('when current user is not in the first page of query results', () => {
           beforeEach(async () => {
-            createComponent({
-              adminMergeRequest: true,
-              propsData: { selectedReviewers: [] },
-              customUsers: [
-                createMockUser(),
-                createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-              ],
-            });
+            createComponent(true, { selectedReviewers: [] }, [
+              createMockUser(),
+              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
+            ]);
             await waitForPromises();
 
             findDropdown().vm.$emit('shown');
@@ -296,18 +281,18 @@ describe('Reviewer dropdown component', () => {
             username: 'currentuser',
           });
 
-          createComponent({
-            adminMergeRequest: true,
-            propsData: {
+          createComponent(
+            true,
+            {
               selectedReviewers: [currentUser],
               eligibleReviewers: [currentUser],
             },
-            customUsers: [
+            [
               createMockUser(),
               createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
               currentUser,
             ],
-          });
+          );
           await waitForPromises();
 
           findDropdown().vm.$emit('shown');
@@ -331,19 +316,15 @@ describe('Reviewer dropdown component', () => {
 
       describe('when searching', () => {
         beforeEach(async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: { selectedReviewers: [] },
-            customUsers: [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-            ],
-          });
+          createComponent(true, { selectedReviewers: [] }, [
+            createMockUser(),
+            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
+          ]);
           await waitForPromises();
 
           autocompleteUsersMock.mockResolvedValueOnce({
             data: {
-              namespace: {
+              workspace: {
                 id: 1,
                 users: [
                   createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
@@ -368,15 +349,11 @@ describe('Reviewer dropdown component', () => {
 
       describe('when current user is already first', () => {
         beforeEach(async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: { selectedReviewers: [] },
-            customUsers: [
-              createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-            ],
-          });
+          createComponent(true, { selectedReviewers: [] }, [
+            createMockUser({ id: 3, name: 'Current User', username: 'currentuser' }),
+            createMockUser(),
+            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
+          ]);
           await waitForPromises();
 
           findDropdown().vm.$emit('shown');
@@ -413,11 +390,8 @@ describe('Reviewer dropdown component', () => {
       let trackEventSpy;
 
       beforeEach(async () => {
-        createComponent({
-          adminMergeRequest: true,
-          propsData: {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-          },
+        createComponent(true, {
+          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
         });
 
         await waitForPromises();
@@ -443,12 +417,9 @@ describe('Reviewer dropdown component', () => {
       });
 
       it('tracks which position any selected users were in - discounting already selected reviewers - as a telemetry event', async () => {
-        createComponent({
-          adminMergeRequest: true,
-          propsData: {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-            selectedReviewers: [createMockUser()],
-          },
+        createComponent(true, {
+          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
+          selectedReviewers: [createMockUser()],
         });
 
         await waitForPromises();
@@ -502,15 +473,9 @@ describe('Reviewer dropdown component', () => {
 
       describe('simple sidebar usage (without using the reviewers panel)', () => {
         it('sends the "simple sidebar" tracking event when reviewers are added', async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: {
-              users: [
-                createMockUser(),
-                createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-              ],
-              usage: 'simple',
-            },
+          createComponent(true, {
+            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
+            usage: 'simple',
           });
 
           await waitForPromises();
@@ -528,16 +493,10 @@ describe('Reviewer dropdown component', () => {
         });
 
         it('does not send the "simple sidebar" tracking event when reviewers are removed', async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: {
-              users: [
-                createMockUser(),
-                createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-              ],
-              selectedReviewers: [createMockUser()],
-              usage: 'simple',
-            },
+          createComponent(true, {
+            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
+            selectedReviewers: [createMockUser()],
+            usage: 'simple',
           });
 
           await waitForPromises();
@@ -555,19 +514,13 @@ describe('Reviewer dropdown component', () => {
         });
 
         it('tracks reviewer removal', async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: {
-              users: [
-                createMockUser(),
-                createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-              ],
-              selectedReviewers: [
-                createMockUser(),
-                createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-              ],
-              usage: 'simple',
-            },
+          createComponent(true, {
+            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
+            selectedReviewers: [
+              createMockUser(),
+              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
+            ],
+            usage: 'simple',
           });
 
           await waitForPromises();
@@ -588,15 +541,12 @@ describe('Reviewer dropdown component', () => {
       });
 
       it('tracks reviewer removal events', async () => {
-        createComponent({
-          adminMergeRequest: true,
-          propsData: {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-            selectedReviewers: [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-            ],
-          },
+        createComponent(true, {
+          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
+          selectedReviewers: [
+            createMockUser(),
+            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
+          ],
         });
 
         await waitForPromises();
@@ -616,15 +566,12 @@ describe('Reviewer dropdown component', () => {
       });
 
       it('tracks multiple reviewer removals', async () => {
-        createComponent({
-          adminMergeRequest: true,
-          propsData: {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-            selectedReviewers: [
-              createMockUser(),
-              createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
-            ],
-          },
+        createComponent(true, {
+          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
+          selectedReviewers: [
+            createMockUser(),
+            createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' }),
+          ],
         });
 
         await waitForPromises();
@@ -645,12 +592,9 @@ describe('Reviewer dropdown component', () => {
       });
 
       it('does not track removal events when no reviewers are removed', async () => {
-        createComponent({
-          adminMergeRequest: true,
-          propsData: {
-            users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
-            selectedReviewers: [createMockUser()],
-          },
+        createComponent(true, {
+          users: [createMockUser(), createMockUser({ id: 2, name: 'Nonadmin', username: 'bob' })],
+          selectedReviewers: [createMockUser()],
         });
 
         await waitForPromises();
@@ -669,11 +613,8 @@ describe('Reviewer dropdown component', () => {
 
       describe('"suggested" historical position', () => {
         it('reports the correct prior suggested position', async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: {
-              selectedReviewers: [],
-            },
+          createComponent(true, {
+            selectedReviewers: [],
           });
 
           await waitForPromises();
@@ -699,11 +640,8 @@ describe('Reviewer dropdown component', () => {
         });
 
         it('reports the correct prior suggested position - discounting already selected reviewers', async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: {
-              selectedReviewers: [createMockUser()],
-            },
+          createComponent(true, {
+            selectedReviewers: [createMockUser()],
           });
 
           await waitForPromises();
@@ -729,11 +667,8 @@ describe('Reviewer dropdown component', () => {
         });
 
         it("reports 0 as the prior suggested position of the reviewer if they weren't in the initial suggested list", async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: {
-              selectedReviewers: [],
-            },
+          createComponent(true, {
+            selectedReviewers: [],
           });
 
           await waitForPromises();
@@ -744,7 +679,7 @@ describe('Reviewer dropdown component', () => {
           autocompleteUsersMock.mockReset();
           autocompleteUsersMock.mockResolvedValue({
             data: {
-              namespace: {
+              workspace: {
                 id: 1,
                 users: [createMockUser({ id: 3, name: 'Friend', username: 'coolguy' })],
               },
@@ -775,10 +710,7 @@ describe('Reviewer dropdown component', () => {
     describe('multipleSelectionEnabled prop', () => {
       describe('when multipleSelectionEnabled is false (default)', () => {
         beforeEach(async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: { selectedReviewers: [createMockUser()] },
-          });
+          createComponent(true, { selectedReviewers: [createMockUser()] });
           await waitForPromises();
         });
 
@@ -797,12 +729,9 @@ describe('Reviewer dropdown component', () => {
 
       describe('when multipleSelectionEnabled is true', () => {
         beforeEach(async () => {
-          createComponent({
-            adminMergeRequest: true,
-            propsData: {
-              selectedReviewers: [createMockUser()],
-              multipleSelectionEnabled: true,
-            },
+          createComponent(true, {
+            selectedReviewers: [createMockUser()],
+            multipleSelectionEnabled: true,
           });
           await waitForPromises();
         });
@@ -820,50 +749,11 @@ describe('Reviewer dropdown component', () => {
         });
       });
     });
-
-    describe('compositeIdentityEnforced badge', () => {
-      it('renders AI badge for users with compositeIdentityEnforced', async () => {
-        createComponent({
-          adminMergeRequest: true,
-          propsData: {},
-          customUsers: [
-            createMockUser({ id: 1, compositeIdentityEnforced: true }),
-            createMockUser({
-              id: 2,
-              name: 'Test User',
-              username: 'testuser',
-              compositeIdentityEnforced: false,
-            }),
-          ],
-          mountFn: (component, options) =>
-            mount(component, {
-              ...options,
-              stubs: {
-                'gl-emoji': true,
-              },
-            }),
-        });
-
-        await waitForPromises();
-
-        findDropdown().vm.$emit('shown');
-        await waitForPromises();
-        await nextTick();
-
-        // Find the badge in the rendered list of reviewers
-        const badges = wrapper.findAll('[data-testid="reviewer-agent-badge"]');
-        expect(badges).toHaveLength(1);
-        expect(badges.at(0).text()).toBe('AI');
-      });
-    });
   });
 
   describe('when users are passed as a prop', () => {
     beforeEach(async () => {
-      createComponent({
-        adminMergeRequest: true,
-        propsData: { users: [createMockUser()] },
-      });
+      createComponent(true, { users: [createMockUser()] });
 
       await waitForPromises();
     });

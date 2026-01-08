@@ -25,11 +25,6 @@ export default {
       required: false,
       default: true,
     },
-    individual: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     hasReplies() {
@@ -51,7 +46,7 @@ export default {
     <noteable-note
       v-else
       :note="firstNote"
-      :show-reply-button="userPermissions.can_create_note && !individual"
+      :show-reply-button="userPermissions.can_create_note"
       @noteDeleted="$emit('noteDeleted', firstNote)"
       @noteUpdated="$emit('noteUpdated', $event)"
       @noteEdited="$emit('noteEdited', { note: firstNote, value: $event })"

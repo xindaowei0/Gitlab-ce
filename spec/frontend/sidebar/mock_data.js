@@ -17,9 +17,6 @@ export const mockUser1 = createMockUser({
   username: 'root',
   webUrl: '/root',
   webPath: '/root',
-  status: {
-    availability: 'NOT_SET',
-  },
   compositeIdentityEnforced: false,
 });
 
@@ -35,9 +32,6 @@ export const mockUser2 = createMockUser({
   username: 'rookie',
   webUrl: 'rookie',
   webPath: '/rookie',
-  status: {
-    availability: 'NOT_SET',
-  },
   compositeIdentityEnforced: false,
 });
 
@@ -353,7 +347,7 @@ export const issuableStartDateResponse = (startDate = null) => ({
 
 export const epicParticipantsResponse = () => ({
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Group',
       issuable: {
@@ -438,7 +432,6 @@ export const issuableQueryResponse = {
           webPath: '/root',
           status: null,
           type: userTypes.human,
-          compositeIdentityEnforced: false,
         },
         assignees: {
           nodes: [
@@ -453,7 +446,6 @@ export const issuableQueryResponse = {
               webPath: '/franc',
               status: null,
               type: userTypes.human,
-              compositeIdentityEnforced: false,
             },
           ],
         },
@@ -527,7 +519,7 @@ export const searchQueryResponse = {
 
 export const searchAutocompleteQueryResponse = {
   data: {
-    namespace: {
+    workspace: {
       __typename: 'Project',
       id: '',
       users: [
@@ -585,7 +577,6 @@ export const updateIssueAssigneesMutationResponse = {
               webPath: '/root',
               status: null,
               type: userTypes.human,
-              compositeIdentityEnforced: false,
             },
           ],
           __typename: 'UserConnection',
@@ -618,7 +609,6 @@ export const subscriptionResponse = {
             webUrl: '/root',
             webPath: '/root',
             status: null,
-            compositeIdentityEnforced: false,
           },
         ],
       },
@@ -681,7 +671,7 @@ export const searchResponseOnMR = {
 
 export const searchAutocompleteResponseOnMR = {
   data: {
-    namespace: {
+    workspace: {
       __typename: 'Project',
       id: '1',
       users: [
@@ -721,8 +711,6 @@ export const projectMembersResponse = {
           webPath: '/franc',
           status: {
             availability: 'BUSY',
-            disabledForDuoUsage: false,
-            disabledForDuoUsageReason: null,
           },
         },
       ],
@@ -730,26 +718,9 @@ export const projectMembersResponse = {
   },
 };
 
-export const projectAutocompleteCustomResponse = {
-  data: {
-    namespace: {
-      id: '1',
-      projectMembers: {
-        nodes: [
-          { id: 0, user: { ...mockUser1 } },
-          {
-            id: 2,
-            user: { ...mockUser2 },
-          },
-        ],
-      },
-    },
-  },
-};
-
 export const projectAutocompleteMembersResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Project',
       users: [
@@ -757,36 +728,9 @@ export const projectAutocompleteMembersResponse = {
         null,
         null,
         // Remove duplicated entry https://gitlab.com/gitlab-org/gitlab/-/issues/327822
-        {
-          ...mockUser1,
-          compositeIdentityEnforced: false,
-
-          status: {
-            availability: 'NOT_SET',
-            disabledForDuoUsage: false,
-            disabledForDuoUsageReason: null,
-          },
-        },
-        {
-          ...mockUser1,
-          compositeIdentityEnforced: false,
-
-          status: {
-            availability: 'NOT_SET',
-            disabledForDuoUsage: false,
-            disabledForDuoUsageReason: null,
-          },
-        },
-        {
-          ...mockUser2,
-          compositeIdentityEnforced: false,
-
-          status: {
-            availability: 'NOT_SET',
-            disabledForDuoUsage: false,
-            disabledForDuoUsageReason: null,
-          },
-        },
+        { ...mockUser1, compositeIdentityEnforced: false },
+        { ...mockUser1, compositeIdentityEnforced: false },
+        { ...mockUser2, compositeIdentityEnforced: false },
         {
           __typename: 'UserCore',
           id: 'gid://gitlab/User/2',
@@ -798,8 +742,6 @@ export const projectAutocompleteMembersResponse = {
           webPath: '/franc',
           status: {
             availability: 'BUSY',
-            disabledForDuoUsage: false,
-            disabledForDuoUsageReason: null,
           },
           compositeIdentityEnforced: false,
         },
@@ -826,8 +768,6 @@ export const groupMembersResponse = {
           webPath: '/franc',
           status: {
             availability: 'BUSY',
-            disabledForDuoUsage: false,
-            disabledForDuoUsageReason: null,
           },
         },
       ],
@@ -837,7 +777,7 @@ export const groupMembersResponse = {
 
 export const participantsQueryResponse = {
   data: {
-    namespace: {
+    workspace: {
       __typename: 'Project',
       id: '1',
       issuable: {
@@ -861,8 +801,6 @@ export const participantsQueryResponse = {
               webPath: '/franc',
               status: {
                 availability: 'BUSY',
-                disabledForDuoUsage: false,
-                disabledForDuoUsageReason: null,
               },
             },
             {
@@ -900,7 +838,6 @@ export const mrAssigneesQueryResponse = {
           webPath: '/root',
           status: null,
           type: userTypes.human,
-          compositeIdentityEnforced: false,
           mergeRequestInteraction: {
             canMerge: true,
           },
@@ -949,7 +886,7 @@ export const mockMilestone2 = {
 
 export const mockProjectMilestonesResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Project/1',
       attributes: {
         nodes: [mockMilestone1, mockMilestone2],
@@ -962,7 +899,7 @@ export const mockProjectMilestonesResponse = {
 
 export const mockGroupMilestonesResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Group/1',
       attributes: {
         nodes: [mockMilestone1, mockMilestone2],

@@ -853,8 +853,11 @@ gitaly['configuration'] = {
 }
 ```
 
-> [!warning]
-> Without completing this step, you have no Gitaly authentication.
+{{< alert type="warning" >}}
+
+Without completing this step, you have no Gitaly authentication.
+
+{{< /alert >}}
 
 ### Verify authentication is enforced
 

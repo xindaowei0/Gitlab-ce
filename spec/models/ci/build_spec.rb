@@ -217,17 +217,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     describe 'with_secure_reports_from_metadata_config_options' do
-      before_all do
-        Ci::ApplicationRecord.connection.execute(<<~SQL)
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_100"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (100);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_101"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (101);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_102"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (102);
-        SQL
-      end
-
       let_it_be(:pipeline) { create(:ci_empty_pipeline) }
       let_it_be(:build) { create(:ci_build, pipeline: pipeline) }
       let_it_be_with_refind(:build_metadata) { create(:ci_build_metadata, build: build) }
@@ -6537,69 +6526,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       expect(definition.config).to eq({ options: build_attributes[:options], tag_list: tag_list })
       expect(definition.project_id).to eq(build_attributes[:project_id])
       expect(definition.partition_id).to eq(build_attributes[:partition_id])
-    end
-  end
-
-  describe 'partition pruning' do
-    describe '.find_by_token' do
-      let_it_be(:project) { create(:project) }
-      let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
-      let_it_be(:job) { create(:ci_build, pipeline: pipeline, status: :running) }
-      let_it_be(:token) { job.token }
-
-      it 'uses partition_id filter in query' do
-        recorder = ActiveRecord::QueryRecorder.new do
-          expect(described_class.find_by_token(token)).to eq(job)
-        end
-
-        expect(recorder.count).to eq(1)
-        expect(recorder.log.first).to match(/"p_ci_builds"."token_encrypted" IN/)
-        expect(recorder.log.first).to match(/"p_ci_builds"."partition_id" =/)
-      end
-
-      context 'when ci_build_find_token_authenticatable feature flag is disabled' do
-        before do
-          stub_feature_flags(ci_build_find_token_authenticatable: false)
-        end
-
-        it 'does not use partition_id filter in query' do
-          recorder = ActiveRecord::QueryRecorder.new do
-            expect(described_class.find_by_token(token)).to eq(job)
-          end
-
-          expect(recorder.count).to eq(1)
-          expect(recorder.log.first).to match(/"p_ci_builds"."token_encrypted" IN/)
-          expect(recorder.log.first).not_to match(/"p_ci_builds"."partition_id" =/)
-        end
-      end
-    end
-
-    describe 'for persisting record' do
-      let_it_be(:project) { create(:project) }
-      let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
-      let(:job) { FactoryBot.build(:ci_build, pipeline: pipeline, status: :running) }
-
-      it 'uses partition_id filter in query' do
-        recorder = ActiveRecord::QueryRecorder.new do
-          job.save!
-        end
-
-        expect(recorder.log).to include(/"p_ci_builds"."partition_id" =/)
-      end
-
-      context 'when ci_build_find_token_authenticatable feature flag is disabled' do
-        before do
-          stub_feature_flags(ci_build_find_token_authenticatable: false)
-        end
-
-        it 'does not use partition_id filter in query' do
-          recorder = ActiveRecord::QueryRecorder.new do
-            job.save!
-          end
-
-          expect(recorder.log).not_to include(/"p_ci_builds"."partition_id" =/)
-        end
-      end
     end
   end
 end

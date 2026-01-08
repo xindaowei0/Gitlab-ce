@@ -245,36 +245,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
           end
 
           context "path optional parameter" do
-            it "returns current directory commits when provided path parameter is '.'" do
-              path = '.'
-
-              get api("/projects/#{project_id}/repository/commits?path=#{path}", user)
-
-              expect(json_response.size).to eq(20)
-              expect(json_response.first["id"]).to eq("498214de67004b1da3d820901307bed2a68a8ef6")
-              expect(response).to include_limited_pagination_headers
-            end
-
-            it "returns default project commits when provided path parameter is '/'" do
-              path = '/'
-
-              get api("/projects/#{project_id}/repository/commits?path=#{path}", user)
-
-              expect(json_response.size).to eq(20)
-              expect(json_response.first["id"]).to eq("b83d6e391c22777fca1ed3012fce84f633d7fed0")
-              expect(response).to include_limited_pagination_headers
-            end
-
-            it "returns project commits matching provided path parameter that starts with '/'" do
-              path = '/files/ruby/popen.rb'
-
-              get api("/projects/#{project_id}/repository/commits?path=#{path}", user)
-
-              expect(json_response.size).to eq(3)
-              expect(json_response.first["id"]).to eq("570e7b2abdd848b95f2f578043fc23bd6f6fd24d")
-              expect(response).to include_limited_pagination_headers
-            end
-
             it "returns project commits matching provided path parameter" do
               path = 'files/ruby/popen.rb'
 
@@ -721,12 +691,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         let(:params) { super().except(:actions) }
 
         it_behaves_like 'returns bad request - validation error', "actions is required"
-      end
-
-      context 'when actions is not an array' do
-        let(:params) { super().merge(actions: 'not an array') }
-
-        it_behaves_like 'returns bad request - validation error', "actions must be an array"
       end
 
       context 'actions validation' do
@@ -1642,37 +1606,12 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
       end
     end
 
-    shared_examples 'does not filter content type in logs' do |content_type|
-      let(:params) do
-        {
-          branch: 'master',
-          commit_message: 'hello world',
-          actions: [
-            {
-              action: 'create',
-              file_path: 'foo/bar/baz.txt',
-              content: 'puts 8'
-            }
-          ]
-        }
-      end
-
-      it 'does not filter content-type in logs' do
-        expect(::API::API::LOGGER).to receive(:info).with(
-          hash_including(params: hash_including("Content-Type" => content_type))
-        )
-
-        workhorse_body_upload(url, params)
-      end
-    end
-
     context 'with json encoding' do
       it_behaves_like 'param validations'
       it_behaves_like 'update actions'
       it_behaves_like 'multiple operations'
       it_behaves_like 'chmod actions'
       it_behaves_like 'committing into a fork as a maintainer'
-      it_behaves_like 'does not filter content type in logs', 'application/json'
 
       it 'returns a 400 bad request with invalid json' do
         perform_workhorse_json_body_upload(url, 'not valid json {')
@@ -1726,7 +1665,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
       it_behaves_like 'multiple operations'
       it_behaves_like 'chmod actions'
       it_behaves_like 'committing into a fork as a maintainer'
-      it_behaves_like 'does not filter content type in logs', 'multipart/form-data; boundary=XXX'
 
       context 'for create actions' do
         let(:new_branch_name) { 'multipart-form-patch' }

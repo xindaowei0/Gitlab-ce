@@ -587,8 +587,11 @@ Failed background migrations prevent further application upgrades.
 
 When the background migration is determined to be "safe" to skip, the migration can be manually marked finished:
 
-> [!warning]
-> Make sure you create a backup before proceeding.
+{{< alert type="warning" >}}
+
+Make sure you create a backup before proceeding.
+
+{{< /alert >}}
 
 ```ruby
 # Start the rails console
