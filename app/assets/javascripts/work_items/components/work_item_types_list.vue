@@ -4,6 +4,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
+import organisationWorkItemTypesQuery from '~/work_items/graphql/organisation_work_item_types.query.graphql';
 import { s__, __ } from '~/locale';
 
 export default {
@@ -19,7 +20,8 @@ export default {
   props: {
     fullPath: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
   },
   data() {
@@ -30,14 +32,21 @@ export default {
   },
   apollo: {
     workItemTypes: {
-      query: namespaceWorkItemTypesQuery,
+      query() {
+        return this.fullPath ? namespaceWorkItemTypesQuery : organisationWorkItemTypesQuery;
+      },
       variables() {
+        if (!this.fullPath) {
+          return {};
+        }
         return {
           fullPath: this.fullPath,
         };
       },
       update(data) {
-        return data.namespace?.workItemTypes?.nodes || [];
+        return this.fullPath
+          ? data.namespace?.workItemTypes?.nodes
+          : data.organisation?.workItemTypes?.nodes;
       },
       error(error) {
         this.errorMessage = s__('WorkItem|Failed to fetch work item types.');

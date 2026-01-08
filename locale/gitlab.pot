@@ -78462,6 +78462,9 @@ msgstr ""
 msgid "WorkItem|Work item not found"
 msgstr ""
 
+msgid "WorkItem|Work item settings"
+msgstr ""
+
 msgid "WorkItem|Work item types"
 msgstr ""
 
