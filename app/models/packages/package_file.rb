@@ -165,20 +165,16 @@ module Packages
     # Returns the most recent installable package file for *each* of the given packages.
     # The order is not guaranteed.
     def self.most_recent_for(packages, extra_join: nil, extra_where: nil)
-      cte_name = :packages_cte
-      cte = Gitlab::SQL::CTE.new(cte_name, packages.select(:id))
+      base_query = ::Packages::PackageFile
+        .installable
+        .select('DISTINCT ON (packages_package_files.package_id) packages_package_files.*')
+        .where(package_id: packages)
+        .order('packages_package_files.package_id, packages_package_files.id DESC')
 
-      package_files = ::Packages::PackageFile.installable
-                                             .limit_recent(1)
-                                             .where(arel_table[:package_id].eq(Arel.sql("#{cte_name}.id")))
+      base_query = base_query.joins(extra_join) if extra_join
+      base_query = base_query.where(extra_where) if extra_where
 
-      package_files = package_files.joins(extra_join) if extra_join
-      package_files = package_files.where(extra_where) if extra_where
-
-      query = select('finder.*')
-                .from([Arel.sql(cte_name.to_s), package_files.arel.lateral.as('finder')])
-
-      query.with(cte.to_arel)
+      base_query.preload_helm_file_metadata
     end
 
     def self.installable_statuses
