@@ -2,10 +2,7 @@
 
 module Issues
   class UpdateService < Issues::BaseService
-    WORK_ITEM_DESCRIPTION_FIELDS = %w[
-      description description_html cached_markdown_version last_edited_by_id last_edited_at lock_version
-    ].freeze
-
+    WORK_ITEM_DESCRIPTION_FIELDS = %w[description last_edited_by_id last_edited_at lock_version].freeze
     # NOTE: For Issues::UpdateService, we default perform_spam_check to false, because spam_checking is not
     # necessary in many cases, and we don't want to require every caller to explicitly pass it
     # to disable spam checking.
@@ -40,8 +37,6 @@ module Issues
 
       type_id = find_work_item_type_id(params[:issue_type])
 
-      # For custom types we need to use the abstraction layer so pass the work item type object
-      # See https://gitlab.com/groups/gitlab-org/-/work_items/20291
       issue.work_item_type_id = type_id
     end
 
@@ -138,7 +133,7 @@ module Issues
     def sync_to_work_item_description(issue)
       return true unless WORK_ITEM_DESCRIPTION_FIELDS.intersection(issue.previous_changes.keys).any?
 
-      result = WorkItems::Description.upsert({
+      WorkItems::Description.upsert({
         work_item_id: issue.id,
         namespace_id: issue.namespace_id,
         description: issue.description,
@@ -149,10 +144,10 @@ module Issues
         cached_markdown_version: issue.cached_markdown_version
       }, unique_by: [:work_item_id, :namespace_id])
 
-      # Logging when we fail to upsert the description. We don't want to rollback the transaction for now.
-      Gitlab::AppLogger.info(issue_id: issue.id, message: "Failed to upsert work_item_description") unless result.rows.any?
-
       true
+    rescue StandardError => e
+      Gitlab::ErrorTracking.track_exception(e, issue_id: issue.id, message: "Failed to upsert description: #{e.message}")
+      false
     end
 
     override :after_update

@@ -183,29 +183,12 @@ export const formatTime = (milliseconds) => {
  */
 export const timeIntervalInWords = (intervalInSeconds) => {
   const secondsInteger = parseInt(intervalInSeconds, 10);
-  const absSeconds = Math.abs(secondsInteger);
-
-  const days = Math.floor(absSeconds / 86400);
-  const hours = Math.floor((absSeconds % 86400) / 3600);
-  const minutes = Math.floor((absSeconds % 3600) / 60);
-  const seconds = absSeconds % 60;
-
-  const parts = [];
-
-  if (days > 0) {
-    parts.push(n__('%d day', '%d days', days));
-  }
-  if (hours > 0) {
-    parts.push(n__('%d hour', '%d hours', hours));
-  }
-  if (minutes > 0) {
-    parts.push(n__('%d minute', '%d minutes', minutes));
-  }
-  if (seconds > 0 || parts.length === 0) {
-    parts.push(n__('%d second', '%d seconds', seconds));
-  }
-
-  return parts.join(' ');
+  const minutes = Math.floor(secondsInteger / 60);
+  const seconds = secondsInteger - minutes * 60;
+  const secondsText = n__('%d second', '%d seconds', seconds);
+  return minutes >= 1
+    ? [n__('%d minute', '%d minutes', minutes), secondsText].join(' ')
+    : secondsText;
 };
 
 /**
@@ -363,24 +346,6 @@ export const toISODateFormat = (date) => {
   const month = padWithZeros(date.getMonth() + 1);
   const year = date.getFullYear();
   return `${year}-${month}-${day}`;
-};
-
-/**
- * Transform any datetime to T00:00:00.000Z (UTC).
- * For an input like 2025-10-13T19:56:59.460Z, the output is 2025-10-13T00:00:00.000Z.
- *
- * @param {Date|string} [dateOrString] - The ISO date string or date
- */
-export const setUTCTime = (dateOrString) => {
-  let date;
-  if (typeof dateOrString === 'string') {
-    date = new Date(dateOrString);
-  } else {
-    // Create a new date because `setUTCHours` mutates the date in-place.
-    date = new Date(dateOrString.toISOString());
-  }
-  date.setUTCHours(0, 0, 0, 0); // Mutation in-place.
-  return date;
 };
 
 /**

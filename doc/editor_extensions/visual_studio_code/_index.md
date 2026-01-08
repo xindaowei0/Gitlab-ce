@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use the GitLab Workflow extension for VS Code to handle common GitLab tasks directly in VS Code.
@@ -11,8 +11,7 @@ for Visual Studio Code integrates GitLab Duo and other GitLab features directly 
 GitLab Workflow panel to the VS Code sidebar where you can view issues, merge requests, and pipelines,
 and extend your view with [custom queries](custom_queries.md).
 
-To get started, [install and configure the extension](setup.md). For added security, you can set up
-the extension in a Visual Studio Code Dev Container.
+To get started, [install and configure the extension](setup.md).
 
 When configured, this extension brings the GitLab features you use every day directly into your VS Code environment:
 
@@ -56,9 +55,9 @@ What the extension shows in the status bar depends on your account setup:
 
 - If only one GitLab account exists, the status bar shows no information.
 - If multiple GitLab accounts exist, and the extension can determine which account to use,
-  the status bar shows the account name next to the tanuki ({{< icon name="tanuki" >}}) icon.
+  the status bar shows the account name next to the tanuki ({{< icon name="tanuki">}}) icon.
 - If multiple GitLab accounts exist, and the extension can't determine which account to use,
-  the status bar shows **Multiple GitLab Accounts** ({{< icon name="question-o" >}}).
+  the status bar shows **Multiple GitLab Accounts** ({{< icon name="question-o">}}).
 
 To select a GitLab account for the active VS Code window, select the status bar item, or:
 
@@ -294,7 +293,7 @@ default branch.
 When you trigger a SAST scan, the content of the active file is passed to GitLab and checked against
 SAST vulnerability rules. GitLab shows scan results in the primary side bar.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 To learn about setting up SAST scanning, see
 [SAST scanning in VS Code](https://www.youtube.com/watch?v=s-qOSQO0i-8) on GitLab Unfiltered.
 <!-- Video published on 2025-02-10 -->
@@ -320,7 +319,7 @@ To perform SAST scanning of a file in VS Code:
         <kbd>Enter</kbd>.
 1. View the results of the SAST scan.
    1. View the **Primary Side Bar**.
-   1. Select GitLab Workflow ({{< icon name="tanuki" >}}) to display the extension sidebar.
+   1. Select GitLab Workflow ({{< icon name="tanuki">}}) to display the extension sidebar.
    1. Expand the **GITLAB REMOTE SCAN (SAST)** section.
 
    The results of the SAST scan are listed in descending order by severity. To see details of a
@@ -413,7 +412,7 @@ To update your extension to the latest version:
 
 ## Check status
 
-1. In Visual Studio Code, on the bottom status bar, select the GitLab icon ({{< icon name="tanuki" >}}).
+1. In Visual Studio Code, on the bottom status bar, select the GitLab icon ({{< icon name="tanuki">}}).
 1. A menu opens under the VS Code search box, and the GitLab Workflow extension shows the status
    of the extension. Any errors are displayed next to **Status:**.
 
@@ -436,7 +435,6 @@ information to GitLab. To enable or customize telemetry in Visual Studio Code:
 
 ## Related topics
 
-- [Security considerations for editor extensions](../security_considerations.md)
 - [Troubleshooting the GitLab Workflow extension for VS Code](troubleshooting.md)
 - [Download the GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)
 - Extension [source code](https://gitlab.com/gitlab-org/gitlab-vscode-extension/)

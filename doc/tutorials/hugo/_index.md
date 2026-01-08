@@ -49,7 +49,7 @@ If you haven't done so already, create a blank GitLab project for your Hugo site
 
 To create a blank project, in GitLab:
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details:
    - In the **Project name** field, enter the name of your project. The name must start with a lowercase or uppercase letter (`a-zA-Z`), digit (`0-9`), emoji, or underscore (`_`). It can also contain dots (`.`), pluses (`+`), dashes (`-`), or spaces.
@@ -137,7 +137,7 @@ create-pages:  # a user-defined job that builds your pages and saves them to the
 - `image` specifies an image from the GitLab Registry that contains Hugo. This image is used to create the environment where your site is built.
 - The `GIT_SUBMODULE_STRATEGY` variable ensures GitLab also looks at your Git submodules, which are sometimes used for Hugo themes.
 - `test` is a job where you can run tests on your Hugo site before it's deployed. The test job runs in all cases, except if you're committing a change to your default branch. You place any commands under `script`. The command in this job - `hugo`- builds your site so it can be tested.
-- `create-pages` is a user-defined job for creating pages from Static Site Generators. Again, this job uses
+- `deploy-pages` is a user-defined job for creating pages from Static Site Generators. Again, this job uses
   [user-defined job names](../../user/project/pages/_index.md#user-defined-job-names) and runs the `hugo` command to
   build your site. Then `pages: true` specifies that this is a Pages job and `artifacts` specifies that those resulting pages are added to a directory called `public`. With
   `rules`, you're checking that this commit was made on the default branch. Typically, you wouldn't want to build and
@@ -153,7 +153,7 @@ If you're quick, you can see GitLab build and deploy your site.
 
 From the left-hand navigation, select **Build** > **Pipelines**.
 
-You see that GitLab has run your `test` and `create-pages` jobs.
+You see that GitLab has run your `test` and `deploy-pages` jobs.
 
 To view your site, when the pipeline is finished, on the left-hand navigation, select **Deploy** > **Pages** to find the link to your Pages website.
 

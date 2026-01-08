@@ -9,7 +9,7 @@ module Projects
     BATCH_SIZE = 100
 
     def async_execute
-      mark_deletion_in_progress
+      project.update_attribute(:pending_delete, true)
 
       job_id = ProjectDestroyWorker.perform_async(project.id, current_user.id, params)
       log_info("User #{current_user.id} scheduled destruction of project #{project.full_path} with job ID #{job_id}")
@@ -17,11 +17,11 @@ module Projects
 
     def execute
       unless can?(current_user, :remove_project, project)
-        cancel_deletion
+        project.update_attribute(:pending_delete, false) if project.pending_delete?
         return false
       end
 
-      mark_deletion_in_progress
+      project.update_attribute(:pending_delete, true)
 
       # There is a possibility of active repository move processes for
       # project and snippets. An attempt to delete the project at the same time
@@ -68,24 +68,6 @@ module Projects
     end
 
     private
-
-    def mark_deletion_in_progress
-      Project.transaction do
-        project.start_deletion!(transition_user: current_user) unless project.deletion_in_progress?
-        project.update_attribute(:pending_delete, true)
-      end
-    end
-
-    def cancel_deletion
-      Project.transaction do
-        project.cancel_deletion!(transition_user: current_user)
-        project.update_attribute(:pending_delete, false) if project.pending_delete?
-      end
-    end
-
-    def reschedule_deletion
-      project.reschedule_deletion!(transition_user: current_user)
-    end
 
     def all_pipelines
       # We don't use `Project#all_pipelines` to skip the `build_enabled?` setting in order to get all pipelines.
@@ -170,7 +152,6 @@ module Projects
         # Restrict project visibility if the parent namespace visibility was made more restrictive while the project was scheduled for deletion.
         visibility_level = project.visibility_level_allowed_by_namespace? ? project.visibility_level : project.namespace.visibility_level
         project.update(delete_error: message, pending_delete: false, visibility_level: visibility_level)
-        reschedule_deletion
       end
 
       log_error("Deletion failed on #{project.full_path} with the following message: #{message}")
@@ -199,8 +180,6 @@ module Projects
       destroy_ci_records!
       destroy_deployments!
       destroy_mr_diff_relations!
-      destroy_bulk_import_uploads!
-      destroy_relation_export_uploads!
 
       destroy_merge_request_diffs!
       delete_environments
@@ -223,28 +202,32 @@ module Projects
       log_info("Attempting to destroy #{project.full_path} (#{project.id})")
     end
 
-    # Removing merge_request_diff_files records may cause timeouts, so they
-    #   can be deleted in batches.
+    # Projects will have at least one merge_request_diff_commit for every commit
+    #   contained in every MR, which deleting via `project.destroy!` and
+    #   cascading deletes may exceed statement timeouts, causing failures.
+    #   (see https://gitlab.com/gitlab-org/gitlab/-/issues/346166)
     #
-    # Note: MergeRequestDiffCommit records are now handled by the loose foreign key worker
-    #   after removing FK fk_rails_316aaceda3.
+    # Removing merge_request_diff_files records may also cause timeouts, so they
+    #   can be deleted in batches as well.
     #
     # rubocop: disable CodeReuse/ActiveRecord
     def destroy_mr_diff_relations!
       delete_batch_size = 1000
 
       project.merge_requests.each_batch(column: :iid, of: BATCH_SIZE) do |relation_ids|
-        loop do
-          inner_query = MergeRequestDiffFile
-            .select(:merge_request_diff_id, :relative_order)
-            .where(merge_request_diff_id: MergeRequestDiff.where(merge_request_id: relation_ids).select(:id))
-            .limit(delete_batch_size)
+        [MergeRequestDiffCommit, MergeRequestDiffFile].each do |model|
+          loop do
+            inner_query = model
+              .select(:merge_request_diff_id, :relative_order)
+              .where(merge_request_diff_id: MergeRequestDiff.where(merge_request_id: relation_ids).select(:id))
+              .limit(delete_batch_size)
 
-          deleted_rows = MergeRequestDiffFile
-            .where("(merge_request_diff_files.merge_request_diff_id, merge_request_diff_files.relative_order) IN (?)", inner_query)
-            .delete_all
+            deleted_rows = model
+              .where("(#{model.table_name}.merge_request_diff_id, #{model.table_name}.relative_order) IN (?)", inner_query) # rubocop:disable GitlabSecurity/SqlInjection
+              .delete_all
 
-          break if deleted_rows == 0
+            break if deleted_rows == 0
+          end
         end
       end
 
@@ -388,14 +371,6 @@ module Projects
       end
     end
     # rubocop: enable CodeReuse/ActiveRecord
-
-    def destroy_bulk_import_uploads!
-      ::Import::BulkImports::RemoveExportUploadsService.new(project).execute
-    end
-
-    def destroy_relation_export_uploads!
-      ::Projects::ImportExport::RemoveRelationExportUploadsService.new(project).execute
-    end
 
     def remove_registry_tags
       return true unless Gitlab.config.registry.enabled

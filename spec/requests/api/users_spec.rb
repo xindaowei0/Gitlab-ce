@@ -1899,126 +1899,12 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       expect(user.reload.bio).to eq('')
     end
 
-    context 'when updating organization' do
-      using RSpec::Parameterized::TableSyntax
+    it "updates user with organization" do
+      put api(path, admin, admin_mode: true), params: { organization: 'GitLab' }
 
-      shared_examples '200 response' do
-        it 'responds :ok and sets organization correctly' do
-          put api(path, admin, admin_mode: true), params: { organization: param_organization }
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['organization']).to eq(expected_organization)
-          expect(user.reload.user_detail_organization).to eq(expected_organization)
-        end
-      end
-
-      shared_examples '400 response because organization too long' do
-        it 'responds :bad_request and sets organization correctly' do
-          put api(path, admin, admin_mode: true), params: { organization: param_organization }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq({ 'user_detail.organization' => ['is too long (maximum is 500 characters)'] })
-          expect(user.reload.user_detail_organization).to eq(expected_organization)
-        end
-      end
-
-      before_all do
-        user.update!(user_detail_organization: 'Previous org')
-      end
-
-      where(:param_organization, :expected_organization, :example) do
-        'GitLab'                                    | 'GitLab'          | '200 response'
-        ''                                          | ''                | '200 response'
-        nil                                         | ''                | '200 response'
-        ('a' * 501)                                 | 'Previous org'    | '400 response because organization too long'
-        '<script>alert("xss")</script>Company Name' | 'Company Name'    | '200 response'
-        'Marks & Spencer'                           | 'Marks & Spencer' | '200 response'
-      end
-
-      with_them do
-        it_behaves_like params[:example]
-      end
-    end
-
-    context 'when updating user_details with sanitizable fields' do
-      using RSpec::Parameterized::TableSyntax
-
-      let_it_be(:user_for_details) { create(:user) }
-      let(:details_path) { "/users/#{user_for_details.id}" }
-
-      subject(:put_request_response) { put api(details_path, admin, admin_mode: true), params: params }
-
-      shared_examples 'successful user_details update' do
-        with_them do
-          it 'responds :ok and sets the field correctly' do
-            put_request_response
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response).to include(expected_attributes)
-          end
-        end
-      end
-
-      shared_examples 'rejected user_details update' do
-        with_them do
-          it 'responds :bad_request with validation error' do
-            put_request_response
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(json_response['message'].values.flatten).to include(match(expected_error))
-          end
-        end
-      end
-
-      context 'with valid input' do
-        where(:params, :expected_attributes) do
-          { linkedin: 'https://linkedin.com/in/username' }  | { 'linkedin' => 'https://linkedin.com/in/username' }
-          { website_url: 'https://example.com?a=1&b=2' }    | { 'website_url' => 'https://example.com?a=1&b=2' }
-          { twitter: '<script>alert("xss")</script>@user' } | { 'twitter' => '@user' }
-        end
-
-        it_behaves_like 'successful user_details update'
-      end
-
-      context 'with invalid input' do
-        where(:params, :expected_error) do
-          { linkedin: '&lt;script&gt;alert(1)&lt;/script&gt;' } | /cannot contain escaped HTML entities/
-          { website_url: '%2526lt%253Bscript%2526gt%253B' }     | /cannot contain escaped components/
-          { github: 'main../../../../../../etc/passwd' }        | /cannot contain a path traversal component/
-        end
-
-        it_behaves_like 'rejected user_details update'
-      end
-
-      context 'when feature flag :validate_sanitizable_user_details is disabled' do
-        before do
-          stub_feature_flags(validate_sanitizable_user_details: false)
-        end
-
-        context 'with valid input' do
-          where(:params, :expected_attributes) do
-            { linkedin: 'https://linkedin.com/in/username' }  | { 'linkedin' => 'https://linkedin.com/in/username' }
-            { website_url: 'https://example.com?a=1&b=2' }    | { 'website_url' => 'https://example.com?a=1&b=2' }
-            { twitter: '<script>alert("xss")</script>@user' } | { 'twitter' => '@user' }
-
-            # Valid inputs when the feature flag :validate_sanitizable_user_details is enabled
-            { linkedin: '&lt;script&gt;alert(1)&lt;/script&gt;' } | { 'linkedin' => '&lt;script&gt;alert(1)&lt;/script&gt;' }
-            { website_url: '%2526lt%253Bscript%2526gt%253B' }     | { 'website_url' => '%2526lt%253Bscript%2526gt%253B' }
-            { github: 'main../../../../../../etc/passwd' }        | { 'github' => 'main../../../../../../etc/passwd' }
-          end
-
-          it_behaves_like 'successful user_details update'
-        end
-
-        context 'with input that was already invalid before this MR' do
-          where(:params, :expected_error) do
-            { linkedin: 'a' * 501 }            | /is too long/
-            { website_url: 'not-a-valid-url' } | /is not a valid URL/
-          end
-
-          it_behaves_like 'rejected user_details update'
-        end
-      end
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response['organization']).to eq('GitLab')
+      expect(user.reload.user_detail_organization).to eq('GitLab')
     end
 
     it 'updates user with avatar' do
@@ -2675,7 +2561,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'GET /users/:id/keys' do
+  describe 'GET /user/:id/keys' do
     subject(:request) { get api(path) }
 
     let(:path) { "/users/#{user.id}/keys" }
@@ -2760,7 +2646,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'GET /users/:username/keys' do
+  describe 'GET /user/:user_id/keys' do
     let(:path) { "/users/#{user.username}/keys" }
 
     before do
@@ -2798,7 +2684,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'GET /users/:id/keys/:key_id' do
+  describe 'GET /user/:id/keys/:key_id' do
     let(:path) { "/users/#{user.id}/keys/#{key.id}" }
 
     it 'gets existing key' do
@@ -2858,7 +2744,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'DELETE /users/:id/keys/:key_id' do
+  describe 'DELETE /user/:id/keys/:key_id' do
     let(:path) { "/users/#{user.id}/keys/#{key.id}" }
 
     it_behaves_like 'DELETE request permissions for admin mode'

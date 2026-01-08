@@ -170,7 +170,6 @@ export const sidebarData = {
   username: 'root',
   avatar_url: 'path/to/img_administrator',
   logo_url: 'path/to/logo',
-  compare_plans_url: 'path/to/compare_plans',
   user_counts: {
     last_update: Date.now(),
     todos: 3,
@@ -186,7 +185,6 @@ export const sidebarData = {
   groups_path: 'path/to/groups',
   support_path: '/support',
   docs_path: '/help/docs',
-  university_path: 'https://university.gitlab.com/',
   display_whats_new: true,
   whats_new_most_recent_release_items_count: 2,
   whats_new_version_digest: 1,
@@ -217,7 +215,6 @@ export const sidebarData = {
   sign_in_path: '/sign_in',
   allow_signup: true,
   new_user_registration_path: '/sign_up',
-  has_multiple_organizations: false,
 };
 
 export const loggedOutSidebarData = {

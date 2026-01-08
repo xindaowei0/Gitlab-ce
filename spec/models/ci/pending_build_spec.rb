@@ -8,10 +8,6 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
 
   let(:build) { create(:ci_build, :created, pipeline: pipeline) }
 
-  it 'keeps MAX_TAGS_IDS in sync with TAGS_LIMIT' do
-    expect(described_class::MAX_TAGS_IDS).to eq(Gitlab::Ci::Config::Entry::Tags::TAGS_LIMIT)
-  end
-
   describe 'associations' do
     it { is_expected.to belong_to :project }
     it { is_expected.to belong_to :build }
@@ -42,13 +38,11 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
     describe '.for_tags' do
       subject(:pending_builds) { described_class.for_tags(tag_ids) }
 
-      let_it_be(:build_with_tags) { create(:ci_build, :tags, :pending, :queued) }
-      let_it_be(:build_without_tags) { create(:ci_build, :pending, :queued) }
-      let_it_be(:pending_build_with_tags) { build_with_tags.queuing_entry }
-      let_it_be(:pending_build_without_tags) { build_without_tags.queuing_entry }
+      let_it_be(:pending_build_with_tags) { create(:ci_pending_build, tag_ids: [1, 2]) }
+      let_it_be(:pending_build_without_tags) { create(:ci_pending_build) }
 
       context 'when tag_ids match pending builds' do
-        let(:tag_ids) { build_with_tags.tags.ids }
+        let(:tag_ids) { [1, 2] }
 
         it 'returns matching pending builds' do
           expect(pending_builds).to contain_exactly(pending_build_with_tags, pending_build_without_tags)
@@ -84,11 +78,9 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
   end
 
   describe '.upsert_from_build!' do
-    subject(:upsert_from_build) { described_class.upsert_from_build!(build) }
-
     context 'another pending entry does not exist' do
       it 'creates a new pending entry' do
-        result = upsert_from_build
+        result = described_class.upsert_from_build!(build)
 
         expect(result.rows.dig(0, 0)).to eq build.id
         expect(build.reload.queuing_entry).to be_present
@@ -101,7 +93,9 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
       end
 
       it 'returns a build id as a result' do
-        expect(upsert_from_build.rows.dig(0, 0)).to eq build.id
+        result = described_class.upsert_from_build!(build)
+
+        expect(result.rows.dig(0, 0)).to eq build.id
       end
     end
 
@@ -111,7 +105,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
       end
 
       it 'sets instance_runners_enabled to false' do
-        upsert_from_build
+        described_class.upsert_from_build!(build)
 
         expect(described_class.last.instance_runners_enabled).to be_falsey
       end
@@ -125,7 +119,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
       end
 
       it 'sets instance_runners_enabled to true' do
-        upsert_from_build
+        described_class.upsert_from_build!(build)
 
         expect(described_class.last.instance_runners_enabled).to be_truthy
       end
@@ -136,7 +130,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
         end
 
         it 'sets instance_runners_enabled to false' do
-          upsert_from_build
+          described_class.upsert_from_build!(build)
 
           expect(described_class.last.instance_runners_enabled).to be_falsey
         end
@@ -148,7 +142,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
         end
 
         it 'sets instance_runners_enabled to false' do
-          upsert_from_build
+          described_class.upsert_from_build!(build)
 
           expect(described_class.last.instance_runners_enabled).to be_falsey
         end
@@ -160,50 +154,10 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
 
       subject(:ci_pending_build) { described_class.last }
 
-      it 'sets tag_ids from job_definition.config[:tag_list]' do
-        upsert_from_build
+      it 'sets tag_ids' do
+        described_class.upsert_from_build!(build)
 
-        expected_tag_ids = Ci::Tag.named(build.job_definition.config[:tag_list]).ids
-        expect(ci_pending_build.tag_ids).to match_array(expected_tag_ids)
-      end
-
-      context 'and tags are not present in tags table' do
-        let(:build_tags) { Ci::BuildTag.joins(:tag).where(build_id: build.id, partition_id: build.partition_id) }
-
-        before do
-          Ci::Tag.named(build.tag_list).delete_all
-        end
-
-        it 'upserts tags from job_definition.config[:tag_list] without new taggings' do
-          expect { upsert_from_build }
-            .to change { Ci::Tag.all.pluck(:name) }.from([]).to(%w[docker ruby])
-            .and not_change { build_tags.reload.count }.from(0)
-        end
-      end
-
-      context 'when build has job definition without tag_list' do
-        let!(:build) { create(:ci_build, options: { script: ['echo hello'] }) }
-
-        before do
-          # Manually add tags to the build via the legacy tables
-          create(:ci_build_tag, tag: create(:ci_tag, name: 'legacy_tag'), build: build, project_id: build.project.id)
-        end
-
-        it 'uses empty tag_list from job_definition config' do
-          upsert_from_build
-
-          expect(ci_pending_build.tag_ids).to eq([])
-        end
-      end
-
-      context 'when build has more tags than MAX_TAGS_IDS' do
-        before do
-          stub_const("#{described_class}::MAX_TAGS_IDS", build.tag_list.count - 1)
-        end
-
-        it 'raises TooManyTagsError' do
-          expect { upsert_from_build }.to raise_error(described_class::TooManyTagsError)
-        end
+        expect(ci_pending_build.tag_ids).to eq(build.tags_ids)
       end
     end
 
@@ -222,7 +176,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
         end
 
         it 'denormalizes namespace traversal ids' do
-          upsert_from_build
+          described_class.upsert_from_build!(build)
 
           expect(latest_pending_build.namespace_traversal_ids).not_to be_empty
           expect(latest_pending_build.namespace_traversal_ids).to eq [group.id, project.namespace.id]
@@ -235,7 +189,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
         end
 
         it 'creates an empty namespace traversal ids array' do
-          upsert_from_build
+          described_class.upsert_from_build!(build)
 
           expect(latest_pending_build.namespace_traversal_ids).to be_empty
         end

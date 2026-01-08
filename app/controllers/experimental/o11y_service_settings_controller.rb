@@ -3,7 +3,6 @@
 module Experimental
   class O11yServiceSettingsController < ApplicationController
     include Gitlab::Utils::StrongMemoize
-    include StrongPaginationParams
 
     before_action :authenticate_user!
     before_action :authorize_experimental_access!
@@ -11,16 +10,8 @@ module Experimental
     feature_category :observability
     urgency :low
 
-    MAX_PER_PAGE = 100
-
     def index
-      @o11y_service_settings = Observability::GroupO11ySetting.with_group
-
-      if search_params[:group_id].present?
-        @o11y_service_settings = @o11y_service_settings.search_by_group_id(search_params[:group_id])
-      end
-
-      @o11y_service_settings = @o11y_service_settings.page(pagination_params[:page]).per(per_page_param)
+      @o11y_service_settings = Observability::GroupO11ySetting.with_group.page(pagination_params[:page])
     end
 
     def new
@@ -119,17 +110,6 @@ module Experimental
     def o11y_service_settings_update_params
       params.require(:observability_group_o11y_setting).permit(:o11y_service_name, :o11y_service_user_email,
         :o11y_service_password, :o11y_service_post_message_encryption_key)
-    end
-
-    def search_params
-      params.permit(:group_id)
-    end
-
-    def per_page_param
-      per_page = pagination_params[:per_page].to_i
-      return Kaminari.config.default_per_page unless per_page > 0
-
-      [per_page, MAX_PER_PAGE].min
     end
   end
 end

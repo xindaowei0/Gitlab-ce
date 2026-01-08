@@ -2,8 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'IDE', :js, :with_current_organization, feature_category: :web_ide,
-  quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/539416' do
+RSpec.describe 'IDE', :js, :with_current_organization, feature_category: :web_ide do
   include Features::WebIdeSpecHelpers
 
   let_it_be(:normal_project) { create(:project, :repository) }
@@ -28,17 +27,25 @@ RSpec.describe 'IDE', :js, :with_current_organization, feature_category: :web_id
     end
   end
 
-  describe 'with sub-groups' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:subgroup) { create(:group, parent: group) }
-    let_it_be(:subgroup_project) { create(:project, :repository, namespace: subgroup) }
+  where(:directory_code_dropdown_updates) do
+    [true, false]
+  end
 
-    let(:project) { subgroup_project }
+  with_them do
+    describe 'with sub-groups' do
+      let_it_be(:group) { create(:group) }
+      let_it_be(:subgroup) { create(:group, parent: group) }
+      let_it_be(:subgroup_project) { create(:project, :repository, namespace: subgroup) }
 
-    before do
-      ide_visit(project)
+      let(:project) { subgroup_project }
+
+      before do
+        stub_feature_flags(directory_code_dropdown_updates: directory_code_dropdown_updates)
+
+        ide_visit(project)
+      end
+
+      it_behaves_like 'Web IDE'
     end
-
-    it_behaves_like 'Web IDE'
   end
 end

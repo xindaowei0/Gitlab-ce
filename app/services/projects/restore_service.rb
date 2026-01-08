@@ -25,13 +25,8 @@ module Projects
     end
 
     def rename_resource
-      Project.transaction do
-        transition_success = resource.cancel_deletion(transition_user: current_user)
-        unless transition_success
-          next ServiceResponse.error(message: resource.project_namespace.errors.full_messages.to_sentence)
-        end
-
-        update_service_response = ::Projects::UpdateService.new(
+      ServiceResponse.from_legacy_hash(
+        ::Projects::UpdateService.new(
           resource,
           current_user,
           {
@@ -39,13 +34,13 @@ module Projects
             hidden: false,
             name: updated_value(resource.name),
             path: updated_value(resource.path),
+            remove_deletion_schedule: true,
+            # These deletion parameters must be removed as part of https://gitlab.com/gitlab-org/gitlab/-/issues/492405
             marked_for_deletion_at: nil,
             deleting_user: nil
           }
         ).execute
-
-        ServiceResponse.from_legacy_hash(update_service_response)
-      end
+      )
     end
   end
 end

@@ -24,15 +24,11 @@ module QA
           element 'id-of-application-field'
         end
 
-        # rubocop:disable Layout/LineLength -- Filename of component is long
+        # rubocop:disable Layout/LineLength -- Single line is more readable
         view 'app/assets/javascripts/vue_shared/components/input_copy_toggle_visibility/input_copy_toggle_visibility.vue' do
-          element 'toggle-visibility-button'
+          element 'clipboard-button'
         end
         # rubocop:enable Layout/LineLength
-
-        view 'app/assets/javascripts/oauth_application/components/oauth_secret.vue' do
-          element 'oauth-secret-field'
-        end
 
         def click_new_application_button
           click_element 'new-application-button'
@@ -59,8 +55,7 @@ module QA
         end
 
         def get_secret_id
-          click_element('toggle-visibility-button')
-          find_element('oauth-secret-field').value
+          find_element('clipboard-button')['data-clipboard-text']
         end
 
         def get_application_id

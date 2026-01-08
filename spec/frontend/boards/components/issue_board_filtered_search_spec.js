@@ -12,11 +12,7 @@ describe('IssueBoardFilter', () => {
 
   const findBoardsFilteredSearch = () => wrapper.findComponent(BoardFilteredSearch);
 
-  const createComponent = ({
-    isSignedIn = false,
-    workItemTasksOnBoardsEnabled = false,
-    serviceDeskTicketEnabled = false,
-  } = {}) => {
+  const createComponent = ({ isSignedIn = false } = {}) => {
     wrapper = shallowMount(IssueBoardFilteredSpec, {
       propsData: {
         boardId: 'gid://gitlab/Board/1',
@@ -27,10 +23,6 @@ describe('IssueBoardFilter', () => {
         releasesFetchPath: '/releases',
         fullPath: 'gitlab-org',
         isGroupBoard: true,
-        glFeatures: {
-          workItemTasksOnBoards: workItemTasksOnBoardsEnabled,
-          serviceDeskTicket: serviceDeskTicketEnabled,
-        },
       },
       mocks: {
         $apollo: {},
@@ -75,69 +67,5 @@ describe('IssueBoardFilter', () => {
         expect(findBoardsFilteredSearch().props('tokens')).toEqual(orderBy(tokens, ['title']));
       },
     );
-
-    describe('task type filter', () => {
-      it('does not have `Task` in work item type filter token when `workItemTasksOnBoards` is disabled', () => {
-        createComponent({
-          isSignedIn: true,
-          workItemTasksOnBoardsEnabled: false,
-        });
-
-        const issuesToken = findBoardsFilteredSearch()
-          .props('tokens')
-          .find(({ type }) => type === 'type');
-
-        expect(issuesToken.options).toEqual([
-          expect.objectContaining({ title: 'Issue' }),
-          expect.objectContaining({ title: 'Incident' }),
-        ]);
-      });
-
-      it('has `Task` in work item type filter token when `workItemTasksOnBoards` is enabled', () => {
-        createComponent({
-          isSignedIn: true,
-          workItemTasksOnBoardsEnabled: true,
-        });
-
-        const issuesToken = findBoardsFilteredSearch()
-          .props('tokens')
-          .find(({ type }) => type === 'type');
-
-        expect(issuesToken.options).toEqual([
-          expect.objectContaining({ title: 'Issue' }),
-          expect.objectContaining({ title: 'Incident' }),
-          expect.objectContaining({ title: 'Task' }),
-        ]);
-      });
-    });
-
-    describe('ticket type filter', () => {
-      it('does not have `Ticket` in work item type filter token when `serviceDeskTicket` is disabled', () => {
-        createComponent({ isSignedIn: true, serviceDeskTicketEnabled: false });
-
-        const issuesToken = findBoardsFilteredSearch()
-          .props('tokens')
-          .find(({ type }) => type === 'type');
-
-        expect(issuesToken.options).toEqual([
-          expect.objectContaining({ title: 'Issue' }),
-          expect.objectContaining({ title: 'Incident' }),
-        ]);
-      });
-
-      it('has `Ticket` in work item type filter token when `serviceDeskTicket` is enabled', () => {
-        createComponent({ isSignedIn: true, serviceDeskTicketEnabled: true });
-
-        const issuesToken = findBoardsFilteredSearch()
-          .props('tokens')
-          .find(({ type }) => type === 'type');
-
-        expect(issuesToken.options).toEqual([
-          expect.objectContaining({ title: 'Issue' }),
-          expect.objectContaining({ title: 'Incident' }),
-          expect.objectContaining({ title: 'Ticket' }),
-        ]);
-      });
-    });
   });
 });

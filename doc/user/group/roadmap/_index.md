@@ -32,7 +32,7 @@ The epic roadmap offers the following benefits:
 
 To view the roadmap in a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Plan** > **Roadmap**.
 
 The roadmap shows the epics and milestones in a
@@ -95,7 +95,7 @@ In the Roadmap view, you can also filter by the epics':
 - Your Reaction
 - Groups
 
-![Filtering a GitLab epics roadmap by 'Documentation Update' label, showing additional filter options in the dropdown .](img/roadmap_filters_v13_11.png)
+![roadmap date range in weeks](img/roadmap_filters_v13_11.png)
 
 From an epic, you can also [view the roadmap filtered to this epic's descendants](../epics/_index.md#roadmap-in-epics).
 
@@ -162,7 +162,7 @@ these layout presets:
 
 ### Quarters
 
-![Timeline header showing quarters and months for 6 quarters, highlighting the time scale.](img/roadmap_timeline_quarters_v11_10.png)
+![roadmap date range in quarters](img/roadmap_timeline_quarters_v11_10.png)
 
 In the **Quarters** preset, roadmap shows epics and milestones which have start or due dates
 **falling within** currently selected date range preset,
@@ -172,7 +172,7 @@ the timeline header represent the month of the quarter.
 
 ### Months
 
-![Timeline header showing months with weekly date markers beneath each month.](img/roadmap_timeline_months_v11_10.png)
+![roadmap date range in months](img/roadmap_timeline_months_v11_10.png)
 
 In the **Months** preset, roadmap shows epics and milestones which have start or
 due dates **falling within** or **going through** currently selected date range

@@ -16,9 +16,18 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
     it { is_expected.to belong_to(:reporter).class_name('User').inverse_of(:reported_abuse_reports) }
     it { is_expected.to belong_to(:resolved_by).class_name('User').inverse_of(:resolved_abuse_reports) }
     it { is_expected.to belong_to(:user).inverse_of(:abuse_reports) }
-    it { is_expected.to belong_to(:organization).required }
     it { is_expected.to have_many(:events).class_name('ResourceEvents::AbuseReportEvent').inverse_of(:abuse_report) }
+    it { is_expected.to have_many(:notes) }
     it { is_expected.to have_many(:user_mentions).class_name('AntiAbuse::Reports::UserMention') }
+
+    it do
+      is_expected.to have_many(:label_links).inverse_of(:abuse_report).class_name('AntiAbuse::Reports::LabelLink')
+    end
+
+    it do
+      is_expected.to have_many(:labels).through(:label_links).source(:abuse_report_label)
+        .class_name('AntiAbuse::Reports::Label')
+    end
 
     it "aliases reporter to author" do
       expect(subject.author).to be(subject.reporter)
@@ -35,6 +44,7 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
     it { is_expected.to validate_presence_of(:user).on(:create) }
     it { is_expected.to validate_presence_of(:message) }
     it { is_expected.to validate_presence_of(:category) }
+    it { is_expected.to validate_presence_of(:organization_id).on(:create) }
 
     it do
       is_expected.to validate_uniqueness_of(:user_id)
@@ -267,7 +277,7 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
     subject(:report_type) { report.report_type }
 
     context 'when reported from an issue' do
-      let(:url) { ::Gitlab::UrlBuilder.instance.issue_url(issue) }
+      let(:url) { project_issue_url(issue.project, issue) }
 
       it { is_expected.to eq :issue }
     end
@@ -326,7 +336,7 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
     subject(:reported_content) { report.reported_content }
 
     context 'when reported from an issue' do
-      let(:url) { ::Gitlab::UrlBuilder.instance.issue_url(issue) }
+      let(:url) { project_issue_url(issue.project, issue) }
 
       it { is_expected.to eq issue.description_html }
     end
@@ -429,8 +439,8 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
   end
 
   describe '#uploads_sharding_key' do
-    it 'returns organization_id' do
-      expect(report.uploads_sharding_key).to eq({ organization_id: report.organization_id })
+    it 'returns empty hash' do
+      expect(report.uploads_sharding_key).to eq({})
     end
   end
 end

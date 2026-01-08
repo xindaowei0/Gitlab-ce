@@ -32,13 +32,6 @@ unless Gem::Version.new(Sidekiq::VERSION) == Gem::Version.new('7.3.9')
         'and update Gitlab::SidekiqSharding::ScheduledEnq is compatible.'
 end
 
-Sidekiq::Cron.configure do |cfg|
-  # IMPORTANT: In sidekiq-cron > 2.0.0, setting `cron_poll_interval` to `nil` has the same effect as setting
-  # it to `0` (essentially disables it). To avoid that, we do the check below and preserve the fallback to default value
-  cfg.cron_poll_interval = Gitlab.config.cron_jobs.poll_interval if Gitlab.config.cron_jobs.poll_interval
-  cfg.cron_poll_interval = 0 if queue_instance != Gitlab::Redis::Queues::SIDEKIQ_MAIN_SHARD_INSTANCE_NAME
-end
-
 Sidekiq.configure_server do |config|
   config[:strict] = false
   config[:scheduled_enq] = Gitlab::SidekiqSharding::ScheduledEnq
@@ -111,6 +104,9 @@ Sidekiq.configure_server do |config|
 
   Gitlab::SidekiqVersioning.install!
 
+  config[:cron_poll_interval] = Gitlab.config.cron_jobs.poll_interval
+  config[:cron_poll_interval] = 0 if queue_instance != Gitlab::Redis::Queues::SIDEKIQ_MAIN_SHARD_INSTANCE_NAME
+
   Gitlab::SidekiqConfig::CronJobInitializer.execute
 
   # Avoid autoload issue such as 'Mail::Parsers::AddressStruct'
@@ -130,19 +126,6 @@ Sidekiq.configure_client do |config|
   config.logger.formatter = Gitlab::SidekiqLogging::JSONFormatter.new if enable_json_logs
 
   config.client_middleware(&Gitlab::SidekiqMiddleware::Client.configurator)
-end
-
-if Rails.env.production?
-  # Configure Sidekiq to serve assets from webpack-compiled location.
-  # Add Rack::Static middleware to serve assets from
-  # public/assets/sidekiq at URLs like /stylesheets/*, /images/*,
-  # /javascripts/*. This is needed because in Cloud Native GitLab,
-  # Workhorse does not install the Sidekiq gem.
-  #
-  # This method should be available in Sidekiq 8.1.0:
-  # https://github.com/sidekiq/sidekiq/pull/6865
-  # This needs to be kept in sync with lib/tasks/gitlab/assets.rake.
-  Sidekiq::Web.assets_path = Rails.public_path.join('assets', 'sidekiq').to_s
 end
 
 Gitlab::Application.configure do |config|

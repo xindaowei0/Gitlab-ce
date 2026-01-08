@@ -2,7 +2,6 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Manage audit event streaming destinations for top-level groups using the GraphQL API, including HTTP and Google Cloud Logging configurations.
 title: Audit event streaming GraphQL API for top-level groups
 ---
 
@@ -35,8 +34,11 @@ Manage HTTP streaming destinations for top-level groups.
 
 Add a new streaming destination to top-level groups.
 
-> [!warning]
-> Streaming destinations receive **all** audit event data, which could include sensitive information. Make sure you trust the streaming destination.
+{{< alert type="warning" >}}
+
+Streaming destinations receive **all** audit event data, which could include sensitive information. Make sure you trust the streaming destination.
+
+{{< /alert >}}
 
 Prerequisites:
 

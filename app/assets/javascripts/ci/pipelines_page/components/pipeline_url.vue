@@ -4,14 +4,11 @@ import { __ } from '~/locale';
 import Tracking from '~/tracking';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
-import TooltipOnTruncateDirective from '~/vue_shared/directives/tooltip_on_truncate';
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
 import { ICONS, PIPELINE_ID_KEY, PIPELINE_IID_KEY, TRACKING_CATEGORIES } from '~/ci/constants';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PipelineLabels from './pipeline_labels.vue';
 
 export default {
-  name: 'PipelineUrl',
   components: {
     GlIcon,
     GlLink,
@@ -21,9 +18,8 @@ export default {
   },
   directives: {
     GlTooltip: GlTooltipDirective,
-    TooltipOnTruncate: TooltipOnTruncateDirective,
   },
-  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
+  mixins: [Tracking.mixin()],
   props: {
     pipeline: {
       type: Object,
@@ -118,44 +114,32 @@ export default {
           return __('Branch');
       }
     },
-    pipelineId() {
-      return getIdFromGraphQLId(this.pipeline[this.pipelineIdType]);
+    commitTitle() {
+      return this.pipeline?.commit?.title;
     },
-    pipelineName() {
-      return this.pipeline?.name || '';
-    },
-    pipelineSecondaryLink() {
+    pipelineIdentifier() {
       const { name, path, pipeline_schedule: pipelineSchedule } = this.pipeline || {};
 
       // pipeline name should take priority over
-      // pipeline schedule description (when ci_show_pipeline_name_instead_of_commit_title is enabled)
-      if (!this.ciShowPipelineNameInsteadOfCommitTitle && name) {
+      // pipeline schedule description
+      if (name) {
         return {
           text: name,
-          href: path,
+          link: path,
         };
       }
 
       if (pipelineSchedule) {
         return {
           text: pipelineSchedule.description,
-          href: pipelineSchedule.path,
+          link: pipelineSchedule.path,
         };
       }
 
-      if (this.pipeline?.commit) {
-        return {
-          text: this.pipeline?.commit?.title,
-          href: this.commitUrl,
-          trackingAction: 'click_commit_title',
-        };
-      }
-
-      return null;
+      return false;
     },
-    ciShowPipelineNameInsteadOfCommitTitle() {
-      // ci_show_pipeline_name_instead_of_commit_title FF
-      return this.glFeatures?.ciShowPipelineNameInsteadOfCommitTitle;
+    pipelineId() {
+      return getIdFromGraphQLId(this.pipeline[this.pipelineIdType]);
     },
   },
   methods: {
@@ -166,73 +150,50 @@ export default {
 };
 </script>
 <template>
-  <div data-testid="pipeline-url-table-cell">
-    <template v-if="ciShowPipelineNameInsteadOfCommitTitle">
-      <gl-link
-        v-tooltip-on-truncate
-        :href="pipeline.path"
-        class="gl-mb-2 gl-block gl-truncate"
-        data-testid="pipeline-url-link"
-        @click="trackClick('click_pipeline_id')"
-        >#{{ pipelineId }} {{ pipelineName }}</gl-link
-      >
-    </template>
-    <template v-else>
-      <gl-link
-        v-if="pipelineSecondaryLink"
-        v-tooltip-on-truncate
-        class="gl-mb-2 gl-block gl-truncate"
-        :href="pipelineSecondaryLink.href"
-        data-testid="pipeline-identifier-link"
-        @click="
-          pipelineSecondaryLink.trackingAction && trackClick(pipelineSecondaryLink.trackingAction)
-        "
-      >
-        {{ pipelineSecondaryLink.text }}
-      </gl-link>
-      <div
-        v-else
-        v-tooltip-on-truncate
-        class="gl-mb-2 gl-truncate gl-text-subtle"
-        data-testid="pipeline-identifier-missing-message"
-      >
-        {{ __("Can't find HEAD commit for this branch") }}
-      </div>
-    </template>
+  <div class="pipeline-tags" data-testid="pipeline-url-table-cell">
+    <div v-if="pipelineIdentifier" class="gl-mb-2" data-testid="pipeline-identifier-container">
+      <span class="gl-flex">
+        <tooltip-on-truncate
+          :title="pipelineIdentifier.text"
+          class="gl-grow gl-truncate gl-text-default"
+        >
+          <gl-link :href="pipelineIdentifier.link" data-testid="pipeline-identifier-link">{{
+            pipelineIdentifier.text
+          }}</gl-link>
+        </tooltip-on-truncate>
+      </span>
+    </div>
+
+    <div
+      v-if="!pipelineIdentifier"
+      class="commit-title gl-mb-2"
+      data-testid="commit-title-container"
+    >
+      <span v-if="commitTitle" class="gl-flex">
+        <tooltip-on-truncate
+          :title="commitTitle"
+          class="-gl-mb-3 -gl-ml-3 -gl-mr-3 -gl-mt-3 gl-grow gl-truncate gl-p-3"
+        >
+          <gl-link
+            :href="commitUrl"
+            class="commit-row-message"
+            data-testid="commit-title"
+            @click="trackClick('click_commit_title')"
+            >{{ commitTitle }}</gl-link
+          >
+        </tooltip-on-truncate>
+      </span>
+      <span v-else class="gl-text-subtle">{{ __("Can't find HEAD commit for this branch") }}</span>
+    </div>
 
     <div class="gl-mb-2">
-      <template v-if="ciShowPipelineNameInsteadOfCommitTitle">
-        <gl-link
-          v-if="pipelineSecondaryLink"
-          v-tooltip-on-truncate
-          class="gl-mb-2 gl-block gl-truncate"
-          :href="pipelineSecondaryLink.href"
-          data-testid="pipeline-identifier-link"
-          @click="
-            pipelineSecondaryLink.trackingAction && trackClick(pipelineSecondaryLink.trackingAction)
-          "
-        >
-          {{ pipelineSecondaryLink.text }}
-        </gl-link>
-        <div
-          v-else
-          v-tooltip-on-truncate
-          class="gl-mb-2 gl-truncate gl-text-subtle"
-          data-testid="pipeline-identifier-missing-message"
-        >
-          {{ __("Can't find HEAD commit for this branch") }}
-        </div>
-      </template>
-      <template v-else>
-        <gl-link
-          :href="pipeline.path"
-          class="gl-mr-1"
-          data-testid="pipeline-url-link"
-          @click="trackClick('click_pipeline_id')"
-          >#{{ pipelineId }}</gl-link
-        >
-      </template>
-
+      <gl-link
+        :href="pipeline.path"
+        class="gl-mr-1"
+        data-testid="pipeline-url-link"
+        @click="trackClick('click_pipeline_id')"
+        >#{{ pipelineId }}</gl-link
+      >
       <!--Commit row-->
       <div class="gl-inline-flex gl-rounded-base gl-bg-strong gl-px-2">
         <tooltip-on-truncate :title="tooltipTitle" truncate-target="child" placement="top">
@@ -247,7 +208,7 @@ export default {
           <gl-link
             v-if="mergeRequestRef"
             :href="mergeRequestRef.path || mergeRequestRef.webPath"
-            class="gl-font-monospace gl-text-sm gl-text-subtle hover:gl-text-subtle"
+            class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
             data-testid="merge-request-ref"
             @click="trackClick('click_mr_ref')"
             >{{ mergeRequestRef.iid }}</gl-link
@@ -255,7 +216,7 @@ export default {
           <gl-link
             v-else
             :href="refUrl"
-            class="gl-font-monospace gl-text-sm gl-text-subtle hover:gl-text-subtle"
+            class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
             data-testid="commit-ref-name"
             @click="trackClick('click_commit_name')"
             >{{ commitRef.name || pipeline.ref }}</gl-link
@@ -275,7 +236,7 @@ export default {
         />
         <gl-link
           :href="commitUrl"
-          class="gl-mr-0 gl-font-monospace gl-text-sm gl-text-subtle hover:gl-text-subtle"
+          class="gl-mr-0 gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
           data-testid="commit-short-sha"
           @click="trackClick('click_commit_sha')"
           >{{ commitShortSha }}</gl-link

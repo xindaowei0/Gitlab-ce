@@ -12,13 +12,6 @@ title: Storage
 
 {{< /details >}}
 
-GitLab projects have a storage limit for their Git repository and Large File Storage (LFS).
-Only the project's repository and LFS are included in the storage limit.
-The container registry, package registry, and build artifacts are not included in the limit.
-
-When a project's repository and LFS exceed the limit, the project is set to a [read-only state](read_only_namespaces.md)
-and some actions become restricted.
-
 ## Free limit
 
 {{< details >}}
@@ -27,32 +20,15 @@ and some actions become restricted.
 
 {{< /details >}}
 
-Each project in a Free tier namespace on GitLab.com has 10 GiB of free storage.
+Each project in a Free tier namespace on GitLab.com has 10 GiB of free storage for its Git repository and Large File Storage (LFS).
 
+When a project's repository and LFS exceed 10 GiB, the project is set to a read-only state.
+You cannot push changes to a read-only project.
 To increase storage of the project's repository and LFS to more than 10 GiB,
 you must purchase more storage.
 
-## Fixed project limit
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
-
-Each project in a Premium or Ultimate tier on GitLab.com has 500 GiB of storage.
-
-When a project exceeds the storage limit, owners of the group and top-level namespace
-receive notifications through the UI and email.
-
-To manage storage usage, contact your account team or GitLab Support.
-
-## Expired storage
-
-Expired storage can exist when purchased storage is not de-provisioned at the end of your subscription period.
-If you experience an unexpected drop in purchased storage, expired storage could have been
-removed from your account.
-For more information and solutions, contact support.
+Only the project's repository and LFS are included in the storage limit.
+The container registry, package registry, and build artifacts are not included in the limit.
 
 ## View storage
 
@@ -74,7 +50,7 @@ Prerequisites:
 
 To view storage:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **Usage quotas**.
 1. Select the **Storage** tab to see namespace storage usage.
 1. To view storage usage for a project, in the table at the bottom, select a project. Storage usage is updated every 90 minutes.
@@ -93,7 +69,7 @@ A cost factor is applied to the storage consumed by project forks so that forks 
 
 To view the amount of namespace storage the fork has used:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **Usage quotas**.
 1. Select the **Storage** tab. The **Total** column displays the amount of namespace storage used by the fork as a portion of the actual size of the fork on disk.
 
@@ -176,7 +152,7 @@ In addition to managing your storage usage you can consider these options for in
   - GitLab for Education
   - GitLab for Open Source
   - GitLab for Startups
-- Consider a [GitLab Self-Managed subscription](../subscriptions/manage_subscription.md), which does not have storage limits.
+- Consider a [GitLab Self-Managed subscription](../subscriptions/self_managed/_index.md), which does not have storage limits.
 - [Talk to an expert](https://page.gitlab.com/usage_limits_help.html) for more information about your options.
 
 ## Purchase more storage
@@ -237,7 +213,7 @@ To purchase additional storage for your group on GitLab.com:
 {{< tab title="Group owner" >}}
 
 1. Sign in to GitLab.com.
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **Usage quotas**.
 1. Select the **Storage** tab.
 1. Select **Buy storage**. You are taken to the Customers Portal.
@@ -269,3 +245,30 @@ To confirm the available storage, follow the first three steps listed previously
 
 The **Purchased storage available** total is incremented by the amount purchased. All locked
 projects are unlocked and their excess usage is deducted from the additional storage.
+
+## Fixed project limit
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+
+{{< /details >}}
+
+When a project's repository and LFS exceeds 500 GiB, the project is placed in a read-only state.
+In this case, the owners of the group and top-level namespace receive in-app and email notifications warning them to manage their storage usage.
+You can work with your account and support teams to manage your usage.
+The 500 GiB fixed project limit is in place to ensure overall platform stability.
+
+{{< alert type="note" >}}
+
+These limits are fixed per project. Purchasing additional storage does not increase the maximum limit for
+a single project. It only expands your overall available storage. For example, buying 1 TB of storage will
+not cause one project to exceed its 500 GiB ceiling.
+
+{{< /alert >}}
+
+## Expired storage
+
+Expired storage can exist on a subscription when storage is mistakenly not de-provisioned at the end of your subscription period.
+If you experience an unexpected drop in purchased storage, expired storage could have been removed from your account.
+For more information and solutions, contact support.

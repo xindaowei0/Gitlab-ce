@@ -29,7 +29,7 @@ module Issues
       # it can be set also from quick actions
       [:issue_type, :work_item_type, :work_item_type_id].each { |attribute| params.delete(attribute) }
 
-      handle_move_between_ids(@issue) if @issue.valid?
+      handle_move_between_ids(@issue)
 
       @add_related_issue ||= params.delete(:add_related_issue)
       filter_resolve_discussion_params
@@ -120,7 +120,7 @@ module Issues
     end
 
     def user_agent_detail_service
-      UserAgentDetailService.new(spammable: @issue, perform_spam_check: perform_spam_check, current_user: current_user)
+      UserAgentDetailService.new(spammable: @issue, perform_spam_check: perform_spam_check)
     end
 
     def handle_add_related_issue(issue)

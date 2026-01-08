@@ -8,6 +8,7 @@ import {
   TYPENAME_DISCUSSION,
   TYPENAME_DISCUSSION_NOTE,
   TYPENAME_NOTE,
+  TYPENAME_GROUP,
   TYPENAME_USER,
 } from '~/graphql_shared/constants';
 import { Mousetrap } from '~/lib/mousetrap';
@@ -57,7 +58,6 @@ export default {
     WorkItemHistoryOnlyFilterNote,
     WorkItemNotesLoading,
   },
-  inject: ['isGroup'],
   props: {
     fullPath: {
       type: String,
@@ -187,6 +187,9 @@ export default {
     },
     uploadsPath() {
       return this.markdownPaths.uploadsPath;
+    },
+    isGroupWorkItem() {
+      return this.workItemNamespace?.id?.includes?.(TYPENAME_GROUP);
     },
     autocompleteDataSources() {
       return autocompleteDataSources(this.markdownPaths.autocompleteSourcesPath);
@@ -338,7 +341,7 @@ export default {
         };
       },
       update(data) {
-        return findNotesWidget(data.namespace?.workItem)?.discussions || [];
+        return findNotesWidget(data.workspace?.workItem)?.discussions || [];
       },
       skip() {
         return !this.workItemIid;
@@ -347,7 +350,7 @@ export default {
         this.$emit('error', i18n.fetchError);
       },
       result({ data }) {
-        this.workItemNamespace = data?.namespace?.workItem?.namespace;
+        this.workItemNamespace = data?.workspace?.workItem?.namespace;
         this.isLoadingMore = false;
         if (this.hasNextPage) {
           this.fetchMoreNotes();
@@ -497,9 +500,7 @@ export default {
       return discussionId.split('/')[discussionId.split('/').length - 1];
     },
     isSystemNote(note) {
-      // Only treat notes with only ONE node as system node
-      // Some legacy system notes are part of a thread and user notes attached
-      return note.notes.nodes.length === 1 && note.notes.nodes[0].system;
+      return note.notes.nodes[0].system;
     },
     setSort(direction) {
       this.sortOrder = direction;
@@ -614,7 +615,7 @@ export default {
             ref="addNoteTop"
             v-bind="workItemCommentFormProps"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :is-group-work-item="isGroup"
+            :is-group-work-item="isGroupWorkItem"
             :uploads-path="uploadsPath"
             :discussions-sort-order="initialSortOrder"
             @startEditing="$emit('startEditing')"
@@ -669,7 +670,7 @@ export default {
             ref="addNoteBottom"
             v-bind="workItemCommentFormProps"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :is-group-work-item="isGroup"
+            :is-group-work-item="isGroupWorkItem"
             :uploads-path="uploadsPath"
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"

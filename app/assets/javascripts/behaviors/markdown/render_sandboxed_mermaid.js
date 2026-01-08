@@ -74,13 +74,10 @@ export function getSandboxFrameSrc() {
   const path = joinPaths(gon.relative_url_root || '', SANDBOX_FRAME_PATH);
   let absoluteUrl = relativePathToAbsolute(path, getBaseURL());
   if (darkModeEnabled()) {
-    absoluteUrl = setUrlParams({ darkMode: darkModeEnabled() }, { url: absoluteUrl });
+    absoluteUrl = setUrlParams({ darkMode: darkModeEnabled() }, absoluteUrl);
   }
   if (window.gon?.relative_url_root) {
-    absoluteUrl = setUrlParams(
-      { relativeRootPath: window.gon.relative_url_root },
-      { url: absoluteUrl },
-    );
+    absoluteUrl = setUrlParams({ relativeRootPath: window.gon.relative_url_root }, absoluteUrl);
   }
   return absoluteUrl;
 }

@@ -32,7 +32,7 @@ Prerequisites:
   - Another option is the MLflow client version. The MLflow client is [compatible with GitLab](https://gitlab.com/gitlab-org/modelops/mlops/mlflow-compatibility-qa).
 - A [personal](../../../profile/personal_access_tokens.md), [project](../../settings/project_access_tokens.md), or [group](../../../group/settings/group_access_tokens.md) access token with at least the Developer role and the `api` scope.
 - The project ID. To find the project ID:
-  1. On the top bar, select **Search or go to** and find your project.
+  1. On the left sidebar, select **Search or go to** and find your project.
   1. Select **Settings** > **General**.
 
 To use MLflow client compatibility from a local environment:
@@ -47,7 +47,7 @@ To use MLflow client compatibility from a local environment:
 
 1. If the training code contains the call to `mlflow.set_tracking_uri()`, remove it.
 
-In the model registry, you can copy the tracking URI from the overflow menu in the upper right
+In the model registry, you can copy the tracking URI from the overflow menu in the top right
 by selecting the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
 
 ## Model experiments
@@ -426,7 +426,7 @@ if os.getenv('GITLAB_CI'):
 GitLab supports the following methods from the MLflow client. More information can be found in the [MLflow Documentation](https://mlflow.org/docs/latest/index.html). The MlflowClient counterparts
 of the methods below are also supported with the same caveats.
 
-| Method                   | Supported       | Version added | Comments                                                                                     |
+| Method                   | Supported       | Version Added | Comments                                                                                     |
 |--------------------------|-----------------|---------------|----------------------------------------------------------------------------------------------|
 | `create_experiment`      | Yes             | 15.11         |                                                                                              |
 | `get_experiment`         | Yes             | 15.11         |                                                                                              |

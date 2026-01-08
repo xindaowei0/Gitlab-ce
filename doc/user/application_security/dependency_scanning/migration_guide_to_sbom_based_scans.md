@@ -14,7 +14,7 @@ title: Migrating to dependency scanning using SBOM
 
 {{< history >}}
 
-- The dependency scanning feature based on the Gemnasium analyzer is deprecated in GitLab 17.9 and is proposed for removal in GitLab 20.0. However, the removal timeline is not finalized, and you can continue using Gemnasium as needed.
+- The legacy [dependency scanning feature based on the Gemnasium analyzer](_index.md) was [deprecated](../../../update/deprecations.md#dependency-scanning-upgrades-to-the-gitlab-sbom-vulnerability-scanner) in GitLab 17.9 and planned for removal in 19.0.
 
 {{< /history >}}
 
@@ -67,21 +67,21 @@ not limited to, the following:
 
 ### A new approach to security scanning
 
-When using the legacy dependency scanning feature, all scanning work happens in your CI/CD pipeline. When running a scan, the Gemnasium analyzer handles two critical tasks simultaneously: it identifies your project's dependencies and immediately performs a security analysis of those dependencies using a local copy of the GitLab advisory database and its specific security scanning engine. Then, it outputs results into various reports (CycloneDX SBOM and dependency scanning security report).
+When using the legacy dependency scanning feature, all scanning work happens within your CI/CD pipeline. When running a scan, the Gemnasium analyzer handles two critical tasks simultaneously: it identifies your project's dependencies and immediately performs a security analysis of those dependencies using a local copy of the GitLab Advisory Database and its specific security scanning engine. Then, it outputs results into various reports (CycloneDX SBOM and dependency scanning security report).
 
-On the other hand, the dependency scanning using SBOM feature relies on a decomposed dependency analysis approach that separates dependency detection from other analyses, like static reachability or vulnerability scanning. While these tasks are still executed in the same CI/CD job, they function as decoupled, reusable components. For instance, the vulnerability scanning analysis reuses the unified engine, the GitLab SBOM vulnerability scanner, that also supports GitLab continuous vulnerability scanning features. This also opens up opportunity for future integration points, enabling more flexible vulnerability scanning workflows.
+On the other hand, the dependency scanning using SBOM feature relies on a decomposed dependency analysis approach that separates dependency detection from other analyses, like static reachability or vulnerability scanning. While these tasks are still executed within the same CI job, they function as decoupled, reusable components. For instance, the vulnerability scanning analysis reuses the unified engine, the GitLab SBOM Vulnerability Scanner, that also supports GitLab Continuous Vulnerability Scanning features. This also opens up opportunity for future integration points, enabling more flexible vulnerability scanning workflows.
 
 Read more about how dependency scanning using SBOM [scans an application](dependency_scanning_sbom/_index.md#how-it-scans-an-application).
 
 ### CI/CD configuration
 
-To prevent disruption to your CI/CD pipelines, the new approach does not apply to the stable dependency scanning CI/CD template (`Dependency-Scanning.gitlab-ci.yml`) and as of GitLab 18.5, you must use the `v2` template (`Dependency-Scanning.v2.gitlab-ci.yml`) to enable it.
+To prevent disruption to your CI/CD pipelines, the new approach will not be applied to the stable dependency scanning CI/CD template (`Dependency-Scanning.gitlab-ci.yml`) and as of GitLab 18.5, you must use the `v2` template (`Dependency-Scanning.v2.gitlab-ci.yml`) to enable it.
 Other migration paths might be considered as the feature gains maturity.
 
 If you're using [Scan Execution Policies](../policies/scan_execution_policies.md), these changes apply in the same way because they build upon the CI/CD templates.
 
 If you're using the [main dependency scanning CI/CD component](https://gitlab.com/components/dependency-scanning/-/tree/main/templates/main) you won't see any changes as it already employs the new analyzer.
-However, if you're using the specialized components for Android, Rust, Swift, or CocoaPods, you'll need to migrate to the main component that now covers all supported languages and package managers.
+However, if you're using the specialized components for Android, Rust, Swift, or Cocoapods, you'll need to migrate to the main component that now covers all supported languages and package managers.
 
 ### Build support for Java and Python
 
@@ -95,9 +95,7 @@ Users can view dependency scanning results as a job artifact (`gl-dependency-sca
 
 #### Beta behavior
 
-The dependency scanning report artifact is included in the Generally Available release.
-The Beta behavior is documented below for historical reference, but is no longer
-officially supported and might be removed from the product.
+Based on customer feedback after releasing the Beta of this feature, we have decided to reinstate the generation of the dependency scanning report artifact for the Generally Available release. The Beta behavior is documented here for transparency and historical reasons but is no longer officially supported for the Generally Available feature and might be removed from the product.
 
 <details>
   <summary>Expand this section for details of changes to how you access vulnerability scanning results.</summary>
@@ -108,16 +106,6 @@ officially supported and might be removed from the product.
   To help you transition smoothly, GitLab maintains some backward compatibility. While using the Gemnasium analyzer, you'll still get a standard artifact (using `artifacts:paths`) that contains the scan results. This means if you have succeeding CI/CD jobs that need these results, they can still access them. However, keep in mind that as the GitLab SBOM Vulnerability Scanner evolves and improves, these artifact-based results won't reflect the latest enhancements.
   When you're ready to fully migrate to the new dependency scanning analyzer, you'll need to adjust how you programmatically access scan results. Instead of reading job artifacts, you'll use GitLab GraphQL API, specifically the ([`Pipeline.securityReportFindings` resource](../../../api/graphql/reference/_index.md#pipelinesecurityreportfindings)).
 </details>
-
-### Compliance framework considerations
-
-When migrating to SBOM-based dependency scanning, be aware of potential impacts on compliance frameworks:
-
-- The "Dependency scanning running" compliance control may fail on GitLab Self-Managed instances (from 18.4) when using SBOM-based scanning because it expects the traditional `gl-dependency-scanning-report.json` artifact.
-- This issue does not affect GitLab.com (SaaS) instances.
-- If your organization uses compliance frameworks with dependency scanning controls, test the migration in a non-production environment first.
-
-For more information, see [compliance framework compatibility](dependency_scanning_sbom/_index.md#compliance-framework-compatibility).
 
 ## Identify affected projects
 
@@ -136,10 +124,10 @@ To migrate to the dependency scanning using SBOM method, perform the following s
    - **Recommended**: Use the `v2` dependency scanning CI/CD template `Dependency-Scanning.v2.gitlab-ci.yml` to run the new dependency scanning analyzer:
      1. Ensure your `.gitlab-ci.yml` CI/CD configuration includes the `v2` dependency scanning CI/CD template.
      1. Adjust your project and your CI/CD configuration if needed by following the language-specific instructions below.
-   - Use a [scan execution policy](dependency_scanning_sbom/_index.md#enforce-scanning-on-multiple-projects) to run the new dependency scanning analyzer:
+   - Use the [Scan Execution Policies](dependency_scanning_sbom/_index.md#scan-execution-policies) to run the new dependency scanning analyzer:
      1. Edit the configured scan execution policy for dependency scanning and ensure it uses the `v2` template.
      1. Adjust your project and your CI/CD configuration if needed by following the language-specific instructions below.
-   - Use a [pipeline execution policy](dependency_scanning_sbom/_index.md#enforce-scanning-on-multiple-projects) to run the new dependency scanning analyzer:
+   - Use the [Pipeline Execution Policies](dependency_scanning_sbom/_index.md#pipeline-execution-policies) to run the new dependency scanning analyzer:
      1. Edit the configured pipeline execution policy and ensure it uses the `v2` template.
      1. Adjust your project and your CI/CD configuration if needed by following the language-specific instructions below.
    - Use the [dependency scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) to run the new dependency scanning analyzer:
@@ -148,14 +136,17 @@ To migrate to the dependency scanning using SBOM method, perform the following s
 
 For multi-language projects, complete all relevant language-specific migration steps.
 
-> [!note]
-> If you decide to migrate from the CI/CD template to the CI/CD component, review the [current limitations](../../../ci/components/_index.md#use-a-gitlabcom-component-on-gitlab-self-managed) for GitLab Self-Managed.
+{{< alert type="note" >}}
+
+If you decide to migrate from the CI/CD template to the CI/CD component, review the [current limitations](../../../ci/components/_index.md#use-a-gitlabcom-component-on-gitlab-self-managed) for GitLab Self-Managed.
+
+{{< /alert >}}
 
 ## Language-specific instructions
 
 As you migrate to the new dependency scanning analyzer, you'll need to make specific adjustments based on your project's programming languages and package managers. These instructions apply whenever you use the new dependency scanning analyzer,
 regardless of how you've configured it to run - whether through CI/CD templates, Scan Execution Policies, or the dependency scanning CI/CD component.
-In the following sections, you'll find detailed instructions for each supported language and package manager. Each instruction has explanations for:
+In the following sections, you'll find detailed instructions for each supported language and package manager. For each one, we'll explain:
 
 - How dependency detection is changing
 - What specific files you need to provide
@@ -181,7 +172,7 @@ There are no additional steps needed to migrate a Bundler project to use the dep
 
 ### CocoaPods
 
-**Previous behavior**: dependency scanning based on the Gemnasium analyzer does not support CocoaPods projects when using the CI/CD templates or the Scan Execution Policies. Support for CocoaPods is only available on the experimental CocoaPods CI/CD component.
+**Previous behavior**: dependency scanning based on the Gemnasium analyzer does not support CocoaPods projects when using the CI/CD templates or the Scan Execution Policies. Support for CocoaPods is only available on the experimental Cocoapods CI/CD component.
 
 **New behavior**: The new dependency scanning analyzer extracts the project dependencies by parsing the `Podfile.lock` file and generates a CycloneDX SBOM report artifact with the `dependency-scanning` CI/CD job.
 
@@ -435,7 +426,7 @@ See the [enablement instructions for sbt](dependency_scanning_sbom/_index.md#sbt
 
 **Previous behavior**: dependency scanning based on the Gemnasium analyzer supports setuptools projects using the `gemnasium-python-dependency_scanning` CI/CD job to extract the project dependencies by building the application from the `setup.py` file. The combinations of supported versions for Python and setuptools are detailed in the [dependency scanning (Gemnasium-based) documentation](_index.md#obtaining-dependency-information-by-running-a-package-manager-to-generate-a-parsable-file).
 
-**New behavior**: The new dependency scanning analyzer does not support building a setuptool project to extract the dependencies. Configure the [pip-compile command line tool](https://pip-tools.readthedocs.io/en/latest/cli/pip-compile/) to generate a compatible `requirements.txt` lockfile. Alternatively you can provide your own CycloneDX SBOM document.
+**New behavior**: The new dependency scanning analyzer does not support building a setuptool project to extract the dependencies. We recommend to configure the [pip-compile command line tool](https://pip-tools.readthedocs.io/en/latest/cli/pip-compile/) to generate a compatible `requirements.txt` lockfile. Alternatively you can provide your own CycloneDX SBOM document.
 
 #### Migrate a setuptools project
 
@@ -508,10 +499,11 @@ There are no additional steps to migrate a Yarn project to use the dependency sc
 ## Changes to CI/CD variables
 
 Most of the existing CI/CD variables are no longer relevant with the new dependency scanning analyzer so their values will be ignored.
-Unless these are also used to configure other security analyzers you should remove them from your CI/CD configuration.
+Unless these are also used to configure other security analyzers (for example: `ADDITIONAL_CA_CERT_BUNDLE`), you should remove them from your CI/CD configuration.
 
 Remove the following CI/CD variables from your CI/CD configuration:
 
+- `ADDITIONAL_CA_CERT_BUNDLE`
 - `DS_GRADLE_RESOLUTION_POLICY`
 - `DS_IMAGE_SUFFIX`
 - `DS_JAVA_VERSION`
@@ -544,8 +536,11 @@ Keep the following CI/CD variables as they are applicable to the new dependency 
 - `DS_MAX_DEPTH`
 - `SECURE_ANALYZERS_PREFIX`
 
-> [!note]
-> The `PIP_REQUIREMENTS_FILE` is replaced with `DS_PIPCOMPILE_REQUIREMENTS_FILE_NAME_PATTERN` or `pipcompile_requirements_file_name_pattern` spec input in the new dependency scanning analyzer.
+{{< alert type="note" >}}
+
+The `PIP_REQUIREMENTS_FILE` is replaced with `DS_PIPCOMPILE_REQUIREMENTS_FILE_NAME_PATTERN` or `pipcompile_requirements_file_name_pattern` spec input in the new dependency scanning analyzer.
+
+{{< /alert >}}
 
 In order to have a smoother transition with user configurations (especially Scan Execution Policies), the `v2` template is backwards compatible with the following configuration variables (these variables take precedence over their corresponding `spec:inputs`).
 These variables are:

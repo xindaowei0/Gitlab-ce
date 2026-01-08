@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Set up Geo for two single-node sites (with external PostgreSQL services)
@@ -323,7 +323,7 @@ secondary site is a read-only copy.
    ```
 
 1. Go to the primary node GitLab instance:
-   1. In the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**..
    1. Select **Geo** > **Sites**.
    1. Select **Add site**.
 
@@ -378,7 +378,7 @@ If you convert an existing site to Geo, you should check that the clone method i
 
 On the primary site:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. If you use Git over SSH:
@@ -393,7 +393,7 @@ the primary site.
 
 After you sign in:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Geo** > **Sites**.
 1. Verify that the site is correctly identified as a secondary Geo site, and that
    Geo is enabled.
@@ -406,8 +406,11 @@ site **Geo Sites** dashboard in your browser.
 
 ## Configure the tracking database
 
-> [!note]
-> This step is optional in case you also want to have your tracking database set up externally on another server.
+{{< alert type="note" >}}
+
+This step is optional in case you also want to have your tracking database set up externally on another server.
+
+{{< /alert >}}
 
 **Secondary** sites use a separate PostgreSQL installation as a tracking
 database to keep track of replication status and automatically recover from

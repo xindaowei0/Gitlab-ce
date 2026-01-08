@@ -39,7 +39,7 @@ RSpec.describe GitlabSchema.types['MergeRequest'], feature_category: :code_revie
       has_ci mergeable commits committers commits_without_merge_commits squash security_auto_fix default_squash_commit_message
       auto_merge_strategy merge_user award_emoji prepared_at codequality_reports_comparer supports_lock_on_merge
       mergeability_checks merge_after
-      allows_multiple_assignees allows_multiple_reviewers retargeted name pipeline_creation_requests
+      allows_multiple_assignees allows_multiple_reviewers retargeted name
     ]
 
     expect(described_class).to have_graphql_fields(*expected_fields).at_least
@@ -311,66 +311,6 @@ RSpec.describe GitlabSchema.types['MergeRequest'], feature_category: :code_revie
       def create_additional_resources
         noteable = create(:merge_request, source_project: project, source_branch: 'improve/awesome')
         create(:discussion_note_on_merge_request, :resolved, noteable: noteable, project: project)
-      end
-    end
-  end
-
-  describe '#pipeline_creation_requests' do
-    let_it_be(:project) { create(:project, :repository) }
-    let_it_be(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
-    let_it_be(:user) { create(:user) }
-
-    before_all do
-      project.add_developer(user)
-    end
-
-    it 'calls Ci::PipelineCreation::Requests.for_merge_request correctly' do
-      expect(::Ci::PipelineCreation::Requests).to receive(:for_merge_request) do |mr|
-        expect(mr).to be_a(MergeRequestPresenter)
-        expect(mr.id).to eq(merge_request.id)
-        expect(mr.iid).to eq(merge_request.iid)
-        []
-      end
-
-      resolve_field(:pipeline_creation_requests, merge_request, current_user: user)
-    end
-  end
-
-  describe '#committers' do
-    let_it_be(:project) { create(:project, :public, :repository) }
-    let_it_be(:merge_request) { create(:merge_request, source_project: project) }
-
-    context 'when load_commits_from_gitaly_in_graphql feature flag is enabled' do
-      before do
-        stub_feature_flags(load_commits_from_gitaly_in_graphql: project)
-      end
-
-      it 'loads commits from gitaly' do
-        merge_request_diff = merge_request.merge_request_diff
-        allow(merge_request).to receive(:merge_request_diff).and_return(merge_request_diff)
-
-        expect(merge_request_diff).to receive(:load_commits)
-          .with(hash_including(load_from_gitaly: true))
-          .and_call_original
-
-        resolve_field(:committers, merge_request)
-      end
-    end
-
-    context 'when load_commits_from_gitaly_in_graphql feature flag is disabled' do
-      before do
-        stub_feature_flags(load_commits_from_gitaly_in_graphql: false)
-      end
-
-      it 'loads commits without gitaly flag' do
-        merge_request_diff = merge_request.merge_request_diff
-        allow(merge_request).to receive(:merge_request_diff).and_return(merge_request_diff)
-
-        expect(merge_request_diff).to receive(:load_commits)
-          .with(hash_including(load_from_gitaly: false))
-          .and_call_original
-
-        resolve_field(:committers, merge_request)
       end
     end
   end

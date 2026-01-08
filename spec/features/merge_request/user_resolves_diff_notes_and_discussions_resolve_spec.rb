@@ -334,7 +334,7 @@ RSpec.describe 'Merge request > User resolves diff notes and threads', :js, feat
           page.find('.discussion-next-btn').click
         end
 
-        expect(page.evaluate_script("document.querySelector('.js-static-panel-inner').scrollTop")).to be > 0
+        expect(page.evaluate_script("window.pageYOffset")).to be > 0
       end
 
       it 'updates updated text after resolving note' do

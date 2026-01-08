@@ -3,24 +3,11 @@
 module Mcp
   module Tools
     class BaseService
-      # override this method when renaming tools
-      def self.tool_aliases
-        []
-      end
-
       def initialize(name:)
         @name = name
       end
 
       def set_cred(**)
-        raise NoMethodError
-      end
-
-      def description
-        raise NoMethodError
-      end
-
-      def input_schema
         raise NoMethodError
       end
 
@@ -40,12 +27,6 @@ module Mcp
           description: description,
           inputSchema: input_schema
         }
-      end
-
-      # Tool availability check, returns `true` by default.
-      # Tools should override this method if they need to check for specific conditions.
-      def available?
-        true
       end
 
       protected
@@ -92,7 +73,11 @@ module Mcp
         }
       end
 
-      def version
+      def description
+        raise NoMethodError
+      end
+
+      def input_schema
         raise NoMethodError
       end
     end

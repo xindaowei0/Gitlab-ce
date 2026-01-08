@@ -39,7 +39,7 @@ module Ci
 
     RUNNER_FEATURES = {
       upload_multiple_artifacts: ->(build) { build.publishes_artifacts_reports? },
-      refspecs: ->(build) { build.merge_request_ref? || build.workload? },
+      refspecs: ->(build) { build.merge_request_ref? },
       artifacts_exclude: ->(build) { build.supports_artifacts_exclude? },
       multi_build_steps: ->(build) { build.multi_build_steps? },
       return_exit_code: ->(build) { build.exit_codes_defined? },
@@ -49,16 +49,8 @@ module Ci
     DEGRADATION_THRESHOLD_VARIABLE_NAME = 'DEGRADATION_THRESHOLD'
     RUNNERS_STATUS_CACHE_EXPIRATION = 1.minute
     DEPLOYMENT_NAMES = %w[deploy release rollout].freeze
-    MAX_PIPELINES_TO_SEARCH = 100
 
     TOKEN_PREFIX = 'glcbt-'
-
-    INTEGRATION_TYPES = %w[
-      Integrations::Harbor
-      Integrations::AppleAppStore
-      Integrations::GooglePlay
-      Integrations::DiffblueCover
-    ].freeze
 
     has_one :pending_state, class_name: 'Ci::BuildPendingState', foreign_key: :build_id, inverse_of: :build
     has_one :queuing_entry, class_name: 'Ci::PendingBuild', foreign_key: :build_id, inverse_of: :build
@@ -71,6 +63,13 @@ module Ci
       partition_foreign_key: :partition_id
     has_many :report_results, class_name: 'Ci::BuildReportResult', foreign_key: :build_id, inverse_of: :build
     has_one :namespace, through: :project
+
+    has_one :build_source,
+      ->(build) { in_partition(build) },
+      class_name: 'Ci::BuildSource',
+      foreign_key: :build_id,
+      inverse_of: :build,
+      partition_foreign_key: :partition_id
 
     # Projects::DestroyService destroys Ci::Pipelines, which use_fast_destroy on :job_artifacts
     # before we delete builds. By doing this, the relation should be empty and not fire any
@@ -146,6 +145,10 @@ module Ci
     delegate :terminal_specification, to: :runner_session, allow_nil: true
     delegate :service_specification, to: :runner_session, allow_nil: true
     delegate :gitlab_deploy_token, to: :project
+    delegate :harbor_integration, to: :project
+    delegate :apple_app_store_integration, to: :project
+    delegate :google_play_integration, to: :project
+    delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
@@ -162,11 +165,14 @@ module Ci
 
     delegate :name, to: :project, prefix: true
 
+    delegate :set_waiting_for_runner_ack,
+      :heartbeat_runner_ack_wait, :cancel_wait_for_runner_ack, :runner_manager_id_waiting_for_ack,
+      to: :runner_ack_queue
+
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
 
-    scope :with_no_runner_assigned, -> { where(runner_id: nil) }
-    scope :with_runner_assigned, -> { where.not(runner_id: nil) }
+    scope :unstarted, -> { where(runner_id: nil) }
     scope :with_any_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build) }
     scope :with_downloadable_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build.downloadable) }
     scope :with_erasable_artifacts, -> { where_exists(Ci::JobArtifact.scoped_build.erasable) }
@@ -175,7 +181,7 @@ module Ci
     scope :with_artifacts, ->(artifact_scope) { with_existing_job_artifacts(artifact_scope).eager_load_job_artifacts }
 
     scope :eager_load_job_artifacts, -> { includes(:job_artifacts) }
-    scope :eager_load_tags, -> { includes(:job_definition, :tags) }
+    scope :eager_load_tags, -> { includes(:tags) }
     scope :eager_load_for_archiving_trace, -> { preload(:project, :pending_state) }
     scope :eager_load_for_api, -> do
       preload(
@@ -208,20 +214,6 @@ module Ci
           .scoped_job
           .where("config -> 'options' -> 'artifacts' -> 'reports' ?| array[:job_types]", job_types: job_types)
       )
-    end
-
-    scope :timed_out_builds, -> do
-      joins(:runtime_metadata)
-        .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout <= ?",
-          Time.current)
-        .where(arel_table[:partition_id].eq(Ci::RunningBuild.arel_table[:partition_id]))
-    end
-
-    scope :not_timed_out_builds, -> do
-      joins(:runtime_metadata)
-        .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout > ?",
-          Time.current)
-        .where(arel_table[:partition_id].eq(Ci::RunningBuild.arel_table[:partition_id]))
     end
 
     # TODO: remove this scope with `ci_builds_metadata`
@@ -259,8 +251,7 @@ module Ci
 
     add_authentication_token_field :token,
       encrypted: :required,
-      format_with_prefix: :prefix_and_partition_for_token,
-      encrypted_token_finder: 'Ci::Jobs::PartitionedTokenFinder'
+      format_with_prefix: :prefix_and_partition_for_token
 
     after_save :stick_build_if_status_changed
 
@@ -283,36 +274,17 @@ module Ci
       end
 
       def clone_accessors
-        %i[pipeline project ref tag name allow_failure stage_idx when
-          environment coverage_regex description tag_list protected
-          needs_attributes job_variables_attributes resource_group
-          scheduling_type timeout timeout_source debug_trace_enabled
-          ci_stage partition_id execution_config_id inputs_attributes].freeze
+        %i[pipeline project ref tag options name
+          allow_failure stage_idx
+          yaml_variables when environment coverage_regex
+          description tag_list protected needs_attributes
+          job_variables_attributes resource_group scheduling_type
+          timeout timeout_source debug_trace_enabled
+          ci_stage partition_id id_tokens interruptible execution_config_id inputs_attributes].freeze
       end
 
       def supported_keyset_orderings
         { id: [:desc] }
-      end
-
-      def latest_with_artifacts_for_ref(project, job_name, ref_name, limit: MAX_PIPELINES_TO_SEARCH)
-        joins(:pipeline)
-          .joins(:job_artifacts)
-          .where(
-            pipeline: {
-              id: Ci::Pipeline
-                .where(project_id: project.id)
-                .for_ref(ref_name)
-                .success
-                .order(id: :desc)
-                .limit(limit)
-                .select(:id)
-            }
-          )
-          .by_name(job_name)
-          .success
-          .where(job_artifacts: { file_type: Ci::JobArtifact.file_types[:archive] })
-          .order('pipeline.id DESC')
-          .first
       end
     end
 
@@ -395,14 +367,6 @@ module Ci
 
       after_transition any => [:running] do |build, transition|
         Ci::UpdateBuildQueueService.new.track(build, transition)
-
-        # The runner_manager join record is created immediately, since it is marked as `autosave: true` to avoid race
-        # conditions when one runner manager is assigned the job, and others are competing for the same job,
-        # which would cause duplicate key constraint failures.
-        # By only assigning the runner manager once the job starts running, we avoid the problem.
-        transition.args.first.try do |runner_manager|
-          build.runner_manager = runner_manager
-        end
       end
 
       after_transition running: any do |build, transition|
@@ -453,18 +417,10 @@ module Ci
         end
       end
 
-      before_transition running: [:failed] do |build|
-        if build.failure_reason&.to_sym == :job_execution_timeout
-          # If job was stuck or timed-out, only bill the set timeout.
-          build.finished_at = build.started_at + build.timeout.seconds
-        end
-      end
-
       after_transition any => any do |build|
         build.run_after_commit do
           trigger_job_status_change_subscription
           trigger_job_processed_subscriptions
-          trigger_stage_subscription
         end
       end
     end
@@ -472,33 +428,17 @@ module Ci
     def self.build_matchers(project)
       unique_params = [
         :protected,
-        Arel.sql(tag_names_array_query)
+        Arel.sql("(#{arel_tag_names_array.to_sql})")
       ]
 
-      pluck_params = [
-        "array_agg(#{quoted_table_name}.id) as ids",
-        *unique_params
-      ]
-
-      joins(:job_definition).group(*unique_params).pluck(*pluck_params).map do |values|
-        Gitlab::Ci::Matching::BuildMatcher.new(
+      group(*unique_params).pluck('array_agg(id)', *unique_params).map do |values|
+        Gitlab::Ci::Matching::BuildMatcher.new({
           build_ids: values[0],
           protected: values[1],
           tag_list: values[2],
           project: project
-        )
+        })
       end
-    end
-
-    def self.tag_names_array_query
-      <<~SQL.squish
-        (
-          SELECT COALESCE(array_agg(tag_name ORDER BY tag_name), '{}')
-            FROM jsonb_array_elements_text(
-              #{Ci::JobDefinition.quoted_table_name}.config->'tag_list'
-            ) AS tag_name
-        )
-      SQL
     end
 
     def self.ids_in_merge_request(merge_request_id)
@@ -527,12 +467,6 @@ module Ci
 
     def trigger_job_status_change_subscription
       GraphqlTriggers.ci_job_status_updated(self)
-    end
-
-    def trigger_stage_subscription
-      return unless Feature.enabled?(:ci_stage_subscription, project)
-
-      GraphqlTriggers.ci_stage_updated(self)
     end
 
     def ci_job_processed_rate_limited?
@@ -700,7 +634,6 @@ module Ci
           .append(key: 'CI_JOB_URL', value: Gitlab::Routing.url_helpers.project_job_url(project, self))
           .append(key: 'CI_JOB_TOKEN', value: token.to_s, public: false, masked: true)
           .append(key: 'CI_JOB_STARTED_AT', value: started_at&.iso8601)
-          .append(key: 'CI_JOB_STARTED_AT_SLUG', value: started_at && Gitlab::Utils.slugify(started_at.iso8601))
           .append(key: 'CI_REGISTRY_USER', value: ::Gitlab::Auth::CI_JOB_USER)
           .append(key: 'CI_REGISTRY_PASSWORD', value: token.to_s, public: false, masked: true)
           .append(key: 'CI_REPOSITORY_URL', value: repo_url.to_s, public: false)
@@ -885,14 +818,6 @@ module Ci
     def has_tags?
       tag_list.any?
     end
-
-    override :tag_list
-    def tag_list
-      return super if job_definition.nil?
-
-      job_definition.tag_list
-    end
-    strong_memoize_attr :tag_list
 
     def any_runners_online?
       cache_for_online_runners do
@@ -1289,10 +1214,22 @@ module Ci
     end
     strong_memoize_attr :time_in_queue_seconds
 
+    def source
+      build_source&.source || pipeline.source
+    end
+    strong_memoize_attr :source
+
     def token
       return encoded_jwt if user&.composite_identity_enforced? || use_jwt_for_ci_cd_job_token?
 
       super
+    end
+
+    #
+    # Support for two-phase runner job acceptance acknowledgement
+    #
+    def waiting_for_runner_ack?
+      pending? && runner_id.present? && runner_manager_id_waiting_for_ack.present?
     end
 
     def uses_protected_cache?
@@ -1300,22 +1237,6 @@ module Ci
       return false unless project.ci_separated_caches
 
       project.team.max_member_access(user.id) >= Gitlab::Access::MAINTAINER
-    end
-
-    def harbor_integration
-      project_integrations['Integrations::Harbor']
-    end
-
-    def apple_app_store_integration
-      project_integrations['Integrations::AppleAppStore']
-    end
-
-    def google_play_integration
-      project_integrations['Integrations::GooglePlay']
-    end
-
-    def diffblue_cover_integration
-      project_integrations['Integrations::DiffblueCover']
     end
 
     protected
@@ -1498,18 +1419,17 @@ module Ci
       )
     end
 
+    def partition_id_prefix_in_16_bit_encode
+      "#{partition_id.to_s(16)}_"
+    end
+
     def prefix_and_partition_for_token
-      ::Ci::Builds::TokenPrefix.encode(self)
+      TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
     end
 
-    def project_integrations
-      return {} unless project
-
-      project.integrations
-        .where(type_new: INTEGRATION_TYPES)
-        .index_by(&:type_new)
+    def runner_ack_queue
+      @runner_ack_queue ||= Gitlab::Ci::Build::RunnerAckQueue.new(self)
     end
-    strong_memoize_attr :project_integrations
   end
 end
 

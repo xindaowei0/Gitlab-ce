@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe User, :with_current_organization, feature_category: :user_profile do
+RSpec.describe User, feature_category: :user_profile do
   using RSpec::Parameterized::TableSyntax
 
   include ProjectForksHelper
@@ -49,12 +49,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
   it_behaves_like 'having unique enum values'
 
-  it_behaves_like 'cells claimable model',
-    subject_type: Cells::Claimable::CLAIMS_SUBJECT_TYPE::USER,
-    subject_key: :id,
-    source_type: Cells::Claimable::CLAIMS_SOURCE_TYPE::RAILS_TABLE_USERS,
-    claiming_attributes: [:id, :username]
-
   describe 'modules' do
     subject { described_class }
 
@@ -70,7 +64,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { expect(described_class::COUNT_CACHE_VALIDITY_PERIOD).to be_a(Integer) }
     it { expect(described_class::MAX_USERNAME_LENGTH).to be_a(Integer) }
     it { expect(described_class::MIN_USERNAME_LENGTH).to be_a(Integer) }
-    it { expect(described_class::MAX_NAME_LENGTH).to eq(127) }
   end
 
   describe 'delegations' do
@@ -238,6 +231,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:snippets).dependent(:destroy) }
     it { is_expected.to have_many(:members) }
     it { is_expected.to have_many(:member_namespaces) }
+    it { is_expected.to have_many(:namespace_deletion_schedules).class_name('::Namespaces::DeletionSchedule').inverse_of(:deleting_user) }
     it { is_expected.to have_many(:project_members) }
     it { is_expected.to have_many(:group_members) }
     it { is_expected.to have_many(:groups) }
@@ -250,9 +244,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:notes).dependent(:destroy) }
     it { is_expected.to have_many(:merge_requests).dependent(:destroy) }
     it { is_expected.to have_many(:identities).dependent(:destroy) }
-    it { is_expected.to have_many(:webauthn_registrations) }
-    it { is_expected.to have_many(:passkeys) }
-    it { is_expected.to have_many(:second_factor_webauthn_registrations) }
     it { is_expected.to have_many(:spam_logs).dependent(:destroy) }
     it { is_expected.to have_many(:todos) }
     it { is_expected.to have_many(:award_emoji).dependent(:destroy) }
@@ -286,14 +277,10 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:achievements).through(:user_achievements).class_name('Achievements::Achievement').inverse_of(:users) }
     it { is_expected.to have_many(:namespace_commit_emails).class_name('Users::NamespaceCommitEmail') }
     it { is_expected.to have_many(:audit_events).with_foreign_key(:author_id).inverse_of(:user) }
+    it { is_expected.to have_many(:abuse_trust_scores).class_name('AntiAbuse::TrustScore').dependent(:destroy) }
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
     it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
-    it { is_expected.to have_many(:protected_tag_create_access_levels).class_name('ProtectedTag::CreateAccessLevel').dependent(:delete_all) }
-    it { is_expected.to have_many(:lfs_file_locks).dependent(:delete_all) }
-    it { is_expected.to have_many(:ml_candidates).class_name('Ml::Candidate').with_foreign_key(:user_id).inverse_of(:user).dependent(:nullify) }
-    it { is_expected.to have_many(:ml_experiments).class_name('Ml::Experiment').with_foreign_key(:user_id).inverse_of(:user).dependent(:nullify) }
-    it { is_expected.to have_many(:ml_models).class_name('Ml::Model').with_foreign_key(:user_id).inverse_of(:user).dependent(:nullify) }
 
     describe '#triggers' do
       let_it_be_with_refind(:user) { create(:user) }
@@ -304,6 +291,16 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
       it 'returns non-expired triggers by default' do
         expect(user.triggers).to contain_exactly(valid_trigger)
+      end
+
+      context 'with FF trigger_token_expiration disabled' do
+        before do
+          stub_feature_flags(trigger_token_expiration: false)
+        end
+
+        it 'returns all triggers by default' do
+          expect(user.triggers).to contain_exactly(expired_trigger, valid_trigger)
+        end
       end
     end
 
@@ -785,183 +782,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
           expect(user).not_to be_valid
           expect(user.errors.full_messages).to contain_exactly('Username has already been taken')
-        end
-      end
-
-      describe 'username reserved AI prefix validation' do
-        using RSpec::Parameterized::TableSyntax
-
-        where(:username, :valid, :error_message) do
-          'duo-test'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'dUo-Agent'     | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'DUO-Test'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'duo_test'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'ai-assistant'  | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'Ai-Bot'        | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'aI-Helper'     | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'ai_helper'     | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'duotest'       | true  | nil
-          'aiassistant'   | true  | nil
-          'duo'           | true  | nil
-          'ai'            | true  | nil
-          'myduo-test'    | true  | nil
-          'myai-bot'      | true  | nil
-          'testduo'       | true  | nil
-          'validuser'     | true  | nil
-          'test-user'     | true  | nil
-        end
-
-        with_them do
-          context 'when creating a new user' do
-            let(:user) { build(:user, username: username) }
-
-            it 'validates correctly' do
-              expect(user.valid?).to eq(valid)
-
-              if valid
-                expect(user.errors[:username]).to be_empty
-              else
-                expect(user.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
-
-          context 'when creating a project bot (user-created)' do
-            let(:project_bot) { build(:user, username: username, user_type: :project_bot) }
-
-            it 'blocks reserved prefixes for user-created bots' do
-              expect(project_bot.valid?).to eq(valid)
-
-              if valid
-                expect(project_bot.errors[:username]).to be_empty
-              else
-                expect(project_bot.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
-
-          context 'when creating an internal user' do
-            let(:internal_user) { build(:user, username: username, user_type: :alert_bot) }
-
-            it 'allows reserved prefixes for internal GitLab users' do
-              expect(internal_user).to be_valid
-              expect(internal_user.errors[:username]).to be_empty
-            end
-          end
-        end
-      end
-
-      describe 'username reserved AI prefix validation on rename' do
-        using RSpec::Parameterized::TableSyntax
-
-        where(:new_username, :valid, :error_message) do
-          'duo-newname'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'ai-newname'    | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'DUO-NewName'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'Ai-NewName'    | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'duo_newname'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'ai_newname'    | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'duonewname'    | true  | nil
-          'ainewname'     | true  | nil
-          'validnewname'  | true  | nil
-          'new-username'  | true  | nil
-        end
-
-        with_them do
-          context 'when renaming a regular user' do
-            let(:user) { create(:user, username: 'validuser') }
-
-            it 'validates correctly when renaming' do
-              user.username = new_username
-
-              expect(user.valid?).to eq(valid)
-
-              if valid
-                expect(user.errors[:username]).to be_empty
-              else
-                expect(user.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
-
-          context 'when renaming a project bot (user-created)' do
-            let(:project_bot) { create(:user, username: 'validuser', user_type: :project_bot) }
-
-            it 'blocks reserved prefixes for user-created bots' do
-              project_bot.username = new_username
-
-              expect(project_bot.valid?).to eq(valid)
-
-              if valid
-                expect(project_bot.errors[:username]).to be_empty
-              else
-                expect(project_bot.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
-
-          context 'when renaming an internal user (GitLab-created)' do
-            let(:internal_user) { create(:user, username: 'validuser', user_type: :alert_bot) }
-
-            it 'allows reserved prefixes for internal GitLab users' do
-              internal_user.username = new_username
-
-              expect(internal_user).to be_valid
-              expect(internal_user.errors[:username]).to be_empty
-            end
-          end
-        end
-      end
-
-      describe 'grandfathered users with reserved AI prefix' do
-        using RSpec::Parameterized::TableSyntax
-
-        let(:user) { create(:user, username: 'testuser') }
-
-        before do
-          user.update_column(:username, 'duo-existing')
-        end
-
-        where(:attribute, :value, :valid) do
-          :email | 'newemail@example.com' | true
-          :name  | 'New Name'             | true
-          :bio   | 'New bio'              | true
-        end
-
-        with_them do
-          it 'allows updating other attributes without changing username' do
-            user.send(:"#{attribute}=", value)
-
-            expect(user).to be_valid
-            expect { user.save! }.not_to raise_error
-            expect(user.reload.username).to eq('duo-existing')
-          end
-        end
-
-        context 'when changing username' do
-          where(:new_username, :valid, :error_message) do
-            'ai-changed'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-            'duo-different'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-            'ai_changed'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-            'duo_different'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-            'validnewname'    | true  | nil
-            'duonewname'      | true  | nil
-          end
-
-          with_them do
-            it 'validates correctly when changing username' do
-              user.username = new_username
-
-              expect(user.valid?).to eq(valid)
-
-              if valid
-                expect(user.errors[:username]).to be_empty
-                expect { user.save! }.not_to raise_error
-              else
-                expect(user.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
         end
       end
 
@@ -2084,20 +1904,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       end
     end
 
-    describe '.in_organization' do
-      let_it_be(:org1) { create(:organization) }
-      let_it_be(:org2) { create(:organization) }
-      let_it_be(:users) { create_pair(:user, organization: org1) }
-
-      before do
-        create(:user, organization: org2)
-      end
-
-      subject { described_class.in_organization(org1) }
-
-      it { is_expected.to match_array(users) }
-    end
-
     describe '.for_todos' do
       let_it_be(:user1) { create(:user) }
       let_it_be(:user2) { create(:user) }
@@ -2228,24 +2034,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       it 'returns empty relation when no match found' do
         expect(described_class.with_feed_token('nonexistent')).to be_empty
       end
-    end
-
-    describe '.member_of_organization' do
-      let_it_be(:other_organization) { create(:organization) }
-      let_it_be(:user) { create(:user, organization: other_organization) }
-
-      it 'includes the user' do
-        expect(described_class.member_of_organization(other_organization)).to contain_exactly(user)
-      end
-    end
-  end
-
-  describe '.member_of_organization?' do
-    let_it_be(:other_organization) { create(:organization) }
-    let_it_be(:user) { create(:user, organization: other_organization) }
-
-    it 'includes the user' do
-      expect(user.member_of_organization?(other_organization)).to eq(true)
     end
   end
 
@@ -3203,18 +2991,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#get_all_webauthn_credential_ids' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:second_factor_authenticator) { create(:webauthn_registration, user: user) }
-    let_it_be(:passkey) { create(:webauthn_registration, :passkey, user: user) }
-
-    it 'returns all webauthn credentials ids' do
-      expect(user.get_all_webauthn_credential_ids).to match_array(
-        [second_factor_authenticator.credential_xid, passkey.credential_xid]
-      )
-    end
-  end
-
   describe '#recently_sent_password_reset?' do
     it 'is false when reset_password_sent_at is nil' do
       user = build_stubbed(:user, reset_password_sent_at: nil)
@@ -3310,7 +3086,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       expect(user.encrypted_otp_secret).not_to be_nil
       expect(user.otp_backup_codes).not_to be_nil
       expect(user.otp_grace_period_started_at).not_to be_nil
-      expect(user.email_otp_required_after).to be_nil
 
       user.disable_two_factor!
 
@@ -3321,18 +3096,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       expect(user.otp_backup_codes).to be_nil
       expect(user.otp_grace_period_started_at).to be_nil
       expect(user.otp_secret_expires_at).to be_nil
-      expect(user.email_otp_required_after).to be_nil
-    end
-
-    # Full behavior tests for `set_email_otp_required_after_based_on_restrictions`
-    # are in email_otp_enrollment_spec.rb
-    it 'enrolls the user in email OTP when email OTP is required at minimum', :freeze_time do
-      stub_application_setting(require_minimum_email_based_otp_for_users_with_passwords: true)
-
-      user = create(:user, :two_factor, email_otp_required_after: nil)
-      user.disable_two_factor!
-      expect(user).not_to be_two_factor_enabled
-      expect(user.email_otp_required_after).to eq(Time.current)
     end
   end
 
@@ -3483,40 +3246,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       user.otp_secret_expires_at = 20.minutes.from_now
 
       is_expected.to eq(false)
-    end
-  end
-
-  describe 'email_based_otp_required?', :freeze_time do
-    subject { user.email_based_otp_required? }
-
-    let_it_be_with_reload(:user) { create(:user) }
-
-    it 'returns false when email_otp_required_after is missing' do
-      user.email_otp_required_after = nil
-
-      is_expected.to eq(false)
-    end
-
-    it 'returns false when email_otp_required_after is in the future' do
-      user.email_otp_required_after = 1.second.since
-
-      is_expected.to eq(false)
-    end
-
-    it 'returns true when email_otp_required_after is in the past' do
-      user.email_otp_required_after = 1.second.ago
-
-      is_expected.to eq(true)
-    end
-
-    context 'when :email_based_mfa feature flag is disabled' do
-      it 'returns false' do
-        stub_feature_flags(email_based_mfa: false)
-
-        user.email_otp_required_after = 1.second.ago
-
-        is_expected.to eq(false)
-      end
     end
   end
 
@@ -5230,52 +4959,99 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#full_website_url and #short_website_url' do
+  describe '#full_website_url' do
     let_it_be_with_reload(:user) { create(:user) }
 
-    subject do
-      user.assign_attributes(website_url: website_url)
-      user
+    it 'begins with http if website url omits it' do
+      user.website_url = 'test.com'
+
+      expect(user.full_website_url).to eq 'http://test.com'
     end
 
-    where(:website_url, :full_website_url, :short_website_url) do
-      'test.com'             | 'http://test.com'      | 'test.com'
-      'http://test.com'      | 'http://test.com'      | 'test.com'
-      'https://test.com'     | 'https://test.com'     | 'test.com'
-      'http://www.test.com'  | 'http://www.test.com'  | 'www.test.com'
-      'https://www.test.com' | 'https://www.test.com' | 'www.test.com'
-      ''                     | 'http://'              | ''
+    it 'begins with http if website url begins with http' do
+      user.website_url = 'http://test.com'
+
+      expect(user.full_website_url).to eq 'http://test.com'
     end
 
-    with_them do
-      it do
-        expect(subject).to have_attributes(
-          website_url: website_url,
-          full_website_url: full_website_url,
-          short_website_url: short_website_url
-        )
-      end
+    it 'begins with https if website url begins with https' do
+      user.website_url = 'https://test.com'
+
+      expect(user.full_website_url).to eq 'https://test.com'
+    end
+  end
+
+  describe '#short_website_url' do
+    let_it_be_with_reload(:user) { create(:user) }
+
+    it 'does not begin with http if website url omits it' do
+      user.website_url = 'test.com'
+
+      expect(user.short_website_url).to eq 'test.com'
+    end
+
+    it 'does not begin with http if website url begins with http' do
+      user.website_url = 'http://test.com'
+
+      expect(user.short_website_url).to eq 'test.com'
+    end
+
+    it 'does not begin with https if website url begins with https' do
+      user.website_url = 'https://test.com'
+
+      expect(user.short_website_url).to eq 'test.com'
     end
   end
 
   describe '#sanitize_attrs' do
+    let(:user) { build(:user, name: 'test & user', linkedin: 'test&user') }
+
+    it 'does not encode HTML entities in the name attribute' do
+      expect { user.sanitize_attrs }.not_to change { user.name }
+    end
+
     context 'for name attribute' do
-      subject { build(:user, name: input).tap(&:validate) }
+      subject { user.name }
 
-      where(:input, :expected) do
-        '<a href="//example.com">Test<a>'               | '-Test-'
-        'a<a class="js-evil" href=/api/v4'              | 'a-a class="js-evil" href=/api/v4'
-        'alice some> tag'                               | 'alice some- tag'
-        '</link>alice'                                  | '-alice'
-        '<script>alert("Test")</script>'                | '-alert("Test")-'
-        'User"><iframe src=javascript:alert()><iframe>' | 'User"---'
-
-        # Does not encode HTML entities
-        'test & user'                                   | 'test & user'
+      before do
+        user.name = input_name
+        user.sanitize_attrs
       end
 
-      with_them do
-        it { is_expected.to have_attributes(name: expected) }
+      context 'from html tags' do
+        let(:input_name) { '<a href="//example.com">Test<a>' }
+
+        it { is_expected.to eq('-Test-') }
+      end
+
+      context 'from unclosed html tags' do
+        let(:input_name) { 'a<a class="js-evil" href=/api/v4' }
+
+        it { is_expected.to eq('a-a class="js-evil" href=/api/v4') }
+      end
+
+      context 'from closing html brackets' do
+        let(:input_name) { 'alice some> tag' }
+
+        it { is_expected.to eq('alice some- tag') }
+      end
+
+      context 'from self-closing tags' do
+        let(:input_name) { '</link>alice' }
+
+        it { is_expected.to eq('-alice') }
+      end
+
+      context 'from js scripts' do
+        let(:input_name) { '<script>alert("Test")</script>' }
+
+        it { is_expected.to eq('-alert("Test")-') }
+      end
+
+      context 'from iframe scripts' do
+        let(:input_name) { 'User"><iframe src=javascript:alert()><iframe>' }
+
+        it { is_expected.to eq('User"---') }
       end
     end
   end
@@ -5499,6 +5275,24 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         expect(subject.notification_email).to be_nil
         expect(subject.notification_email_or_default).to eq(email)
       end
+    end
+  end
+
+  describe '.find_by_private_commit_email' do
+    context 'with email' do
+      let_it_be(:user) { create(:user) }
+
+      it 'returns user through private commit email' do
+        expect(described_class.find_by_private_commit_email(user.private_commit_email)).to eq(user)
+      end
+
+      it 'returns nil when email other than private_commit_email is used' do
+        expect(described_class.find_by_private_commit_email(user.email)).to be_nil
+      end
+    end
+
+    it 'returns nil when email is nil' do
+      expect(described_class.find_by_private_commit_email(nil)).to be_nil
     end
   end
 
@@ -5809,27 +5603,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     subject { organization_owner.solo_owned_organizations }
 
     it_behaves_like 'resolves user solo-owned organizations'
-  end
-
-  describe '#has_multiple_organizations?' do
-    let_it_be(:organization) { create(:organization) }
-
-    context 'when user has multiple organizations' do
-      let_it_be(:organization_2) { create(:organization) }
-      let_it_be(:user) { create(:user, organizations: [organization, organization_2]) }
-
-      it 'returns true' do
-        expect(user.has_multiple_organizations?).to eq(true)
-      end
-    end
-
-    context 'when user has one organization' do
-      let_it_be(:user) { create(:user, organizations: [organization]) }
-
-      it 'returns false' do
-        expect(user.has_multiple_organizations?).to eq(false)
-      end
-    end
   end
 
   describe '#can_remove_self?' do
@@ -6215,7 +5988,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#ci_available_runners', feature_category: :runner_core do
+  describe '#ci_available_runners', feature_category: :runner do
     let_it_be_with_refind(:user) { create(:user) }
 
     subject(:ci_available_runners) { user.ci_available_runners }
@@ -6450,7 +6223,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#ci_available_project_runners', feature_category: :runner_core do
+  describe '#ci_available_project_runners', feature_category: :runner do
     let_it_be_with_refind(:user) { create(:user) }
 
     let_it_be(:project1) { create(:project) }
@@ -7795,6 +7568,79 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         end
 
         it_behaves_like 'schedules user for deletion without delay'
+      end
+
+      context 'when the user is a spammer' do
+        before do
+          stub_feature_flags(remove_trust_scores: false)
+
+          user_scores = AntiAbuse::UserTrustScore.new(user)
+          allow(AntiAbuse::UserTrustScore).to receive(:new).and_return(user_scores)
+          allow(user_scores).to receive(:spammer?).and_return(true)
+        end
+
+        context 'when the user account is less than 7 days old' do
+          it_behaves_like 'schedules the record for deletion with the correct delay'
+
+          it 'creates an abuse report with the correct data' do
+            expect { delete_async }.to change { AbuseReport.count }.from(0).to(1)
+            expect(AbuseReport.last.attributes).to include({
+              reporter_id: Users::Internal.for_organization(user.organization).security_bot.id,
+              organization_id: Users::Internal.security_bot.organization_id,
+              user_id: user.id,
+              category: "spam",
+              message: 'Potential spammer account deletion'
+            }.stringify_keys)
+          end
+
+          it 'adds custom attribute to the user with the correct values' do
+            delete_async
+
+            custom_attribute = user.custom_attributes.by_key(UserCustomAttribute::AUTO_BANNED_BY_ABUSE_REPORT_ID).first
+            expect(custom_attribute.value).to eq(AbuseReport.last.id.to_s)
+          end
+
+          it 'bans the user' do
+            delete_async
+
+            expect(user).to be_banned
+          end
+
+          context 'when there is an existing abuse report' do
+            let!(:abuse_report) do
+              create(:abuse_report, user: user, reporter: Users::Internal.for_organization(user.organization).security_bot, message: 'Existing')
+            end
+
+            it 'updates the abuse report' do
+              delete_async
+              abuse_report.reload
+
+              expect(abuse_report.message).to eq("Existing\n\nPotential spammer account deletion")
+            end
+
+            it 'adds custom attribute to the user with the correct values' do
+              delete_async
+
+              custom_attribute = user.custom_attributes.by_key(UserCustomAttribute::AUTO_BANNED_BY_ABUSE_REPORT_ID).first
+              expect(custom_attribute.value).to eq(abuse_report.id.to_s)
+            end
+          end
+        end
+
+        context 'when the user acount is greater than 7 days old' do
+          before do
+            allow(user).to receive(:account_age_in_days).and_return(8)
+          end
+
+          it_behaves_like 'schedules the record for deletion with the correct delay'
+
+          it 'blocks the user' do
+            delete_async
+
+            expect(user).to be_blocked
+            expect(user).not_to be_banned
+          end
+        end
       end
 
       it 'updates note to indicate the action (account was deleted by the user) and timestamp' do
@@ -9891,6 +9737,26 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
+  describe '#can_leave_project?' do
+    let_it_be(:user) { create :user, :with_namespace }
+    let_it_be(:user_namespace_project) { create(:project, namespace: user.namespace) }
+    let_it_be(:user_member_project) { create(:project, :in_group, developers: [user]) }
+
+    subject(:can_leave_project) { user.can_leave_project?(project) }
+
+    context "when the project is in the user's namespace" do
+      let(:project) { user_namespace_project }
+
+      it { is_expected.to be_falsey }
+    end
+
+    context 'when the user is a member of the project' do
+      let(:project) { user_member_project }
+
+      it { is_expected.to be_truthy }
+    end
+  end
+
   context 'normalized email reuse check' do
     let(:error_message) { 'Email is not allowed. Please enter a different email address and try again.' }
     let(:new_user) { build(:user, email: tumbled_email) }
@@ -10060,7 +9926,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
     subject(:uploads_sharding_key) { user.uploads_sharding_key }
 
-    it { is_expected.to eq({ organization_id: user.organization_id }) }
+    it { is_expected.to eq({}) }
   end
 
   describe 'support pin methods', :freeze_time do
@@ -10128,13 +9994,16 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
     subject { user.merge_request_dashboard_show_drafts? }
 
-    where(:show_drafts, :result) do
-      true  | true
-      false | false
+    where(:flag_enabled, :show_drafts, :result) do
+      false | false | true
+      false | true  | true
+      true  | true  | true
+      true  | false | false
     end
 
     with_them do
       before do
+        stub_feature_flags(mr_dashboard_drafts_toggle: flag_enabled)
         user.user_preference.update!(merge_request_dashboard_show_drafts: show_drafts)
       end
 
@@ -10167,46 +10036,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       it do
         is_expected.to be(result)
       end
-    end
-  end
-
-  describe '#allow_user_to_create_group_and_project?', :sidekiq_inline do
-    subject(:user) { create(:user) }
-
-    let(:group) { create(:group) }
-
-    before do
-      group.add_guest(user)
-      stub_application_setting(allow_project_creation_for_guest_and_below: false)
-    end
-
-    it { is_expected.not_to be_allow_user_to_create_group_and_project }
-
-    context 'with admin', :enable_admin_mode do
-      subject(:user) { create(:admin) }
-
-      it { is_expected.to be_allow_user_to_create_group_and_project }
-    end
-
-    context 'with enabled configuration' do
-      before do
-        stub_application_setting(allow_project_creation_for_guest_and_below: true)
-      end
-
-      it { is_expected.to be_allow_user_to_create_group_and_project }
-    end
-
-    context 'with role higher than guest' do
-      subject(:user) { create(:user) }
-
-      before do
-        # Allow update of highest role immediately
-        allow_any_instance_of(Gitlab::ExclusiveLease).to receive(:try_obtain).and_return('random-lease-key')
-
-        create(:group_member, user: user, access_level: Gitlab::Access::DEVELOPER)
-      end
-
-      it { is_expected.to be_allow_user_to_create_group_and_project }
     end
   end
 end

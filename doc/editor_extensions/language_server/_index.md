@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Learn about the GitLab Language Server.
@@ -96,5 +96,8 @@ setting in VS Code for authenticating the language server with an HTTP proxy. Su
 
 {{< /tabs >}}
 
-> [!note]
-> Bearer authentication is proposed in [issue 548](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/548).
+{{< alert type="note" >}}
+
+Bearer authentication is proposed in [issue 548](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/548).
+
+{{< /alert >}}

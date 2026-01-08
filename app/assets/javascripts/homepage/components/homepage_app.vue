@@ -22,7 +22,7 @@ import GreetingHeader from './greeting_header.vue';
 import HomepagePreferencesBanner from './homepage_preferences_banner.vue';
 import UserItemsCountWidget from './user_items_count_widget.vue';
 import ActivityWidget from './activity_widget.vue';
-import QuickAccessWidget from './quick_access_widget.vue';
+import RecentlyViewedWidget from './recently_viewed_widget.vue';
 import TodosWidget from './todos_widget.vue';
 import PickUpWidget from './pick_up_widget.vue';
 import FeedbackWidget from './feedback_widget.vue';
@@ -34,7 +34,7 @@ export default {
     HomepagePreferencesBanner,
     ActivityWidget,
     TodosWidget,
-    QuickAccessWidget,
+    RecentlyViewedWidget,
     PickUpWidget,
     FeedbackWidget,
     UserItemsCountWidget,
@@ -67,10 +67,6 @@ export default {
       type: Object,
       required: false,
       default: null,
-    },
-    showFeedbackWidget: {
-      type: Boolean,
-      required: true,
     },
   },
   data() {
@@ -113,7 +109,7 @@ export default {
   },
   computed: {
     shouldShowPickUpWidget() {
-      if (!this.lastPushEvent?.create_mr_path) return false;
+      if (!this.lastPushEvent) return false;
 
       // Show widget if we have a push event and either backend says show OR we have valid data
       return Boolean(this.lastPushEvent.show_widget || this.lastPushEvent.branch_name);
@@ -206,8 +202,7 @@ export default {
             data-testid="review-requested-widget"
             :has-error="mergeRequestsHaveError"
             :error-text="$options.i18n.mergeRequestsErrorText"
-            :card-text="s__('HomePageMergeRequestsWidget|Merge requests')"
-            :link-text="s__('HomePageMergeRequestsWidget|Waiting for your review')"
+            :link-text="s__('HomePageMergeRequestsWidget|Merge requests waiting for your review')"
             :path="reviewRequestedPath"
             :user-items="reviewRequestedData"
             :icon-name="'merge-request'"
@@ -217,8 +212,7 @@ export default {
             data-testid="assigned-merge-requests-widget"
             :has-error="mergeRequestsHaveError"
             :error-text="$options.i18n.mergeRequestsErrorText"
-            :card-text="s__('HomePageMergeRequestsWidget|Merge requests')"
-            :link-text="s__('HomePageMergeRequestsWidget|Assigned to you')"
+            :link-text="s__('HomePageMergeRequestsWidget|Merge requests assigned to you')"
             :path="assignedMergeRequestsPath"
             :user-items="assignedMergeRequestsData"
             :icon-name="'merge-request'"
@@ -228,8 +222,7 @@ export default {
             data-testid="assigned-work-items-widget"
             :has-error="workItemsHaveError"
             :error-text="$options.i18n.workItemsErrorText"
-            :card-text="s__('HomePageWorkItemsWidget|Issues')"
-            :link-text="s__('HomePageWorkItemsWidget|Assigned to you')"
+            :link-text="s__('HomePageWorkItemsWidget|Issues assigned to you')"
             :path="assignedWorkItemsPath"
             :user-items="assignedWorkItemsData"
             :icon-name="'work-item-issue'"
@@ -239,8 +232,7 @@ export default {
             data-testid="authored-work-items-widget"
             :has-error="workItemsHaveError"
             :error-text="$options.i18n.workItemsErrorText"
-            :card-text="s__('HomePageWorkItemsWidget|Issues')"
-            :link-text="s__('HomePageWorkItemsWidget|Authored by you')"
+            :link-text="s__('HomePageWorkItemsWidget|Issues authored by you')"
             :path="authoredWorkItemsPath"
             :user-items="authoredWorkItemsData"
             :icon-name="'work-item-issue'"
@@ -252,8 +244,8 @@ export default {
         <activity-widget :activity-path="activityPath" />
       </section>
       <aside class="gl-flex gl-flex-col gl-gap-6">
-        <quick-access-widget />
-        <feedback-widget v-if="showFeedbackWidget" />
+        <recently-viewed-widget />
+        <feedback-widget />
       </aside>
     </div>
   </div>

@@ -11,15 +11,12 @@ module Ci
     let_it_be(:shared_runner) { create(:ci_runner, :instance) }
     let_it_be_with_reload(:project_runner) { create(:ci_runner, :project, projects: [project]) }
     let_it_be_with_reload(:group_runner) { create(:ci_runner, :group, groups: [group]) }
-
-    let(:pending_job_tag_list) { [] }
-    let!(:pending_job) { create(:ci_build, :pending, :queued, pipeline: pipeline, tag_list: pending_job_tag_list) }
+    let!(:pending_job) { create(:ci_build, :pending, :queued, pipeline: pipeline) }
 
     describe '#execute' do
-      let(:service) { described_class.new(runner, runner_manager) }
-      let(:runner_manager) { nil }
+      subject(:execute) { described_class.new(runner, runner_manager).execute }
 
-      subject(:execute) { service.execute }
+      let(:runner_manager) { nil }
 
       context 'when checking database loadbalancing stickiness' do
         let(:runner) { shared_runner }
@@ -48,74 +45,6 @@ module Ci
           expect(subject.build).to be_nil
           expect(subject.build_json).to be_nil
         end
-
-        context 'when a build is not pending and replica is lagging' do
-          let_it_be_with_reload(:runner) { create(:ci_runner, :project, projects: [project]) }
-
-          before do
-            pending_job.update!(status: :created)
-          end
-
-          it 'refreshes build from primary and drops it if still not pending' do
-            expect(ApplicationRecord.sticking).to receive(:find_caught_up_replica)
-              .with(:runner, runner.id, use_primary_on_failure: false)
-              .and_return(false)
-            expect_next_instance_of(::Gitlab::Database::LoadBalancing::ScopedSessions) do |session|
-              expect(session).to receive(:use_primary).and_call_original
-            end
-            expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-              hash_including(
-                message: 'build refreshed from primary',
-                original_status: 'created',
-                refreshed_status: 'created',
-                build_id: pending_job.id
-              )
-            )
-            expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-              hash_including(
-                message: 'build removed from pending queue',
-                build_status: 'created',
-                build_id: pending_job.id,
-                runner_id: runner.id,
-                runner_type: runner.runner_type
-              )
-            )
-
-            expect(execute).not_to be_valid
-            expect(pending_job.reload.queuing_entry).not_to be_present
-          end
-
-          context 'when primary returns a pending build' do
-            it 'picks the job' do
-              expect(ApplicationRecord.sticking).to receive(:find_caught_up_replica)
-                .with(:runner, runner.id, use_primary_on_failure: false)
-                .and_return(false)
-
-              allow_next_instance_of(::Gitlab::Database::LoadBalancing::ScopedSessions) do |instance|
-                allow(instance).to receive(:use_primary).and_wrap_original do |original_method, &block|
-                  pending_job.update!(status: 'pending')
-                  original_method.call(&block)
-                end
-              end
-
-              expect(execute).to be_valid
-              expect(pending_job.reload.queuing_entry).not_to be_present
-            end
-          end
-
-          context 'when primary returns nil (build was deleted)' do
-            it 'handles nil build gracefully' do
-              expect(ApplicationRecord.sticking).to receive(:find_caught_up_replica)
-                .with(:runner, runner.id, use_primary_on_failure: false)
-                .and_return(false)
-
-              allow(Ci::Build).to receive_message_chain(:in_partition, :find_by_id).and_return(nil)
-
-              expect(execute).not_to be_valid
-              expect(pending_job.reload.queuing_entry).to be_present
-            end
-          end
-        end
       end
 
       shared_examples 'handles runner assignment' do
@@ -125,15 +54,15 @@ module Ci
           let(:project_runner_manager) { nil }
 
           context 'when job has tag' do
-            let(:pending_job_tag_list) { %w[linux] }
-
             before do
-              pending_job.reload.create_queuing_entry!
+              pending_job.update!(tag_list: ["linux"])
+              pending_job.reload
+              pending_job.create_queuing_entry!
             end
 
             context 'and runner has matching tag' do
               before do
-                project_runner.update!(tag_list: pending_job_tag_list)
+                project_runner.update!(tag_list: ["linux"])
               end
 
               context 'with no runner manager specified' do
@@ -1060,25 +989,6 @@ module Ci
             it 'logs the instrumentation' do
               expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
                 hash_including(
-                  message: 'build refreshed from primary',
-                  original_status: 'running',
-                  refreshed_status: 'running',
-                  build_id: pending_job.id,
-                  class: described_class.to_s
-                )
-              )
-              expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-                hash_including(
-                  message: 'build removed from pending queue',
-                  build_status: 'running',
-                  build_id: pending_job.id,
-                  runner_id: runner.id,
-                  runner_type: runner.runner_type,
-                  class: described_class.to_s
-                )
-              )
-              expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-                hash_including(
                   class: 'Ci::RegisterJobService::Logger',
                   message: 'RegisterJobService exceeded maximum duration',
                   runner_id: runner.id,
@@ -1285,7 +1195,7 @@ module Ci
       end
 
       it 'returns 409 conflict' do
-        expect(Ci::Build.pending.with_no_runner_assigned.count).to eq 3
+        expect(Ci::Build.pending.unstarted.count).to eq 3
 
         result = described_class.new(project_runner, nil).execute
 

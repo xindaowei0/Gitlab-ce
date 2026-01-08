@@ -3,8 +3,6 @@
 module Namespaces
   module Groups
     class ArchiveService < ::Groups::BaseService
-      include ::Namespaces::Groups::ArchiveEvents
-
       NotAuthorizedError = ServiceResponse.error(
         message: "You don't have permissions to archive this group!"
       )
@@ -14,8 +12,8 @@ module Namespaces
       AncestorAlreadyArchivedError = ServiceResponse.error(
         message: 'Cannot archive group since one of the ancestor groups is already archived!'
       )
-      ScheduledDeletionError = ServiceResponse.error(
-        message: 'Cannot archive group since it is scheduled for deletion.'
+      ArchivingFailedError = ServiceResponse.error(
+        message: 'Failed to archive group!'
       )
 
       Error = Class.new(StandardError)
@@ -28,50 +26,20 @@ module Namespaces
 
         return AlreadyArchivedError if group.archived
         return AncestorAlreadyArchivedError if group.ancestors_archived?
-        return ScheduledDeletionError if group.scheduled_for_deletion_in_hierarchy_chain?
-
-        if unarchive_descendants?
-          group.transaction do
-            archive_group
-            group.unarchive_descendants!
-            group.unarchive_all_projects!
-          end
-        else
-          archive_group
-        end
+        return ArchivingFailedError unless group.archive
 
         after_archive
         ServiceResponse.success
-      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved, StateMachines::InvalidTransition
-        message = "Failed to archive group! #{group.errors.full_messages.to_sentence}".strip
-        ServiceResponse.error(message: message)
       end
 
       private
 
-      def archive_group
-        Namespace.transaction do
-          group.archive!(transition_user: current_user)
-          group.namespace_settings.update!(archived: true)
-        end
-      end
-
       def after_archive
         system_hook_service.execute_hooks_for(group, :update)
-        publish_events
-        unlink_project_forks
-      end
-
-      def unlink_project_forks
-        Namespaces::UnlinkProjectForksWorker.perform_async(group.id, current_user.id)
       end
 
       def error_response(message)
         ServiceResponse.error(message: message)
-      end
-
-      def unarchive_descendants?
-        Feature.enabled?(:cascade_unarchive_group, group, type: :gitlab_com_derisk)
       end
     end
   end

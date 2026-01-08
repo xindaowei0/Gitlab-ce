@@ -59,8 +59,7 @@ module Integrations
         items_to_insert = integration_ids.zip(batch).map do |integration_id, record|
           hash.merge(
             'integration_id' => integration_id,
-            'alias' => record.full_path,
-            "#{association}_id" => record.id
+            'alias' => record.full_path
           )
         end
 
@@ -71,15 +70,10 @@ module Integrations
         scopes = integration.slack_integration.slack_api_scopes
 
         items_to_insert = scopes.flat_map do |scope|
-          # TODO: Get sharding key values directly from insert query
-          # https://gitlab.com/gitlab-org/gitlab/-/work_items/582748
-          SlackIntegration.id_in(inserted_slack_ids).preloaded_integration.map do |slack_integration|
+          inserted_slack_ids.map do |record_id|
             {
-              'slack_integration_id' => slack_integration.id,
-              'slack_api_scope_id' => scope.id,
-              'project_id' => slack_integration.integration.project_id,
-              'group_id' => slack_integration.integration.group_id,
-              'organization_id' => slack_integration.integration.organization_id
+              'slack_integration_id' => record_id,
+              'slack_api_scope_id' => scope.id
             }
           end
         end

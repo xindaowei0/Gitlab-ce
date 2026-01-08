@@ -14,7 +14,7 @@ In this tutorial, you'll commit a fake secret, then remove the secret from your
 commit history before you push it to a project. You'll also learn what to do when
 a secret is pushed to a repository.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 This tutorial is adapted from the GitLab Unfiltered video [Remove a secret from your commits](https://www.youtube.com/watch?v=2jBC3uBUlyU).
 <!-- Video published on 2024-06-12 -->
 
@@ -55,8 +55,8 @@ Let's simulate accidentally committing a secret:
    git commit -m "Add fake secret"
    ```
 
-This creates a problem: if the changes are pushed, the personal access token in the text file
-is leaked! The secret must be removed from the commit history before you can proceed.
+We've created a problematic situation: if we push our changes, the personal access token we committed to our text file
+will be leaked! We need to remove the secret from the commit history before we can proceed.
 
 ## Remove the secret from the history
 
@@ -101,7 +101,7 @@ to every commit after the secret was added:
    ...
    ```
 
-   Even if the secret is removed from commit `456def`, it still exists in the history and is exposed if the changes are pushed now.
+   Even if we remove the secret from commit `456def`, it still exists in the history and will be exposed if we push our changes now.
 
 1. To fix the history, start an interactive rebase from the commit that introduced the secret:
 

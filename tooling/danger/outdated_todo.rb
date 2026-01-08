@@ -17,8 +17,6 @@ module Tooling
 
       def check
         filenames.each do |filename|
-          next if filename.nil? || filename.strip.empty?
-
           check_filename(filename)
         end
       end
@@ -52,8 +50,6 @@ module Tooling
       end
 
       def mentioned_lines(filename, todo)
-        filename = Regexp.escape(filename)
-
         File
           .foreach(todo)
           .with_index(1)

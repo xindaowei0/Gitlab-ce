@@ -20,7 +20,7 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
   end
 
   def expect_replaces_placeholder(markdown, expected_text)
-    result = run_pipeline(markdown, project: project, current_user: user, ref: current_ref, group: group)
+    result = run_pipeline(markdown, project: project, current_user: user)
 
     frag = Nokogiri::HTML.fragment("<p>")
 
@@ -44,19 +44,18 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
     create(:project, :small_repo, :public, group: group, create_tag: 'test', path: 'project-img')
   end
 
-  let(:project_path) { project.full_path }
-  let(:project_name) { project.path }
-  let(:project_id) { project.id }
-  let(:project_namespace) { project.project_namespace.to_param }
+  let!(:project_path) { project.full_path }
+  let!(:project_name) { project.path }
+  let!(:project_id) { project.id }
+  let!(:project_namespace) { project.project_namespace.to_param }
 
-  let(:project_title) { project.title }
-  let(:group_name) { project.group.name }
-  let(:default_branch) { project.default_branch }
-  let(:current_ref) { 'feature-branch' }
-  let(:commit_sha) { project.commit.sha }
-  let(:latest_tag) { project_tag }
-  let(:empty_span) { '' }
-  let(:project_tag) do
+  let!(:project_title) { project.title }
+  let!(:group_name) { project.group&.name }
+  let!(:default_branch) { project.default_branch }
+  let!(:commit_sha) { project.commit&.sha }
+  let!(:latest_tag) { project_tag }
+  let!(:empty_span) { "" }
+  let!(:project_tag) do
     if project.repository_exists?
       TagsFinder.new(project.repository, per_page: 1, sort: 'updated_desc')&.execute&.first&.name
     end
@@ -73,7 +72,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       '%{project_namespace}'   | ''
       '%{group_name}'          | ref(:group_name)
       '%{default_branch}'      | ''
-      '%{current_ref}'         | ''
       '%{commit_sha}'          | ''
       '%{latest_tag}'          | ''
     end
@@ -96,7 +94,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       '%{project_namespace}'   | ''
       '%{group_name}'          | ''
       '%{default_branch}'      | ''
-      '%{current_ref}'         | ''
       '%{commit_sha}'          | ''
       '%{latest_tag}'          | ''
     end
@@ -119,7 +116,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       '%{project_namespace}'   | ref(:project_namespace)
       '%{group_name}'          | ref(:group_name)
       '%{default_branch}'      | ref(:default_branch)
-      '%{current_ref}'         | ref(:current_ref)
       '%{commit_sha}'          | ref(:commit_sha)
       '%{latest_tag}'          | ref(:latest_tag)
     end
@@ -142,7 +138,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
       '%{project_namespace}'   | ref(:project_namespace)
       '%{group_name}'          | ref(:group_name)
       '%{default_branch}'      | ''
-      '%{current_ref}'         | ''
       '%{commit_sha}'          | ''
       '%{latest_tag}'          | ''
     end
@@ -251,15 +246,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
     it_behaves_like 'placeholders with access, no code access'
   end
 
-  context 'when project is nil' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { nil }
-    let_it_be(:group_name) { group.name }
-
-    it_behaves_like 'placeholders with no access'
-  end
-
   context 'when placeholders in link' do
     before do
       project.add_member(user, Gitlab::Access::OWNER)
@@ -273,21 +259,6 @@ RSpec.describe Banzai::Filter::PlaceholdersPostFilter, feature_category: :markdo
                    data-canonical-src="http://%25%7Bgitlab_server%7D/%25%7Bfoo%7D/foo.png">test</a></p>)
 
       expect(run_pipeline(markdown)).to eq_html(expected)
-    end
-
-    it 'allows placeholders in link text' do
-      markdown = '[%{gitlab_server}](http://%{gitlab_server})'
-      expected = <<~HTML
-        <p dir="auto">
-          <a href="http://localhost" data-placeholder="http://%25%7Bgitlab_server%7D"
-             data-canonical-src="http://%25%7Bgitlab_server%7D"
-             rel="nofollow noreferrer noopener" target="_blank">
-            <span data-placeholder="%{gitlab_server}">localhost</span>
-          </a>
-        </p>
-      HTML
-
-      expect(run_pipeline(markdown)).to eq_html(expected, trim_text_nodes: true)
     end
 
     it 'conserves percent-encoded input' do

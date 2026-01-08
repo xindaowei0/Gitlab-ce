@@ -1,5 +1,0 @@
----
-name: read_pipeline_schedule
-description: Grants the ability to read pipeline schedules
-boundaries:
-  - project

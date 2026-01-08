@@ -33,7 +33,7 @@ GitLab has a built-in tool to import your Jira issue data. To use the GitLab Jir
 1. [Configure the GitLab Jira issues integration in your target project](../../../integration/jira/configure.md#configure-the-integration)
 1. [Import your Jira project issues to GitLab](jira.md)
 
-Alternatively, you can watch a complete demo of the process: <i class="fa-youtube-play" aria-hidden="true"></i> [Import Jira project issues to GitLab](https://www.youtube.com/watch?v=OTJdJWmODFA)
+Alternatively, you can watch a complete demo of the process: <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Import Jira project issues to GitLab](https://www.youtube.com/watch?v=OTJdJWmODFA)
 <!-- Video published on 2023-07-27 -->
 
 ## Import a CSV file
@@ -45,13 +45,13 @@ To import the Jira issue data from a CSV file into your GitLab project:
    1. Export the project data as a CSV file.
    1. Edit your CSV file to match the [column names required for the GitLab CSV importer](../issues/csv_import.md).
       - Only `title`, `description`, `due_date`, and `milestone` are imported.
-      - You can add [quick actions](../quick_actions.md) to the description field to set other issue metadata automatically during the import process.
+      - You can [add quick actions to the description field](../quick_actions.md) to set other issue metadata automatically during the import process.
 1. Create a new GitLab group and project:
    1. Sign in to your GitLab account and [create a group](../../group/_index.md#create-a-group) to host your migrated projects.
    1. In the new group, [create a new project](../_index.md#create-a-blank-project) to hold the migrated Jira issues.
 1. Import the Jira data into GitLab:
    1. In your new GitLab project, on the left sidebar, select **Plan** > **Issues**.
-   1. Select **Actions** ({{< icon name="ellipsis_v" >}}) > **Import from Jira**.
+   1. Select **Actions** ({{< icon name="ellipsis_v" >}}) **> Import from Jira**.
    1. Follow the on-screen instructions to complete the import process.
 1. Verify the migration:
    1. Review the imported issues to ensure the project migrated to GitLab successfully.
@@ -81,7 +81,7 @@ You can use one of the available open-source migration scripts to help you migra
 
 Many of our customers have had success using [`jira2gitlab`](https://github.com/swingbit/jira2gitlab).
 
-View a complete demo of the process: <i class="fa-youtube-play" aria-hidden="true"></i> [Migrating from Jira to GitLab with Jira2GitLab](https://www.youtube.com/watch?v=aJfnTZrS4t4)
+View a complete demo of the process: <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Migrating from Jira to GitLab with Jira2GitLab](https://www.youtube.com/watch?v=aJfnTZrS4t4)
 <!-- Video published on 2024-01-09 -->
 
 ## Use a first-party script
@@ -136,10 +136,3 @@ text = <document in Atlassian Document Format>
 project = <project that wiki is in> or nil
 Banzai.render(text, pipeline: :adf_commonmark, project: project)
 ```
-
-## Related topics
-
-- [Import and export settings](../../../administration/settings/import_and_export_settings.md).
-- [Sidekiq configuration for imports](../../../administration/sidekiq/configuration_for_imports.md).
-- [Running multiple Sidekiq processes](../../../administration/sidekiq/extra_sidekiq_processes.md).
-- [Processing specific job classes](../../../administration/sidekiq/processing_specific_job_classes.md).

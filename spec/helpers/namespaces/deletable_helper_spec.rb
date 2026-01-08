@@ -157,9 +157,9 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
       let(:namespace) { build_stubbed(:group) }
 
       specify do
-        expect(message).to eq "This action will permanently delete this group, including its subgroups and projects, " \
-          "on <strong>#{helper.permanent_deletion_date_formatted}</strong>. " \
-          "Scheduled pipelines will not run during deletion."
+        expect(message).to eq "This action will place this group, " \
+          "including its subgroups and projects, in a pending deletion state for #{deletion_adjourned_period} days, " \
+          "and delete it permanently on <strong>#{helper.permanent_deletion_date_formatted}</strong>."
       end
     end
 
@@ -168,9 +168,9 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
         let(:namespace) { build_stubbed(entity) }
 
         specify do
-          expect(message).to eq "This action will permanently delete this project, including all its resources, " \
-            "on <strong>#{helper.permanent_deletion_date_formatted}</strong>. " \
-            "Scheduled pipelines will not run during deletion."
+          expect(message).to eq "This action will place this project, " \
+            "including all its resources, in a pending deletion state for #{deletion_adjourned_period} days, " \
+            "and delete it permanently on <strong>#{helper.permanent_deletion_date_formatted}</strong>."
         end
       end
     end
@@ -214,11 +214,9 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
     it_behaves_like 'raise error with unsupported namespace type'
   end
 
-  describe '#group_confirm_modal_data', time_travel_to: '2025-12-10' do
+  describe '#group_confirm_modal_data' do
     using RSpec::Parameterized::TableSyntax
-    let_it_be(:group) { create(:group, path: "foo") } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- needed for projects and subgroups count
-    let_it_be(:subgroup) { create(:group, parent: group) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- needed for projects and subgroups count
-    let_it_be(:project) { create(:project, group: group) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- needed for projects and subgroups count
+    let_it_be(:group) { build_stubbed(:group, path: "foo") }
 
     fake_form_id = "fake_form_id"
     where(:prevent_delete_response, :is_button_disabled, :form_value_id,
@@ -235,20 +233,13 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
           button_text: button_text, has_security_policy_project: has_security_policy_project,
           permanently_remove: permanently_remove)
         expect(expected).to eq({
-          button_text: button_text.nil? ? "Delete" : button_text,
+          button_text: button_text.nil? ? "Delete group" : button_text,
           confirm_danger_message: confirm_remove_group_message(group, permanently_remove),
           remove_form_id: form_value_id,
           phrase: group.full_path,
           button_testid: "remove-group-button",
           disabled: is_button_disabled,
-          html_confirmation_message: 'true',
-          form_path: "/#{group.full_path}",
-          confirm_phrase: group.full_path,
-          full_name: group.full_name,
-          subgroups_count: 1,
-          projects_count: 1,
-          marked_for_deletion: 'false',
-          permanent_deletion_date: '2026-01-09'
+          html_confirmation_message: 'true'
         })
       end
     end
@@ -259,8 +250,6 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
     let(:delayed_deletion_message) do
       "The contents of this group, its subgroups and projects will be permanently deleted after"
     end
-
-    let(:scheduled_pipelines_message) { "Scheduled pipelines will not run during deletion." }
 
     let(:permanent_deletion_message) do
       [
@@ -283,7 +272,7 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
 
     shared_examples 'delayed deletion message' do
       it 'returns the message related to delayed deletion' do
-        expect(message).to include(scheduled_pipelines_message)
+        expect(message).to include(delayed_deletion_message)
         expect(message).not_to include(*permanent_deletion_message)
       end
     end
@@ -344,57 +333,75 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
     let(:project) { build(:project) }
     let(:base_button_data) do
       {
-        button_text: 'Delete',
+        button_text: 'Delete project',
+        restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
+        delayed_deletion_date: '2025-02-09',
         form_path: project_path(project),
         confirm_phrase: project.path_with_namespace,
         name_with_namespace: project.name_with_namespace,
         is_fork: 'false',
-        issues_count: 0,
-        merge_requests_count: 0,
-        forks_count: 0,
-        stars_count: 0,
-        permanent_deletion_date: '2025-02-09',
-        marked_for_deletion: 'false'
+        issues_count: '0',
+        merge_requests_count: '0',
+        forks_count: '0',
+        stars_count: '0'
       }
     end
 
-    subject(:data) { helper.project_delete_delayed_button_data(project) }
+    let(:button_text) { nil }
+
+    subject(:data) { helper.project_delete_delayed_button_data(project, button_text) }
 
     before do
       stub_application_setting(deletion_adjourned_period: 7)
     end
 
-    it 'returns expected hash' do
-      expect(data).to match(base_button_data)
+    describe 'with default button text' do
+      it 'returns expected hash' do
+        expect(data).to match(base_button_data)
+      end
+    end
+
+    describe 'with custom button text' do
+      let(:button_text) { 'Delete project immediately' }
+
+      it 'returns expected hash' do
+        expect(data).to match(base_button_data.merge(button_text: 'Delete project immediately'))
+      end
     end
   end
 
-  describe '#project_delete_immediately_button_data', time_travel_to: '2025-02-02' do
+  describe '#project_delete_immediately_button_data' do
     let(:project) { build(:project) }
     let(:base_button_data) do
       {
-        button_text: 'Delete immediately',
+        button_text: 'Delete project',
         form_path: project_path(project, permanently_delete: true),
         confirm_phrase: project.path_with_namespace,
         name_with_namespace: project.name_with_namespace,
         is_fork: 'false',
-        issues_count: 0,
-        merge_requests_count: 0,
-        forks_count: 0,
-        stars_count: 0,
-        permanent_deletion_date: '2025-02-09',
-        marked_for_deletion: 'false'
+        issues_count: '0',
+        merge_requests_count: '0',
+        forks_count: '0',
+        stars_count: '0'
       }
     end
 
-    subject(:data) { helper.project_delete_immediately_button_data(project) }
+    let(:button_text) { nil }
 
-    before do
-      stub_application_setting(deletion_adjourned_period: 7)
+    subject(:data) { helper.project_delete_immediately_button_data(project, button_text) }
+
+    describe 'with default button text' do
+      it 'returns expected hash' do
+        expect(data).to match(base_button_data)
+      end
     end
 
-    it 'returns expected hash' do
-      expect(data).to match(base_button_data)
+    describe 'with custom button text' do
+      let(:button_text) { 'Delete project immediately' }
+
+      it 'returns expected hash' do
+        expect(data).to match(base_button_data.merge(button_text: 'Delete project immediately'))
+      end
     end
   end
 
@@ -458,7 +465,8 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
       let(:namespace) { build_stubbed(:group) }
 
       specify do
-        expect(message).to eq "This group will be restored from scheduled deletion."
+        expect(message).to eq "This group has been scheduled for deletion on <strong>2025-02-09</strong>. " \
+          "To cancel the scheduled deletion, you can restore this group, including all its resources."
       end
     end
 
@@ -467,7 +475,8 @@ RSpec.describe Namespaces::DeletableHelper, feature_category: :groups_and_projec
         let(:namespace) { build_stubbed(entity) }
 
         specify do
-          expect(message).to eq "This project will be restored from scheduled deletion."
+          expect(message).to eq "This project has been scheduled for deletion on <strong>2025-02-09</strong>. " \
+            "To cancel the scheduled deletion, you can restore this project, including all its resources."
         end
       end
     end

@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Disaster Recovery (Geo)
@@ -105,7 +105,7 @@ Note the following when promoting a secondary:
 - If you are using [location-aware DNS](../secondary_proxy/_index.md#configure-location-aware-dns), the runners should automatically connect to the new primary after the old primary is removed from the DNS entry.
 - If you don't expect the runners connected to the previous primary to come back, you should remove them:
   - Through the UI:
-    1. In the upper-right corner, select **Admin**.
+    1. On the left sidebar, at the bottom, select **Admin**.
     1. Select **CI/CD** > **Runners** and remove them.
   - Using the [Runners API](../../../api/runners.md).
 
@@ -427,8 +427,11 @@ Found data inside the gitlabhq_production database! If you are sure you are in t
 
 After you have confirmed that you are on the appropriate secondary site, initiate the replication with `--force`.
 
-> [!warning]
-> Using `--force` causes **all existing data in the database on that secondary server to be deleted**.
+{{< alert type="warning" >}}
+
+Using `--force` causes **all existing data in the database on that secondary server to be deleted**.
+
+{{< /alert >}}
 
 ## Promoting a secondary Geo cluster in the GitLab Helm chart
 

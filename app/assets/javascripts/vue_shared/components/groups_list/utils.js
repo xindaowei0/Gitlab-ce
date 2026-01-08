@@ -1,7 +1,6 @@
 import toast from '~/vue_shared/plugins/global_toast';
 import { sprintf, __ } from '~/locale';
 import {
-  ACTION_COPY_ID,
   ACTION_EDIT,
   ACTION_DELETE,
   ACTION_DELETE_IMMEDIATELY,
@@ -25,8 +24,7 @@ export const availableGraphQLGroupActions = ({
 
   // Rules
   const canEdit = userPermissions.viewEditPage;
-  const canArchive =
-    userPermissions.archiveGroup && !archived && !markedForDeletion && gon.features?.archiveGroup;
+  const canArchive = userPermissions.archiveGroup && !archived && gon.features?.archiveGroup;
   const canUnarchive = userPermissions.archiveGroup && archived;
   const canRestore = userPermissions.removeGroup && isSelfDeletionScheduled;
   const { canLeave } = userPermissions;
@@ -41,7 +39,6 @@ export const availableGraphQLGroupActions = ({
 
   // Actions mapped to rules
   const actions = {
-    [ACTION_COPY_ID]: true,
     [ACTION_EDIT]: canEdit,
     [ACTION_ARCHIVE]: canArchive,
     [ACTION_UNARCHIVE]: canUnarchive,

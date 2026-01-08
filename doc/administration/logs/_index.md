@@ -89,18 +89,16 @@ The logs for a given service may be managed and rotated by:
 - `logrotate` and `svlogd`
 - Or not at all
 
-The following table includes information about which daemon is responsible for managing and rotating logs for
-the included services:
-
-- Logs [managed by `svlogd`](https://docs.gitlab.com/omnibus/settings/logs.html#runit-logs) are written to a file called `current`.
-  Their archived versions are compressed into `@<hexadecimal-ID>.s` files.
-- The `logrotate` service built into GitLab [manages all other logs](https://docs.gitlab.com/omnibus/settings/logs.html#logrotate).
-  Their archived versions are compressed into `<original-name>.<number>.gz` files.
+The following table includes information about what's responsible for managing and rotating logs for
+the included services. Logs
+[managed by `svlogd`](https://docs.gitlab.com/omnibus/settings/logs.html#runit-logs)
+are written to a file called `current`. The `logrotate` service built into GitLab
+[manages all logs](https://docs.gitlab.com/omnibus/settings/logs.html#logrotate)
+except those captured by `runit`.
 
 | Log type                                        | Managed by logrotate    | Managed by svlogd/runit |
 |:------------------------------------------------|:------------------------|:------------------------|
 | [Alertmanager logs](#alertmanager-logs)         | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
-| [Consul logs](#consul-logs)                     | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [crond logs](#crond-logs)                       | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Gitaly](#gitaly-logs)                          | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
 | [GitLab Exporter for Linux package installations](#gitlab-exporter-logs) | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
@@ -120,10 +118,7 @@ the included services:
 | [Redis logs](#redis-logs)                       | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Registry logs](#registry-logs)                 | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Sentinel logs](#sentinel-logs)                 | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
-| [Sidekiq logs](#sidekiq-logs)                   | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Workhorse logs](#workhorse-logs)               | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
-
-For more information on the services that generate these logs, see the [GitLab architecture overview](../../development/architecture.md).
 
 ## Accessing logs on Helm chart installations
 
@@ -737,6 +732,8 @@ Example log entries for `/var/log/gitlab/gitaly/current`:
 This file is in `/var/log/gitlab/gitaly/current` and is produced by [runit](https://smarden.org/runit/).
 `runit` is packaged with the Linux package and a brief explanation of its purpose
 is available [in the Linux package documentation](https://docs.gitlab.com/omnibus/architecture/#runit).
+[Log files are rotated](https://smarden.org/runit/svlogd.8), renamed in
+Unix timestamp format, and `gzip`-compressed (like `@1584057562.s`).
 
 ### `grpc.log`
 
@@ -783,7 +780,7 @@ This log is located:
 - In the `/home/git/gitlab/log/importer.log` file on self-compiled installations.
 - On the Sidekiq pods under the `subcomponent="importer"` key on Helm chart installations.
 
-This file logs the progress of [project imports and migrations](../../user/import/_index.md).
+This file logs the progress of [project imports and migrations](../../user/project/import/_index.md).
 
 ## `exporter.log`
 
@@ -1242,7 +1239,7 @@ This log is located:
 
 {{< /history >}}
 
-The `secret_push_protection.log` file logs information related to [secret push protection](../../user/application_security/secret_detection/secret_push_protection/_index.md) feature.
+The `secret_push_protection.log` file logs information related to [Secret Push Protection](../../user/application_security/secret_detection/secret_push_protection/_index.md) feature.
 
 This log is located:
 
@@ -1277,82 +1274,6 @@ This log is located:
 - In the `/var/log/gitlab/gitlab-rails/active_context.log` file on Linux package installations.
 - In the `/home/git/gitlab/log/active_context.log` file on self-compiled installations.
 - On the Sidekiq pods under the `subcomponent="activecontext"` key on Helm chart installations.
-
-## `ai_catalog.log`
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/576627) in GitLab 18.8.
-
-{{< /history >}}
-
-The `ai_catalog.log` file logs information related to the
-[AI Catalog](../../user/duo_agent_platform/ai_catalog.md), including when AI Catalog flows and agents are executed.
-
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/ai_catalog.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/ai_catalog.log` file on self-compiled installations.
-- On the Sidekiq pods under the `subcomponent="ai_catalog"` key on Helm chart installations.
-
-## `user_experience_slis.log`
-
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/user_experience_slis.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/user_experience_slis.log` file on self-compiled installations.
-- On the Webservice pods under the `subcomponent="user_experience_slis"` key on Helm chart installations.
-
-It contains a JSON structured log for User Experience SLIs that match with its metrics.
-
-Each line contains JSON that can be ingested by services like Elasticsearch.
-
-Example:
-
-```json
-{
-  "checkpoint": "start",
-  "component": "gitlab",
-  "correlation_id": "3823a1550b64417f9c9ed8ee0f48087e",
-  "covered_experience": "create_merge_request",
-  "elapsed_time_s": 0,
-  "environment": "gprd",
-  "feature_category": "code_review_workflow",
-  "logtag": "F",
-  "meta": {
-    "caller_id": "Projects::MergeRequests::CreationsController#create",
-    "client_id": "user/123",
-    "feature_category": "code_review_workflow",
-    "gl_user_id": 123,
-    "organization_id": 456,
-    "project": "project/path/here",
-    "remote_ip": "x.x.x.x",
-    "root_namespace": "project",
-    "subscription_plan": "ultimate",
-    "user": "a_username"
-  },
-  "severity": "INFO",
-  "shard": "default",
-  "stage": "cny",
-  "start_time": "2025-10-31 15:21:40 UTC",
-  "subcomponent": "user_experience_slis",
-  "tag": "web-cny-rails.var.log.containers.gitlab-cny-webservice-web-123-abc_gitlab-cny_webservice-4567890.log",
-  "tier": "sv",
-  "time": "2025-10-31T15:21:40.333Z",
-  "type": "web",
-  "urgency": "async_fast",
-  "urgency_threshold_s": 15
-}
-```
-
-The available fields are documented on the [design document for User Experience SLIs](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/user_experience_slis/#sdk-requirements).
 
 ## Registry logs
 
@@ -1503,10 +1424,6 @@ For Linux package installations, Sentinel logs are in `/var/log/gitlab/sentinel/
 
 For Linux package installations, Alertmanager logs are in `/var/log/gitlab/alertmanager/current`.
 
-## Consul logs
-
-For Linux package installations, Consul logs are in `/var/log/gitlab/consul/current`.
-
 <!-- vale gitlab_base.Spelling = NO -->
 
 ## crond logs
@@ -1573,8 +1490,11 @@ When [troubleshooting](../troubleshooting/_index.md) issues that aren't localize
 previously listed components, it's helpful to simultaneously gather multiple logs and statistics
 from a GitLab instance.
 
-> [!note]
-> GitLab Support often asks for one of these, and maintains the required tools.
+{{< alert type="note" >}}
+
+GitLab Support often asks for one of these, and maintains the required tools.
+
+{{< /alert >}}
 
 ### Briefly tail the main logs
 

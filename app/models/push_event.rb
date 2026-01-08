@@ -113,12 +113,4 @@ class PushEvent < Event
 
     errors.add(:action, "the action #{action.inspect} is not valid")
   end
-
-  private
-
-  def project_as_target?(target_type)
-    return false if validation_context
-
-    super
-  end
 end

@@ -8,7 +8,6 @@ import {
   GlAnimatedChevronLgDownUpIcon,
 } from '@gitlab/ui';
 import { kebabCase } from 'lodash';
-import { markRaw } from 'vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { normalizeHeaders } from '~/lib/utils/common_utils';
 import { logError } from '~/lib/logger';
@@ -202,7 +201,6 @@ export default {
       summaryError: null,
       contentError: null,
       telemetryHub: null,
-      activePolls: markRaw([]),
     };
   },
   computed: {
@@ -270,6 +268,7 @@ export default {
     }
   },
   async mounted() {
+    this.isLoadingCollapsedContent = true;
     this.telemetryHub?.viewed();
 
     if (this.reportsTabContent) {
@@ -278,17 +277,13 @@ export default {
 
     try {
       if (this.fetchCollapsedData) {
-        this.isLoadingCollapsedContent = true;
         await this.fetch(this.fetchCollapsedData);
       }
     } catch {
       this.summaryError = this.errorText;
-    } finally {
-      this.isLoadingCollapsedContent = false;
     }
-  },
-  beforeDestroy() {
-    this.activePolls.forEach((poll) => poll.stop());
+
+    this.isLoadingCollapsedContent = false;
   },
   methods: {
     onActionClick(action) {
@@ -360,7 +355,6 @@ export default {
           });
 
           poll.makeRequest();
-          this.activePolls.push(poll);
         });
       });
 

@@ -28,14 +28,12 @@ RSpec.describe Timelog, feature_category: :team_planning do
       subject.attributes = { issue: nil, merge_request: nil }
 
       expect(subject).to be_invalid
-      expect(subject.errors.full_messages).to include('Exactly one of issue, merge_request must be present')
     end
 
     it 'is invalid if issue_id and merge_request_id are set' do
       subject.attributes = { issue: issue, merge_request: merge_request }
 
       expect(subject).to be_invalid
-      expect(subject.errors.full_messages).to include('Exactly one of issue, merge_request must be present')
     end
 
     it 'is valid if only issue_id is set' do
@@ -275,7 +273,9 @@ RSpec.describe Timelog, feature_category: :team_planning do
       let(:timelog) { described_class.new(issue: issue) }
 
       it 'sets the namespace id from the issue namespace id' do
-        expect(timelog.namespace_id).to be_nil
+        # zero until we remove the default when table is backfilled
+        # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/514588
+        expect(timelog.namespace_id).to be_zero
 
         timelog.valid?
 
@@ -288,7 +288,9 @@ RSpec.describe Timelog, feature_category: :team_planning do
       let(:timelog) { described_class.new(merge_request: merge_request) }
 
       it 'sets the namespace id from the merge request project namespace id' do
-        expect(timelog.namespace_id).to be_nil
+        # zero until we remove the default when table is backfilled
+        # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/514588
+        expect(timelog.namespace_id).to be_zero
 
         timelog.valid?
 

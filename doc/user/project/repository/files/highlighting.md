@@ -3,7 +3,7 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Syntax highlighting helps you read files in your GitLab project and identify what files contain.
-title: Syntax highlighting
+title: Syntax Highlighting
 ---
 
 {{< details >}}
@@ -13,17 +13,9 @@ title: Syntax highlighting
 
 {{< /details >}}
 
-GitLab provides syntax highlighting for files through two complementary systems:
-
-- [Rouge](https://rubygems.org/gems/rouge) (Ruby gem): Server-side highlighting that processes files
-  on GitLab servers. It is used for:
-  - Repository file viewing
-  - Merge request diffs
-  - Commit diffs
-  - Compare view
-  - Blame view
-- [Highlight.js](https://github.com/highlightjs/highlight.js/): Client-side highlighting that runs
-  in your browser. It is used to view repository files in the browser for supported languages.
+GitLab provides syntax highlighting on all files through [Highlight.js](https://github.com/highlightjs/highlight.js/) and the
+[Rouge](https://rubygems.org/gems/rouge) Ruby gem. It attempts to guess what language
+to use based on the file extension, which most of the time is sufficient.
 
 The paths here use the [`.gitattributes` interface](https://git-scm.com/docs/gitattributes) in Git.
 
@@ -51,8 +43,9 @@ To override syntax highlighting for a file type:
    declaring the file extension and your desired highlighting language:
 
    ```conf
-   # This extension typically receives Perl syntax highlighting. If you
-   # also use Prolog, you can override highlighting for this file extension:
+   # This extension would typically receive Perl syntax highlighting
+   # but if we also use Prolog, we may want to override highlighting for
+   # files with this extension:
    *.pl gitlab-language=prolog
    ```
 
@@ -83,16 +76,7 @@ the highlighting for a file type, and use `gitlab-language=text`:
 
 ## Configure maximum file size for highlighting
 
-The following file size limits apply to the syntax highlighters:
-
-- Rouge (server-side): 512 KB by default (configurable)
-  - Files larger than this limit render in plain text without syntax highlighting.
-
-- Highlight.js (client-side): 2 MB (not configurable)
-  - Falls back to Rouge highlighting if a language is not supported.
-  - Files larger than this limit cannot be highlighted in the frontend and must be viewed as raw content.
-
-To change the Rouge highlighting limit:
+By default, GitLab renders any file larger than 512 KB in plain text. To change this value:
 
 1. Open the [`gitlab.yml`](https://gitlab.com/gitlab-org/gitlab-foss/blob/master/config/gitlab.yml.example)
    configuration file for your project.

@@ -2,7 +2,6 @@
 import runnerTogglePausedMutation from '~/ci/runner/graphql/shared/runner_toggle_paused.mutation.graphql';
 import { createAlert } from '~/alert';
 import { captureException } from '~/ci/runner/sentry_utils';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 
 /**
  * Renderless component that wraps a GraphQL pause mutation for the
@@ -24,7 +23,7 @@ import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
  * ```
  *
  */
-export default normalizeRender({
+export default {
   name: 'RunnerPauseAction',
   props: {
     runner: {
@@ -81,5 +80,5 @@ export default normalizeRender({
       loading: this.loading,
     });
   },
-});
+};
 </script>

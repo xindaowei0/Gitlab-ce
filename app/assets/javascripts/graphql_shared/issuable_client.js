@@ -4,6 +4,7 @@ import { unionBy } from 'lodash';
 import { concatPagination } from '@apollo/client/utilities';
 import { makeVar } from '@apollo/client/core';
 import errorQuery from '~/boards/graphql/client/error.query.graphql';
+import selectedBoardItemsQuery from '~/boards/graphql/client/selected_board_items.query.graphql';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import getIssueStateQuery from '~/issues/show/queries/get_issue_state.query.graphql';
 import createDefaultClient from '~/lib/graphql';
@@ -39,6 +40,11 @@ export const config = {
               return currentState ?? true;
             },
           },
+          selectedBoardItems: {
+            read(currentState) {
+              return currentState ?? [];
+            },
+          },
           boardList: {
             keyArgs: ['id'],
           },
@@ -67,99 +73,7 @@ export const config = {
       Namespace: {
         fields: {
           merge: true,
-          workItems: {
-            merge(existing = {}, incoming = {}) {
-              return { ...existing, ...incoming };
-            },
-          },
-          savedViews: {
-            read() {
-              return {
-                __typename: 'SavedViewConnection',
-                /* eslint-disable @gitlab/require-i18n-strings */
-                nodes: [
-                  {
-                    __typename: 'SavedView',
-                    id: 'saved-view-1',
-                    title: 'AI team',
-                    description: 'Work focusing on chatbot and other AI features',
-                    isSubscribed: false,
-                    isPrivate: false,
-                  },
-                  {
-                    __typename: 'SavedView',
-                    id: 'saved-view-2',
-                    title: 'Backlog',
-                    description: 'Upcoming work and items to be scheduled',
-                    isSubscribed: true,
-                    isPrivate: false,
-                  },
-                  {
-                    __typename: 'SavedView',
-                    id: 'saved-view-3',
-                    title: 'Current sprint',
-                    description: 'The things I am focused on for the sprint',
-                    isSubscribed: false,
-                    isPrivate: true,
-                  },
-                  {
-                    __typename: 'SavedView',
-                    id: 'saved-view-4',
-                    title: 'Daily standup',
-                    description: 'Our daily standup board to review WIP and check status',
-                    isSubscribed: false,
-                    isPrivate: false,
-                  },
-                  {
-                    __typename: 'SavedView',
-                    id: 'saved-view-5',
-                    title: 'Doc site redesign',
-                    description: 'Redesigning the docs site for improved searching',
-                    isSubscribed: false,
-                    isPrivate: false,
-                  },
-                  {
-                    __typename: 'SavedView',
-                    id: 'saved-view-6',
-                    title: 'Engineering workflow',
-                    description: 'Various stages of development ongoing items are in',
-                    isSubscribed: false,
-                    isPrivate: false,
-                  },
-                  {
-                    __typename: 'SavedView',
-                    id: 'saved-view-7',
-                    title: 'FY25 OKRs',
-                    description: 'Objectives and key results for the year',
-                    isSubscribed: false,
-                    isPrivate: false,
-                  },
-                  {
-                    __typename: 'SavedView',
-                    id: 'saved-view-8',
-                    title: 'Daily standup',
-                    description: 'Our daily standup board to review WIP and check status',
-                    isSubscribed: false,
-                    isPrivate: false,
-                  },
-                ],
-                /* eslint-enable @gitlab/require-i18n-strings */
-              };
-            },
-          },
         },
-      },
-      WorkItemPermissions: {
-        merge: true,
-      },
-      NamespacePermissions: {
-        merge: true,
-      },
-      ProjectPermissions: {
-        merge: true,
-      },
-      ProjectNamespaceMarkdownPaths: {
-        merge: true,
       },
       WorkItemWidgetDescription: {
         fields: {
@@ -503,6 +417,21 @@ export const resolvers = {
         data: { activeBoardItem: { ...boardItem, listId } },
       });
       return { ...boardItem, listId };
+    },
+    setSelectedBoardItems(_, { itemId }, { cache }) {
+      const sourceData = cache.readQuery({ query: selectedBoardItemsQuery });
+      cache.writeQuery({
+        query: selectedBoardItemsQuery,
+        data: { selectedBoardItems: [...sourceData.selectedBoardItems, itemId] },
+      });
+      return [...sourceData.selectedBoardItems, itemId];
+    },
+    unsetSelectedBoardItems(_, _variables, { cache }) {
+      cache.writeQuery({
+        query: selectedBoardItemsQuery,
+        data: { selectedBoardItems: [] },
+      });
+      return [];
     },
     setError(_, { error }, { cache }) {
       cache.writeQuery({

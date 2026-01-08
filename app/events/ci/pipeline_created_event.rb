@@ -5,10 +5,9 @@ module Ci
     def schema
       {
         'type' => 'object',
-        'required' => %w[pipeline_id partition_id],
+        'required' => ['pipeline_id'],
         'properties' => {
-          'pipeline_id' => { 'type' => 'integer' },
-          'partition_id' => { 'type' => 'integer' }
+          'pipeline_id' => { 'type' => 'integer' }
         }
       }
     end

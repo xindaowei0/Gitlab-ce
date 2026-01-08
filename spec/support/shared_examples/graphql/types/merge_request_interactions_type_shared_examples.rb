@@ -62,8 +62,6 @@ RSpec.shared_examples "a user type with merge request interaction type" do
       ide
       userPreferences
       type
-      personalAccessTokens
-      compositeIdentityEnforced
     ]
 
     # TODO: 'workspaces' needs to be included, but only when this spec is run in EE context, to account for the

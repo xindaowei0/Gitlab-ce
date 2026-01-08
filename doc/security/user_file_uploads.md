@@ -21,8 +21,11 @@ GitLab generates direct URLs for these uploaded files with a random 32-character
 
 Files uploaded by users to GitLab issues, merge requests, and epics contain `/uploads/<32-character-id>` in the URL path.
 
-> [!warning]
-> Exercise caution in downloading files uploaded by unknown or untrusted sources, especially if the file is an executable or script.
+{{< alert type="warning" >}}
+
+Exercise caution in downloading files uploaded by unknown or untrusted sources, especially if the file is an executable or script.
+
+{{< /alert >}}
 
 ## Access control for uploaded files
 
@@ -60,13 +63,16 @@ Prerequisites:
 
 To configure authentication settings for all media files:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **General**.
 1. Expand **Visibility, project features, permissions**.
 1. Scroll to **Project visibility** and select **Require authentication to view media files**.
 
-> [!note]
-> You cannot select this option for public projects.
+{{< alert type="note" >}}
+
+You cannot select this option for public projects.
+
+{{< /alert >}}
 
 ## Delete uploaded files
 

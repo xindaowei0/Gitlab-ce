@@ -19,7 +19,7 @@ In these issues, you can also see our friendly neighborhood [Support Bot](config
 
 To check what the Service Desk email address is for your project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Service Desk**.
 
 The email address is available at the top of the issue list.
@@ -61,7 +61,7 @@ To create a Service Desk ticket from the UI:
 1. Reload the page so the UI reflects the type change.
 1. Optional. Add a comment on the ticket to send an initial Service Desk email to the external participant.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a walkthrough, see [Create Service Desk tickets in the UI and API (GitLab 16.10)](https://www.youtube.com/watch?v=ibUGNc2wifQ).
 <!-- Video published on 2024-03-05 -->
 
@@ -88,7 +88,7 @@ Prerequisites:
 
 To view Service Desk issues:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Service Desk**.
 
 #### Redesigned issue list
@@ -104,7 +104,7 @@ The Service Desk issue list more closely matches the regular issue list.
 Available features include:
 
 - The same sorting and ordering options [as on the issue list](../issues/sorting_issue_lists.md).
-- The same filters, including [the OR operator](#filter-the-list-of-issues) and [filtering by issue ID](#filter-issues-by-id).
+- The same filters, including [the OR operator](#filter-with-the-or-operator) and [filtering by issue ID](#filter-issues-by-id).
 
 There is no longer an option to create a new issue from the Service Desk issue list.
 This decision better reflects the nature of Service Desk, where new issues are created by emailing
@@ -112,7 +112,7 @@ a dedicated email address.
 
 ##### Filter the list of issues
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Service Desk**.
 1. Above the list of issues, select **Search or filter results**.
 1. In the dropdown list that appears, select the attribute you want to filter by.
@@ -127,7 +127,7 @@ a dedicated email address.
 
 ##### Filter with the OR operator
 
-When [filtering with the OR operator](../issues/managing_issues.md#filter-the-list-of-issues) is enabled,
+When [filtering with the OR operator](../issues/managing_issues.md#filter-with-the-or-operator) is enabled,
 you can use **is one of: `||`**
 when you [filter the list of issues](#filter-the-list-of-issues) by:
 
@@ -139,7 +139,7 @@ when you [filter the list of issues](#filter-the-list-of-issues) by:
 
 ##### Filter issues by ID
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Service Desk**.
 1. In the **Search** box, type the issue ID. For example, enter filter `#10` to return only issue 10.
 

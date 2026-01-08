@@ -9,8 +9,8 @@ title: Compliance and security policy groups
 {{< details >}}
 
 - Tier: Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
+- Offering: GitLab Self-Managed
+- Status: Beta
 {{< /details >}}
 
 {{< history >}}
@@ -20,6 +20,14 @@ title: Compliance and security policy groups
 - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/17392) in GitLab 18.5. Feature flag `security_policies_csp` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is subject to change and may not ready for production use.
+
+{{< /alert >}}
 
 Centralized security policy management allows instance administrators to designate a compliance and security policy group to apply security policies across multiple groups and projects from a single, centralized location.
 
@@ -108,7 +116,7 @@ To prevent performance issues, plan your policy management strategy to minimize 
 
 ## Feedback and support
 
-Because this is a Beta release, user feedback is encouraged. Share your experience, suggestions, and any issues through:
+As this is a Beta release, we actively seek feedback from users. Share your experience, suggestions, and any issues through:
 
 - [GitLab Issues](https://gitlab.com/gitlab-org/gitlab/-/issues).
 - Your regular GitLab support channels.

@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Selective synchronization
@@ -19,8 +19,11 @@ former is ideal for reducing transfer and storage costs by replicating data
 belonging to only a subset of users. The latter is more suited to progressively
 rolling out Geo to a large GitLab instance.
 
-> [!note]
-> Geo's synchronization logic is outlined in the [documentation](../_index.md). Both the solution and the documentation is subject to change from time to time. You must independently determine your legal obligations in regard to privacy and cybersecurity laws, and applicable trade control law on an ongoing basis.
+{{< alert type="note" >}}
+
+Geo's synchronization logic is outlined in the [documentation](../_index.md). Both the solution and the documentation is subject to change from time to time. You must independently determine your legal obligations in regard to privacy and cybersecurity laws, and applicable trade control law on an ongoing basis.
+
+{{< /alert >}}
 
 Selective synchronization:
 

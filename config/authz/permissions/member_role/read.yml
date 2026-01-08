@@ -1,6 +1,4 @@
 ---
 name: read_member_role
 description: Grants the ability to read member roles
-boundaries:
-  - group
-  - instance
+feature_category: system_access

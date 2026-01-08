@@ -3,7 +3,6 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project push rules API
-description: Manage project push rules to enforce commit standards, validate messages, prevent secrets, and control repository operations.
 ---
 
 {{< details >}}
@@ -13,10 +12,13 @@ description: Manage project push rules to enforce commit standards, validate mes
 
 {{< /details >}}
 
-Use this API to manage project [push rules](../user/project/repository/push_rules.md).
+Use the project push rules API to manage [push rules for projects](../user/project/repository/push_rules.md).
 
-> [!note]
-> GitLab uses [RE2 syntax](https://github.com/google/re2/wiki/Syntax) for all regular expressions in push rules.
+{{< alert type="note" >}}
+
+GitLab uses [RE2 syntax](https://github.com/google/re2/wiki/Syntax) for all regular expressions in push rules.
+
+{{< /alert >}}
 
 ## Get project push rules
 

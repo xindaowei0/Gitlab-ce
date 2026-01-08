@@ -20,9 +20,6 @@ class SlackIntegration < ApplicationRecord
   ].freeze
 
   belongs_to :integration
-  belongs_to :project, optional: true
-  belongs_to :group, optional: true
-  belongs_to :organization, class_name: 'Organizations::Organization', optional: true
 
   attr_encrypted :bot_access_token,
     mode: :per_attribute_iv,
@@ -38,8 +35,6 @@ class SlackIntegration < ApplicationRecord
     class_name: '::Integrations::SlackWorkspace::ApiScope',
     through: :slack_integrations_scopes
 
-  scope :preloaded_integration, -> { preload(:integration) }
-  scope :preload_integration_organization, -> { preloaded_integration.preload(integration: [:group, :project]) }
   scope :with_bot, -> { where.not(bot_user_id: nil) }
   scope :by_team, ->(team_id) { where(team_id: team_id) }
   scope :by_integration, ->(integration_ids) { where(integration_id: integration_ids) }
@@ -51,9 +46,6 @@ class SlackIntegration < ApplicationRecord
     length: 2..4096
   validates :user_id, presence: true
   validates :integration, presence: true
-  # Bot tokens follow the format: xoxb-#####-#####-##### (around 60 characters)
-  # A generous limit of 255 allows for potential future token format changes
-  validates :bot_access_token, length: { maximum: 255 }, if: :bot_access_token_changed?
 
   after_commit :update_active_status_of_integration, on: [:create, :destroy]
 
@@ -81,12 +73,7 @@ class SlackIntegration < ApplicationRecord
   def authorized_scope_names=(names)
     names = Array.wrap(names).flat_map { |name| name.split(',') }.map(&:strip)
 
-    # TODO: get `organization_id_from_parent` directly from SlackIntegration.
-    # The `organization_id_from_parent` should be moved to this model when sharding key is finalized
-    # https://gitlab.com/gitlab-org/gitlab/-/work_items/582748
-    scopes = ::Integrations::SlackWorkspace::ApiScope.find_or_initialize_by_names(
-      names, organization_id: integration.organization_id_from_parent
-    )
+    scopes = ::Integrations::SlackWorkspace::ApiScope.find_or_initialize_by_names(names)
     self.slack_api_scopes = scopes
   end
 

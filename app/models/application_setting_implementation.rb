@@ -45,7 +45,6 @@ module ApplicationSettingImplementation
         allow_local_requests_from_web_hooks_and_services: false,
         allow_possible_spam: false,
         asset_proxy_enabled: false,
-        authn_data_retention_cleanup_enabled: false,
         authorized_keys_enabled: true, # TODO default to false if the instance is configured to use AuthorizedKeysCommand
         autocomplete_users_limit: 300,
         autocomplete_users_unauthenticated_limit: 100,
@@ -112,7 +111,7 @@ module ApplicationSettingImplementation
         gitaly_timeout_fast: 10,
         gitaly_timeout_medium: 30,
         gitpod_enabled: false,
-        gitpod_url: 'https://app.ona.com/',
+        gitpod_url: 'https://gitpod.io/',
         gravatar_enabled: Settings.gravatar['enabled'],
         group_download_export_limit: 1,
         group_export_limit: 6,
@@ -169,7 +168,7 @@ module ApplicationSettingImplementation
         password_authentication_enabled_for_git: true,
         password_authentication_enabled_for_web: Settings.gitlab['signin_enabled'],
         performance_bar_allowed_group_id: nil,
-        personal_access_token_prefix: PersonalAccessToken::PERSONAL_TOKEN_PREFIX,
+        personal_access_token_prefix: 'glpat-',
         instance_token_prefix: '',
         plantuml_enabled: false,
         plantuml_url: nil,
@@ -287,7 +286,7 @@ module ApplicationSettingImplementation
         container_registry_expiration_policies_caching: true,
         kroki_enabled: false,
         kroki_url: nil,
-        kroki_formats: { blockdiag: false, bpmn: false, excalidraw: false, mermaid: false },
+        kroki_formats: { blockdiag: false, bpmn: false, excalidraw: false },
         rate_limiting_response_text: nil,
         whats_new_variant: 0,
         user_deactivation_emails_enabled: true,
@@ -325,7 +324,6 @@ module ApplicationSettingImplementation
         group_projects_api_limit: 600,
         group_shared_groups_api_limit: 60,
         groups_api_limit: 200,
-        project_members_api_limit: 200,
         create_organization_api_limit: 10,
         project_api_limit: 400,
         project_invited_groups_api_limit: 60,
@@ -357,16 +355,13 @@ module ApplicationSettingImplementation
         top_level_group_creation_enabled: true,
         ropc_without_client_credentials: true,
         vscode_extension_marketplace_enabled: false,
-        vscode_extension_marketplace_extension_host_domain: ::WebIde::ExtensionMarketplace::DEFAULT_EXTENSION_HOST_DOMAIN,
         reindexing_minimum_index_size: 1.gigabyte,
         reindexing_minimum_relative_bloat_size: 0.2,
         git_push_pipeline_limit: 4,
         disable_invite_members: false,
         enforce_pipl_compliance: false,
         model_prompt_cache_enabled: true,
-        lock_model_prompt_cache_enabled: false,
-        pipeline_limit_per_user: 0,
-        background_operations_max_jobs: 10
+        lock_model_prompt_cache_enabled: false
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end
@@ -511,24 +506,6 @@ module ApplicationSettingImplementation
 
   def search_rate_limit_allowlist_raw=(values)
     self.search_rate_limit_allowlist = strings_to_array(values).map(&:downcase)
-  end
-
-  def coerce_iframe_rendering_allowlist
-    self.iframe_rendering_allowlist = iframe_rendering_allowlist.map do |entry|
-      # We mandate https://, and always add a trailing slash; we expect the configured
-      # list has neither present, so we remove them if present.
-      entry
-        .sub(%r{\Ahttps?://}i, '')
-        .sub(%r{/+\z}, '')
-    end.sort
-  end
-
-  def iframe_rendering_allowlist_raw
-    array_to_string(iframe_rendering_allowlist)
-  end
-
-  def iframe_rendering_allowlist_raw=(values)
-    self.iframe_rendering_allowlist = strings_to_array(values)
   end
 
   def asset_proxy_whitelist=(values)

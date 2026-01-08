@@ -5,20 +5,15 @@ class Projects::ApplicationController < ApplicationController
   include CookiesHelper
   include RoutableActions
   include SafeFormatHelper
-  include EnforcesStepUpAuthenticationForNamespace
 
   skip_before_action :authenticate_user!
   before_action :project
   before_action :repository
-
-  # This before_action must execute AFTER the :project before_action.
-  # The enforce_step_up_auth_for_namespace method depends on @project being loaded first.
-  # By placing it after `before_action :project`, we guarantee the correct execution order.
-  before_action :enforce_step_up_auth_for_namespace
-
-  before_action :set_project_markdown_flags
-
   layout 'project'
+
+  before_action do
+    push_namespace_setting(:math_rendering_limits_enabled, @project&.parent)
+  end
 
   helper_method :repository, :can_collaborate_with_project?, :user_access
 
@@ -118,22 +113,6 @@ class Projects::ApplicationController < ApplicationController
       @project.reset
       render 'edit'
     end
-  end
-
-  def enforce_step_up_auth_for_namespace
-    # Use @project instance variable instead of calling project method
-    # to avoid triggering find_routable! when the :project before_action was skipped
-    if @project&.namespace.present?
-      enforce_step_up_auth_for(@project.namespace)
-    elsif params[:namespace_id].present?
-      enforce_step_up_auth_for_namespace_id(params[:namespace_id])
-    end
-  end
-
-  def set_project_markdown_flags
-    push_namespace_setting(:math_rendering_limits_enabled, @project&.parent)
-    push_force_frontend_feature_flag(:allow_iframes_in_markdown,
-      @project&.allow_iframes_in_markdown_feature_flag_enabled? == true)
   end
 end
 

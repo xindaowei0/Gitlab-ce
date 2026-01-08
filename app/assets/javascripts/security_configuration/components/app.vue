@@ -1,5 +1,5 @@
 <script>
-import { GlTab, GlTabs, GlSprintf, GlLink, GlAlert, GlButton, GlExperimentBadge } from '@gitlab/ui';
+import { GlTab, GlTabs, GlSprintf, GlLink, GlAlert } from '@gitlab/ui';
 import Api from '~/api';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
@@ -9,7 +9,7 @@ import PageHeading from '~/vue_shared/components/page_heading.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { SERVICE_PING_SECURITY_CONFIGURATION_THREAT_MANAGEMENT_VISIT } from '~/tracking/constants';
 import { REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY } from '~/vue_shared/security_reports/constants';
-import { helpPagePath } from '~/helpers/help_page_helper';
+import BetaBadge from '~/vue_shared/components/badges/beta_badge.vue';
 import {
   AUTO_DEVOPS_ENABLED_ALERT_DISMISSED_STORAGE_KEY,
   TAB_VULNERABILITY_MANAGEMENT_INDEX,
@@ -24,7 +24,6 @@ import FeatureCard from './feature_card.vue';
 import PipelineSecretDetectionFeatureCard from './pipeline_secret_detection_feature_card.vue';
 import SecretPushProtectionFeatureCard from './secret_push_protection_feature_card.vue';
 import TrainingProviderList from './training_provider_list.vue';
-import RefTrackingList from './ref_tracking_list.vue';
 
 export default {
   i18n,
@@ -45,13 +44,11 @@ export default {
     GlTabs,
     LocalStorageSync,
     SectionLayout,
-    GlButton,
-    GlExperimentBadge,
+    BetaBadge,
     UpgradeBanner: () =>
       import('ee_component/security_configuration/components/upgrade_banner.vue'),
     UserCalloutDismisser,
     TrainingProviderList,
-    RefTrackingList,
     ContainerScanningForRegistryFeatureCard: () =>
       import(
         'ee_component/security_configuration/components/container_scanning_for_registry_feature_card.vue'
@@ -66,7 +63,7 @@ export default {
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath', 'canReadAttributes'],
+  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath'],
   props: {
     augmentedSecurityFeatures: {
       type: Array,
@@ -127,20 +124,10 @@ export default {
     shouldShowVulnerabilityArchives() {
       return this.glFeatures?.vulnerabilityArchival;
     },
-    shouldShowRefsTracking() {
-      return this.glFeatures?.vulnerabilitiesAcrossContexts;
-    },
     shouldShowSecurityAttributes() {
       return (
-        window.gon?.licensed_features?.securityAttributes &&
-        this.glFeatures?.securityContextLabels &&
-        this.canReadAttributes
+        window.gon?.licensed_features?.securityAttributes && this.glFeatures?.securityContextLabels
       );
-    },
-    trackedRefsHelpPagePath() {
-      // Once the help page content is available, we can use the anchor to link to the specific section
-      // See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/578081
-      return helpPagePath('user/application_security/vulnerability_report/_index.md');
     },
   },
   methods: {
@@ -233,7 +220,7 @@ export default {
           @dismiss="dismissAutoDevopsEnabledAlert"
         />
 
-        <section-layout stacked class="gl-border-b-0" :heading="$options.i18n.securityTesting">
+        <section-layout class="gl-border-b-0" :heading="$options.i18n.securityTesting">
           <template #description>
             <p>
               <span>
@@ -249,36 +236,24 @@ export default {
 
               {{ $options.i18n.description }}
             </p>
-            <gl-button
-              v-if="canViewCiHistory"
-              icon="external-link"
-              :href="gitlabCiHistoryPath"
-              data-testid="security-view-history-link"
-              class="gl-mb-6"
-            >
-              {{ $options.i18n.configurationHistory }}
-            </gl-button>
+            <p v-if="canViewCiHistory">
+              <gl-link data-testid="security-view-history-link" :href="gitlabCiHistoryPath">{{
+                $options.i18n.configurationHistory
+              }}</gl-link>
+            </p>
           </template>
+
           <template #features>
-            <div
-              class="gl-grid gl-grid-cols-1 gl-items-stretch gl-gap-5 @lg/panel:gl-grid-cols-2"
-              data-testid="security-testing-features"
-            >
-              <div
-                v-for="feature in augmentedSecurityFeatures"
-                :key="feature.type"
-                class="md:gl-w-half gl-h-full gl-w-full"
-              >
-                <component
-                  :is="getComponentName(feature)"
-                  :id="feature.anchor"
-                  data-testid="security-testing-card"
-                  :feature="feature"
-                  class="gl-flex gl-h-full gl-flex-col"
-                  @error="onError"
-                />
-              </div>
-            </div>
+            <component
+              :is="getComponentName(feature)"
+              v-for="feature in augmentedSecurityFeatures"
+              :id="feature.anchor"
+              :key="feature.type"
+              data-testid="security-testing-card"
+              :feature="feature"
+              class="gl-mb-6"
+              @error="onError"
+            />
           </template>
         </section-layout>
       </gl-tab>
@@ -287,42 +262,7 @@ export default {
         :title="$options.i18n.vulnerabilityManagement"
         query-param-value="vulnerability-management"
       >
-        <section-layout
-          v-if="shouldShowRefsTracking"
-          stacked
-          :heading="__('Refs')"
-          data-testid="refs-tracking-section"
-        >
-          <template #description>
-            <p>
-              {{
-                __(
-                  'Track vulnerabilities in up to 16 refs (branches or tags). The default branch is tracked by default on the Security Dashboard and Vulnerability report and cannot be removed.',
-                )
-              }}
-            </p>
-            <p>
-              {{
-                __(
-                  'When you remove tracking of a ref, GitLab deletes any vulnerabilities associated with that ref. You have the option to archive them before their deletion.',
-                )
-              }}
-            </p>
-            <p>
-              <gl-link :href="trackedRefsHelpPagePath">{{
-                __('Learn more about vulnerability management on non-default branches and tags.')
-              }}</gl-link>
-            </p>
-          </template>
-          <template #features>
-            <ref-tracking-list />
-          </template>
-        </section-layout>
-        <section-layout
-          stacked
-          :heading="$options.i18n.securityTraining"
-          data-testid="security-training-section"
-        >
+        <section-layout :heading="$options.i18n.securityTraining">
           <template #description>
             <p>
               {{ $options.i18n.securityTrainingDescription }}
@@ -341,8 +281,7 @@ export default {
       </gl-tab>
       <gl-tab v-if="shouldShowSecurityAttributes" query-param-value="security-attributes">
         <template #title>
-          {{ s__('SecurityAttributes|Security attributes') }}
-          <gl-experiment-badge type="beta" class="gl-ml-2" />
+          {{ s__('SecurityAttributes|Security attributes') }} <beta-badge class="gl-ml-2" />
         </template>
         <project-security-attributes-list />
       </gl-tab>

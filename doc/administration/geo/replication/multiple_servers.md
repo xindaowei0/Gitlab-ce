@@ -1,9 +1,8 @@
 ---
-stage: Tenant Scale
+stage: Runtime
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Set up Geo for multiple nodes
-description: "Configure Geo in a multi-node environment, covering primary and secondary site setup, database replication, tracking database configuration, and load balancer integration."
+title: Geo for multiple nodes
 ---
 
 {{< details >}}
@@ -37,8 +36,11 @@ network topology of your deployment.
 The only external way to access the two Geo sites is by HTTPS at
 `gitlab.us.example.com` and `gitlab.eu.example.com` in the previous example.
 
-> [!note]
-> The **primary** and **secondary** Geo sites must be able to communicate to each other over HTTPS.
+{{< alert type="note" >}}
+
+The **primary** and **secondary** Geo sites must be able to communicate to each other over HTTPS.
+
+{{< /alert >}}
 
 ## Redis and PostgreSQL for multiple nodes
 
@@ -50,8 +52,11 @@ For more information on setting up a multi-node PostgreSQL cluster and Redis clu
 - [Geo multi-node database replication](../setup/database.md#multi-node-database-replication)
 - [Redis multi-node documentation](../../redis/replication_and_failover.md)
 
-> [!note]
-> It is possible to use cloud hosted services for PostgreSQL and Redis, but this is beyond the scope of this document.
+{{< alert type="note" >}}
+
+It is possible to use cloud hosted services for PostgreSQL and Redis, but this is beyond the scope of this document.
+
+{{< /alert >}}
 
 ## Prerequisites: Two independently working GitLab multi-node sites
 
@@ -72,8 +77,11 @@ The following steps enable a GitLab site to serve as the Geo **primary** site.
 
 ### Step 1: Configure the **primary** frontend nodes
 
-> [!note]
-> Do not use [`geo_primary_role`](https://docs.gitlab.com/omnibus/roles/#gitlab-geo-roles) because it is intended for a single-node site.
+{{< alert type="note" >}}
+
+Do not use [`geo_primary_role`](https://docs.gitlab.com/omnibus/roles/#gitlab-geo-roles) because it is intended for a single-node site.
+
+{{< /alert >}}
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following:
 
@@ -208,8 +216,11 @@ After enabling streaming replication, `gitlab-rake db:migrate:status:geo` fails 
 
 ### Step 4: Configure the frontend application nodes on the Geo **secondary** site
 
-> [!note]
-> Do not use [`geo_secondary_role`](https://docs.gitlab.com/omnibus/roles/#gitlab-geo-roles) because it is intended for a single-node site.
+{{< alert type="note" >}}
+
+Do not use [`geo_secondary_role`](https://docs.gitlab.com/omnibus/roles/#gitlab-geo-roles) because it is intended for a single-node site.
+
+{{< /alert >}}
 
 In the minimal [architecture diagram](#architecture-overview), there are two
 machines running the GitLab application services. These services are enabled

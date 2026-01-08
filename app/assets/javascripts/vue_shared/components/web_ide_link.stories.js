@@ -42,17 +42,19 @@ const defaultArgs = {
   editUrl: '/edit',
   webIdeUrl: '/ide',
   pipelineEditorUrl: '/pipeline-editor',
-  isBlob: true,
 };
 
 export const Default = {
   render: createTemplate(),
-  args: { ...defaultArgs, isBlob: false },
+  args: defaultArgs,
 };
 
 export const Blob = {
   render: createTemplate(),
-  args: defaultArgs,
+  args: {
+    ...defaultArgs,
+    isBlob: true,
+  },
 };
 
 export const WithButtonVariant = {
@@ -90,7 +92,7 @@ export const WithCustomText = {
   args: {
     ...defaultArgs,
     webIdeText: 'Custom Web IDE Text',
-    gitpodText: 'Custom Ona Text',
+    gitpodText: 'Custom Gitpod Text',
   },
 };
 

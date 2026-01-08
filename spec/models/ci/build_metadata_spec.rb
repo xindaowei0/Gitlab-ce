@@ -19,17 +19,10 @@ RSpec.describe Ci::BuildMetadata, feature_category: :continuous_integration do
   let_it_be_with_reload(:runner) { create(:ci_runner) }
 
   let(:job) { create(:ci_build, pipeline: pipeline, runner: runner) }
-  let(:metadata) { create(:ci_build_metadata, build: job) }
+  let(:metadata) { job.metadata }
 
-  before_all do
-    Ci::ApplicationRecord.connection.execute(<<~SQL)
-      CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_100"
-        PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (100);
-      CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_101"
-        PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (101);
-      CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_102"
-        PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (102);
-    SQL
+  before do
+    stub_feature_flags(stop_writing_builds_metadata: false)
   end
 
   it_behaves_like 'having unique enum values'
@@ -84,6 +77,72 @@ RSpec.describe Ci::BuildMetadata, feature_category: :continuous_integration do
             }
           }
           expect(metadata).to be_invalid
+        end
+      end
+
+      context 'when ci_validate_config_options feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_validate_config_options: false)
+        end
+
+        context 'with invalid edge cases' do
+          it 'does not validate when feature flag is disabled' do
+            metadata.config_options = {
+              script: ['echo "Hello"'],
+              services: [123]
+            }
+
+            expect(metadata).to be_valid
+            expect(metadata.errors[:config_options]).to be_empty
+          end
+
+          it 'accepts invalid artifacts structure' do
+            metadata.config_options = {
+              script: ['echo'],
+              artifacts: {
+                paths: 'not-an-array'
+              }
+            }
+
+            expect(metadata).to be_valid
+          end
+        end
+      end
+    end
+
+    describe '#validate_config_options_schema logging and error behavior' do
+      let(:invalid_options) do
+        {
+          script: ['echo'],
+          services: '123'
+        }
+      end
+
+      let(:valid_options) do
+        {
+          script: ['echo'],
+          services: [123]
+        }
+      end
+
+      context 'when ci_validate_config_options feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_validate_config_options: false)
+        end
+
+        it 'does not log warnings' do
+          metadata.config_options = valid_options
+
+          expect(Gitlab::AppJsonLogger).not_to receive(:warn)
+
+          expect(metadata).to be_valid
+        end
+
+        it 'does not raise errors in production' do
+          allow(Rails.env).to receive(:production?).and_return(true)
+          metadata.config_options = invalid_options
+
+          expect(metadata).to be_valid
         end
       end
     end

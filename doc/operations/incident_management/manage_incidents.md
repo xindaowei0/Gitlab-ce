@@ -2,7 +2,6 @@
 stage: Analytics
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Create, assign, update, and resolve incidents in GitLab, and change escalation policies.
 title: Manage incidents
 ---
 
@@ -36,13 +35,13 @@ You can create an incident manually or automatically.
 
 To add an incident to an [iteration](../../user/group/iterations/_index.md):
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan** > **Issues** or **Monitor** > **Incidents**, then select your incident to view it.
 1. On the right sidebar, in the **Iteration** section, select **Edit**.
 1. From the dropdown list, select the iteration to add this incident to.
 1. Select any area outside the dropdown list.
 
-Alternatively, you can use the [`/iteration` quick action](../../user/project/quick_actions.md#iteration).
+Alternatively, you can use the `/iteration` [quick action](../../user/project/quick_actions.md#issues-merge-requests-and-epics).
 
 ### From the Incidents page
 
@@ -52,7 +51,7 @@ Prerequisites:
 
 To create an incident from the **Incidents** page:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Incidents**.
 1. Select **Create incident**.
 
@@ -64,7 +63,7 @@ Prerequisites:
 
 To create an incident from the **Issues** page:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan** > **Issues**, and select **New issue**.
 1. From the **Type** dropdown list, select **Incident**. Only fields relevant to
    incidents are available on the page.
@@ -81,7 +80,7 @@ Prerequisites:
 
 To create an incident from an alert:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Alerts**.
 1. Select your desired alert.
 1. Select **Create incident**.
@@ -122,7 +121,7 @@ Prerequisites:
 
 To set up a webhook with PagerDuty:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Monitor**
 1. Expand **Incidents**.
 1. Select the **PagerDuty integration** tab.
@@ -138,7 +137,7 @@ check if a GitLab incident is created from the incident.
 
 To view a list of the [incidents](incidents.md#incidents-list):
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Incidents**.
 
 To view an incident's [details page](incidents.md#incident-details), select it from the list.
@@ -185,7 +184,7 @@ To change an incident's severity:
 1. In an incident, on the right sidebar, next to **Severity**, select **Edit**.
 1. From the dropdown list, select the new severity.
 
-You can also change the severity using the [`/severity` quick action](../../user/project/quick_actions.md#severity).
+You can also change the severity using the `/severity` [quick action](../../user/project/quick_actions.md).
 
 ## Change status
 
@@ -280,7 +279,7 @@ Prerequisites:
 
 To configure the setting:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **Monitor**.
 1. Expand the **Incidents** section.
 1. Select the **Automatically close associated incident** checkbox.
@@ -303,7 +302,7 @@ To delete an incident:
 
 Alternatively:
 
-1. In an incident, select **Edit**.
+1. In an incident, select **Edit title and description** ({{< icon name="pencil" >}}).
 1. Select **Delete incident**.
 
 ## Other actions
@@ -316,5 +315,5 @@ they have the following actions in common:
 - [Assign a milestone](../../user/project/milestones/_index.md#assign-a-milestone-to-an-item)
 - [Make an incident confidential](../../user/project/issues/confidential_issues.md)
 - [Set a due date](../../user/project/issues/due_dates.md)
-- [Toggle notifications](../../user/profile/notifications.md#subscribe-to-notifications-for-a-specific-issue-merge-request-or-epic)
+- [Toggle notifications](../../user/profile/notifications.md#edit-notification-settings-for-issues-merge-requests-and-epics)
 - [Track time spent](../../user/project/time_tracking.md)

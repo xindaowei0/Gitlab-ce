@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 class UserPreference < ApplicationRecord
-  include IgnorableColumns
   include SafelyChangeColumnDefault
+  include IgnorableColumns
 
-  ignore_column :new_ui_enabled, remove_after: '2026-01-09', remove_with: '18.9'
+  ignore_columns :home_organization_id, remove_with: '18.6', remove_after: '2025-10-18'
 
   # We could use enums, but Rails 4 doesn't support multiple
   # enum options with same name for multiple fields, also it creates
@@ -38,7 +38,7 @@ class UserPreference < ApplicationRecord
   validates :render_whitespace_in_code, allow_nil: false, inclusion: { in: [true, false] }
   validates :pass_user_identities_to_ci_jwt, allow_nil: false, inclusion: { in: [true, false] }
   validates :pinned_nav_items, json_schema: { filename: 'pinned_nav_items' }
-  validates :early_access_studio_participant, allow_nil: false, inclusion: { in: [true, false] }
+  validates :project_studio_enabled, allow_nil: false, inclusion: { in: [true, false] }
 
   validates :time_display_format, inclusion: { in: TIME_DISPLAY_FORMATS.values }, presence: true
   validates :extensions_marketplace_opt_in_url, length: { maximum: 512 }
@@ -53,6 +53,7 @@ class UserPreference < ApplicationRecord
   attribute :project_shortcut_buttons, default: true
   attribute :keyboard_shortcuts_enabled, default: true
   attribute :dpop_enabled, default: false
+  attribute :project_studio_enabled, default: false
   attribute :text_editor_type, default: 2
 
   enum :visibility_pipeline_id_type, { id: 0, iid: 1 }, scopes: false
@@ -99,6 +100,10 @@ class UserPreference < ApplicationRecord
         s_('Time Display|24-hour: 14:34') => TIME_DISPLAY_FORMATS[:iso_format]
       }
     end
+  end
+
+  def early_access_event_tracking?
+    early_access_program_participant? && early_access_program_tracking?
   end
 
   def extensions_marketplace_opt_in_url
