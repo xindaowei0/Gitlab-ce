@@ -42,8 +42,7 @@ module Profiles
 
         session.delete(:challenge)
 
-        flash[:success] = result.message
-        redirect_to profile_two_factor_auth_path, status: :found
+        redirect_to profile_two_factor_auth_path, status: :found, notice: result.message
       else
         track_passkey_internal_event(
           event_name: 'register_passkey',
@@ -51,8 +50,7 @@ module Profiles
           user: current_user
         )
 
-        flash.now[:alert] = result.message
-        render :new
+        redirect_to profile_two_factor_auth_path, status: :found, alert: result.message
       end
     end
 
@@ -86,10 +84,11 @@ module Profiles
       error_message = { message: _('You must provide a valid current password.') }
       if validate_password_params[:action] == 'create'
         @webauthn_error = error_message
-        setup_passkey_registration_page
       else
-        redirect_to profile_two_factor_auth_path, status: :found, alert: error_message[:message]
+        @error = error_message
       end
+
+      setup_passkey_registration_page
     end
 
     def setup_passkey_registration_page

@@ -59,7 +59,6 @@ class User < ApplicationRecord
 
   MAX_USERNAME_LENGTH = 255
   MIN_USERNAME_LENGTH = 2
-  MAX_NAME_LENGTH = 127
 
   SECONDARY_EMAIL_ATTRIBUTES = [
     :commit_email,
@@ -176,7 +175,6 @@ class User < ApplicationRecord
   has_many :expiring_soon_and_unnotified_keys, -> { expiring_soon_and_not_notified }, class_name: 'Key'
   has_many :deploy_keys, -> { where(type: 'DeployKey') }, dependent: :nullify
   has_many :gpg_keys, dependent: :destroy
-  has_many :gpg_key_subkeys, dependent: :destroy
 
   has_many :emails, dependent: :destroy
   has_many :personal_access_tokens, dependent: :destroy
@@ -344,8 +342,8 @@ class User < ApplicationRecord
   validate :username_not_reserved_ai_prefix, if: :username_changed?
   validate :username_not_assigned_to_pages_unique_domain, if: :username_changed?
   validates :name, presence: true, length: { maximum: 255 }
-  validates :first_name, length: { maximum: MAX_NAME_LENGTH }
-  validates :last_name, length: { maximum: MAX_NAME_LENGTH }
+  validates :first_name, length: { maximum: 127 }
+  validates :last_name, length: { maximum: 127 }
   validates :email, confirmation: true, devise_email: true
   validates :notification_email, devise_email: true, allow_blank: true
   validates :public_email, uniqueness: true, devise_email: true, allow_blank: true
@@ -516,6 +514,7 @@ class User < ApplicationRecord
     :enabled_following, :enabled_following=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
+    :new_ui_enabled, :new_ui_enabled=,
     :text_editor, :text_editor=,
     :default_text_editor_enabled, :default_text_editor_enabled=,
     :merge_request_dashboard_list_type, :merge_request_dashboard_list_type=,
@@ -775,10 +774,6 @@ class User < ApplicationRecord
     where(feed_token: Array.wrap(token_values))
   end
 
-  scope :member_of_organization, ->(organization) do
-    joins(:organization_users).where(organization_users: { organization: organization })
-  end
-
   def self.supported_keyset_orderings
     {
       id: [:asc, :desc],
@@ -935,6 +930,12 @@ class User < ApplicationRecord
       items << where(id: user_ids) if user_ids.present?
 
       from_union(items)
+    end
+
+    def find_by_private_commit_email(email)
+      user_id = Gitlab::PrivateCommitEmail.user_id_for_email(email)
+
+      find_by(id: user_id)
     end
 
     def filter_items(filter_name)
@@ -1858,6 +1859,11 @@ class User < ApplicationRecord
     organization_users.many?
   end
 
+  def can_leave_project?(project)
+    project.namespace != namespace &&
+      project.member(self)
+  end
+
   def full_website_url
     return "http://#{website_url}" unless %r{\Ahttps?://}.match?(website_url)
 
@@ -2455,13 +2461,11 @@ class User < ApplicationRecord
 
   def owns_organization?(organization)
     strong_memoize_with(:owns_organization, organization) do
-      organization_membership_exists?(organization, :owner)
-    end
-  end
+      break false unless organization
 
-  def member_of_organization?(organization)
-    strong_memoize_with(:in_organization, organization) do
-      organization_membership_exists?(organization)
+      organization_id = organization.is_a?(Integer) ? organization : organization.id
+
+      organization_users.where(organization_id: organization_id).owner.exists?
     end
   end
 
@@ -3109,15 +3113,6 @@ class User < ApplicationRecord
 
   def groups_allowing_project_creation
     Groups::AcceptingProjectCreationsFinder.new(self).execute
-  end
-
-  def organization_membership_exists?(organization, scope = nil)
-    return false unless organization
-
-    organization_id = organization.is_a?(Integer) ? organization : organization.id
-    query = organization_users.where(organization_id: organization_id)
-    query = query.try(scope) if scope
-    query.exists?
   end
 end
 

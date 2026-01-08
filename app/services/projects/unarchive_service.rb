@@ -18,7 +18,7 @@ module Projects
       return NotAuthorizedError unless can?(current_user, :archive_project, project)
       return AncestorArchivedError if project.ancestors_archived?
 
-      if unarchive_project
+      if project.update(archived: false)
         after_unarchive
         ServiceResponse.success
       else
@@ -30,12 +30,6 @@ module Projects
     end
 
     private
-
-    def unarchive_project
-      ApplicationRecord.transaction do
-        project.unarchive(transition_user: current_user) && project.update(archived: false)
-      end
-    end
 
     def after_unarchive
       system_hook_service.execute_hooks_for(project, :update)

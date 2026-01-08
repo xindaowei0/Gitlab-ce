@@ -4,17 +4,12 @@ module Gitlab
   module Database
     module Aggregation
       class Request
-        attr_reader :filters, :dimensions, :metrics, :order
+        attr_reader :metrics, :dimensions, :order
 
-        def initialize(metrics:, filters: [], dimensions: [], order: [])
-          @filters = filters || []
-          @dimensions = dimensions || []
+        def initialize(metrics:, dimensions: [], order: [])
           @metrics = metrics
+          @dimensions = dimensions || []
           @order = order || []
-        end
-
-        def to_query_plan(engine)
-          QueryPlan.new(engine, self)
         end
       end
     end

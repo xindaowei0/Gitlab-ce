@@ -460,11 +460,6 @@ Gitlab/Json:
     - 'lib/quality/**/*'
     - 'tooling/danger/**/*'
 
-Gitlab/JsonSafeParse:
-  Description: 'Prefer Gitlab::Json.safe_parse over Gitlab::Json.parse for untrusted input'
-  Enabled: true
-  SafeAutoCorrect: false # Default parse_limits may not work always
-
 Gitlab/AvoidUploadedFileFromParams:
   Enabled: true
   Exclude:
@@ -593,7 +588,6 @@ Gitlab/AvoidUserOrganization:
     - 'lib/gitlab/current/organization.rb'
     - 'spec/**/*'
     - 'ee/spec/**/*'
-    - 'ee/db/fixtures/development/**/*'
 
 Gitlab/DisallowCurrentOrganizationIdSafeNavigation:
   Description: 'Use `Current.organization.id` instead of `Current.organization&.id`. `Current.organization` is expected to be assigned.'
@@ -1513,7 +1507,4 @@ Gitlab/PreventOrganizationFirst:
   Enabled: true
 
 Gitlab/AvoidDefaultOrganization:
-  Enabled: true
-
-Gitlab/AvoidConstDefaultOrganizationId:
   Enabled: true

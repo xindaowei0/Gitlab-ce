@@ -11,8 +11,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
-    # create AI Setting singleton record to prevent N+1
-    Ai::Setting.instance if Gitlab.ee?
+    Ai::Setting.instance
   end
 
   # Override simple_sanitize for our testing purposes
@@ -229,7 +228,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
             category: 'Recent issues',
             id: issue1.id,
             label: 'issue 1',
-            url: ::Gitlab::UrlBuilder.instance.issue_path(issue1),
+            url: Gitlab::Routing.url_helpers.project_issue_path(issue1.project, issue1),
             avatar_url: project.avatar_url
           })
 
@@ -237,7 +236,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
             category: 'Recent issues',
             id: issue2.id,
             label: 'issue 2',
-            url: ::Gitlab::UrlBuilder.instance.issue_path(issue2),
+            url: Gitlab::Routing.url_helpers.project_issue_path(issue2.project, issue2),
             avatar_url: '' # This project didn't have an avatar so set this to ''
           })
 
@@ -266,7 +265,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
             category: 'Recent issues',
             id: issue1.id,
             label: 'issue same_name',
-            url: ::Gitlab::UrlBuilder.instance.issue_path(issue1),
+            url: Gitlab::Routing.url_helpers.project_issue_path(issue1.project, issue1),
             avatar_url: project3.avatar_url
           })
 
@@ -274,7 +273,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
             category: 'Recent issues',
             id: issue2.id,
             label: 'issue same_name',
-            url: ::Gitlab::UrlBuilder.instance.issue_path(issue2),
+            url: Gitlab::Routing.url_helpers.project_issue_path(issue2.project, issue2),
             avatar_url: '' # This project didn't have an avatar so set this to ''
           })
         end
@@ -405,7 +404,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
               category: 'In this project',
               id: issue.id,
               label: "test title (##{issue.iid})",
-              url: ::Gitlab::UrlBuilder.instance.issue_path(issue),
+              url: ::Gitlab::Routing.url_helpers.project_issue_path(issue.project, issue),
               avatar_url: '' # project has no avatar
             })
           end
@@ -1412,6 +1411,23 @@ RSpec.describe SearchHelper, feature_category: :global_search do
           count_link: "/search/count?scope=projects",
           link: "/search?scope=projects"
         )
+      end
+
+      it 'recursively includes sub_items with positive conditions' do
+        expect(parse[:issues][:sub_items].keys)
+          .to include(:issue, :incident, :test_case, :requirement, :task, :objective, :key_result, :epic, :ticket)
+      end
+    end
+
+    context 'with negative conditions' do
+      let(:parse) { parse_navigation(navigation) }
+
+      before do
+        navigation[:issues][:sub_items][:issue][:condition] = false
+      end
+
+      it 'excludes sub_items where condition is false' do
+        expect(parse[:issues][:sub_items].keys).not_to include(:issue)
       end
     end
   end

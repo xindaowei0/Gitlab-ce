@@ -47,6 +47,8 @@ module LoginHelpers
     gitlab_sign_in_with(user, **kwargs)
 
     @current_user = user
+
+    dismiss_welcome_banner_if_present(page)
   end
 
   def gitlab_sign_in_via(provider, user, uid, saml_response = nil)
@@ -65,6 +67,8 @@ module LoginHelpers
 
   # Requires Javascript driver.
   def gitlab_sign_out(user = @current_user)
+    dismiss_welcome_banner_if_present(page)
+
     if has_testid?('super-sidebar')
       click_on "#{user.name} user’s menu"
     else
@@ -93,10 +97,6 @@ module LoginHelpers
   # two_factor_auth - If two-factor authentication is enabled (default: false)
   # password - password to attempt to login with (default: user.password)
   def gitlab_sign_in_with(user, remember: false, two_factor_auth: false, password: nil, visit: true)
-    # Feature specs for when sign_in_form_vue is enabled will be added in
-    # https://gitlab.com/gitlab-org/gitlab/-/work_items/574984
-    stub_feature_flags(sign_in_form_vue: false)
-
     visit new_user_session_path if visit
 
     fill_in "user_login", with: user.email
@@ -106,7 +106,7 @@ module LoginHelpers
     # `app/assets/javascripts/authentication/password/components/password_input.vue`.
     expect(page).not_to have_selector('.js-password') if javascript_test?
 
-    fill_in "user_password", with: password || user.password
+    fill_in "user_password", with: (password || user.password)
 
     check 'user_remember_me' if remember
 

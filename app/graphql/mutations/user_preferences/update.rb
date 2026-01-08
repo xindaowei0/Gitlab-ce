@@ -11,6 +11,7 @@ module Mutations
         :visibility_pipeline_id_type,
         :use_work_items_view,
         :merge_request_dashboard_list_type,
+        :new_ui_enabled,
         :merge_request_dashboard_show_drafts
       ].freeze
 
@@ -56,6 +57,11 @@ module Mutations
         required: false,
         experiment: { milestone: '18.1' }
 
+      argument :new_ui_enabled, GraphQL::Types::Boolean,
+        required: false,
+        description: 'Whether the new UI is enabled for the user.',
+        experiment: { milestone: '18.6' }
+
       field :user_preferences,
         Types::UserPreferencesType,
         null: true,
@@ -75,6 +81,9 @@ module Mutations
           attributes[:work_items_display_settings] =
             existing_settings.merge(attributes[:work_items_display_settings])
         end
+
+        # Disallow enabling Project Studio unless its available to the user
+        attributes.delete :new_ui_enabled if attributes[:new_ui_enabled] && !current_user.can?(:enable_project_studio)
 
         user_preferences.update(attributes)
 

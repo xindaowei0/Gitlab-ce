@@ -66,7 +66,7 @@ GitLab Duo Chat (Agentic) can:
 - Provide customized responses by using your customized rules.
 - Create commits, when you use Chat in the GitLab UI.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [GitLab Duo Chat (Agentic)](https://youtu.be/uG9-QLAJrrg?si=c25SR7DoRAep7jvQ).
 <!-- Video published on 2025-06-02 -->
 
@@ -86,9 +86,15 @@ You can use GitLab Duo Chat in:
 - Ability for Chat to remember your most recent conversation [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203653) in GitLab 18.4.
 - New navigation and GitLab Duo sidebar introduced on GitLab.com in GitLab 18.6 with a [flag](../../administration/feature_flags/_index.md) named `paneled_view`. Enabled by default.
 - Classic navigation instructions removed in GitLab 18.7.
-- New navigation and GitLab Duo sidebar [generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/574049) in GitLab 18.8. Feature flag `paneled_view` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of the new navigation and GitLab Duo sidebar is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -239,23 +245,88 @@ Because of LLM context window limits, conversations are truncated to 200,000 tok
 
 Individual conversations expire and are automatically deleted after 30 days of inactivity.
 
-## Customize GitLab Duo Chat in your IDE
+## Create custom rules
 
-Customize how GitLab Duo Chat behaves in your IDE by providing instructions that reflect your coding
-style, team practices, and project requirements.
+{{< history >}}
 
-GitLab Duo Chat supports two approaches:
+- Custom rules [added](https://gitlab.com/gitlab-org/gitlab/-/issues/550743) in GitLab 18.2.
+- User-level custom rules [added](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/merge_requests/2452) in GitLab 18.7.
 
-- [Custom rules](../gitlab_duo/customize_duo/custom_rules.md) in `chat-rules.md`: For GitLab only.
-  Best for personal preferences and team standards.
-- [Shared rules in `AGENTS.md`](../gitlab_duo/customize_duo/agents_md.md): For GitLab and other AI
-  tools that support the `AGENTS.md` specification. Best for project context, monorepo organization,
-  and directory-specific conventions.
+{{< /history >}}
 
-You can use both files simultaneously. GitLab Duo Chat applies instructions from all available rule
-files.
+Use custom rules to specify instructions for GitLab Duo Chat to follow for every conversation in
+your IDE.
 
-Learn more about how to [customize GitLab Duo](../gitlab_duo/customize_duo/_index.md).
+You can create custom rules at two levels:
+
+- User-level rules: Apply to all of your projects and workspaces.
+- Workspace-level rules: Apply only to a specific project or workspace.
+
+If both user-level and workspace-level rules exist, GitLab Duo Chat applies both to conversations.
+
+Prerequisites:
+
+- For VS Code, [install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version 6.32.2 or later.
+- For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.12.2 or later.
+- For Visual Studio, [install and configure the GitLab extension for Visual Studio](../../editor_extensions/visual_studio/setup.md) version 0.60.0 or later.
+
+{{< alert type="note" >}}
+
+Conversations that existed before you created any custom rules do not follow those rules.
+
+{{< /alert >}}
+
+### Create user-level custom rules
+
+User-level custom rules apply to all of your projects and workspaces.
+
+1. Create a custom rules file in your user configuration directory:
+   - If you have set the `GLAB_CONFIG_DIR` environment variable, create the file at: `$GLAB_CONFIG_DIR/chat-rules.md`
+   - Otherwise, create the file in your platform's default configuration directory:
+     - macOS: `~/Library/Application Support/glab-cli/chat-rules.md`
+     - Linux: `~/.config/glab-cli/chat-rules.md`
+     - Windows: `%LOCALAPPDATA%\glab-cli\chat-rules.md`
+1. Add custom rules to the file. For example:
+
+   ```markdown
+   - Don't put comments in the generated code
+   - Be brief in your explanations
+   - Always use single quotes for JavaScript strings
+   ```
+
+1. Save the file.
+1. To apply the new custom rules, start a new GitLab Duo conversation.
+
+   You must do this every time you change the custom rules.
+
+### Create workspace-level custom rules
+
+Workspace-level custom rules apply only to a specific project or workspace.
+
+1. In your IDE workspace, create a custom rules file: `.gitlab/duo/chat-rules.md`.
+1. Add custom rules to the file. For example:
+
+   ```markdown
+   - Don't put comments in the generated code
+   - Be brief in your explanations
+   - Always use single quotes for JavaScript strings
+   ```
+
+1. Save the file.
+1. To apply the new custom rules, start a new GitLab Duo conversation.
+
+   You must do this every time you change the custom rules.
+
+For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](https://about.gitlab.com/blog/custom-rules-duo-agentic-chat-deep-dive/).
+
+### Update custom rules
+
+To update your custom rules, edit and save the custom rules file. Then, start a new GitLab Duo
+conversation to apply the updated rules.
+
+You cannot use Chat to edit your custom rules file directly.
+
+To manage who must approve any changes to custom rules, use [Code Owners](../project/codeowners/_index.md).
 
 ## Select a model
 

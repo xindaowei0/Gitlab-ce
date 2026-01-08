@@ -391,48 +391,6 @@ You can change this limit by using the GitLab Rails console or use the
 ApplicationSetting.update(max_http_response_json_depth: 100)
 ```
 
-### Maximum allowed object count in XML HTTP responses from outbound requests
-
-{{< history >}}
-
-- Introduced in GitLab 18.4.
-
-{{< /history >}}
-
-This setting restricts the maximum allowed object count in XML HTTP
-responses from outbound requests. The number of objects is estimated based on
-the number of occurrences of `<`, `=` in the response.
-
-The default maximum count is 250,000 objects. To disable this limit, set the value to 0.
-
-You can change this limit by using the GitLab Rails console or use the
-[application setting API](../api/settings.md):
-
-```ruby
-ApplicationSetting.update(max_http_response_xml_structural_chars: 500000)
-```
-
-### Maximum allowed object count in CSV HTTP responses from outbound requests
-
-{{< history >}}
-
-- Introduced in GitLab 18.4.
-
-{{< /history >}}
-
-This setting restricts the maximum allowed object count in CSV HTTP
-responses from outbound requests. The number of objects is estimated based on
-the number of occurrences of `,`, `;`, `\t` and `\n` in the response.
-
-The default maximum count is 250,000 objects. To disable this limit, set the value to 0.
-
-You can change this limit by using the GitLab Rails console or use the
-[application setting API](../api/settings.md):
-
-```ruby
-ApplicationSetting.update(max_http_response_csv_structural_chars: 500000)
-```
-
 ## HTTP request limits
 
 By default, JSON parameters in requests are limited. For more information, see [JSON validation limits by endpoint](#json-validation-limits-by-endpoint).
@@ -834,13 +792,6 @@ This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#cicd).
 
 ### Number of pipeline schedules
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
 The total number of pipeline schedules can be limited per project. This limit is
 checked each time a new pipeline schedule is created. If a new pipeline schedule
 would cause the total number of pipeline schedules to exceed the limit, the
@@ -850,14 +801,12 @@ On GitLab.com, the limit is
 [defined for each subscription tier](../user/gitlab_com/_index.md#cicd),
 and this limit affects all projects with that tier.
 
-On GitLab Self-Managed and GitLab Dedicated, this limit is defined
-under a `default` plan that affects all projects.
-By default, there is a limit of `10` pipeline schedules.
+On GitLab Self-Managed [Premium or Ultimate](https://about.gitlab.com/pricing/),
+this limit is defined under a `default` plan that affects all
+projects. By default, there is a limit of `10` pipeline schedules.
 
-To set this limit, use the [Plan Limits API](../api/plan_limits.md).
-
-For GitLab Self-Managed, you can also use the [GitLab Rails console](operations/rails_console.md#starting-a-rails-console-session).
-For example, to set the limit to 100:
+To set this limit for a GitLab Self-Managed instance, run the following in the
+[GitLab Rails console](operations/rails_console.md#starting-a-rails-console-session):
 
 ```ruby
 Plan.default.actual_limits.update!(ci_pipeline_schedules: 100)
@@ -1585,14 +1534,14 @@ The [changelog API](../api/repositories.md#add-changelog-data-to-file) enforces 
 
 - Each top-level group can have a maximum of 5 Amazon S3 streaming destinations.
 
-## Dependency scanning using SBOM limits
+## Dependency Scanning using SBOM limits
 
 The [dependency scanning using SBOM feature](../user/application_security/dependency_scanning/dependency_scanning_sbom/_index.md) uses an internal API with the following limits:
 
 - Maximum number of upload requests per project per hour: 400
 - Maximum number of download requests per project per hour: 6000
 
-You can configure these limits for GitLab Self-Managed instances using the [dependency scanning settings](settings/security_and_compliance.md#sbom-scan-api-limits).
+You can configure these limits for GitLab Self-Managed instances using [the Dependency Scanning settings](settings/security_and_compliance.md#sbom-scan-api-limits).
 
 ## Commits and Files API limits
 

@@ -25,8 +25,11 @@ Prerequisites:
 
 - You must have at least the Developer role.
 
-> [!note]
-> To interact with feature flags for all users, see the [Feature flag API](feature_flags.md).
+{{< alert type="note" >}}
+
+To interact with feature flags for all users, see the [Feature flag API](feature_flags.md).
+
+{{< /alert >}}
 
 ## List all feature flag user lists for a project
 

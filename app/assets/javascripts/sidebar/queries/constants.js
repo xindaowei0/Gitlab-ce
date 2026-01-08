@@ -147,11 +147,11 @@ export const referenceQueries = {
 export const workspaceLabelsQueries = {
   [WORKSPACE_PROJECT]: {
     query: projectLabelsQuery,
-    dataPath: 'namespace.labels',
+    dataPath: 'workspace.labels',
   },
   [WORKSPACE_GROUP]: {
     query: groupLabelsQuery,
-    dataPath: 'namespace.labels',
+    dataPath: 'workspace.labels',
   },
 };
 

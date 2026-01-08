@@ -622,116 +622,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.root_ids_for' do
-      let_it_be(:root_group) { create(:group) }
-      let_it_be(:subgroup_level_1) { create(:group, parent: root_group) }
-      let_it_be(:subgroup_level_2) { create(:group, parent: subgroup_level_1) }
-      let_it_be(:another_root_group) { create(:group) }
-      let_it_be(:another_subgroup) { create(:group, parent: another_root_group) }
-
-      subject(:root_ids_for) { described_class.root_ids_for(namespace_ids) }
-
-      context 'with empty array' do
-        let(:namespace_ids) { [] }
-
-        it 'returns empty array' do
-          expect(root_ids_for).to eq([])
-        end
-      end
-
-      context 'with nil' do
-        let(:namespace_ids) { nil }
-
-        it 'returns empty array' do
-          expect(root_ids_for).to eq([])
-        end
-      end
-
-      context 'with single root namespace' do
-        let(:namespace_ids) { [root_group.id] }
-
-        it 'returns the root namespace ID' do
-          expect(root_ids_for).to contain_exactly(root_group.id)
-        end
-      end
-
-      context 'with single child namespace' do
-        let(:namespace_ids) { [subgroup_level_2.id] }
-
-        it 'returns the root namespace ID' do
-          expect(root_ids_for).to contain_exactly(root_group.id)
-        end
-      end
-
-      context 'with multiple namespaces from same hierarchy' do
-        let(:namespace_ids) { [root_group.id, subgroup_level_1.id, subgroup_level_2.id] }
-
-        it 'returns single root namespace ID' do
-          expect(root_ids_for).to contain_exactly(root_group.id)
-        end
-      end
-
-      context 'with multiple namespaces from different hierarchies' do
-        let(:namespace_ids) { [subgroup_level_2.id, another_subgroup.id] }
-
-        it 'returns both root namespace IDs' do
-          expect(root_ids_for).to contain_exactly(root_group.id, another_root_group.id)
-        end
-      end
-
-      context 'with mix of root and child namespaces from multiple hierarchies' do
-        let(:namespace_ids) do
-          [
-            root_group.id,
-            subgroup_level_1.id,
-            subgroup_level_2.id,
-            another_root_group.id,
-            another_subgroup.id
-          ]
-        end
-
-        it 'returns unique root namespace IDs' do
-          expect(root_ids_for).to contain_exactly(root_group.id, another_root_group.id)
-        end
-      end
-
-      context 'with duplicate namespace IDs' do
-        let(:namespace_ids) { [subgroup_level_2.id, subgroup_level_2.id, subgroup_level_1.id] }
-
-        it 'returns single root namespace ID' do
-          expect(root_ids_for).to contain_exactly(root_group.id)
-        end
-      end
-
-      context 'with non-existent namespace IDs' do
-        let(:namespace_ids) { [non_existing_record_id] }
-
-        it 'returns empty array' do
-          expect(root_ids_for).to eq([])
-        end
-      end
-
-      context 'with mix of existing and non-existent namespace IDs' do
-        let(:namespace_ids) { [root_group.id, non_existing_record_id, subgroup_level_1.id] }
-
-        it 'returns only root namespace ID for existing namespaces' do
-          expect(root_ids_for).to contain_exactly(root_group.id)
-        end
-      end
-
-      context 'performance with large number of namespaces' do
-        let_it_be(:large_root_group) { create(:group) }
-        let_it_be(:many_subgroups) { create_list(:group, 10, parent: large_root_group) }
-        let(:namespace_ids) { many_subgroups.map(&:id) }
-
-        it 'efficiently extracts single root namespace ID' do
-          # Expect only one database query
-          expect { root_ids_for }.not_to exceed_query_limit(1)
-          expect(root_ids_for).to contain_exactly(large_root_group.id)
-        end
-      end
-    end
-
     describe '.filter_by_path' do
       it 'includes correct namespaces' do
         expect(described_class.filter_by_path(namespace1.path)).to eq([namespace1])
@@ -921,34 +811,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       it_behaves_like 'ancestor aware archived scope'
     end
 
-    describe '.self_archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:archived) { create(:group, :archived) }
-
-      subject { described_class.self_archived }
-
-      it 'returns archived groups' do
-        is_expected.to include(archived)
-        is_expected.not_to include(non_archived)
-      end
-    end
-
     describe '.non_archived' do
       subject { described_class.non_archived }
 
       it_behaves_like 'ancestor aware unarchived scope'
-    end
-
-    describe '.self_non_archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:archived) { create(:group, :archived) }
-
-      subject { described_class.self_non_archived }
-
-      it 'returns non archived groups' do
-        is_expected.to include(non_archived)
-        is_expected.not_to include(archived)
-      end
     end
 
     describe '.self_or_ancestors_archived' do
@@ -1032,8 +898,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:description=).to(:namespace_details).with_arguments(:args) }
     it { is_expected.to delegate_method(:description_html).to(:namespace_details) }
     it { is_expected.to delegate_method(:deleted_at=).to(:namespace_details).with_arguments(:args) }
-    it { is_expected.to delegate_method(:state_metadata).to(:namespace_details) }
-    it { is_expected.to delegate_method(:state_metadata=).to(:namespace_details).with_arguments(:args) }
     it { is_expected.to delegate_method(:resource_access_token_notify_inherited?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked_by_ancestor?).to(:namespace_settings) }
@@ -2260,37 +2124,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         it 'skips delayed deletion project' do
           expect(user_namespace.all_projects_except_soft_deleted.to_a).to match_array([project])
         end
-      end
-    end
-  end
-
-  describe '#all_active_project_ids' do
-    let_it_be(:namespace) { create(:group) }
-    let_it_be(:child) { create(:group, parent: namespace) }
-    let_it_be(:active_project1) { create(:project, namespace: namespace) }
-    let_it_be(:active_project2) { create(:project, namespace: child) }
-    let_it_be(:archived_project) { create(:project, :archived, namespace: namespace) }
-    let_it_be(:pending_deletion_project) { create(:project, namespace: child, marked_for_deletion_at: Date.current) }
-
-    before do
-      reload_models(namespace, child)
-    end
-
-    it 'returns only active project IDs excluding archived and pending deletion' do
-      expect(namespace.all_active_project_ids.pluck(:id)).to match_array([active_project1.id, active_project2.id])
-    end
-
-    it 'excludes archived projects' do
-      expect(namespace.all_active_project_ids.pluck(:id)).not_to include(archived_project.id)
-    end
-
-    it 'excludes projects pending deletion' do
-      expect(namespace.all_active_project_ids.pluck(:id)).not_to include(pending_deletion_project.id)
-    end
-
-    context 'for child namespace' do
-      it 'returns only active projects in that namespace' do
-        expect(child.all_active_project_ids.pluck(:id)).to match_array([active_project2.id])
       end
     end
   end

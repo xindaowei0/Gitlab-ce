@@ -8,23 +8,15 @@ title: Code Review Flow
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Add-on: GitLab Duo Core or Pro
+- Add-on: GitLab Duo Core, or Pro
 - Offering: GitLab.com, GitLab Self-Managed
 - Status: Beta
 
 {{< /details >}}
 
-{{< collapsible title="Model information" >}}
-
-- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- Available on [GitLab Duo with self-hosted models](../../../../administration/gitlab_duo_self_hosted/_index.md)
-
-{{< /collapsible >}}
-
 {{< history >}}
 
 - Introduced as [a beta](../../../../policy/development_stages_support.md) in GitLab [18.6](https://gitlab.com/groups/gitlab-org/-/epics/18645) [with a flag](../../../../administration/feature_flags/_index.md) named `duo_code_review_on_agent_platform`. Disabled by default.
-- Feature flag `duo_code_review_on_agent_platform` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217209) in GitLab 18.8.
 
 {{< /history >}}
 
@@ -35,24 +27,12 @@ For more information, see the history.
 
 {{< /alert >}}
 
-The Code Review Flow helps you streamline code reviews with agentic AI.
-
-This flow:
-
-- Analyzes code changes, merge request comments, and linked issues.
-- Provides enhanced contextual understanding of repository structure and cross-file dependencies.
-- Delivers detailed review comments with actionable feedback.
-- Supports custom review instructions tailored to your project.
+The Code Review Flow helps you accelerate MR cycles with agentic AI code reviews.
+It provides enhanced contextual understanding of code changes, MR comments, code repositories, and linked issues.
 
 This flow is available in the GitLab UI only.
 
-The Code Review Flow is [different from GitLab Duo Code Review (Classic)](#differences-from-gitlab-duo-code-review-classic).
-
 ## Use the flow
-
-Prerequisites:
-
-- Ensure you meet [the other prerequisites](../_index.md#prerequisites).
 
 To trigger a Code Review Flow on a merge request:
 
@@ -63,39 +43,35 @@ To trigger a Code Review Flow on a merge request:
 
 You can interact with GitLab Duo by:
 
-- Replying to its review comments to ask for clarification or alternative approaches.
-- Mentioning `@GitLabDuo` in any discussion thread to ask follow-up questions.
+- Replying to its review comments to ask for clarification or alternative approaches
+- Mentioning `@GitLabDuo` in any discussion thread to ask follow-up questions
 
-### Automatic code reviews
+### Run Code Review Flow automatically
 
-You can configure automatic code reviews for projects or groups to ensure all merge requests receive
-an initial review by GitLab Duo.
+You can configure automatic code reviews for projects or groups to ensure all merge requests receive an initial review by GitLab Duo:
 
-Learn how to [enable automatic reviews for a project](../../../project/merge_requests/duo_in_merge_requests.md#automatic-reviews-from-gitlab-duo-for-a-project).
+- [Enable automatic reviews for a project](../../../project/merge_requests/duo_in_merge_requests.md#automatic-reviews-from-gitlab-duo-for-a-project)
+- [Enable automatic reviews for groups](../../../project/merge_requests/duo_in_merge_requests.md#automatic-reviews-from-gitlab-duo-for-groups-and-applications)
 
-Learn how to [enable automatic reviews for groups and applications](../../../project/merge_requests/duo_in_merge_requests.md#automatic-reviews-from-gitlab-duo-for-groups-and-applications).
+When enabled, GitLab Duo automatically reviews merge requests unless they are marked as draft or contain no changes.
 
-### Custom code review instructions
+### Custom instructions
 
-Customize the behavior of Code Review Flow with repository-specific review instructions. You can
-guide GitLab Duo to:
+Customize the Code Review Flow's behavior using repository-specific review instructions. You can guide the agent to:
 
-- Focus on specific code quality aspects (such as security, performance, and maintainability).
-- Enforce coding standards and best practices unique to your project.
-- Target specific file patterns with tailored review criteria.
-- Provide more detailed explanations for certain types of changes.
+- Focus on specific code quality aspects (security, performance, maintainability)
+- Enforce coding standards and best practices unique to your project
+- Target specific file patterns with tailored review criteria
+- Provide more detailed explanations for certain types of changes
 
-To configure custom instructions, see [customize instructions for GitLab Duo](../../../gitlab_duo/customize_duo/review_instructions.md).
+To configure custom instructions, follow the [custom MR review instructions documentation](../../../project/merge_requests/duo_in_merge_requests.md#customize-instructions-for-gitlab-duo-code-review).
 
-## Differences from GitLab Duo Code Review (Classic)
+## Differences from classic Duo Code Review
 
-While the Code Review Flow provides the same core functionality as
-[GitLab Duo Code Review (Classic)](../../../project/merge_requests/duo_in_merge_requests.md#gitlab-duo-code-review-classic),
-the GitLab Duo Agent Platform implementation offers:
+While the Code Review Flow provides the same core functionality as the classic Duo Code Review, the GitLab Duo Agent Platform implementation offers:
 
 - Improved context awareness: Better understanding of repository structure and cross-file dependencies.
 - Agentic capabilities: Multi-step reasoning for more thorough analysis.
-- Modern architecture: Built on the scalable GitLab Duo Agent Platform.
+- Modern architecture: Built on the scalable Duo Agent Platform.
 
-All existing features including custom instructions, automatic reviews, and interaction patterns
-remain compatible.
+All existing features including custom instructions, automatic reviews, and interaction patterns remain compatible.

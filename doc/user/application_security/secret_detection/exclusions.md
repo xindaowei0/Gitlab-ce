@@ -23,8 +23,7 @@ title: Secret detection exclusions
 Secret detection may detect something that's not actually a secret. For example, if you use
 a fake value as a placeholder in your code, it might be detected and possibly blocked.
 
-To avoid false positives and [optimize performance](secret_push_protection/_index.md#optimize-performance),
-you can exclude from secret detection:
+To avoid false positives you can exclude from secret detection:
 
 - A path.
 - A raw value.
@@ -41,8 +40,8 @@ The following restrictions apply:
 - The maximum number of path-based exclusions per project is 10.
 - The maximum depth for path-based exclusions is 20.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
-For an overview, see [secret detection exclusions - demo](https://www.youtube.com/watch?v=vh_Uh4_4aoc).
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [Secret Detection Exclusions - Demo](https://www.youtube.com/watch?v=vh_Uh4_4aoc).
 <!-- Video published on 2024-10-12 -->
 
 ## Add an exclusion

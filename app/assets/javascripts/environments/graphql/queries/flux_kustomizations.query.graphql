@@ -1,10 +1,5 @@
-query getFluxKustomizationsQuery(
-  $configuration: LocalConfiguration
-  $namespace: String
-  $version: String
-) {
-  fluxKustomizations(configuration: $configuration, namespace: $namespace, version: $version)
-    @client {
+query getFluxKustomizationsQuery($configuration: LocalConfiguration, $namespace: String) {
+  fluxKustomizations(configuration: $configuration, namespace: $namespace) @client {
     apiVersion
     metadata {
       name

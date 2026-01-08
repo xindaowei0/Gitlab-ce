@@ -232,7 +232,7 @@ RSpec.describe Organizations::Groups::TransferService, :aggregate_failures, feat
       context 'with todos authored by bots' do
         let_it_be_with_refind(:user1) { create(:user, organization: old_organization) }
         let_it_be_with_refind(:user2) { create(:user, organization: old_organization) }
-        let_it_be_with_refind(:support_bot_old) { Users::Internal.in_organization(old_organization).support_bot }
+        let_it_be_with_refind(:support_bot_old) { Users::Internal.for_organization(old_organization).support_bot }
         let_it_be_with_refind(:human_author) { create(:user, organization: old_organization) }
         let_it_be_with_refind(:issue) { create(:issue, project: project) }
 
@@ -247,12 +247,12 @@ RSpec.describe Organizations::Groups::TransferService, :aggregate_failures, feat
 
         it 'updates all bot-authored todos to use new organization bots' do
           # Create todos for all bot types
-          ghost_old = Users::Internal.in_organization(old_organization).ghost
-          alert_bot_old = Users::Internal.in_organization(old_organization).alert_bot
-          security_bot_old = Users::Internal.in_organization(old_organization).security_bot
-          automation_bot_old = Users::Internal.in_organization(old_organization).automation_bot
-          admin_bot_old = Users::Internal.in_organization(old_organization).admin_bot
-          duo_code_review_bot_old = Users::Internal.in_organization(old_organization).duo_code_review_bot
+          ghost_old = Users::Internal.for_organization(old_organization).ghost
+          alert_bot_old = Users::Internal.for_organization(old_organization).alert_bot
+          security_bot_old = Users::Internal.for_organization(old_organization).security_bot
+          automation_bot_old = Users::Internal.for_organization(old_organization).automation_bot
+          admin_bot_old = Users::Internal.for_organization(old_organization).admin_bot
+          duo_code_review_bot_old = Users::Internal.for_organization(old_organization).duo_code_review_bot
 
           ghost_todo = create(:todo, user: user1, author: ghost_old, target: issue, project: project)
           support_bot_todo = create(:todo, user: user1, author: support_bot_old, target: issue, project: project)
@@ -265,13 +265,13 @@ RSpec.describe Organizations::Groups::TransferService, :aggregate_failures, feat
 
           service.execute
 
-          ghost_new = Users::Internal.in_organization(new_organization).ghost
-          support_bot_new = Users::Internal.in_organization(new_organization).support_bot
-          alert_bot_new = Users::Internal.in_organization(new_organization).alert_bot
-          security_bot_new = Users::Internal.in_organization(new_organization).security_bot
-          automation_bot_new = Users::Internal.in_organization(new_organization).automation_bot
-          admin_bot_new = Users::Internal.in_organization(new_organization).admin_bot
-          duo_code_review_bot_new = Users::Internal.in_organization(new_organization).duo_code_review_bot
+          ghost_new = Users::Internal.for_organization(new_organization).ghost
+          support_bot_new = Users::Internal.for_organization(new_organization).support_bot
+          alert_bot_new = Users::Internal.for_organization(new_organization).alert_bot
+          security_bot_new = Users::Internal.for_organization(new_organization).security_bot
+          automation_bot_new = Users::Internal.for_organization(new_organization).automation_bot
+          admin_bot_new = Users::Internal.for_organization(new_organization).admin_bot
+          duo_code_review_bot_new = Users::Internal.for_organization(new_organization).duo_code_review_bot
 
           expect(ghost_todo.reload.author_id).to eq(ghost_new.id)
           expect(support_bot_todo.reload.author_id).to eq(support_bot_new.id)
@@ -694,16 +694,14 @@ RSpec.describe Organizations::Groups::TransferService, :aggregate_failures, feat
     context 'when users belong to different organizations' do
       let_it_be(:other_organization) { create(:organization) }
       let_it_be_with_refind(:user1) { create(:user, organization: old_organization) }
-      let_it_be_with_refind(:user2) do
-        create(:user, organization: other_organization, organizations: [old_organization, other_organization])
-      end
+      let_it_be_with_refind(:user2) { create(:user, organization: other_organization) }
 
       before_all do
         group.add_maintainer(user1)
         group.add_developer(user2)
       end
 
-      it 'returns error ServiceResponse with appropriate message' do
+      it 'returns error ServiceResponse' do
         result = service.execute
 
         expect(result).to be_error
@@ -730,43 +728,6 @@ RSpec.describe Organizations::Groups::TransferService, :aggregate_failures, feat
       end
     end
 
-    context 'when old organization does not exist' do
-      let_it_be_with_refind(:user1) { create(:user, organization: old_organization) }
-
-      before_all do
-        group.add_maintainer(user1)
-      end
-
-      before do
-        allow(Organizations::Organization).to receive(:find_by_id).and_return(nil)
-      end
-
-      it 'returns error ServiceResponse with appropriate message' do
-        result = service.execute
-
-        expect(result).to be_error
-        expect(result.message).to eq(
-          format(
-            s_('TransferOrganization|Group organization transfer failed: %{error_message}'),
-            error_message:
-              s_('TransferOrganization|Cannot transfer users because the existing organization could not be found.')
-          )
-        )
-      end
-
-      it 'does not update organization_id' do
-        original_organization_id = group.organization_id
-
-        service.execute
-
-        expect(group.reload.organization_id).to eq(original_organization_id)
-      end
-
-      it 'does not update user organization_id' do
-        expect { service.execute }.not_to change { user1.reload.organization_id }
-      end
-    end
-
     context 'when an exception occurs during transfer' do
       let_it_be_with_refind(:subgroup) { create(:group, parent: group, organization: old_organization) }
       let_it_be_with_refind(:nested_subgroup) { create(:group, parent: subgroup, organization: old_organization) }
@@ -782,8 +743,8 @@ RSpec.describe Organizations::Groups::TransferService, :aggregate_failures, feat
       let(:error_message) { 'User transfer failed' }
 
       before do
-        allow_next_instance_of(Organizations::Users::TransferService) do |user_transfer_service|
-          allow(user_transfer_service).to receive(:execute).and_raise(ActiveRecord::RecordNotUnique, error_message)
+        allow_next_instance_of(described_class) do |group_service|
+          allow(group_service).to receive(:transfer_users).and_raise(ActiveRecord::RecordNotUnique, error_message)
         end
       end
 
