@@ -1202,7 +1202,7 @@ class Project < ApplicationRecord
     Project.with(cte.to_arel).from(cte.alias_to(Project.arel_table))
   end
 
-  def self.dormant
+  def self.inactive
     project_statistics = ::ProjectStatistics.arel_table
     minimum_size_mb = ::Gitlab::CurrentSettings.inactive_projects_min_size_mb.megabytes
     last_activity_cutoff = ::Gitlab::CurrentSettings.inactive_projects_send_warning_email_after_months.months.ago
@@ -3619,12 +3619,8 @@ class Project < ApplicationRecord
     user.present? && Feature.enabled?(:work_items_consolidated_list_user, user)
   end
 
-  def use_work_item_url?
-    return false if Feature.enabled?(:work_item_legacy_url, self, type: :gitlab_com_derisk)
-    return work_items_consolidated_list_enabled? if group.blank?
-
-    work_items_consolidated_list_enabled? &&
-      group.use_work_item_url?
+  def work_item_new_url_format_enabled?
+    work_items_consolidated_list_enabled? && (group&.work_item_new_url_format_enabled? || Feature.enabled?(:work_item_new_url_format, self, type: :gitlab_com_derisk))
   end
 
   def enqueue_record_project_target_platforms
@@ -3633,7 +3629,7 @@ class Project < ApplicationRecord
     Projects::RecordTargetPlatformsWorker.perform_async(id)
   end
 
-  def dormant?
+  def inactive?
     (statistics || build_statistics).storage_size > ::Gitlab::CurrentSettings.inactive_projects_min_size_mb.megabytes &&
       last_activity_at < ::Gitlab::CurrentSettings.inactive_projects_send_warning_email_after_months.months.ago
   end

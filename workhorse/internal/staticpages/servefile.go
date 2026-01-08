@@ -76,7 +76,7 @@ func (s *Static) ServeExisting(prefix urlprefix.Prefix, cache CacheMode, notFoun
 			}
 		}()
 
-		s.resolveAuthorizationHeaders(r, w)
+		s.resolveCorsHeaders(r, w)
 		s.setCacheHeaders(w, cache)
 		s.logFileServed(r.Context(), file, w.Header().Get("Content-Encoding"), r.Method, r.RequestURI)
 
@@ -86,22 +86,19 @@ func (s *Static) ServeExisting(prefix urlprefix.Prefix, cache CacheMode, notFoun
 
 var errPathTraversal = errors.New("path traversal")
 
-func (s *Static) resolveAuthorizationHeaders(r *http.Request, w http.ResponseWriter) {
+func (s *Static) resolveCorsHeaders(r *http.Request, w http.ResponseWriter) {
 	allowedMethods := []string{"OPTIONS", "GET", "HEAD"}
 	allowedHeaders := map[string]bool{
 		"access-control-allow-origin":      true,
 		"access-control-allow-methods":     true,
 		"access-control-allow-headers":     true,
 		"access-control-allow-credentials": true,
-		"cross-origin-opener-policy":       true,
-		"content-security-policy":          true,
-		"cross-origin-resource-policy":     true,
 		"vary":                             true,
 	}
-	isTargetAssetsPath := strings.HasPrefix(r.URL.Path, "/assets/webpack/gitlab-web-ide-vscode-workbench") ||
-		strings.HasPrefix(r.URL.Path, "/assets/gitlab-mono")
+	hasOriginHeader := len(r.Header.Get("Origin")) > 0
+	isAssetsPath := strings.HasPrefix(r.URL.Path, "/assets/")
 
-	if isTargetAssetsPath && slices.Contains(allowedMethods, r.Method) {
+	if isAssetsPath && hasOriginHeader && slices.Contains(allowedMethods, r.Method) {
 		optionsRequest := &http.Request{Method: "OPTIONS", URL: r.URL, Header: r.Header.Clone()}
 		httpResponse, _, err := s.API.PreAuthorize(r.RequestURI, optionsRequest)
 
@@ -109,14 +106,13 @@ func (s *Static) resolveAuthorizationHeaders(r *http.Request, w http.ResponseWri
 			log.WithContextFields(r.Context(), log.Fields{
 				"uri": mask.URL(r.RequestURI),
 			}).Error("Could not resolve CORS headers for static asset")
-			return
 		}
 
 		if httpResponse == nil {
 			return
+		} else {
+			httpResponse.Body.Close()
 		}
-
-		httpResponse.Body.Close()
 
 		for k, v := range httpResponse.Header {
 			if allowedHeaders[strings.ToLower(k)] {

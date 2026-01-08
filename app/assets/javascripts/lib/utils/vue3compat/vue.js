@@ -1,6 +1,5 @@
 import VueCompatOriginal from '@vue/compat';
-// eslint-disable-next-line no-restricted-imports
-import { logDevNotice } from '../../logger';
+import { logDevNotice } from '~/lib/logger';
 import { compatConfig } from './compat_config';
 
 export * from '@vue/compat';
