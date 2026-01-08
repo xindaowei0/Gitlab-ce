@@ -978,26 +978,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
       expect(subject).to include(canAddCatalogResource: false)
     end
-
-    context 'when work_items_consolidated_list is disabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: false)
-      end
-
-      it 'includes issuesHelpPath pointing to the issues documentation' do
-        expect(subject).to include(issuesHelpPath: '/help/user/project/issues/_index.md')
-      end
-    end
-
-    context 'when work_items_consolidated_list is enabled' do
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      it 'includes issuesHelpPath pointing to work items documentation' do
-        expect(subject).to include(issuesHelpPath: '/help/user/work_items/_index.md')
-      end
-    end
   end
 
   describe '#project_classes' do
@@ -1263,6 +1243,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
           admin_path: (admin_project_path(project) if has_admin_path),
           can_read_project: can_read_project.to_s,
           cicd_catalog_path: nil,
+          is_project_archived: "false",
           project_avatar: nil,
           is_project_empty: is_empty_repo.to_s,
           project_id: project.id,
@@ -1377,6 +1358,25 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         include_context 'with current user :archive_project permission', true
 
         it { is_expected.to be(true) }
+      end
+    end
+
+    context 'with a project marked for deletion' do
+      before do
+        project.marked_for_deletion_at = Time.current
+        project.save!
+      end
+
+      context 'when current user cannot manage archiving' do
+        include_context 'with current user :archive_project permission', false
+
+        it { is_expected.to be(false) }
+      end
+
+      context 'when current user can manage archiving' do
+        include_context 'with current user :archive_project permission', true
+
+        it { is_expected.to be(false) }
       end
     end
   end
@@ -2021,7 +2021,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#project_archive_settings_app_data' do
-    let_it_be_with_reload(:project) { create(:project) }
+    let_it_be(:project) { create(:project) }
 
     subject { helper.project_archive_settings_app_data(project) }
 
@@ -2030,17 +2030,8 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         resource_type: 'project',
         resource_id: project.id,
         resource_path: including(project.full_path),
-        help_path: '/help/user/project/working_with_projects.md#archive-a-project',
-        marked_for_deletion: 'false'
+        help_path: '/help/user/project/working_with_projects.md#archive-a-project'
       })
-    end
-
-    context 'when project is marked for deletion' do
-      before do
-        project.update!(marked_for_deletion_at: Date.current)
-      end
-
-      it { is_expected.to match(hash_including(marked_for_deletion: 'true')) }
     end
   end
 
@@ -2064,7 +2055,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when ancestor is archived' do
       before do
-        ancestor.namespace_settings.update!(archived: true)
+        ancestor.archive
       end
 
       it 'returns correct data' do
@@ -2095,7 +2086,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when ancestor is archived' do
       before do
-        group.namespace_settings.update!(archived: true)
+        group.archive
       end
 
       it { is_expected.to be(true) }

@@ -21,40 +21,30 @@ RSpec.describe 'task completion status response', features: :team_planning do
         expected_completed_count: 0
       },
       {
-        description: <<~MARKDOWN,
-          - [ ] task 1
-          - [x] task 2
-        MARKDOWN
+        description: %(- [ ] task 1
+        - [x] task 2 ),
         expected_count: 2,
         expected_completed_count: 1
       },
       {
-        description: <<~MARKDOWN,
-          - [ ] task 1
-          - [ ] task 2
-        MARKDOWN
+        description: %(- [ ] task 1
+        - [ ] task 2 ),
         expected_count: 2,
         expected_completed_count: 0
       },
       {
-        description: <<~MARKDOWN,
-          - [x] task 1
-          - [x] task 2
-        MARKDOWN
+        description: %(- [x] task 1
+        - [x] task 2 ),
         expected_count: 2,
         expected_completed_count: 2
       },
       {
-        description: <<~MARKDOWN,
-          - [ ] task 1
-        MARKDOWN
+        description: %(- [ ] task 1),
         expected_count: 1,
         expected_completed_count: 0
       },
       {
-        description: <<~MARKDOWN,
-          - [x] task
-        MARKDOWN
+        description: %(- [x] task 1),
         expected_count: 1,
         expected_completed_count: 1
       }

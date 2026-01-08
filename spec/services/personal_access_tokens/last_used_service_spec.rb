@@ -182,12 +182,6 @@ RSpec.describe PersonalAccessTokens::LastUsedService, feature_category: :system_
         end
       end
 
-      it 'does not release the lease' do
-        expect(Gitlab::ExclusiveLease).not_to receive(:cancel)
-
-        service_execution
-      end
-
       context 'when database load balancing is configured' do
         let!(:service) { described_class.new(personal_access_token) }
         let(:lb) { personal_access_token.load_balancer }

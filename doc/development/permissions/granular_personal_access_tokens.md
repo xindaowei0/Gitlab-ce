@@ -32,7 +32,7 @@ Before starting, ensure you:
    lib/api/<resource_name>.rb
 ```
 
-   Example: For jobs resource, open `lib/api/ci/jobs.rb`
+   Example: For jobs, open `lib/api/jobs.rb`
 
 1. Review all endpoints defined in the file. Look for HTTP methods and routes:
 
@@ -48,7 +48,11 @@ Before starting, ensure you:
 
 **Goal:** Define granular permissions following GitLab naming conventions.
 
-For guidance on permission granularity and preferred actions, see the [Naming Permissions](conventions.md#naming-permissions) section in the conventions documentation.
+#### Permission Granularity Guidelines
+
+- Use **specific action verbs**: `create`, `read`, `update`, `delete`, `push`, `download`
+- **Do not use** broad verbs like: `admin_*`, `manage_*`, `access_*`
+- Be as granular as possible while remaining practical
 
 #### Permission Naming Pattern
 
@@ -87,7 +91,35 @@ Follow the pattern: `action_resource(_subresource)`
 
 **Goal:** Create YAML definition files for each new permission.
 
-For details on generating permission definition files, see the [Permission Definition File](conventions.md#permission-definition-file) section in the conventions documentation.
+#### Run the Generator
+
+For each permission identified in Step 2, run:
+
+```shell
+bundle exec rails generate authz:permission <permission_name>
+```
+
+**Example:**
+
+```shell
+bundle exec rails generate authz:permission read_job
+```
+
+#### For Multi-Word Actions
+
+If the action contains multiple words, use the `--action` flag:
+
+```shell
+bundle exec rails generate authz:permission force_delete_ai_catalog_item --action force_delete
+```
+
+#### Generated File Location
+
+Files are created in: `config/authz/permissions/<resource>/<action>.yml`
+
+**Example:**
+
+- `read_job` → `config/authz/permissions/job/read.yml`
 
 #### Complete the YAML Definition
 
@@ -98,6 +130,7 @@ The generator creates a template. Fill in all required fields:
 name: read_job
 description: Grants the ability to read CI/CD jobs
 feature_category: continuous_integration
+available_for_tokens: true
 boundaries:
   - group
   - project
@@ -110,13 +143,16 @@ boundaries:
 | `name` | Permission name (auto-populated) | Matches the permission name |
 | `description` | Human-readable description of what the permission allows | Describe the capability granted |
 | `feature_category` | GitLab feature category | Found in `lib/api/<resource>.rb` - search for `feature_category` |
+| `available_for_tokens` | Indicates if this permission can be assigned to a granular token | Set to `true` for granular PAT permissions |
 | `boundaries` | List of organizational levels where the permission applies | Determined by the route pattern - `project` for `/projects/:id/...`, `group` for `/groups/:id/...`, `user` for `/users/:id/...`, `instance` for no prefix |
 
-### Step 4: Assign permissions to Permission Groups
+### Step 4: Define Permission Groups (Optional)
 
-Permission groups bundle one or more permissions that can be enabled for a granular PAT. They maintain granularity at the API endpoint level while providing a simpler, more user-friendly experience in the UI. Instead of presenting users with many individual permissions, permission groups enable them to grant multiple related capabilities at once.
+**Goal:** Group related permissions together for easier token configuration.
 
-Define permission groups in `config/authz/permission_groups/assignable_permissions/<category>/<resource>/<action>.yml`. The following example shows a YAML file for the `config/authz/permission_groups/assignable_permissions/ci_cd/job/run.yml` permission group:
+Permission groups allow you to bundle multiple related permissions under a single logical group. This is useful when you want to maintain granularity at the API endpoint level while providing a simpler, more user-friendly experience in the UI. Instead of presenting users with many individual permissions, you can offer broader permission groups that grant multiple related capabilities at once.
+
+You can define permission groups in `config/authz/permission_groups/<resource>/<action>.yml`. The following example shows a YAML file for the `config/authz/permission_groups/job/run.yml` permission group:
 
 ```yaml
 ---
@@ -125,12 +161,13 @@ description: Grants the ability to run jobs
 permissions:
   - play_job
   - retry_job
+available_for_tokens: true
 boundaries:
   - group
   - project
 ```
 
-Each permission included in the group should exist as an individual permission. Only permissions assigned to permission group(s) can be used to authorize API requests using granular PATs.
+Each permission included in the group should exist as an individual permission, with a `false` value for the `available_for_tokens` key.
 
 ### Step 5: Add Authorization Decorators to API Endpoints
 
@@ -151,7 +188,7 @@ end
 
 ### Step 6: Add Test Coverage
 
-Test files are usually located at `spec/requests/api/<resource>_spec.rb`. If you don't find them there, you may need to look around a bit more for the relevant spec files.
+Test files are usually located at `spec/requests/api/<resource>_spec.rb`. If you don’t find them there, you may need to look around a bit more for the relevant spec files.
 
 #### Add Shared Examples for Each Endpoint
 
@@ -175,8 +212,8 @@ The `boundary_object` must match the `boundary_type`:
 |---------------|-----------------|
 | `:project` | `project` |
 | `:group` | `group` |
-| `:user` | `:user` |
-| `:instance` | `:instance` |
+| `:user` | `user` |
+| `:instance` | `nil` or not specified |
 
 ### Step 7: Create Merge Request
 
@@ -191,7 +228,7 @@ Submit your changes for review following GitLab contribution process.
 
 Include the following in your MR description:
 
-````markdown
+```markdown
 ## Summary
 
 This MR enables granular Personal Access Token (PAT) permissions for [Resource Name] REST API endpoints.
@@ -215,44 +252,12 @@ This MR enables granular Personal Access Token (PAT) permissions for [Resource N
 
 - Added authorization tests using shared examples for all endpoints
 
-## How to set up and validate locally
-
-1. In Rails console, create a granular PAT for a user and copy a URL to test the endpoint with the token:
-
-```ruby
-# Enable feature flag
-Feature.enable(:granular_personal_access_tokens)
-
-user = User.human.first
-
-# Create granular token
-token = PersonalAccessTokens::CreateService.new(
-  current_user: user,
-  target_user: user,
-  organization_id: user.organization_id,
-  params: { expires_at: 1.month.from_now, scopes: ['granular'], granular: true, name: 'gPAT' }
-).execute[:personal_access_token]
-
-# Get the appropriate boundary object (project, group, :user, or :instance)
-boundary = Authz::Boundary.for(user.projects.first)
-
-# Create scope with the permission being tested (replace :read_job with your permission)
-scope = Authz::GranularScope.new(namespace: boundary.namespace, access: boundary.access, permissions: [:read_job])
-
-# Add the scope to the token
-Authz::GranularScopeService.new(token).add_granular_scopes(scope)
-
-# Copy the API endpoint URL with the token (replace with your endpoint)
-IO.popen('pbcopy', 'w') { |f| f.puts "curl \"http://#{Gitlab.host_with_port}/api/v4/projects/#{project.id}/jobs\" --request GET --header \"PRIVATE-TOKEN: #{token.token}\"" }
-```
-
-1. Paste the URL in another terminal. It should succeed.
-
 ## Related Issues
 
 Closes #[issue_number]
+```
 
-### Checklist Before Submitting
+#### Checklist Before Submitting
 
 - [ ] All permission YAML files are complete with description and feature_category
 - [ ] Authorization decorators added to all endpoints
@@ -261,10 +266,9 @@ Closes #[issue_number]
 - [ ] MR description lists all modified endpoints
 - [ ] MR is linked to the related issue
 
-### Reviewers
+#### Reviewers
 
-Tag someone from the authorization team `_@GitLab-org/software-supply-chain-security/authorization/approvers_` for review.
-````
+Tag the authorization team _@GitLab-org/software-supply-chain-security/authorization/approvers_ for review.
 
 ## Edge Cases and Special Considerations
 

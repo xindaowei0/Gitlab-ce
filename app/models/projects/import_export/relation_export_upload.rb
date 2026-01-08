@@ -7,12 +7,10 @@ module Projects
 
       self.table_name = 'project_relation_export_uploads'
 
-      belongs_to :project, inverse_of: :relation_export_uploads
       belongs_to :relation_export,
         class_name: 'Projects::ImportExport::RelationExport',
         foreign_key: :project_relation_export_id,
-        inverse_of: :upload,
-        optional: false
+        inverse_of: :upload
 
       scope :for_project_export_jobs, ->(export_job_ids) do
         joins(:relation_export).where(

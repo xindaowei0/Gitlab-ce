@@ -48,54 +48,37 @@ RSpec.describe 'View on environment', :js, feature_category: :groups_and_project
       let(:environment) { create(:environment, project: project, name: 'review/feature', external_url: 'http://feature.review.example.com') }
       let!(:deployment) { create(:deployment, :success, environment: environment, ref: branch_name, sha: sha) }
 
-      context 'when visiting a comparison for the branch' do
+      context 'with legacy diffs' do
         before do
-          sign_in(user)
-
-          visit project_compare_path(project, from: 'master', to: branch_name)
-
-          wait_for_requests
+          stub_feature_flags(rapid_diffs_on_compare_show: false)
         end
 
-        it 'has a "View on env" button in the file header menu' do
-          diff_file = all_by_testid('rd-diff-file').find do |file|
-            file.has_text?(file_path)
+        context 'when visiting a comparison for the branch' do
+          before do
+            sign_in(user)
+
+            visit project_compare_path(project, from: 'master', to: branch_name)
+
+            wait_for_requests
           end
-          diff_file.find('button:has([data-testid="ellipsis_v-icon"])').click
 
-          expect(page).to have_link(
-            'View on feature.review.example.com',
-            href: 'http://feature.review.example.com/ruby/feature'
-          )
-        end
-      end
-
-      context 'when visiting the commit' do
-        before do
-          sign_in(user)
-
-          visit project_commit_path(project, sha, rapid_diffs: true)
-
-          wait_for_requests
+          it 'has a "View on env" button' do
+            expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
+          end
         end
 
-        it 'has a "View on env" button in the file header menu' do
-          first_file = find_by_testid('rd-diff-file')
-          first_file.find('button:has([data-testid="ellipsis_v-icon"])').click
+        context 'when visiting a comparison for the commit' do
+          before do
+            sign_in(user)
 
-          expect(page).to have_link(
-            'View on feature.review.example.com',
-            href: 'http://feature.review.example.com/ruby/feature'
-          )
-        end
+            visit project_compare_path(project, from: 'master', to: sha)
 
-        it 'opens the environment URL in a new tab' do
-          first_file = find_by_testid('rd-diff-file')
-          first_file.find('button:has([data-testid="ellipsis_v-icon"])').click
+            wait_for_requests
+          end
 
-          link = page.find_link('View on feature.review.example.com')
-          expect(link[:target]).to eq('_blank')
-          expect(link[:rel]).to include('noopener')
+          it 'has a "View on env" button' do
+            expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
+          end
         end
       end
 
@@ -125,6 +108,20 @@ RSpec.describe 'View on environment', :js, feature_category: :groups_and_project
 
         it 'has a "View on env" button' do
           click_button 'File actions'
+          expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
+        end
+      end
+
+      context 'when visiting the commit' do
+        before do
+          sign_in(user)
+
+          visit project_commit_path(project, sha)
+
+          wait_for_requests
+        end
+
+        it 'has a "View on env" button' do
           expect(page).to have_link('View on feature.review.example.com', href: 'http://feature.review.example.com/ruby/feature')
         end
       end

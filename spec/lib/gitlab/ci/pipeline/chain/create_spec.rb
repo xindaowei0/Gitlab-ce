@@ -57,14 +57,15 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Create, feature_category: :pipeline_
     end
   end
 
-  shared_examples 'when pipeline has duplicate iid' do
+  context 'when pipeline has duplicate iid' do
     let_it_be(:old_pipeline) do
-      create(:ci_empty_pipeline, project: project, ref: 'master', user: user, partition_id: 100)
+      create(:ci_empty_pipeline, project: project, ref: 'master', user: user)
     end
 
     let(:pipeline) do
-      build(:ci_empty_pipeline, project: project, ref: 'master', user: user, partition_id: partition_id)
-        .tap { |pipeline| pipeline.write_attribute(:iid, old_pipeline.iid) }
+      build(:ci_empty_pipeline, project: project, ref: 'master', user: user).tap do |pipeline|
+        pipeline.write_attribute(:iid, old_pipeline.iid)
+      end
     end
 
     it 'breaks the chain' do
@@ -92,18 +93,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Create, feature_category: :pipeline_
         .to raise_error(ActiveRecord::RecordNotUnique)
         .and not_change { InternalId.count }
     end
-  end
-
-  context 'when pipeline iid already exists in the same partition' do
-    let(:partition_id) { old_pipeline.partition_id }
-
-    it_behaves_like 'when pipeline has duplicate iid'
-  end
-
-  context 'when pipeline iid already exists in a different partition' do
-    let(:partition_id) { old_pipeline.partition_id + 1 }
-
-    it_behaves_like 'when pipeline has duplicate iid'
   end
 
   context 'tags persistence' do
@@ -154,61 +143,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Create, feature_category: :pipeline_
         expect(job).to be_persisted
         expect(job.reload.tag_list).to match_array(%w[tag1 tag2])
       end
-    end
-  end
-
-  describe 'pipeline logger tag counts' do
-    let(:stage) { build(:ci_stage, pipeline: pipeline, project: project) }
-    let(:job1) do
-      build(:ci_build, :without_job_definition, ci_stage: stage, pipeline: pipeline, project: project,
-        tag_list: %w[ruby docker])
-    end
-
-    let(:job2) do
-      build(:ci_build, :without_job_definition, ci_stage: stage, pipeline: pipeline, project: project,
-        tag_list: %w[docker postgres])
-    end
-
-    let(:logger) { Gitlab::Ci::Pipeline::Logger.new(project: project) }
-
-    before do
-      pipeline.stages = [stage]
-      stage.statuses = [job1, job2]
-
-      # Set temp_job_definition as it would be set by Seed::Build
-      config1 = { options: { script: ['echo test'] }, tag_list: %w[ruby docker] }
-      config2 = { options: { script: ['echo different'] }, tag_list: %w[docker postgres] }
-
-      job_def1 = Ci::JobDefinition.fabricate(
-        config: config1,
-        project_id: project.id,
-        partition_id: pipeline.partition_id
-      )
-      job_def2 = Ci::JobDefinition.fabricate(
-        config: config2,
-        project_id: project.id,
-        partition_id: pipeline.partition_id
-      )
-
-      job1.temp_job_definition = job_def1
-      job2.temp_job_definition = job_def2
-
-      allow(command).to receive(:logger).and_return(logger)
-    end
-
-    it 'does not execute SQL queries when calculating tag counts for logger' do
-      step.perform!
-
-      expect(pipeline).to be_persisted
-
-      recorder = ActiveRecord::QueryRecorder.new do
-        logger.commit(pipeline: pipeline, caller: 'test')
-      end
-
-      # The logger should not make any SQL queries for pipeline_builds_tags_count
-      # and pipeline_builds_distinct_tags_count because it uses the cached tag_list
-      # from already-loaded builds
-      expect(recorder.count).to eq(0)
     end
   end
 

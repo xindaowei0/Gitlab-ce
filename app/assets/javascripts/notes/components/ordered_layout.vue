@@ -1,7 +1,5 @@
 <script>
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
-
-export default normalizeRender({
+export default {
   functional: true,
   render(h, context) {
     const slotKeys = context.props.slotKeys ?? context.props['slot-keys'];
@@ -10,5 +8,5 @@ export default normalizeRender({
 
     return children;
   },
-});
+};
 </script>

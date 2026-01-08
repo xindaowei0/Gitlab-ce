@@ -15,13 +15,7 @@ class FakeWebauthnDevice
     app_id = WebAuthn.configuration.origin
     challenge = @page.evaluate_script('gon.webauthn.options.challenge')
 
-    options = {
-      challenge: challenge,
-      user_verified: true,
-      extensions: { "credProps" => { "rk" => true } }
-    }
-
-    json_response = webauthn_device(app_id).create(**options).to_json # rubocop:disable Rails/SaveBang
+    json_response = webauthn_device(app_id).create(challenge: challenge).to_json # rubocop:disable Rails/SaveBang
     @page.execute_script <<~JS
       var result = #{json_response};
       result.getClientExtensionResults = () => ({});
@@ -31,7 +25,7 @@ class FakeWebauthnDevice
     JS
   end
 
-  def respond_to_webauthn_authentication(passkey: nil)
+  def respond_to_webauthn_authentication
     app_id = @page.evaluate_script('JSON.parse(gon.webauthn.options).extensions.appid')
     challenge = @page.evaluate_script('JSON.parse(gon.webauthn.options).challenge')
 
@@ -52,7 +46,7 @@ class FakeWebauthnDevice
         return Promise.resolve(result);
       };
     JS
-    @page.click_button(_('Try again?')) unless passkey
+    @page.click_button(_('Try again?'))
   end
 
   def fake_webauthn_authentication

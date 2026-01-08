@@ -512,6 +512,38 @@ RSpec.describe ApplicationHelper do
     end
   end
 
+  describe '#project_studio_available?' do
+    let(:user) { build(:user) }
+
+    before do
+      allow(helper).to receive_messages(current_user: user, cookies: { studio: 'true' })
+    end
+
+    it 'calls ProjectStudio#available?' do
+      expect_next_instance_of(Users::ProjectStudio, user) do |studio|
+        expect(studio).to receive(:available?)
+      end
+
+      helper.project_studio_available?
+    end
+  end
+
+  describe '#project_studio_enabled?' do
+    let(:user) { build(:user) }
+
+    before do
+      allow(helper).to receive_messages(current_user: user, cookies: { studio: 'true' })
+    end
+
+    it 'calls ProjectStudio#enabled?' do
+      expect_next_instance_of(Users::ProjectStudio, user) do |studio|
+        expect(studio).to receive(:enabled?)
+      end
+
+      helper.project_studio_enabled?
+    end
+  end
+
   describe '#body_data' do
     context 'when @project is not set' do
       it 'does not include project data in the body data elements' do
@@ -521,7 +553,8 @@ RSpec.describe ApplicationHelper do
             page_type_id: nil,
             group: nil,
             group_full_path: nil,
-            project_studio_enabled: 'true'
+            project_studio_available: 'false',
+            project_studio_enabled: 'false'
           }
         )
       end
@@ -538,7 +571,8 @@ RSpec.describe ApplicationHelper do
               page_type_id: nil,
               group: group.path,
               group_full_path: group.full_path,
-              project_studio_enabled: 'true'
+              project_studio_available: 'false',
+              project_studio_enabled: 'false'
             }
           )
         end
@@ -565,7 +599,8 @@ RSpec.describe ApplicationHelper do
             project: project.path,
             project_full_path: project.full_path,
             namespace_id: project.namespace.id,
-            project_studio_enabled: 'true'
+            project_studio_available: 'false',
+            project_studio_enabled: 'false'
           }
         )
       end
@@ -584,7 +619,8 @@ RSpec.describe ApplicationHelper do
               project: project.path,
               project_full_path: project.full_path,
               namespace_id: project.namespace.id,
-              project_studio_enabled: 'true'
+              project_studio_available: 'false',
+              project_studio_enabled: 'false'
             }
           )
         end
@@ -611,7 +647,8 @@ RSpec.describe ApplicationHelper do
                 project: issue.project.path,
                 project_full_path: project.full_path,
                 namespace_id: issue.project.namespace.id,
-                project_studio_enabled: 'true'
+                project_studio_available: 'false',
+                project_studio_enabled: 'false'
               }
             )
           end
@@ -765,14 +802,14 @@ RSpec.describe ApplicationHelper do
             allow(helper).to receive(:current_user).and_return(user)
           end
 
-          it { is_expected.to include('with-header') }
+          it { is_expected.not_to include('with-header') }
 
-          context 'when `project studio` feature is disabled' do
+          context 'when `project studio` feature is enabled' do
             before do
-              allow(helper).to receive(:project_studio_enabled?).and_return(false)
+              allow(helper).to receive(:project_studio_enabled?).and_return(true)
             end
 
-            it { is_expected.not_to include('with-header') }
+            it { is_expected.to include('with-header') }
           end
         end
 
@@ -843,17 +880,17 @@ RSpec.describe ApplicationHelper do
   end
 
   describe '#body_scroll_classes' do
-    it 'does not fix body scroll' do
-      expect(helper.body_scroll_classes).to eq('')
+    it 'fixes body scroll by default' do
+      expect(helper.body_scroll_classes).to eq('body-fixed-scrollbar')
     end
 
-    context 'when `project studio` feature is disabled' do
+    context 'when `project studio` feature is enabled' do
       before do
-        allow(helper).to receive(:project_studio_enabled?).and_return(false)
+        allow(helper).to receive(:project_studio_enabled?).and_return(true)
       end
 
-      it 'fixes body scroll by default' do
-        expect(helper.body_scroll_classes).to eq('body-fixed-scrollbar')
+      it 'does not fix body scroll' do
+        expect(helper.body_scroll_classes).to eq('')
       end
     end
   end

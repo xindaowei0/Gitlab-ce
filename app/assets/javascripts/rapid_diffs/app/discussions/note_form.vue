@@ -1,7 +1,6 @@
 <script>
-import { GlButton, GlSprintf, GlLink, GlAlert } from '@gitlab/ui';
+import { GlButton, GlSprintf, GlLink } from '@gitlab/ui';
 import { __ } from '~/locale';
-import { clearDraft } from '~/lib/utils/autosave';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import { COMMENT_FORM } from '~/notes/i18n';
@@ -14,7 +13,6 @@ export default {
     GlButton,
     GlSprintf,
     GlLink,
-    GlAlert,
   },
   inject: {
     endpoints: {
@@ -60,11 +58,6 @@ export default {
       default: '',
     },
     autofocus: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    canCancel: {
       type: Boolean,
       required: false,
       default: true,
@@ -134,8 +127,6 @@ export default {
       );
       try {
         await this.saveNote(this.editedNoteBody, shiftPressed);
-        this.editedNoteBody = '';
-        clearDraft(this.autosaveKey);
       } finally {
         this.isSubmitting = false;
       }
@@ -145,8 +136,8 @@ export default {
 </script>
 
 <template>
-  <div>
-    <gl-alert v-if="conflictWhileEditing" variant="danger" class="gl-mb-3">
+  <div class="note-edit-form current-note-edit-form js-discussion-note-form">
+    <div v-if="conflictWhileEditing" class="js-conflict-edit-warning alert alert-danger">
       <gl-sprintf
         :message="$options.i18n.editingConflictMessage"
         :placeholders="$options.i18n.editingConflictPlaceholder"
@@ -156,8 +147,8 @@ export default {
           <template v-else>{{ content }}</template>
         </template>
       </gl-sprintf>
-    </gl-alert>
-    <div class="flash-container gl-mb-5"></div>
+    </div>
+    <div class="flash-container"></div>
     <form ref="form" class="edit-note common-note-form js-quick-submit gfm-form">
       <markdown-editor
         ref="markdownEditor"
@@ -172,7 +163,6 @@ export default {
         :supports-quick-actions="supportsQuickActions"
         :autofocus="autofocus"
         :restore-from-autosave="restoreFromAutosave"
-        @input="$emit('input', $event)"
         @keydown.shift.meta.enter="handleKeySubmit(true)"
         @keydown.shift.ctrl.enter="handleKeySubmit(true)"
         @keydown.meta.enter.exact="handleKeySubmit()"
@@ -181,25 +171,28 @@ export default {
         @keydown.exact.esc="cancel(true)"
         @handleSuggestDismissed="$emit('handleSuggestDismissed')"
       />
-      <div class="gl-mt-3 gl-flex gl-flex-wrap gl-gap-4">
-        <gl-button
-          :disabled="!editedNoteBody.length || isSubmitting"
-          category="primary"
-          variant="confirm"
-          data-testid="reply-comment-button"
-          @click="handleUpdate()"
-        >
-          {{ saveButtonTitle }}
-        </gl-button>
-        <gl-button
-          v-if="canCancel"
-          category="secondary"
-          variant="default"
-          data-testid="cancel"
-          @click="cancel(true)"
-        >
-          {{ $options.i18n.cancel }}
-        </gl-button>
+      <div class="note-form-actions gl-font-size-0">
+        <div class="gl-display-sm-flex gl-font-size-0 gl-flex-wrap">
+          <gl-button
+            :disabled="!editedNoteBody.length || isSubmitting"
+            category="primary"
+            variant="confirm"
+            data-testid="reply-comment-button"
+            class="js-vue-issue-save js-comment-button gl-mb-3 @sm/panel:gl-mb-0 @sm/panel:gl-mr-3"
+            @click="handleUpdate()"
+          >
+            {{ saveButtonTitle }}
+          </gl-button>
+          <gl-button
+            class="note-edit-cancel js-close-discussion-note-form"
+            category="secondary"
+            variant="default"
+            data-testid="cancel"
+            @click="cancel(true)"
+          >
+            {{ $options.i18n.cancel }}
+          </gl-button>
+        </div>
       </div>
     </form>
   </div>
