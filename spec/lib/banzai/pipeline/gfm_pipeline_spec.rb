@@ -16,7 +16,7 @@ RSpec.describe Banzai::Pipeline::GfmPipeline, feature_category: :markdown do
       link = result[:output].css('a').first
       text = result[:output].children.first
 
-      expect(link['href']).to eq(::Gitlab::UrlBuilder.instance.issue_path(issue))
+      expect(link['href']).to eq(Gitlab::Routing.url_helpers.project_issue_path(project, issue))
       expect(result[:reference_filter_nodes]).to eq([text])
     end
 
@@ -53,7 +53,7 @@ RSpec.describe Banzai::Pipeline::GfmPipeline, feature_category: :markdown do
           link = result.css('a').first
 
           expect(link['href']).to eq(
-            ::Gitlab::UrlBuilder.instance.issue_path(issue)
+            Gitlab::Routing.url_helpers.project_issue_path(project, issue)
           )
         end
 
@@ -99,7 +99,7 @@ RSpec.describe Banzai::Pipeline::GfmPipeline, feature_category: :markdown do
         link = result.css('a').first
 
         expect(link['href']).to eq(
-          ::Gitlab::UrlBuilder.instance.issue_path(issue)
+          Gitlab::Routing.url_helpers.project_issue_path(other_project, issue)
         )
       end
     end
@@ -137,7 +137,7 @@ RSpec.describe Banzai::Pipeline::GfmPipeline, feature_category: :markdown do
         link = result.css('a').first
 
         expect(link['href']).to eq(
-          ::Gitlab::UrlBuilder.instance.issue_path(issue)
+          Gitlab::Routing.url_helpers.project_issue_path(other_project, issue)
         )
       end
     end
@@ -223,7 +223,7 @@ RSpec.describe Banzai::Pipeline::GfmPipeline, feature_category: :markdown do
       stub_asset_proxy_setting(secret_key: 'shared-secret')
       stub_asset_proxy_setting(url: 'https://assets.example.com')
       stub_asset_proxy_setting(allowlist: %W[gitlab.com *.mydomain.com #{Gitlab.config.gitlab.host}])
-      stub_asset_proxy_setting(domain_regexp: Banzai::Filter::AssetProxyFilter.host_regexp_for_allowlist(Gitlab.config.asset_proxy.allowlist))
+      stub_asset_proxy_setting(domain_regexp: Banzai::Filter::AssetProxyFilter.compile_allowlist(Gitlab.config.asset_proxy.allowlist))
     end
 
     it 'replaces a lazy loaded img src' do
