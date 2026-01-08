@@ -4703,6 +4703,9 @@ msgstr ""
 msgid "Add a related issue"
 msgstr ""
 
+msgid "Add a related ticket"
+msgstr ""
+
 msgid "Add a reply"
 msgstr ""
 
@@ -8761,6 +8764,9 @@ msgstr ""
 msgid "An error occurred while removing issues."
 msgstr ""
 
+msgid "An error occurred while removing tickets."
+msgstr ""
+
 msgid "An error occurred while rendering the editor"
 msgstr ""
 
@@ -11223,6 +11229,9 @@ msgstr ""
 msgid "BillingPlans|Add-ons"
 msgstr ""
 
+msgid "BillingPlans|Additional features"
+msgstr ""
+
 msgid "BillingPlans|Advanced CI/CD"
 msgstr ""
 
@@ -11322,6 +11331,9 @@ msgstr ""
 msgid "BillingPlans|Explore %{feature}"
 msgstr ""
 
+msgid "BillingPlans|Explore plans"
+msgstr ""
+
 msgid "BillingPlans|Explore these Premium features to optimize your GitLab experience."
 msgstr ""
 
@@ -11341,6 +11353,9 @@ msgid "BillingPlans|Free guest users"
 msgstr ""
 
 msgid "BillingPlans|Get the most from your trial"
+msgstr ""
+
+msgid "BillingPlans|Get the most out of GitLab with Ultimate"
 msgstr ""
 
 msgid "BillingPlans|Get the most out of GitLab with Ultimate and GitLab Duo Enterprise"
@@ -11440,6 +11455,9 @@ msgid "BillingPlans|Start a GitLab Duo Enterprise trial to try all end-to-end AI
 msgstr ""
 
 msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
+msgstr ""
+
+msgid "BillingPlans|Start an Ultimate trial to try the complete set of features from GitLab."
 msgstr ""
 
 msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab."
@@ -27357,6 +27375,9 @@ msgstr ""
 msgid "Enter confidential issue URL"
 msgstr ""
 
+msgid "Enter confidential ticket URL"
+msgstr ""
+
 msgid "Enter duration"
 msgstr ""
 
@@ -39837,6 +39858,9 @@ msgstr ""
 msgid "Learn more about linking issues and incidents"
 msgstr ""
 
+msgid "Learn more about linking tickets"
+msgstr ""
+
 msgid "Learn more about max seats used"
 msgstr ""
 
@@ -43785,6 +43809,9 @@ msgstr ""
 msgid "Move this item to another group or project"
 msgstr ""
 
+msgid "Move ticket"
+msgstr ""
+
 msgid "Move up"
 msgstr ""
 
@@ -44526,7 +44553,7 @@ msgstr ""
 msgid "New public deploy key"
 msgstr ""
 
-msgid "New related %{issueType}"
+msgid "New related item"
 msgstr ""
 
 msgid "New release"
@@ -68240,6 +68267,9 @@ msgstr ""
 msgid "The current issue"
 msgstr ""
 
+msgid "The current ticket"
+msgstr ""
+
 msgid "The current user is not authorized to access the job log."
 msgstr ""
 
@@ -69899,6 +69929,9 @@ msgid "Thu"
 msgstr ""
 
 msgid "Thursday"
+msgstr ""
+
+msgid "Ticket cannot be found."
 msgstr ""
 
 msgid "TierBadgePopover|Enhance team productivity"
@@ -75979,6 +76012,9 @@ msgid "We could not determine the path to remove the epic"
 msgstr ""
 
 msgid "We could not determine the path to remove the issue"
+msgstr ""
+
+msgid "We could not determine the path to remove the ticket"
 msgstr ""
 
 msgid "We couldn't find any %{scope} matching %{term}"
