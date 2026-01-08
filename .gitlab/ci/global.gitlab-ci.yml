@@ -29,10 +29,11 @@
 .repo-from-artifacts:
   variables:
     GIT_STRATEGY: "${CI_FETCH_REPO_GIT_STRATEGY}"
+  needs:
     # If the job extending this also defines `needs`, make sure to update
     # its `needs` to include `clone-gitlab-repo` because it'll be overridden.
-  needs:
-    - clone-gitlab-repo
+    - job: clone-gitlab-repo
+      optional: true  # Optional so easier to switch in between
 
 .production:
   variables:
@@ -295,7 +296,7 @@
   extends: .use-pg16
   services:
     - !reference [.db-services-with-auto-explain, services]
-    - name: clickhouse/clickhouse-server:25.12-alpine
+    - name: clickhouse/clickhouse-server:25.4-alpine
       alias: clickhouse
   variables:
     CLICKHOUSE_USER: default

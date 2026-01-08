@@ -83,7 +83,7 @@ subgroups and their projects), excluding the project with ID `64`.
 
 ```yaml
 - name: Enforce specified scans in every default branch pipeline
-  description: This policy enforces secret detection and SAST scans for the default branch
+  description: This policy enforces Secret Detection and SAST scans for the default branch
   enabled: true
   rules:
   - type: pipeline
@@ -270,7 +270,7 @@ After you enable the option, any change to the security policies made with the G
 
 To apply the annotations, you must use the policy editor. If you edit the `policy.yml` file manually (for example, with a Git commit), the annotations are not applied.
 
-{{< /alert >}}
+{{< /alert>}}
 
 For example:
 

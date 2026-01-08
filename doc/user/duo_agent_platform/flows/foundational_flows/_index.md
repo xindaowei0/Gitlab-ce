@@ -31,7 +31,7 @@ The following foundational flows are available:
 - [Fix CI/CD Pipeline](fix_pipeline.md): Diagnose and repair failed jobs.
 - [Convert to GitLab CI/CD](convert_to_gitlab_ci.md): Migrate Jenkins pipelines to CI/CD.
 - [Code Review](code_review.md): Automate code review with AI-native analysis and feedback.
-- [SAST false positive detection](sast_false_positive_detection.md): Automatically identify and filter false positives in SAST findings.
+- [SAST False Positive Detection](sast_false_positive_detection.md): Automatically identify and filter false positives in SAST findings.
 
 ## Security for foundational flows
 
@@ -50,4 +50,4 @@ In the GitLab UI, foundational flows have access to the following GitLab APIs:
 - [Search API](../../../../api/search.md)
 
 In addition, foundational flows use a service account to complete tasks.
-For more information, see [composite identity workflow](../../composite_identity.md#composite-identity-workflow).
+For more information, see [the composite identity workflow](../../security.md#composite-identity-workflow).

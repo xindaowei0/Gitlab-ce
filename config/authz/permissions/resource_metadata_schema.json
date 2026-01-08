@@ -3,10 +3,6 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "name": {
-      "type": "string",
-      "description": "Display name of the resource"
-    },
     "description": {
       "type": "string",
       "description": "Description of the resource"

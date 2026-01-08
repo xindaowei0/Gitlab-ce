@@ -11,6 +11,11 @@
       "type": "string",
       "description": "Description of the permission"
     },
+    "feature_category": {
+      "type": "string",
+      "description": "Feature category of the permission",
+      "format": "known_product_category"
+    },
     "boundaries": {
       "type": "array",
       "items": {
@@ -28,6 +33,7 @@
   },
   "required": [
     "name",
-    "description"
+    "description",
+    "feature_category"
   ]
 }
