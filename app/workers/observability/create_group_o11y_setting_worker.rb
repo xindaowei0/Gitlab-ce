@@ -48,7 +48,7 @@ module Observability
       result = ::Observability::GroupO11ySettingsUpdateService.new.execute(setting, settings_params)
 
       if result.success?
-        add_ci_variable(group, user)
+        backfill_existing_pipelines(group) if add_ci_variable(group, user)
         log_completion(:success, group_id)
       else
         log_completion(:database_failed, group_id, result.message)
@@ -77,14 +77,21 @@ module Observability
         params: params
       ).execute
 
-      return if result
+      if result
+        true
+      else
+        log_error(
+          'Failed to create CI variable for observability export',
+          group.id,
+          user.id,
+          group.errors.full_messages.join(', ')
+        )
+        false
+      end
+    end
 
-      log_error(
-        'Failed to create CI variable for observability export',
-        group.id,
-        user.id,
-        group.errors.full_messages.join(', ')
-      )
+    def backfill_existing_pipelines(group)
+      Ci::Observability::GroupExportWorker.perform_in(10.minutes, group.id)
     end
 
     def log_completion(status, group_id, error_message = nil)

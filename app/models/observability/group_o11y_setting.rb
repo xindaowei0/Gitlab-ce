@@ -34,6 +34,10 @@ module Observability
       find_by(group_id: group_id)
     end
 
+    def self.pluck_group_ids(limit = MAX_PLUCK)
+      limit(limit).pluck(:group_id)
+    end
+
     def self.human_attribute_name(attribute, *options)
       HUMANIZED_ATTRIBUTES[attribute.to_sym] || super
     end
