@@ -1,6 +1,5 @@
 import VueCompatOriginal from '@vue/compat';
-// eslint-disable-next-line no-restricted-imports
-import { logDevNotice } from '../../logger';
+import { logDevNotice } from '~/lib/logger';
 import { compatConfig } from './compat_config';
 
 export * from '@vue/compat';
@@ -22,7 +21,27 @@ class GitLabPatchedVue extends VueCompatOriginal {
       originalEl.parentNode.replaceChild(config.el, originalEl);
     }
   }
+
+  static use(plugin, ...options) {
+    if (plugin && typeof plugin.install === 'function') {
+      plugin.install(this, ...options);
+    } else if (typeof plugin === 'function') {
+      plugin(this, ...options);
+    }
+
+    return this;
+  }
 }
+
+GitLabPatchedVue.mixin({
+  created() {
+    // eslint-disable-next-line no-underscore-dangle
+    if (this._bv__toast) {
+      // eslint-disable-next-line no-underscore-dangle
+      this.$bvToast = this._bv__toast;
+    }
+  },
+});
 
 GitLabPatchedVue.configureCompat(compatConfig);
 

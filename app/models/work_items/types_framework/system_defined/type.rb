@@ -149,7 +149,7 @@ module WorkItems
             break if next_level_child_types.empty?
           end
 
-          descendant_types.uniq
+          descendant_types
         end
         strong_memoize_attr :descendant_types
 

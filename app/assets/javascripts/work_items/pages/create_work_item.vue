@@ -125,10 +125,11 @@ export default {
       }
     },
     handleCancelClick() {
-      const listPath =
-        this.$router.history.base + this.$router.history.current.fullPath.replace('/new', '');
+      // Vue-router 3 vs Vue-router 4 difference
+      const base = this.$router.history?.base ?? this.$router.options.history.base;
+      const listPath = base + this.$route.fullPath.replace('/new', '');
       const isWorkItemRoute = this.$route.params?.type === 'work_items';
-      const isGroupWorkItemRoute = isWorkItemRoute && this.$router.history.base.includes('groups');
+      const isGroupWorkItemRoute = isWorkItemRoute && base.includes('groups');
 
       /**
        * If the route is epics, issues or work items on the group level

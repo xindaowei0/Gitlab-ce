@@ -64,7 +64,12 @@ module Gitlab
         end
 
         def search_scopes
-          ::Search::Scopes.all_scope_names
+          if Feature.enabled?(:search_scope_registry, :instance)
+            ::Search::Scopes.all_scope_names
+          else
+            # Legacy list of scopes for SLI metrics
+            ::Gitlab::Search::AbuseDetection::LEGACY_ALLOWED_SCOPES
+          end
         end
 
         def endpoint_ids

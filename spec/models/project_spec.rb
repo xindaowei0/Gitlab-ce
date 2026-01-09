@@ -10080,31 +10080,31 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#dormant?' do
+  describe '#inactive?' do
     let_it_be_with_reload(:project) { create(:project, name: 'test-project') }
 
-    it_behaves_like 'returns true if project is dormant'
+    it_behaves_like 'returns true if project is inactive'
   end
 
-  describe '.dormant' do
+  describe '.inactive' do
     before do
       stub_application_setting(inactive_projects_min_size_mb: 5)
       stub_application_setting(inactive_projects_send_warning_email_after_months: 12)
     end
 
-    it 'returns projects that are dormant' do
+    it 'returns projects that are inactive' do
       create_project_with_statistics.tap do |project|
         project.update!(last_activity_at: Time.current)
       end
       create_project_with_statistics.tap do |project|
         project.update!(last_activity_at: 13.months.ago)
       end
-      dormant_large_project = create_project_with_statistics(with_data: true, size_multiplier: 2.gigabytes)
+      inactive_large_project = create_project_with_statistics(with_data: true, size_multiplier: 2.gigabytes)
                                  .tap { |project| project.update!(last_activity_at: 2.years.ago) }
       create_project_with_statistics(with_data: true, size_multiplier: 2.gigabytes)
                                .tap { |project| project.update!(last_activity_at: 1.month.ago) }
 
-      expect(described_class.dormant).to contain_exactly(dormant_large_project)
+      expect(described_class.inactive).to contain_exactly(inactive_large_project)
     end
   end
 
@@ -10420,37 +10420,68 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#use_work_item_url?' do
-    let_it_be(:group) { build_stubbed(:group) }
-    let_it_be(:project_in_group) { build_stubbed(:project, group: group) }
-    let_it_be(:project_in_user) { build_stubbed(:project, :in_user_namespace) }
+  describe '#work_item_new_url_format_enabled?' do
+    let_it_be(:group) { create(:group) }
+    let_it_be(:project) { create(:project, group: group) }
 
-    where(:project, :consolidated_list, :legacy_url, :result) do
-      ref(:project_in_group) | false | false | false
-      ref(:project_in_group) | false | true | false
-      ref(:project_in_group) | true | false | true
-      ref(:project_in_group) | true | ref(:group) | false
-      ref(:project_in_group) | true | ref(:project_in_group) | false
-      ref(:project_in_group) | true | ref(:project_in_user) | true
-      ref(:project_in_user) | false | false | false
-      ref(:project_in_user) | false | true | false
-      ref(:project_in_user) | true | false | true
-      ref(:project_in_user) | true | ref(:group) | true
-      ref(:project_in_user) | true | ref(:project_in_group) | true
-      ref(:project_in_user) | true | ref(:project_in_user) | false
-    end
-
-    with_them do
+    context 'when work_items_consolidated_list is enabled' do
       before do
-        stub_feature_flags(
-          work_item_planning_view: consolidated_list,
-          work_item_legacy_url: legacy_url
-        )
+        stub_feature_flags(work_item_planning_view: true)
       end
 
-      subject(:use_work_item_url?) { project.use_work_item_url? }
+      context 'when work_item_new_url_format is enabled for the project' do
+        before do
+          stub_feature_flags(work_item_new_url_format: project)
+        end
 
-      it { is_expected.to be(result) }
+        it 'returns true' do
+          expect(project.work_item_new_url_format_enabled?).to eq(true)
+        end
+      end
+
+      context 'when work_item_new_url_format is enabled for the parent group' do
+        before do
+          stub_feature_flags(work_item_new_url_format: group)
+        end
+
+        it 'returns true' do
+          expect(project.work_item_new_url_format_enabled?).to eq(true)
+        end
+      end
+
+      context 'when work_item_new_url_format is disabled' do
+        before do
+          stub_feature_flags(work_item_new_url_format: false)
+        end
+
+        it 'returns false' do
+          expect(project.work_item_new_url_format_enabled?).to eq(false)
+        end
+      end
+    end
+
+    context 'when work_items_consolidated_list is disabled' do
+      before do
+        stub_feature_flags(work_item_planning_view: false)
+      end
+
+      it 'returns false' do
+        expect(project.work_item_new_url_format_enabled?).to eq(false)
+      end
+    end
+
+    context 'when project has no group' do
+      let_it_be(:user) { create(:user) }
+      let_it_be(:project_without_group) { create(:project, namespace: user.namespace) }
+
+      before do
+        stub_feature_flags(work_item_planning_view: true)
+        stub_feature_flags(work_item_new_url_format: project_without_group)
+      end
+
+      it 'returns true based on project flag' do
+        expect(project_without_group.work_item_new_url_format_enabled?).to eq(true)
+      end
     end
   end
 

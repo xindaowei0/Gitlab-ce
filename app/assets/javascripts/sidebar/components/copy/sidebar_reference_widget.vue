@@ -31,7 +31,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.issuable?.reference || '';
+        return data.workspace?.issuable?.reference || '';
       },
       error(error) {
         this.$emit('fetch-error', {

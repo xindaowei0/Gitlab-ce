@@ -1,0 +1,78 @@
+diff --git a/node_modules/@vue/compat/dist/vue.runtime.esm-bundler.js b/node_modules/@vue/compat/dist/vue.runtime.esm-bundler.js
+index 6eaafff..11bda6a 100644
+--- a/node_modules/@vue/compat/dist/vue.runtime.esm-bundler.js
++++ b/node_modules/@vue/compat/dist/vue.runtime.esm-bundler.js
+@@ -6336,7 +6336,7 @@ const publicPropertiesMap = (
+     $: (i) => i,
+     $el: (i) => i.vnode.el,
+     $data: (i) => i.data,
+-    $props: (i) => !!(process.env.NODE_ENV !== "production") ? shallowReadonly(i.props) : i.props,
++    $props: (i) => !!(process.env.NODE_ENV !== "production") ? i.props : i.props,
+     $attrs: (i) => !!(process.env.NODE_ENV !== "production") ? shallowReadonly(i.attrs) : i.attrs,
+     $slots: (i) => !!(process.env.NODE_ENV !== "production") ? shallowReadonly(i.slots) : i.slots,
+     $refs: (i) => !!(process.env.NODE_ENV !== "production") ? shallowReadonly(i.refs) : i.refs,
+@@ -7221,6 +7221,9 @@ function createCompatVue$1(createApp, createSingletonApp) {
+       options.data = () => data;
+     }
+     const app = createApp(options);
++    if (options.parent && options.parent.$ && options.parent.$.provides) {
++      app._context.provides = Object.create(options.parent.$.provides);
++    }
+     if (Ctor !== Vue) {
+       applySingletonPrototype(app, Ctor);
+     }
+@@ -7453,6 +7456,9 @@ function installCompatMount(app, context, render) {
+     if (hasNoRender) {
+       instance.render = emptyRender;
+     }
++    // if (options.parent && options.parent.$ && options.parent.$.provides) {
++      // instance.provides = Object.create(options.parent.$.provides)
++    // }
+     setupComponent(instance);
+     vnode.component = instance;
+     vnode.isCompatRoot = true;
+@@ -8233,7 +8239,7 @@ function validateProps(rawProps, props, instance) {
+       key,
+       resolvedValues[key],
+       opt,
+-      !!(process.env.NODE_ENV !== "production") ? shallowReadonly(resolvedValues) : resolvedValues,
++      !!(process.env.NODE_ENV !== "production") ? resolvedValues : resolvedValues,
+       !camelizePropsKey.includes(key)
+     );
+   }
+@@ -10442,7 +10448,7 @@ function renderComponentRoot(instance) {
+           thisProxy,
+           proxyToUse,
+           renderCache,
+-          !!(process.env.NODE_ENV !== "production") ? shallowReadonly(props) : props,
++          !!(process.env.NODE_ENV !== "production") ? props : props,
+           setupState,
+           data,
+           ctx
+@@ -10456,7 +10462,7 @@ function renderComponentRoot(instance) {
+       }
+       result = normalizeVNode(
+         render2.length > 1 ? render2(
+-          !!(process.env.NODE_ENV !== "production") ? shallowReadonly(props) : props,
++          !!(process.env.NODE_ENV !== "production") ? props : props,
+           !!(process.env.NODE_ENV !== "production") ? {
+             get attrs() {
+               markAttrsAccessed();
+@@ -10466,7 +10472,7 @@ function renderComponentRoot(instance) {
+             emit
+           } : { attrs, slots, emit }
+         ) : render2(
+-          !!(process.env.NODE_ENV !== "production") ? shallowReadonly(props) : props,
++          !!(process.env.NODE_ENV !== "production") ? props : props,
+           null
+         )
+       );
+@@ -11937,7 +11943,7 @@ function setupStatefulComponent(instance, isSSR) {
+       instance,
+       0,
+       [
+-        !!(process.env.NODE_ENV !== "production") ? shallowReadonly(instance.props) : instance.props,
++        !!(process.env.NODE_ENV !== "production") ? instance.props : instance.props,
+         setupContext
+       ]
+     );

@@ -126,6 +126,8 @@ export default defineConfig({
         compiler: USE_VUE3 ? vue3migrationCompiler : undefined,
         compilerOptions: {
           whitespace: 'preserve',
+          isCustomElement: (tag) =>
+            ['gl-emoji', 'fe-island-duo-next', 'fe-island-visual-ci-editor'].includes(tag),
         },
       },
     }),
@@ -151,6 +153,15 @@ export default defineConfig({
     ),
     'process.env.PDF_JS_WORKER_PUBLIC_PATH': JSON.stringify(PDF_JS_WORKER_PUBLIC_PATH),
     'process.env.PDF_JS_CMAPS_UBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_PUBLIC_PATH),
+    // Vue 3 feature flags - https://link.vuejs.org/feature-flags
+    // These are required for the esm-bundler build of Vue to enable proper tree-shaking
+    ...(USE_VUE3
+      ? {
+          __VUE_OPTIONS_API__: JSON.stringify(true),
+          __VUE_PROD_DEVTOOLS__: JSON.stringify(false),
+          __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: JSON.stringify(false),
+        }
+      : {}),
   },
   server: {
     // this fixes Vite server being unreachable on some configurations

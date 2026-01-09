@@ -274,6 +274,11 @@ if (USE_VUE3) {
   });
 
   vueLoaderOptions.compiler = path.join(ROOT_PATH, 'config/vue3migration/compiler.js');
+  vueLoaderOptions.compilerOptions = {
+    whitespace: 'preserve',
+    isCustomElement: (tag) =>
+      ['gl-emoji', 'fe-island-duo-next', 'fe-island-visual-ci-editor'].includes(tag),
+  };
 }
 
 const entriesState = {
@@ -927,6 +932,15 @@ module.exports = {
       ...(IS_PRODUCTION ? {} : { LIVE_RELOAD: DEV_SERVER_LIVERELOAD }),
       'process.env.PDF_JS_WORKER_PUBLIC_PATH': JSON.stringify(PDF_JS_WORKER_PUBLIC_PATH),
       'process.env.PDF_JS_CMAPS_PUBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_PUBLIC_PATH),
+      // Vue 3 feature flags - https://link.vuejs.org/feature-flags
+      // These are required for the esm-bundler build of Vue to enable proper tree-shaking
+      ...(USE_VUE3
+        ? {
+            __VUE_OPTIONS_API__: JSON.stringify(true),
+            __VUE_PROD_DEVTOOLS__: JSON.stringify(false),
+            __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: JSON.stringify(false),
+          }
+        : {}),
     }),
 
     /* Pikaday has a optional dependency to moment.

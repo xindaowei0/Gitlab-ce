@@ -1,3 +1,4 @@
+--- DUMMY ---
 # GitLab
 
 ## Canonical source
