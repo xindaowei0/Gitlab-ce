@@ -138,6 +138,7 @@ RSpec.describe 'Database schema',
       ], # Temp table
       notification_settings: %w[source_id],
       oauth_access_grants: %w[resource_owner_id application_id],
+      oauth_access_grant_archived_records: %w[resource_owner_id application_id],
       oauth_access_tokens: %w[resource_owner_id application_id],
       oauth_access_token_archived_records: %w[resource_owner_id application_id],
       oauth_applications: %w[owner_id],
@@ -169,7 +170,6 @@ RSpec.describe 'Database schema',
       repository_languages: %w[programming_language_id],
       routes: %w[source_id],
       security_findings: %w[project_id],
-      security_finding_enrichments: %w[project_id cve_enrichment_id],
       sent_notifications: %w[project_id noteable_id recipient_id commit_id in_reply_to_discussion_id namespace_id], # namespace_id FK will be added to partitioned table
       p_sent_notifications: %w[project_id noteable_id recipient_id commit_id in_reply_to_discussion_id],
       slack_integrations: %w[team_id user_id bot_user_id], # these are external Slack IDs
@@ -550,7 +550,7 @@ RSpec.describe 'Database schema',
     end
 
     it 'uses json schema validator', :eager_load, :aggregate_failures,
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/9460' do
+      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500903' do
       columns_name_with_jsonb.each do |jsonb_column|
         column_name = jsonb_column["column_name"]
         models = models_by_table_name[jsonb_column["table_name"]] || []

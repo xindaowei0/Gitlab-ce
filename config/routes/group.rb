@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-constraints(Namespaces::GroupUrlConstraint.new) do
+constraints(::Constraints::GroupUrlConstrainer.new) do
   scope(
     path: 'groups/*id',
     controller: :groups,

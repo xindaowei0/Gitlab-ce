@@ -23,6 +23,7 @@ import RepositoryOverflowMenu from '~/repository/components/header_area/reposito
 import AddToTree from '~/repository/components/header_area/add_to_tree.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
+import { useMainContainer } from '~/pinia/global_stores/main_container';
 import { Mousetrap } from '~/lib/mousetrap';
 import {
   EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
@@ -82,7 +83,7 @@ export default {
     'showEditButton',
     'showWebIdeButton',
     'isGitpodEnabledForInstance',
-    'showPipelineEditorButton',
+    'showPipelineEditorUrl',
     'webIdeUrl',
     'editUrl',
     'pipelineEditorUrl',
@@ -132,6 +133,7 @@ export default {
   },
   computed: {
     ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsVisible']),
+    ...mapState(useMainContainer, ['isCompact']),
     isTreeView() {
       return !['blobPathDecoded', 'blobPathEncoded'].includes(this.$route.name);
     },
@@ -203,7 +205,8 @@ export default {
       return (
         this.glFeatures.repositoryFileTreeBrowser &&
         !this.isProjectOverview &&
-        !this.fileTreeBrowserIsVisible
+        !this.fileTreeBrowserIsVisible &&
+        !this.isCompact
       );
     },
     toggleFileBrowserShortcutKey() {
@@ -284,6 +287,7 @@ export default {
         v-if="showFileTreeBrowserToggle"
         ref="toggle"
         :aria-keyshortcuts="toggleFileBrowserShortcutKey"
+        :aria-label="__('Toggle file tree browser visibility')"
       />
       <ref-selector
         v-if="!isReadmeView"
@@ -403,7 +407,7 @@ export default {
           :show-edit-button="showEditButton"
           :show-web-ide-button="showWebIdeButton"
           :is-gitpod-enabled-for-instance="isGitpodEnabledForInstance"
-          :show-pipeline-editor-button="showPipelineEditorButton"
+          :show-pipeline-editor-url="showPipelineEditorUrl"
           :web-ide-url="webIDEUrl"
           :edit-url="editUrl"
           :pipeline-editor-url="pipelineEditorUrl"

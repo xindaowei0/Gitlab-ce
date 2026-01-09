@@ -5,7 +5,8 @@ module Groups
     include UpdateVisibilityLevel
 
     SETTINGS_PARAMS = [
-      :allow_mfa_for_subgroups
+      :allow_mfa_for_subgroups,
+      :early_access_program_participant
     ].freeze
 
     def execute

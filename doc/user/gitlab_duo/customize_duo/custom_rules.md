@@ -39,8 +39,11 @@ Prerequisites:
 - For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../../editor_extensions/jetbrains_ide/setup.md) version 3.12.2 or later.
 - For Visual Studio, [install and configure the GitLab extension for Visual Studio](../../../editor_extensions/visual_studio/setup.md) version 0.60.0 or later.
 
-> [!note]
-> Conversations that existed before you created any custom rules do not follow those rules.
+{{< alert type="note" >}}
+
+Conversations that existed before you created any custom rules do not follow those rules.
+
+{{< /alert >}}
 
 ### Create user-level custom rules
 

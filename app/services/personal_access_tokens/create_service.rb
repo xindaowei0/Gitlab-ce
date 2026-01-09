@@ -18,11 +18,7 @@ module PersonalAccessTokens
 
       if token.persisted?
         log_event(token)
-
-        token.run_after_commit_or_now do
-          NotificationService.new.access_token_created(token.user, token.name)
-        end
-
+        notification_service.access_token_created(target_user, token.name)
         ServiceResponse.success(payload: { personal_access_token: token })
       else
         message = token.errors.full_messages

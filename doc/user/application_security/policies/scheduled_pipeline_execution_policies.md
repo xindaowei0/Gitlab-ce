@@ -43,8 +43,11 @@ experiments:
     enabled: true
 ```
 
-> [!note]
-> This feature is experimental and may change in future releases. You should test it thoroughly in a non-production environment only. You should not use this feature in production environments as it may be unstable.
+{{< alert type="note" >}}
+
+This feature is experimental and may change in future releases. You should test it thoroughly in a non-production environment only. You should not use this feature in production environments as it may be unstable.
+
+{{< /alert >}}
 
 ## Configure schedule pipeline execution policies
 

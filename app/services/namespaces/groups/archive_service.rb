@@ -26,7 +26,7 @@ module Namespaces
           return NotAuthorizedError
         end
 
-        return AlreadyArchivedError if group.self_archived?
+        return AlreadyArchivedError if group.archived
         return AncestorAlreadyArchivedError if group.ancestors_archived?
         return ScheduledDeletionError if group.scheduled_for_deletion_in_hierarchy_chain?
 
@@ -51,7 +51,10 @@ module Namespaces
 
       def archive_group
         Namespace.transaction do
-          group.archive!(transition_user: current_user)
+          if Feature.enabled?(:namespace_state_management, group.root_ancestor)
+            group.archive!(transition_user: current_user)
+          end
+
           group.namespace_settings.update!(archived: true)
         end
       end

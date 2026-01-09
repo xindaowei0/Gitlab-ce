@@ -993,7 +993,6 @@ project:
 - security_scan_profiles_projects
 - enabled_foundational_flows
 - enabled_foundational_flow_records
-- relation_export_uploads
 award_emoji:
 - awardable
 - user

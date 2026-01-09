@@ -567,6 +567,12 @@
         "$ref": "#/definitions/serviceDefinition"
       }
     },
+    "stringMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "triggerDefinition": {
       "oneOf": [
         {
@@ -599,7 +605,9 @@
                 }
               ]
             },
-            "inputs": true,
+            "inputs": {
+              "$ref": "#/definitions/stringMap"
+            },
             "project": true,
             "strategy": true
           }
@@ -616,15 +624,14 @@
           "additionalProperties": false,
           "properties": {
             "artifact": true,
-            "component": true,
             "file": true,
-            "inputs": true,
+            "inputs": {
+              "$ref": "#/definitions/stringMap"
+            },
             "job": true,
             "local": true,
             "project": true,
-            "ref": true,
-            "rules": true,
-            "template": true
+            "ref": true
           }
         }
       ]

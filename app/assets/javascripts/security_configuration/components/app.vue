@@ -1,5 +1,14 @@
 <script>
-import { GlTab, GlTabs, GlSprintf, GlLink, GlAlert, GlButton, GlExperimentBadge } from '@gitlab/ui';
+import {
+  GlTab,
+  GlTabs,
+  GlSprintf,
+  GlLink,
+  GlAlert,
+  GlButton,
+  GlExperimentBadge,
+  GlLoadingIcon,
+} from '@gitlab/ui';
 import Api from '~/api';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
@@ -47,6 +56,7 @@ export default {
     SectionLayout,
     GlButton,
     GlExperimentBadge,
+    GlLoadingIcon,
     UpgradeBanner: () =>
       import('ee_component/security_configuration/components/upgrade_banner.vue'),
     UserCalloutDismisser,
@@ -66,61 +76,77 @@ export default {
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath', 'canReadAttributes'],
+  inject: ['projectFullPath'],
   props: {
-    augmentedSecurityFeatures: {
-      type: Array,
-      required: true,
+    graphqlData: {
+      type: Object,
+      required: false,
+      default: null,
     },
-    gitlabCiPresent: {
+    isLoading: {
       type: Boolean,
       required: false,
       default: false,
     },
-    autoDevopsEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    canEnableAutoDevops: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    gitlabCiHistoryPath: {
+    errorMessage: {
       type: String,
       required: false,
-      default: '',
-    },
-    latestPipelinePath: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    securityTrainingEnabled: {
-      type: Boolean,
-      required: true,
+      default: null,
     },
   },
   data() {
     return {
       autoDevopsEnabledAlertDismissedProjects: [],
-      errorMessage: '',
+      localErrorMessage: '',
     };
   },
   computed: {
+    currentAugmentedSecurityFeatures() {
+      return this.graphqlData?.augmentedSecurityFeatures || [];
+    },
+    currentGitlabCiPresent() {
+      return this.graphqlData?.gitlabCiPresent ?? false;
+    },
+    currentAutoDevopsEnabled() {
+      return this.graphqlData?.autoDevopsEnabled ?? false;
+    },
+    currentCanEnableAutoDevops() {
+      return this.graphqlData?.canEnableAutoDevops ?? false;
+    },
+    currentGitlabCiHistoryPath() {
+      return this.graphqlData?.gitlabCiHistoryPath || '';
+    },
+    currentLatestPipelinePath() {
+      return this.graphqlData?.latestPipelinePath || '';
+    },
+    currentSecurityTrainingEnabled() {
+      return this.graphqlData?.securityTrainingEnabled ?? false;
+    },
+    vulnerabilityTrainingDocsPath() {
+      return this.graphqlData?.vulnerabilityTrainingDocsPath || '';
+    },
+    canReadAttributes() {
+      return this.graphqlData?.canReadAttributes ?? false;
+    },
+    displayErrorMessage() {
+      return this.localErrorMessage || this.errorMessage;
+    },
     canUpgrade() {
-      return [...this.augmentedSecurityFeatures].some(({ available }) => !available);
+      return [...this.currentAugmentedSecurityFeatures].some(({ available }) => !available);
     },
     canViewCiHistory() {
-      return Boolean(this.gitlabCiPresent && this.gitlabCiHistoryPath);
+      return Boolean(this.currentGitlabCiPresent && this.currentGitlabCiHistoryPath);
     },
     shouldShowDevopsAlert() {
-      return !this.autoDevopsEnabled && !this.gitlabCiPresent && this.canEnableAutoDevops;
+      return (
+        !this.currentAutoDevopsEnabled &&
+        !this.currentGitlabCiPresent &&
+        this.currentCanEnableAutoDevops
+      );
     },
     shouldShowAutoDevopsEnabledAlert() {
       return (
-        this.autoDevopsEnabled &&
+        this.currentAutoDevopsEnabled &&
         !this.autoDevopsEnabledAlertDismissedProjects.includes(this.projectFullPath)
       );
     },
@@ -166,10 +192,10 @@ export default {
       this.autoDevopsEnabledAlertDismissedProjects = Array.from(dismissedProjects);
     },
     onError(message) {
-      this.errorMessage = message;
+      this.localErrorMessage = message;
     },
     dismissAlert() {
-      this.errorMessage = '';
+      this.localErrorMessage = '';
     },
     tabChange(value) {
       if (value === TAB_VULNERABILITY_MANAGEMENT_INDEX) {
@@ -184,168 +210,176 @@ export default {
 <template>
   <article>
     <gl-alert
-      v-if="errorMessage"
+      v-if="displayErrorMessage"
       sticky
       class="gl-top-8 gl-z-1"
       data-testid="manage-via-mr-error-alert"
       variant="danger"
       @dismiss="dismissAlert"
     >
-      <span v-safe-html="errorMessage"></span>
+      <span v-safe-html="displayErrorMessage"></span>
     </gl-alert>
-    <local-storage-sync
-      v-model="autoDevopsEnabledAlertDismissedProjects"
-      :storage-key="$options.autoDevopsEnabledAlertStorageKey"
-    />
+    <div v-if="isLoading" class="gl-p-5 gl-text-center">
+      <gl-loading-icon />
+    </div>
+    <template v-else>
+      <local-storage-sync
+        v-model="autoDevopsEnabledAlertDismissedProjects"
+        :storage-key="$options.autoDevopsEnabledAlertStorageKey"
+      />
 
-    <user-callout-dismisser
-      v-if="shouldShowDevopsAlert"
-      feature-name="security_configuration_devops_alert"
-    >
-      <template #default="{ dismiss, shouldShowCallout }">
-        <auto-dev-ops-alert v-if="shouldShowCallout" class="gl-mt-3" @dismiss="dismiss" />
-      </template>
-    </user-callout-dismisser>
-
-    <page-heading :heading="$options.i18n.securityConfiguration" />
-
-    <user-callout-dismisser v-if="canUpgrade" feature-name="security_configuration_upgrade_banner">
-      <template #default="{ dismiss, shouldShowCallout }">
-        <upgrade-banner v-if="shouldShowCallout" @close="dismiss" />
-      </template>
-    </user-callout-dismisser>
-
-    <gl-tabs
-      content-class="gl-pt-0"
-      data-testid="security-configuration-container"
-      sync-active-tab-with-query-params
-      lazy
-      @input="tabChange"
-    >
-      <gl-tab
-        data-testid="security-testing-tab"
-        :title="$options.i18n.securityTesting"
-        query-param-value="security-testing"
+      <user-callout-dismisser
+        v-if="shouldShowDevopsAlert"
+        feature-name="security_configuration_devops_alert"
       >
-        <auto-dev-ops-enabled-alert
-          v-if="shouldShowAutoDevopsEnabledAlert"
-          class="gl-mt-3"
-          @dismiss="dismissAutoDevopsEnabledAlert"
-        />
-
-        <section-layout stacked class="gl-border-b-0" :heading="$options.i18n.securityTesting">
-          <template #description>
-            <p>
-              <span>
-                <gl-sprintf
-                  v-if="latestPipelinePath"
-                  :message="$options.i18n.latestPipelineDescription"
-                >
-                  <template #link="{ content }">
-                    <gl-link :href="latestPipelinePath">{{ content }}</gl-link>
-                  </template>
-                </gl-sprintf>
-              </span>
-
-              {{ $options.i18n.description }}
-            </p>
-            <gl-button
-              v-if="canViewCiHistory"
-              icon="external-link"
-              :href="gitlabCiHistoryPath"
-              data-testid="security-view-history-link"
-              class="gl-mb-6"
-            >
-              {{ $options.i18n.configurationHistory }}
-            </gl-button>
-          </template>
-          <template #features>
-            <div
-              class="gl-grid gl-grid-cols-1 gl-items-stretch gl-gap-5 @lg/panel:gl-grid-cols-2"
-              data-testid="security-testing-features"
-            >
-              <div
-                v-for="feature in augmentedSecurityFeatures"
-                :key="feature.type"
-                class="md:gl-w-half gl-h-full gl-w-full"
-              >
-                <component
-                  :is="getComponentName(feature)"
-                  :id="feature.anchor"
-                  data-testid="security-testing-card"
-                  :feature="feature"
-                  class="gl-flex gl-h-full gl-flex-col"
-                  @error="onError"
-                />
-              </div>
-            </div>
-          </template>
-        </section-layout>
-      </gl-tab>
-      <gl-tab
-        data-testid="vulnerability-management-tab"
-        :title="$options.i18n.vulnerabilityManagement"
-        query-param-value="vulnerability-management"
-      >
-        <section-layout
-          v-if="shouldShowRefsTracking"
-          stacked
-          :heading="__('Refs')"
-          data-testid="refs-tracking-section"
-        >
-          <template #description>
-            <p>
-              {{
-                __(
-                  'Track vulnerabilities in up to 16 refs (branches or tags). The default branch is tracked by default on the Security Dashboard and Vulnerability report and cannot be removed.',
-                )
-              }}
-            </p>
-            <p>
-              {{
-                __(
-                  'When you remove tracking of a ref, GitLab deletes any vulnerabilities associated with that ref. You have the option to archive them before their deletion.',
-                )
-              }}
-            </p>
-            <p>
-              <gl-link :href="trackedRefsHelpPagePath">{{
-                __('Learn more about vulnerability management on non-default branches and tags.')
-              }}</gl-link>
-            </p>
-          </template>
-          <template #features>
-            <ref-tracking-list />
-          </template>
-        </section-layout>
-        <section-layout
-          stacked
-          :heading="$options.i18n.securityTraining"
-          data-testid="security-training-section"
-        >
-          <template #description>
-            <p>
-              {{ $options.i18n.securityTrainingDescription }}
-            </p>
-            <p>
-              <gl-link :href="vulnerabilityTrainingDocsPath">{{
-                $options.i18n.securityTrainingDoc
-              }}</gl-link>
-            </p>
-          </template>
-          <template #features>
-            <training-provider-list :security-training-enabled="securityTrainingEnabled" />
-          </template>
-        </section-layout>
-        <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
-      </gl-tab>
-      <gl-tab v-if="shouldShowSecurityAttributes" query-param-value="security-attributes">
-        <template #title>
-          {{ s__('SecurityAttributes|Security attributes') }}
-          <gl-experiment-badge type="beta" class="gl-ml-2" />
+        <template #default="{ dismiss, shouldShowCallout }">
+          <auto-dev-ops-alert v-if="shouldShowCallout" class="gl-mt-3" @dismiss="dismiss" />
         </template>
-        <project-security-attributes-list />
-      </gl-tab>
-    </gl-tabs>
+      </user-callout-dismisser>
+
+      <page-heading :heading="$options.i18n.securityConfiguration" />
+
+      <user-callout-dismisser
+        v-if="canUpgrade"
+        feature-name="security_configuration_upgrade_banner"
+      >
+        <template #default="{ dismiss, shouldShowCallout }">
+          <upgrade-banner v-if="shouldShowCallout" @close="dismiss" />
+        </template>
+      </user-callout-dismisser>
+
+      <gl-tabs
+        content-class="gl-pt-0"
+        data-testid="security-configuration-container"
+        sync-active-tab-with-query-params
+        lazy
+        @input="tabChange"
+      >
+        <gl-tab
+          data-testid="security-testing-tab"
+          :title="$options.i18n.securityTesting"
+          query-param-value="security-testing"
+        >
+          <auto-dev-ops-enabled-alert
+            v-if="shouldShowAutoDevopsEnabledAlert"
+            class="gl-mt-3"
+            @dismiss="dismissAutoDevopsEnabledAlert"
+          />
+
+          <section-layout stacked class="gl-border-b-0" :heading="$options.i18n.securityTesting">
+            <template #description>
+              <p>
+                <span>
+                  <gl-sprintf
+                    v-if="currentLatestPipelinePath"
+                    :message="$options.i18n.latestPipelineDescription"
+                  >
+                    <template #link="{ content }">
+                      <gl-link :href="currentLatestPipelinePath">{{ content }}</gl-link>
+                    </template>
+                  </gl-sprintf>
+                </span>
+
+                {{ $options.i18n.description }}
+              </p>
+              <gl-button
+                v-if="canViewCiHistory"
+                icon="external-link"
+                :href="currentGitlabCiHistoryPath"
+                data-testid="security-view-history-link"
+                class="gl-mb-6"
+              >
+                {{ $options.i18n.configurationHistory }}
+              </gl-button>
+            </template>
+            <template #features>
+              <div
+                class="gl-grid gl-grid-cols-1 gl-items-stretch gl-gap-5 @lg/panel:gl-grid-cols-2"
+                data-testid="security-testing-features"
+              >
+                <div
+                  v-for="feature in currentAugmentedSecurityFeatures"
+                  :key="feature.type"
+                  class="md:gl-w-half gl-h-full gl-w-full"
+                >
+                  <component
+                    :is="getComponentName(feature)"
+                    :id="feature.anchor"
+                    data-testid="security-testing-card"
+                    :feature="feature"
+                    class="gl-flex gl-h-full gl-flex-col"
+                    @error="onError"
+                  />
+                </div>
+              </div>
+            </template>
+          </section-layout>
+        </gl-tab>
+        <gl-tab
+          data-testid="vulnerability-management-tab"
+          :title="$options.i18n.vulnerabilityManagement"
+          query-param-value="vulnerability-management"
+        >
+          <section-layout
+            v-if="shouldShowRefsTracking"
+            stacked
+            :heading="__('Refs')"
+            data-testid="refs-tracking-section"
+          >
+            <template #description>
+              <p>
+                {{
+                  __(
+                    'Track vulnerabilities in up to 16 refs (branches or tags). The default branch is tracked by default on the Security Dashboard and Vulnerability report and cannot be removed.',
+                  )
+                }}
+              </p>
+              <p>
+                {{
+                  __(
+                    'When you remove tracking of a ref, GitLab deletes any vulnerabilities associated with that ref. You have the option to archive them before their deletion.',
+                  )
+                }}
+              </p>
+              <p>
+                <gl-link :href="trackedRefsHelpPagePath">{{
+                  __('Learn more about vulnerability management on non-default branches and tags.')
+                }}</gl-link>
+              </p>
+            </template>
+            <template #features>
+              <ref-tracking-list />
+            </template>
+          </section-layout>
+          <section-layout
+            stacked
+            :heading="$options.i18n.securityTraining"
+            data-testid="security-training-section"
+          >
+            <template #description>
+              <p>
+                {{ $options.i18n.securityTrainingDescription }}
+              </p>
+              <p>
+                <gl-link :href="vulnerabilityTrainingDocsPath">{{
+                  $options.i18n.securityTrainingDoc
+                }}</gl-link>
+              </p>
+            </template>
+            <template #features>
+              <training-provider-list :security-training-enabled="currentSecurityTrainingEnabled" />
+            </template>
+          </section-layout>
+          <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
+        </gl-tab>
+        <gl-tab v-if="shouldShowSecurityAttributes" query-param-value="security-attributes">
+          <template #title>
+            {{ s__('SecurityAttributes|Security attributes') }}
+            <gl-experiment-badge type="beta" class="gl-ml-2" />
+          </template>
+          <project-security-attributes-list />
+        </gl-tab>
+      </gl-tabs>
+    </template>
   </article>
 </template>
