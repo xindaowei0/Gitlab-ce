@@ -4975,9 +4975,9 @@ Input type: `ConfigureSastIacInput`
 
 ### `Mutation.configureSecretDetection`
 
-Configure Secret Detection for a project by enabling Secret Detection
+Configure secret detection for a project by enabling secret detection
 in a new or modified `.gitlab-ci.yml` file in a new branch. The new
-branch and a URL to create a Merge Request are a part of the
+branch and a URL to create a merge request are a part of the
 response.
 
 Input type: `ConfigureSecretDetectionInput`
@@ -27623,6 +27623,8 @@ Branch protection details for a branch rule.
 | <a id="branchprotectionprotectedfrompushbysecuritypolicy"></a>`protectedFromPushBySecurityPolicy` | [`Boolean!`](#boolean) | Indicates if a security policy prevents push or force push. |
 | <a id="branchprotectionpushaccesslevels"></a>`pushAccessLevels` | [`PushAccessLevelConnection`](#pushaccesslevelconnection) | Details about who can push when the branch is the source branch. (see [Connections](#connections)) |
 | <a id="branchprotectionunprotectaccesslevels"></a>`unprotectAccessLevels` | [`UnprotectAccessLevelConnection`](#unprotectaccesslevelconnection) | Details about who can unprotect the branch. (see [Connections](#connections)) |
+| <a id="branchprotectionwarnmodificationblockedbypolicy"></a>`warnModificationBlockedByPolicy` | [`Boolean!`](#boolean) | Indicates if a warn mode security policy would prevent modification. |
+| <a id="branchprotectionwarnprotectedfrompushbysecuritypolicy"></a>`warnProtectedFromPushBySecurityPolicy` | [`Boolean!`](#boolean) | Indicates if a warn mode security policy would prevent push or force push. |
 
 ### `BranchRule`
 
