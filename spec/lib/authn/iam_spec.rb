@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Auth::Iam, feature_category: :system_access do
+RSpec.describe Authn::Iam, feature_category: :system_access do
   using RSpec::Parameterized::TableSyntax
 
   describe 'configuration methods' do
