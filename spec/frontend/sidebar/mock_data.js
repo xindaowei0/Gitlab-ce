@@ -315,7 +315,7 @@ const mockData = {
 
 export const issueConfidentialityResponse = (confidential = false) => ({
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Project',
       issuable: {
@@ -399,7 +399,7 @@ export const epicParticipantsResponse = () => ({
 
 export const issueReferenceResponse = (reference) => ({
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Project',
       issuable: {

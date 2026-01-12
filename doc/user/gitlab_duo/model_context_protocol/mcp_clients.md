@@ -11,6 +11,7 @@ title: GitLab MCP clients
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -25,7 +26,6 @@ title: GitLab MCP clients
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519938) in GitLab 18.1 [with a flag](../../../administration/feature_flags/_index.md) named `duo_workflow_mcp_support`. Disabled by default.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/545956) in GitLab 18.2. Feature flag `duo_workflow_mcp_support` removed.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/545956) from experiment to beta in GitLab 18.3.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8.
 
 {{< /history >}}
 
@@ -42,8 +42,7 @@ The same MCP configuration file works across all supported IDEs.
 The following features can act as MCP clients and connect to external tools from MCP servers:
 
 - [GitLab Duo Chat (Agentic)](../../../user/gitlab_duo_chat/agentic_chat.md)
-- [Foundational flows](../../../user/duo_agent_platform/flows/foundational_flows/_index.md)
-- [Custom flows](../../../user/duo_agent_platform/flows/custom.md)
+- The [software development flow](../../../user/duo_agent_platform/flows/software_development.md)
 
 These features can then access external context and information to generate more powerful answers.
 
@@ -178,8 +177,11 @@ To do so, add the `approvedTools` field to any server configuration:
 
 If you do not include this field, you must manually approve every tool in the session (this is the default behavior).
 
-> [!warning]
-> Only use `"approvedTools": true` for servers you completely trust.
+{{< alert type="warning" >}}
+
+Only use `"approvedTools": true` for servers you completely trust.
+
+{{< /alert >}}
 
 For example:
 

@@ -9,6 +9,7 @@ export const useFileTreeBrowserVisibility = defineStore('fileTreeVisibility', {
   state: () => ({
     fileTreeBrowserIsExpanded: false,
     fileTreeBrowserIsPeekOn: false,
+    wasVisibleBeforeCompact: false,
     shouldRestoreFocusToToggle: false,
   }),
   getters: {
@@ -55,7 +56,7 @@ export const useFileTreeBrowserVisibility = defineStore('fileTreeVisibility', {
       // Mark that focus should be restored after toggle
       this.shouldRestoreFocusToToggle = true;
 
-      if (useMainContainer().isCompact) {
+      if (useMainContainer().isIntermediate) {
         this.toggleFileTreeBrowserIsPeek();
       } else {
         this.toggleFileTreeBrowserIsExpanded();
@@ -65,8 +66,8 @@ export const useFileTreeBrowserVisibility = defineStore('fileTreeVisibility', {
       this.shouldRestoreFocusToToggle = false;
     },
     initializeFileTreeBrowser() {
-      // Only load expanded state on intermediate and wide screens
-      if (!useMainContainer().isCompact) {
+      // Only load expanded state on wide screens
+      if (useMainContainer().isWide) {
         this.loadFileTreeBrowserExpandedFromLocalStorage();
       }
       this.setupMainContainerWatcher();
@@ -77,15 +78,20 @@ export const useFileTreeBrowserVisibility = defineStore('fileTreeVisibility', {
       watch(
         () => ({
           isCompact: mainContainer.isCompact,
+          isIntermediate: mainContainer.isIntermediate,
         }),
-        ({ isCompact }, oldValue) => {
+        ({ isCompact, isIntermediate }, oldValue) => {
           if (!oldValue) return;
 
           const isVisible = this.fileTreeBrowserIsExpanded || this.fileTreeBrowserIsPeekOn;
 
-          if (isVisible) {
-            this.fileTreeBrowserIsPeekOn = isCompact;
-            this.fileTreeBrowserIsExpanded = !isCompact;
+          if (isCompact) {
+            if (isVisible) this.wasVisibleBeforeCompact = true;
+            this.resetFileTreeBrowserAllStates();
+          } else if (isVisible || this.wasVisibleBeforeCompact) {
+            this.fileTreeBrowserIsPeekOn = isIntermediate;
+            this.fileTreeBrowserIsExpanded = !isIntermediate;
+            this.wasVisibleBeforeCompact = false;
           }
         },
       );

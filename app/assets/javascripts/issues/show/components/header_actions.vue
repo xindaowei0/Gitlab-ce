@@ -121,7 +121,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.issuable?.reference || '';
+        return data.workspace?.issuable?.reference || '';
       },
       error(error) {
         createAlert({ message: this.$options.i18n.referenceFetchError });

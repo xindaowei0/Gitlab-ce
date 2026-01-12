@@ -102,7 +102,10 @@ export const mockCreateMutationResponse = {
   data: {
     personalAccessTokenCreate: {
       errors: [],
-      token: 'xx',
+      personalAccessToken: {
+        id: 'gid://gitlab/PersonalAccessToken/123',
+        token: 'xxxxxxxxxxxxxxxxxxxx',
+      },
     },
   },
 };
@@ -215,16 +218,5 @@ export const mockAccessTokenPermissionsQueryResponse = {
       ...mockUserPermissions,
       ...mockInstancePermissions,
     ],
-  },
-};
-export const mockStatisticsResponse = {
-  data: {
-    user: {
-      id: 'gid://gitlab/User/123',
-      active: { count: 5 },
-      expiringSoon: { count: 2 },
-      revoked: { count: 3 },
-      expired: { count: 1 },
-    },
   },
 };

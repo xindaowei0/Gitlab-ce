@@ -21,8 +21,11 @@ title: GitLab Duo with Amazon Q
 
 {{< /history >}}
 
-> [!note]
-> GitLab Duo with Amazon Q cannot be combined with other GitLab Duo add-ons.
+{{< alert type="note" >}}
+
+GitLab Duo with Amazon Q cannot be combined with other GitLab Duo add-ons.
+
+{{< /alert >}}
 
 At re:Invent 2024, Amazon announced the GitLab Duo with Amazon Q integration.
 With this integration, you can automate tasks and increase productivity.
