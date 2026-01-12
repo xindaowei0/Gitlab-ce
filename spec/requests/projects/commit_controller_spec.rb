@@ -345,10 +345,7 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
     let_it_be(:diff_view) { :inline }
 
     let(:params) do
-      {
-        rapid_diffs: 'true',
-        view: diff_view
-      }
+      { view: diff_view }
     end
 
     subject(:send_request) { get project_commit_path(project, commit, params: params) }
