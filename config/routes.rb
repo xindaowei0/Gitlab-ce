@@ -48,7 +48,9 @@ InitializerConnections.raise_if_new_database_connection do
       get '/.well-known/oauth-protected-resource' => 'oauth/protected_resource_metadata#show', as: :oauth_protected_resource_metadata
       post '/oauth/register(.:format)' => 'oauth/dynamic_registrations#create', as: :oauth_register
 
-      draw :oauth
+      Gitlab.ee do
+        draw :oauth
+      end
 
       use_doorkeeper_openid_connect do
         controllers discovery: 'jwks'
@@ -187,7 +189,10 @@ InitializerConnections.raise_if_new_database_connection do
           post '/reset_oauth_application_settings' => 'admin/applications#reset_web_ide_oauth_application_settings'
         end
 
-        draw :operations
+        Gitlab.ee do
+          draw :operations
+        end
+
         draw :jira_connect
 
         Gitlab.ee do
@@ -247,8 +252,8 @@ InitializerConnections.raise_if_new_database_connection do
         get 'jwks' => 'jwks#index'
 
         draw :snippets
-        draw :profile
-        draw :user_settings
+        draw_all :profile
+        draw_all :user_settings
 
         post '/mailgun/webhooks' => 'mailgun/webhooks#process_webhook'
 
@@ -305,7 +310,7 @@ InitializerConnections.raise_if_new_database_connection do
 
       get '/-/g/:id' => 'groups/redirect#redirect_from_id'
 
-      draw :group
+      draw_all :group
 
       resources :projects, only: [:index, :new, :create]
 
@@ -313,7 +318,7 @@ InitializerConnections.raise_if_new_database_connection do
       get '/-/p/:id' => 'projects/redirect#redirect_from_id'
 
       draw :git_http
-      draw :api
+      draw_all :api
       draw :activity_pub
       draw :customers_dot
       draw :device_auth
@@ -321,13 +326,17 @@ InitializerConnections.raise_if_new_database_connection do
       draw :help
       draw :google_api
       draw :import
-      draw :uploads
-      draw :explore
-      draw :admin
-      draw :dashboard
-      draw :identity_verification
-      draw :user
-      draw :project
+      draw_all :uploads
+      draw_all :explore
+      draw_all :admin
+      draw_all :dashboard
+
+      Gitlab.ee do
+        draw :identity_verification
+      end
+
+      draw_all :user
+      draw_all :project
       draw :unmatched_project
       draw :well_known
 
@@ -393,6 +402,6 @@ InitializerConnections.raise_if_new_database_connection do
 
     # Load all custom URLs definitions via `direct' after the last route
     # definition.
-    draw :directs
+    draw_all :directs
   end
 end
