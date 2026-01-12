@@ -47,6 +47,12 @@ dont-interrupt-me:
   variables:
     GLCI_PREDICTIVE_RSPEC_TESTS_MAPPING_ENABLED: "true"
 
+.base-predictive-tier-1-only:
+  rules:
+    - if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline::tier-[23]/'
+      when: never
+    - when: always
+
 <% if test_suite_prefix.nil? %>
 .base-rspec-predictive:
   extends:
@@ -62,6 +68,7 @@ rspec migration predictive:
   extends:
     - .base-rspec-predictive
     - .rspec-base-migration
+    - .base-predictive-tier-1-only
 <% if rspec_files_per_test_level.dig(:migration, :parallelization) > 1 %>
   parallel: <%= rspec_files_per_test_level.dig(:migration, :parallelization) %>
 <% end %>
@@ -72,6 +79,7 @@ rspec background_migration predictive:
   extends:
     - .base-rspec-predictive
     - .rspec-base-migration
+    - .base-predictive-tier-1-only
 <% if rspec_files_per_test_level.dig(:background_migration, :parallelization) > 1 %>
   parallel: <%= rspec_files_per_test_level.dig(:background_migration, :parallelization) %>
 <% end %>
@@ -101,6 +109,7 @@ rspec system predictive:
     - <%= medium_runner_tag %>
   extends:
     - .base-rspec-predictive
+    - .base-predictive-tier-1-only
 <% if rspec_files_per_test_level.dig(:system, :parallelization) > 1 %>
   parallel: <%= rspec_files_per_test_level.dig(:system, :parallelization) %>
 <% end %>
@@ -121,6 +130,7 @@ rspec-ee migration predictive:
   extends:
     - .base-rspec-ee-predictive
     - .rspec-base-migration
+    - .base-predictive-tier-1-only
 <% if rspec_files_per_test_level.dig(:migration, :parallelization) > 1 %>
   parallel: <%= rspec_files_per_test_level.dig(:migration, :parallelization) %>
 <% end %>
@@ -131,6 +141,7 @@ rspec-ee background_migration predictive:
   extends:
     - .base-rspec-ee-predictive
     - .rspec-base-migration
+    - .base-predictive-tier-1-only
 <% if rspec_files_per_test_level.dig(:background_migration, :parallelization) > 1 %>
   parallel: <%= rspec_files_per_test_level.dig(:background_migration, :parallelization) %>
 <% end %>
@@ -160,6 +171,7 @@ rspec-ee system predictive:
     - <%= medium_runner_tag %>
   extends:
     - .base-rspec-ee-predictive
+    - .base-predictive-tier-1-only
 <% if rspec_files_per_test_level.dig(:system, :parallelization) > 1 %>
   parallel: <%= rspec_files_per_test_level.dig(:system, :parallelization) %>
 <% end %>
