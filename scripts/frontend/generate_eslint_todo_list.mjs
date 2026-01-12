@@ -149,7 +149,7 @@ async function main() {
     './app/assets/javascripts/**/*.{js,mjs,cjs,vue,graphql}',
     './ee/app/assets/javascripts/**/*.{js,mjs,cjs,vue,graphql}',
     './spec/frontend/**/*.js',
-    './ee/spec/frontend/**/*.{js,graphql}',
+    './ee/spec/frontend/**/*.js',
     'scripts/**/*.{js,mjs,cjs}',
   ];
 

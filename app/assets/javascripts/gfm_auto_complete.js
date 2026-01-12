@@ -69,7 +69,7 @@ const agentBadge = memoize(
           size: 'sm',
         },
       },
-      s__('UserProfile|AI'),
+      s__('UserProfile|Agent'),
     ).outerHTML,
 );
 
