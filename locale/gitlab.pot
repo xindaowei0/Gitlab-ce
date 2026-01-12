@@ -4238,9 +4238,6 @@ msgstr ""
 msgid "AccessTokens|Limit scope to specific groups and projects and fine-grained permissions to resources."
 msgstr ""
 
-msgid "AccessTokens|Make sure you copy your token - you won't be able to access it again."
-msgstr ""
-
 msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
 msgstr ""
 
@@ -4428,12 +4425,6 @@ msgid "AccessTokens|Your feed token authenticates you when your RSS reader loads
 msgstr ""
 
 msgid "AccessTokens|Your incoming email token authenticates you when you create a new issue by email, and is included in your personal project-specific email addresses."
-msgstr ""
-
-msgid "AccessTokens|Your new token has been created"
-msgstr ""
-
-msgid "AccessTokens|Your personal access token"
 msgstr ""
 
 msgid "AccessTokens|Your static object token authenticates you when repository static objects (such as archives or blobs) are served from an external storage."
@@ -10821,9 +10812,6 @@ msgstr ""
 msgid "Automatically resolved"
 msgstr ""
 
-msgid "Automatically sign commits made through the web interface."
-msgstr ""
-
 msgid "Automatically update this project's branches and tags from the upstream repository."
 msgstr ""
 
@@ -12600,6 +12588,9 @@ msgstr ""
 msgid "BranchRules|Setting blocked by security policy"
 msgstr ""
 
+msgid "BranchRules|Setting inherited"
+msgstr ""
+
 msgid "BranchRules|Something went wrong while creating branch rule."
 msgstr ""
 
@@ -12637,6 +12628,18 @@ msgid "BranchRules|This setting is blocked by a security policy. To make changes
 msgstr ""
 
 msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the security policies. Learn more."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required %{linkStart}permissions%{linkEnd}."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required permissions."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, go to %{linkStart}group repository settings%{linkEnd}."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, go to group repository settings."
 msgstr ""
 
 msgid "BranchRules|To create a branch rule, you first need to create a protected branch."
@@ -25399,9 +25402,6 @@ msgstr ""
 msgid "Do not show again"
 msgstr ""
 
-msgid "Do you still want to merge?"
-msgstr ""
-
 msgid "Do you want to remove this deploy key?"
 msgstr ""
 
@@ -25771,9 +25771,6 @@ msgstr ""
 msgid "DuoAgenticChat|This chat was deleted."
 msgstr ""
 
-msgid "DuoAgenticChat|To use GitLab Duo Agentic Chat, please select a default namespace in your %{linkStart}User Profile Preferences%{linkEnd}."
-msgstr ""
-
 msgid "DuoAgenticChat|Turn off Agentic mode"
 msgstr ""
 
@@ -26096,9 +26093,6 @@ msgid "DuoChat|group"
 msgstr ""
 
 msgid "DuoChat|project"
-msgstr ""
-
-msgid "DuoCodeReview|:warning: Code Review Flow is not enabled. Contact your group administrator to enable the Code Review foundational flow in the top-level group."
 msgstr ""
 
 msgid "DuoCodeReview|:warning: Something went wrong and the review request was stopped. Please request a new review."
@@ -26863,9 +26857,6 @@ msgid "Email %{number}"
 msgstr ""
 
 msgid "Email Notification"
-msgstr ""
-
-msgid "Email OTP:"
 msgstr ""
 
 msgid "Email address copied"
@@ -29879,7 +29870,7 @@ msgstr ""
 msgid "Find file"
 msgstr ""
 
-msgid "Find the activation code for a purchased or renewed subscription in the %{linkStart}Customers Portal%{linkEnd} or purchase confirmation email."
+msgid "Find the activation code for a purchased or renewed subscription in the Customers Portal or purchase confirmation email."
 msgstr ""
 
 msgid "FindFile|Switch branch/tag"
@@ -32169,9 +32160,6 @@ msgstr ""
 msgid "GlobalSearch|Could not load search results. Refresh the page to try again."
 msgstr ""
 
-msgid "GlobalSearch|Dead queue length"
-msgstr ""
-
 msgid "GlobalSearch|Epics"
 msgstr ""
 
@@ -33211,9 +33199,6 @@ msgid "Group or project"
 msgstr ""
 
 msgid "Group overview content"
-msgstr ""
-
-msgid "Group path"
 msgstr ""
 
 msgid "Group project URLs are prefixed with the group namespace"
@@ -59730,6 +59715,9 @@ msgstr ""
 msgid "Search groups or projects"
 msgstr ""
 
+msgid "Search groups..."
+msgstr ""
+
 msgid "Search iterations"
 msgstr ""
 
@@ -60072,16 +60060,19 @@ msgstr ""
 msgid "SecretsManagerPermissions|Are you sure you want to remove permissions for %{principalName}?"
 msgstr ""
 
-msgid "SecretsManagerPermissions|Can authenticate with the secrets manager and related API endpoints."
+msgid "SecretsManagerPermissions|Can add new secrets"
 msgstr ""
 
-msgid "SecretsManagerPermissions|Can create and update secrets."
+msgid "SecretsManagerPermissions|Can authenticate with the secrets manager and related API endpoints."
 msgstr ""
 
 msgid "SecretsManagerPermissions|Can permanently delete secrets."
 msgstr ""
 
 msgid "SecretsManagerPermissions|Can read secret metadata but not the secret value."
+msgstr ""
+
+msgid "SecretsManagerPermissions|Can update details of existing secrets."
 msgstr ""
 
 msgid "SecretsManagerPermissions|Enable the secrets manager to securely store and manage sensitive information for this group."
@@ -60097,9 +60088,6 @@ msgid "SecretsManagerPermissions|Failed to delete secrets manager permissions. P
 msgstr ""
 
 msgid "SecretsManagerPermissions|Failed to fetch secrets manager permissions. Please try again later."
-msgstr ""
-
-msgid "SecretsManagerPermissions|For example, my-group or my-group/sub-group"
 msgstr ""
 
 msgid "SecretsManagerPermissions|Permissions for secrets manager removed."
@@ -63378,7 +63366,7 @@ msgstr ""
 msgid "SecurityReports|Starting 2025-05-15, we will gradually migrate vulnerabilities that have not been updated in the last 12 months to the vulnerability archive. Archived vulnerabilities are stored for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
 msgstr ""
 
-msgid "SecurityReports|Starting in GitLab 18.8 (available January 2026) on GitLab.com and in GitLab 18.9 (available February 2026) on GitLab Self-Managed and GitLab Dedicated, the Vulnerabilities over time chart excludes no longer detected vulnerabilities. This change might result in a drop in the total number of vulnerabilities shown in the chart. %{linkStart}Learn more%{linkEnd}"
+msgid "SecurityReports|Starting in GitLab 18.8, the Vulnerabilities over time chart excludes no longer detected vulnerabilities, which might result in a drop in the total number of vulnerabilities shown in the chart. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
 msgid "SecurityReports|Status"
@@ -64693,9 +64681,6 @@ msgstr ""
 msgid "Setting high package limits can impact database performance. Consider the size of your instance when configuring these values."
 msgstr ""
 
-msgid "Setting inherited"
-msgstr ""
-
 msgid "Settings"
 msgstr ""
 
@@ -65064,9 +65049,6 @@ msgid "Sign out"
 msgstr ""
 
 msgid "Sign up"
-msgstr ""
-
-msgid "Sign web-based commits"
 msgstr ""
 
 msgid "Sign-in count:"
@@ -67174,9 +67156,6 @@ msgstr ""
 msgid "SuperSonics|Ready to get started? A GitLab plan is ideal for scaling organizations and for multi team usage."
 msgstr ""
 
-msgid "SuperSonics|Received a license key? %{linkStart}Go to license settings%{linkEnd} to add it to your GitLab instance."
-msgstr ""
-
 msgid "SuperSonics|Select that you agree before activating the subscription."
 msgstr ""
 
@@ -68508,7 +68487,7 @@ msgstr ""
 msgid "The latest artifacts created by jobs in the most recent successful pipeline will be stored."
 msgstr ""
 
-msgid "The latest pipeline failed for this merge request."
+msgid "The latest pipeline for this merge request has failed."
 msgstr ""
 
 msgid "The license key is invalid."
@@ -68605,9 +68584,6 @@ msgid "The number of documents waiting for full indexing. This includes new cont
 msgstr ""
 
 msgid "The number of documents waiting for updates to existing indexed content. These represent changes to previously indexed files, commits, or metadata."
-msgstr ""
-
-msgid "The number of items that failed after being retried once. Items in the dead queue are not automatically retried. %{help_link_start}Reindex these items manually%{help_link_end} or contact GitLab Support with relevant logs for help."
 msgstr ""
 
 msgid "The number of projects that have no repository data indexed. A value of 0 means all projects have had repository data indexed at least once, though some may need updates. This metric tracks only projects completely missing repository data from the index, not those needing incremental updates."
@@ -69863,18 +69839,6 @@ msgid "This setting has been configured at the instance level and cannot be over
 msgstr ""
 
 msgid "This setting is allowed for forked projects only"
-msgstr ""
-
-msgid "This setting is configured for the group. To make changes, contact a user with required %{linkStart}permissions%{linkEnd}."
-msgstr ""
-
-msgid "This setting is configured for the group. To make changes, contact a user with required permissions."
-msgstr ""
-
-msgid "This setting is configured for the group. To make changes, go to %{linkStart}group repository settings%{linkEnd}."
-msgstr ""
-
-msgid "This setting is configured for the group. To make changes, go to group repository settings."
 msgstr ""
 
 msgid "This stage has one or more manual jobs that require confirmation before retrying. Do you want to proceed?"
@@ -72409,12 +72373,6 @@ msgstr ""
 msgid "UpdateProject|New visibility level not allowed!"
 msgstr ""
 
-msgid "UpdateProject|Pages access level cannot be public when public access is disabled"
-msgstr ""
-
-msgid "UpdateProject|Pages access level is not allowed for the project visibility level"
-msgstr ""
-
 msgid "UpdateProject|Project could not be updated!"
 msgstr ""
 
@@ -73811,13 +73769,13 @@ msgstr ""
 msgid "UserProfile|%{id} · created %{created} by %{author}"
 msgstr ""
 
-msgid "UserProfile|AI"
-msgstr ""
-
 msgid "UserProfile|About"
 msgstr ""
 
 msgid "UserProfile|Activity"
+msgstr ""
+
+msgid "UserProfile|Agent"
 msgstr ""
 
 msgid "UserProfile|An error occurred loading the activity. Please refresh the page to try again."
@@ -74652,12 +74610,6 @@ msgstr ""
 msgid "VirtualRegistries|Configure Virtual Registries settings."
 msgstr ""
 
-msgid "VirtualRegistries|Container registries"
-msgstr ""
-
-msgid "VirtualRegistries|Container upstreams"
-msgstr ""
-
 msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
@@ -74835,9 +74787,6 @@ msgid "VirtualRegistry|Connect Maven virtual registry to an upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Connection successful."
-msgstr ""
-
-msgid "VirtualRegistry|Container virtual registries"
 msgstr ""
 
 msgid "VirtualRegistry|Copy virtual registry ID: %{id}"
@@ -81836,7 +81785,7 @@ msgid_plural "mrWidget|%{count} invalid rules have been approved automatically"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "mrWidget|A new merge train has started and this merge request is first in the queue."
+msgid "mrWidget|A new merge train has started and this merge request is the first of the queue."
 msgstr ""
 
 msgid "mrWidget|Added to the merge train by %{merge_author}"
@@ -81963,6 +81912,9 @@ msgstr ""
 msgid "mrWidget|Merge failed."
 msgstr ""
 
+msgid "mrWidget|Merge request was removed from the merge train."
+msgstr ""
+
 msgid "mrWidget|Merged by"
 msgstr ""
 
@@ -82041,9 +81993,6 @@ msgstr ""
 msgid "mrWidget|This merge request is #%{mergeTrainPosition} of %{total} in queue."
 msgstr ""
 
-msgid "mrWidget|This merge request was removed from the merge train."
-msgstr ""
-
 msgid "mrWidget|To approve this merge request, please enter your password. This project requires all approvals to be authenticated."
 msgstr ""
 
@@ -82059,7 +82008,7 @@ msgstr ""
 msgid "mrWidget|To continue, %{docLinkStart}manage your storage usage%{docLinkEnd}."
 msgstr ""
 
-msgid "mrWidget|View merge train."
+msgid "mrWidget|View merge train details."
 msgstr ""
 
 msgid "mrWidget|Your merge request is almost ready!"

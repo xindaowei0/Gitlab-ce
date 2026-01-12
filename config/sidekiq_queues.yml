@@ -249,8 +249,6 @@
   - 1
 - - ci_slsa_publish_provenance
   - 1
-- - ci_track_pipeline_trigger_events
-  - 1
 - - ci_unlock_pipelines_in_queue
   - 1
 - - ci_update_approval_rules_for_related_mrs
@@ -1248,6 +1246,8 @@
 - - vulnerabilities_trigger_false_positive_detection_workflow
   - 1
 - - vulnerabilities_trigger_resolution_workflow
+  - 1
+- - vulnerabilities_trigger_secret_detection_false_positive_detection_workflow
   - 1
 - - vulnerabilities_update_archived_attribute_of_vulnerability_reads
   - 1
