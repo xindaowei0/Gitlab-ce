@@ -616,6 +616,32 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
       end
     end
 
+    context 'when token is provided via PRIVATE-TOKEN header' do
+      before do
+        set_header('SCRIPT_NAME', '/api/endpoint')
+        set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+      end
+
+      it 'returns user without performing OAuth token lookup' do
+        expect(self).not_to receive(:find_oauth_access_token)
+
+        expect(find_user_from_access_token).to eq(user)
+      end
+    end
+
+    context 'when token is provided via private_token param' do
+      before do
+        set_header('SCRIPT_NAME', '/api/endpoint')
+        set_param(described_class::PRIVATE_TOKEN_PARAM, personal_access_token.token)
+      end
+
+      it 'returns user without performing OAuth token lookup' do
+        expect(self).not_to receive(:find_oauth_access_token)
+
+        expect(find_user_from_access_token).to eq(user)
+      end
+    end
+
     context 'with OAuth headers' do
       context 'with valid personal access token' do
         before do
@@ -858,6 +884,16 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
       set_header(described_class::PRIVATE_TOKEN_HEADER, 'invalid_token')
 
       expect { find_personal_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+    end
+
+    context 'when token is passed as Bearer token' do
+      before do
+        set_bearer_token(personal_access_token.token)
+      end
+
+      it 'returns token after OAuth lookup fails' do
+        expect(find_personal_access_token).to eq(personal_access_token)
+      end
     end
   end
 
@@ -1700,6 +1736,38 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
           expect(subject).to be(true)
         end
       end
+    end
+  end
+
+  describe '#pat_specific_token_present?' do
+    subject { pat_specific_token_present? }
+
+    context 'when token is in PRIVATE-TOKEN header' do
+      before do
+        set_header(described_class::PRIVATE_TOKEN_HEADER, personal_access_token.token)
+      end
+
+      it { is_expected.to be(true) }
+    end
+
+    context 'when token is in private_token param' do
+      before do
+        set_param(described_class::PRIVATE_TOKEN_PARAM, personal_access_token.token)
+      end
+
+      it { is_expected.to be(true) }
+    end
+
+    context 'when token is in Bearer header only' do
+      before do
+        set_bearer_token(personal_access_token.token)
+      end
+
+      it { is_expected.to be(false) }
+    end
+
+    context 'when no token is present' do
+      it { is_expected.to be(false) }
     end
   end
 end

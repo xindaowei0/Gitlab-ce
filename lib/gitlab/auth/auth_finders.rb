@@ -313,8 +313,11 @@ module Gitlab
 
           if try(:namespace_inheritable, :authentication)
             access_token_from_namespace_inheritable
+          elsif pat_specific_token_present?
+            # If token is explicitly provided via PAT-specific headers/params,
+            # skip OAuth lookup entirely
+            find_personal_access_token
           else
-            # The token can be a PAT or an OAuth (doorkeeper) token
             begin
               find_oauth_access_token
             rescue UnauthorizedError
@@ -324,6 +327,11 @@ module Gitlab
             end || find_personal_access_token
           end
         end
+      end
+
+      def pat_specific_token_present?
+        current_request.params[PRIVATE_TOKEN_PARAM].present? ||
+          current_request.env[PRIVATE_TOKEN_HEADER].present?
       end
 
       def find_personal_access_token
