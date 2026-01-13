@@ -786,6 +786,18 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
 
+    describe '.self_aimed_for_deletion' do
+      let_it_be(:active_project) { create(:project) }
+      let_it_be(:for_deletion_project) { create(:project, marked_for_deletion_at: Date.current) }
+
+      it 'returns projects marked for deletion' do
+        result = described_class.self_aimed_for_deletion
+
+        expect(result).to include(for_deletion_project)
+        expect(result).not_to include(active_project)
+      end
+    end
+
     describe '.self_or_ancestors_aimed_for_deletion' do
       subject { described_class.self_or_ancestors_aimed_for_deletion }
 
@@ -798,6 +810,18 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it 'returns projects not marked for deletion' do
         result = described_class.not_aimed_for_deletion
+
+        expect(result).to include(active_project)
+        expect(result).not_to include(for_deletion_project)
+      end
+    end
+
+    describe '.self_not_aimed_for_deletion' do
+      let_it_be(:active_project) { create(:project) }
+      let_it_be(:for_deletion_project) { create(:project, marked_for_deletion_at: Date.current) }
+
+      it 'returns projects not marked for deletion' do
+        result = described_class.self_not_aimed_for_deletion
 
         expect(result).to include(active_project)
         expect(result).not_to include(for_deletion_project)
@@ -857,6 +881,19 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it_behaves_like 'includes projects in archived hierarchy'
     end
 
+    describe '.self_archived' do
+      let_it_be(:archived_group) { create(:group, :archived) }
+      let_it_be(:active_project) { create(:project, group: archived_group, archived: false) }
+      let_it_be(:archived_project) { create(:project, archived: true) }
+
+      it 'returns archived projects' do
+        result = described_class.self_archived
+
+        expect(result).to include(archived_project)
+        expect(result).not_to include(active_project)
+      end
+    end
+
     describe '.self_or_ancestors_archived' do
       subject { described_class.self_or_ancestors_archived }
 
@@ -872,10 +909,34 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it_behaves_like 'excludes projects in archived hierarchy'
     end
 
+    describe '.self_non_archived' do
+      let_it_be(:active_project) { create(:project, archived: false) }
+      let_it_be(:archived_project) { create(:project, archived: true) }
+
+      it 'returns non-archived projects' do
+        result = described_class.self_non_archived
+
+        expect(result).to include(active_project)
+        expect(result).not_to include(archived_project)
+      end
+    end
+
     describe '.self_and_ancestors_non_archived' do
       subject { described_class.self_and_ancestors_non_archived }
 
       it_behaves_like 'excludes projects in archived hierarchy'
+    end
+
+    describe '.self_active' do
+      let_it_be(:active_project) { create(:project, archived: false) }
+      let_it_be(:inactive_project) { create(:project, archived: true) }
+
+      it 'returns active projects' do
+        result = described_class.self_active
+
+        expect(result).to include(active_project)
+        expect(result).not_to include(inactive_project)
+      end
     end
 
     describe '.self_and_ancestors_active' do
@@ -883,6 +944,18 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
       it_behaves_like 'excludes projects in archived hierarchy'
       it_behaves_like 'excludes projects in hierarchy marked for deletion'
+    end
+
+    describe '.self_inactive' do
+      let_it_be(:active_project) { create(:project, archived: false) }
+      let_it_be(:inactive_project) { create(:project, archived: true) }
+
+      it 'returns inactive projects' do
+        result = described_class.self_inactive
+
+        expect(result).to include(inactive_project)
+        expect(result).not_to include(active_project)
+      end
     end
 
     describe '.self_or_ancestors_inactive' do
@@ -3370,6 +3443,33 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         projects = described_class.recently_visited_by(nil, since: 1.month.ago)
         expect(projects).to be_empty
       end
+    end
+  end
+
+  describe '.root_ids_for' do
+    let_it_be(:group1) { create(:group) }
+    let_it_be(:group2) { create(:group) }
+    let_it_be(:group1_project) { create(:project, namespace: group1) }
+    let_it_be(:group2_project) { create(:project, namespace: group2) }
+    let_it_be(:subgroup) { create(:group, parent: group1) }
+    let_it_be(:subgroup_project) { create(:project, namespace: subgroup) }
+
+    it 'returns unique root namespace ids for given project ids', :aggregate_failures do
+      expect(described_class.root_ids_for([group1_project.id, subgroup_project.id])).to match_array([group1.id])
+      expect(described_class.root_ids_for([group2_project.id])).to eq([group2.id])
+      expect(described_class.root_ids_for([subgroup_project.id])).to eq([group1.id])
+    end
+
+    it 'returns empty array when project_ids is nil' do
+      expect(described_class.root_ids_for(nil)).to be_empty
+    end
+
+    it 'returns empty array when project_ids is empty' do
+      expect(described_class.root_ids_for([])).to be_empty
+    end
+
+    it 'handles non-existent project ids' do
+      expect(described_class.root_ids_for([non_existing_record_id])).to be_empty
     end
   end
 
