@@ -245,7 +245,8 @@
 
   // Unset fixed positions
   #js-peek,
-  #super-sidebar {
+  #super-sidebar,
+  .header-logged-out {
     @apply gl-relative #{!important};
     @apply gl-top-0;
   }
