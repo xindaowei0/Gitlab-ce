@@ -340,7 +340,6 @@ class ProjectPolicy < BasePolicy
   rule { admin }.policy do
     enable :update_max_artifacts_size
     enable :read_storage_disk_path
-    enable :read_custom_attribute
   end
 
   rule { can?(:read_all_resources) }.enable :read_confidential_issues
@@ -1178,7 +1177,8 @@ class ProjectPolicy < BasePolicy
     prevent :guest_access
   end
 
-  rule { (can?(:planner_access) | can?(:reporter_access)) & service_desk_enabled }.policy do
+  # For now only the support bot should be allowed to create tickets.
+  rule { support_bot & service_desk_enabled }.policy do
     enable :create_ticket
   end
 

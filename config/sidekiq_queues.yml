@@ -249,8 +249,6 @@
   - 1
 - - ci_slsa_publish_provenance
   - 1
-- - ci_track_pipeline_trigger_events
-  - 1
 - - ci_unlock_pipelines_in_queue
   - 1
 - - ci_update_approval_rules_for_related_mrs
@@ -1078,8 +1076,6 @@
 - - security_scan_profiles_clean_old_namespace_connections
   - 1
 - - security_scan_profiles_delete_scan_profiles
-  - 1
-- - security_scan_profiles_detach
   - 1
 - - security_scan_profiles_process_group_transfer_events
   - 1

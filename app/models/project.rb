@@ -1069,7 +1069,7 @@ class Project < ApplicationRecord
   end
 
   def self.with_api_commit_entity_associations
-    preload(:project_feature, :route, namespace: [:route, :owner])
+    preload(:ci_pipelines, :project_feature, :route, namespace: [:route, :owner])
   end
 
   def self.with_api_blob_entity_associations
@@ -4123,10 +4123,6 @@ class Project < ApplicationRecord
 
   def validate_unsafe_import_url?
     import_url.present? && import_url_changed?
-  end
-
-  def unique_attribute
-    :path
   end
 end
 

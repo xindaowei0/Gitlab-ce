@@ -75,19 +75,11 @@ export default {
         return data.namespace?.projects?.nodes;
       },
       result() {
-        // Preserve the current selection if we're actively searching
-        const candidateProject =
+        this.selectedProject =
           this.findSelectedProject(this.selectedProjectFullPath) ||
           this.frequentProjects?.at(0) ||
           this.projects?.at(0);
-
-        // Only update and emit if we found a valid project
-        if (candidateProject) {
-          this.selectedProject = candidateProject;
-          this.$emit('selectProject', candidateProject.fullPath);
-        }
-        // If no results found during search, keep the previous selection
-        // and don't emit undefined
+        this.$emit('selectProject', this.selectedProject?.fullPath);
       },
     },
   },
@@ -183,7 +175,7 @@ export default {
       this.searchKey = '';
       this.setFrequentProjects();
       await this.$nextTick();
-      this.$refs.listbox.$refs.searchBox.clearInput?.();
+      this.$refs.searchInputField?.focusInput?.();
     },
     setFrequentProjects(searchTerm) {
       const { current_username: currentUsername } = gon;
@@ -232,7 +224,6 @@ export default {
 
 <template>
   <gl-collapsible-listbox
-    ref="listbox"
     block
     searchable
     is-check-centered

@@ -10,7 +10,7 @@ import {
   GlAlert,
 } from '@gitlab/ui';
 import produce from 'immer';
-import { isEmpty } from 'lodash';
+import { isEmpty, unionBy } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -38,9 +38,6 @@ import {
   WORKSPACE_PROJECT,
 } from '~/issues/constants';
 import { AutocompleteCache } from '~/issues/dashboard/utils';
-import EmptyStateWithAnyTickets from '~/issues/service_desk/components/empty_state_with_any_issues.vue';
-import EmptyStateWithoutAnyTickets from '~/issues/service_desk/components/empty_state_without_any_issues.vue';
-import InfoBanner from '~/issues/service_desk/components/info_banner.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
   CREATED_DESC,
@@ -133,7 +130,6 @@ import {
   STATE_CLOSED,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TICKET,
   METADATA_KEYS,
   WORK_ITEM_CREATE_SOURCES,
 } from '../constants';
@@ -141,7 +137,7 @@ import workItemsReorderMutation from '../graphql/work_items_reorder.mutation.gra
 import EmptyStateWithAnyIssues from '../list/components/empty_state_with_any_issues.vue';
 import EmptyStateWithoutAnyIssues from '../list/components/empty_state_without_any_issues.vue';
 import searchProjectsQuery from '../list/graphql/search_projects.query.graphql';
-import { combineWorkItemLists, findHierarchyWidget } from '../utils';
+import { findHierarchyWidget } from '../utils';
 import getUserWorkItemsPreferences from '../graphql/get_user_preferences.query.graphql';
 
 const EmojiToken = () =>
@@ -177,7 +173,6 @@ export default {
   components: {
     GlLoadingIcon,
     GlButton,
-    InfoBanner,
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
@@ -187,8 +182,6 @@ export default {
     WorkItemHealthStatus,
     EmptyStateWithAnyIssues,
     EmptyStateWithoutAnyIssues,
-    EmptyStateWithAnyTickets,
-    EmptyStateWithoutAnyTickets,
     CreateWorkItemModal,
     LocalBoard,
     WorkItemListHeading,
@@ -222,7 +215,6 @@ export default {
     'hasCustomFieldsFeature',
     'isGroup',
     'isProject',
-    'isServiceDeskSupported',
     'showNewWorkItem',
     'workItemType',
     'canReadCrmOrganization',
@@ -266,6 +258,7 @@ export default {
       error: undefined,
       bulkEditInProgress: false,
       filterTokens: [],
+      hasAnyIssues: false,
       isInitialLoadComplete: false,
       pageInfo: {},
       pageParams: {},
@@ -285,7 +278,7 @@ export default {
       workItemTypes: [],
       isLoggedIn: isLoggedIn(),
       isSortKeyInitialized: !this.isLoggedIn,
-      hasWorkItems: false,
+      hasWorkItems: null,
       workItemsCount: null,
     };
   },
@@ -434,8 +427,10 @@ export default {
         this.error = s__('WorkItem|An error occurred while getting work item counts.');
         Sentry.captureException(error);
       },
-      result() {
+      result({ data }) {
+        const count = data?.namespace?.workItems.nodes.length || 0;
         if (!this.isInitialLoadComplete) {
+          this.hasAnyIssues = Boolean(count);
           this.isInitialLoadComplete = true;
           this.initialLoadWasFiltered = this.filterTokens.length > 0;
         }
@@ -457,15 +452,17 @@ export default {
     },
   },
   computed: {
-    isInfoBannerVisible() {
-      return this.isServiceDeskList && this.isServiceDeskSupported && this.hasWorkItems;
-    },
     workItems() {
-      return combineWorkItemLists(this.workItemsSlim, this.workItemsFull);
+      if (this.workItemsFull.length > 0 && this.workItemsSlim.length > 0 && !this.detailLoading) {
+        return this.combineSlimAndFullLists(this.workItemsSlim, this.workItemsFull);
+      }
+
+      return this.workItemsSlim;
     },
     shouldShowList() {
       return (
         this.hasWorkItems === true ||
+        this.hasAnyIssues ||
         this.error ||
         this.initialLoadWasFiltered ||
         this.workItems.length > 0 ||
@@ -506,9 +503,6 @@ export default {
     },
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
-    },
-    isServiceDeskList() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_TICKET;
     },
     hasSearch() {
       return Boolean(this.searchQuery);
@@ -830,7 +824,7 @@ export default {
         hasIssuableHealthStatusFeature: this.hasIssuableHealthStatusFeature,
         hasIssueWeightsFeature: this.hasIssueWeightsFeature,
         hasManualSort: !this.isEpicsList,
-        hasStatusFeature: this.hasStatusFeature && !this.isEpicsList && !this.isServiceDeskList,
+        hasStatusFeature: this.hasStatusFeature && !this.isEpicsList,
         hasStartDate: true,
         hasPriority: !this.isEpicsList,
         hasMilestoneDueDate: true,
@@ -937,7 +931,7 @@ export default {
   watch: {
     eeWorkItemUpdateCount() {
       // Only reset isInitialLoadComplete when there's no issues to minimize unmounting IssuableList
-      if (!this.hasWorkItems) {
+      if (!this.hasAnyIssues) {
         this.isInitialLoadComplete = false;
       }
       this.$apollo.queries.workItemStateCounts.refetch();
@@ -988,6 +982,26 @@ export default {
     setPageDefaultWidth();
   },
   methods: {
+    combineSlimAndFullLists(slim, full) {
+      const findSlimItem = (id) => slim.find((item) => item.id === id);
+
+      return full.map((fullItem) => {
+        const slimVersion = findSlimItem(fullItem.id);
+        const combinedWidgets = unionBy(fullItem.widgets, slimVersion?.widgets, 'type');
+        return {
+          ...fullItem,
+          widgets: combinedWidgets.reduce((acc, widget) => {
+            const slimWidget = slimVersion?.widgets.find((w) => w.type === widget.type);
+            if (slimWidget && Object.keys(slimWidget).length > Object.keys(widget).length) {
+              acc.push(slimWidget);
+            } else {
+              acc.push(widget);
+            }
+            return acc;
+          }, []),
+        };
+      });
+    },
     handleListDataResults(listData) {
       this.pageInfo = listData?.namespace?.workItems.pageInfo ?? {};
 
@@ -1439,7 +1453,6 @@ export default {
         @workItemDeleted="deleteItem"
         @work-item-updated="handleStatusChange"
       />
-      <info-banner v-if="isInfoBannerVisible" />
       <issuable-list
         :active-issuable="activeItem"
         :current-tab="state"
@@ -1487,12 +1500,11 @@ export default {
             :full-path="rootPageFullPath"
             :is-epics-list="isEpicsList"
             :is-group="isGroup"
-            :is-service-desk-list="isServiceDeskList"
             :work-item-type-id="workItemTypeId"
             :sort-key="sortKey"
           />
         </template>
-        <template v-if="!isPlanningViewsEnabled && !isServiceDeskList" #nav-actions>
+        <template v-if="!isPlanningViewsEnabled" #nav-actions>
           <div class="gl-flex gl-justify-end gl-gap-3">
             <gl-button
               v-if="enableClientSideBoardsExperiment"
@@ -1653,17 +1665,8 @@ export default {
 
         <template v-if="!error" #empty-state>
           <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab">
-            <template v-if="isServiceDeskList">
-              <empty-state-with-any-tickets
-                v-if="hasWorkItems"
-                :has-search="hasSearch"
-                :is-open-tab="isOpenTab"
-              />
-              <empty-state-without-any-tickets v-else />
-            </template>
-
             <empty-state-with-any-issues
-              v-else-if="hasWorkItems"
+              v-if="hasAnyIssues"
               :has-search="hasSearch"
               :is-open-tab="isOpenTab"
               :is-epic="isEpicsList"

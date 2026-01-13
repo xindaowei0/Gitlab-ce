@@ -102,7 +102,10 @@ export const mockCreateMutationResponse = {
   data: {
     personalAccessTokenCreate: {
       errors: [],
-      token: 'xx',
+      personalAccessToken: {
+        id: 'gid://gitlab/PersonalAccessToken/123',
+        token: 'xxxxxxxxxxxxxxxxxxxx',
+      },
     },
   },
 };
