@@ -45,7 +45,7 @@ The right sidebar shows the list of reviewers, and (if they follow the review fl
   [blocked this merge request](#prevent-merge-when-you-request-changes) until changes are made.
   This block [can be bypassed](#prevent-merge-when-you-request-changes).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Merge request review](https://www.youtube.com/watch?v=2MayfXKpU08&list=PLFGfElNsQthYDx0A_FaNNfUm9NHsK6zED&index=183).
 <!-- Video published on 2023-04-29 -->
 
@@ -56,14 +56,14 @@ awaiting review from you. The merge requests you need to review are in the **Rev
 To see all merge requests that need your attention, use one of these methods:
 
 - Press the <kbd>Shift</kbd>+<kbd>m</kbd> [keyboard shortcut](../../../shortcuts.md).
-- On the left sidebar, select **Merge requests** ({{< icon name="merge-request" >}}).
-- On the top bar, select **Search or go to**, then, from the dropdown list, select **Merge requests I'm working on**.
+- On the left sidebar, select **Merge requests** ({{< icon name="merge-request">}}).
+- On the left sidebar, select **Search or go to** then, from the dropdown list, select **Merge requests I'm working on**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 
 ## View the review status of a merge request
 
 To do this:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests** and find your merge request.
 1. Select the title of the merge request to view it.
 1. Scroll to the [merge request widget](../widgets.md) to see the mergeability and
@@ -82,10 +82,10 @@ To do this:
 {{< /history >}}
 
 When you've finished preparing your changes, it's time to request a review. To assign a reviewer to
-your merge request, either use the
-[`/assign_reviewer` quick action](../../quick_actions.md#assign_reviewer) in any text field, or:
+your merge request, either use the `/assign_reviewer @user`
+[quick action](../../quick_actions.md#issues-merge-requests-and-epics) in any text field, or:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests** and find your merge request.
 1. Select the title of the merge request to view it.
 1. To find a reviewer by name: on the right sidebar, in the **Reviewers** section, select **Edit**.
@@ -130,7 +130,7 @@ After a reviewer completes their [merge request reviews](../../../discussions/_i
 the author of the merge request can request a new review from the reviewer.
 To do this, either use the `/request_review @user` quick action in any text field on the merge request, or:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests** and find your merge request.
 1. Select the title of the merge request to view it.
 1. If you have collapsed the right sidebar in the merge request, select the
@@ -152,14 +152,15 @@ them a notification email.
 
 When reviewing a merge request, follow the review process instead of leaving individual
 comments. When you select **Start a review**, the **Reviewers** section of the right sidebar updates
-your status from **Awaiting review** ({{< icon name="dash-circle" >}}) to
-**Reviewer started review** ({{< icon name="comment-dots" >}})
+your status from **Awaiting review** ({{< icon name="dash-circle">}}) to
+**Reviewer started review** ({{< icon name="comment-dots">}})
 
 To start your review of a merge request:
 
 1. Either:
-   - Press <kbd>Shift</kbd>+<kbd>r</kbd> to go to your **Merge requests** page.
-   - In the upper-right corner, select **Merge requests** ({{< icon name="merge-request" >}}).
+   - Press <kbd>Shift</kbd>+<kbd>r</kbd> to go to your **Review requests** page.
+   - On the left sidebar, select **Merge requests** ({{< icon name="merge-request" >}}) > **Review requests**.
+<!-- When the feature flag paneled_view is removed, refer only to the button icon -->
 
 1. Find your merge request, and select the title of the merge request to view it.
 1. Read the merge request description and comments to learn about the merge request.
@@ -168,7 +169,7 @@ To start your review of a merge request:
 1. [Suggest multi-line or single-line changes](suggestions.md) as needed. When ready to save your
    first review comment, select **Start a review** to:
 
-   - Update your status in the right sidebar to **Reviewer started review** ({{< icon name="comment-dots" >}}).
+   - Update your status in the right sidebar to **Reviewer started review** ({{< icon name="comment-dots">}}).
    - Save your review comment, but leave it unpublished, like this:
 
      ![An unpublished multi-line review comment shown as 'Pending'.](img/pending_state_v18_1.png)
@@ -213,7 +214,7 @@ When you submit a review, GitLab:
 To submit your review of a merge request quickly:
 
 - Go to the merge request widget and select **Approve**. The merge request is also approved by you.
-- Use the [`/submit_review` quick action](../../quick_actions.md#submit_review) in the text of a non-review comment.
+- Use the `/submit_review` [quick action](../../quick_actions.md) in the text of a non-review comment.
 
 To read through and edit your review comments when you submit your review:
 
@@ -230,7 +231,7 @@ To read through and edit your review comments when you submit your review:
      addresses your feedback.
 
 1. Optional. Write a summary of your review. GitLab Premium and Ultimate users can select
-   **Add summary** ({{< icon name="tanuki-ai" >}}) to create a summary for you. Include any
+   **Add summary** ({{< icon name="tanuki-ai">}}) to create a summary for you. Include any
    quick actions you want performed.
 
 ### Discard your pending review
@@ -282,7 +283,7 @@ if both of the following are true:
 
 To remove your change request without submitting a new review:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests** and find your merge request.
 1. Select the title of the merge request to view it.
 1. On the merge request **Overview**, scroll to the merge request reports area.
@@ -295,7 +296,7 @@ To remove your change request without submitting a new review:
 If the user who requested changes is unavailable to re-review or approve,
 another user with permission to merge the merge request can override this check:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests** and find your merge request.
 1. Select the title of the merge request to view it.
 1. On the merge request **Overview**, scroll to the merge request reports area.

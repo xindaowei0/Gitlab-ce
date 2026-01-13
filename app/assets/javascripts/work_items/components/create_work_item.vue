@@ -19,7 +19,8 @@ import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { s__, sprintf, __ } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
-import { findWidget } from '~/work_items/list/utils';
+import { findWidget } from '~/issues/list/utils';
+import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ZenMode from '~/zen_mode';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
@@ -32,8 +33,6 @@ import {
   getNewWorkItemWidgetsAutoSaveKey,
   updateDraftWorkItemType,
   newWorkItemFullPath,
-  getLastUsedWorkItemTypeIdForNamespace,
-  setLastUsedWorkItemTypeIdForNamespace,
 } from '~/work_items/utils';
 import { TYPENAME_MERGE_REQUEST, TYPENAME_VULNERABILITY } from '~/graphql_shared/constants';
 import {
@@ -64,15 +63,12 @@ import {
   CUSTOM_FIELDS_TYPE_TEXT,
   WORK_ITEM_TYPE_NAME_ISSUE,
   WIDGET_TYPE_STATUS,
-  WORK_ITEM_CREATE_SOURCES,
-  WORK_ITEM_TYPE_NAME_TICKET,
 } from '../constants';
 import { TITLE_LENGTH_MAX } from '../../issues/constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
-import TitleSuggestions from './title_suggestions.vue';
 import WorkItemProjectsListbox from './work_item_links/work_item_projects_listbox.vue';
 import WorkItemNamespaceListbox from './shared/work_item_namespace_listbox.vue';
 import WorkItemTitle from './work_item_title.vue';
@@ -132,9 +128,6 @@ export default {
     workItemPlanningViewEnabled: {
       default: false,
     },
-    hasEpicsFeature: {
-      default: false,
-    },
   },
   i18n: {
     contributionGuidelinesText: s__(
@@ -150,6 +143,11 @@ export default {
     ),
   },
   props: {
+    allowedWorkItemTypes: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     alwaysShowWorkItemTypeSelect: {
       type: Boolean,
       required: false,
@@ -219,15 +217,15 @@ export default {
       required: false,
       default: '',
     },
-    fromGlobalMenu: {
+    isEpicsList: {
       type: Boolean,
       required: false,
       default: false,
     },
-    createSource: {
-      type: String,
+    fromGlobalMenu: {
+      type: Boolean,
       required: false,
-      default: null,
+      default: false,
     },
   },
   data() {
@@ -246,7 +244,7 @@ export default {
       loading: false,
       initialLoadingWorkItem: true,
       initialLoadingWorkItemTypes: true,
-      selectedNamespacePath: this.initialSelectedProject(),
+      selectedNamespacePath: null,
       showWorkItemTypeSelect: false,
       discussionToResolve: getParameterByName('discussion_to_resolve'),
       mergeRequestToResolveDiscussionsOf: getParameterByName('merge_request_id'),
@@ -268,7 +266,7 @@ export default {
         return this.skipWorkItemQuery;
       },
       update(data) {
-        return data?.namespace?.workItem ?? {};
+        return data?.workspace?.workItem ?? {};
       },
       result() {
         this.initialLoadingWorkItem = false;
@@ -283,12 +281,11 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.inputNamespacePath,
-          onlyAvailable: true,
+          fullPath: this.selectedProjectFullPath,
         };
       },
       update(data) {
-        return data.namespace;
+        return data.workspace;
       },
       async result() {
         this.initialLoadingWorkItemTypes = false;
@@ -305,9 +302,9 @@ export default {
           .querySelector('.params-description')
           ?.textContent.trim();
 
-        for (const workItemType of this.workItemTypes) {
-          setNewWorkItemCache({
-            fullPath: this.inputNamespacePath,
+        for await (const workItemType of this.workItemTypes) {
+          await setNewWorkItemCache({
+            fullPath: this.selectedProjectFullPath,
             context: this.creationContext,
             widgetDefinitions: workItemType?.widgetDefinitions,
             workItemType: workItemType.name,
@@ -320,15 +317,11 @@ export default {
           });
         }
 
-        const persistedTypeId = getLastUsedWorkItemTypeIdForNamespace(this.inputNamespacePath);
-
-        const selectedWorkItemType = persistedTypeId
-          ? this.findWorkItemTypeById(persistedTypeId)
-          : this.findWorkItemType(this.preselectedWorkItemType);
+        const selectedWorkItemType = this.findWorkItemType(this.preselectedWorkItemType);
 
         if (selectedWorkItemType) {
           updateDraftWorkItemType({
-            fullPath: this.inputNamespacePath,
+            fullPath: this.selectedProjectFullPath,
             context: this.creationContext,
             relatedItemId: this.relatedItemId,
             workItemType: {
@@ -361,7 +354,7 @@ export default {
       return this.namespace?.workItemTypes?.nodes ?? [];
     },
     newWorkItemPath() {
-      return newWorkItemFullPath(this.inputNamespacePath, this.selectedWorkItemTypeName);
+      return newWorkItemFullPath(this.selectedProjectFullPath, this.selectedWorkItemTypeName);
     },
     canSetNewWorkItemMetadata() {
       return this.namespace?.userPermissions.setNewWorkItemMetadata;
@@ -428,9 +421,13 @@ export default {
         return false;
       }
 
-      // Hide Parent widget on work item creation according to license permissions
-
-      if (!this.validateAllowedParentTypes(this.selectedWorkItemTypeName).length) return false;
+      // Hide Parent widget on Epic or Issue creation according to license permissions
+      if (
+        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_ISSUE ||
+        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC
+      ) {
+        if (!this.validateAllowedParentTypes(this.selectedWorkItemTypeName).length) return false;
+      }
 
       return Boolean(this.workItemHierarchy);
     },
@@ -438,12 +435,18 @@ export default {
       return findWidget(WIDGET_TYPE_CRM_CONTACTS, this.workItem);
     },
     workItemTypesForSelect() {
-      return this.workItemTypes
-        .filter((workItemType) => workItemType.name !== WORK_ITEM_TYPE_NAME_TICKET)
-        .map((workItemType) => ({
-          value: workItemType.id,
-          text: NAME_TO_TEXT_MAP[workItemType.name],
-        }));
+      let workItemTypes = this.workItemTypes ?? [];
+
+      if (this.allowedWorkItemTypes.length) {
+        workItemTypes = workItemTypes.filter((workItemType) =>
+          this.allowedWorkItemTypes.includes(workItemType.name),
+        );
+      }
+
+      return workItemTypes.map((workItemType) => ({
+        value: workItemType.id,
+        text: NAME_TO_TEXT_MAP[workItemType.name],
+      }));
     },
     selectedWorkItemType() {
       return this.workItemTypes?.find((item) => item.id === this.selectedWorkItemTypeId);
@@ -643,7 +646,7 @@ export default {
     },
     shouldShowNamespaceSelector() {
       if (this.workItemPlanningViewEnabled) {
-        return this.fromGlobalMenu || (this.isGroup && this.hasEpicsFeature);
+        return this.fromGlobalMenu || (this.isGroup && !this.isEpicsList);
       }
       return false;
     },
@@ -694,9 +697,6 @@ export default {
     findWorkItemType(workItemTypeName) {
       return this.workItemTypes?.find((workItemType) => workItemType.name === workItemTypeName);
     },
-    findWorkItemTypeById(workItemTypeId) {
-      return this.workItemTypes?.find((workItemType) => workItemType.id === workItemTypeId);
-    },
     initialSelectedProject() {
       if (this.relatedItem) {
         return this.relatedItem.reference.substring(0, this.relatedItem.reference.lastIndexOf('#'));
@@ -713,7 +713,7 @@ export default {
         this.workItemTypes
           ?.find((type) => type.name === selectedWorkItemType)
           ?.widgetDefinitions.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY)
-          ?.allowedParentTypes?.nodes || []
+          .allowedParentTypes?.nodes || []
       );
     },
     isWidgetSupported(widgetType) {
@@ -798,12 +798,6 @@ export default {
           description: this.workItemDescription || '',
         },
       };
-
-      if (this.createSource) {
-        workItemCreateInput.createSource = this.createSource;
-      } else if (this.vulnerabilityId) {
-        workItemCreateInput.createSource = WORK_ITEM_CREATE_SOURCES.VULNERABILITY;
-      }
 
       if (this.discussionToResolve || this.mergeRequestToResolveDiscussionsOf) {
         workItemCreateInput.discussionsToResolve = {
@@ -955,8 +949,6 @@ export default {
           throw new Error(data.workItemCreate.errors);
         }
 
-        setLastUsedWorkItemTypeIdForNamespace(this.selectedWorkItemTypeId, this.inputNamespacePath);
-
         this.$emit('workItemCreated', {
           workItem: data.workItemCreate.workItem,
           numberOfDiscussionsResolved: this.numberOfDiscussionsResolved,
@@ -975,7 +967,7 @@ export default {
           mutation: updateNewWorkItemMutation,
           variables: {
             input: {
-              fullPath: this.inputNamespacePath,
+              fullPath: this.selectedProjectFullPath,
               context: this.creationContext,
               workItemType: this.selectedWorkItemTypeName,
               relatedItemId: this.relatedItemId,
@@ -1355,11 +1347,11 @@ export default {
               {{ __('Cancel') }}
             </gl-button>
             <gl-button
-              type="submit"
               variant="confirm"
               :disabled="!isTitleValid"
               :loading="loading"
               data-testid="create-button"
+              @click="createWorkItem"
             >
               {{ createWorkItemText }}
             </gl-button>

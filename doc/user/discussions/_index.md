@@ -59,8 +59,6 @@ Users can change this setting for themselves in the [notification settings](../p
 You can quickly see which comments involve you, because GitLab highlights
 mentions for yourself (the current, authenticated user) in a different color.
 
-When you mention someone, in a work item or merge request, they become a [participant](../participants.md).
-
 ### Mentioning all members
 
 {{< history >}}
@@ -94,7 +92,7 @@ Notifications and mentions can be disabled in
 When you mention a group in a comment, every member of the group gets a to-do item
 added to their to-do list.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. For merge requests, select **Code** > **Merge requests**, and find your merge request.
 1. For issues, select **Plan** > **Issues**, and find your issue.
 1. In a comment, type `@` followed by the user, group, or subgroup namespace.
@@ -114,7 +112,7 @@ When you add comments to a merge request diff, these comments persist, even when
 
 To add a commit diff comment:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests**, and find your merge request.
 1. Select the **Commits** tab, then select the commit message.
 1. Start a comment:
@@ -157,11 +155,6 @@ you can reply to comments by sending an email.
 
 You can use [Markdown](../markdown.md) and [quick actions](../project/quick_actions.md) in your email replies.
 
-### Comment reply expiration
-
-Email replies that create standard or threaded comments are subject to a two year
-[retention policy](../../administration/reply_by_email.md#retention-policy-for-notifications).
-
 ## Edit a comment
 
 You can edit your own comment at any time.
@@ -195,7 +188,7 @@ Prerequisites:
 
 To lock an issue or merge request:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. For merge requests, select **Code** > **Merge requests**, and find your merge request.
 1. For issues, select **Plan** > **Issues**, and find your issue.
 1. In the upper-right corner, select **Merge request actions** or **Issue actions**
@@ -372,7 +365,7 @@ such as:
 - Move open threads to a new issue.
 - Prevent merging until all threads are resolved.
 
-## Summarize issue discussions with GitLab Duo Chat
+## Summarize issue discussions with Duo Chat
 
 {{< details >}}
 
@@ -384,7 +377,8 @@ such as:
 
 {{< collapsible title="Model information" >}}
 
-- LLM for GitLab.com, GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 4.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
+- LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- LLM for GitLab.com: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -402,7 +396,7 @@ such as:
 
 Generate a summary of discussions on an issue.
 
-<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=IcdxLfTIUgc)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=IcdxLfTIUgc)
 <!-- Video published on 2024-03-28 -->
 
 Prerequisites:

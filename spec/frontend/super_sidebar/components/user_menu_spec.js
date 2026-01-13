@@ -4,9 +4,11 @@ import { nextTick } from 'vue';
 import axios from '~/lib/utils/axios_utils';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
+import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import UserMenu from '~/super_sidebar/components/user_menu.vue';
 import UserMenuProfileItem from '~/super_sidebar/components/user_menu_profile_item.vue';
 import SetStatusModal from '~/set_status_modal/set_status_modal_wrapper.vue';
+import DapWelcomeModal from '~/dap_welcome_modal/dap_welcome_modal.vue';
 import { mockTracking } from 'helpers/tracking_helper';
 import { visitUrl } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -26,6 +28,7 @@ describe('UserMenu component', () => {
   const GlEmoji = { template: '<img/>' };
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findSetStatusModal = () => wrapper.findComponent(SetStatusModal);
+  const findDapWelcomeModal = () => wrapper.findComponent(DapWelcomeModal);
   const showDropdown = () => findDropdown().vm.$emit('shown');
   const findStopImpersonationButton = () => wrapper.findByTestId('stop-impersonation-btn');
 
@@ -48,6 +51,8 @@ describe('UserMenu component', () => {
       },
       provide: {
         isImpersonating: false,
+        projectStudioAvailable: false,
+        projectStudioEnabled: false,
         ...provide,
       },
     });
@@ -108,6 +113,7 @@ describe('UserMenu component', () => {
           {},
           {
             isImpersonating: false,
+            projectStudioEnabled: true,
           },
         );
         expect(findStopImpersonationButton().exists()).toBe(false);
@@ -121,6 +127,7 @@ describe('UserMenu component', () => {
           {},
           {
             isImpersonating: true,
+            projectStudioEnabled: true,
           },
         );
         expect(findStopImpersonationButton().exists()).toBe(true);
@@ -483,8 +490,13 @@ describe('UserMenu component', () => {
   });
 
   describe('mobile user counts', () => {
-    it('should render with mobile-only CSS', () => {
+    it('do not render when Project Studio is disabled', () => {
       createWrapper();
+      expect(wrapper.findByTestId('user-counts-item').exists()).toBe(false);
+    });
+
+    it('should render with mobile-only CSS', () => {
+      createWrapper({}, {}, { projectStudioEnabled: true });
       expect(wrapper.findByTestId('user-counts-item').classes()).toContain('md:gl-hidden');
     });
   });
@@ -510,6 +522,39 @@ describe('UserMenu component', () => {
         'data-track-action': 'click_link',
         'data-track-label': 'user_preferences',
       });
+    });
+  });
+
+  describe('DAP welcome modal', () => {
+    useLocalStorageSpy();
+
+    it.each`
+      description                          | showDapWelcomeModal | modalVisibility
+      ${'shows DAP welcome modal'}         | ${'true'}           | ${true}
+      ${'does not show DAP welcome modal'} | ${'false'}          | ${false}
+    `(
+      '$description when showDapWelcomeModal localStorageKey is set to $showDapWelcomeModal',
+      async ({ showDapWelcomeModal, modalVisibility }) => {
+        localStorage.setItem('showDapWelcomeModal', showDapWelcomeModal);
+
+        createWrapper();
+
+        await nextTick();
+
+        expect(findDapWelcomeModal().exists()).toBe(modalVisibility);
+      },
+    );
+
+    it('closing DAP welcome modal causes showDapWelcomeModal localStorage key set to `false`', async () => {
+      localStorage.setItem('showDapWelcomeModal', 'true');
+
+      createWrapper();
+
+      await nextTick();
+
+      findDapWelcomeModal().vm.$emit('close');
+
+      expect(localStorage.setItem).toHaveBeenCalledWith('showDapWelcomeModal', 'false');
     });
   });
 
@@ -548,25 +593,37 @@ describe('UserMenu component', () => {
     const findAdminLinkItem = () => wrapper.findByTestId('admin-link');
 
     it.each`
-      isAdmin  | adminModeFeatureEnabled | adminModeActive | isRendered
-      ${false} | ${false}                | ${false}        | ${false}
-      ${false} | ${false}                | ${true}         | ${false}
-      ${false} | ${true}                 | ${false}        | ${false}
-      ${false} | ${true}                 | ${true}         | ${false}
-      ${true}  | ${true}                 | ${false}        | ${false}
-      ${true}  | ${false}                | ${false}        | ${true}
-      ${true}  | ${false}                | ${true}         | ${true}
-      ${true}  | ${true}                 | ${true}         | ${true}
+      projectStudioEnabled | isAdmin  | adminModeFeatureEnabled | adminModeActive | isRendered
+      ${false}             | ${false} | ${false}                | ${false}        | ${false}
+      ${false}             | ${false} | ${false}                | ${true}         | ${false}
+      ${false}             | ${false} | ${true}                 | ${false}        | ${false}
+      ${false}             | ${false} | ${true}                 | ${true}         | ${false}
+      ${false}             | ${true}  | ${false}                | ${false}        | ${false}
+      ${false}             | ${true}  | ${false}                | ${true}         | ${false}
+      ${false}             | ${true}  | ${true}                 | ${false}        | ${false}
+      ${false}             | ${true}  | ${true}                 | ${true}         | ${false}
+      ${true}              | ${false} | ${false}                | ${false}        | ${false}
+      ${true}              | ${false} | ${false}                | ${true}         | ${false}
+      ${true}              | ${false} | ${true}                 | ${false}        | ${false}
+      ${true}              | ${false} | ${true}                 | ${true}         | ${false}
+      ${true}              | ${true}  | ${false}                | ${false}        | ${true}
+      ${true}              | ${true}  | ${false}                | ${true}         | ${true}
+      ${true}              | ${true}  | ${true}                 | ${false}        | ${false}
+      ${true}              | ${true}  | ${true}                 | ${true}         | ${true}
     `(
-      'admin link item rendered is $isRendered when isAdmin is $isAdmin, adminModeFeatureEnabled is $adminModeFeatureEnabled, and adminModeActive is $adminModeActive',
-      ({ isAdmin, adminModeFeatureEnabled, adminModeActive, isRendered }) => {
-        createWrapper({
-          admin_mode: {
-            user_is_admin: isAdmin,
-            admin_mode_feature_enabled: adminModeFeatureEnabled,
-            admin_mode_active: adminModeActive,
+      'admin link item rendered is $isRendered when project studio is $projectStudioEnabled, isAdmin is $isAdmin, adminModeFeatureEnabled is $adminModeFeatureEnabled, and adminModeActive is $adminModeActive',
+      ({ projectStudioEnabled, isAdmin, adminModeFeatureEnabled, adminModeActive, isRendered }) => {
+        createWrapper(
+          {
+            admin_mode: {
+              user_is_admin: isAdmin,
+              admin_mode_feature_enabled: adminModeFeatureEnabled,
+              admin_mode_active: adminModeActive,
+            },
           },
-        });
+          {},
+          { projectStudioEnabled },
+        );
         expect(findAdminLinkItem().exists()).toBe(isRendered);
       },
     );

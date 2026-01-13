@@ -32,12 +32,7 @@ module Packages
 
           Packages::Pypi::Metadatum.upsert(meta.attributes)
 
-          package_file = ::Packages::CreatePackageFileService.new(created_package, file_params).execute
-
-          package_file.create_pypi_file_metadatum(
-            required_python: meta.required_python,
-            project_id: package_file.project_id
-          )
+          ::Packages::CreatePackageFileService.new(created_package, file_params).execute
 
           ServiceResponse.success(payload: { package: created_package })
         end

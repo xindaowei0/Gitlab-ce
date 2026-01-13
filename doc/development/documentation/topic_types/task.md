@@ -42,11 +42,11 @@ Create an issue when you want to track bugs or future work.
 
 Prerequisites:
 
-- The Developer, Maintainer, or Owner role for the project.
+- You must have at least the Developer role for the project.
 
 To create an issue:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Issues**.
 1. In the upper-right corner, select **New issue**.
 1. Complete the fields. (If you have reference content that lists each field, link to it here.)
@@ -59,6 +59,9 @@ The issue is created. You can view it by going to **Plan** > **Issues**.
 
 For the title text, use the structure `active verb` + `noun`.
 For example, `Create an issue`.
+
+If several tasks on a page share prerequisites, you can create a separate
+topic with the title `Prerequisites`.
 
 ## When a task has only one step
 
@@ -104,7 +107,7 @@ If the name is set for the instance, you can override it for a group.
 
 Prerequisites:
 
-- Administrator access.
+- You must have at least the Maintainer role for the instance.
 
 To change the default branch name for an instance:
 
@@ -115,7 +118,7 @@ To change the default branch name for an instance:
 
 Prerequisites:
 
-- The Developer, Maintainer, or Owner role for the group.
+- You must have at least the Developer role for the group.
 
 To change the default branch name for a group:
 
@@ -157,40 +160,7 @@ how to write the phrase for each role.
 
 `Prerequisites` must always be plural, even if the list includes only one item.
 
-Do not list subscriptions or add-ons in the prerequisites. These should only be included
-in the [product availability details](../styleguide/availability_details.md).
-
-If several tasks on a page share prerequisites, you can create a separate
-topic with the title `Prerequisites`.
-
-### Writing prerequisite statements
-
-As much as possible, follow these patterns when writing prerequisites.
-
-- Use a list of nouns, assuming an unspoken `You must have:` as the introduction.
-- Use a list of verbs, assuming an unspoken `You must:` as the introduction.
-
-For example, for a list of nouns:
-
-```markdown
-Prerequisites:
-
-- A valid GitLab account.
-- Docker installed locally.
-- The Maintainer or Owner role for the project.
-```
-
-For a list of verbs:
-
-```markdown
-Prerequisites:
-
-- Enable Cloud Logging API on your Google Cloud project.
-- Configure dependency scanning on your target projects.
-- Create a service account with appropriate permissions.
-```
-
-Try to avoid phrases like `Ensure that` or `You must have`.
+Do not list subscriptions or add-ons in the prerequisites. These should only be included in the [product availability details](../styleguide/availability_details.md).
 
 ## Related topics
 

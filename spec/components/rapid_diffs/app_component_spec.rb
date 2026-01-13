@@ -27,7 +27,6 @@ RSpec.describe RapidDiffs::AppComponent, type: :component, feature_category: :co
       diff_files_endpoint: diff_files_endpoint,
       diff_file_endpoint: diff_file_endpoint,
       should_sort_metadata_files?: should_sort_metadata_files,
-      environment: nil,
       lazy?: lazy
     )
   end
@@ -158,15 +157,6 @@ RSpec.describe RapidDiffs::AppComponent, type: :component, feature_category: :co
       end
     end
     expect(result).to have_text('custom_list')
-  end
-
-  it "renders after_diffs_list slot" do
-    result = render_component do |c|
-      c.with_after_diffs_list do
-        'custom_after_content'
-      end
-    end
-    expect(result).to have_text('custom_after_content')
   end
 
   it "renders diffs list" do

@@ -2,7 +2,6 @@
 
 class UserDetail < ApplicationRecord
   extend ::Gitlab::Utils::Override
-  include Sanitizable
 
   belongs_to :user
   belongs_to :bot_namespace, class_name: 'Namespace', optional: true, inverse_of: :bot_user_details
@@ -72,28 +71,8 @@ class UserDetail < ApplicationRecord
   validates :onboarding_status, json_schema: { filename: 'user_detail_onboarding_status' }
   validates :github, length: { maximum: DEFAULT_FIELD_LENGTH }, allow_blank: true
 
-  # Use Sanitizable concern when feature flag is enabled
-  sanitizes! :bluesky, :discord, :linkedin, :mastodon, :orcid, :twitter, :website_url, :github,
-    if: -> { Feature.enabled?(:validate_sanitizable_user_details, user) }
-
-  # New sanitization for location/organization (when feature flag is enabled)
-  before_validation :sanitize_location_and_organization, if: -> { Feature.enabled?(:validate_sanitizable_user_details, user) }
-
-  # Legacy sanitization (when feature flag is disabled)
-  before_validation :sanitize_attrs, if: -> { Feature.disabled?(:validate_sanitizable_user_details, user) }
-
+  before_validation :sanitize_attrs
   before_save :prevent_nil_fields
-
-  # Exclude the hashed email_otp attribute
-  def serializable_hash(options = nil)
-    options = options.try(:dup) || {}
-    options[:except] = Array(options[:except]).dup
-    options[:except].concat [:email_otp]
-
-    super
-  end
-
-  private
 
   def sanitize_attrs
     %i[bluesky discord linkedin mastodon orcid twitter website_url github].each do |attr|
@@ -106,14 +85,16 @@ class UserDetail < ApplicationRecord
     end
   end
 
-  def sanitize_location_and_organization
-    %i[location organization].each do |attr|
-      value = self[attr]
-      # Use Sanitize.fragment (modern) instead of deprecated Sanitize.clean
-      # Apply special &amp; to & replacement for these fields
-      self[attr] = Sanitize.fragment(value).gsub('&amp;', '&') if value.present?
-    end
+  # Exclude the hashed email_otp attribute
+  def serializable_hash(options = nil)
+    options = options.try(:dup) || {}
+    options[:except] = Array(options[:except]).dup
+    options[:except].concat [:email_otp]
+
+    super
   end
+
+  private
 
   def prevent_nil_fields
     self.bluesky = '' if bluesky.nil?

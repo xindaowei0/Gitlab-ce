@@ -30,14 +30,11 @@ You can create and manage your snippets with:
 
 GitLab provides two types of snippets:
 
-- Personal snippets: Independent of any project. You can set the
-  [visibility level](public_access.md) to public or private.
-- Project snippets: Associated with a specific project. You can set the visibility
-  to public or visible to project members only.
-
-On GitLab.com, group Owners can
-[restrict personal snippet creation](group/manage.md#restrict-personal-snippets-for-enterprise-users)
-for [enterprise users](enterprise_user/_index.md).
+- Personal snippets: Created independent of any project.
+  You can set a [visibility level](public_access.md)
+  for your snippet: public or private.
+- Project snippets: Always related to a specific project.
+  Project snippets can be visible publicly, or to only project members.
 
 {{< alert type="note" >}}
 
@@ -56,7 +53,7 @@ You can create snippets in multiple ways, depending on whether you want to creat
    - To create a personal snippet, do one of the following:
      - On the [Snippets dashboard](https://gitlab.com/dashboard/snippets), select **New snippet**.
      - From a project: On the left sidebar, select **Create new** ({{< icon name="plus" >}}). Below **In GitLab**, select **New snippet**.
-     - From any other page: In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and then **New snippet**.
+     - From any other page: On the left sidebar, select **Create new** ({{< icon name="plus" >}}) and then **New snippet**. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
      - From the `glab` CLI, using the
        [`glab snippet create`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/snippet/create.md) command.
        For full instructions, see the command's documentation.
@@ -82,17 +79,17 @@ Snippets are [versioned by default](#versioned-snippets).
 To discover all snippets visible to you in GitLab, you can:
 
 - View a project's snippets:
-  1. On the top bar, select **Search or go to** and find your project.
+  1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
   1. Select **Code** > **Snippets**.
 - View all the snippets you created:
-  1. On the top bar, select **Search or go to**.
+  1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
   1. Select **Your work**.
   1. Select **Snippets**.
 
   On GitLab.com, you can also visit your [snippets directly](https://gitlab.com/dashboard/snippets).
 
 - Explore all public snippets:
-  1. On the top bar, select **Search or go to**.
+  1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
   1. Select **Explore**.
   1. Select **Snippets**.
 
@@ -248,7 +245,7 @@ Prerequisites:
 
 To do this task:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Snippets**.
 1. Select the snippet you want to report as spam.
 1. Select **Submit as spam**.

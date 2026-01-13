@@ -15,8 +15,11 @@ title: Installing a GitLab POC on Amazon Web Services (AWS)
 
 This page offers a walkthrough of a common configuration for GitLab on AWS using the official Linux package. You should customize it to accommodate your needs.
 
-> [!note]
-> For organizations with 1,000 users or less, the recommended AWS installation method is to launch an EC2 single box [Linux package installation](https://about.gitlab.com/install/) and implement a snapshot strategy for backing up the data. See the [20 RPS or 1,000 user reference architecture](../../administration/reference_architectures/1k_users.md) for more information.
+{{< alert type="note" >}}
+
+For organizations with 1,000 users or less, the recommended AWS installation method is to launch an EC2 single box [Linux package installation](https://about.gitlab.com/install/) and implement a snapshot strategy for backing up the data. See the [20 RPS or 1,000 user reference architecture](../../administration/reference_architectures/1k_users.md) for more information.
+
+{{< /alert >}}
 
 ## Getting started for production-grade GitLab
 
@@ -61,8 +64,11 @@ In addition to having a basic familiarity with [AWS](https://docs.aws.amazon.com
 - A domain name for the GitLab instance
 - An SSL/TLS certificate to secure your domain. If you do not already own one, you can provision a free public SSL/TLS certificate through [AWS Certificate Manager](https://aws.amazon.com/certificate-manager/)(ACM) for use with the [Elastic Load Balancer](#load-balancer) we create.
 
-> [!note]
-> It can take a few hours to validate a certificate provisioned through ACM. To avoid delays later, request your certificate as soon as possible.
+{{< alert type="note" >}}
+
+It can take a few hours to validate a certificate provisioned through ACM. To avoid delays later, request your certificate as soon as possible.
+
+{{< /alert >}}
 
 ## Architecture
 
@@ -136,13 +142,6 @@ As we are using [Amazon S3 object storage](#amazon-s3-object-storage), our EC2 i
 1. Give the role a name (we use `GitLabS3Access`). If required, add some tags. Select **Create role**.
 
 We use this role when we [create a launch template](#create-a-launch-template) later on.
-
-{{< alert type="note" >}}
-
-GitLab supports AWS Instance Metadata Service Version 2 (IMDSv2). GitLab automatically uses IMDSv2 when available and falls back to IMDSv1 if needed. You can safely require
-IMDSv2 on your EC2 instances for enhanced security.
-
-{{< /alert >}}
 
 ## Configuring the network
 
@@ -362,8 +361,11 @@ We need a security group for our database that allows inbound traffic from the i
 
 ### Create the database
 
-> [!warning]
-> Avoid using burstable instances (t class instances) for the database as this could lead to performance issues due to CPU credits running out during sustained periods of high load.
+{{< alert type="warning" >}}
+
+Avoid using burstable instances (t class instances) for the database as this could lead to performance issues due to CPU credits running out during sustained periods of high load.
+
+{{< /alert >}}
 
 Now, it's time to create the database:
 
@@ -460,8 +462,11 @@ to these instances with SSH for actions that include making configuration change
 and performing upgrades. One way of doing this is by using a [bastion host](https://en.wikipedia.org/wiki/Bastion_host),
 sometimes also referred to as a jump box.
 
-> [!note]
-> If you do not want to maintain bastion hosts, you can set up [AWS Systems Manager Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html) for access to instances. This is beyond the scope of this document.
+{{< alert type="note" >}}
+
+If you do not want to maintain bastion hosts, you can set up [AWS Systems Manager Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html) for access to instances. This is beyond the scope of this document.
+
+{{< /alert >}}
 
 ### Create Bastion Host A
 
@@ -749,8 +754,6 @@ Because we're not using NFS for shared storage, we use [Amazon S3](https://aws.a
 {{< alert type="note" >}}
 
 Because we are using the [AWS IAM profile](#create-an-iam-role) we created earlier, be sure to omit the AWS access key and secret access key/value pairs when configuring object storage. Instead, use `'use_iam_profile' => true` in your configuration as shown in the object storage documentation linked previously.
-
-When using IAM roles for S3 access, GitLab supports both IMDSv1 and IMDSv2 and automatically uses IMDSv2 when available.
 
 {{< /alert >}}
 

@@ -2,21 +2,21 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Seeder, feature_category: :tooling do
-  describe 'scopes' do
-    it 'has not_mass_generated scope' do
+RSpec.describe Gitlab::Seeder, feature_category: :shared do
+  describe Namespace do
+    subject { described_class }
+
+    it 'has not_mass_generated scope', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444919' do
+      expect { described_class.not_mass_generated }.to raise_error(NoMethodError)
+
       Gitlab::Seeder.quiet do
         expect { Namespace.not_mass_generated }.not_to raise_error
-        expect { Project.not_mass_generated }.not_to raise_error
-        expect { User.not_mass_generated }.not_to raise_error
       end
     end
 
-    it 'includes Seed modules' do
+    it 'includes NamespaceSeed module' do
       Gitlab::Seeder.quiet do
-        expect(Namespace).to include_module(Gitlab::Seeder::NamespaceSeed)
-        expect(Project).to include_module(Gitlab::Seeder::ProjectSeed)
-        expect(User).to include_module(Gitlab::Seeder::UserSeed)
+        is_expected.to include_module(Gitlab::Seeder::NamespaceSeed)
       end
     end
   end

@@ -94,8 +94,8 @@ export default {
       <span
         v-if="milestoneStart || milestoneDue"
         :class="{
-          'gl-text-danger': isMilestonePastDue,
-          'gl-text-subtle': !isMilestonePastDue,
+          'gl-text-red-300': isMilestonePastDue,
+          'gl-text-tertiary': !isMilestonePastDue,
         }"
         ><span>{{ milestoneDatesHuman }}</span
         ><br /><span>{{ milestoneDatesAbsolute }}</span>

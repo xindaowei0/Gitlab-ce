@@ -3,7 +3,6 @@
 module Ci
   class RetryJobService < ::BaseService
     include Gitlab::Utils::StrongMemoize
-    include Gitlab::InternalEventsTracking
 
     def execute(job, variables: [], inputs: {})
       if job.retryable?
@@ -12,8 +11,6 @@ module Ci
 
         job.ensure_scheduling_type!
         new_job = retry_job(job, variables: variables, inputs: processed_inputs.payload[:inputs])
-
-        track_retry_with_new_input_values(processed_inputs.payload[:inputs])
 
         ServiceResponse.success(payload: { job: new_job })
       else
@@ -93,7 +90,53 @@ module Ci
     end
 
     def process_job_inputs(job, inputs)
-      Ci::Inputs::ProcessorService.new(job, inputs).execute
+      validation_result = validate_inputs(job, inputs)
+      return validation_result if validation_result.error?
+
+      filtered_inputs = filter_inputs_with_defaults(job, inputs)
+      ServiceResponse.success(payload: { inputs: filtered_inputs })
+    end
+
+    def validate_inputs(job, inputs)
+      return ServiceResponse.success if inputs.blank?
+
+      inputs_spec = job.options[:inputs]
+      return ServiceResponse.success unless inputs_spec.present?
+
+      provided_input_keys = inputs.keys.map(&:to_s)
+      spec_keys = inputs_spec.keys.map(&:to_s)
+      unknown_inputs = provided_input_keys - spec_keys
+
+      if unknown_inputs.any?
+        return ServiceResponse.error(
+          message: "Unknown input#{'s' if unknown_inputs.size > 1}: #{unknown_inputs.join(', ')}"
+        )
+      end
+
+      provided_spec_keys = inputs_spec.keys.select { |key| provided_input_keys.include?(key.to_s) }
+      provided_specs = inputs_spec.slice(*provided_spec_keys)
+      builder = ::Ci::Inputs::Builder.new(provided_specs)
+      builder.validate_input_params!(inputs)
+
+      if builder.errors.any?
+        ServiceResponse.error(message: builder.errors.join(', '))
+      else
+        ServiceResponse.success
+      end
+    end
+
+    def filter_inputs_with_defaults(job, inputs)
+      return {} if inputs.blank?
+
+      inputs_spec = job.options[:inputs]
+      return inputs unless inputs_spec.present?
+
+      inputs.reject do |name, value|
+        spec = inputs_spec[name]
+        next false unless spec&.key?(:default)
+
+        value == spec[:default]
+      end
     end
 
     def check_access!(job)
@@ -105,16 +148,6 @@ module Ci
     def start_pipeline(job, new_job)
       Ci::PipelineCreation::StartPipelineService.new(job.pipeline).execute
       new_job.reset
-    end
-
-    def track_retry_with_new_input_values(filtered_inputs)
-      return unless filtered_inputs.present?
-
-      track_internal_event(
-        'retry_job_with_new_input_values',
-        project: project,
-        user: current_user
-      )
     end
   end
 end

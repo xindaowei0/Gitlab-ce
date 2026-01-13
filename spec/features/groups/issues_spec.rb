@@ -5,6 +5,7 @@ require 'spec_helper'
 RSpec.describe 'Group issues page', feature_category: :team_planning do
   include Features::SortingHelpers
   include FilteredSearchHelpers
+  include DragTo
 
   let(:group) { create(:group) }
   let(:project) { create(:project, :public, group: group) }
@@ -133,7 +134,6 @@ RSpec.describe 'Group issues page', feature_category: :team_planning do
 
     before do
       sign_in(user_in_group)
-      stub_feature_flags(work_item_planning_view: false)
     end
 
     it 'displays all issues' do
@@ -160,12 +160,7 @@ RSpec.describe 'Group issues page', feature_category: :team_planning do
 
       wait_for_requests
 
-      issue_els = all('.manual-ordering .issue')
-
-      from_item = issue_els.at(0)
-      to_item = issue_els.at(2)
-
-      from_item.drag_to(to_item)
+      drag_to(selector: '.manual-ordering', from_index: 0, to_index: 2)
 
       expect_issue_order
 
@@ -182,11 +177,7 @@ RSpec.describe 'Group issues page', feature_category: :team_planning do
 
       wait_for_requests
 
-      issue_els = all('.manual-ordering .issue')
-      from_item = issue_els.at(0)
-      to_item = issue_els.at(2)
-
-      from_item.drag_to(to_item)
+      drag_to(selector: '.manual-ordering', from_index: 0, to_index: 2)
 
       expect(page).to have_text 'An error occurred while reordering work items.'
     end

@@ -33,7 +33,7 @@ Prerequisites:
 
 To view the blame for a file:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Repository**.
 1. Select the file you want to review.
 1. Either:
@@ -54,7 +54,7 @@ changes to light gray.
 
 To see earlier revisions of a specific line:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Repository**.
 1. Select the file you want to review.
 1. In the upper-right corner, select **Blame**, and go to the line you want to see.
@@ -93,4 +93,3 @@ showing the previous meaningful changes instead.
 - [Git file blame REST API](../../../../api/repository_files.md#get-file-blame-from-repository)
 - [Common Git commands](../../../../topics/git/commands.md)
 - [File management with Git](../../../../topics/git/file_management.md)
-- [File tree browser](file_tree_browser.md)

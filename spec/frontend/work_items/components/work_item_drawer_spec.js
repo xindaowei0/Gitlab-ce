@@ -1,4 +1,3 @@
-/* eslint-disable jest/no-disabled-tests */
 import { GlDrawer, GlLink } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
@@ -49,16 +48,18 @@ describe('WorkItemDrawer', () => {
   const findReferenceLink = () => wrapper.findComponent(GlLink);
 
   const createComponent = ({
-    open = true,
+    open = false,
     isBoard = false,
     activeItem = { id: '1', iid: '1', webUrl: 'test', fullPath: 'gitlab-org/gitlab' },
     issuableType = TYPE_ISSUE,
+    clickOutsideExcludeSelector = undefined,
     isGroup = true,
     mountFn = shallowMountExtended,
     stubs = {
       WorkItemDetail,
       MountingPortal: { template: '<div data-testid="mounting-portal"><slot /></div>' },
     },
+    workItemViewForIssues = true,
     projectStudioEnabled = false,
   } = {}) => {
     wrapper = mountFn(WorkItemDrawer, {
@@ -67,6 +68,7 @@ describe('WorkItemDrawer', () => {
         activeItem,
         open,
         issuableType,
+        clickOutsideExcludeSelector,
         isBoard,
       },
       listeners: {
@@ -81,6 +83,7 @@ describe('WorkItemDrawer', () => {
         hasLinkedItemsEpicsFeature: true,
         isGroup,
         glFeatures: {
+          workItemViewForIssues,
           projectStudioEnabled,
         },
       },
@@ -98,7 +101,13 @@ describe('WorkItemDrawer', () => {
     });
   };
 
-  it.skip('focus on first item when drawer loads the active item', async () => {
+  it('passes correct `open` prop to GlDrawer', () => {
+    createComponent();
+
+    expect(findGlDrawer().props('open')).toBe(false);
+  });
+
+  it('focus on first item when drawer loads the active item', async () => {
     createComponent({
       mountFn: mountExtended,
       stubs: {
@@ -146,11 +155,19 @@ describe('WorkItemDrawer', () => {
     ).toBe('test');
   });
 
-  describe.skip('closing the drawer', () => {
+  describe('closing the drawer', () => {
     it('emits `close` event when drawer is closed', () => {
       createComponent({ open: true });
 
       findGlDrawer().vm.$emit('close');
+
+      expect(wrapper.emitted('close')).toHaveLength(1);
+    });
+
+    it('emits `close` event when clicking outside of drawer', () => {
+      createComponent({ open: true });
+
+      document.dispatchEvent(new MouseEvent('click'));
 
       expect(wrapper.emitted('close')).toHaveLength(1);
     });
@@ -171,6 +188,33 @@ describe('WorkItemDrawer', () => {
         DETAIL_VIEW_QUERY_PARAM_NAME,
         DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME,
       ]);
+    });
+
+    describe('`clickOutsideExcludeSelector` prop', () => {
+      let fakeParent;
+      let otherElement;
+
+      beforeEach(() => {
+        createComponent({ open: true, clickOutsideExcludeSelector: '.selector' });
+
+        fakeParent = document.createElement('div');
+        fakeParent.classList.add('selector');
+        document.body.appendChild(fakeParent);
+
+        otherElement = document.createElement('div');
+        document.body.appendChild(otherElement);
+      });
+      it('emits `close` event when clicking outside of drawer and not on excluded element', () => {
+        otherElement.dispatchEvent(new MouseEvent('click'));
+
+        expect(wrapper.emitted('close')).toHaveLength(1);
+      });
+
+      it('does not emit `close` event when clicking outside of drawer on excluded element', () => {
+        fakeParent.dispatchEvent(new MouseEvent('click'));
+
+        expect(wrapper.emitted('close')).toBeUndefined();
+      });
     });
   });
 
@@ -338,7 +382,7 @@ describe('WorkItemDrawer', () => {
       expect(setUrlParams).toHaveBeenCalledWith({ [DETAIL_VIEW_QUERY_PARAM_NAME]: showParam });
     });
 
-    it.skip('focus on first item once drawer loads', async () => {
+    it('focus on first item once drawer loads', async () => {
       createComponent({
         mountFn: mountExtended,
         stubs: {
@@ -371,7 +415,7 @@ describe('WorkItemDrawer', () => {
     });
   });
 
-  describe.skip('when drawer is opened from a link', () => {
+  describe('when drawer is opened from a link', () => {
     beforeEach(() => {
       setHTMLFixture(
         `<div><a id="listItem-gitlab-org/gitlab/1" tabIndex="1">Link 1</a><div id="drawer-container"></div></div>`,
@@ -410,7 +454,7 @@ describe('WorkItemDrawer', () => {
       global.window = originalWindow;
     });
 
-    it.skip('does not close drawer immediately when `pendingApolloRequests` exist when clicking to close drawer', () => {
+    it('does not close drawer immediately when `pendingApolloRequests` exist when clicking to close drawer', () => {
       createComponent({ isBoard: true, open: true });
 
       findGlDrawer().vm.$emit('close');
@@ -428,7 +472,7 @@ describe('WorkItemDrawer', () => {
       expect(wrapper.emitted('close')).toBeUndefined();
     });
 
-    it.skip('closes drawer when `bypassPendingRequests` is true regardless of pending mutations', () => {
+    it('closes drawer when `bypassPendingRequests` is true regardless of pending mutations', () => {
       createComponent({ isBoard: true, open: true });
 
       findGlDrawer().vm.$emit('close', false, true);
@@ -440,7 +484,7 @@ describe('WorkItemDrawer', () => {
 
   describe('when paneled view is enabled', () => {
     beforeEach(() => {
-      createComponent({ open: true });
+      createComponent({ projectStudioEnabled: true, open: true });
     });
 
     it('renders the work item view in mounting portal', () => {

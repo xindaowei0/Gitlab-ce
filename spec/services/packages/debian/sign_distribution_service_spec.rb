@@ -12,15 +12,11 @@ RSpec.describe Packages::Debian::SignDistributionService, feature_category: :pac
     context "for #{container_type} detach=#{detach}" do
       let(:detach) { detach }
 
-      # Use `let` instead of `let_it_be` for distributions to avoid test pollution.
-      # The key created in 'with an existing key' context would persist across
-      # examples when using `let_it_be`, causing 'without an existing key' tests
-      # to fail when they run after 'with an existing key' tests.
       if container_type == :group
-        let(:distribution) { create('debian_group_distribution', container: group) }
+        let_it_be(:distribution) { create('debian_group_distribution', container: group) }
       else
-        let(:project) { create(:project, group: group) }
-        let(:distribution) { create('debian_project_distribution', container: project) }
+        let_it_be(:project) { create(:project, group: group) }
+        let_it_be(:distribution) { create('debian_project_distribution', container: project) }
       end
 
       describe '#execute' do
@@ -47,8 +43,7 @@ RSpec.describe Packages::Debian::SignDistributionService, feature_category: :pac
             if detach
               expect(subject).to start_with("-----BEGIN PGP SIGNATURE-----\n")
             else
-              # The hash algorithm depends on GPG version: 2.4.x uses SHA512, 2.2.x uses SHA256
-              expect(subject).to match(/\A-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA(256|512)\n\n#{Regexp.escape(content)}\n-----BEGIN PGP SIGNATURE-----\n/)
+              expect(subject).to start_with("-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA256\n\n#{content}\n-----BEGIN PGP SIGNATURE-----\n")
             end
 
             expect(subject).to end_with("\n-----END PGP SIGNATURE-----\n")

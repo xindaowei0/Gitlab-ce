@@ -17,8 +17,6 @@ require_relative "gitlab/grape_openapi/converters/response_converter"
 require_relative "gitlab/grape_openapi/converters/request_body_converter"
 
 # Models
-require_relative "gitlab/grape_openapi/models/request_body/parameter_schema"
-require_relative "gitlab/grape_openapi/models/request_body/parameters"
 require_relative "gitlab/grape_openapi/models/schema"
 require_relative "gitlab/grape_openapi/models/tag"
 require_relative "gitlab/grape_openapi/models/server"
@@ -42,8 +40,8 @@ module Gitlab
         yield(configuration)
       end
 
-      def generate(options = {})
-        Generator.new(options).generate
+      def generate(api_classes, options = {})
+        Generator.new(api_classes, options).generate
       end
     end
   end

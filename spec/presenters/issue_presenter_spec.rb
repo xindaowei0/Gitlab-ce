@@ -22,7 +22,7 @@ RSpec.describe IssuePresenter do
 
   describe '#web_url' do
     it 'returns correct path' do
-      expect(presenter.web_url).to eq(::Gitlab::UrlBuilder.build(presented_issue))
+      expect(presenter.web_url).to eq("http://localhost/#{project.full_path}/-/issues/#{presented_issue.iid}")
     end
 
     context 'when issue type is task' do
@@ -52,7 +52,17 @@ RSpec.describe IssuePresenter do
 
   describe '#issue_path' do
     it 'returns correct path' do
-      expect(presenter.issue_path).to eq(::Gitlab::UrlBuilder.instance.issue_path(issue))
+      expect(presenter.issue_path).to eq("/#{project.full_path}/-/issues/#{presented_issue.iid}")
+    end
+
+    context 'when issue type is task' do
+      let(:presented_issue) { task }
+
+      it 'returns a work item path using iid for the task' do
+        expect(presenter.issue_path).to eq(
+          project_work_item_path(project, presented_issue.iid)
+        )
+      end
     end
   end
 
@@ -129,7 +139,7 @@ RSpec.describe IssuePresenter do
 
     context 'when issue is a service desk issue' do
       let(:service_desk_issue) do
-        create(:issue, project: project, author: create(:support_bot), service_desk_reply_to: email)
+        create(:issue, project: project, author: Users::Internal.support_bot, service_desk_reply_to: email)
       end
 
       let(:user) { nil }

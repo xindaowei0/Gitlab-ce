@@ -30,7 +30,11 @@ RSpec.describe 'Merge request > User sees versions', :js, feature_category: :cod
         line_code_element = page.find('.diff-grid-row', text: line_text)
         # scrolling to element's bottom is required in order for .hover action to work
         # otherwise, the element could be hidden underneath a sticky header
-        scroll_to_panel_elements_bottom(line_code_element)
+        if Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
+          scroll_to_panel_elements_bottom(line_code_element)
+        else
+          scroll_to_elements_bottom(line_code_element)
+        end
 
         line_code_element.hover
         find_by_testid('left-comment-button', visible: true).click
@@ -188,32 +192,6 @@ RSpec.describe 'Merge request > User sees versions', :js, feature_category: :cod
       comment: 'Typo, please fix.'
   end
 
-  it 'downloads diff file from older version' do
-    visit diffs_project_merge_request_path(
-      project,
-      merge_request,
-      diff_id: merge_request_diff3.id,
-      start_sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9',
-      format: :diff
-    )
-
-    changed_files = page.text.lines.count { |line| line.start_with? 'diff --git' }
-    expect(changed_files).to eq(4)
-  end
-
-  it 'downloads patch file from older version' do
-    visit diffs_project_merge_request_path(
-      project,
-      merge_request,
-      diff_id: merge_request_diff3.id,
-      start_sha: '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9',
-      format: :patch
-    )
-
-    changed_files = page.text.lines.count { |line| line.start_with? 'diff --git' }
-    expect(changed_files).to eq(4)
-  end
-
   describe 'compare with same version' do
     before do
       page.within '.mr-version-compare-dropdown' do
@@ -282,6 +260,10 @@ RSpec.describe 'Merge request > User sees versions', :js, feature_category: :cod
   end
 
   def find_in_page_or_panel_by_scrolling(selector, **options)
-    find_in_panel_by_scrolling(selector, **options)
+    if Users::ProjectStudio.enabled_for_user?(user) # rubocop:disable RSpec/AvoidConditionalStatements -- temporary Project Studio rollout
+      find_in_panel_by_scrolling(selector, **options)
+    else
+      find_by_scrolling(selector, **options)
+    end
   end
 end

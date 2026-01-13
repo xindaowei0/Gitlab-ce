@@ -1,7 +1,7 @@
 import { shallowMount } from '@vue/test-utils';
 import { GlBreadcrumb } from '@gitlab/ui';
 import WorkItemBreadcrumb from '~/work_items/components/work_item_breadcrumb.vue';
-import { WORK_ITEM_TYPE_NAME_EPIC, WORK_ITEM_TYPE_NAME_TICKET } from '~/work_items/constants';
+import { WORK_ITEM_TYPE_NAME_EPIC } from '~/work_items/constants';
 
 describe('WorkItemBreadcrumb', () => {
   let wrapper;
@@ -14,6 +14,7 @@ describe('WorkItemBreadcrumb', () => {
     listPath = '/epics',
     isGroup = true,
     workItemPlanningView = false,
+    workItemViewForIssues = false,
     props = {},
   } = {}) => {
     wrapper = shallowMount(WorkItemBreadcrumb, {
@@ -21,6 +22,7 @@ describe('WorkItemBreadcrumb', () => {
         workItemType,
         glFeatures: {
           workItemPlanningView,
+          workItemViewForIssues,
         },
         listPath,
         isGroup,
@@ -42,7 +44,6 @@ describe('WorkItemBreadcrumb', () => {
           to: {
             name: 'workItemList',
             query: undefined,
-            params: { type: 'work_items' },
           },
         },
       ]);
@@ -57,7 +58,6 @@ describe('WorkItemBreadcrumb', () => {
           to: {
             name: 'workItemList',
             query: undefined,
-            params: { type: 'issues' },
           },
         },
       ]);
@@ -72,22 +72,6 @@ describe('WorkItemBreadcrumb', () => {
           to: {
             name: 'workItemList',
             query: undefined,
-            params: { type: 'epics' },
-          },
-        },
-      ]);
-    });
-
-    it('renders root `Service Desk` breadcrumb on epics list page', () => {
-      createComponent({ workItemType: WORK_ITEM_TYPE_NAME_TICKET });
-
-      expect(findBreadcrumb().props('items')).toEqual([
-        {
-          text: 'Service Desk',
-          to: {
-            name: 'workItemList',
-            query: undefined,
-            params: { type: 'service_desk' },
           },
         },
       ]);
@@ -96,8 +80,23 @@ describe('WorkItemBreadcrumb', () => {
 
   describe('when the workspace is a project', () => {
     describe('when in issues mode', () => {
-      it('renders root breadcrumb with router link if on work item project issues list', () => {
+      it('renders root `Issues` breadcrumb with href on work items list page', () => {
         createComponent({ isGroup: false, listPath: '/issues' });
+
+        expect(findBreadcrumb().props('items')).toEqual([
+          {
+            text: 'Issues',
+            href: '/issues',
+          },
+        ]);
+      });
+
+      it('renders root breadcrumb with router link if user turned work item view on and is on work item project issues list', () => {
+        createComponent({
+          isGroup: false,
+          listPath: '/issues',
+          workItemViewForIssues: true,
+        });
 
         expect(findBreadcrumb().props('items')).toEqual([
           {
@@ -105,26 +104,7 @@ describe('WorkItemBreadcrumb', () => {
             to: {
               name: 'workItemList',
               query: undefined,
-              params: { type: 'issues' },
             },
-          },
-        ]);
-      });
-    });
-
-    describe('when task is on work_items path with feature flag off', () => {
-      it('renders root `Issues` breadcrumb with href to respect feature flag state', () => {
-        createComponent({
-          isGroup: false,
-          listPath: '/issues',
-          workItemViewForIssues: true,
-          $route: { path: '/work_items/123' },
-        });
-
-        expect(findBreadcrumb().props('items')).toEqual([
-          {
-            text: 'Issues',
-            href: '/issues',
           },
         ]);
       });
@@ -135,13 +115,13 @@ describe('WorkItemBreadcrumb', () => {
     createComponent({ $route: { name: 'new' } });
 
     expect(findBreadcrumb().props('items')).toEqual(
-      expect.arrayContaining([{ text: 'New', to: { name: 'new', params: { type: 'issues' } } }]),
+      expect.arrayContaining([{ text: 'New', to: 'new' }]),
     );
   });
 
   it('combines static and dynamic breadcrumbs', () => {
     createComponent({
-      $route: { name: 'workItem', params: { iid: '1', type: 'issues' }, path: '/1' },
+      $route: { name: 'workItem', params: { iid: '1' }, path: '/1' },
       props: {
         staticBreadcrumbs: [{ text: 'Static', href: '/static' }],
       },
@@ -149,23 +129,16 @@ describe('WorkItemBreadcrumb', () => {
 
     expect(findBreadcrumb().props('items')).toEqual([
       { text: 'Static', href: '/static' },
-      {
-        text: 'Issues',
-        to: { name: 'workItemList', query: undefined, params: { type: 'issues' } },
-      },
-      { text: '#1', to: { name: 'workItem', params: { type: 'issues', iid: '1' } } },
+      { text: 'Issues', to: { name: 'workItemList', query: undefined } },
+      { text: '#1', to: '/1' },
     ]);
   });
 
   it('renders work item iid breadcrumb on work item detail page', () => {
-    createComponent({
-      $route: { name: 'workItem', params: { iid: '1', type: 'issues' }, path: '/1' },
-    });
+    createComponent({ $route: { name: 'workItem', params: { iid: '1' }, path: '/1' } });
 
     expect(findBreadcrumb().props('items')).toEqual(
-      expect.arrayContaining([
-        { text: '#1', to: { name: 'workItem', params: { type: 'issues', iid: '1' } } },
-      ]),
+      expect.arrayContaining([{ text: '#1', to: '/1' }]),
     );
   });
 });

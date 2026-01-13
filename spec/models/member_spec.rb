@@ -713,28 +713,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.security_managers' do
-      let_it_be(:security_manager) { create(:project_member, :security_manager, project: project) }
-      let_it_be(:security_manager_invited) { create(:project_member, :invited, :security_manager, project: project) }
-      let_it_be(:developer) { create(:project_member, :developer, project: project) }
-      let_it_be(:blocked_security_manager) do
-        create(:project_member, :security_manager, project: project).tap { |m| m.user.block! }
-      end
-
-      subject { described_class.security_managers }
-
-      context 'when security manager role is enabled' do
-        it { is_expected.to include security_manager }
-        it { is_expected.to include security_manager_invited }
-        it { is_expected.not_to include developer }
-        it { is_expected.not_to include blocked_security_manager }
-      end
-
-      context 'when security manager role is disabled', :disable_security_manager do
-        it { is_expected.to be_empty }
-      end
-    end
-
     describe '.developers' do
       subject { described_class.developers.to_a }
 
@@ -1844,14 +1822,16 @@ RSpec.describe Member, feature_category: :groups_and_projects do
     let_it_be(:member) { create(:group_member, :developer) }
 
     context 'when access_level is changed' do
-      it 'enqueues the access granted mailer when access level has changed' do
-        expect { member.update_attribute(:access_level, Member::MAINTAINER) }
-          .to have_enqueued_mail(Members::AccessGrantedMailer, :email)
-          .with(params: { member: member, member_source_type: member.real_source_type }, args: [])
+      it 'calls NotificationService.update_member' do
+        expect(NotificationService).to receive_message_chain(:new, :updated_member_access_level).with(member)
+
+        member.update_attribute(:access_level, Member::MAINTAINER)
       end
 
       it 'does not send an email when the access level has not changed' do
-        expect { member.touch }.not_to have_enqueued_mail(Members::AccessGrantedMailer, :email)
+        expect(NotificationService).not_to receive(:new)
+
+        member.touch
       end
 
       context 'when new access changes DEVELOPER or greater to less than DEVELOPER' do
@@ -1867,6 +1847,14 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         end
       end
     end
+
+    context 'when expiration is changed' do
+      it 'enqueues the expiration date updated mailer when membership expiry has changed' do
+        expect { member.update!(expires_at: 5.days.from_now) }
+          .to have_enqueued_mail(Members::ExpirationDateUpdatedMailer, :email)
+          .with(params: { member: member, member_source_type: member.real_source_type }, args: [])
+      end
+    end
   end
 
   context 'when after_create :post_create_hook' do
@@ -1878,16 +1866,11 @@ RSpec.describe Member, feature_category: :groups_and_projects do
     subject(:create_member) { member }
 
     shared_examples_for 'invokes a notification' do
-      it 'enqueues the access granted mailer' do
-        expect { create_member }
-          .to have_enqueued_mail(Members::AccessGrantedMailer, :email)
-      end
-    end
+      it 'enqueues an email to user' do
+        create_member
 
-    shared_examples_for 'does not invoke a notification' do
-      it 'does not enqueue the access granted mailer' do
-        expect { create_member }
-          .not_to have_enqueued_mail(Members::AccessGrantedMailer, :email)
+        expect_delivery_jobs_count(1)
+        expect_enqueud_email(member.real_source_type, member.id, mail: 'member_access_granted_email')
       end
     end
 
@@ -1924,16 +1907,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
       it 'does not create an event' do
         expect { create_member }.not_to change { Event.count }
-      end
-
-      context 'when member is not notifiable' do
-        before do
-          allow_next_instance_of(GroupMember) do |instance|
-            allow(instance).to receive(:notifiable?).with(:mention, {}).and_return(false)
-          end
-        end
-
-        it_behaves_like 'does not invoke a notification'
       end
     end
 
@@ -1972,16 +1945,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         subject(:create_member) { member }
 
         it_behaves_like 'performs all the common hooks'
-
-        context 'when member is not notifiable' do
-          before do
-            allow_next_instance_of(ProjectMember) do |instance|
-              allow(instance).to receive(:notifiable?).with(:mention, { skip_read_ability: true }).and_return(false)
-            end
-          end
-
-          it_behaves_like 'does not invoke a notification'
-        end
       end
     end
 
@@ -1989,7 +1952,13 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       let(:member) { create(:group_member, source: source, importing: true) }
 
       it 'does not invoke a notification' do
-        expect { create_member }.not_to have_enqueued_mail(Members::AccessGrantedMailer, :email)
+        allow(Notify).to receive(:member_access_granted_email).and_call_original
+
+        create_member
+
+        expect(Notify)
+          .not_to have_received(:member_access_granted_email)
+          .with(member.real_source_type, member.id)
       end
     end
   end

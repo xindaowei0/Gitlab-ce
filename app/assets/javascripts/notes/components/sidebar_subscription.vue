@@ -5,9 +5,8 @@ import { fetchPolicies } from '~/lib/graphql';
 import { confidentialityQueries } from '~/sidebar/queries/constants';
 import { defaultClient as gqlClient } from '~/graphql_shared/issuable_client';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 
-export default normalizeRender({
+export default {
   props: {
     noteableData: {
       type: Object,
@@ -44,7 +43,7 @@ export default normalizeRender({
         fetchPolicy: fetchPolicies.CACHE_ONLY,
       })
       .subscribe((res) => {
-        const issuable = res.data?.namespace?.issuable;
+        const issuable = res.data?.workspace?.issuable;
         if (issuable) {
           this.setConfidentiality(issuable.confidential);
         }
@@ -56,5 +55,5 @@ export default normalizeRender({
   render() {
     return null;
   },
-});
+};
 </script>

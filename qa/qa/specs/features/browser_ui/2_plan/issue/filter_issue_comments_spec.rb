@@ -13,11 +13,14 @@ module QA
         'filters comments and activities in an issue', :aggregate_failures,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347948',
         quarantine: {
-          issue: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/24019',
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/534698',
           type: :flaky
         }
       ) do
-        Page::Project::WorkItem::Show.perform do |show|
+        work_item_enabled = Page::Project::Issue::Show.perform(&:work_item_enabled?)
+        page_type = work_item_enabled ? Page::Project::WorkItem::Show : Page::Project::Issue::Show
+
+        page_type.perform do |show|
           my_own_comment = "My own comment"
           made_the_issue_confidential = "made the issue confidential"
 

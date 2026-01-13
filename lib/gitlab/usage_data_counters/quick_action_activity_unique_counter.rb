@@ -15,15 +15,11 @@ module Gitlab
           q
           status
           ship
-          run_pipeline
-          approve
-          submit_review
-          unapprove
         ].freeze
 
         # Tracks the quick action with name `name`.
         # `args` is expected to be a single string, will be split internally when necessary.
-        def track_unique_action(name, args:, user:, project:, additional_properties: nil)
+        def track_unique_action(name, args:, user:, project:)
           return unless user
 
           args ||= ''
@@ -34,7 +30,7 @@ module Gitlab
               "i_quickactions_#{name}",
               user: user,
               project: project,
-              additional_properties: additional_properties || prepare_additional_properties(name, args)
+              additional_properties: prepare_additional_properties(name, args)
             )
           else
             # Legacy event implementation. Migrate existing events to internal events.

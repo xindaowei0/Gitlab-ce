@@ -14,36 +14,26 @@ RSpec.shared_examples 'authorizing granular token permissions' do |permissions|
       request
 
       expect(response).to have_gitlab_http_status(:forbidden)
-
-      # Only check JSON body if present (GET/POST/etc have bodies, HEAD doesn't)
-      if response.body.present?
-        expect(json_response['error']).to eq('insufficient_granular_scope')
-        expect(json_response['error_description']).to eq(message)
-      end
+      expect(json_response['error']).to eq('insufficient_granular_scope')
+      expect(json_response['error_description']).to eq(message)
     end
   end
 
   context 'when authenticating with a legacy personal access token' do
-    let(:pat) { create(:personal_access_token, :admin_mode, user:) }
+    let(:pat) { create(:personal_access_token, user:) }
 
     it_behaves_like 'granting access'
   end
 
   context 'when authenticating with a granular personal access token' do
-    let(:assignables) do
-      Array(permissions).map do |permission|
-        ::Authz::PermissionGroups::Assignable.for_permission(permission).first&.name
-      end
-    end
-
     let(:boundary) { ::Authz::Boundary.for(boundary_object) }
-    let(:pat) { create(:granular_pat, user: user, boundary: boundary, permissions: assignables) }
+    let(:pat) { create(:granular_pat, user: user, namespace: boundary.namespace, permissions: permissions) }
 
     it_behaves_like 'granting access'
 
-    context 'when the `granular_personal_access_tokens` feature flag is disabled' do
+    context 'when the `authorize_granular_pats` feature flag is disabled' do
       before do
-        stub_feature_flags(granular_personal_access_tokens: false)
+        stub_feature_flags(authorize_granular_pats: false)
       end
 
       let(:message) { 'Granular tokens are not yet supported' }
@@ -58,7 +48,7 @@ RSpec.shared_examples 'authorizing granular token permissions' do |permissions|
 
       let(:message) do
         'Access denied: Your Personal Access Token lacks the required permissions: ' \
-          "[#{Array(permissions).join(', ')}]" + (boundary.path ? " for \"#{boundary.path}\"." : '.')
+          "[#{Array(permissions).join(', ')}]" + (boundary_object.nil? ? '.' : " for \"#{boundary.path}\".")
       end
 
       it_behaves_like 'denying access'

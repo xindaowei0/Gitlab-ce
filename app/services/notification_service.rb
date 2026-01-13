@@ -510,6 +510,25 @@ class NotificationService
     mailer.user_deactivated_email(name, email).deliver_later
   end
 
+  def new_member(member)
+    notifiable_options = case member.source
+                         when Group
+                           {}
+                         when Project
+                           { skip_read_ability: true }
+                         end
+
+    return true unless member.notifiable?(:mention, notifiable_options)
+
+    mailer.member_access_granted_email(member.real_source_type, member.id).deliver_later
+  end
+
+  def updated_member_access_level(member)
+    return true unless member.notifiable?(:mention)
+
+    mailer.member_access_granted_email(member.real_source_type, member.id).deliver_later
+  end
+
   def project_was_moved(project, old_path_with_namespace)
     recipients = project_moved_recipients(project)
     recipients = notifiable_users(recipients, :custom, custom_action: :moved_project, project: project)
@@ -891,12 +910,12 @@ class NotificationService
   end
 
   def send_service_desk_notification(note)
-    return unless %w[Issue WorkItem].include?(note.noteable_type)
+    return unless note.noteable_type == 'Issue'
     return if note.confidential
     return unless note.project && ::ServiceDesk.enabled?(note.project)
 
-    work_item = note.noteable
-    recipients = work_item.issue_email_participants
+    issue = note.noteable
+    recipients = issue.issue_email_participants
 
     return unless recipients.any?
 
@@ -908,7 +927,7 @@ class NotificationService
       # We store emails as-is but compare downcased versions.
       next if recipient.email.downcase == note_external_author
 
-      mailer.service_desk_new_note_email(work_item.id, note.id, recipient).deliver_later
+      mailer.service_desk_new_note_email(issue.id, note.id, recipient).deliver_later
       Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_note_email)
     end
   end

@@ -69,7 +69,6 @@ module Types
     end
     field :current_user, Types::CurrentUserType,
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       description: "Get information about current user."
     field :design_management, Types::DesignManagementType,
       null: false,
@@ -133,7 +132,6 @@ module Types
       ::Types::Notes::NoteType,
       null: true,
       description: 'Find a note.',
-      scopes: [:api, :read_api, :ai_workflows],
       experiment: { milestone: '15.9' } do
       argument :id, ::Types::GlobalIDType[::Note],
         required: true,

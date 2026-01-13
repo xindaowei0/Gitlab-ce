@@ -7,12 +7,6 @@ RSpec.describe Gitlab::Database::BackgroundOperation::Queueable, feature_categor
   let_it_be(:user) { create(:user) }
   let(:organization) { user.organization }
 
-  shared_examples 'enqueues worker' do
-    it 'creates a new worker' do
-      expect { enqueue_background_operation }.to change { worker_klass.count }.by(1)
-    end
-  end
-
   describe '.enqueue' do
     let(:job_class_name) { 'TestWorker' }
     let(:table_name) { 'users' }
@@ -41,23 +35,8 @@ RSpec.describe Gitlab::Database::BackgroundOperation::Queueable, feature_categor
           interval: described_class::DEFAULT_BATCH_VALUES[:interval].to_i,
           batch_class_name: described_class::DEFAULT_BATCH_VALUES[:batch_class_name],
           pause_ms: described_class::DEFAULT_BATCH_VALUES[:pause_ms],
-          status: 0,
-          total_tuple_count: nil
+          status: 0
         )
-      end
-
-      context 'with cardinality estimation' do
-        before do
-          pg_class_double = instance_double(Gitlab::Database::PgClass, cardinality_estimate: 1000)
-          allow(Gitlab::Database::PgClass).to receive(:for_table).with(table_name).and_return(pg_class_double)
-        end
-
-        it 'sets total_tuple_count' do
-          expect { enqueue_background_operation }.to change { worker_klass.count }.by(1)
-          record = worker_klass.unfinished_with_config(job_class_name, table_name, column_name, job_arguments).first
-
-          expect(record).to have_attributes(total_tuple_count: 1000)
-        end
       end
 
       context 'for background_worker_cell_local' do
@@ -103,58 +82,23 @@ RSpec.describe Gitlab::Database::BackgroundOperation::Queueable, feature_categor
       end
     end
 
-    context 'with duplicates' do
-      context 'with undone workers' do
-        before do
-          # worker will be in the default 'queued' status
-          worker_klass.enqueue(job_class_name, table_name, column_name, job_arguments: job_arguments, user: user)
-        end
-
-        it 'skips enqueue and logs a warning' do
-          expect(Gitlab::AppLogger).to receive(:warn).with(
-            format(
-              described_class::EXISTING_OPERATION_MSG,
-              job_class_name,
-              table_name,
-              column_name,
-              job_arguments.join(', ')
-            )
-          )
-
-          expect { enqueue_background_operation }.not_to change { worker_klass.count }
-        end
+    context 'with duplicate' do
+      before do
+        worker_klass.enqueue(job_class_name, table_name, column_name, job_arguments: job_arguments, user: user)
       end
 
-      context 'with finished workers' do
-        before do
-          worker = worker_klass.enqueue(
+      it 'skips enqueue and logs a warning' do
+        expect(Gitlab::AppLogger).to receive(:warn).with(
+          format(
+            described_class::EXISTING_OPERATION_MSG,
             job_class_name,
             table_name,
             column_name,
-            job_arguments: job_arguments,
-            user: user
+            job_arguments.join(', ')
           )
+        )
 
-          worker.update!(status: 3) # finished
-        end
-
-        it_behaves_like 'enqueues worker'
-      end
-
-      context 'with failed workers' do
-        before do
-          worker = worker_klass.enqueue(
-            job_class_name,
-            table_name,
-            column_name,
-            job_arguments: job_arguments,
-            user: user
-          )
-
-          worker.update!(status: 4) # failed
-        end
-
-        it_behaves_like 'enqueues worker'
+        expect { enqueue_background_operation }.not_to change { worker_klass.count }
       end
     end
   end

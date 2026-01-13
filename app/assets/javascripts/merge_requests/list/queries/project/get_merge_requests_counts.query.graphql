@@ -24,8 +24,6 @@ query getProjectMergeRequestsCount(
   $mergedBefore: Time
   $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
-  $or: UnionedMergeRequestFilterInput
-  $maxCount: Int
 ) {
   namespace: project(fullPath: $fullPath) {
     id
@@ -55,9 +53,8 @@ query getProjectMergeRequestsCount(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
     ) {
-      count(limit: $maxCount)
+      count
     }
     mergedMergeRequests: mergeRequests(
       state: merged
@@ -85,9 +82,8 @@ query getProjectMergeRequestsCount(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
     ) {
-      count(limit: $maxCount)
+      count
     }
     closedMergeRequests: mergeRequests(
       state: closed
@@ -115,9 +111,8 @@ query getProjectMergeRequestsCount(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
     ) {
-      count(limit: $maxCount)
+      count
     }
     allMergeRequests: mergeRequests(
       state: all
@@ -145,9 +140,8 @@ query getProjectMergeRequestsCount(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
     ) {
-      count(limit: $maxCount)
+      count
     }
   }
 }
