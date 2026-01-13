@@ -126,6 +126,8 @@ export default defineConfig({
         compiler: USE_VUE3 ? vue3migrationCompiler : undefined,
         compilerOptions: {
           whitespace: 'preserve',
+          isCustomElement: (tag) =>
+            ['gl-emoji', 'fe-island-duo-next', 'fe-island-visual-ci-editor'].includes(tag),
         },
       },
     }),

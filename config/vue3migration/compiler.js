@@ -95,10 +95,13 @@ function fixSameSlotsInsideTemplateFailingWhenUsingWhitespacePreserveDueToIssue6
   });
 }
 
+const isCustomElement = (tag) =>
+  ['gl-emoji', 'fe-island-duo-next', 'fe-island-visual-ci-editor'].includes(tag);
+
 module.exports = {
   parse,
   compile(template, options) {
-    const rootNode = parse(template, options);
+    const rootNode = parse(template, { ...options, isCustomElement });
 
     const pendingNodes = [rootNode];
     while (pendingNodes.length) {

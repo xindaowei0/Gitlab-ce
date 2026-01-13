@@ -103,6 +103,10 @@ If Vite fails to start:
 - Verify your Node.js version meets Vite's requirements
 - Review GDK logs for specific error messages
 
+#### Component Resolution Errors
+
+If you see errors like `Failed to resolve component: gl-emoji`, see [Custom Elements Configuration](custom_elements.md) for solutions.
+
 ### Additional Resources
 
 - [Vite Documentation](https://vitejs.dev/)
