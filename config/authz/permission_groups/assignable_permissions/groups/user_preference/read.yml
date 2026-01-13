@@ -1,7 +1,0 @@
----
-name: read_user_preference
-description: Grants the ability to read user preferences
-boundaries:
-  - user
-permissions:
-  - read_user_preference

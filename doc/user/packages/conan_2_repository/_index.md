@@ -20,8 +20,11 @@ title: Conan 2 packages in the package registry
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -31,8 +34,11 @@ work and timelines to make it production ready.
 
 {{< /alert >}}
 
-> [!note]
-> The Conan 2 registry is not FIPS compliant and is disabled when FIPS mode is enabled.
+{{< alert type="note" >}}
+
+The Conan 2 registry is not FIPS compliant and is disabled when FIPS mode is enabled.
+
+{{< /alert >}}
 
 Publish Conan 2 packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.

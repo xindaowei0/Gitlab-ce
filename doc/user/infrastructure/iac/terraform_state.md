@@ -124,8 +124,11 @@ variables:
   TF_PLAN_CACHE: "my-plan.tfplan"
 ```
 
-> [!note]
-> Do not set the output filename by passing the `-out=<filename>` option. GitLab commands override this option.
+{{< alert type="note" >}}
+
+Do not set the output filename by passing the `-out=<filename>` option. GitLab commands override this option.
+
+{{< /alert >}}
 
 ## Access the state from your local machine
 
