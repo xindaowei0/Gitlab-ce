@@ -61,7 +61,7 @@ scope format: false do
 
     delete :merged_branches, controller: 'branches', action: :destroy_all_merged
     resources :tags, only: [:index, :show, :new, :create, :destroy]
-    resources :protected_branches, only: [:index, :show, :create, :update, :destroy], constraints: { id: Gitlab::PathRegex.git_reference_regex }
+    resources :protected_branches, only: [:index, :show, :create, :update, :destroy, :patch], constraints: { id: Gitlab::PathRegex.git_reference_regex }
     resources :protected_tags, only: [:index, :show, :create, :update, :destroy]
   end
 
@@ -109,6 +109,8 @@ end
 
 resources :commit, only: [:show], constraints: { id: Gitlab::Git::Commit::SHA_PATTERN } do
   member do
+    get :show, to: 'commit#rapid_diffs',
+      constraints: ->(params) { params[:rapid_diffs] == 'true' }
     get :diffs_stream, to: 'commit_diffs_stream#diffs'
     get :pipelines
     post :revert

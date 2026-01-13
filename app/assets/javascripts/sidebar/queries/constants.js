@@ -7,7 +7,6 @@ import {
   TYPE_EPIC,
   TYPE_INCIDENT,
   TYPE_ISSUE,
-  TYPE_TICKET,
   TYPE_MERGE_REQUEST,
   TYPE_TEST_CASE,
   WORKSPACE_GROUP,
@@ -123,10 +122,6 @@ export const confidentialityQueries = {
     query: issueConfidentialQuery,
     mutation: updateIssueConfidentialMutation,
   },
-  [TYPE_TICKET]: {
-    query: issueConfidentialQuery,
-    mutation: updateIssueConfidentialMutation,
-  },
   [TYPE_EPIC]: {
     query: epicConfidentialQuery,
     mutation: updateEpicConfidentialMutation,
@@ -152,11 +147,11 @@ export const referenceQueries = {
 export const workspaceLabelsQueries = {
   [WORKSPACE_PROJECT]: {
     query: projectLabelsQuery,
-    dataPath: 'namespace.labels',
+    dataPath: 'workspace.labels',
   },
   [WORKSPACE_GROUP]: {
     query: groupLabelsQuery,
-    dataPath: 'namespace.labels',
+    dataPath: 'workspace.labels',
   },
 };
 

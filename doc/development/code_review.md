@@ -190,18 +190,18 @@ by a reviewer before passing it to a maintainer as described in the
    backend review.
 
    For Haml template changes specifically:
-   - **Request backend review** when changes include Ruby logic, method calls,
-     variable assignments, conditionals, loops, data preparation, security checks,
-     or any server-side processing in the template.
-   - **Request frontend review** when changes affect DOM structure, CSS classes,
-     HTML attributes, accessibility features, user interactions, and responsive design,
-     or visual presentation.
-   - **Request both reviews** for complex changes that involve both Ruby logic and significant UI modifications, or when
-     backend and frontend are intertwined (such as when backend serves data that is consumed by Vue or JavaScript), to
-     ensure both the backend functionality and frontend user experience are properly evaluated.
-     - **Example:** A Haml template that calls Ruby methods to prepare data attributes for
-       a Vue.js component (for example, `project_id: @project&.to_global_id`) would benefit from a backend review for Ruby logic
-       correctness and frontend review for the component integration.
+    - **Request backend review** when changes include Ruby logic, method calls,
+      variable assignments, conditionals, loops, data preparation, security checks,
+      or any server-side processing in the template.
+    - **Request frontend review** when changes affect DOM structure, CSS classes,
+      HTML attributes, accessibility features, user interactions, and responsive design,
+      or visual presentation.
+    - **Request both reviews** for complex changes that involve both Ruby logic and significant UI modifications, or when
+      backend and frontend are intertwined (such as when backend serves data that is consumed by Vue or JavaScript), to
+      ensure both the backend functionality and frontend user experience are properly evaluated.
+      - **Example:** A Haml template that calls Ruby methods to prepare data attributes for
+        a Vue.js component (for example, `project_id: @project&.to_global_id`) would benefit from a backend review for Ruby logic
+        correctness and frontend review for the component integration.
 1. We encourage you to seek guidance from a database maintainer if your merge
    request is potentially introducing expensive queries. It is most efficient to comment
    on the line of code in question with the SQL queries so they can give their advice.
@@ -610,24 +610,6 @@ first time.
 - Request a new review from the reviewer once you are ready for another round of
   review. If you do not have the ability to request a review, `@`
   mention the reviewer instead.
-
-### Responding to GitLab Duo review comments
-
-When GitLab Duo provides automated code review comments on your merge request,
-address all comments before requesting a review from human reviewers.
-
-Your response can take any form, as long as it clearly indicates that you have
-considered the comment:
-
-- If you made changes based on the suggestion, explain what you changed.
-- If the issue is already addressed in another way, mention how it was resolved.
-- If the comment is not relevant or incorrect, explain why you are not acting on it.
-  A "thumbs down" can be adequate if the comment is clearly irrelevant, but
-  an explanation is preferable if there might be any confusion.
-
-Leave GitLab Duo discussion threads unresolved so that reviewers and
-maintainers can easily see your responses and verify that all automated feedback
-has been appropriately addressed.
 
 ### Requesting a review
 

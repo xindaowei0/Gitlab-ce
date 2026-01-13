@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Value stream analytics
@@ -311,8 +311,8 @@ To view value stream analytics for your group or project:
 
       The charts and list display workflow items created during the date range.
 1. Optional. Sort results by ascending or descending:
-   - To sort by most recent or oldest workflow item, select the **Last event** header.
-   - To sort by most or least amount of time spent in each stage, select the **Duration** header.
+      - To sort by most recent or oldest workflow item, select the **Last event** header.
+      - To sort by most or least amount of time spent in each stage, select the **Duration** header.
 
 A badge next to the workflow items table header shows the number of workflow items that
 completed during the selected stage.
@@ -510,7 +510,7 @@ To create a value stream with custom stages:
 1. To re-order the stages, select the up or down arrows.
 1. Select **New value stream**.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a video explanation, see [Optimizing merge request review process with Value Stream Analytics](https://www.youtube.com/watch?v=kblpge6xeL8).
 <!-- Video published on 2024-07-29 -->
 

@@ -53,15 +53,15 @@ To resolve this issue, turn on time synchronization for the device that generate
 
 {{< tab title="Android" >}}
 
-1. Go to **Settings** > **System** > **Date & time**.
-1. Turn on **Set time automatically**. If the setting is already on, turn it off, wait a few seconds, and turn it on again.
+  1. Go to **Settings** > **System** > **Date & time**.
+  1. Turn on **Set time automatically**. If the setting is already on, turn it off, wait a few seconds, and turn it on again.
 
 {{< /tab >}}
 
 {{< tab title="iOS" >}}
 
-1. Go to **Settings** > **General** > **Date & Time**.
-1. Turn on **Set Automatically**. If the setting is already on, turn it off, wait a few seconds, and turn it on again.
+  1. Go to **Settings** > **General** > **Date & Time**.
+  1. Turn on **Set Automatically**. If the setting is already on, turn it off, wait a few seconds, and turn it on again.
 
 {{< /tab >}}
 
@@ -74,7 +74,7 @@ You might get an error that states `Permission denied (publickey)`.
 This issue occurs if you are using a non-default SSH key pair file path and attempt to
 [generate recovery codes using SSH](two_factor_authentication_troubleshooting.md#regenerate-recovery-codes-with-ssh).
 
-To resolve this, [configure SSH to point to a different directory](../../ssh_advanced.md#use-ssh-keys-in-another-directory) using `ssh-agent`.
+To resolve this, [configure SSH to point to a different directory](../../ssh.md#configure-ssh-to-point-to-a-different-directory) using `ssh-agent`.
 
 ## Email OTP troubleshooting
 

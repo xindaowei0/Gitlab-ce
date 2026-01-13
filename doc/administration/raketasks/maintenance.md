@@ -318,8 +318,11 @@ clear it.
 
 To clear all exclusive leases:
 
-> [!warning]
-> Don't run this command while GitLab or Sidekiq is running
+{{< alert type="warning" >}}
+
+Don't run it while GitLab or Sidekiq is running
+
+{{< /alert >}}
 
 ```shell
 sudo gitlab-rake gitlab:exclusive_lease:clear
@@ -404,8 +407,11 @@ order that conforms to the GitLab release cadence.
 
 {{< /history >}}
 
-> [!warning]
-> Use with caution when running in a production environment, and run during off-peak times.
+{{< alert type="warning" >}}
+
+Use with caution when running in a production environment, and run during off-peak times.
+
+{{< /alert >}}
 
 Database indexes can be rebuilt regularly to reclaim space and maintain healthy
 levels of index bloat over time. Reindexing can also be run as a
@@ -717,8 +723,11 @@ sudo gitlab-rake gitlab:db:collation_checker:ci
 By default, tables larger than 1 GB are skipped to avoid long-running queries that could impact database performance.
 You can adjust the table size threshold by setting the `MAX_TABLE_SIZE` environment variable.
 
-> [!warning]
-> Increasing the table size limit might result in long-running queries that could impact database performance.
+{{< alert type="warning" >}}
+
+Increasing the table size limit might result in long-running queries that could impact database performance.
+
+{{< /alert >}}
 
 ```shell
 # Set custom table size limit (in bytes)

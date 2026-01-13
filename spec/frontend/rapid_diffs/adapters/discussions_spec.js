@@ -1,6 +1,5 @@
 import { nextTick } from 'vue';
 import { setActivePinia } from 'pinia';
-import { kebabCase } from 'lodash';
 import { resetHTMLFixture, setHTMLFixture } from 'helpers/fixtures';
 import {
   inlineDiscussionsAdapter,
@@ -10,35 +9,28 @@ import { DiffFile } from '~/rapid_diffs/web_components/diff_file';
 import { useDiffDiscussions } from '~/rapid_diffs/stores/diff_discussions';
 import { pinia } from '~/pinia/instance';
 
-// jest fails with direct usage of lodash inside jest.mock
-const toKebab = (str) => kebabCase(str);
-
-jest.mock('~/rapid_diffs/app/discussions/diff_line_discussions.vue', () => {
+jest.mock('~/rapid_diffs/app/discussions/diff_discussions.vue', () => {
   return {
-    props: jest.requireActual('~/rapid_diffs/app/discussions/diff_line_discussions.vue').default
-      .props,
+    props: jest.requireActual('~/rapid_diffs/app/discussions/diff_discussions.vue').default.props,
     inject: ['userPermissions', 'endpoints', 'noteableType'],
-    methods: {
-      empty() {
-        this.$emit('empty');
-      },
-    },
-    mounted() {
-      this.$el.instance = () => this;
-    },
     render(h) {
-      const renderAsDataAttr = (key, value) => {
-        return h('div', { attrs: { [`data-${toKebab(key)}`]: JSON.stringify(value) } });
-      };
-      const props = Object.keys(this.$props).map((key) => {
-        return renderAsDataAttr(key, this.$props[key]);
+      if (this.discussions.length === 0) return null;
+      const discussions = this.discussions.map((discussion) => {
+        return h(
+          'div',
+          { attrs: { 'data-discussion-id': discussion.id } },
+          `This is a discussion placeholder with an id: ${discussion.id}`,
+        );
       });
+      const renderAsDataAttr = (key, value) => {
+        return h('div', { attrs: { [`data-${key}`]: JSON.stringify(value) } });
+      };
       const injected = [
         renderAsDataAttr('user-permissions', this.userPermissions),
         renderAsDataAttr('endpoints', this.endpoints),
         renderAsDataAttr('noteable-type', this.noteableType),
       ];
-      return h('div', { attrs: { id: 'discussions-component' } }, [...props, ...injected]);
+      return h('div', undefined, [...discussions, ...injected]);
     },
   };
 });
@@ -140,9 +132,9 @@ describe('discussions adapters', () => {
       expect(previousRow.querySelector('[data-line-number]').dataset.lineNumber).toBe(
         oldLine.toString(),
       );
-      expect(
-        JSON.parse(discussionRow.querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({ oldPath, newPath, oldLine, newLine: null });
+      expect(discussionRow.querySelector('td').textContent).toBe(
+        `This is a discussion placeholder with an id: ${discussionId}`,
+      );
     });
 
     it('provides app data', async () => {
@@ -221,27 +213,7 @@ describe('discussions adapters', () => {
       button.click();
       getDiffFile().onClick(event);
       await nextTick();
-      expect(
-        JSON.parse(
-          getDiffFile().querySelector('[data-discussion-row] [data-position]').dataset.position,
-        ),
-      ).toStrictEqual({ oldPath, newPath, oldLine: 2, newLine: null });
-    });
-
-    it('removes empty row', async () => {
-      const discussionId = 'abc';
-      const oldLine = 1;
-      useDiffDiscussions().discussions = [
-        {
-          id: discussionId,
-          diff_discussion: true,
-          position: { old_path: oldPath, new_path: newPath, old_line: oldLine, new_line: null },
-        },
-      ];
-      await nextTick();
-      document.querySelector('#discussions-component').instance().empty();
-      await nextTick();
-      expect(getDiscussionRows()).toHaveLength(0);
+      expect(document.querySelector('[data-new-discussion-form]')).not.toBeNull();
     });
   });
 
@@ -303,9 +275,9 @@ describe('discussions adapters', () => {
       expect(
         previousRow.querySelector('[data-position="old"] [data-line-number]').dataset.lineNumber,
       ).toBe(oldLine.toString());
-      expect(
-        JSON.parse(discussionRow.querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({ oldPath, newPath, oldLine, newLine: null });
+      expect(discussionRow.children[0].textContent).toBe(
+        `This is a discussion placeholder with an id: ${discussionId}`,
+      );
     });
 
     it('renders a discussion on the new side', async () => {
@@ -324,9 +296,9 @@ describe('discussions adapters', () => {
       expect(
         previousRow.querySelector('[data-position="new"] [data-line-number]').dataset.lineNumber,
       ).toBe(newLine.toString());
-      expect(
-        JSON.parse(discussionRow.querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({ oldPath, newPath, oldLine: null, newLine });
+      expect(discussionRow.children[1].textContent).toBe(
+        `This is a discussion placeholder with an id: ${discussionId}`,
+      );
     });
 
     it('renders a discussion on both sides', async () => {
@@ -348,22 +320,12 @@ describe('discussions adapters', () => {
       ];
       await nextTick();
       const [discussionRow] = getDiscussionRows();
-      expect(
-        JSON.parse(discussionRow.children[0].querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({
-        oldPath,
-        newPath,
-        oldLine,
-        newLine: null,
-      });
-      expect(
-        JSON.parse(discussionRow.children[1].querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({
-        oldPath,
-        newPath,
-        oldLine: null,
-        newLine,
-      });
+      expect(discussionRow.children[0].textContent).toBe(
+        `This is a discussion placeholder with an id: ${leftDiscussionId}`,
+      );
+      expect(discussionRow.children[1].textContent).toBe(
+        `This is a discussion placeholder with an id: ${rightDiscussionId}`,
+      );
     });
 
     it('renders a discussion spanning both sides', async () => {
@@ -380,9 +342,9 @@ describe('discussions adapters', () => {
       await nextTick();
       const [discussionRow] = getDiscussionRows();
       expect(discussionRow.children).toHaveLength(1);
-      expect(
-        JSON.parse(discussionRow.children[0].querySelector('[data-position]').dataset.position),
-      ).toStrictEqual({ oldPath, newPath, oldLine, newLine });
+      expect(discussionRow.children[0].textContent).toBe(
+        `This is a discussion placeholder with an id: ${discussionId}`,
+      );
     });
 
     it('does not render hidden discussions', async () => {
@@ -441,50 +403,7 @@ describe('discussions adapters', () => {
       button.click();
       getDiffFile().onClick(event);
       await nextTick();
-      expect(
-        JSON.parse(
-          getDiffFile().querySelector('[data-discussion-row] [data-position]').dataset.position,
-        ),
-      ).toStrictEqual({ oldPath, newPath, oldLine: 2, newLine: 2 });
-    });
-
-    it('removes empty row', async () => {
-      const discussionId = 'abc';
-      const oldLine = 1;
-      useDiffDiscussions().discussions = [
-        {
-          id: discussionId,
-          diff_discussion: true,
-          position: { old_path: oldPath, new_path: newPath, old_line: oldLine, new_line: null },
-        },
-      ];
-      await nextTick();
-      document.querySelector('#discussions-component').instance().empty();
-      await nextTick();
-      expect(getDiscussionRows()).toHaveLength(0);
-    });
-
-    it('does not remove row if it contains at least one discussion', async () => {
-      const leftDiscussionId = 'left';
-      const rightDiscussionId = 'right';
-      const oldLine = 1;
-      const newLine = 1;
-      useDiffDiscussions().discussions = [
-        {
-          id: leftDiscussionId,
-          diff_discussion: true,
-          position: { old_path: oldPath, new_path: newPath, old_line: oldLine, new_line: null },
-        },
-        {
-          id: rightDiscussionId,
-          diff_discussion: true,
-          position: { old_path: oldPath, new_path: newPath, old_line: null, new_line: newLine },
-        },
-      ];
-      await nextTick();
-      document.querySelector('#discussions-component').instance().empty();
-      await nextTick();
-      expect(getDiscussionRows()).toHaveLength(1);
+      expect(document.querySelector('[data-new-discussion-form]')).not.toBeNull();
     });
   });
 });

@@ -3,10 +3,12 @@
 module Gitlab
   module SidekiqStatus
     class ServerMiddleware
-      def call(_worker, job, _queue)
-        yield
-      ensure
+      def call(worker, job, queue)
+        ret = yield
+
         Gitlab::SidekiqStatus.unset(job['jid'])
+
+        ret
       end
     end
   end
