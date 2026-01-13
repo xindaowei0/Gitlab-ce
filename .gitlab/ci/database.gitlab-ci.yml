@@ -24,8 +24,12 @@ clickhouse:check-schema:
     ENABLE_CLICKHOUSE_DB_DUMP: "true"
   extends:
     - .rspec-base
-    - .use-pg16-clickhouse25
+    - .use-pg16
+    - .use-clickhouse-25
     - .rails:rules:clickhouse-migration-changes
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-25, services]
   allow_failure: true
   script:
     - !reference [.clickhouse-setup, script]

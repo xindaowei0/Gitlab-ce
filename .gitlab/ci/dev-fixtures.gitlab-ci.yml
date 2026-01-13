@@ -3,7 +3,11 @@
     - .default-retry
     - .ruby-cache
     - .default-before_script
-    - .use-pg16-clickhouse23
+    - .use-pg16
+    - .use-clickhouse-23
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-23, services]
   stage: test
   needs: ["setup-test-env"]
   variables:
@@ -39,7 +43,8 @@ run-dev-fixtures-ee:
     - .run-dev-fixtures
     - .dev-fixtures:rules:ee-only
   services:
-    - !reference [.use-pg16-clickhouse23, services]
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-23, services]
     - !reference [.es7-services, services]
   script:
     - cp ee/db/fixtures/development/* $FIXTURE_PATH

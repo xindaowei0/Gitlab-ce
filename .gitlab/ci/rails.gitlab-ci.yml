@@ -173,6 +173,7 @@ rspec unit pg16 praefect:
 rspec integration pg16:
   extends:
     - .rspec-base-pg16
+    - .rspec-base-integration
     - .rspec-integration-parallel
     - .rails:rules:ee-and-foss-integration
 
@@ -408,8 +409,12 @@ gitlab:clickhouse-23:rollback:main:
   extends:
     - .rspec-base
     - .production
-    - .use-pg16-clickhouse23
+    - .use-pg16
+    - .use-clickhouse-23
     - .rails:rules:clickhouse-changes
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-23, services]
   script:
     - !reference [.clickhouse-setup, script]
     - 'sed -i "s|test:$|production:|g" config/click_house.yml'
@@ -420,8 +425,12 @@ gitlab:clickhouse-24:rollback:main:
   extends:
     - .rspec-base
     - .production
-    - .use-pg16-clickhouse24
+    - .use-pg16
+    - .use-clickhouse-24
     - .rails:rules:clickhouse-changes
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-24, services]
   script:
     - !reference [.clickhouse-setup, script]
     - 'sed -i "s|test:$|production:|g" config/click_house.yml'
@@ -432,8 +441,12 @@ gitlab:clickhouse-25:rollback:main:
   extends:
     - .rspec-base
     - .production
-    - .use-pg16-clickhouse25
+    - .use-pg16
+    - .use-clickhouse-25
     - .rails:rules:clickhouse-changes
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-25, services]
   script:
     - !reference [.clickhouse-setup, script]
     - 'sed -i "s|test:$|production:|g" config/click_house.yml'
@@ -947,6 +960,7 @@ rspec-ee unit pg16 single-db-sec-connection:
 rspec-ee integration pg16:
   extends:
     - .rspec-ee-base-pg16
+    - .rspec-base-integration
     - .rspec-ee-integration-parallel
     - .rails:rules:ee-only-integration
 
@@ -1034,6 +1048,7 @@ rspec-ee unit pg16 es8:
 rspec-ee integration pg16 es8:
   extends:
     - .rspec-ee-base-pg16-es8
+    - .rspec-base-integration
     - .rspec-ee-integration-parallel
   rules:
     - !reference [".rails:rules:run-search-tests", rules]
@@ -1080,8 +1095,9 @@ rspec unit pg17:
 rspec integration pg17:
   extends:
     - .rspec-base-pg17
-    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-base-integration
     - .rspec-integration-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
 
 rspec system pg17:
   extends:
@@ -1115,8 +1131,9 @@ rspec unit pg18:
 rspec integration pg18:
   extends:
     - .rspec-base-pg18
-    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-base-integration
     - .rspec-integration-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
 
 rspec system pg18:
   extends:
@@ -1149,12 +1166,14 @@ rspec-ee unit pg16 opensearch2:
 rspec-ee integration pg16 opensearch1:
   extends:
     - .rspec-ee-base-pg16-opensearch1
+    - .rspec-base-integration
     - .rspec-ee-integration-parallel
     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
 rspec-ee integration pg16 opensearch2:
   extends:
     - .rspec-ee-base-pg16-opensearch2
+    - .rspec-base-integration
     - .rspec-ee-integration-parallel
     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
@@ -1202,8 +1221,9 @@ rspec-ee unit pg17:
 rspec-ee integration pg17:
   extends:
     - .rspec-ee-base-pg17
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-base-integration
     - .rspec-ee-integration-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
 rspec-ee system pg17:
   extends:
@@ -1239,8 +1259,9 @@ rspec-ee unit pg18:
 rspec-ee integration pg18:
   extends:
     - .rspec-ee-base-pg18
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-base-integration
     - .rspec-ee-integration-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
 rspec-ee system pg18:
   extends:
@@ -1271,6 +1292,7 @@ rspec-ee integration pg16 es9:
   extends:
     - .rspec-base-pg16
     - .rspec-ee-base-pg16-es9
+    - .rspec-base-integration
     - .rspec-ee-integration-parallel
     - .rails:rules:default-branch-schedule-weekly--code-backstage-ee-only
 
@@ -1297,6 +1319,7 @@ rspec-ee integration pg16 opensearch-latest:
   extends:
     - .rspec-base-pg16
     - .rspec-ee-base-pg16-opensearch-latest
+    - .rspec-base-integration
     - .rspec-ee-integration-parallel
     - .rails:rules:default-branch-schedule-weekly--code-backstage-ee-only
 

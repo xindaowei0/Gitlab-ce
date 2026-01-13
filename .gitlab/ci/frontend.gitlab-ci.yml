@@ -176,9 +176,13 @@ rspec-all frontend_fixture:
 
 rspec-all frontend_fixture clickhouse:
   extends:
-    - .use-pg16-clickhouse25
+    - .use-pg16
+    - .use-clickhouse-25
     - .frontend-fixtures-base
     - .frontend:rules:frontend_fixture
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-25, services]
   script:
     - !reference [.clickhouse-setup, script]
     - !reference [.frontend-fixtures-base, script]

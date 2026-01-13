@@ -241,6 +241,16 @@ include:
   after_script:
     - !reference [.rspec-base, after_script]
 
+.rspec-base-integration:
+  extends:
+    - .use-clickhouse-25
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-25, services]
+  script:
+    - !reference [.clickhouse-setup, script]
+    - rspec_section rspec_parallelized_job "--fail-fast=${RSPEC_FAIL_FAST_THRESHOLD} --tag ~quarantine --tag ~level:background_migration"
+
 # Current PG version for CI
 .rspec-base-pg16:
   needs:
@@ -254,7 +264,11 @@ include:
 .rspec-base-pg16-clickhouse23:
   extends:
     - .rspec-base
-    - .use-pg16-clickhouse23
+    - .use-pg16
+    - .use-clickhouse-23
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-23, services]
   script:
     - !reference [.clickhouse-setup, script]
     - rspec_section rspec_parallelized_job "--fail-fast=${RSPEC_FAIL_FAST_THRESHOLD} --tag click_house"
@@ -262,7 +276,11 @@ include:
 .rspec-base-pg16-clickhouse24:
   extends:
     - .rspec-base
-    - .use-pg16-clickhouse24
+    - .use-pg16
+    - .use-clickhouse-24
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-24, services]
   script:
     - !reference [.clickhouse-setup, script]
     - rspec_section rspec_parallelized_job "--fail-fast=${RSPEC_FAIL_FAST_THRESHOLD} --tag click_house"
@@ -270,7 +288,11 @@ include:
 .rspec-base-pg16-clickhouse25:
   extends:
     - .rspec-base
-    - .use-pg16-clickhouse25
+    - .use-pg16
+    - .use-clickhouse-25
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.use-clickhouse-25, services]
   script:
     - !reference [.clickhouse-setup, script]
     - rspec_section rspec_parallelized_job "--fail-fast=${RSPEC_FAIL_FAST_THRESHOLD} --tag click_house"
