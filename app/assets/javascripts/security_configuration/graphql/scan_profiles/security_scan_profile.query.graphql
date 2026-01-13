@@ -1,0 +1,9 @@
+query SecurityScanProfile($id: SecurityScanProfileID!) {
+  securityScanProfile(id: $id) {
+    id
+    name
+    description
+    scanType
+    gitlabRecommended
+  }
+}
