@@ -957,12 +957,6 @@ msgstr ""
 msgid "%{group_name} is approaching the limit of available seats"
 msgstr ""
 
-msgid "%{group_name} is being deleted."
-msgstr ""
-
-msgid "%{group_name} moved to pending deletion."
-msgstr ""
-
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
@@ -1279,12 +1273,6 @@ msgid "%{projectLength} %{projects}:"
 msgstr ""
 
 msgid "%{project_name}"
-msgstr ""
-
-msgid "%{project_name} is being deleted."
-msgstr ""
-
-msgid "%{project_name} moved to pending deletion."
 msgstr ""
 
 msgid "%{project_name} project members"
@@ -1719,9 +1707,6 @@ msgid "'%{lock_path}' is locked by @%{lock_user_name}"
 msgstr ""
 
 msgid "'%{lock_path}' is locked in Git LFS by @%{lock_user_name}"
-msgstr ""
-
-msgid "'%{slug}' is a reserved name"
 msgstr ""
 
 msgid "'%{source}' is not a import source"
@@ -7315,9 +7300,6 @@ msgid "AiPowered|Enabling self-hosted beta models and features is your acceptanc
 msgstr ""
 
 msgid "AiPowered|End date: %{endDate}"
-msgstr ""
-
-msgid "AiPowered|Ensure members can be added to the group that contains the project."
 msgstr ""
 
 msgid "AiPowered|Enter the URL for your Duo Agent Platform service. This endpoint is used for GitLab Duo Agent Platform requests. %{br} The URL must not include the \"http://\" or \"https://\" protocol. For example \"example.com:50052\"."
@@ -25963,6 +25945,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Path to configuration file"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Prompt"
+msgstr ""
+
 msgid "DuoAgentsPlatform|Read file"
 msgstr ""
 
@@ -25979,6 +25964,9 @@ msgid "DuoAgentsPlatform|Search for a session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Search issues"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Select a flow"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Select a service account user"
@@ -26003,6 +25991,9 @@ msgid "DuoAgentsPlatform|Software development"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Start agent session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|The trigger could not be created. Try again."
@@ -26539,22 +26530,16 @@ msgstr ""
 msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
 msgstr ""
 
-msgid "DuoWorkflowSettings|Allow external MCP tools"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Allow the IDE to access external MCP tools."
-msgstr ""
-
 msgid "DuoWorkflowSettings|Control how GitLab Duo handles potential prompt injection attempts."
-msgstr ""
-
-msgid "DuoWorkflowSettings|External MCP tools"
 msgstr ""
 
 msgid "DuoWorkflowSettings|Interrupt"
 msgstr ""
 
 msgid "DuoWorkflowSettings|Log only"
+msgstr ""
+
+msgid "DuoWorkflowSettings|Model Context Protocol"
 msgstr ""
 
 msgid "DuoWorkflowSettings|No checks"
@@ -26570,6 +26555,12 @@ msgid "DuoWorkflowSettings|Scan and log results, but do not block requests."
 msgstr ""
 
 msgid "DuoWorkflowSettings|Turn off scanning entirely. No prompt data is sent to third-party services."
+msgstr ""
+
+msgid "DuoWorkflowSettings|Turn on MCP support for GitLab Duo Chat (Agentic) and GitLab Duo Agent Platform."
+msgstr ""
+
+msgid "DuoWorkflowSettings|Turn on support for Model Context Protocol (MCP)"
 msgstr ""
 
 msgid "Duplicate entries found for compliance controls for the requirement."
@@ -26839,9 +26830,6 @@ msgid "Editor toolbar"
 msgstr ""
 
 msgid "Editor|Code Editor. Press %{keyCombo} to toggle tab key behavior between indentation and navigation. Editing %{blobPath}."
-msgstr ""
-
-msgid "Editor|Editor accessibility guide"
 msgstr ""
 
 msgid "Edits"
@@ -29891,7 +29879,7 @@ msgstr ""
 msgid "Find file"
 msgstr ""
 
-msgid "Find the activation code for a purchased or renewed subscription in the %{linkStart}Customers Portal%{linkEnd} or purchase confirmation email."
+msgid "Find the activation code for a purchased or renewed subscription in the Customers Portal or purchase confirmation email."
 msgstr ""
 
 msgid "FindFile|Switch branch/tag"
@@ -31593,6 +31581,9 @@ msgstr ""
 msgid "GitLab KAS"
 msgstr ""
 
+msgid "GitLab Next|Next"
+msgstr ""
+
 msgid "GitLab Observability Backend requests"
 msgstr ""
 
@@ -32176,9 +32167,6 @@ msgid "GlobalSearch|Commits"
 msgstr ""
 
 msgid "GlobalSearch|Could not load search results. Refresh the page to try again."
-msgstr ""
-
-msgid "GlobalSearch|Dead queue length"
 msgstr ""
 
 msgid "GlobalSearch|Epics"
@@ -33103,6 +33091,9 @@ msgid "Group '%{group_name}' is being deleted."
 msgstr ""
 
 msgid "Group '%{group_name}' was successfully updated."
+msgstr ""
+
+msgid "Group '%{group_name}' will be deleted on %{date}."
 msgstr ""
 
 msgid "Group Git LFS status:"
@@ -40617,6 +40608,9 @@ msgid "Locks the discussion."
 msgstr ""
 
 msgid "LoggedOutMarketingHeader|Contact Sales"
+msgstr ""
+
+msgid "LoggedOutMarketingHeader|Explore GitLab"
 msgstr ""
 
 msgid "LoggedOutMarketingHeader|Pricing"
@@ -52580,6 +52574,9 @@ msgstr ""
 msgid "Project '%{project_name}' was successfully updated."
 msgstr ""
 
+msgid "Project '%{project_name}' will be deleted on %{date}."
+msgstr ""
+
 msgid "Project Badges"
 msgstr ""
 
@@ -58773,12 +58770,6 @@ msgstr ""
 msgid "Save password"
 msgstr ""
 
-msgid "Saved view limit exceeded."
-msgstr ""
-
-msgid "Saved views are not enabled for this namespace."
-msgstr ""
-
 msgid "Saving"
 msgstr ""
 
@@ -61450,13 +61441,13 @@ msgstr ""
 msgid "SecurityOrchestration|Create custom variable"
 msgstr ""
 
+msgid "SecurityOrchestration|Create more robust vulnerability rules and apply them to all your projects."
+msgstr ""
+
 msgid "SecurityOrchestration|Create new framework label"
 msgstr ""
 
 msgid "SecurityOrchestration|Create new project with the new policy"
-msgstr ""
-
-msgid "SecurityOrchestration|Create security policies to enforce security and compliance controls that help keep your project secure."
 msgstr ""
 
 msgid "SecurityOrchestration|Create security policy"
@@ -63384,7 +63375,7 @@ msgstr ""
 msgid "SecurityReports|Starting 2025-05-15, we will gradually migrate vulnerabilities that have not been updated in the last 12 months to the vulnerability archive. Archived vulnerabilities are stored for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
 msgstr ""
 
-msgid "SecurityReports|Starting in GitLab 18.8 (available January 2026) on GitLab.com and in GitLab 18.9 (available February 2026) on GitLab Self-Managed and GitLab Dedicated, the Vulnerabilities over time chart excludes no longer detected vulnerabilities. This change might result in a drop in the total number of vulnerabilities shown in the chart. %{linkStart}Learn more%{linkEnd}"
+msgid "SecurityReports|Starting in GitLab 18.8, the Vulnerabilities over time chart excludes no longer detected vulnerabilities, which might result in a drop in the total number of vulnerabilities shown in the chart. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
 msgid "SecurityReports|Status"
@@ -67180,9 +67171,6 @@ msgstr ""
 msgid "SuperSonics|Ready to get started? A GitLab plan is ideal for scaling organizations and for multi team usage."
 msgstr ""
 
-msgid "SuperSonics|Received a license key? %{linkStart}Go to license settings%{linkEnd} to add it to your GitLab instance."
-msgstr ""
-
 msgid "SuperSonics|Select that you agree before activating the subscription."
 msgstr ""
 
@@ -68611,9 +68599,6 @@ msgid "The number of documents waiting for full indexing. This includes new cont
 msgstr ""
 
 msgid "The number of documents waiting for updates to existing indexed content. These represent changes to previously indexed files, commits, or metadata."
-msgstr ""
-
-msgid "The number of items that failed after being retried once. Items in the dead queue are not automatically retried. %{help_link_start}Reindex these items manually%{help_link_end} or contact GitLab Support with relevant logs for help."
 msgstr ""
 
 msgid "The number of projects that have no repository data indexed. A value of 0 means all projects have had repository data indexed at least once, though some may need updates. This metric tracks only projects completely missing repository data from the index, not those needing incremental updates."
@@ -72415,12 +72400,6 @@ msgstr ""
 msgid "UpdateProject|New visibility level not allowed!"
 msgstr ""
 
-msgid "UpdateProject|Pages access level cannot be public when public access is disabled"
-msgstr ""
-
-msgid "UpdateProject|Pages access level is not allowed for the project visibility level"
-msgstr ""
-
 msgid "UpdateProject|Project could not be updated!"
 msgstr ""
 
@@ -74658,12 +74637,6 @@ msgstr ""
 msgid "VirtualRegistries|Configure Virtual Registries settings."
 msgstr ""
 
-msgid "VirtualRegistries|Container registries"
-msgstr ""
-
-msgid "VirtualRegistries|Container upstreams"
-msgstr ""
-
 msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
@@ -74752,6 +74725,11 @@ msgid_plural "VirtualRegistry|%d artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "VirtualRegistry|%{count} artifact"
+msgid_plural "VirtualRegistry|%{count} artifacts"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "VirtualRegistry|%{count} of %{max}"
 msgstr ""
 
@@ -74808,6 +74786,9 @@ msgstr ""
 msgid "VirtualRegistry|Cache revalidation is disabled. Upstream URL is known to have immutable responses."
 msgstr ""
 
+msgid "VirtualRegistry|Cache: %{size}"
+msgstr ""
+
 msgid "VirtualRegistry|Changing the URL will clear the username and password."
 msgstr ""
 
@@ -74833,9 +74814,6 @@ msgid "VirtualRegistry|Connect Maven virtual registry to an upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Connection successful."
-msgstr ""
-
-msgid "VirtualRegistry|Container virtual registries"
 msgstr ""
 
 msgid "VirtualRegistry|Copy virtual registry ID: %{id}"
@@ -75087,6 +75065,9 @@ msgid "VirtualRegistry|The scheduled cache cleanup for %{group_link} could not b
 msgstr ""
 
 msgid "VirtualRegistry|There are no maven virtual registries yet"
+msgstr ""
+
+msgid "VirtualRegistry|There is a problem with this cached upstream"
 msgstr ""
 
 msgid "VirtualRegistry|This action cannot be undone. Deleting this upstream might impact registries associated with it."

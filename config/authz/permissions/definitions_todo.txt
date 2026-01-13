@@ -252,8 +252,11 @@ create_terraform_state
 create_test_case
 create_timelog
 create_todo
+create_user_personal_access_token
 create_virtual_registry
+create_vulnerability
 create_vulnerability_archive_export
+create_vulnerability_export
 create_vulnerability_feedback
 create_vulnerability_state_transition
 create_web_ide_terminal
@@ -447,6 +450,7 @@ read_application_setting
 read_application_statistics
 read_approvers
 read_attestation
+read_billable_member
 read_billing
 read_blob
 read_branch_rule
@@ -566,6 +570,7 @@ read_issue_board
 read_issue_board_list
 read_issue_iid
 read_issue_link
+read_iteration
 read_iteration_cadence
 read_job_artifacts
 read_jobs_statistics
@@ -669,15 +674,18 @@ read_upload
 read_usage
 read_usage_quotas
 read_usage_trends_measurement
+read_user
 read_user_achievement
 read_user_email_address
 read_user_groups
 read_user_membership_counts
 read_user_organizations
 read_user_personal_access_tokens
+read_user_preference
 read_user_profile
 read_users_list
 read_virtual_registry
+read_vulnerability
 read_vulnerability_archive_export
 read_vulnerability_export
 read_vulnerability_feedback
@@ -822,6 +830,7 @@ update_timelog
 update_todo
 update_user
 update_user_achievement
+update_user_status
 update_virtual_registry
 update_vulnerability
 update_vulnerability_feedback
