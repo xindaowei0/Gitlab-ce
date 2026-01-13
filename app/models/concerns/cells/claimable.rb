@@ -49,6 +49,15 @@ module Cells
       end
     end
 
+    def cells_claims_metadata_for(type, value)
+      cells_claims_default_metadata.merge({
+        bucket: {
+          type: type,
+          value: value.to_s
+        }
+      })
+    end
+
     private
 
     def cells_claims_save_changes
@@ -80,15 +89,6 @@ module Cells
         transaction_record.destroy_record(
           cells_claims_metadata_for(config[:type], public_send(attribute))) # rubocop:disable GitlabSecurity/PublicSend -- developer hard coded
       end
-    end
-
-    def cells_claims_metadata_for(type, value)
-      cells_claims_default_metadata.merge({
-        bucket: {
-          type: type,
-          value: value.to_s
-        }
-      })
     end
 
     def cells_claims_default_metadata

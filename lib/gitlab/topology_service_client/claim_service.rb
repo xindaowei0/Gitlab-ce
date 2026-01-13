@@ -33,6 +33,18 @@ module Gitlab
         client.list_leases(request, deadline: deadline)
       end
 
+      def list_records(source_type: nil, bucket_type: nil, rails_source_id_after: nil, limit: nil, deadline: nil)
+        request = Gitlab::Cells::TopologyService::Claims::V1::ListRecordsRequest.new(
+          cell_id: cell_id,
+          source_type: source_type,
+          bucket_type: bucket_type,
+          rails_source_id_after: rails_source_id_after,
+          limit: limit
+        )
+
+        client.list_records(request, deadline: deadline)
+      end
+
       private
 
       def service_class
