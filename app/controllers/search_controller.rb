@@ -71,8 +71,7 @@ class SearchController < ApplicationController
   def count
     params.require([:search, :scope])
 
-    scope = search_service.scope
-
+    @scope = search_service.scope
     @search_level = search_service.level
     @search_type = search_type
 
@@ -80,10 +79,10 @@ class SearchController < ApplicationController
     @global_search_duration_s = Benchmark.realtime do
       count = if @search_type == 'basic'
                 ApplicationRecord.with_fast_read_statement_timeout do
-                  search_service.search_results.formatted_count(scope)
+                  search_service.search_results.formatted_count(@scope)
                 end
               else
-                search_service.search_results.formatted_count(scope)
+                search_service.search_results.formatted_count(@scope)
               end
 
       # Users switching tabs will keep fetching the same tab counts so it's a
@@ -95,12 +94,7 @@ class SearchController < ApplicationController
       render json: { count: count }
     end
 
-    Gitlab::Metrics::GlobalSearchSlis.record_apdex(
-      elapsed: @global_search_duration_s,
-      search_type: @search_type,
-      search_level: @search_level,
-      search_scope: scope
-    )
+    record_search_apdex
   end
 
   def settings
@@ -128,28 +122,34 @@ class SearchController < ApplicationController
     @ref = params[:project_ref] if params[:project_ref].present?
     @filter = params[:filter]
     @scope = params[:scope]
+    @search_type = search_type
+    @search_level = search_service.level
 
     # Cache the response on the frontend
     expires_in 1.minute
 
     results = nil
-    global_search_duration_s = Benchmark.realtime do
+    @global_search_duration_s = Benchmark.realtime do
       results = search_autocomplete_opts(term, filter: @filter, scope: @scope)
     end
 
     render json: Gitlab::Json.dump(results)
 
-    Gitlab::Metrics::GlobalSearchSlis.record_apdex(
-      elapsed: global_search_duration_s,
-      search_type: search_type,
-      search_level: search_service.level,
-      search_scope: @scope
-    )
+    record_search_apdex
   end
 
   def opensearch; end
 
   private
+
+  def record_search_apdex
+    Gitlab::Metrics::GlobalSearchSlis.record_apdex(
+      elapsed: @global_search_duration_s,
+      search_type: @search_type,
+      search_level: @search_level,
+      search_scope: @scope
+    )
+  end
 
   def authenticate?
     return false if action_name == 'opensearch'
@@ -177,12 +177,7 @@ class SearchController < ApplicationController
 
     return if @search_results.respond_to?(:failed?) && @search_results.failed?(@scope)
 
-    Gitlab::Metrics::GlobalSearchSlis.record_apdex(
-      elapsed: @global_search_duration_s,
-      search_type: @search_type,
-      search_level: @search_level,
-      search_scope: @scope
-    )
+    record_search_apdex
 
     increment_search_counters
   ensure
