@@ -36540,6 +36540,9 @@ msgstr ""
 msgid "Integration Settings"
 msgstr ""
 
+msgid "Integration properties exceed maximum size of %{max_size}"
+msgstr ""
+
 msgid "IntegrationEvents|A comment is added"
 msgstr ""
 
