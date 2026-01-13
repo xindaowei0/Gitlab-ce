@@ -222,6 +222,38 @@ RSpec.describe ActiveContext::Concerns::Collection do
     end
   end
 
+  describe '.indexing_version_set?' do
+    context 'when indexing_embedding_versions is set' do
+      before do
+        allow(collection_record).to receive(:indexing_embedding_versions).and_return([1, 2])
+      end
+
+      it 'returns true' do
+        expect(collection_class.indexing_version_set?).to be true
+      end
+    end
+
+    context 'when indexing_embedding_versions is nil' do
+      before do
+        allow(collection_record).to receive(:indexing_embedding_versions).and_return(nil)
+      end
+
+      it 'returns false' do
+        expect(collection_class.indexing_version_set?).to be false
+      end
+    end
+
+    context 'when indexing_embedding_versions is an empty array' do
+      before do
+        allow(collection_record).to receive(:indexing_embedding_versions).and_return([])
+      end
+
+      it 'returns true' do
+        expect(collection_class.indexing_version_set?).to be true
+      end
+    end
+  end
+
   describe '#references' do
     let(:collection_instance) { collection_class.new(mock_object) }
 

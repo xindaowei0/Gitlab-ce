@@ -78,13 +78,6 @@ attributes into a separate table, improving query performance and maintainabilit
 For more details about what data is migrated and how to estimate migration duration, see
 [Merge request merge data migration details](#merge-request-merge-data-migration-details).
 
-### ClickHouse dictionary creation error
-
-GitLab Self-Managed customers with [ClickHouse integration](../../integration/clickhouse.md) enabled might
-encounter a ClickHouse database migration error during the upgrade process due to a missing
-permission (`DB::Exception: gitlab: Not enough privileges`). To resolve this error, see the
-[database dictionary read support troubleshooting documentation](../../integration/clickhouse.md#database-dictionary-read-support).
-
 ## 18.7.0
 
 - A [post deployment migration](../../development/database/post_deployment_migrations.md)
@@ -106,7 +99,7 @@ permission (`DB::Exception: gitlab: Not enough privileges`). To resolve this err
 
 GitLab 18.6.2, 18.5.4, and 18.4.6 introduced size and rate limits on requests made to the following endpoints:
 
-- `POST /projects/:id/repository/commits` - [Create a commit](../../api/commits.md#create-a-commit)
+- `POST /projects/:id/repository/commits` - [Create a commit with multiple files and actions](../../api/commits.md#create-a-commit-with-multiple-files-and-actions)
 - `POST /projects/:id/repository/files/:file_path` - [Create new file in repository](../../api/repository_files.md#create-new-file-in-repository)
 - `PUT /projects/:id/repository/files/:file_path` - [Update existing file in repository](../../api/repository_files.md#update-existing-file-in-repository)
 

@@ -33,8 +33,12 @@ module Gitlab
             }
           end
 
-          def uses_taggings?
-            Feature.disabled?(:ci_stop_populating_p_ci_build_tags, @project)
+          def polymorphic_taggings?
+            true
+          end
+
+          def monomorphic_taggings?(_taggable)
+            true
           end
         end
       end

@@ -76,6 +76,10 @@ module ActiveContext
         def current_embedding_fields
           current_indexing_embedding_versions.map { |v| v[:field].to_s }
         end
+
+        def indexing_version_set?
+          !!collection_record.indexing_embedding_versions
+        end
       end
 
       attr_reader :object

@@ -50,7 +50,7 @@ To generate ED25519_SK or ECDSA_SK SSH keys, you must use OpenSSH 8.2 or later:
    `-O resident` indicates that the key should be stored on the FIDO authenticator itself.
    Resident key is easier to import to a new computer because it can be loaded directly
    from the security key by [`ssh-add -K`](https://man.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man1/ssh-add.1#K)
-   or [`ssh-keygen -K`](https://man.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man1/ssh-keygen#K).
+   or  [`ssh-keygen -K`](https://man.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man1/ssh-keygen#K).
 
 1. Press <kbd>Enter</kbd>. Output similar to the following is displayed:
 
@@ -106,20 +106,26 @@ For more information about using 1Password with SSH keys, see the [1Password doc
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30343) in GitLab 18.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30343) in GitLab 18.6 [with a flag](../administration/feature_flags/_index.md) named `enterprise_disable_ssh_keys`. Disabled by default.
 
 {{< /history >}}
 
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
 Prerequisites:
 
-- You must have the Owner role for the group that the enterprise users belong to.
+- You must have the Owner role for the group that the enterprise user belongs to.
 
 Disabling the SSH Keys of a group's [enterprise users](enterprise_user/_index.md):
 
-- Stops the enterprise users from adding new SSH Keys.
+- Stops the enterprise users from adding new SSH Keys. This behavior applies
+  even if an enterprise user is also an administrator of the group.
 - Disables the existing SSH Keys of the enterprise users.
-
-This also applies to enterprise users who are administrators of the group.
 
 To disable the enterprise users' SSH Keys:
 
