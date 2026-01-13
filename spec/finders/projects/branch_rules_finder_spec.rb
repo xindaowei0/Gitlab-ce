@@ -209,6 +209,58 @@ RSpec.describe Projects::BranchRulesFinder, feature_category: :source_code_manag
       end
     end
 
+    context 'with default branch' do
+      before do
+        create(:protected_branch, project: project, name: project.default_branch)
+        create(:protected_branch, project: project, name: 'zzz-branch-a')
+        create(:protected_branch, project: project, name: 'zzz-branch-b')
+      end
+
+      describe 'first page' do
+        it 'prioritises default branch' do
+          page = finder.execute(cursor: nil, limit: 3)
+
+          expect(page.rules.second.protected_branch.name).to eq(project.default_branch)
+        end
+      end
+
+      describe 'second page' do
+        it 'excludes the default branch' do
+          first_page = finder.execute(cursor: nil, limit: 3)
+          second_page = finder.execute(cursor: first_page.end_cursor, limit: 3)
+
+          branch_names = second_page.rules.filter_map { |rule| rule.protected_branch&.name }
+          expect(branch_names).not_to include(project.default_branch)
+        end
+      end
+
+      describe 'after custom rule cursor' do
+        it 'includes default branch on first page' do
+          cursor = encode_cursor('all_branches')
+          page = finder.execute(cursor: cursor, limit: 2)
+
+          expect(page.rules.first.protected_branch.name).to eq(project.default_branch)
+        end
+
+        it 'excludes default branch on subsequent pages' do
+          cursor = encode_cursor('all_branches')
+          first_page = finder.execute(cursor: cursor, limit: 2)
+          second_page = finder.execute(cursor: first_page.end_cursor, limit: 2)
+
+          branch_names = second_page.rules.filter_map { |rule| rule.protected_branch&.name }
+          expect(branch_names).not_to include(project.default_branch)
+        end
+
+        it 'shows next page when more results exist' do
+          cursor = encode_cursor('all_branches')
+          page = finder.execute(cursor: cursor, limit: 2)
+
+          expect(page.has_next_page).to be true
+          expect(page.end_cursor).to be_present
+        end
+      end
+    end
+
     context 'for cursor edge cases' do
       let!(:protected_branch) { create(:protected_branch, project: project, name: 'main') }
 
@@ -283,14 +335,14 @@ RSpec.describe Projects::BranchRulesFinder, feature_category: :source_code_manag
 
     it 'encodes cursor with name and id' do
       cursor = finder.send(:encode_cursor, 'test', 123)
-      decoded = Gitlab::Json.parse(Base64.strict_decode64(cursor))
+      decoded = Gitlab::Json.safe_parse(Base64.strict_decode64(cursor))
 
       expect(decoded).to eq({ 'name' => 'test', 'id' => 123 })
     end
 
     it 'encodes cursor with name only' do
       cursor = finder.send(:encode_cursor, 'test')
-      decoded = Gitlab::Json.parse(Base64.strict_decode64(cursor))
+      decoded = Gitlab::Json.safe_parse(Base64.strict_decode64(cursor))
 
       expect(decoded).to eq({ 'name' => 'test', 'id' => nil })
     end
