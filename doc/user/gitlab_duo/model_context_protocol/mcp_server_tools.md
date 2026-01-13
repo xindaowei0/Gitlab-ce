@@ -15,8 +15,11 @@ title: GitLab MCP server tools
 
 {{< /details >}}
 
-> [!warning]
-> To provide feedback on this feature, leave a comment on [issue 561564](https://gitlab.com/gitlab-org/gitlab/-/issues/561564).
+{{< alert type="warning" >}}
+
+To provide feedback on this feature, leave a comment on [issue 561564](https://gitlab.com/gitlab-org/gitlab/-/issues/561564).
+
+{{< /alert >}}
 
 The GitLab MCP server provides a set of tools that integrate with your existing GitLab workflows.
 You can use these tools to interact directly with GitLab and perform common GitLab operations.
@@ -73,24 +76,18 @@ Get details for issue 42 in project 123
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/571243) in GitLab 18.5.
-- `assignee_ids`, `reviewer_ids`, `description`, `labels`, and `milestone_id` [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217458) in GitLab 18.8.
 
 {{< /history >}}
 
 Creates a merge request in a GitLab project.
 
-| Parameter           | Type              | Required | Description |
-|---------------------|-------------------|----------|-------------|
-| `id`                | string            | Yes      | ID or URL-encoded path of the project. |
-| `title`             | string            | Yes      | Title of the merge request. |
-| `source_branch`     | string            | Yes      | Name of the source branch. |
-| `target_branch`     | string            | Yes      | Name of the target branch. |
-| `target_project_id` | integer           | No       | ID of the target project. |
-| `assignee_ids`      | array of integers | No       | Array of IDs of merge request assignees. Set to `0` or an empty value to unassign all assignees. |
-| `reviewer_ids`      | array of integers | No       | Array of IDs of merge request reviewers. Set to `0` or an empty value to unassign all reviewers. |
-| `description`       | string            | No       | Description of the merge request. |
-| `labels`            | array of strings  | No       | Array of label names. Set to an empty string to unassign all labels. |
-| `milestone_id`      | integer           | No       | ID of the milestone. |
+| Parameter           | Type    | Required | Description |
+|---------------------|---------|----------|-------------|
+| `id`                | string  | Yes      | ID or URL-encoded path of the project. |
+| `title`             | string  | Yes      | Title of the merge request. |
+| `source_branch`     | string  | Yes      | Name of the source branch. |
+| `target_branch`     | string  | Yes      | Name of the target branch. |
+| `target_project_id` | integer | No       | ID of the target project. |
 
 Example:
 
@@ -233,13 +230,12 @@ Example:
 Show me all comments on work item 42 in project gitlab-org/gitlab
 ```
 
-## `search`
+## `gitlab_search`
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/566143) in GitLab 18.4.
 - Searching groups and projects and ordering and sorting results [added](https://gitlab.com/gitlab-org/gitlab/-/issues/571132) in GitLab 18.6.
-- [Renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214734) from `gitlab_search` to `search` in GitLab 18.8.
 
 {{< /history >}}
 

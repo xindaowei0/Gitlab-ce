@@ -10,7 +10,7 @@ title: GitLab Duo Self-Hosted Support Engineer Playbook
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
-- Offering: GitLab Self-Managed
+- Offering: GitLab Self-Managed, GitLab Dedicated for Government
 
 {{< /details >}}
 
@@ -22,6 +22,7 @@ title: GitLab Duo Self-Hosted Support Engineer Playbook
 - Feature flag `ai_custom_model` removed in GitLab 17.8.
 - Generally available in GitLab 17.9.
 - Changed to include Premium in GitLab 18.0.
+- [Enabled on GitLab Dedicated for Government](https://gitlab.com/gitlab-org/gitlab/-/issues/569874) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -192,7 +193,7 @@ curl --request POST "<model_endpoint>/v1/chat/completions" \
 
 ### Step 1: Enable Verbose Logging
 
-Check if **Enable AI logs** is checked under **Admin > GitLab Duo > Change Configuration**. This instance level setting is the same as configuring `enabled_instance_verbose_ai_logs` to true in the GitLab Rails console:
+Check if the `Capture detailed information about AI-related activities and requests` instance setting is enabled, in GitLab Rails console:
 
 ```ruby
 ::Ai::Setting.instance.enabled_instance_verbose_ai_logs
@@ -205,7 +206,7 @@ If it returns `false`, enable the flag using:
 ```
 
 > [!note]
-> To enable logging, use the `enabled_instance_verbose_ai_logs` instance setting in the UI or rails console. Do not use the `expanded_ai_logging` feature flag. Only use the `expanded_ai_logging` feature flag on GitLab.com for debugging purposes. Do not use `expanded_ai_logging` in GitLab Self-Managed instances, including instances running GitLab Duo Self-Hosted.
+> To enable logging, use the `enabled_instance_verbose_ai_logs` instance setting. Do not use the `expanded_ai_logging` feature flag. Only use the `expanded_ai_logging` feature flag on GitLab.com for debugging purposes. Do not use this feature flag in GitLab Self-Managed instances, including instances running GitLab Duo Self-Hosted.
 
 ### Step 2: Reproduce the Issue
 

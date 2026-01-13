@@ -10,17 +10,10 @@ import { sortableStart, sortableEnd } from '~/sortable/utils';
 
 import WorkItemLinkChildContents from 'ee_else_ce/work_items/components/shared/work_item_link_child_contents.vue';
 
-import { SUPPORT_BOT_USERNAME } from '~/issues/show/utils/issuable_data';
-
 import removeLinkedItemsMutation from '../../graphql/remove_linked_items.mutation.graphql';
 import addLinkedItemsMutation from '../../graphql/add_linked_items.mutation.graphql';
 
-import {
-  RELATIONSHIP_TYPE_ENUM,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TICKET,
-} from '../../constants';
+import { RELATIONSHIP_TYPE_ENUM, WORK_ITEM_TYPE_NAME_INCIDENT } from '../../constants';
 
 export default {
   RELATIONSHIP_TYPE_ENUM,
@@ -211,7 +204,8 @@ export default {
       }
     },
     handleLinkedItemClick(event, linkedItem) {
-      if (this.isLegacyItem(linkedItem)) {
+      // if the linkedItem is incident, redirect to the incident page
+      if (linkedItem?.workItem?.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT) {
         visitUrl(linkedItem.workItem.webUrl);
       } else {
         this.$emit('showModal', { event, child: linkedItem.workItem });
@@ -220,25 +214,6 @@ export default {
           scrollToElement(this.lastActiveElement, { offset: -80, behavior: 'auto' });
         });
       }
-    },
-    isLegacyItem(linkedItem) {
-      return (
-        this.isIncident(linkedItem) ||
-        this.isTicket(linkedItem) ||
-        this.isServiceDeskIssue(linkedItem)
-      );
-    },
-    isIncident(linkedItem) {
-      return linkedItem?.workItem?.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT;
-    },
-    isTicket(linkedItem) {
-      return linkedItem?.workItem?.workItemType?.name === WORK_ITEM_TYPE_NAME_TICKET;
-    },
-    isServiceDeskIssue(linkedItem) {
-      return (
-        linkedItem?.workItem?.workItemType?.name === WORK_ITEM_TYPE_NAME_ISSUE &&
-        linkedItem?.workItem?.author?.username === SUPPORT_BOT_USERNAME
-      );
     },
   },
 };

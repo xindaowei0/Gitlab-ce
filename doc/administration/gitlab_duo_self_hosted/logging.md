@@ -10,7 +10,7 @@ title: Enable logging for self-hosted models
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
-- Offering: GitLab Self-Managed
+- Offering: GitLab Self-Managed, GitLab Dedicated for Government
 
 {{< /details >}}
 
@@ -23,6 +23,7 @@ title: Enable logging for self-hosted models
 - Generally available in GitLab 17.9.
 - Ability to turn logging on and off through the UI added in GitLab 17.9.
 - Changed to include Premium in GitLab 18.0.
+- [Enabled on GitLab Dedicated for Government](https://gitlab.com/gitlab-org/gitlab/-/issues/569874) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -322,7 +323,7 @@ In this configuration, both GitLab and the AI Gateway are hosted by the customer
 
 In this scenario, the customer hosts GitLab but relies on the GitLab-managed AI Gateway for AI processing.
 
-- **Logging Behavior**: For information about how GitLab handles AI prompt and response data when using the cloud-connected AI Gateway, see [GitLab Duo data usage](../../user/gitlab_duo/data_usage.md#data-retention).
+- **Logging Behavior**: Prompts and inputs sent to the AI Gateway are **not logged** in the cloud-connected AI Gateway to prevent exposure of sensitive information such as personally identifiable information (PII).
 - **Expanded Logging**: Even if [AI logs are enabled](#enable-logging), no detailed logs are generated in the GitLab-managed AI Gateway to avoid unintended leaks of sensitive information.
   - Logging remains **minimal** in this setup, and the expanded logging features are disabled by default.
 - **Privacy**: This configuration is designed to ensure that sensitive data is not logged in a cloud environment.
@@ -342,7 +343,7 @@ The [AI logs](#enable-logging) control whether additional debugging information,
 
 ### Logging in cloud-connected AI Gateways
 
-For information about how GitLab handles AI prompt and response data when using a cloud-connected AI Gateway, see [GitLab Duo data usage](../../user/gitlab_duo/data_usage.md#data-retention).
+To prevent potential data leakage of sensitive information, expanded logging (including prompts and inputs) is intentionally disabled when using a cloud-connected AI Gateway. Preventing the exposure of PII is a priority.
 
 ### Cross-referencing logs between the AI Gateway and GitLab
 

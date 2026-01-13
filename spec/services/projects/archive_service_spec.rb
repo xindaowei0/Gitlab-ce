@@ -28,19 +28,6 @@ RSpec.describe Projects::ArchiveService, feature_category: :groups_and_projects 
         project.add_owner(user)
       end
 
-      context 'when project is already archived' do
-        before do
-          project.update!(archived: true)
-        end
-
-        it 'returns already archived error' do
-          result = service.execute
-
-          expect(result).to be_error
-          expect(result.message).to eq('Project is already archived.')
-        end
-      end
-
       context 'when project ancestors are already archived' do
         before do
           group.update!(archived: true)
@@ -121,6 +108,16 @@ RSpec.describe Projects::ArchiveService, feature_category: :groups_and_projects 
           it 'updates the project_namespace state' do
             expect { service.execute }.to change { project.project_namespace.state }
               .from(Namespaces::Stateful::STATES[:ancestor_inherited]).to(Namespaces::Stateful::STATES[:archived])
+          end
+
+          context 'with namespace_state_management feature flag disabled' do
+            before do
+              stub_feature_flags(namespace_state_management: false)
+            end
+
+            it 'does not update the project_namespace state' do
+              expect { service.execute }.not_to change { project.project_namespace.state }
+            end
           end
 
           it 'updates the project archived status to true' do

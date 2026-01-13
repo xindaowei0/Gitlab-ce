@@ -1,5 +1,5 @@
 <script>
-import { mapState, mapActions } from 'pinia';
+import { mapState } from 'pinia';
 import { GlButton } from '@gitlab/ui';
 import { InternalEvents } from '~/tracking';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
@@ -47,7 +47,7 @@ export default {
       'fileTreeBrowserIsPeekOn',
       'fileTreeBrowserIsVisible',
     ]),
-    ...mapState(useMainContainer, ['isCompact']),
+    ...mapState(useMainContainer, ['isWide']),
     visibilityClasses() {
       return {
         'file-tree-browser-expanded gl-sticky gl-pb-5': this.fileTreeBrowserIsExpanded,
@@ -59,7 +59,6 @@ export default {
     this.restoreTreeWidthUserPreference();
   },
   methods: {
-    ...mapActions(useFileTreeBrowserVisibility, ['resetFileTreeBrowserAllStates']),
     restoreTreeWidthUserPreference() {
       const userPreference = localStorage.getItem(FILE_TREE_BROWSER_STORAGE_KEY);
       if (!userPreference) return;
@@ -71,9 +70,6 @@ export default {
     saveTreeWidthPreference(size) {
       localStorage.setItem(FILE_TREE_BROWSER_STORAGE_KEY, size);
       this.treeWidth = size;
-    },
-    onOverlayClick() {
-      this.resetFileTreeBrowserAllStates();
     },
   },
   fileTreeBrowserStorageKey: FILE_TREE_BROWSER_STORAGE_KEY,
@@ -89,18 +85,17 @@ export default {
       v-if="fileTreeBrowserIsPeekOn"
       class="file-tree-browser-overlay gl-fixed gl-bottom-0 gl-left-0 gl-right-0 gl-top-0"
       data-testid="overlay"
-      @click="onOverlayClick"
     ></div>
     <transition name="file-tree-browser-slide">
       <file-browser-height
         v-show="fileTreeBrowserIsVisible"
-        :enable-sticky-height="!isCompact"
+        :enable-sticky-height="isWide"
         :style="{ '--tree-width': `${treeWidth}px` }"
         class="file-tree-browser file-tree-browser-responsive gl-fixed gl-left-0 gl-flex-none gl-p-4"
         :class="visibilityClasses"
       >
         <panel-resizer
-          class="max-@md/panel:gl-hidden"
+          class="max-@lg/panel:gl-hidden"
           :start-size="treeWidth"
           :min-size="$options.minTreeWidth"
           :max-size="$options.maxTreeWidth"

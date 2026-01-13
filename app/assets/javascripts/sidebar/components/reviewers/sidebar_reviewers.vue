@@ -65,7 +65,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.issuable;
+        return data.workspace?.issuable;
       },
       result() {
         this.initialLoading = false;

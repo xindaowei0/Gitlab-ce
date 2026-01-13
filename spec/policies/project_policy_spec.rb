@@ -1276,7 +1276,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     context 'with service desk disabled' do
       it { expect_allowed(:public_access) }
-      it { expect_disallowed(:guest_access, :create_note, :read_project, :create_ticket) }
+      it { expect_disallowed(:guest_access, :create_note, :read_project) }
     end
 
     context 'with service desk enabled' do
@@ -1284,7 +1284,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(true)
       end
 
-      it { expect_allowed(:reporter_access, :create_note, :read_issue, :read_work_item, :create_ticket) }
+      it { expect_allowed(:reporter_access, :create_note, :read_issue, :read_work_item) }
 
       context 'when issues are protected members only' do
         before do
@@ -1292,41 +1292,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         end
 
         it { expect_allowed(:reporter_access, :create_note, :read_issue, :read_work_item) }
-      end
-    end
-  end
-
-  describe 'create_ticket' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:role, :service_desk_enabled, :allowed) do
-      :guest      | false | false
-      :planner    | false | false
-      :reporter   | false | false
-      :developer  | false | false
-      :maintainer | false | false
-      :owner      | false | false
-      :guest      | true  | false
-      :planner    | true  | true
-      :reporter   | true  | true
-      :developer  | true  | true
-      :maintainer | true  | true
-      :owner      | true  | true
-    end
-
-    with_them do
-      let(:current_user) { public_send(role) }
-
-      before do
-        allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(service_desk_enabled)
-      end
-
-      it 'allows/disallows create_ticket based on role and service desk status' do
-        if allowed
-          is_expected.to be_allowed(:create_ticket)
-        else
-          is_expected.to be_disallowed(:create_ticket)
-        end
       end
     end
   end

@@ -671,8 +671,6 @@ class ApplicationSetting < ApplicationRecord
       :max_http_decompressed_size,
       :max_http_response_size_limit,
       :max_http_response_json_structural_chars,
-      :max_http_response_xml_structural_chars,
-      :max_http_response_csv_structural_chars,
       :max_import_remote_file_size,
       :max_import_size,
       :max_pages_custom_domains_per_project,
@@ -738,8 +736,6 @@ class ApplicationSetting < ApplicationRecord
     max_http_decompressed_size: [:integer, { default: 100 }],
     max_http_response_json_depth: [:integer, { default: 32 }],
     max_http_response_json_structural_chars: [:integer, { default: 1_000_000 }],
-    max_http_response_xml_structural_chars: [:integer, { default: 250_000 }],
-    max_http_response_csv_structural_chars: [:integer, { default: 250_000 }],
     max_github_response_size_limit: [:integer, { default: 8 }],
     max_github_response_json_value_count: [:integer, { default: 250_000 }]
 
@@ -779,7 +775,14 @@ class ApplicationSetting < ApplicationRecord
   validates :default_search_scope,
     inclusion: {
       in: -> {
-        ::Search::Scopes.all_scope_names + [SEARCH_SCOPE_SYSTEM_DEFAULT]
+        scopes =
+          if Feature.enabled?(:search_scope_registry, :instance)
+            ::Search::Scopes.all_scope_names
+          else
+            ::Gitlab::Search::AbuseDetection::LEGACY_ALLOWED_SCOPES
+          end
+
+        scopes + [SEARCH_SCOPE_SYSTEM_DEFAULT]
       },
       message: 'invalid scope selected'
     },
@@ -1311,7 +1314,11 @@ class ApplicationSetting < ApplicationRecord
   end
 
   def custom_default_search_scope_set?
-    ::Search::Scopes.all_scope_names.include?(default_search_scope)
+    if Feature.enabled?(:search_scope_registry, :instance)
+      ::Search::Scopes.all_scope_names.include?(default_search_scope)
+    else
+      ::Gitlab::Search::AbuseDetection::LEGACY_ALLOWED_SCOPES.include?(default_search_scope)
+    end
   end
 
   private
