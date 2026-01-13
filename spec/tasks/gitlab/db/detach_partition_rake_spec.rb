@@ -254,12 +254,17 @@ RSpec.describe 'gitlab:db:detach_partition', :silence_stdout, feature_category: 
     let(:databases) { { 'main' => {}, 'ci' => {} } }
 
     before do
-      skip_if_multiple_databases_not_setup(:ci)
-
       allow(ActiveRecord::Tasks::DatabaseTasks).to receive(:setup_initial_database_yaml).and_return(databases)
       allow(Gitlab::Database::Dictionary).to receive_message_chain(:entries,
         :find_detach_allowed_partitions).and_return({})
       allow(Gitlab::Database::EachDatabase).to receive(:each_connection)
+    end
+
+    after do
+      %w[main ci].each do |db|
+        Rake::Task["gitlab:db:detach_partition:#{db}"].reenable
+        Rake::Task["gitlab:db:reattach_partition:#{db}"].reenable
+      end
     end
 
     describe 'task registration' do
