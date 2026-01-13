@@ -249,8 +249,6 @@
   - 1
 - - ci_slsa_publish_provenance
   - 1
-- - ci_track_pipeline_trigger_events
-  - 1
 - - ci_unlock_pipelines_in_queue
   - 1
 - - ci_update_approval_rules_for_related_mrs
@@ -825,8 +823,6 @@
   - 1
 - - projects_import_export_relation_import
   - 1
-- - projects_import_export_remove_relation_export_upload
-  - 1
 - - projects_import_export_wait_relation_exports
   - 1
 - - projects_inactive_projects_deletion_notification
@@ -1062,8 +1058,6 @@
 - - security_policies_skip_pipelines_audit
   - 1
 - - security_process_scan_result_policy
-  - 1
-- - security_project_tracked_contexts_update_default_context
   - 1
 - - security_recreate_orchestration_configuration
   - 1

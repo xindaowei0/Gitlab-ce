@@ -33,160 +33,59 @@ to verify domain ownership, which requires:
 For instances configured with private networking (such as AWS PrivateLink), public DNS resolution
 ensures certificate management works properly, even when all other access is restricted to private networks.
 
-GitLab Dedicated supports custom domains through two configuration methods:
+### Configure DNS records
 
-- Standard configuration: Uses CNAME records and Let's Encrypt certificates.
-  You configure your own DNS records and request domain activation through support.
-- Cloudflare security configuration: Uses NS records and Let's Encrypt certificates.
-  GitLab provides DNS configuration details and you implement them in coordination with support.
-
-Contact your Customer Success Manager to determine which configuration method applies to your instance.
-
-### Standard configuration
-
-With this configuration, your domain connects directly to your GitLab instance using a CNAME record.
-GitLab automatically manages SSL certificates using Let's Encrypt,
-which verifies domain ownership through public DNS lookups and renews certificates automatically every 90 days.
-
-{{< alert type="note" >}}
-
-Your custom domain must be accessible from the public internet for SSL certificate management,
-even if you access your instance through private networks.
-
-{{< /alert >}}
-
-For instances configured with private networking (such as AWS PrivateLink),
-public DNS access ensures certificate management works properly,
-even when all other access is restricted to private networks.
-
-#### Configure DNS records
+To use a custom domain, first update your domain's DNS records.
 
 Prerequisites:
 
 - Access to your domain host's DNS settings.
 
-To configure DNS records:
+To set up DNS records for a custom domain with GitLab Dedicated:
 
 1. Sign in to your domain host's website.
 1. Go to the DNS settings.
-1. Add a `CNAME` record that points your custom domain to your GitLab Dedicated instance. For example:
+1. Add a `CNAME` record that points your custom domain to your GitLab Dedicated tenant. For example:
 
    ```plaintext
    gitlab.my-company.com.  CNAME  my-tenant.gitlab-dedicated.com
    ```
 
 1. Optional. If your domain has an existing `CAA` record, update it to include
-   Let's Encrypt as a valid certificate authority. For example:
+   [Let's Encrypt](https://letsencrypt.org/docs/caa/) as a valid certificate authority.
+   If your domain does not have any `CAA` records, you can skip this step. For example:
 
    ```plaintext
-   gitlab.my-company.com.  IN  CAA 0 issue "pki.goog"
-   gitlab.my-company.com.  IN  CAA 0 issue "letsencrypt.org"
+   example.com.  IN  CAA 0 issue "pki.goog"
+   example.com.  IN  CAA 0 issue "letsencrypt.org"
    ```
 
-   The `CAA` record defines which certificate authorities can issue certificates for your domain.
+   In this example, the `CAA` record defines Google Trust Services (`pki.goog`) and
+   Let's Encrypt (`letsencrypt.org`) as certificate authorities that are allowed to issue certificates for your domain.
 
-1. Save your changes and wait for DNS changes to take effect.
+1. Save your changes and wait for the DNS changes to propagate.
 
-Keep your DNS records in place as long as you use the custom domain.
+Keep these DNS records in place as long as you use a custom domain with your GitLab Dedicated instance.
 
-#### Enable a custom domain
+{{< alert type="note" >}}
 
-Prerequisites:
+Your custom domain must be publicly resolvable through DNS for SSL certificate management,
+even if you access your instance through private networks.
 
-- You have configured the DNS records.
+{{< /alert >}}
 
-To enable your custom domain:
+### Request a custom domain
 
-1. Submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
-1. In your support ticket, specify:
-   - Your custom domain name. For example, `gitlab.company.com`.
-   - If you need custom domains for the container registry and GitLab agent server for Kubernetes, include the domain names you want to use.
-     For example, `registry.company.com` and `kas.company.com`.
+After you configure DNS records, submit a
+[support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650)
+to enable your custom domain.
 
-### Cloudflare security configuration
+In your support ticket, specify:
 
-With this configuration, your domain must be delegated to GitLab using NS records,
-which allows traffic to be routed through Cloudflare Web Application Firewall (WAF).
-Cloudflare manages all DNS settings for your domain and provides enhanced security features.
-
-> [!note]
-> This approach requires coordination with your Customer Success Manager.
-> The configuration is applied during your instance's maintenance period.
-
-#### Request a custom domain
-
-To request a custom domain:
-
-1. Submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
-1. In your support ticket, specify:
-   - Your custom domain name. For example, `gitlab.company.com`.
-   - If you need custom domains for the container registry and GitLab agent server for Kubernetes, include the domain names you want to use.
-     For example, `registry.company.com` and `kas.company.com`.
-   - Your compliance requirements. For example, FedRAMP.
-
-GitLab configures your domain in Cloudflare and provides:
-
-- Two Cloudflare nameservers, like `name1.ns.cloudflare.com` and `name2.ns.cloudflare.com`.
-- DNSSEC parameters (FedRAMP customers only), including:
-  - Key tag: Numeric identifier (provided by GitLab)
-  - Algorithm: Typically 13 (ECDSA P-256 with SHA-256) or 8 (RSA/SHA-256)
-  - Digest type: Typically 2 (SHA-256)
-  - Digest: Cryptographic hash of the public key (provided by GitLab)
-
-#### Configure DNS records
-
-Configure NS records in your DNS provider to delegate your subdomain to Cloudflare.
-
-Prerequisites:
-
-- Access to your domain host's DNS settings.
-- GitLab has provided nameservers and DNSSEC parameters (if applicable).
-
-To configure DNS records:
-
-1. Sign in to your domain host's website.
-1. Go to the DNS settings.
-1. Create NS records using the nameservers provided by GitLab. For example:
-
-   ```plaintext
-   gitlab.company.com.     NS    name1.ns.cloudflare.com.
-   gitlab.company.com.     NS    name2.ns.cloudflare.com.
-   ```
-
-1. Remove any conflicting A, AAAA, or CNAME records for the same subdomain.
-1. FedRAMP customers only. Add a DS record using the values provided by GitLab:
-
-   ```plaintext
-   gitlab.company.com.     DS    [Key Tag] [Algorithm] [Digest Type] [Digest]
-   ```
-
-   For example:
-
-   ```plaintext
-   gitlab.company.com.     DS    12345 13 2 A1B2C3D4E5F6...
-   ```
-
-1. Save your changes. DNS changes can take up to 48 hours to take effect.
-1. Verify your configuration:
-
-   ```shell
-   # Verify nameserver delegation
-   dig +short NS gitlab.company.com
-
-   # Verify DNS resolution
-   dig gitlab.company.com
-
-   # Verify DNSSEC (if configured)
-   dig +dnssec gitlab.company.com
-   ```
-
-1. Notify GitLab through your support ticket that DNS configuration is complete.
-
-GitLab then:
-
-- Verifies DNS delegation.
-- Configures SSL/TLS certificates.
-- Confirms when your custom domain is active.
+- Your custom domain name.
+- Whether you need a custom domain for the bundled [container registry](../../packages/container_registry.md)
+  and [GitLab agent server for Kubernetes](../../clusters/kas.md).
+  For example, `registry.company.com` and `kas.company.com`.
 
 ## Custom certificate authorities for external services
 

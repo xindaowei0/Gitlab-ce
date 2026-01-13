@@ -1594,8 +1594,6 @@
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
     - <<: *if-default-refs
-      changes: *spec-only-patterns
-    - <<: *if-default-refs
       changes: *workhorse-patterns
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
@@ -2053,10 +2051,18 @@
 .qa:e2e-test-schedule-variables: &qa-e2e-test-schedule-variables
   CREATE_TEST_FAILURE_ISSUES: "true"
   PROCESS_TEST_RESULTS: "true"
-  OMNIBUS_GITLAB_CACHE_UPDATE: "true"
+
+.qa:rules:e2e-schedule-nightly:
+  rules:
+    - <<: *if-default-branch-schedule-nightly
+      variables:
+        <<: *qa-e2e-test-schedule-variables
+        QA_RUN_IN_PARALLEL: "false"
+        COVERBAND_ENABLED: "false"
 
 .qa:rules:e2e-schedule-blocking:
   rules:
+    - !reference [".qa:rules:e2e-schedule-nightly", rules]
     - <<: *if-dot-com-gitlab-org-schedule
       variables: *qa-e2e-test-schedule-variables
 
@@ -2866,16 +2872,12 @@
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
     - <<: *if-default-refs
-      changes: *spec-only-patterns
-    - <<: *if-default-refs
       changes: *static-analysis-patterns
 
 .static-analysis:rules:static-verification-with-database:
   rules:
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
-    - <<: *if-default-refs
-      changes: *spec-only-patterns
 
 .static-analysis:rules:rubocop:
   rules:

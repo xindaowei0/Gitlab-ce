@@ -10,6 +10,7 @@ title: Code Review Flow
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core or Pro
 - Offering: GitLab.com, GitLab Self-Managed
+- Status: Beta
 
 {{< /details >}}
 
@@ -23,12 +24,16 @@ title: Code Review Flow
 {{< history >}}
 
 - Introduced as [a beta](../../../../policy/development_stages_support.md) in GitLab [18.6](https://gitlab.com/groups/gitlab-org/-/epics/18645) [with a flag](../../../../administration/feature_flags/_index.md) named `duo_code_review_on_agent_platform`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8. Feature flag `duo_code_review_on_agent_platform` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217209).
+- Feature flag `duo_code_review_on_agent_platform` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217209) in GitLab 18.8.
 
 {{< /history >}}
 
-> [!note]
-> Depending on your add-on, you might have access to GitLab Duo Code Review (Classic) instead. Learn how [Code Review Flow is different](#differences-from-gitlab-duo-code-review-classic).
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 The Code Review Flow helps you streamline code reviews with agentic AI.
 
@@ -41,19 +46,20 @@ This flow:
 
 This flow is available in the GitLab UI only.
 
+The Code Review Flow is [different from GitLab Duo Code Review (Classic)](#differences-from-gitlab-duo-code-review-classic).
+
 ## Use the flow
 
 Prerequisites:
 
 - Ensure you meet [the other prerequisites](../_index.md#prerequisites).
-- Ensure that the Code Review Flow is [turned on](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-on-or-off).
 
 To trigger a Code Review Flow on a merge request:
 
 1. On the left sidebar, select **Code** > **Merge requests** and find your merge request.
 1. Use one of these methods to trigger the review:
-   - Assign GitLab Duo as a reviewer.
-   - In a comment box, enter the quick action `/assign_reviewer @GitLabDuo`.
+   - Assign the review to `@GitLabDuo`
+   - Mention `@GitLabDuo` in a comment
 
 You can interact with GitLab Duo by:
 

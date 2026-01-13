@@ -9,8 +9,8 @@ describe('InfoBanner', () => {
   const defaultProvide = {
     serviceDeskCalloutSvgPath: 'callout.svg',
     serviceDeskEmailAddress: 'sd@gmail.com',
-    canAdminIssue: true,
-    canAdminProject: true,
+    canAdminIssues: true,
+    canEditProjectSettings: true,
     serviceDeskSettingsPath: 'path/to/project/settings',
     serviceDeskHelpPath: 'path/to/documentation',
     isServiceDeskEnabled: true,
@@ -42,7 +42,7 @@ describe('InfoBanner', () => {
     });
 
     it('does not render, when user can not admin issues', () => {
-      wrapper = mountComponent({ canAdminIssue: false });
+      wrapper = mountComponent({ canAdminIssues: false });
 
       expect(wrapper.text()).not.toContain(infoBannerAdminNote);
       expect(wrapper.text()).not.toContain(wrapper.vm.serviceDeskEmailAddress);
@@ -72,7 +72,7 @@ describe('InfoBanner', () => {
     });
 
     it('does not render when user cannot edit settings', () => {
-      wrapper = mountComponent({ canAdminProject: false });
+      wrapper = mountComponent({ canEditProjectSettings: false });
 
       expect(wrapper.text()).not.toContain(enableServiceDesk);
       expect(findEnableSDButton().exists()).toBe(false);

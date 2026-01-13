@@ -270,13 +270,6 @@ issues and merge requests.
 When a branch with a large number of commits is pushed, only the last 100 commits
 are processed.
 
-### Size during rebase operations
-
-When you rebase commits, commit messages that exceed the size limit are truncated.
-This limit is separate from the size limits for commit titles and descriptions.
-
-- **Limit**: 10,240 bytes (10 KB).
-
 ## Number of issues in the milestone overview
 
 The maximum number of issues loaded on the milestone overview page is 500.
@@ -396,48 +389,6 @@ You can change this limit by using the GitLab Rails console or use the
 
 ```ruby
 ApplicationSetting.update(max_http_response_json_depth: 100)
-```
-
-### Maximum allowed object count in XML HTTP responses from outbound requests
-
-{{< history >}}
-
-- Introduced in GitLab 18.4.
-
-{{< /history >}}
-
-This setting restricts the maximum allowed object count in XML HTTP
-responses from outbound requests. The number of objects is estimated based on
-the number of occurrences of `<`, `=` in the response.
-
-The default maximum count is 250,000 objects. To disable this limit, set the value to 0.
-
-You can change this limit by using the GitLab Rails console or use the
-[application setting API](../api/settings.md):
-
-```ruby
-ApplicationSetting.update(max_http_response_xml_structural_chars: 500000)
-```
-
-### Maximum allowed object count in CSV HTTP responses from outbound requests
-
-{{< history >}}
-
-- Introduced in GitLab 18.4.
-
-{{< /history >}}
-
-This setting restricts the maximum allowed object count in CSV HTTP
-responses from outbound requests. The number of objects is estimated based on
-the number of occurrences of `,`, `;`, `\t` and `\n` in the response.
-
-The default maximum count is 250,000 objects. To disable this limit, set the value to 0.
-
-You can change this limit by using the GitLab Rails console or use the
-[application setting API](../api/settings.md):
-
-```ruby
-ApplicationSetting.update(max_http_response_csv_structural_chars: 500000)
 ```
 
 ## HTTP request limits
@@ -1611,7 +1562,7 @@ You can configure these limits for GitLab Self-Managed instances using the [depe
 
 The Commits and Files APIs enforce maximum size and rate limits on the following endpoints:
 
-- `POST /projects/:id/repository/commits` - [Create a commit](../api/commits.md#create-a-commit)
+- `POST /projects/:id/repository/commits` - [Create a commit with multiple files and actions](../api/commits.md#create-a-commit-with-multiple-files-and-actions)
 - `POST /projects/:id/repository/files/:file_path` - [Create new file in repository](../api/repository_files.md#create-new-file-in-repository)
 - `PUT /projects/:id/repository/files/:file_path` - [Update existing file in repository](../api/repository_files.md#update-existing-file-in-repository)
 

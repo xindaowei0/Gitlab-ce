@@ -17,6 +17,7 @@ RSpec.shared_examples 'background operation worker functionality' do |worker_fac
     end
 
     it { is_expected.to validate_numericality_of(:pause_ms).is_greater_than_or_equal_to(100) }
+    it { is_expected.to validate_uniqueness_of(:job_arguments).scoped_to(:job_class_name, :table_name, :column_name) }
   end
 
   describe 'scopes' do
@@ -148,11 +149,7 @@ RSpec.shared_examples 'background operation worker functionality' do |worker_fac
     let(:partition_manager) { Gitlab::Database::Partitioning::PartitionManager.new(described_class) }
 
     describe 'next_partition_if callback' do
-      let(:active_partition) do
-        Gitlab::Database::SharedModel.using_connection(ApplicationRecord.connection) do
-          described_class.partitioning_strategy.active_partition
-        end
-      end
+      let(:active_partition) { described_class.partitioning_strategy.active_partition }
 
       subject(:value) { described_class.partitioning_strategy.next_partition_if.call(active_partition) }
 
@@ -179,11 +176,7 @@ RSpec.shared_examples 'background operation worker functionality' do |worker_fac
     end
 
     describe 'detach_partition_if callback' do
-      let(:active_partition) do
-        Gitlab::Database::SharedModel.using_connection(ApplicationRecord.connection) do
-          described_class.partitioning_strategy.active_partition
-        end
-      end
+      let(:active_partition) { described_class.partitioning_strategy.active_partition }
 
       subject(:value) { described_class.partitioning_strategy.detach_partition_if.call(active_partition) }
 
@@ -213,40 +206,38 @@ RSpec.shared_examples 'background operation worker functionality' do |worker_fac
 
     describe 'the behavior of the strategy' do
       it 'moves records to new partitions as time passes', :freeze_time do
-        Gitlab::Database::SharedModel.using_connection(ApplicationRecord.connection) do
-          # We start with partition 1
-          expect(described_class.partitioning_strategy.current_partitions.map(&:value)).to match_array([1])
+        # We start with partition 1
+        expect(described_class.partitioning_strategy.current_partitions.map(&:value)).to match_array([1])
 
-          # it's not 14 days old yet so no new partitions are created
-          partition_manager.sync_partitions
+        # it's not 14 days old yet so no new partitions are created
+        partition_manager.sync_partitions
 
-          expect(described_class.partitioning_strategy.current_partitions.map(&:value)).to match_array([1])
+        expect(described_class.partitioning_strategy.current_partitions.map(&:value)).to match_array([1])
 
-          # add one record so the next partition will be created
-          create(worker_factory) # rubocop:disable Rails/SaveBang -- factory
+        # add one record so the next partition will be created
+        create(worker_factory) # rubocop:disable Rails/SaveBang -- factory
 
-          # after traveling forward past PARTITION_DURATION
-          travel(described_class::PARTITION_DURATION + 1.minute)
+        # after traveling forward past PARTITION_DURATION
+        travel(described_class::PARTITION_DURATION + 1.minute)
 
-          # a new partition is created
-          partition_manager.sync_partitions
+        # a new partition is created
+        partition_manager.sync_partitions
 
-          expect(described_class.partitioning_strategy.current_partitions.map(&:value)).to match_array([1, 2])
+        expect(described_class.partitioning_strategy.current_partitions.map(&:value)).to match_array([1, 2])
 
-          # and we can insert to the new partition
-          expect { create(worker_factory) }.not_to raise_error # rubocop:disable Rails/SaveBang -- factory
+        # and we can insert to the new partition
+        expect { create(worker_factory) }.not_to raise_error # rubocop:disable Rails/SaveBang -- factory
 
-          # after marking old records as non-unfinished
-          described_class.for_partition(1).update_all(status: 3)
+        # after marking old records as non-unfinished
+        described_class.for_partition(1).update_all(status: 3)
 
-          partition_manager.sync_partitions
+        partition_manager.sync_partitions
 
-          # the old one is removed
-          expect(described_class.partitioning_strategy.current_partitions.map(&:value)).to match_array([2])
+        # the old one is removed
+        expect(described_class.partitioning_strategy.current_partitions.map(&:value)).to match_array([2])
 
-          # and we only have the newly created partition left.
-          expect(described_class.count).to eq(1)
-        end
+        # and we only have the newly created partition left.
+        expect(described_class.count).to eq(1)
       end
     end
   end

@@ -44,24 +44,15 @@ Gitlab::GrapeOpenapi.configure do |config|
   ]
 
   config.tag_overrides = {
-    'Api' => 'API',
-    'bitbucket' => 'Bitbucket',
     'Ci' => 'CI',
-    'Dora' => 'DORA',
-    'Github' => 'GitHub',
-    'Gpg' => 'GPG',
-    'Glql' => 'GLQL',
-    'google cloud' => 'Google Cloud',
+    'Oauth' => 'OAuth',
     'Ldap' => 'LDAP',
     'Npm' => 'NPM',
-    'Oauth' => 'OAuth',
-    'Pypi' => 'PyPi',
+    'Dora' => 'DORA',
+    'Vscode' => 'VSCode',
+    'Api' => 'API',
     'Rpm' => 'RPM',
-    'Rubygem' => 'RubyGem',
-    'Saml' => 'SAML',
-    'Scim' => 'SCIM',
-    'Ssh' => 'SSH',
-    'Todos' => 'To-Dos',
-    'Vscode' => 'VSCode'
-  }.freeze
+    'Github' => 'GitHub',
+    'Saml' => 'SAML'
+  }
 end

@@ -30,7 +30,6 @@ import {
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_TASK,
-  WORK_ITEM_TYPE_ENUM_TICKET,
 } from '~/work_items/constants';
 
 describe('getDefaultWorkItemTypes', () => {
@@ -45,7 +44,6 @@ describe('getDefaultWorkItemTypes', () => {
       WORK_ITEM_TYPE_ENUM_ISSUE,
       WORK_ITEM_TYPE_ENUM_INCIDENT,
       WORK_ITEM_TYPE_ENUM_TASK,
-      WORK_ITEM_TYPE_ENUM_TICKET,
     ]);
   });
 });

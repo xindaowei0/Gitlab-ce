@@ -10,7 +10,7 @@ title: Configure GitLab to access GitLab Duo Self-Hosted
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
-- Offering: GitLab Self-Managed
+- Offering: GitLab Self-Managed, GitLab Dedicated for Government
 
 {{< /details >}}
 
@@ -23,6 +23,7 @@ title: Configure GitLab to access GitLab Duo Self-Hosted
 - Ability to set AI Gateway URL using UI [added](https://gitlab.com/gitlab-org/gitlab/-/issues/473143) in GitLab 17.9.
 - Generally available in GitLab 17.9.
 - Changed to include Premium in GitLab 18.0.
+- [Enabled on GitLab Dedicated for Government](https://gitlab.com/gitlab-org/gitlab/-/issues/569874) in GitLab 18.5.
 
 {{< /history >}}
 
@@ -89,12 +90,17 @@ For more information on troubleshooting timeout errors, see [Error A1000](troubl
 
 ## Configure access to the GitLab Duo Agent Platform
 
+{{< details >}}
+
+- Status: Beta
+
+{{< /details >}}
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19213) in GitLab 18.4, as an [experiment](../../policy/development_stages_support.md#experiment) with a [feature flag](../feature_flags/_index.md) named `self_hosted_agent_platform`. Disabled by default.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/558083) from experiment to beta in GitLab 18.5.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208951) in GitLab 18.7.
-- [Generally available](https://gitlab.com/groups/gitlab-org/-/work_items/19125) in GitLab 18.8.
 
 {{< /history >}}
 
@@ -161,16 +167,16 @@ To set a model identifier for an Amazon Bedrock model:
 1. Add the region prefix to the model's inference profile ID for cross-region inferencing.
 1. Use the `bedrock/` prefix region as the prefix for the model identifier.
 
-   For example, for the Anthropic Claude 4.0 model in the Tokyo region:
+   For example, for the Anthropic Claude 3.5 v2 model in the Tokyo region:
 
    - The `AWS_REGION` is `ap-northeast-1`.
    - The cross-region inferencing prefix is `apac.`.
-   - The model identifier is `bedrock/apac.anthropic.claude-sonnet-4-20250514-v1:0`.
+   - The model identifier is `bedrock/apac.anthropic.claude-3-5-sonnet-20241022-v2:0`.
 
 Some regions are not supported by cross-region inferencing. For these regions, do not specify a region prefix in the model identifier. For example:
 
 - The `AWS_REGION` is `eu-west-2`.
-- The model identifier is `anthropic.claude-sonnet-4-5-20250929-v1:0`.
+- The model identifier is `bedrock/anthropic.claude-3-7-sonnet-20250219-v1:0`.
 
 ## Turn on self-hosted beta models and features
 

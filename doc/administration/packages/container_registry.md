@@ -1179,12 +1179,6 @@ You can use GitLab as an auth endpoint with an external container registry.
 
 ## Configure container registry notifications
 
-{{< history >}}
-
-- `threshold` [deprecated](https://gitlab.com/gitlab-org/container-registry/-/issues/1243) in GitLab 17.0, but still usable to ensure [backwards compatibility](https://gitlab.com/gitlab-org/container-registry/-/merge_requests/2577).
-
-{{< /history >}}
-
 You can configure the container registry to send webhook notifications in
 response to events happening in the registry.
 
@@ -1192,11 +1186,7 @@ Read more about the container registry notifications configuration options in th
 [Docker Registry notifications documentation](https://distribution.github.io/distribution/about/notifications/).
 
 > [!warning]
-> The `threshold` parameter was [deprecated](https://gitlab.com/gitlab-org/container-registry/-/issues/1243) in GitLab 17.0,
-> but is still usable to ensure backwards compatibility. This parameter could be scheduled for removal in a future milestone.
-> Use `maxretries` instead. The registry automatically translates existing threshold configurations to equivalent `maxretries`
-> values based on your configured `backoff` duration, and emits a deprecation warning in logs showing the translated value.
-> While your existing configuration continues to work, you should set `maxretries` to avoid automatic translation.
+> The threshold parameter was [deprecated](https://gitlab.com/gitlab-org/container-registry/-/issues/1243) in GitLab 17.0, and is planned for removal in 23.0. Use `maxretries` instead. The registry automatically translates existing threshold configurations to equivalent `maxretries` values based on your configured `backoff` duration, and emits a deprecation warning in logs showing the translated value. While your existing configuration continues to work, you should set `maxretries` to avoid automatic translation.
 
 You can configure multiple endpoints for the container registry.
 
@@ -1634,7 +1624,7 @@ cache improves performance, but also enables features such as renaming repositor
 
 ### Online garbage collection
 
-1. Adjust defaults: If online garbage collection is not reliably clearing the [review queues](container_registry_metadata_database.md#monitor-task-queues),
+1. Adjust defaults: If online garbage collection is not reliably clearing the [review queues](container_registry_metadata_database.md#queue-monitoring),
    you can adjust the `interval` settings in the `manifests` and `blobs` sections under the
    [`gc`](https://gitlab.com/gitlab-org/container-registry/-/blob/master/docs/configuration.md?ref_type=heads#gc)
    configuration section. The default is `5s`, and these can be configured with milliseconds as well,

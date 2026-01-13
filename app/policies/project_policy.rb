@@ -1177,10 +1177,6 @@ class ProjectPolicy < BasePolicy
     prevent :guest_access
   end
 
-  rule { (can?(:planner_access) | can?(:reporter_access)) & service_desk_enabled }.policy do
-    enable :create_ticket
-  end
-
   rule { project_bot }.enable :project_bot_access
 
   rule { can?(:read_all_resources) & resource_access_token_feature_available }.enable :read_resource_access_tokens

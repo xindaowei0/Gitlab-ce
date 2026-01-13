@@ -2,25 +2,17 @@
 import { GlDisclosureDropdown } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import WorkItemsNewSavedViewModal from './work_items_new_saved_view_modal.vue';
-import WorkItemsExistingSavedViewsModal from './work_items_existing_saved_views_modal.vue';
 
 export default {
   name: 'WorkItemsCreateSavedViewDropdown',
   components: {
     GlDisclosureDropdown,
     WorkItemsNewSavedViewModal,
-    WorkItemsExistingSavedViewsModal,
   },
   i18n: {
     addViewButtonText: s__('WorkItem|Add view'),
     newViewTitle: s__('WorkItem|New view'),
-    existingViewDropdownTitle: s__('WorkItem|Browse views'),
-  },
-  props: {
-    fullPath: {
-      type: String,
-      required: true,
-    },
+    existingViewDropdownTitle: s__('WorkItem|Existing view'),
   },
   data() {
     return {
@@ -61,10 +53,5 @@ export default {
       data-testid="add-saved-view-toggle"
     />
     <work-items-new-saved-view-modal v-model="isNewViewModalVisible" />
-    <work-items-existing-saved-views-modal
-      v-model="isExistingViewModalVisible"
-      :full-path="fullPath"
-      @show-new-view-modal="isNewViewModalVisible = true"
-    />
   </div>
 </template>
