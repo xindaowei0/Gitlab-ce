@@ -341,4 +341,44 @@ describe('Merge request merge checks rebase component', () => {
       expect(findRebaseWithoutCiButton().exists()).toBe(false);
     });
   });
+
+  describe('rebase message when merge trains are enabled', () => {
+    const mockQueryHandlerWithMergeTrains = (mergeTrainsEnabled = false) =>
+      jest.fn().mockResolvedValue({
+        data: {
+          project: {
+            id: '1',
+            allowMergeOnSkippedPipeline: true,
+            ciCdSettings: {
+              mergeTrainsEnabled,
+            },
+            mergeRequest: {
+              id: '2',
+              rebaseInProgress: false,
+              pipelines: {
+                nodes: mockPipelineNodes,
+              },
+            },
+          },
+        },
+      });
+
+    it('displays merge train rebase message when merge trains are enabled', async () => {
+      createWrapper({ handler: mockQueryHandlerWithMergeTrains(true) });
+
+      await waitForPromises();
+
+      expect(wrapper.text()).toContain(
+        'Fast forward merge is not possible. Please rebase or use merge train.',
+      );
+    });
+
+    it('displays standard rebase message when merge trains are disabled', async () => {
+      createWrapper({ handler: mockQueryHandlerWithMergeTrains(false) });
+
+      await waitForPromises();
+
+      expect(wrapper.text()).toContain('Fast forward merge is not possible. Please rebase.');
+    });
+  });
 });
