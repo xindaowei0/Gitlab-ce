@@ -25,30 +25,6 @@ RSpec.describe Notes::DestroyService, feature_category: :team_planning do
         .to change { user.todos_pending_count }.from(1).to(0)
     end
 
-    describe 'comment removed event tracking', :snowplow do
-      let(:event) { Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_COMMENT_REMOVED }
-      let(:note) { create(:note, project: project, noteable: issue) }
-      let(:service_action) { described_class.new(project, user).execute(note) }
-
-      it 'tracks issue comment removal usage data', :clean_gitlab_redis_shared_state do
-        counter = Gitlab::UsageDataCounters::HLLRedisCounter
-
-        expect(Gitlab::UsageDataCounters::IssueActivityUniqueCounter).to receive(:track_issue_comment_removed_action)
-                                                                           .with(author: user, project: project)
-                                                                           .and_call_original
-        expect do
-          service_action
-        end.to change {
-                 counter.unique_events(event_names: event, property_name: :user, start_date: Date.today.beginning_of_week, end_date: 1.week.from_now)
-               }.by(1)
-      end
-
-      it_behaves_like 'internal event tracking' do
-        let(:namespace) { project.namespace }
-        subject(:execute_service_action) { service_action }
-      end
-    end
-
     it 'tracks merge request usage data' do
       mr = create(:merge_request, source_project: project)
       note = create(:note, project: project, noteable: mr)
@@ -109,18 +85,6 @@ RSpec.describe Notes::DestroyService, feature_category: :team_planning do
           described_class.new(repo_project, user).execute(reply_note)
         end
       end
-    end
-
-    it 'tracks design comment removal' do
-      note = create(:note_on_design, project: project)
-      expect(Gitlab::UsageDataCounters::IssueActivityUniqueCounter).to receive(
-        :track_issue_design_comment_removed_action
-      ).with(
-        author: note.author,
-        project: project
-      )
-
-      described_class.new(project, user).execute(note)
     end
 
     context 'wiki page note' do

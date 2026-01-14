@@ -188,38 +188,6 @@ RSpec.describe Gitlab::UsageDataCounters::IssueActivityUniqueCounter, :clean_git
     end
   end
 
-  context 'for Issue comment added actions', :snowplow do
-    it_behaves_like 'internal event tracking' do
-      let(:event) { described_class::ISSUE_COMMENT_ADDED }
-
-      subject(:track_event) { described_class.track_issue_comment_added_action(author: user, project: project) }
-    end
-  end
-
-  context 'for Issue comment edited actions', :snowplow do
-    it_behaves_like 'internal event tracking' do
-      let(:event) { described_class::ISSUE_COMMENT_EDITED }
-
-      subject(:track_event) { described_class.track_issue_comment_edited_action(author: user, project: project) }
-    end
-  end
-
-  context 'for Issue comment removed actions', :snowplow do
-    it_behaves_like 'internal event tracking' do
-      let(:event) { described_class::ISSUE_COMMENT_REMOVED }
-
-      subject(:track_event) { described_class.track_issue_comment_removed_action(author: user, project: project) }
-    end
-  end
-
-  context 'for Issue design comment removed actions' do
-    it_behaves_like 'internal event tracking' do
-      let(:event) { described_class::ISSUE_DESIGN_COMMENT_REMOVED }
-
-      subject(:track_event) { described_class.track_issue_design_comment_removed_action(author: user, project: project) }
-    end
-  end
-
   it 'can return the count of actions per user deduplicated' do
     travel_to(Date.today.beginning_of_week) do # because events aggregated by week we need to emit events in the same week
       described_class.track_issue_title_changed_action(author: user, project: project)

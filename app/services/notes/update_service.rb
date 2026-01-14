@@ -12,10 +12,7 @@ module Notes
 
       return note unless note.valid?
 
-      if note.for_issue?
-        track_note_edit_usage_for_issues(note)
-        track_work_item_note_update(note.noteable)
-      end
+      track_work_item_note_update(note.noteable) if note.for_issue?
 
       track_note_edit_usage_for_merge_requests(note) if note.for_merge_request?
 
@@ -110,13 +107,6 @@ module Notes
       return unless note.previous_changes.include?('note')
 
       TodoService.new.update_note(note, current_user, old_mentioned_users)
-    end
-
-    def track_note_edit_usage_for_issues(note)
-      Gitlab::UsageDataCounters::IssueActivityUniqueCounter.track_issue_comment_edited_action(
-        author: note.author,
-        project: project
-      )
     end
 
     def execute_note_webhook(note)

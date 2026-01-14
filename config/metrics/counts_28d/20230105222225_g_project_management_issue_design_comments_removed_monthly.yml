@@ -3,7 +3,7 @@ key_path: redis_hll_counters.issues_edit.g_project_management_issue_design_comme
 description: Count of unique users per month who removed a comment on a design
 product_group: product_planning
 value_type: number
-status: active
+status: removed
 milestone: "15.9"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108307
 time_frame: 28d
@@ -17,3 +17,5 @@ tiers:
 - free
 - premium
 - ultimate
+removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217715
+milestone_removed: '18.9'

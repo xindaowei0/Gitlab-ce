@@ -16,12 +16,10 @@ module Notes
       clear_noteable_diffs_cache(note)
 
       if note.for_issue?
-        track_note_removal_usage_for_issues(note)
         track_note_removal(note.noteable, Gitlab::WorkItems::Instrumentation::EventActions::NOTE_DESTROY)
       end
 
       if note.for_design?
-        track_note_removal_usage_for_design(note)
         track_note_removal(note.noteable.issue, Gitlab::WorkItems::Instrumentation::EventActions::DESIGN_NOTE_DESTROY)
       end
 
@@ -30,22 +28,8 @@ module Notes
 
     private
 
-    def track_note_removal_usage_for_issues(note)
-      Gitlab::UsageDataCounters::IssueActivityUniqueCounter.track_issue_comment_removed_action(
-        author: note.author,
-        project: project
-      )
-    end
-
     def track_note_removal_usage_for_merge_requests(note)
       Gitlab::UsageDataCounters::MergeRequestActivityUniqueCounter.track_remove_comment_action(note: note)
-    end
-
-    def track_note_removal_usage_for_design(note)
-      Gitlab::UsageDataCounters::IssueActivityUniqueCounter.track_issue_design_comment_removed_action(
-        author: note.author,
-        project: project
-      )
     end
 
     def track_note_removal(work_item, event)

@@ -192,12 +192,6 @@ RSpec.describe Notes::CreateService, feature_category: :team_planning do
 
           execute_create_service
         end
-
-        it_behaves_like 'internal event tracking' do
-          let(:event) { Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_COMMENT_ADDED }
-          let(:namespace) { project.namespace }
-          subject(:service_action) { execute_create_service }
-        end
       end
 
       context 'in a merge request' do
@@ -233,12 +227,6 @@ RSpec.describe Notes::CreateService, feature_category: :team_planning do
           before do
             allow_any_instance_of(Gitlab::Diff::Position)
               .to receive(:unfolded_diff?) { true }
-          end
-
-          it 'does not track issue comment usage data' do
-            expect(Gitlab::UsageDataCounters::IssueActivityUniqueCounter).not_to receive(:track_issue_comment_added_action)
-
-            described_class.new(project_with_repo, user, new_opts).execute
           end
 
           it 'tracks merge request usage data' do

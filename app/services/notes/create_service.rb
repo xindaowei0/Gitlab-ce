@@ -186,7 +186,6 @@ module Notes
 
     def track_event(note, user)
       if note.for_issue?
-        track_note_creation_usage_for_issues(note)
         track_note_creation(note.noteable, Gitlab::WorkItems::Instrumentation::EventActions::NOTE_CREATE)
       end
 
@@ -207,13 +206,6 @@ module Notes
         label: label,
         value: note.id
       }
-    end
-
-    def track_note_creation_usage_for_issues(note)
-      Gitlab::UsageDataCounters::IssueActivityUniqueCounter.track_issue_comment_added_action(
-        author: note.author,
-        project: project
-      )
     end
 
     def track_note_creation_usage_for_merge_requests(note)
