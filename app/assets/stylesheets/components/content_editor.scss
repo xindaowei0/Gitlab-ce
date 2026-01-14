@@ -163,7 +163,6 @@
     padding: 0;
 
     ul,
-    ol,
     p {
       margin-bottom: 0;
     }
@@ -181,36 +180,6 @@
       > label {
         padding: $gl-spacing-scale-1 $gl-spacing-scale-3 0 0;
         margin: 0;
-      }
-
-      &[data-inapplicable] * {
-        text-decoration: line-through;
-        @apply gl-text-disabled;
-      }
-    }
-  }
-
-  ol[data-type='taskList'] {
-    ul,
-    ol,
-    p {
-      margin-bottom: 0;
-    }
-
-    > li {
-      position: relative;
-      padding-inline-start: 32px;
-
-      > label,
-      > div {
-        display: inline-block;
-        vertical-align: top;
-      }
-
-      > label {
-        position: absolute;
-        inset-inline-start: $gl-padding-8;
-        inset-block-start: 3px;
       }
 
       &[data-inapplicable] * {
@@ -442,27 +411,4 @@
 .ProseMirror p:has(mark) {
   position: relative;
   z-index: 0;
-}
-
-.immersive {
-  .rte-text-box>* {
-    margin-left: auto !important;
-    margin-right: auto !important;
-    max-width: var(--immersive-editor-text-width, $immersive-editor-text-width);
-  }
-
-  .rte-text-box:focus {
-    background: inherit;
-    box-shadow: none;
-  }
-
-  .md-area, .md-area:hover {
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-
-  .rte-text-box {
-    position: relative;
-    max-height: none !important;
-  }
 }

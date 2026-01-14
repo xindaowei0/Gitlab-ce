@@ -354,10 +354,13 @@ To configure Self-Managed:
 
 {{< /history >}}
 
-> [!note]
-> Microsoft has [announced](https://azure.microsoft.com/en-us/updates/azure-ad-is-becoming-microsoft-entra-id/) that Azure Active Directory (AD) is being renamed to Entra ID.
+{{< alert type="note" >}}
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+Microsoft has [announced](https://azure.microsoft.com/en-us/updates/azure-ad-is-becoming-microsoft-entra-id/) that Azure Active Directory (AD) is being renamed to Entra ID.
+
+{{< /alert >}}
+
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a demo of group sync using Microsoft Azure, see [Demo: SAML Group Sync](https://youtu.be/Iqvo2tJfXjg).
 
 Azure AD sends up to 150 groups in the `groups` claim.

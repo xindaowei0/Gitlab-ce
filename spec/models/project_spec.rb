@@ -835,14 +835,11 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:marked_after) { create(:project, marked_for_deletion_at: cutoff_date + 2.days) }
       let_it_be(:marked_before) { create(:project, marked_for_deletion_at: cutoff_date - 2.days) }
       let_it_be(:marked_on_date) { create(:project, marked_for_deletion_at: cutoff_date) }
-      let_it_be(:marked_before_deletion_in_progress) do
-        create(:project, pending_delete: true, marked_for_deletion_at: cutoff_date - 2.days)
-      end
 
       it 'returns projects marked for deletion on or before the specified date' do
         result = described_class.marked_for_deletion_before(cutoff_date)
 
-        expect(result).to include(marked_before, marked_on_date, marked_before_deletion_in_progress)
+        expect(result).to include(marked_before, marked_on_date)
         expect(result).not_to include(marked_after, active_project)
       end
     end
@@ -1736,7 +1733,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe 'delegation' do
     let_it_be(:project) { create(:project) }
 
-    [:add_guest, :add_planner, :add_reporter, :add_security_manager, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
+    [:add_guest, :add_planner, :add_reporter, :add_developer, :add_maintainer, :add_member, :add_members].each do |method|
       it { is_expected.to delegate_method(method).to(:team) }
     end
 
@@ -1759,18 +1756,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to delegate_method(:maven_package_requests_forwarding).to(:namespace) }
     it { is_expected.to delegate_method(:pypi_package_requests_forwarding).to(:namespace) }
     it { is_expected.to delegate_method(:npm_package_requests_forwarding).to(:namespace) }
+    it { is_expected.to delegate_method(:deletion_schedule).to(:project_namespace).allow_nil }
     it { is_expected.to delegate_method(:allowed_work_item_types).to(:project_namespace).allow_nil }
     it { is_expected.to delegate_method(:allowed_work_item_type?).to(:project_namespace).allow_nil }
     it { is_expected.to delegate_method(:supports_work_items?).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:state).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:archive).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:unarchive).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:schedule_deletion).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:reschedule_deletion!).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:start_deletion!).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:cancel_deletion).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:cancel_deletion!).to(:project_namespace).allow_nil }
-    it { is_expected.to delegate_method(:deletion_in_progress?).to(:project_namespace).allow_nil }
 
     describe 'read project settings' do
       %i[
@@ -2985,23 +2974,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         expect(relation).to eq([project_c, project_b, project_a])
       end
     end
-
-    context 'when exclude_description is true' do
-      it 'does not consider the description column when sorting' do
-        # with search='similar'
-        # if exclude_description=false:
-        #   project_a goes first because its description adds to the similarity score
-        # if exclude_description=true:
-        #   project_b goes first because the description is not added to the similarity score,
-        #   giving project_a and project_b the same similarity scores,
-        #   with "project_id DESC" becoming the tiebreaker
-        expect(
-          described_class.sorted_by_similarity_desc(search_term, exclude_description: true)
-        ).to eq(
-          [project_b, project_a, project_c]
-        )
-      end
-    end
   end
 
   describe '.with_shared_runners_enabled' do
@@ -3328,75 +3300,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       create(:integrations_slack, project: project_4, inherit_from_id: nil)
 
       expect(described_class.without_integration(instance_integration)).to contain_exactly(project_4)
-    end
-  end
-
-  describe 'user and recency scopes', :freeze_time do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:project_1) { create(:project) }
-    let_it_be(:project_2) { create(:project) }
-    let_it_be(:project_3) { create(:project) }
-
-    describe '.recently_contributed_by' do
-      before do
-        # user contributed to `project_1` last week
-        create(:event, :created, project: project_1, author: user, created_at: 1.week.ago)
-
-        # user contributed to `project_2` 2 months ago
-        create(:event, :created, project: project_2, author: user, created_at: 2.months.ago)
-      end
-
-      it "returns the user's contributed projects within the given `since` param" do
-        projects = described_class.recently_contributed_by(user, since: 1.month.ago)
-        expect(projects).to match_array([project_1])
-      end
-    end
-
-    describe '.recently_visited_by' do
-      before do
-        # user visited `project_1` last week
-        create(:project_visit, target_user: user, target_project: project_1, visited_at: 1.week.ago)
-
-        # user visited `project_2` 2 months ago
-        create(:project_visit, target_user: user, target_project: project_2, visited_at: 2.months.ago)
-      end
-
-      it "returns the user's visited projects within the given `since` param" do
-        projects = described_class.recently_visited_by(user, since: 1.month.ago)
-        expect(projects).to match_array([project_1])
-      end
-
-      it "returns an empty list when user is `nil`" do
-        projects = described_class.recently_visited_by(nil, since: 1.month.ago)
-        expect(projects).to be_empty
-      end
-    end
-  end
-
-  describe '.root_ids_for' do
-    let_it_be(:group1) { create(:group) }
-    let_it_be(:group2) { create(:group) }
-    let_it_be(:group1_project) { create(:project, namespace: group1) }
-    let_it_be(:group2_project) { create(:project, namespace: group2) }
-    let_it_be(:subgroup) { create(:group, parent: group1) }
-    let_it_be(:subgroup_project) { create(:project, namespace: subgroup) }
-
-    it 'returns unique root namespace ids for given project ids', :aggregate_failures do
-      expect(described_class.root_ids_for([group1_project.id, subgroup_project.id])).to match_array([group1.id])
-      expect(described_class.root_ids_for([group2_project.id])).to eq([group2.id])
-      expect(described_class.root_ids_for([subgroup_project.id])).to eq([group1.id])
-    end
-
-    it 'returns empty array when project_ids is nil' do
-      expect(described_class.root_ids_for(nil)).to be_empty
-    end
-
-    it 'returns empty array when project_ids is empty' do
-      expect(described_class.root_ids_for([])).to be_empty
-    end
-
-    it 'handles non-existent project ids' do
-      expect(described_class.root_ids_for([non_existing_record_id])).to be_empty
     end
   end
 
@@ -3862,12 +3765,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
 
-    context 'when exclude_description is true' do
-      it 'does not search on the description' do
-        expect(described_class.search('kitten', exclude_description: true)).to be_empty
-      end
-    end
-
     describe 'with pending_delete project' do
       let(:pending_delete_project) { create(:project, pending_delete: true) }
 
@@ -4050,7 +3947,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe '#create_repository' do
-    let_it_be(:project) { create(:project, :repository) }
+    let_it_be(:project) { build(:project, :repository) }
 
     context 'using a regular repository' do
       it 'creates the repository' do
@@ -6098,43 +5995,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
           it { is_expected.to contain_exactly(private_project, private_project2) }
         end
-      end
-    end
-  end
-
-  describe '.public_non_forked_or_visible_to_user' do
-    let_it_be(:user) { create(:user) }
-
-    let_it_be(:private_authorized_project) { create(:project, :private, creator: user, namespace: user.namespace) }
-    let_it_be(:private_unauthorized_project) { create(:project, :private) }
-    let_it_be(:public_project) { create(:project, :public) }
-    let_it_be(:public_forked_project) do
-      create(:project, :public).tap do |forked_project|
-        fork_network = create(:fork_network, root_project: public_project)
-        create(:fork_network_member, project: forked_project, fork_network: fork_network)
-      end
-    end
-
-    subject(:projects) { described_class.public_non_forked_or_visible_to_user(user) }
-
-    it 'returns public non-forked projects and projects visible to the logged in user' do
-      expect(projects).to match_array([
-        private_authorized_project,
-        public_project
-      ])
-    end
-
-    context 'when user can read all resources' do
-      before do
-        allow(user).to receive(:can_read_all_resources?).and_return(true)
-      end
-
-      it 'returns all accessible projects except for public forked projects' do
-        expect(projects).to match_array([
-          private_authorized_project,
-          private_unauthorized_project,
-          public_project
-        ])
       end
     end
   end
@@ -10034,31 +9894,31 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#dormant?' do
+  describe '#inactive?' do
     let_it_be_with_reload(:project) { create(:project, name: 'test-project') }
 
-    it_behaves_like 'returns true if project is dormant'
+    it_behaves_like 'returns true if project is inactive'
   end
 
-  describe '.dormant' do
+  describe '.inactive' do
     before do
       stub_application_setting(inactive_projects_min_size_mb: 5)
       stub_application_setting(inactive_projects_send_warning_email_after_months: 12)
     end
 
-    it 'returns projects that are dormant' do
+    it 'returns projects that are inactive' do
       create_project_with_statistics.tap do |project|
         project.update!(last_activity_at: Time.current)
       end
       create_project_with_statistics.tap do |project|
         project.update!(last_activity_at: 13.months.ago)
       end
-      dormant_large_project = create_project_with_statistics(with_data: true, size_multiplier: 2.gigabytes)
+      inactive_large_project = create_project_with_statistics(with_data: true, size_multiplier: 2.gigabytes)
                                  .tap { |project| project.update!(last_activity_at: 2.years.ago) }
       create_project_with_statistics(with_data: true, size_multiplier: 2.gigabytes)
                                .tap { |project| project.update!(last_activity_at: 1.month.ago) }
 
-      expect(described_class.dormant).to contain_exactly(dormant_large_project)
+      expect(described_class.inactive).to contain_exactly(inactive_large_project)
     end
   end
 
@@ -10371,40 +10231,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'checks self (project) and root ancestor feature flag' do
       let(:feature_flag) { :enforce_locked_labels_on_merge }
       let(:feature_flag_method) { :supports_lock_on_merge? }
-    end
-  end
-
-  describe '#use_work_item_url?' do
-    let_it_be(:group) { build_stubbed(:group) }
-    let_it_be(:project_in_group) { build_stubbed(:project, group: group) }
-    let_it_be(:project_in_user) { build_stubbed(:project, :in_user_namespace) }
-
-    where(:project, :consolidated_list, :legacy_url, :result) do
-      ref(:project_in_group) | false | false | false
-      ref(:project_in_group) | false | true | false
-      ref(:project_in_group) | true | false | true
-      ref(:project_in_group) | true | ref(:group) | false
-      ref(:project_in_group) | true | ref(:project_in_group) | false
-      ref(:project_in_group) | true | ref(:project_in_user) | true
-      ref(:project_in_user) | false | false | false
-      ref(:project_in_user) | false | true | false
-      ref(:project_in_user) | true | false | true
-      ref(:project_in_user) | true | ref(:group) | true
-      ref(:project_in_user) | true | ref(:project_in_group) | true
-      ref(:project_in_user) | true | ref(:project_in_user) | false
-    end
-
-    with_them do
-      before do
-        stub_feature_flags(
-          work_item_planning_view: consolidated_list,
-          work_item_legacy_url: legacy_url
-        )
-      end
-
-      subject(:use_work_item_url?) { project.use_work_item_url? }
-
-      it { is_expected.to be(result) }
     end
   end
 
@@ -10876,28 +10702,20 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   describe '#ensure_pool_repository' do
     let_it_be_with_reload(:project) { create(:project) }
 
-    context 'when pool repository exists' do
-      let!(:pool_repo) { create(:pool_repository, source_project: project) }
+    it 'returns existing pool repository when present' do
+      pool_repo = create(:pool_repository, source_project: project)
 
-      it 'returns existing pool repository when present' do
-        expect { project.ensure_pool_repository }.not_to change { PoolRepository.count }
-
-        expect(project.ensure_pool_repository).to eq(pool_repo)
-      end
+      expect(project.ensure_pool_repository).to eq(pool_repo)
     end
 
-    context 'when no pool repository exists' do
-      it 'creates new pool repository when none exists' do
-        expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
+    it 'creates new pool repository when none exists' do
+      expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
+      expect(project.ensure_pool_repository).to be_a(PoolRepository)
+    end
 
-        expect(project.ensure_pool_repository).to be_a(PoolRepository)
-        expect(project.pool_repository.organization_id).to eq(project.organization.id)
-      end
-
-      it 'sets the organization to its own organization' do
-        expect(project.ensure_pool_repository.organization)
-          .to eq(project.organization)
-      end
+    it 'sets the organization to its own organization' do
+      expect(project.ensure_pool_repository.organization)
+        .to eq(project.organization)
     end
   end
 

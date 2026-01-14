@@ -119,9 +119,8 @@ export default {
             this.fetchMoreVariables();
             this.loadingCounter += 1;
           } else {
-            this.isLoadingMoreItems = false;
-            createAlert({ message: this.$options.i18n.tooManyCallsError });
-            reportToSentry(this.componentName, new Error(this.$options.i18n.tooManyCallsError));
+            createAlert({ message: this.$options.tooManyCallsError });
+            reportToSentry(this.componentName, new Error(this.$options.tooManyCallsError));
           }
         }
       },
