@@ -77,7 +77,6 @@ export default {
       },
     },
   },
-  emits: ['cancel-pipeline', 'refresh-pipelines-table', 'retry-pipeline'],
   computed: {
     tableFields() {
       return [
@@ -129,7 +128,7 @@ export default {
 
       if (this.useFailedJobsWidget) {
         pipelines = pipelines.map((p) => {
-          return this.failedJobsCount(p) > 0 ? { ...p, _showDetails: true } : p;
+          return p.failed_builds_count > 0 ? { ...p, _showDetails: true } : p;
         });
       }
 
@@ -141,15 +140,14 @@ export default {
       return !item.isLoading && this.useFailedJobsWidget;
     },
     failedJobsCount(pipeline) {
-      return pipeline?.failed_builds_count || pipeline?.failedJobsCount || 0;
+      return pipeline?.failed_builds_count || 0;
     },
     getDownstreamPipelines(pipeline) {
-      const downstream = pipeline.triggered || pipeline?.downstream?.nodes;
-
+      const downstream = pipeline.triggered;
       return keepLatestDownstreamPipelines(downstream);
     },
     getProjectPath(item) {
-      return cleanLeadingSeparator(item.project.full_path || item.project.fullPath);
+      return cleanLeadingSeparator(item.project.full_path);
     },
     getStages(item) {
       return item?.details?.stages || item?.stages?.nodes || [];
@@ -181,10 +179,7 @@ export default {
       return null;
     },
     currentBranch(item) {
-      const mergeRequestSourceBranch =
-        item.merge_request?.source_branch || item.mergeRequest?.sourceBranch;
-      const refName = item.ref?.name || item.ref;
-      return mergeRequestSourceBranch || refName || null;
+      return item.merge_request?.source_branch || item.ref?.name || null;
     },
     showDuoWorkflowAction(item) {
       return this.isFailed(item) && this.mergeRequestPath && this.currentBranch(item);
@@ -299,7 +294,7 @@ export default {
       <template #row-details="{ item }">
         <pipeline-failed-jobs-widget
           v-if="displayFailedJobsWidget(item)"
-          :pipeline-iid="item.iid.toString()"
+          :pipeline-iid="item.iid"
           :pipeline-path="item.path"
           :project-path="getProjectPath(item)"
           class="-gl-my-3 -gl-ml-4"

@@ -41,15 +41,15 @@ import {
   OPERATOR_NOT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import { mergeRequestListTabs } from '~/vue_shared/issuable/list/constants';
-import { getSortOptions } from '~/work_items/list/utils';
+import { getSortOptions } from '~/issues/list/utils';
 import MergeRequestsListApp from '~/merge_requests/list/components/merge_requests_list_app.vue';
 import { BRANCH_LIST_REFRESH_INTERVAL } from '~/merge_requests/list/constants';
 import getMergeRequestsQuery from 'ee_else_ce/merge_requests/list/queries/project/get_merge_requests.query.graphql';
 import getMergeRequestsCountsQuery from 'ee_else_ce/merge_requests/list/queries/project/get_merge_requests_counts.query.graphql';
 import getMergeRequestsApprovalsQuery from 'ee_else_ce/merge_requests/list/queries/group/get_merge_requests_approvals.query.graphql';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
-import MergeRequestReviewers from '~/merge_requests/list/components/merge_request_reviewers.vue';
-import issuableEventHub from '~/merge_requests/list/eventhub';
+import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
+import issuableEventHub from '~/issues/list/eventhub';
 
 Vue.use(VueApollo);
 Vue.use(VueRouter);
@@ -139,42 +139,6 @@ describe('Merge requests list app', () => {
     expect(findIssuableList().exists()).toBe(false);
   });
 
-  it('renders issuable list with showPageSizeSelector as false when there are no merge requests', async () => {
-    const emptyResponse = {
-      data: {
-        namespace: {
-          id: 'gid://gitlab/Group/1',
-          mergeRequests: {
-            nodes: [],
-            pageInfo: {
-              hasNextPage: false,
-              hasPreviousPage: false,
-              startCursor: null,
-              endCursor: null,
-            },
-          },
-        },
-      },
-    };
-
-    createComponent({ response: emptyResponse });
-
-    await waitForPromises();
-
-    expect(findIssuableList().props('showPageSizeSelector')).toBe(false);
-  });
-
-  it('updates url params on handlePageSizeChange', () => {
-    createComponent();
-
-    const pageSize = 100;
-    findIssuableList().vm.$emit('page-size-change', pageSize);
-
-    expect(router.push).toHaveBeenCalledWith({
-      query: expect.objectContaining({ ...wrapper.vm.urlParams, first_page_size: pageSize }),
-    });
-  });
-
   it('shows "New merge request" button', () => {
     createComponent({ provide: { newMergeRequestPath: '/new-mr-path' } });
 
@@ -205,7 +169,6 @@ describe('Merge requests list app', () => {
       isManualOrdering: false,
       showBulkEditSidebar: false,
       showPaginationControls: true,
-      showPageSizeSelector: true,
       useKeysetPagination: true,
       hasPreviousPage: false,
       hasNextPage: true,

@@ -51,8 +51,11 @@ based on the kind of configuration you're making.
 
 #### `interpolate`
 
-> [!warning]
-> To reduce the risk of leaking secrets, use this feature with caution.
+{{< alert type="warning" >}}
+
+To reduce the risk of leaking secrets, use this feature with caution.
+
+{{< /alert >}}
 
 The example below shows a configuration that uses the `$GITURL` environment variable to access a
 private repository. The variable contains a username and token

@@ -55,8 +55,7 @@ module Gitlab
 
         def config_file_path(filename)
           path = File.join(rails_root, 'config', filename)
-
-          path if File.file?(path)
+          return path if File.file?(path)
         end
 
         # We need this local implementation of Rails.root because MailRoom

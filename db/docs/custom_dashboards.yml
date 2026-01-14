@@ -1,7 +1,7 @@
 ---
 table_name: custom_dashboards
 classes:
-- Analytics::CustomDashboards::Dashboard
+- Analytics::CustomDashboard
 feature_categories:
 - custom_dashboards_foundation
 description: |

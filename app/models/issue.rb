@@ -48,10 +48,10 @@ class Issue < ApplicationRecord
   #
   # This should be kept consistent with the enums used for the GraphQL issue list query in
   # https://gitlab.com/gitlab-org/gitlab/-/blob/1379c2d7bffe2a8d809f23ac5ef9b4114f789c07/app/assets/javascripts/issues/list/constants.js#L154-158
-  TYPES_FOR_LIST = %w[issue incident test_case task objective key_result ticket].freeze
+  TYPES_FOR_LIST = %w[issue incident test_case task objective key_result].freeze
 
   # Types of issues that should be displayed on issue board lists
-  TYPES_FOR_BOARD_LIST = %w[issue incident ticket].freeze
+  TYPES_FOR_BOARD_LIST = %w[issue incident].freeze
 
   # This default came from the enum `issue_type` column. Defined as default in the DB
   DEFAULT_ISSUE_TYPE = :issue
@@ -257,14 +257,12 @@ class Issue < ApplicationRecord
 
   scope :service_desk, -> {
     where(
-      author: User.support_bot,
-      work_item_type: WorkItems::Type.default_issue_type
-    )
-    .or(
-      where(work_item_type: WorkItems::Type.default_by_type(:ticket))
+      "(author_id = ? AND work_item_type_id = ?) OR work_item_type_id = ?",
+      Users::Internal.support_bot.id,
+      WorkItems::Type.default_issue_type.id,
+      WorkItems::Type.default_by_type(:ticket).id
     )
   }
-
   scope :inc_relations_for_view, -> do
     includes(author: :status, assignees: :status)
     .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/422155')
@@ -729,7 +727,7 @@ class Issue < ApplicationRecord
   end
 
   def from_service_desk?
-    author.support_bot?
+    author_id == Users::Internal.support_bot_id
   end
 
   def issue_link_type
@@ -883,27 +881,12 @@ class Issue < ApplicationRecord
     epic_work_item? && group_level?
   end
 
-  # Some Issues types/conditions were not fully migrated to WorkItems UI/workflows yet.
-  # On the other hand some other Issue types/conditions are only available through
-  # WorkItems UI/workflows.
-  #
-  # Overriden on EE (For OKRs and Epics)
   def show_as_work_item?
-    # WorkItems only views
-    return true if work_item_type&.task?
-    return true if project.blank? && namespace.present?
-
-    # Legacy only views
-    return false if require_legacy_views?
-
-    resource_parent.work_items_consolidated_list_enabled?
-  end
-
-  # Legacy views/workflows only
-  # - Service Desk were not converted to the work items framework.
-  # - Incidents were not converted to the work items framework.
-  def require_legacy_views?
-    from_service_desk? || work_item_type&.incident?
+    # Service Desk issues and incidents should not use the work item view, since these have not been migrated over to
+    # using the work items framework. These should continue to use the .../issues/... path and render as issues.
+    !from_service_desk? &&
+      !work_item_type&.incident? &&
+      Feature.enabled?(:work_item_view_for_issues, project&.group)
   end
 
   def ensure_work_item_description
@@ -918,13 +901,6 @@ class Issue < ApplicationRecord
       cached_markdown_version: cached_markdown_version
     )
   end
-
-  def ==(other)
-    return super unless id.present?
-
-    other.is_a?(Issue) && other.id == id
-  end
-  alias_method :eql?, :==
 
   private
 

@@ -17,17 +17,13 @@ import { s__, __ } from '~/locale';
 import getMergeRequestPipelines from '~/ci/merge_requests/graphql/queries/get_merge_request_pipelines.query.graphql';
 import cancelPipelineMutation from '~/ci/pipeline_details/graphql/mutations/cancel_pipeline.mutation.graphql';
 import retryPipelineMutation from '~/ci/pipeline_details/graphql/mutations/retry_pipeline.mutation.graphql';
-import { TYPENAME_CI_PIPELINE, TYPENAME_PROJECT } from '~/graphql_shared/constants';
-import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { TYPENAME_CI_PIPELINE } from '~/graphql_shared/constants';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { HTTP_STATUS_UNAUTHORIZED } from '~/lib/utils/http_status';
 import { PIPELINES_PER_PAGE } from '~/ci/pipelines_page/constants';
-import ciPipelineStatusesUpdatedSubscription from '~/ci/pipelines_page/graphql/subscriptions/ci_pipeline_statuses_updated.subscription.graphql';
-import { updatePipelineNodes } from '~/ci/pipelines_page/utils';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { MR_PIPELINE_TYPE_DETACHED } from '../constants';
+import { formatPipelinesGraphQLDataToREST } from '../utils';
 
 export default {
-  name: 'PipelinesTableWrapper',
   components: {
     GlButton,
     GlEmptyState,
@@ -38,7 +34,6 @@ export default {
     GlSprintf,
     PipelinesTable,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['graphqlPath', 'mergeRequestId', 'targetProjectFullPath'],
   props: {
     errorStateSvgPath: {
@@ -99,72 +94,22 @@ export default {
       update(data) {
         this.hasError = false;
 
-        return (
-          data?.project?.mergeRequest?.pipelines?.nodes?.map((pipeline) => ({
-            ...pipeline,
-            id: getIdFromGraphQLId(pipeline.id),
-          })) || []
-        );
+        return formatPipelinesGraphQLDataToREST(data?.project) || [];
       },
       result({ data }) {
-        const pipelines = data?.project?.mergeRequest?.pipelines;
+        const pipelineCount = data?.project?.mergeRequest?.pipelines?.count;
+        this.pageInfo = data?.project?.mergeRequest?.pipelines?.pageInfo || {};
 
-        if (pipelines) {
-          this.pageInfo = pipelines.pageInfo;
-          this.updateBadgeCount(pipelines.count);
+        if (pipelineCount) {
+          this.updateBadgeCount(pipelineCount);
         }
       },
       error() {
         this.hasError = true;
       },
-      subscribeToMore: {
-        document: ciPipelineStatusesUpdatedSubscription,
-        variables() {
-          return {
-            projectId: convertToGraphQLId(TYPENAME_PROJECT, this.projectId),
-          };
-        },
-        skip() {
-          return !this.isPipelineStatusSubscriptionEnabled || !this.projectId || !this.hasPipelines;
-        },
-        updateQuery(
-          previousData,
-          {
-            subscriptionData: {
-              data: { ciPipelineStatusesUpdated },
-            },
-          },
-        ) {
-          const previousPipelines = previousData?.project?.mergeRequest?.pipelines?.nodes || [];
-
-          if (previousPipelines.length && ciPipelineStatusesUpdated) {
-            const updatedPipeline = ciPipelineStatusesUpdated;
-
-            const updatedNodes = updatePipelineNodes(previousPipelines, updatedPipeline);
-
-            return {
-              ...previousData,
-              project: {
-                ...previousData.project,
-                mergeRequest: {
-                  ...previousData.project.mergeRequest,
-                  pipelines: {
-                    ...previousData.project.mergeRequest.pipelines,
-                    nodes: updatedNodes,
-                  },
-                },
-              },
-            };
-          }
-          return previousData;
-        },
-      },
     },
   },
   computed: {
-    isPipelineStatusSubscriptionEnabled() {
-      return this.glFeatures.ciPipelineStatusesUpdatedSubscription;
-    },
     hasPipelines() {
       return this.pipelines.length > 0;
     },
@@ -197,7 +142,7 @@ export default {
       return this.sourceProjectFullPath !== this.targetProjectFullPath;
     },
     isLatestPipelineCreatedInTargetProject() {
-      return this.latestPipeline?.project?.fullPath === `/${this.targetProjectFullPath}`;
+      return this.latestPipeline?.project?.full_path === `/${this.targetProjectFullPath}`;
     },
     shouldShowSecurityWarning() {
       return (
@@ -215,8 +160,8 @@ export default {
      */
     latestPipelineDetachedFlag() {
       return Boolean(
-        this.latestPipeline?.mergeRequestEventType &&
-          this.latestPipeline?.mergeRequestEventType === MR_PIPELINE_TYPE_DETACHED,
+        this.latestPipeline?.flags?.detached_merge_request_pipeline ||
+          this.latestPipeline?.flags?.merge_request_pipeline,
       );
     },
     showPagination() {
@@ -229,42 +174,22 @@ export default {
   },
   methods: {
     cancelPipeline(pipeline) {
-      this.executePipelineAction({
-        pipeline,
-        mutation: cancelPipelineMutation,
-        mutationType: 'pipelineCancel',
-        defaultErrorMessage: s__('Pipelines|The pipeline could not be canceled.'),
-      });
+      this.executePipelineAction(pipeline, cancelPipelineMutation);
     },
     retryPipeline(pipeline) {
-      this.executePipelineAction({
-        pipeline,
-        mutation: retryPipelineMutation,
-        mutationType: 'pipelineRetry',
-        defaultErrorMessage: s__('Pipelines|The pipeline could not be retried.'),
-      });
+      this.executePipelineAction(pipeline, retryPipelineMutation);
     },
-    async executePipelineAction({ pipeline, mutation, mutationType, defaultErrorMessage }) {
+    async executePipelineAction(pipeline, mutation) {
       try {
-        const { data } = await this.$apollo.mutate({
+        await this.$apollo.mutate({
           mutation,
           variables: {
             id: convertToGraphQLId(TYPENAME_CI_PIPELINE, pipeline.id),
           },
         });
-        const [errorMessage] = data[mutationType]?.errors ?? [];
-
-        if (errorMessage) {
-          throw new Error(errorMessage);
-        }
-
         this.refreshPipelineTable();
-      } catch (error) {
-        createAlert({
-          message: defaultErrorMessage,
-          captureError: true,
-          error,
-        });
+      } catch {
+        createAlert({ message: __('An error occurred while performing this action.') });
       }
     },
     refreshPipelineTable() {
@@ -386,7 +311,7 @@ export default {
     },
   ),
   userPermissionsDocsPath: helpPagePath('user/permissions.md', {
-    anchor: 'project-cicd',
+    anchor: 'cicd',
   }),
 };
 </script>

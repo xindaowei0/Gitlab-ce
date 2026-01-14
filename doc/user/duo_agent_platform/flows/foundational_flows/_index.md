@@ -10,6 +10,7 @@ title: Foundational flows
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -19,20 +20,20 @@ title: Foundational flows
 
 {{< /collapsible >}}
 
-Foundational flows are built and maintained by GitLab and display a GitLab-maintained badge ({{< icon name="tanuki-verified" >}}).
+Foundational flows are built and maintained by GitLab.
 
 Each flow is designed to solve a specific problem or help you with a development task.
 
 The following foundational flows are available:
 
-- [Software Development](software_development.md): Create AI-generated solutions for work across the software development lifecycle.
-- [Developer](developer.md): Create actionable merge requests from issues.
-- [Fix CI/CD Pipeline](fix_pipeline.md): Diagnose and repair failed jobs.
-- [Convert to GitLab CI/CD](convert_to_gitlab_ci.md): Migrate Jenkins pipelines to CI/CD.
-- [Code Review](code_review.md): Automate code review with AI-native analysis and feedback.
-- [SAST false positive detection](sast_false_positive_detection.md): Automatically identify and filter false positives in SAST findings.
+- [Fix your CI/CD pipeline](fix_pipeline.md).
+- [Convert a Jenkinsfile to `.gitlab-ci.yml` file](convert_to_gitlab_ci.md).
+- [Convert an issue to a merge request](issue_to_mr.md).
+- Work with any aspect of [software development](software_development.md). In this flow,
+  you describe your needs and GitLab Duo understands your repository, the codebase,
+  and its structure.
 
-## Security for foundational flows
+## Supported APIs and permissions
 
 In the GitLab UI, foundational flows have access to the following GitLab APIs:
 
@@ -48,9 +49,4 @@ In the GitLab UI, foundational flows have access to the following GitLab APIs:
 - [Notes API](../../../../api/notes.md)
 - [Search API](../../../../api/search.md)
 
-### Service accounts
-
-Foundational flows use a service account to complete tasks.
-For more information, see [composite identity workflow](../../composite_identity.md#composite-identity-workflow).
-
-When foundational flows create merge requests, the merge request is attributed to the service account. This means the user who triggered the flow can approve and merge AI-generated code. Organizations with SOC 2, SOX, ISO 27001, or FedRAMP requirements should review the [compliance considerations](../../composite_identity.md#compliance-considerations-for-merge-requests) and implement appropriate approval policies.
+Foundational flows use each user's permissions and respect all project access controls and security policies.

@@ -137,8 +137,11 @@ When SSH certificates are enforced:
 - It does not apply to service accounts, deploy keys, and other types of internal accounts.
 - Only SSH certificates added to the group by Owners are used to authenticate repository access.
 
-> [!note]
-> Enforcing SSH certificates disables HTTPS access for regular users.
+{{< alert type="note" >}}
+
+Enforcing SSH certificates disables HTTPS access for regular users.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -146,7 +149,7 @@ Prerequisites:
 
 To enforce using SSH certificates:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Select the **Enforce SSH Certificates** checkbox.

@@ -5,6 +5,13 @@ require 'spec_helper'
 RSpec.describe WorkItems::CreateService, feature_category: :team_planning do
   include AfterNextHelpers
 
+  before_all do
+    # Ensure support bot user is created so creation doesn't count towards query limit
+    # and we don't try to obtain an exclusive lease within a transaction.
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
+    Users::Internal.support_bot_id
+  end
+
   RSpec.shared_examples 'creates work item in container' do |container_type|
     include_context 'with container for work items service', container_type
 
@@ -171,45 +178,6 @@ RSpec.describe WorkItems::CreateService, feature_category: :team_planning do
               id: kind_of(Numeric),
               namespace_id: kind_of(Numeric)
             )
-      end
-
-      describe 'work item instrumentation tracking' do
-        context 'when create_source is provided' do
-          let(:opts) do
-            {
-              title: 'Awesome work_item',
-              description: 'please fix',
-              create_source: 'work_item_list'
-            }
-          end
-
-          before do
-            tracking_service = instance_double(Gitlab::WorkItems::Instrumentation::TrackingService)
-
-            allow(Gitlab::WorkItems::Instrumentation::TrackingService)
-              .to receive(:new)
-              .with(
-                work_item: kind_of(WorkItem),
-                current_user: current_user,
-                event: 'work_item_create_work_item_list'
-              )
-              .and_return(tracking_service)
-
-            allow(tracking_service).to receive(:execute)
-          end
-
-          it 'tracks the work item creation' do
-            result = service.execute
-
-            expect(Gitlab::WorkItems::Instrumentation::TrackingService)
-              .to have_received(:new)
-              .with(
-                work_item: result[:work_item],
-                current_user: current_user,
-                event: 'work_item_create_work_item_list'
-              )
-          end
-        end
       end
     end
   end

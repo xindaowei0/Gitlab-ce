@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Deployments API
 ---
@@ -46,8 +46,11 @@ curl --request "GET" \
   --url "https://gitlab.example.com/api/v4/projects/1/deployments"
 ```
 
-> [!note]
-> When using `finished_before` or `finished_after`, you should specify the `order_by` to be `finished_at` and `status` should be `success`.
+{{< alert type="note" >}}
+
+When using `finished_before` or `finished_after`, you should specify the `order_by` to be `finished_at` and `status` should be `success`.
+
+{{< /alert >}}
 
 Example response:
 

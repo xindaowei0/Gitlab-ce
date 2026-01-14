@@ -78,9 +78,6 @@ Example response:
     }
   ],
   "prevent_sharing_groups_outside_hierarchy": false,
-  "only_allow_merge_if_pipeline_succeeds": false,
-  "allow_merge_on_skipped_pipeline": false,
-  "only_allow_merge_if_all_discussions_are_resolved": false,
   "projects": [ // Deprecated and will be removed in API v5
     {
       "id": 7,
@@ -308,7 +305,7 @@ Parameters:
 | `visibility`             | string            | no       | Limit to groups with `public`, `internal`, or `private` visibility. |
 | `with_custom_attributes` | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only). |
 | `owned`                  | boolean           | no       | Limit to groups explicitly owned by the current user. |
-| `min_access_level`       | integer           | no       | Limit to groups where current user has at least the specified access level. Possible values: `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). |
+| `min_access_level`       | integer           | no       | Limit to groups where current user has at least this [role (`access_level`)](group_members.md#roles). |
 | `top_level_only`         | boolean           | no       | Limit to top-level groups, excluding all subgroups. |
 | `repository_storage`     | string            | no       | Filter by repository storage used by the group (administrators only). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419643) in GitLab 16.3. Premium and Ultimate only. |
 | `marked_for_deletion_on` | date              | no       | Filter by date when group was marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429315) in GitLab 17.1. Premium and Ultimate only. |
@@ -521,7 +518,6 @@ Parameters:
 | Attribute                     | Type           | Required | Description |
 |-------------------------------|----------------|----------|-------------|
 | `id`                          | integer or string | yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `active`                      | boolean        | no       | Limit by project status. When `true`, returns active projects. When `false`, returns projects that are archived or marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218053) in GitLab 18.8. |
 | `archived`                    | boolean        | no       | Limit by archived status. |
 | `visibility`                  | string         | no       | Limit by visibility `public`, `internal`, or `private`. |
 | `order_by`                    | string         | no       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, `similarity` <sup>1</sup>, `star_count` or `last_activity_at` fields. Default is `created_at`. |
@@ -535,7 +531,7 @@ Parameters:
 | `with_merge_requests_enabled` | boolean        | no       | Limit by projects with merge requests feature enabled. Default is `false`. |
 | `with_shared`                 | boolean        | no       | Include projects shared to this group. Default is `true`. |
 | `include_subgroups`           | boolean        | no       | Include projects in subgroups of this group. Default is `false`. |
-| `min_access_level`            | integer        | no       | Limit to projects where current user has at least the specified access level. Possible values: `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). |
+| `min_access_level`            | integer        | no       | Limit to projects where current user has at least this [role (`access_level`)](project_members.md#roles). |
 | `with_custom_attributes`      | boolean        | no       | Include [custom attributes](custom_attributes.md) in response (administrators only). |
 | `with_security_reports`       | boolean        | no       | Return only projects that have security reports artifacts present in any of their builds. This means "projects with security reports enabled". Default is `false`. Ultimate only. |
 
@@ -590,8 +586,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> To distinguish between a project in the group and a project shared to the group, the `namespace` attribute can be used. When a project has been shared to the group, its `namespace` differs from the group the request is being made for.
+{{< alert type="note" >}}
+
+To distinguish between a project in the group and a project shared to the group, the `namespace` attribute can be used. When a project has been shared to the group, its `namespace` differs from the group the request is being made for.
+
+{{< /alert >}}
 
 ### List shared projects
 
@@ -617,7 +616,7 @@ Parameters:
 | `starred`                     | boolean        | no       | Limit by projects starred by the current user. |
 | `with_issues_enabled`         | boolean        | no       | Limit by projects with issues feature enabled. Default is `false`. |
 | `with_merge_requests_enabled` | boolean        | no       | Limit by projects with merge requests feature enabled. Default is `false`. |
-| `min_access_level`            | integer        | no       | Limit to projects where current user has at least the specified access level. Possible values: `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). |
+| `min_access_level`            | integer        | no       | Limit to projects where current user has at least this [role (`access_level`)](project_members.md#roles). |
 | `with_custom_attributes`      | boolean        | no       | Include [custom attributes](custom_attributes.md) in response (administrators only). |
 
 Example response:
@@ -934,7 +933,7 @@ Parameters:
 | `statistics`             | boolean           | no       | Include group statistics (administrators only). |
 | `with_custom_attributes` | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only). |
 | `owned`                  | boolean           | no       | Limit to groups explicitly owned by the current user. |
-| `min_access_level`       | integer           | no       | Limit to groups where current user has at least the specified access level. Possible values: `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). |
+| `min_access_level`       | integer           | no       | Limit to groups where current user has at least this [role (`access_level`)](group_members.md#roles). |
 | `all_available`          | boolean           | no       | When `true`, returns all accessible groups. When `false`, returns only groups where the user is a member. Defaults to `false` for users, `true` for administrators. Unauthenticated requests always return all public groups. The `owned` and `min_access_level` attributes take precedence. |
 | `active`                 | boolean           | no       | Limit by groups that are not archived and not marked for deletion. |
 
@@ -1013,7 +1012,7 @@ Parameters:
 | `statistics`             | boolean           | no       | Include group statistics (administrators only). |
 | `with_custom_attributes` | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only). |
 | `owned`                  | boolean           | no       | Limit to groups explicitly owned by the current user. |
-| `min_access_level`       | integer           | no       | Limit to groups where current user has at least the specified access level. Possible values: `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). |
+| `min_access_level`       | integer           | no       | Limit to groups where current user has at least this [role (`access_level`)](group_members.md#roles). |
 | `active`                 | boolean           | no       | Limit by groups that are not archived and not marked for deletion. |
 
 ```plaintext
@@ -1126,7 +1125,7 @@ Parameters:
 | `order_by`                            | string            | no       | Order groups by `name`, `path`, `id`, or `similarity`. Default is `name`. |
 | `sort`                                | string            | no       | Order groups in `asc` or `desc` order. Default is `asc`. |
 | `visibility`                          | string            | no       | Limit to groups with `public`, `internal`, or `private` visibility. |
-| `min_access_level`                    | integer           | no       | Limit to groups where current user has at least the specified access level. Possible values: `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). |
+| `min_access_level`                    | integer           | no       | Limit to groups where current user has at least the specified [role (`access_level`)](group_members.md#roles). |
 | `with_custom_attributes`              | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only). |
 
 ```plaintext
@@ -1201,7 +1200,7 @@ Parameters:
 | ------------------------------------- | ----------------- | -------- | ---------- |
 | `id`                                  | integer or string    | yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
 | `search`                              | string            | no       | Return the list of authorized groups matching the search criteria. |
-| `min_access_level`                    | integer           | no       | Limit to groups where current user has at least the specified access level. Possible values: `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). |
+| `min_access_level`                    | integer           | no       | Limit to groups where current user has at least the specified [role (`access_level`)](group_members.md#roles). |
 | `relation`                            | array of strings  | no       | Filter the groups by relation (direct or inherited). |
 | `with_custom_attributes`              | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only). |
 
@@ -1321,7 +1320,7 @@ Parameters:
 | `extra_shared_runners_minutes_limit` | integer | no       | Can be set by administrators only. Additional compute minutes for this group. GitLab Self-Managed, Premium and Ultimate only. |
 | `shared_runners_minutes_limit`       | integer | no       | Can be set by administrators only. Maximum number of monthly compute minutes for this group. Can be `nil` (default; inherit system default), `0` (unlimited), or `> 0`. GitLab Self-Managed, Premium and Ultimate only. |
 | `wiki_access_level`                  | string  | no       | The wiki access level. Can be `disabled`, `private`, or `enabled`. Premium and Ultimate only. |
-| `duo_availability` | string | no | GitLab Duo availability setting. Valid values are: `default_on`, `default_off`, `never_on`. Note: In the UI, `never_on` is displayed as "Always Off". |
+| `duo_availability` | string | no | Duo availability setting. Valid values are: `default_on`, `default_off`, `never_on`. Note: In the UI, `never_on` is displayed as "Always Off". |
 | `experiment_features_enabled` | boolean | no | Enable experiment features for this group. |
 
 #### Options for `default_branch_protection`
@@ -1368,97 +1367,57 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
      "https://gitlab.example.com/api/v4/groups/"
 ```
 
-### Schedule a group for deletion
+### Delete a group
 
 {{< history >}}
 
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 16.0. Premium and Ultimate only.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in GitLab 18.0.
-- `permanently_remove` controlled by [immediate deletion instance setting](../administration/settings/visibility_and_access_controls.md#immediate-deletion) in GitLab 18.5. [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) and [GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/work_items/582574) by default.
+- Marking groups for deletion [available](https://gitlab.com/groups/gitlab-org/-/epics/17208) on Free tier in GitLab 18.0.
+- Since GitLab 18.5, `permanently_remove` is [not permitted](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205572)
+  when the immediate deletion
+  [instance setting](../administration/settings/visibility_and_access_controls.md#immediate-deletion)
+  is disabled (behind [a feature flag](../administration/feature_flags/_index.md) named `allow_immediate_namespaces_deletion`).
+  The setting is enabled by default on self-managed, but disabled on GitLab.com and Dedicated.
 
 {{< /history >}}
 
-Schedules a group for deletion. Groups are deleted at the end of the retention period:
+Prerequisites:
+
+- You must be an administrator or have the Owner role for the group.
+
+Marks a group for deletion. Groups are deleted at the end of the retention period:
 
 - On GitLab.com, groups are retained for 30 days.
 - On GitLab Self-Managed, the retention period is controlled by the
   [instance settings](../administration/settings/visibility_and_access_controls.md#deletion-protection).
 
-This endpoint can also immediately delete a subgroup that was previously scheduled for deletion.
+This endpoint can also immediately delete a subgroup that was previously marked for deletion.
 
-Prerequisites:
+{{< alert type="warning" >}}
 
-- You must be an administrator or have the Owner role for the group.
+On GitLab.com, after a group is deleted, its data is retained for 30 days, and immediate deletion is not available.
+If you really need to delete a group immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
 
-```plaintext
-DELETE /groups/:id
-```
-
-| Attribute            | Type              | Required | Description |
-|----------------------|-------------------|----------|-------------|
-| `id`                 | integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `full_path`          | string            | Conditional       | The full path to the subgroup. Used to confirm deletion of the subgroup. If `permanently_remove` is `true`, this attribute is required. To find the subgroup path, see the [group details](groups.md#get-a-single-group). |
-| `permanently_remove` | boolean/string    | No       | If `true`, immediately deletes a subgroup that is already scheduled for deletion. Cannot delete top-level groups. |
-
-If successful, returns a [`202 Accepted`](rest/troubleshooting.md#status-codes) status code.
-
-Example request:
-
-```plaintext
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Accept: application/json" \
-     --url "https://gitlab.example.com/api/v4/groups/:id"
-```
-
-> [!note]
-> You cannot delete a GitLab.com group that is linked to a subscription. You must first [link the subscription](../subscriptions/manage_subscription.md#link-subscription-to-a-group) with a different group.
-
-#### Delete a group immediately
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-Bypasses the configured retention period and
-deletes a group and its data immediately.
-
-Prerequisites:
-
-- You must be an administrator or have the Owner role for the group.
+{{< /alert >}}
 
 ```plaintext
 DELETE /groups/:id
 ```
 
+Parameters:
+
 | Attribute            | Type              | Required | Description |
 |----------------------|-------------------|----------|-------------|
-| `id`                 | integer or string | Yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
-| `full_path`          | string            | Yes       | The full path to the subgroup. Used to confirm deletion of the subgroup. If `permanently_remove` is `true`, this attribute is required. To find the subgroup path, see the [group details](groups.md#get-a-single-group). |
-| `permanently_remove` | boolean/string    | Yes       | If `true`, immediately deletes a subgroup that is already scheduled for deletion. Cannot delete top-level groups. |
+| `id`                 | integer or string | yes      | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group. |
+| `permanently_remove` | boolean/string    | no       | If `true`, immediately deletes a subgroup that is already marked for deletion. Cannot delete top-level groups. Disabled on GitLab.com and Dedicated. |
+| `full_path`          | string            | no       | The full path to the subgroup. Used to confirm deletion of the subgroup. If `permanently_remove` is `true`, this attribute is required. To find the subgroup path, see the [group details](groups.md#get-a-single-group). |
 
-If successful, returns a [`202 Accepted`](rest/troubleshooting.md#status-codes) status code.
+The response is `202 Accepted` if the user has authorization.
 
-To immediately delete a group, you must:
+{{< alert type="note" >}}
 
-1. Schedule the group for deletion with an API call.
-1. In a second API call, delete the group.
+You cannot delete a GitLab.com group that is linked to a subscription. You must first [link the subscription](../subscriptions/manage_subscription.md#link-subscription-to-a-group) with a different group.
 
-For example:
-
-```plaintext
-# Schedule a group for deletion
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Accept: application/json" \
-     --url "https://gitlab.example.com/api/v4/groups/:id"
-
-# Immediately delete a group scheduled for deletion
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Accept: application/json" \
-     --data '{"full_path": <full_path>, "permanently_remove": "true"}' \
-     --url "https://gitlab.example.com/api/v4/groups/:id"
-```
+{{< /alert >}}
 
 #### Restore a group marked for deletion
 
@@ -1754,8 +1713,11 @@ Example response:
 
 Transfers a project to another group namespace. Alternatively, use the [transfer a project to a new namespace](projects.md#transfer-a-project-to-a-new-namespace) endpoint instead.
 
-> [!note]
-> The transfer process may fail if tagged packages exist in the project's repository.
+{{< alert type="note" >}}
+
+The transfer process may fail if tagged packages exist in the project's repository.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -1795,7 +1757,7 @@ Parameters:
 |------------------|-------------------|----------|-------------|
 | `id`             | integer or string | yes      | The ID or [URL-encoded path of the target group](rest/_index.md#namespaced-paths). |
 | `group_id`       | integer           | yes      | The ID of the group to invite. |
-| `group_access`   | integer           | yes      | The default `access_level` to assign to the invited group. Possible values: `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). |
+| `group_access`   | integer           | yes      | The default [role (`access_level`)](group_members.md#roles) to assign to the invited group. |
 | `expires_at`     | date (ISO 8601)   | no       | The date the group invitation expires. |
 | `member_role_id` | integer           | no       | The ID of a [custom role](../user/custom_roles/_index.md#assign-a-custom-role-to-an-invited-group) to assign to the invited group. If defined, `group_access` must match the base role used to create the custom role. |
 
@@ -1822,13 +1784,11 @@ Returns `204` and no content on success.
 
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/183101) in GitLab 18.0. Feature flag `limit_unique_project_downloads_per_namespace_user` removed.
 - `web_based_commit_signing_enabled` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/193928) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `use_web_based_commit_signing_enabled`. Disabled by default.
-- `allow_personal_snippets` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200575) in GitLab 18.5 [with a flag](../administration/feature_flags/_index.md) named `allow_personal_snippets_setting`. Disabled by default.
-
 {{< /history >}}
 
 {{< alert type="flag" >}}
 
-The availability of the `web_based_commit_signing_enabled` attribute is controlled by a feature flag.
+The availability of the  `web_based_commit_signing_enabled` attribute is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
@@ -1883,7 +1843,7 @@ PUT /groups/:id
 | `ip_restriction_ranges`                              | string      | no       | Comma-separated list of IP addresses or subnet masks to restrict group access. Premium and Ultimate only. |
 | `allowed_email_domains_list`                         | string      | no       | Comma-separated list of email address domains to allow group access. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/351494) in 17.4. GitLab Premium and Ultimate only. |
 | `wiki_access_level`                                  | string            | no       | The wiki access level. Can be `disabled`, `private`, or `enabled`. Premium and Ultimate only. |
-| `duo_availability`                                   | string | no | GitLab Duo availability setting. Valid values are: `default_on`, `default_off`, `never_on`. Note: In the UI, `never_on` is displayed as "Always Off". |
+| `duo_availability`                                   | string | no | Duo availability setting. Valid values are: `default_on`, `default_off`, `never_on`. Note: In the UI, `never_on` is displayed as "Always Off". |
 | `experiment_features_enabled`                        | boolean | no | Enable experiment features for this group. |
 | `math_rendering_limits_enabled`                      | boolean           | no       | Indicates if math rendering limits are used for this group. |
 | `lock_math_rendering_limits_enabled`                 | boolean           | no       | Indicates if math rendering limits are locked for all descendent groups. |
@@ -1891,10 +1851,6 @@ PUT /groups/:id
 | `lock_duo_features_enabled`                          | boolean           | no       | Indicates whether the GitLab Duo features enabled setting is enforced for all subgroups. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144931) in GitLab 16.10. GitLab Self-Managed, Premium and Ultimate only. |
 | `max_artifacts_size`                                 | integer           | No       | The maximum file size in megabytes for individual job artifacts. |
 | `web_based_commit_signing_enabled`                  | boolean           | No       | Enables web-based commit signing for commits created from the GitLab UI. Available only for top-level groups on GitLab SaaS. When enabled for a group, applies to all projects in the group. |
-| `only_allow_merge_if_pipeline_succeeds`             | boolean           | no       | Only allow merging merge requests if the pipeline succeeds. When enabled for a group, applies to all projects in the group. Premium and Ultimate only. |
-| `allow_merge_on_skipped_pipeline`                   | boolean           | no       | Allow merging merge requests when the pipeline is skipped. Only applies when `only_allow_merge_if_pipeline_succeeds` is `true`. Premium and Ultimate only. |
-| `only_allow_merge_if_all_discussions_are_resolved`  | boolean           | no       | Only allow merging merge requests when all discussions are resolved. When enabled for a group, applies to all projects in the group. Premium and Ultimate only. |
-| `allow_personal_snippets`                           | boolean           | no       | Allow enterprise users in this group to create personal snippets. When disabled, enterprise users are restricted from creating snippets in their personal namespace. |
 
 {{< alert type="note" >}}
 
@@ -1931,10 +1887,6 @@ Example response:
   "enabled_git_access_protocol": "all",
   "created_at": "2020-01-15T12:36:29.590Z",
   "prevent_sharing_groups_outside_hierarchy": false,
-  "only_allow_merge_if_pipeline_succeeds": false,
-  "allow_merge_on_skipped_pipeline": false,
-  "only_allow_merge_if_all_discussions_are_resolved": false,
-  "allow_personal_snippets": true,
   "projects": [ // Deprecated and will be removed in API v5
     {
       "id": 9,
@@ -2159,7 +2111,6 @@ POST /groups/:id/ldap_sync
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16343) in GitLab 18.6 [with a flag](../administration/feature_flags/_index.md) named `manage_pat_by_group_owners_ready`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/578133) in GitLab 18.7. Feature flag `manage_pat_by_group_owners_ready` removed.
 
 {{< /history >}}
 
@@ -2359,7 +2310,7 @@ Other possible responses:
 Deletes a specified SSH public key for an enterprise user associated with the top-level group.
 
 ```plaintext
-DELETE /groups/:id/manage/ssh_keys/:key_id
+DELETE /groups/:id/manage/keys/:key_id
 ```
 
 Supported attributes:

@@ -117,8 +117,6 @@ To configure inputs, use:
   that the input must match.
 - [`spec:inputs:type`](../yaml/_index.md#specinputstype) to force a specific input type, which
   can be `string` (default when not specified), `array`, `number`, or `boolean`.
-- [`spec:inputs:rules`](../yaml/_index.md#specinputsrules) to define conditional `options`
-  and `default` values based on the values of other inputs.
 
 You can define multiple inputs per CI/CD configuration file, and each input can have
 multiple configuration parameters.
@@ -264,105 +262,6 @@ spec:
         If this issue requires further attention, reopen this issue.'
 ---
 ```
-
-### Define conditional input options with `spec:inputs:rules`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18546) in GitLab 18.7.
-
-{{< /history >}}
-
-Use [`spec:inputs:rules`](../yaml/_index.md#specinputsrules) to define different `options` and `default` values for an input
-based on the values of other inputs. You can use this configuration when one input should have different
-allowed values depending on the context provided by other inputs.
-
-Each rule in the `rules` list can have:
-
-- `if`: An expression that checks the values of one or more inputs to determine when this rule applies. Uses the same syntax as
-  [`$[[ inputs.input-id ]]` interpolation](#define-input-parameters-with-specinputs).
-- `options`: A list of allowed values for the input when this rule matches.
-- `default`: The default value to use when this rule matches.
-
-Rules are evaluated in order. The first rule with a matching `if` condition is used.
-The last rule without an `if` condition acts as a fallback when no other rules match.
-
-For example, to define instance types that vary based on cloud provider and environment:
-
-```yaml
-spec:
-  inputs:
-    cloud_provider:
-      options: ['aws', 'gcp', 'azure']
-      default: 'aws'
-      description: 'Cloud provider'
-
-    environment:
-      options: ['development', 'staging', 'production']
-      default: 'development'
-      description: 'Target environment'
-
-    instance_type:
-      description: 'VM instance type'
-      rules:
-        - if: $[[ inputs.cloud_provider ]] == 'aws' && $[[ inputs.environment ]] == 'development'
-          options: ['t3.micro', 't3.small']
-          default: 't3.micro'
-        - if: $[[ inputs.cloud_provider ]] == 'aws' && $[[ inputs.environment ]] == 'production'
-          options: ['t3.xlarge', 't3.2xlarge', 'm5.xlarge']
-          default: 't3.xlarge'
-        - if: $[[ inputs.cloud_provider ]] == 'gcp'
-          options: ['e2-micro', 'e2-small', 'e2-standard-4']
-          default: 'e2-micro'
-        - if: $[[ inputs.cloud_provider ]] == 'azure'
-          options: ['Standard_B1s', 'Standard_B2s', 'Standard_D2s_v3']
-          default: 'Standard_B1s'
-        - options: ['small', 'medium', 'large']  # Fallback for any other case
-          default: 'small'
----
-
-deploy:
-  script: |
-    echo "Deploying to $[[ inputs.cloud_provider ]]"
-    echo "Environment: $[[ inputs.environment ]]"
-    echo "Instance: $[[ inputs.instance_type ]]"
-```
-
-In this example:
-
-- When `cloud_provider` is `aws` and `environment` is `development`, the user can select
-  from `t3.micro` or `t3.small` instance types, with `t3.micro` as the default.
-- When `cloud_provider` is `aws` and `environment` is `production`, different instance
-  types are available (`t3.xlarge`, `t3.2xlarge`, `m5.xlarge`).
-- When `cloud_provider` is `gcp`, GCP-specific instance types are available regardless
-  of the environment.
-- If none of the conditions match, the fallback rule provides generic size options.
-
-You can also use the `||` (OR) operator to match multiple conditions. For example:
-
-```yaml
-spec:
-  inputs:
-    deployment_type:
-      options: ['canary', 'blue-green', 'rolling', 'recreate']
-      default: 'rolling'
-
-    requires_approval:
-      description: 'Whether deployment requires manual approval'
-      rules:
-        - if: $[[ inputs.deployment_type ]] == 'canary' || $[[ inputs.deployment_type ]] == 'blue-green'
-          options: ['true']
-          default: 'true'
-        - options: ['true', 'false']
-          default: 'false'
----
-
-deploy:
-  script: echo "Deploying with $[[ inputs.deployment_type ]] strategy"
-```
-
-In this example, the `requires_approval` input is set to `true` when `deployment_type` is either
-`canary` or `blue-green`. In all other cases, the default is `false` and both `true` or `false` are allowed options.
 
 ## Set input values
 
@@ -695,8 +594,8 @@ Assuming the value of `inputs.test` is `0123456789`, then the output would be `3
 
 {{< /history >}}
 
-Use `posix_escape` to escape any POSIX _Bourne shell_ control or meta characters in input values.
-`posix_escape` escapes the characters by inserting ` \ ` before relevant characters in the input.
+Use `posix_escape` to escape any POSIX _Bourne shell_ control or meta characters that might be included in input values.
+`posix_escape` escapes the characters by inserting ` \ ` before any problematic characters in the input.
 
 Example:
 
@@ -712,20 +611,22 @@ test-job:
   script: printf '%s\n' $[[ inputs.test | posix_escape ]]
 ```
 
-In this example, `posix_escape` escapes characters that could be shell control or metadata characters:
+In this example, `posix_escape` escapes all the characters that could be shell control or metadata characters:
 
 ```console
 $ printf '%s\n' A\ string\ with\ single\ \'\ and\ double\ \"\ quotes\ and\ \ \ blanks
 A string with single ' and double " quotes and   blanks
 ```
 
-The escaped input preserves special characters and spacing as provided.
+The escaped input preserves all special characters and spacing exactly as provided.
 
-> [!warning]
-> Do not rely on `posix_escape` for security purposes with untrusted input values.
+{{< alert type="warning" >}}
 
-`posix_escape` makes a best-effort attempt to preserve the input value exactly, but some
-character combinations could still cause undesired results. Even when using `posix_escape`, it is possible that:
+Not using `posix_escape` can be a security risk if the input contains untrusted input.
+
+{{< /alert >}}
+
+Input values that do not escape shell control or metadata characters have risks:
 
 - Shell code included in the string might be executed.
 - Single or double quotes might be used to escape any surrounding quoting.
@@ -733,11 +634,11 @@ character combinations could still cause undesired results. Even when using `pos
 - Input or output redirection might be used to read or write to local files.
 - Unescaped spaces are used by shells to split a string into multiple arguments.
 
-For security purposes you should ensure that your inputs are trusted. You can use:
+Escaping might be unnecessary if:
 
-- The [`spec:input:type`](../yaml/_index.md#specinputstype) `number` or `boolean`, which cannot contain problematic characters.
-- The [`spec:input:regex`](../yaml/_index.md#specinputsregex) keyword to prevent problematic inputs.
-- The [`spec:input:options`](../yaml/_index.md#specinputsoptions) keyword to define a predefined list of input options.
+- The [`spec:input:type`](../yaml/_index.md#specinputstype) is `number` or `boolean`, which cannot contain problematic characters.
+- The input value is validated with [`spec:input:regex`](../yaml/_index.md#specinputsregex) to prevent problematic input.
+- The input value is from a trusted source.
 
 If you combine `posix_escape` with `expand_vars`, you must set `expand_vars` first.
 Otherwise `posix_escape` would escape the `$` in the variable, preventing expansion.

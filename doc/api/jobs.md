@@ -221,7 +221,6 @@ The `status` field in job responses and the `scope` parameter for filtering jobs
 - `scheduled`: Job has been scheduled but execution hasn't started.
 - `skipped`: Job was skipped due to conditions or dependencies.
 - `success`: Job completed successfully.
-- `waiting_for_callback`: Job is waiting for a callback from an external service.
 - `waiting_for_resource`: Job is waiting for resources to become available.
 
 ## List pipeline jobs
@@ -898,8 +897,11 @@ Example of response:
 }
 ```
 
-> [!note]
-> Prior to GitLab 17.0, this endpoint does not support trigger jobs.
+{{< alert type="note" >}}
+
+Prior to GitLab 17.0, this endpoint does not support trigger jobs.
+
+{{< /alert >}}
 
 ## Erase a job
 

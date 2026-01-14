@@ -15,7 +15,7 @@ title: GitLab Prometheus metrics
 To enable the GitLab Prometheus metrics:
 
 1. Sign in to GitLab as a user with administrator access.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Metrics and profiling**.
 1. Find the **Metrics - Prometheus** section, and select **Enable GitLab Prometheus metrics endpoint**.
 1. [Restart GitLab](../../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
@@ -345,16 +345,16 @@ configuration option in `gitlab.yml`. These metrics are served from the
 | `geo_package_files_registry`                             | Gauge     | 13.3  | `url`                                                                                     | Number of package files in the registry |
 | `geo_package_files_synced`                               | Gauge     | 13.3  | `url`                                                                                     | Number of syncable package files synced on secondary |
 | `geo_package_files`                                      | Gauge     | 13.0  | `url`                                                                                     | Number of package files on primary |
-| `geo_packages_nuget_symbols`                             | Gauge     | 18.6  | `url`                                                                                     | Number of NuGet symbol files on primary |
-| `geo_packages_nuget_symbols_checksum_total`              | Gauge     | 18.6  | `url`                                                                                     | Number of NuGet symbol files to checksum on primary |
-| `geo_packages_nuget_symbols_checksummed`                 | Gauge     | 18.6  | `url`                                                                                     | Number of NuGet symbol files that successfully calculated the checksum on primary |
-| `geo_packages_nuget_symbols_checksum_failed`             | Gauge     | 18.6  | `url`                                                                                     | Number of NuGet symbol files that failed to calculate the checksum on primary |
-| `geo_packages_nuget_symbols_synced`                      | Gauge     | 18.6  | `url`                                                                                     | Number of syncable NuGet symbol files synced on secondary |
-| `geo_packages_nuget_symbols_failed`                      | Gauge     | 18.6  | `url`                                                                                     | Number of syncable NuGet symbol files failed to sync on secondary |
-| `geo_packages_nuget_symbols_registry`                    | Gauge     | 18.6  | `url`                                                                                     | Number of NuGet symbol files in the registry |
-| `geo_packages_nuget_symbols_verification_total`          | Gauge     | 18.6  | `url`                                                                                     | Number of NuGet symbol files to attempt to verify on secondary |
-| `geo_packages_nuget_symbols_verified`                    | Gauge     | 18.6  | `url`                                                                                     | Number of NuGet symbol files successfully verified on secondary |
-| `geo_packages_nuget_symbols_verification_failed`         | Gauge     | 18.6  | `url`                                                                                     | Number of NuGet symbol files that failed verification on secondary |
+| `geo_packages_nuget_symbols`                             | Gauge     | 18.6  | `url`                                                                                     | Number of Nuget symbol files on primary |
+| `geo_packages_nuget_symbols_checksum_total`              | Gauge     | 18.6  | `url`                                                                                     | Number of Nuget symbol files to checksum on primary |
+| `geo_packages_nuget_symbols_checksummed`                 | Gauge     | 18.6  | `url`                                                                                     | Number of Nuget symbol files that successfully calculated the checksum on primary |
+| `geo_packages_nuget_symbols_checksum_failed`             | Gauge     | 18.6  | `url`                                                                                     | Number of Nuget symbol files that failed to calculate the checksum on primary |
+| `geo_packages_nuget_symbols_synced`                      | Gauge     | 18.6  | `url`                                                                                     | Number of syncable Nuget symbol files synced on secondary |
+| `geo_packages_nuget_symbols_failed`                      | Gauge     | 18.6  | `url`                                                                                     | Number of syncable Nuget symbol files failed to sync on secondary |
+| `geo_packages_nuget_symbols_registry`                    | Gauge     | 18.6  | `url`                                                                                     | Number of Nuget symbol files in the registry |
+| `geo_packages_nuget_symbols_verification_total`          | Gauge     | 18.6  | `url`                                                                                     | Number of Nuget symbol files to attempt to verify on secondary |
+| `geo_packages_nuget_symbols_verified`                    | Gauge     | 18.6  | `url`                                                                                     | Number of Nuget symbol files successfully verified on secondary |
+| `geo_packages_nuget_symbols_verification_failed`         | Gauge     | 18.6  | `url`                                                                                     | Number of Nuget symbol files that failed verification on secondary |
 | `geo_pages_deployments_checksum_failed`                  | Gauge     | 14.6  | `url`                                                                                     | Number of pages deployments failed to calculate the checksum on primary |
 | `geo_pages_deployments_checksum_total`                   | Gauge     | 14.6  | `url`                                                                                     | Number of pages deployments to checksum on primary |
 | `geo_pages_deployments_checksummed`                      | Gauge     | 14.6  | `url`                                                                                     | Number of pages deployments that successfully calculated the checksum on primary |
@@ -580,7 +580,7 @@ Metrics to track various [Git LFS](https://git-lfs.com/) functionality.
 | `gitlab_sli_lfs_validate_link_objects_total`       | Counter | 16.10 | Number of validated LFS linked objects in total |
 | `gitlab_sli_lfs_validate_link_objects_error_total` | Counter | 16.10 | Number of validated LFS linked object errors in total |
 
-## Secret detection partner token verification metrics
+## Secret Detection Partner Token verification metrics
 
 {{< details >}}
 
@@ -595,7 +595,7 @@ Metrics to track various [Git LFS](https://git-lfs.com/) functionality.
 
 {{< /history >}}
 
-Metrics to track secret detection partner token verification with external partner APIs (AWS, GCP, Postman, etc.).
+Metrics to track Secret Detection partner token verification with external partner APIs (AWS, GCP, Postman, etc.).
 
 | Metric                                            | Type      | Since | Labels                                        | Description |
 |:--------------------------------------------------|:----------|:------|:----------------------------------------------|:------------|

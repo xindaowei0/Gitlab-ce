@@ -54,8 +54,11 @@ disabled by default.
 [GitLab administrators with access to the GitLab Rails console](../../../administration/feature_flags/_index.md)
 can opt to enable it.
 
-> [!warning]
-> Understand the [stability and security risks of enabling features still in development](../../../administration/feature_flags/_index.md#risks-when-enabling-features-still-in-development).
+{{< alert type="warning" >}}
+
+Understand the [stability and security risks of enabling features still in development](../../../administration/feature_flags/_index.md#risks-when-enabling-features-still-in-development).
+
+{{< /alert >}}
 
 To enable it:
 
@@ -73,8 +76,11 @@ Feature.disable(:debian_packages)
 
 The Debian group repository is also behind a second feature flag that is disabled by default.
 
-> [!warning]
-> Understand the [stability and security risks of enabling features still in development](../../../administration/feature_flags/_index.md#risks-when-enabling-features-still-in-development).
+{{< alert type="warning" >}}
+
+Understand the [stability and security risks of enabling features still in development](../../../administration/feature_flags/_index.md#risks-when-enabling-features-still-in-development).
+
+{{< /alert >}}
 
 To enable it:
 
@@ -279,17 +285,3 @@ To download a source package:
    ```shell
    sudo apt-get source -t <codename> <package-name>
    ```
-
-## Delete a Debian package
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).

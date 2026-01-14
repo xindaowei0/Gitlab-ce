@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Tags::TagList, feature_category: :continuous_integration do
   let(:tag_list) { described_class.new('chunky', 'bacon') }

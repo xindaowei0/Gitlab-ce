@@ -47,7 +47,7 @@ Prerequisites:
 
 To revert merge request `Example`:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests**.
 1. From the secondary menu, select **Merged**, and select your merge request (here, `Example`).
 1. Scroll to the merge request reports area, and find the report showing the
@@ -61,6 +61,8 @@ To revert merge request `Example`:
    select **Start a new merge request**, then:
    1. Fill in the fields for your revert merge request, then select **Create merge request**.
    1. When the merge request merges, the revert of `Example` is complete.
+
+After you revert the `Example` merge request, the option to **Revert** is no longer shown on it.
 
 ## Revert a commit
 
@@ -78,7 +80,7 @@ Prerequisites:
 
 To do this:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. If you know the merge request that contains the commit:
    1. Select **Code** > **Merge requests**, then select your merge request.
    1. Select **Commits**, then select the title of the commit you want to revert.

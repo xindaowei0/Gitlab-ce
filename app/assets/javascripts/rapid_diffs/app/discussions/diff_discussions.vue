@@ -13,52 +13,38 @@ export default {
       type: Array,
       required: true,
     },
-    timelineLayout: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   methods: {
     ...mapActions(useDiffDiscussions, [
-      'replaceDiscussion',
+      'addNote',
       'updateNote',
       'deleteNote',
-      'editNote',
-      'setEditingMode',
+      'expandDiscussionReplies',
       'toggleDiscussionReplies',
       'requestLastNoteEditing',
-      'startReplying',
-      'stopReplying',
-      'toggleAward',
     ]),
   },
 };
 </script>
 
 <template>
-  <div class="gl-rounded-[var(--content-border-radius)] gl-bg-default gl-text-default">
-    <ul
-      v-for="(discussion, index) in discussions"
+  <div>
+    <div
+      v-for="discussion in discussions"
       :key="discussion.id"
-      class="gl-m-0 gl-list-none gl-p-0"
+      class="discussion-notes diff-discussions !gl-relative"
     >
-      <noteable-discussion
-        :discussion="discussion"
-        :request-last-note-editing="requestLastNoteEditing"
-        :timeline-layout="timelineLayout"
-        :is-last-discussion="index === discussions.length - 1"
-        @toggleDiscussionReplies="toggleDiscussionReplies(discussion)"
-        @discussionUpdated="replaceDiscussion(discussion, $event)"
-        @noteUpdated="updateNote"
-        @noteDeleted="deleteNote"
-        @noteEdited="editNote"
-        @startEditing="setEditingMode($event, true)"
-        @cancelEditing="setEditingMode($event, false)"
-        @startReplying="startReplying(discussion)"
-        @stopReplying="stopReplying(discussion)"
-        @toggleAward="toggleAward"
-      />
-    </ul>
+      <ul class="notes">
+        <noteable-discussion
+          :discussion="discussion"
+          :request-last-note-editing="requestLastNoteEditing"
+          @showReplyForm="expandDiscussionReplies(discussion)"
+          @toggleDiscussionReplies="toggleDiscussionReplies(discussion)"
+          @replyAdded="addNote"
+          @noteUpdated="updateNote"
+          @noteDeleted="deleteNote"
+        />
+      </ul>
+    </div>
   </div>
 </template>

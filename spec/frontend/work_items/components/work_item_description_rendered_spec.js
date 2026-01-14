@@ -273,9 +273,9 @@ describe('WorkItemDescriptionRendered', () => {
         await nextTick();
 
         expect(findCreateWorkItemModal().props()).toEqual({
+          allowedWorkItemTypes: [],
           alwaysShowWorkItemTypeSelect: false,
           asDropdownItem: false,
-          createSource: null,
           creationContext: CREATION_CONTEXT_DESCRIPTION_CHECKLIST,
           description: `lly really long title
 

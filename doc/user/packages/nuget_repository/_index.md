@@ -197,8 +197,11 @@ To add the package registry as a source with a .NET configuration file:
 
 {{< /tabs >}}
 
-> [!note]
-> The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+{{< alert type="note" >}}
+
+The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+
+{{< /alert >}}
 
 ### With the group endpoint
 
@@ -320,8 +323,11 @@ To add the package registry as a source with a .NET configuration file:
 
 {{< /tabs >}}
 
-> [!note]
-> The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+{{< alert type="note" >}}
+
+The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+
+{{< /alert >}}
 
 ## Publish a package
 
@@ -565,7 +571,7 @@ You can publish multiple packages with the same name and version.
 
 To prevent group members and users from publishing duplicate NuGet packages, turn off the **Allow duplicates** setting:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Packages and registries**.
 1. In the **NuGet** row of the **Duplicate packages** table, turn off the **Allow duplicates** toggle.
 1. Optional. In the **Exceptions** text box, enter a regular expression that matches the names and versions of packages to allow.
@@ -700,12 +706,15 @@ choco upgrade MyPackage -Source gitlab -Version 1.0.3
 
 {{< /history >}}
 
-> [!warning]
-> Deleting a package is a permanent action that cannot be undone.
+{{< alert type="warning" >}}
+
+Deleting a package is a permanent action that cannot be undone.
+
+{{< /alert >}}
 
 Prerequisites:
 
-- You must have at least the [Maintainer](../../permissions.md#project-permissions) role in the project.
+- You must have at least the [Maintainer](../../permissions.md#project-members-permissions) role in the project.
 - You must have both the package name and version.
 
 To delete a package with the NuGet CLI:
