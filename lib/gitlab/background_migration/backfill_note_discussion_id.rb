@@ -5,7 +5,7 @@ module Gitlab
     # Fixes notes with NULL discussion_ids due to a bug when importing from GitHub
     # Bug was fixed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/76517
     class BackfillNoteDiscussionId
-      SUB_BATCH_SIZE = 300
+      SUB_BATCH_SIZE = 500
 
       # Migration only version of notes model
       class Note < ApplicationRecord

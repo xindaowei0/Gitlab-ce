@@ -23,6 +23,10 @@ module Ci
       status == STATUS_ACTIVE
     end
 
+    def inactive?
+      status == STATUS_INACTIVE
+    end
+
     def status
       Gitlab::SafeRequestStore.fetch("ci:freeze_period:#{id}:status") do
         within_freeze_period? ? STATUS_ACTIVE : STATUS_INACTIVE

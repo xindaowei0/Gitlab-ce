@@ -5,6 +5,8 @@ class ProfilesController < Profiles::ApplicationController
   include Gitlab::Tracking
   include SafeFormatHelper
 
+  MAX_USERNAME_LENGTH = 255
+
   before_action :user
   before_action :authorize_change_username!, only: :update_username
   before_action only: :update_username do
