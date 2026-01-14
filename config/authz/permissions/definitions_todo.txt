@@ -254,6 +254,7 @@ create_timelog
 create_todo
 create_virtual_registry
 create_vulnerability_archive_export
+create_vulnerability_export
 create_vulnerability_feedback
 create_vulnerability_state_transition
 create_web_ide_terminal
@@ -447,6 +448,7 @@ read_application_setting
 read_application_statistics
 read_approvers
 read_attestation
+read_billable_member
 read_billing
 read_blob
 read_branch_rule

@@ -17,8 +17,11 @@ and pulling packages, request forwarding, managing duplicates, and authenticatio
 
 {{< /details >}}
 
-> [!warning]
-> Not all package manager formats are ready for production use.
+{{< alert type="warning" >}}
+
+Not all package manager formats are ready for production use.
+
+{{< /alert >}}
 
 The package registry supports the following package manager types:
 
