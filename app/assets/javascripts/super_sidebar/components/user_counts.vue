@@ -33,6 +33,7 @@ export default {
     issues: __('Assigned issues'),
     mergeRequests: __('Merge requests'),
     todoList: __('To-do items'),
+    dashboards: __('Dashboards'),
   },
   data() {
     return {
@@ -54,11 +55,22 @@ export default {
   beforeDestroy() {
     destroyUserCountsManager();
   },
+  // eslint-disable-next-line @gitlab/no-hardcoded-urls
+  DASHBOARD_PATH: '/explore/dashboards',
 };
 </script>
 
 <template>
   <div class="gl-flex gl-items-center gl-justify-between gl-gap-0">
+    <counter
+      v-gl-tooltip.bottom="$options.i18n.dashboards"
+      class="dashboard-shortcuts-issues gl-basis-1/3"
+      icon="chart"
+      :class="counterClass"
+      :count="5"
+      :href="$options.DASHBOARD_PATH"
+      :label="$options.i18n.dashboards"
+    />
     <counter
       v-gl-tooltip.bottom="$options.i18n.issues"
       class="dashboard-shortcuts-issues gl-basis-1/3"

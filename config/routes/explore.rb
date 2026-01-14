@@ -24,6 +24,10 @@ namespace :explore do
     get '/' => 'catalog#index', as: :catalog_index
     get '/*full_path' => 'catalog#show', as: :catalog, constraints: { full_path: /.*/ }
   end
+  scope :dashboards do
+    get '/' => 'dashboards#index', as: :dashboards_index
+    get '/:dashboard_name' => 'dashboards#show', as: :dashboards
+  end
   resources :snippets, only: [:index]
   root to: 'projects#index'
 end
