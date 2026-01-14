@@ -9461,9 +9461,6 @@ msgstr ""
 msgid "Apply a template"
 msgstr ""
 
-msgid "Apply default profile to all"
-msgstr ""
-
 msgid "Apply selected attributes to projects (keeps existing attributes)"
 msgstr ""
 
@@ -14471,18 +14468,7 @@ msgstr ""
 msgid "CiCatalogComponent|Type"
 msgstr ""
 
-msgid "CiCatalog|%d project"
-msgid_plural "CiCatalog|%d projects"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "CiCatalog|All"
-msgstr ""
-
-msgid "CiCatalog|Analytics"
-msgstr ""
-
-msgid "CiCatalog|Analytics unavailable"
 msgstr ""
 
 msgid "CiCatalog|Back to the CI/CD Catalog"
@@ -14557,9 +14543,6 @@ msgstr ""
 msgid "CiCatalog|Private - This component project can only be viewed by project members."
 msgstr ""
 
-msgid "CiCatalog|Projects"
-msgstr ""
-
 msgid "CiCatalog|Publish the CI/CD components in this project to the CI/CD Catalog"
 msgstr ""
 
@@ -14588,9 +14571,6 @@ msgid "CiCatalog|Set component project as a CI/CD Catalog project. %{linkStart}W
 msgstr ""
 
 msgid "CiCatalog|The number of projects that used a component from this catalog resource in their pipelines in the last 30 days."
-msgstr ""
-
-msgid "CiCatalog|The number of unique projects that used a component from this catalog in a pipeline in the last 30 days."
 msgstr ""
 
 msgid "CiCatalog|The project and any released versions will be removed from the CI/CD Catalog. If you re-enable this toggle, the project's existing releases are not re-added to the catalog. You must %{linkStart}create a new release%{linkEnd}."
@@ -14638,9 +14618,6 @@ msgstr ""
 msgid "CiCatalog|Unreleased"
 msgstr ""
 
-msgid "CiCatalog|Usage statistics"
-msgstr ""
-
 msgid "CiCatalog|Use the 'release' keyword in a CI/CD job to publish to the CI/CD Catalog."
 msgstr ""
 
@@ -14651,9 +14628,6 @@ msgid "CiCatalog|We want to help you create and manage pipeline component reposi
 msgstr ""
 
 msgid "CiCatalog|What are verified component creators?"
-msgstr ""
-
-msgid "CiCatalog|You need maintainer access to at least one CI/CD catalog project to view usage analytics."
 msgstr ""
 
 msgid "CiCatalog|Your groups"
@@ -25277,9 +25251,6 @@ msgid "Disable What's new"
 msgstr ""
 
 msgid "Disable fetching cloud alerts if this GitLab instance is isolated from the public internet, or does not use observe.gitlab.com for Observability features."
-msgstr ""
-
-msgid "Disable for all"
 msgstr ""
 
 msgid "Disable inviting new members to group or project by group/project owners or project maintainers"
@@ -43079,9 +43050,6 @@ msgstr ""
 msgid "MissingSSHKeyWarningLink|You won't be able to pull or push repositories via SSH until you add an SSH key to your profile"
 msgstr ""
 
-msgid "Mixed"
-msgstr ""
-
 msgid "MlExperimentTracking|%d experiment"
 msgid_plural "MlExperimentTracking|%d experiments"
 msgstr[0] ""
@@ -45036,9 +45004,6 @@ msgid "No prioritized labels with such name or description"
 msgstr ""
 
 msgid "No prioritized labels yet!"
-msgstr ""
-
-msgid "No profile applied"
 msgstr ""
 
 msgid "No project found"
@@ -51425,9 +51390,6 @@ msgid "Preview Markdown"
 msgstr ""
 
 msgid "Preview changes"
-msgstr ""
-
-msgid "Preview default profile"
 msgstr ""
 
 msgid "Preview diagram"
@@ -61016,11 +60978,6 @@ msgstr ""
 msgid "SecurityInventory|Edit security attributes"
 msgstr ""
 
-msgid "SecurityInventory|Edit security scanners for %d item"
-msgid_plural "SecurityInventory|Edit security scanners for %d items"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "SecurityInventory|GitLab Advanced SAST"
 msgstr ""
 
@@ -61037,12 +60994,6 @@ msgid "SecurityInventory|Infrastructure as code scanning (IaC)"
 msgstr ""
 
 msgid "SecurityInventory|Load more"
-msgstr ""
-
-msgid "SecurityInventory|Manage security scanners"
-msgstr ""
-
-msgid "SecurityInventory|Manage security scanners for subgroup projects"
 msgstr ""
 
 msgid "SecurityInventory|Manage tool coverage"
@@ -61082,9 +61033,6 @@ msgid "SecurityInventory|Secret push protection (SD)"
 msgstr ""
 
 msgid "SecurityInventory|Security inventory"
-msgstr ""
-
-msgid "SecurityInventory|Select bulk action"
 msgstr ""
 
 msgid "SecurityInventory|Severity critical"
@@ -68832,9 +68780,6 @@ msgstr ""
 msgid "The selected project is not available"
 msgstr ""
 
-msgid "The selected projects use different configuration profiles. Choosing a new profile will replace their existing ones."
-msgstr ""
-
 msgid "The snippet can be accessed without any authentication."
 msgstr ""
 
@@ -75764,6 +75709,9 @@ msgstr ""
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
+msgid "Vulnerability|AI Confidence Score"
+msgstr ""
+
 msgid "Vulnerability|AI detected false positive"
 msgstr ""
 
@@ -75771,9 +75719,6 @@ msgid "Vulnerability|AI false positive assessment details"
 msgstr ""
 
 msgid "Vulnerability|AI false positive confidence score"
-msgstr ""
-
-msgid "Vulnerability|AI false positive scan complete"
 msgstr ""
 
 msgid "Vulnerability|AI has created a merge request to resolve this vulnerability"
@@ -75890,16 +75835,13 @@ msgstr ""
 msgid "Vulnerability|External Security Report"
 msgstr ""
 
-msgid "Vulnerability|FP scanning found that this vulnerability is "
-msgstr ""
-
 msgid "Vulnerability|False positive detected"
 msgstr ""
 
-msgid "Vulnerability|File:"
+msgid "Vulnerability|False positive flag dismissed successfully."
 msgstr ""
 
-msgid "Vulnerability|For more information, view vulnerability details."
+msgid "Vulnerability|File:"
 msgstr ""
 
 msgid "Vulnerability|GitLab Security Report"
@@ -75947,13 +75889,7 @@ msgstr ""
 msgid "Vulnerability|Location"
 msgstr ""
 
-msgid "Vulnerability|NOT a false positive"
-msgstr ""
-
 msgid "Vulnerability|Namespace:"
-msgstr ""
-
-msgid "Vulnerability|Not an FP"
 msgstr ""
 
 msgid "Vulnerability|Policy violation detected"
@@ -76113,6 +76049,9 @@ msgid "Vulnerability|What is a validity check?"
 msgstr ""
 
 msgid "Vulnerability|What is code flow?"
+msgstr ""
+
+msgid "Vulnerability|Why it is likely a false positive"
 msgstr ""
 
 msgid "Vulnerability|circular dependency"
