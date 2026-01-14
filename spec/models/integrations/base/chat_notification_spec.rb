@@ -76,6 +76,10 @@ RSpec.describe Integrations::Base::ChatNotification, feature_category: :integrat
 
   describe '#execute' do
     let_it_be(:project) { create(:project, :repository) }
+    let_it_be(:label) { build(:label, project: project, name: 'Bug') }
+    let_it_be(:label_2) { build(:label, project: project, name: 'Community contribution') }
+    let_it_be(:label_3) { build(:label, project: project, name: 'Backend') }
+    let_it_be(:work_item) { create(:work_item, project: project, labels: [label, label_2, label_3]) }
 
     let(:user) { build_stubbed(:user) }
     let(:webhook_url) { 'https://example.gitlab.com/' }
@@ -146,9 +150,6 @@ RSpec.describe Integrations::Base::ChatNotification, feature_category: :integrat
     end
 
     context 'when the data object has a label' do
-      let_it_be(:label) { build(:label, project: project, name: 'Bug') }
-      let_it_be(:label_2) { build(:label, project: project, name: 'Community contribution') }
-      let_it_be(:label_3) { build(:label, project: project, name: 'Backend') }
       let_it_be(:issue) { create(:labeled_issue, project: project, labels: [label, label_2, label_3]) }
       let_it_be(:note) { create(:note, noteable: issue, project: project) }
 
@@ -187,6 +188,37 @@ RSpec.describe Integrations::Base::ChatNotification, feature_category: :integrat
           let(:data) { issue.to_hook_data(user) }
 
           it_behaves_like 'notifies the chat integration'
+        end
+
+        context 'when Work Item events' do
+          let(:data) { work_item.to_hook_data(user) }
+
+          it_behaves_like 'notifies the chat integration'
+
+          it 'uses IssueMessage' do
+            expect(Integrations::ChatMessage::IssueMessage).to receive(:new).and_return(double)
+            expect(integration).to receive(:notify).and_return(true)
+
+            integration.execute(data)
+          end
+
+          context 'with confidential work item' do
+            let_it_be(:confidential_work_item) { create(:work_item, :confidential, labels: [label]) }
+            let(:data) { confidential_work_item.to_hook_data(user) }
+
+            it_behaves_like 'notifies the chat integration'
+          end
+
+          context "with Service Desk ticket" do
+            let_it_be(:service_desk_ticket) do
+              create(:work_item, :ticket, project: project, author: create(:support_bot),
+                external_author: 'service.desk@example.com', labels: [label])
+            end
+
+            let(:data) { service_desk_ticket.to_hook_data(user) }
+
+            it_behaves_like 'notifies the chat integration'
+          end
         end
 
         context 'when Incident events' do
@@ -386,6 +418,23 @@ RSpec.describe Integrations::Base::ChatNotification, feature_category: :integrat
       it_behaves_like 'with channel specified',
         '#slack-test,#slack-test,#slack-test-2',
         ['#slack-test', '#slack-test-2']
+    end
+
+    context 'with work item channel routing' do
+      let(:work_item_data) { work_item.to_hook_data(user) }
+
+      before do
+        allow(integration).to receive(:issue_channel).and_return('#issues')
+      end
+
+      it 'routes work item events to issue channels' do
+        expect(integration)
+          .to receive(:notify)
+          .with(any_args, hash_including(channel: ['#issues']))
+          .and_return(true)
+
+        integration.execute(work_item_data)
+      end
     end
   end
 
