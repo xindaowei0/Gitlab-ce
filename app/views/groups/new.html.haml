@@ -5,7 +5,6 @@
 - add_page_specific_style 'page_bundles/new_namespace'
 
 .group-edit-container
-
   .js-new-group-creation{ data: { has_errors: @group.errors.any?.to_s,
     root_path: root_path,
     groups_url: dashboard_groups_url }.merge(subgroup_creation_data(@group)) }

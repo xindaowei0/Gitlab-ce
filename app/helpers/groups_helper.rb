@@ -117,7 +117,8 @@ module GroupsHelper
       parent_group_url: group.parent && group_url(group.parent),
       parent_group_name: group.parent&.name,
       import_existing_group_path: new_group_path(parent_id: group.parent_id, anchor: 'import-group-pane'),
-      is_saas: Gitlab.com?.to_s
+      is_saas: Gitlab.com?.to_s,
+      enforce_top_level_group_limit: current_user.enforce_top_level_group_limit?
     }
   end
 

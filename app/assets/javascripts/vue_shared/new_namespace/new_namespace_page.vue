@@ -29,6 +29,11 @@ export default {
   },
 
   props: {
+    enforceTopLevelGroupLimit: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     title: {
       type: String,
       required: true,
@@ -91,11 +96,9 @@ export default {
           ]
         : this.initialBreadcrumbs;
     },
-
     showNewTopLevelGroupAlert() {
       return this.isSaas && this.activePanel.detailProps?.parentGroupName === '';
     },
-
     showSuperSidebarToggle() {
       return sidebarState.isCollapsed;
     },
@@ -200,12 +203,16 @@ export default {
 
       <div v-else>
         <new-top-level-group-alert v-if="showNewTopLevelGroupAlert" />
-
         <legacy-container :key="activePanel.name" :selector="activePanel.selector" />
       </div>
     </template>
 
-    <welcome-page v-else :panels="panels" :title="title">
+    <welcome-page
+      v-else
+      :panels="panels"
+      :title="title"
+      :enforce-top-level-group-limit="enforceTopLevelGroupLimit"
+    >
       <template #footer>
         <slot name="welcome-footer"></slot>
       </template>

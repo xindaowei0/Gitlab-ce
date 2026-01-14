@@ -10,6 +10,11 @@ export default {
     NewNamespacePage,
   },
   props: {
+    enforceTopLevelGroupLimit: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     rootPath: {
       type: String,
       required: true,
@@ -98,6 +103,7 @@ export default {
     :panels="panels"
     :title="s__('GroupsNew|Create new group')"
     :is-saas="isSaas"
+    :enforce-top-level-group-limit="enforceTopLevelGroupLimit"
     persistence-key="new_group_last_active_tab"
   />
 </template>

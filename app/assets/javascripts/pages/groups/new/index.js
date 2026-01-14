@@ -23,6 +23,7 @@ function initNewGroupCreation(el) {
   const {
     hasErrors,
     rootPath,
+    enforceTopLevelGroupLimit,
     groupsUrl,
     parentGroupUrl,
     parentGroupName,
@@ -33,6 +34,7 @@ function initNewGroupCreation(el) {
   } = el.dataset;
 
   const props = {
+    enforceTopLevelGroupLimit,
     groupsUrl,
     rootPath,
     parentGroupUrl,

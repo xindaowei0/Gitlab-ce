@@ -21055,6 +21055,9 @@ msgstr ""
 msgid "CreateGroup|You have reached the group limit until you verify your account."
 msgstr ""
 
+msgid "CreateGroup|You have reached the limit of three top-level groups. To create another group, reduce the number of groups you have, or upgrade to a paid tier."
+msgstr ""
+
 msgid "CreateTag|Tag"
 msgstr ""
 
@@ -34233,6 +34236,9 @@ msgstr ""
 msgid "Groups|Groups that are archived or pending deletion will appear here."
 msgstr ""
 
+msgid "Groups|Learn more about free user limits"
+msgstr ""
+
 msgid "Groups|Learn more about subgroups"
 msgstr ""
 
@@ -34275,6 +34281,9 @@ msgstr ""
 msgid "Groups|This will create a project %{path} and add a README.md."
 msgstr ""
 
+msgid "Groups|To create another group, reduce the number of groups you have, or upgrade to a paid tier."
+msgstr ""
+
 msgid "Groups|Yes, delete group"
 msgstr ""
 
@@ -34285,6 +34294,9 @@ msgid "Groups|You don't have any active groups yet."
 msgstr ""
 
 msgid "Groups|You don't have any inactive groups."
+msgstr ""
+
+msgid "Groups|You have reached the limit of three top-level groups"
 msgstr ""
 
 msgid "Groups|You're creating a new top-level group"
@@ -71539,6 +71551,9 @@ msgstr ""
 msgid "TransferGroup|Transfer failed: %{error_message}"
 msgstr ""
 
+msgid "TransferGroup|You cannot transfer this group to the top-level at this time."
+msgstr ""
+
 msgid "TransferGroup|You don't have enough permissions."
 msgstr ""
 
@@ -75741,9 +75756,6 @@ msgstr ""
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
-msgid "Vulnerability|AI Confidence Score"
-msgstr ""
-
 msgid "Vulnerability|AI detected false positive"
 msgstr ""
 
@@ -75751,6 +75763,9 @@ msgid "Vulnerability|AI false positive assessment details"
 msgstr ""
 
 msgid "Vulnerability|AI false positive confidence score"
+msgstr ""
+
+msgid "Vulnerability|AI false positive scan complete"
 msgstr ""
 
 msgid "Vulnerability|AI has created a merge request to resolve this vulnerability"
@@ -75867,13 +75882,16 @@ msgstr ""
 msgid "Vulnerability|External Security Report"
 msgstr ""
 
+msgid "Vulnerability|FP scanning found that this vulnerability is "
+msgstr ""
+
 msgid "Vulnerability|False positive detected"
 msgstr ""
 
-msgid "Vulnerability|False positive flag dismissed successfully."
+msgid "Vulnerability|File:"
 msgstr ""
 
-msgid "Vulnerability|File:"
+msgid "Vulnerability|For more information, view vulnerability details."
 msgstr ""
 
 msgid "Vulnerability|GitLab Security Report"
@@ -75921,7 +75939,13 @@ msgstr ""
 msgid "Vulnerability|Location"
 msgstr ""
 
+msgid "Vulnerability|NOT a false positive"
+msgstr ""
+
 msgid "Vulnerability|Namespace:"
+msgstr ""
+
+msgid "Vulnerability|Not an FP"
 msgstr ""
 
 msgid "Vulnerability|Policy violation detected"
@@ -76081,9 +76105,6 @@ msgid "Vulnerability|What is a validity check?"
 msgstr ""
 
 msgid "Vulnerability|What is code flow?"
-msgstr ""
-
-msgid "Vulnerability|Why it is likely a false positive"
 msgstr ""
 
 msgid "Vulnerability|circular dependency"
