@@ -28,7 +28,7 @@ module QA
       ].freeze
 
       EVENT_TRIGGERS.each do |trigger|
-        attribute :"#{trigger}_events" do
+        attribute "#{trigger}_events".to_sym do
           false
         end
       end

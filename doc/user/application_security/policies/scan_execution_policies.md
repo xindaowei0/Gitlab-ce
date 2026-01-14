@@ -40,8 +40,8 @@ If any of the following cases are true, use [pipeline execution policies](pipeli
 
 To create a scan execution policy, you can use any of the following resources:
 
-- <i class="fa-youtube-play" aria-hidden="true"></i> For a video walkthrough, see [How to set up Security Scan Policies in GitLab](https://youtu.be/ZBcqGmEwORA?si=aeT4EXtmHjosgjBY).
-- <i class="fa-youtube-play" aria-hidden="true"></i> Learn more about [enforcing scan execution policies on projects with no GitLab CI/CD configuration](https://www.youtube.com/watch?v=sUfwQQ4-qHs).
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For a video walkthrough, see [How to set up Security Scan Policies in GitLab](https://youtu.be/ZBcqGmEwORA?si=aeT4EXtmHjosgjBY).
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> Learn more about [enforcing scan execution policies on projects with no GitLab CI/CD configuration](https://www.youtube.com/watch?v=sUfwQQ4-qHs).
 - For instructions on how to create scan execution policies, see [tutorial: set up a scan execution policy](../../../tutorials/scan_execution_policy/_index.md)
 
 ## Restrictions
@@ -49,7 +49,7 @@ To create a scan execution policy, you can use any of the following resources:
 - You can assign a maximum of five rules to each policy.
 - You can assign a maximum of five scan execution policies to each security policy project.
 - Local project YAML files cannot override scan execution policies. Scan execution policies take precedence over any configurations defined for a pipeline, even if you use the same job name in your project's CI/CD configuration.
-- Scheduled policies (`type: schedule`) execute according to their scheduled `cadence` only. Updating a policy does not trigger an immediate scan.
+- Scheduled policies (`type: schedule`) execute according to their scheduled  `cadence` only. Updating a policy does not trigger an immediate scan.
 - Policy updates that you make directly to the YAML configuration files (with a commit or push instead of in the policy editor) can take up to 10 minutes to propagate through the system. (See [issue 512615](https://gitlab.com/gitlab-org/gitlab/-/issues/512615) for proposed changes to this limitation.)
 
 ## Job stages
@@ -199,8 +199,11 @@ from bypassing the pipeline execution policies.
 | `allowed` | `boolean`   | `true`, `false` | Flag to allow (`true`) or prevent (`false`) the use of the `skip-ci` directive for pipelines with enforced pipeline execution policies. |
 | `allowlist`             | `object` | `users` | Specify users who are always allowed to use `skip-ci` directive, regardless of the `allowed` flag. Use `users:` followed by an array of objects with `id` keys representing user IDs. |
 
-> [!note]
-> Scan execution policies that have the rule type `schedule` always ignore the `skip_ci` option. Scheduled scans run at their configured times regardless of whether `[skip ci]` (or any of its variations) appear in the last commit message. This ensures that security scans occur on a predictable schedule even when CI/CD pipelines are otherwise skipped.
+{{< alert type="note" >}}
+
+Scan execution policies that have the rule type `schedule` always ignore the `skip_ci` option. Scheduled scans run at their configured times regardless of whether `[skip ci]` (or any of its variations) appear in the last commit message. This ensures that security scans occur on a predictable schedule even when CI/CD pipelines are otherwise skipped.
+
+{{< /alert >}}
 
 ## `pipeline` rule type
 
@@ -242,7 +245,7 @@ This rule enforces the defined actions whenever the pipeline runs for a selected
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/418741) the `branch_exceptions` field in GitLab 16.3 [with a flag](../../../administration/feature_flags/_index.md) named `security_policies_branch_exceptions`. Generally available in GitLab 16.5. Feature flag removed.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147691) a new `scan_execution_pipeline_worker` worker to scheduled scans to create pipelines in GitLab 16.11 [with a flag](../../../administration/feature_flags/_index.md).
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152855) a new application setting `security_policy_scheduled_scans_max_concurrency` in GitLab 17.1. The concurrency limit applies when both the `scan_execution_pipeline_worker` and `scan_execution_pipeline_concurrency_control` are enabled.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158636) a concurrency limit for scan execution scheduled jobs in GitLab 17.3 [with a flag](../../../administration/feature_flags/_index.md) named `scan_execution_pipeline_concurrency_control`.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158636) a concurrency limit for scan execution scheduled jobs in GitLab 17.3 [with a flag](../../../administration/feature_flags/_index.md) named  `scan_execution_pipeline_concurrency_control`.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/451890) the `scan_execution_pipeline_worker` feature flag on GitLab.com in GitLab 17.5.
 - [Feature flag](https://gitlab.com/gitlab-org/gitlab/-/issues/451890) `scan_execution_pipeline_worker` removed in GitLab 17.6.
 - [Feature flag](https://gitlab.com/gitlab-org/gitlab/-/issues/463802) `scan_execution_pipeline_concurrency_control` removed in GitLab 17.9.
@@ -250,8 +253,11 @@ This rule enforces the defined actions whenever the pipeline runs for a selected
 
 {{< /history >}}
 
-> [!warning]
-> In GitLab 16.1 and earlier, you should not use [direct transfer](../../../administration/settings/import_and_export_settings.md#enable-migration-of-groups-and-projects-by-direct-transfer) with scheduled scan execution policies. If you must use direct transfer, first upgrade to GitLab 16.2 and ensure security policy bots are enabled in the projects you are enforcing.
+{{< alert type="warning" >}}
+
+In GitLab 16.1 and earlier, you should not use [direct transfer](../../../administration/settings/import_and_export_settings.md#enable-migration-of-groups-and-projects-by-direct-transfer) with scheduled scan execution policies. If you must use direct transfer, first upgrade to GitLab 16.2 and ensure security policy bots are enabled in the projects you are enforcing.
+
+{{< /alert >}}
 
 Use the `schedule` rule type to run security scanners on a schedule.
 
@@ -412,8 +418,11 @@ rule in the defined policy are met.
 | `template` | `string` | `default` or `latest` | CI/CD template version to enforce. The `latest` version might introduce breaking changes and supports only `pipeline_sources` related to merge requests. For details, see [customize security scanning](../../application_security/detect/security_configuration.md#customize-security-scanning). |
 | `scan_settings` | `object` | | A set of scan settings, supplied as an array of `key: value` pairs, to apply and enforce for the selected scan. The `key` is the setting name, with its `value` provided as a boolean or string. This parameter supports the settings defined in [scan settings](#scan-settings). |
 
-> [!note]
-> If you have merge request pipelines enabled for your project, you must set the `AST_ENABLE_MR_PIPELINES` CI/CD variable to `"true"` in your policy for each enforced scan. For more information on using security scanning tools with merge request pipelines, refer to the [security scanning documentation](../../application_security/detect/security_configuration.md#use-security-scanning-tools-with-merge-request-pipelines).
+{{< alert type="note" >}}
+
+If you have merge request pipelines enabled for your project, you must set the `AST_ENABLE_MR_PIPELINES` CI/CD variable to `"true"` in your policy for each enforced scan. For more information on using security scanning tools with merge request pipelines, refer to the [security scanning documentation](../../application_security/detect/security_configuration.md#use-security-scanning-tools-with-merge-request-pipelines).
+
+{{< /alert >}}
 
 ### Scanner behavior
 
@@ -441,7 +450,7 @@ Some scanners behave differently in a `scan` action than they do in a regular CI
 
 ### DAST profiles
 
-The following requirements apply when enforcing dynamic application security testing (DAST):
+The following requirements apply when enforcing Dynamic Application Security Testing (DAST):
 
 - For every project in the policy's scope the specified
   [site profile](../dast/profiles.md#site-profile) and
@@ -547,8 +556,8 @@ scan_execution_policy:
   - scan: secret_detection
     scan_settings:
       ignore_default_before_after_script: true
-- name: Enforce secret detection and container scanning in every default branch pipeline
-  description: This policy enforces pipeline configuration to have a job with secret detection and container scanning scans for the default branch
+- name: Enforce Secret Detection and container scanning in every default branch pipeline
+  description: This policy enforces pipeline configuration to have a job with Secret Detection and container scanning scans for the default branch
   enabled: true
   rules:
   - type: pipeline
@@ -578,8 +587,8 @@ You can use this example in the YAML mode of the [scan execution policy editor](
 It corresponds to a single object from the previous example.
 
 ```yaml
-name: Enforce secret detection and container scanning in every default branch pipeline
-description: This policy enforces pipeline configuration to have a job with secret detection and container scanning scans for the default branch
+name: Enforce Secret Detection and container scanning in every default branch pipeline
+description: This policy enforces pipeline configuration to have a job with Secret Detection and container scanning scans for the default branch
 enabled: true
 rules:
   - type: pipeline

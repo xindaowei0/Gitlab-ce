@@ -1,5 +1,5 @@
 query issueReference($fullPath: ID!, $iid: String) {
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     issuable: issue(iid: $iid) {
       id

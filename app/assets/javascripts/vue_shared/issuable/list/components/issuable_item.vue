@@ -22,18 +22,15 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import WorkItemPrefetch from '~/work_items/components/work_item_prefetch.vue';
 import {
-  METADATA_KEYS,
-  STATE_CLOSED,
   STATE_OPEN,
+  STATE_CLOSED,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TEST_CASE,
-  WORK_ITEM_TYPE_NAME_TICKET,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_NAME_TEST_CASE,
   WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  WORK_ITEM_TYPE_ENUM_TICKET,
-  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
+  METADATA_KEYS,
 } from '~/work_items/constants';
 import {
   isAssigneesWidget,
@@ -41,7 +38,6 @@ import {
   findLinkedItemsWidget,
   canRouterNav,
 } from '~/work_items/utils';
-import { routeForWorkItemTypeName } from '~/work_items/router/utils';
 import { SUPPORT_BOT_USERNAME } from '~/issues/show/utils/issuable_data';
 
 export default {
@@ -150,14 +146,11 @@ export default {
       );
     },
     isServiceDeskIssue() {
-      const isServiceDeskIssue =
+      return (
         (this.issuable?.type === WORK_ITEM_TYPE_ENUM_ISSUE ||
           this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_ISSUE) &&
-        this.issuable?.author?.username === SUPPORT_BOT_USERNAME;
-      const isTicket =
-        this.issuable?.type === WORK_ITEM_TYPE_ENUM_TICKET ||
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_TICKET;
-      return isServiceDeskIssue || isTicket;
+        this.issuable?.author?.username === SUPPORT_BOT_USERNAME
+      );
     },
     isTestCase() {
       return (
@@ -376,15 +369,10 @@ export default {
       });
 
       if (shouldRouterNav) {
-        const { useWorkItemUrl } = this.glFeatures;
-        const workItemTypeParameter = useWorkItemUrl
-          ? WORK_ITEM_TYPE_ROUTE_WORK_ITEM
-          : routeForWorkItemTypeName(this.issuable.workItemType?.name);
         this.$router.push({
           name: 'workItem',
           params: {
             iid: this.issuableIid,
-            type: workItemTypeParameter,
           },
         });
       } else {

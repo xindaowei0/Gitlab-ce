@@ -40,14 +40,13 @@ module.exports = (path, options = {}) => {
   if (USE_VUE_3) {
     setupFilesAfterEnv.unshift('<rootDir>/spec/frontend/vue_compat_test_setup.js');
     Object.assign(vueModuleNameMappers, {
-      '^vue$': '<rootDir>/app/assets/javascripts/lib/utils/vue3compat/vue.js',
+      '^vue$': '@vue/compat',
       '^@vue/test-utils$': '@vue/test-utils-vue3',
 
       // Library wrappers
       '^vuex$': '<rootDir>/app/assets/javascripts/lib/utils/vue3compat/vuex.js',
       '^vue-apollo$': '<rootDir>/app/assets/javascripts/lib/utils/vue3compat/vue_apollo.js',
       '^vue-router$': '<rootDir>/app/assets/javascripts/lib/utils/vue3compat/vue_router.js',
-      '^portal-vue$': '<rootDir>/app/assets/javascripts/lib/utils/vue3compat/portal_vue.js',
     });
     Object.assign(globals, {
       'vue-jest': {

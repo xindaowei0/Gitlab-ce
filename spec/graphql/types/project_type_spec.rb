@@ -51,7 +51,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
       ci_pipeline_creation_inputs marked_for_deletion_on permanent_deletion_date
       merge_request_title_regex merge_request_title_regex_description
-      webhook custom_attributes
+      webhook
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -1864,7 +1864,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
   end
 
   describe 'fields with :ai_workflows scope' do
-    %w[id fullPath workItems languages statisticsDetailsPaths namespace group rootGroup].each do |field_name|
+    %w[id fullPath workItems languages statisticsDetailsPaths].each do |field_name|
       it "includes :ai_workflows scope for the #{field_name} field" do
         field = described_class.fields[field_name]
         expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)

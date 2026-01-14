@@ -157,7 +157,7 @@ when transitioning to the `pending` state. This job is responsible for creating 
 a multi-project or child pipeline. The workflow loop starts again
 from the `CreatePipelineService` every time a downstream pipeline is triggered.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 You can watch a walkthrough of the architecture in [CI Backend Architectural Walkthrough](https://www.youtube.com/watch?v=ew4BwohS5OY).
 
 ### Pipeline processing
@@ -323,7 +323,7 @@ installation can configure which data stores are used. On non-GitLab.com instanc
    - Creates single consolidated archive file as a `JobArtifact` of `type: :trace`
    - Deletes individual chunks from object storage
    - Deletes `Ci::BuildTraceChunk` records from PostgreSQL
-     - `Ci::Build::Trace` changes from the `live` to `archived` state
+      - `Ci::Build::Trace` changes from the `live` to `archived` state
    - Returns 200 OK to runner
    - `build.trace_chunks` will be an empty array
 

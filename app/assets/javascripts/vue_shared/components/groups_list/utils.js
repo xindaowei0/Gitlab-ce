@@ -17,7 +17,6 @@ export const availableGraphQLGroupActions = ({
   isSelfDeletionInProgress,
   isSelfDeletionScheduled,
   archived,
-  isSelfArchived,
 }) => {
   // No actions available when group deletion is in progress
   if (isSelfDeletionInProgress) {
@@ -26,9 +25,8 @@ export const availableGraphQLGroupActions = ({
 
   // Rules
   const canEdit = userPermissions.viewEditPage;
-  const canArchive =
-    userPermissions.archiveGroup && !archived && !markedForDeletion && gon.features?.archiveGroup;
-  const canUnarchive = userPermissions.archiveGroup && isSelfArchived;
+  const canArchive = userPermissions.archiveGroup && !archived && gon.features?.archiveGroup;
+  const canUnarchive = userPermissions.archiveGroup && archived;
   const canRestore = userPermissions.removeGroup && isSelfDeletionScheduled;
   const { canLeave } = userPermissions;
   // Groups that are not marked for deletion can be deleted (delayed)
@@ -63,8 +61,8 @@ export const renderDeleteSuccessToast = (item) => {
   // If the project/group is already marked for deletion
   if (item.markedForDeletion) {
     toast(
-      sprintf(__('%{group_name} is being deleted.'), {
-        group_name: item.name,
+      sprintf(__("Group '%{group_name}' is being deleted."), {
+        group_name: item.fullName,
       }),
     );
 
@@ -72,8 +70,9 @@ export const renderDeleteSuccessToast = (item) => {
   }
 
   toast(
-    sprintf(__('%{group_name} moved to pending deletion.'), {
-      group_name: item.name,
+    sprintf(__("Group '%{group_name}' will be deleted on %{date}."), {
+      group_name: item.fullName,
+      date: item.permanentDeletionDate,
     }),
   );
 };
