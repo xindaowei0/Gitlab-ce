@@ -3,6 +3,13 @@
 require 'spec_helper'
 
 RSpec.describe 'config/initializers/user_experience_slis.rb', feature_category: :scalability do
+  around do |example|
+    # We must allow HTTP connections here, so Labkit::UserExperienceSli
+    # can fetch the schema to validate each User Experience SLI.
+    # This acts as an integration test to check if the remote schema is reachable and valid.
+    with_net_connect_allowed { example.run }
+  end
+
   let(:valid_feature_categories) do
     YAML.load_file(Rails.root.join('config/feature_categories.yml'))
   end
