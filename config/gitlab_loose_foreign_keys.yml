@@ -577,9 +577,6 @@ p_ai_active_context_code_repositories:
   - table: p_ai_active_context_code_enabled_namespaces
     column: enabled_namespace_id
     on_delete: async_nullify
-  - table: ai_active_context_connections
-    column: connection_id
-    on_delete: async_delete
 p_ci_build_names:
   - table: projects
     column: project_id
@@ -930,12 +927,6 @@ virtual_registries_packages_maven_cache_entries:
     target_value: 2
 virtual_registries_packages_maven_cache_remote_entries:
   - table: virtual_registries_packages_maven_upstreams
-    column: upstream_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
-virtual_registries_packages_npm_cache_remote_entries:
-  - table: virtual_registries_packages_npm_upstreams
     column: upstream_id
     on_delete: update_column_to
     target_column: status

@@ -191,11 +191,8 @@ export default {
     :id="`note_${note.id}`"
     :timeline-layout="timelineLayout"
     :is-last-discussion="isLastDiscussion"
-    :class="{
-      'gl-pointer-events-none gl-opacity-5': isSaving || isDeleting,
-      'gl-bg-[var(--note-background)]': !timelineLayout,
-    }"
-    class="[--note-background:initial] target:[--note-background:var(--timeline-entry-target-background-color)]"
+    :class="{ 'gl-pointer-events-none gl-opacity-5': isSaving || isDeleting }"
+    class="target:gl-bg-[var(--timeline-entry-target-background-color)]"
     data-testid="noteable-note-container"
   >
     <!-- Avatar slot for timeline layout -->
@@ -204,7 +201,7 @@ export default {
         :href="author.path"
         :data-user-id="authorId"
         :data-username="author.username"
-        class="js-user-link gl-mt-3"
+        class="js-user-link"
       >
         <gl-avatar
           :src="author.avatar_url"
@@ -217,17 +214,10 @@ export default {
 
     <!-- Content slot for timeline layout, default slot for non-timeline -->
     <template #content>
-      <div
-        :class="{
-          'gl-border gl-rounded-lg gl-border-section gl-bg-[var(--note-background)]':
-            timelineLayout,
-        }"
-      >
-        <div
-          class="gl-flex gl-flex-wrap gl-items-start gl-justify-between gl-gap-2 gl-px-4 gl-pt-2"
-        >
+      <div :class="timelineLayout && 'gl-border gl-rounded-lg gl-border-section gl-px-4 gl-py-2'">
+        <div class="gl-flex gl-flex-wrap gl-items-start gl-justify-between gl-gap-2">
           <note-header
-            class="gl-my-1 gl-py-2"
+            class="gl-py-2"
             :author="author"
             :created-at="note.created_at"
             :note-id="note.id"
@@ -254,7 +244,7 @@ export default {
             @award="toggleAward"
           />
         </div>
-        <div class="gl-pb-4 gl-pr-4" :class="timelineLayout ? 'gl-pl-4' : 'gl-ml-2 gl-pl-8'">
+        <div class="gl-pb-3" :class="!timelineLayout && 'gl-pl-7'">
           <note-body
             :note="note"
             :can-edit="canEdit"
@@ -267,7 +257,6 @@ export default {
             @award="toggleAward"
           />
         </div>
-        <slot name="footer"></slot>
       </div>
     </template>
   </timeline-entry-item>

@@ -241,9 +241,11 @@ class Namespace < ApplicationRecord
   scope :with_namespace_details, -> { preload(:namespace_details) }
 
   scope :archived, -> { self_or_ancestors_archived }
+  scope :self_archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: true }) }
   scope :self_or_ancestors_archived, -> { where(self_or_ancestors_archived_setting_subquery.exists) }
 
   scope :non_archived, -> { self_and_ancestors_non_archived }
+  scope :self_non_archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: false }) }
   scope :self_and_ancestors_non_archived, -> { where.not(self_or_ancestors_archived_setting_subquery.exists) }
 
   scope :with_statistics, -> do
@@ -277,6 +279,8 @@ class Namespace < ApplicationRecord
 
   scope :with_shared_runners_enabled, -> { where(shared_runners_enabled: true) }
   scope :for_owner, ->(owners) { where(owner: owners) }
+  scope :order_by_id, -> { order(id: :asc) }
+  scope :with_project, -> { includes(:project) }
 
   # Make sure that the name is same as strong_memoize name in root_ancestor
   # method
@@ -1064,10 +1068,6 @@ class Namespace < ApplicationRecord
   def first_auto_devops_config_cache_key_for(group_id)
     # Use SHA2 of `traversal_ids` to account for moving a namespace within the same root ancestor hierarchy.
     "namespaces:{#{traversal_ids.first}}:first_auto_devops_config:#{group_id}:#{Digest::SHA2.hexdigest(traversal_ids.join(' '))}"
-  end
-
-  def unique_attribute
-    :path
   end
 end
 

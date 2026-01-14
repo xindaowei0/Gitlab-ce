@@ -47,8 +47,6 @@
   - 1
 - - ai_active_context_code_saas_initial_indexing_event
   - 1
-- - ai_active_context_connection_cleanup
-  - 1
 - - ai_catalog_flows_cascade_sync_foundational_flows
   - 1
 - - ai_duo_workflows_code_review_timeout
@@ -221,8 +219,6 @@
   - 2
 - - chat_notification
   - 2
-- - ci_bulk_delete_expired_job_artifacts
-  - 1
 - - ci_cancel_pipeline
   - 1
 - - ci_cancel_redundant_pipelines
@@ -897,6 +893,8 @@
   - 1
 - - sbom_graphs
   - 1
+- - sbom_process_group_archived_events
+  - 1
 - - sbom_process_transfer_events
   - 1
 - - sbom_process_vulnerabilities
@@ -1082,8 +1080,6 @@
 - - security_scan_profiles_clean_old_namespace_connections
   - 1
 - - security_scan_profiles_delete_scan_profiles
-  - 1
-- - security_scan_profiles_detach
   - 1
 - - security_scan_profiles_process_group_transfer_events
   - 1

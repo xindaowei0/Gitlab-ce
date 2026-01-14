@@ -921,10 +921,34 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       it_behaves_like 'ancestor aware archived scope'
     end
 
+    describe '.self_archived' do
+      let_it_be(:non_archived) { create(:group) }
+      let_it_be(:archived) { create(:group, :archived) }
+
+      subject { described_class.self_archived }
+
+      it 'returns archived groups' do
+        is_expected.to include(archived)
+        is_expected.not_to include(non_archived)
+      end
+    end
+
     describe '.non_archived' do
       subject { described_class.non_archived }
 
       it_behaves_like 'ancestor aware unarchived scope'
+    end
+
+    describe '.self_non_archived' do
+      let_it_be(:non_archived) { create(:group) }
+      let_it_be(:archived) { create(:group, :archived) }
+
+      subject { described_class.self_non_archived }
+
+      it 'returns non archived groups' do
+        is_expected.to include(non_archived)
+        is_expected.not_to include(archived)
+      end
     end
 
     describe '.self_or_ancestors_archived' do
@@ -983,6 +1007,30 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
       it 'returns an empty array if no matches are found' do
         expect(described_class.for_owner(non_existing_record_id)).to be_empty
+      end
+    end
+
+    describe '.order_by_id' do
+      let_it_be(:namespace3) { create(:group) }
+      let_it_be(:namespace1) { create(:group) }
+      let_it_be(:namespace2) { create(:group) }
+
+      it 'orders namespaces by id in ascending order' do
+        results = described_class.where(id: [namespace1.id, namespace2.id, namespace3.id]).order_by_id
+
+        expect(results).to eq([namespace3, namespace1, namespace2])
+      end
+    end
+
+    describe '.with_project' do
+      let_it_be(:group) { create(:group) }
+      let_it_be(:project) { create(:project, group: group) }
+      let_it_be(:project_namespace) { project.project_namespace }
+
+      it 'includes the project association' do
+        results = described_class.project_namespaces.where(id: project_namespace.id).with_project
+
+        expect(results.first.association(:project)).to be_loaded
       end
     end
   end
