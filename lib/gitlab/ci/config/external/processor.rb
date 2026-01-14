@@ -6,6 +6,7 @@ module Gitlab
       module External
         class Processor
           IncludeError = Class.new(StandardError)
+          DuplicateInputError = Class.new(IncludeError)
 
           attr_reader :context, :logger
 

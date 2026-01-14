@@ -563,10 +563,12 @@ spec:
 ---
 ```
 
-### Override inputs from an external file
+### Duplicate input keys
 
-If you define an input in both an included input file, and the `inputs:` section in the `.gitlab-ci.yml` configuration,
-the inputs from the file are overridden.
+Input keys must be unique across all included files and inline specifications.
+If you define an input with the same key in multiple included files, or in both
+an included file and the `inputs:` section in the `.gitlab-ci.yml` configuration,
+an error is returned.
 
 For example, in a `shared-inputs.yml` file:
 
@@ -578,19 +580,27 @@ inputs:
     default: 'us-east-1'
 ```
 
-Then then you include the file in your `.gitlab-ci.yml`:
+If you include the file in your `.gitlab-ci.yml` and also define `environment` inline:
 
 ```yaml
 spec:
   include:
     - local: /shared-inputs.yml
   inputs:
-    environment: 'canary'
+    environment:
+      default: 'canary'
 ---
 ```
 
-In this case, the `environment` input options in the file are overridden by the
-`inputs: environment` configuration in the `.gitlab-ci.yml` file.
+This configuration returns an error because `environment` is defined in both the
+included file and the inline `inputs:` section:
+
+```plaintext
+Duplicate input keys found in 'inline spec': environment. Input keys must be unique across all included files and inline specifications.
+```
+
+To fix this error, ensure each input key is defined only once, either in an included
+file or in the inline `inputs:` section, but not both.
 
 ## Specify functions to manipulate input values
 
