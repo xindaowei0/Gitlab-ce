@@ -5,23 +5,17 @@ module Integrations
     class ApiScope < ApplicationRecord
       self.table_name = 'slack_api_scopes'
 
-      def self.find_or_initialize_by_names(names, organization_id:)
-        found = where(name: names, organization_id: organization_id).to_a
+      def self.find_or_initialize_by_names(names)
+        found = where(name: names).to_a
         missing_names = names - found.pluck(:name)
 
         if missing_names.any?
-          upsert_all(missing_names.map { |name| { name: name, organization_id: organization_id } }, on_duplicate: :skip)
-          missing = where(name: missing_names, organization_id: organization_id)
+          insert_all(missing_names.map { |name| { name: name } })
+          missing = where(name: missing_names)
           found += missing
         end
 
         found
-      end
-
-      def self.find_or_initialize_by_names_and_organizations(names, organization_ids)
-        organization_ids.index_with do |organization_id|
-          find_or_initialize_by_names(names, organization_id: organization_id)
-        end
       end
     end
   end

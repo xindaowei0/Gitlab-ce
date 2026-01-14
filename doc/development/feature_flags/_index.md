@@ -13,7 +13,7 @@ A [complete list of feature flags](../../administration/feature_flags/list.md) i
 
 {{< alert type="warning" >}}
 
-All newly-introduced feature flags should be [disabled by default](https://handbook.gitlab.com/handbook/product-development/how-we-work/product-development-flow/feature-flag-lifecycle/#feature-flag-lifecycle).
+All newly-introduced feature flags should be [disabled by default](https://handbook.gitlab.com/handbook/product-development-flow/feature-flag-lifecycle/).
 
 {{< /alert >}}
 
@@ -29,9 +29,7 @@ Design documents:
 
 This document is the subject of continued work as part of an epic to [improve internal usage of feature flags](https://gitlab.com/groups/gitlab-org/-/epics/3551). Raise any suggestions as new issues and attach them to the epic.
 
-For an [overview of the feature flag lifecycle](https://handbook.gitlab.com/handbook/product-development/how-we-work/product-development-flow/feature-flag-lifecycle/#feature-flag-lifecycle),
-or if you need help deciding [if you should use a feature flag](https://handbook.gitlab.com/handbook/product-development/how-we-work/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags)
-or not, see the feature flag lifecycle handbook page.
+For an [overview of the feature flag lifecycle](https://handbook.gitlab.com/handbook/product-development-flow/feature-flag-lifecycle/#feature-flag-lifecycle), or if you need help deciding [if you should use a feature flag](https://handbook.gitlab.com/handbook/product-development/how-we-work/product-development-flow/feature-flag-lifecycle/#when-to-use-feature-flags) or not, see the feature flag lifecycle handbook page.
 
 ## When to use feature flags
 
@@ -226,8 +224,7 @@ Remember that using this type should follow a conscious decision not to introduc
 instance/group/project/user setting.
 
 While `ops` type flags have an unlimited lifespan, every 12 months, they must be evaluated to determine if
-they are still necessary. If so, the `milestone` field must be updated to the latest milestone to
-confirm that the `ops` feature flag is still in use.
+they are still necessary.
 
 #### Constraints
 
@@ -652,7 +649,6 @@ GitLab supports the following feature flag actors:
 - `User` model
 - `Project` model
 - `Group` model
-- `Ci::Runner` model
 - Current request
 
 The actor is a second parameter of the `Feature.enabled?` call. For example:

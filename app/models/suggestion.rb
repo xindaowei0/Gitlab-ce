@@ -3,7 +3,7 @@
 class Suggestion < ApplicationRecord
   include Importable
   include Suggestible
-  include Notes::WithAssociatedNote
+  include WithAssociatedNote
 
   belongs_to :note, inverse_of: :suggestions
   validates :note, presence: true, unless: :importing?

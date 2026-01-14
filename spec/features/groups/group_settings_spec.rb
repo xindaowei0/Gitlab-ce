@@ -346,7 +346,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
 
     context 'when group is archived' do
       before do
-        subgroup.namespace_settings.update!(archived: true)
+        subgroup.archive
 
         visit edit_group_path(subgroup)
       end
@@ -364,19 +364,12 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
 
     context 'when ancestor is archived' do
       before do
-        ancestor.namespace_settings.update!(archived: true)
+        ancestor.archive
 
         visit edit_group_path(subgroup)
       end
 
-      it 'renders section with no active button', :aggregate_failures do
-        find('[data-testid=cancel-icon]').hover
-
-        expect(page).to have_content(s_('GroupProjectArchiveSettings|Unarchive group'))
-        expect(page).to have_selector('[role="tooltip"]', text: s_(
-          'GroupProjectUnarchiveSettings|To unarchive this group, you must unarchive its parent group.'
-        ))
-
+      it 'cannot archive or unarchive group', :aggregate_failures do
         expect(page).not_to have_button(s_('GroupProjectArchiveSettings|Archive'))
         expect(page).not_to have_button(s_('GroupProjectUnarchiveSettings|Unarchive'))
       end
@@ -438,7 +431,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
         it 'allows immediate deletion', :sidekiq_inline do
           expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
 
-          expect(page).to have_content "#{group.name} is being deleted."
+          expect(page).to have_content "Group '#{group.name}' is being deleted"
         end
       end
 
@@ -475,7 +468,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
           it 'allows immediate deletion', :sidekiq_inline do
             expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
 
-            expect(page).to have_content "#{group.name} is being deleted."
+            expect(page).to have_content "Group '#{group.name}' is being deleted"
           end
         end
 
@@ -485,7 +478,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
 
           expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
 
-          expect(page).to have_content "#{group.name} is being deleted."
+          expect(page).to have_content "Group '#{group.name}' is being deleted"
         end
 
         it 'does not allow immediate deletion' do

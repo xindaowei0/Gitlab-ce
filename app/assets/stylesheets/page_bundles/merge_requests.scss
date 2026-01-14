@@ -120,6 +120,7 @@
 .diff-files-holder {
   flex: 1;
   min-width: 0;
+  z-index: 203;
 
   .vue-recycle-scroller__item-wrapper {
     overflow: visible;
@@ -969,12 +970,4 @@ $diff-file-header-top: 11px;
 
 .merge-request-overview .md-header {
   top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height});
-}
-
-.merge-request-review-drawer .rte-text-box{
-  line-height: 1.5;
-}
-
-.reviewers-dropdown.sidebar-reviewer-disabled {
-  cursor: not-allowed;
 }

@@ -5,6 +5,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Pipeline secret detection
 ---
 
+<!-- markdownlint-disable MD025 -->
+
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
@@ -25,27 +27,27 @@ With GitLab Ultimate, pipeline secret detection results are also processed so yo
 - [Automatically respond](../automatic_response.md) to leaks in public repositories.
 - Enforce consistent secret detection rules across projects by using [security policies](../../policies/_index.md).
 
-<i class="fa-youtube-play" aria-hidden="true"></i> For an interactive reading and how-to demo of this pipeline secret detection documentation see:
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For an interactive reading and how-to demo of this pipeline secret detection documentation see:
 
 - [How to enable secret detection in GitLab Application Security Part 1/2](https://youtu.be/dbMxeO6nJCE?feature=shared)
 - [How to enable secret detection in GitLab Application Security Part 2/2](https://youtu.be/VL-_hdiTazo?feature=shared)
 
-<i class="fa-youtube-play" aria-hidden="true"></i> For other interactive reading and how-to demos, see the [Get Started With GitLab Application Security Playlist](https://www.youtube.com/playlist?list=PL05JrBw4t0KrUrjDoefSkgZLx5aJYFaF9).
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For other interactive reading and how-to demos, see the [Get Started With GitLab Application Security Playlist](https://www.youtube.com/playlist?list=PL05JrBw4t0KrUrjDoefSkgZLx5aJYFaF9).
 
 ## Availability
 
 Different features are available in different [GitLab tiers](https://about.gitlab.com/pricing/).
 
-| Capability                                                              | In Free & Premium | In Ultimate |
-|:------------------------------------------------------------------------|:------------------|:------------|
-| [Customize analyzer behavior](configure.md#customize-analyzer-behavior) | {{< yes >}}       | {{< yes >}} |
-| Download [output](#secret-detection-results)                            | {{< yes >}}       | {{< yes >}} |
-| See new findings in the merge request widget                            | {{< no >}}        | {{< yes >}} |
-| View identified secrets in the pipelines' **Security** tab              | {{< no >}}        | {{< yes >}} |
-| [Manage vulnerabilities](../../vulnerability_report/_index.md)          | {{< no >}}        | {{< yes >}} |
-| [Access the security dashboard](../../security_dashboard/_index.md)     | {{< no >}}        | {{< yes >}} |
-| [Customize analyzer rulesets](configure.md#customize-analyzer-rulesets) | {{< no >}}        | {{< yes >}} |
-| [Enable security policies](../../policies/_index.md)                    | {{< no >}}        | {{< yes >}} |
+| Capability                                                              | In Free & Premium                    | In Ultimate |
+|:------------------------------------------------------------------------|:-------------------------------------|:------------|
+| [Customize analyzer behavior](configure.md#customize-analyzer-behavior) | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| Download [output](#secret-detection-results)                            | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| See new findings in the merge request widget                            | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| View identified secrets in the pipelines' **Security** tab              | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [Manage vulnerabilities](../../vulnerability_report/_index.md)          | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [Access the security dashboard](../../security_dashboard/_index.md)     | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [Customize analyzer rulesets](configure.md#customize-analyzer-rulesets) | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
+| [Enable security policies](../../policies/_index.md)                    | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
 
 ## Getting started
 
@@ -74,7 +76,7 @@ After you enable pipeline secret detection, you can [customize the analyzer sett
 
 This method requires you to manually edit an existing `.gitlab-ci.yml` file.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Build** > **Pipeline editor**.
 1. Copy and paste the following to the bottom of the `.gitlab-ci.yml` file:
 
@@ -99,7 +101,7 @@ This method automatically prepares a merge request to add a `.gitlab-ci.yml` fil
 
 To enable pipeline secret detection:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Pipeline secret detection** row, select **Configure with a merge request**.
 1. Optional. Complete the fields.
@@ -170,7 +172,7 @@ by default the first scheduled scan is a historic scan.
 
 To run a historic scan:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Build** > **Pipelines**.
 1. Select **New pipeline**.
 1. Add a CI/CD variable:
@@ -545,3 +547,5 @@ Added project directory to Git safe.directory configuration
 ```
 
 This indicates typical security configuration in containerized environments. No action is required.
+
+<!-- markdownlint-enable MD025 -->

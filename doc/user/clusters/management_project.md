@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Cluster management project (deprecated)
 ---
@@ -26,8 +26,11 @@ with the [Cluster Management Project Template](management_project_template.md).
 
 {{< /alert >}}
 
-> [!flag]
-> This feature is not available by default on GitLab Self-Managed. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags/_index.md) named `certificate_based_clusters`.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags/_index.md) named `certificate_based_clusters`.
+
+{{< /alert >}}
 
 A project can be designated as the management project for a cluster.
 A management project can be used to run deployment jobs with
@@ -73,7 +76,7 @@ To associate a cluster management project with your cluster:
    - [Group-level cluster](../group/clusters/_index.md), go to your group's **Kubernetes**
      page.
    - [Instance-level cluster](../instance/clusters/_index.md):
-     1. In the upper-right corner, select **Admin**.
+     1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
      1. Select **Kubernetes**.
 1. Expand **Advanced settings**.
 1. From the **Cluster management project** dropdown list, select the cluster management project

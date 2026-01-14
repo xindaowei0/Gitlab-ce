@@ -133,7 +133,7 @@ export default {
         };
       },
       update(data) {
-        return data?.namespace?.workItem ?? {};
+        return data?.workspace?.workItem ?? {};
       },
       result() {
         this.selectedCount = this.selectedItemIds.length;

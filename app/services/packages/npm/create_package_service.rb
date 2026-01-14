@@ -13,12 +13,16 @@ module Packages
       ERROR_REASON_INVALID_PARAMETER = :invalid_parameter
       ERROR_REASON_PACKAGE_EXISTS = :package_already_exists
       ERROR_REASON_PACKAGE_LEASE_TAKEN = :package_lease_taken
+      ERROR_REASON_PACKAGE_PROTECTED = :package_protected
+      ERROR_REASON_UNAUTHORIZED = :unauthorized
 
       def execute
+        return error('Unauthorized', ERROR_REASON_UNAUTHORIZED) unless can_create_package?
         return error('Version is empty.', ERROR_REASON_INVALID_PARAMETER) if version.blank?
         return error('Name is empty.', ERROR_REASON_INVALID_PARAMETER) if name.blank?
         return error('Attachment data is empty.', ERROR_REASON_INVALID_PARAMETER) if attachment['data'].blank?
         return error('Package already exists.', ERROR_REASON_PACKAGE_EXISTS) if current_package_exists?
+        return error('Package protected.', ERROR_REASON_PACKAGE_PROTECTED) if package_protected?
         return error('File is too large.', ERROR_REASON_INVALID_PARAMETER) if file_size_exceeded?
 
         package, package_file = try_obtain_lease do
@@ -41,18 +45,9 @@ module Packages
       end
 
       def create_npm_package!
-        # TODO: The flow with temporary package is a single use case
-        # and temporary package is always required after the rollout of
-        # the FF `packages_npm_temp_package`.
-        # Hence we could refactor the service.
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/583459
-        if use_temp_package?
-          package, package_file = update_temp_package
-        else
-          package = create_package!(::Packages::Npm::Package, name: name, version: version, status: :processing)
-          package_file = ::Packages::CreatePackageFileService.new(package, file_params).execute
-        end
+        package = create_package!(::Packages::Npm::Package, name: name, version: version, status: :processing)
 
+        package_file = ::Packages::CreatePackageFileService.new(package, file_params).execute
         ::Packages::CreateDependencyService.new(package, package_dependencies).execute
         ::Packages::Npm::CreateTagService.new(package, dist_tag).execute
 
@@ -78,6 +73,10 @@ module Packages
                                 .with_version(version)
                                 .not_pending_destruction
                                 .exists?
+      end
+
+      def package_protected?
+        super(package_name: name, package_type: :npm)
       end
 
       def name
@@ -182,22 +181,6 @@ module Packages
 
       def field_sizes_for_error_tracking
         filtered_field_sizes.empty? ? largest_fields : filtered_field_sizes
-      end
-
-      def update_temp_package
-        temp_package.update!(version: version)
-        package_file = temp_package.package_files.first
-        package_file.update!(file_params.except(:build).merge(status: :default))
-
-        [temp_package, package_file]
-      end
-
-      def use_temp_package?
-        temp_package.present?
-      end
-
-      def temp_package
-        params[:temp_package]
       end
     end
   end

@@ -2,23 +2,6 @@
 
 require_relative '../support/helpers/test_env'
 
-module FactoryHelpers
-  def self.build_project_namespace(project, evaluator)
-    project_namespace_hash = {
-      name: evaluator.name,
-      path: evaluator.path,
-      parent: evaluator.namespace,
-      organization: evaluator.organization,
-      shared_runners_enabled: evaluator.shared_runners_enabled,
-      visibility_level: evaluator.visibility_level
-    }
-
-    project_namespace_hash[:id] = evaluator.project_namespace_id.presence
-
-    project.build_project_namespace(project_namespace_hash)
-  end
-end
-
 FactoryBot.define do
   # Project without repository
   #
@@ -96,7 +79,6 @@ FactoryBot.define do
       guests {}
       planners {}
       reporters {}
-      security_managers {}
       developers {}
       maintainers {}
       owners {}
@@ -128,6 +110,17 @@ FactoryBot.define do
         security_and_compliance_access_level: evaluator.security_and_compliance_access_level
       }
 
+      project_namespace_hash = {
+        name: evaluator.name,
+        path: evaluator.path,
+        parent: evaluator.namespace,
+        organization: evaluator.organization,
+        shared_runners_enabled: evaluator.shared_runners_enabled,
+        visibility_level: evaluator.visibility_level
+      }
+
+      project_namespace_hash[:id] = evaluator.project_namespace_id.presence
+
       project_ci_cd_settings_hash = {}
 
       ci_cd_settings_attribute_mapping = {
@@ -150,15 +143,11 @@ FactoryBot.define do
         project_ci_cd_settings_hash[ci_cd_settings_attr] = value unless value.nil?
       end
 
-      FactoryHelpers.build_project_namespace(project, evaluator)
+      project.build_project_namespace(project_namespace_hash)
       project.build_project_feature(project_feature_hash)
       project.build_ci_cd_settings(project_ci_cd_settings_hash)
 
       project.set_runners_token(evaluator.runners_token) if evaluator.runners_token.present?
-    end
-
-    after(:stub) do |project, evaluator|
-      FactoryHelpers.build_project_namespace(project, evaluator)
     end
 
     to_create do |project|
@@ -195,7 +184,6 @@ FactoryBot.define do
       project.add_members(Array.wrap(evaluator.guests), :guest)
       project.add_members(Array.wrap(evaluator.planners), :planner)
       project.add_members(Array.wrap(evaluator.reporters), :reporter)
-      project.add_members(Array.wrap(evaluator.security_managers), :security_manager)
       project.add_members(Array.wrap(evaluator.developers), :developer)
       project.add_members(Array.wrap(evaluator.maintainers), :maintainer)
       project.add_members(Array.wrap(evaluator.owners), :owner)
@@ -334,8 +322,6 @@ FactoryBot.define do
             branch_name: project.default_branch || 'master'
           )
         end
-
-        project.track_project_repository
       end
     end
 
@@ -537,16 +523,6 @@ FactoryBot.define do
         stub_feature_flags(main_branch_over_master: false)
 
         raise 'Failed to create wiki repository!' unless project.create_wiki
-      end
-    end
-
-    trait :wiki_repo_with_page do
-      after(:create) do |project|
-        stub_feature_flags(main_branch_over_master: false)
-
-        raise 'Failed to create wiki repository!' unless project.create_wiki
-
-        project.wiki.create_page('Home', 'This is the home page')
       end
     end
 

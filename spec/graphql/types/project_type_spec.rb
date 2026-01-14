@@ -21,7 +21,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     expected_fields = %w[
       user_permissions id full_path path name_with_namespace
       name description description_html tag_list topics ssh_url_to_repo
-      http_url_to_repo web_url web_path edit_path admin_show_path admin_edit_path star_count forks_count
+      http_url_to_repo web_url web_path edit_path star_count forks_count
       created_at updated_at last_activity_at archived is_self_archived visibility
       container_registry_enabled shared_runners_enabled
       lfs_enabled merge_requests_ff_only_enabled avatar_url
@@ -51,7 +51,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
       ci_pipeline_creation_inputs marked_for_deletion_on permanent_deletion_date
       merge_request_title_regex merge_request_title_regex_description
-      webhook custom_attributes
+      webhook
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -939,8 +939,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       subject.dig('data', 'project', 'branchRules', 'nodes')
     end
 
-    let(:field) { described_class.fields['branchRules'] }
-
     subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
 
     context 'when a user can read protected branches' do
@@ -963,16 +961,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       it 'is empty' do
         expect(branch_rules_data.count).to eq(0)
       end
-    end
-
-    it 'has forward-only pagination extension' do
-      expect(field.extensions).to include(
-        an_instance_of(Gitlab::Graphql::Extensions::ForwardOnlyExternallyPaginatedArrayExtension)
-      )
-    end
-
-    it 'has correct pagination settings' do
-      expect(field.max_page_size).to eq(100)
     end
   end
 
@@ -1444,80 +1432,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     end
   end
 
-  describe 'admin_show_path' do
-    let_it_be(:project) { create(:project, :public) }
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            adminShowPath
-          }
-        }
-      )
-    end
-
-    subject(:admin_show_path) do
-      GitlabSchema
-        .execute(query, context: { current_user: current_user })
-        .as_json
-        .dig('data', 'project', 'adminShowPath')
-    end
-
-    context 'when current user is an admin', :enable_admin_mode do
-      let_it_be(:current_user) { create(:user, :admin) }
-
-      it 'returns admin_show_path field' do
-        expect(admin_show_path).to eq("/admin/projects/#{project.full_path}")
-      end
-    end
-
-    context 'when current user is not an admin' do
-      let_it_be(:current_user) { create(:user) }
-
-      it 'returns admin_show_path field as null' do
-        expect(admin_show_path).to be_nil
-      end
-    end
-  end
-
-  describe 'admin_edit_path' do
-    let_it_be(:project) { create(:project, :public) }
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            adminEditPath
-          }
-        }
-      )
-    end
-
-    subject(:admin_edit_path) do
-      GitlabSchema
-        .execute(query, context: { current_user: current_user })
-        .as_json
-        .dig('data', 'project', 'adminEditPath')
-    end
-
-    context 'when current user is an admin', :enable_admin_mode do
-      let_it_be(:current_user) { create(:user, :admin) }
-
-      it 'returns admin_edit_path field' do
-        expect(admin_edit_path).to eq("/admin/projects/#{project.full_path}/edit")
-      end
-    end
-
-    context 'when current user is not an admin' do
-      let_it_be(:current_user) { create(:user) }
-
-      it 'returns admin_edit_path field as null' do
-        expect(admin_edit_path).to be_nil
-      end
-    end
-  end
-
   describe 'organization_edit_path' do
     let_it_be(:user) { create(:user) }
     let_it_be(:organization) { create(:organization) }
@@ -1864,7 +1778,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
   end
 
   describe 'fields with :ai_workflows scope' do
-    %w[id fullPath workItems languages statisticsDetailsPaths namespace group rootGroup].each do |field_name|
+    %w[id fullPath workItems languages statisticsDetailsPaths].each do |field_name|
       it "includes :ai_workflows scope for the #{field_name} field" do
         field = described_class.fields[field_name]
         expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)

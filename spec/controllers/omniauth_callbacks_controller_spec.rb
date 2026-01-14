@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe OmniauthCallbacksController, type: :controller, feature_category: :system_access do
+RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :controller, feature_category: :system_access do
   include LoginHelpers
 
   shared_examples 'stores value for provider_2FA to session according to saml response' do
@@ -149,7 +149,7 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
     end
   end
 
-  describe 'omniauth' do
+  describe 'omniauth', :with_current_organization do
     let(:user) { create(:omniauth_user, extern_uid: extern_uid, provider: provider) }
     let(:omniauth_email) { user.email }
     let(:additional_info) { {} }
@@ -1122,7 +1122,7 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
       let(:post_action) { post :saml, params: { SAMLResponse: mock_saml_response } }
     end
 
-    context 'for sign up' do
+    context 'for sign up', :with_current_organization do
       before do
         user.destroy!
       end
@@ -1321,11 +1321,6 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
 
             expect(response).to redirect_to(admin_root_path)
           end
-
-          it 'creates an audit event' do
-            expect { reauthenticate_and_check_admin_mode(expected_admin_mode: true) }
-              .to change { AuditEvent.count }.by(1)
-          end
         end
 
         context 'when not requested first' do
@@ -1370,11 +1365,6 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
             reauthenticate_and_check_admin_mode(expected_admin_mode: false)
 
             expect(response).to redirect_to(new_admin_session_path)
-          end
-
-          it 'does not create an audit event' do
-            expect { reauthenticate_and_check_admin_mode(expected_admin_mode: false) }
-              .not_to change { AuditEvent.count }
           end
         end
 

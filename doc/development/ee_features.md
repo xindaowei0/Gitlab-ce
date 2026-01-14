@@ -28,21 +28,15 @@ title: Guidelines for implementing Enterprise Edition features
 
 ## Feature implementation decision flow
 
-The following diagram illustrates how to decide where and how to implement features across the CE/EE/SaaS/Dedicated
-layers:
+The following diagram illustrates how to decide where and how to implement features across the CE/EE/SaaS layers:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 flowchart TD
-    accTitle: Feature implementation decision flow
-    accDescr: Diagram showing how to decide where and how to implement features across CE/EE/SaaS/Dedicated layers
-
     A[Developer wants to implement a feature] --> B{What type of feature?}
 
     B -->|CE Feature| C[Implement in main codebase]
     B -->|EE Licensed Feature| D[EE Feature Path]
     B -->|SaaS-only Feature| E[SaaS Feature Path]
-    B -->|Dedicated Feature| F[Dedicated Feature Path]
 
     C --> C1[Place code in app/, lib/, etc.]
     C --> C2[Write tests in spec/]
@@ -79,38 +73,36 @@ flowchart TD
     E9 --> E10
     E10 --> E11[Use stub_saas_features helper]
 
-    F --> F1[Add to FEATURES in ee/lib/gitlab/dedicated.rb]
-    F1 --> F2[Create YAML definition in ee/config/dedicated_features/]
-    F2 --> F3{Extending CE feature?}
-    F3 -->|Yes| F4[Create EE module that extends CE]
-    F3 -->|No| F5[Create new EE-only code]
-    F4 --> F6[Use prepend_mod pattern]
-    F5 --> F7[Place directly in ee/ directory]
-    F6 --> F8[Guard with Gitlab::Dedicated.feature_available?]
-    F7 --> F8
-    F8 --> F9[Write tests in ee/spec/]
+    classDef ceStyle fill:#e8f5e8,stroke:#2e7d32,stroke-width:2px,color:#000000
+    classDef eeStyle fill:#fff8e1,stroke:#f57c00,stroke-width:2px,color:#000000
+    classDef saasStyle fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000000
+    classDef startStyle fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000000
+
+    class A startStyle
+    class C,C1,C2,C3 ceStyle
+    class D,D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12 eeStyle
+    class E,E1,E2,E3,E4,E5,E6,E7,E8,E9,E10,E11 saasStyle
 ```
 
-This diagram shows the four main implementation layers:
+This diagram shows the three main implementation layers:
 
 - **CE (Green)**: Community Edition features with no licensing requirements.
   If your target audience is **free users on GitLab.com**, follow the **SaaS** decision path
 - **EE (Orange)**: Enterprise Edition features requiring Premium/Ultimate licenses
 - **SaaS (Pink)**: Features exclusive to GitLab.com SaaS instances
-- **Dedicated (Blue)**: Features that behave differently on GitLab Dedicated instances
 
 Key decision points:
 
 - **File placement**: CE code goes in main directories, EE code in `ee/` subdirectories
 - **Feature guards**: Different methods for each layer (`licensed_feature_available?`, `License.feature_available?`,
-  `Gitlab::Saas.feature_available?`, `Gitlab::Dedicated.feature_available?`)
+  `Gitlab::Saas.feature_available?`)
 - **Testing approaches**: Each layer has specific helpers and metadata for testing
 
 ## SaaS-only feature
 
 Use the following guidelines when you develop a feature that is only applicable for SaaS (for example, a CustomersDot integration).
 
-In general, features should be provided for [both SaaS and Self-managed deployments](https://handbook.gitlab.com/handbook/product/product-principles/#parity-between-saas-and-self-managed-deployments).
+In general, features should be provided for [both SaaS and self-managed deployments](https://handbook.gitlab.com/handbook/product/product-principles/#parity-between-saas-and-self-managed-deployments).
 However, there are cases when a feature should only be available on SaaS and this guide will help show how that is
 accomplished.
 
@@ -198,73 +190,22 @@ Introducing a SaaS-only feature into the codebase creates an additional code pat
 Include automated tests for all code affected by a SaaS-only feature, both when the feature is **enabled**
 and **disabled** to ensure the feature works properly.
 
-Just as we use `Gitlab::Saas.feature_available?(:specific_feature)` instead of `Gitlab.com?` in application code
-to convey **why** something is SaaS-only, we should use specific SaaS feature metadata tags in tests for the same
-reason.
-This creates a clear connection between the feature implementation and its tests, making the codebase more maintainable
-and self-documenting.
+#### Use the `stub_saas_features` helper
 
-#### Use SaaS feature metadata tags (Recommended)
-
-For most test scenarios, use metadata tags to automatically enable SaaS features without manually calling
-`stub_saas_features`. This approach is particularly useful for integration tests or when you need SaaS features enabled
-for an entire test context.
-
-Add the SaaS feature name, with `saas_` prepended, as metadata to your test context or individual examples:
+To enable a SaaS-only feature in a test, use the `stub_saas_features`
+helper. For example, to globally disable the `purchases_additional_minutes` feature
+flag in a test:
 
 ```ruby
-# Context-level metadata (applies to all examples in the context)
-describe 'some feature', :saas_gitlab_com_subscriptions do
-  it 'shows SaaS-specific functionality' do
-    expect(page).to have_content('SaaS Feature')
-  end
-end
+stub_saas_features(purchases_additional_minutes: false)
 
-# Individual example metadata
-describe 'some feature' do
-  it 'shows SaaS-specific functionality', :saas_gitlab_com_subscriptions do
-    expect(page).to have_content('SaaS Feature')
-  end
-
-  it 'works without SaaS features' do
-    expect(page).not_to have_content('SaaS Feature')
-  end
-end
-
-# Multiple SaaS features
-context 'with multiple SaaS features', :saas_onboarding, :saas_gitlab_com_subscriptions do
-  # Both 'onboarding' and 'duo_enterprise' features are enabled
-end
-```
-
-This metadata approach:
-
-- Automatically calls `stub_saas_features(feature_name: true)` for each tagged feature
-- Works at both context level (describe/context blocks) and individual example level (it blocks)
-- Works with any SaaS feature defined in `Gitlab::Saas::FEATURES`
-- Is cleaner than manually calling `stub_saas_features` in `before` blocks
-
-Use this approach when you need SaaS features enabled for test contexts or specific examples. For more granular control
-or when testing both enabled/disabled states within the same example, continue using the `stub_saas_features` helper
-directly.
-
-#### Use the `stub_saas_features` helper (Advanced scenarios)
-
-For complex scenarios where you need granular control over feature states or need to test both enabled/disabled paths
-within the same test, use the `stub_saas_features` helper directly.
-
-To enable a SaaS-only feature in a test, use the `stub_saas_features` helper:
-
-```ruby
-stub_saas_features(purchases_additional_minutes: true)
-
-::Gitlab::Saas.feature_available?(:purchases_additional_minutes) # => true
+::Gitlab::Saas.feature_available?(:purchases_additional_minutes) # => false
 ```
 
 A common pattern of testing both paths looks like:
 
 ```ruby
-it 'purchases/additional_minutes is not available by default' do
+it 'purchases/additional_minutes is not available' do
   # tests assuming purchases_additional_minutes is not enabled by default
   ::Gitlab::Saas.feature_available?(:purchases_additional_minutes) # => false
 end
@@ -280,37 +221,27 @@ context 'when purchases_additional_minutes is available' do
 end
 ```
 
-#### Use the `:saas` metadata helper (Specific scenarios)
+#### Use the `:saas` metadata helper
 
-The `:saas` metadata helper should be used in specific scenarios where the code relies on the `Gitlab.com?`
-approach rather than specific SaaS features. This includes:
-
-- Code that hasn't been converted to use specific SaaS features yet
-- Areas like database migrations where `Gitlab.com?` checks are the appropriate approach (as exceptions to the SaaS
-  feature pattern)
-
-For new SaaS-only features, use the [SaaS feature metadata tags](#use-saas-feature-metadata-tags-recommended) instead.
+Depending on the type of tests, the `stub_saas_features` approach might not be enough to enable SaaS.
+In those cases, you can use the `:saas` RSpec metadata helper.
 
 For more information about tests, see
 [Tests depending on SaaS](testing_guide/best_practices.md#tests-depending-on-saas).
 
-Example usage in specs:
+Testing both paths with the metadata helper looks like:
 
 ```ruby
-# spec/migrations/20240510113339_add_saas_specific_column_spec.rb
-RSpec.describe AddSaasSpecificColumn do
-  it 'adds column for self-managed instances' do
-    migrate!
-
-    expect(table(:projects)).to have_column(:some_column)
+it 'shows custom projects templates tab' do
+  page.within '.project-template .custom-instance-project-templates-tab' do
+    expect(page).to have_content 'Instance'
   end
+end
 
-  context 'when SaaS', :saas do
-    it 'adds additional SaaS-specific column' do
-      migrate!
-
-      expect(table(:projects)).to have_column(:some_column)
-      expect(table(:projects)).to have_column(:saas_specific_column)
+context 'when SaaS', :saas do
+  it 'does not show Instance tab' do
+    page.within '.project-template' do
+      expect(page).not_to have_content 'Instance'
     end
   end
 end
@@ -333,14 +264,14 @@ version of the product:
 1. Enable **Allow use of licensed EE features** to make licensed EE features available to projects
    only if the project namespace's plan includes the feature.
 
-   1. In the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
    1. On the left sidebar, select **Settings** > **General**.
    1. Expand **Account and limit**.
    1. Select the **Allow use of licensed EE features** checkbox.
    1. Select **Save changes**.
 
 1. Ensure the group you want to test the EE feature for is actually using an EE plan:
-   1. In the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
    1. On the left sidebar, select **Overview** > **Groups**.
    1. Identify the group you want to modify, and select **Edit**.
    1. Scroll to **Permissions and group features**. For **Plan**, select `Ultimate`.
@@ -351,103 +282,6 @@ Here's a [📺 video](https://youtu.be/DHkaqXw_Tmc) demonstrating how to do the 
 <figure class="video-container">
   <iframe src="https://www.youtube-nocookie.com/embed/DHkaqXw_Tmc" frameborder="0" allowfullscreen> </iframe>
 </figure>
-
-## Dedicated instance features
-
-Use the following guidelines when you need to handle GitLab Dedicated instances differently in your code.
-
-GitLab Dedicated instances are always provisioned with the Ultimate tier, as documented in
-the [Dedicated architecture](../administration/dedicated/architecture.md). Because Dedicated is exclusively an
-Enterprise Edition offering, all Dedicated-specific code must be placed in the `ee/` directory structure, following the
-same patterns as other EE features.
-
-### Common use cases
-
-Dedicated-specific code is for features that should only be available on Dedicated instances.
-
-In general, features should be provided
-for [both SaaS and Self-managed deployments](https://handbook.gitlab.com/handbook/product/product-principles/#parity-between-saas-and-self-managed-deployments).
-However, there are valid cases for Dedicated-only features.
-
-### Using `Gitlab::Dedicated` methods
-
-The `Gitlab::Dedicated` module provides the `feature_available?` method to handle Dedicated-specific behavior:
-
-Use `feature_available?` with the `FEATURES` list when a feature should only run on Dedicated:
-
-```ruby
-return unless Gitlab::Dedicated.feature_available?(:custom_backup_strategy)
-
-# Custom backup code that only runs on Dedicated
-```
-
-Add the feature to `FEATURES` in `ee/lib/gitlab/dedicated.rb`:
-
-```ruby
-FEATURES = %i[custom_backup_strategy skip_ultimate_trial_experience].freeze
-```
-
-The `feature_available?` method enables context-rich definitions through YAML files in `ee/config/dedicated_features/`
-that document why
-the feature behaves differently for Dedicated instances.
-
-#### Dedicated feature definition and validation
-
-This process ensures consistent Dedicated feature usage in the codebase. All Dedicated features **must**:
-
-- Be known. Only use Dedicated features that are explicitly defined in `FEATURES`.
-- Have an owner.
-
-All Dedicated features are self-documented in YAML files stored in:
-
-- [`ee/config/dedicated_features`](https://gitlab.com/gitlab-org/gitlab/-/tree/master/ee/config/dedicated_features)
-
-Each Dedicated feature is defined in a separate YAML file consisting of a number of fields:
-
-| Field               | Required | Description                                                                                                |
-|---------------------|----------|------------------------------------------------------------------------------------------------------------|
-| `name`              | yes      | Name of the Dedicated feature.                                                                             |
-| `introduced_by_url` | no       | The URL to the merge request that introduced the Dedicated feature.                                        |
-| `milestone`         | no       | Milestone in which the Dedicated feature was created.                                                      |
-| `group`             | no       | The [group](https://handbook.gitlab.com/handbook/product/categories/#devops-stages) that owns the feature. |
-
-#### Create a new Dedicated feature file definition
-
-To create a new Dedicated feature definition:
-
-1. See the [namespacing concepts guide](software_design.md#use-namespaces-to-define-bounded-contexts)
-   for help in naming the feature.
-1. Add the feature to `FEATURES` in `ee/lib/gitlab/dedicated.rb`.
-1. Create a YAML file in `ee/config/dedicated_features/` with the feature name:
-
-```yaml
----
-name: skip_ultimate_trial_experience
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123456
-milestone: '18.6'
-group: group::acquisition
-```
-
-Only Dedicated features that have a YAML definition file can be used when running the development or testing
-environments.
-
-### Why Dedicated code must be in `ee/`
-
-All Dedicated-specific code must be placed in the `ee/` directory structure. This ensures that:
-
-- Dedicated features are only available in EE builds
-- The codebase maintains clear separation between CE and EE functionality
-- Dedicated instances have access to all Ultimate features plus Dedicated-specific behavior
-
-Just as with SaaS-only features, avoid using `Gitlab::CurrentSettings.gitlab_dedicated_instance?` directly in
-application code. Instead, use `Gitlab::Dedicated.feature_available?(:specific_feature)` to provide context about why
-the feature behaves differently for Dedicated.
-
-### Exceptions for database migrations
-
-Database migrations may need to check for Dedicated instances using `Gitlab::CurrentSettings.gitlab_dedicated_instance?`
-when the migration needs to behave differently based on the deployment type. This is acceptable in migrations where the
-`Gitlab::Dedicated.feature_available?` pattern cannot be used.
 
 ## Implement a new EE feature
 
@@ -851,7 +685,7 @@ When it's not possible/logical to modify the implementation of a method, then
 wrap it in a self-descriptive method and use that method.
 
 For example, in GitLab-FOSS, the only user created by the system is
-`Users::Internal.in_organization(Organizations::Organization.first).ghost`
+`Users::Internal.for_organization(Organizations::Organization.first).ghost`
 but in EE there are several types of bot-users that aren't really users. It would
 be incorrect to override the implementation of `User#ghost?`, so instead we add
 a method `#internal?` to `app/models/user.rb`. The implementation:

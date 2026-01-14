@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_registry do
-  include PackagesManagerApiSpecHelpers
-
   let(:service) { described_class.new(project, user, params) }
 
   subject(:execute_service) { service.execute }
@@ -185,6 +183,12 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
     context 'when scoped package' do
       it_behaves_like 'returning a success service response'
       it_behaves_like 'valid package'
+    end
+
+    context 'when user is no project member' do
+      let_it_be(:user) { create(:user) }
+
+      it_behaves_like 'returning an error service response', message: 'Unauthorized'
     end
 
     context 'when scoped package not following the naming convention' do
@@ -373,42 +377,82 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
       end
     end
 
+    context 'with package protection rule for different roles and package_name_patterns', :enable_admin_mode do
+      using RSpec::Parameterized::TableSyntax
+
+      let_it_be_with_reload(:package_protection_rule) do
+        create(:package_protection_rule, package_type: :npm, project: project)
+      end
+
+      let_it_be(:project_developer) { create(:user, developer_of: project) }
+      let_it_be(:project_maintainer) { create(:user, maintainer_of: project) }
+      let_it_be(:project_owner) { project.owner }
+      let_it_be(:instance_admin) { create(:admin) }
+
+      let(:package_name_pattern_no_match) { "#{package_name}_no_match" }
+
+      before do
+        package_protection_rule.update!(package_name_pattern: package_name_pattern,
+          minimum_access_level_for_push: minimum_access_level_for_push)
+      end
+
+      shared_examples 'protected package' do
+        it_behaves_like 'returning an error service response', message: 'Package protected.' do
+          it { is_expected.to have_attributes reason: :package_protected }
+        end
+
+        it 'does not create any npm-related package records' do
+          expect { subject }
+            .to not_change { Packages::Package.count }
+            .and not_change { Packages::Npm::Package.count }
+            .and not_change { Packages::Tag.count }
+            .and not_change { Packages::Npm::Metadatum.count }
+        end
+      end
+
+      where(:package_name_pattern, :minimum_access_level_for_push, :user, :shared_examples_name) do
+        ref(:package_name)                  | :maintainer | ref(:project_developer)  | 'protected package'
+        ref(:package_name)                  | :maintainer | ref(:project_owner)      | 'valid package'
+        ref(:package_name)                  | :maintainer | ref(:instance_admin)     | 'valid package'
+        ref(:package_name)                  | :owner      | ref(:project_maintainer) | 'protected package'
+        ref(:package_name)                  | :owner      | ref(:project_owner)      | 'valid package'
+        ref(:package_name)                  | :owner      | ref(:instance_admin)     | 'valid package'
+        ref(:package_name)                  | :admin      | ref(:project_owner)      | 'protected package'
+        ref(:package_name)                  | :admin      | ref(:instance_admin)     | 'valid package'
+
+        ref(:package_name_pattern_no_match) | :owner      | ref(:project_owner)      | 'valid package'
+        ref(:package_name_pattern_no_match) | :admin      | ref(:project_owner)      | 'valid package'
+      end
+
+      with_them do
+        it_behaves_like params[:shared_examples_name]
+      end
+
+      context 'with deploy token' do
+        let_it_be(:deploy_token) { create(:deploy_token, :all_scopes, projects: [project]) }
+        let_it_be(:user) { nil }
+
+        let(:service) { described_class.new(project, deploy_token, params) }
+
+        where(:package_name_pattern, :minimum_access_level_for_push, :shared_examples_name) do
+          ref(:package_name)                  | :maintainer | 'protected package'
+          ref(:package_name)                  | :owner      | 'protected package'
+          ref(:package_name)                  | :admin      | 'protected package'
+
+          ref(:package_name_pattern_no_match) | :owner      | 'valid package'
+        end
+
+        with_them do
+          it_behaves_like params[:shared_examples_name]
+        end
+      end
+    end
+
     describe '#lease_key' do
       subject { service.send(:lease_key) }
 
       it 'returns an unique key' do
         is_expected.to eq lease_key
-      end
-    end
-
-    context 'with temporary package' do
-      let!(:temp_package) do
-        create(:npm_package, :processing, name: package_name, version: "0.0.0-#{SecureRandom.uuid}",
-          package_files: [], project: project)
-      end
-
-      let!(:file) { temp_file('payload', content: params.to_json) }
-      let!(:package_file) { create(:package_file, :processing, file: file, package: temp_package, file_fixture: nil) }
-      let(:service) { described_class.new(project, user, params.merge(temp_package: temp_package.reload)) }
-      let(:data) { Base64.decode64(params['_attachments']["#{package_name}-#{version}.tgz"]['data']) }
-
-      it 'creates a new npm package from temporary package' do
-        expect(::Packages::Npm::ProcessPackageFileWorker).to receive(:perform_async).once
-
-        expect { execute_service }
-          .to change { Packages::Tag.count }.by(1)
-          .and change { Packages::Npm::Metadatum.count }.by(1)
-
-        expect(temp_package.version).to eq(version)
-
-        expect(package_file.reload).to have_attributes(
-          size: data.size,
-          file_sha1: params['versions'][version]['dist']['shasum'],
-          file_name: "#{package_name}-#{version}.tgz",
-          status: 'default'
-        )
-
-        expect(package_file.file.read).to eq(data)
       end
     end
   end
@@ -433,8 +477,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
 
     subject { service.execute }
 
-    it 'only creates one package',
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/17042' do
+    it 'only creates one package', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448644' do
       expect { create_packages(project, user, params) }.to change { Packages::Package.count }.by(1)
     end
 

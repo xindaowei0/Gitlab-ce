@@ -48,7 +48,11 @@ module UnnestedInFilters
       end
 
       def use_unnested_filters!
-        assert_modifiable!
+        if Gitlab.next_rails?
+          assert_modifiable!
+        else
+          assert_mutability!
+        end
 
         @values[:unnested_filters] = true
 

@@ -28,11 +28,14 @@ export default {
     };
   },
   computed: {
+    userFirstName() {
+      return gon.current_user_fullname?.trim().split(' ')[0] || null;
+    },
     relevantName() {
-      return gon.current_user_fullname?.trim() || gon.current_username;
+      return this.userFirstName || gon.current_username;
     },
     greeting() {
-      return sprintf(__('Hi, %{name}'), { name: this.relevantName }, false);
+      return sprintf(__('Hi, %{name}'), { name: this.relevantName });
     },
     avatar() {
       return gon?.current_user_avatar_url;
@@ -163,11 +166,9 @@ export default {
         </button>
       </div>
     </div>
-    <header class="gl-flex gl-min-w-0 gl-flex-col">
+    <header>
       <p class="gl-heading-5 gl-mb-2 gl-truncate gl-text-subtle">{{ __("Today's highlights") }}</p>
-      <h1 v-if="relevantName" class="gl-heading-display gl-m-0 gl-min-w-0 gl-truncate">
-        {{ greeting }}
-      </h1>
+      <h1 v-if="relevantName" class="gl-heading-display gl-m-0">{{ greeting }}</h1>
     </header>
     <set-status-modal-wrapper
       v-if="showStatusModal"

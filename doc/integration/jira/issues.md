@@ -65,7 +65,7 @@ You can [disable comments](#disable-comments-on-jira-issues) on issues.
 With this integration, you can prevent merge requests from being merged if they do not refer to a Jira issue.
 To enable this feature:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge checks** section, select **Require an associated issue from Jira**.
 1. Select **Save**.
@@ -103,7 +103,7 @@ The regex pattern must follow the [RE2 syntax](https://github.com/google/re2/wik
 
 To define a regex pattern for Jira issue keys:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **Jira issues**.
 1. Go to the **Jira issue matching** section.
@@ -127,7 +127,7 @@ GitLab matches `JIRA#ALPHA-1` rather than `ALPHA-1`.
 
 To define a prefix for Jira issue keys:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **Jira issues**.
 1. Go to the **Jira issue matching** section.
@@ -182,17 +182,15 @@ this setting:
 For advanced workflows, you can specify custom Jira transition IDs:
 
 1. Use the method based on your Jira subscription status:
-
-   - For users of Jira Cloud: Obtain your transition IDs by editing a workflow
+   - *(For users of Jira Cloud)* Obtain your transition IDs by editing a workflow
      in the **Text** view. The transition IDs display in the **Transitions** column.
-   - For users of Jira Server: Obtain your transition IDs in one of these ways:
+   - *(For users of Jira Server)* Obtain your transition IDs in one of these ways:
      - By using the API, with a request like `https://yourcompany.atlassian.net/rest/api/2/issue/ISSUE-123/transitions`,
        using an issue that is in the appropriate "open" state.
      - By mousing over the link for the transition you want and looking for the
        **action** parameter in the URL.
-
-   The transition ID may vary between workflows (for example, a bug instead of a story),
-   even if the status you're changing to is the same.
+   The transition ID may vary between workflows (for example, a bug instead of a
+   story), even if the status you're changing to is the same.
 1. Refer to the [Configure GitLab](configure.md) instructions.
 1. Select the **Enable Jira transitions** setting.
 1. Select the **Custom transitions** option.

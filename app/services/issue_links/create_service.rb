@@ -36,9 +36,9 @@ module IssueLinks
     end
 
     def extractor_context
-      issuable.group_level? ? { group: issuable.namespace } : {}
+      { group: issuable.namespace }
     end
   end
 end
 
-IssueLinks::CreateService.prepend_mod
+IssueLinks::CreateService.prepend_mod_with('IssueLinks::CreateService')

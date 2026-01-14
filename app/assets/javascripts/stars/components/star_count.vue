@@ -36,7 +36,6 @@ export default {
   },
   data() {
     return {
-      isLoading: false,
       count: this.starCount,
       isStarred: this.starred,
     };
@@ -53,7 +52,7 @@ export default {
     },
     tooltip() {
       if (isLoggedIn()) {
-        return '';
+        return this.starText;
       }
 
       return s__('ProjectOverview|You must sign in to star a project');
@@ -76,7 +75,6 @@ export default {
       }
 
       try {
-        this.isLoading = true;
         const { data } = await this.$apollo.mutate({
           mutation: setStarStatusMutation,
           variables: {
@@ -95,8 +93,6 @@ export default {
       } catch (failure) {
         reportToSentry(this.$options.name, failure);
         this.showToastMessage();
-      } finally {
-        this.isLoading = false;
       }
     },
   },
@@ -113,7 +109,6 @@ export default {
       data-testid="star-button"
       :title="tooltip"
       :href="starHref"
-      :disabled="isLoading"
       @click="setStarStatus()"
     >
       <gl-icon :name="starIcon" :size="16" />

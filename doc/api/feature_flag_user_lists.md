@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Feature flag user lists API
 ---
@@ -25,8 +25,11 @@ Prerequisites:
 
 - You must have at least the Developer role.
 
-> [!note]
-> To interact with feature flags for all users, see the [Feature flag API](feature_flags.md).
+{{< alert type="note" >}}
+
+To interact with feature flags for all users, see the [Feature flag API](feature_flags.md).
+
+{{< /alert >}}
 
 ## List all feature flag user lists for a project
 

@@ -1,4 +1,3 @@
-# @feature_category: source_code_management
 query pathLastCommit($projectPath: ID!, $path: String, $ref: String!, $refType: RefType) {
   project(fullPath: $projectPath) {
     __typename

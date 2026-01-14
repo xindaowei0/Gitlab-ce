@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 MAIL_ROOM_CONFIG_ENABLED_SAMPLE =
   ":mailboxes:\n  "\
@@ -10,7 +10,7 @@ MAIL_ROOM_CONFIG_ENABLED_SAMPLE =
   ":port: 143\n"\
   ""
 
-RSpec.describe SystemCheck::IncomingEmail::ImapAuthenticationCheck, feature_category: :notifications do
+RSpec.describe SystemCheck::IncomingEmail::ImapAuthenticationCheck do
   subject(:system_check) { described_class.new }
 
   describe '#load_config' do
