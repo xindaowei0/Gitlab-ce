@@ -318,6 +318,7 @@ export const rawIssue = {
 export const mockIssue = {
   id: 'gid://gitlab/Issue/436',
   iid: '27',
+  author: { id: '1', username: 'root' },
   title: 'Issue 1',
   closedAt: null,
   dueDate: null,
