@@ -590,7 +590,7 @@ export default {
       return this.duoRemoteFlowsAvailability;
     },
     duoWorkflowDefinition() {
-      return this.glFeatures.duoDeveloperButton ? 'developer/v1' : 'issue_to_merge_request';
+      return 'developer/v1';
     },
     agentPrivileges() {
       return [1, 2, 3, 4, 5];
