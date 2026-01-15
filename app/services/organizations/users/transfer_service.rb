@@ -4,8 +4,33 @@ module Organizations
   module Users
     class TransferService
       include Gitlab::Utils::StrongMemoize
+      include Organizations::Concerns::OrganizationUpdater
 
       BATCH_SIZE = 50
+
+      def self.migratable_models
+        models_to_skip = [User, Project, Group, AbuseReport, GitlabSubscriptions::AddOnPurchase, Authz::AdminRole,
+          MemberRole]
+        models_to_migrate = ApplicationRecord.descendants.reject do |model|
+          model.in?(models_to_skip) ||
+            model.reflect_on_all_associations.none? { |assoc| assoc.class_name == 'User' } ||
+            model.reflect_on_all_associations.none? { |assoc| assoc.class_name == 'Organizations::Organization' }
+        end
+        auto_migrate, manual_migrate = models_to_migrate.partition do |model|
+          model.reflect_on_all_associations.one? { |assoc| assoc.class_name == 'User' } &&
+            model.reflect_on_all_associations.one? { |assoc| assoc.class_name == 'Organizations::Organization' }
+        end
+        {
+          auto: auto_migrate,
+          manual: manual_migrate
+        }
+      end
+
+      def self.migrate_lookup
+        {
+          Analytics::CustomDashboards::Dashboard => %w[created_by_id organization_id]
+        }
+      end
 
       def initialize(users:, new_organization:)
         @users = users
@@ -79,6 +104,37 @@ module Organizations
           update_users(user_ids)
           update_user_projects(user_ids)
           update_todos(user_ids)
+
+          update_associated_organization_ids(user_ids)
+        end
+      end
+
+      # Add simple associated organization_id updates here.
+      # Use a block to define the where clause/scopes for the query.
+      # `.where(organization_id: old_organization.id)` is automatically added to all queries.
+      # See Organizations::Concerns::OrganizationUpdater#update_organization_id_for for more details.
+      def update_associated_organization_ids(user_ids)
+        migratable_models = self.class.migratable_models
+        auto_migratable_models = migratable_models[:auto]
+        auto_migratable_models.each do |model_class|
+          user_assoc = find_assoc(model_class, "User")
+          user_key = user_assoc.foreign_key
+
+          org_assoc = find_assoc(model_class, "Organizations::Organization")
+          org_key = org_assoc.foreign_key
+
+          migrate_organization_id_for(model_class, user_key, org_key, user_ids)
+        end
+
+        # This would be but I haven't done the mappings for the other classes
+        # manual_migratable_models = migratable_models[:manual]
+        manual_migratable_models = [Analytics::CustomDashboards::Dashboard]
+        manual_migratable_models.each do |model_class|
+          user_key, org_key = self.class.migrate_lookup.fetch(model_class, nil)
+
+          raise "#{model_class} does not have migration keys setup" if user_key.blank?
+
+          migrate_organization_id_for(model_class, user_key, org_key, user_ids)
         end
       end
 

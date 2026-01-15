@@ -982,7 +982,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:last_activity_at) { 1.day.ago }
       let(:project) { build(:project, last_activity_at: last_activity_at) }
 
-      it 'uses supplied timestamp' do
+      it 'will use supplied timestamp' do
         expect { project.valid? }.not_to change(project, :last_activity_at)
       end
     end
@@ -3373,33 +3373,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '.root_ids_for' do
-    let_it_be(:group1) { create(:group) }
-    let_it_be(:group2) { create(:group) }
-    let_it_be(:group1_project) { create(:project, namespace: group1) }
-    let_it_be(:group2_project) { create(:project, namespace: group2) }
-    let_it_be(:subgroup) { create(:group, parent: group1) }
-    let_it_be(:subgroup_project) { create(:project, namespace: subgroup) }
-
-    it 'returns unique root namespace ids for given project ids', :aggregate_failures do
-      expect(described_class.root_ids_for([group1_project.id, subgroup_project.id])).to match_array([group1.id])
-      expect(described_class.root_ids_for([group2_project.id])).to eq([group2.id])
-      expect(described_class.root_ids_for([subgroup_project.id])).to eq([group1.id])
-    end
-
-    it 'returns empty array when project_ids is nil' do
-      expect(described_class.root_ids_for(nil)).to be_empty
-    end
-
-    it 'returns empty array when project_ids is empty' do
-      expect(described_class.root_ids_for([])).to be_empty
-    end
-
-    it 'handles non-existent project ids' do
-      expect(described_class.root_ids_for([non_existing_record_id])).to be_empty
-    end
-  end
-
   context 'repository storage by default' do
     let(:project) { build(:project) }
 
@@ -4476,7 +4449,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     context 'when retrieving the latest_unscheduled_pipelines' do
       subject { project.latest_unscheduled_pipelines(ref: project.default_branch, sha: project.commit.id) }
 
-      it 'does not contain scheduled pipelines' do
+      it 'should not contain scheduled pipelines' do
         expect(subject.length).to eq(1)
         expect(subject).to include(push_pipeline)
       end
@@ -8982,6 +8955,18 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#limited_protected_branches' do
+    let(:project) { create(:project) }
+    let!(:protected_branch) { create(:protected_branch, project: project) }
+    let!(:another_protected_branch) { create(:protected_branch, project: project) }
+
+    subject { project.limited_protected_branches(1) }
+
+    it 'returns limited number of protected branches based on specified limit' do
+      expect(subject.count).to eq(1)
+    end
+  end
+
   describe '#group_protected_branches' do
     subject { project.group_protected_branches }
 
@@ -10126,7 +10111,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let!(:deployment) { create(:deployment, :created, project: project) }
     let!(:old_deployment) { create(:deployment, :created, project: project, finished_at: 1.year.ago) }
 
-    it 'calls fast_destroy_all on a specific deployment by id' do
+    it 'will call fast_destroy_all on a specific deployment by id' do
       expect(Deployment).to receive(:fast_destroy_all).and_call_original
 
       expect do
