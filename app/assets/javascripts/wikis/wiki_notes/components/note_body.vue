@@ -37,6 +37,11 @@ export default {
       required: false,
       default: false,
     },
+    replyNote: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -102,7 +107,10 @@ export default {
         <div
           v-safe-html:[$options.safeHtmlConfig]="updatedNote.bodyHtml"
           data-testid="wiki-note-content"
-          class="note-text md"
+          :class="{
+            'note-text md gl-pl-3': replyNote,
+            'note-text md': !replyNote,
+          }"
         ></div>
 
         <note-edited-text
