@@ -202,6 +202,10 @@ type HealthCheckConfig struct {
 	MinSuccessfulProbes int `toml:"min_successful_probes" json:"min_successful_probes"`
 	// RailsSkipInterval is the duration to skip Rails readiness checks after a successful request
 	RailsSkipInterval TomlDuration `toml:"rails_skip_interval" json:"rails_skip_interval"`
+	// LoadSheddingBacklogThreshold is the backlog threshold at which to start shedding load (0 = disabled)
+	LoadSheddingBacklogThreshold int `toml:"load_shedding_backlog_threshold" json:"load_shedding_backlog_threshold"`
+	// LoadSheddingRetryAfterSeconds is the Retry-After header value in seconds when shedding load (default 0)
+	LoadSheddingRetryAfterSeconds int `toml:"load_shedding_retry_after_seconds" json:"load_shedding_retry_after_seconds"`
 }
 
 // Config holds the overall application configuration
