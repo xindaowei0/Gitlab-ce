@@ -743,7 +743,7 @@ GEM
       terminal-table (>= 1.5.1)
     gitlab-chronic (0.10.6)
       numerizer (~> 0.2)
-    gitlab-cloud-connector (1.40.0)
+    gitlab-cloud-connector (1.37.0)
       activesupport (>= 7.0)
       jwt (~> 2.9)
     gitlab-crystalball (1.1.1)
@@ -822,12 +822,13 @@ GEM
       omniauth (>= 1.3, < 3)
       pyu-ruby-sasl (>= 0.0.3.3, < 0.1)
       rubyntlm (~> 0.5)
-    gitlab_quality-test_tooling (3.4.0)
+    gitlab_quality-test_tooling (3.3.0)
       activesupport (>= 7.0)
       amatch (~> 0.4.1)
       fog-google (~> 1.24, >= 1.24.1)
       gitlab (>= 4.19, < 7.0)
       http (~> 5.0)
+      influxdb-client (~> 3.1)
       nokogiri (~> 1.10)
       parallel (>= 1, < 2)
       rainbow (>= 3, < 4)
@@ -1062,6 +1063,8 @@ GEM
     ice_nine (0.11.2)
     imagen (0.2.0)
       parser (>= 2.5, != 2.5.1.1)
+    influxdb-client (3.2.0)
+      csv
     invisible_captcha (2.3.0)
       rails (>= 5.2)
     io-console (0.8.0)
@@ -1289,7 +1292,7 @@ GEM
       plist (~> 3.1)
       train-core
       wmi-lite (~> 1.0)
-    oj (3.16.13)
+    oj (3.16.12)
       bigdecimal (>= 3.0)
       ostruct (>= 0.2)
     oj-introspect (0.8.0)
@@ -2188,7 +2191,7 @@ DEPENDENCIES
   gitlab-active-context!
   gitlab-backup-cli!
   gitlab-chronic (~> 0.10.5)
-  gitlab-cloud-connector (~> 1.40)
+  gitlab-cloud-connector (~> 1.37)
   gitlab-crystalball (~> 1.1.0)
   gitlab-dangerfiles (~> 4.10.0)
   gitlab-duo-workflow-service-client (~> 0.6)!
@@ -2217,7 +2220,7 @@ DEPENDENCIES
   gitlab-utils!
   gitlab_chronic_duration (~> 0.12)
   gitlab_omniauth-ldap (~> 2.3.0)
-  gitlab_quality-test_tooling (~> 3.4.0)
+  gitlab_quality-test_tooling (~> 3.3.0)
   gitlab_query_language (~> 0.20.11)
   gon (~> 6.5.0)
   google-apis-androidpublisher_v3 (~> 0.86.0)

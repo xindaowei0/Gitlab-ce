@@ -42,7 +42,8 @@ The same MCP configuration file works across all supported IDEs.
 The following features can act as MCP clients and connect to external tools from MCP servers:
 
 - [GitLab Duo Chat (Agentic)](../../../user/gitlab_duo_chat/agentic_chat.md)
-- The [Software Development Flow](../../../user/duo_agent_platform/flows/software_development.md)
+- [Foundational flows](../../../user/duo_agent_platform/flows/foundational_flows/_index.md)
+- [Custom flows](../../../user/duo_agent_platform/flows/custom.md)
 
 These features can then access external context and information to generate more powerful answers.
 
@@ -71,14 +72,15 @@ For JetBrains IDEs:
 - Install a JetBrains IDE.
 - Install and set up the [GitLab Duo plugin for JetBrains IDEs](../../../editor_extensions/jetbrains_ide/setup.md).
 
-## Allow external MCP tools
+## Turn MCP on or off for your group
 
-To allow the IDE to access external MCP tools:
+To turn MCP on or off for your group:
 
 1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
-1. Under **External MCP tools**, select the **Allow external MCP tools** checkbox.
+1. Under **Model Context Protocol**, select or clear the
+   **Turn on support for Model Context Protocol (MCP)** checkbox.
 1. Select **Save changes**.
 
 ## Configure MCP servers

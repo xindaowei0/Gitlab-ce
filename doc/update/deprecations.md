@@ -171,32 +171,6 @@ we will enforce keyset pagination on these APIs.
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### Enforce page limit for unauthenticated Projects API requests
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.9</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/work_items/585176).
-
-</div>
-
-To maintain platform stability and ensure optimal performance for all customers, we're enforcing a maximum offset limit on unauthenticated Projects API requests. The offset limit applies only to GitLab.com. On GitLab Self-Managed and GitLab Dedicated, the offset limit will be disabled by default behind a feature flag.
-
-**What's changing**
-
-A maximum offset limit of 50,000 will be enforced for all unauthenticated requests to the Projects List REST API. For example, the `page` parameter will be limited to 2,500 pages when retrieving 20 results per page.
-
-Workflows requiring access to more data must use keyset-based pagination parameters.
-
-**Why it matters**
-
-This limit ensures consistent service quality and performance across GitLab.com by managing resource utilization effectively.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### Resource owner password credentials grant is deprecated
 
 <div class="deprecation-notes">
@@ -307,8 +281,6 @@ The cloud native buildpack (CNB) builder image was updated to `heroku/builder:24
 - [Heroku stack packages](https://devcenter.heroku.com/articles/stack-packages)
 
 These changes affect you if your pipelines use the [`auto-build-image`](https://gitlab.com/gitlab-org/cluster-integration/auto-build-image) provided by [the Auto Build stage of Auto DevOps](https://docs.gitlab.com/topics/autodevops/stages/#auto-build).
-
-To continue to use `heroku/builder:22` after GitLab 19.0, set `AUTO_DEVOPS_BUILD_IMAGE_CNB_BUILDER` to `heroku/builder:22`.
 
 </div>
 
@@ -5005,9 +4977,9 @@ GitLab 15.7 [adds full support](https://docs.gitlab.com/user/infrastructure/iac/
 
 To resolve the issue:
 
-1. Change any references to the state file by excluding the period and any characters that follow.
-   - For example, if your state name is `state.name`, change all references to `state`.
-1. Run your Terraform commands.
+  1. Change any references to the state file by excluding the period and any characters that follow.
+     - For example, if your state name is `state.name`, change all references to `state`.
+  1. Run your Terraform commands.
 
 To use the full state name, including the period, [migrate to the full state file](https://docs.gitlab.com/user/infrastructure/iac/terraform_state/#migrate-to-a-gitlab-managed-terraform-state).
 
@@ -6512,7 +6484,7 @@ If you rely on .NET 2.1 support being present in the analyzer image by default, 
 
 <div class="deprecation " data-milestone="15.0">
 
-### Secret detection configuration variables deprecated
+### Secret Detection configuration variables deprecated
 
 <div class="deprecation-notes">
 
@@ -6522,7 +6494,7 @@ If you rely on .NET 2.1 support being present in the analyzer image by default, 
 
 </div>
 
-To make it simpler and more reliable to [customize GitLab secret detection](https://docs.gitlab.com/user/application_security/secret_detection/#customizing-settings), we're deprecating some of the variables that you could previously set in your CI/CD configuration.
+To make it simpler and more reliable to [customize GitLab Secret Detection](https://docs.gitlab.com/user/application_security/secret_detection/#customizing-settings), we're deprecating some of the variables that you could previously set in your CI/CD configuration.
 
 The following variables currently allow you to customize the options for historical scanning, but interact poorly with the [GitLab-managed CI/CD template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/Secret-Detection.gitlab-ci.yml) and are now deprecated:
 
@@ -6534,7 +6506,7 @@ The following variables currently allow you to customize the options for histori
 The `SECRET_DETECTION_ENTROPY_LEVEL` previously allowed you to configure rules that only considered the entropy level of strings in your codebase, and is now deprecated.
 This type of entropy-only rule created an unacceptable number of incorrect results (false positives) and is no longer supported.
 
-In GitLab 15.0, we'll update the secret detection [analyzer](https://docs.gitlab.com/user/application_security/terminology/#analyzer) to ignore these deprecated options.
+In GitLab 15.0, we'll update the Secret Detection [analyzer](https://docs.gitlab.com/user/application_security/terminology/#analyzer) to ignore these deprecated options.
 You'll still be able to configure historical scanning of your commit history by setting the [`SECRET_DETECTION_HISTORIC_SCAN` CI/CD variable](https://docs.gitlab.com/user/application_security/secret_detection/#available-cicd-variables).
 
 For further details, see [the deprecation issue for this change](https://gitlab.com/gitlab-org/gitlab/-/issues/352565).

@@ -458,6 +458,7 @@ To use GraphQL pagination with ClickHouse, ensure your queries meet these
 requirements:
 
 - `ORDER BY` columns must be `NOT NULL`.
+- `ORDER BY` direction must be the same for all columns.
 - `ORDER BY` column values must identify exactly one row (requirement for
   keyset pagination).
 
@@ -648,7 +649,7 @@ To resolve this, you should add a migration to add the column to ClickHouse too.
 
 ### Example
 
-1. Add a new column `new_int` of type `int4` to a table that is being synchronised to ClickHouse, such as `milestones`.
+1. Add a new column `new_int` of type `int4`  to a table that is being synchronised to ClickHouse, such as `milestones`.
 1. Note that CI will fail with the error:
 
    ```plaintext
