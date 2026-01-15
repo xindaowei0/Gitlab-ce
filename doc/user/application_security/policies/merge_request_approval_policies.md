@@ -20,8 +20,11 @@ title: Merge request approval policies
 
 {{< /history >}}
 
-> [!note]
-> Scan result policies feature was renamed to merge request approval policies in GitLab 16.9.
+{{< alert type="note" >}}
+
+Scan result policies feature was renamed to merge request approval policies in GitLab 16.9.
+
+{{< /alert >}}
 
 You can use merge request approval policies for multiple purposes, including:
 
@@ -31,8 +34,11 @@ You can use merge request approval policies for multiple purposes, including:
 - Enforce approval rules on all merge requests that meet certain conditions. For example, enforce that MRs are reviewed by multiple users with Developer and Maintainer roles for all MRs that target default branches.
 - Enforce settings for security and compliance on a project. For example, prevent users who have authored or committed changes to an MR from approving the MR. Or prevent users from pushing or force pushing to the default branch to ensure all changes go through an MR.
 
-> [!note]
-> When a protected branch is created or deleted, the policy approval rules synchronize, with a delay of 1 minute.
+{{< alert type="note" >}}
+
+When a protected branch is created or deleted, the policy approval rules synchronize, with a delay of 1 minute.
+
+{{< /alert >}}
 
 The following video gives you an overview of GitLab merge request approval policies (previously scan result policies):
 
@@ -169,8 +175,11 @@ before the policy changes take effect.
 
 The [policy editor](_index.md#policy-editor) supports YAML mode and rule mode.
 
-> [!note]
-> Propagating merge request approval policies created for groups with a large number of projects take a while to complete.
+{{< alert type="note" >}}
+
+Propagating merge request approval policies created for groups with a large number of projects take a while to complete.
+
+{{< /alert >}}
 
 ## Merge request approval policies schema
 
@@ -202,8 +211,11 @@ the following sections and tables provide an alternative.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 | Field               | Type               | Required | Possible values | Description                                              |
 |---------------------|--------------------|----------|-----------------|----------------------------------------------------------|
@@ -435,8 +447,11 @@ the bot message is sent as long as at least one of those policies has the `send_
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 Warn mode allows security teams to test and validate the impact of security policies before applying full enforcement, reducing developer friction when applying new security policies. When a policy is configured with `enforcement_type: warn`, the merge request provides an option to bypass any merge request approval policy violations.
 
@@ -524,8 +539,11 @@ The settings set in the policy overwrite settings in the project.
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default the `fallback_behavior` field is available. To hide the feature, an administrator can [disable the feature flag](../../../administration/feature_flags/_index.md) named `security_scan_result_policies_unblock_fail_open_approval_rules`. On GitLab.com and GitLab Dedicated, this feature is available.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default the `fallback_behavior` field is available. To hide the feature, an administrator can [disable the feature flag](../../../administration/feature_flags/_index.md) named `security_scan_result_policies_unblock_fail_open_approval_rules`. On GitLab.com and GitLab Dedicated, this feature is available.
+
+{{< /alert >}}
 
 | Field  | Type     | Required | Possible values    | Description                                                                                                          |
 |--------|----------|----------|--------------------|----------------------------------------------------------------------------------------------------------------------|
@@ -739,8 +757,11 @@ Users who have these exceptions can bypass at two levels:
 - Merge request approval requirements: The user can bypass an approval requirement by providing a reason from the merge request UI.
 - Branch protections: The user can push directly to a branch with push protection from merge request approval policy by providing a reason in the [`security_policy.bypass_reason` Git push options](../../../topics/git/commit.md#push-options-for-security-policy)
 
-> [!note]
-> The `security_policy.bypass_reason` push option works only for branches with push protection from a merge request approval policy configured with [`approval_settings`](merge_request_approval_policies.md#approval_settings). Pushes to protected branches that are not covered by a merge request approval policy cannot be bypassed with this option.
+{{< alert type="note" >}}
+
+The `security_policy.bypass_reason` push option works only for branches with push protection from a merge request approval policy configured with [`approval_settings`](merge_request_approval_policies.md#approval_settings). Pushes to protected branches that are not covered by a merge request approval policy cannot be bypassed with this option.
+
+{{< /alert >}}
 
 #### Example YAML
 
@@ -1164,40 +1185,3 @@ known vulnerabilities.
 If you want to allow merge requests that fix vulnerabilities to proceed without
 any additional approvals due to a detected vulnerability, consider removing the
 `detected` state from your policy configuration.
-
-### Inconsistent policy evaluation between merged results pipelines and branch pipelines
-
-When a project has [merged results pipelines](../../../ci/pipelines/merged_results_pipelines.md)
-enabled and also runs branch pipelines with security scans, you might experience
-inconsistencies in the way that merge request approval policies are evaluated in the different pipelines. Consider the following example:
-
-1. Both a merged results pipeline and a branch pipeline run security scans for the same merge request.
-1. The branch pipeline completes after the merged results pipeline.
-1. The policy evaluation selects the branch pipeline for comparison instead of the merged results pipeline.
-
-Merge request approval policies evaluate completed pipelines
-for the latest commit, and the pipeline that completes last is selected for
-comparison. When the branch pipeline completes after the merged results pipeline,
-the policy uses the branch pipeline for evaluation.
-
-To avoid this issue:
-
-- Run security scans only in merged results pipelines: Configure your security
-  scanning jobs to run only in merge request pipelines when merged results
-  pipelines are enabled. Use [`rules`](../../../ci/jobs/job_rules.md) to control
-  when security jobs run:
-
-  ```yaml
-  sast:
-    rules:
-      - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  ```
-
-- Avoid duplicate pipelines: Follow the guidance in
-  [avoid duplicate pipelines](../../../ci/jobs/job_rules.md#avoid-duplicate-pipelines)
-  to ensure security scans run in only one pipeline type per commit.
-- Use consistent scanner configurations: Run the same scanners with the same
-  pipeline type for both source and target branches.
-
-For more information about duplicate pipelines, see
-[two pipelines when pushing to a branch](../../../ci/pipelines/mr_pipeline_troubleshooting.md#two-pipelines-when-pushing-to-a-branch).

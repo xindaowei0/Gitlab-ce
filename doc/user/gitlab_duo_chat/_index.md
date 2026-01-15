@@ -63,8 +63,11 @@ You can also use GitLab Duo Chat in these IDEs by installing an editor extension
 - [Eclipse](../../editor_extensions/eclipse/setup.md)
 - [Visual Studio](../../editor_extensions/visual_studio/setup.md)
 
-> [!note]
-> If you have GitLab Self-Managed: Use GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, but the experience might be degraded.
+{{< alert type="note" >}}
+
+If you have GitLab Self-Managed: Use GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, but the experience might be degraded.
+
+{{< /alert >}}
 
 ## Use GitLab Duo Chat in the GitLab UI
 
@@ -92,7 +95,6 @@ To use Chat in the GitLab UI:
    ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat**
    ({{< icon name="duo-chat" >}}).
    A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
-1. Under the Chat text box, turn off the **Agentic** toggle.
 1. Enter your question in the message box and press <kbd>Enter</kbd> or select **Send**.
    - You can provide additional [context](../gitlab_duo/context.md#gitlab-duo-chat)
      for your chat.
@@ -122,12 +124,9 @@ On the GitLab Duo sidebar, select **GitLab Duo Chat history** ({{< icon name="hi
 In GitLab 17.10 and later, you can have an unlimited number of simultaneous conversations with Chat.
 
 1. Create a new Chat conversation by doing either of the following:
-
    - On the GitLab Duo sidebar, select **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}).
    - In the message box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
-
    A new Chat conversation replaces the previous one.
-1. Under the Chat text box, turn off the **Agentic** toggle.
 1. To view all of your conversations, view the [Chat history](#view-the-chat-history).
 1. To switch between conversations, in your Chat history, select the appropriate conversation.
 

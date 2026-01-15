@@ -42,8 +42,6 @@ class ProjectsController < Projects::ApplicationController
   skip_before_action :enforce_step_up_auth_for_namespace, only: [:create]
   before_action :enforce_step_up_auth_for_namespace_on_create, only: [:create]
 
-  before_action :set_project_markdown_flags
-
   # Project Export Rate Limit
   before_action :check_export_rate_limit!, only: [:export, :download_export, :generate_new_export]
 
@@ -415,7 +413,7 @@ class ProjectsController < Projects::ApplicationController
 
   def destroy_immediately
     ::Projects::DestroyService.new(@project, current_user, {}).async_execute
-    flash[:toast] = safe_format(_("%{project_name} is being deleted."), project_name: @project.name)
+    flash[:toast] = safe_format(_("Project '%{project_name}' is being deleted."), project_name: @project.full_name)
 
     redirect_to dashboard_projects_path, status: :found
   end

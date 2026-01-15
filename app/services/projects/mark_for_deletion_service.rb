@@ -18,9 +18,11 @@ module Projects
 
     def execute_deletion
       Project.transaction do
-        transition_success = resource.schedule_deletion(transition_user: current_user)
-        unless transition_success
-          next ServiceResponse.error(message: resource.project_namespace.errors.full_messages.to_sentence)
+        if Feature.enabled?(:namespace_state_management, resource.root_ancestor)
+          transition_success = resource.schedule_deletion(transition_user: current_user)
+          unless transition_success
+            next ServiceResponse.error(message: resource.project_namespace.errors.full_messages.to_sentence)
+          end
         end
 
         update_service_response = ::Projects::UpdateService.new(

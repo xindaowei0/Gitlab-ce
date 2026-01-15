@@ -14,8 +14,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'uploads_9ba88c4165', # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
       'award_emoji_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/issues/580326
-      'slack_integrations_scopes_archived', # temp table: https://gitlab.com/gitlab-org/gitlab/-/issues/584705
-      'project_secrets_manager_maintenance_tasks' # small queue cron table when project could be nil, https://gitlab.com/gitlab-org/gitlab/-/work_items/584553
+      'slack_integrations_scopes_archived' # temp table: https://gitlab.com/gitlab-org/gitlab/-/issues/584705
     ]
   end
 
@@ -38,6 +37,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_not_null) do
     [
+      'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
       *%w[
         bulk_import_batch_trackers.organization_id
         bulk_import_batch_trackers.namespace_id
@@ -101,7 +101,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'packages_package_files.project_id',
       'merge_request_commits_metadata.project_id',
       'sbom_vulnerability_scans.project_id',
-      'sbom_vulnerability_scan_results.project_id',
       'p_duo_workflows_checkpoints.project_id',
       'p_duo_workflows_checkpoints.namespace_id'
     ]
@@ -298,6 +297,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "user_agent_details" => "https://gitlab.com/gitlab-org/gitlab/-/work_items/574387",
       "abuse_report_assignees" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553428",
       "labels" => "https://gitlab.com/gitlab-org/gitlab/-/issues/563889",
+      "member_roles" => "https://gitlab.com/gitlab-org/gitlab/-/issues/567738",
       "award_emoji_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/580326",
       "slack_integrations_scopes_archived" => "https://gitlab.com/gitlab-org/gitlab/-/issues/584705",
       "system_note_metadata" => "https://gitlab.com/gitlab-org/gitlab/-/issues/571215",
@@ -309,7 +309,9 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "slack_integrations" => "https://gitlab.com/gitlab-org/gitlab/-/issues/524680",
       "diff_note_positions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/550693",
       'award_emoji' => 'https://gitlab.com/gitlab-org/gitlab/-/issues/514604',
-      "oauth_applications" => "https://gitlab.com/gitlab-org/gitlab/-/issues/579291"
+      "oauth_applications" => "https://gitlab.com/gitlab-org/gitlab/-/issues/579291",
+      "slack_integrations_scopes" => "https://gitlab.com/gitlab-org/gitlab/-/work_items/583011",
+      "slack_api_scopes" => "https://gitlab.com/gitlab-org/gitlab/-/issues/583701"
     }
 
     columns_to_check = organization_id_columns.reject { |column| work_in_progress[column[0]] }

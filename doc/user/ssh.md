@@ -16,7 +16,7 @@ description: Use SSH keys for secure authentication and communication with GitLa
 Use SSH keys to securely authenticate with GitLab without entering your username and password
 each time you push or pull code.
 
-To use SSH keys with GitLab, you must:
+To use SSH keys with GitLab, you must: 
 
 1. Generate an SSH key pair on your local system.
 1. Add your SSH key to your GitLab account.
@@ -48,8 +48,7 @@ To use SSH to communicate with GitLab, you need:
 - The OpenSSH client, which comes pre-installed on GNU/Linux, macOS, and Windows 10.
 - SSH version 6.5 or later. Earlier versions used an MD5 signature, which is not secure.
 
-> [!note]
-> To view the version of SSH installed on your system, run `ssh -V`.
+To view the version of SSH installed on your system, run `ssh -V`.
 
 ## Supported SSH key types
 
@@ -66,10 +65,10 @@ To communicate with GitLab, you can use the following SSH key types:
 | ED25519 (preferred) | More secure and performant than RSA keys. Introduced in OpenSSH 6.5 (2014) and available on most operating systems. Might not be fully supported by all FIPS systems. For more information, see [issue 367429](https://gitlab.com/gitlab-org/gitlab/-/issues/367429). |
 | ED25519_SK          | Requires OpenSSH 8.2 or later on both your local client and the GitLab server. |
 | ECDSA_SK            | Requires OpenSSH 8.2 or later on both your local client and the GitLab server. |
-| RSA                 | Less secure than ED25519. If used, GitLab recommends a key size of at least 4096 bits. Maximum key length is 8192 bits due to Go limitations. Default key size depends on your `ssh-keygen` version. |
+| RSA                 | Less secure than ED25519. If used, GitLab recommends a key size of at least 2048 bits. Maximum key length is 8192 bits due to Go limitations. Default key size depends on your `ssh-keygen` version. |
 | ECDSA               | [Security issues](https://leanpub.com/gocrypto/read#leanpub-auto-ecdsa) related to DSA also apply to ECDSA keys. |
 
-## Check for existing SSH key pairs
+## See if you have an existing SSH key pair
 
 Before you create a key pair, see if a key pair already exists.
 
@@ -84,7 +83,7 @@ Before you create a key pair, see if a key pair already exists.
    |  ED25519 (preferred)  | `id_ed25519.pub` | `id_ed25519` |
    |  ED25519_SK           | `id_ed25519_sk.pub` | `id_ed25519_sk` |
    |  ECDSA_SK             | `id_ecdsa_sk.pub` | `id_ecdsa_sk` |
-   |  RSA (at least 4096-bit key size) | `id_rsa.pub` | `id_rsa` |
+   |  RSA (at least 2048-bit key size) | `id_rsa.pub` | `id_rsa` |
    |  DSA (deprecated)     | `id_dsa.pub` | `id_dsa` |
    |  ECDSA                | `id_ecdsa.pub` | `id_ecdsa` |
 
@@ -103,10 +102,10 @@ If you do not have an existing SSH key pair, generate a new one:
    ssh-keygen -t ed25519 -C "<comment>"
    ```
 
-   For 4096-bit RSA:
+   For 2048-bit RSA:
 
    ```shell
-   ssh-keygen -t rsa -b 4096 -C "<comment>"
+   ssh-keygen -t rsa -b 2048 -C "<comment>"
    ```
 
 1. Press <kbd>Enter</kbd>. Output similar to the following is displayed:
@@ -119,7 +118,7 @@ If you do not have an existing SSH key pair, generate a new one:
 1. Accept the suggested filename and directory, unless you are generating a [deploy key](project/deploy_keys/_index.md)
    or want to save in a specific directory where you store other keys.
 
-   You can also dedicate the SSH key pair to a [specific host](ssh_advanced.md#use-ssh-keys-in-another-directory).
+   You can also dedicate the SSH key pair to a [specific host](ssh_advanced.md#configure-ssh-to-point-to-a-different-directory).
 
 1. Specify a [passphrase](https://www.ssh.com/academy/ssh/passphrase):
 
@@ -201,7 +200,7 @@ To add an SSH key to your GitLab account:
    [SSH key expiration](#ssh-key-expiration).
 1. Select **Add key**.
 
-## Verify your SSH connection
+## Verify that you can connect
 
 Verify that your SSH key was added correctly, and that you can connect to the GitLab instance:
 

@@ -317,7 +317,6 @@ class Project < ApplicationRecord
   has_many :relation_import_trackers, class_name: 'Projects::ImportExport::RelationImportTracker', inverse_of: :project
   has_many :export_jobs, class_name: 'ProjectExportJob'
   has_many :bulk_import_exports, class_name: 'BulkImports::Export', inverse_of: :project
-  has_many :relation_export_uploads, class_name: 'Projects::ImportExport::RelationExportUpload', inverse_of: :project
   has_one :project_repository, inverse_of: :project
   has_one :incident_management_setting, inverse_of: :project, class_name: 'IncidentManagement::ProjectIncidentManagementSetting'
   has_one :error_tracking_setting, inverse_of: :project, class_name: 'ErrorTracking::ProjectErrorTrackingSetting'
@@ -1060,7 +1059,7 @@ class Project < ApplicationRecord
   end
 
   def self.with_api_commit_entity_associations
-    preload(:project_feature, :route, namespace: [:route, :owner])
+    preload(:ci_pipelines, :project_feature, :route, namespace: [:route, :owner])
   end
 
   def self.with_api_blob_entity_associations
@@ -1193,7 +1192,7 @@ class Project < ApplicationRecord
     Project.with(cte.to_arel).from(cte.alias_to(Project.arel_table))
   end
 
-  def self.dormant
+  def self.inactive
     project_statistics = ::ProjectStatistics.arel_table
     minimum_size_mb = ::Gitlab::CurrentSettings.inactive_projects_min_size_mb.megabytes
     last_activity_cutoff = ::Gitlab::CurrentSettings.inactive_projects_send_warning_email_after_months.months.ago
@@ -1379,17 +1378,6 @@ class Project < ApplicationRecord
         .pluck(:id, 'namespaces.traversal_ids')
         .group_by(&:last)
         .transform_values { |projects| projects.map(&:first) }
-    end
-
-    def root_ids_for(project_ids)
-      namespace_ids = id_in(project_ids)
-        .limit(Project::MAX_PLUCK)
-        .distinct
-        .pluck(:namespace_id)
-
-      return [] if namespace_ids.empty?
-
-      Namespace.root_ids_for(namespace_ids)
     end
   end
 
@@ -3340,6 +3328,10 @@ class Project < ApplicationRecord
     JiraConnectSubscription.for_project(self).exists?
   end
 
+  def limited_protected_branches(limit)
+    protected_branches.limit(limit)
+  end
+
   def group_protected_branches
     return root_namespace.protected_branches if root_namespace.is_a?(Group)
 
@@ -3617,21 +3609,13 @@ class Project < ApplicationRecord
     user.present? && Feature.enabled?(:work_items_consolidated_list_user, user)
   end
 
-  def use_work_item_url?
-    return false if Feature.enabled?(:work_item_legacy_url, self, type: :gitlab_com_derisk)
-    return work_items_consolidated_list_enabled? if group.blank?
-
-    work_items_consolidated_list_enabled? &&
-      group.use_work_item_url?
-  end
-
   def enqueue_record_project_target_platforms
     return unless Gitlab.com?
 
     Projects::RecordTargetPlatformsWorker.perform_async(id)
   end
 
-  def dormant?
+  def inactive?
     (statistics || build_statistics).storage_size > ::Gitlab::CurrentSettings.inactive_projects_min_size_mb.megabytes &&
       last_activity_at < ::Gitlab::CurrentSettings.inactive_projects_send_warning_email_after_months.months.ago
   end
@@ -4121,10 +4105,6 @@ class Project < ApplicationRecord
 
   def validate_unsafe_import_url?
     import_url.present? && import_url_changed?
-  end
-
-  def unique_attribute
-    :path
   end
 end
 

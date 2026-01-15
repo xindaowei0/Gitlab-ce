@@ -10,6 +10,7 @@ title: GitLab Duo Chat (Agentic)
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -36,7 +37,6 @@ title: GitLab Duo Chat (Agentic)
 - [Updated default LLM](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/1541) to Claude Sonnet 4.5 in GitLab 18.6.
 - Feature flag `self_hosted_agent_platform` [enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208951) in GitLab 18.7.
 - [Updated default LLM](https://gitlab.com/groups/gitlab-org/-/epics/19998) to Claude Haiku 4.5 in GitLab 18.7.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/581872) in GitLab 18.8 with [flags](../../administration/feature_flags/_index.md) named `agentic_chat_ga` and `ai_duo_agent_platform_ga_rollout_self_managed`. Both flags are enabled by default. Feature flag `duo_agentic_chat` removed.
 
 {{< /history >}}
 
@@ -92,7 +92,7 @@ You can use GitLab Duo Chat in:
 
 Prerequisites:
 
-- Ensure you meet the [prerequisites](../duo_agent_platform/_index.md#prerequisites).
+- Ensure you meet [the prerequisites](../duo_agent_platform/_index.md#prerequisites).
 
 To use Chat in the GitLab UI:
 
@@ -101,7 +101,7 @@ To use Chat in the GitLab UI:
    ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat**
    ({{< icon name="duo-chat" >}}).
    A Chat conversation opens in the GitLab Duo sidebar on the right side of your screen.
-1. Under the chat text box, ensure the **Agentic** toggle is turned on.
+1. Under the chat text box, turn on the **Agentic mode (Beta)** toggle.
 1. Enter your question in the chat text box and press <kbd>Enter</kbd> or select **Send**.
    - You can provide additional [context](../gitlab_duo/context.md#gitlab-duo-chat) for your chat.
    - It might take a few seconds for the interactive AI chat to produce an answer.
@@ -117,7 +117,7 @@ most recent conversation, and that conversation is still active in the Chat draw
 Prerequisites:
 
 - [Install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version 6.15.1 or later.
-- Ensure you meet the [other prerequisites](../duo_agent_platform/_index.md#prerequisites).
+- Ensure you meet [the other prerequisites](../duo_agent_platform/_index.md#prerequisites).
 
 Turn on GitLab Duo Chat:
 <!-- markdownlint-disable MD044 -->
@@ -129,7 +129,7 @@ Turn on GitLab Duo Chat:
 
 Then, to use GitLab Duo Chat:
 
-1. On the left sidebar, select **GitLab Duo Agent Platform** ({{< icon name="duo-agentic-chat" >}}).
+1. On the left sidebar, select **GitLab Duo Agent Platform (Beta)** ({{< icon name="duo-agentic-chat" >}}).
 1. Select the **Chat** tab.
 1. Select **Refresh page** if prompted.
 1. In the message box, enter your question and press <kbd>Enter</kbd> or select **Send**.
@@ -139,17 +139,17 @@ Then, to use GitLab Duo Chat:
 Prerequisites:
 
 - [Install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.11.1 or later.
-- Ensure you meet the [other prerequisites](../duo_agent_platform/_index.md#prerequisites).
+- Ensure you meet [the other prerequisites](../duo_agent_platform/_index.md#prerequisites).
 
 Turn on GitLab Duo Chat:
 
 1. In your JetBrains IDE, go to **Settings** > **Tools** > **GitLab Duo**.
-1. Under **GitLab Duo Agent Platform**, select the **Enable GitLab Duo Agent Platform** checkbox.
+1. Under **GitLab Duo Agent Platform (Beta)**, select the **Enable GitLab Duo Agent Platform** checkbox.
 1. Restart your IDE if prompted.
 
 Then, to use GitLab Duo Chat:
 
-1. On the left sidebar, select **GitLab Duo Agent Platform** ({{< icon name="duo-agentic-chat" >}}).
+1. On the left sidebar, select **GitLab Duo Agent Platform (Beta)** ({{< icon name="duo-agentic-chat" >}}).
 1. Select the **Chat** tab.
 1. In the message box, enter your question and press <kbd>Enter</kbd> or select **Send**.
 
@@ -158,13 +158,13 @@ Then, to use GitLab Duo Chat:
 Prerequisites:
 
 - [Install and configure the GitLab extension for Visual Studio](../../editor_extensions/visual_studio/setup.md) version 0.60.0 or later.
-- Ensure you meet the [other prerequisites](../duo_agent_platform/_index.md#prerequisites).
+- Ensure you meet [the other prerequisites](../duo_agent_platform/_index.md#prerequisites).
 
 Turn on GitLab Duo Chat:
 
 1. In Visual Studio, go to **Tools** > **Options** > **GitLab**.
 1. Under **GitLab**, select **General**.
-1. For **Enable Agentic Duo Chat**, select **True**, and then **OK**.
+1. For **Enable Agentic Duo Chat (experimental)**, select **True**, and then **OK**.
 
 Then, to use GitLab Duo Chat:
 
@@ -209,15 +209,13 @@ Your conversations synchronize across GitLab Duo Chat in the GitLab UI and your 
 1. Create a new Chat conversation:
 
    - In the GitLab UI, you can do either of the following:
-
      - On the GitLab Duo sidebar, select **New GitLab Duo Chat**
        ({{< icon name="pencil-square" >}}).
      - In the message box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
-
-     A new Chat conversation replaces the previous one.
-   - Under the Chat text box, ensure the **Agentic** toggle is turned on.
+       A new Chat conversation replaces the previous one.
    - In your IDE, in the upper-right corner of the message box, select **New chat**
      ({{< icon name="plus" >}}).
+
 1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
 1. To view all of your conversations, look at your [chat history](#view-the-chat-history).
 1. To switch between conversations, in your chat history, select the
@@ -248,22 +246,37 @@ style, team practices, and project requirements.
 
 GitLab Duo Chat supports two approaches:
 
-- [Custom rules](../gitlab_duo/customize_duo/custom_rules.md) in `chat-rules.md`: For GitLab only.
-  Best for personal preferences and team standards.
-- [Shared rules in `AGENTS.md`](../gitlab_duo/customize_duo/agents_md.md): For GitLab and other AI
-  tools that support the `AGENTS.md` specification. Best for project context, monorepo organization,
-  and directory-specific conventions.
+- Custom rules in `chat-rules.md`: For GitLab only. Best for personal preferences and team
+  standards.
+- Shared rules in `AGENTS.md`: For GitLab and other AI tools that support the specification. Best
+  for project context, monorepo organization, and directory-specific conventions.
 
-You can use both files simultaneously. GitLab Duo Chat applies instructions from all available rule
-files.
+You can use both files simultaneously. GitLab Duo Chat applies instructions from all available rule files.
 
-Learn more about how to [customize GitLab Duo](../gitlab_duo/customize_duo/_index.md).
+### Create custom rules
+
+Use custom rules to specify instructions for GitLab Duo Chat to follow for every conversation in
+your IDE. You can only use custom rules with GitLab Duo Chat.
+
+For more information, see [Custom rules](../gitlab_duo/customize_duo/custom_rules.md).
+
+### Create `AGENTS.md` instruction files
+
+Use `AGENTS.md` files to provide instructions for GitLab Duo Chat to follow during conversations in
+your IDE. Unlike custom rules, these instructions are also available for other AI coding tools to
+use.
+
+This feature follows the [`AGENTS.md` specification](https://agents.md/), an emerging standard for
+providing context and instructions to AI coding assistants.
+
+For more information, see [`AGENTS.md` customization files](../gitlab_duo/customize_duo/agents_md.md).
 
 ## Select a model
 
 {{< details >}}
 
 - Offering: GitLab.com, GitLab Self-Managed
+- Status: Beta
 
 {{< /details >}}
 
@@ -274,7 +287,6 @@ Learn more about how to [customize GitLab Duo](../gitlab_duo/customize_duo/_inde
 - [Available on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/19344) in GitLab 18.6.
 - [Added](https://gitlab.com/groups/gitlab-org/-/epics/19345) to VS Code and JetBrains IDEs in GitLab 18.6.
 - Feature flag `ai_user_model_switching` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214042) in GitLab 18.7.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/569140) in GitLab 18.8.
 
 {{< /history >}}
 
@@ -311,11 +323,13 @@ Prerequisites:
 To select a model:
 
 - In the GitLab UI:
-  1. Under the chat text box, ensure the **Agentic** toggle is turned on.
+  1. Under the chat text box, ensure that the **Agentic mode (Beta)** toggle
+     is turned on.
   1. Select a model from the dropdown list.
 
 - In your IDE:
-  1. On the left sidebar, select **GitLab Duo Agent Platform** ({{< icon name="duo-agentic-chat" >}}).
+  1. On the left sidebar, select **GitLab Duo Agent Platform (Beta)**
+     ({{< icon name="duo-agentic-chat" >}}).
   1. Select the **Chat** tab.
   1. Select a model from the dropdown list.
 
@@ -341,7 +355,6 @@ Prerequisites:
 To select an agent:
 
 1. In the GitLab UI or your IDE, open a new conversation in GitLab Duo Chat.
-1. In the GitLab UI, under the Chat text box, ensure the **Agentic** toggle is turned on.
 1. In the dropdown list, select an agent. If you have not set up any
    agents, there is no dropdown list, and Chat uses the default GitLab Duo agent.
 1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
@@ -401,7 +414,7 @@ For information on resolving these issues, see [Troubleshooting](troubleshooting
 
 ## Feedback
 
-Your feedback is valuable in helping us improve this feature.
+Because this is a beta feature, your feedback is valuable in helping us improve it.
 Share your experiences, suggestions, or issues in [issue 542198](https://gitlab.com/gitlab-org/gitlab/-/issues/542198).
 
 ## Related topics

@@ -37,7 +37,6 @@ class Repository
   attr_accessor :full_path, :shard, :disk_path, :container, :repo_type
 
   delegate :lfs_enabled?, to: :container
-  delegate :run_after_commit_or_now, to: :container
 
   delegate_missing_to :raw_repository
 
@@ -503,8 +502,6 @@ class Repository
     expire_status_cache
 
     repository_event(:create_repository)
-
-    container.after_create_repository
   end
 
   # Runs code just before a repository is deleted.
@@ -775,9 +772,11 @@ class Repository
   end
 
   def list_last_commits_for_tree(sha, path, offset: 0, limit: 25, literal_pathspec: false)
-    raw_repository
-      .list_last_commits_for_tree(sha, path, offset: offset, limit: limit, literal_pathspec: literal_pathspec)
-      .transform_values { |commit| ::Commit.new(commit, container) }
+    commits = raw_repository.list_last_commits_for_tree(sha, path, offset: offset, limit: limit, literal_pathspec: literal_pathspec)
+
+    commits.each do |path, commit|
+      commits[path] = ::Commit.new(commit, container)
+    end
   end
 
   def last_commit_for_path(sha, path, literal_pathspec: false)
@@ -1412,6 +1411,24 @@ class Repository
       .diffs_by_changed_paths(diff_refs, offset, batch_size) do |diff_files|
         yield diff_files
       end
+  end
+
+  def granular_ref_name_update(ref)
+    if Gitlab::Git.tag_ref?(ref)
+      cache_key = 'tag_names'
+    elsif Gitlab::Git.branch_ref?(ref)
+      cache_key = 'branch_names'
+    else
+      return
+    end
+
+    cache_value = Gitlab::Git.ref_name(ref)
+
+    exists = ref_exists?(ref)
+    operation = exists ? :add : :remove
+
+    redis_set_cache.granular_update(cache_key, cache_value, operation)
+    clear_memoization(memoizable_name(cache_key))
   end
 
   private

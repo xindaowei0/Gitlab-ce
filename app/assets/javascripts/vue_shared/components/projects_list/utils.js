@@ -16,7 +16,6 @@ export const availableGraphQLProjectActions = ({
   isSelfDeletionInProgress,
   isSelfDeletionScheduled,
   archived,
-  isSelfArchived,
 }) => {
   // No actions available when project deletion is in progress
   if (isSelfDeletionInProgress) {
@@ -26,7 +25,7 @@ export const availableGraphQLProjectActions = ({
   // Rules
   const canEdit = userPermissions.viewEditPage;
   const canArchive = userPermissions.archiveProject && !archived && !markedForDeletion;
-  const canUnarchive = userPermissions.archiveProject && isSelfArchived;
+  const canUnarchive = userPermissions.archiveProject && archived;
   const canRestore = userPermissions.removeProject && isSelfDeletionScheduled;
   // Projects that are not marked for deletion can be deleted (delayed)
   const canDelete = userPermissions.removeProject && !markedForDeletion;
@@ -82,8 +81,8 @@ export const renderRestoreSuccessToast = (project) => {
 export const renderDeleteSuccessToast = (project) => {
   if (project.markedForDeletion) {
     toast(
-      sprintf(__('%{project_name} is being deleted.'), {
-        project_name: project.name,
+      sprintf(__("Project '%{project_name}' is being deleted."), {
+        project_name: project.nameWithNamespace,
       }),
     );
 
@@ -91,8 +90,9 @@ export const renderDeleteSuccessToast = (project) => {
   }
 
   toast(
-    sprintf(__('%{project_name} moved to pending deletion.'), {
-      project_name: project.name,
+    sprintf(__("Project '%{project_name}' will be deleted on %{date}."), {
+      project_name: project.nameWithNamespace,
+      date: project.permanentDeletionDate,
     }),
   );
 };

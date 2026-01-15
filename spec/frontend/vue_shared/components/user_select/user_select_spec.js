@@ -230,17 +230,7 @@ describe('User select dropdown', () => {
       });
 
       it('moves issuable author to the top of unassigned list', () => {
-        expect(findUnselectedParticipantByIndex(0).props('user')).toMatchObject({
-          id: mockUser2.id,
-          name: mockUser2.name,
-          username: mockUser2.username,
-          webUrl: mockUser2.webUrl,
-          webPath: mockUser2.webPath,
-          compositeIdentityEnforced: mockUser2.compositeIdentityEnforced,
-          status: {
-            availability: 'NOT_SET',
-          },
-        });
+        expect(findUnselectedParticipantByIndex(0).props('user')).toMatchObject({ ...mockUser2 });
       });
     });
 
@@ -259,14 +249,8 @@ describe('User select dropdown', () => {
       });
 
       it('moves issuable author on top of unassigned list after current user', () => {
-        expect(findUnselectedParticipantByIndex(0).props('user')).toMatchObject({
-          id: mockUser2.id,
-          username: mockUser2.username,
-        });
-        expect(findUnselectedParticipantByIndex(1).props('user')).toMatchObject({
-          id: mockUser1.id,
-          username: mockUser1.username,
-        });
+        expect(findUnselectedParticipantByIndex(0).props('user')).toEqual(mockUser2);
+        expect(findUnselectedParticipantByIndex(1).props('user')).toMatchObject(mockUser1);
       });
     });
 
@@ -331,7 +315,7 @@ describe('User select dropdown', () => {
   describe('when customSearchUsersProcessor prop provided', () => {
     it('uses custom query and processor', async () => {
       const customSearchUsersProcessor = jest.fn((data) => {
-        return data.namespace?.users.filter((user) => user?.username === 'francina.skiles') || [];
+        return data.workspace?.users.filter((user) => user?.username === 'francina.skiles') || [];
       });
       createComponent({
         props: {
@@ -486,7 +470,7 @@ describe('User select dropdown', () => {
       findSearchField().vm.$emit('input', 'ro');
       await waitForSearch();
 
-      expect(findUnselectedParticipants()).toHaveLength(4);
+      expect(findUnselectedParticipants()).toHaveLength(3);
     });
 
     it('renders a list of found users only if no external participants match search term', async () => {
@@ -498,12 +482,12 @@ describe('User select dropdown', () => {
       findSearchField().vm.$emit('input', 'roo');
       await waitForSearch();
 
-      expect(findUnselectedParticipants()).toHaveLength(3);
+      expect(findUnselectedParticipants()).toHaveLength(2);
     });
 
     it('shows a message about no matches if search returned an empty list', async () => {
       const responseCopy = cloneDeep(searchAutocompleteQueryResponse);
-      responseCopy.data.namespace.users = [];
+      responseCopy.data.workspace.users = [];
 
       createComponent({
         searchQueryHandler: jest.fn().mockResolvedValue(responseCopy),
@@ -535,7 +519,7 @@ describe('User select dropdown', () => {
     it('clears search term and focuses search field after unselecting a user', async () => {
       createComponent({
         props: {
-          value: [searchAutocompleteQueryResponse.data.namespace.users[0]],
+          value: [searchAutocompleteQueryResponse.data.workspace.users[0]],
         },
         searchQueryHandler: jest.fn().mockResolvedValue(searchAutocompleteQueryResponse),
       });

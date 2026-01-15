@@ -178,10 +178,14 @@ requirements:
   credentials, tokens, and keys may assist with satisfying
   requirements such as reviewing passwords or rotating credentials.
 
-- [Modify password complexity requirements](../administration/settings/sign_up_restrictions.md#modify-password-complexity-requirements).
+- [Set customer password length limits](password_length_limits.md).
   FedRAMP defers to NIST 800-63B in IA-5 for establishing password
   length requirements. GitLab supports 8-128 character passwords, with
-  8 characters set as the default.
+  8 characters set as the default. GitLab provides [instructions for updating the minimum password length](password_length_limits.md#modify-minimum-password-length)
+  with the GitLab UI, which organizations interested
+  in enforcing longer passwords can use. Additionally, GitLab Self-Managed customers
+  may [configure complexity requirements](../administration/settings/sign_up_restrictions.md#password-complexity-requirements)
+  through the **Admin** area UI.
 
 - [Default session durations](../administration/settings/account_and_limit_settings.md#customize-the-default-session-duration) -
   FedRAMP establishes that users that have been inactive for a set
@@ -603,9 +607,9 @@ application code include:
 
 - [Static application security testing (SAST)](../user/application_security/sast/_index.md)
 
-- [Secret detection](../user/application_security/secret_detection/_index.md)
+- [Secret Detection](../user/application_security/secret_detection/_index.md)
 
-- [API security](../user/application_security/api_security/_index.md)
+- [API Security](../user/application_security/api_security/_index.md)
 
 #### Patch Management
 

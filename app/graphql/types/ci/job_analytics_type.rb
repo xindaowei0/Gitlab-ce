@@ -12,7 +12,7 @@ module Types
 
       field :stage_name,  GraphQL::Types::String,
         null: true,
-        description: 'Stage name.'
+        description: 'Stage information.'
 
       field :statistics, Types::Ci::JobAnalyticsStatisticsType,
         null: true,

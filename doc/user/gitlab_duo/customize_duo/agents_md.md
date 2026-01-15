@@ -10,6 +10,7 @@ title: AGENTS.md customization files
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -17,7 +18,6 @@ title: AGENTS.md customization files
 
 - Support for `AGENTS.md` in GitLab Duo Chat [introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/merge_requests/2597) in GitLab 18.7.
 - Support for `AGENTS.md` in agentic flows [introduced](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/1509) in GitLab 18.8.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8.
 
 {{< /history >}}
 
@@ -214,7 +214,3 @@ To use `AGENTS.md` in a subdirectory:
 1. Save the file.
 1. To apply the instructions, start a new conversation that involves files in that directory. You
    must do this every time you change the `AGENTS.md` file.
-
-## Related topics
-
-- [Custom rules](custom_rules.md)

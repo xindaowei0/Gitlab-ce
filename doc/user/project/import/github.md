@@ -330,8 +330,11 @@ Additionally, you can configure GitLab to send pipeline status updates back to G
 If you import your project using [CI/CD for external repository](../../../ci/ci_cd_for_external_repos/_index.md), then both
 features are automatically configured.
 
-> [!note]
-> Mirroring does not sync any new or updated pull requests from your GitHub project.
+{{< alert type="note" >}}
+
+Mirroring does not sync any new or updated pull requests from your GitHub project.
+
+{{< /alert >}}
 
 ## Improve the speed of imports on GitLab Self-Managed instances
 

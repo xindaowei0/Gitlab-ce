@@ -56,8 +56,11 @@ found to your merge request:
 | Commit message with an issue closing pattern like `Closes #1234` | 1 | 2 | 3 | 4 | 5 \* |
 | Branch name [prefixed with an issue ID](../repository/branches/_index.md#prefix-branch-names-with-a-number), like `1234-example` | 1 \* | 2 \* | 3 \* | 4 \* | 5 \* |
 
-> [!note]
-> Items marked with an asterisk (\*) also append an [issue closing pattern](../issues/managing_issues.md#closing-issues-automatically).
+{{< alert type="note" >}}
+
+Items marked with an asterisk (\*) also append an [issue closing pattern](../issues/managing_issues.md#closing-issues-automatically).
+
+{{< /alert >}}
 
 ## View merge requests
 
@@ -217,11 +220,6 @@ a merge request, or:
    ![Two assignees for merge requests sidebar](img/merge_request_assignees_v16_0.png)
 
 GitLab adds the merge request to the user's **Assigned merge requests** page.
-
-## Participants
-
-Participants are users who interacted with a merge request.
-For information about viewing participants, see [participants](../../participants.md).
 
 ## Merge a merge request
 

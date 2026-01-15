@@ -8,8 +8,6 @@ module Types
 
         authorize :read_saved_view
 
-        expose_permissions Types::PermissionTypes::WorkItems::SavedView
-
         field :id,
           Types::GlobalIDType[::WorkItems::SavedViews::SavedView],
           null: false,
@@ -82,10 +80,6 @@ module Types
 
         def subscribed
           false
-        end
-
-        def sort
-          object.sort&.to_sym
         end
 
         def share_url

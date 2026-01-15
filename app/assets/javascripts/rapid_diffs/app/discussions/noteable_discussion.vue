@@ -38,16 +38,6 @@ export default {
       type: Function,
       required: true,
     },
-    timelineLayout: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isLastDiscussion: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -147,10 +137,8 @@ export default {
   >
     <discussion-notes
       :notes="discussion.notes"
-      :timeline-layout="timelineLayout"
       :expanded="discussion.repliesExpanded"
       :individual="discussion.individual_note"
-      :is-last-discussion="isLastDiscussion"
       @toggleDiscussionReplies="$emit('toggleDiscussionReplies')"
       @startReplying="showReplyForm"
       @noteUpdated="$emit('noteUpdated', $event)"
@@ -164,7 +152,7 @@ export default {
         <slot name="avatar-badge"></slot>
       </template>
       <template #footer="{ hasReplies }">
-        <div
+        <li
           v-if="canReply"
           data-testid="reply-wrapper"
           class="gl-list-none gl-rounded-[var(--content-border-radius)] gl-border-t-subtle gl-bg-subtle gl-px-5 gl-py-4"
@@ -186,7 +174,7 @@ export default {
           <div v-else-if="userPermissions.can_create_note">
             <discussion-reply-placeholder @focus="showReplyForm" />
           </div>
-        </div>
+        </li>
       </template>
     </discussion-notes>
   </li>

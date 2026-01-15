@@ -9,10 +9,7 @@ import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import PersonalAccessTokensApp from '~/personal_access_tokens/components/app.vue';
 import PersonalAccessTokensTable from '~/personal_access_tokens/components/personal_access_tokens_table.vue';
 import PersonalAccessTokenDrawer from '~/personal_access_tokens/components/personal_access_token_drawer.vue';
-import CreatePersonalAccessTokenDropdown from '~/personal_access_tokens/components/create_personal_access_token_dropdown.vue';
-import PersonalAccessTokenStatistics from '~/personal_access_tokens/components/personal_access_token_statistics.vue';
-import PersonalAccessTokenActions from '~/personal_access_tokens/components/personal_access_token_actions.vue';
-import RotatedPersonalAccessToken from '~/personal_access_tokens/components/rotated_personal_access_token.vue';
+import CreatePersonalAccessTokenButton from '~/personal_access_tokens/components/create_personal_access_token_button.vue';
 import getUserPersonalAccessTokens from '~/personal_access_tokens/graphql/get_user_personal_access_tokens.query.graphql';
 import { DEFAULT_SORT, PAGE_SIZE } from '~/personal_access_tokens/constants';
 import { mockTokens, mockPageInfo, mockQueryResponse } from '../mock_data';
@@ -44,11 +41,8 @@ describe('PersonalAccessTokensApp', () => {
   const findSorting = () => wrapper.findComponent(GlSorting);
   const findTable = () => wrapper.findComponent(PersonalAccessTokensTable);
   const findPagination = () => wrapper.findComponent(GlKeysetPagination);
-  const findCreateDropdown = () => wrapper.findComponent(CreatePersonalAccessTokenDropdown);
+  const findCreateButton = () => wrapper.findComponent(CreatePersonalAccessTokenButton);
   const findDrawer = () => wrapper.findComponent(PersonalAccessTokenDrawer);
-  const findStatistics = () => wrapper.findComponent(PersonalAccessTokenStatistics);
-  const findActions = () => wrapper.findComponent(PersonalAccessTokenActions);
-  const findRotatedToken = () => wrapper.findComponent(RotatedPersonalAccessToken);
 
   beforeEach(() => {
     createComponent();
@@ -67,8 +61,8 @@ describe('PersonalAccessTokensApp', () => {
     });
   });
 
-  it('renders the create dropdown', () => {
-    expect(findCreateDropdown().exists()).toBe(true);
+  it('renders the create button', () => {
+    expect(findCreateButton().exists()).toBe(true);
   });
 
   it('renders the table component', () => {
@@ -112,95 +106,31 @@ describe('PersonalAccessTokensApp', () => {
   });
 
   describe('filtering', () => {
+    it('refetches tokens when filter is submitted', async () => {
+      await waitForPromises();
+      mockQueryHandler.mockClear();
+
+      findFilteredSearch().vm.$emit('submit');
+      await nextTick();
+
+      expect(mockQueryHandler).toHaveBeenCalled();
+    });
+
     it('refetches tokens when filter is cleared', async () => {
+      await waitForPromises();
+      mockQueryHandler.mockClear();
+
       findFilteredSearch().vm.$emit('clear');
       await nextTick();
 
-      expect(mockQueryHandler).toHaveBeenCalledWith({
-        id: 'gid://gitlab/User/123',
-        sort: 'EXPIRES_ASC',
-        first: PAGE_SIZE,
-        after: null,
-        last: null,
-        before: null,
-      });
+      expect(mockQueryHandler).toHaveBeenCalled();
     });
 
-    it('refetches when date field with less than operator is set', async () => {
-      findFilteredSearch().vm.$emit('input', [
-        { type: 'expires', value: { data: '2026-01-20', operator: '<' } },
-        { type: 'created', value: { data: '2026-01-20', operator: '<' } },
-        { type: 'lastUsed', value: { data: '2026-01-20', operator: '<' } },
-      ]);
-
-      findFilteredSearch().vm.$emit('submit');
-
-      await nextTick();
-
-      expect(mockQueryHandler).toHaveBeenCalledWith({
-        id: 'gid://gitlab/User/123',
-        sort: 'EXPIRES_ASC',
-        first: PAGE_SIZE,
-        after: null,
-        last: null,
-        before: null,
-        expiresBefore: '2026-01-20',
-        createdBefore: '2026-01-20',
-        lastUsedBefore: '2026-01-20',
-      });
-    });
-
-    it('refetches when date field with greater than or equal to operator is set', async () => {
-      findFilteredSearch().vm.$emit('input', [
-        { type: 'expires', value: { data: '2026-01-20', operator: '≥' } },
-        { type: 'created', value: { data: '2026-01-20', operator: '≥' } },
-        { type: 'lastUsed', value: { data: '2026-01-20', operator: '≥' } },
-      ]);
-
-      findFilteredSearch().vm.$emit('submit');
-
-      await nextTick();
-
-      expect(mockQueryHandler).toHaveBeenCalledWith({
-        id: 'gid://gitlab/User/123',
-        sort: 'EXPIRES_ASC',
-        first: PAGE_SIZE,
-        after: null,
-        last: null,
-        before: null,
-        expiresAfter: '2026-01-20',
-        createdAfter: '2026-01-20',
-        lastUsedAfter: '2026-01-20',
-      });
-    });
-
-    it('refetches when when search term is set', async () => {
-      findFilteredSearch().vm.$emit('input', [
-        { type: 'filtered-search-term', value: { data: 'token name' } },
-      ]);
-
-      findFilteredSearch().vm.$emit('submit');
-
-      await nextTick();
-
-      expect(mockQueryHandler).toHaveBeenCalledWith({
-        id: 'gid://gitlab/User/123',
-        sort: 'EXPIRES_ASC',
-        first: PAGE_SIZE,
-        after: null,
-        last: null,
-        before: null,
-        search: 'token name',
-      });
-    });
-
-    it('refetches when filter is submitted', async () => {
+    it('converts filter tokens to GraphQL variables', async () => {
       findFilteredSearch().vm.$emit('input', [
         { type: 'state', value: { data: 'INACTIVE' } },
         { type: 'revoked', value: { data: true } },
       ]);
-
-      findFilteredSearch().vm.$emit('submit');
 
       await nextTick();
 
@@ -214,20 +144,6 @@ describe('PersonalAccessTokensApp', () => {
         last: null,
         before: null,
       });
-    });
-
-    it('does not refetch if submit button is not clicked', async () => {
-      await waitForPromises();
-      mockQueryHandler.mockClear();
-
-      findFilteredSearch().vm.$emit('input', [
-        { type: 'state', value: { data: 'INACTIVE' } },
-        { type: 'revoked', value: { data: true } },
-      ]);
-
-      await nextTick();
-
-      expect(mockQueryHandler).not.toHaveBeenCalled();
     });
   });
 
@@ -347,96 +263,6 @@ describe('PersonalAccessTokensApp', () => {
       await nextTick();
 
       expect(findDrawer().props('token')).toBe(null);
-    });
-  });
-
-  describe('statistics', () => {
-    it('renders the statistics component', () => {
-      expect(findStatistics().exists()).toBe(true);
-    });
-
-    it('handles statistics filter events', async () => {
-      await findStatistics().vm.$emit('filter', [
-        {
-          type: 'state',
-          value: {
-            data: 'ACTIVE',
-            operator: '=',
-          },
-        },
-      ]);
-      await nextTick();
-
-      expect(mockQueryHandler).toHaveBeenCalledWith({
-        id: 'gid://gitlab/User/123',
-        sort: 'EXPIRES_ASC',
-        state: 'ACTIVE',
-        first: PAGE_SIZE,
-        after: null,
-        last: null,
-        before: null,
-      });
-    });
-  });
-
-  describe('actions', () => {
-    it('renders the actions component', () => {
-      expect(findActions().exists()).toBe(true);
-    });
-
-    it('handles successful token rotation from drawer', async () => {
-      await findDrawer().vm.$emit('rotate', mockTokens[0]);
-
-      expect(findActions().props()).toMatchObject({
-        token: mockTokens[0],
-        action: 'rotate',
-      });
-    });
-
-    it('handles successful token rotation from table', async () => {
-      await findTable().vm.$emit('rotate', mockTokens[0]);
-
-      expect(findActions().props()).toMatchObject({
-        token: mockTokens[0],
-        action: 'rotate',
-      });
-    });
-
-    it('passes rotated token to `RotatedPersonalAccessToken` component', async () => {
-      const tokenValue = 'xx';
-
-      await findActions().vm.$emit('rotated', tokenValue);
-
-      expect(findRotatedToken().props('value')).toBe(tokenValue);
-    });
-
-    it('clears the selected token on modal close', async () => {
-      await findTable().vm.$emit('rotate', mockTokens[0]);
-
-      await findActions().vm.$emit('close');
-
-      expect(findActions().props()).toMatchObject({
-        token: null,
-        action: null,
-      });
-    });
-
-    it('handles successful token revocation from drawer', async () => {
-      await findDrawer().vm.$emit('revoke', mockTokens[1]);
-
-      expect(findActions().props()).toMatchObject({
-        token: mockTokens[1],
-        action: 'revoke',
-      });
-    });
-
-    it('handles successful token revocation from table', async () => {
-      await findTable().vm.$emit('revoke', mockTokens[1]);
-
-      expect(findActions().props()).toMatchObject({
-        token: mockTokens[1],
-        action: 'revoke',
-      });
     });
   });
 });

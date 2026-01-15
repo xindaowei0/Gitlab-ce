@@ -595,7 +595,7 @@ export default {
             @end="onDragEnd"
             @change="onDesignsReorder"
             @input="onDesignMove"
-            @pointerup="onPointerUp"
+            @pointerup.native="onPointerUp"
           >
             <li
               v-for="design in designs"

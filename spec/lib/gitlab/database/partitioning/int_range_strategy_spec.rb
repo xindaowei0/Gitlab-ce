@@ -92,48 +92,6 @@ RSpec.describe Gitlab::Database::Partitioning::IntRangeStrategy, feature_categor
       SQL
     end
 
-    context 'when the sequence does not start from 1' do
-      before do
-        sequence_name = model.sequence_name.split('.').last
-
-        allow(connection).to receive(:select_value)
-          .with("SELECT min_value FROM pg_sequences WHERE sequencename = '#{sequence_name}'")
-          .and_return(100)
-      end
-
-      it 'returns missing partitions starting from the min_id' do
-        expect(missing_partitions.size).to eq(6)
-
-        expect(missing_partitions).to include(
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 100, 110),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 110, 120),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 120, 130),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 130, 140),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 140, 150),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 150, 160)
-        )
-      end
-    end
-
-    context 'when sequencename is nil' do
-      before do
-        allow(model).to receive(:sequence_name).and_return(nil)
-      end
-
-      it 'returns missing partitions starting from 1' do
-        expect(missing_partitions.size).to eq(6)
-
-        expect(missing_partitions).to include(
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 1,  11),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 11, 21),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 21, 31),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 31, 41),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 41, 51),
-          Gitlab::Database::Partitioning::IntRangePartition.new(model.table_name, 51, 61)
-        )
-      end
-    end
-
     context 'when the current partitions are not completed' do
       before do
         connection.execute(<<~SQL)
@@ -148,8 +106,7 @@ RSpec.describe Gitlab::Database::Partitioning::IntRangeStrategy, feature_categor
           model.create!(external_id: 15)
         end
 
-        it 'returns missing partitions',
-          quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/18752' do
+        it 'returns missing partitions', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444872' do
           expect(missing_partitions.size).to eq(7)
 
           expect(missing_partitions).to include(
@@ -296,26 +253,6 @@ RSpec.describe Gitlab::Database::Partitioning::IntRangeStrategy, feature_categor
     end
   end
 
-  describe '#after_adding_partitions' do
-    let(:partitioning_key) { double }
-
-    subject(:strategy) { described_class.new(model, partitioning_key, partition_size: 10) }
-
-    it 'is a no-op and does not raise an error' do
-      expect { strategy.after_adding_partitions }.not_to raise_error
-    end
-  end
-
-  describe '#validate_and_fix' do
-    let(:partitioning_key) { double }
-
-    subject(:strategy) { described_class.new(model, partitioning_key, partition_size: 10) }
-
-    it 'is a no-op and does not raise an error' do
-      expect { strategy.validate_and_fix }.not_to raise_error
-    end
-  end
-
   describe 'simulates the merge_request_diff_commits partition creation' do
     let(:table_name) { '_test_partitioned_test' }
     let(:model) do
@@ -349,7 +286,7 @@ RSpec.describe Gitlab::Database::Partitioning::IntRangeStrategy, feature_categor
     end
 
     it 'redirects to the new partition', :aggregate_failures,
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16818' do
+      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444881' do
       expect_range_partitions_for(table_name, {
         '1' => %w[1 3],
         '3' => %w[3 5]

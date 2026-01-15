@@ -235,6 +235,7 @@ export default {
         :count="itemsCount"
         is-collapsible
         :collapsed="isCollapsed"
+        keep-alive-collapsed-content
         :show-zero-count="!loading"
         persist-collapsed-state
         class="!gl-mt-5"
@@ -267,7 +268,6 @@ export default {
           ref="resolver"
           :key="retryCount"
           :glql-query="queryYaml"
-          tracking-event-name="render_glql_block"
           @change="onResolverChange"
         />
 

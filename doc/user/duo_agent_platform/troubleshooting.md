@@ -10,6 +10,7 @@ title: Troubleshooting the GitLab Duo Agent Platform
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -31,10 +32,6 @@ If you are trying to run a flow but it's not visible in the GitLab UI:
 1. Ensure GitLab Duo is [turned on and flows are allowed to execute](../gitlab_duo/turn_on_off.md).
 1. Ensure the required feature flags are enabled for the flow you're trying to use.
    For the latest flag information, check the documentation history for the feature.
-1. If it still does not work:
-   1. Disable the affected flow in the top-level group and save the configuration.
-   1. Enable the affected flow in the top-level group and save the configuration.
-   1. Wait a few minutes for the setting to propagate across your groups.
 
 ## Session is stuck in created state
 
@@ -61,10 +58,6 @@ In the GitLab UI, foundational flows use a service account that:
 - Creates commits with its own email address.
 - Creates branches with the `workloads/` prefix (for example, `workloads/a1b2c3d4e5f`).
 
-Prerequisites:
-
-- Administrator access.
-
 To configure push rules for a project:
 
 1. Find the email address associated with the service account:
@@ -85,7 +78,7 @@ To configure push rules for a project:
       For example: `^(workloads|duo/feature)/.*$`
    1. Select **Save push rules**.
 
-To create push rules for the instance:
+If you are an administrator, you can create push rules for the instance:
 
 1. In the upper-right corner, select **Admin**.
 1. Select **Push rules**.

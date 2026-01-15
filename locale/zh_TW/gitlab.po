@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: zh-TW\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2026-01-06 11:29\n"
+"PO-Revision-Date: 2025-12-30 13:19\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} 到 %{end}"
@@ -6927,7 +6927,7 @@ msgid "AiPowered|AI logs"
 msgstr "AI logs"
 
 msgid "AiPowered|Add Group"
-msgstr "新增群組"
+msgstr ""
 
 msgid "AiPowered|After the conversation was created"
 msgstr "對話建立後"
@@ -7104,19 +7104,19 @@ msgid "AiPowered|GitLab Duo Agent Platform is an AI-native coding agent."
 msgstr "GitLab Duo Agent Platform 是一個 AI 原生的編碼 agent。"
 
 msgid "AiPowered|GitLab Duo Agents"
-msgstr "GitLab Duo Agents"
+msgstr ""
 
 msgid "AiPowered|GitLab Duo Chat conversations"
 msgstr "GitLab Duo Chat 對話"
 
 msgid "AiPowered|GitLab Duo Classic"
-msgstr "GitLab Duo 經典"
+msgstr ""
 
 msgid "AiPowered|GitLab Duo Core available to all users"
 msgstr "GitLab Duo Core 可供所有使用者使用"
 
 msgid "AiPowered|GitLab Duo Flows and External Agents"
-msgstr "GitLab Duo 流程和外部 Agents"
+msgstr ""
 
 msgid "AiPowered|GitLab Duo Model Selection"
 msgstr "GitLab Duo 模型選擇"
@@ -7134,7 +7134,7 @@ msgid "AiPowered|GitLab Duo with Amazon Q"
 msgstr "GitLab Duo with Amazon Q"
 
 msgid "AiPowered|Group"
-msgstr "群組"
+msgstr ""
 
 msgid "AiPowered|Help make the next releases of GitLab better. As a member of the GitLab Early Access Program, you can take part in shaping GitLab by letting us know what you think of GitLab Duo experimental and beta features. How does this program work?"
 msgstr "幫助我們改善 GitLab 的下一個版本。 作為 GitLab Early Access Program 的成員，您可以讓我們知道您對 GitLab Duo 實驗版和測試版功能的看法，從而參與塑造 GitLab。 這個計劃如何運作？"
@@ -7143,7 +7143,7 @@ msgid "AiPowered|Indirect connections through GitLab Self-Managed"
 msgstr "透過 GitLab 自我管理的間接連線"
 
 msgid "AiPowered|Learn more"
-msgstr "瞭解更多"
+msgstr ""
 
 msgid "AiPowered|Local AI Gateway URL"
 msgstr "本地 AI Gateway URL"
@@ -7163,11 +7163,11 @@ msgstr "管理"
 msgid "AiPowered|Maximum time in seconds to wait for responses from the AI Gateway (up to 600 seconds).%{br}Increasing this value might result in degraded user experience."
 msgstr "等待 AI 閘道響應的最長時間（秒），最多 600 秒。%{br}增加此值可能會導致使用者體驗下降。"
 
-msgid "AiPowered|Member access"
-msgstr "成員存取"
+msgid "AiPowered|Member Access"
+msgstr ""
 
 msgid "AiPowered|Membership grants access to"
-msgstr "成員資格授予存取權"
+msgstr ""
 
 msgid "AiPowered|Minimum role required to create, duplicate, edit, delete, and show agents and flows."
 msgstr "建立、複製、編輯、刪除和顯示 agent 和流程所需的最低角色。"
@@ -7187,8 +7187,8 @@ msgstr "監控、管理並自訂 AI 功能，以確保高效運用並符合使�
 msgid "AiPowered|Never allow GitLab to process your code and project data for AI-powered features. Your data will not be sent to GitLab Duo anywhere in this namespace."
 msgstr "永不允許 GitLab 處理您的程式碼和專案資料以提供 AI 功能。您的資料將不會在此 namespace 中的任何地方傳送至 GitLab Duo。"
 
-msgid "AiPowered|No access rules configured"
-msgstr "未配置存取規則"
+msgid "AiPowered|No access rules configured."
+msgstr ""
 
 msgid "AiPowered|Not enabled"
 msgstr "未啟用"
@@ -7200,7 +7200,7 @@ msgid "AiPowered|On by default"
 msgstr "預設開啟"
 
 msgid "AiPowered|Only members of these groups will have access to selected AI features."
-msgstr "只有這些群組的成員才能存取選定的 AI 功能。"
+msgstr ""
 
 msgid "AiPowered|Participate in the Early Access Program and help make GitLab better"
 msgstr "參與搶先體驗計劃，幫助 GitLab 變得更好"
@@ -7209,7 +7209,7 @@ msgid "AiPowered|Purchase Duo Pro seats"
 msgstr "購買 Duo Pro 席次"
 
 msgid "AiPowered|Remove"
-msgstr "移除"
+msgstr ""
 
 msgid "AiPowered|Self-hosted beta models and features"
 msgstr "Self-hosted beta 模型和功能"
@@ -24970,9 +24970,6 @@ msgstr "僅顯示問題中的總小時數追踪時間。 %{link_start}什麼是�
 msgid "Display view"
 msgstr "顯示檢視"
 
-msgid "Displaying frequently visited projects"
-msgstr "顯示常訪問的專案"
-
 msgid "Do not display content for customer experience improvement and offers from third parties"
 msgstr "不要顯示用於改善客戶體驗的內容和來自第三方的優惠"
 
@@ -34231,9 +34228,6 @@ msgstr "無法取得合併請求數量。請重新整理頁面再試一次，或
 msgid "HomePageMergeRequestsWidget|Waiting for your review"
 msgstr "等待您审核"
 
-msgid "HomePageProjectsWidget|Your projects are not available. Please refresh the page to try again."
-msgstr "您的專案不可用。請重新整理頁面再試一次。"
-
 msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
 msgstr "您最近檢視的項目無法使用。請重新整理頁面後再試一次。"
 
@@ -42532,7 +42526,7 @@ msgid "MlExperimentTracking|Author"
 msgstr "作者"
 
 msgid "MlExperimentTracking|CI Info"
-msgstr "CI資訊"
+msgstr ""
 
 msgid "MlExperimentTracking|CI Job"
 msgstr "持續整合工作"
@@ -46664,7 +46658,7 @@ msgid "OnDemandScans|at"
 msgstr "在"
 
 msgid "Ona"
-msgstr "Ona"
+msgstr ""
 
 msgid "Onboarding|If you can't find your organization, request an invite from your company's GitLab administrator."
 msgstr "如果您找不到您的組織，請向您公司的 GitLab 管理員要求邀請。"
@@ -46676,13 +46670,13 @@ msgid "Once imported, repositories can be mirrored over SSH. Read more %{link_st
 msgstr "版本庫匯入後，可以通過SSH進行鏡像。點擊%{link_start}此處%{link_end}了解更多."
 
 msgid "Once you reach the number of seats in your subscription, you can no longer invite or add users to the namespace."
-msgstr "一旦達到訂閱的座位數量上限，您將無法再邀請或新增使用者至命名空間。"
+msgstr ""
 
 msgid "One and only one of %{params} is required"
 msgstr "需要 %{params} 中的一項且僅一項"
 
 msgid "One and only one of [cn, filter] arguments is required"
-msgstr "必須且僅能提供 [cn, filter] 其中一個參數"
+msgstr ""
 
 msgid "One more item"
 msgid_plural "%d more items"
@@ -46719,19 +46713,19 @@ msgid "One-time password authenticator (OTP)"
 msgstr "一次性密碼驗證器 (OTP)"
 
 msgid "One-time password authenticator deleted"
-msgstr "一次性密碼驗證器已刪除"
+msgstr ""
 
 msgid "One-time password authenticator has been deleted!"
 msgstr "一次性密碼驗證器已被刪除！"
 
 msgid "One-time password authenticator registered"
-msgstr "一次性密碼驗證器已註冊"
+msgstr ""
 
 msgid "Online license"
 msgstr "線上授權"
 
 msgid "Only %{n} embedded views can be automatically displayed on a page. Click the button below to manually display this view."
-msgstr "只能自動顯示 %{n} 個嵌入式視圖在頁面上。點擊下方按鈕手動顯示此視圖。"
+msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
 msgstr "僅具有 %{permissions} 的 %{workspaceType} 成員可以查看或收到有關此 %{issuableType} 的通知。"
@@ -46758,7 +46752,7 @@ msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLin
 msgstr "僅 %{membersPageLinkStart} 專案成員可以存取 %{membersPageLinkEnd}，必須明確授予會員資格。"
 
 msgid "Only admin custom roles can be assigned"
-msgstr "只有管理員自訂角色可以被指派"
+msgstr ""
 
 msgid "Only effective when remote storage is enabled. Set to 0 for no size limit."
 msgstr "僅在啟用遠程儲存時有效。設定為 0 表示沒有大小限制。"
@@ -46797,7 +46791,7 @@ msgid "Only required if not using role instance credentials."
 msgstr "僅當不使用角色執行個體憑證時才需要。"
 
 msgid "Only track method calls that take longer to complete than the given duration."
-msgstr "只追蹤執行時間超過指定持續時間的方法呼叫。"
+msgstr ""
 
 msgid "Only use lowercase letters, numbers, and underscores."
 msgstr "僅使用小寫字母、數字和下劃線。"
@@ -46815,7 +46809,7 @@ msgid "Open"
 msgstr "開啟"
 
 msgid "Open GitLab Duo Chat"
-msgstr "開啟 GitLab Duo 聊天"
+msgstr ""
 
 msgid "Open Selection"
 msgstr "開啟所選"
@@ -46830,13 +46824,13 @@ msgid "Open evidence JSON in new tab"
 msgstr "在新頁簽中開啟憑證 JSON"
 
 msgid "Open in Ona"
-msgstr "在 Ona 中開啟"
+msgstr ""
 
 msgid "Open in Web IDE"
 msgstr "在 Web IDE 中打開"
 
 msgid "Open in Workspace"
-msgstr "在工作空間中開啟"
+msgstr ""
 
 msgid "Open in full page"
 msgstr "以全頁方式開啟"
@@ -46849,7 +46843,7 @@ msgid_plural "Open issues"
 msgstr[0] "開啟議題"
 
 msgid "Open navigation menu"
-msgstr "開啟導覽選單"
+msgstr ""
 
 msgid "Open new window"
 msgstr "開啟新視窗"
@@ -46858,10 +46852,10 @@ msgid "Open raw"
 msgstr "開啟原始檔"
 
 msgid "Open threads must be resolved."
-msgstr "開放的議題必須得到解決。"
+msgstr ""
 
 msgid "Open with"
-msgstr "開啟"
+msgstr ""
 
 msgid "Open: %{open}"
 msgstr "開啟: %{open}"
@@ -46876,16 +46870,16 @@ msgid "OpenAPI Specification file path or URL"
 msgstr "OpenAPI 規範文件路徑或 URL"
 
 msgid "OpenMrBadge|%{count} Open"
-msgstr "%{count} 開啟"
+msgstr ""
 
 msgid "OpenMrBadge|Open merge requests"
-msgstr "開啟合併請求"
+msgstr ""
 
 msgid "OpenMrBadge|Open merge requests created in the past 30 days that target this branch and modify this file."
-msgstr "過去 30 天內建立的、目標為此分支並修改此檔案的開啟合併請求。"
+msgstr ""
 
 msgid "OpenMrBadge|Opened"
-msgstr "已開啟"
+msgstr ""
 
 msgid "OpenSSL version 3"
 msgstr "OpenSSL 版本 3"
@@ -46963,7 +46957,7 @@ msgid "Organization ID cannot be nil"
 msgstr "組織 ID 不能為 nil"
 
 msgid "Organization parameter must be specified"
-msgstr "必須指定組織參數"
+msgstr ""
 
 msgid "Organizations"
 msgstr "組織"
@@ -47041,7 +47035,7 @@ msgid "Organization|Get started with organizations"
 msgstr "開始使用組織"
 
 msgid "Organization|Help improve Organizations"
-msgstr "請幫助我們改進組織功能"
+msgstr ""
 
 msgid "Organization|If you proceed with this change you will lose your owner permissions for this organization, including access to this page."
 msgstr "如果您進行此變更，您將喪失此組織的擁有者權限，包括存取此頁面的權限。"
@@ -47131,7 +47125,7 @@ msgid "Organization|Organizations"
 msgstr "組織"
 
 msgid "Organization|Organizations is a new feature. Help us make it better by"
-msgstr "組織是一個新功能，請幫助我們改進它"
+msgstr ""
 
 msgid "Organization|Organizations must have at least one owner."
 msgstr "組織必須至少有一位擁有者。"
@@ -47145,7 +47139,7 @@ msgid_plural "Organization|Organizations must have at least one owner. To delete
 msgstr[0] "組織至少需要有一名以上的擁有者，要刪除使用，請先將新的擁有者指定為 %{links} %{boldStart} 以及 %{boldEnd} %{extrasCount} %{boldStart} 在其他組織中 %{boldEnd}。"
 
 msgid "Organization|Perform advanced options such as changing the organization URL."
-msgstr "執行進階選項，例如變更組織 URL。"
+msgstr ""
 
 msgid "Organization|Private - The organization can only be viewed by members."
 msgstr "私有 - 該組織只能由成員檢視。"
@@ -47202,10 +47196,10 @@ msgid "Organization|my-organization"
 msgstr "我的組織"
 
 msgid "Organization|sharing your experience"
-msgstr "分享您的經驗"
+msgstr ""
 
 msgid "Organize work with projects"
-msgstr "使用專案組織工作"
+msgstr ""
 
 msgid "Orphaned member"
 msgstr "孤兒成員"
@@ -47226,7 +47220,7 @@ msgid "Other merge requests block this MR"
 msgstr "其他合併請求阻止了該MR"
 
 msgid "Other updates"
-msgstr "其他更新"
+msgstr ""
 
 msgid "Other versions"
 msgstr "其他版本"
@@ -47355,10 +47349,10 @@ msgid "Owasp|A9:2017 Using Components with Known Vulnerabilities"
 msgstr "A9:2017 使用具有已知漏洞的元件"
 
 msgid "Owasp|Non-OWASP Top 10 2017"
-msgstr "非 OWASP 2017 十大安全風險"
+msgstr ""
 
 msgid "Owasp|Non-OWASP Top 10 2021"
-msgstr "2021年OWASP十大安全風險"
+msgstr ""
 
 msgid "Owned by %{image_tag}"
 msgstr "由%{image_tag}擁有"
@@ -47406,7 +47400,7 @@ msgid "PQL|Hello %{userName}. Before putting you in touch with our sales team, w
 msgstr "您好 %{userName}。在與我們的銷售團隊聯絡之前，我們希望您驗證並完成下面的訊息。"
 
 msgid "PQL|Message for the Sales team"
-msgstr "銷售團隊的訊息"
+msgstr ""
 
 msgid "PQL|Submit information"
 msgstr "提交訊息"
@@ -47427,10 +47421,10 @@ msgid "Package forwarding"
 msgstr "軟體套件包轉送"
 
 msgid "Package hunter"
-msgstr "套件獵人"
+msgstr ""
 
 msgid "Package limits"
-msgstr "套件限制"
+msgstr ""
 
 msgid "Package name of the app in Google Play."
 msgstr "Google Play 中應用程式的軟體套件名稱。"
@@ -47439,7 +47433,7 @@ msgid "Package recipe already exists"
 msgstr "軟體包(Package)已存在"
 
 msgid "Package registry"
-msgstr "套件登錄"
+msgstr ""
 
 msgid "Package registry rate limits"
 msgstr "軟體包(Package)庫速率限制"
@@ -47448,10 +47442,10 @@ msgid "Package registry types for which metadata is stored, required for License
 msgstr "需要儲存元數據的軟體包註冊表類型，這對於 CycloneDX 文件的許可合規性是必需的。"
 
 msgid "Package registry: authenticated API requests"
-msgstr "套件登錄：已驗證的 API 請求"
+msgstr ""
 
 msgid "Package registry: unauthenticated API requests"
-msgstr "套件登錄：未驗證的 API 請求"
+msgstr ""
 
 msgid "Package type"
 msgstr "軟體包(Package)類型"
@@ -47469,11 +47463,11 @@ msgid "Package type must be NuGet"
 msgstr "軟體包(Package)類型必須是Nuget"
 
 msgid "Package type must be PyPI"
-msgstr "套件類型必須是 PyPI"
+msgstr ""
 
 msgid "PackageRegistry|%{count} selected"
 msgid_plural "PackageRegistry|%{count} selected"
-msgstr[0] "%{count} 已選取"
+msgstr[0] ""
 
 msgid "PackageRegistry|%{linkStart}Wildcards%{linkEnd} such as `my-package-*` are supported."
 msgstr "支援%{linkStart}萬用字元%{linkEnd}，例如「my-package-*」。"
@@ -47536,7 +47530,7 @@ msgid "PackageRegistry|Composer"
 msgstr "Composer"
 
 msgid "PackageRegistry|Composer packages are installed at the group level, but there is no group associated with this project."
-msgstr "已在群組層級安裝 Composer 套件，但此專案尚未關聯任何群組。"
+msgstr ""
 
 msgid "PackageRegistry|Composer.json with license: %{license} and version: %{version}"
 msgstr "Composer.json 授權許可：%{license} 和版本：%{version}"
@@ -47548,13 +47542,13 @@ msgid "PackageRegistry|Conan Command"
 msgstr "Conan 指令"
 
 msgid "PackageRegistry|Configure external Maven registry"
-msgstr "設定外部 Maven 註冊"
+msgstr ""
 
 msgid "PackageRegistry|Configure in settings"
 msgstr "在設置中進行設定"
 
 msgid "PackageRegistry|Configure package forwarding, package limits, and package file size limits."
-msgstr "設定套件轉送、套件限制和套件檔案大小限制。"
+msgstr ""
 
 msgid "PackageRegistry|Copy .pypirc content"
 msgstr "複製 .pypirc 內容"
@@ -47674,13 +47668,13 @@ msgid "PackageRegistry|Deleting this package while request forwarding is enabled
 msgstr "在啟用專案的請求轉發時刪除此軟體包可能會構成安全風險，您仍要刪除版本 %{version} 的 %{name} 嗎？ %{docLinkStart}有什麼風險？%{docLinkEnd}"
 
 msgid "PackageRegistry|Developer (default)"
-msgstr "開發人員（預設"
+msgstr ""
 
 msgid "PackageRegistry|Duplicate packages"
 msgstr "重複的軟體包"
 
 msgid "PackageRegistry|Edit protection rule"
-msgstr "編輯保護規則"
+msgstr ""
 
 msgid "PackageRegistry|Enforce %{packageType} setting for all subgroups"
 msgstr "對所有子群組執行 %{packageType} 設定"
@@ -47749,7 +47743,7 @@ msgid "PackageRegistry|Gradle Kotlin DSL install command"
 msgstr "Gradle Kotlin DSL安裝指令"
 
 msgid "PackageRegistry|Group-level"
-msgstr "群組層級"
+msgstr ""
 
 msgid "PackageRegistry|Helm"
 msgstr "Helm"
@@ -47758,19 +47752,19 @@ msgid "PackageRegistry|Hidden"
 msgstr "隱藏"
 
 msgid "PackageRegistry|If you haven't already done so, add the configuration below to your %{codeStart}.pypirc%{codeEnd} file."
-msgstr "如果您尚未這麼做，請將以下配置添加到您的 %{codeStart}.pypirc%{codeEnd} 文件中。"
+msgstr ""
 
 msgid "PackageRegistry|If you haven't already, add the configuration below to your %{codeStart}pom.xml%{codeEnd} file."
-msgstr "如果您尚未這麼做，請將以下配置添加到您的 %{codeStart}pom.xml%{codeEnd} 文件中。"
+msgstr ""
 
 msgid "PackageRegistry|Install"
-msgstr "安裝"
+msgstr ""
 
 msgid "PackageRegistry|Install package version"
 msgstr "安裝軟體包版本"
 
 msgid "PackageRegistry|Installation Method"
-msgstr "安裝方法"
+msgstr ""
 
 msgid "PackageRegistry|Instance-level"
 msgstr "執行個體級別"
@@ -47794,13 +47788,13 @@ msgid "PackageRegistry|Machine learning model"
 msgstr "機器學習模型"
 
 msgid "PackageRegistry|Maintainer (default)"
-msgstr "維護者（預設）"
+msgstr ""
 
 msgid "PackageRegistry|Manage storage used by package assets"
 msgstr "管理軟體包資產中使用的儲存"
 
 msgid "PackageRegistry|Manually published"
-msgstr "手動發佈"
+msgstr ""
 
 msgid "PackageRegistry|Maven"
 msgstr "Maven"
@@ -47812,7 +47806,7 @@ msgid "PackageRegistry|Maven XML"
 msgstr "Maven XML"
 
 msgid "PackageRegistry|Minimum access level for delete"
-msgstr "刪除的最低存取層級"
+msgstr ""
 
 msgid "PackageRegistry|Minimum access level for push"
 msgstr "推送的最小存取級別"
@@ -47861,7 +47855,7 @@ msgid_plural "PackageRegistry|Package has %{updatesCount} archived updates"
 msgstr[0] "軟體包有 %{updatesCount} 個存檔更新"
 
 msgid "PackageRegistry|Package protection rule created."
-msgstr "已建立套件保護規則。"
+msgstr ""
 
 msgid "PackageRegistry|Package protection rule deleted."
 msgstr "已刪除軟體套件保護規則。"
@@ -47873,7 +47867,7 @@ msgid "PackageRegistry|Package updated by commit %{link} on branch %{branch}, bu
 msgstr "軟體包由分支%{branch}上的%{link}提交所更新，由流水線%{pipeline}構建並於%{datetime}發布到庫"
 
 msgid "PackageRegistry|Packages"
-msgstr "套件登錄"
+msgstr ""
 
 msgid "PackageRegistry|Packages and assets cleanup is ready to be executed when the next cleanup job runs."
 msgstr "軟體包和資產清理準備好在下一個清理作業執行時運作。"
@@ -47924,7 +47918,7 @@ msgid "PackageRegistry|Published to the %{project} Terraform Module Registry %{d
 msgstr "發佈到 %{project} Terraform 模組註冊表 %{datetime}"
 
 msgid "PackageRegistry|Published to the %{project} package registry %{datetime}"
-msgstr "已於 %{datetime} 發佈至 %{project} 套件登錄庫"
+msgstr ""
 
 msgid "PackageRegistry|PyPI"
 msgstr "PyPI"
@@ -47939,7 +47933,7 @@ msgid "PackageRegistry|Registry setup"
 msgstr "倉庫設定"
 
 msgid "PackageRegistry|Registry setup command"
-msgstr "登錄設置指令"
+msgstr ""
 
 msgid "PackageRegistry|Remove package"
 msgstr "刪除軟體包"
@@ -48044,7 +48038,7 @@ msgid "PackageRegistry|Validate these URLs manually to ensure malicious packages
 msgstr "請手動驗證這些網址，確保惡意套件不會上傳到 NuGet 套件庫。選擇並清除核取方塊可能導致套件庫中的記錄無效，而且您將無法更新。"
 
 msgid "PackageRegistry|Version %{version} was first created %{datetime}"
-msgstr "版本 %{version} 首次建立於 %{datetime}"
+msgstr ""
 
 msgid "PackageRegistry|When a package is protected, only certain user roles can push, update, and delete the protected package, which helps to avoid tampering with the package."
 msgstr "當套件受到保護時，只有某些使用者角色可以推送、更新和刪除受保護的套件，這有助於避免篡改套件。"
@@ -48056,10 +48050,10 @@ msgid "PackageRegistry|With the GitLab package registry, you can use GitLab as a
 msgstr "透過 GitLab 軟體套件註冊中心，您可以將 GitLab 用於各種 %{linkStart} 已支援的軟體套件管理器 %{linkEnd} 私有或公共註冊中心。 您可以發佈和分享套件，這些套件可以在下游專案中作為依賴項被使用。"
 
 msgid "PackageRegistry|Yarn"
-msgstr "Yarn"
+msgstr ""
 
 msgid "PackageRegistry|Yarn install command"
-msgstr "Yarn 安裝指令"
+msgstr ""
 
 msgid "PackageRegistry|Yes, delete package"
 msgstr "是，刪除軟體包"
@@ -48098,7 +48092,7 @@ msgid "PackageRegistry|npm"
 msgstr "npm"
 
 msgid "PackageRegistry|npm install command"
-msgstr "npm 安裝指令"
+msgstr ""
 
 msgid "PackageRegistry|published by %{author}"
 msgstr "由%{author}發布"
@@ -48203,13 +48197,13 @@ msgid "Pages|Files"
 msgstr "文件"
 
 msgid "Pages|Has error"
-msgstr "發生錯誤"
+msgstr ""
 
 msgid "Pages|Last updated"
 msgstr "最後更新"
 
 msgid "Pages|Never expires"
-msgstr "永不過期"
+msgstr ""
 
 msgid "Pages|No deployments yet"
 msgstr "尚未部署"
@@ -48263,13 +48257,13 @@ msgid "Pages|URL"
 msgstr "URL"
 
 msgid "Pages|Visit site"
-msgstr "造訪網站"
+msgstr ""
 
 msgid "Pages|We did not find any projects with parallel Pages deployments in this namespace."
 msgstr "我們並未在此命名空間中找到任何具有平行 Pages 部署的專案。"
 
 msgid "Pages|Your Pages site is live at"
-msgstr "您的 Pages 網站已上線，位於"
+msgstr ""
 
 msgid "Pagination|First"
 msgstr "首頁"
@@ -48314,10 +48308,10 @@ msgid "Parent"
 msgstr "上層"
 
 msgid "Parent item removed successfully."
-msgstr "功移除父項目。"
+msgstr ""
 
 msgid "Parent item set successfully."
-msgstr "成功設定父項目。"
+msgstr ""
 
 msgid "Participants"
 msgstr "參與者"
@@ -48332,46 +48326,46 @@ msgid "Passed on"
 msgstr "已通過於"
 
 msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option. For additional account security, enable two-factor authentication below."
-msgstr "已成功新增通行金鑰！下次登入時，請選擇使用通行金鑰登入選項。為了提高帳戶安全性，請在下方啟用雙重驗證。"
+msgstr ""
 
 msgid "Passkey added successfully! Next time you sign in, select the sign-in with passkey option. Passkey is now your default 2FA method."
-msgstr "已成功新增通行金鑰！下次登入時，請選擇使用通行金鑰登入選項。通行金鑰現在是您的預設雙重驗證方法。"
+msgstr ""
 
 msgid "Passkey deleted"
-msgstr "通關密鑰已刪除"
+msgstr ""
 
 msgid "Passkey has been deleted!"
-msgstr "已刪除通關密鑰！"
+msgstr ""
 
 msgid "Passkey is now your default 2FA method. If you lose access to your 2FA method, use your %{doc_start}recovery codes%{doc_end}."
-msgstr "通關密鑰現在是您的預設雙因素驗證方法。如果您無法存取雙因素驗證方法，請使用您的 %{doc_start}恢復碼%{doc_end}。"
+msgstr ""
 
 msgid "Passkey may have been cloned. Contact your administrator."
-msgstr "通行金鑰可能已被複製。請聯繫您的管理員。"
+msgstr ""
 
 msgid "Passkey registered"
-msgstr "通行金鑰已註冊"
+msgstr ""
 
 msgid "Passkey successfully authenticated."
-msgstr "通行密鑰驗證成功。"
+msgstr ""
 
 msgid "PasskeyAuthentication|Back to sign-in"
-msgstr "返回登入"
+msgstr ""
 
 msgid "PasskeyAuthentication|Passkey"
-msgstr "通行密鑰"
+msgstr ""
 
 msgid "PasskeyAuthentication|Passkeys only works with HTTPS-enabled websites. Contact your administrator for more details."
-msgstr "通行密鑰僅適用於已啟用 HTTPS 的網站。請聯絡您的管理員以獲取更多詳情。"
+msgstr ""
 
 msgid "PasskeyAuthentication|Sign in with passkeys"
-msgstr "使用通關密鑰登入"
+msgstr ""
 
 msgid "PasskeyAuthentication|We heard back from your device. Authenticating..."
-msgstr "已收到您裝置的回覆。正在驗證中..."
+msgstr ""
 
 msgid "PasskeyAuthentication|Your browser doesn't support passkeys."
-msgstr "您的瀏覽器不支援通關密鑰。"
+msgstr ""
 
 msgid "Password"
 msgstr "密碼"
@@ -48485,13 +48479,13 @@ msgid "Paths with rate limiting for POST requests"
 msgstr "對 POST 請求進行速率限制的路徑"
 
 msgid "Pattern"
-msgstr "模式"
+msgstr ""
 
 msgid "Pause"
 msgstr "暫停"
 
 msgid "Pause indexing"
-msgstr "暫停索引"
+msgstr ""
 
 msgid "Pause time (ms)"
 msgstr "暫停時間 (ms)"
@@ -48653,7 +48647,7 @@ msgid "Permalink"
 msgstr "永久連結"
 
 msgid "Permalink copied to clipboard."
-msgstr "永久連結已複製到剪貼簿。"
+msgstr ""
 
 msgid "Permissions"
 msgstr "權限"
@@ -48674,16 +48668,16 @@ msgid "Personal access token"
 msgstr "個人存取令牌"
 
 msgid "Personal access token is required."
-msgstr "需要個人存取權杖。"
+msgstr ""
 
 msgid "Personal homepage"
-msgstr "個人主頁"
+msgstr ""
 
 msgid "Personal homepage (default)"
-msgstr "個人主頁（預設）"
+msgstr ""
 
 msgid "Personal namespaces"
-msgstr "個人命名空間"
+msgstr ""
 
 msgid "Personal projects"
 msgstr "個人專案"
@@ -48692,10 +48686,10 @@ msgid "Personal projects limit:"
 msgstr "個人專案限制："
 
 msgid "PersonalAccessToken|The token cannot have multiple granular scopes for the same namespace"
-msgstr "權杖不能對同一命名空間具有多個精細範圍"
+msgstr ""
 
 msgid "PersonalAccessToken|The token cannot have multiple instance-level granular scopes"
-msgstr "權杖不能具有多個實例層級的精細範圍"
+msgstr ""
 
 msgid "PersonalProject|Learn to move a project to a group"
 msgstr "學習如何將專案移入群組"
@@ -53406,9 +53400,6 @@ msgstr "與此主題相關的專案"
 msgid "Projects with write access"
 msgstr "具有寫入權限的專案"
 
-msgid "Projects you visit will appear here."
-msgstr ""
-
 msgid "ProjectsEdit|An error occurred updating this project. Please try again."
 msgstr "更新該專案時發生錯誤，請再試一次。"
 
@@ -54765,9 +54756,6 @@ msgstr "專案質量"
 msgid "Queued"
 msgstr "已佇列"
 
-msgid "Quick access"
-msgstr ""
-
 msgid "Quick actions can be used in description and comment boxes."
 msgstr "可以在描述和留言框中使用快速操作。"
 
@@ -54892,12 +54880,6 @@ msgstr ""
 
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
 msgstr "速率限制有助於減少請求量（例如來自爬蟲或濫用機器人的請求）。"
-
-msgid "Rate limits for specific Groups API endpoints."
-msgstr ""
-
-msgid "Rate limits for specific Projects API endpoints."
-msgstr ""
 
 msgid "Rate limits for specific Users API endpoints."
 msgstr ""
@@ -72063,20 +72045,11 @@ msgstr "依賴代理"
 msgid "UsageQuota|Excess storage usage"
 msgstr "儲存使用量超額"
 
-msgid "UsageQuota|Failed to fetch repository health, try again later."
-msgstr ""
-
-msgid "UsageQuota|Failed to parse Project ID from Repository."
-msgstr ""
-
 msgid "UsageQuota|Filter charts by year"
 msgstr "按年篩選圖表"
 
 msgid "UsageQuota|Filter projects data by month"
 msgstr "按月過濾專案資料"
-
-msgid "UsageQuota|Generate Report"
-msgstr ""
 
 msgid "UsageQuota|Git repository."
 msgstr "Git版本庫。"
@@ -72176,9 +72149,6 @@ msgstr "重新計算版本庫使用情況"
 
 msgid "UsageQuota|Registry"
 msgstr "註冊表"
-
-msgid "UsageQuota|Repository Health report was not found"
-msgstr ""
 
 msgid "UsageQuota|Seat utilization"
 msgstr "席位利用率"
@@ -72293,9 +72263,6 @@ msgstr "使用者設定 %{gt} 使用額度"
 
 msgid "UsageQuota|Wiki content."
 msgstr "Wiki 內容。"
-
-msgid "UsageQuota|You can generate a new report at any time by clicking the button below."
-msgstr ""
 
 msgid "UsageQuota|You have used %{percentageUsed}%% of your total storage."
 msgstr "您已使用總儲存空間的 %{percentageUsed}%%。"
@@ -74857,10 +74824,7 @@ msgstr ""
 msgid "Vulnerability|AI detected false positive"
 msgstr ""
 
-msgid "Vulnerability|AI false positive assessment details"
-msgstr ""
-
-msgid "Vulnerability|AI false positive confidence score"
+msgid "Vulnerability|AI false positive Confidence Score"
 msgstr ""
 
 msgid "Vulnerability|AI has created a merge request to resolve this vulnerability"
@@ -77896,27 +77860,20 @@ msgstr "已建立"
 msgid "Workspaces|Creating"
 msgstr "建立"
 
+msgid "Workspaces|Defines the workspace's development environment."
+msgstr "定義工作區的開發環境。"
+
 msgid "Workspaces|Devfile"
 msgstr ""
 
-msgid "Workspaces|Devfile Validation Rules."
-msgstr ""
-
-msgid "Workspaces|Devfile is invalid."
-msgstr ""
+msgid "Workspaces|Devfile location"
+msgstr "Devfile 位置"
 
 msgid "Workspaces|Each workspace is a secure cloud environment for your GitLab project. Quickly switch between projects, live preview, and compile code on any device."
 msgstr "每個工作區都是您 GitLab 專案的安全雲端環境，快速切換專案、即時預覽，並在任何裝置上編譯程式碼。"
 
-msgid "Workspaces|Encountered error while attempting to validate the Devfile."
-msgstr ""
-
 msgid "Workspaces|Error"
 msgstr "錯誤"
-
-msgid "Workspaces|Error processing the Devfile."
-msgid_plural "Workspaces|%{count} errors processing the Devfile."
-msgstr[0] ""
 
 msgid "Workspaces|Failed"
 msgstr "失敗"
@@ -77963,9 +77920,6 @@ msgstr "深入了解 agents。"
 msgid "Workspaces|Learn more."
 msgstr "了解更多。"
 
-msgid "Workspaces|More Information."
-msgstr ""
-
 msgid "Workspaces|Name"
 msgstr ""
 
@@ -77990,11 +77944,17 @@ msgstr ""
 msgid "Workspaces|Open workspace"
 msgstr "開啟工作空間"
 
+msgid "Workspaces|Path to devfile"
+msgstr "devfile 的路徑"
+
 msgid "Workspaces|Project"
 msgstr "專案"
 
 msgid "Workspaces|Project reference"
 msgstr "專案參考"
+
+msgid "Workspaces|Provide a relative path if the devfile is not in the project's root directory."
+msgstr "如果 devfile 不在專案的根目錄，請提供相對路徑。"
 
 msgid "Workspaces|Restart"
 msgstr "重新啟動"
@@ -78046,6 +78006,9 @@ msgstr "此群組沒有代理。首先建立一個代理"
 
 msgid "Workspaces|This group has no available agents. Select the %{strongStart}All agents%{strongEnd} tab and allow at least one agent."
 msgstr "此群組沒有可用代理。選擇 %{strongStart}所有代理%{strongEnd} 標籤並允許至少一個代理"
+
+msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
+msgstr "要建立工作區，請將開發文件加入到該專案，devfile 是工作區的組態文件。"
 
 msgid "Workspaces|Unable to complete request. Please try again."
 msgstr "無法完成請求。請再試一次。"
@@ -80536,6 +80499,9 @@ msgstr "有太深的巢狀級別"
 
 msgid "help"
 msgstr "幫助"
+
+msgid "hours"
+msgstr "小時"
 
 msgid "http:"
 msgstr "http:"

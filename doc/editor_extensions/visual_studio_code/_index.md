@@ -28,10 +28,9 @@ When configured, this extension brings the GitLab features you use every day dir
 
 The GitLab Workflow extension also streamlines your VS Code workflow with AI-assisted features:
 
-- [GitLab Duo Chat (Agentic)](../../user/gitlab_duo_chat/agentic_chat.md) and
-  [GitLab Duo Chat (Classic)](../../user/gitlab_duo_chat/_index.md): Interact with an AI assistant
-  directly in VS Code.
-- [GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/_index.md):
+- [GitLab Duo Chat](../../user/gitlab_duo_chat/_index.md#use-gitlab-duo-chat-in-vs-code):
+  Interact with an AI assistant directly in VS Code.
+- [GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/_index.md#use-code-suggestions):
   Suggest completions to your current line of code, or write natural-language code comments to get
   more substantive suggestions.
 
@@ -41,20 +40,6 @@ When you view a GitLab project in VS Code, the extension shows you information a
 - A link to the merge request for this branch.
 - If the merge request includes an [issue closing pattern](../../user/project/issues/managing_issues.md#closing-issues-automatically),
   a link to the issue.
-
-## GitLab extension panels
-
-After you install and set up the extension, you can access the following features:
-
-- GitLab Workflow: On the left sidebar, select **GitLab Workflow** ({{< icon name="tanuki" >}}).
-- GitLab Duo Chat (Agentic): On the left sidebar, select **GitLab Duo Agent Platform**
-  ({{< icon name="duo-agentic-chat" >}}).
-- GitLab Duo Chat (Classic): On the left sidebar, select **GitLab Duo Chat**
-  ({{< icon name="duo-chat" >}}).
-- GitLab Duo Code Suggestions: In the status bar, select **Duo** ({{< icon name="tanuki-ai" >}}).
-  The icon will change based on the [feature status](../../user/project/repository/code_suggestions/set_up.md#verify-that-code-suggestions-is-on).
-
-If these features do not appear, see [troubleshooting](troubleshooting.md#gitlab-duo-features-do-not-appear) for guidance.
 
 ## Switch GitLab accounts in VS Code
 
@@ -432,7 +417,7 @@ To update your extension to the latest version:
 1. A menu opens under the VS Code search box, and the GitLab Workflow extension shows the status
    of the extension. Any errors are displayed next to **Status:**.
 
-For GitLab Duo Chat (Classic), you can also check the [status of Chat](../../user/gitlab_duo_chat/_index.md#check-the-status-of-chat).
+You can also check the [status of GitLab Duo Chat](../../user/gitlab_duo_chat/_index.md#check-the-status-of-chat).
 
 ## Enable telemetry
 

@@ -162,7 +162,6 @@ RSpec.configure do |config|
   config.include InspectRequests, :js
   config.include LiveDebugger, :js
   config.include MigrationsHelpers, :migration
-  config.include MigrationsHelpers, :background_operation
   config.include RedisHelpers
   config.include Rails.application.routes.url_helpers, type: :routing
   config.include Rails.application.routes.url_helpers, type: :component
@@ -373,8 +372,6 @@ RSpec.configure do |config|
 
       # This feature has global impact and most tests aren't ready for it yet
       stub_feature_flags(cells_unique_claims: false)
-
-      stub_feature_flags(work_item_legacy_url: false)
     else
       unstub_all_feature_flags
     end

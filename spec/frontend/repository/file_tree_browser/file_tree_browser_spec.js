@@ -1,4 +1,4 @@
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import { createTestingPinia } from '@pinia/testing';
 import { PiniaVuePlugin } from 'pinia';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -27,8 +27,6 @@ describe('FileTreeBrowser', () => {
   const findPanelResizer = () => wrapper.findComponent(PanelResizer);
   const findOverlay = () => wrapper.findByTestId('overlay');
   const findFeedbackButton = () => wrapper.findByText('Provide feedback');
-  const findTreeList = () => wrapper.find('tree-list-stub');
-  const findTransition = () => wrapper.find('[name="file-tree-browser-slide"]');
 
   afterEach(() => {
     localStorage.clear();
@@ -75,17 +73,6 @@ describe('FileTreeBrowser', () => {
         createComponent();
         expect(findOverlay().exists()).toBe(true);
         expect(findOverlay().isVisible()).toBe(true);
-      });
-
-      it('closes the file tree browser when overlay is clicked', () => {
-        pinia = createTestingPinia({ stubActions: false });
-        fileTreeBrowserStore = useFileTreeBrowserVisibility(pinia);
-        fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(true);
-        createComponent();
-
-        findOverlay().trigger('click');
-
-        expect(fileTreeBrowserStore.fileTreeBrowserIsPeekOn).toBe(false);
       });
     });
 
@@ -183,31 +170,13 @@ describe('FileTreeBrowser', () => {
       );
     });
 
-    describe('isAnimating prop', () => {
-      it('passes isAnimating=false to TreeList by default', () => {
-        expect(findTreeList().props('isAnimating')).toBe(false);
-      });
-
-      it('passes isAnimating based on transition events', async () => {
-        findTransition().vm.$emit('before-leave');
-        await nextTick();
-
-        expect(findTreeList().props('isAnimating')).toBe(true);
-
-        findTransition().vm.$emit('after-leave');
-        await nextTick();
-
-        expect(findTreeList().props('isAnimating')).toBe(false);
-      });
-    });
-
     describe('enableStickyHeight prop', () => {
       it.each`
-        isCompact | expectedEnableStickyHeight | description
-        ${false}  | ${true}                    | ${'passes enableStickyHeight as true when isCompact is false'}
-        ${true}   | ${false}                   | ${'passes enableStickyHeight as false when isCompact is true'}
-      `('$description', ({ isCompact, expectedEnableStickyHeight }) => {
-        mockMainContainerStore.isCompact = isCompact;
+        isWide   | expectedEnableStickyHeight | description
+        ${true}  | ${true}                    | ${'passes enableStickyHeight as true when isWide is true'}
+        ${false} | ${false}                   | ${'passes enableStickyHeight as false when isWide is false'}
+      `('$description', ({ isWide, expectedEnableStickyHeight }) => {
+        mockMainContainerStore.isWide = isWide;
         pinia = createTestingPinia({ stubActions: false });
         fileTreeBrowserStore = useFileTreeBrowserVisibility(pinia);
         createComponent();

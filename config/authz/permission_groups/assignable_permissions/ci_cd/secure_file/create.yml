@@ -1,7 +1,0 @@
----
-name: create_secure_file
-description: Grants the ability to create secure files
-boundaries:
-  - project
-permissions:
-  - create_secure_file

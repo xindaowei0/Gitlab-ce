@@ -10,7 +10,6 @@ import produce from 'immer';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { InternalEvents } from '~/tracking';
-import { isLoggedIn } from '~/lib/utils/common_utils';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import updateWorkItemsDisplaySettings from '~/work_items/graphql/update_user_preferences.mutation.graphql';
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
@@ -30,7 +29,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [InternalEvents.mixin()],
-  inject: ['isGroupIssuesList'],
+  inject: ['isSignedIn', 'isGroupIssuesList'],
   i18n: {
     displayOptions: s__('WorkItems|Display options'),
     yourPreferences: s__('WorkItems|Your preferences'),
@@ -57,11 +56,6 @@ export default {
       required: false,
       default: false,
     },
-    isServiceDeskList: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItemTypeId: {
       type: String,
       required: true,
@@ -75,7 +69,6 @@ export default {
     return {
       isDropdownVisible: false,
       isLoading: false,
-      isLoggedIn: isLoggedIn(),
     };
   },
   computed: {
@@ -91,7 +84,7 @@ export default {
     applicableMetadataPreferences() {
       return WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS.filter((item) => {
         if (item.key === METADATA_KEYS.STATUS) {
-          return !this.isEpicsList && !this.isServiceDeskList;
+          return !this.isEpicsList;
         }
         return !this.isGroup || item.isPresentInGroup || this.isGroupIssuesList;
       });
@@ -230,7 +223,7 @@ export default {
 </script>
 <template>
   <gl-disclosure-dropdown
-    v-if="isLoggedIn"
+    v-if="isSignedIn"
     v-gl-tooltip="tooltipText"
     icon="preferences"
     text-sr-only

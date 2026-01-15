@@ -982,7 +982,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:last_activity_at) { 1.day.ago }
       let(:project) { build(:project, last_activity_at: last_activity_at) }
 
-      it 'uses supplied timestamp' do
+      it 'will use supplied timestamp' do
         expect { project.valid? }.not_to change(project, :last_activity_at)
       end
     end
@@ -3373,33 +3373,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '.root_ids_for' do
-    let_it_be(:group1) { create(:group) }
-    let_it_be(:group2) { create(:group) }
-    let_it_be(:group1_project) { create(:project, namespace: group1) }
-    let_it_be(:group2_project) { create(:project, namespace: group2) }
-    let_it_be(:subgroup) { create(:group, parent: group1) }
-    let_it_be(:subgroup_project) { create(:project, namespace: subgroup) }
-
-    it 'returns unique root namespace ids for given project ids', :aggregate_failures do
-      expect(described_class.root_ids_for([group1_project.id, subgroup_project.id])).to match_array([group1.id])
-      expect(described_class.root_ids_for([group2_project.id])).to eq([group2.id])
-      expect(described_class.root_ids_for([subgroup_project.id])).to eq([group1.id])
-    end
-
-    it 'returns empty array when project_ids is nil' do
-      expect(described_class.root_ids_for(nil)).to be_empty
-    end
-
-    it 'returns empty array when project_ids is empty' do
-      expect(described_class.root_ids_for([])).to be_empty
-    end
-
-    it 'handles non-existent project ids' do
-      expect(described_class.root_ids_for([non_existing_record_id])).to be_empty
-    end
-  end
-
   context 'repository storage by default' do
     let(:project) { build(:project) }
 
@@ -4050,7 +4023,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe '#create_repository' do
-    let_it_be(:project) { create(:project, :repository) }
+    let_it_be(:project) { build(:project, :repository) }
 
     context 'using a regular repository' do
       it 'creates the repository' do
@@ -4476,7 +4449,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     context 'when retrieving the latest_unscheduled_pipelines' do
       subject { project.latest_unscheduled_pipelines(ref: project.default_branch, sha: project.commit.id) }
 
-      it 'does not contain scheduled pipelines' do
+      it 'should not contain scheduled pipelines' do
         expect(subject.length).to eq(1)
         expect(subject).to include(push_pipeline)
       end
@@ -8982,6 +8955,18 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#limited_protected_branches' do
+    let(:project) { create(:project) }
+    let!(:protected_branch) { create(:protected_branch, project: project) }
+    let!(:another_protected_branch) { create(:protected_branch, project: project) }
+
+    subject { project.limited_protected_branches(1) }
+
+    it 'returns limited number of protected branches based on specified limit' do
+      expect(subject.count).to eq(1)
+    end
+  end
+
   describe '#group_protected_branches' do
     subject { project.group_protected_branches }
 
@@ -10022,31 +10007,31 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#dormant?' do
+  describe '#inactive?' do
     let_it_be_with_reload(:project) { create(:project, name: 'test-project') }
 
-    it_behaves_like 'returns true if project is dormant'
+    it_behaves_like 'returns true if project is inactive'
   end
 
-  describe '.dormant' do
+  describe '.inactive' do
     before do
       stub_application_setting(inactive_projects_min_size_mb: 5)
       stub_application_setting(inactive_projects_send_warning_email_after_months: 12)
     end
 
-    it 'returns projects that are dormant' do
+    it 'returns projects that are inactive' do
       create_project_with_statistics.tap do |project|
         project.update!(last_activity_at: Time.current)
       end
       create_project_with_statistics.tap do |project|
         project.update!(last_activity_at: 13.months.ago)
       end
-      dormant_large_project = create_project_with_statistics(with_data: true, size_multiplier: 2.gigabytes)
+      inactive_large_project = create_project_with_statistics(with_data: true, size_multiplier: 2.gigabytes)
                                  .tap { |project| project.update!(last_activity_at: 2.years.ago) }
       create_project_with_statistics(with_data: true, size_multiplier: 2.gigabytes)
                                .tap { |project| project.update!(last_activity_at: 1.month.ago) }
 
-      expect(described_class.dormant).to contain_exactly(dormant_large_project)
+      expect(described_class.inactive).to contain_exactly(inactive_large_project)
     end
   end
 
@@ -10126,7 +10111,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let!(:deployment) { create(:deployment, :created, project: project) }
     let!(:old_deployment) { create(:deployment, :created, project: project, finished_at: 1.year.ago) }
 
-    it 'calls fast_destroy_all on a specific deployment by id' do
+    it 'will call fast_destroy_all on a specific deployment by id' do
       expect(Deployment).to receive(:fast_destroy_all).and_call_original
 
       expect do
@@ -10359,40 +10344,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'checks self (project) and root ancestor feature flag' do
       let(:feature_flag) { :enforce_locked_labels_on_merge }
       let(:feature_flag_method) { :supports_lock_on_merge? }
-    end
-  end
-
-  describe '#use_work_item_url?' do
-    let_it_be(:group) { build_stubbed(:group) }
-    let_it_be(:project_in_group) { build_stubbed(:project, group: group) }
-    let_it_be(:project_in_user) { build_stubbed(:project, :in_user_namespace) }
-
-    where(:project, :consolidated_list, :legacy_url, :result) do
-      ref(:project_in_group) | false | false | false
-      ref(:project_in_group) | false | true | false
-      ref(:project_in_group) | true | false | true
-      ref(:project_in_group) | true | ref(:group) | false
-      ref(:project_in_group) | true | ref(:project_in_group) | false
-      ref(:project_in_group) | true | ref(:project_in_user) | true
-      ref(:project_in_user) | false | false | false
-      ref(:project_in_user) | false | true | false
-      ref(:project_in_user) | true | false | true
-      ref(:project_in_user) | true | ref(:group) | true
-      ref(:project_in_user) | true | ref(:project_in_group) | true
-      ref(:project_in_user) | true | ref(:project_in_user) | false
-    end
-
-    with_them do
-      before do
-        stub_feature_flags(
-          work_item_planning_view: consolidated_list,
-          work_item_legacy_url: legacy_url
-        )
-      end
-
-      subject(:use_work_item_url?) { project.use_work_item_url? }
-
-      it { is_expected.to be(result) }
     end
   end
 

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class PersonalAccessToken < ApplicationRecord
-  include AfterCommitQueue
   include Expirable
   include TokenAuthenticatable
   include Sortable
@@ -204,6 +203,10 @@ class PersonalAccessToken < ApplicationRecord
     return unless has_attribute?(:scopes)
 
     self.scopes = Gitlab::Auth::DEFAULT_SCOPES if self.scopes.empty?
+  end
+
+  def user_admin?
+    user.admin? # rubocop: disable Cop/UserAdmin
   end
 
   def prefix_from_application_current_settings

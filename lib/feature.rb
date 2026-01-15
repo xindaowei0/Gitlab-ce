@@ -477,11 +477,11 @@ module Feature
     end
 
     def gate_specified?
-      %i[user project group feature_group namespace repository runner].any? { |key| params.key?(key) }
+      %i[user project group feature_group namespace repository].any? { |key| params.key?(key) }
     end
 
     def targets
-      [feature_group, users, projects, groups, namespaces, repositories, runners].flatten.compact
+      [feature_group, users, projects, groups, namespaces, repositories].flatten.compact
     end
 
     private
@@ -495,19 +495,36 @@ module Feature
     # rubocop: enable CodeReuse/ActiveRecord
 
     def users
-      find_targets(:user) { |arg| UserFinder.new(arg).find_by_username }
+      return unless params.key?(:user)
+
+      params[:user].split(',').map do |arg|
+        UserFinder.new(arg).find_by_username || (raise UnknownTargetError, "#{arg} is not found!")
+      end
     end
 
     def projects
-      find_targets(:project) { |arg| Project.find_by_full_path(arg) }
+      return unless params.key?(:project)
+
+      params[:project].split(',').map do |arg|
+        Project.find_by_full_path(arg) || (raise UnknownTargetError, "#{arg} is not found!")
+      end
     end
 
     def groups
-      find_targets(:group) { |arg| Group.find_by_full_path(arg) }
+      return unless params.key?(:group)
+
+      params[:group].split(',').map do |arg|
+        Group.find_by_full_path(arg) || (raise UnknownTargetError, "#{arg} is not found!")
+      end
     end
 
     def namespaces
-      find_targets(:namespace) { |arg| Namespace.without_project_namespaces.find_by_full_path(arg) }
+      return unless params.key?(:namespace)
+
+      params[:namespace].split(',').map do |arg|
+        # We are interested in Group or UserNamespace
+        Namespace.without_project_namespaces.find_by_full_path(arg) || (raise UnknownTargetError, "#{arg} is not found!")
+      end
     end
 
     def repositories
@@ -518,21 +535,6 @@ module Feature
         raise UnknownTargetError, "#{arg} is not found!" if container.nil?
 
         container.repository
-      end
-    end
-
-    def runners
-      find_targets(:runner) { |arg| ::Ci::Runner.find_by_id(arg) }
-    end
-
-    def find_targets(param_key)
-      return unless params.key?(param_key)
-
-      params[param_key].split(',').filter_map do |arg|
-        arg = arg.strip
-
-        result = yield(arg)
-        result || (raise UnknownTargetError, "#{arg} is not found!")
       end
     end
   end

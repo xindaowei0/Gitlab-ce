@@ -478,7 +478,6 @@ export const updateWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         title: 'Updated _title_',
@@ -641,7 +640,6 @@ export const convertWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         title: 'Updated _title_',
@@ -820,20 +818,6 @@ export const issueType = {
   iconName: 'work-item-issue',
 };
 
-export const incidentType = {
-  id: 'gid://gitlab/WorkItems::Type/5',
-  name: 'Incident',
-  iconName: 'issue-type-incident',
-  __typename: 'WorkItemType',
-};
-
-export const ticketType = {
-  id: 'gid://gitlab/WorkItems::Type/9',
-  name: 'Ticket',
-  iconName: 'work-item-ticket',
-  __typename: 'WorkItemType',
-};
-
 export const epicType = {
   __typename: 'WorkItemType',
   id: 'gid://gitlab/WorkItems::Type/2411',
@@ -865,10 +849,6 @@ export const mockBlockingLinkedItem = {
           id: 'gid://gitlab/WorkItem/675',
           iid: '83',
           confidential: true,
-          author: {
-            id: 'gid://gitlab/User/1',
-            username: 'root',
-          },
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
@@ -911,10 +891,6 @@ export const mockBlockedByLinkedItem = {
           id: 'gid://gitlab/WorkItem/675',
           iid: '83',
           confidential: true,
-          author: {
-            id: 'gid://gitlab/User/1',
-            username: 'root',
-          },
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
@@ -945,10 +921,6 @@ export const mockBlockedByLinkedItem = {
           id: 'gid://gitlab/WorkItem/676',
           iid: '84',
           confidential: true,
-          author: {
-            id: 'gid://gitlab/User/1',
-            username: 'root',
-          },
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
@@ -991,10 +963,6 @@ export const mockBlockedByOpenAndClosedLinkedItems = {
           id: 'gid://gitlab/WorkItem/675',
           iid: '83',
           confidential: true,
-          author: {
-            id: 'gid://gitlab/User/1',
-            username: 'root',
-          },
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
@@ -1025,10 +993,6 @@ export const mockBlockedByOpenAndClosedLinkedItems = {
           id: 'gid://gitlab/WorkItem/676',
           iid: '84',
           confidential: true,
-          author: {
-            id: 'gid://gitlab/User/1',
-            username: 'root',
-          },
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
@@ -1078,10 +1042,6 @@ export const mockLinkedItems = {
           id: 'gid://gitlab/WorkItem/675',
           iid: '83',
           confidential: true,
-          author: {
-            id: 'gid://gitlab/User/1',
-            username: 'root',
-          },
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/5',
             name: 'Task',
@@ -1112,10 +1072,6 @@ export const mockLinkedItems = {
           id: 'gid://gitlab/WorkItem/646',
           iid: '55',
           confidential: true,
-          author: {
-            id: 'gid://gitlab/User/1',
-            username: 'root',
-          },
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/6',
             name: 'Objective',
@@ -1146,10 +1102,6 @@ export const mockLinkedItems = {
           id: 'gid://gitlab/WorkItem/647',
           iid: '56',
           confidential: true,
-          author: {
-            id: 'gid://gitlab/User/1',
-            username: 'root',
-          },
           workItemType: {
             id: 'gid://gitlab/WorkItems::Type/6',
             name: 'Objective',
@@ -1239,10 +1191,6 @@ export const workItemSingleLinkedItemResponse = {
                     id: 'gid://gitlab/WorkItem/675',
                     iid: '83',
                     confidential: true,
-                    author: {
-                      id: 'gid://gitlab/User/1',
-                      username: 'root',
-                    },
                     workItemType: {
                       id: 'gid://gitlab/WorkItems::Type/5',
                       name: 'Task',
@@ -1817,7 +1765,6 @@ export const workItemResponseFactory = ({
   parent = mockParent.parent,
   workItemType = taskType,
   author = mockAssignees[0],
-  externalAuthor = null,
   createdAt = '2022-08-03T12:41:54Z',
   updatedAt = '2022-08-08T12:32:54Z',
   awardEmoji = mockAwardsWidget,
@@ -1855,7 +1802,6 @@ export const workItemResponseFactory = ({
       id,
       iid,
       archived,
-      externalAuthor,
       hidden,
       imported,
       title: 'Updated _title_',
@@ -2274,7 +2220,6 @@ export const createWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         title: 'Updated _title_',
@@ -3605,7 +3550,6 @@ export const changeWorkItemParentMutationResponse = {
         id: 'gid://gitlab/WorkItem/2',
         iid: '2',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         state: 'OPEN',
@@ -3831,7 +3775,7 @@ export const searchWorkItemsResponse = ({ workItems = [], workItemsByIid = [] } 
 
 export const projectMembersAutocompleteResponseWithCurrentUser = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Project/7',
       __typename: 'Project',
       users: [
@@ -3900,7 +3844,7 @@ export const currentUserNullResponse = {
 
 export const projectLabelsResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Project',
       labels: {
@@ -3912,7 +3856,7 @@ export const projectLabelsResponse = {
 
 export const groupLabelsResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Group',
       labels: {
@@ -3924,7 +3868,7 @@ export const groupLabelsResponse = {
 
 export const getProjectLabelsResponse = (labels) => ({
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Project',
       labels: {
@@ -4185,7 +4129,7 @@ export const mockAncestorWidgetResponse = {
 
 export const projectMilestonesResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Project/1',
       attributes: {
         nodes: [
@@ -4219,7 +4163,7 @@ export const projectMilestonesResponse = {
 
 export const projectMilestonesResponseWithNoMilestones = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Project/1',
       attributes: {
         nodes: [],
@@ -5850,7 +5794,6 @@ export const workItemsWithSubChildQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -5898,7 +5841,6 @@ export const workItemsWithSubChildQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -5967,7 +5909,6 @@ export const workItemsQueryResponseNoLabels = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6009,7 +5950,6 @@ export const workItemsQueryResponseNoLabels = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6072,7 +6012,6 @@ export const workItemsQueryResponseNoAssignees = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6124,7 +6063,6 @@ export const workItemsQueryResponseNoAssignees = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6183,7 +6121,6 @@ export const combinedQueryResultExample = [
     closedAt: '',
     confidential: true,
     createdAt: '2020-01-23T12:34:56Z',
-    externalAuthor: null,
     hidden: true,
     namespace: {
       id: 'full-path-epic-id',
@@ -6242,7 +6179,6 @@ export const combinedQueryResultExample = [
     closedAt: '',
     confidential: true,
     createdAt: '2020-01-23T12:34:56Z',
-    externalAuthor: null,
     hidden: true,
     namespace: {
       id: 'full-path-epic-id',
@@ -6639,7 +6575,6 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
         hidden: false,
         imported: false,
         archived: false,
-        externalAuthor: null,
         title: '',
         titleHtml: null,
         movedToWorkItemUrl: null,

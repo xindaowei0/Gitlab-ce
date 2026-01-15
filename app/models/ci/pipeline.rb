@@ -730,6 +730,14 @@ module Ci
       statuses.count(:id)
     end
 
+    def tags_count
+      Ci::BuildTag.in_partition(self).where(build: builds).count
+    end
+
+    def distinct_tags_count
+      Ci::BuildTag.in_partition(self).where(build: builds).count('distinct(tag_id)')
+    end
+
     def stages_names
       stages.order(:position).pluck(:name)
     end
@@ -1638,6 +1646,12 @@ module Ci
       end
     end
 
+    private
+
+    def add_message(severity, content)
+      messages.build(severity: severity, content: content, project_id: project_id)
+    end
+
     def merge_request_diff_sha
       return unless merge_request?
 
@@ -1646,12 +1660,6 @@ module Ci
       else
         sha
       end
-    end
-
-    private
-
-    def add_message(severity, content)
-      messages.build(severity: severity, content: content, project_id: project_id)
     end
 
     def push_details

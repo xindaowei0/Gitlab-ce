@@ -51,8 +51,7 @@ module Profiles
           user: current_user
         )
 
-        flash.now[:alert] = result.message
-        render :new
+        redirect_to profile_two_factor_auth_path, status: :found, alert: result.message
       end
     end
 
