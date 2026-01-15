@@ -120,8 +120,11 @@ has an existing membership in the destination namespace with a [higher role](../
 the one being mapped, the membership is mapped as a direct membership instead. This ensures the member does not get
 elevated permissions.
 
-> [!note]
-> There is a [known issue](_index.md#known-issues) affecting the mapping of shared memberships.
+{{< alert type="note" >}}
+
+There is a [known issue](_index.md#known-issues) affecting the mapping of shared memberships.
+
+{{< /alert >}}
 
 ### Configure users on destination instance
 
