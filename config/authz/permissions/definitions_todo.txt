@@ -143,6 +143,7 @@ admin_work_item
 admin_work_item_lifecycle
 admin_work_item_link
 apply_suggestion
+approve_deployment
 approve_merge_request
 approve_user
 archive_group
@@ -193,7 +194,9 @@ create_container_image
 create_container_registry_protection_immutable_tag_rule
 create_coverage_fuzzing_corpus
 create_custom_emoji
+create_deployment
 create_design
+create_environment
 create_environment_terminal
 create_epic
 create_epic_tree_relation
@@ -215,6 +218,7 @@ create_iteration
 create_iteration_cadence
 create_jira_connect_subscription
 create_key_result
+create_label
 create_merge_request
 create_merge_request_approval_rules
 create_merge_request_from
@@ -250,6 +254,7 @@ create_timelog
 create_todo
 create_virtual_registry
 create_vulnerability_archive_export
+create_vulnerability_export
 create_vulnerability_feedback
 create_vulnerability_state_transition
 create_web_ide_terminal
@@ -443,6 +448,7 @@ read_application_setting
 read_application_statistics
 read_approvers
 read_attestation
+read_billable_member
 read_billing
 read_blob
 read_branch_rule
@@ -456,6 +462,7 @@ read_ci_minutes_limited_summary
 read_ci_pipeline_schedules_plan_limit
 read_cloud_connector_status
 read_cluster
+read_cluster_agent
 read_cluster_environments
 read_code
 read_code_review_analytics
@@ -488,6 +495,7 @@ read_dependency_list_export
 read_dependency_proxy
 read_deploy_board
 read_deploy_key
+read_deployment
 read_design
 read_design_activity
 read_dora4_analytics
@@ -497,6 +505,7 @@ read_duo_workflow
 read_duo_workflow_event
 read_emoji
 read_enterprise_ai_analytics
+read_environment
 read_ephemeral_token
 read_epic
 read_epic_board
@@ -546,6 +555,7 @@ read_incident_management_oncall_schedule
 read_incident_management_timeline_event
 read_incident_management_timeline_event_tag
 read_insights
+read_instance_metadata
 read_instance_security_dashboard
 read_internal_note
 read_issuable
@@ -561,10 +571,12 @@ read_issue_link
 read_iteration_cadence
 read_job_artifacts
 read_jobs_statistics
+read_label
 read_licenses
 read_limit_alert
 read_manual_variables
 read_member_access_request
+read_merge_request
 read_merge_request_closing_issue
 read_merge_request_iid
 read_merge_train_car
@@ -732,6 +744,7 @@ set_warn_about_potentially_unwanted_characters
 set_work_item_metadata
 sign_in_with_saml_provider
 start_trial
+stop_environment
 summarize_comments
 take_ownership_pipeline_schedule
 transfer_projects
@@ -756,8 +769,10 @@ update_deploy_key
 update_deploy_key_title
 update_deploy_keys_project
 update_deploy_token
+update_deployment
 update_design
 update_duo_workflow
+update_environment
 update_epic
 update_escalation_status
 update_feature_flag
@@ -774,6 +789,7 @@ update_issue_board
 update_issue_board_list
 update_issue_link
 update_iteration
+update_label
 update_max_artifacts_size
 update_max_pages_size
 update_merge_request
