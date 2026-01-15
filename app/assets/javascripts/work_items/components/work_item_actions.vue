@@ -81,7 +81,7 @@ export default {
   },
   mixins: [glFeatureFlagMixin(), Tracking.mixin({ label: 'actions_menu' })],
   isLoggedIn: isLoggedIn(),
-  inject: ['hasOkrsFeature'],
+  inject: ['hasOkrsFeature', 'getWorkItemTypeConfiguration'],
   props: {
     fullPath: {
       type: String,
@@ -326,7 +326,10 @@ export default {
       });
     },
     canPromoteToObjective() {
-      return this.canUpdateMetadata && this.workItemType === WORK_ITEM_TYPE_NAME_KEY_RESULT;
+      return (
+        this.getWorkItemTypeConfiguration(this.workItemType)?.canPromoteToObjective ||
+        (this.canUpdateMetadata && this.workItemType === WORK_ITEM_TYPE_NAME_KEY_RESULT)
+      );
     },
     confidentialItem() {
       return {
