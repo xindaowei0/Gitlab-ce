@@ -79,6 +79,7 @@ module Organizations
           update_users(user_ids)
           update_user_projects(user_ids)
           update_todos(user_ids)
+          update_authentication_events(user_ids)
         end
       end
 
@@ -149,6 +150,12 @@ module Organizations
 
       def user_namespaces(user_ids)
         Namespaces::UserNamespace.for_owner(user_ids)
+      end
+
+      def update_authentication_events(user_ids)
+        AuthenticationEvent.for_user_ids(user_ids).each_batch(of: BATCH_SIZE) do |batch|
+          batch.update_all(organization_id: new_organization.id)
+        end
       end
 
       def organization_not_found_error

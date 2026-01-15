@@ -24,6 +24,7 @@ class AuthenticationEvent < ApplicationRecord
   scope :for_provider, ->(provider) { where(provider: provider) }
   scope :ldap, -> { where('provider LIKE ?', 'ldap%') }
   scope :for_user, ->(user) { where(user: user) }
+  scope :for_user_ids, ->(user_ids) { where(user_id: user_ids) }
   scope :order_by_created_at_desc, -> { reorder(created_at: :desc) }
 
   columns_changing_default :organization_id
