@@ -3015,9 +3015,6 @@ msgstr ""
 msgid "AICatalog|Other"
 msgstr ""
 
-msgid "AICatalog|Pending approval"
-msgstr ""
-
 msgid "AICatalog|Please describe below."
 msgstr ""
 
@@ -3046,9 +3043,6 @@ msgid "AICatalog|Project-specific automation."
 msgstr ""
 
 msgid "AICatalog|Public %{itemTypePlural} are best for:"
-msgstr ""
-
-msgid "AICatalog|Ready to enable"
 msgstr ""
 
 msgid "AICatalog|Reason for reporting"
@@ -3172,12 +3166,6 @@ msgid "AICatalog|To prevent versioning issues, you can edit only the latest vers
 msgstr ""
 
 msgid "AICatalog|To prevent versioning issues, you can edit only the latest version of this flow. To edit an earlier version, %{linkStart}duplicate the flow%{linkEnd}."
-msgstr ""
-
-msgid "AICatalog|To use this %{itemType}, a user with at least the Maintainer role must enable it in this project."
-msgstr ""
-
-msgid "AICatalog|To use this %{itemType}, a user with the Owner role must enable it in the top-level group."
 msgstr ""
 
 msgid "AICatalog|Tools"
@@ -4047,16 +4035,10 @@ msgstr ""
 msgid "AccessTokens|Are you sure you want to revoke the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
-msgid "AccessTokens|Are you sure you want to revoke the token %{tokenName}? This action cannot be undone. Any tools that rely on this token will no longer have access to GitLab."
-msgstr ""
-
 msgid "AccessTokens|Are you sure you want to rotate the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
 msgid "AccessTokens|Are you sure you want to rotate the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working."
-msgstr ""
-
-msgid "AccessTokens|Are you sure you want to rotate the token %{tokenName}? This action cannot be undone. Any tools that rely on this token will no longer have access to GitLab."
 msgstr ""
 
 msgid "AccessTokens|Are you sure?"
@@ -4394,9 +4376,6 @@ msgstr ""
 msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
-msgid "AccessTokens|The token was rotated successfully."
-msgstr ""
-
 msgid "AccessTokens|This token expires soon. If still needed, generate a new token with the same settings."
 msgstr ""
 
@@ -4425,15 +4404,6 @@ msgid "AccessTokens|Token name"
 msgstr ""
 
 msgid "AccessTokens|Token name is required."
-msgstr ""
-
-msgid "AccessTokens|Token revocation unsuccessful. Please try again."
-msgstr ""
-
-msgid "AccessTokens|Token rotated successfully. Make sure you copy your token - you won't be able to access it again."
-msgstr ""
-
-msgid "AccessTokens|Token rotation unsuccessful. Please try again."
 msgstr ""
 
 msgid "AccessTokens|Token scope"
@@ -25704,6 +25674,12 @@ msgstr ""
 msgid "DropdownWidget|An error occurred while fetching the assigned %{issuableAttribute} of the selected %{issuableType}."
 msgstr ""
 
+msgid "DropdownWidget|Cancel"
+msgstr ""
+
+msgid "DropdownWidget|Edit %{issuableAttribute}"
+msgstr ""
+
 msgid "DropdownWidget|Failed to fetch the %{issuableAttribute} for this %{issuableType}. Please try again."
 msgstr ""
 
@@ -25720,6 +25696,12 @@ msgid "DropdownWidget|No open %{issuableAttribute} found"
 msgstr ""
 
 msgid "DropdownWidget|Select %{issuableAttribute}"
+msgstr ""
+
+msgid "DropdownWidget|You do not have permission to view the currently assigned %{issuableAttribute} and will not be able to choose it again if you reassign it."
+msgstr ""
+
+msgid "DropdownWidget|You don't have permission to view this %{issuableAttribute}."
 msgstr ""
 
 msgid "Due Date"
@@ -36839,9 +36821,6 @@ msgstr ""
 msgid "Integrations|Integration details"
 msgstr ""
 
-msgid "Integrations|Integration properties exceed maximum size of %{max_size}"
-msgstr ""
-
 msgid "Integrations|Issues created in Jira are shown here once you have created the issues in project setup in Jira."
 msgstr ""
 
@@ -36918,12 +36897,6 @@ msgid "Integrations|There are no exclusions"
 msgstr ""
 
 msgid "Integrations|There are no projects using custom settings"
-msgstr ""
-
-msgid "Integrations|This integration is deprecated and replaced with the %{linkStart}GitLab for Slack app%{linkEnd}. Contact your GitLab administrator for help."
-msgstr ""
-
-msgid "Integrations|This integration is deprecated. Install the %{linkStart}GitLab for Slack app%{linkEnd} instead."
 msgstr ""
 
 msgid "Integrations|This integration, and inheriting projects were reset."
@@ -40208,6 +40181,9 @@ msgstr ""
 msgid "Let's Encrypt is a free, automated, and open certificate authority (CA) that gives digital certificates in order to enable HTTPS (SSL/TLS) for websites. Learn more about Let's Encrypt configuration by following the %{docs_link_start}documentation on GitLab Pages%{docs_link_end}."
 msgstr ""
 
+msgid "Let's create your first group and project"
+msgstr ""
+
 msgid "License"
 msgstr ""
 
@@ -41944,7 +41920,7 @@ msgstr ""
 msgid "MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code."
 msgstr ""
 
-msgid "MemberRole|The Security Manager role is for security team members who need to view and manage security features for the group or project."
+msgid "MemberRole|The Security Manager role provides comprehensive visibility and management over security aspects of the group or project."
 msgstr ""
 
 msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
@@ -51916,7 +51892,7 @@ msgstr ""
 msgid "ProfilesAuthentication|Passkeys"
 msgstr ""
 
-msgid "ProfilesAuthentication|Passkeys allow you to sign in securely with your device instead of a password. %{link_start}Learn more about passkeys%{link_end}."
+msgid "ProfilesAuthentication|Passkeys allow you to sign in securely with your device instead of a password. Learn more about passkeys."
 msgstr ""
 
 msgid "ProfilesAuthentication|Passkeys sign-in"
@@ -54081,6 +54057,9 @@ msgstr[1] ""
 msgid "ProjectsNew|(optional)"
 msgstr ""
 
+msgid "ProjectsNew|Add a Getting Started README"
+msgstr ""
+
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr ""
 
@@ -54171,6 +54150,9 @@ msgstr ""
 msgid "ProjectsNew|Group name"
 msgstr ""
 
+msgid "ProjectsNew|Groups organize your team members and projects."
+msgstr ""
+
 msgid "ProjectsNew|Import"
 msgstr ""
 
@@ -54201,6 +54183,9 @@ msgstr ""
 msgid "ProjectsNew|Initialize repository with a README"
 msgstr ""
 
+msgid "ProjectsNew|Learn more about %{groups_and_projects_link_start}setting up your organization%{groups_and_projects_link_end} with groups and projects."
+msgstr ""
+
 msgid "ProjectsNew|Might break existing functionality with other repositories or APIs. It's not possible to change SHA-256 repositories back to the default SHA-1 hashing algorithm."
 msgstr ""
 
@@ -54208,6 +54193,9 @@ msgid "ProjectsNew|Migrate your data from an external source like GitHub, Bitbuc
 msgstr ""
 
 msgid "ProjectsNew|Migrate your data from another GitLab instance."
+msgstr ""
+
+msgid "ProjectsNew|Mobile apps - "
 msgstr ""
 
 msgid "ProjectsNew|More templates are available after sign-up."
@@ -54223,6 +54211,9 @@ msgid "ProjectsNew|New project"
 msgstr ""
 
 msgid "ProjectsNew|No import options available"
+msgstr ""
+
+msgid "ProjectsNew|One group can contain multiple projects, for example:"
 msgstr ""
 
 msgid "ProjectsNew|Password/Personal access token"
@@ -54288,6 +54279,9 @@ msgstr ""
 msgid "ProjectsNew|Projects are organized into groups"
 msgstr ""
 
+msgid "ProjectsNew|Projects contain your repository and management tools."
+msgstr ""
+
 msgid "ProjectsNew|Recommended if you're new to GitLab"
 msgstr ""
 
@@ -54307,6 +54301,9 @@ msgid "ProjectsNew|To move or copy an entire GitLab project from another GitLab 
 msgstr ""
 
 msgid "ProjectsNew|Unable to suggest a path. Please refresh and try again."
+msgstr ""
+
+msgid "ProjectsNew|Understanding groups and projects"
 msgstr ""
 
 msgid "ProjectsNew|Use SHA-256 for repository hashing algorithm"
@@ -54330,10 +54327,19 @@ msgstr ""
 msgid "ProjectsNew|Your project will be created at:"
 msgstr ""
 
+msgid "ProjectsNew|api-backend - "
+msgstr ""
+
 msgid "ProjectsNew|https://mycompany.fogbugz.com"
 msgstr ""
 
+msgid "ProjectsNew|mobile-ios - "
+msgstr ""
+
 msgid "ProjectsNew|my-awesome-project"
+msgstr ""
+
+msgid "ProjectsNew|ui-frontend - "
 msgstr ""
 
 msgid "Projects|An error occurred archiving the project. Please refresh the page to try again."
@@ -60389,9 +60395,6 @@ msgstr ""
 msgid "Security Finding not found"
 msgstr ""
 
-msgid "Security Manager"
-msgstr ""
-
 msgid "Security Policy project already exists, but is not linked."
 msgstr ""
 
@@ -63440,6 +63443,9 @@ msgstr ""
 msgid "SecurityReports|Risk score formula"
 msgstr ""
 
+msgid "SecurityReports|Risk scores are being calculated. Please try again later."
+msgstr ""
+
 msgid "SecurityReports|Scan details"
 msgstr ""
 
@@ -63599,9 +63605,6 @@ msgid "SecurityReports|Validity check"
 msgstr ""
 
 msgid "SecurityReports|Validity check couldn't confirm whether the secret is active or inactive."
-msgstr ""
-
-msgid "SecurityReports|Vulnerabilities by age"
 msgstr ""
 
 msgid "SecurityReports|Vulnerabilities over time"

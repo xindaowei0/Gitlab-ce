@@ -26233,24 +26233,6 @@ CREATE SEQUENCE project_saved_replies_id_seq
 
 ALTER SEQUENCE project_saved_replies_id_seq OWNED BY project_saved_replies.id;
 
-CREATE TABLE project_secrets_manager_maintenance_tasks (
-    id bigint NOT NULL,
-    user_id bigint NOT NULL,
-    project_secrets_manager_id bigint NOT NULL,
-    last_processed_at timestamp with time zone,
-    action smallint NOT NULL,
-    retry_count smallint DEFAULT 0 NOT NULL
-);
-
-CREATE SEQUENCE project_secrets_manager_maintenance_tasks_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE project_secrets_manager_maintenance_tasks_id_seq OWNED BY project_secrets_manager_maintenance_tasks.id;
-
 CREATE TABLE project_secrets_managers (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -27613,25 +27595,6 @@ CREATE SEQUENCE sbom_sources_id_seq
 
 ALTER SEQUENCE sbom_sources_id_seq OWNED BY sbom_sources.id;
 
-CREATE TABLE sbom_vulnerability_scan_results (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    project_id bigint NOT NULL,
-    result_file_store smallint DEFAULT 1,
-    result_file text,
-    CONSTRAINT check_3708c8e90d CHECK ((char_length(result_file) <= 255))
-);
-
-CREATE SEQUENCE sbom_vulnerability_scan_results_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE sbom_vulnerability_scan_results_id_seq OWNED BY sbom_vulnerability_scan_results.id;
-
 CREATE TABLE sbom_vulnerability_scans (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -27645,11 +27608,8 @@ CREATE TABLE sbom_vulnerability_scans (
     sbom_file_final_path text,
     result_file text,
     error_message text,
-    sbom_vulnerability_scan_result_id bigint,
-    sbom_digest text,
     CONSTRAINT check_0225eb20d7 CHECK ((char_length(error_message) <= 1024)),
     CONSTRAINT check_08ddfcbe95 CHECK ((char_length(sbom_file_final_path) <= 1024)),
-    CONSTRAINT check_222ac50b84 CHECK ((char_length(sbom_digest) <= 1024)),
     CONSTRAINT check_31a6970d96 CHECK ((char_length(result_file) <= 255)),
     CONSTRAINT check_6c95e56fd1 CHECK ((char_length(sbom_file) <= 255))
 );
@@ -28410,8 +28370,7 @@ CREATE TABLE slack_api_scopes (
     id bigint NOT NULL,
     name text NOT NULL,
     organization_id bigint,
-    CONSTRAINT check_738678187a CHECK ((char_length(name) <= 100)),
-    CONSTRAINT check_930d89be0d CHECK ((organization_id IS NOT NULL))
+    CONSTRAINT check_738678187a CHECK ((char_length(name) <= 100))
 );
 
 CREATE SEQUENCE slack_api_scopes_id_seq
@@ -28457,8 +28416,7 @@ CREATE TABLE slack_integrations_scopes (
     slack_integration_id bigint NOT NULL,
     project_id bigint,
     group_id bigint,
-    organization_id bigint,
-    CONSTRAINT check_c5ff08a699 CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1))
+    organization_id bigint
 );
 
 CREATE TABLE slack_integrations_scopes_archived (
@@ -29696,7 +29654,6 @@ CREATE TABLE user_details (
     email_otp_last_sent_at timestamp with time zone,
     email_otp_required_after timestamp with time zone,
     company text DEFAULT ''::text NOT NULL,
-    provisioned_by_project_id bigint,
     CONSTRAINT check_18a53381cd CHECK ((char_length(bluesky) <= 256)),
     CONSTRAINT check_245664af82 CHECK ((char_length(webauthn_xid) <= 100)),
     CONSTRAINT check_444573ee52 CHECK ((char_length(skype) <= 500)),
@@ -34136,8 +34093,6 @@ ALTER TABLE ONLY project_requirement_compliance_statuses ALTER COLUMN id SET DEF
 
 ALTER TABLE ONLY project_saved_replies ALTER COLUMN id SET DEFAULT nextval('project_saved_replies_id_seq'::regclass);
 
-ALTER TABLE ONLY project_secrets_manager_maintenance_tasks ALTER COLUMN id SET DEFAULT nextval('project_secrets_manager_maintenance_tasks_id_seq'::regclass);
-
 ALTER TABLE ONLY project_secrets_managers ALTER COLUMN id SET DEFAULT nextval('project_secrets_managers_id_seq'::regclass);
 
 ALTER TABLE ONLY project_security_exclusions ALTER COLUMN id SET DEFAULT nextval('project_security_exclusions_id_seq'::regclass);
@@ -34245,8 +34200,6 @@ ALTER TABLE ONLY sbom_occurrences_vulnerabilities ALTER COLUMN id SET DEFAULT ne
 ALTER TABLE ONLY sbom_source_packages ALTER COLUMN id SET DEFAULT nextval('sbom_source_packages_id_seq'::regclass);
 
 ALTER TABLE ONLY sbom_sources ALTER COLUMN id SET DEFAULT nextval('sbom_sources_id_seq'::regclass);
-
-ALTER TABLE ONLY sbom_vulnerability_scan_results ALTER COLUMN id SET DEFAULT nextval('sbom_vulnerability_scan_results_id_seq'::regclass);
 
 ALTER TABLE ONLY sbom_vulnerability_scans ALTER COLUMN id SET DEFAULT nextval('sbom_vulnerability_scans_id_seq'::regclass);
 
@@ -36302,8 +36255,14 @@ ALTER TABLE merge_request_context_commit_diff_files
 ALTER TABLE system_note_metadata
     ADD CONSTRAINT check_9135b6f0b6 CHECK ((namespace_id IS NOT NULL)) NOT VALID;
 
+ALTER TABLE slack_api_scopes
+    ADD CONSTRAINT check_930d89be0d CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
 ALTER TABLE related_epic_links
     ADD CONSTRAINT check_a6d9d7c276 CHECK ((issue_link_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE slack_integrations_scopes
+    ADD CONSTRAINT check_c5ff08a699 CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1)) NOT VALID;
 
 ALTER TABLE sprints
     ADD CONSTRAINT check_ccd8a1eae0 CHECK ((start_date IS NOT NULL)) NOT VALID;
@@ -37925,9 +37884,6 @@ ALTER TABLE ONLY project_requirement_compliance_statuses
 ALTER TABLE ONLY project_saved_replies
     ADD CONSTRAINT project_saved_replies_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY project_secrets_manager_maintenance_tasks
-    ADD CONSTRAINT project_secrets_manager_maintenance_tasks_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY project_secrets_managers
     ADD CONSTRAINT project_secrets_managers_pkey PRIMARY KEY (id);
 
@@ -38122,9 +38078,6 @@ ALTER TABLE ONLY sbom_source_packages
 
 ALTER TABLE ONLY sbom_sources
     ADD CONSTRAINT sbom_sources_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY sbom_vulnerability_scan_results
-    ADD CONSTRAINT sbom_vulnerability_scan_results_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY sbom_vulnerability_scans
     ADD CONSTRAINT sbom_vulnerability_scans_pkey PRIMARY KEY (id);
@@ -41671,8 +41624,6 @@ CREATE INDEX idx_protected_branch_merge_access_levels_protected_branch_names ON 
 
 CREATE INDEX idx_protected_branch_merge_access_levels_protected_branch_proje ON protected_branch_merge_access_levels USING btree (protected_branch_project_id);
 
-CREATE INDEX idx_psm_maintenance_tasks_on_processed_at_retry_count ON project_secrets_manager_maintenance_tasks USING btree (last_processed_at, retry_count);
-
 CREATE INDEX idx_reminder_frequency_on_work_item_progresses ON work_item_progresses USING btree (reminder_frequency);
 
 CREATE INDEX idx_resource_iteration_events_on_namespace_id ON resource_iteration_events USING btree (namespace_id);
@@ -44577,7 +44528,9 @@ CREATE UNIQUE INDEX index_nfas_on_namespaced_id_on_reference ON namespace_founda
 
 CREATE INDEX index_non_requested_project_members_on_source_id_and_type ON members USING btree (source_id, source_type) WHERE ((requested_at IS NULL) AND ((type)::text = 'ProjectMember'::text));
 
-CREATE UNIQUE INDEX index_non_sql_service_pings_on_org_id_recorded_at ON non_sql_service_pings USING btree (organization_id, recorded_at);
+CREATE INDEX index_non_sql_service_pings_on_organization_id ON non_sql_service_pings USING btree (organization_id);
+
+CREATE UNIQUE INDEX index_non_sql_service_pings_on_recorded_at ON non_sql_service_pings USING btree (recorded_at);
 
 CREATE UNIQUE INDEX index_note_diff_files_on_diff_note_id ON note_diff_files USING btree (diff_note_id);
 
@@ -45775,9 +45728,7 @@ CREATE INDEX index_sbom_vulnerability_scans_on_build_id ON sbom_vulnerability_sc
 
 CREATE INDEX index_sbom_vulnerability_scans_on_created_at ON sbom_vulnerability_scans USING btree (created_at);
 
-CREATE INDEX index_sbom_vulnerability_scans_on_project_id_and_sbom_digest ON sbom_vulnerability_scans USING btree (project_id, sbom_digest);
-
-CREATE INDEX index_sbom_vulnerability_scans_on_sbom_scan_result_id ON sbom_vulnerability_scans USING btree (sbom_vulnerability_scan_result_id);
+CREATE INDEX index_sbom_vulnerability_scans_on_project_id ON sbom_vulnerability_scans USING btree (project_id);
 
 CREATE INDEX index_scan_execution_policy_rules_on_policy_mgmt_project_id ON scan_execution_policy_rules USING btree (security_policy_management_project_id);
 
@@ -46340,8 +46291,6 @@ COMMENT ON INDEX index_user_details_on_password_last_changed_at IS 'JiHu-specifi
 CREATE UNIQUE INDEX index_user_details_on_phone ON user_details USING btree (phone) WHERE (phone IS NOT NULL);
 
 COMMENT ON INDEX index_user_details_on_phone IS 'JiHu-specific index';
-
-CREATE INDEX index_user_details_on_provisioned_by_project_id ON user_details USING btree (provisioned_by_project_id);
 
 CREATE UNIQUE INDEX index_user_details_on_user_id ON user_details USING btree (user_id);
 
@@ -47374,8 +47323,6 @@ CREATE UNIQUE INDEX uniq_pkgs_debian_project_distributions_project_id_and_codena
 CREATE UNIQUE INDEX uniq_pkgs_debian_project_distributions_project_id_and_suite ON packages_debian_project_distributions USING btree (project_id, suite);
 
 CREATE INDEX uniq_preference_by_user_namespace_and_work_item_type ON work_item_type_user_preferences USING btree (user_id, namespace_id, work_item_type_id);
-
-CREATE UNIQUE INDEX uniq_psm_maintenance_tasks_on_psm_id_and_action ON project_secrets_manager_maintenance_tasks USING btree (project_secrets_manager_id, action);
 
 CREATE UNIQUE INDEX uniq_user_project_member_roles_user_project_shared_with_group ON user_project_member_roles USING btree (user_id, project_id, shared_with_group_id) WHERE (shared_with_group_id IS NOT NULL);
 
@@ -53027,9 +52974,6 @@ ALTER TABLE ONLY pages_domain_acme_orders
 ALTER TABLE ONLY duo_workflows_workflows
     ADD CONSTRAINT fk_7fcf81369f FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY sbom_vulnerability_scans
-    ADD CONSTRAINT fk_8036638675 FOREIGN KEY (sbom_vulnerability_scan_result_id) REFERENCES sbom_vulnerability_scan_results(id) ON DELETE CASCADE NOT VALID;
-
 ALTER TABLE ONLY group_import_states
     ADD CONSTRAINT fk_8053b3ebd6 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
@@ -55675,9 +55619,6 @@ ALTER TABLE ONLY packages_dependency_links
 
 ALTER TABLE ONLY ml_experiments
     ADD CONSTRAINT fk_rails_97194a054e FOREIGN KEY (model_id) REFERENCES ml_models(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY project_secrets_manager_maintenance_tasks
-    ADD CONSTRAINT fk_rails_97bc2d3973 FOREIGN KEY (project_secrets_manager_id) REFERENCES project_secrets_managers(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY group_repository_storage_moves
     ADD CONSTRAINT fk_rails_982bb5daf1 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
