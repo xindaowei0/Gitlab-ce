@@ -258,28 +258,23 @@ module Gitlab
         WHERE child.relname = $1 LIMIT 1
       SQL
 
-      # We have to normalize check_clause formatting between PG16 and PG17.
-      # PG16 returns: ((partition_id = 100)) with double parentheses
-      # PG17 returns: (partition_id = 100) with single parentheses
-      #
-      # The regex strips one layer of parentheses from PG16's format to match PG17.
-      check_constraints_query = <<~'SQL'
+      check_constraints_query = <<~SQL
         SELECT
-          tc.constraint_name,
-          format('CONSTRAINT %I CHECK (%s)',
-            tc.constraint_name,
-            regexp_replace(cc.check_clause, '^\(\(([^()]+)\)\)$', '(\1)')
+          con.conname AS constraint_name,
+          format('CONSTRAINT %I %s',
+            con.conname,
+            pg_get_constraintdef(con.oid)
           ) AS constraint_clause,
-          regexp_replace(cc.check_clause, '^\(\(([^()]+)\)\)$', '(\1)') AS raw_check_clause
-        FROM information_schema.table_constraints tc
-        JOIN information_schema.check_constraints cc
-          ON tc.constraint_name = cc.constraint_name
-          AND tc.constraint_schema = cc.constraint_schema
-        WHERE tc.table_schema = $1
-          AND tc.table_name = $2
-          AND tc.constraint_type = 'CHECK'
-        ORDER BY tc.constraint_name;
+          substr(substring(pg_get_constraintdef(con.oid) from 7), 2, length(substring(pg_get_constraintdef(con.oid) from 7)) - 2) AS raw_check_clause
+        FROM pg_constraint con
+        JOIN pg_class rel ON con.conrelid = rel.oid
+        JOIN pg_namespace ns ON rel.relnamespace = ns.oid
+        WHERE ns.nspname = $1
+          AND rel.relname = $2
+          AND con.contype = 'c'
+        ORDER BY con.conname;
       SQL
+
       partition_info = connection.exec_query(partition_info_query, nil, [partition_name])
 
       return if partition_info.empty?
