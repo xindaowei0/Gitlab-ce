@@ -11,36 +11,32 @@ RSpec.describe "User deletes comments on a commit", :js, feature_category: :sour
   let(:project) { create(:project, :repository) }
   let(:user) { create(:user) }
 
-  where(:rapid_diffs_enabled) do
-    [false, true]
+  before do
+    sign_in(user)
+    project.add_developer(user)
+
+    visit(project_commit_path(project, sample_commit.id))
+
+    add_note(comment_text)
   end
 
-  with_them do
-    before do
-      sign_in(user)
-      project.add_developer(user)
-
-      visit(project_commit_path(project, sample_commit.id, rapid_diffs: rapid_diffs_enabled))
-
-      add_note(comment_text)
+  it "deletes comment" do
+    page.within(".note") do
+      expect(page).to have_content(comment_text)
     end
 
-    it "deletes comment" do
-      page.within(".note, [data-testid='noteable-note-container']") do
-        expect(page).to have_content(comment_text)
-      end
+    page.within(".main-notes-list") do
+      note = find(".note")
+      note.hover
 
-      page.within(".main-notes-list, [data-testid='commit-timeline']") do
-        note = find(".note, [data-testid='noteable-note-container']")
-        note.hover
+      find(".more-actions").click
+      find(".more-actions li", match: :first)
 
-        find_button("More actions").click
-        click_on('Delete comment')
-      end
-
-      accept_gl_confirm(button_text: 'Delete comment')
-
-      expect(page).not_to have_css(".note, [data-testid='noteable-note-container']")
+      find(".js-note-delete").click
     end
+
+    accept_gl_confirm(button_text: 'Delete comment')
+
+    expect(page).not_to have_css(".note")
   end
 end

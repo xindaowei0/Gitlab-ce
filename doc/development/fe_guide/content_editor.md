@@ -94,20 +94,21 @@ export default {
 
 ### Listen for changes
 
-You can still react to changes in the rich text editor. Use the `@change` event
-handler for this purpose.
+You can still react to changes in the rich text editor. Reacting to changes helps
+you know if the document is empty or dirty. Use the `@change` event handler for
+this purpose.
 
 ```html
 <script>
 export default {
   data() {
     return {
-      disabled: false,
+      empty: false,
     };
   },
   methods: {
-    handleContentEditorChange({ markdown }) {
-      this.disabled = !!/XXX/.exec(markdown);
+    handleContentEditorChange({ empty }) {
+      this.empty = empty;
     }
   },
 };
@@ -120,7 +121,7 @@ export default {
       @initialized="loadInitialContent"
       @change="handleContentEditorChange"
     />
-    <gl-button :disabled="disabled" @click="submitChanges">
+    <gl-button :disabled="empty" @click="submitChanges">
       {{ __('Submit changes') }}
     </gl-button>
   </div>
