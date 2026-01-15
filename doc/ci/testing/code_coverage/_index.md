@@ -223,8 +223,11 @@ To add a `Coverage-Check` approval rule:
 1. Select the **Users** or **Groups** to provide approval.
 1. Select **Save changes**.
 
-> [!note]
-> The `Coverage-Check` approval rule requires approval when the merge base pipeline contains no coverage data, even if the merge request improves overall coverage.
+{{< alert type="note" >}}
+
+The `Coverage-Check` approval rule requires approval when the merge base pipeline contains no coverage data, even if the merge request improves overall coverage.
+
+{{< /alert >}}
 
 ## View coverage results
 

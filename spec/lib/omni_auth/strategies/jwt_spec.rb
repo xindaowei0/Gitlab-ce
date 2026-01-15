@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe OmniAuth::Strategies::Jwt, feature_category: :system_access do
+RSpec.describe OmniAuth::Strategies::Jwt do
   include Rack::Test::Methods
   include DeviseHelpers
 
@@ -140,7 +140,7 @@ RSpec.describe OmniAuth::Strategies::Jwt, feature_category: :system_access do
         }
       end
 
-      it 'raises error', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16824' do
+      it 'raises error', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/482939' do
         expect { jwt_strategy.decoded }.to raise_error(OmniAuth::Strategies::Jwt::JwtTooLarge)
       end
     end

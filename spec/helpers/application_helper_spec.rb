@@ -512,6 +512,22 @@ RSpec.describe ApplicationHelper do
     end
   end
 
+  describe '#project_studio_enabled?' do
+    let(:user) { build(:user) }
+
+    before do
+      allow(helper).to receive_messages(current_user: user, cookies: { studio: 'true' })
+    end
+
+    it 'calls ProjectStudio#enabled?' do
+      expect_next_instance_of(Users::ProjectStudio, user) do |studio|
+        expect(studio).to receive(:enabled?)
+      end
+
+      helper.project_studio_enabled?
+    end
+  end
+
   describe '#body_data' do
     context 'when @project is not set' do
       it 'does not include project data in the body data elements' do
@@ -831,6 +847,29 @@ RSpec.describe ApplicationHelper do
         end
 
         it { is_expected.to include('application-chrome') }
+      end
+    end
+  end
+
+  describe '#disable_fixed_body_scroll' do
+    it 'disables body scroll' do
+      helper.disable_fixed_body_scroll
+      expect(helper.body_scroll_classes).to eq('')
+    end
+  end
+
+  describe '#body_scroll_classes' do
+    it 'does not fix body scroll' do
+      expect(helper.body_scroll_classes).to eq('')
+    end
+
+    context 'when `project studio` feature is disabled' do
+      before do
+        allow(helper).to receive(:project_studio_enabled?).and_return(false)
+      end
+
+      it 'fixes body scroll by default' do
+        expect(helper.body_scroll_classes).to eq('body-fixed-scrollbar')
       end
     end
   end

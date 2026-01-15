@@ -2,8 +2,7 @@ import {
   unwrapGroups,
   unwrapNodesWithName,
   unwrapJobWithNeeds,
-  unwrapStagesWithLookup,
-  enrichStagesWithNeeds,
+  unwrapStagesWithNeedsAndLookup,
   unwrapStagesFromMutation,
 } from '~/ci/pipeline_details/utils/unwrapping_utils';
 import {
@@ -272,87 +271,57 @@ describe('Shared pipeline unwrapping utils', () => {
     });
   });
 
-  describe('enrichStagesWithNeeds', () => {
+  describe('unwrapStagesWithNeedsAndLookup', () => {
     it('correctly extracts all job names from previous stage across multiple groups', () => {
-      const stages = [
+      const queryStages = [
         {
           name: 'build',
-          groups: [
-            {
-              name: 'build_group_1',
-              jobs: [
-                { name: 'build_a', [NEEDS_PROPERTY]: [] },
-                { name: 'build_b', [NEEDS_PROPERTY]: [] },
-              ],
-            },
-            {
-              name: 'build_group_2',
-              jobs: [
-                { name: 'build_c', [NEEDS_PROPERTY]: [] },
-                { name: 'build_d', [NEEDS_PROPERTY]: [] },
-              ],
-            },
-          ],
+          groups: {
+            nodes: [
+              {
+                name: 'build_group_1',
+                jobs: {
+                  nodes: [
+                    { name: 'build_a', [NEEDS_PROPERTY]: { nodes: [] } },
+                    { name: 'build_b', [NEEDS_PROPERTY]: { nodes: [] } },
+                  ],
+                },
+              },
+              {
+                name: 'build_group_2',
+                jobs: {
+                  nodes: [
+                    { name: 'build_c', [NEEDS_PROPERTY]: { nodes: [] } },
+                    { name: 'build_d', [NEEDS_PROPERTY]: { nodes: [] } },
+                  ],
+                },
+              },
+            ],
+          },
         },
         {
           name: 'test',
-          groups: [
-            {
-              name: 'test_group',
-              jobs: [
-                {
-                  name: 'test_job',
-                  [NEEDS_PROPERTY]: [],
+          groups: {
+            nodes: [
+              {
+                name: 'test_group',
+                jobs: {
+                  nodes: [
+                    {
+                      name: 'test_job',
+                      [NEEDS_PROPERTY]: { nodes: [] },
+                    },
+                  ],
                 },
-              ],
-            },
-          ],
+              },
+            ],
+          },
         },
       ];
 
-      const needsData = {
-        stages: {
-          nodes: [
-            {
-              groups: {
-                nodes: [
-                  {
-                    jobs: {
-                      nodes: [
-                        { name: 'build_a', needs: { nodes: [] } },
-                        { name: 'build_b', needs: { nodes: [] } },
-                      ],
-                    },
-                  },
-                  {
-                    jobs: {
-                      nodes: [
-                        { name: 'build_c', needs: { nodes: [] } },
-                        { name: 'build_d', needs: { nodes: [] } },
-                      ],
-                    },
-                  },
-                ],
-              },
-            },
-            {
-              groups: {
-                nodes: [
-                  {
-                    jobs: {
-                      nodes: [{ name: 'test_job', needs: { nodes: [] } }],
-                    },
-                  },
-                ],
-              },
-            },
-          ],
-        },
-      };
+      const { stages } = unwrapStagesWithNeedsAndLookup(queryStages);
 
-      const enrichedStages = enrichStagesWithNeeds(stages, needsData);
-
-      expect(enrichedStages).toMatchObject([
+      expect(stages).toMatchObject([
         {
           groups: [
             {
@@ -389,84 +358,55 @@ describe('Shared pipeline unwrapping utils', () => {
     });
 
     it('creates union of previous stage jobs and explicit needs with deduplication', () => {
-      const stages = [
+      const queryStages = [
         {
           name: 'build',
-          groups: [
-            {
-              name: 'build_a',
-              jobs: [{ name: 'build_a', [NEEDS_PROPERTY]: [] }],
-            },
-            {
-              name: 'build_b',
-              jobs: [{ name: 'build_b', [NEEDS_PROPERTY]: [] }],
-            },
-          ],
+          groups: {
+            nodes: [
+              {
+                name: 'build_a',
+                jobs: {
+                  nodes: [{ name: 'build_a', [NEEDS_PROPERTY]: { nodes: [] } }],
+                },
+              },
+              {
+                name: 'build_b',
+                jobs: {
+                  nodes: [{ name: 'build_b', [NEEDS_PROPERTY]: { nodes: [] } }],
+                },
+              },
+            ],
+          },
         },
         {
           name: 'test',
-          groups: [
-            {
-              name: 'test_group',
-              jobs: [
-                {
-                  name: 'test_job',
-                  [NEEDS_PROPERTY]: [],
+          groups: {
+            nodes: [
+              {
+                name: 'test_group',
+                jobs: {
+                  nodes: [
+                    {
+                      name: 'test_job',
+                      [NEEDS_PROPERTY]: { nodes: [{ name: 'build_a' }] }, // Explicit needs
+                    },
+                  ],
                 },
-              ],
-            },
-          ],
+              },
+            ],
+          },
         },
       ];
 
-      const needsData = {
-        stages: {
-          nodes: [
-            {
-              groups: {
-                nodes: [
-                  {
-                    jobs: {
-                      nodes: [{ name: 'build_a', needs: { nodes: [] } }],
-                    },
-                  },
-                  {
-                    jobs: {
-                      nodes: [{ name: 'build_b', needs: { nodes: [] } }],
-                    },
-                  },
-                ],
-              },
-            },
-            {
-              groups: {
-                nodes: [
-                  {
-                    jobs: {
-                      nodes: [
-                        {
-                          name: 'test_job',
-                          needs: { nodes: [{ name: 'build_a' }] }, // Explicit needs
-                        },
-                      ],
-                    },
-                  },
-                ],
-              },
-            },
-          ],
-        },
-      };
+      const { stages } = unwrapStagesWithNeedsAndLookup(queryStages);
 
-      const enrichedStages = enrichStagesWithNeeds(stages, needsData);
-
-      expect(enrichedStages[1].groups[0].jobs[0][NEEDS_PROPERTY]).toEqual(['build_a']);
-      expect(enrichedStages[1].groups[0].jobs[0][ALL_JOBS_FROM_PREVIOUS_STAGE_PROPERTY]).toEqual([
+      expect(stages[1].groups[0].jobs[0][NEEDS_PROPERTY]).toEqual(['build_a']);
+      expect(stages[1].groups[0].jobs[0][ALL_JOBS_FROM_PREVIOUS_STAGE_PROPERTY]).toEqual([
         'build_a',
         'build_b',
       ]);
 
-      expect(enrichedStages).toMatchObject([
+      expect(stages).toMatchObject([
         {
           groups: [
             {
@@ -493,9 +433,7 @@ describe('Shared pipeline unwrapping utils', () => {
         },
       ]);
     });
-  });
 
-  describe('unwrapStagesWithLookup', () => {
     it('returns lookup map with correct indices', () => {
       const queryStages = [
         {
@@ -515,7 +453,7 @@ describe('Shared pipeline unwrapping utils', () => {
         },
       ];
 
-      const { lookup } = unwrapStagesWithLookup(queryStages);
+      const { lookup } = unwrapStagesWithNeedsAndLookup(queryStages);
 
       expect(lookup).toEqual({
         build_group_1: { stageIdx: 0, groupIdx: 0 },

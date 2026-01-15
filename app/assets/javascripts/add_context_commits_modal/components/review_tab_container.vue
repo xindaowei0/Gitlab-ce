@@ -50,7 +50,7 @@ export default {
         :is-selectable="true"
         :commit="commit"
         :checked="commit.isSelected"
-        @handle-checkbox-change="$emit('handle-commit-select', [index, $event])"
+        @handleCheckboxChange="$emit('handleCommitSelect', [index, $event])"
       />
     </ul>
   </div>

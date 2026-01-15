@@ -7,10 +7,9 @@ module Packages
 
       UNIQUENESS_COLUMNS = %i[package_id revision].freeze
 
-      def initialize(package, revision, status)
+      def initialize(package, revision)
         @package = package
         @revision = revision
-        @status = status
       end
 
       def execute!
@@ -25,13 +24,12 @@ module Packages
 
       private
 
-      attr_reader :package, :revision, :status
+      attr_reader :package, :revision
 
       def recipe_revision
         package.conan_recipe_revisions.build(
           revision: revision,
-          project_id: package.project_id,
-          status: status
+          project_id: package.project_id
         )
       end
       strong_memoize_attr :recipe_revision
@@ -39,7 +37,7 @@ module Packages
       def upsert_recipe_revision
         ::Packages::Conan::RecipeRevision
           .upsert(
-            recipe_revision.attributes.slice('package_id', 'project_id', 'revision', 'status'),
+            recipe_revision.attributes.slice('package_id', 'project_id', 'revision'),
             unique_by: UNIQUENESS_COLUMNS
           )
       end

@@ -93,11 +93,6 @@ export default {
       required: false,
       default: false,
     },
-    supportsTableOfContents: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     autosaveKey: {
       type: String,
       required: false,
@@ -285,10 +280,7 @@ export default {
     },
     renderMarkdown(markdown) {
       const url = setUrlParams(
-        {
-          render_quick_actions: this.supportsQuickActions,
-          no_header_anchors: !this.supportsTableOfContents,
-        },
+        { render_quick_actions: this.supportsQuickActions },
         { url: joinPaths(window.location.origin, this.renderMarkdownPath) },
       );
       return axios
@@ -387,10 +379,7 @@ export default {
 };
 </script>
 <template>
-  <div
-    class="js-editor md-area-wrapper gl-rounded-lg !gl-px-0"
-    :class="{ 'gl-relative': !immersive }"
-  >
+  <div class="js-editor md-area-wrapper gl-relative gl-rounded-lg !gl-px-0">
     <local-storage-sync
       v-if="!isDefaultEditorEnabled"
       :value="editingMode"
@@ -430,20 +419,13 @@ export default {
       :autocomplete-data-sources="autocompleteDataSources"
       :markdown-docs-path="markdownDocsPath"
       :supports-quick-actions="supportsQuickActions"
-      :supports-table-of-contents="supportsTableOfContents"
       :show-content-editor-switcher="enableContentEditor"
       :drawio-enabled="drawioEnabled"
-      :immersive="immersive"
       :restricted-tool-bar-items="markdownFieldRestrictedToolBarItems"
       @enableContentEditor="onEditingModeChange('contentEditor')"
       @handleSuggestDismissed="() => $emit('handleSuggestDismissed')"
     >
-      <template #header><slot name="header"></slot></template>
-      <template #header-buttons>
-        <div>
-          <slot name="header-buttons"></slot>
-        </div>
-      </template>
+      <template #header-buttons><slot name="header-buttons"></slot></template>
       <template #toolbar><slot name="toolbar"></slot></template>
       <template #textarea>
         <component
@@ -456,13 +438,7 @@ export default {
             ref="textarea"
             :value="markdown"
             class="note-textarea js-gfm-input markdown-area"
-            :class="[
-              {
-                'gl-relative gl-z-3': canUseComposer,
-                'focus:gl-outline-none': immersive,
-              },
-              formFieldProps.class || '',
-            ]"
+            :class="[{ 'gl-relative gl-z-3': canUseComposer }, formFieldProps.class || '']"
             dir="auto"
             :data-can-suggest="codeSuggestionsConfig.canSuggest"
             :data-noteable-type="noteableType"
@@ -486,7 +462,6 @@ export default {
         :uploads-path="uploadsPath"
         :markdown="markdown"
         :supports-quick-actions="supportsQuickActions"
-        :supports-table-of-contents="supportsTableOfContents"
         :autofocus="contentEditorAutofocused"
         :placeholder="formFieldProps.placeholder"
         :drawio-enabled="drawioEnabled"
@@ -504,7 +479,6 @@ export default {
         @focus="$emit('focus')"
         @blur="$emit('blur')"
       >
-        <template #header><slot name="header"></slot></template>
         <template #header-buttons><slot name="header-buttons"></slot></template>
         <template #toolbar><slot name="toolbar"></slot></template>
       </content-editor>

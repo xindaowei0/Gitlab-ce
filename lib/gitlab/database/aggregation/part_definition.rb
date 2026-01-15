@@ -21,12 +21,17 @@ module Gitlab
           @formatter = formatter
         end
 
-        def format_value(val)
-          formatter ? formatter.call(val) : val
+        def to_hash
+          {
+            identifier: identifier,
+            name: name,
+            type: type,
+            description: description
+          }
         end
 
-        def validate_part(_plan_part)
-          # no-op by default
+        def format_value(val)
+          formatter ? formatter.call(val) : val
         end
 
         # part identifier. Must be unique across all part definitions.

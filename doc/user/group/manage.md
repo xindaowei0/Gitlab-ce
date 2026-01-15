@@ -40,7 +40,7 @@ To add a group README:
 ## Change the Owner of a group
 
 You can change the Owner of a group. Each group must always have at least one
-human member with the Owner role. Internal users ("bots") and service accounts cannot be the only Owner of a group.
+member with the Owner role.
 
 - As an administrator:
   1. On the top bar, select **Search or go to** and find your group.
@@ -141,8 +141,11 @@ To archive a group:
 1. Expand **Advanced**.
 1. In the **Archive group** section, select **Archive**.
 
-> [!note]
-> Archiving a group automatically archives all its subgroups and projects. Individual subgroups or projects within an archived group cannot be unarchived separately.
+{{< alert type="note" >}}
+
+Archiving a group automatically archives all its subgroups and projects. Individual subgroups or projects within an archived group cannot be unarchived separately.
+
+{{< /alert >}}
 
 To archive a group from the **Your work** list view directly:
 
@@ -329,41 +332,6 @@ To disable group mentions:
 1. Select **Group mentions are disabled**.
 1. Select **Save changes**.
 
-## Restrict personal snippets for enterprise users
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200575) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `allow_personal_snippets_setting`. Disabled by default.
-
-{{< /history >}}
-
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-
-You can prevent [enterprise users](../enterprise_user/_index.md) in your group from creating
-[snippets](../snippets.md) in their personal namespace. When disabled, enterprise users
-can still create project snippets.
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-To restrict personal snippets for enterprise users:
-
-1. On the top bar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
-1. Expand the **Permissions and group features** section.
-1. Clear the **Allow personal snippets** checkbox.
-1. Select **Save changes**.
-
 ## Prevent invitations to a group
 
 {{< history >}}
@@ -379,8 +347,11 @@ can invite users again.
 On GitLab Self-Managed and GitLab Dedicated instances, you can prevent user invitations for the entire instance.
 For more information, see [prevent invitations to a groups and projects](../../administration/settings/visibility_and_access_controls.md#prevent-invitations-to-groups-and-projects).
 
-> [!note]
-> Features such as [sharing](../project/members/sharing_projects_groups.md) or [migrations](../import/_index.md) can still allow access to these subgroups and projects.
+{{< alert type="note" >}}
+
+Features such as [sharing](../project/members/sharing_projects_groups.md) or [migrations](../import/_index.md) can still allow access to these subgroups and projects.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -438,8 +409,11 @@ and must be paid at the next [quarterly reconciliation](../../subscriptions/quar
 When you turn on restricted access, groups cannot add new billable users when there are no seats
 left in the subscription.
 
-> [!note]
-> If [user cap](#user-cap-for-groups) is enabled for a group that has pending members, when you enable restricted access all pending members are automatically removed from the group.
+{{< alert type="note" >}}
+
+If [user cap](#user-cap-for-groups) is enabled for a group that has pending members, when you enable restricted access all pending members are automatically removed from the group.
+
+{{< /alert >}}
 
 ### Turn on restricted access
 
@@ -504,8 +478,11 @@ When the number of billable members reaches the user cap, the group Owner must a
 Groups with the user cap feature enabled have [group sharing](../project/members/sharing_projects_groups.md#invite-a-group-to-a-group)
 disabled for the group and its subgroups.
 
-> [!warning]
-> When you specify a user cap, any members added through group sharing lose access to the group.
+{{< alert type="warning" >}}
+
+When you specify a user cap, any members added through group sharing lose access to the group.
+
+{{< /alert >}}
 
 ### Set a user cap for a group
 
@@ -745,40 +722,3 @@ You can view the most recent actions taken in a group, either in your browser or
 
 To view the activity feed in Atom format, select the
 **RSS** ({{< icon name="rss" >}}) icon.
-
-## Display GitLab Credits user data
-
-{{< history >}}
-
-- Namespace setting to allow the display of user data
-  [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/215371) in GitLab 18.7
-  [with a flag](../../administration/feature_flags/_index.md) named `usage_billing_dev`.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-Prerequisites:
-
-- You must be a group Owner.
-- The group you are viewing data for must be a top-level group.
-
-To display user data on the [GitLab Credits dashboard](../../subscriptions/gitlab_credits.md#gitlab-credits-dashboard):
-
-1. On the top bar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
-1. Expand the **Permissions and group features** section.
-1. For the **GitLab Credits dashboard**, select the **Display user data** checkbox.
-1. Select **Save changes**.

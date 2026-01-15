@@ -42,7 +42,7 @@ describe('Registration', () => {
     it('shows an error if using unsecure scheme (HTTP)', () => {
       // `supported` function returns false for HTTP because `navigator.credentials` is undefined.
       WebAuthnUtils.supported.mockReturnValue(false);
-      WebAuthnUtils.isSecureContext.mockReturnValue(false);
+      WebAuthnUtils.isHTTPS.mockReturnValue(false);
       createComponent();
 
       expect(createAlert).toHaveBeenCalledWith({
@@ -56,7 +56,7 @@ describe('Registration', () => {
 
     it('shows an error if using unsupported browser', () => {
       WebAuthnUtils.supported.mockReturnValue(false);
-      WebAuthnUtils.isSecureContext.mockReturnValue(true);
+      WebAuthnUtils.isHTTPS.mockReturnValue(true);
       createComponent();
 
       expect(createAlert).toHaveBeenCalledWith({
@@ -87,7 +87,7 @@ describe('Registration', () => {
     };
 
     beforeEach(() => {
-      WebAuthnUtils.isSecureContext.mockReturnValue(true);
+      WebAuthnUtils.isHTTPS.mockReturnValue(true);
       WebAuthnUtils.supported.mockReturnValue(true);
       global.navigator.credentials = { create: mockCreate };
       gon.webauthn = { options: {} };

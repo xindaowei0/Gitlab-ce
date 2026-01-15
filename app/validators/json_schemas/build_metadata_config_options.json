@@ -355,9 +355,6 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "pipeline_execution_policy_job": {
-          "type": "boolean"
-        },
         "name": {
           "type": "string"
         },
@@ -567,6 +564,12 @@
         "$ref": "#/definitions/serviceDefinition"
       }
     },
+    "stringMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "triggerDefinition": {
       "oneOf": [
         {
@@ -599,7 +602,9 @@
                 }
               ]
             },
-            "inputs": true,
+            "inputs": {
+              "$ref": "#/definitions/stringMap"
+            },
             "project": true,
             "strategy": true
           }
@@ -616,16 +621,14 @@
           "additionalProperties": false,
           "properties": {
             "artifact": true,
-            "component": true,
             "file": true,
-            "inputs": true,
+            "inputs": {
+              "$ref": "#/definitions/stringMap"
+            },
             "job": true,
             "local": true,
             "project": true,
-            "ref": true,
-            "remote": true,
-            "rules": true,
-            "template": true
+            "ref": true
           }
         }
       ]

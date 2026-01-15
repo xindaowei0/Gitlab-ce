@@ -67,10 +67,10 @@ The first file found in each category (in alphabetical order) is selected, with
 previewable files taking precedence over plain text files. For example, if
 multiple READMEs are available GitLab renders them in the following order:
 
-1. `README.adoc`
-1. `README.md`
-1. `README.rst`
-1. `README`
+  1. `README.adoc`
+  1. `README.md`
+  1. `README.rst`
+  1. `README`
 
 ### Render OpenAPI files
 
@@ -133,8 +133,11 @@ To create a permalink:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 When viewing a repository file, GitLab shows a badge with the number of open merge requests that target
 the current branch and modify the file. This helps you identify files that have pending changes.

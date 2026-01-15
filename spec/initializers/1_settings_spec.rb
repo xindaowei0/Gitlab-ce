@@ -5,8 +5,7 @@ require 'spec_helper'
 RSpec.describe '1_settings', feature_category: :settings do
   include_context 'when loading 1_settings initializer'
 
-  it 'settings do not change after reload',
-    quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16813' do
+  it 'settings do not change after reload', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/501317' do
     original_settings = Settings.to_h
 
     load_settings
@@ -203,37 +202,6 @@ RSpec.describe '1_settings', feature_category: :settings do
     end
   end
 
-  describe 'IAM Service configuration' do
-    let(:config) do
-      {
-        url: 'http://iam-service-host:9000',
-        audience: 'custom-audience'
-      }
-    end
-
-    context 'with default configuration' do
-      before do
-        stub_config(authn: { iam_service: {} })
-        load_settings
-      end
-
-      it { expect(Settings.authn.iam_service.enabled).to be(false) }
-      it { expect(Settings.authn.iam_service.url).to eq('http://localhost:8084') }
-      it { expect(Settings.authn.iam_service.audience).to eq('gitlab-rails') }
-    end
-
-    context 'with custom configuration' do
-      before do
-        stub_config(authn: { iam_service: { enabled: true }.merge(config) })
-        load_settings
-      end
-
-      it { expect(Settings.authn.iam_service.enabled).to be(true) }
-      it { expect(Settings.authn.iam_service.url).to eq(config[:url]) }
-      it { expect(Settings.authn.iam_service.audience).to eq(config[:audience]) }
-    end
-  end
-
   describe 'cron jobs', unless: Gitlab.ee? do
     let(:expected_jobs) do
       %w[
@@ -255,7 +223,6 @@ RSpec.describe '1_settings', feature_category: :settings do
         batched_background_migration_worker_ci_database
         batched_background_migration_worker_sec_database
         batched_git_ref_updates_cleanup_scheduler_worker
-        bbo_users_delete_unconfirmed_secondary
         bulk_imports_stale_import_worker
         ci_archive_traces_cron_worker
         ci_catalog_resources_aggregate_last30_day_usage_worker
@@ -267,7 +234,6 @@ RSpec.describe '1_settings', feature_category: :settings do
         ci_pipelines_expire_artifacts_worker
         ci_runners_stale_machines_cleanup_worker
         ci_runner_versions_reconciliation_worker
-        ci_schedule_bulk_delete_job_artifact_cron_worker
         ci_schedule_delete_objects_worker
         ci_schedule_old_pipelines_removal_cron_worker
         ci_schedule_unlock_pipelines_in_queue_worker

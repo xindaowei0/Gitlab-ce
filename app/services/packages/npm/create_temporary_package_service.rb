@@ -21,7 +21,7 @@ module Packages
         end
 
         ::Packages::Npm::ProcessTemporaryPackageFileWorker.perform_async(
-          current_user.to_global_id.to_s,
+          current_user.id,
           package_file.id,
           params[:deprecate]
         )
