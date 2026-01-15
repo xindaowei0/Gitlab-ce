@@ -1232,8 +1232,11 @@ Complete merge request webhook payload:
 }
 ```
 
-> [!note]
-> The fields `assignee_id` and `merge_status` are [deprecated](../../../api/merge_requests.md).
+{{< alert type="note" >}}
+
+The fields `assignee_id` and `merge_status` are [deprecated](../../../api/merge_requests.md).
+
+{{< /alert >}}
 
 ## Wiki page events
 

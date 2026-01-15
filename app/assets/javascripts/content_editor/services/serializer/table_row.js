@@ -1,3 +1,4 @@
+import { omit } from 'lodash';
 import {
   buffer,
   renderTagClose,
@@ -49,7 +50,7 @@ function renderTableRowAsHTML(state, node) {
   node.forEach((cell, _, i) => {
     const tag = cell.type.name === 'tableHeader' ? 'th' : 'td';
 
-    renderTagOpen(state, tag, cell.attrs);
+    renderTagOpen(state, tag, omit(cell.attrs, 'sourceMapKey', 'sourceMarkdown'));
 
     const buffered = buffer(state, () => {
       if (!containsParagraphWithOnlyText(cell)) {

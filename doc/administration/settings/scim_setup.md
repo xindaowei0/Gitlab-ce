@@ -33,8 +33,7 @@ If you are a GitLab.com user, see [configuring SCIM for GitLab.com groups](../..
 
 Prerequisites:
 
-- [SAML single sign-on](../../integration/saml.md) configured.
-- Administrator access.
+- Configure [SAML single sign-on](../../integration/saml.md).
 
 To configure GitLab SCIM:
 
