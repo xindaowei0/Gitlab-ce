@@ -42,6 +42,14 @@ module ExploreHelper
     visibility_level.present? ? visibility_level_label(visibility_level.to_i) : _('Any')
   end
 
+  def explore_groups_app_data
+    {
+      endpoint: explore_groups_path(format: :json),
+      initial_sort: group_project_list_sort_by,
+      base_path: explore_groups_path
+    }
+  end
+
   private
 
   def request_path_with_options(options = {})

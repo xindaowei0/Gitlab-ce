@@ -14471,18 +14471,7 @@ msgstr ""
 msgid "CiCatalogComponent|Type"
 msgstr ""
 
-msgid "CiCatalog|%d project"
-msgid_plural "CiCatalog|%d projects"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "CiCatalog|All"
-msgstr ""
-
-msgid "CiCatalog|Analytics"
-msgstr ""
-
-msgid "CiCatalog|Analytics unavailable"
 msgstr ""
 
 msgid "CiCatalog|Back to the CI/CD Catalog"
@@ -14557,9 +14546,6 @@ msgstr ""
 msgid "CiCatalog|Private - This component project can only be viewed by project members."
 msgstr ""
 
-msgid "CiCatalog|Projects"
-msgstr ""
-
 msgid "CiCatalog|Publish the CI/CD components in this project to the CI/CD Catalog"
 msgstr ""
 
@@ -14588,9 +14574,6 @@ msgid "CiCatalog|Set component project as a CI/CD Catalog project. %{linkStart}W
 msgstr ""
 
 msgid "CiCatalog|The number of projects that used a component from this catalog resource in their pipelines in the last 30 days."
-msgstr ""
-
-msgid "CiCatalog|The number of unique projects that used a component from this catalog in a pipeline in the last 30 days."
 msgstr ""
 
 msgid "CiCatalog|The project and any released versions will be removed from the CI/CD Catalog. If you re-enable this toggle, the project's existing releases are not re-added to the catalog. You must %{linkStart}create a new release%{linkEnd}."
@@ -14638,9 +14621,6 @@ msgstr ""
 msgid "CiCatalog|Unreleased"
 msgstr ""
 
-msgid "CiCatalog|Usage statistics"
-msgstr ""
-
 msgid "CiCatalog|Use the 'release' keyword in a CI/CD job to publish to the CI/CD Catalog."
 msgstr ""
 
@@ -14651,9 +14631,6 @@ msgid "CiCatalog|We want to help you create and manage pipeline component reposi
 msgstr ""
 
 msgid "CiCatalog|What are verified component creators?"
-msgstr ""
-
-msgid "CiCatalog|You need maintainer access to at least one CI/CD catalog project to view usage analytics."
 msgstr ""
 
 msgid "CiCatalog|Your groups"
@@ -19261,9 +19238,6 @@ msgid "Configure settings for advanced search."
 msgstr ""
 
 msgid "Configure settings for exact code search."
-msgstr ""
-
-msgid "Configure settings for semantic search."
 msgstr ""
 
 msgid "Configure specific limits for Files API requests that supersede the general user and IP rate limits."
@@ -25291,9 +25265,6 @@ msgstr ""
 msgid "Disable password authentication for users with an SSO identity"
 msgstr ""
 
-msgid "Disable semantic search"
-msgstr ""
-
 msgid "Disabled"
 msgstr ""
 
@@ -25803,9 +25774,6 @@ msgstr ""
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
-msgid "DuoAgenticChat|GitLab Duo Agentic Chat is unavailable"
-msgstr ""
-
 msgid "DuoAgenticChat|GitLab Duo is already responding to this chat in another tab or location. Start a new chat, or wait for GitLab Duo to finish before sending a new message."
 msgstr ""
 
@@ -25827,22 +25795,13 @@ msgstr ""
 msgid "DuoAgenticChat|No credits remain for this billing period. To continue collaborating with GitLab Duo, turn off the Agentic mode toggle. You can still get AI assistance, just without the advanced agentic features. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "DuoAgenticChat|Return to Classic Chat"
-msgstr ""
-
-msgid "DuoAgenticChat|Select default namespace"
-msgstr ""
-
 msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
 msgstr ""
 
 msgid "DuoAgenticChat|This chat was deleted."
 msgstr ""
 
-msgid "DuoAgenticChat|To use Agentic Chat, select a default namespace in your %{preferencesLinkStart}user profile preferences%{preferencesLinkEnd}. Alternatively, turn off the  %{agenticModeStart}Agentic toggle%{agenticModeEnd} to return to Classic Chat."
-msgstr ""
-
-msgid "DuoAgenticChat|To use Agentic Chat, select a default namespace in your user profile preferences. Alternatively, turn off the Agentic toggle to return to Classic Chat."
+msgid "DuoAgenticChat|To use GitLab Duo Agentic Chat, please select a default namespace in your %{linkStart}User Profile Preferences%{linkEnd}."
 msgstr ""
 
 msgid "DuoAgenticChat|Turn off Agentic mode"
@@ -34037,6 +33996,9 @@ msgstr ""
 msgid "Groups are the best way to manage projects and members."
 msgstr ""
 
+msgid "Groups couldn't be loaded. Refresh the page to try again."
+msgstr ""
+
 msgid "GroupsEmptyState|A group is a collection of several projects"
 msgstr ""
 
@@ -34217,6 +34179,9 @@ msgstr ""
 msgid "Groups|Avatar will be removed. Are you sure?"
 msgstr ""
 
+msgid "Groups|Browse groups to learn from and contribute to."
+msgstr ""
+
 msgid "Groups|Cancel, keep group"
 msgstr ""
 
@@ -34242,6 +34207,9 @@ msgid "Groups|Enter a descriptive name for your group."
 msgstr ""
 
 msgid "Groups|Enter a path for your group."
+msgstr ""
+
+msgid "Groups|Explore public groups."
 msgstr ""
 
 msgid "Groups|Group ID"
@@ -34283,6 +34251,9 @@ msgstr ""
 msgid "Groups|Must start with letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
 msgstr ""
 
+msgid "Groups|No inactive groups found."
+msgstr ""
+
 msgid "Groups|Remove avatar"
 msgstr ""
 
@@ -34314,6 +34285,9 @@ msgid "Groups|This will create a README.md for project %{path}."
 msgstr ""
 
 msgid "Groups|This will create a project %{path} and add a README.md."
+msgstr ""
+
+msgid "Groups|View groups that are archived or pending deletion."
 msgstr ""
 
 msgid "Groups|Yes, delete group"
@@ -50228,9 +50202,6 @@ msgstr ""
 msgid "Pipelines|Something went wrong while cleaning runners cache."
 msgstr ""
 
-msgid "Pipelines|Something went wrong while updating pipeline information"
-msgstr ""
-
 msgid "Pipelines|Start using inputs"
 msgstr ""
 
@@ -64061,9 +64032,6 @@ msgstr ""
 msgid "Semantic search"
 msgstr ""
 
-msgid "Semantic search will be disabled soon."
-msgstr ""
-
 msgid "Send"
 msgstr ""
 
@@ -64361,6 +64329,9 @@ msgstr ""
 msgid "ServiceDesk|Invalid credentials"
 msgstr ""
 
+msgid "ServiceDesk|Issues created from Service Desk emails will appear here. Each comment becomes part of the email conversation."
+msgstr ""
+
 msgid "ServiceDesk|Keep custom email"
 msgstr ""
 
@@ -64482,9 +64453,6 @@ msgid "ServiceDesk|This issue has been reopened because it received a new commen
 msgstr ""
 
 msgid "ServiceDesk|Ticket visibility"
-msgstr ""
-
-msgid "ServiceDesk|Tickets created from Service Desk emails will appear here. Each comment becomes part of the email conversation."
 msgstr ""
 
 msgid "ServiceDesk|To use a custom email address for this Service Desk, you'll need to configure and verify an email address again."
@@ -67058,7 +67026,7 @@ msgstr ""
 msgid "Successfully confirmed"
 msgstr ""
 
-msgid "Successfully created connection for semantic search. Indexing will start soon."
+msgid "Successfully created connection for semantic search."
 msgstr ""
 
 msgid "Successfully deactivated"
@@ -69370,9 +69338,6 @@ msgid "This action cannot be undone, and will permanently delete the %{key} SSH 
 msgstr ""
 
 msgid "This action cannot be undone, and will permanently delete the %{key} SSH key. All commits signed using this SSH key will be marked as unverified."
-msgstr ""
-
-msgid "This action is destructive. Disabling semantic search will remove all indexed data. If you reconnect in the future, a full index will be performed."
 msgstr ""
 
 msgid "This action will permanently delete this group, including its subgroups and projects, on %{date}. Scheduled pipelines will not run during deletion."
@@ -73314,6 +73279,9 @@ msgstr ""
 msgid "Use the %{strongStart}Test%{strongEnd} option above to create an event."
 msgstr ""
 
+msgid "Use the advanced search cluster for semantic search."
+msgstr ""
+
 msgid "Use the link below to confirm your email address (%{email})"
 msgstr ""
 
@@ -75788,6 +75756,9 @@ msgstr ""
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
+msgid "Vulnerability|AI Confidence Score"
+msgstr ""
+
 msgid "Vulnerability|AI detected false positive"
 msgstr ""
 
@@ -75795,9 +75766,6 @@ msgid "Vulnerability|AI false positive assessment details"
 msgstr ""
 
 msgid "Vulnerability|AI false positive confidence score"
-msgstr ""
-
-msgid "Vulnerability|AI false positive scan complete"
 msgstr ""
 
 msgid "Vulnerability|AI has created a merge request to resolve this vulnerability"
@@ -75914,16 +75882,13 @@ msgstr ""
 msgid "Vulnerability|External Security Report"
 msgstr ""
 
-msgid "Vulnerability|FP scanning found that this vulnerability is "
-msgstr ""
-
 msgid "Vulnerability|False positive detected"
 msgstr ""
 
-msgid "Vulnerability|File:"
+msgid "Vulnerability|False positive flag dismissed successfully."
 msgstr ""
 
-msgid "Vulnerability|For more information, view vulnerability details."
+msgid "Vulnerability|File:"
 msgstr ""
 
 msgid "Vulnerability|GitLab Security Report"
@@ -75971,13 +75936,7 @@ msgstr ""
 msgid "Vulnerability|Location"
 msgstr ""
 
-msgid "Vulnerability|NOT a false positive"
-msgstr ""
-
 msgid "Vulnerability|Namespace:"
-msgstr ""
-
-msgid "Vulnerability|Not an FP"
 msgstr ""
 
 msgid "Vulnerability|Policy violation detected"
@@ -76137,6 +76096,9 @@ msgid "Vulnerability|What is a validity check?"
 msgstr ""
 
 msgid "Vulnerability|What is code flow?"
+msgstr ""
+
+msgid "Vulnerability|Why it is likely a false positive"
 msgstr ""
 
 msgid "Vulnerability|circular dependency"
@@ -77587,9 +77549,6 @@ msgstr ""
 msgid "WorkItem|Browse views"
 msgstr ""
 
-msgid "WorkItem|Bug"
-msgstr ""
-
 msgid "WorkItem|Cancel"
 msgstr ""
 
@@ -77785,9 +77744,6 @@ msgstr ""
 msgid "WorkItem|Edit statuses"
 msgstr ""
 
-msgid "WorkItem|Edit type name and icon"
-msgstr ""
-
 msgid "WorkItem|Edit work item"
 msgstr ""
 
@@ -77890,13 +77846,10 @@ msgstr ""
 msgid "WorkItem|History only"
 msgstr ""
 
+msgid "WorkItem|How do I use configure work item types?"
+msgstr ""
+
 msgid "WorkItem|How do I use custom fields?"
-msgstr ""
-
-msgid "WorkItem|How do I use or configure work item types?"
-msgstr ""
-
-msgid "WorkItem|Icon"
 msgstr ""
 
 msgid "WorkItem|Import CSV"
@@ -77917,9 +77870,6 @@ msgstr ""
 msgid "WorkItem|Inherited"
 msgstr ""
 
-msgid "WorkItem|Introducing Tickets"
-msgstr ""
-
 msgid "WorkItem|Issue"
 msgstr ""
 
@@ -77927,9 +77877,6 @@ msgid "WorkItem|Issue has 1 related vulnerability"
 msgid_plural "WorkItem|Issue has %{itemCount} related vulnerabilities"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "WorkItem|Issues created from Service Desk are now Tickets. Filter by type \"Ticket\" to see only these items."
-msgstr ""
 
 msgid "WorkItem|Issues settings"
 msgstr ""
@@ -78050,13 +77997,7 @@ msgstr ""
 msgid "WorkItem|Must be a valid hex color."
 msgstr ""
 
-msgid "WorkItem|Name"
-msgstr ""
-
 msgid "WorkItem|Name is already taken."
-msgstr ""
-
-msgid "WorkItem|Name is required"
 msgstr ""
 
 msgid "WorkItem|Name is required."
@@ -78282,9 +78223,6 @@ msgid "WorkItem|Resources"
 msgstr ""
 
 msgid "WorkItem|Rose"
-msgstr ""
-
-msgid "WorkItem|Save"
 msgstr ""
 
 msgid "WorkItem|Save and overwrite"
