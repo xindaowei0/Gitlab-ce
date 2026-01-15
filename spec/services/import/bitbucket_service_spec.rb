@@ -217,4 +217,63 @@ RSpec.describe Import::BitbucketService, feature_category: :importers do
       end
     end
   end
+
+  describe '#credentials' do
+    context 'when using app password authentication' do
+      let(:params) do
+        {
+          bitbucket_username: 'username',
+          bitbucket_app_password: 'password',
+          repo_path: repo_path,
+          target_namespace: target_namespace
+        }
+      end
+
+      it 'returns app password credentials hash' do
+        expect(service.send(:credentials)).to eq(
+          username: 'username',
+          app_password: 'password'
+        )
+      end
+    end
+
+    context 'when using API token authentication' do
+      let(:params) do
+        {
+          bitbucket_email: 'user@example.com',
+          bitbucket_api_token: 'token123',
+          repo_path: repo_path,
+          target_namespace: target_namespace
+        }
+      end
+
+      before do
+        stub_application_setting(import_sources: %w[bitbucket])
+
+        allow(service).to receive(:authorized?).and_return(true)
+
+        allow_next_instance_of(Bitbucket::Client) do |client|
+          allow(client).to receive(:repo).and_return(repo)
+          allow(client).to receive(:user).and_return(bitbucket_user)
+        end
+      end
+
+      it 'returns API token credentials hash' do
+        expect(service.send(:credentials)).to eq(
+          email: 'user@example.com',
+          api_token: 'token123'
+        )
+      end
+
+      it 'successfully imports project with API token credentials' do
+        result = service.execute
+
+        expect(result).to include(status: :success)
+
+        project = group.projects.last
+        expect(project.import_data.credentials[:email]).to eq('user@example.com')
+        expect(project.import_data.credentials[:api_token]).to eq('token123')
+      end
+    end
+  end
 end

@@ -56,6 +56,106 @@ RSpec.describe API::ImportBitbucket, :with_current_organization, feature_categor
           expect(json_response['message']['error']).to eq('Error!')
         end
       end
+
+      context 'when using API token credentials' do
+        let(:api_token_params) do
+          {
+            bitbucket_email: 'user@example.com',
+            bitbucket_api_token: 'token123',
+            repo_path: 'path/to/repo',
+            target_namespace: user.namespace_path
+          }
+        end
+
+        it 'calls Import::BitbucketService with API token credentials' do
+          expect(Import::BitbucketService).to receive(:new).with(
+            user,
+            hash_including(
+              bitbucket_email: 'user@example.com',
+              bitbucket_api_token: 'token123'
+            )
+          )
+
+          post api('/import/bitbucket', user), params: api_token_params
+        end
+
+        it 'returns success' do
+          post api('/import/bitbucket', user), params: api_token_params
+
+          expect(response).to have_gitlab_http_status(:created)
+        end
+      end
+
+      context 'when both app password and API token provided' do
+        let(:both_params) do
+          {
+            bitbucket_username: 'username',
+            bitbucket_app_password: 'app_pass',
+            bitbucket_email: 'user@example.com',
+            bitbucket_api_token: 'token123',
+            repo_path: 'path/to/repo',
+            target_namespace: user.namespace_path
+          }
+        end
+
+        it 'returns validation error' do
+          post api('/import/bitbucket', user), params: both_params
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+          expect(response.body).to include('are mutually exclusive')
+        end
+      end
+
+      context 'when partial app password credentials provided' do
+        let(:partial_app_pass_params) do
+          {
+            bitbucket_username: 'username',
+            repo_path: 'path/to/repo',
+            target_namespace: user.namespace_path
+          }
+        end
+
+        it 'returns validation error' do
+          post api('/import/bitbucket', user), params: partial_app_pass_params
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+          expect(response.body)
+            .to include('bitbucket_username, bitbucket_app_password provide all or none of parameters')
+        end
+      end
+
+      context 'when partial API token credentials provided' do
+        let(:partial_api_token_params) do
+          {
+            bitbucket_email: 'user@example.com',
+            repo_path: 'path/to/repo',
+            target_namespace: user.namespace_path
+          }
+        end
+
+        it 'returns validation error' do
+          post api('/import/bitbucket', user), params: partial_api_token_params
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+          expect(response.body).to include('bitbucket_email, bitbucket_api_token provide all or none of parameters')
+        end
+      end
+
+      context 'when neither authentication method provided' do
+        let(:no_auth_params) do
+          {
+            repo_path: 'path/to/repo',
+            target_namespace: user.namespace_path
+          }
+        end
+
+        it 'returns validation error' do
+          post api('/import/bitbucket', user), params: no_auth_params
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+          expect(response.body).to include('Must provide either')
+        end
+      end
     end
 
     context 'when unauthenticated' do

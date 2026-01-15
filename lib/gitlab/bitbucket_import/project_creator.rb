@@ -41,6 +41,13 @@ module Gitlab
           token = "#{credentials[:username]}:#{credentials[:app_password]}"
 
           return repo.clone_url(token, auth_type: :basic)
+        elsif credentials[:email].present? && credentials[:api_token].present?
+          # URL-encode email and token to handle special characters like '@'
+          encoded_email = CGI.escape(credentials[:email])
+          encoded_token = CGI.escape(credentials[:api_token])
+          token = "#{encoded_email}:#{encoded_token}"
+
+          return repo.clone_url(token, auth_type: :basic)
         end
 
         repo.clone_url(credentials[:token])
