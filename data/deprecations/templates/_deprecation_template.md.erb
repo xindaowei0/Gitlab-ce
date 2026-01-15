@@ -108,12 +108,18 @@ The following changes have been removed from their original milestone and are be
 </div>
 <% if is_cancelled -%>
 
-> [!note]
-> This change has been canceled.
+{{< alert type="note" >}}
+
+This change has been canceled.
+
+{{< /alert >}}
 <%- elsif is_pending -%>
 
-> [!note]
-> This change has been removed from its original milestone and is being reassessed.
+{{< alert type="note" >}}
+
+This change has been removed from its original milestone and is being reassessed.
+
+{{< /alert >}}
 <%- end -%>
 
 <%= deprecation["body"] -%>
@@ -123,4 +129,4 @@ The following changes have been removed from their original milestone and are be
 </div>
 <%- end -%>
 
-> [!disclaimer]
+{{< alert type="disclaimer" />}}

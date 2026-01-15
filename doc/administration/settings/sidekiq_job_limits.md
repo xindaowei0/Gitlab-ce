@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Tenant Services
+stage: Data Access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Sidekiq job size limits
 ---
@@ -17,10 +17,6 @@ Redis. To avoid excessive memory for Redis, we:
 
 - Compress job arguments before storing them in Redis.
 - Reject jobs that exceed the specified threshold limit after compression.
-
-Prerequisites:
-
-- Administrator access.
 
 To access Sidekiq job size limits:
 

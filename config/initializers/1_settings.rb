@@ -530,9 +530,6 @@ Settings.cron_jobs['pipeline_schedule_worker']['job_class'] = 'PipelineScheduleW
 Settings.cron_jobs['expire_build_artifacts_worker'] ||= {}
 Settings.cron_jobs['expire_build_artifacts_worker']['cron'] ||= '*/7 * * * *'
 Settings.cron_jobs['expire_build_artifacts_worker']['job_class'] = 'ExpireBuildArtifactsWorker'
-Settings.cron_jobs['ci_schedule_bulk_delete_job_artifact_cron_worker'] ||= {}
-Settings.cron_jobs['ci_schedule_bulk_delete_job_artifact_cron_worker']['cron'] ||= '*/30 * * * *'
-Settings.cron_jobs['ci_schedule_bulk_delete_job_artifact_cron_worker']['job_class'] = 'Ci::ScheduleBulkDeleteJobArtifactCronWorker'
 Settings.cron_jobs['update_locked_unknown_artifacts_worker'] ||= {}
 Settings.cron_jobs['update_locked_unknown_artifacts_worker']['cron'] ||= '*/7 * * * *'
 Settings.cron_jobs['update_locked_unknown_artifacts_worker']['job_class'] = 'Ci::UpdateLockedUnknownArtifactsWorker'
@@ -1232,19 +1229,6 @@ Settings.gitlab_kas['external_url'] ||= 'wss://kas.example.com'
 Settings.gitlab_kas['internal_url'] ||= 'grpc://localhost:8153'
 Settings.gitlab_kas['client_timeout_seconds'] ||= 5
 # Settings.gitlab_kas['external_k8s_proxy_url'] ||= 'grpc://localhost:8154' # NOTE: Do not set a default until all distributions have been updated with a correct value
-
-#
-# Authentication
-#
-Settings['authn'] ||= {}
-
-#
-# IAM Service
-#
-Settings.authn['iam_service'] ||= {}
-Settings.authn.iam_service['enabled'] ||= false
-Settings.authn.iam_service['url'] ||= 'http://localhost:8084'
-Settings.authn.iam_service['audience'] ||= 'gitlab-rails'
 
 #
 # Gitlab Secrets Manager Openbao Integration

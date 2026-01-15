@@ -72,7 +72,6 @@ describe('NewLineDiscussionForm', () => {
       autofocus: useDiffDiscussions().discussions[0].shouldFocus,
       noteBody: useDiffDiscussions().discussions[0].noteBody,
       saveNote: expect.any(Function),
-      saveButtonTitle: 'Comment',
       restoreFromAutosave: true,
     });
   });
@@ -114,10 +113,8 @@ describe('NewLineDiscussionForm', () => {
       const oldDiscussion = createDiscussion();
       mockAdapter
         .onPost(defaultProvisions.endpoints.discussions, {
-          note: {
-            note: noteBody,
-            position: oldDiscussion.position,
-          },
+          note_text: noteBody,
+          position: oldDiscussion.position,
         })
         .reply(HTTP_STATUS_OK, { discussion: newDiscussion });
       createComponent({ props: { discussion: oldDiscussion } });

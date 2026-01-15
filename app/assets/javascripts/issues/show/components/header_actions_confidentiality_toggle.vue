@@ -35,7 +35,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.issuable?.confidential || false;
+        return data.workspace?.issuable?.confidential || false;
       },
       skip() {
         return !this.iid;

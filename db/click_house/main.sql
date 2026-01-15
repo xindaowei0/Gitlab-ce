@@ -1,33 +1,3 @@
-CREATE DICTIONARY namespace_traversal_paths_dict
-(
-    `id` UInt64,
-    `traversal_path` String
-)
-PRIMARY KEY id
-SOURCE(CLICKHOUSE(USER '$DICTIONARY_USER' PASSWORD '$DICTIONARY_PASSWORD' SECURE '$DICTIONARY_SECURE' QUERY '\n        SELECT id, traversal_path FROM (\n          SELECT id, traversal_path\n          FROM (\n            SELECT\n              id,\n              argMax(traversal_path, version) AS traversal_path,\n              argMax(deleted, version) AS deleted\n              FROM $DICTIONARY_DATABASE.namespace_traversal_paths\n            GROUP BY id\n          )\n          WHERE deleted = false\n        )\n      '))
-LIFETIME(MIN 60 MAX 300)
-LAYOUT(CACHE(SIZE_IN_CELLS 3000000));
-
-CREATE DICTIONARY organization_traversal_paths_dict
-(
-    `id` UInt64,
-    `traversal_path` String
-)
-PRIMARY KEY id
-SOURCE(CLICKHOUSE(USER '$DICTIONARY_USER' PASSWORD '$DICTIONARY_PASSWORD' SECURE '$DICTIONARY_SECURE' QUERY '\n        SELECT id, traversal_path FROM (\n          SELECT id, traversal_path\n          FROM (\n            SELECT\n              id,\n              concat(toString(id), \'/\') AS traversal_path,\n              argMax(_siphon_deleted, _siphon_replicated_at) AS _siphon_deleted\n              FROM siphon_organizations\n            GROUP BY id\n          )\n          WHERE _siphon_deleted = false\n        )\n      '))
-LIFETIME(MIN 60 MAX 300)
-LAYOUT(CACHE(SIZE_IN_CELLS 100000));
-
-CREATE DICTIONARY project_traversal_paths_dict
-(
-    `id` UInt64,
-    `traversal_path` String
-)
-PRIMARY KEY id
-SOURCE(CLICKHOUSE(USER '$DICTIONARY_USER' PASSWORD '$DICTIONARY_PASSWORD' SECURE '$DICTIONARY_SECURE' QUERY '\n        SELECT id, traversal_path FROM (\n          SELECT id, traversal_path\n          FROM (\n            SELECT\n              id,\n              argMax(traversal_path, version) AS traversal_path,\n              argMax(deleted, version) AS deleted\n              FROM $DICTIONARY_DATABASE.project_namespace_traversal_paths\n            GROUP BY id\n          )\n          WHERE deleted = false\n        )\n      '))
-LIFETIME(MIN 60 MAX 300)
-LAYOUT(CACHE(SIZE_IN_CELLS 5000000));
-
 CREATE TABLE agent_platform_sessions
 (
     `user_id` UInt64,
@@ -100,16 +70,13 @@ CREATE TABLE ci_finished_builds
     `date` Date32 MATERIALIZED toStartOfMonth(finished_at),
     `runner_owner_namespace_id` UInt64 DEFAULT 0,
     `stage_id` UInt64 DEFAULT 0,
-    `stage_name` String DEFAULT '',
-    `version` DateTime64(6, 'UTC') DEFAULT now(),
-    `deleted` Bool DEFAULT false,
-    PROJECTION build_stats_by_project_pipeline_name_stage_name
+    PROJECTION build_stats_by_project_pipeline_name_stage
     (
         SELECT
             project_id,
             pipeline_id,
             name,
-            stage_name,
+            stage_id,
             countIf(status = 'success') AS success_count,
             countIf(status = 'failed') AS failed_count,
             countIf(status = 'canceled') AS canceled_count,
@@ -122,10 +89,10 @@ CREATE TABLE ci_finished_builds
             project_id,
             pipeline_id,
             name,
-            stage_name
+            stage_id
     )
 )
-ENGINE = ReplacingMergeTree(version, deleted)
+ENGINE = ReplacingMergeTree
 PARTITION BY toYear(finished_at)
 ORDER BY (status, runner_type, project_id, finished_at, id)
 SETTINGS index_granularity = 8192, use_async_block_ids_cache = true, deduplicate_merge_projection_mode = 'rebuild';
@@ -768,8 +735,8 @@ CREATE TABLE siphon_issues
     `sprint_id` Nullable(Int64),
     `blocking_issues_count` Int64 DEFAULT 0,
     `upvotes_count` Int64 DEFAULT 0,
-    `work_item_type_id` Int64 DEFAULT 0,
-    `namespace_id` Int64 DEFAULT 0,
+    `work_item_type_id` Int64,
+    `namespace_id` Int64,
     `start_date` Nullable(Date32),
     `tmp_epic_id` Nullable(Int64),
     `imported_from` Int8 DEFAULT 0,
@@ -792,20 +759,6 @@ PRIMARY KEY id
 ORDER BY id
 SETTINGS index_granularity = 8192;
 
-CREATE TABLE siphon_knowledge_graph_enabled_namespaces
-(
-    `id` Int64,
-    `root_namespace_id` Int64,
-    `created_at` DateTime64(6, 'UTC'),
-    `updated_at` DateTime64(6, 'UTC'),
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY (root_namespace_id, id)
-ORDER BY (root_namespace_id, id)
-SETTINGS index_granularity = 8192;
-
 CREATE TABLE siphon_label_links
 (
     `id` Int64,
@@ -822,45 +775,6 @@ ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
 PRIMARY KEY id
 ORDER BY id
 SETTINGS index_granularity = 8192;
-
-CREATE TABLE siphon_members
-(
-    `id` Int64,
-    `access_level` Int64,
-    `source_id` Int64,
-    `source_type` String,
-    `user_id` Nullable(Int64),
-    `notification_level` Int64,
-    `type` String,
-    `created_at` DateTime64(6, 'UTC'),
-    `updated_at` DateTime64(6, 'UTC'),
-    `created_by_id` Nullable(Int64),
-    `invite_email` Nullable(String),
-    `invite_token` Nullable(String),
-    `invite_accepted_at` Nullable(DateTime64(6, 'UTC')),
-    `requested_at` Nullable(DateTime64(6, 'UTC')),
-    `expires_at` Nullable(Date32),
-    `ldap` Bool DEFAULT false,
-    `override` Bool DEFAULT false,
-    `state` Int8 DEFAULT 0,
-    `invite_email_success` Bool DEFAULT true,
-    `member_namespace_id` Nullable(Int64),
-    `member_role_id` Nullable(Int64),
-    `expiry_notified_at` Nullable(DateTime64(6, 'UTC')),
-    `request_accepted_at` Nullable(DateTime64(6, 'UTC')),
-    `traversal_path` String DEFAULT multiIf(coalesce(member_namespace_id, 0) != 0, dictGetOrDefault('namespace_traversal_paths_dict', 'traversal_path', member_namespace_id, '0/'), '0/'),
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false,
-    PROJECTION pg_pkey_ordered
-    (
-        SELECT *
-        ORDER BY id
-    )
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY (traversal_path, id)
-ORDER BY (traversal_path, id)
-SETTINGS deduplicate_merge_projection_mode = 'rebuild', index_granularity = 8192;
 
 CREATE TABLE siphon_merge_request_assignees
 (
@@ -1060,7 +974,7 @@ CREATE TABLE siphon_namespaces
     `shared_runners_enabled` Bool DEFAULT true,
     `allow_descendants_override_disabled_shared_runners` Bool DEFAULT false,
     `traversal_ids` Array(Int64) DEFAULT [],
-    `organization_id` Int64 DEFAULT 0,
+    `organization_id` Int64,
     `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
     `_siphon_deleted` Bool DEFAULT false,
     `state` Int8
@@ -1110,45 +1024,6 @@ ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
 PRIMARY KEY id
 ORDER BY id
 SETTINGS index_granularity = 8192;
-
-CREATE TABLE siphon_organizations
-(
-    `id` Int64,
-    `created_at` DateTime64(6, 'UTC'),
-    `updated_at` DateTime64(6, 'UTC'),
-    `name` String DEFAULT '',
-    `path` String DEFAULT '',
-    `visibility_level` Int8 DEFAULT 0,
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY id
-ORDER BY id
-SETTINGS index_granularity = 512;
-
-CREATE TABLE siphon_project_authorizations
-(
-    `user_id` Int64,
-    `project_id` Int64,
-    `access_level` Int64,
-    `is_unique` Nullable(Bool),
-    `traversal_path` String DEFAULT multiIf(coalesce(project_id, 0) != 0, dictGetOrDefault('project_traversal_paths_dict', 'traversal_path', project_id, '0/'), '0/'),
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false,
-    PROJECTION pg_pkey_ordered
-    (
-        SELECT *
-        ORDER BY
-            user_id,
-            project_id,
-            access_level
-    )
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY (traversal_path, user_id, project_id, access_level)
-ORDER BY (traversal_path, user_id, project_id, access_level)
-SETTINGS deduplicate_merge_projection_mode = 'rebuild', index_granularity = 8192;
 
 CREATE TABLE siphon_projects
 (
@@ -1235,74 +1110,6 @@ CREATE TABLE siphon_projects
     `project_namespace_id` Nullable(Int64),
     `hidden` Bool DEFAULT false,
     `organization_id` Nullable(Int64),
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY id
-ORDER BY id
-SETTINGS index_granularity = 8192;
-
-CREATE TABLE siphon_users
-(
-    `id` Int64,
-    `email` String DEFAULT '',
-    `sign_in_count` Int64 DEFAULT 0,
-    `current_sign_in_at` Nullable(DateTime64(6, 'UTC')),
-    `last_sign_in_at` Nullable(DateTime64(6, 'UTC')),
-    `current_sign_in_ip` Nullable(String),
-    `last_sign_in_ip` Nullable(String),
-    `created_at` Nullable(DateTime64(6, 'UTC')),
-    `updated_at` Nullable(DateTime64(6, 'UTC')),
-    `name` String DEFAULT '',
-    `admin` Bool DEFAULT false,
-    `projects_limit` Int64,
-    `failed_attempts` Int64 DEFAULT 0,
-    `locked_at` Nullable(DateTime64(6, 'UTC')),
-    `username` String DEFAULT '',
-    `can_create_group` Bool DEFAULT true,
-    `can_create_team` Bool DEFAULT true,
-    `state` String DEFAULT '',
-    `color_scheme_id` Int64 DEFAULT 1,
-    `created_by_id` Nullable(Int64),
-    `last_credential_check_at` Nullable(DateTime64(6, 'UTC')),
-    `avatar` Nullable(String),
-    `unconfirmed_email` String DEFAULT '',
-    `hide_no_ssh_key` Bool DEFAULT false,
-    `admin_email_unsubscribed_at` Nullable(DateTime64(6, 'UTC')),
-    `notification_email` Nullable(String),
-    `hide_no_password` Bool DEFAULT false,
-    `password_automatically_set` Bool DEFAULT false,
-    `public_email` Nullable(String),
-    `dashboard` Int64 DEFAULT 0,
-    `project_view` Int64 DEFAULT 2,
-    `consumed_timestep` Nullable(Int64),
-    `layout` Int64 DEFAULT 0,
-    `hide_project_limit` Bool DEFAULT false,
-    `note` Nullable(String),
-    `otp_grace_period_started_at` Nullable(DateTime64(6, 'UTC')),
-    `external` Bool DEFAULT false,
-    `auditor` Bool DEFAULT false,
-    `require_two_factor_authentication_from_group` Bool DEFAULT false,
-    `two_factor_grace_period` Int64 DEFAULT 48,
-    `last_activity_on` Nullable(Date32),
-    `notified_of_own_activity` Nullable(Bool) DEFAULT false,
-    `preferred_language` Nullable(String),
-    `theme_id` Nullable(Int8),
-    `accepted_term_id` Nullable(Int64),
-    `private_profile` Bool DEFAULT false,
-    `roadmap_layout` Nullable(Int8),
-    `include_private_contributions` Nullable(Bool),
-    `commit_email` Nullable(String),
-    `group_view` Nullable(Int64),
-    `managing_group_id` Nullable(Int64),
-    `first_name` String DEFAULT '',
-    `last_name` String DEFAULT '',
-    `user_type` Int8 DEFAULT 0,
-    `onboarding_in_progress` Bool DEFAULT false,
-    `color_mode_id` Int8 DEFAULT 1,
-    `composite_identity_enforced` Bool DEFAULT false,
-    `organization_id` Int64,
     `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
     `_siphon_deleted` Bool DEFAULT false
 )

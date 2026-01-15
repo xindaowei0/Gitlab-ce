@@ -126,8 +126,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+{{< alert type="note" >}}
+
+The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+
+{{< /alert >}}
 
 ## Assign an issue to the epic
 
@@ -235,8 +238,11 @@ Example response:
 }
 ```
 
-> [!note]
-> The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+{{< alert type="note" >}}
+
+The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+
+{{< /alert >}}
 
 ## Remove an issue from the epic
 
@@ -345,8 +351,11 @@ Example response:
 }
 ```
 
-> [!note]
-> The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+{{< alert type="note" >}}
+
+The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+
+{{< /alert >}}
 
 ## Update epic - issue association
 

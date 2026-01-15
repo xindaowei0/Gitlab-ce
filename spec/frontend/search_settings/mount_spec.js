@@ -8,10 +8,9 @@ describe('search_settings/mount', () => {
   let app;
 
   beforeEach(() => {
-    setHTMLFixture('<div id="content-body"></div>');
-
     const el = document.createElement('div');
-    document.body.appendChild(el);
+
+    setHTMLFixture('<div id="content-body"></div>');
 
     app = mount({ el });
   });

@@ -20,8 +20,11 @@ title: Conan 2 packages in the package registry
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -31,8 +34,11 @@ work and timelines to make it production ready.
 
 {{< /alert >}}
 
-> [!note]
-> The Conan 2 registry is not FIPS compliant and is disabled when FIPS mode is enabled.
+{{< alert type="note" >}}
+
+The Conan 2 registry is not FIPS compliant and is disabled when FIPS mode is enabled.
+
+{{< /alert >}}
 
 Publish Conan 2 packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.
@@ -272,14 +278,9 @@ To search by full or partial package name, or by exact recipe, run the
 The scope of your search depends on your Conan remote configuration. Your search includes all
 packages in the target project, as long as you have permission to access it.
 
-The limit of the search results is 500 packages, and the results are sorted by the most recently published packages.
-
 {{< alert type="note" >}}
 
-When searching for packages, the Conan v2 CLI displays only package details
-for packages uploaded with Conan v2. Packages uploaded with Conan v1 appear in search results,
-but their details are not shown. This is because Conan v2 expects package references without the
-`recipe_hash` field, which is present in packages uploaded with Conan v1.
+The limit of the search results is 500 packages, and the results are sorted by the most recently published packages.
 
 {{< /alert >}}
 

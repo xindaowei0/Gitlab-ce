@@ -121,7 +121,7 @@ To rotate a personal access token:
 1. Select **Edit profile**.
 1. On the left sidebar, select **Personal access tokens**.
 1. Next to an active token, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
-1. Select **Rotate** ({{< icon name="retry" >}}).
+1. Select  **Rotate** ({{< icon name="retry" >}}).
 1. On the confirmation dialog, select **Rotate**.
 
 ## Revoke a personal access token
@@ -190,10 +190,6 @@ After you have used the API to disable personal access tokens, those tokens cann
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/436991) in GitLab 17.3.
 
 {{< /history >}}
-
-Prerequisites:
-
-- Administrator access.
 
 In GitLab 17.3 and later, you can use the Admin UI to disable personal access tokens:
 
