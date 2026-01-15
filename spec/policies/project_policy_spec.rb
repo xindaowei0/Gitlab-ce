@@ -1016,6 +1016,58 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'read_security_project_tracked_refs' do
+    before do
+      stub_licensed_features(security_dashboard: true)
+    end
+
+    context "when user is allowed role" do
+      where(:current_user) { [ref(:developer), ref(:maintainer), ref(:owner)] }
+
+      with_them do
+        it { is_expected.to be_allowed(:read_security_project_tracked_refs) }
+      end
+    end
+
+    %w[guest planner reporter].each do |role|
+      context "when user is #{role}" do
+        let(:current_user) { send(role) }
+
+        it { is_expected.to be_disallowed(:read_security_project_tracked_refs) }
+      end
+    end
+
+    context 'when user is admin' do
+      let(:current_user) { admin }
+
+      context 'when admin mode enabled', :enable_admin_mode do
+        it { is_expected.to be_allowed(:read_security_project_tracked_refs) }
+      end
+
+      context 'when admin mode disabled' do
+        it { is_expected.to be_disallowed(:read_security_project_tracked_refs) }
+      end
+    end
+
+    context 'when user is anonymous' do
+      let(:current_user) { anonymous }
+
+      it { is_expected.to be_disallowed(:read_security_project_tracked_refs) }
+    end
+
+    context 'when security dashboard is not available' do
+      before do
+        stub_licensed_features(security_dashboard: false)
+      end
+
+      context 'when user is developer' do
+        let(:current_user) { developer }
+
+        it { is_expected.to be_disallowed(:read_security_project_tracked_refs) }
+      end
+    end
+  end
+
   describe 'create_task' do
     context 'when user is member of the project' do
       let(:current_user) { developer }
