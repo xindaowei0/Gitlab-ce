@@ -72,17 +72,5 @@ FactoryBot.define do
       model { association(:design_action) }
       uploader { DesignManagement::DesignV432x230Uploader.name }
     end
-
-    trait :bulk_imports_export_uploader do
-      mount_point { :export_file }
-      model { association(:bulk_import_export_upload) }
-      uploader { BulkImports::ExportUploader.name }
-    end
-
-    trait :import_export_uploader do
-      mount_point { :export_file }
-      model { association(:relation_export_upload) }
-      uploader { ImportExportUploader.name }
-    end
   end
 end

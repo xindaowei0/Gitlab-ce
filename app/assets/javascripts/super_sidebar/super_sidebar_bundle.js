@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import { GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
-import { apolloProvider } from '~/graphql_shared/issuable_client';
+import { getApolloProvider } from '~/issues/list/issue_client';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
 import createStore from './components/global_search/store';
@@ -47,6 +47,25 @@ const getTrialStatusWidgetData = (sidebarData) => {
   };
 };
 
+const getDuoAgentPlatformWidgetData = (sidebarData) => {
+  if (sidebarData.duoAgentWidgetProvide) {
+    const { actionPath, stateProgression, initialState, contextualAttributes } =
+      sidebarData.duoAgentWidgetProvide;
+
+    return {
+      showDuoAgentPlatformWidget: true,
+      actionPath,
+      stateProgression,
+      initialState,
+      contextualAttributes,
+    };
+  }
+
+  return {
+    showDuoAgentPlatformWidget: false,
+  };
+};
+
 export const getSuperSidebarData = () => {
   const el = document.querySelector('.js-super-sidebar');
   if (!el) return false;
@@ -68,7 +87,7 @@ export const getSuperSidebarData = () => {
   const isImpersonating = parseBoolean(sidebarData.is_impersonating);
   const isGroup = Boolean(sidebarData.current_context?.namespace === CONTEXT_NAMESPACE_GROUPS);
 
-  const { projectStudioEnabled } = document.body.dataset;
+  const { projectStudioEnabled, projectStudioAvailable } = document.body.dataset;
 
   return {
     el,
@@ -93,10 +112,11 @@ export const getSuperSidebarData = () => {
     isImpersonating,
     isGroup,
     projectStudioEnabled: parseBoolean(projectStudioEnabled),
+    projectStudioAvailable: parseBoolean(projectStudioAvailable),
   };
 };
 
-export const initSuperSidebar = ({
+export const initSuperSidebar = async ({
   el,
   rootPath,
   currentPath,
@@ -119,6 +139,7 @@ export const initSuperSidebar = ({
   isImpersonating,
   isGroup,
   projectStudioEnabled,
+  projectStudioAvailable,
 }) => {
   if (!el) return false;
 
@@ -128,12 +149,13 @@ export const initSuperSidebar = ({
   return new Vue({
     el,
     name: 'SuperSidebarRoot',
-    apolloProvider,
+    apolloProvider: await getApolloProvider(),
     provide: {
       rootPath,
       currentPath,
       isImpersonating,
       ...getTrialStatusWidgetData(sidebarData),
+      ...getDuoAgentPlatformWidgetData(sidebarData),
       commandPaletteCommands,
       commandPaletteLinks,
       contextSwitcherLinks,
@@ -158,6 +180,7 @@ export const initSuperSidebar = ({
       isGroup,
       isSaas: parseBoolean(isSaas),
       projectStudioEnabled,
+      projectStudioAvailable,
     },
     store: createStore({
       searchPath,
@@ -206,7 +229,7 @@ export const initSuperSidebarToggle = () => {
  * TODO: When we clean up the `paneled_view` feature flag, we should remove the unused args from
  * both functions.
  */
-export const initSuperTopbar = ({
+export const initSuperTopbar = async ({
   rootPath,
   sidebarData,
   searchPath,
@@ -226,13 +249,14 @@ export const initSuperTopbar = ({
   isGroup,
   isSaas,
   projectStudioEnabled,
+  projectStudioAvailable,
 }) => {
   const el = document.querySelector('.js-super-topbar');
   if (!el) return false;
 
   return new Vue({
     el,
-    apolloProvider,
+    apolloProvider: await getApolloProvider(),
     provide: {
       rootPath,
       isImpersonating,
@@ -255,6 +279,7 @@ export const initSuperTopbar = ({
       isGroup,
       isSaas: parseBoolean(isSaas),
       projectStudioEnabled,
+      projectStudioAvailable,
     },
     store: createStore({
       searchPath,

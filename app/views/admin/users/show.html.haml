@@ -18,7 +18,6 @@
             %strong
               = link_to user_path(@user) do
                 = @user.username
-          = render_if_exists 'admin/users/audit_events_link', user: @user
     -# Rendered on mobile only so order of cards can be different on desktop vs mobile
     %div{ class: "@md/panel:gl-hidden" }
       = render 'admin/users/profile', user: @user
@@ -91,11 +90,6 @@
                     = link_button_to _('Disable'), disable_two_factor_admin_user_path(@user), aria: { label: _('Disable') }, data: { confirm: _('Are you sure?'), 'confirm-btn-variant': 'danger' }, method: :patch, class: 'gl-float-right', title: _('Disable Two-factor Authentication'), variant: :danger, size: :small
                 - else
                   = _('Disabled')
-
-          %li{ class: list_item_classes, data: { testid: 'email-otp' } }
-            %span.gl-text-subtle= _('Email OTP:')
-            .gl-col-span-2
-              %strong= email_otp_status_text(@user)
 
           = render_if_exists 'admin/namespace_plan_info', namespace: @user.namespace
 

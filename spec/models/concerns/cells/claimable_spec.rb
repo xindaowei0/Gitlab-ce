@@ -30,6 +30,22 @@ RSpec.describe Cells::Claimable, feature_category: :cell do
       )
     end
 
+    context 'when subject_key is not provided' do
+      let(:subject_key) { nil }
+
+      it 'uses default subject_key' do
+        expect(test_klass.cells_claims_subject_key).to eq(:organization_id)
+      end
+    end
+
+    context 'when custom subject_key is provided' do
+      let(:subject_key) { :custom_id }
+
+      it 'allows custom subject_key' do
+        expect(test_klass.cells_claims_subject_key).to eq(:custom_id)
+      end
+    end
+
     it 'derives source_type from table_name when not provided' do
       expect(test_klass.cells_claims_source_type).to eq(
         Gitlab::Cells::TopologyService::Claims::V1::Source::Type::RAILS_TABLE_ORGANIZATIONS
@@ -41,13 +57,14 @@ RSpec.describe Cells::Claimable, feature_category: :cell do
     let(:transaction_record) { instance_double(Cells::TransactionRecord) }
 
     before do
-      allow(Cells::TransactionRecord)
-        .to receive(:current_transaction).with(instance.connection).and_return(transaction_record)
+      allow(Cells::TransactionRecord).to receive(:current_transaction)
+        .with(instance.connection)
+        .and_return(transaction_record)
     end
 
     describe '#cells_claims_save_changes' do
       context 'when transaction record exists' do
-        shared_examples 'creating a new record' do
+        context 'when creating a new record' do
           it 'creates claims for all configured attributes' do
             instance = test_klass.new
             instance.path = 'newpath'
@@ -63,14 +80,6 @@ RSpec.describe Cells::Claimable, feature_category: :cell do
 
             instance.save!
           end
-        end
-
-        it_behaves_like 'creating a new record'
-
-        context 'when subject_key is set with a Proc' do
-          let(:subject_key) { -> { path.size } }
-
-          it_behaves_like 'creating a new record'
         end
 
         context 'when updating an existing record' do
@@ -146,72 +155,9 @@ RSpec.describe Cells::Claimable, feature_category: :cell do
 
       expect(metadata).to eq({
         subject: { type: Cells::Claimable::CLAIMS_SUBJECT_TYPE::ORGANIZATION, id: instance.id },
-        source: {
-          type: Cells::Claimable::CLAIMS_SOURCE_TYPE::RAILS_TABLE_ORGANIZATIONS, rails_primary_key_id: instance.id
-        }
+        source: { type: Cells::Claimable::CLAIMS_SOURCE_TYPE::RAILS_TABLE_ORGANIZATIONS,
+                  rails_primary_key_id: instance.id }
       })
-    end
-  end
-
-  describe '#cells_claims_subject_key' do
-    subject(:cells_claims_subject_key) { instance.send(:cells_claims_subject_key) }
-
-    context 'when subject_key is a Symbol' do
-      let(:subject_key) { :id }
-
-      it 'returns the attribute value' do
-        expect(cells_claims_subject_key).to eq(instance.id)
-      end
-    end
-
-    context 'when subject_key is a Proc' do
-      let(:subject_key) { -> { id * 2 } }
-
-      it 'executes the proc and returns the result' do
-        expect(cells_claims_subject_key).to eq(instance.id * 2)
-      end
-    end
-
-    context 'when subject_key is neither Symbol nor Proc' do
-      let(:subject_key) { 'invalid' }
-
-      it 'raises ArgumentError' do
-        expect { cells_claims_subject_key }.to raise_error(
-          ArgumentError, /subject_key must be a Symbol or a Proc, but got: String/
-        )
-      end
-    end
-  end
-
-  describe "#handle_grpc_error" do
-    let(:model) { build(:organization) }
-    let(:attribute) { :path }
-
-    context "when error is ALREADY_EXISTS" do
-      let(:grpc_error) { GRPC::AlreadyExists.new("conflict") }
-
-      it "assigns attribute-specific message" do
-        model.handle_grpc_error(grpc_error, attribute)
-        expect(model.errors[attribute]).to include("has already been taken")
-      end
-    end
-
-    context "when error is DEADLINE_EXCEEDED" do
-      let(:grpc_error) { GRPC::DeadlineExceeded.new("timeout") }
-
-      it "assigns timeout message" do
-        model.handle_grpc_error(grpc_error, attribute)
-        expect(model.errors[:base]).to include("Request timed out. Please try again.")
-      end
-    end
-
-    context "when error is unknown" do
-      let(:grpc_error) { GRPC::Internal.new("something bad") }
-
-      it "assigns generic message" do
-        model.handle_grpc_error(grpc_error, attribute)
-        expect(model.errors[:base]).to include("An error occurred while processing your request")
-      end
     end
   end
 end

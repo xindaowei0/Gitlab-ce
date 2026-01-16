@@ -90,7 +90,7 @@ describe('WorkItemDetail component', () => {
   const successHandlerWithNoPermissions = jest
     .fn()
     .mockResolvedValue(workItemQueryResponseWithNoPermissions);
-  const { id } = workItemByIidQueryResponse.data.namespace.workItem;
+  const { id } = workItemByIidQueryResponse.data.workspace.workItem;
   const workItemUpdatedSubscriptionHandler = jest
     .fn()
     .mockResolvedValue({ data: { workItemUpdated: null } });
@@ -205,6 +205,9 @@ describe('WorkItemDetail component', () => {
         hasLinkedItemsEpicsFeature: true,
         hasSubepicsFeature: true,
         isGroup: false,
+        glFeatures: {
+          workItemViewForIssues: true,
+        },
         ...provide,
       },
       stubs: {
@@ -325,7 +328,7 @@ describe('WorkItemDetail component', () => {
     });
 
     it('passes `parentMilestone` prop to work item tree', () => {
-      const { milestone } = workItemByIidQueryResponse.data.namespace.workItem.widgets.find(
+      const { milestone } = workItemByIidQueryResponse.data.workspace.workItem.widgets.find(
         (widget) => widget.type === WIDGET_TYPE_MILESTONE,
       );
 
@@ -376,7 +379,7 @@ describe('WorkItemDetail component', () => {
     const mutationHandler = jest.fn().mockResolvedValue({
       data: {
         workItemUpdate: {
-          workItem: confidentialWorkItem.data.namespace.workItem,
+          workItem: confidentialWorkItem.data.workspace.workItem,
           errors: [],
         },
       },
@@ -442,7 +445,7 @@ describe('WorkItemDetail component', () => {
       const mutationHandler = jest.fn().mockResolvedValue({
         data: {
           workItemUpdate: {
-            workItem: workItemByIidQueryResponse.data.namespace.workItem,
+            workItem: workItemByIidQueryResponse.data.workspace.workItem,
             errors: [],
           },
         },
@@ -889,7 +892,7 @@ describe('WorkItemDetail component', () => {
       createComponent();
       await waitForPromises();
 
-      const { confidential } = workItemByIidQueryResponse.data.namespace.workItem;
+      const { confidential } = workItemByIidQueryResponse.data.workspace.workItem;
 
       expect(findNotesWidget().exists()).toBe(true);
       expect(findNotesWidget().props('isWorkItemConfidential')).toBe(confidential);
@@ -1588,33 +1591,6 @@ describe('WorkItemDetail component', () => {
       await waitForPromises();
 
       expect(findStickyHeader().props('archived')).toBe(archived);
-    });
-  });
-
-  describe('Enables edit mode based on `edit` query parameter', () => {
-    it('enables edit mode when edit=true query parameter is present', async () => {
-      setWindowLocation('?edit=true');
-
-      createComponent();
-      await waitForPromises();
-
-      expect(findWorkItemDescription().props('editMode')).toBe(true);
-    });
-
-    it('does not enable edit mode when edit query parameter is false', async () => {
-      setWindowLocation('?edit=false');
-
-      createComponent();
-      await waitForPromises();
-
-      expect(findWorkItemDescription().props('editMode')).toBe(false);
-    });
-
-    it('does not enable edit mode when edit query parameter is not present', async () => {
-      createComponent();
-      await waitForPromises();
-
-      expect(findWorkItemDescription().props('editMode')).toBe(false);
     });
   });
 });

@@ -114,7 +114,7 @@ module API
       ::Current.organization = Gitlab::Current::Organization.new(
         params: {},
         user: user,
-        rack_env: request.env
+        headers: request.headers
       ).organization
     end
 
@@ -1119,10 +1119,9 @@ module API
     def boundary_for_endpoint
       return unless access_token.try(:granular?)
 
-      access = authorization_settings[:boundary_type]
-      case access
-      when :user, :instance
-        ::Authz::Boundary.for(access)
+      case authorization_settings[:boundary_type]
+      when :standalone
+        ::Authz::Boundary.for(nil)
       when :group
         group = find_group(params[:group_id] || params[:id])
         ::Authz::Boundary.for(group) if group

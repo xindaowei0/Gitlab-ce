@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Web terminals (deprecated)
 description: Information about Web terminals.
@@ -131,14 +131,9 @@ they receive a `Connection failed` message.
 
 ## Limiting WebSocket connection time
 
-By default, terminal sessions do not expire.
+By default, terminal sessions do not expire. To limit the terminal session
+lifetime in your GitLab instance:
 
-Prerequisites:
-
-- Administrator access.
-
-To limit the terminal session lifetime in your GitLab instance:
-
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Web terminal**.
 1. Set a `max session time`.

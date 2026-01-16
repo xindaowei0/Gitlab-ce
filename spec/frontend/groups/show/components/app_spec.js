@@ -118,7 +118,6 @@ describe('GroupsShowApp', () => {
         { ...SHARED_GROUPS_TAB, variables: { fullPath: defaultPropsData.fullPath } },
         INACTIVE_TAB,
       ],
-      filteredSearchTestid: null,
       filteredSearchSupportedTokens: [],
       filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
       filteredSearchNamespace: FILTERED_SEARCH_NAMESPACE,
@@ -341,7 +340,7 @@ describe('GroupsShowApp', () => {
       });
       await waitForPromises();
 
-      expect(wrapper.findByRole('link', { name: mockGroup.fullName }).exists()).toBe(true);
+      expect(wrapper.findByRole('link', { name: mockGroup.name }).exists()).toBe(true);
     });
 
     it('correctly renders `Edit` action', async () => {
@@ -515,9 +514,7 @@ describe('GroupsShowApp', () => {
       });
       await waitForPromises();
 
-      expect(wrapper.findByRole('link', { name: mockProject.nameWithNamespace }).exists()).toBe(
-        true,
-      );
+      expect(wrapper.findByRole('link', { name: mockProject.name }).exists()).toBe(true);
     });
 
     it('correctly renders `Edit` action', async () => {

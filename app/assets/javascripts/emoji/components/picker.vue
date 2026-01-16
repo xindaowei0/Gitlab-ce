@@ -8,11 +8,12 @@ import {
   GlAnimatedSmileIcon,
 } from '@gitlab/ui';
 import { findLastIndex } from 'lodash';
+import VirtualList from 'vue-virtual-scroll-list';
 import { getEmojiCategoryMap, state } from '~/emoji';
 import { __ } from '~/locale';
 import { CATEGORY_NAMES, CATEGORY_ICON_MAP, FREQUENTLY_USED_KEY } from '../constants';
+import Category from './category.vue';
 import EmojiList from './emoji_list.vue';
-import VirtualList from './virtual_list.vue';
 import { addToFrequentlyUsed, getEmojiCategories, hasFrequentlyUsedEmojis } from './utils';
 
 export default {
@@ -22,6 +23,7 @@ export default {
     GlSearchBoxByType,
     GlAnimatedSmileIcon,
     VirtualList,
+    Category,
     EmojiList,
   },
   directives: {
@@ -37,11 +39,6 @@ export default {
       type: [Array, String, Object],
       required: false,
       default: () => [],
-    },
-    toggleCategory: {
-      type: String,
-      required: false,
-      default: null,
     },
     dropdownClass: {
       type: [Array, String, Object],
@@ -71,7 +68,6 @@ export default {
       isFocused: false,
       currentCategory: 0,
       searchValue: '',
-      scrollTop: 0,
     };
   },
   computed: {
@@ -100,7 +96,7 @@ export default {
       const categories = await getEmojiCategories();
       const { top } = categories[categoryName];
 
-      this.scrollTop = top;
+      this.$refs.virtualScoller.setScrollTop(top);
     },
     selectEmoji({ category, emoji }) {
       this.$emit('click', emoji);
@@ -111,14 +107,14 @@ export default {
       }
     },
     onSearchInput() {
-      if (this.$refs.virtualList) {
-        this.scrollTop = 0;
+      if (this.$refs.virtualScoller) {
+        this.$refs.virtualScoller.setScrollTop(0);
+        this.$refs.virtualScoller.forceRender();
       }
     },
-    async onScroll({ offset }) {
-      this.scrollTop = offset;
-
+    async onScroll(event, { offset }) {
       const categories = await getEmojiCategories();
+
       this.currentCategory = findLastIndex(Object.values(categories), ({ top }) => offset >= top);
     },
     onShow() {
@@ -165,7 +161,6 @@ export default {
           v-gl-tooltip
           :title="buttonTitle || $options.i18n.addReaction"
           :class="[toggleClass, { 'is-active': isVisible }]"
-          :category="toggleCategory"
           class="add-reaction-button btn-icon gl-relative gl-h-full"
           data-testid="add-reaction-button"
           @mouseover="onButtonHovered"
@@ -213,13 +208,21 @@ export default {
       <emoji-list v-if="isVisible" :search-value="searchValue">
         <template #default="{ filteredCategories }">
           <virtual-list
-            ref="virtualList"
-            :categories="filteredCategories"
-            :search-term="searchValue"
-            :scroll-top="scrollTop"
-            @select-emoji="selectEmoji"
-            @scroll="onScroll"
-          />
+            ref="virtualScoller"
+            :size="258"
+            :remain="1"
+            :bench="2"
+            variable
+            :onscroll="onScroll"
+          >
+            <div
+              v-for="(category, categoryKey) in filteredCategories"
+              :key="categoryKey"
+              :style="{ height: category.height + 'px' }"
+            >
+              <category :category="categoryKey" :emojis="category.emojis" @click="selectEmoji" />
+            </div>
+          </virtual-list>
         </template>
       </emoji-list>
 

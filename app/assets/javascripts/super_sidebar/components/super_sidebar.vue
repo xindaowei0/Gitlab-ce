@@ -20,6 +20,7 @@ import {
   toggleSuperSidebarIconOnly,
 } from '../super_sidebar_collapsed_state_manager';
 import { trackContextAccess } from '../utils';
+import UserBar from './user_bar.vue';
 import SidebarPortalTarget from './sidebar_portal_target.vue';
 import IconOnlyToggle from './icon_only_toggle.vue';
 import HelpCenter from './help_center.vue';
@@ -32,6 +33,7 @@ export default {
   components: {
     GlButton,
     IconOnlyToggle,
+    UserBar,
     HelpCenter,
     SidebarMenu,
     SidebarPeekBehavior,
@@ -40,6 +42,8 @@ export default {
     ScrollScrim,
     TrialWidget: () => import('jh_else_ee/contextual_sidebar/components/trial_widget.vue'),
     TierBadge: () => import('ee_component/vue_shared/components/tier_badge/tier_badge.vue'),
+    DuoAgentPlatformWidget: () =>
+      import('jh_else_ee/contextual_sidebar/components/duo_agent_platform_widget.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -50,7 +54,7 @@ export default {
     primaryNavigation: s__('Navigation|Primary navigation'),
     adminArea: s__('Navigation|Admin'),
   },
-  inject: ['showTrialWidget', 'projectStudioEnabled'],
+  inject: ['showTrialWidget', 'projectStudioEnabled', 'showDuoAgentPlatformWidget'],
   provide() {
     return {
       isIconOnly: computed(() => this.isIconOnly),
@@ -206,7 +210,9 @@ export default {
       }
     },
     firstFocusableElement() {
-      return this.$refs.sidebarMenu.$el.querySelector('a');
+      if (this.projectStudioEnabled) return this.$refs.sidebarMenu.$el.querySelector('a');
+
+      return this.$refs.userBar.$el.querySelector('a');
     },
     lastFocusableElement() {
       if (this.isAdmin && !this.projectStudioEnabled) {
@@ -265,6 +271,12 @@ export default {
       <h2 id="super-sidebar-heading" class="gl-sr-only">
         {{ $options.i18n.primaryNavigation }}
       </h2>
+      <user-bar
+        v-if="!projectStudioEnabled"
+        ref="userBar"
+        :has-collapse-button="!showOverlay"
+        :sidebar-data="sidebarData"
+      />
       <div class="contextual-nav gl-flex gl-grow gl-flex-col gl-overflow-hidden">
         <div
           v-if="sidebarData.current_context_header && !isIconOnly"
@@ -291,6 +303,7 @@ export default {
             class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-[.75rem] gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
           />
         </div>
+        <duo-agent-platform-widget v-if="showDuoAgentPlatformWidget && !isIconOnly" />
         <help-center
           v-if="canIconOnly"
           ref="helpCenter"

@@ -3,49 +3,42 @@
 module Gitlab
   module Database
     module Aggregation
-      # -- builds ActiveRecord queries
       module ActiveRecord
         class Engine < Gitlab::Database::Aggregation::Engine
           extend ::Gitlab::Utils::Override
 
-          COLUMN_PREFIX = 'aeq_'
-
-          override :metrics_mapping
-          def self.metrics_mapping
+          override :mapping
+          def self.mapping
             {
+              column: Column,
+              timestamp_column: TimestampColumn,
               count: Count,
               mean: Mean
             }
           end
 
-          override :dimensions_mapping
-          def self.dimensions_mapping
-            {
-              column: Column,
-              date_bucket: DateBucketDimension
-            }
-          end
+          override :execute_query
+          def execute_query(plan)
+            projections, dimension_aliases, metric_aliases = build_select_list_and_aliases(plan)
 
-          override :filters_mapping
-          def self.filters_mapping
-            {
-              exact_match: ExactMatchFilter
-            }
+            relation = context[:scope].select(*projections)
+            relation = apply_scope(relation, plan)
+            relation = apply_grouping(relation, dimension_aliases)
+            relation = apply_order(relation, plan, dimension_aliases, metric_aliases)
+            relation = relation.limit(1000) # TODO: make this configurable
+
+            rows = relation.to_a
+            build_output(rows, plan, dimension_aliases, metric_aliases)
           end
 
           private
 
-          override :execute_query_plan
-          def execute_query_plan(plan)
-            projections, dimension_aliases, metric_aliases = build_select_list_and_aliases(plan)
+          def run_validations(plan)
+            super
 
-            relation = context[:scope].select(*projections)
-            relation = apply_filters(relation, plan)
-            relation = apply_scope(relation, plan)
-            relation = apply_grouping(relation, dimension_aliases)
-            relation = apply_order(relation, plan, dimension_aliases, metric_aliases)
+            return unless plan.dimensions.size > 2
 
-            AggregationResult.new(self, plan, relation, column_prefix: COLUMN_PREFIX)
+            errors.add(:dimensions, s_("AggregationEngine|maximum two dimensions are supported"))
           end
 
           # Returns [projections, dimension_aliases, metric_aliases]
@@ -54,17 +47,17 @@ module Gitlab
             dimension_aliases = []
             metric_aliases = []
 
-            plan.dimensions.each do |dimension|
-              local_ctx = context.merge(dimension.definition.name => dimension.configuration)
-              alias_name = column_alias(dimension)
-              projections << dimension.definition.to_arel(local_ctx).as(alias_name)
+            plan.dimensions.each_with_index do |dimension_plan, i|
+              local_ctx = context.merge(dimension_plan.configuration.name => dimension_plan.dimension)
+              alias_name = "dimension_#{i}"
+              projections << dimension_plan.configuration.to_arel(local_ctx).as(alias_name)
               dimension_aliases << alias_name
             end
 
-            plan.metrics.each do |metric|
-              local_ctx = context.merge(metric.definition.name => metric.configuration)
-              alias_name = column_alias(metric)
-              projections << metric.definition.to_arel(local_ctx).as(alias_name)
+            plan.metrics.each_with_index do |metric_plan, i|
+              local_ctx = context.merge(metric_plan.configuration.name => metric_plan.metric)
+              alias_name = "metric_#{i}"
+              projections << metric_plan.configuration.to_arel(local_ctx).as(alias_name)
               metric_aliases << alias_name
             end
 
@@ -72,14 +65,9 @@ module Gitlab
           end
 
           def apply_scope(relation, plan)
-            plan.parts.reduce(relation) do |rel, part|
-              part.definition.apply_scope(rel, context)
-            end
-          end
-
-          def apply_filters(relation, plan)
-            plan.filters.reduce(relation) do |rel, part|
-              part.definition.apply(rel, part.configuration)
+            items = (plan.dimensions + plan.metrics).map(&:configuration)
+            items.reduce(relation) do |rel, cfg|
+              cfg.apply_scope(rel, context)
             end
           end
 
@@ -90,19 +78,49 @@ module Gitlab
           end
 
           def apply_order(relation, plan, dimension_aliases, metric_aliases)
-            orders = plan.order.map do |order_part|
-              [column_alias(order_part), order_part.direction]
+            orders = {}
+            plan.order.each do |order|
+              if order[:type] == :metric
+                index = plan.metrics.index do |p|
+                  p.configuration.identifier == order[:identifier]
+                end
+
+                orders[metric_aliases[index]] = order[:direction]
+              elsif order[:type] == :dimension
+                index = plan.dimensions.index do |p|
+                  p.configuration.identifier == order[:identifier]
+                end
+
+                orders[dimension_aliases[index]] = order[:direction]
+              end
             end
 
             if orders.empty?
               relation.order(*(dimension_aliases + metric_aliases))
             else
-              relation.order(Hash[orders])
+              relation.order(orders)
             end
           end
 
-          def column_alias(plan_part)
-            "#{COLUMN_PREFIX}#{plan_part.instance_key}"
+          def build_output(rows, plan, dimension_aliases, metric_aliases)
+            dimension_index = dimension_aliases.each_with_index.to_h
+            metric_index = metric_aliases.each_with_index.to_h
+
+            rows.map do |row|
+              dimensions = dimension_aliases.map do |dimension_alias|
+                cfg = plan.dimensions[dimension_index[dimension_alias]].configuration
+                val = row[dimension_alias]
+                to_value_hash(cfg.type, cfg.format(val))
+              end
+
+              metrics = metric_aliases.map do |metric_alias|
+                cfg = plan.metrics[metric_index[metric_alias]].configuration
+                val = row[metric_alias]
+                to_value_hash(cfg.type, cfg.format(val))
+              end
+
+              { dimensions: dimensions, metrics: metrics }
+            end
           end
         end
       end

@@ -52,7 +52,7 @@ module IssuesHelper
   end
 
   def awards_sort(awards)
-    awards.sort_by do |award, _award_emojis|
+    awards.sort_by do |award, award_emojis|
       case award
       when AwardEmoji::THUMBS_UP
         0
@@ -213,6 +213,12 @@ module IssuesHelper
         Gitlab::CurrentSettings.restricted_visibility_levels&.include?(Gitlab::VisibilityLevel::PUBLIC).to_s,
       is_signed_in: current_user.present?.to_s,
       rss_path: url_for(safe_params.merge(rss_url_options))
+    }
+  end
+
+  def issues_form_data(project)
+    {
+      new_issue_path: new_project_issue_path(project)
     }
   end
 

@@ -14,8 +14,8 @@ title: Project badges API
 
 Use this API to manage project [badges](../user/project/badges.md).
 
-Badges support placeholders that are replaced in real time in both the link and image URL.
-The following placeholders are available:
+Badges can include placeholders that are replaced in both the
+link and image URL. The available placeholders are:
 
 - `%{project_path}`: Replaced by the project path.
 - `%{project_title}`: Replaced by the project title.
@@ -124,9 +124,7 @@ POST /projects/:id/badges
 ```shell
 curl --request POST \
   --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form "link_url=https://gitlab.com/gitlab-org/gitlab-foss/commits/main" \
-  --form "image_url=https://shields.io/my/badge1" \
-  --form "name=mybadge" \
+  --data "link_url=https://gitlab.com/gitlab-org/gitlab-foss/commits/main&image_url=https://shields.io/my/badge1&name=mybadge" \
   --url "https://gitlab.example.com/api/v4/projects/:id/badges"
 ```
 

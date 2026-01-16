@@ -22,15 +22,18 @@ To meet GitLab for Open Source Program requirements, first add an OSI-approved o
 
 To add a license to a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the overview page, select **Add LICENSE**. If the license you want is not available as a license template, manually copy the entire, unaltered [text of your chosen license](https://opensource.org/license) into the `LICENSE` file. GitLab defaults to **All rights reserved** if users do not perform this action.
 
 ![Add license](img/add-license_v15_7.png)
 
 Applicants must add the correct license to each project in their respective groups or namespaces. When you're sure you're using OSI-approved licenses for your projects, you can take your screenshots.
 
-> [!note]
-> GitLab for Open Source Program benefits apply to an entire GitLab namespace. To qualify for the GitLab for Open Source Program, all projects in your namespace must meet program requirements.
+{{< alert type="note" >}}
+
+GitLab for Open Source Program benefits apply to an entire GitLab namespace. To qualify for the GitLab for Open Source Program, all projects in your namespace must meet program requirements.
+
+{{< /alert >}}
 
 ### Verification for Open Source Program
 
@@ -45,8 +48,11 @@ GitLab verifies three aspects of your namespace:
 - Each project in the namespace must use an [OSI-approved license](https://opensource.org/licenses).
 - Projects in the namespace must be publicly visible, except one private project is allowed for security purposes.
 
-> [!note]
-> Benefits of the GitLab Open Source Program apply to all projects in a GitLab namespace. All projects in an eligible namespace must meet program requirements.
+{{< alert type="note" >}}
+
+Benefits of the GitLab Open Source Program apply to all projects in a GitLab namespace. All projects in an eligible namespace must meet program requirements.
+
+{{< /alert >}}
 
 ## GitLab for Startups
 

@@ -4,6 +4,7 @@ import { Mousetrap } from '~/lib/mousetrap';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import SuperSidebar from '~/super_sidebar/components/super_sidebar.vue';
 import HelpCenter from '~/super_sidebar/components/help_center.vue';
+import UserBar from '~/super_sidebar/components/user_bar.vue';
 import SidebarPeekBehavior from '~/super_sidebar/components/sidebar_peek_behavior.vue';
 import SidebarHoverPeekBehavior from '~/super_sidebar/components/sidebar_hover_peek_behavior.vue';
 import SidebarPortalTarget from '~/super_sidebar/components/sidebar_portal_target.vue';
@@ -36,7 +37,23 @@ jest.mock('~/super_sidebar/utils', () => ({
 
 const trialWidgetStubTestId = 'trial-widget';
 const TrialWidgetStub = { template: `<div data-testid="${trialWidgetStubTestId}" />` };
-const SidebarMenuStub = {
+const dapWidgetStubTestId = 'dap-widget';
+const DapWidgetStub = {
+  template: `<div data-testid="${dapWidgetStubTestId}" />`,
+  inject: {
+    isAuthorized: { default: false },
+    requestCount: { default: 0 },
+    showRequestAccess: { default: false },
+    hasRequested: { default: false },
+    showDuoAgentPlatformWidget: { default: false },
+  },
+  render(h) {
+    return this.showDuoAgentPlatformWidget
+      ? h('div', { attrs: { 'data-testid': dapWidgetStubTestId } })
+      : null;
+  },
+};
+const UserBarStub = {
   template: `<div><a href="#">link</a></div>`,
 };
 const peekClass = 'super-sidebar-peek';
@@ -48,12 +65,14 @@ describe('SuperSidebar component', () => {
 
   const findSkipToLink = () => wrapper.findByTestId('super-sidebar-skip-to');
   const findSidebar = () => wrapper.findByTestId('super-sidebar');
+  const findUserBar = () => wrapper.findComponent(UserBar);
   const findNavContainer = () => wrapper.findByTestId('nav-container');
   const findHelpCenter = () => wrapper.findComponent(HelpCenter);
   const findSidebarPortalTarget = () => wrapper.findComponent(SidebarPortalTarget);
   const findPeekBehavior = () => wrapper.findComponent(SidebarPeekBehavior);
   const findHoverPeekBehavior = () => wrapper.findComponent(SidebarHoverPeekBehavior);
   const findTrialWidget = () => wrapper.findByTestId(trialWidgetStubTestId);
+  const findDapWidget = () => wrapper.findByTestId(dapWidgetStubTestId);
   const findIconOnlyToggle = () => wrapper.findComponent(IconOnlyToggle);
   const findSidebarMenu = () => wrapper.findComponent(SidebarMenu);
   const findAdminLink = () => wrapper.findByTestId('sidebar-admin-link');
@@ -71,6 +90,11 @@ describe('SuperSidebar component', () => {
       provide: {
         showTrialWidget: false,
         projectStudioEnabled: false,
+        showDuoAgentPlatformWidget: false,
+        isAuthorized: false,
+        requestCount: 0,
+        showRequestAccess: false,
+        hasRequested: false,
         ...provide,
       },
       propsData: {
@@ -78,7 +102,8 @@ describe('SuperSidebar component', () => {
       },
       stubs: {
         TrialWidget: TrialWidgetStub,
-        SidebarMenu: stubComponent(SidebarMenu, SidebarMenuStub),
+        DuoAgentPlatformWidget: DapWidgetStub,
+        UserBar: stubComponent(UserBar, UserBarStub),
       },
       attachTo: document.body,
     });
@@ -125,6 +150,11 @@ describe('SuperSidebar component', () => {
     it('does not add inert attribute when expanded', () => {
       createWrapper();
       expect(findSidebar().attributes('inert')).toBe(undefined);
+    });
+
+    it('renders UserBar with sidebarData', () => {
+      createWrapper();
+      expect(findUserBar().props('sidebarData')).toBe(mockSidebarData);
     });
 
     it('renders HelpCenter with sidebarData', () => {
@@ -191,6 +221,12 @@ describe('SuperSidebar component', () => {
       createWrapper();
 
       expect(findTrialWidget().exists()).toBe(false);
+    });
+
+    it('does not render Duo agent platform widget', () => {
+      createWrapper();
+
+      expect(findDapWidget().exists()).toBe(false);
     });
 
     it('does not render icon-only toggle', () => {
@@ -312,6 +348,7 @@ describe('SuperSidebar component', () => {
             provide: {
               projectStudioEnabled: true,
               showTrialWidget: true,
+              showDuoAgentPlatformWidget: true,
             },
             sidebarState: { isMobile: false, isIconOnly: true },
           });
@@ -327,6 +364,7 @@ describe('SuperSidebar component', () => {
 
         it('does not render the any widgets', () => {
           expect(findTrialWidget().exists()).toBe(false);
+          expect(findDapWidget().exists()).toBe(false);
         });
       });
 
@@ -336,6 +374,7 @@ describe('SuperSidebar component', () => {
             provide: {
               projectStudioEnabled: true,
               showTrialWidget: true,
+              showDuoAgentPlatformWidget: true,
             },
             sidebarState: { isMobile: false, isIconOnly: false },
           });
@@ -347,6 +386,7 @@ describe('SuperSidebar component', () => {
 
         it('renders the widgets', () => {
           expect(findTrialWidget().exists()).toBe(true);
+          expect(findDapWidget().exists()).toBe(true);
         });
       });
     });
@@ -425,6 +465,86 @@ describe('SuperSidebar component', () => {
     });
   });
 
+  describe('when a Duo agent platform widget is active', () => {
+    beforeEach(() => {
+      createWrapper({
+        provide: {
+          showDuoAgentPlatformWidget: true,
+          isAuthorized: false,
+          showRequestAccess: false,
+          hasRequested: false,
+          requestCount: 0,
+        },
+      });
+    });
+
+    it('renders Duo agent platform widget', () => {
+      expect(findDapWidget().exists()).toBe(true);
+    });
+
+    describe('with admin access', () => {
+      beforeEach(() => {
+        createWrapper({
+          provide: {
+            showDuoAgentPlatformWidget: true,
+            isAuthorized: true,
+            showRequestAccess: false,
+            hasRequested: false,
+            requestCount: 5,
+          },
+        });
+      });
+
+      it('passes admin status to widget', () => {
+        expect(findDapWidget().vm.isAuthorized).toBe(true);
+      });
+
+      it('passes request count to widget', () => {
+        expect(findDapWidget().vm.requestCount).toBe(5);
+      });
+    });
+
+    describe('with request access functionality', () => {
+      beforeEach(() => {
+        createWrapper({
+          provide: {
+            showDuoAgentPlatformWidget: true,
+            isAuthorized: false,
+            showRequestAccess: true,
+            hasRequested: false,
+            requestCount: 0,
+          },
+        });
+      });
+
+      it('shows request access option', () => {
+        expect(findDapWidget().vm.showRequestAccess).toBe(true);
+      });
+
+      it('shows request not yet made', () => {
+        expect(findDapWidget().vm.hasRequested).toBe(false);
+      });
+    });
+
+    describe('with request already made', () => {
+      beforeEach(() => {
+        createWrapper({
+          provide: {
+            showDuoAgentPlatformWidget: true,
+            isAuthorized: false,
+            showRequestAccess: true,
+            hasRequested: true,
+            requestCount: 0,
+          },
+        });
+      });
+
+      it('shows request has been made', () => {
+        expect(findDapWidget().vm.hasRequested).toBe(true);
+      });
+    });
+  });
+
   describe('keyboard interactivity', () => {
     it('does not bind keydown events on screens xl and above', async () => {
       jest.spyOn(document, 'addEventListener');
@@ -476,7 +596,7 @@ describe('SuperSidebar component', () => {
   });
 
   describe('focusing first focusable element', () => {
-    const findFirstFocusableElement = () => findSidebarMenu().find('a');
+    const findFirstFocusableElement = () => findUserBar().find('a');
     let focusSpy;
 
     beforeEach(() => {

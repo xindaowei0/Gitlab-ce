@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Kubernetes agent API
 ---
@@ -325,8 +325,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> The `last_used_at` field for a token is only returned when getting a single agent token.
+{{< alert type="note" >}}
+
+The `last_used_at` field for a token is only returned when getting a single agent token.
+
+{{< /alert >}}
 
 ## Get a single agent token
 
@@ -437,8 +440,11 @@ The response is the new token with the following fields:
 | `last_used_at`       | string or null | ISO8601 datetime when the token was last used.                    |
 | `token`              | string         | The secret token value.                                           |
 
-> [!note]
-> The `token` is only returned in the response of the `POST` endpoint and cannot be retrieved afterwards.
+{{< alert type="note" >}}
+
+The `token` is only returned in the response of the `POST` endpoint and cannot be retrieved afterwards.
+
+{{< /alert >}}
 
 Example request:
 
@@ -568,8 +574,11 @@ Example response:
 ]
 ```
 
-> [!note]
-> Either `public_key` or `client_cert` is set, but never both.
+{{< alert type="note" >}}
+
+Either `public_key` or `client_cert` is set, but never both.
+
+{{< /alert >}}
 
 ### Get a single agent URL configuration
 
@@ -622,8 +631,11 @@ Example response:
 }
 ```
 
-> [!note]
-> Either `public_key` or `client_cert` is set, but never both.
+{{< alert type="note" >}}
+
+Either `public_key` or `client_cert` is set, but never both.
+
+{{< /alert >}}
 
 ### Create an agent URL configuration
 
@@ -707,8 +719,11 @@ Example response for mTLS:
 }
 ```
 
-> [!note]
-> If the `client_cert` and `client_key` are not provided, a private-public key pair is generated and JWT authentication is used instead of mTLS.
+{{< alert type="note" >}}
+
+If the `client_cert` and `client_key` are not provided, a private-public key pair is generated and JWT authentication is used instead of mTLS.
+
+{{< /alert >}}
 
 ### Delete an agent URL configuration
 

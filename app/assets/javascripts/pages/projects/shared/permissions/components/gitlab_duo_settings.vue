@@ -31,16 +31,6 @@ export default {
       required: false,
       default: () => ({}),
     },
-    duoFoundationalFlowsCascadingSettings: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    duoSastFpDetectionCascadingSettings: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
     duoFeaturesEnabled: {
       type: Boolean,
       required: false,
@@ -76,16 +66,6 @@ export default {
       required: false,
       default: false,
     },
-    initialDuoFoundationalFlowsAvailability: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    initialDuoSastFpDetectionEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     experimentFeaturesEnabled: {
       type: Boolean,
       required: false,
@@ -103,13 +83,11 @@ export default {
       duoEnabled: this.duoFeaturesEnabled,
       exclusionRules: this.duoContextExclusionSettings?.exclusionRules || [],
       duoRemoteFlowsAvailability: this.initialDuoRemoteFlowsAvailability,
-      duoFoundationalFlowsAvailability: this.initialDuoFoundationalFlowsAvailability,
-      duoSastFpDetectionEnabled: this.initialDuoSastFpDetectionEnabled,
     };
   },
   computed: {
     areDuoFlowsAvailable() {
-      return this.duoEnabled;
+      return this.duoEnabled && this.glFeatures.duoWorkflowInCi;
     },
     duoEnabledSetting() {
       if (this.amazonQAvailable) {
@@ -148,18 +126,6 @@ export default {
       return (
         this.duoRemoteFlowsCascadingSettings?.lockedByAncestor ||
         this.duoRemoteFlowsCascadingSettings?.lockedByApplicationSetting
-      );
-    },
-    areFoundationalFlowsLocked() {
-      return (
-        this.duoFoundationalFlowsCascadingSettings?.lockedByAncestor ||
-        this.duoFoundationalFlowsCascadingSettings?.lockedByApplicationSetting
-      );
-    },
-    showSastFpDetectionCascadingLock() {
-      return (
-        this.duoSastFpDetectionCascadingSettings?.lockedByAncestor ||
-        this.duoSastFpDetectionCascadingSettings?.lockedByApplicationSetting
       );
     },
     showDuoContextExclusion() {
@@ -282,71 +248,6 @@ export default {
               </template>
             </gl-sprintf>
           </template>
-        </project-setting-row>
-        <project-setting-row
-          :label="s__('DuoAgentPlatform|Allow foundational flows')"
-          :help-text="
-            s__(
-              'DuoAgentPlatform|Allow GitLab Duo agents to execute foundational flows in this project.',
-            )
-          "
-        >
-          <template #label-icon>
-            <cascading-lock-icon
-              v-if="areFoundationalFlowsLocked"
-              data-testid="duo-foundational-flows-cascading-lock-icon"
-              :is-locked-by-group-ancestor="duoFoundationalFlowsCascadingSettings.lockedByAncestor"
-              :is-locked-by-application-settings="
-                duoFoundationalFlowsCascadingSettings.lockedByApplicationSetting
-              "
-              :ancestor-namespace="duoFoundationalFlowsCascadingSettings.ancestorNamespace"
-              class="gl-ml-1"
-            />
-          </template>
-          <gl-toggle
-            v-model="duoFoundationalFlowsAvailability"
-            class="gl-mt-2"
-            :disabled="
-              duoFeaturesLocked ||
-              !duoEnabled ||
-              !duoRemoteFlowsAvailability ||
-              areFoundationalFlowsLocked
-            "
-            :label="s__('DuoAgentPlatform|Foundational GitLab Duo Flows')"
-            label-position="hidden"
-            name="project[project_setting_attributes][duo_foundational_flows_enabled]"
-            data-testid="duo-foundational-flows-enabled"
-          />
-        </project-setting-row>
-        <project-setting-row
-          v-if="glFeatures.aiExperimentSastFpDetection"
-          :label="s__('DuoSAST|Turn on SAST false positive detection')"
-          class="gl-mt-5"
-          :help-text="
-            s__('DuoSAST|Use false positive detection for vulnerabilities on the default branch')
-          "
-        >
-          <template #label-icon>
-            <cascading-lock-icon
-              v-if="showSastFpDetectionCascadingLock"
-              data-testid="duo-sast-fp-detection-cascading-lock-icon"
-              :is-locked-by-group-ancestor="duoSastFpDetectionCascadingSettings.lockedByAncestor"
-              :is-locked-by-application-settings="
-                duoSastFpDetectionCascadingSettings.lockedByApplicationSetting
-              "
-              :ancestor-namespace="duoSastFpDetectionCascadingSettings.ancestorNamespace"
-              class="gl-ml-1"
-            />
-          </template>
-          <gl-toggle
-            v-model="duoSastFpDetectionEnabled"
-            class="gl-mt-2"
-            :disabled="duoFeaturesLocked || !duoEnabled || showSastFpDetectionCascadingLock"
-            :label="s__('DuoSAST|Turn on SAST false positive detection')"
-            label-position="hidden"
-            name="project[project_setting_attributes][duo_sast_fp_detection_enabled]"
-            data-testid="duo-sast-fp-detection-enabled"
-          />
         </project-setting-row>
       </div>
     </project-setting-row>

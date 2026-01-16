@@ -16,7 +16,7 @@ Puma is a fast, multi-threaded, and highly concurrent HTTP 1.1 server for
 Ruby applications. It runs the core Rails application that provides the user-facing
 features of GitLab.
 
-## Tuning memory use
+## Reducing memory use
 
 To reduce memory use, Puma forks worker processes. Each time a worker is created,
 it shares memory with the primary process. The worker uses additional memory only
@@ -29,13 +29,13 @@ To stop uncontrolled memory growth, the GitLab Rails application runs a supervis
 that automatically restarts workers if they exceed a given resident set size (RSS) threshold
 for a certain amount of time.
 
-GitLab sets a default of `1500Mb` for the memory limit. To override the default value,
+GitLab sets a default of `1200Mb` for the memory limit. To override the default value,
 set `per_worker_max_memory_mb` to the new RSS limit in megabytes:
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
    ```ruby
-   puma['per_worker_max_memory_mb'] = 1200 # 1.2 GB
+   puma['per_worker_max_memory_mb'] = 1024 # 1 GB
    ```
 
 1. Reconfigure GitLab:
@@ -51,7 +51,7 @@ Worker count is calculated based on CPU cores. A small GitLab deployment
 with 4-8 workers might experience performance issues if workers are being restarted
 too often (once or more per minute).
 
-A higher `per_worker_max_memory_mb` value could be beneficial if the server has free memory.
+A higher value of `1200` or more could be beneficial if the server has free memory.
 
 ## Plan the database connections
 
@@ -83,15 +83,17 @@ The following is an example of one of these log events in `/var/log/gitlab/gitla
 ```
 
 `memwd_rss_bytes` is the actual amount of memory consumed, and `memwd_max_rss_bytes` is the
-RSS limit set through `per_worker_max_memory_mb` or defined by
-[`DEFAULT_PUMA_WORKER_RSS_LIMIT_MB`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/memory/watchdog/configurator.rb).
+RSS limit set through `per_worker_max_memory_mb`.
 
 ## Change the worker timeout
 
 The default Puma [timeout is 60 seconds](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/initializers/rack_timeout.rb).
 
-> [!note]
-> The `puma['worker_timeout']` setting does not set the maximum request duration.
+{{< alert type="note" >}}
+
+The `puma['worker_timeout']` setting does not set the maximum request duration.
+
+{{< /alert >}}
 
 To change the worker timeout to 600 seconds:
 
@@ -152,7 +154,7 @@ for details.
 When running Puma in single mode, some features are not supported:
 
 - [Phased restart](https://gitlab.com/gitlab-org/gitlab/-/issues/300665)
-- [Memory killers](#tuning-memory-use)
+- [Memory killers](#reducing-memory-use)
 
 For more information, see [epic 5303](https://gitlab.com/groups/gitlab-org/-/epics/5303).
 

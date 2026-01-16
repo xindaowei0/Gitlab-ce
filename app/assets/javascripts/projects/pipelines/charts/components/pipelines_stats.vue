@@ -12,6 +12,11 @@ export default {
     GlLink,
     GlSingleStat,
   },
+  inject: {
+    failedPipelinesLink: {
+      default: null,
+    },
+  },
   props: {
     aggregate: {
       type: Object,
@@ -23,16 +28,11 @@ export default {
       required: false,
       default: false,
     },
-    failedPipelinesPath: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   computed: {
-    failureRatioPath() {
+    failureRatioLink() {
       try {
-        return BigInt(this.aggregate.failedCount) > 0n ? this.failedPipelinesPath : null;
+        return BigInt(this.aggregate.failedCount) > 0n ? this.failedPipelinesLink : null;
       } catch {
         return null;
       }
@@ -55,7 +55,7 @@ export default {
           label: s__('PipelineCharts|Failure rate'),
           identifier: 'failure-ratio',
           value: formatPipelineCountPercentage(failedCount, count),
-          path: this.failureRatioPath,
+          link: this.failureRatioLink,
         },
         {
           label: s__('PipelineCharts|Success rate'),
@@ -68,7 +68,7 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-flex gl-flex-wrap gl-gap-6">
+  <div class="gl-mb-6 gl-flex gl-flex-wrap gl-gap-6">
     <gl-skeleton-loader v-if="loading" :height="18">
       <rect width="45" height="18" rx="4" />
       <rect x="50" width="45" height="18" rx="4" />
@@ -85,9 +85,9 @@ export default {
           should-animate
         />
         <gl-link
-          v-if="stat.path"
+          v-if="stat.link"
           class="gl-p-2"
-          :href="stat.path"
+          :href="stat.link"
           data-event-tracking="click_view_all_link_in_pipeline_analytics"
           >{{ s__('Pipeline|View all') }}</gl-link
         >

@@ -15,8 +15,7 @@ module Types
         field :award_emoji,
           ::Types::AwardEmojis::AwardEmojiType.connection_type,
           null: true,
-          description: 'Emoji reactions on the work item.',
-          skip_type_authorization: [:read_emoji]
+          description: 'Emoji reactions on the work item.'
         field :downvotes,
           GraphQL::Types::Int,
           null: false,

@@ -114,8 +114,11 @@ A more detailed Composer CI/CD file is also available as a `.gitlab-ci.yml` temp
 1. Above the file list, select **Set up CI/CD**. If this button is not available, select **CI/CD Configuration** and then **Edit**.
 1. From the **Apply a template** list, select **Composer**.
 
-> [!warning]
-> Do not save unless you want to overwrite the existing CI/CD file.
+{{< alert type="warning" >}}
+
+Do not save unless you want to overwrite the existing CI/CD file.
+
+{{< /alert >}}
 
 ## Publishing packages with the same name or version
 
@@ -368,20 +371,6 @@ used to access them:
 - A group deploy token has access to all packages published to projects in that group or its
   subgroups.
 - A project deploy token only has access to packages published to that particular project.
-
-## Delete a Composer package
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).
 
 ## Troubleshooting
 

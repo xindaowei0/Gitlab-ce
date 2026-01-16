@@ -88,8 +88,11 @@ graph LR;
 Nested dependencies do not display in the GitLab UI, but UI support is
 proposed in [epic 5308](https://gitlab.com/groups/gitlab-org/-/epics/5308).
 
-> [!note]
-> A merge request cannot depend on itself (self-referential), but it's possible to create circular dependencies.
+{{< alert type="note" >}}
+
+A merge request cannot depend on itself (self-referential), but it's possible to create circular dependencies.
+
+{{< /alert >}}
 
 ## View dependencies for a merge request
 
@@ -100,7 +103,7 @@ information about the dependency:
 
 To view dependency information on a merge request:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests** and identify your merge request.
 1. Scroll to the merge request reports area. Dependent merge requests display information
    about the total number of dependencies set, such as
@@ -145,7 +148,7 @@ Prerequisites:
 
 To do this:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests** and identify your merge request.
 1. Select **Edit**.
 1. In **Merge request dependencies**, paste either the reference or the full URL
@@ -160,7 +163,7 @@ Prerequisites:
 
 - You must have a role for the project that allows you to edit merge requests.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests** and identify your merge request.
 1. Select **Edit**.
 1. Scroll to **Merge request dependencies** and select **Remove** next to the reference

@@ -27,7 +27,7 @@ These visualizations can help development teams quickly understand the health an
 
 To view CI/CD analytics:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **CI/CD analytics**.
 
 ## Pipeline metrics
@@ -35,7 +35,7 @@ To view CI/CD analytics:
 You can view the history of your pipeline successes and failures, and how long each pipeline ran.
 Pipeline statistics are gathered by collecting all available pipelines for the
 project, regardless of status. The data available for each individual day is based
-on when the pipeline started.
+on when the pipeline was created.
 
 CI/CD analytics displays key metrics about your pipelines:
 

@@ -63,10 +63,6 @@ set-pipeline-name:
     - .predictive-job
     - .setup:rules:set-pipeline-name
     - .fast-no-clone-job
-  needs:
-    # Wait for danger-review to complete so we can fetch labels it adds
-    - job: danger-review
-      optional: true
   variables:
     # We use > instead of | because we want the files to be space-separated.
     FILES_TO_DOWNLOAD: >
@@ -115,7 +111,7 @@ verify-approvals:
 validate-fe-islands-ci:
   extends:
     - .predictive-job
-    - .frontend:rules:fe-islands
+    - .frontend:rules:fe-islands:predictive
   stage: preflight
   variables:
     USE_BUNDLE_INSTALL: "false"
@@ -125,7 +121,7 @@ validate-fe-islands-ci:
 type-check-fe-islands:
   extends:
     - .predictive-job
-    - .frontend:rules:fe-islands
+    - .frontend:rules:fe-islands:predictive
     - .fe-islands-parallel
   stage: preflight
   variables:

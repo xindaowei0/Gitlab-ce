@@ -10,8 +10,7 @@ title: Fix CI/CD Pipeline Flow
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
-
-This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
+- Status: Beta
 
 {{< /details >}}
 
@@ -20,9 +19,15 @@ This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
 - Introduced as [an experiment](../../../../policy/development_stages_support.md) in GitLab 18.4 [with flags](../../../../administration/feature_flags/_index.md) named `duo_workflow_in_ci` and `ai_duo_agent_fix_pipeline_button`. `duo_workflow_in_ci` is enabled by default. `ai_duo_agent_fix_pipeline_button` is disabled by default. These flags can be enabled or disabled for the instance or project.
 - Enabled on GitLab.com and GitLab Self-Managed in GitLab 18.5.
 - Feature flag `ai_duo_agent_fix_pipeline_button` [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205086) in GitLab 18.5.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8. Feature flag `ai_duo_agent_fix_pipeline_button` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216681). Feature flag `duo_workflow_in_ci` was removed in GitLab 18.9.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 The Fix CI/CD Pipeline Flow helps you automatically diagnose and fix issues in your GitLab CI/CD pipeline. This flow:
 
@@ -39,9 +44,6 @@ The flow can automatically fix various pipeline issues, including:
 
 This flow is available in the GitLab UI only.
 
-> ![note]
-> The Fix CI/CD Pipeline Flow creates merge requests by using a service account. Organizations with SOC 2, SOX, ISO 27001, or FedRAMP requirements should ensure appropriate peer review policies are in place. For more information, see [compliance considerations for merge requests](../../composite_identity.md#compliance-considerations-for-merge-requests).
-
 ## Prerequisites
 
 To use this flow, you must:
@@ -49,38 +51,25 @@ To use this flow, you must:
 - Have an existing failed pipeline.
 - Have at least the Developer role in the project.
 - Meet [the other prerequisites](../../../duo_agent_platform/_index.md#prerequisites).
-- [Ensure the GitLab Duo service account can create commits and branches](../../troubleshooting.md#session-is-stuck-in-created-state).
-- Ensure that the Fix CI/CD Pipeline Flow is [turned on](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-on-or-off).
 
-## Fix the pipeline in a merge request
+## Use the flow
 
-To fix the CI/CD pipeline in a merge request:
+To fix your CI/CD pipeline:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Code** > **Merge requests** and open your merge request.
-1. To fix the pipeline, you can either:
-   - Select the **Overview** tab and under the failing pipeline, select **Fix pipeline with Duo**.
-   - Select the **Pipelines** tab and in the rightmost column, select **Fix pipeline with Duo** ({{< icon name="tanuki-ai" >}}).
-
+1. Select the **Pipelines** tab.
+1. In the rightmost column, for the failed pipeline you want to fix, select **Fix pipeline with Duo** ({{< icon name="tanuki-ai" >}}).
 1. To monitor progress, select **Automate** > **Sessions**.
 
-When the session is complete, a comment shows a link to a merge request that contains the fix,
-or a comment describes possible next steps.
-
-## Fix other CI/CD pipelines
-
-To fix a CI/CD pipeline that is not associated with a merge request:
-
-1. Select **Build** > **Pipelines**.
-1. Select your failing pipeline.
-1. In the upper-right corner, select **Fix pipeline with Duo**.
-1. To monitor progress, select **Automate** > **Sessions**.
+   After the session is complete, go back to your merge request.
+1. Review the merge request and make changes as needed before merging.
 
 ## What the flow analyzes
 
 The Fix CI/CD Pipeline Flow examines:
 
-- Pipeline logs: Error messages, failed job outputs, and exit codes.
-- Merge request changes: Changes that could have caused the failure.
-- The current repository contents: For identifying syntax, linting, or import errors.
-- Script errors: Command failures, missing executables, or permission issues.
+- **Pipeline logs**: Error messages, failed job outputs, and exit codes.
+- **Merge request changes**: Changes that could have caused the failure.
+- **The current repository contents**: For identifying syntax, linting, or import errors.
+- **Script errors**: Command failures, missing executables, or permission issues.

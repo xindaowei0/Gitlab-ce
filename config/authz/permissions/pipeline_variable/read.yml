@@ -1,5 +1,0 @@
----
-name: read_pipeline_variable
-description: Grants the ability to read pipeline variables
-boundaries:
-  - project

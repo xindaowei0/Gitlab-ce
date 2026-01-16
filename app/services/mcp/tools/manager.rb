@@ -40,16 +40,10 @@ module Mcp
         'get_mcp_server_version' => ::Mcp::Tools::GetServerVersionService
       }.freeze
 
-      GRAPHQL_TOOLS = {
-        'create_workitem_note' => ::Mcp::Tools::WorkItems::GraphqlCreateWorkItemNoteService,
-        'get_workitem_notes' => ::Mcp::Tools::WorkItems::GraphqlGetWorkItemNotesService
-      }.freeze
-
-      attr_reader :tools, :alias_map
+      attr_reader :tools
 
       def initialize
         @tools = build_tools
-        @alias_map = build_alias_map
       end
 
       def list_tools
@@ -59,15 +53,11 @@ module Mcp
       def get_tool(name:, version: nil)
         raise InvalidVersionFormatError, version if version && !validate_semantic_version(version)
 
-        canonical_name = resolve_alias(name)
+        return get_custom_tool(name, version) if CUSTOM_TOOLS.key?(name)
 
-        return get_custom_tool(canonical_name, version) if CUSTOM_TOOLS.key?(canonical_name)
+        return get_api_tool(name, version) if discover_api_tools.key?(name)
 
-        return get_graphql_tool(canonical_name, version) if GRAPHQL_TOOLS.key?(canonical_name)
-
-        return get_api_tool(canonical_name, version) if discover_api_tools.key?(canonical_name)
-
-        return get_aggregated_api_tool(canonical_name, version) if discover_aggregated_api_tools.key?(canonical_name)
+        return get_aggregated_api_tool(name, version) if discover_aggregated_api_tools.key?(name)
 
         raise ToolNotFoundError, name
       end
@@ -75,15 +65,7 @@ module Mcp
       private
 
       def get_custom_tool(name, version)
-        get_tool_from_registry(CUSTOM_TOOLS, name, version)
-      end
-
-      def get_graphql_tool(name, version)
-        get_tool_from_registry(GRAPHQL_TOOLS, name, version)
-      end
-
-      def get_tool_from_registry(tool_registry, name, version)
-        tool_class = tool_registry[name]
+        tool_class = CUSTOM_TOOLS[name]
 
         unless version.nil? || tool_class.version_exists?(version)
           available_versions = tool_class.available_versions
@@ -113,31 +95,11 @@ module Mcp
         tool
       end
 
-      def resolve_alias(name)
-        alias_map[name] || name
-      end
-
-      def build_alias_map
-        map = {}
-
-        tools.each do |tool_name, tool|
-          next unless tool.class.respond_to?(:tool_aliases)
-
-          tool.class.tool_aliases.each { |alias_name| map[alias_name] = tool_name }
-        end
-
-        map
-      end
-
       def build_tools
         tools = {}
 
         # Build custom tools using their latest versions
         CUSTOM_TOOLS.each do |name, tool_class|
-          tools[name] = tool_class.new(name: name)
-        end
-
-        GRAPHQL_TOOLS.each do |name, tool_class|
           tools[name] = tool_class.new(name: name)
         end
 

@@ -26,28 +26,49 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
   addShortcutsExtension(ShortcutsNavigation);
 
   const {
+    canBulkUpdate,
     fullPath,
+    groupPath,
+    groupId,
     issuesListPath,
     epicsListPath,
+    hasBlockedIssuesFeature,
+    hasGroupBulkEditFeature,
+    hasCustomFieldsFeature,
+    newTrialPath,
     defaultBranch,
-    isGroupIssuesList,
+    initialSort,
+    isSignedIn,
+    showNewWorkItem,
+    autocompleteAwardEmojisPath,
+    duoRemoteFlowsAvailability,
+    projectNamespaceFullPath,
+    timeTrackingLimitToHours,
     workItemPlanningViewEnabled,
-    workItemsSavedViewsEnabled,
-    // service desk list
-    isServiceDeskEnabled,
-    isServiceDeskSupported,
-    serviceDeskCalloutSvgPath,
-    serviceDeskEmailAddress,
-    serviceDeskHelpPath,
-    serviceDeskSettingsPath,
+    canReadCrmOrganization,
+    canReadCrmContact,
+    releasesPath,
+    projectImportJiraPath,
+    rssPath,
+    calendarPath,
+    maxAttachmentSize,
+    canImportWorkItems,
+    isGroupIssuesList,
+    canEdit,
+    exportCsvPath,
+    isIssueRepositioningDisabled,
+    hasProjects,
+    newIssuePath,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
-  const router = createRouter({ fullPath, workspaceType, defaultBranch, workItemType });
+  const router = createRouter({ fullPath, workspaceType, defaultBranch });
+  let listPath = issuesListPath;
 
-  const breadcrumbParams = { workItemType };
+  const breadcrumbParams = { workItemType, isGroup };
 
   if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
+    listPath = epicsListPath;
     breadcrumbParams.listPath = epicsListPath;
   } else {
     breadcrumbParams.listPath = issuesListPath;
@@ -72,20 +93,42 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     router,
     apolloProvider,
     provide: {
+      canBulkUpdate: parseBoolean(canBulkUpdate),
+      duoRemoteFlowsAvailability: parseBoolean(duoRemoteFlowsAvailability),
       fullPath,
       isGroup,
       isProject: !isGroup,
       isGroupIssuesList: parseBoolean(isGroupIssuesList),
+      hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
+      hasGroupBulkEditFeature: parseBoolean(hasGroupBulkEditFeature),
+      issuesListPath: listPath,
+      hasCustomFieldsFeature: parseBoolean(hasCustomFieldsFeature),
+      newTrialPath,
+      groupPath,
+      groupId,
+      initialSort,
+      isSignedIn: parseBoolean(isSignedIn),
       workItemType,
+      showNewWorkItem: parseBoolean(showNewWorkItem),
+      autocompleteAwardEmojisPath,
+      newIssuePath,
+      projectNamespaceFullPath,
+      timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
       workItemPlanningViewEnabled: parseBoolean(workItemPlanningViewEnabled),
-      workItemsSavedViewsEnabled: parseBoolean(workItemsSavedViewsEnabled),
-      // service desk list
-      isServiceDeskEnabled: parseBoolean(isServiceDeskEnabled),
-      isServiceDeskSupported: parseBoolean(isServiceDeskSupported),
-      serviceDeskCalloutSvgPath,
-      serviceDeskEmailAddress,
-      serviceDeskHelpPath,
-      serviceDeskSettingsPath,
+      canReadCrmOrganization: parseBoolean(canReadCrmOrganization),
+      canReadCrmContact: parseBoolean(canReadCrmContact),
+      releasesPath,
+      projectImportJiraPath,
+      rssPath,
+      calendarPath,
+      maxAttachmentSize,
+      canImportWorkItems: parseBoolean(canImportWorkItems),
+      showImportButton: parseBoolean(canImportWorkItems),
+      canEdit: parseBoolean(canEdit),
+      exportCsvPath,
+      showNewIssueLink: parseBoolean(showNewWorkItem),
+      isIssueRepositioningDisabled: parseBoolean(isIssueRepositioningDisabled),
+      hasProjects: parseBoolean(hasProjects),
     },
     mounted() {
       performanceMarkAndMeasure({
