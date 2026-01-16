@@ -669,8 +669,11 @@ line of your Apache configuration to ensure your page slugs render correctly.
 
 {{< /details >}}
 
-> [!warning]
-> This operation deletes all data in the wiki.
+{{< alert type="warning" >}}
+
+This operation deletes all data in the wiki.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 

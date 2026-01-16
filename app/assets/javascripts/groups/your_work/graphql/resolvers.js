@@ -1,6 +1,6 @@
 import axios from '~/lib/utils/axios_utils';
 import { parseIntPagination, normalizeHeaders } from '~/lib/utils/common_utils';
-import { formatGroupForGraphQLResolver } from '~/vue_shared/components/groups_list/formatter';
+import { formatGroupForGraphQLResolver } from '~/groups/your_work/graphql/utils';
 
 export const resolvers = (endpoint) => ({
   Query: {
