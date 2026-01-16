@@ -60,6 +60,11 @@ export default {
       required: false,
       default: false,
     },
+    isProtectedByWarnPolicy: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     roles: {
       type: Array,
       required: false,
@@ -159,7 +164,10 @@ export default {
           @click="$emit('edit')"
           >{{ __('Edit') }}
         </gl-button>
-        <disabled-by-policy-popover v-if="isProtectedByPolicy" />
+        <disabled-by-policy-popover
+          v-if="isProtectedByPolicy || isProtectedByWarnPolicy"
+          :is-protected-by-policy="isProtectedByPolicy"
+        />
         <group-inheritance-popover
           v-else-if="isGroupLevel"
           :has-group-permissions="canAdminGroupProtectedBranches"
