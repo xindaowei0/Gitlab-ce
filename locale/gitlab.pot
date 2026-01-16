@@ -57189,6 +57189,9 @@ msgstr ""
 msgid "Review and edit media"
 msgstr ""
 
+msgid "Review and write a commit message"
+msgstr ""
+
 msgid "Review approval"
 msgstr ""
 
@@ -58818,6 +58821,12 @@ msgid "Save changes"
 msgstr ""
 
 msgid "Save changes before testing"
+msgstr ""
+
+msgid "Save changes directly"
+msgstr ""
+
+msgid "Save changes with message"
 msgstr ""
 
 msgid "Save comment"
@@ -74292,6 +74301,9 @@ msgstr ""
 msgid "Uses GitLab as an alternative to Sentry."
 msgstr ""
 
+msgid "Uses the default commit message"
+msgstr ""
+
 msgid "Using %{code_start}::%{code_end} denotes a %{link_start}scoped label set%{link_end}"
 msgstr ""
 
@@ -77053,6 +77065,9 @@ msgid "WikiPageConfirmDelete|Delete template \"%{pageTitle}\"?"
 msgstr ""
 
 msgid "WikiPageConflictMessage|Someone edited the page the same time you did. Please check out %{wikiLinkStart}the page%{wikiLinkEnd} and make sure your changes will not unintentionally remove theirs."
+msgstr ""
+
+msgid "WikiPage|Add a commit message"
 msgstr ""
 
 msgid "WikiPage|Cancel"
