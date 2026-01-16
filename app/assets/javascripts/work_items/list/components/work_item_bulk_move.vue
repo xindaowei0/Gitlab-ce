@@ -8,10 +8,11 @@ import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_ORGANIZATION } from '~/graphql_shared/constants';
 import searchUserProjectsWithIssuesEnabledQuery from '~/vue_shared/components/new_resource_dropdown/graphql/search_user_projects_with_issues_enabled.query.graphql';
-import searchOrganizationProjectsWithIssuesEnabled from '../../graphql/get_organization_project_to_move.query.graphql';
-import workItemBulkMoveMutation from '../../graphql/list/work_item_bulk_move.mutation.graphql';
+import searchOrganizationProjectsWithIssuesEnabled from '../graphql/get_organization_project_to_move.query.graphql';
+import workItemBulkMoveMutation from '../graphql/work_item_bulk_move.mutation.graphql';
 
 export default {
+  name: 'WorkItemBulkMove',
   components: {
     GlButton,
     GlCollapsibleListbox,
@@ -33,6 +34,7 @@ export default {
       default: false,
     },
   },
+  emits: ['moveStart', 'moveSuccess', 'moveFinish'],
   data() {
     return {
       searchStarted: false,

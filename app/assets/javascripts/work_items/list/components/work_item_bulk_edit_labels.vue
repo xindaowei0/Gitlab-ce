@@ -6,9 +6,10 @@ import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { __, createListFormat, s__, sprintf } from '~/locale';
 import groupLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/group_labels.query.graphql';
 import projectLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/project_labels.query.graphql';
-import { findLabelsWidget, formatLabelForListbox } from '../../utils';
+import { findLabelsWidget, formatLabelForListbox } from '~/work_items/utils';
 
 export default {
+  name: 'WorkItemBulkEditLabels',
   components: {
     GlButton,
     GlCollapsibleListbox,
@@ -45,6 +46,7 @@ export default {
       default: false,
     },
   },
+  emits: ['select'],
   data() {
     return {
       labelsCache: [],

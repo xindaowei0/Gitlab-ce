@@ -10,14 +10,15 @@ import {
   NAME_TO_ENUM_MAP,
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEMS_NO_PARENT_LIST,
-} from '../../constants';
-import groupWorkItemsQuery from '../../graphql/group_work_items.query.graphql';
-import projectWorkItemsQuery from '../../graphql/project_work_items.query.graphql';
-import workItemsByReferencesQuery from '../../graphql/work_items_by_references.query.graphql';
-import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
-import { isReference, findHierarchyWidgetDefinition } from '../../utils';
+} from '~/work_items/constants';
+import groupWorkItemsQuery from '~/work_items/graphql/group_work_items.query.graphql';
+import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
+import workItemsByReferencesQuery from '~/work_items/graphql/work_items_by_references.query.graphql';
+import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
+import { isReference, findHierarchyWidgetDefinition } from '~/work_items/utils';
 
 export default {
+  name: 'WorkItemBulkEditParent',
   components: {
     GlCollapsibleListbox,
     GlFormGroup,
@@ -48,6 +49,7 @@ export default {
       default: () => [],
     },
   },
+  emits: ['input'],
   data() {
     return {
       searchStarted: false,

@@ -7,9 +7,10 @@ import projectMilestonesQuery from '~/sidebar/queries/project_milestones.query.g
 import groupMilestonesQuery from '~/sidebar/queries/group_milestones.query.graphql';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { __, s__ } from '~/locale';
-import { BULK_EDIT_NO_VALUE } from '../../constants';
+import { BULK_EDIT_NO_VALUE } from '~/work_items/constants';
 
 export default {
+  name: 'WorkItemBulkEditMilestone',
   components: {
     GlCollapsibleListbox,
     GlFormGroup,
@@ -35,6 +36,7 @@ export default {
       default: false,
     },
   },
+  emits: ['input'],
   data() {
     return {
       searchStarted: false,
