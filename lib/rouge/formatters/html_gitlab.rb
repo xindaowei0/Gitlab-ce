@@ -24,10 +24,9 @@ module Rouge
           is_first = false
 
           id = " id=\"LC#{@line_number}\"" unless @fix_attributes
-          lang = " lang=\"#{@tag}\"" unless @fix_attributes
-          data_lang = " data-lang=\"#{@tag}\"" if @fix_attributes && @tag
+          data_lang = " data-lang=\"#{@tag}\"" if @tag
 
-          yield %(<span#{id} class="line"#{lang}#{data_lang}>)
+          yield %(<span#{id} class="line"#{data_lang}>)
 
           line.each do |token, value|
             value = value.chomp! || value
