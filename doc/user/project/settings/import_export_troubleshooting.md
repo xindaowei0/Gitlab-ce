@@ -124,8 +124,11 @@ reduce the repository size for another import attempt:
 
 ### Workaround option 2
 
-> [!note]
-> This workaround does not account for LFS objects.
+{{< alert type="note" >}}
+
+This workaround does not account for LFS objects.
+
+{{< /alert >}}
 
 Rather than attempting to push all changes at once, this workaround:
 

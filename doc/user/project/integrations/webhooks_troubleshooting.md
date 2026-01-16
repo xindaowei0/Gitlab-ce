@@ -99,8 +99,11 @@ To create a private webhook receiver:
    - -> /
    ```
 
-> [!note]
-> To add this receiver, you might need to [allow requests to the local network](../../../security/webhooks.md).
+{{< alert type="note" >}}
+
+To add this receiver, you might need to [allow requests to the local network](../../../security/webhooks.md).
+
+{{< /alert >}}
 
 ## Resolve SSL certificate verification errors
 

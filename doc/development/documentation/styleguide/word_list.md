@@ -724,7 +724,7 @@ Use:
 
 ## create
 
-Use **create** when an object does not exist and you are creating it for the first time. **Create** is the opposite of [delete](#delete).
+Use **create** when an object does not exist and you are creating it for the first time.  **Create** is the opposite of [delete](#delete).
 
 For example:
 
@@ -1279,7 +1279,7 @@ without **GitLab Duo**.
 
 Use **GitLab Duo Agent Platform**. After first use, use **Agent Platform**.
 
-Do not use **Duo Agent Platform** or **DAP**.
+Do not use **Duo Agent Platform** by itself.
 
 ## GitLab Duo Core
 

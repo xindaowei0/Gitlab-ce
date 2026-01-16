@@ -12,7 +12,7 @@ export default {
     },
   },
   data() {
-    return { categories: {}, showEmojiList: false };
+    return { render: false };
   },
   computed: {
     filteredCategories() {
@@ -31,18 +31,14 @@ export default {
     },
   },
   async mounted() {
-    try {
-      this.categories = await getEmojiCategories();
-      this.showEmojiList = true;
-    } catch (e) {
-      this.categories = {};
-    }
+    this.categories = await getEmojiCategories();
+    this.render = true;
   },
 };
 </script>
 
 <template>
-  <div v-if="showEmojiList">
+  <div v-if="render">
     <slot :filtered-categories="filteredCategories"></slot>
   </div>
 </template>
