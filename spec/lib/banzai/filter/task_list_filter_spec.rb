@@ -109,5 +109,29 @@ RSpec.describe Banzai::Filter::TaskListFilter, feature_category: :markdown do
     end
   end
 
+  it 'adds `aria-label` to table task items' do
+    doc = reference_filter(<<~MARKDOWN)
+      | Emoji | Status **(important)** | Task |
+      | ----- | ---------------------- | ---- |
+      | 🐰    | [ ]                    | ---- |
+    MARKDOWN
+
+    aria_label = doc.xpath('.//input/@aria-label').first
+
+    expect(aria_label.value).to eq('Check option in column "Status (important)"')
+  end
+
+  it 'adds `aria-label` to table task items when no header text is available' do
+    doc = reference_filter(<<~MARKDOWN)
+      | Emoji |     | Task |
+      | ----- | --- | ---- |
+      | 🐰    | [ ] | ---- |
+    MARKDOWN
+
+    aria_label = doc.xpath('.//input/@aria-label').first
+
+    expect(aria_label.value).to eq('Check option')
+  end
+
   it_behaves_like 'pipeline timing check'
 end

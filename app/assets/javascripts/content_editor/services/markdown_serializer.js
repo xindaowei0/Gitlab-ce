@@ -39,6 +39,7 @@ import htmlComment from './serializer/html_comment';
 import referenceDefinition from './serializer/reference_definition';
 import tableOfContents from './serializer/table_of_contents';
 import taskItem from './serializer/task_item';
+import taskItemCell from './serializer/task_item_cell';
 import taskList from './serializer/task_list';
 import bulletList from './serializer/bullet_list';
 import orderedList from './serializer/ordered_list';
@@ -108,6 +109,7 @@ const defaultSerializerConfig = {
     [extensions.TableHeader.name]: tableHeader,
     [extensions.TableRow.name]: tableRow,
     [extensions.TaskItem.name]: taskItem,
+    [extensions.TaskItemCell.name]: taskItemCell,
     [extensions.TaskList.name]: taskList,
     [extensions.Text.name]: text,
     [extensions.Time.name]: time,

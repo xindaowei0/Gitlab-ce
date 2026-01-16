@@ -10,6 +10,7 @@ import Table from '~/content_editor/extensions/table';
 import TableRow from '~/content_editor/extensions/table_row';
 import TableHeader from '~/content_editor/extensions/table_header';
 import TableCell from '~/content_editor/extensions/table_cell';
+import TaskItemCell from '~/content_editor/extensions/task_item_cell';
 import { useFakeRequestAnimationFrame } from 'helpers/fake_request_animation_frame';
 import {
   createTestEditor,
@@ -56,7 +57,7 @@ describe('content_editor/components/bubble_menus/table_bubble_menu', () => {
 
   const buildEditor = () => {
     tiptapEditor = createTestEditor({
-      extensions: [Table, TableRow, TableHeader, TableCell],
+      extensions: [Table, TableRow, TableHeader, TableCell, TaskItemCell],
     });
     eventHub = eventHubFactory();
   };

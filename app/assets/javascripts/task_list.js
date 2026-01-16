@@ -1,9 +1,8 @@
-import $ from 'jquery';
-import 'deckar01-task_list';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import { TYPE_INCIDENT, TYPE_ISSUE } from '~/issues/constants';
 import axios from './lib/utils/axios_utils';
+import { toggleCheckbox } from './behaviors/markdown/utils';
 
 export default class TaskList {
   constructor(options = {}) {
@@ -47,63 +46,86 @@ export default class TaskList {
     this.enable();
   }
 
-  getTaskListTarget(e) {
-    return e && e.currentTarget ? $(e.currentTarget) : $(this.taskListContainerSelector);
-  }
-
-  // Disable any task items that don't have a data-sourcepos attribute, on the
-  // assumption that if it doesn't then it wasn't generated from our markdown parser.
-  // This covers the case of markdown not being able to handle task lists inside
-  // markdown tables. It also includes hand coded HTML lists.
-  disableNonMarkdownTaskListItems(e) {
-    this.getTaskListTarget(e)
-      .find('.task-list-item')
-      .not('[data-sourcepos]')
-      .find('.task-list-item-checkbox')
-      .prop('disabled', true);
-  }
-
-  updateInapplicableTaskListItems(e) {
-    this.getTaskListTarget(e)
-      .find('.task-list-item-checkbox[data-inapplicable]')
-      .prop('disabled', true);
+  getTaskListTargets(e) {
+    const container = e?.target?.closest(this.taskListContainerSelector);
+    return container
+      ? [container]
+      : Array.from(document.querySelectorAll(this.taskListContainerSelector));
   }
 
   disableTaskListItems(e) {
-    this.getTaskListTarget(e).taskList('disable');
-    this.updateInapplicableTaskListItems();
+    this.getTaskListTargets(e).forEach((taskListContainer) => {
+      taskListContainer.querySelectorAll('.task-list-item').forEach((taskListItem) => {
+        taskListItem.classList.remove('enabled');
+      });
+      taskListContainer
+        .querySelectorAll('.task-list-item-checkbox')
+        .forEach((taskListItemCheckbox) => {
+          // eslint-disable-next-line no-param-reassign
+          taskListItemCheckbox.disabled = true;
+        });
+    });
   }
 
   enableTaskListItems(e) {
-    this.getTaskListTarget(e).taskList('enable');
-    this.disableNonMarkdownTaskListItems(e);
-    this.updateInapplicableTaskListItems(e);
+    this.getTaskListTargets(e).forEach((taskListContainer) => {
+      // Ensure there is a corresponding textarea field before enabling.
+      if (!taskListContainer.querySelector('.js-task-list-field')) return;
+
+      taskListContainer.querySelectorAll('.task-list-item').forEach((taskListItem) => {
+        taskListItem.classList.add('enabled');
+      });
+      taskListContainer
+        .querySelectorAll(
+          `.task-list-item[data-sourcepos] .task-list-item-checkbox:not([data-inapplicable]),
+         .task-list-item-checkbox[data-checkbox-sourcepos]:not([data-inapplicable])`,
+        )
+        .forEach((taskListItemCheckbox) => {
+          // eslint-disable-next-line no-param-reassign
+          taskListItemCheckbox.disabled = false;
+        });
+    });
   }
 
   enable() {
     this.enableTaskListItems();
-    $(document).on('tasklist:changed', this.taskListContainerSelector, this.updateHandler);
+    document.addEventListener('change', this.updateHandler);
   }
 
   disable() {
     this.disableTaskListItems();
-    $(document).off('tasklist:changed', this.taskListContainerSelector);
+    document.removeEventListener('change', this.updateHandler);
   }
 
   update(e) {
-    const $target = $(e.target);
-    const { index, checked, lineNumber, lineSource } = e.detail;
+    const container = e.target.closest(this.taskListContainerSelector);
+    if (!container) return null;
+
+    if (!e.target.classList.contains('task-list-item-checkbox')) return null;
+
+    const sourcepos =
+      e.target.dataset.checkboxSourcepos ?? e.target.parentElement.dataset.sourcepos;
+    const { checked } = e.target;
+
+    const field = container.querySelector('.js-task-list-field');
+    const replacement = toggleCheckbox({
+      rawMarkdown: field.value,
+      sourcepos,
+      checkboxChecked: checked,
+    });
+
+    field.value = replacement.newMarkdown;
+
     const patchData = {};
 
     const dataType = this.dataType === TYPE_INCIDENT ? TYPE_ISSUE : this.dataType;
     patchData[dataType] = {
-      [this.fieldName]: $target.val(),
+      [this.fieldName]: field.value,
       lock_version: this.lockVersion,
       update_task: {
-        index,
         checked,
-        line_number: lineNumber,
-        line_source: lineSource,
+        line_source: replacement.oldLine,
+        line_sourcepos: sourcepos,
       },
     };
 
@@ -111,7 +133,10 @@ export default class TaskList {
     this.disableTaskListItems(e);
 
     return axios
-      .patch($target.data('updateUrl') || $('form.js-issuable-update').attr('action'), patchData)
+      .patch(
+        field.dataset.updateUrl || document.querySelector('form.js-issuable-update').action,
+        patchData,
+      )
       .then(({ data }) => {
         this.lockVersion = data.lock_version;
         this.enableTaskListItems(e);

@@ -14336,6 +14336,12 @@ msgstr ""
 msgid "Check feature availability on namespace plan"
 msgstr ""
 
+msgid "Check option"
+msgstr ""
+
+msgid "Check option in column \"%{column}\""
+msgstr ""
+
 msgid "Check option: %{option}"
 msgstr ""
 

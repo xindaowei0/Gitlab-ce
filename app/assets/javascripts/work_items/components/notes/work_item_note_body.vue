@@ -76,19 +76,22 @@ export default {
         return;
       }
 
-      const { sourcepos } = target.parentElement.dataset;
+      const sourcepos = target.dataset.checkboxSourcepos ?? target.parentElement.dataset.sourcepos;
 
       if (!sourcepos) {
         return;
       }
 
-      const commentText = toggleCheckbox({
+      const replacement = toggleCheckbox({
         rawMarkdown: this.note.body,
         checkboxChecked: target.checked,
         sourcepos,
       });
 
-      this.$emit('updateNote', { commentText, executeOptimisticResponse: false });
+      this.$emit('updateNote', {
+        commentText: replacement.newMarkdown,
+        executeOptimisticResponse: false,
+      });
     },
   },
   safeHtmlConfig: {

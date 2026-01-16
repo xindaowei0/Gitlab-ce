@@ -5,6 +5,7 @@ import BulletList from '~/content_editor/extensions/bullet_list';
 import ListItem from '~/content_editor/extensions/list_item';
 import Table from '~/content_editor/extensions/table';
 import TableCell from '~/content_editor/extensions/table_cell';
+import TaskItemCell from '~/content_editor/extensions/task_item_cell';
 import TableRow from '~/content_editor/extensions/table_row';
 import TableHeader from '~/content_editor/extensions/table_header';
 import { createTestEditor } from '../test_utils';
@@ -27,6 +28,7 @@ describe('content_editor/extensions/table', () => {
       extensions: [
         Table.configure({ eventHub }),
         TableCell,
+        TaskItemCell,
         TableRow,
         TableHeader,
         BulletList,
@@ -107,5 +109,27 @@ describe('content_editor/extensions/table', () => {
 
     jest.advanceTimersByTime(1001);
     expect(mockAlert).not.toHaveBeenCalled();
+  });
+
+  describe('insertTable command', () => {
+    it('creates a table with tableCell nodes, not taskItemCell nodes', () => {
+      tiptapEditor.commands.insertTable({ rows: 2, cols: 2, withHeaderRow: true });
+
+      const { doc: resultDoc } = tiptapEditor.state;
+      const cells = [];
+
+      resultDoc.descendants((node) => {
+        if (
+          node.type.name === 'tableCell' ||
+          node.type.name === 'tableHeader' ||
+          node.type.name === 'taskItemCell'
+        ) {
+          cells.push(node.type.name);
+        }
+      });
+
+      // Should have 4 cells total: 2 headers + 2 data cells
+      expect(cells).toEqual(['tableHeader', 'tableHeader', 'tableCell', 'tableCell']);
+    });
   });
 });

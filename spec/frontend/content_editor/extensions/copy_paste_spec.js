@@ -12,6 +12,7 @@ import ListItem from '~/content_editor/extensions/list_item';
 import Italic from '~/content_editor/extensions/italic';
 import Table from '~/content_editor/extensions/table';
 import TableCell from '~/content_editor/extensions/table_cell';
+import TaskItemCell from '~/content_editor/extensions/task_item_cell';
 import TableRow from '~/content_editor/extensions/table_row';
 import TableHeader from '~/content_editor/extensions/table_header';
 import { VARIANT_DANGER } from '~/alert';
@@ -66,6 +67,7 @@ describe('content_editor/extensions/copy_paste', () => {
         ListItem,
         Table,
         TableCell,
+        TaskItemCell,
         TableRow,
         TableHeader,
         CopyPaste.configure({ renderMarkdown, eventHub, serializer: new MarkdownSerializer() }),

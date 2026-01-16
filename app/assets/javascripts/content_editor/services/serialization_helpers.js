@@ -74,8 +74,8 @@ export function openTag(tagName, attrs) {
 
   str += Object.entries(attrs || {})
     .map(([key, value]) => {
-      if (shouldIgnoreAttr(tagName, key, value)) return '';
-
+      if (value === false || shouldIgnoreAttr(tagName, key, value)) return '';
+      if (value === true) return ` ${key}`;
       return ` ${key}="${htmlEncode(value?.toString())}"`;
     })
     .join('');

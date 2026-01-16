@@ -15,7 +15,11 @@ function getRowsAndCells(t) {
   const cells = [];
   const rows = [];
   t.descendants((n) => {
-    if (n.type.name === 'tableCell' || n.type.name === 'tableHeader') {
+    if (
+      n.type.name === 'tableCell' ||
+      n.type.name === 'tableHeader' ||
+      n.type.name === 'taskItemCell'
+    ) {
       cells.push(n);
       return false;
     }
@@ -40,6 +44,10 @@ function unsetIsInBlockTable(t) {
   });
 }
 
+function cellTypesOkayForMarkdown(cellTypes, validCellType) {
+  return cellTypes.every((type) => type === validCellType || type === 'taskItemCell');
+}
+
 export function shouldRenderHTMLTable(t) {
   const { rows, cells } = getRowsAndCells(t);
 
@@ -48,25 +56,29 @@ export function shouldRenderHTMLTable(t) {
   const maxRowspan = Math.max(...cells.map((cell) => cell.attrs.rowspan));
 
   const rowChildren = rows.map((row) => uniq(getChildren(row).map((cell) => cell.type.name)));
-  const cellTypeInFirstRow = rowChildren[0];
-  const cellTypesInOtherRows = uniq(rowChildren.slice(1).map(([type]) => type));
+  const cellTypesInFirstRow = rowChildren[0];
+  const cellTypesInOtherRows = uniq(
+    rowChildren.slice(1).map(([type]) => (type === 'taskItemCell' ? 'tableCell' : type)),
+  );
 
-  // if the first row has headers, and there are no headers anywhere else, render markdown table
+  // If the first row has only headers/task item cells, and the remaining rows have only
+  // table cells/task items, we might be able to render a Markdown table. If not, force HTML.
   if (
-    !(
-      cellTypeInFirstRow.length === 1 &&
-      cellTypeInFirstRow[0] === 'tableHeader' &&
-      cellTypesInOtherRows.length === 1 &&
-      cellTypesInOtherRows[0] === 'tableCell'
-    )
+    !cellTypesOkayForMarkdown(cellTypesInFirstRow, 'tableHeader') ||
+    !cellTypesOkayForMarkdown(cellTypesInOtherRows, 'tableCell')
   ) {
     return true;
   }
 
   if (cellChildCount === 1 && maxColspan === 1 && maxRowspan === 1) {
-    // if all rows contain only one paragraph each and no rowspan/colspan, render markdown table
-    const children = uniq(cells.map((cell) => cell.child(0).type.name));
-    if (children.length === 1 && children[0] === 'paragraph') {
+    // If all cells contain only one paragraph each and no rowspan/colspan greater than 1,
+    // or if they are a task item cell (no contents), we can render a Markdown table.
+    const childrenTypes = uniq(
+      cells.map((cell) =>
+        cell.type.name === 'taskItemCell' ? cell.type.name : cell.child(0).type.name,
+      ),
+    );
+    if (cellTypesOkayForMarkdown(childrenTypes, 'paragraph')) {
       return false;
     }
   }

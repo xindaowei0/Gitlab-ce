@@ -59,6 +59,7 @@ export { default as TableHeader } from './table_header';
 export { default as TableOfContents } from './table_of_contents';
 export { default as TableRow } from './table_row';
 export { default as TaskItem } from './task_item';
+export { default as TaskItemCell } from './task_item_cell';
 export { default as TaskList } from './task_list';
 export { default as Text } from './text';
 export { default as Time } from './time';

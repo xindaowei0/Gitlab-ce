@@ -47,6 +47,11 @@ function renderTableRowAsHTML(state, node) {
   renderTagOpen(state, 'tr');
 
   node.forEach((cell, _, i) => {
+    if (cell.type.name === 'taskItemCell') {
+      state.render(cell, node, i);
+      return;
+    }
+
     const tag = cell.type.name === 'tableHeader' ? 'th' : 'td';
 
     renderTagOpen(state, tag, cell.attrs);

@@ -186,16 +186,19 @@ export default {
       if (isCheckbox(target)) {
         target.disabled = true;
 
-        const { sourcepos } = target.parentElement.dataset;
+        const sourcepos =
+          target.dataset.checkboxSourcepos ?? target.parentElement.dataset.sourcepos;
 
         if (!sourcepos) return;
 
         // Toggle checkboxes based on user input
-        this.descriptionText = toggleCheckbox({
+        const replacement = toggleCheckbox({
           rawMarkdown: this.descriptionText,
           checkboxChecked: target.checked,
           sourcepos,
         });
+
+        this.descriptionText = replacement.newMarkdown;
 
         // Update the description text using mutation
         this.updateDesignDescription();
