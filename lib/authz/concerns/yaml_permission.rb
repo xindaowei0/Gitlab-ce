@@ -4,7 +4,6 @@ module Authz
   module Concerns
     module YamlPermission
       extend ActiveSupport::Concern
-      include Gitlab::Utils::StrongMemoize
 
       class_methods do
         include ::Gitlab::Utils::StrongMemoize
@@ -21,33 +20,28 @@ module Authz
           all.key?(name.to_sym)
         end
 
-        def config_path
-          raise NotImplementedError, "#{self} must implement .config_path"
-        end
-
         private
 
         def load_all
-          load_files_to_hash(config_path) do |file, content|
-            item = new(content, file)
-            [item.name.presence || file, item]
-          end
-        end
+          items = {}
 
-        def load_files_to_hash(glob_path)
-          {}.tap do |result|
-            Dir.glob(glob_path).each do |file|
-              content = load_from_file(file)
-              key, value = yield(file, content)
-              result[key] = value
-            end
-          end.symbolize_keys
+          Dir.glob(config_path).each do |file|
+            item = load_from_file(file)
+            items[item.name.presence || file] = item
+          end
+
+          items.symbolize_keys
         end
 
         def load_from_file(path)
           definition_data = File.read(path)
           definition = YAML.safe_load(definition_data)
           definition.deep_symbolize_keys!
+          new(definition, path)
+        end
+
+        def config_path
+          raise NotImplementedError, "#{self} must implement .config_path"
         end
       end
 
@@ -77,28 +71,13 @@ module Authz
         File.basename(File.dirname(source_file))
       end
 
-      def resource_name
-        resource_definition&.resource_name
-      end
-
-      def resource_description
-        resource_definition&.description
-      end
-
       def feature_category
-        resource_definition&.feature_category
+        definition[:feature_category]
       end
 
       def boundaries
         definition[:boundaries] || []
       end
-
-      private
-
-      def resource_definition
-        ::Authz::Resource.get(resource)
-      end
-      strong_memoize_attr :resource_definition
     end
   end
 end

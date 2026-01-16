@@ -427,8 +427,11 @@ Found data inside the gitlabhq_production database! If you are sure you are in t
 
 After you have confirmed that you are on the appropriate secondary site, initiate the replication with `--force`.
 
-> [!warning]
-> Using `--force` causes **all existing data in the database on that secondary server to be deleted**.
+{{< alert type="warning" >}}
+
+Using `--force` causes **all existing data in the database on that secondary server to be deleted**.
+
+{{< /alert >}}
 
 ## Promoting a secondary Geo cluster in the GitLab Helm chart
 

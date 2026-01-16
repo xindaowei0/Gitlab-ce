@@ -1,0 +1,8 @@
+---
+feature_name: backfill_project_id_for_test_backfill_notifications
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/215250
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/
+milestone: '17.8'
+queued_migration_version: 20251204140100
+feature_category: database
+description: Backfill project_id for test_backfill_notifications table

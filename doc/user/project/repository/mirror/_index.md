@@ -143,8 +143,11 @@ You can also manually trigger an update:
 - According to [the pull mirroring interval limit](../../../../administration/instance_limits.md#pull-mirroring-interval)
   set by the administrator on GitLab Self-Managed instances.
 
-> [!note]
-> [GitLab Silent Mode](../../../../administration/silent_mode/_index.md) disables both push and pull updates.
+{{< alert type="note" >}}
+
+[GitLab Silent Mode](../../../../administration/silent_mode/_index.md) disables both push and pull updates.
+
+{{< /alert >}}
 
 ### Force an update
 
@@ -233,7 +236,7 @@ for you to check:
 - [Codeberg](https://docs.codeberg.org/security/ssh-fingerprint/)
 - [GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
 - [GitLab.com](../../../gitlab_com/_index.md#ssh-host-keys-fingerprints)
-- [Launchpad](https://documentation.ubuntu.com/launchpad/user/reference/ssh-fingerprints/)
+- [Launchpad](https://help.launchpad.net/SSHFingerprints)
 - [Savannah](https://savannah.gnu.org/maintenance/SshAccess/)
 - [SourceForge](https://sourceforge.net/p/forge/documentation/SSH%20Key%20Fingerprints/)
 

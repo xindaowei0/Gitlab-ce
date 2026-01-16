@@ -51,7 +51,7 @@ module Ci
     end
 
     def execute(params = {})
-      @replica_caught_up =
+      replica_caught_up =
         ::Ci::Runner.sticking.find_caught_up_replica(:runner, runner.id, use_primary_on_failure: false)
 
       @metrics.increment_queue_operation(:queue_attempt)
@@ -64,7 +64,7 @@ module Ci
       # we might still have some CI builds to be picked. Instead we should say to runner:
       # "Hi, we don't have any more builds now,  but not everything is right anyway, so try again".
       # Runner will retry, but again, against replica, and again will check if replication lag did catch-up.
-      if !@replica_caught_up && !result.build
+      if !replica_caught_up && !result.build
         metrics.increment_queue_operation(:queue_replication_lag)
 
         ResultFactory.invalid
@@ -169,18 +169,7 @@ module Ci
     end
 
     def process_build(build, params, queue_size:, queue_depth:)
-      unless build.pending?
-        build = refresh_build(build)
-
-        # If refreshed_build is nil, that means the primary no longer has the
-        # record of the build ID. We have a foreign key constraint that ensures
-        # the queue entry has been removed, so let's just return here.
-        return ResultFactory.invalid unless build.present?
-
-        # Recheck the status to ensure that the build is pending because we refreshed
-        # from the primary. Otherwise remove it from the pending list.
-        return remove_from_queue!(build) unless build.pending?
-      end
+      return remove_from_queue!(build) unless build.pending?
 
       if runner_matched?(build)
         @metrics.increment_queue_operation(:build_can_pick)
@@ -229,27 +218,6 @@ module Ci
       nil
     end
 
-    def refresh_build(build)
-      # Check the primary to be absolutely sure the build state isn't
-      # stale before removing from queue. ::Ci::Runner.sticking.find_caught_up_replica
-      # should have picked an up-to-date replica for the build, but if that's not
-      # working properly this is a defensive measure.
-      refreshed_build = ::Gitlab::Database::LoadBalancing::SessionMap
-        .with_sessions.use_primary do
-        Ci::Build.in_partition(build).find_by_id(build.id)
-      end
-
-      if refreshed_build.present?
-        ::Gitlab::AppJsonLogger.info(message: "build refreshed from primary",
-          original_status: build.status,
-          refreshed_status: refreshed_build.status,
-          build_id: build.id,
-          class: self.class.to_s)
-      end
-
-      refreshed_build
-    end
-
     def max_queue_depth
       MAX_QUEUE_DEPTH
     end
@@ -262,15 +230,7 @@ module Ci
       # `ci_pending_builds` table, we need to respond with 409 to retry
       # this operation.
       #
-      return unless ::Ci::UpdateBuildQueueService.new.remove!(build)
-
-      ::Gitlab::AppJsonLogger.info(message: "build removed from pending queue",
-        build_status: build.status,
-        build_id: build.id,
-        runner_id: runner.id,
-        runner_type: runner.runner_type,
-        class: self.class.to_s)
-      ResultFactory.invalid
+      ResultFactory.invalid if ::Ci::UpdateBuildQueueService.new.remove!(build)
     end
 
     def runner_matched?(build)
@@ -339,9 +299,7 @@ module Ci
       else
         @metrics.increment_queue_operation(:runner_pre_assign_checks_success)
 
-        @logger.instrument(:assign_runner_run) do
-          build.run!(runner_manager)
-        end
+        assign_job_to_running_state(build, runner_manager)
       end
 
       !failure_reason
@@ -414,6 +372,18 @@ module Ci
         builds_disabled: ->(build, _) { !build.project.builds_enabled? },
         user_blocked: ->(build, _) { build.user&.blocked? }
       }
+    end
+
+    def assign_job_to_running_state(build, runner_manager)
+      @logger.instrument(:assign_runner_run) do
+        build.run!
+      end
+
+      # The runner_manager join record is created immediately, since it is marked as `autosave: true` to avoid race
+      # conditions when one runner manager is assigned the job, and others are competing for the same job,
+      # which would cause duplicate key constraint failures.
+      # By only assigning the runner manager once the job starts running, we avoid the problem.
+      build.runner_manager = runner_manager if runner_manager
     end
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-constraints(Projects::ProjectUrlConstraint.new) do
+constraints(::Constraints::ProjectUrlConstrainer.new) do
   # If the route has a wildcard segment, the segment has a regex constraint,
   # the segment is potentially followed by _another_ wildcard segment, and
   # the `format` option is not set to false, we need to specify that
@@ -360,13 +360,6 @@ constraints(Projects::ProjectUrlConstraint.new) do
 
         get :work_items, to: 'work_items#calendar', constraints: ->(req) { req.format == :ics }
         get :work_items, to: 'work_items#rss', constraints: ->(req) { req.format == :atom }
-
-        resources :saved_views, only: [], path: 'work_items/saved_views' do
-          member do
-            get :subscribe
-          end
-        end
-
         resources :work_items, only: [:show, :index, :edit], param: :iid do
           collection do
             post :import_csv
@@ -514,7 +507,7 @@ constraints(Projects::ProjectUrlConstraint.new) do
           end
         end
 
-        resources :attestations, only: [:index, :show] do
+        resources :attestations, only: [:index] do
           member do
             get :download
           end
@@ -552,7 +545,7 @@ constraints(Projects::ProjectUrlConstraint.new) do
         defaults: { format: 'json' },
         constraints: { template_type: %r{issue|merge_request}, format: 'json' }
 
-      resource :pages, only: [:new, :show, :update, :destroy] do # rubocop: disable Cop/PutProjectRoutesUnderScope
+      resource :pages, only: [:new, :show, :update, :destroy, :regenerate_unique_domain] do # rubocop: disable Cop/PutProjectRoutesUnderScope
         post :regenerate_unique_domain # rubocop:todo Cop/PutProjectRoutesUnderScope
         resources :domains, except: :index, controller: 'pages_domains', constraints: { id: %r{[^/]+} } do # rubocop: disable Cop/PutProjectRoutesUnderScope
           member do
@@ -698,7 +691,7 @@ end
 
 # It's under /-/jira scope but cop is only checking /-/
 # rubocop: disable Cop/PutProjectRoutesUnderScope
-scope path: '(/-/jira)', constraints: Integrations::JiraEncodedUrlConstraint.new, as: :jira do
+scope path: '(/-/jira)', constraints: ::Constraints::JiraEncodedUrlConstrainer.new, as: :jira do
   scope path: '*namespace_id/:project_id',
     namespace_id: Gitlab::Jira::Dvcs::ENCODED_ROUTE_REGEX,
     project_id: Gitlab::Jira::Dvcs::ENCODED_ROUTE_REGEX do

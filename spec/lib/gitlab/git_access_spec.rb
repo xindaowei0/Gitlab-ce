@@ -255,9 +255,7 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
     end
 
     context 'key is expired' do
-      before do
-        actor.expires_at = 2.days.ago
-      end
+      let(:actor) { create(:deploy_key, :expired) }
 
       it 'does not allow expired keys' do
         expect { pull_access_check }.to raise_forbidden('Your SSH key has expired.')
@@ -282,7 +280,7 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
         stub_application_setting(rsa_key_restriction: ApplicationSetting::FORBIDDEN_KEY_VALUE)
       end
 
-      it 'does not allow keys which are forbidden' do
+      it 'does not allow keys which are too small' do
         expect(actor).not_to be_valid
         expect { pull_access_check }.to raise_forbidden(/Your SSH key type is forbidden/)
         expect { push_access_check }.to raise_forbidden(/Your SSH key type is forbidden/)
@@ -291,7 +289,7 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
   end
 
   it_behaves_like '#check with a key that is not valid' do
-    let(:actor) { build(:rsa_key_2048, user: user) }
+    let(:actor) { build(:deploy_key, user: user) }
   end
 
   it_behaves_like '#check with a key that is not valid' do
@@ -733,7 +731,7 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
 
           context 'when is not member of the project' do
             context 'pull code' do
-              it { expect { pull_access_check }.not_to raise_error }
+              it { expect { pull_access_check }.to raise_forbidden(described_class::ERROR_MESSAGES[:download]) }
             end
           end
         end
@@ -1453,12 +1451,12 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
 
   def raise_forbidden_by_job_token(target_project)
     raise_error(described_class::ForbiddenError, format(described_class::ERROR_MESSAGES[:auth_by_job_token_forbidden],
-      target_project_id: target_project.id))
+      target_project_path: target_project.path))
   end
 
   def raise_forbidden_by_job_token_allowlist(source_project, target_project)
     raise_error(described_class::ForbiddenError, format(described_class::ERROR_MESSAGES[:auth_by_job_token_project_not_in_allowlist],
-      source_project_path: source_project.path, target_project_id: target_project.id))
+      source_project_path: source_project.path, target_project_path: target_project.path))
   end
 
   def build_authentication_abilities

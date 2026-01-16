@@ -173,9 +173,9 @@ class MergeRequest < ApplicationRecord
   after_update :clear_memoized_shas
   after_update :reload_diff_if_branch_changed
   after_save :keep_around_commit, unless: :importing?
-  after_save :save_merge_data_changes
   after_commit :ensure_metrics!, on: [:create, :update], unless: :importing?
   after_commit :expire_etag_cache, unless: :importing?
+  after_commit :save_merge_data_changes
 
   after_find :preload_branches
 
@@ -296,15 +296,6 @@ class MergeRequest < ApplicationRecord
       end
     end
 
-    after_transition any => :can_be_merged do |merge_request, transition|
-      next unless Feature.enabled?(:auto_merge_on_merge_status_change, merge_request.project)
-      next unless merge_request.auto_merge_enabled?
-
-      merge_request.run_after_commit do
-        AutoMergeProcessWorker.perform_async({ 'merge_request_id' => merge_request.id })
-      end
-    end
-
     # rubocop: disable CodeReuse/ServiceClass
     after_transition [:unchecked, :checking] => :cannot_be_merged do |merge_request, transition|
       if merge_request.notify_conflict?
@@ -371,7 +362,7 @@ class MergeRequest < ApplicationRecord
     includes(:target_project)
   end
   scope :by_commit_sha, ->(project, sha) do
-    if Feature.enabled?(:commit_sha_scope_logger, type: :ops) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- pre-existing ff, ops flag
+    if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
       Gitlab::AppLogger.info(
         event: 'merge_request_by_commit_sha_call',
         message: "MergeRequest.by_commit_sha called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first}"
@@ -396,7 +387,7 @@ class MergeRequest < ApplicationRecord
     joins(:generated_ref_commits).where(p_generated_ref_commits: { commit_sha: sha })
   end
   scope :by_related_commit_sha, ->(project, sha) do
-    if Feature.enabled?(:commit_sha_scope_logger, type: :ops) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- pre-existing ff, ops flag
+    if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
       Gitlab::AppLogger.info(
         event: 'merge_request_by_related_commit_sha_call',
         message: "MergeRequest.by_related_commit_sha called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first}"
@@ -439,10 +430,12 @@ class MergeRequest < ApplicationRecord
   scope :references_project, -> { references(:target_project) }
   scope :with_api_entity_associations, -> {
     preload_routables.preload(
-      :assignees, :author, :unresolved_notes, :labels, :milestone, :timelogs, :reviewers, :merge_schedule, :merge_user,
-      latest_merge_request_diff: [:merge_request_diff_commits], target_project: [:project_feature, :project_setting,
-        { namespace: :namespace_settings_with_ancestors_inherited_settings }],
-      metrics: [:latest_closed_by, :merged_by])
+      :assignees, :author, :unresolved_notes, :labels, :milestone,
+      :timelogs, :latest_merge_request_diff, :reviewers,
+      :merge_schedule, :merge_user,
+      target_project: [:project_feature, :project_setting, { namespace: :namespace_settings_with_ancestors_inherited_settings }],
+      metrics: [:latest_closed_by, :merged_by]
+    )
   }
 
   scope :with_csv_entity_associations, -> { preload(:assignees, :approved_by_users, :author, :milestone, metrics: [:merged_by]) }
@@ -883,7 +876,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def self.use_locked_set?
-    Feature.enabled?(:unstick_locked_merge_requests_redis) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- pre-existing feature flag
+    Feature.enabled?(:unstick_locked_merge_requests_redis)
   end
 
   def recent_commits(limit: MergeRequestDiff::COMMITS_SAFE_SIZE, load_from_gitaly: false, page: nil, preload_metadata: false)
@@ -2606,8 +2599,6 @@ class MergeRequest < ApplicationRecord
   end
 
   def diff_head_pipeline_considered_in_progress?
-    return true if pipeline_creating?
-
     pipeline = diff_head_pipeline
     return false unless pipeline
 
@@ -2677,22 +2668,6 @@ class MergeRequest < ApplicationRecord
   end
 
   delegate :squash_always?, :squash_never?, :squash_enabled_by_default?, :squash_readonly?, to: :squash_option
-
-  def log_approval_deletion_on_merged_or_locked_mr(source:, current_user:, cause: nil)
-    return unless Feature.enabled?(:log_merged_mr_approval_deletion, target_project)
-    return unless merged? || locked?
-
-    Gitlab::AppLogger.warn(
-      message: 'Approvals deleted on merged or locked MR',
-      source: source,
-      cause: cause,
-      merge_request_id: id,
-      merge_request_iid: iid,
-      merge_request_state: state,
-      project_id: target_project_id,
-      current_user_id: current_user&.id
-    )
-  end
 
   def reached_versions_limit?
     return false if Feature.disabled?(:merge_requests_diffs_limit, target_project)
@@ -2780,7 +2755,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def update_merge_ref_sha(sha)
-    with_single_transaction_merge_data_sync(
+    with_merge_data_sync(
       -> { update_column(:merge_ref_sha, sha) },
       -> do
         # update_column only works if the record is already saved.
@@ -2794,7 +2769,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def update_merge_jid(jid)
-    with_single_transaction_merge_data_sync(
+    with_merge_data_sync(
       -> { update_column(:merge_jid, jid) },
       -> do
         # update_column only works if the record is already saved.
@@ -2815,7 +2790,6 @@ class MergeRequest < ApplicationRecord
     # id may not have been set if the merge_request got saved after the initial
     #   ensure_merge_data so we need to set merge_request_id here if it is not already set.
     record.merge_request_id ||= id
-    record.project_id ||= target_project_id
     record
   end
 
@@ -2862,33 +2836,20 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def with_single_transaction_merge_data_sync(merge_request_block, merge_data_block)
-    if dual_write_to_merge_data_ff_enabled?
-      result = nil
-      ensure_merge_data
-
-      ApplicationRecord.transaction do
-        result = merge_request_block.call
-        merge_data_block.call
-      end
-
-      result
-    else
-      merge_request_block.call
-    end
-  end
-
   def save_merge_data_changes
     return unless dual_write_to_merge_data_ff_enabled?
-
-    ensure_merge_data
     return unless merge_data&.changed?
 
     # id is set when merge_request gets saved so we need to manually
     #   set merge_request_id here if it is not already set.
     merge_data.merge_request_id ||= id
-    merge_data.project_id ||= target_project_id
     merge_data.save!
+
+  rescue StandardError => e
+    Gitlab::ErrorTracking.track_exception(e,
+      message: "Failed to save MergeData",
+      merge_request_id: id
+    )
   end
 
   def dual_write_to_merge_data_ff_enabled?

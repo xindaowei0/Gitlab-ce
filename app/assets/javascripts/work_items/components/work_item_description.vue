@@ -152,7 +152,7 @@ export default {
         };
       },
       update(data) {
-        return data?.namespace?.workItem || {};
+        return data?.workspace?.workItem || {};
       },
       result() {
         if (this.isEditing) {
@@ -211,7 +211,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace || {};
+        return data.workspace || {};
       },
       skip() {
         return this.isGroup;
@@ -592,7 +592,6 @@ export default {
           :editor-ai-actions="editorAiActions"
           enable-autocomplete
           supports-quick-actions
-          supports-table-of-contents
           :autofocus="autofocus"
           class="gl-mt-3"
           @input="setDescriptionText"

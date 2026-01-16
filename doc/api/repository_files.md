@@ -272,26 +272,20 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/13083/repository/files/app%2Fmodels%2Fkey%2Erb/raw?ref=main"
 ```
 
-> [!note]
-> Like [Get file from repository](repository_files.md#get-file-from-repository), you can use `HEAD` to get just file metadata.
+{{< alert type="note" >}}
+
+Like [Get file from repository](repository_files.md#get-file-from-repository), you can use `HEAD` to get just file metadata.
+
+{{< /alert >}}
 
 ## Create new file in repository
 
-{{< history >}}
-
-- Request size and rate limits introduced in GitLab 18.7.
-
-{{< /history >}}
-
 Allows you to create a single file. For creating multiple files with a single request,
-see the [commits API](commits.md#create-a-commit).
+see the [commits API](commits.md#create-a-commit-with-multiple-files-and-actions).
 
 ```plaintext
 POST /projects/:id/repository/files/:file_path
 ```
-
-> [!note]
-> This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
 
 Supported attributes:
 
@@ -336,21 +330,12 @@ Example response:
 
 ## Update existing file in repository
 
-{{< history >}}
-
-- Request size and rate limits introduced in GitLab 18.7.
-
-{{< /history >}}
-
 Allows you to update a single file. For updating multiple files with a single request,
-refer to the [commits API](commits.md#create-a-commit).
+refer to the [commits API](commits.md#create-a-commit-with-multiple-files-and-actions).
 
 ```plaintext
 PUT /projects/:id/repository/files/:file_path
 ```
-
-> [!note]
-> This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
 
 Supported attributes:
 
@@ -406,7 +391,7 @@ error message. Possible causes for a failed commit include:
 ## Delete existing file in repository
 
 Deletes a single file. To delete multiple files with a single request,
-see the [commits API](commits.md#create-a-commit).
+see the [commits API](commits.md#create-a-commit-with-multiple-files-and-actions).
 
 ```plaintext
 DELETE /projects/:id/repository/files/:file_path

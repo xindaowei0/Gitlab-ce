@@ -62,8 +62,11 @@ If your GitLab version is `vX.Y.*-ee`, use the AI gateway Docker image with the 
 
 Newer features are available from nightly builds, but backwards compatibility is not guaranteed.
 
-> [!note]
-> Using the nightly version is **not recommended** because it can cause incompatibility if your GitLab version is behind or ahead of the AI gateway release. Always use an explicit version tag.
+{{< alert type="note" >}}
+
+Using the nightly version is **not recommended** because it can cause incompatibility if your GitLab version is behind or ahead of the AI gateway release. Always use an explicit version tag.
+
+{{< /alert >}}
 
 ### Start a container from the image
 
@@ -86,6 +89,12 @@ Newer features are available from nightly builds, but backwards compatibility is
    From the container host, accessing `http://localhost:5052` should return `{"error":"No authorization header presented"}`.
 
 1. Ensure that ports `5052` and `50052` are forwarded to the container from the host.
+1. For GitLab instances that use an offline license, in the AIGW container,
+   set `-e DUO_WORKFLOW_AUTH__OIDC_CUSTOMER_PORTAL_URL=` (empty string).
+   This configuration:
+   - Forces the GitLab Duo Workflow Service to authenticate
+     exclusively against the local GitLab instance.
+   - Eliminates the 20-second delay caused by unreachable CustomersDot calls.
 1. Configure the [AI gateway URL](../administration/gitlab_duo_self_hosted/configure_duo_features.md#configure-access-to-the-local-ai-gateway) and the [GitLab Duo Agent Platform service URL](../administration/gitlab_duo_self_hosted/configure_duo_features.md#configure-access-to-the-gitlab-duo-agent-platform).
 1. Configure the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable based on your model setup:
    - If you are using a self-hosted model without TLS, set the `DUO_AGENT_PLATFORM_SERVICE_SECURE` environment variable to `false` in your GitLab instance:
@@ -391,7 +400,7 @@ https://gitlab.com/api/v4/projects/gitlab-org%2fcharts%2fai-gateway-helm-chart/p
 
 You can find the list of AI gateway versions that can be used as `image.tag` in the [container registry](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/3809284?orderBy=PUBLISHED_AT&search%5B%5D=self-hosted).
 
-This step can take a few seconds in order for all resources to be allocated
+This step can take will take a few seconds in order for all resources to be allocated
 and the AI gateway to start.
 
 You might need to set up your own **Ingress Controller** for the AI gateway if your existing `nginx` Ingress controller does not serve services in a different namespace. Make sure Ingress is set up correctly for multi-namespace deployments.
@@ -441,9 +450,9 @@ To pass the root CA certificate to the AI gateway and make sure that authenticat
    export REQUESTS_CA_BUNDLE=/path/to/your/cacert.pem
    ```
 
-### Add the root CA certificate to the AI gateway container's CA bundle
+### Add the root CA certificate to the AI gateway container’s CA bundle
 
-To allow the AI Gateway to trust a GitLab Self-Managed instance's certificate that is signed by a custom CA, add the root CA certificate to the AI gateway container's CA bundle.
+To allow the AI Gateway to trust a GitLab Self-Managed instance's certificate that is signed by a custom CA, add the root CA certificate to the AI gateway container’s CA bundle.
 
 This method does not allow for changes made to the root CA bundle in later versions of the chart.
 
@@ -542,97 +551,15 @@ If access issues persist, check that authentication is correctly configured, and
 
 In case of persistent issues, the error message may suggest bypassing authentication with `AIGW_AUTH__BYPASS_EXTERNAL=true`, but only do this for troubleshooting.
 
-You can also run a [health check](../administration/gitlab_duo/configure/gitlab_self_managed.md#run-a-health-check-for-gitlab-duo) by going to **Admin** > **GitLab Duo**.
+You can also run a [health check](../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo) by going to **Admin** > **GitLab Duo**.
 
 These tests are performed for offline environments:
 
 | Test | Description |
 |-----------------|-------------|
-| Network | Tests whether: <br>- The AI gateway URL has been properly configured in the database through the `ai_settings` table.<br> - Your instance can connect to the configured URL.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../administration/gitlab_duo/configure/gitlab_self_managed.md). Although the environment variable `AI_GATEWAY_URL` is still supported for legacy compatibility, configuring the URL through the database is recommended for better manageability. |
+| Network | Tests whether: <br>- The AI gateway URL has been properly configured in the database through the `ai_settings` table.<br> - Your instance can connect to the configured URL.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../administration/gitlab_duo/setup.md). Although the environment variable `AI_GATEWAY_URL` is still supported for legacy compatibility, configuring the URL through the database is recommended for better manageability. |
 | License | Tests whether your license has the ability to access Code Suggestions feature. |
 | System exchange | Tests whether Code Suggestions can be used in your instance. If the system exchange assessment fails, users might not be able to use GitLab Duo features. |
-
-## Monitor the AI Gateway
-
-Use Prometheus to gather metrics about your AI Gateway usage and performance.
-
-### Set up Prometheus metrics for the AI Gateway
-
-To set up Prometheus metrics:
-
-1. Set the required environment variables and open port **8082**:
-
-   ```shell
-   -e AIGW_FASTAPI__METRICS_HOST=0.0.0.0
-   -e AIGW_FASTAPI__METRICS_PORT=8082
-   ```
-
-### Set up Prometheus for the GitLab Duo Workflow service
-
-To set up Prometheus metrics on the GitLab Duo Workflow service:
-
-1. Set the required environment variables and open port **8083**:
-
-   ```shell
-   -e PROMETHEUS_METRICS__ADDR=0.0.0.0
-   -e PROMETHEUS_METRICS__PORT=8083
-   ```
-
-1. Expose the metrics ports from the `gitlab-ai-gateway` container to the host:
-
-   - For Docker CLI:
-
-     ```shell
-     -p 8082:8082 \
-     -p 8083:8083 \
-     ```
-
-   - For Docker Compose, add to the `gitlab-ai-gateway` service:
-
-     ```shell
-     ports:
-       - "8082:8082"
-       - "8083:8083"
-     ```
-
-   This exposes the AI Gateway metrics endpoint on port `8082` and the GitLab Duo Workflow Service metrics endpoint on port `8083`.
-
-1. Restart the AI Gateway container
-
-### Configure Prometheus to scrape metrics
-
-To collect metrics from the AI Gateway and GitLab Duo Workflow service, add the following
-`prometheus.yml` configuration to your Prometheus instance. In this configuration, Prometheus
-scrapes metrics from both services every 15 seconds.
-
-```yaml
-global:
-  scrape_interval: 15s
-
-scrape_configs:
-  - job_name: 'ai-gateway'
-    static_configs:
-      - targets: ['<your_AIGW_domain>:8082']
-    scheme: 'http'
-    metrics_path: '/metrics'
-
-  - job_name: 'duo-agent-platform-service'
-    static_configs:
-      - targets: ['<your_duo_agent_platform_service_domain>:8083']
-    scheme: 'http'
-    metrics_path: '/metrics'
-```
-
-### Verify metrics collection
-
-To verify that the targets for AI Gateway and GitLab Duo Workflow service are being collected:
-
-1. In the Prometheus UI, go to **Status > Targets**.
-1. Go to the **Alerts** or **Graph** tabs to query metrics. The AI Gateway and GitLab Duo Workflow service
-   expose metrics at the following endpoints:
-
-   - AI Gateway: `http://<your_AIGW_domain>:8082/metrics`
-   - GitLab Duo Workflow service: `http://<your_duo_agent_platform_service_domain>:8083/metrics`
 
 ## Does the AI gateway need to autoscale?
 

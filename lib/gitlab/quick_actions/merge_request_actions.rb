@@ -19,15 +19,15 @@ module Gitlab
         # /merge
         #
         desc do
-          if strategy = preferred_auto_merge_strategy(quick_action_target)
-            auto_merge_strategy_copy(strategy, :desc)
+          if preferred_strategy = preferred_auto_merge_strategy(quick_action_target)
+            _("Merge automatically (%{strategy})") % { strategy: preferred_strategy.humanize }
           else
             _("Merge immediately")
           end
         end
         explanation do
-          if strategy = preferred_auto_merge_strategy(quick_action_target)
-            auto_merge_strategy_copy(strategy, :explanation)
+          if preferred_strategy = preferred_auto_merge_strategy(quick_action_target)
+            _("Schedules to merge this merge request (%{strategy}).") % { strategy: preferred_strategy.humanize }
           else
             _('Merges this merge request immediately.')
           end
@@ -37,8 +37,8 @@ module Gitlab
             _("The `/merge` quick action requires the SHA of the head of the branch.")
           elsif params[:merge_request_diff_head_sha] != quick_action_target.diff_head_sha
             _("Branch has been updated since the merge was requested.")
-          elsif strategy = preferred_auto_merge_strategy(quick_action_target)
-            auto_merge_strategy_copy(strategy, :feedback)
+          elsif preferred_strategy = preferred_auto_merge_strategy(quick_action_target)
+            _("Scheduled to merge this merge request (%{strategy}).") % { strategy: preferred_strategy.humanize }
           else
             _('Merged this merge request.')
           end
@@ -194,7 +194,6 @@ module Gitlab
         command :submit_review do |state = "reviewed"|
           next if params[:review_id]
 
-          pending_comments_count = quick_action_target.draft_notes.authored_by(current_user).count
           result = DraftNotes::PublishService.new(quick_action_target, current_user).execute
 
           reviewer_state = state.strip.presence
@@ -204,12 +203,6 @@ module Gitlab
                                                else
                                                  [result[:message]]
                                                end
-
-          @additional_properties[:submit_review] = {
-            is_reviewer: quick_action_target.find_reviewer(current_user).present?.to_s,
-            pending_comments: pending_comments_count,
-            state: reviewer_state
-          }
 
           if reviewer_state === 'approve'
             approval_success = ::MergeRequests::ApprovalService
@@ -301,10 +294,6 @@ module Gitlab
           success = ::MergeRequests::RemoveApprovalService.new(project: quick_action_target.project, current_user: current_user).execute(quick_action_target)
 
           next unless success
-
-          @additional_properties[:unapprove] = {
-            is_reviewer: quick_action_target.find_reviewer(current_user).present?.to_s
-          }
 
           @execution_message[:unapprove] = _('Unapproved the current merge request.')
         end
@@ -557,14 +546,6 @@ module Gitlab
 
       def reviewers_to_remove?(updates)
         quick_action_target.reviewers.any? || updates&.dig(:reviewer_ids)&.any?
-      end
-
-      def auto_merge_strategy_copy(_strategy, type)
-        case type
-        when :desc then _('Set to auto-merge')
-        when :explanation then _('Sets this merge request to auto-merge when ready.')
-        when :feedback then _('Set to auto-merge.')
-        end
       end
 
       def merge_orchestration_service

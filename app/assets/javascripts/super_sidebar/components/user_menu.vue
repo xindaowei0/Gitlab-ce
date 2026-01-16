@@ -12,6 +12,7 @@ import {
 import UserMenuUpgradeSubscription from 'ee_component/super_sidebar/components/user_menu_upgrade_subscription.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import DapWelcomeModal from '~/dap_welcome_modal/dap_welcome_modal.vue';
 import { s__, __, sprintf } from '~/locale';
 import Tracking from '~/tracking';
 import { SET_STATUS_MODAL_ID } from '~/set_status_modal/constants';
@@ -53,6 +54,7 @@ export default {
     UserCounts,
     UserMenuProfileItem,
     UserMenuUpgradeSubscription,
+    DapWelcomeModal,
     SetStatusModal: () =>
       import(
         /* webpackChunkName: 'statusModalBundle' */ '~/set_status_modal/set_status_modal_wrapper.vue'
@@ -64,7 +66,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [Tracking.mixin(), glFeatureFlagsMixin()],
-  inject: ['isImpersonating'],
+  inject: ['isImpersonating', 'projectStudioEnabled'],
   props: {
     data: {
       required: true,
@@ -74,6 +76,7 @@ export default {
   data() {
     return {
       setStatusModalReady: false,
+      showDapWelcomeModal: false,
       updatedAvatarUrl: null,
     };
   },
@@ -238,6 +241,7 @@ export default {
   },
   mounted() {
     document.addEventListener('userAvatar:update', this.updateAvatar);
+    this.showDapWelcomeModal = localStorage.getItem('showDapWelcomeModal') === 'true';
   },
   unmounted() {
     document.removeEventListener('userAvatar:update', this.updateAvatar);
@@ -252,6 +256,9 @@ export default {
     openStatusModal() {
       this.setStatusModalReady = true;
       this.$refs.userDropdown.close();
+    },
+    closeDapWelcomeModal() {
+      localStorage.setItem('showDapWelcomeModal', 'false');
     },
     initBuyCIMinsCallout() {
       const el = this.$refs?.buyPipelineMinutesNotificationCallout?.$el;
@@ -299,15 +306,19 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-rounded-[1rem]">
+  <div
+    :class="{
+      'gl-flex gl-rounded-[1rem]': projectStudioEnabled,
+    }"
+  >
     <gl-button
-      v-if="isImpersonating"
+      v-if="projectStudioEnabled && isImpersonating"
       v-gl-tooltip.bottom
       :href="data.stop_impersonation_path"
       :title="$options.i18n.stopImpersonating"
       :aria-label="$options.i18n.stopImpersonating"
       icon="incognito"
-      class="-gl-mr-7 !gl-rounded-full !gl-bg-neutral-200 !gl-pl-3 !gl-pr-8 dark:!gl-bg-alpha-light-24"
+      class="-gl-mr-7 !gl-rounded-full !gl-bg-neutral-800 !gl-pl-3 !gl-pr-8 !gl-text-neutral-0 dark:!gl-bg-alpha-light-24"
       category="tertiary"
       data-method="delete"
       data-testid="stop-impersonation-btn"
@@ -324,7 +335,8 @@ export default {
       <template #toggle>
         <gl-button
           category="tertiary"
-          class="btn-with-notification !gl-rounded-full !gl-border-none !gl-px-0"
+          class="user-bar-dropdown-toggle btn-with-notification"
+          :class="{ '!gl-rounded-full !gl-border-none !gl-px-0': projectStudioEnabled }"
           :href="data.link_to_profile"
           data-testid="user-menu-toggle"
           data-track-action="click_dropdown"
@@ -334,7 +346,7 @@ export default {
         >
           <span class="gl-sr-only">{{ toggleText }}</span>
           <gl-avatar
-            :size="32"
+            :size="projectStudioEnabled ? 32 : 24"
             :entity-name="data.name"
             :src="avatarUrl"
             aria-hidden="true"
@@ -350,7 +362,7 @@ export default {
         </gl-button>
 
         <div
-          v-if="hasEmoji"
+          v-if="projectStudioEnabled && hasEmoji"
           class="gl-absolute -gl-bottom-1 -gl-right-1 gl-flex gl-h-5 gl-w-5 gl-cursor-pointer gl-items-center gl-justify-center gl-rounded-full gl-bg-neutral-0 gl-text-sm gl-shadow-sm"
           :title="data.status.message"
         >
@@ -366,6 +378,7 @@ export default {
       </gl-disclosure-dropdown-group>
 
       <gl-disclosure-dropdown-item
+        v-if="projectStudioEnabled"
         class="gl-border-t gl-flex gl-pt-2 md:gl-hidden"
         data-testid="user-counts-item"
       >
@@ -405,7 +418,7 @@ export default {
         </gl-disclosure-dropdown-item>
 
         <gl-disclosure-dropdown-item
-          v-if="showAdminButton"
+          v-if="projectStudioEnabled && showAdminButton"
           :item="adminLinkItem"
           class="xl:gl-hidden"
           data-testid="admin-link"
@@ -487,5 +500,6 @@ export default {
       default-emoji="speech_balloon"
       v-bind="statusModalData"
     />
+    <dap-welcome-modal v-if="showDapWelcomeModal" @close="closeDapWelcomeModal" />
   </div>
 </template>

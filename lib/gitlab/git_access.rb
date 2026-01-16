@@ -23,8 +23,8 @@ module Gitlab
       deploy_key_upload: 'This deploy key does not have write access to this project.',
       no_repo: 'A repository for this project does not exist yet.',
       project_not_found: "The project you were looking for could not be found or you don't have permission to view it.",
-      auth_by_job_token_forbidden: 'Insufficient permissions to pull from the repository of project #%{target_project_id}.',
-      auth_by_job_token_project_not_in_allowlist: 'Authentication by CI/CD job token not allowed from %{source_project_path} to project #%{target_project_id}.',
+      auth_by_job_token_forbidden: 'Insufficient permissions to pull from the repository of project %{target_project_path}.',
+      auth_by_job_token_project_not_in_allowlist: 'Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.',
       command_not_allowed: "The command you're trying to execute is not allowed.",
       upload_pack_disabled_over_http: 'Pulling over HTTP is not allowed.',
       receive_pack_disabled_over_http: 'Pushing over HTTP is not allowed.',
@@ -189,7 +189,7 @@ module Gitlab
     end
 
     def check_for_console_messages
-      return console_messages unless key? || deploy_key?
+      return console_messages unless key?
 
       key_status = Gitlab::Auth::KeyStatusChecker.new(actor)
 
@@ -205,12 +205,12 @@ module Gitlab
     end
 
     def check_valid_actor!
-      if key? || deploy_key?
-        if !actor.valid?
-          raise ForbiddenError, "Your SSH key #{actor.errors[:key].first}."
-        elsif actor.expired?
-          raise ForbiddenError, "Your SSH key has expired."
-        end
+      return unless key?
+
+      if !actor.valid?
+        raise ForbiddenError, "Your SSH key #{actor.errors[:key].first}."
+      elsif actor.expired?
+        raise ForbiddenError, "Your SSH key has expired."
       end
     end
 
@@ -252,14 +252,11 @@ module Gitlab
         policy = ProjectPolicy.new(user, project)
 
         if policy.project_allowed_for_job_token?
-          raise ForbiddenError, format(error_message(:auth_by_job_token_forbidden),
-            target_project_id: project.id)
+          raise ForbiddenError, format(error_message(:auth_by_job_token_forbidden), target_project_path: project.path)
         else
           source_project = user.ci_job_token_scope.current_project
 
-          raise ForbiddenError, format(error_message(:auth_by_job_token_project_not_in_allowlist),
-            source_project_path: source_project.path,
-            target_project_id: project.id)
+          raise ForbiddenError, format(error_message(:auth_by_job_token_project_not_in_allowlist), source_project_path: source_project.path, target_project_path: project.path)
         end
       else
         raise NotFoundError, not_found_message
@@ -417,7 +414,7 @@ module Gitlab
     end
 
     def key?
-      actor.is_a?(Key) && actor.regular_key?
+      actor.is_a?(Key)
     end
 
     def can_read_project?

@@ -61,7 +61,6 @@ module Gitlab
           notes_create: { threshold: -> { application_settings.notes_create_limit }, interval: 1.minute },
           notification_emails: { threshold: 1000, interval: 1.day },
           oauth_dynamic_registration: { threshold: 5, interval: 1.hour },
-          offline_export: { threshold: 6, interval: 1.minute },
           permanent_email_failure: { threshold: 5, interval: 1.day },
           phone_verification_send_code: { threshold: 5, interval: 1.day },
           phone_verification_verify_code: { threshold: 5, interval: 1.day },
@@ -96,7 +95,6 @@ module Gitlab
           temporary_email_failure: { threshold: 300, interval: 1.day },
           update_environment_canary_ingress: { threshold: 1, interval: 1.minute },
           update_namespace_name: { threshold: -> { application_settings.update_namespace_name_rate_limit }, interval: 1.hour },
-          user_large_commit_request: { threshold: 3, interval: 30.seconds },
           user_contributed_projects_api: { threshold: -> { application_settings.user_contributed_projects_api_limit }, interval: 1.minute },
           user_followers: { threshold: -> { application_settings.users_api_limit_followers }, interval: 1.minute },
           user_following: { threshold: -> { application_settings.users_api_limit_following }, interval: 1.minute },
@@ -201,7 +199,7 @@ module Gitlab
         end
 
         throttled?(key, scope: scope, **options).tap do |throttled|
-          log_request(request, :"#{key}_request_limit", current_user) if throttled
+          log_request(request, "#{key}_request_limit".to_sym, current_user) if throttled
         end
       end
 

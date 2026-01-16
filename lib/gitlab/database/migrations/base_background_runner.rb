@@ -42,7 +42,6 @@ module Gitlab
         def run_jobs_for_migration(migration_name:, jobs:, run_until:)
           puts("Sampling jobs for #{migration_name}") # rubocop:disable Rails/Output -- This runs only in pipelines and should output to the pipeline log
           per_background_migration_result_dir = File.join(@result_dir, migration_name)
-
           instrumentation = Instrumentation.new(result_dir: per_background_migration_result_dir,
             observer_classes: observers)
 

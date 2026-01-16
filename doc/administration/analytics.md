@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
@@ -25,8 +25,7 @@ The [contribution analytics](../user/group/contribution_analytics/_index.md) rep
 
 Prerequisites:
 
-- [ClickHouse configured](../integration/clickhouse.md) on your instance.
-- Administrator access.
+- You must have [ClickHouse configured](../integration/clickhouse.md) on your instance.
 
 To enable ClickHouse:
 

@@ -53,15 +53,15 @@ To resolve this issue, turn on time synchronization for the device that generate
 
 {{< tab title="Android" >}}
 
-1. Go to **Settings** > **System** > **Date & time**.
-1. Turn on **Set time automatically**. If the setting is already on, turn it off, wait a few seconds, and turn it on again.
+  1. Go to **Settings** > **System** > **Date & time**.
+  1. Turn on **Set time automatically**. If the setting is already on, turn it off, wait a few seconds, and turn it on again.
 
 {{< /tab >}}
 
 {{< tab title="iOS" >}}
 
-1. Go to **Settings** > **General** > **Date & Time**.
-1. Turn on **Set Automatically**. If the setting is already on, turn it off, wait a few seconds, and turn it on again.
+  1. Go to **Settings** > **General** > **Date & Time**.
+  1. Turn on **Set Automatically**. If the setting is already on, turn it off, wait a few seconds, and turn it on again.
 
 {{< /tab >}}
 
@@ -74,25 +74,7 @@ You might get an error that states `Permission denied (publickey)`.
 This issue occurs if you are using a non-default SSH key pair file path and attempt to
 [generate recovery codes using SSH](two_factor_authentication_troubleshooting.md#regenerate-recovery-codes-with-ssh).
 
-To resolve this, [configure SSH to point to a different directory](../../ssh_advanced.md#use-ssh-keys-in-another-directory) using `ssh-agent`.
-
-## Email OTP troubleshooting
-
-### Didn't receive email verification code or code has expired
-
-Check your spam folder. On GitLab.com, emails are sent from `gitlab@mg.gitlab.com`
-and can be [verified as genuine](https://handbook.gitlab.com/handbook/security/corporate/systems/google/mail/verification/#verify-an-email-from-gitlabcom-is-genuine).
-
-If your code expires, you can request a new code. From the sign-in page, select **Resend code**.
-
-### Unable to access your email address
-
-If you cannot access your primary email address, try a verified secondary email address associated
-to your account. From the sign-in page, select **Send a code to another address associated with
-this account**.
-
-On GitLab Self-Managed, if you are unable to access your primary or secondary email addresses,
-contact your GitLab administrator.
+To resolve this, [configure SSH to point to a different directory](../../ssh.md#configure-ssh-to-point-to-a-different-directory) using `ssh-agent`.
 
 ## Recovery options and 2FA reset
 
@@ -122,15 +104,21 @@ To regenerate recovery codes with the UI:
 1. In the **Disable two-factor authentication** section, select **Regenerate recovery codes**.
 1. In the dialog, enter your current password and select **Regenerate recovery codes**.
 
-> [!note]
-> Every time you regenerate 2FA recovery codes, save them. You can't use any previously created 2FA codes.
+{{< alert type="note" >}}
+
+Every time you regenerate 2FA recovery codes, save them. You can't use any previously created 2FA codes.
+
+{{< /alert >}}
 
 ### Regenerate recovery codes with SSH
 
 If you added an SSH key to your GitLab account, you can regenerate your recovery codes with SSH:
 
-> [!note]
-> You cannot use `gitlab-sshd` to regenerate recovery codes.
+{{< alert type="note" >}}
+
+- You cannot use `gitlab-sshd` to regenerate recovery codes.
+
+{{< /alert >}}
 
 To regenerate recovery codes with SSH:
 

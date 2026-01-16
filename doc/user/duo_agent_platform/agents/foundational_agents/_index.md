@@ -11,14 +11,12 @@ title: Foundational agents
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
-
 {{< /details >}}
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/576618) as a beta in GitLab 18.6.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/576618) in GitLab 18.6.
+- Generally available in GitLab 18.7.
 
 {{< /history >}}
 
@@ -40,8 +38,6 @@ The following foundational agents are available:
   planning workflows.
 - [Security Analyst](security_analyst_agent.md), for
   security analysis and vulnerability management.
-- [Data Analyst](data_analyst.md), for analysis
-  and visualization of platform data.
 
 ## Duplicate an agent
 
@@ -70,10 +66,7 @@ A custom agent is created. To use it, you must [enable it](../custom.md#enable-a
 By default, foundational agents are turned on.
 You can turn them on or off for a top-level group (namespace) or for an instance.
 
-If you turn foundational agents off by default:
-
-- Foundational agents that use the default configuration, including newly released agents, are turned off.
-- You can still use the default GitLab Duo Agent.
+If you turn foundational agents off, you can still use the default GitLab Duo agent.
 
 {{< tabs >}}
 
@@ -86,18 +79,14 @@ Prerequisites:
 1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
-1. Under **Foundational agents**, for **Default availability**, select one of the following:
-   - **On**
-   - **Off**
-1. Under **Availability settings**, for each agent, select one of the following:
-   - **On**
-   - **Off**
-   - **Use default (On)** or **Use default (Off)**
+1. Under **Foundational agents**, select either:
+   - **On by default**
+   - **Off by default**
 1. Select **Save changes**.
 
 These settings apply to:
 
-- Users who have the top-level group as the [default GitLab Duo namespace](../../../../user/profile/preferences.md#set-a-default-gitlab-duo-namespace).
+- Users who have the top-level group as the [default GitLab Duo namespace](../../../gitlab_duo/model_selection.md#assign-a-default-gitlab-duo-namespace).
 - Users without a default namespace, and who visit a namespace that belongs to the top-level group.
 
 If you turn off foundational agents for a top-level group, users with that group as their default GitLab Duo namespace can't access foundational agents in any namespace.
@@ -111,15 +100,11 @@ Prerequisites:
 - You must be an administrator.
 
 1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
+1. Select **GitLab Duo**.
 1. Select **Change configuration**.
-1. Under **Foundational agents**, for **Default availability**, select one of the following:
-   - **On**
-   - **Off**
-1. Under **Availability settings**, for each agent, select one of the following:
-   - **On**
-   - **Off**
-   - **Use default (On)** or **Use default (Off)**
+1. Under **Foundational agents**, select either:
+   - **On by default**
+   - **Off by default**
 1. Select **Save changes**.
 
 {{< /tab >}}

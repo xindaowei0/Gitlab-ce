@@ -40,6 +40,20 @@ jest.mock('fuzzaldrin-plus', () => ({
   filter: jest.fn((items) => items),
 }));
 
+describe('escape', () => {
+  it.each`
+    xssPayload                                           | escapedPayload
+    ${'<script>alert(1)</script>'}                       | ${'&lt;script&gt;alert(1)&lt;/script&gt;'}
+    ${'%3Cscript%3E alert(1) %3C%2Fscript%3E'}           | ${'&lt;script&gt; alert(1) &lt;/script&gt;'}
+    ${'%253Cscript%253E alert(1) %253C%252Fscript%253E'} | ${'&lt;script&gt; alert(1) &lt;/script&gt;'}
+  `(
+    'escapes the input string correctly accounting for multiple encoding',
+    ({ xssPayload, escapedPayload }) => {
+      expect(escape(xssPayload)).toBe(escapedPayload);
+    },
+  );
+});
+
 describe('GfmAutoComplete', () => {
   const fetchDataMock = { fetchData: jest.fn() };
   let gfmAutoCompleteCallbacks = GfmAutoComplete.prototype.getDefaultCallbacks.call(fetchDataMock);
@@ -565,30 +579,6 @@ describe('GfmAutoComplete', () => {
       mentionsDisabled: false,
     };
 
-    const defaultUser = {
-      username: 'my-user',
-      name: 'My User',
-      avatar_url: './users.jpg',
-      type: 'User',
-    };
-
-    const defaultExpectedOutput = {
-      username: 'my-group',
-      avatarTag:
-        '<img src="./group.jpg" alt="my-group" class="avatar rect-avatar avatar-inline s24 gl-mr-2"/>',
-      title: 'My Group (2)',
-      search: 'MyGroup my-group',
-      icon: '',
-    };
-
-    const userDefaultOutput = {
-      username: 'my-user',
-      avatarTag: '<img src="./users.jpg" alt="my-user" class="avatar  avatar-inline s24 gl-mr-2"/>',
-      title: 'My User',
-      search: 'MyUser my-user',
-      icon: '',
-    };
-
     it('should return the original object when username is null', () => {
       expect(membersBeforeSave([{ ...mockGroup, username: null }])).toEqual([
         { ...mockGroup, username: null },
@@ -598,66 +588,56 @@ describe('GfmAutoComplete', () => {
     it('should set the text avatar if avatar_url is null', () => {
       expect(membersBeforeSave([{ ...mockGroup, avatar_url: null }])).toEqual([
         {
-          ...defaultExpectedOutput,
+          username: 'my-group',
           avatarTag: '<div class="avatar rect-avatar avatar-inline s24 gl-mr-2">M</div>',
+          title: 'My Group (2)',
+          search: 'MyGroup my-group',
+          icon: '',
         },
       ]);
     });
 
     it('should set the image avatar if avatar_url is given', () => {
-      expect(membersBeforeSave([mockGroup])).toEqual([defaultExpectedOutput]);
+      expect(membersBeforeSave([mockGroup])).toEqual([
+        {
+          username: 'my-group',
+          avatarTag:
+            '<img src="./group.jpg" alt="my-group" class="avatar rect-avatar avatar-inline s24 gl-mr-2"/>',
+          title: 'My Group (2)',
+          search: 'MyGroup my-group',
+          icon: '',
+        },
+      ]);
     });
 
     it('should set mentions disabled icon if mentionsDisabled is set', () => {
       expect(membersBeforeSave([{ ...mockGroup, mentionsDisabled: true }])).toEqual([
         {
-          ...defaultExpectedOutput,
+          username: 'my-group',
+          avatarTag:
+            '<img src="./group.jpg" alt="my-group" class="avatar rect-avatar avatar-inline s24 gl-mr-2"/>',
           title: 'My Group',
+          search: 'MyGroup my-group',
           icon: '<svg class="s16 vertical-align-middle gl-ml-2"><use xlink:href="/icons.svg#notifications-off" /></svg>',
         },
       ]);
     });
 
     it('should set the right image classes for User type members', () => {
-      expect(membersBeforeSave([defaultUser])).toEqual([userDefaultOutput]);
-    });
-
-    it('should include composite_identity_enforced field', () => {
       expect(
         membersBeforeSave([
-          {
-            ...defaultUser,
-            composite_identity_enforced: true,
-          },
+          { username: 'my-user', name: 'My User', avatar_url: './users.jpg', type: 'User' },
         ]),
       ).toEqual([
         {
-          ...userDefaultOutput,
-          compositeIdentityEnforced: true,
+          username: 'my-user',
+          avatarTag:
+            '<img src="./users.jpg" alt="my-user" class="avatar  avatar-inline s24 gl-mr-2"/>',
+          title: 'My User',
+          search: 'MyUser my-user',
+          icon: '',
         },
       ]);
-    });
-
-    describe('when disabled field is present', () => {
-      it.each`
-        disabled | description
-        ${true}  | ${'disabled is true'}
-        ${false} | ${'disabled is false'}
-      `('should include disabled field when $description', ({ disabled }) => {
-        expect(
-          membersBeforeSave([
-            {
-              ...defaultUser,
-              disabled,
-            },
-          ]),
-        ).toEqual([
-          {
-            ...userDefaultOutput,
-            disabled,
-          },
-        ]);
-      });
     });
   });
 
@@ -776,37 +756,6 @@ describe('GfmAutoComplete', () => {
         ).toBe(
           '<li>IMG my-group <small><span class="badge badge-warning badge-pill gl-badge sm gl-ml-2">Busy</span></small> <i class="icon"/></li>',
         );
-      });
-
-      describe('when compositeIdentityEnforced is true', () => {
-        it('should add composite identity enforced badge', () => {
-          const result = GfmAutoComplete.Members.templateFunction({
-            avatarTag: 'IMG',
-            username: 'my-user',
-            title: '',
-            icon: '',
-            availabilityStatus: '',
-            compositeIdentityEnforced: true,
-          });
-          expect(result).toContain('IMG my-user');
-          expect(result).toContain('AI');
-          expect(result).toContain('gl-badge');
-        });
-      });
-
-      describe('when compositeIdentityEnforced is false', () => {
-        it('should not add composite identity enforced badge if compositeIdentityEnforced is false', () => {
-          expect(
-            GfmAutoComplete.Members.templateFunction({
-              avatarTag: 'IMG',
-              username: 'my-user',
-              title: '',
-              icon: '',
-              availabilityStatus: '',
-              compositeIdentityEnforced: false,
-            }),
-          ).toBe('<li>IMG my-user <small></small> </li>');
-        });
       });
 
       describe('nameOrUsernameStartsWith', () => {
@@ -1494,50 +1443,6 @@ describe('GfmAutoComplete', () => {
           expect(currentAssignees).toHaveBeenCalled();
         });
       });
-
-      describe('with disabled members', () => {
-        const disabledMember = {
-          ...mockAssignees[0],
-          disabled: true,
-        };
-        const enabledMembers = mockAssignees.slice(1);
-
-        beforeEach(() => {
-          currentAssignees.mockImplementation(() => ({
-            [`${mockWorkItemId}`]: [],
-          }));
-
-          // This looks odd but that's how GFMAutoComplete
-          // caches issues data internally.
-          autocomplete.cachedData['@'] = {
-            '': [disabledMember, ...enabledMembers],
-          };
-        });
-
-        describe('typing @', () => {
-          beforeEach(() => {
-            triggerDropdown($textarea, '@');
-          });
-
-          it('filters out disabled users', () => {
-            expect(getDropdownItems()).toHaveLength(enabledMembers.length);
-            expect(getDropdownItems()[0]).not.toContain(disabledMember.name);
-            expect(getDropdownItems()[1]).not.toContain(disabledMember.name);
-          });
-
-          it('renders non-disabled users', () => {
-            expect(getDropdownItems()).toHaveLength(enabledMembers.length);
-            expect(getDropdownItems()[0]).toContain(enabledMembers[0].name);
-            expect(getDropdownItems()[1]).toContain(enabledMembers[1].name);
-          });
-        });
-
-        it('using "/assign @" filters out disabled members', () => {
-          triggerDropdown($textarea, '/assign @');
-
-          expect(getDropdownItems()).toHaveLength(enabledMembers.length);
-        });
-      });
     });
   });
 
@@ -1658,19 +1563,5 @@ describe('GfmAutoComplete', () => {
 
       defaultSorterSpy.mockRestore();
     });
-  });
-
-  describe('escape', () => {
-    it.each`
-      xssPayload                                           | escapedPayload
-      ${'<script>alert(1)</script>'}                       | ${'&lt;script&gt;alert(1)&lt;/script&gt;'}
-      ${'%3Cscript%3E alert(1) %3C%2Fscript%3E'}           | ${'&lt;script&gt; alert(1) &lt;/script&gt;'}
-      ${'%253Cscript%253E alert(1) %253C%252Fscript%253E'} | ${'&lt;script&gt; alert(1) &lt;/script&gt;'}
-    `(
-      'escapes the input string correctly accounting for multiple encoding',
-      ({ xssPayload, escapedPayload }) => {
-        expect(escape(xssPayload)).toBe(escapedPayload);
-      },
-    );
   });
 });

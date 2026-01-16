@@ -181,7 +181,6 @@ class Namespace < ApplicationRecord
     to: :package_settings
 
   delegate :add_creator, :deleted_at, :deleted_at=, :description, :description=, :description_html,
-    :state_metadata, :state_metadata=,
     to: :namespace_details, allow_nil: true
 
   with_options to: :namespace_settings do
@@ -307,18 +306,6 @@ class Namespace < ApplicationRecord
 
     def find_top_level
       top_level.take
-    end
-
-    # Extracts root namespace IDs from a list of namespace IDs.
-    #
-    # @param namespace_ids [Array<Integer>] List of namespace IDs
-    # @return [Array<Integer>] List of unique root namespace IDs
-    def root_ids_for(namespace_ids)
-      where(id: namespace_ids)
-        .where.not(Arel.sql("traversal_ids[1]").eq(nil))
-        .distinct
-        .limit(1500) # the limit is higher than heaviest 100 requests. The majority is much less https://gitlab.com/gitlab-org/gitlab/-/issues/577678#note_2841315975 -
-        .pluck(Arel.sql("traversal_ids[1]"))
     end
 
     # Searches for namespaces matching the given query.
@@ -603,10 +590,6 @@ class Namespace < ApplicationRecord
 
   def all_projects_except_soft_deleted
     all_projects.not_aimed_for_deletion
-  end
-
-  def all_active_project_ids
-    all_projects.not_aimed_for_deletion.non_archived.select(:id)
   end
 
   def has_parent?
@@ -911,7 +894,7 @@ class Namespace < ApplicationRecord
   # route / path global uniqueness is handled by Routeable concern
   # here we are checking only for conflicts with per-organization username aliases
   def no_conflict_with_organization_user_details
-    return unless Organizations::OrganizationUserDetail.in_organization(organization).with_usernames(path).any?
+    return unless Organizations::OrganizationUserDetail.for_organization(organization).with_usernames(path).any?
 
     errors.add(:path, _('has already been taken'))
   end
@@ -1064,10 +1047,6 @@ class Namespace < ApplicationRecord
   def first_auto_devops_config_cache_key_for(group_id)
     # Use SHA2 of `traversal_ids` to account for moving a namespace within the same root ancestor hierarchy.
     "namespaces:{#{traversal_ids.first}}:first_auto_devops_config:#{group_id}:#{Digest::SHA2.hexdigest(traversal_ids.join(' '))}"
-  end
-
-  def unique_attribute
-    :path
   end
 end
 

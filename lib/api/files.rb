@@ -15,14 +15,6 @@ module API
 
     helpers ::API::Helpers::HeadersHelpers
     helpers ::API::Helpers::BlobHelpers
-    helpers ::API::Helpers::CommitsBodyUploaderHelper
-
-    rescue_from Oj::ParseError do |e|
-      Gitlab::ErrorTracking.log_exception(e)
-
-      message = 'Invalid json'
-      render_structured_api_error!({ message: message, error: message }, 400)
-    end
 
     helpers do
       def commit_params(attrs)
@@ -64,18 +56,6 @@ module API
         return if can?(current_user, :duo_workflow, user_project) || can?(current_user, :access_duo_agentic_chat, user_project)
 
         forbidden!('Insufficient permissions for Duo Agent Platform')
-      end
-
-      def user_access
-        @user_access ||= Gitlab::UserAccess.new(current_user, container: user_project)
-      end
-
-      def authorize_push_to_branch!(branch)
-        authenticate!
-
-        return if user_access.can_push_to_branch?(branch)
-
-        forbidden!("You are not allowed to push into this branch")
       end
 
       def commit_response(attrs)
@@ -131,42 +111,30 @@ module API
         }
       end
 
-      def validate_file_params!(params)
-        bad_request!('branch is required') if params[:branch].blank?
-        bad_request!('commit_message is required') if params[:commit_message].blank?
-        bad_request!('content is required') unless params.key?(:content)
-
-        if params.key?(:encoding)
-          bad_request!('encoding must be text or base64') if %w[text base64].exclude?(params[:encoding])
-        else
-          params[:encoding] = 'text'
-        end
-
-        if params.key?(:execute_filemode)
-          if [true, false, "true", "false"].exclude?(params[:execute_filemode])
-            bad_request!('execute_filemode must be a boolean')
-          end
-
-          params[:execute_filemode] = ActiveModel::Type::Boolean.new.cast(params[:execute_filemode])
-        end
-
-        filter_file_params!(params)
+      params :simple_file_params do
+        requires :file_path, type: String, file_path: true,
+          desc: 'The URL-encoded path to the file.', documentation: { example: 'lib%2Fclass%2Erb' }
+        requires :branch, type: String,
+          desc: 'Name of the branch to commit into. To create a new branch, also provide `start_branch`.', allow_blank: false,
+          documentation: { example: 'main' }
+        requires :commit_message, type: String,
+          allow_blank: false, desc: 'Commit message', documentation: { example: 'Initial commit' }
+        optional :start_branch, type: String,
+          desc: 'Name of the branch to start the new commit from', documentation: { example: 'main' }
+        optional :author_email, type: String,
+          desc: 'The email of the author', documentation: { example: 'johndoe@example.com' }
+        optional :author_name, type: String,
+          desc: 'The name of the author', documentation: { example: 'John Doe' }
       end
 
-      def filter_file_params!(params)
-        params.slice!(
-          :branch,
-          :commit_message,
-          :content,
-          :start_branch,
-          :author_email,
-          :author_name,
-          :encoding,
-          :last_commit_id,
-          :execute_filemode
-        )
-
-        params
+      params :extended_file_params do
+        use :simple_file_params
+        requires :content, type: String, desc: 'File content', documentation: { example: 'file content' }
+        optional :encoding, type: String, values: %w[base64 text], default: 'text', desc: 'File encoding'
+        optional :last_commit_id, type: String,
+          desc: 'Last known commit id for this file',
+          documentation: { example: '2695effb5807a22ff3d138d593fd856244e155e7' }
+        optional :execute_filemode, type: Boolean, desc: 'Enable / Disable the executable flag on the file path'
       end
     end
 
@@ -174,10 +142,7 @@ module API
       requires :id, type: String, desc: 'The project ID', documentation: { example: 'gitlab-org/gitlab' }
     end
     resource :projects, requirements: FILE_ENDPOINT_REQUIREMENTS do
-      desc 'Get blame file metadata from repository' do
-        success code: 200
-        tags %w[files]
-      end
+      desc 'Get blame file metadata from repository'
       params do
         requires :file_path, type: String, file_path: true,
           desc: 'The URL-encoded path to the file.', documentation: { example: 'lib%2Fclass%2Erb' }
@@ -190,10 +155,7 @@ module API
         set_http_headers(blob_data)
       end
 
-      desc 'Get blame file from the repository' do
-        success [Entities::BlameRange]
-        tags %w[files]
-      end
+      desc 'Get blame file from the repository'
       params do
         requires :file_path, type: String, file_path: true,
           desc: 'The URL-encoded path to the file.', documentation: { example: 'lib%2Fclass%2Erb' }
@@ -219,7 +181,6 @@ module API
 
       desc 'Get raw file contents from the repository' do
         success File
-        tags %w[files]
       end
       params do
         requires :file_path, type: String, file_path: { allow_initial_path_separator: true },
@@ -249,10 +210,7 @@ module API
         end
       end
 
-      desc 'Get file metadata from repository' do
-        success code: 200
-        tags %w[files]
-      end
+      desc 'Get file metadata from repository'
       params do
         requires :file_path, type: String, file_path: true,
           desc: 'The URL-encoded path to the file.', documentation: { example: 'lib%2Fclass%2Erb' }
@@ -265,10 +223,7 @@ module API
         set_http_headers(blob_data)
       end
 
-      desc 'Get a file from the repository' do
-        success code: 200
-        tags %w[files]
-      end
+      desc 'Get a file from the repository'
       params do
         requires :file_path, type: String, file_path: true,
           desc: 'The URL-encoded path to the file.', documentation: { example: 'lib%2Fclass%2Erb' }
@@ -293,37 +248,14 @@ module API
         data.merge(content: Base64.strict_encode64(@blob.data))
       end
 
-      desc 'Authorize create files upload' do
-        success code: 200
-        tags %w[files]
-        failure [
-          { code: 400, message: 'Bad Request' },
-          { code: 401, message: 'Unauthorized' },
-          { code: 403, message: 'Forbidden' },
-          { code: 404, message: 'Not Found' }
-        ]
-        hidden true
-      end
-      post ':id/repository/files/:file_path/authorize' do
-        workhorse_authorize_commits_body_upload!
-      end
-
-      desc 'Create new file in repository' do
-        success code: 201
-        tags %w[files]
-      end
+      desc 'Create new file in repository'
       params do
-        requires :file, type: ::API::Validations::Types::WorkhorseFile, desc: 'The file content to be created (generated by Multipart middleware)', documentation: { type: 'file' }
-        requires :file_path, type: String, file_path: true,
-          desc: 'The URL-encoded path to the file.', documentation: { example: 'lib%2Fclass%2Erb' }
+        use :extended_file_params
       end
       post ":id/repository/files/:file_path", requirements: FILE_ENDPOINT_REQUIREMENTS, urgency: :low do
-        require_gitlab_workhorse!
+        authorize! :push_code, user_project
 
-        file_params = validate_file_params!(file_params_from_body_upload)
-        file_params[:file_path] = params[:file_path]
-        authorize_push_to_branch!(file_params[:branch])
-
+        file_params = declared_params(include_missing: false)
         result = ::Files::CreateService.new(user_project, current_user, commit_params(file_params)).execute
 
         if result[:status] == :success
@@ -334,36 +266,14 @@ module API
         end
       end
 
-      desc 'Authorize update files upload' do
-        success code: 200
-        failure [
-          { code: 400, message: 'Bad Request' },
-          { code: 401, message: 'Unauthorized' },
-          { code: 403, message: 'Forbidden' },
-          { code: 404, message: 'Not Found' }
-        ]
-        tags %w[files]
-        hidden true
-      end
-      put ':id/repository/files/:file_path/authorize' do
-        workhorse_authorize_commits_body_upload!
-      end
-
-      desc 'Update existing file in repository' do
-        success code: 200
-        tags %w[files]
-      end
+      desc 'Update existing file in repository'
       params do
-        requires :file, type: ::API::Validations::Types::WorkhorseFile, desc: 'The file content to be updated (generated by Multipart middleware)', documentation: { type: 'file' }
-        requires :file_path, type: String, file_path: true,
-          desc: 'The URL-encoded path to the file.', documentation: { example: 'lib%2Fclass%2Erb' }
+        use :extended_file_params
       end
       put ":id/repository/files/:file_path", requirements: FILE_ENDPOINT_REQUIREMENTS, urgency: :low do
-        require_gitlab_workhorse!
+        authorize! :push_code, user_project
 
-        file_params = validate_file_params!(file_params_from_body_upload)
-        file_params[:file_path] = params[:file_path]
-        authorize_push_to_branch!(file_params[:branch])
+        file_params = declared_params(include_missing: false)
 
         begin
           result = ::Files::UpdateService.new(user_project, current_user, commit_params(file_params)).execute
@@ -380,24 +290,9 @@ module API
         end
       end
 
-      desc 'Delete an existing file in repository' do
-        success code: 204
-        tags %w[files]
-      end
+      desc 'Delete an existing file in repository'
       params do
-        requires :file_path, type: String, file_path: true,
-          desc: 'The URL-encoded path to the file.', documentation: { example: 'lib%2Fclass%2Erb' }
-        requires :branch, type: String,
-          desc: 'Name of the branch to commit into. To create a new branch, also provide `start_branch`.', allow_blank: false,
-          documentation: { example: 'main' }
-        requires :commit_message, type: String,
-          allow_blank: false, desc: 'Commit message', documentation: { example: 'Initial commit' }
-        optional :start_branch, type: String,
-          desc: 'Name of the branch to start the new commit from', documentation: { example: 'main' }
-        optional :author_email, type: String,
-          desc: 'The email of the author', documentation: { example: 'johndoe@example.com' }
-        optional :author_name, type: String,
-          desc: 'The name of the author', documentation: { example: 'John Doe' }
+        use :simple_file_params
       end
       delete ":id/repository/files/:file_path", requirements: FILE_ENDPOINT_REQUIREMENTS do
         authorize! :push_code, user_project

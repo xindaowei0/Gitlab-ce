@@ -91,9 +91,6 @@ POST /groups/:id/-/virtual_registries/container/registries
 | `name` | string | Yes | The name of the virtual registry. |
 | `description` | string | No | The description of the virtual registry. |
 
-> [!note]
-> You can create a maximum of 5 virtual registries per group.
-
 Example request:
 
 ```shell
@@ -174,8 +171,11 @@ PATCH /virtual_registries/container/registries/:id
 | `description` | string | No | The description of the virtual registry. |
 | `name` | string | No | The name of the virtual registry. |
 
-> [!note]
-> You must provide at least one of the optional parameters (`name` or `description`) in your request.
+{{< alert type="note" >}}
+
+You must provide at least one of the optional parameters (`name` or `description`) in your request.
+
+{{< /alert >}}
 
 Example request:
 
@@ -191,8 +191,11 @@ If successful, returns a [`200 OK`](rest/troubleshooting.md#status-codes) status
 
 ### Delete a virtual registry
 
-> [!warning]
-> When you delete a virtual registry, you also delete all associated upstream registries that are not shared with other virtual registries, along with their cached container images and manifests.
+{{< alert type="warning" >}}
+
+When you delete a virtual registry, you also delete all associated upstream registries that are not shared with other virtual registries, along with their cached container images and manifests.
+
+{{< /alert >}}
 
 Deletes a specific container virtual registry.
 
@@ -362,9 +365,6 @@ You cannot add two upstreams with the same URL and credentials (`username` and `
 - Associate an upstream with multiple virtual registries.
 
 {{< /alert >}}
-
-> [!note]
-> You can add a maximum of 5 upstream registries to each virtual registry.
 
 Example request:
 
@@ -536,9 +536,6 @@ POST /virtual_registries/container/registry_upstreams
 | --------- | ---- | -------- | ----------- |
 | `registry_id` | integer | Yes | The ID of the container virtual registry. |
 | `upstream_id` | integer | Yes | The ID of the container upstream registry. |
-
-> [!note]
-> You can associate a maximum of 5 upstream registries with each virtual registry.
 
 Example request:
 

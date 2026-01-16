@@ -48,10 +48,10 @@ class Issue < ApplicationRecord
   #
   # This should be kept consistent with the enums used for the GraphQL issue list query in
   # https://gitlab.com/gitlab-org/gitlab/-/blob/1379c2d7bffe2a8d809f23ac5ef9b4114f789c07/app/assets/javascripts/issues/list/constants.js#L154-158
-  TYPES_FOR_LIST = %w[issue incident test_case task objective key_result ticket].freeze
+  TYPES_FOR_LIST = %w[issue incident test_case task objective key_result].freeze
 
   # Types of issues that should be displayed on issue board lists
-  TYPES_FOR_BOARD_LIST = %w[issue incident ticket].freeze
+  TYPES_FOR_BOARD_LIST = %w[issue incident].freeze
 
   # This default came from the enum `issue_type` column. Defined as default in the DB
   DEFAULT_ISSUE_TYPE = :issue
@@ -163,8 +163,27 @@ class Issue < ApplicationRecord
   end
 
   scope :non_archived, ->(use_existing_join: false) do
-    relation = use_existing_join ? self : left_joins(:project)
-    relation.where(project_id: nil).or(relation.where(projects: { archived: false }))
+    if Feature.enabled?(:optimize_issuable_non_archived_scope, Feature.current_request, type: :gitlab_com_derisk)
+      relation = left_joins(:project)
+      relation_with_namespace = relation.joins(
+        "LEFT OUTER JOIN namespaces ON namespaces.type = 'Group' AND " \
+          "(namespaces.id = projects.namespace_id OR namespaces.id = issues.namespace_id)"
+      )
+
+      project_condition = relation_with_namespace
+        .where.not(project_id: nil)
+        .where(projects: { archived: false })
+        .where.not(Group.self_or_ancestors_archived_setting_subquery.exists)
+
+      group_condition = relation_with_namespace
+        .where(project_id: nil)
+        .where.not(Group.self_or_ancestors_archived_setting_subquery.exists)
+
+      project_condition.or(group_condition)
+    else
+      relation = use_existing_join ? self : left_joins(:project)
+      relation.where(project_id: nil).or(relation.where(projects: { archived: false }))
+    end
   end
 
   scope :with_due_date, -> { where.not(due_date: nil) }
@@ -883,27 +902,11 @@ class Issue < ApplicationRecord
     epic_work_item? && group_level?
   end
 
-  # Some Issues types/conditions were not fully migrated to WorkItems UI/workflows yet.
-  # On the other hand some other Issue types/conditions are only available through
-  # WorkItems UI/workflows.
-  #
-  # Overriden on EE (For OKRs and Epics)
+  # Service Desk issues and incidents should not use the work item view,
+  # since these have not been migrated over to using the work items framework.
+  # These should continue to use the .../issues/... path and render as issues.
   def show_as_work_item?
-    # WorkItems only views
-    return true if work_item_type&.task?
-    return true if project.blank? && namespace.present?
-
-    # Legacy only views
-    return false if require_legacy_views?
-
-    resource_parent.work_items_consolidated_list_enabled?
-  end
-
-  # Legacy views/workflows only
-  # - Service Desk were not converted to the work items framework.
-  # - Incidents were not converted to the work items framework.
-  def require_legacy_views?
-    from_service_desk? || work_item_type&.incident?
+    !from_service_desk? && !work_item_type&.incident?
   end
 
   def ensure_work_item_description

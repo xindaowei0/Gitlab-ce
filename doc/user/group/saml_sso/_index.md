@@ -12,8 +12,11 @@ title: SAML SSO for GitLab.com groups
 
 {{< /details >}}
 
-> [!note]
-> For GitLab Self-Managed, see [SAML SSO for GitLab Self-Managed](../../../integration/saml.md).
+{{< alert type="note" >}}
+
+For GitLab Self-Managed, see [SAML SSO for GitLab Self-Managed](../../../integration/saml.md).
+
+{{< /alert >}}
 
 Users can sign in to GitLab through their SAML identity provider.
 
@@ -69,7 +72,7 @@ To set up SSO with Azure as your identity provider:
 1. Optional. If you use [Group Sync](group_sync.md), customize the name of the
    group claim to match the required attribute.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 View a demo of [SCIM provisioning on Azure using SAML SSO for groups](https://youtu.be/24-ZxmTeEBU). The `objectID` mapping is outdated in this video. Follow the [SCIM documentation](scim_setup.md#configure-microsoft-entra-id-formerly-azure-active-directory) instead.
 
 For more information, see the [Azure configuration example](example_saml_config.md#azure-active-directory).
@@ -108,7 +111,7 @@ the warning that recommends setting the **NameID** format to `persistent`.
 
 For more information, see the [Google Workspace configuration example](example_saml_config.md#google-workspace).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 View a demo of [how to configure SAML with Google Workspaces and set up Group Sync](https://youtu.be/NKs0FSQVfCY).
 
 ### Okta
@@ -143,7 +146,7 @@ To set up SSO with Okta as your identity provider:
 The Okta GitLab application available in the App Catalog only supports [SCIM](scim_setup.md). Support
 for SAML is proposed in [issue 216173](https://gitlab.com/gitlab-org/gitlab/-/issues/216173).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a demo of the Okta SAML setup including SCIM, see [Demo: Okta Group SAML & SCIM setup](https://youtu.be/0ES9HsZq0AQ).
 
 For more information, see the [Okta configuration example](example_saml_config.md#okta).
@@ -225,8 +228,11 @@ The following GitLab settings correspond to the Keycloak fields.
 
 ### Configure assertions
 
-> [!note]
-> These attributes are case-insensitive.
+{{< alert type="note" >}}
+
+These attributes are case-insensitive.
+
+{{< /alert >}}
 
 At minimum, you must configure the following assertions:
 
@@ -331,25 +337,6 @@ When a user tries to sign in with Group SSO, GitLab attempts to find or create a
   - Create a new account with another email address.
   - Sign-in to their existing account to link the SAML identity.
 
-### Provisioning behavior with Restricted Access
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206932) in GitLab 18.6 [with a flag](../../../administration/feature_flags/_index.md) named `bso_minimal_access_fallback`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-When [restricted access](../manage.md#restricted-access) is enabled with no available seats, users provisioned through SAML are assigned the Minimal Access role.
-
-For more information, see [Provisioning behavior with SAML, SCIM, and LDAP](../manage.md#provisioning-behavior-with-saml-scim-and-ldap).
-
 ### Link SAML to your existing GitLab.com account
 
 {{< history >}}
@@ -358,8 +345,11 @@ For more information, see [Provisioning behavior with SAML, SCIM, and LDAP](../m
 
 {{< /history >}}
 
-> [!note]
-> If the user is an [enterprise user](../../enterprise_user/_index.md) of that group, the following steps do not apply. The enterprise user must instead [sign in with a SAML account that has the same email as the GitLab account](#automatic-identity-linking-for-enterprise-users). This allows GitLab to link the SAML account to the existing account.
+{{< alert type="note" >}}
+
+If the user is an [enterprise user](../../enterprise_user/_index.md) of that group, the following steps do not apply. The enterprise user must instead [sign in with a SAML account that has the same email as the GitLab account](#automatic-identity-linking-for-enterprise-users). This allows GitLab to link the SAML account to the existing account.
+
+{{< /alert >}}
 
 To link SAML to your existing GitLab.com account:
 
@@ -639,16 +629,7 @@ SSO is enforced as follows:
 | Public                   | Off                 | Enforced             | Not enforced            | Not enforced                |
 | Public                   | On                  | Enforced             | Enforced                | Not enforced                |
 
-{{< alert type="note" >}}
-
-SSO enforcement does not apply to API requests. However, you can
-[disable password authentication for enterprise users](#disable-password-authentication-for-enterprise-users)
-to prevent password-based API access.
-
-An [issue proposes](https://gitlab.com/gitlab-org/gitlab/-/issues/297389) to add
-SSO enforcement for API activity.
-
-{{< /alert >}}
+An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/297389) to add a similar SSO requirement for API activity. Until this requirement is added, you can use features that rely on APIs without an active SSO session.
 
 ### SSO-only for web activity enforcement
 

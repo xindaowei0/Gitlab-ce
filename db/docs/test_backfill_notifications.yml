@@ -1,0 +1,10 @@
+---
+table_name: test_backfill_notifications
+classes:
+- TestBackfillNotification
+feature_categories:
+- database
+description: Test table for database testing pipeline notification system
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/215250
+milestone: '17.8'
+gitlab_schema: gitlab_ci_cell_local

@@ -72,7 +72,7 @@ module Gitlab
       end
 
       def exclude_query_parameters(request)
-        query_params = request.GET.dup
+        query_params = request.GET
         return if query_params.empty?
 
         cleanup_query_parameters!(query_params)

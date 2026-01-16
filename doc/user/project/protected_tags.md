@@ -25,10 +25,13 @@ Each rule allows you to match either:
 
 This feature evolved out of [protected branches](repository/branches/protected.md).
 
-> [!note]
-> To create or delete a protected tag, you must be in the **Allowed to create or delete** list for that protected tag.
+{{< alert type="note" >}}
 
-## Configure protected tags
+To create or delete a protected tag, you must be in the **Allowed to create or delete** list for that protected tag.
+
+{{< /alert >}}
+
+## Configuring protected tags
 
 Prerequisites:
 
@@ -93,10 +96,10 @@ The eligible groups for protected tag permissions are:
 
 - Project A: Both Group X and Subgroup Y, because Project A is shared with Subgroup Y.
 
-#### Share projects with groups
+#### Share projects with groups for protected tag permissions
 
-You can share the project with a group or subgroup so that their members are eligible for
-protected tag permissions.
+You can share the project with a group or subgroup so that their members are
+eligible for protected tag permissions.
 
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%
@@ -126,7 +129,7 @@ Inherited project membership from parent groups is not sufficient for protected 
 You can specify a wildcard protected tag, which protects all tags
 matching the wildcard. For example:
 
-| Wildcard protected tag | Matching tags                 |
+| Wildcard Protected Tag | Matching Tags                 |
 |------------------------|-------------------------------|
 | `v*`                   | `v1.0.0`, `version-9.1`       |
 | `*-deploy`             | `march-deploy`, `1.0-deploy`  |
@@ -140,6 +143,28 @@ In that case, if _any_ of these protected tags have a setting like
 
 If you select a protected tag's name, GitLab displays a list of
 all matching tags.
+
+## Prevent tag creation with the same name as branches
+
+A tag and a branch with identical names can contain different commits. If your
+tags and branches use the same names, users running `git checkout`
+commands might check out the _tag_ `qa` when they instead meant to check out
+the _branch_ `qa`. As an added security measure, avoid creating tags with the
+same name as branches. Confusing the two could lead to potential
+security or operational issues.
+
+To prevent this problem:
+
+1. Identify the branch names you do not want used as tags.
+1. As described in [Configuring protected tags](#configuring-protected-tags),
+   create a protected tag:
+
+   - For the **Name**, provide a name, such as `stable`. You can also create a wildcard
+     like `stable-*` to match multiple names, like `stable-v1` and `stable-v2`.
+   - For **Allowed to Create**, select **No one**.
+   - Select **Protect**.
+
+Users can still create branches, but not tags, with the protected names.
 
 ## Allow deploy keys to create protected tags
 
@@ -165,28 +190,6 @@ To allow a deploy key to create a protected tag:
 1. From the **Allowed to create** list, select the deploy key.
 1. Select **Protect**.
 
-## Prevent tag creation with branch names
-
-A tag and a branch with identical names can contain different commits. If your
-tags and branches use the same names, users running `git checkout`
-commands might check out the _tag_ `qa` when they instead meant to check out
-the _branch_ `qa`. As an added security measure, avoid creating tags with the
-same name as branches. Confusing the two could lead to potential
-security or operational issues.
-
-To prevent this problem:
-
-1. Identify the branch names you do not want used as tags.
-1. As described in [Configure protected tags](#configure-protected-tags),
-   create a protected tag:
-
-   - For the **Name**, provide a name, such as `stable`. You can also create a wildcard
-     like `stable-*` to match multiple names, like `stable-v1` and `stable-v2`.
-   - For **Allowed to Create**, select **No one**.
-   - Select **Protect**.
-
-Users can still create branches, but not tags, with the protected names.
-
 ## Run pipelines on protected tags
 
 The permissions to create protected tags define if a user can:
@@ -197,39 +200,16 @@ The permissions to create protected tags define if a user can:
 These permissions ensure that only authorized users can trigger and manage
 CI/CD processes for protected tags.
 
-## Unprotect a tag
-
-You can unprotect a tag by removing its protection rule.
-This action removes the protection configuration, not the tag itself.
-The tag remains in the repository but is no longer protected.
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-To unprotect a tag:
-
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
-1. Expand **Protected tags**.
-1. Next to the protected tag rule you want to remove, select **Unprotect**.
-
-> [!warning]
-> After you unprotect a tag pattern, any user with at least the Developer role
-> can delete tags matching that pattern.
-
 ## Delete a protected tag
 
-You can delete tags that have protection rules applied to them.
-This removes the tag from the repository, not the protection rule itself.
-If you want to remove the protection rule without deleting the tag,
-see [Unprotect a tag](#unprotect-a-tag).
+You can manually delete protected tags with the GitLab API, or the
+GitLab user interface.
 
 Prerequisites:
 
 - You must be in the **Allowed to create or delete** list.
 
-To delete a protected tag:
+To do this:
 
 1. On the top bar, select **Search or go to** and find your project.
 1. Select **Code** > **Tags**.

@@ -1,13 +1,13 @@
 <script>
 import { debounce, difference } from 'lodash';
-import { GlCollapsibleListbox, GlButton, GlAvatar, GlIcon, GlBadge, GlSprintf } from '@gitlab/ui';
-import { __, s__ } from '~/locale';
+import { GlCollapsibleListbox, GlButton, GlAvatar, GlIcon } from '@gitlab/ui';
+import { __ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { uuids } from '~/lib/utils/uuids';
 import { TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import userAutocompleteWithMRPermissionsQuery from 'ee_else_ce/graphql_shared/queries/project_autocomplete_users_with_mr_permissions.query.graphql';
+import userAutocompleteWithMRPermissionsQuery from '~/graphql_shared/queries/project_autocomplete_users_with_mr_permissions.query.graphql';
 import InviteMembersTrigger from '~/invite_members/components/invite_members_trigger.vue';
 import setReviewersMutation from '~/merge_requests/components/reviewers/queries/set_reviewers.mutation.graphql';
 import {
@@ -45,8 +45,6 @@ export default {
     GlButton,
     GlAvatar,
     GlIcon,
-    GlBadge,
-    GlSprintf,
     InviteMembersTrigger,
   },
   mixins: [InternalEvents.mixin()],
@@ -92,7 +90,6 @@ export default {
       fetchedUsers: [],
       currentSelectedReviewers: toUsernames(this.selectedReviewers),
       userPermissions: {},
-      cachedDisabledReviewers: [],
     };
   },
   computed: {
@@ -119,18 +116,7 @@ export default {
       }
       const filteredUsers = users
         .filter((u) => (this.search ? true : !this.selectedReviewers.find(({ id }) => u.id === id)))
-        .map((user) => {
-          const mapped = this.mapUser(user);
-          const isDisabled = Boolean(user?.status?.disabledForDuoUsage);
-          return {
-            ...mapped,
-            isDisabled,
-            ...(isDisabled && {
-              disabledReason:
-                user?.status?.disabledForDuoUsageReason || s__('WorkItem|Cannot be assigned'),
-            }),
-          };
-        });
+        .map((user) => this.mapUser(user));
 
       items.push({
         textSrOnly: true,
@@ -178,10 +164,6 @@ export default {
   watch: {
     selectedReviewers(newVal) {
       this.currentSelectedReviewers = toUsernames(newVal);
-      this.updateCachedDisabledReviewers();
-    },
-    usersForList() {
-      this.updateCachedDisabledReviewers();
     },
   },
   created() {
@@ -191,14 +173,6 @@ export default {
     );
   },
   methods: {
-    updateCachedDisabledReviewers() {
-      const selectedReviewerIds = this.selectedReviewers.map((r) => r.id);
-      this.cachedDisabledReviewers = (this.usersForList || [])
-        .filter(
-          (u) => Boolean(u?.status?.disabledForDuoUsage) && !selectedReviewerIds.includes(u.id),
-        )
-        .map((u) => u.username);
-    },
     mapUser(user) {
       return {
         value: user.username,
@@ -218,7 +192,7 @@ export default {
 
       const {
         data: {
-          namespace: { users = [] },
+          workspace: { users = [] },
         },
       } = await this.$apollo.query({
         query: userAutocompleteWithMRPermissionsQuery,
@@ -230,9 +204,7 @@ export default {
       });
 
       if (!search) {
-        const eligibleReviewers = toUsernames(users).filter(
-          (username) => !this.cachedDisabledReviewers.includes(username),
-        );
+        const eligibleReviewers = toUsernames(users);
         const unselectedEligibleReviewers = difference(
           eligibleReviewers,
           this.currentSelectedReviewers,
@@ -295,19 +267,10 @@ export default {
     async updateReviewers() {
       this.loading = true;
 
-      // Filter out disabled reviewers from the selection
-      const disabledUsernames = (this.usersForList || [])
-        .filter((u) => Boolean(u?.status?.disabledForDuoUsage))
-        .map((u) => u.username);
-
-      const filteredReviewers = this.currentSelectedReviewers.filter(
-        (username) => !disabledUsernames.includes(username),
-      );
-
       await this.$apollo.mutate({
         mutation: setReviewersMutation,
         variables: {
-          reviewerUsernames: filteredReviewers,
+          reviewerUsernames: this.currentSelectedReviewers,
           projectPath: this.projectPath,
           iid: this.issuableIid,
         },
@@ -331,14 +294,6 @@ export default {
       }
 
       return [this.mapUser(this.currentUser), ...users];
-    },
-    approvalRulesCount(reviewer) {
-      return reviewer?.mergeRequestInteraction?.applicableApprovalRules?.length;
-    },
-    approvalRuleName(reviewer) {
-      const [rule] = reviewer.mergeRequestInteraction.applicableApprovalRules;
-
-      return rule.type.toLowerCase() === 'code_owner' ? __('Code Owner') : rule.name;
     },
   },
   i18n: {
@@ -381,15 +336,9 @@ export default {
       </gl-button>
     </template>
     <template #list-item="{ item }">
-      <span
-        class="gl-flex gl-items-center"
-        :class="{ 'sidebar-reviewer-disabled': item.isDisabled }"
-        :aria-disabled="item.isDisabled"
-        :aria-describedby="item.isDisabled ? `disabled-reason-${item.value}` : null"
-        @click="item.isDisabled && $event.stopPropagation()"
-      >
+      <span class="gl-flex gl-items-center">
         <div class="gl-relative gl-mr-3">
-          <gl-avatar :size="32" :src="item.avatarUrl" :entity-name="item.value" :alt="item.value" />
+          <gl-avatar :size="32" :src="item.avatarUrl" :entity-name="item.value" />
           <gl-icon
             v-if="item.mergeRequestInteraction && !item.mergeRequestInteraction.canMerge"
             name="warning-solid"
@@ -397,38 +346,9 @@ export default {
             class="reviewer-merge-icon"
           />
         </div>
-        <span class="gl-flex gl-min-w-0 gl-flex-col gl-gap-1">
-          <span
-            class="gl-whitespace-nowrap gl-font-bold"
-            :class="{ 'gl-text-disabled': item.isDisabled }"
-            >{{ item.text }}</span
-          >
-          <span
-            :id="item.isDisabled ? `disabled-reason-${item.value}` : null"
-            class="gl-break-words"
-            :class="item.isDisabled ? 'gl-text-disabled' : 'gl-text-subtle'"
-          >
-            {{ item.isDisabled ? item.disabledReason : item.secondaryText }}
-          </span>
-          <div v-if="item.compositeIdentityEnforced" class="gl-mt-2">
-            <gl-badge variant="neutral" size="sm" data-testid="reviewer-agent-badge">
-              {{ __('AI') }}
-            </gl-badge>
-          </div>
-          <span
-            v-if="approvalRulesCount(item)"
-            class="gl-flex gl-text-sm"
-            data-testid="approval-rule"
-          >
-            <span class="gl-truncate">{{ approvalRuleName(item) }}</span>
-            <span v-if="approvalRulesCount(item) > 1" class="gl-ml-2">
-              <gl-sprintf :message="__('(+%{count} rules)')">
-                <template #count>
-                  {{ approvalRulesCount(item) }}
-                </template>
-              </gl-sprintf>
-            </span>
-          </span>
+        <span class="gl-flex gl-flex-col">
+          <span class="gl-whitespace-nowrap gl-font-bold">{{ item.text }}</span>
+          <span class="gl-text-subtle"> {{ item.secondaryText }}</span>
         </span>
       </span>
     </template>

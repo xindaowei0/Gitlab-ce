@@ -64,7 +64,7 @@ class DashboardController < Dashboard::ApplicationController
   def load_events
     @events =
       case params[:filter]
-      when "your_projects", "projects", "starred"
+      when "projects", "starred"
         load_project_events
       when "followed"
         load_user_events(current_user.followees)
@@ -87,8 +87,10 @@ class DashboardController < Dashboard::ApplicationController
         current_user.authorized_projects
       end
 
-    finder_params = { filter: event_filter }
-    finder_params[:offset] = [params[:offset].to_i, 0].max
+    finder_params = {
+      offset: params[:offset].to_i,
+      filter: event_filter
+    }
 
     if params[:limit].present?
       limit = params[:limit].to_i

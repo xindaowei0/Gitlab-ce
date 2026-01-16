@@ -44,6 +44,14 @@ module Gitlab
               # So wrap the result for consistency between 1 and many columns
               table_max_cursor = Array.wrap(rows_ordered_backwards.pick(*cursor_columns))
 
+              # If the table is empty, there are no jobs to sample
+              if table_max_cursor[0].nil?
+                job_class_name = migration.job_class_name
+                export_migration_details(job_class_name,
+                  migration.slice(:interval, :total_tuple_count, :max_batch_size))
+                next [job_class_name, [].to_enum]
+              end
+
               # variance is the portion of the batch range that we shrink between variance * 0 and variance * 1
               # to pick actual batches to sample.
 
@@ -193,11 +201,11 @@ module Gitlab
         end
 
         def export_migration_details(migration_name, attributes)
-          directory = result_dir.join(migration_name)
+          directory = File.join(result_dir, migration_name)
 
           FileUtils.mkdir_p(directory)
 
-          File.write(directory.join(MIGRATION_DETAILS_FILE_NAME), attributes.to_json)
+          File.write(File.join(directory, MIGRATION_DETAILS_FILE_NAME), attributes.to_json)
         end
 
         def observers

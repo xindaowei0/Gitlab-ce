@@ -42,7 +42,7 @@ describe('Registration', () => {
     it('shows an error if using unsecure scheme (HTTP)', () => {
       // `supported` function returns false for HTTP because `navigator.credentials` is undefined.
       WebAuthnUtils.supported.mockReturnValue(false);
-      WebAuthnUtils.isSecureContext.mockReturnValue(false);
+      WebAuthnUtils.isHTTPS.mockReturnValue(false);
       createComponent();
 
       expect(createAlert).toHaveBeenCalledWith({
@@ -56,7 +56,7 @@ describe('Registration', () => {
 
     it('shows an error if using unsupported browser', () => {
       WebAuthnUtils.supported.mockReturnValue(false);
-      WebAuthnUtils.isSecureContext.mockReturnValue(true);
+      WebAuthnUtils.isHTTPS.mockReturnValue(true);
       createComponent();
 
       expect(createAlert).toHaveBeenCalledWith({
@@ -87,7 +87,7 @@ describe('Registration', () => {
     };
 
     beforeEach(() => {
-      WebAuthnUtils.isSecureContext.mockReturnValue(true);
+      WebAuthnUtils.isHTTPS.mockReturnValue(true);
       WebAuthnUtils.supported.mockReturnValue(true);
       global.navigator.credentials = { create: mockCreate };
       gon.webauthn = { options: {} };
@@ -172,21 +172,6 @@ describe('Registration', () => {
             expect(findPrimaryButton().text()).toBe('Add passkey');
             expect(findCancelButton().exists()).toBe(true);
           });
-
-          it('enables the register device button when device name and password are filled', async () => {
-            createComponent();
-
-            await setupDevice();
-
-            expect(findPrimaryButton().props('disabled')).toBe(true);
-
-            // Visible inputs
-            findCurrentPasswordInput().vm.$emit('input', 'my current password');
-            findDeviceNameInput().vm.$emit('input', 'my device name');
-            await nextTick();
-
-            expect(findPrimaryButton().props('disabled')).toBe(false);
-          });
         });
 
         describe('when password is not required', () => {
@@ -210,19 +195,6 @@ describe('Registration', () => {
             );
 
             expect(findPrimaryButton().text()).toBe('Add passkey');
-          });
-
-          it('enables the register device button when device name is filled', async () => {
-            createComponent({ passwordRequired: false });
-
-            await setupDevice();
-
-            expect(findPrimaryButton().props('disabled')).toBe(true);
-
-            findDeviceNameInput().vm.$emit('input', 'my device name');
-            await nextTick();
-
-            expect(findPrimaryButton().props('disabled')).toBe(false);
           });
         });
       });

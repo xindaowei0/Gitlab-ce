@@ -9,14 +9,7 @@ title: GitLab Duo plugin for JetBrains IDEs
 The [GitLab Duo plugin](https://plugins.jetbrains.com/plugin/22325-gitlab-duo) integrates GitLab Duo
 with JetBrains IDEs like IntelliJ, PyCharm, GoLand, Webstorm, and Rubymine.
 
-After you [install and configure](setup.md) the extension, you can access the following features:
-
-- [GitLab Duo Chat (Agentic)](../../user/gitlab_duo_chat/agentic_chat.md): On the right tool window bar, select<br>**GitLab Duo Agent Platform** ({{< icon name="duo-agentic-chat" >}}).
-- [GitLab Duo Chat (Classic)](../../user/gitlab_duo_chat/_index.md): On the right tool window bar, select **GitLab Duo Chat**
-  ({{< icon name="duo-chat" >}}). Or select some code and then, in the floating toolbar, select
-  **GitLab Duo Quick Chat** ({{< icon name="tanuki-ai" >}}).
-- [GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/_index.md): In the status bar, select **Duo** ({{< icon name="tanuki-ai" >}}).
-  The icon will change based on the feature status.
+To install and configure the extension, see [Install and set up](setup.md).
 
 ## Use with remote development
 
@@ -52,7 +45,7 @@ The GitLab Duo plugin uses the telemetry settings in your JetBrains IDE to send 
 information to GitLab. To enable telemetry in your JetBrains IDE:
 
 1. Go to your IDE's top menu bar and select **Settings**. For example, in PyCharm, select **PyCharm** > **Settings**.
-1. On the left sidebar, expand **Tools**, then select **GitLab Duo**.
+1. On the left sidebar, expand **Tools** and select **GitLab Duo**.
 1. Under **Advanced**, select the **Enable telemetry** checkbox.
 1. Select **OK** or **Apply** to save your changes.
 
@@ -121,7 +114,6 @@ built-in error reporting tool:
 
 ## Related topics
 
-- [Security considerations for editor extensions](../security_considerations.md)
 - [Code Suggestions](../../user/project/repository/code_suggestions/_index.md)
 - [JetBrains troubleshooting](jetbrains_troubleshooting.md)
 - [GitLab Language Server documentation](../language_server/_index.md)
