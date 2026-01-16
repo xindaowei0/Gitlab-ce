@@ -17,7 +17,8 @@ export default {
   props: {
     value: {
       type: String,
-      required: true,
+      required: false,
+      default: null,
     },
   },
   data() {
@@ -47,12 +48,12 @@ export default {
     copy: s__('AccessTokens|Copy token'),
     done: __('Done'),
   },
-  inputId: 'created-personal-access-token-field',
+  inputId: 'created-access-token-field',
 };
 </script>
 
 <template>
-  <div>
+  <div v-if="value">
     <page-heading :heading="$options.i18n.heading">
       <template #description>
         {{ $options.i18n.description }}
@@ -69,7 +70,6 @@ export default {
       size="xl"
       class="gl-mb-0"
     />
-
     <div class="gl-mt-4 gl-flex gl-gap-3">
       <clipboard-button :text="value" :title="$options.i18n.copy" @click="handleCopy">
         {{ $options.i18n.copy }}

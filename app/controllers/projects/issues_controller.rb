@@ -53,10 +53,15 @@ class Projects::IssuesController < Projects::ApplicationController
   before_action :authorize_read_code!, only: [:related_branches]
 
   before_action do
+    push_frontend_feature_flag(:preserve_markdown, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
     push_force_frontend_feature_flag(:work_item_planning_view, !!project&.work_items_consolidated_list_enabled?(current_user))
     push_force_frontend_feature_flag(:glql_load_on_click, !!project&.glql_load_on_click_feature_flag_enabled?)
     push_frontend_feature_flag(:hide_incident_management_features, project)
+  end
+
+  before_action only: :show do
+    push_frontend_feature_flag(:epic_widget_edit_confirmation, project)
   end
 
   after_action :log_issue_show, only: :show

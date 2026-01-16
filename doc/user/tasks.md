@@ -219,8 +219,11 @@ Convert a task into another item type, such as:
 - Objective
 - Key result
 
-> [!warning]
-> Changing the type might result in data loss if the target type does not support all fields from the original type.
+{{< alert type="warning" >}}
+
+Changing the type might result in data loss if the target type does not support all fields from the original type.
+
+{{< /alert >}}
 
 Prerequisites:
 

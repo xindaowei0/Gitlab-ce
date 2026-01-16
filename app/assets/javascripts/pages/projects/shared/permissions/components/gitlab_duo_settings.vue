@@ -109,7 +109,7 @@ export default {
   },
   computed: {
     areDuoFlowsAvailable() {
-      return this.duoEnabled;
+      return this.duoEnabled && this.glFeatures.duoWorkflowInCi;
     },
     duoEnabledSetting() {
       if (this.amazonQAvailable) {
