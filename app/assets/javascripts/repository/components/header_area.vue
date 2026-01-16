@@ -131,10 +131,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(useFileTreeBrowserVisibility, [
-      'fileTreeBrowserIsVisible',
-      'fileTreeBrowserIsExpanded',
-    ]),
+    ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsVisible']),
     isTreeView() {
       return !['blobPathDecoded', 'blobPathEncoded'].includes(this.$route.name);
     },
@@ -206,7 +203,7 @@ export default {
       return (
         this.glFeatures.repositoryFileTreeBrowser &&
         !this.isProjectOverview &&
-        !this.fileTreeBrowserIsExpanded
+        !this.fileTreeBrowserIsVisible
       );
     },
     toggleFileBrowserShortcutKey() {
@@ -284,10 +281,9 @@ export default {
       class="tree-ref-container !gl-mb-3 gl-flex gl-flex-wrap gl-items-center gl-gap-3 @md/panel:!gl-mb-0"
     >
       <file-tree-browser-toggle
-        v-show="showFileTreeBrowserToggle"
+        v-if="showFileTreeBrowserToggle"
         ref="toggle"
         :aria-keyshortcuts="toggleFileBrowserShortcutKey"
-        :inert="fileTreeBrowserIsVisible"
       />
       <ref-selector
         v-if="!isReadmeView"

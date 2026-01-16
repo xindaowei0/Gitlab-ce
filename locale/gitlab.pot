@@ -2508,9 +2508,6 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
-msgid "AICatalog|%{linkStart}Service accounts%{linkEnd} represent non-human entities. This is the account that you mention or assign to trigger the flow."
-msgstr ""
-
 msgid "AICatalog|A new version is available"
 msgstr ""
 
@@ -21963,6 +21960,9 @@ msgstr ""
 msgid "DORA4Metrics|Cycle time"
 msgstr ""
 
+msgid "DORA4Metrics|DORA metrics have moved to %{dashboardsLinkStart}Analytics dashboards%{dashboardsLinkEnd} &gt; %{doraMetricsLinkStart}DORA metrics%{doraMetricsLinkEnd}."
+msgstr ""
+
 msgid "DORA4Metrics|Deployment frequency"
 msgstr ""
 
@@ -22023,6 +22023,9 @@ msgid "DORA4Metrics|Lead time for changes (median days)"
 msgstr ""
 
 msgid "DORA4Metrics|Learn more"
+msgstr ""
+
+msgid "DORA4Metrics|Looking for DORA metrics?"
 msgstr ""
 
 msgid "DORA4Metrics|Low"
@@ -59069,9 +59072,6 @@ msgstr ""
 msgid "ScanProfiles|Configuration profiles are reusable settings templates for security tools. Create and manage profiles once, then apply them to multiple projects to ensure consistent security coverage."
 msgstr ""
 
-msgid "ScanProfiles|Currently active"
-msgstr ""
-
 msgid "ScanProfiles|General Details"
 msgstr ""
 
@@ -60726,9 +60726,6 @@ msgstr ""
 msgid "SecurityConfiguration|Customize common SAST settings to suit your requirements. Configuration changes made here override those provided by GitLab and are excluded from updates. For details of more advanced configuration options, see the %{linkStart}GitLab SAST documentation%{linkEnd}."
 msgstr ""
 
-msgid "SecurityConfiguration|Define security settings once, reuse them everywhere. Update a profile and changes automatically apply to every project using it, ensuring consistent, predictable security coverage with minimal effort."
-msgstr ""
-
 msgid "SecurityConfiguration|Enable %{feature}"
 msgstr ""
 
@@ -60772,9 +60769,6 @@ msgid "SecurityConfiguration|Not enabled"
 msgstr ""
 
 msgid "SecurityConfiguration|Once you've enabled a scan for the default branch, any subsequent feature branch you create will include the scan. An enabled scanner will not be reflected as such until the pipeline has been successfully executed and it has generated valid artifacts."
-msgstr ""
-
-msgid "SecurityConfiguration|Profile-based scanner configuration"
 msgstr ""
 
 msgid "SecurityConfiguration|Quickly enable all continuous testing and compliance tools by enabling %{linkStart}Auto DevOps%{linkEnd}"
@@ -62929,57 +62923,6 @@ msgstr ""
 msgid "SecurityPolicies|Invalid or empty policy"
 msgstr ""
 
-msgid "SecurityProfiles|Active"
-msgstr ""
-
-msgid "SecurityProfiles|Apply default profile"
-msgstr ""
-
-msgid "SecurityProfiles|Apply profile to enable"
-msgstr ""
-
-msgid "SecurityProfiles|Disable"
-msgstr ""
-
-msgid "SecurityProfiles|Disable %{scannerName}"
-msgstr ""
-
-msgid "SecurityProfiles|Error applying profile. Please try again."
-msgstr ""
-
-msgid "SecurityProfiles|Error detaching profile. Please try again."
-msgstr ""
-
-msgid "SecurityProfiles|Error loading profiles. Please try again."
-msgstr ""
-
-msgid "SecurityProfiles|No profile applied"
-msgstr ""
-
-msgid "SecurityProfiles|Not configured"
-msgstr ""
-
-msgid "SecurityProfiles|Prevents secrets from being pushed to your repository"
-msgstr ""
-
-msgid "SecurityProfiles|Preview default profile"
-msgstr ""
-
-msgid "SecurityProfiles|Profile applied successfully."
-msgstr ""
-
-msgid "SecurityProfiles|Profile disabled successfully."
-msgstr ""
-
-msgid "SecurityProfiles|Profiles define scanner configuration and can be applied to multiple projects"
-msgstr ""
-
-msgid "SecurityProfiles|Secret Push Protection"
-msgstr ""
-
-msgid "SecurityProfiles|You are about to disable %{scannerName} for this project. Are you sure you want to proceed?"
-msgstr ""
-
 msgid "SecurityReports|%{count} Selected"
 msgstr ""
 
@@ -63198,9 +63141,6 @@ msgstr ""
 msgid "SecurityReports|Dismissed as…"
 msgstr ""
 
-msgid "SecurityReports|Dismissed by vulnerability policy"
-msgstr ""
-
 msgid "SecurityReports|Dismissed in MR"
 msgstr ""
 
@@ -63413,9 +63353,6 @@ msgstr ""
 msgid "SecurityReports|Not available"
 msgstr ""
 
-msgid "SecurityReports|Not dismissed by vulnerability policy"
-msgstr ""
-
 msgid "SecurityReports|Not found"
 msgstr ""
 
@@ -63429,6 +63366,9 @@ msgid "SecurityReports|Only the top %{count} projects with the highest risk scor
 msgstr ""
 
 msgid "SecurityReports|Oops, something doesn't seem right."
+msgstr ""
+
+msgid "SecurityReports|Open vulnerabilities by the amount of time since they were opened."
 msgstr ""
 
 msgid "SecurityReports|Open vulnerability trends over time. To interact with a link in a chart popover, click to pin the popover first."
@@ -63447,9 +63387,6 @@ msgid "SecurityReports|Parsing errors in pipeline"
 msgstr ""
 
 msgid "SecurityReports|Parsing warnings in pipeline"
-msgstr ""
-
-msgid "SecurityReports|Policy actions"
 msgstr ""
 
 msgid "SecurityReports|Policy violations"
@@ -74942,18 +74879,18 @@ msgid_plural "VirtualRegistry|%d artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "VirtualRegistry|%d registry"
-msgid_plural "VirtualRegistry|%d registries"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "VirtualRegistry|%d upstream"
-msgid_plural "VirtualRegistry|%d upstreams"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "VirtualRegistry|%{count} of %{max}"
 msgstr ""
+
+msgid "VirtualRegistry|%{count} registry"
+msgid_plural "VirtualRegistry|%{count} registries"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "VirtualRegistry|%{count} upstream"
+msgid_plural "VirtualRegistry|%{count} upstreams"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "VirtualRegistry|%{hours} hour"
 msgid_plural "VirtualRegistry|%{hours} hours"
@@ -77061,9 +76998,6 @@ msgstr ""
 msgid "WikiPageConflictMessage|Someone edited the page the same time you did. Please check out %{wikiLinkStart}the page%{wikiLinkEnd} and make sure your changes will not unintentionally remove theirs."
 msgstr ""
 
-msgid "WikiPage|Add a commit message"
-msgstr ""
-
 msgid "WikiPage|Cancel"
 msgstr ""
 
@@ -77103,16 +77037,7 @@ msgstr ""
 msgid "WikiPage|Path"
 msgstr ""
 
-msgid "WikiPage|Review and write a commit message"
-msgstr ""
-
 msgid "WikiPage|Save changes"
-msgstr ""
-
-msgid "WikiPage|Save changes directly"
-msgstr ""
-
-msgid "WikiPage|Save changes with message"
 msgstr ""
 
 msgid "WikiPage|Template title"
@@ -77134,9 +77059,6 @@ msgid "WikiPage|Update %{pageTitle}"
 msgstr ""
 
 msgid "WikiPage|Update template %{pageTitle}"
-msgstr ""
-
-msgid "WikiPage|Uses the default commit message"
 msgstr ""
 
 msgid "WikiPage|Write your content or drag files here…"
@@ -77167,9 +77089,6 @@ msgid "Wiki|Edit custom sidebar"
 msgstr ""
 
 msgid "Wiki|Edit page"
-msgstr ""
-
-msgid "Wiki|Edit page options"
 msgstr ""
 
 msgid "Wiki|Edit template"
@@ -77426,11 +77345,6 @@ msgstr ""
 
 msgid "WorkItem|%d item"
 msgid_plural "WorkItem|%d items"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "WorkItem|%d more..."
-msgid_plural "WorkItem|%d more..."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -77775,9 +77689,6 @@ msgstr ""
 msgid "WorkItem|Copy from existing lifecycle"
 msgstr ""
 
-msgid "WorkItem|Copy link to view"
-msgstr ""
-
 msgid "WorkItem|Create %{workItemType}"
 msgstr ""
 
@@ -77835,9 +77746,6 @@ msgstr ""
 msgid "WorkItem|Delete this %{workItemType} and release all child items? This action cannot be reversed."
 msgstr ""
 
-msgid "WorkItem|Delete view"
-msgstr ""
-
 msgid "WorkItem|Description"
 msgstr ""
 
@@ -77860,9 +77768,6 @@ msgid "WorkItem|Duplicate"
 msgstr ""
 
 msgid "WorkItem|Duplicate default"
-msgstr ""
-
-msgid "WorkItem|Edit"
 msgstr ""
 
 msgid "WorkItem|Edit %{fieldName}"
@@ -78350,9 +78255,6 @@ msgid "WorkItem|Related vulnerabilities"
 msgstr ""
 
 msgid "WorkItem|Remove"
-msgstr ""
-
-msgid "WorkItem|Remove from list"
 msgstr ""
 
 msgid "WorkItem|Remove lifecycle"

@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: uk\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2026-01-12 11:03\n"
+"PO-Revision-Date: 2026-01-06 11:03\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} до %{end}"
@@ -1396,6 +1396,9 @@ msgstr ""
 msgid "%{linkStart}Embedded view%{linkEnd} powered by GLQL"
 msgstr ""
 
+msgid "%{link_start}Communication Preference Center%{link_end}."
+msgstr ""
+
 msgid "%{link_start}Visit your account settings%{link_end} to manage your passkeys and other authentication methods."
 msgstr ""
 
@@ -1580,9 +1583,6 @@ msgstr "%{relation_type} епік не існує."
 
 msgid "%{relation_type} epic is not present."
 msgstr "%{relation_type} епік відсутній."
-
-msgid "%{relative_time} ago"
-msgstr ""
 
 msgid "%{releases} release"
 msgid_plural "%{releases} releases"
@@ -2762,9 +2762,6 @@ msgstr "Користувач із правом запису в гілку-дже
 msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt certificate for GitLab Pages domain '%{domain}'"
 msgstr "НЕОБХІДНА ДІЯ: Щось пішло не так при отриманні сертифікату Let's Encrypt для домену GitLab Pages '%{domain}'"
 
-msgid "AI"
-msgstr ""
-
 msgid "AI Agent was successfully deleted"
 msgstr ""
 
@@ -3014,9 +3011,6 @@ msgstr ""
 msgid "AICatalog|Configuration is required."
 msgstr ""
 
-msgid "AICatalog|Configure"
-msgstr ""
-
 msgid "AICatalog|Connects to an AI model provider outside GitLab."
 msgstr ""
 
@@ -3254,9 +3248,6 @@ msgstr ""
 msgid "AICatalog|Foundational agent"
 msgstr ""
 
-msgid "AICatalog|Foundational agents and flows are built, tested, and supported by GitLab, and can help accelerate your productivity. Get started by configuring them now."
-msgstr ""
-
 msgid "AICatalog|Foundational flow"
 msgstr ""
 
@@ -3324,9 +3315,6 @@ msgid "AICatalog|New agent"
 msgstr ""
 
 msgid "AICatalog|New flow"
-msgstr ""
-
-msgid "AICatalog|New foundational agents and flows now available"
 msgstr ""
 
 msgid "AICatalog|No triggers configured. %{linkStart}Add a trigger%{linkEnd} to make this %{itemType} available."
@@ -3665,9 +3653,6 @@ msgstr ""
 msgid "AISummary|View summary"
 msgstr ""
 
-msgid "AI|AI vulnerability management"
-msgstr ""
-
 msgid "AI|Accept & Insert"
 msgstr ""
 
@@ -3699,6 +3684,9 @@ msgid "AI|Enable Auto Review"
 msgstr ""
 
 msgid "AI|Error occurred when starting the AI False Positive Detection workflow."
+msgstr ""
+
+msgid "AI|Explain or Resolve with AI"
 msgstr ""
 
 msgid "AI|Explain this code."
@@ -3806,7 +3794,7 @@ msgstr ""
 msgid "AI|Troubleshoot this broken pipeline."
 msgstr ""
 
-msgid "AI|Use GitLab Duo to check whether this vulnerability might be a false positive."
+msgid "AI|Use GitLab Duo to check if this vulnerability might be false positive."
 msgstr ""
 
 msgid "AI|Use GitLab Duo to generate a merge request with a suggested solution."
@@ -4340,9 +4328,6 @@ msgstr ""
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
-msgid "AccessTokens|Add group or project"
-msgstr ""
-
 msgid "AccessTokens|Add new token"
 msgstr ""
 
@@ -4359,9 +4344,6 @@ msgid "AccessTokens|An error occurred while creating the token."
 msgstr ""
 
 msgid "AccessTokens|An error occurred while fetching the tokens."
-msgstr ""
-
-msgid "AccessTokens|An error occurred while fetching token statistics."
 msgstr ""
 
 msgid "AccessTokens|An error occurred while revoking the token."
@@ -4390,12 +4372,6 @@ msgstr "Ви впевнені? Будь-які поточні RSS або URL-а�
 
 msgid "AccessTokens|Are you sure? Any issue email addresses currently in use will stop working."
 msgstr "Ви впевнені? Будь-які поточні адреси електронної пошти для задач перестануть працювати."
-
-msgid "AccessTokens|At least one group or project is required."
-msgstr ""
-
-msgid "AccessTokens|At least one permission is required."
-msgstr ""
 
 msgid "AccessTokens|At least one scope is required."
 msgstr ""
@@ -4448,12 +4424,6 @@ msgstr ""
 msgid "AccessTokens|Enable DPoP"
 msgstr ""
 
-msgid "AccessTokens|Error loading groups and projects. Please refresh page."
-msgstr ""
-
-msgid "AccessTokens|Error loading permissions. Please refresh page."
-msgstr ""
-
 msgid "AccessTokens|Expiration date"
 msgstr ""
 
@@ -4486,9 +4456,6 @@ msgstr ""
 
 msgid "AccessTokens|Feed token"
 msgstr "Токен доступу до каналів"
-
-msgid "AccessTokens|Filter for %{status}"
-msgstr ""
 
 msgid "AccessTokens|Filter for active tokens"
 msgstr ""
@@ -4529,16 +4496,10 @@ msgstr ""
 msgid "AccessTokens|Generate token"
 msgstr ""
 
-msgid "AccessTokens|Grant permissions only to specific resources in your groups or projects."
-msgstr ""
-
 msgid "AccessTokens|Group and project access"
 msgstr ""
 
 msgid "AccessTokens|Group and project permissions"
-msgstr ""
-
-msgid "AccessTokens|Group and project resources"
 msgstr ""
 
 msgid "AccessTokens|How do I use DPoP?"
@@ -4596,9 +4557,6 @@ msgstr ""
 msgid "AccessTokens|Limit scope to specific groups and projects and fine-grained permissions to resources."
 msgstr ""
 
-msgid "AccessTokens|Make sure you copy your token - you won't be able to access it again."
-msgstr ""
-
 msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
 msgstr ""
 
@@ -4612,12 +4570,6 @@ msgid "AccessTokens|No access tokens"
 msgstr ""
 
 msgid "AccessTokens|No description provided."
-msgstr ""
-
-msgid "AccessTokens|No groups or projects added."
-msgstr ""
-
-msgid "AccessTokens|No resources selected"
 msgstr ""
 
 msgid "AccessTokens|Not eligible to rotate tokens with permissions not held by the user"
@@ -4634,12 +4586,6 @@ msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
 msgstr "Персональні токени доступу"
-
-msgid "AccessTokens|Remove group %{name}"
-msgstr ""
-
-msgid "AccessTokens|Remove project %{name}"
-msgstr ""
 
 msgid "AccessTokens|Require expiration date for service accounts"
 msgstr ""
@@ -4680,19 +4626,13 @@ msgstr ""
 msgid "AccessTokens|Scopes set the permission levels granted to the token. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AccessTokens|Scopes set the permissions granted to your token. Add only the minimum permissions needed for your token. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AccessTokens|Search for resources to add"
+msgid "AccessTokens|Scopes set the permissions granted to your token. Add only the minimum permissions needed for your token. %{linkStart}Learn more here%{linkEnd}."
 msgstr ""
 
 msgid "AccessTokens|Search or filter access tokens…"
 msgstr ""
 
 msgid "AccessTokens|Select a role"
-msgstr ""
-
-msgid "AccessTokens|Select permissions"
 msgstr ""
 
 msgid "AccessTokens|Select scopes"
@@ -4740,9 +4680,6 @@ msgstr ""
 msgid "AccessTokens|Token expires in less than two weeks."
 msgstr ""
 
-msgid "AccessTokens|Token generation unsuccessful. Please try again."
-msgstr ""
-
 msgid "AccessTokens|Token name"
 msgstr ""
 
@@ -4787,12 +4724,6 @@ msgstr "Ваш токен доступу до каналів автентифі�
 
 msgid "AccessTokens|Your incoming email token authenticates you when you create a new issue by email, and is included in your personal project-specific email addresses."
 msgstr "Ваш токен для вхідних повідомлень електронної пошти використовується для автентифікації, коли ви створюєте нові задачі через електронну пошту і включається до ваших особистих адрес елетронної пошти для конкретного проєкту."
-
-msgid "AccessTokens|Your new token has been created"
-msgstr ""
-
-msgid "AccessTokens|Your personal access token"
-msgstr ""
 
 msgid "AccessTokens|Your static object token authenticates you when repository static objects (such as archives or blobs) are served from an external storage."
 msgstr "Ваш токен статичного об'єкта аутентифікує вас, коли статичні об'єкти репозиторію (наприклад, архіви або великі об'єкти) обслуговуються із зовнішнього сховища."
@@ -5072,9 +5003,6 @@ msgstr "Додати пов’язаний епік"
 
 msgid "Add a related issue"
 msgstr "Додати пов'язану задачу"
-
-msgid "Add a related ticket"
-msgstr ""
 
 msgid "Add a reply"
 msgstr ""
@@ -7391,6 +7319,9 @@ msgstr ""
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
 msgstr "Після того, як ви ознайомитеся з цими принципами внесення вкладів, ви будете готові до"
 
+msgid "Agent"
+msgstr ""
+
 msgid "Agent Information"
 msgstr ""
 
@@ -7427,13 +7358,13 @@ msgstr ""
 msgid "AiCommitMessage|An unexpected error has occurred. Please try again."
 msgstr ""
 
-msgid "AiFlowTriggers|✅ %{flow_name} has started. You can view progress %{link_start}here%{link_end}."
+msgid "AiFlowTriggers|✅ Agent has started. You can view the progress %{link_start}here%{link_end}."
 msgstr ""
 
-msgid "AiFlowTriggers|❌ Could not start processing due to this error: %{error}"
+msgid "AiFlowTriggers|❌ Could not start the agent due to this error: %{error}"
 msgstr ""
 
-msgid "AiFlowTriggers|🔄 Processing the request..."
+msgid "AiFlowTriggers|🔄 Processing the request and starting the agent..."
 msgstr ""
 
 msgid "AiImpactAnalytics|Assigned Duo seat engagement"
@@ -7538,7 +7469,7 @@ msgstr ""
 msgid "AiPowered|AI logs"
 msgstr ""
 
-msgid "AiPowered|Add group"
+msgid "AiPowered|Add Group"
 msgstr ""
 
 msgid "AiPowered|After the conversation was created"
@@ -7649,6 +7580,9 @@ msgstr ""
 msgid "AiPowered|Direct connections"
 msgstr ""
 
+msgid "AiPowered|Early Access Program banner dismissed. You will not see it again for 7 days."
+msgstr ""
+
 msgid "AiPowered|Enable"
 msgstr ""
 
@@ -7662,6 +7596,9 @@ msgid "AiPowered|Enabling self-hosted beta models and features is your acceptanc
 msgstr ""
 
 msgid "AiPowered|End date: %{endDate}"
+msgstr ""
+
+msgid "AiPowered|Enroll in the Early Access Program"
 msgstr ""
 
 msgid "AiPowered|Enter the URL for your Duo Agent Platform service. This endpoint is used for GitLab Duo Agent Platform requests. %{br} The URL must not include the \"http://\" or \"https://\" protocol. For example \"example.com:50052\"."
@@ -7683,9 +7620,6 @@ msgid "AiPowered|Failed to disable composite identity for GitLab Duo Agent Platf
 msgstr ""
 
 msgid "AiPowered|Failed to enable composite identity for GitLab Duo Agent Platform."
-msgstr ""
-
-msgid "AiPowered|Failed to load groups"
 msgstr ""
 
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
@@ -7712,6 +7646,9 @@ msgstr ""
 msgid "AiPowered|GitLab Duo Agent Platform is an AI-native coding agent."
 msgstr ""
 
+msgid "AiPowered|GitLab Duo Agents"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo Chat conversations"
 msgstr ""
 
@@ -7719,6 +7656,9 @@ msgid "AiPowered|GitLab Duo Classic"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Core available to all users"
+msgstr ""
+
+msgid "AiPowered|GitLab Duo Flows and External Agents"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Model Selection"
@@ -7737,6 +7677,9 @@ msgid "AiPowered|GitLab Duo with Amazon Q"
 msgstr ""
 
 msgid "AiPowered|Group"
+msgstr ""
+
+msgid "AiPowered|Help make the next releases of GitLab better. As a member of the GitLab Early Access Program, you can take part in shaping GitLab by letting us know what you think of GitLab Duo experimental and beta features. How does this program work?"
 msgstr ""
 
 msgid "AiPowered|Indirect connections through GitLab Self-Managed"
@@ -7790,9 +7733,6 @@ msgstr ""
 msgid "AiPowered|No access rules configured"
 msgstr ""
 
-msgid "AiPowered|No groups found"
-msgstr ""
-
 msgid "AiPowered|Not enabled"
 msgstr ""
 
@@ -7805,16 +7745,13 @@ msgstr ""
 msgid "AiPowered|Only members of these groups will have access to selected AI features."
 msgstr ""
 
+msgid "AiPowered|Participate in the Early Access Program and help make GitLab better"
+msgstr ""
+
 msgid "AiPowered|Purchase Duo Pro seats"
 msgstr ""
 
 msgid "AiPowered|Remove"
-msgstr ""
-
-msgid "AiPowered|Select a group to continue"
-msgstr ""
-
-msgid "AiPowered|Select group"
 msgstr ""
 
 msgid "AiPowered|Self-hosted beta models and features"
@@ -9129,9 +9066,6 @@ msgstr "Помилка при видаленні епіків."
 
 msgid "An error occurred while removing issues."
 msgstr "Помилка при видаленні задач."
-
-msgid "An error occurred while removing tickets."
-msgstr ""
 
 msgid "An error occurred while rendering the editor"
 msgstr ""
@@ -10618,106 +10552,16 @@ msgstr ""
 msgid "Attempted to update the pipeline trigger token but failed"
 msgstr ""
 
-msgid "Attestations"
-msgstr ""
-
-msgid "Attestations|Attestation"
-msgstr ""
-
 msgid "Attestations|Attestations"
-msgstr ""
-
-msgid "Attestations|Build"
-msgstr ""
-
-msgid "Attestations|Build Config Digest"
-msgstr ""
-
-msgid "Attestations|Build Config URI"
-msgstr ""
-
-msgid "Attestations|Build Signer Digest"
-msgstr ""
-
-msgid "Attestations|Build Signer URI"
-msgstr ""
-
-msgid "Attestations|Build Trigger"
-msgstr ""
-
-msgid "Attestations|Certificate"
-msgstr ""
-
-msgid "Attestations|Commit"
-msgstr ""
-
-msgid "Attestations|Created"
-msgstr ""
-
-msgid "Attestations|Digest"
-msgstr ""
-
-msgid "Attestations|Issuer"
 msgstr ""
 
 msgid "Attestations|No attestations found for this project"
 msgstr ""
 
-msgid "Attestations|Predicate"
-msgstr ""
-
-msgid "Attestations|Runner Environment"
-msgstr ""
-
-msgid "Attestations|Runner Invocation URI"
-msgstr ""
-
 msgid "Attestations|Sign and verify SLSA provenance with a CI/CD Component."
 msgstr ""
 
-msgid "Attestations|Source Repository Digest"
-msgstr ""
-
-msgid "Attestations|Source Repository Identifier"
-msgstr ""
-
-msgid "Attestations|Source Repository Owner Identifier"
-msgstr ""
-
-msgid "Attestations|Source Repository Owner URI"
-msgstr ""
-
-msgid "Attestations|Source Repository Ref"
-msgstr ""
-
-msgid "Attestations|Source Repository URI"
-msgstr ""
-
-msgid "Attestations|Source Repository Visibility"
-msgstr ""
-
-msgid "Attestations|Subject"
-msgstr ""
-
-msgid "Attestations|Subjects"
-msgstr ""
-
-msgid "Attestations|This attestation does not exist"
-msgstr ""
-
-msgid "Attestations|Unable to parse attestation certificate."
-msgstr ""
-
-msgid "Attestations|Unable to parse attestation metadata"
-msgstr ""
-
 msgid "Attestations|View SLSA Component documentation"
-msgstr ""
-
-msgid "Attestations|View job for this attestation"
-msgstr ""
-
-msgid "Attestations|Workflow"
 msgstr ""
 
 msgid "Attribute 'container-overrides' is not yet supported"
@@ -11225,9 +11069,6 @@ msgstr ""
 msgid "Automatically resolved"
 msgstr "Вирішено автоматично"
 
-msgid "Automatically sign commits made through the web interface."
-msgstr ""
-
 msgid "Automatically update this project's branches and tags from the upstream repository."
 msgstr "Автоматично оновлювати гілки та теги цього проєкту із репозиторію upstream."
 
@@ -11636,9 +11477,6 @@ msgstr ""
 msgid "BillingPlans|Add-ons"
 msgstr ""
 
-msgid "BillingPlans|Additional features"
-msgstr ""
-
 msgid "BillingPlans|Advanced CI/CD"
 msgstr "Розширений CI/CD"
 
@@ -11738,9 +11576,6 @@ msgstr ""
 msgid "BillingPlans|Explore %{feature}"
 msgstr ""
 
-msgid "BillingPlans|Explore plans"
-msgstr ""
-
 msgid "BillingPlans|Explore these Premium features to optimize your GitLab experience."
 msgstr ""
 
@@ -11760,9 +11595,6 @@ msgid "BillingPlans|Free guest users"
 msgstr ""
 
 msgid "BillingPlans|Get the most from your trial"
-msgstr ""
-
-msgid "BillingPlans|Get the most out of GitLab with Ultimate"
 msgstr ""
 
 msgid "BillingPlans|Get the most out of GitLab with Ultimate and GitLab Duo Enterprise"
@@ -11864,9 +11696,6 @@ msgstr ""
 msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
 msgstr ""
 
-msgid "BillingPlans|Start an Ultimate trial to try the complete set of features from GitLab."
-msgstr ""
-
 msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab."
 msgstr ""
 
@@ -11951,7 +11780,7 @@ msgstr ""
 msgid "BillingPlans|You have successfully started an Ultimate and GitLab Duo Enterprise trial that will expire on %{exp_date}. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
 msgstr ""
 
-msgid "BillingPlans|Your %{platform} is on %{planName}"
+msgid "BillingPlans|Your group is on %{planName}"
 msgstr ""
 
 msgid "BillingPlans|a trial of Ultimate + Duo Enterprise"
@@ -11963,12 +11792,6 @@ msgstr "рахунок виставляється щорічно %{price_per_yea
 msgid "BillingPlans|group"
 msgstr "група"
 
-msgid "BillingPlans|groups"
-msgstr ""
-
-msgid "BillingPlans|instance"
-msgstr ""
-
 msgid "BillingPlans|monthly"
 msgstr "щомісяця"
 
@@ -11979,12 +11802,6 @@ msgid "BillingPlans|per user"
 msgstr "За користувача"
 
 msgid "BillingPlans|per user/month,"
-msgstr ""
-
-msgid "BillingPlans|projects"
-msgstr ""
-
-msgid "BillingPlans|users"
 msgstr ""
 
 msgid "BillingPlan|Upgrade"
@@ -13016,6 +12833,9 @@ msgstr ""
 msgid "BranchRules|Setting blocked by security policy"
 msgstr ""
 
+msgid "BranchRules|Setting inherited"
+msgstr ""
+
 msgid "BranchRules|Something went wrong while creating branch rule."
 msgstr ""
 
@@ -13053,6 +12873,18 @@ msgid "BranchRules|This setting is blocked by a security policy. To make changes
 msgstr ""
 
 msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the security policies. Learn more."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required %{linkStart}permissions%{linkEnd}."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required permissions."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, go to %{linkStart}group repository settings%{linkEnd}."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, go to group repository settings."
 msgstr ""
 
 msgid "BranchRules|To create a branch rule, you first need to create a protected branch."
@@ -13722,6 +13554,9 @@ msgid "Buy subscription"
 msgstr ""
 
 msgid "By default, all projects and groups use the global notifications setting."
+msgstr ""
+
+msgid "By enrolling in the Early access program, you agree that GitLab may contact you by email and telephone about products, services, and events related to the Early Access Program. You may opt-out at any time by unsubscribing in emails or visiting our "
 msgstr ""
 
 msgid "By month"
@@ -16843,15 +16678,6 @@ msgstr ""
 msgid "CodeOwner|Pattern"
 msgstr "Шаблон"
 
-msgid "CodeReviewCommentsSentimentChart|Users that reacted positively or negatively to GitLab Duo Code review comments. Expect negativity bias. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "CodeReviewCommentsSentimentChart|👍 Approval rate"
-msgstr ""
-
-msgid "CodeReviewCommentsSentimentChart|👎 Disapproval rate"
-msgstr ""
-
 msgid "CodeReviewRequestsByRoleChart|Requests by authors"
 msgstr ""
 
@@ -19699,10 +19525,16 @@ msgstr "Налаштуйте свої середовища для розгорт
 msgid "Confirm"
 msgstr "Підтвердити"
 
+msgid "Confirm Enrollment"
+msgstr ""
+
 msgid "Confirm approval"
 msgstr "Підтвердити затвердження"
 
 msgid "Confirm destroy application"
+msgstr ""
+
+msgid "Confirm enrollment in the Early Access Program"
 msgstr ""
 
 msgid "Confirm new password"
@@ -25891,9 +25723,6 @@ msgstr ""
 msgid "Do not show again"
 msgstr ""
 
-msgid "Do you still want to merge?"
-msgstr ""
-
 msgid "Do you want to remove this deploy key?"
 msgstr ""
 
@@ -26263,9 +26092,6 @@ msgstr ""
 msgid "DuoAgenticChat|This chat was deleted."
 msgstr ""
 
-msgid "DuoAgenticChat|To use GitLab Duo Agentic Chat, please select a default namespace in your %{linkStart}User Profile Preferences%{linkEnd}."
-msgstr ""
-
 msgid "DuoAgenticChat|Turn off Agentic mode"
 msgstr ""
 
@@ -26588,9 +26414,6 @@ msgid "DuoChat|group"
 msgstr ""
 
 msgid "DuoChat|project"
-msgstr ""
-
-msgid "DuoCodeReview|:warning: Code Review Flow is not enabled. Contact your group administrator to enable the Code Review foundational flow in the top-level group."
 msgstr ""
 
 msgid "DuoCodeReview|:warning: Something went wrong and the review request was stopped. Please request a new review."
@@ -27371,9 +27194,6 @@ msgstr "Електронна пошта %{number}"
 msgid "Email Notification"
 msgstr "Сповіщення електронною поштою"
 
-msgid "Email OTP:"
-msgstr ""
-
 msgid "Email address copied"
 msgstr ""
 
@@ -27881,9 +27701,6 @@ msgstr ""
 msgid "Enter confidential issue URL"
 msgstr ""
 
-msgid "Enter confidential ticket URL"
-msgstr ""
-
 msgid "Enter duration"
 msgstr ""
 
@@ -28039,12 +27856,6 @@ msgstr "Панель керування середовищами містить 
 
 msgid "EnvironmentsDashboard|This dashboard displays 3 environments per project, and is linked to the Operations Dashboard. When you add or remove a project from one dashboard, GitLab adds or removes the project from the other. %{linkStart}More information%{linkEnd}"
 msgstr "Ця інформаційна панель відображає 3 середовища для кожного проєкту та пов’язана з панеллю операцій. Коли ви додаєте або видаляєте проєкт з однієї інформаційної панелі, GitLab додає або видаляє проєкт з іншої. %{linkStart}Детальніше%{linkEnd}"
-
-msgid "Environments|%{requestLinkStart}Request version support%{requestLinkEnd} or %{apiLinkStart}use API%{apiLinkEnd} to set resource path."
-msgstr ""
-
-msgid "Environments|(available version - %{version})"
-msgstr ""
 
 msgid "Environments|A freeze period is in effect from %{startTime} to %{endTime}. Deployments might fail during this time. For more information, see the %{docsLinkStart}deploy freeze documentation%{docsLinkEnd}."
 msgstr "Період заморожування діє з %{startTime} до %{endTime}. Протягом цього часу розгортання може завершитися невдало. Докладніше дивіться в %{docsLinkStart}документації щодо заморожування розгортання%{docsLinkEnd}."
@@ -28253,9 +28064,6 @@ msgstr ""
 msgid "Environments|The description is displayed to anyone who can see this environment."
 msgstr ""
 
-msgid "Environments|The preferred version of your resource is not supported:"
-msgstr ""
-
 msgid "Environments|There are no deployments for this environment yet. %{linkStart}Learn more about setting up deployments.%{linkEnd}"
 msgstr "Ще немає розгортань для цього середовища. %{linkStart}Дізнатися більше про налаштування розгортань.%{linkEnd}"
 
@@ -28266,9 +28074,6 @@ msgid "Environments|This action will %{docsStart}roll back this environment%{doc
 msgstr ""
 
 msgid "Environments|Unable to access the following resources from this environment. Check your authorization on the following and try again:"
-msgstr ""
-
-msgid "Environments|Unable to discover supported Flux resource versions."
 msgstr ""
 
 msgid "Environments|Updating"
@@ -29890,12 +29695,6 @@ msgstr ""
 msgid "False"
 msgstr ""
 
-msgid "Fast forward merge is not possible. Please rebase or use merge train."
-msgstr ""
-
-msgid "Fast forward merge is not possible. Please rebase."
-msgstr ""
-
 msgid "Fast timeout"
 msgstr "Швидкий час очікування"
 
@@ -30756,10 +30555,10 @@ msgstr ""
 msgid "FoundationalAgents|Availability settings"
 msgstr ""
 
-msgid "FoundationalAgents|Control the availability of each foundational agent individually."
+msgid "FoundationalAgents|Control whether %{linkStart}GitLab Duo foundational agents%{linkEnd} are available."
 msgstr ""
 
-msgid "FoundationalAgents|Control whether foundational agents are available by default."
+msgid "FoundationalAgents|Control whether foundational agents are available."
 msgstr ""
 
 msgid "FoundationalAgents|Default availability"
@@ -30777,13 +30576,19 @@ msgstr ""
 msgid "FoundationalAgents|Off"
 msgstr ""
 
+msgid "FoundationalAgents|Off (default)"
+msgstr ""
+
+msgid "FoundationalAgents|Off by default"
+msgstr ""
+
 msgid "FoundationalAgents|On"
 msgstr ""
 
-msgid "FoundationalAgents|Use default (Off)"
+msgid "FoundationalAgents|On (default)"
 msgstr ""
 
-msgid "FoundationalAgents|Use default (On)"
+msgid "FoundationalAgents|On by default"
 msgstr ""
 
 msgid "FoundationalAgents|When turned on, foundational agents are available for projects in this group. %{linkStart}What are foundational agents%{linkEnd}?"
@@ -33752,9 +33557,6 @@ msgstr ""
 msgid "Group overview content"
 msgstr "Вміст оглядової сторінки групи"
 
-msgid "Group path"
-msgstr ""
-
 msgid "Group project URLs are prefixed with the group namespace"
 msgstr "URL-адреси групових проєктів використовують простір імен групи у якості префіксу"
 
@@ -33861,12 +33663,6 @@ msgid "GroupProjectArchiveSettings|Make your group read-only. You can still acce
 msgstr ""
 
 msgid "GroupProjectArchiveSettings|Make your project read-only. You can still access its data, work items, and merge requests."
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|To archive this group, you must restore it from deletion."
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|To archive this project, you must restore it from deletion."
 msgstr ""
 
 msgid "GroupProjectUnarchiveSettings|An error occurred while unarchiving the group. Please refresh the page and try again."
@@ -37535,9 +37331,6 @@ msgstr "Неправильний логін або пароль"
 msgid "Invalid name %{input} was given for this default stage, allowed names: %{names}"
 msgstr ""
 
-msgid "Invalid name for the compliance control %{name}"
-msgstr ""
-
 msgid "Invalid passkey data received. Try creating a new passkey."
 msgstr ""
 
@@ -39519,12 +39312,6 @@ msgstr "Прокрутити вниз"
 msgid "Job|Scroll to next failure"
 msgstr "Прокрутити до наступної невдачі"
 
-msgid "Job|Scroll to next result"
-msgstr ""
-
-msgid "Job|Scroll to previous result"
-msgstr ""
-
 msgid "Job|Scroll to top"
 msgstr "Прокрутити вгору"
 
@@ -40438,9 +40225,6 @@ msgstr ""
 
 msgid "Learn more about linking issues and incidents"
 msgstr "Дізнайтеся більше про посилання на задачі та інциденти"
-
-msgid "Learn more about linking tickets"
-msgstr ""
 
 msgid "Learn more about max seats used"
 msgstr ""
@@ -41616,9 +41400,6 @@ msgstr ""
 msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr ""
 
-msgid "MarkdownEditor|Toggle section"
-msgstr ""
-
 msgid "MarkdownEditor|header"
 msgstr "заголовок"
 
@@ -42066,9 +41847,6 @@ msgstr "Максимальний час, протягом якого корис�
 msgid "Maximum time, in seconds, for a web terminal websocket connection. 0 for unlimited."
 msgstr "Максимальний час у секундах для підключення до веб-терміналу. 0 - необмежений."
 
-msgid "Maximum trigrams per file"
-msgstr ""
-
 msgid "Maximum unauthenticated API requests per rate limit period per IP"
 msgstr "Максимальна кількість API запитів на період обмеження швидкості на IP без автентифікації"
 
@@ -42139,9 +41917,6 @@ msgid "MemberRole|%{count} of %{total} permissions selected"
 msgstr ""
 
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
-msgstr ""
-
-msgid "MemberRole|A sharding key (namespace_id or organization_id) is required"
 msgstr ""
 
 msgid "MemberRole|Access level"
@@ -42875,6 +42650,9 @@ msgid "Merge request homepage"
 msgstr ""
 
 msgid "Merge request must be open."
+msgstr ""
+
+msgid "Merge request must be rebased, because a fast-forward merge is not possible."
 msgstr ""
 
 msgid "Merge request must not be draft."
@@ -44426,9 +44204,6 @@ msgstr ""
 msgid "Move this item to another group or project"
 msgstr ""
 
-msgid "Move ticket"
-msgstr ""
-
 msgid "Move up"
 msgstr "Перемістити вгору"
 
@@ -45176,8 +44951,8 @@ msgstr "Новий проєкт/репозиторій"
 msgid "New public deploy key"
 msgstr "Новий публічний ключ для розгортання"
 
-msgid "New related item"
-msgstr ""
+msgid "New related %{issueType}"
+msgstr "Нова пов'язана %{issueType}"
 
 msgid "New release"
 msgstr "Новий реліз"
@@ -45640,9 +45415,6 @@ msgstr ""
 
 msgid "No repository"
 msgstr "Немає репозиторію"
-
-msgid "No resources found"
-msgstr ""
 
 msgid "No results"
 msgstr "Жодних результатів"
@@ -59888,9 +59660,6 @@ msgstr ""
 msgid "ScanResultPolicy|For scanners that require builds, when a project does not have a build pipeline."
 msgstr ""
 
-msgid "ScanResultPolicy|Global Settings"
-msgstr ""
-
 msgid "ScanResultPolicy|Grant bypass permissions to users based on their organizational role or custom role assignments."
 msgstr ""
 
@@ -60128,9 +59897,6 @@ msgstr ""
 msgid "ScanResultPolicy|Service accounts"
 msgstr ""
 
-msgid "ScanResultPolicy|Severity and status settings will apply to all scan rules"
-msgstr ""
-
 msgid "ScanResultPolicy|Severity is:"
 msgstr ""
 
@@ -60168,9 +59934,6 @@ msgid "ScanResultPolicy|When %{scanners} finds scanner-specific conditions in an
 msgstr ""
 
 msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} %{boldDescription} all the following criteria:"
-msgstr ""
-
-msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} vulnerability type that matches all the following criteria:"
 msgstr ""
 
 msgid "ScanResultPolicy|When a security policy fails for an unspecified reason."
@@ -60428,7 +60191,7 @@ msgstr "Пошук форків"
 msgid "Search groups"
 msgstr "Пошук в групах"
 
-msgid "Search groups or projects"
+msgid "Search groups..."
 msgstr ""
 
 msgid "Search iterations"
@@ -60803,16 +60566,19 @@ msgstr ""
 msgid "SecretsManagerPermissions|Are you sure you want to remove permissions for %{principalName}?"
 msgstr ""
 
-msgid "SecretsManagerPermissions|Can authenticate with the secrets manager and related API endpoints."
+msgid "SecretsManagerPermissions|Can add new secrets"
 msgstr ""
 
-msgid "SecretsManagerPermissions|Can create and update secrets."
+msgid "SecretsManagerPermissions|Can authenticate with the secrets manager and related API endpoints."
 msgstr ""
 
 msgid "SecretsManagerPermissions|Can permanently delete secrets."
 msgstr ""
 
 msgid "SecretsManagerPermissions|Can read secret metadata but not the secret value."
+msgstr ""
+
+msgid "SecretsManagerPermissions|Can update details of existing secrets."
 msgstr ""
 
 msgid "SecretsManagerPermissions|Enable the secrets manager to securely store and manage sensitive information for this group."
@@ -60828,9 +60594,6 @@ msgid "SecretsManagerPermissions|Failed to delete secrets manager permissions. P
 msgstr ""
 
 msgid "SecretsManagerPermissions|Failed to fetch secrets manager permissions. Please try again later."
-msgstr ""
-
-msgid "SecretsManagerPermissions|For example, my-group or my-group/sub-group"
 msgstr ""
 
 msgid "SecretsManagerPermissions|Permissions for secrets manager removed."
@@ -62377,13 +62140,10 @@ msgstr ""
 msgid "SecurityOrchestration|Filter and search projects"
 msgstr ""
 
+msgid "SecurityOrchestration|For any MR that matches this policy's rules, only the override project approval settings apply and bot message enabled. No additional approvals are required."
+msgstr ""
+
 msgid "SecurityOrchestration|For any merge request on %{branches}%{commitType}%{branchExceptionsString}"
-msgstr ""
-
-msgid "SecurityOrchestration|For any merge request that matches this policy's rules, no action is applied. This policy overrides the project approval settings and notifies users with a bot message, which means that no approvals are required."
-msgstr ""
-
-msgid "SecurityOrchestration|For any merge request that matches this policy's rules, no action is applied. Users are warned about project approval settings that could have been overridden, if the policy were enforced rather than in warn mode, through a bot message. No additional approvals are required."
 msgstr ""
 
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
@@ -63024,9 +62784,6 @@ msgid "SecurityOrchestration|The schedule is snoozed until %{until} for reason: 
 msgstr ""
 
 msgid "SecurityOrchestration|The schedule is snoozed until %{until}."
-msgstr ""
-
-msgid "SecurityOrchestration|The security findings remain in their current status and are still visible, but will no longer block the merge request."
 msgstr ""
 
 msgid "SecurityOrchestration|Then automatically %{boldStart}dismiss%{boldEnd} these vulnerabilities with the %{reason} reason."
@@ -65446,9 +65203,6 @@ msgstr ""
 msgid "Setting high package limits can impact database performance. Consider the size of your instance when configuring these values."
 msgstr ""
 
-msgid "Setting inherited"
-msgstr ""
-
 msgid "Settings"
 msgstr "Параметри"
 
@@ -65822,9 +65576,6 @@ msgstr "Вийти"
 
 msgid "Sign up"
 msgstr "Зареєеструватися"
-
-msgid "Sign web-based commits"
-msgstr ""
 
 msgid "Sign-in count:"
 msgstr "Кількість входів:"
@@ -69054,9 +68805,6 @@ msgstr "Поточний інцидент"
 msgid "The current issue"
 msgstr "Поточна задача"
 
-msgid "The current ticket"
-msgstr ""
-
 msgid "The current user is not authorized to access the job log."
 msgstr "Поточний користувач не має доступу до журналу завдань."
 
@@ -69278,8 +69026,8 @@ msgstr ""
 msgid "The latest artifacts created by jobs in the most recent successful pipeline will be stored."
 msgstr "Останні артефакти, створені завданнями в останніх успішних конвеєрах, будуть зберігатися."
 
-msgid "The latest pipeline failed for this merge request."
-msgstr ""
+msgid "The latest pipeline for this merge request has failed."
+msgstr "Не вдалося запустити останній конвеєр для цього запиту на злиття."
 
 msgid "The license key is invalid."
 msgstr ""
@@ -70636,18 +70384,6 @@ msgstr ""
 msgid "This setting is allowed for forked projects only"
 msgstr ""
 
-msgid "This setting is configured for the group. To make changes, contact a user with required %{linkStart}permissions%{linkEnd}."
-msgstr ""
-
-msgid "This setting is configured for the group. To make changes, contact a user with required permissions."
-msgstr ""
-
-msgid "This setting is configured for the group. To make changes, go to %{linkStart}group repository settings%{linkEnd}."
-msgstr ""
-
-msgid "This setting is configured for the group. To make changes, go to group repository settings."
-msgstr ""
-
 msgid "This stage has one or more manual jobs that require confirmation before retrying. Do you want to proceed?"
 msgstr ""
 
@@ -70737,9 +70473,6 @@ msgstr "Чет"
 
 msgid "Thursday"
 msgstr "Четвер"
-
-msgid "Ticket cannot be found."
-msgstr ""
 
 msgid "TierBadgePopover|Enhance team productivity"
 msgstr "Підвищення продуктивності команди"
@@ -74652,14 +74385,14 @@ msgstr "%{count} %{file}"
 msgid "UserProfile|%{id} · created %{created} by %{author}"
 msgstr "%{id} · Створено %{created} користувачем %{author}"
 
-msgid "UserProfile|AI"
-msgstr ""
-
 msgid "UserProfile|About"
 msgstr "Про нас"
 
 msgid "UserProfile|Activity"
 msgstr "Активність"
+
+msgid "UserProfile|Agent"
+msgstr ""
 
 msgid "UserProfile|An error occurred loading the activity. Please refresh the page to try again."
 msgstr ""
@@ -75512,88 +75245,6 @@ msgstr ""
 msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} %{date}."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} %{iconPlaceholder}Cleanup failed on %{date}."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} Never run."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} %{date}."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} Not scheduled."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} Running."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|%{size} saved."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Automatically delete unused caches from the virtual registry to save storage space. %{linkStart}How do cleanup policies work?%{linkEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Cache cleanup failed. No cache entries were removed."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Create policy"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Delete caches not accessed in last %{strongStart}%{days} day%{strongEnd}"
-msgid_plural "VirtualRegistryCleanupPolicy|Delete caches not accessed in last %{strongStart}%{days} days%{strongEnd}"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-
-msgid "VirtualRegistryCleanupPolicy|Disabled"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Edit policy"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Enabled"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|No cleanup policy yet. Create a policy to delete caches and save space."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Running"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every day%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every month%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every three months%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every two weeks%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every week%{strongEnd}:"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}if cleanup fails%{strongEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}when cleanup runs%{strongEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}when cleanup runs%{strongEnd} and %{strongStart}if cleanup fails%{strongEnd}"
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Something went wrong while fetching the cleanup policy."
-msgstr ""
-
-msgid "VirtualRegistryCleanupPolicy|Virtual registry cache cleanup policy"
-msgstr ""
-
 msgid "VirtualRegistry|%d artifact"
 msgid_plural "VirtualRegistry|%d artifacts"
 msgstr[0] ""
@@ -75783,9 +75434,6 @@ msgstr ""
 msgid "VirtualRegistry|Failed to delete cache entry."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to fetch cache entries count."
-msgstr ""
-
 msgid "VirtualRegistry|Failed to fetch cache entries."
 msgstr ""
 
@@ -75799,6 +75447,9 @@ msgid "VirtualRegistry|Failed to fetch upstream summary."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to remove upstream. Try again."
+msgstr ""
+
+msgid "VirtualRegistry|Failed to search cache entries."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to update position of the upstream. Try again."
@@ -76931,9 +76582,6 @@ msgstr "Ми не змогли визначити шлях до видаленн
 msgid "We could not determine the path to remove the issue"
 msgstr "Ми не змогли визначити шлях до видалення задачі"
 
-msgid "We could not determine the path to remove the ticket"
-msgstr ""
-
 msgid "We couldn't find any %{scope} matching %{term}"
 msgstr ""
 
@@ -77983,9 +77631,6 @@ msgstr ""
 msgid "Work item not supported"
 msgstr ""
 
-msgid "Work item settings"
-msgstr ""
-
 msgid "Work item type %{work_item_type_name} can only have a maximum of %{limit} active custom fields."
 msgstr ""
 
@@ -78216,9 +77861,6 @@ msgstr ""
 msgid "WorkItem|Add view"
 msgstr ""
 
-msgid "WorkItem|Added"
-msgstr ""
-
 msgid "WorkItem|All activity"
 msgstr "Уся активність"
 
@@ -78334,9 +77976,6 @@ msgid "WorkItem|Blocking"
 msgstr ""
 
 msgid "WorkItem|Blue"
-msgstr ""
-
-msgid "WorkItem|Browse views"
 msgstr ""
 
 msgid "WorkItem|Cancel"
@@ -78537,9 +78176,6 @@ msgstr ""
 msgid "WorkItem|Edit work item"
 msgstr ""
 
-msgid "WorkItem|Edit your search and try again."
-msgstr ""
-
 msgid "WorkItem|Email participants"
 msgstr ""
 
@@ -78569,6 +78205,9 @@ msgstr ""
 
 msgid "WorkItem|Existing task"
 msgstr "Існуюче підзавдання"
+
+msgid "WorkItem|Existing view"
+msgstr ""
 
 msgid "WorkItem|Export as CSV"
 msgstr ""
@@ -78809,9 +78448,6 @@ msgstr ""
 msgid "WorkItem|New %{workItemType}"
 msgstr ""
 
-msgid "WorkItem|New View"
-msgstr ""
-
 msgid "WorkItem|New custom field"
 msgstr ""
 
@@ -78890,13 +78526,7 @@ msgstr ""
 msgid "WorkItem|No parent"
 msgstr ""
 
-msgid "WorkItem|No results found"
-msgstr ""
-
 msgid "WorkItem|No template"
-msgstr ""
-
-msgid "WorkItem|No views currently exist"
 msgstr ""
 
 msgid "WorkItem|None"
@@ -78971,9 +78601,6 @@ msgstr ""
 msgid "WorkItem|Private"
 msgstr ""
 
-msgid "WorkItem|Private: only you can see and edit this view."
-msgstr ""
-
 msgid "WorkItem|Progress"
 msgstr ""
 
@@ -79021,9 +78648,6 @@ msgstr ""
 
 msgid "WorkItem|Save and overwrite"
 msgstr "Зберегти та перезаписати"
-
-msgid "WorkItem|Search by view name or description"
-msgstr ""
 
 msgid "WorkItem|Search existing items or enter an item's URL or reference ID"
 msgstr ""
@@ -79421,12 +79045,6 @@ msgstr "Переглянути поточну версію"
 msgid "WorkItem|View on a roadmap"
 msgstr ""
 
-msgid "WorkItem|Views"
-msgstr ""
-
-msgid "WorkItem|Views created by you or shared by others will show up here."
-msgstr ""
-
 msgid "WorkItem|Weight"
 msgstr ""
 
@@ -79435,9 +79053,6 @@ msgstr "Робочий елемент"
 
 msgid "WorkItem|Work item not found"
 msgstr "Робочий елемент не знайдено"
-
-msgid "WorkItem|Work item settings"
-msgstr ""
 
 msgid "WorkItem|Work item types"
 msgstr ""
@@ -80383,9 +79998,6 @@ msgstr ""
 msgid "You don't have permission to manage this issue."
 msgstr ""
 
-msgid "You don't have permission to modify this file."
-msgstr ""
-
 msgid "You don't have permission to update the setting %{attribute}."
 msgstr ""
 
@@ -80417,6 +80029,9 @@ msgid "You have already requested access."
 msgstr ""
 
 msgid "You have been added to ticket #%{issue_iid}."
+msgstr ""
+
+msgid "You have been enrolled in the Early Access Program. Thank you for helping make GitLab better. You will receive an email with more details about the program."
 msgstr ""
 
 msgid "You have been granted access to the %{source_name} %{source_type} with the following role: %{role_name}."
@@ -81504,6 +81119,9 @@ msgid "can't be blank"
 msgstr ""
 
 msgid "can't be nil"
+msgstr ""
+
+msgid "can't be solely blank"
 msgstr ""
 
 msgid "can't be specified if a merge request was already provided"
@@ -82788,8 +82406,8 @@ msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
 
-msgid "mrWidget|A new merge train has started and this merge request is first in the queue."
-msgstr ""
+msgid "mrWidget|A new merge train has started and this merge request is the first of the queue."
+msgstr "Стартував новий ланцюжок змін, і цей запит на злиття є першим у черзі."
 
 msgid "mrWidget|Added to the merge train by %{merge_author}"
 msgstr "Додано до ланцюжка змін %{merge_author}"
@@ -82919,6 +82537,9 @@ msgstr "Злиття заблоковано: повинні бути надан�
 msgid "mrWidget|Merge failed."
 msgstr "Злиття пройшло невдало."
 
+msgid "mrWidget|Merge request was removed from the merge train."
+msgstr ""
+
 msgid "mrWidget|Merged by"
 msgstr "Злито"
 
@@ -82997,9 +82618,6 @@ msgstr "Відбулася помилка при автоматичному зл
 msgid "mrWidget|This merge request is #%{mergeTrainPosition} of %{total} in queue."
 msgstr ""
 
-msgid "mrWidget|This merge request was removed from the merge train."
-msgstr ""
-
 msgid "mrWidget|To approve this merge request, please enter your password. This project requires all approvals to be authenticated."
 msgstr "Для затвердження цього запиту на злиття, введіть ваш пароль. Цей проєкт вимагає проходження автентифікації для всіх затверджень."
 
@@ -83015,7 +82633,7 @@ msgstr ""
 msgid "mrWidget|To continue, %{docLinkStart}manage your storage usage%{docLinkEnd}."
 msgstr ""
 
-msgid "mrWidget|View merge train."
+msgid "mrWidget|View merge train details."
 msgstr ""
 
 msgid "mrWidget|Your merge request is almost ready!"
@@ -83148,9 +82766,6 @@ msgid "must be set for a project namespace"
 msgstr ""
 
 msgid "must be specified"
-msgstr ""
-
-msgid "must be specified when channel is provided"
 msgstr ""
 
 msgid "must be unique by status and elapsed time within a policy"
