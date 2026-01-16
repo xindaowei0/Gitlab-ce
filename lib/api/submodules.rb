@@ -28,7 +28,6 @@ module API
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       desc 'Update existing submodule reference in repository' do
         success code: 200, model: Entities::CommitDetail
-        tags ['submodules']
         failure [
           { code: 404, message: '404 Project Not Found' },
           { code: 401, message: '401 Unauthorized' },
@@ -50,7 +49,6 @@ module API
           desc: 'Commit message. If no message is provided a default one will be set.',
           documentation: { example: 'Commit message' }
       end
-      route_setting :authorization, permissions: :update_repository_submodule, boundary_type: :project
       put ":id/repository/submodules/:submodule", requirements: SUBMODULE_ENDPOINT_REQUIREMENTS do
         authorize! :push_code, user_project
 

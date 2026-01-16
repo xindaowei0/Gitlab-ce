@@ -100,7 +100,6 @@ query getWorkItemsFull(
         closedAt
         confidential
         createdAt
-        externalAuthor
         hidden
         namespace {
           id

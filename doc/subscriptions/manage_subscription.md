@@ -413,10 +413,6 @@ also automated.
 
 ### Manually synchronize subscription data
 
-Prerequisites:
-
-- Administrator access.
-
 You can also manually synchronize subscription data at any time.
 
 1. In the upper-right corner, select **Admin**.
@@ -510,7 +506,7 @@ To change the group linked to a GitLab.com subscription:
 
 Only one namespace can be linked to a subscription.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a demo, see [Linking GitLab Subscription to the Namespace](https://youtu.be/8iOsN8ajBUw).
 
 ## Add or change subscription contacts

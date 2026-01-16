@@ -42,28 +42,25 @@ RSpec.describe API::Helpers::SearchHelpers, feature_category: :global_search do
 
   describe '.search_param_keys' do
     it 'for CE returns the expected param keys', unless: Gitlab.ee? do
-      expect(described_class.search_param_keys).to match_array(
-        %i[scope search state confidential num_context_lines search_type page per_page order_by sort include_archived])
+      expect(described_class.search_param_keys)
+        .to match_array(%i[scope search state confidential num_context_lines search_type page per_page order_by sort])
     end
 
     it 'for EE returns the expected param keys', if: Gitlab.ee? do
       expect(described_class.search_param_keys).to match_array(
-        %i[scope search state confidential num_context_lines search_type
-          page per_page order_by sort fields exclude_forks include_archived])
+        %i[scope search state confidential num_context_lines search_type page per_page order_by sort fields])
     end
   end
 
   describe '.gitlab_search_mcp_params' do
     it 'returns search_param_keys with id', unless: Gitlab.ee? do
       expect(described_class.gitlab_search_mcp_params).to match_array(
-        %i[scope search state confidential num_context_lines search_type
-          page per_page order_by sort id include_archived])
+        %i[scope search state confidential num_context_lines search_type page per_page order_by sort id])
     end
 
     it 'returns search_param_keys with id', if: Gitlab.ee? do
       expect(described_class.gitlab_search_mcp_params).to match_array(
-        %i[scope search state confidential num_context_lines search_type
-          page per_page order_by sort id fields exclude_forks include_archived])
+        %i[scope search state confidential num_context_lines search_type page per_page order_by sort id fields])
     end
   end
 end

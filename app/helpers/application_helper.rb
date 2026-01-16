@@ -132,7 +132,7 @@ module ApplicationHelper
   end
 
   def project_studio_enabled?
-    true
+    Users::ProjectStudio.new(current_user).enabled?
   end
 
   def body_data
@@ -234,10 +234,6 @@ module ApplicationHelper
     'https://forum.gitlab.com'
   end
 
-  def university_url
-    'https://university.gitlab.com'
-  end
-
   # Convenient method for Rails helper
   def community_forum
     ApplicationHelper.community_forum
@@ -323,6 +319,18 @@ module ApplicationHelper
     class_names << system_message_class
 
     class_names
+  end
+
+  def disable_fixed_body_scroll
+    content_for :disable_fixed_body_scroll, true
+  end
+
+  def body_scroll_classes
+    return '' if content_for(:disable_fixed_body_scroll).present?
+    return '' if project_studio_enabled?
+
+    # Custom class is used instead of Tailwind so people can discover this, do not replace this with Tailwind analog
+    'body-fixed-scrollbar'
   end
 
   def system_message_class

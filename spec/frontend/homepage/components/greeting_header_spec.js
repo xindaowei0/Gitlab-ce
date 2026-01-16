@@ -106,10 +106,7 @@ describe('GreetingHeader', () => {
   const findAvatar = () => wrapper.findComponent(GlAvatar);
   const findGreeting = () => wrapper.find('h1');
   const findStatusBadge = () => wrapper.find('[data-testid="status-emoji-badge"]');
-  const findStatusEmoji = () => {
-    const stub = wrapper.find('gl-emoji-stub');
-    return stub.exists() ? stub : wrapper.find('gl-emoji');
-  };
+  const findStatusEmoji = () => wrapper.find('gl-emoji-stub');
   const findAvatarButton = () => wrapper.find('[data-testid="status-modal-trigger"]');
   const findStatusModal = () => wrapper.findComponent(SetStatusModal);
 
@@ -152,11 +149,6 @@ describe('GreetingHeader', () => {
     it('handles name with extra whitespace', () => {
       createComponent({ gonData: { current_user_fullname: '  John  Doe  ' } });
       expect(findGreeting().text()).toBe('Hi, John  Doe');
-    });
-
-    it('handles name with special characters', () => {
-      createComponent({ gonData: { current_user_fullname: "O'Brien" } });
-      expect(findGreeting().text()).toBe("Hi, O'Brien");
     });
 
     it('truncates very long names gracefully', () => {

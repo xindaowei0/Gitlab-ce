@@ -42,8 +42,7 @@ module Profiles
 
         session.delete(:challenge)
 
-        flash[:success] = result.message
-        redirect_to profile_two_factor_auth_path, status: :found
+        redirect_to profile_two_factor_auth_path, status: :found, notice: result.message
       else
         track_passkey_internal_event(
           event_name: 'register_passkey',
@@ -51,8 +50,7 @@ module Profiles
           user: current_user
         )
 
-        flash.now[:alert] = result.message
-        render :new
+        redirect_to profile_two_factor_auth_path, status: :found, alert: result.message
       end
     end
 

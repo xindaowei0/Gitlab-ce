@@ -16,7 +16,7 @@ module Ci
       queue_namespace :cronjob
 
       def perform
-        DropRunningWorker.perform_async
+        DropTimedOutService.new.execute
       end
     end
   end

@@ -47,7 +47,7 @@ const ACTION_EDIT_CONFIRM_FORK = {
 };
 const ACTION_WEB_IDE = {
   secondaryText: i18n.webIdeText,
-  text: 'Open in Web IDE',
+  text: 'Web IDE',
   attrs: {
     'data-testid': 'webide-menu-item',
   },
@@ -67,7 +67,7 @@ const ACTION_GITPOD = {
   href: undefined,
   handle: expect.any(Function),
   secondaryText: 'Launch a ready-to-code development environment for your project.',
-  text: 'Open in Ona',
+  text: 'Ona',
   attrs: {
     'data-testid': 'gitpod-menu-item',
   },
@@ -96,7 +96,10 @@ describe('vue_shared/components/web_ide_link', () => {
   let wrapper;
   let trackingSpy;
 
-  function createComponent(props, { mountFn = shallowMountExtended, slots = {} } = {}) {
+  function createComponent(
+    props,
+    { mountFn = shallowMountExtended, slots = {}, featureFlagValue = false } = {},
+  ) {
     const fakeApollo = createMockApollo([
       [getWritableForksQuery, jest.fn().mockResolvedValue(getWritableForksResponse)],
     ]);
@@ -122,6 +125,11 @@ describe('vue_shared/components/web_ide_link', () => {
         GlDisclosureDropdownItem,
       },
       apolloProvider: fakeApollo,
+      provide: {
+        glFeatures: {
+          directoryCodeDropdownUpdates: featureFlagValue,
+        },
+      },
     });
 
     trackingSpy = mockTracking(undefined, wrapper.element, jest.spyOn);
@@ -150,23 +158,23 @@ describe('vue_shared/components/web_ide_link', () => {
 
   describe.each([
     {
-      props: { isBlob: true },
+      props: {},
       expectedActions: [ACTION_WEB_IDE, ACTION_EDIT],
     },
     {
-      props: { showPipelineEditorButton: true, isBlob: true },
+      props: { showPipelineEditorButton: true },
       expectedActions: [ACTION_PIPELINE_EDITOR, ACTION_WEB_IDE, ACTION_EDIT],
     },
     {
-      props: { webIdeText: 'Test Web IDE', isBlob: true },
+      props: { webIdeText: 'Test Web IDE' },
       expectedActions: [{ ...ACTION_WEB_IDE_EDIT_FORK, text: 'Test Web IDE' }, ACTION_EDIT],
     },
     {
-      props: { isFork: true, isBlob: true },
+      props: { isFork: true },
       expectedActions: [ACTION_WEB_IDE_EDIT_FORK, ACTION_EDIT],
     },
     {
-      props: { needsToFork: true, needsToForkWithWebIde: true, isBlob: true },
+      props: { needsToFork: true, needsToForkWithWebIde: true },
       expectedActions: [ACTION_WEB_IDE_CONFIRM_FORK, ACTION_EDIT_CONFIRM_FORK],
     },
     {
@@ -174,7 +182,6 @@ describe('vue_shared/components/web_ide_link', () => {
         showWebIdeButton: false,
         isGitpodEnabledForInstance: true,
         isGitpodEnabledForUser: true,
-        isBlob: true,
       },
       expectedActions: [ACTION_EDIT, ACTION_GITPOD],
     },
@@ -190,7 +197,6 @@ describe('vue_shared/components/web_ide_link', () => {
       props: {
         isGitpodEnabledForInstance: true,
         isGitpodEnabledForUser: false,
-        isBlob: true,
       },
       expectedActions: [ACTION_WEB_IDE, ACTION_EDIT],
     },
@@ -200,12 +206,11 @@ describe('vue_shared/components/web_ide_link', () => {
         isGitpodEnabledForInstance: true,
         isGitpodEnabledForUser: true,
         gitpodText: 'Test Ona',
-        isBlob: true,
       },
       expectedActions: [ACTION_WEB_IDE, { ...ACTION_GITPOD, text: 'Test Ona' }],
     },
     {
-      props: { showEditButton: false, isBlob: true },
+      props: { showEditButton: false },
       expectedActions: [ACTION_WEB_IDE],
     },
     {
@@ -215,7 +220,12 @@ describe('vue_shared/components/web_ide_link', () => {
         isGitpodEnabledForUser: true,
         isBlob: true,
       },
-      expectedActions: [ACTION_WEB_IDE, ACTION_EDIT, ACTION_GITPOD],
+      expectedActions: [
+        { ...ACTION_WEB_IDE, text: 'Open in Web IDE' },
+        ACTION_EDIT,
+        { ...ACTION_GITPOD, text: 'Open in Ona' },
+      ],
+      featureFlagValue: true,
     },
     {
       props: {
@@ -225,13 +235,14 @@ describe('vue_shared/components/web_ide_link', () => {
         isBlob: false,
       },
       expectedActions: [ACTION_EDIT],
+      featureFlagValue: true,
     },
-  ])('for a set of props', ({ props, expectedActions }) => {
+  ])('for a set of props', ({ props, expectedActions, featureFlagValue }) => {
     beforeEach(() => {
-      createComponent(props);
+      createComponent(props, { featureFlagValue });
     });
 
-    it('renders the appropriate actions', () => {
+    it('renders the appropiate actions', () => {
       // omit tracking property because it is not included in the dropdown item
       expect(getDropdownItemsAsData()).toEqual(omitTrackingParams(expectedActions));
     });
@@ -278,7 +289,6 @@ describe('vue_shared/components/web_ide_link', () => {
         isGitpodEnabledForInstance: true,
         showPipelineEditorButton: true,
         isGitpodEnabledForUser: true,
-        isBlob: true,
       });
     });
 
@@ -309,7 +319,6 @@ describe('vue_shared/components/web_ide_link', () => {
         showPipelineEditorButton: false,
         isGitpodEnabledForUser: true,
         gitpodUrl: GITPOD_URL,
-        isBlob: true,
       });
     });
 
@@ -327,7 +336,6 @@ describe('vue_shared/components/web_ide_link', () => {
           showWebIdeButton: true,
           showEditButton: false,
           showPipelineEditorButton: false,
-          isBlob: true,
           forkPath,
           forkModalId: 'edit-modal',
         },

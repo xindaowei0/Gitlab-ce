@@ -105,8 +105,8 @@ module Users
       pipeline_new_inputs_adoption_banner: 101,
       pipeline_schedules_inputs_adoption_banner: 102,
       product_usage_data_collection_changes: 103,
-      # 104 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218816
-      # 105 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218816
+      dora_dashboard_migration_group: 104,
+      dora_dashboard_migration_project: 105,
       # 106 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202983
       # 107 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202983
       explore_duo_core_banner: 108, # EE-only
@@ -121,8 +121,7 @@ module Users
       expired_trial_status_widget: 117, # EE-only
       work_item_consolidated_list_feedback: 118,
       ai_experiment_sast_fp_detection: 119, # EE-only
-      vulnerability_report_limited_experience: 120, # EE-only
-      file_tree_browser_popover: 121
+      vulnerability_report_limited_experience: 120 # EE-only
     }
 
     validates :feature_name,

@@ -112,6 +112,7 @@ export default {
         name: visibilityLevelString,
         disabled: disableMessage !== '',
         disabledMessage: disableMessage,
+        id: 1,
       };
     },
     updateProjectNameValidationStatus(status) {
@@ -253,8 +254,9 @@ export default {
             name,
             disabled,
             disabledMessage,
+            id,
           } in visibilityLevels"
-          :id="name"
+          :id="id"
           :key="value"
           :value="value"
           :description="description"
