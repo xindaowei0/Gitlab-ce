@@ -51,10 +51,12 @@ module MergeRequests
 
       def check_results
         strong_memoize(:check_results) do
+          merge_trains_enabled = MergeTrains::Train.project_using_ff?(merge_request.project)
+
           merge_request
             .execute_merge_checks(
               MergeRequest.all_mergeability_checks,
-              params: { skip_ci_check: true }
+              params: { skip_ci_check: true, skip_rebase_check: merge_trains_enabled }
             )
         end
       end
