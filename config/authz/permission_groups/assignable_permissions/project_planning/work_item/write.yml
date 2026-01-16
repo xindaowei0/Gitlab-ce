@@ -4,6 +4,10 @@ description: Grants the ability to write work items
 permissions:
   - create_label
   - update_label
+  - create_issue_board
+  - update_issue_board
+  - create_issue_board_list
+  - update_issue_board_list
 boundaries:
   - group
   - project

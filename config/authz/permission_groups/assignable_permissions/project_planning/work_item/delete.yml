@@ -3,6 +3,8 @@ name: delete_work_item
 description: Grants the ability to delete work items
 permissions:
   - delete_label
+  - delete_issue_board
+  - delete_issue_board_list
 boundaries:
   - group
   - project
