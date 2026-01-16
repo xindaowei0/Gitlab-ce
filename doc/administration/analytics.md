@@ -25,8 +25,7 @@ The [contribution analytics](../user/group/contribution_analytics/_index.md) rep
 
 Prerequisites:
 
-- [ClickHouse configured](../integration/clickhouse.md) on your instance.
-- Administrator access.
+- You must have [ClickHouse configured](../integration/clickhouse.md) on your instance.
 
 To enable ClickHouse:
 
