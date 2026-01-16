@@ -36,9 +36,3 @@ exclusions:
   #     - 'some_ruby_file_name.rb'
   #     - 5..10
   #
-  group_member_presenter_managing_group:
-    merge_request: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/58927'
-    path_with_method: true
-    exclude:
-      - 'ee/app/presenters/ee/group_member_presenter.rb'
-      - 'group_managed_account?'

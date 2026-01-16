@@ -1216,11 +1216,6 @@ msgstr ""
 msgid "%{name}: %{resultsString}"
 msgstr ""
 
-msgid "%{no_of_days} day"
-msgid_plural "%{no_of_days} days"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{noteable_type} is not supported"
 msgstr ""
 
@@ -6550,9 +6545,6 @@ msgid "AdminUsers|Full access to all groups, projects, users, features, and the 
 msgstr ""
 
 msgid "AdminUsers|Full read and write access."
-msgstr ""
-
-msgid "AdminUsers|Group Managed Account"
 msgstr ""
 
 msgid "AdminUsers|Groups and project settings"
@@ -33176,9 +33168,6 @@ msgstr ""
 msgid "Group Name"
 msgstr ""
 
-msgid "Group Owner must have signed in with SAML before enabling Group Managed Accounts"
-msgstr ""
-
 msgid "Group SAML must be enabled to test"
 msgstr ""
 
@@ -33288,9 +33277,6 @@ msgid "Group path"
 msgstr ""
 
 msgid "Group project URLs are prefixed with the group namespace"
-msgstr ""
-
-msgid "Group requires separate account"
 msgstr ""
 
 msgid "Group variables (inherited)"
@@ -35385,9 +35371,6 @@ msgid "If any indexed field exceeds this limit, it is truncated to this number o
 msgstr ""
 
 msgid "If blank, defaults to %{code_open}Retry later%{code_close}."
-msgstr ""
-
-msgid "If blank, set allowable lifetime to %{instance_level_policy_in_words}, as defined by the instance admin. Once set, existing tokens for users in this group may be revoked."
 msgstr ""
 
 msgid "If checked, group owners can manage LDAP group links and LDAP member overrides"
@@ -81753,9 +81736,6 @@ msgstr ""
 msgid "is not allowed. Please use your regular email address."
 msgstr ""
 
-msgid "is not in the group enforcing Group Managed Account"
-msgstr ""
-
 msgid "is not linked to a SAML account or has an inactive SCIM identity. For information on how to resolve this error, see the %{troubleshoot_link_start}troubleshooting SCIM documentation%{troubleshoot_link_end}."
 msgstr ""
 
@@ -82530,9 +82510,6 @@ msgid "new merge request"
 msgstr ""
 
 msgid "no"
-msgstr ""
-
-msgid "no expiration"
 msgstr ""
 
 msgid "no name set"
