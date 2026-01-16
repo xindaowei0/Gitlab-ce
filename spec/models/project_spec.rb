@@ -10103,6 +10103,86 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#group_group_links_max_access' do
+    let_it_be(:invited_group) { create(:group) }
+
+    let_it_be(:group) { create(:group) }
+    let_it_be(:subgroup) { create(:group, parent: group) }
+    let_it_be(:project) { create(:project, group: subgroup) }
+
+    let_it_be(:group_link_dev) do
+      create(:group_group_link, :developer, shared_group: group, shared_with_group: invited_group)
+    end
+
+    let_it_be(:group_link_guest) do
+      create(:group_group_link, :guest, shared_group: subgroup, shared_with_group: invited_group)
+    end
+
+    subject { project.group_group_links_max_access }
+
+    it 'returns group link with highest access level' do
+      is_expected.to contain_exactly(group_link_dev)
+    end
+
+    context 'when has direct project link with higher access level' do
+      let_it_be(:project_link) { create(:project_group_link, :maintainer, project: project, group: invited_group) }
+
+      it 'does not return group links' do
+        is_expected.to be_empty
+      end
+    end
+
+    context 'when has direct project link with lower access level' do
+      let_it_be(:project_link) { create(:project_group_link, :guest, project: project, group: invited_group) }
+
+      it 'returns group link with highest access level' do
+        is_expected.to contain_exactly(group_link_dev)
+      end
+    end
+
+    context 'when project has no group' do
+      let(:project_without_group) { create(:project) }
+
+      it 'returns empty relation' do
+        expect(project_without_group.group_group_links_max_access).to be_empty
+      end
+    end
+  end
+
+  describe '#project_group_links_max_access' do
+    let_it_be(:group) { create(:group) }
+    let_it_be(:project) { create(:project, group: group) }
+    let_it_be(:invited_group) { create(:group) }
+
+    let_it_be(:project_link) { create(:project_group_link, :developer, project: project, group: invited_group) }
+
+    subject { project.project_group_links_max_access }
+
+    it 'returns project link' do
+      is_expected.to contain_exactly(project_link)
+    end
+
+    context 'when inherited group link has lower access level' do
+      let_it_be(:group_link) do
+        create(:group_group_link, :guest, shared_group: group, shared_with_group: invited_group)
+      end
+
+      it 'returns project link' do
+        is_expected.to contain_exactly(project_link)
+      end
+    end
+
+    context 'when inherited group link has higher access level' do
+      let_it_be(:group_link) do
+        create(:group_group_link, :maintainer, shared_group: group, shared_with_group: invited_group)
+      end
+
+      it 'does not return project link' do
+        is_expected.to be_empty
+      end
+    end
+  end
+
   describe '#security_training_available?' do
     subject { build(:project) }
 

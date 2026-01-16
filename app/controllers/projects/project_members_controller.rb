@@ -13,8 +13,12 @@ class Projects::ProjectMembersController < Projects::ApplicationController
   urgency :low
 
   def index
+    @paginate_group_members = Feature.enabled?(:paginate_group_members, @project)
+
     @sort = pagination_params[:sort].presence || sort_value_name
     @include_relations ||= requested_relations(:groups_with_inherited_permissions)
+
+    @group_member_links = group_member_links if @paginate_group_members
 
     if can?(current_user, :admin_project_member, @project)
       @invited_members = present_members(invited_members)
@@ -43,8 +47,39 @@ class Projects::ProjectMembersController < Projects::ApplicationController
     members.non_invite
   end
 
+  def group_member_links
+    paginator = Gitlab::MultiCollectionPaginator.new(project_group_links, group_group_links)
+    result = paginator.paginate(pagination_params[:page])
+
+    Members::GroupLinksCollection.new(
+      result,
+      page: pagination_params[:page].to_i,
+      total_count: paginator.total_count
+    )
+  end
+
+  def project_group_links
+    return ::ProjectGroupLink.none unless @include_relations.include?(:direct)
+
+    links = @project.project_group_links_max_access
+    links = links.search(search_groups) if search_groups
+    links
+  end
+
+  def group_group_links
+    return ::GroupGroupLink.none unless @include_relations.include?(:inherited)
+
+    links = @project.group_group_links_max_access
+    links = links.search(search_groups, include_parents: true) if search_groups
+    links
+  end
+
   def filter_params
     params.permit(:search, :max_role).merge(sort: @sort)
+  end
+
+  def group_filter_params
+    params.permit(:search_groups)
   end
 
   def membershipable_members
@@ -77,6 +112,10 @@ class Projects::ProjectMembersController < Projects::ApplicationController
 
   def requesters
     project.namespace_requesters
+  end
+
+  def search_groups
+    group_filter_params[:search_groups]
   end
 end
 

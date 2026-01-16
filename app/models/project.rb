@@ -3644,6 +3644,50 @@ class Project < ApplicationRecord
     group&.shared_with_group_links_of_ancestors_and_self || GroupGroupLink.none
   end
 
+  def group_group_links_max_access
+    project_group_links_table = ProjectGroupLink.arel_table
+    group_group_links_table = GroupGroupLink.arel_table
+
+    join_condition = group_group_links_table
+      .join(project_group_links_table, Arel::Nodes::OuterJoin)
+      .on(
+        project_group_links_table[:group_id].eq(group_group_links_table[:shared_with_group_id])
+          .and(project_group_links_table[:project_id].eq(id))
+      )
+
+    distinct_subquery = group_group_links
+      .select('DISTINCT ON (shared_with_group_id) group_group_links.*')
+      .joins(join_condition.join_sources)
+      .where(
+        project_group_links_table[:id].eq(nil)
+          # Uses `gt` only as project memberships takes priority
+          .or(group_group_links_table[:group_access].gt(project_group_links_table[:group_access]))
+      )
+      .order(
+        group_group_links_table[:shared_with_group_id].asc,
+        group_group_links_table[:group_access].desc,
+        group_group_links_table[:expires_at].desc,
+        group_group_links_table[:created_at].asc
+      )
+
+    GroupGroupLink.from(distinct_subquery.arel.as('group_group_links'))
+  end
+
+  def project_group_links_max_access
+    inherited_access = group_group_links.max_access_for_shared_groups
+
+    cte = Gitlab::SQL::CTE.new(:inherited_access, inherited_access, materialized: false)
+
+    project_group_links
+      .with(cte.to_arel)
+      .joins('LEFT JOIN inherited_access ON inherited_access.shared_with_group_id = project_group_links.group_id')
+      .where(
+        # Uses `gteq` as project memberships takes priority
+        ProjectGroupLink.arel_table[:group_access].gteq(cte.table[:max_access])
+          .or(cte.table[:max_access].eq(nil))
+      )
+  end
+
   def security_training_available?
     licensed_feature_available?(:security_training)
   end

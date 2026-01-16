@@ -72,6 +72,11 @@ class GroupGroupLink < ApplicationRecord
     Gitlab::Access::DEVELOPER
   end
 
+  def self.max_access_for_shared_groups
+    select('shared_with_group_id, MAX(group_access) as max_access')
+      .group(:shared_with_group_id)
+  end
+
   def human_access
     Gitlab::Access.human_access(self.group_access)
   end

@@ -227,4 +227,26 @@ RSpec.describe GroupGroupLink, feature_category: :groups_and_projects do
     it { expect(described_class.search(group.name, include_parents: true)).to eq([group_group_link]) }
     it { expect(described_class.search('not-a-group-name')).to be_empty }
   end
+
+  describe '.max_access_for_shared_groups' do
+    let_it_be(:shared_subgroup) { create(:group, parent: shared_group) }
+
+    let_it_be(:group_link_dev) do
+      create(:group_group_link, :developer, shared_group: shared_group, shared_with_group: group)
+    end
+
+    let_it_be(:group_link_guest) do
+      create(:group_group_link, :guest, shared_group: shared_subgroup, shared_with_group: group)
+    end
+
+    let_it_be(:other_group) { create(:group) }
+    let_it_be(:other_group_link) { create(:group_group_link, shared_group: other_group) }
+
+    it 'returns the maximum access level' do
+      result = described_class.max_access_for_shared_groups
+
+      group_result = result.find { |r| r.shared_with_group_id == group.id }
+      expect(group_result.max_access).to eq(Gitlab::Access::DEVELOPER)
+    end
+  end
 end
