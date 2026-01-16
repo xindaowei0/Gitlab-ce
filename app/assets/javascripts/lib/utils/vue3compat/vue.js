@@ -19,7 +19,7 @@ class GitLabPatchedVue extends VueCompatOriginal {
     }
     super(config, ...rest);
     if (originalEl) {
-      originalEl?.replaceWith(config.el);
+      originalEl.parentNode.replaceChild(config.el, originalEl);
     }
   }
 }

@@ -12,8 +12,11 @@ title: SAML SSO for GitLab.com groups
 
 {{< /details >}}
 
-> [!note]
-> For GitLab Self-Managed, see [SAML SSO for GitLab Self-Managed](../../../integration/saml.md).
+{{< alert type="note" >}}
+
+For GitLab Self-Managed, see [SAML SSO for GitLab Self-Managed](../../../integration/saml.md).
+
+{{< /alert >}}
 
 Users can sign in to GitLab through their SAML identity provider.
 
@@ -225,8 +228,11 @@ The following GitLab settings correspond to the Keycloak fields.
 
 ### Configure assertions
 
-> [!note]
-> These attributes are case-insensitive.
+{{< alert type="note" >}}
+
+These attributes are case-insensitive.
+
+{{< /alert >}}
 
 At minimum, you must configure the following assertions:
 
@@ -331,25 +337,6 @@ When a user tries to sign in with Group SSO, GitLab attempts to find or create a
   - Create a new account with another email address.
   - Sign-in to their existing account to link the SAML identity.
 
-### Provisioning behavior with Restricted Access
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206932) in GitLab 18.6 [with a flag](../../../administration/feature_flags/_index.md) named `bso_minimal_access_fallback`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-When [restricted access](../manage.md#restricted-access) is enabled with no available seats, users provisioned through SAML are assigned the Minimal Access role.
-
-For more information, see [Provisioning behavior with SAML, SCIM, and LDAP](../manage.md#provisioning-behavior-with-saml-scim-and-ldap).
-
 ### Link SAML to your existing GitLab.com account
 
 {{< history >}}
@@ -358,8 +345,11 @@ For more information, see [Provisioning behavior with SAML, SCIM, and LDAP](../m
 
 {{< /history >}}
 
-> [!note]
-> If the user is an [enterprise user](../../enterprise_user/_index.md) of that group, the following steps do not apply. The enterprise user must instead [sign in with a SAML account that has the same email as the GitLab account](#automatic-identity-linking-for-enterprise-users). This allows GitLab to link the SAML account to the existing account.
+{{< alert type="note" >}}
+
+If the user is an [enterprise user](../../enterprise_user/_index.md) of that group, the following steps do not apply. The enterprise user must instead [sign in with a SAML account that has the same email as the GitLab account](#automatic-identity-linking-for-enterprise-users). This allows GitLab to link the SAML account to the existing account.
+
+{{< /alert >}}
 
 To link SAML to your existing GitLab.com account:
 

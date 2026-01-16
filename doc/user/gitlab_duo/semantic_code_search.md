@@ -10,7 +10,7 @@ title: Semantic code search
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
 {{< /details >}}
@@ -33,22 +33,19 @@ This approach finds relevant code even when keywords do not match.
 Improvements to this feature are proposed in [epic 18018](https://gitlab.com/groups/gitlab-org/-/epics/18018)
 and [epic 20110](https://gitlab.com/groups/gitlab-org/-/epics/20110).
 
-GitLab Dedicated support is coming soon.
-
 ## Prerequisites
 
-- One of these configured:
+- Have one of these configured:
   - Access to the [GitLab AI Gateway](../../administration/gitlab_duo/gateway.md).
   - A [self-hosted AI Gateway](../../install/install_ai_gateway.md) with access
     to the Vertex AI `text-embedding-005` model for embedding generation.
-- These features turned on:
+- Have these features turned on:
   - For GitLab.com, experiment features for your top-level namespace.
   - For GitLab Self-Managed, GitLab Duo experiment and beta features for the instance.
-- [GitLab Duo](turn_on_off.md#turn-gitlab-duo-on-or-off) turned on for your project.
-- A supported vector store configured:
+- Have [GitLab Duo](turn_on_off.md#turn-gitlab-duo-on-or-off) turned on for your project.
+- Have a supported vector store configured:
   - Elasticsearch 8.0 and later.
   - OpenSearch 2.0 and later.
-- Administrator access.
 
 ## Enable semantic code search
 

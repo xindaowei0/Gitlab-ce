@@ -278,8 +278,11 @@ To create a cleanup policy in the UI:
 
 The policy runs on the scheduled interval you selected.
 
-> [!note]
-> If you edit the policy and select **Save** again, the interval is reset.
+{{< alert type="note" >}}
+
+If you edit the policy and select **Save** again, the interval is reset.
+
+{{< /alert >}}
 
 ### Regex pattern examples
 

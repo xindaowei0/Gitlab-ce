@@ -40,7 +40,7 @@ class AbuseReport < ApplicationRecord
   validates :user_id,
     uniqueness: {
       scope: [:reporter_id, :category],
-      message: ->(_object, _data) do
+      message: ->(object, data) do
         _('You have already reported this user')
       end
     }, on: :create
