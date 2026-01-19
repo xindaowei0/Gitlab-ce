@@ -278,6 +278,20 @@ RSpec.describe Groups::DestroyService, feature_category: :groups_and_projects do
     end
   end
 
+  context 'when user does not have authorization to delete the group' do
+    let(:unauthorized_user) { create(:user) }
+
+    it 'does not mark deletion in progress' do
+      expect(group).not_to be_member(unauthorized_user)
+
+      expect { destroy_group(group, unauthorized_user, false) }
+        .to raise_error(Gitlab::Auth::UnauthorizedError)
+
+      expect(group.reload).not_to be_deletion_in_progress
+      expect(group).not_to be_deletion_scheduled
+    end
+  end
+
   describe 'repository removal' do
     before do
       destroy_group(group, user, false)

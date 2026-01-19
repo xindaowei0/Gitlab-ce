@@ -5,6 +5,7 @@ module Groups
     DestroyError = Class.new(StandardError)
 
     def async_execute
+      authorize_group_deletion
       mark_deletion_in_progress
 
       job_id = GroupDestroyWorker.perform_async(group.id, current_user.id)
@@ -50,6 +51,11 @@ module Groups
 
       group
     rescue Exception => e # rubocop:disable Lint/RescueException -- Namespace.transaction can raise Exception
+      if e.is_a?(Gitlab::Auth::UnauthorizedError)
+        group.cancel_deletion
+        raise e
+      end
+
       log_payload = {
         group_id: group.id,
         current_user: current_user&.id,
@@ -68,8 +74,9 @@ module Groups
     private
 
     def authorize_group_deletion
-      # TODO - add a policy check here https://gitlab.com/gitlab-org/gitlab/-/issues/353082
       raise DestroyError, "You can't delete this group because you're blocked." if current_user.blocked?
+
+      raise Gitlab::Auth::UnauthorizedError unless can?(current_user, :remove_group, group)
     end
 
     def mark_deletion_in_progress
