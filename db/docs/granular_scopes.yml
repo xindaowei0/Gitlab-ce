@@ -1,7 +1,5 @@
 ---
 table_name: granular_scopes
-classes:
-  - Authz::GranularScope
 feature_categories:
   - permissions
 description: Stores granular permissions for authorizing resource access
@@ -10,5 +8,4 @@ milestone: "18.4"
 gitlab_schema: gitlab_main_org
 sharding_key:
   organization_id: organizations
-organization_transfer_support: todo
 table_size: small

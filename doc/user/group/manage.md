@@ -31,7 +31,7 @@ Prerequisites:
 
 To add a group README:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. In the **Group README** section, select **Add README**. This action creates a new project `gitlab-profile` that contains the `README.md` file.
 1. On the prompt for creating a README, select **Create and add README**. You're redirected to the Web IDE, where a README file is created.
@@ -40,15 +40,15 @@ To add a group README:
 ## Change the Owner of a group
 
 You can change the Owner of a group. Each group must always have at least one
-human member with the Owner role. Internal users ("bots") and service accounts cannot be the only Owner of a group.
+member with the Owner role.
 
 - As an administrator:
-  1. On the top bar, select **Search or go to** and find your group.
+  1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
   1. Select **Manage** > **Members**.
   1. Give a different member the Owner role.
   1. Refresh the page. You can now remove the Owner role from the original Owner.
 - As the current group's Owner:
-  1. On the top bar, select **Search or go to** and find your group.
+  1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
   1. Select **Manage** > **Members**.
   1. Give a different member the Owner role.
   1. Have the new Owner sign in and remove the Owner role from you.
@@ -69,7 +69,7 @@ create a new group and transfer projects to it instead.
 
 To change your group path (group URL):
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Advanced** section.
 1. Under **Change group URL**, enter a new name.
@@ -136,17 +136,20 @@ Prerequisites:
 
 To archive a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. In the **Archive group** section, select **Archive**.
 
-> [!note]
-> Archiving a group automatically archives all its subgroups and projects. Individual subgroups or projects within an archived group cannot be unarchived separately.
+{{< alert type="note" >}}
+
+Archiving a group automatically archives all its subgroups and projects. Individual subgroups or projects within an archived group cannot be unarchived separately.
+
+{{< /alert >}}
 
 To archive a group from the **Your work** list view directly:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my groups**.
 1. In the **Member** tab, find the group you want to archive and select ({{< icon name="ellipsis_v" >}}).
 1. Select **Archive**.
@@ -167,7 +170,7 @@ Prerequisites:
 To unarchive a group:
 
 1. Find the archived group.
-   1. On the top bar, select **Search or go to**.
+   1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    1. Select **View all my groups**.
    1. In the **Inactive** tab, select your group.
 1. On the left sidebar, select **Settings** > **General**.
@@ -176,7 +179,7 @@ To unarchive a group:
 
 To unarchive a group from the **Your work** list view directly:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my groups**.
 1. In the **Inactive** tab, find the group you want to unarchive and select ({{< icon name="ellipsis_v" >}}).
 1. Select **Unarchive**.
@@ -185,73 +188,39 @@ This action is also available on other list pages.
 
 ## Transfer a group
 
-Transfer a group to move it from one location to another in the same GitLab instance. You can:
+Transferring groups moves them from one place to another in the same GitLab instance. You can:
 
-- Transfer a subgroup to a different parent group.
-- Convert a top-level group into a subgroup.
-- Convert a subgroup into a top-level group.
-
-Prerequisites:
-
-- The Owner role for the source and target groups.
-- Enable subgroup creation in the target group (if applicable).
-
-> [!note]
-> You cannot transfer a group if it's archived or pending deletion.
-
-To transfer a group:
-
-1. On the top bar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
-1. Expand the **Advanced** section.
-1. Select **Transfer group**.
-1. From the dropdown list, select the group.
-1. Select **Transfer group**.
-
-After you transfer a group, make sure you:
-
-- Update local repository remotes to new URLs.
-- Verify group member access and permissions.
-- Update package configurations if necessary.
-- Test CI/CD pipelines and integrations.
+- Transfer a subgroup to a new parent group.
+- Convert a top-level group into a subgroup by transferring it to the desired group.
+- Convert a subgroup into a top-level group by transferring it out of its current group.
 
 If you need to copy a group to a different GitLab instance,
 [migrate the group by direct transfer](import/_index.md).
 
-### What data gets transferred
+When transferring groups, note:
 
-A group transfer includes:
+- Changing a group's parent can have unintended side effects. See [what happens when a repository path changes](../project/repository/_index.md#repository-path-changes).
+- You must update your local repositories to point to the new location.
+- If the immediate parent group's visibility is lower than the group's current visibility, visibility levels for subgroups and projects change to match the new parent group's visibility.
+- Only explicit group membership is transferred, not inherited membership. If the group's Owners have only inherited membership, this leaves the group without an Owner. In this case, the user transferring the group becomes the group's Owner.
+- Transfers fail if the group is a top-level group and [npm packages](../packages/npm_registry/_index.md) following the [naming convention](../packages/npm_registry/_index.md#naming-convention) exist in any of the projects in the group, or in any of its subgroups.
+- `container_registry` images in the archived projects must be deleted before the transfer. For more information, see the [troubleshooting section](troubleshooting.md#missing-or-insufficient-permission-delete-button-disabled).
+- Existing packages that use a group-level endpoint (Maven, NuGet, PyPI, Composer, and Debian) need to be updated per the package's steps for setting up the group-level endpoint.
+- Existing package names must be updated if the package uses an instance-level endpoint ([Maven](../packages/maven_repository/_index.md#naming-convention), [npm](../packages/npm_registry/_index.md#naming-convention), [Conan 1](../packages/conan_1_repository/_index.md#package-recipe-naming-convention-for-instance-remotes)) and the group was moved to another top-level group.
+- Top-level groups that have a subscription on GitLab.com cannot be transferred. To make the transfer possible, the top-level group's subscription must be removed first. Then the top-level group can be transferred as a subgroup to another top-level group.
 
-- All subgroups and projects with the group
-- Explicit group memberships and roles
-- Group settings and configurations
+Prerequisites:
 
-### Known issues
+- You must have the Owner role for the source and target group.
 
-When transferring a group, keep the
-following restrictions in mind.
+To transfer a group:
 
-Membership restrictions:
-
-- Inherited memberships are lost. Only direct group members are transferred.
-- If a group Owner has an inherited membership, the user that transfers the group
-becomes the new Owner.
-
-Visibility and access restrictions:
-
-- If a target parent group has lower visibility, the visibility settings of all subgroups and projects
-are adjusted to match the visibility of the target parent group.
-- Repository URLs change. You must update your local repositories to point to the new location. For more information, see [Repository page changes](../project/repository/_index.md#repository-path-changes).
-
-Package and container registry restrictions:
-
-- Transfers fail if the target group is a top-level group where npm packages that follow the [npm naming convention](../packages/npm_registry/_index.md#naming-convention) exist in any of the projects in the group, or in any of its subgroups.
-- Existing packages that use a group endpoint must be updated per the package's steps for setting up the group-level endpoint.
-- Existing package names must be updated if the package uses an instance-level endpoint and the group was moved to another top-level group.
-
-Subscription restrictions:
-
-- Top-level groups that have a subscription on GitLab.com cannot be transferred. To make the transfer possible, the top-level group's subscription must be removed first. Then, the top-level group can be transferred as a subgroup to another top-level group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Settings** > **General**.
+1. Expand the **Advanced** section.
+1. Select **Transfer group**.
+1. Select the group name in the drop down menu.
+1. Select **Transfer group**.
 
 ## Disable email notifications
 
@@ -259,7 +228,7 @@ You can disable all email notifications related to the group, which includes its
 
 To disable email notifications:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Clear the **Enable email notifications** checkbox.
@@ -285,7 +254,7 @@ Prerequisites:
 
 To disable diff previews for all projects in a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Permissions and group features**.
 1. Clear **Include diff previews**.
@@ -312,7 +281,7 @@ The following group and project members receive notification emails about access
 
 You can enable notifications to inherited members of a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Permissions and group features**.
 1. Under **Expiry notification emails about group and project access tokens within this group should be sent to:**, select **All direct and inherited members of the group or project**.
@@ -339,7 +308,7 @@ before a group token expires. By default, these webhooks trigger 7 days before a
 
 To configure these webhooks to also trigger 60 days and 30 days before a token expires:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Select the **Add additional webhook triggers for group access token expiration** checkbox.
@@ -357,45 +326,10 @@ These visual cues are particularly helpful for groups with many users.
 
 To disable group mentions:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Select **Group mentions are disabled**.
-1. Select **Save changes**.
-
-## Restrict personal snippets for enterprise users
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200575) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `allow_personal_snippets_setting`. Disabled by default.
-
-{{< /history >}}
-
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-
-You can prevent [enterprise users](../enterprise_user/_index.md) in your group from creating
-[snippets](../snippets.md) in their personal namespace. When disabled, enterprise users
-can still create project snippets.
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-To restrict personal snippets for enterprise users:
-
-1. On the top bar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
-1. Expand the **Permissions and group features** section.
-1. Clear the **Allow personal snippets** checkbox.
 1. Select **Save changes**.
 
 ## Prevent invitations to a group
@@ -413,8 +347,11 @@ can invite users again.
 On GitLab Self-Managed and GitLab Dedicated instances, you can prevent user invitations for the entire instance.
 For more information, see [prevent invitations to a groups and projects](../../administration/settings/visibility_and_access_controls.md#prevent-invitations-to-groups-and-projects).
 
-> [!note]
-> Features such as [sharing](../project/members/sharing_projects_groups.md) or [migrations](../import/_index.md) can still allow access to these subgroups and projects.
+{{< alert type="note" >}}
+
+Features such as [sharing](../project/members/sharing_projects_groups.md) or [migrations](../project/import/_index.md) can still allow access to these subgroups and projects.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -422,7 +359,7 @@ Prerequisites:
 
 To prevent invitations to a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Select **Disable Group/Project members invitation**.
@@ -439,7 +376,7 @@ To prevent invitations to a group:
 
 You can export a list of members in a group or subgroup as a CSV.
 
-1. On the top bar, select **Search or go to** and find your group or subgroup.
+1. On the left sidebar, select **Search or go to** and find your group or subgroup. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. Select **Export as CSV**.
 1. After the CSV file has been generated, it is emailed as an attachment to the user that requested it.
@@ -448,7 +385,7 @@ The output lists direct members and members inherited from the ancestor groups.
 For members with `Minimal Access` in the selected group, their `Max Role` and `Source` are derived from their membership in subgroups.
 [Issue 390358](https://gitlab.com/gitlab-org/gitlab/-/issues/390358) tracks the discussion about the group members CSV export list not matching the UI members list.
 
-## Restricted access
+## Turn on restricted access
 
 {{< details >}}
 
@@ -461,7 +398,6 @@ For members with `Minimal Access` in the selected group, their `Max Role` and `S
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442718) in GitLab 17.5.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/523468) in GitLab 18.0.
-- Group sharing settings [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/488451) in GitLab 18.7.
 
 {{< /history >}}
 
@@ -472,10 +408,11 @@ and must be paid at the next [quarterly reconciliation](../../subscriptions/quar
 When you turn on restricted access, groups cannot add new billable users when there are no seats
 left in the subscription.
 
-> [!note]
-> If [user cap](#user-cap-for-groups) is enabled for a group that has pending members, when you enable restricted access all pending members are automatically removed from the group.
+{{< alert type="note" >}}
 
-### Turn on restricted access
+If [user cap](#user-cap-for-groups) is enabled for a group that has pending members, when you enable restricted access all pending members are automatically removed from the group.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -488,51 +425,21 @@ To turn on restricted access:
 1. Expand **Permissions and group features**.
 1. Under **Seat control**, select **Restricted access**.
 
-When you turn on restricted access, the setting to
-[prevent inviting groups outside the group hierarchy](../project/members/sharing_projects_groups.md#prevent-inviting-groups-outside-the-group-hierarchy)
-is automatically turned on.
-
-You can still independently configure [project sharing for the group and its subgroups](../project/members/sharing_projects_groups.md#prevent-a-project-from-being-shared-with-groups) as needed.
-
-### Provisioning behavior with SAML, SCIM, and LDAP
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206932) in GitLab 18.6 [with a flag](../../administration/feature_flags/_index.md) named `bso_minimal_access_fallback`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-When restricted access is enabled and no subscription seats are available, users provisioned through SAML, SCIM, or LDAP are assigned the Minimal Access role instead of their configured access level.
-This behavior ensures that synchronization can continue without consuming billable seats on GitLab.com and Self-Managed Ultimate.
-
-Users with the Minimal Access role can authenticate and access the group, but have [limited permissions](../../user/permissions.md#users-with-minimal-access).
-When seats become available, they can be promoted to their intended access level.
-Existing users with billable roles are not affected by this behavior.
-
-You can [view seat usage](../../subscriptions/manage_users_and_seats.md#view-seat-usage) and manage users with Minimal Access.
-
 ### Known issues
 
 When you turn on restricted access, the following known issues might occur and result in overages:
 
 - The number of seats can still be exceeded if:
-  - You use SAML, SCIM, or LDAP to add new members, and have exceeded the number of seats in the subscription. When the [Minimal Access fallback](#provisioning-behavior-with-saml-scim-and-ldap) feature is enabled, users are assigned Minimal Access instead of being blocked.
+  - You use SAML, SCIM, or LDAP to add new members, and have exceeded the number of seats in the subscription.
   - Multiple users with the Owner role add members simultaneously.
   - New billable members delay accepting an invitation.
   - You change from using the user cap to restricted access, and have members pending approval
     from before you changed to restricted access. In this case, those members remain in a pending state. If
     pending members are approved while using restricted access, you might exceed the number of seats in your subscription.
 - If you renew your subscription through the GitLab Sales Team for fewer users than your current
-  subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
-  renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
-  you will be charged overages for the five additional users.
+subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
+renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
+you will be charged overages for the five additional users.
 
 Additionally, restricted access might block the standard non-overage flows:
 
@@ -562,18 +469,21 @@ When the number of billable members reaches the user cap, the group Owner must a
 Groups with the user cap feature enabled have [group sharing](../project/members/sharing_projects_groups.md#invite-a-group-to-a-group)
 disabled for the group and its subgroups.
 
-> [!warning]
-> When you specify a user cap, any members added through group sharing lose access to the group.
+{{< alert type="warning" >}}
 
-### Set a user cap for a group
+When you specify a user cap, any members added through group sharing lose access to the group.
+
+{{< /alert >}}
+
+### Specify a user cap for a group
 
 Prerequisites:
 
 - You must be assigned the Owner role for the group.
 
-To set a user cap:
+To specify a user cap:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    You can set a cap on the top-level group only.
 1. Select **Settings** > **General**.
 1. Expand **Permissions and group features**.
@@ -595,7 +505,7 @@ Prerequisites:
 
 To remove the user cap:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Permissions and group features**.
 1. From **Seat control**, select **Open access**.
@@ -616,7 +526,7 @@ Prerequisites:
 
 To approve members that are pending because they've exceeded the user cap:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Usage quotas**.
 1. On the **Seats** tab, under the alert, select **View pending approvals**.
 1. For each member you want to approve, select **Approve**.
@@ -627,9 +537,7 @@ The user cap cannot be enabled if a group, subgroup, or project is shared extern
 or project is shared externally, it is shared outside of the namespace hierarchy, regardless of its level
 in the hierarchy.
 
-To ensure that the user cap applies when groups, subgroups, or projects are shared externally,
-[restrict group sharing only in the top-level namespace](../../user/project/members/sharing_projects_groups.md#prevent-inviting-groups-outside-the-group-hierarchy).
-A top-level namespace restriction allows invitations in the same namespace and prevents new user (seat) additions from external shares.
+To ensure that the user cap applies when groups, subgroups, or projects are shared externally, restrict group sharing only in the top-level namespace. A top-level namespace restriction allows invitations in the same namespace and prevents new user (seat) additions from external shares.
 
 GitLab.com Ultimate has a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/441504) where you cannot add guest users to a group when billable users exceed the user cap. For example, suppose you have a user cap of 5, with 3 developers, and 2 guests. After you add 2 more developers, you cannot add any more users, even if they are guest users that don't consume a billable seat.
 
@@ -673,7 +581,7 @@ For more information, see [group-level project templates](custom_project_templat
 
 To enable group file templates:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Templates** section.
 1. Choose a project to act as the template repository.
@@ -713,7 +621,7 @@ Prerequisites:
 
 To enable this setting:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Merge requests**.
 1. Under **Merge checks**, select **Pipelines must succeed**.
@@ -732,7 +640,7 @@ Prerequisites:
 
 To change this behavior:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Merge requests**.
 1. Under **Merge checks**:
@@ -750,7 +658,7 @@ Prerequisites:
 
 To enable this setting:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Merge requests**.
 1. Under **Merge checks**, select **All threads must be resolved**.
@@ -771,7 +679,7 @@ that belong to the group.
 
 To view the merge request approval settings for a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Merge request approvals** section.
 1. Select the settings you want.
@@ -798,45 +706,8 @@ Changes to [group wikis](../project/wiki/group.md) do not appear in group activi
 
 You can view the most recent actions taken in a group, either in your browser or in an RSS feed:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Activity**.
 
 To view the activity feed in Atom format, select the
 **RSS** ({{< icon name="rss" >}}) icon.
-
-## Display GitLab Credits user data
-
-{{< history >}}
-
-- Namespace setting to allow the display of user data
-  [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/215371) in GitLab 18.7
-  [with a flag](../../administration/feature_flags/_index.md) named `usage_billing_dev`.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-Prerequisites:
-
-- You must be a group Owner.
-- The group you are viewing data for must be a top-level group.
-
-To display user data on the [GitLab Credits dashboard](../../subscriptions/gitlab_credits.md#gitlab-credits-dashboard):
-
-1. On the top bar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
-1. Expand the **Permissions and group features** section.
-1. For the **GitLab Credits dashboard**, select the **Display user data** checkbox.
-1. Select **Save changes**.

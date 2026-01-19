@@ -22,13 +22,13 @@ title: Customize rulesets
 You can customize the behavior of our SAST analyzers by [defining a ruleset configuration file](#create-the-configuration-file) in the
 repository being scanned.
 
-## Customization options by analyzer
+### Customization options by analyzer
 
-| Customization | GitLab Advanced SAST | GitLab Semgrep | [Other Analyzers](analyzers.md#official-analyzers) |
-|---------------|----------------------|----------------|----------------------------------------------------|
-| [Disable predefined rules](#disable-predefined-rules)                           | {{< yes >}} | {{< yes >}} | {{< yes >}} |
-| [Override metadata of predefined rules](#override-metadata-of-predefined-rules) | {{< yes >}} | {{< yes >}} | {{< yes >}} |
-| [Replace or add to the predefined rules](#replace-or-add-to-the-predefined-rules) | Supports modifying the behavior of predefined non-taint, structural rules and the application of file and raw passthroughs. Other passthrough types are ignored. | Supports full passthroughs | {{< no >}} |
+| Customization                                                                   | GitLab Advanced SAST                                                                                                                                             | GitLab Semgrep                              | [Other Analyzers](analyzers.md#official-analyzers) |
+|---------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|----------------------------------------------------|
+| [Disable predefined rules](#disable-predefined-rules)                           | {{< icon name="check-circle-filled" >}} Yes                                                                                                                      | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes        |
+| [Override metadata of predefined rules](#override-metadata-of-predefined-rules) | {{< icon name="check-circle-filled" >}} Yes                                                                                                                      | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes        |
+| [Replace or add to the predefined rules](#replace-or-add-to-the-predefined-rules)                   | Supports modifying the behavior of predefined non-taint, structural rules and the application of file and raw passthroughs. Other passthrough types are ignored. | Supports full passthroughs                  | {{< icon name="dash-circle" >}} No                 |
 
 ## Disable predefined rules
 
@@ -101,12 +101,14 @@ optional authentication, and optional Git SHA. The variable uses the following f
 [<AUTH_USER>[:<AUTH_PASSWORD>]@]<PROJECT_PATH>[@<GIT_SHA>]
 ```
 
-> [!note]
-> If a project has a `.gitlab/sast-ruleset.toml` file committed, that local configuration takes precedence and the file from `SAST_RULESET_GIT_REFERENCE` isn't used.
+{{< alert type="note" >}}
 
-The following example enables SAST and uses a shared ruleset customization file. In this example,
-the file is committed on the default branch of `example-ruleset-project` at the path
-`.gitlab/sast-ruleset.toml`.
+If a project has a `.gitlab/sast-ruleset.toml` file committed, that local configuration takes precedence and the file from `SAST_RULESET_GIT_REFERENCE` isn't used.
+
+{{< /alert >}}
+
+The following example [enables SAST](_index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file.
+In this example, the file is committed on the default branch of `example-ruleset-project` at the path `.gitlab/sast-ruleset.toml`.
 
 ```yaml
 include:
@@ -165,8 +167,11 @@ differ based on the kind of configuration you're making.
 
 #### `interpolate`
 
-> [!warning]
-> To reduce the risk of leaking secrets, use this feature with caution.
+{{< alert type="warning" >}}
+
+To reduce the risk of leaking secrets, use this feature with caution.
+
+{{< /alert >}}
 
 The example below shows a configuration that uses the `$GITURL` environment variable to access a
 private repository. The variable contains a username and token (for example `https://user:token@url`), so
@@ -296,8 +301,11 @@ Configuration example:
 
 ### The `[[$analyzer.passthrough]]` section
 
-> [!note]
-> Passthrough configurations are available for the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) only.
+{{< alert type="note" >}}
+
+Passthrough configurations are available for the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) only.
+
+{{< /alert >}}
 
 The `[[$analyzer.passthrough]]` section allows you to build a custom configuration for an analyzer. You
 can define up to 20 of these sections per analyzer. Passthroughs are composed into a _passthrough chain_
@@ -639,7 +647,7 @@ rules:
 
 ### Specify a private remote configuration
 
-The following example enables SAST and uses a shared ruleset customization file. The file is:
+The following example [enables SAST](_index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file. The file is:
 
 - Downloaded from a private project that requires authentication, by using a [Group Access Token](../../group/settings/group_access_tokens.md) securely stored within a CI variable.
 - Checked out at a specific Git commit SHA instead of the default branch.

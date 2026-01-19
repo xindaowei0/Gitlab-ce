@@ -7,7 +7,7 @@ module Gitlab
       class Host
         attr_reader :pool, :last_checked_at, :intervals, :load_balancer, :host, :port
 
-        delegate :release_connection, :enable_query_cache!, :disable_query_cache!, :query_cache_enabled, :clear_query_cache, :discarded?, to: :pool
+        delegate :release_connection, :enable_query_cache!, :disable_query_cache!, :query_cache_enabled, :discarded?, to: :pool
 
         CONNECTION_ERRORS = [
           ActionView::Template::Error,
@@ -80,7 +80,11 @@ module Gitlab
         end
 
         def connection
-          pool.lease_connection
+          if Gitlab.next_rails?
+            pool.lease_connection
+          else
+            pool.connection
+          end
         end
 
         # Disconnects the pool, once all connections are no longer in use.
@@ -278,12 +282,10 @@ module Gitlab
         end
 
         def query_and_release(...)
-          pool.disable_query_cache do
-            if low_timeout_for_host_queries?
-              query_and_release_fast_timeout(...)
-            else
-              query_and_release_old(...)
-            end
+          if low_timeout_for_host_queries?
+            query_and_release_fast_timeout(...)
+          else
+            query_and_release_old(...)
           end
         end
 

@@ -150,17 +150,4 @@ RSpec.describe Search::GlobalService, feature_category: :global_search do
       end
     end
   end
-
-  describe '#allowed_scopes' do
-    subject(:service) { described_class.new(user, search: 'searchable', search_type: 'foo') }
-
-    it 'returns scopes from Search::Scopes registry' do
-      expect(Search::Scopes).to receive(:available_for_context).with(
-        context: :global,
-        container: nil,
-        requested_search_type: 'foo'
-      )
-      service.allowed_scopes
-    end
-  end
 end

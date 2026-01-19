@@ -56,7 +56,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     it 'shows breadcrumb links', :aggregate_failures do
       within_testid('breadcrumb-links') do
         expect(page).to have_link(project.name, href: project_path(project))
-        expect(page).to have_link('Issues', href: project_issues_path(project))
+        expect(page).to have_link('Issues', href: project_work_items_path(project))
         expect(find('nav:last-of-type li:last-of-type')).to have_link("##{work_item.iid}", href: work_items_path)
       end
     end
@@ -71,8 +71,8 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
 
     context 'with quarantine', quarantine: {
       issue: [
-        'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16792',
-        'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16793'
+        'https://gitlab.com/gitlab-org/gitlab/-/issues/562627',
+        'https://gitlab.com/gitlab-org/gitlab/-/issues/562624'
       ]
     } do
       it_behaves_like 'work items comments', :issue
@@ -80,7 +80,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
 
     it_behaves_like 'work items toggle status button'
 
-    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16794' do
+    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/556213' do
       it_behaves_like 'work items todos'
     end
 
@@ -91,7 +91,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     it_behaves_like 'work items assignees'
     it_behaves_like 'work items labels', 'project'
 
-    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16795' do
+    context 'with quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/562633' do
       it_behaves_like 'work items milestone'
     end
 
@@ -119,7 +119,7 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     end
 
     it_behaves_like 'work items parent', :issue
-    it_behaves_like 'work items change type', 'Issue', '[data-testid="work-item-issue-icon"]'
+    it_behaves_like 'work items change type', 'Issue', '[data-testid="issue-type-issue-icon"]'
   end
 
   context 'for signed in admin' do

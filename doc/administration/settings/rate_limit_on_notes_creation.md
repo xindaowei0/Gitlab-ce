@@ -14,13 +14,9 @@ title: Rate limits on note creation
 
 You can configure the per-user rate limit for requests to the note creation endpoint.
 
-Prerequisites:
-
-- Administrator access.
-
 To change the note creation rate limit:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **Notes rate limit**.
 1. In the **Maximum requests per minute** box, enter the new value.

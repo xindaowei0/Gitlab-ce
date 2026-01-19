@@ -8,10 +8,6 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
 
   let(:build) { create(:ci_build, :created, pipeline: pipeline) }
 
-  it 'keeps MAX_TAGS_IDS in sync with TAGS_LIMIT' do
-    expect(described_class::MAX_TAGS_IDS).to eq(Gitlab::Ci::Config::Entry::Tags::TAGS_LIMIT)
-  end
-
   describe 'associations' do
     it { is_expected.to belong_to :project }
     it { is_expected.to belong_to :build }
@@ -42,13 +38,11 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
     describe '.for_tags' do
       subject(:pending_builds) { described_class.for_tags(tag_ids) }
 
-      let_it_be(:build_with_tags) { create(:ci_build, :tags, :pending, :queued) }
-      let_it_be(:build_without_tags) { create(:ci_build, :pending, :queued) }
-      let_it_be(:pending_build_with_tags) { build_with_tags.queuing_entry }
-      let_it_be(:pending_build_without_tags) { build_without_tags.queuing_entry }
+      let_it_be(:pending_build_with_tags) { create(:ci_pending_build, tag_ids: [1, 2]) }
+      let_it_be(:pending_build_without_tags) { create(:ci_pending_build) }
 
       context 'when tag_ids match pending builds' do
-        let(:tag_ids) { Ci::Tag.named(build_with_tags.tag_list).ids }
+        let(:tag_ids) { [1, 2] }
 
         it 'returns matching pending builds' do
           expect(pending_builds).to contain_exactly(pending_build_with_tags, pending_build_without_tags)
@@ -179,12 +173,38 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
             .to change { Ci::Tag.all.pluck(:name) }.from([]).to(%w[docker ruby])
             .and not_change { build_tags.reload.count }.from(0)
         end
+
+        context 'when ci_build_uses_job_definition_tag_list feature flag is disabled' do
+          before do
+            stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
+          end
+
+          it 'does not upsert tags from job_definition.config[:tag_list]' do
+            expect { upsert_from_build }
+              .to not_change { Ci::Tag.all.pluck(:name) }.from([])
+              .and not_change { build_tags.reload.count }.from(0)
+          end
+        end
+      end
+
+      context 'when ci_build_uses_job_definition_tag_list feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_build_uses_job_definition_tag_list: false)
+        end
+
+        it 'falls back to build.tags_ids' do
+          upsert_from_build
+
+          expect(ci_pending_build.tag_ids).to eq(build.tags_ids)
+        end
       end
 
       context 'when build has job definition without tag_list' do
         let!(:build) { create(:ci_build, options: { script: ['echo hello'] }) }
 
         before do
+          stub_feature_flags(ci_build_uses_job_definition_tag_list: true)
+
           # Manually add tags to the build via the legacy tables
           create(:ci_build_tag, tag: create(:ci_tag, name: 'legacy_tag'), build: build, project_id: build.project.id)
         end
@@ -193,16 +213,6 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
           upsert_from_build
 
           expect(ci_pending_build.tag_ids).to eq([])
-        end
-      end
-
-      context 'when build has more tags than MAX_TAGS_IDS' do
-        before do
-          stub_const("#{described_class}::MAX_TAGS_IDS", build.tag_list.count - 1)
-        end
-
-        it 'raises TooManyTagsError' do
-          expect { upsert_from_build }.to raise_error(described_class::TooManyTagsError)
         end
       end
     end

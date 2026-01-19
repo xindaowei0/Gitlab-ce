@@ -10,6 +10,21 @@ module Gitlab
       ABUSIVE_TERM_SIZE = 100
       ALLOWED_CHARS_REGEX = %r{\A[[:alnum:]_\-\+\/\.!]+\z}
 
+      ALLOWED_SCOPES = %w[
+        blobs
+        code
+        commits
+        epics
+        issues
+        merge_requests
+        milestones
+        notes
+        projects
+        snippet_titles
+        users
+        wiki_blobs
+      ].freeze
+
       READABLE_PARAMS = %i[
         group_id
         project_id
@@ -27,9 +42,7 @@ module Gitlab
       validates :project_id, :group_id,
         numericality: { only_integer: true, message: "abusive ID detected" }, allow_blank: true
 
-      validates :scope, inclusion: { in: ->(_) {
-        ::Search::Scopes.all_scope_names
-      }, message: 'abusive scope detected' }, allow_blank: true
+      validates :scope, inclusion: { in: ALLOWED_SCOPES, message: 'abusive scope detected' }, allow_blank: true
 
       validates :repository_ref, :project_ref,
         format: { with: ALLOWED_CHARS_REGEX, message: "abusive characters detected" }, allow_blank: true

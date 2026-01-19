@@ -20,65 +20,13 @@ Some organizations require you to meet certain requirements when choosing a pass
 
 Improve the security of your account with [two-factor authentication](account/two_factor_authentication.md).
 
-## Password requirements
-
-Password requirements apply when you:
-
-- Choose a password during registration.
-- Reset your password.
-- Change your password.
-- Have an administrator create or update your account.
-
-By default, GitLab enforces the following requirements:
-
-- Minimum password length: 8 characters.
-- Maximum password length: 128 characters.
-- Must not match a list of 4,500+ known, breached passwords.
-- Must not contain part of your name, username, or email address.
-- Must not contain a predictable word (for example, `gitlab` or `devops`).
-
-On GitLab Self-Managed and GitLab Dedicated, administrators can
-[modify password complexity requirements](../../administration/settings/sign_up_restrictions.md#modify-password-complexity-requirements).
-
-## Compromised password detection
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188723) in GitLab 18.0 [with a flag](../../administration/feature_flags/_index.md) named `notify_compromised_passwords`. Disabled by default.
-- Enabled on GitLab.com in GitLab 18.1. Feature flag `notify_compromised_passwords` removed.
-
-{{< /history >}}
-
-GitLab can notify you if your GitLab.com credentials are compromised as part of a data breach on another service or platform. GitLab credentials are encrypted and GitLab itself does not have direct access to them.
-
-When a compromised credential is detected, GitLab displays a security banner and sends an email alert that includes instructions on how to change your password and strengthen your account security.
-
-Compromised password detection is unavailable when authenticating [with an external provider](../../administration/auth/_index.md), or if your account is already [locked](../../security/unlock_user.md).
-
 ## Choose your password
 
 You can choose a password when you [create a user account](account/create_accounts.md).
 
-### Passwords for externally authenticated accounts
-
-If your account was created with an external [authentication and authorization provider](../../administration/auth/_index.md),
-GitLab automatically generates a random password to maintain data consistency.
-
-This password has the following properties:
-
-- 128 characters in length
-- Generated using the Devise gem's
-  [`friendly_token` method](https://github.com/heartcombo/devise/blob/f26e05c20079c9acded3c0ee16da0df435a28997/lib/devise.rb#L492)
-- Unique and secure
-
-You don't need to know or use this password.
+If you register your account using an external authentication and
+authorization provider, you do not need to choose a password. GitLab
+[sets a random, unique, and secure password for you](../../security/passwords_for_integrated_authentication_methods.md).
 
 ## Change your password
 
@@ -86,7 +34,7 @@ You can change your password. The new password must meet the password requiremen
 
 To change your password:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Password**.
 1. In the **Current password** text box, enter your current password.
@@ -123,23 +71,42 @@ can be used to sign in once the password is reset.
 
 {{< /alert >}}
 
-## Credential storage
+## Password requirements
 
-GitLab stores user passwords in a hashed format, not as plain text. To hash passwords, GitLab uses
-the [Devise](https://github.com/heartcombo/devise) authentication library.
+Your passwords must meet a set of requirements when:
 
-Password hashes use these security measures:
+- You choose a password during registration.
+- You choose a new password using the forgotten password reset flow.
+- You change your password proactively.
+- You change your password after it expires.
+- An administrator creates your account.
+- An administrator updates your account.
 
-- Hashing algorithm:
-  - Bcrypt: Used by default.
-  - PBKDF2+SHA512: Used when FIPS mode is enabled.
-- Stretching: Passwords are [stretched](https://en.wikipedia.org/wiki/Key_stretching) to protect against
-  brute-force attacks. The stretching factor depends on the hashing algorithm:
-  - Bcrypt: 10
-  - PBKDF2+SHA512: 20,000
-- Salting: A random [cryptographic salt](https://en.wikipedia.org/wiki/Salt_(cryptography))
-  is generated for each password to protect against pre-computed hash and
-  dictionary attacks. Each password has a unique salt.
+By default GitLab enforces the following password requirements:
 
-OAuth access tokens are also stored in the database in PBKDF2+SHA512 format and
-stretched 20,000 times.
+- Minimum and maximum password lengths. For example,
+  see [the settings for GitLab.com](../gitlab_com/_index.md#password-requirements).
+- Disallowing [weak passwords](#block-weak-passwords).
+
+GitLab Self-Managed instances can configure the following additional password requirements:
+
+- [Password minimum and maximum length limits](../../security/password_length_limits.md).
+- [Password complexity requirements](../../administration/settings/sign_up_restrictions.md#password-complexity-requirements).
+
+## Block weak passwords
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23610) in GitLab 15.4 [with a flag](../../administration/feature_flags/_index.md) named `block_weak_passwords`, weak passwords aren't accepted. Disabled by default on GitLab Self-Managed.
+- [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/363445) on GitLab.com in GitLab 15.6.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/363445) and enabled on GitLab Self-Managed in GitLab 15.7. Feature flag `block_weak_passwords` removed.
+
+{{< /history >}}
+
+GitLab disallows weak passwords. Your password is considered weak when it:
+
+- Matches one of 4500+ known, breached passwords.
+- Contains part of your name, username, or email address.
+- Contains a predictable word (for example, `gitlab` or `devops`).
+
+Weak passwords are rejected with the error message: **Password must not contain commonly used combinations of words and letters**.

@@ -105,7 +105,9 @@ module Gitlab
       end
 
       def strip_front_matter_block
-        Gitlab::FrontMatter::PATTERN_UNTRUSTED_REGEX.replace(wiki_content, '')
+        Gitlab::FrontMatter::PATTERN_UNTRUSTED_REGEX.replace_gsub(wiki_content) do
+          ''
+        end
       end
     end
   end

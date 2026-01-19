@@ -38,7 +38,6 @@ module SidebarsHelper
       context_switcher_links: context_switcher_links,
       current_menu_items: panel.super_sidebar_menu_items,
       current_context_header: panel.super_sidebar_context_header,
-      university_path: university_url,
       support_path: support_url,
       docs_path: help_docs_path,
       display_whats_new: display_whats_new?,
@@ -439,19 +438,27 @@ module SidebarsHelper
   # rubocop:disable Lint/UnusedMethodArgument -- group is used on EE
   def pinned_items(user, panel_type, group: nil)
     user.pinned_nav_items[panel_type]&.map(&:to_s) ||
-      super_sidebar_default_pins(panel_type)
+      super_sidebar_default_pins(panel_type, user)
   end
   # rubocop:enable Lint/UnusedMethodArgument
 
-  def super_sidebar_default_pins(panel_type)
+  def super_sidebar_default_pins(panel_type, user)
     case panel_type
     when 'project'
-      %w[project_issue_list project_merge_request_list]
+      project_default_pins(user)
     when 'group'
-      %w[group_issue_list group_merge_request_list]
+      group_default_pins(user)
     else
       []
     end
+  end
+
+  def project_default_pins(_user)
+    %w[project_issue_list project_merge_request_list]
+  end
+
+  def group_default_pins(_user)
+    %w[group_issue_list group_merge_request_list]
   end
 
   def terms_link

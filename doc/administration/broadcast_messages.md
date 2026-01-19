@@ -69,10 +69,6 @@ Notifications support these placeholders:
 
 If the user is not signed in, user-related values are empty.
 
-## Prerequisites
-
-You must have administrator access.
-
 ## Add a broadcast message
 
 To display messages to users on your GitLab instance, add a broadcast message.
@@ -85,7 +81,7 @@ Broadcast messages are publicly accessible through the API regardless of targeti
 
 To add a broadcast message:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Messages**.
 1. On the right, select **Add new message**.
 1. Add your **Message** text:
@@ -125,7 +121,7 @@ If you must make changes to a broadcast message, you can edit it.
 
 To edit a broadcast message:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Messages**.
 1. From the list of broadcast messages, select the edit button for the message.
 1. After making the required changes, select **Update broadcast message**.
@@ -139,7 +135,7 @@ You can delete a broadcast message while it's active.
 
 To delete a broadcast message:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Messages**.
 1. From the list of broadcast messages, select the delete button for the message.
 

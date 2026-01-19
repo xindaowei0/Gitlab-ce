@@ -1,7 +1,7 @@
 import { GlAlert, GlKeysetPagination, GlPagination } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import VueDraggable from '~/lib/utils/vue3compat/draggable_compat.vue';
+import VueDraggable from 'vuedraggable';
 import { TEST_HOST } from 'helpers/test_constants';
 import { DRAG_DELAY } from '~/sortable/constants';
 import EmptyResult from '~/vue_shared/components/empty_result.vue';
@@ -51,7 +51,6 @@ describe('IssuableListRoot component', () => {
     it('renders', () => {
       expect(findIssuableTabs().props()).toEqual({
         tabs: mockIssuableListProps.tabs,
-        maxCount: null,
         tabCounts: mockIssuableListProps.tabCounts,
         currentTab: mockIssuableListProps.currentTab,
         truncateCounts: false,
@@ -155,7 +154,9 @@ describe('IssuableListRoot component', () => {
     createComponent({ issuablesLoading: true });
 
     expect(findResourceListsLoadingStateList().exists()).toBe(true);
-    expect(findResourceListsLoadingStateList().props('listLength')).toBe(10);
+    expect(findResourceListsLoadingStateList().props('listLength')).toBe(
+      mockIssuableListProps.issuables.length,
+    );
   });
 
   describe('manual ordering', () => {

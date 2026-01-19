@@ -205,23 +205,11 @@ Requirements:
 - For single fields, define `field_name` method and `DOCUMENT_TYPE` constant
 - For multiple fields, define`field_names` method and `DOCUMENT_TYPE` constant
 
-{{< alert type="note" >}}
-
-This helper has a batch size limit of 10,000 items per query, which is Elasticsearch's default search
-result limit. This constraint significantly impacts performance when backfilling large datasets,
-as the migration must iterate slowly through the data in smaller batches.
-
-{{< /alert >}}
-
 Single field example:
 
 ```ruby
 class MigrationName < Elastic::Migration
   include ::Search::Elastic::MigrationBackfillHelper
-
-  batched!
-  batch_size 9_000
-  throttle_delay 1.minute
 
   DOCUMENT_TYPE = Issue
 
@@ -239,10 +227,6 @@ Multiple fields example:
 class MigrationName < Elastic::Migration
   include ::Search::Elastic::MigrationBackfillHelper
 
-  batched!
-  batch_size 9_000
-  throttle_delay 1.minute
-
   DOCUMENT_TYPE = Issue
 
   private
@@ -256,14 +240,12 @@ end
 You can test this migration with the `'migration backfills fields'` shared examples.
 
 ```ruby
-describe MigrationName, :elastic_delete_by_query, :sidekiq_inline, feature_category: :global_search do
+describe 'migration', :elastic_delete_by_query, :sidekiq_inline do
   include_examples 'migration backfills fields' do
-    let_it_be(:project) { create(:project) }
-    let(:version) { 20251204143000 }
     let(:expected_throttle_delay) { 1.minute }
     let(:expected_batch_size) { 9000 }
-    let(:objects) { create_list(:milestone, 3, project: project) }
-    let(:expected_fields) { { traversal_ids: project.elastic_namespace_ancestry } }
+    let(:objects) { create_list(:issues, 3) }
+    let(:expected_fields) { schema_version: '25_09' }
   end
 end
 ```
@@ -479,10 +461,6 @@ Reindexes all documents in the index that stores the specified document type and
 
 Requires the `DOCUMENT_TYPE` and `NEW_SCHEMA_VERSION` constants.
 The index mapping must have a `schema_version` integer field in a `YYWW` (year/week) format.
-
-This migration helper uses the scroll API to handle larger batches (potentially >10,000 records)
-more efficiently, while the queue threshold prevents overwhelming downstream processing by pausing
-the migration when the bookkeeping queue exceeds capacity.
 
 {{< alert type="note" >}}
 

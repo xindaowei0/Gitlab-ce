@@ -16,18 +16,18 @@ exports[`Package code instruction multiline to match the snapshot 1`] = `
     >
       this is somemultiline text
     </pre>
-    <simple-copy-button-stub
-      category="secondary"
+    <modal-copy-button-stub
+      category="primary"
       class="gl-absolute gl-right-3 gl-top-3"
-      icon="copy-to-clipboard"
+      container=""
+      cssclasses=""
       id="reference-0"
-      size="medium"
+      modalid=""
+      target=""
       text="this is some
 multiline text"
       title="Copy the command"
-      toastmessage="Copied to clipboard."
       tooltipplacement="top"
-      variant="default"
     />
   </div>
 </div>

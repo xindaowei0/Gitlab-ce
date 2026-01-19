@@ -6,16 +6,16 @@ describe('DiffFile Web Component', () => {
   const fileData = JSON.stringify({ viewer: 'current', custom: 'bar' });
   const html = `
     <diff-file data-file-data='${fileData}' id="fileHash">
-      <article>
+      <div id="foo">
         <button data-click="foo"></button>
-      </article>
+      </div>
     </diff-file>
   `;
   let app;
   let adapter;
   let adapterMountedCleanup;
 
-  const getDiffElement = () => document.querySelector('article');
+  const getDiffElement = () => document.querySelector('[id=foo]');
   const getWebComponentElement = () => document.querySelector('diff-file');
 
   const triggerVisibility = (isIntersecting) => {
@@ -74,8 +74,6 @@ describe('DiffFile Web Component', () => {
       viewer: 'current',
     },
     sink: {},
-    id: 'fileHash',
-    selectFile: expect.any(Function),
     trigger: expect.any(Function),
     replaceWith: expect.any(Function),
   });

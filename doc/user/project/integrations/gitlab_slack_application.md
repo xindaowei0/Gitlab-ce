@@ -19,8 +19,11 @@ description: "Configure the GitLab for Slack app to use slash commands and recei
 
 {{< /history >}}
 
-> [!note]
-> This page contains user documentation for the GitLab for Slack app. For administrator documentation, see [GitLab for Slack app administration](../../../administration/settings/slack_app.md).
+{{< alert type="note" >}}
+
+This page contains user documentation for the GitLab for Slack app. For administrator documentation, see [GitLab for Slack app administration](../../../administration/settings/slack_app.md).
+
+{{< /alert >}}
 
 The GitLab for Slack app is a native Slack app that provides [slash commands](#slash-commands) and [notifications](#slack-notifications)
 in your Slack workspace. GitLab links your Slack user with your GitLab user so that any command
@@ -49,7 +52,7 @@ Although functionality has not changed, you should [reinstall the app](#reinstal
 
 To install the GitLab for Slack app from the project or group settings:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **GitLab for Slack app**.
 1. Select **Install GitLab for Slack app**. You're redirected to the Slack confirmation page.
@@ -83,7 +86,7 @@ When GitLab releases new features for the GitLab for Slack app, you might have t
 
 To reinstall the GitLab for Slack app:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **GitLab for Slack app**.
 1. Select **Install GitLab for Slack app**. You're redirected to the Slack confirmation page.
@@ -146,19 +149,11 @@ You can use a project alias instead.
 
 To create a project alias for slash commands in the GitLab for Slack app:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **GitLab for Slack app**.
 1. Next to the project path or alias, select **Edit**.
 1. Enter the new alias and select **Save changes**.
-
-If an alias collision occurs in a Slack workspace (for example, multiple projects or groups attempt to use the same alias), GitLab automatically assigns a fallback alias
-in the following format:
-
-- For projects: `p-<project_id>` (for example, `p-12345`)
-- For groups: `g-<group_id>` (for example, `g-67890`)
-
-You can use these fallback aliases in slash commands when the preferred alias is unavailable.
 
 ## Slack notifications
 
@@ -174,7 +169,7 @@ You can receive notifications to Slack channels for certain GitLab [events](#not
 
 To configure Slack notifications:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **GitLab for Slack app**.
 1. In the **Trigger** section:
@@ -216,23 +211,23 @@ To receive notifications to a private Slack channel, you must add the GitLab for
 
 The following GitLab events can trigger notifications in Slack:
 
-| Event                                                                 | Description |
-| --------------------------------------------------------------------- | ----------- |
-| Push                                                                  | A push is made to the repository. |
-| Issue                                                                 | An issue is created, closed, or reopened. |
-| Confidential issue                                                    | A confidential issue is created, closed, or reopened. |
-| Merge request                                                         | A merge request is created, merged, approved, closed, or reopened. |
-| Note                                                                  | A comment is added. |
+| Event                                                                 | Description                                                   |
+|-----------------------------------------------------------------------|---------------------------------------------------------------|
+| Push                                                                  | A push is made to the repository.                             |
+| Issue                                                                 | An issue is created, closed, or reopened.                     |
+| Confidential issue                                                    | A confidential issue is created, closed, or reopened.         |
+| Merge request                                                         | A merge request is created, merged, closed, or reopened.      |
+| Note                                                                  | A comment is added.                                           |
 | Confidential note                                                     | An internal note or comment on a confidential issue is added. |
-| Tag push                                                              | A tag is pushed to the repository or removed. |
-| Pipeline                                                              | A pipeline status changes. |
-| Wiki page                                                             | A wiki page is created or updated. |
-| Deployment                                                            | A deployment is started or finished. |
-| [Group mention](#trigger-notifications-for-group-mentions) in public  | A group is mentioned in a public channel. |
-| [Group mention](#trigger-notifications-for-group-mentions) in private | A group is mentioned in a private channel. |
-| [Incident](../../../operations/incident_management/slack.md)          | An incident is created, closed, or reopened. |
-| [Vulnerability](../../application_security/vulnerabilities/_index.md) | A new, unique vulnerability is recorded on the default branch. |
-| Alert                                                                 | A new, unique alert is recorded. |
+| Tag push                                                              | A tag is pushed to the repository or removed.                 |
+| Pipeline                                                              | A pipeline status changes.                                    |
+| Wiki page                                                             | A wiki page is created or updated.                            |
+| Deployment                                                            | A deployment is started or finished.                          |
+| [Group mention](#trigger-notifications-for-group-mentions) in public  | A group is mentioned in a public channel.                     |
+| [Group mention](#trigger-notifications-for-group-mentions) in private | A group is mentioned in a private channel.                    |
+| [Incident](../../../operations/incident_management/slack.md)          | An incident is created, closed, or reopened.                  |
+| [Vulnerability](../../application_security/vulnerabilities/_index.md)  | A new, unique vulnerability is recorded on the default branch.|
+| Alert                                                                 | A new, unique alert is recorded.                              |
 
 ### Trigger notifications for group mentions
 

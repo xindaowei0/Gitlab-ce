@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Releases
 description: Releases, versioning, assets, tags, milestones, and evidence.
@@ -26,8 +26,11 @@ Your users benefit from:
 - Ability to download specific versions with their corresponding assets
 - Simple way to track your project's evolution over time
 
-> [!warning]
-> Deleting a Git tag associated with a release also deletes the release.
+{{< alert type="warning" >}}
+
+Deleting a Git tag associated with a release also deletes the release.
+
+{{< /alert >}}
 
 When you create a release, or after, you can:
 
@@ -48,7 +51,7 @@ To view a list of releases:
 
   - On public projects, this number is visible to all users.
   - On private projects, this number is visible to users with at least the Reporter
-    [role](../../permissions.md#project-permissions).
+    [role](../../permissions.md#project-members-permissions).
 
 ### Sort releases
 
@@ -91,7 +94,7 @@ By default, GitLab fetches the release using `released_at` time. The use of the 
 GitLab provides an RSS feed of a project's releases, in Atom format. To view the feed:
 
 1. For projects you are a member of:
-   1. On the top bar, select **Search or go to** and find your project.
+   1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    1. Select **Deploy** > **Releases**.
 1. For all projects:
    1. Go to the **Project overview** page.
@@ -115,7 +118,7 @@ Prerequisites:
 
 To create a release in the Releases page:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Deploy** > **Releases** and select **New release**.
 1. From the [**Tag name**](release_fields.md#tag-name) dropdown list, either:
    - Select an existing Git tag. Selecting an existing tag that is already associated with a release
@@ -284,7 +287,7 @@ To delete a release, use either the
 
 In the UI:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Deploy** > **Releases**.
 1. In the upper-right corner of the release you want to delete, select **Edit this release**
    ({{< icon name="pencil" >}}).
@@ -384,7 +387,7 @@ This approach offers deployment control during critical maintenance, and ensures
 To set a deploy freeze window in the UI, complete these steps:
 
 1. Sign in to GitLab as a user with the Maintainer role.
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Scroll to **Deploy freezes**.
 1. Select **Expand** to see the deploy freeze table.
@@ -433,7 +436,7 @@ To make releases available publicly, set the following [project settings](../set
 - Users with at least the Developer role
   have write access to the project releases and assets.
 - If a release is associated with a [protected tag](../protected_tags.md),
-  the user must be [allowed to create the protected tag](../protected_tags.md#configure-protected-tags) too.
+  the user must be [allowed to create the protected tag](../protected_tags.md#configuring-protected-tags) too.
 
 As an example of release permission control, you can allow only
 users with at least the Maintainer role
@@ -484,7 +487,7 @@ the UI/API request might result in an authorization failures, such as:
 - `Something went wrong while creating a new release`
 
 Make sure that the user or a service/bot account is allowed to
-[create the protected tag](../protected_tags.md#configure-protected-tags) too.
+[create the protected tag](../protected_tags.md#configuring-protected-tags) too.
 
 See [the release permissions](#release-permissions) for more information.
 

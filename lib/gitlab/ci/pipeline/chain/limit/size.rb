@@ -34,7 +34,7 @@ module Gitlab
 
             def log_attrs
               {
-                jobs_count: command.current_pipeline_size,
+                jobs_count: pipeline.statuses.count,
                 pipeline_source: pipeline.source,
                 plan: project.actual_plan_name,
                 project_id: project.id,

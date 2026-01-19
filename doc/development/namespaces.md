@@ -48,13 +48,9 @@ The following is a non-exhaustive list of methods to query `Namespace` hierarchi
 The root is the top most `Namespace` in the hierarchy. A root has a `nil` `parent_id`.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-  accTitle: Root namespaces
-  accDescr: Diagram showing a namespace hierarchy, starting with the root namespace at the top
-
-  classDef active stroke-width:3px
-  classDef sel stroke-width:2px
+  classDef active fill:#f00,color:#fff
+  classDef sel fill:#00f,color:#fff
 
   A --- A.A --- A.A.A
   A.A --- A.A.B
@@ -76,13 +72,9 @@ namespace_object.root_ancestor
 The descendants of a namespace are its children, their children, and so on.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-  accTitle: Descendent namespaces
-  accDescr: Diagram showing namespace descendants, including children namespaces and their children namespaces
-
-  classDef active stroke-width:3px
-  classDef sel stroke-width:2px
+  classDef active fill:#f00,color:#fff
+  classDef sel fill:#00f,color:#fff
 
   A --- A.A --- A.A.A
   A.A --- A.A.B
@@ -126,13 +118,9 @@ namespace_object.descendant_ids
 The ancestors of a namespace are its parent, its parent's parent, and so on.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-  accTitle: Ancestor namespaces
-  accDescr: Diagram showing ancestors of a namespace, including its parent, its parent's parent, and so on
-
-  classDef active stroke-width:3px
-  classDef sel stroke-width:2px
+  classDef active fill:#f00,color:#fff
+  classDef sel fill:#00f,color:#fff
 
   A --- A.A --- A.A.A
   A.A --- A.A.B
@@ -176,13 +164,9 @@ namespace_object.ancestor_ids
 A Namespace hierarchy is a `Namespace`, its ancestors, and its descendants.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-  accTitle: Hierarchies
-  accDescr: Diagram showing the namespace hierarchy, including the namespace, its ancestors, and its descendants
-
-  classDef active stroke-width:3px
-  classDef sel stroke-width:2px
+  classDef active fill:#f00,color:#fff
+  classDef sel fill:#00f,color:#fff
 
   A --- A.A --- A.A.A
   A.A --- A.A.B
@@ -254,13 +238,9 @@ The linear queries are executed using the `namespaces.traversal_ids` array colum
 Given the scenario:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-  accTitle: Namespace query implementation
-  accDescr: Diagram showing how linear queries are executed using the namespaces traversal ids array column
-
-  classDef active stroke-width:3px
-  classDef sel stroke-width:2px
+  classDef active fill:#f00,color:#fff
+  classDef sel fill:#00f,color:#fff
 
   A --- A.A --- A.A.A
   A.A --- A.A.B
@@ -309,13 +289,9 @@ WHERE namespaces.traversal_ids > ARRAY[1,2,3]
 `Namespace` queries are prone to returning duplicate results. For example, consider a query to find descendants of `A` and `A.A`:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-  accTitle: Superset
-  accDescr: Diagram showing how namespace queries can return duplicate results
-
-  classDef active stroke-width:3px
-  classDef sel stroke-width:2px
+  classDef active fill:#f00,color:#fff
+  classDef sel fill:#00f,color:#fff
 
   A --- A.A --- A.A.A
   A.A --- A.A.B
@@ -340,34 +316,3 @@ In extreme cases this can create excessive I/O leading to poor performance.
 Redundant `Namespaces` are eliminated from a query if a `Namespace` `ID` in the `traversal_ids` attribute matches an `ID` belonging to another `Namespace` in the set of `Namespaces` being queried.
 A match of this condition signifies that an ancestor exists in the set of `Namespaces` being queried, and the current `Namespace` is therefore redundant.
 This optimization will result in much better performance of edge cases that would otherwise be very slow.
-
-## Namespace locking
-
-When modifying namespace hierarchies (creating groups or updating `parent_id`/`traversal_ids`), GitLab uses database locks to maintain data integrity.
-
-GitLab uses a lightweight locking system that employs shared locks on ancestors and exclusive locks on the modified node, reducing lock contention during concurrent operations.
-
-**On namespace create:**
-
-- Ancestors are locked with `FOR SHARE` (shared lock)
-- The new namespace is locked with `FOR NO KEY UPDATE` (exclusive lock)
-- Only the node and its descendants are updated using `Namespace::TraversalHierarchy.sync_traversal_ids!(node)`
-
-**On namespace update (parent change):**
-
-- Both old and new root ancestors are locked with `FOR NO KEY UPDATE`
-- The full hierarchy is updated from the root using `Namespace::TraversalHierarchy.for_namespace(node).sync_traversal_ids!`
-
-**Benefits:**
-
-- Concurrent group creation under the same parent is no longer serialized
-- Reduced database lock contention
-- Better performance for high-concurrency scenarios
-
-**Implementation:**
-
-The locking logic is in `Namespace::TraversalHierarchy.acquire_locks` which:
-
-1. Acquires shared locks on ancestors (if node has a parent)
-1. Acquires an exclusive lock on the node itself
-1. Uses a `LOCK_TIMEOUT` of 1000ms to prevent indefinite blocking

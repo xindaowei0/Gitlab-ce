@@ -49,12 +49,8 @@ module Integrations
 
       SNOWPLOW_EVENT_ACTION = 'perform_integrations_action'
       SNOWPLOW_EVENT_LABEL = 'redis_hll_counters.ecosystem.ecosystem_total_unique_counts_monthly'
-      ENCRYPTED_PROPERTIES_MAX_SIZE = 1.megabyte
 
       class_methods do
-        def encrypted_properties_max_size
-          ENCRYPTED_PROPERTIES_MAX_SIZE
-        end
         extend Gitlab::Utils::Override
 
         def supported_events
@@ -527,8 +523,7 @@ module Integrations
         validates :type, uniqueness: { scope: :instance }, if: :instance_level?
         validates :type, uniqueness: { scope: :project_id }, if: :project_level?
         validates :type, uniqueness: { scope: :group_id }, if: :group_level?
-        validates_with ExactlyOnePresentValidator, fields: [:project_id, :group_id, :organization_id]
-        validate :validate_encrypted_properties_size_limit, if: :encrypted_properties_changed?
+        validate :validate_belongs_to_one_of_project_group_or_organization
 
         scope :external_issue_trackers, -> { where(category: 'issue_tracker').active }
         scope :third_party_wikis, -> { where(category: 'third_party_wiki').active }
@@ -582,10 +577,6 @@ module Integrations
 
       def fields
         self.class.fields.dup
-      end
-
-      def organization_id_from_parent
-        project&.organization_id || group&.organization_id || organization_id
       end
 
       # Hook for integrations to configure associations after duplication.
@@ -829,22 +820,13 @@ module Integrations
         active? ? deactivate! : activate!
       end
 
-      def validate_encrypted_properties_size_limit
-        return if properties.blank?
-
-        Gitlab::Json::LimitedEncoder.encode(properties, limit: self.class.encrypted_properties_max_size)
-      rescue Gitlab::Json::LimitedEncoder::LimitExceeded
-        max_size = self.class.encrypted_properties_max_size
-        errors.add(
-          :base,
-          format(
-            s_("Integrations|Integration properties exceed maximum size of %{max_size}"),
-            max_size: ActiveSupport::NumberHelper.number_to_human_size(max_size)
-          )
-        )
-      end
-
       private
+
+      def validate_belongs_to_one_of_project_group_or_organization
+        return if [group_id, project_id, organization_id].compact.one?
+
+        errors.add(:base, 'The integration must belong to one organization, group, or project.')
+      end
 
       def validate_recipients?
         activated? && !importing?

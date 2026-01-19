@@ -50,7 +50,7 @@ Prerequisites:
 
 To view the branch rules overview list:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 
@@ -58,7 +58,7 @@ To view the branch rules overview list:
 
 To view branch rules and protections for a single branch:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 1. Identify the branch you want and select **View details**.
@@ -88,7 +88,7 @@ Prerequisites:
 
 To create a branch rule:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule**.
@@ -105,12 +105,15 @@ To create a branch rule:
 
 ### Add a branch rule protection
 
-> [!note]
-> Not available for `all branches`.
+{{< alert type="note" >}}
+
+Not available for `all branches`.
+
+{{< /alert >}}
 
 To add protections to a new branch:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule**.
@@ -126,8 +129,11 @@ To add protections to a new branch:
 
 {{< /details >}}
 
-> [!note]
-> Not available for `all branches`.
+{{< alert type="note" >}}
+
+Not available for `all branches`.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -206,8 +212,11 @@ To edit a squash option:
 
 {{< /history >}}
 
-> [!note]
-> Not available for `all protected branches`.
+{{< alert type="note" >}}
+
+Not available for `all protected branches`.
+
+{{< /alert >}}
 
 To add a status check service:
 
@@ -246,7 +255,7 @@ Prerequisites:
 
 To edit a branch rule target:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules** to view all branches with protections.
 1. Identify the branch you want and select **View details**.
@@ -258,8 +267,11 @@ To edit a branch rule target:
 
 For information about branch protection controls, see [Protected branches](protected.md).
 
-> [!note]
-> Not available for `all branches`.
+{{< alert type="note" >}}
+
+Not available for `all branches`.
+
+{{< /alert >}}
 
 ## Delete a branch rule
 
@@ -279,8 +291,11 @@ For more information, see the history.
 
 {{< /alert >}}
 
-> [!note]
-> Deleting a branch rule is not available for rules targeting `all branches`.
+{{< alert type="note" >}}
+
+Deleting a branch rule is not available for rules targeting `all branches`.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -288,7 +303,7 @@ Prerequisites:
 
 To delete a branch rule:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Next to a rule you want to delete, select **View details**.

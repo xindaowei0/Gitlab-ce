@@ -12,17 +12,6 @@ def each_database(databases, include_geo: false)
   end
 end
 
-# Exclude OpenBao tables in case they're created in a database managed by Rails
-def filter_openbao_tables(tables)
-  # Hardcoded list of tables to exclude from database operations
-  # See: https://openbao.org/docs/configuration/storage/postgresql/#manually-creating-tables
-  excluded_tables = %w[openbao_kv_store openbao_ha_locks]
-
-  tables.reject do |table_name|
-    excluded_tables.include?(table_name)
-  end
-end
-
 namespace :gitlab do
   namespace :db do
     desc 'GitLab | DB | Manually insert schema migration version on all configured databases'
@@ -79,7 +68,6 @@ namespace :gitlab do
     def drop_tables(only_on: nil)
       Gitlab::Database::EachDatabase.each_connection(only: only_on) do |connection, name|
         # In PostgreSQLAdapter, data_sources returns both views and tables, so use tables instead
-        # OpenBao tables can be dropped when they are stored in one of the databases managed by Rails
         tables = connection.tables
 
         # Views that are dependencies to PG_EXTENSION (like pg_stat_statements) should be ignored
@@ -162,30 +150,15 @@ namespace :gitlab do
       databases_with_tasks = ActiveRecord::Base.configurations.configs_for(env_name: Rails.env)
 
       databases_loaded = []
-      # Since we execute `create_dynamic_partitions` after `db:migrate` and
-      # `db:schema:load` which are called in `configure_database`, partitions
-      # get created before sequences are alterred for new cells. This leads to issues like
-      # https://gitlab.com/gitlab-org/gitlab-development-kit/-/work_items/3198. To avoid this
-      # we invoke `create_dynamic_partitions` with an argument that makes it a no-op,
-      # then re-enable and execute skipped tasks once `alter_cell_sequences_range` is completed.
-      skipped_partition_tasks = []
 
       if databases_with_tasks.size == 1
         return unless databases_with_tasks.first.name == 'main'
 
         connection = Gitlab::Database.database_base_models['main'].connection
-        # Invoke create_dynamic_partitions as a no-op so it's marked as
-        # executed by Rake.
-        Rake::Task['gitlab:db:create_dynamic_partitions'].invoke(:skip)
-        skipped_partition_tasks << 'gitlab:db:create_dynamic_partitions'
-
         databases_loaded << configure_database(connection)
       else
         Gitlab::Database.database_base_models_with_gitlab_shared.each do |name, model|
           next unless databases_with_tasks.any? { |db_with_tasks| db_with_tasks.name == name }
-
-          Rake::Task["gitlab:db:create_dynamic_partitions:#{name}"].invoke(:skip)
-          skipped_partition_tasks << "gitlab:db:create_dynamic_partitions:#{name}"
 
           databases_loaded << configure_database(model.connection, database_name: name)
         end
@@ -194,11 +167,6 @@ namespace :gitlab do
       return unless databases_loaded.present? && databases_loaded.all?
 
       alter_cell_sequences_range
-      # Re-enable and execute skipped tasks
-      skipped_partition_tasks.each do |task_name|
-        Rake::Task[task_name].reenable
-        Rake::Task[task_name].invoke
-      end
 
       Rake::Task["gitlab:db:lock_writes"].invoke
       Rake::Task['db:seed_fu'].invoke
@@ -210,10 +178,7 @@ namespace :gitlab do
 
     def configure_database(connection, database_name: nil)
       database_name = ":#{database_name}" if database_name
-
-      # OpenBao tables should not prevent the database from being configured
-      # when they're created in a database managed by Rails
-      load_database = filter_openbao_tables(connection.tables).count <= 1
+      load_database = connection.tables.count <= 1
 
       ActiveRecord::Base.connection_handler.clear_all_connections!
 
@@ -276,7 +241,7 @@ namespace :gitlab do
 
     desc 'GitLab | DB | Run database migrations and print `unattended_migrations_completed` if action taken'
     task unattended: :environment do
-      connection_pool = ActiveRecord::Base.connection_pool
+      connection_pool = ::Gitlab.next_rails? ? ActiveRecord::Base.connection_pool : ActiveRecord::Base.connection
 
       no_database = !connection_pool.schema_migration.table_exists?
       needs_migrations = connection_pool.migration_context.needs_migration?
@@ -324,15 +289,15 @@ namespace :gitlab do
     end
 
     desc 'Create missing dynamic database partitions'
-    task :create_dynamic_partitions, [:skip] => :environment do |_, args|
-      Gitlab::Database::Partitioning.sync_partitions unless args.skip
+    task create_dynamic_partitions: :environment do
+      Gitlab::Database::Partitioning.sync_partitions
     end
 
     namespace :create_dynamic_partitions do
       each_database(databases) do |database_name|
         desc "Create missing dynamic database partitions on the #{database_name} database"
-        task database_name, [:skip] => :environment do |_, args|
-          Gitlab::Database::Partitioning.sync_partitions(only_on: database_name) unless args.skip
+        task database_name => :environment do
+          Gitlab::Database::Partitioning.sync_partitions(only_on: database_name)
         end
       end
     end
@@ -514,7 +479,7 @@ namespace :gitlab do
 
     desc 'Check if there have been user additions to the database'
     task active: :environment do
-      connection_pool = ActiveRecord::Base.connection_pool
+      connection_pool = ::Gitlab.next_rails? ? ActiveRecord::Base.connection_pool : ActiveRecord::Base.connection
 
       if connection_pool.migration_context.needs_migration?
         puts "Migrations pending. Database not active"
@@ -727,7 +692,7 @@ namespace :gitlab do
         classes = {}
 
         Gitlab::Database.database_base_models.each do |_, model_class|
-          tables = filter_openbao_tables(model_class.connection.tables)
+          tables = model_class.connection.tables
 
           views = model_class.connection.views
 

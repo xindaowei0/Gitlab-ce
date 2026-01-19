@@ -198,16 +198,4 @@ RSpec.describe Gitlab::Metrics::GlobalSearchSlis, feature_category: :global_sear
       )
     end
   end
-
-  describe '.search_scopes' do
-    it 'returns all scope names from Search::Scopes' do
-      result = described_class.send(:search_scopes)
-      expect(result).to eq(::Search::Scopes.all_scope_names)
-    end
-
-    it 'includes expected scopes' do
-      result = described_class.send(:search_scopes)
-      expect(result).to include('blobs', 'issues', 'merge_requests', 'projects')
-    end
-  end
 end

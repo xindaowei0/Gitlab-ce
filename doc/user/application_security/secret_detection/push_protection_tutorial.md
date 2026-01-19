@@ -18,7 +18,7 @@ and remediating leaks if they occur.
 In this tutorial, you'll configure secret push protection and see what happens when you try to commit a fake secret.
 You'll also learn how to skip secret push protection, in case you need to bypass a false positive.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 This tutorial is adapted from the following GitLab Unfiltered videos:
 
 - [Introduction to Secret Push Protection](https://www.youtube.com/watch?v=SFVuKx3hwNI)
@@ -44,7 +44,7 @@ Additionally, on GitLab Self-Managed only, ensure secret push protection is
 To use secret push protection, you need to enable it for each project you want to protect.
 Let's start by enabling it in a test project.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the left sidebar, select **Secure** > **Security configuration**.
 1. Turn on the **Secret push protection** toggle.
 

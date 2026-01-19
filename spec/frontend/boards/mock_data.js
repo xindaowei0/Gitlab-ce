@@ -51,7 +51,7 @@ export const mockBoard = {
 
 export const mockProjectBoardResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Project/114',
       board: mockBoard,
       __typename: 'Project',
@@ -61,7 +61,7 @@ export const mockProjectBoardResponse = {
 
 export const mockGroupBoardResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Group/114',
       board: mockBoard,
       __typename: 'Group',
@@ -262,7 +262,6 @@ export const rawIssue = {
   title: 'Issue 1',
   id: 'gid://gitlab/Issue/436',
   iid: '27',
-  author: { id: '1', username: 'root' },
   closedAt: null,
   dueDate: null,
   timeEstimate: 0,
@@ -319,7 +318,6 @@ export const rawIssue = {
 export const mockIssue = {
   id: 'gid://gitlab/Issue/436',
   iid: '27',
-  author: { id: '1', username: 'root' },
   title: 'Issue 1',
   closedAt: null,
   dueDate: null,
@@ -915,14 +913,14 @@ export const mockTokens = (fetchLabels, isSignedIn) => [
     isProject: false,
   },
   {
-    icon: 'work-item-issue',
+    icon: 'issue-type-issue',
     title: TOKEN_TITLE_TYPE,
     type: TOKEN_TYPE_TYPE,
     token: GlFilteredSearchToken,
     unique: true,
     options: [
-      { icon: 'work-item-issue', value: 'ISSUE', title: 'Issue' },
-      { icon: 'work-item-incident', value: 'INCIDENT', title: 'Incident' },
+      { icon: 'issue-type-issue', value: 'ISSUE', title: 'Issue' },
+      { icon: 'issue-type-incident', value: 'INCIDENT', title: 'Incident' },
     ],
   },
   {
@@ -952,7 +950,7 @@ export const mockLabel2 = {
 
 export const mockProjectLabelsResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Project/1',
       labels: {
         nodes: [mockLabel1, mockLabel2],
@@ -964,7 +962,7 @@ export const mockProjectLabelsResponse = {
 
 export const mockGroupLabelsResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'gid://gitlab/Group/1',
       labels: {
         nodes: [mockLabel1, mockLabel2],

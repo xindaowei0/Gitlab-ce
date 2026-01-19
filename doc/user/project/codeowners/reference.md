@@ -22,8 +22,11 @@ The key elements are:
   Any Code Owners listed in a comment are parsed.
 - Sections: Optional groupings of rules, defined using `[Section name]`.
 
-> [!note]
-> If an entry is duplicated in a section, [the last entry is used](advanced.md#define-code-owners-for-specific-files-or-directories). Rules defined later in the file take precedence over earlier rules.
+{{< alert type="note" >}}
+
+If an entry is duplicated in a section, [the last entry is used](advanced.md#define-code-owners-for-specific-files-or-directories). Rules defined later in the file take precedence over earlier rules.
+
+{{< /alert >}}
 
 Here are some examples:
 
@@ -68,8 +71,8 @@ Adding more sections changes how GitLab evaluates the file:
 - GitLab treats [entries without sections](advanced.md#regular-entries-and-sections), including rules defined
   before the first section header, as if they were another, unnamed section.
 - Each section enforces its rules separately.
-- When a file path matches multiple entries in a section, only the last matching entry in that section is used.
-- When a file path matches entries in multiple sections, the last matching entry in each section is used.
+- Only one Code Owner pattern per section is matched to a file path.
+- Rules defined later in the file take precedence over earlier rules.
 
 For example, in a `CODEOWNERS` file with sections that define the Code Owners of a `README` file:
 
@@ -90,9 +93,9 @@ README.md @user3
   - `@user3`, from `[README other owners]`.
 - The Code Owners for `internal/README.md` are:
   - `@admin`, from the unnamed section.
-  - `@user4`, from `[README Owners]`. Both `README.md` and `internal/README.md` entries in this
-    section match the file, but only the last matching entry in the section is used.
-  - `@user3` from `[README other owners]`.
+  - `@user4`, from the last entry in `[README Owners]`.
+  - `@user3` from `[README other owners]`. (Both lines in `[README Owners]` match this file's name,
+    but only the last line in the section is kept.)
 
 To add a section to the `CODEOWNERS` file, enter a section name in square brackets,
 followed by the files or directories, and users, groups, or subgroups:
@@ -334,8 +337,11 @@ In this example:
 
   ![Merge request maintainers.](img/merge_request_maintainers_v17_9.png)
 
-> [!note]
-> When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](troubleshooting.md#incompatibility-with-global-group-memberships-locks).
+{{< alert type="note" >}}
+
+When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](troubleshooting.md#incompatibility-with-global-group-memberships-locks).
+
+{{< /alert >}}
 
 If you encounter issues, refer to [User not shown as possible approver](troubleshooting.md#user-not-shown-as-possible-approver).
 

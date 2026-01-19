@@ -348,8 +348,8 @@ RSpec.shared_examples 'handling empty values for username and channel' do |succe
 
   where(:username, :channel, :status) do
     'username' | 'channel' | success_status
-    'username' | '_'       | success_status
-    '_'        | 'channel' | :not_found
+    'username' | '_'       | :bad_request
+    '_'        | 'channel' | :bad_request_or_not_found
     '_'        | '_'       | :success_status_or_not_found
   end
 
@@ -372,6 +372,8 @@ RSpec.shared_examples 'handling empty values for username and channel' do |succe
       expected_status = case status
                         when :success_status_or_not_found
                           project_level ? success_status : :not_found
+                        when :bad_request_or_not_found
+                          project_level ? :bad_request : :not_found
                         else
                           status
                         end
@@ -1372,15 +1374,8 @@ RSpec.shared_examples 'GET package references metadata endpoint' do |with_recipe
     context 'when recipe revision does not exist' do
       let(:recipe_revision) { OpenSSL::Digest.hexdigest('MD5', 'nonexistent-revision') }
 
-      it 'returns package references metadata', :aggregate_failures do
-        subject
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to include(
-          reference1.reference => reference1.info,
-          reference2.reference => reference2.info
-        )
-      end
+      it_behaves_like 'returning response status with message', status: :not_found,
+        message: '404 Revision Not Found'
     end
 
     context 'with different recipe revisions' do

@@ -20,6 +20,7 @@ class GlobalPolicy < BasePolicy
   end
 
   condition(:project_bot, scope: :user) { @user&.project_bot? }
+  condition(:migration_bot, scope: :user) { @user&.migration_bot? }
 
   condition(:service_account, scope: :user) { @user&.service_account? }
 
@@ -44,6 +45,10 @@ class GlobalPolicy < BasePolicy
 
   condition(:unconfirmed_email) do
     @user.unconfirmed_email.present? && !@user.unconfirmed_email.end_with?(User::NOREPLY_EMAIL_DOMAIN)
+  end
+
+  condition(:project_studio_available, scope: :user, score: 0) do
+    ::Users::ProjectStudio.new(@user).available?
   end
 
   rule { bot & ~bot_with_quick_actions_permitted }.policy do
@@ -85,7 +90,7 @@ class GlobalPolicy < BasePolicy
 
   rule { ~can?(:access_api) }.prevent :execute_graphql_mutation
 
-  rule { blocked | (internal & ~security_bot & ~security_policy_bot) }.policy do
+  rule { blocked | (internal & ~migration_bot & ~security_bot & ~security_policy_bot) }.policy do
     prevent :access_git
   end
 
@@ -179,6 +184,8 @@ class GlobalPolicy < BasePolicy
   rule { admin }.enable :use_project_statistics_filters
 
   rule { external_user }.prevent :create_snippet
+
+  rule { project_studio_available }.enable :enable_project_studio
 end
 
 GlobalPolicy.prepend_mod_with('GlobalPolicy')

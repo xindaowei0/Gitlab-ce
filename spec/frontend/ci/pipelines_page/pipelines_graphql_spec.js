@@ -1,5 +1,4 @@
 import { GlCollapsibleListbox, GlEmptyState, GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
-import { createMockSubscription } from 'mock-apollo-client';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { createAlert } from '~/alert';
@@ -19,7 +18,7 @@ import PipelinesTable from '~/ci/common/pipelines_table.vue';
 import getPipelinesQuery from '~/ci/pipelines_page/graphql/queries/get_pipelines.query.graphql';
 import getAllPipelinesCountQuery from '~/ci/pipelines_page/graphql/queries/get_all_pipelines_count.query.graphql';
 import clearRunnerCacheMutation from '~/ci/pipelines_page/graphql/mutations/clear_runner_cache.mutation.graphql';
-import setSortPreferenceMutation from '~/issues/dashboard/queries/set_sort_preference.mutation.graphql';
+import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import * as urlUtils from '~/lib/utils/url_utility';
 import { PIPELINE_ID_KEY, PIPELINE_IID_KEY, TRACKING_CATEGORIES } from '~/ci/constants';
 import retryPipelineMutation from '~/ci/pipelines_page/graphql/mutations/retry_pipeline.mutation.graphql';
@@ -28,7 +27,7 @@ import ciPipelineStatusesUpdatedSubscription from '~/ci/pipelines_page/graphql/s
 import {
   setIdTypePreferenceMutationResponse,
   setIdTypePreferenceMutationResponseWithErrors,
-} from 'jest/work_items/list/mock_data';
+} from 'jest/issues/list/mock_data';
 import {
   mockPipelinesData,
   mockPipelinesCount,
@@ -39,8 +38,8 @@ import {
   mockRunnerCacheClearPayload,
   mockRunnerCacheClearPayloadWithError,
   mockPipelinesFilteredSearch,
-  mockPipelineWithDownstream,
-  mockBatchResponse,
+  mockPipelineUpdateResponse,
+  mockPipelineUpdateResponseEmpty,
 } from './mock_data';
 
 jest.mock('~/alert');
@@ -54,16 +53,13 @@ Vue.use(VueApollo);
 describe('Pipelines app', () => {
   let wrapper;
   let trackingSpy;
-  let apolloProvider;
-  let mockSubscription;
-  let subscriptionHandler;
 
   const countHandler = jest.fn().mockResolvedValue(mockPipelinesCount);
   const successHandler = jest.fn().mockResolvedValue(mockPipelinesData);
-  const downstreamHandler = jest.fn().mockResolvedValue(mockPipelineWithDownstream);
   const failedHandler = jest.fn().mockRejectedValue(new Error('GraphQL error'));
   const emptyHandler = jest.fn().mockResolvedValue(mockPipelinesDataEmpty);
-
+  const subscriptionHandler = jest.fn().mockResolvedValue(mockPipelineUpdateResponse);
+  const subscriptionHandlerEmpty = jest.fn().mockResolvedValue(mockPipelineUpdateResponseEmpty);
   const clearCacheMutationSuccessHandler = jest.fn().mockResolvedValue(mockRunnerCacheClearPayload);
   const clearCacheMutationFailedHandler = jest
     .fn()
@@ -88,6 +84,7 @@ describe('Pipelines app', () => {
     requestHandlers = [
       [getPipelinesQuery, successHandler],
       [getAllPipelinesCountQuery, countHandler],
+      [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
     ],
   ) => {
     return createMockApollo(requestHandlers);
@@ -97,19 +94,7 @@ describe('Pipelines app', () => {
     params: {},
   };
 
-  const createComponent = ({ props = {}, requestHandlers, provide = {} } = {}) => {
-    apolloProvider = createMockApolloProvider(requestHandlers);
-
-    subscriptionHandler = jest.fn(() => {
-      mockSubscription = createMockSubscription();
-      return mockSubscription;
-    });
-
-    apolloProvider.defaultClient.setRequestHandler(
-      ciPipelineStatusesUpdatedSubscription,
-      subscriptionHandler,
-    );
-
+  const createComponent = (props = {}, requestHandlers, provide = {}) => {
     wrapper = shallowMountExtended(Pipelines, {
       provide: {
         fullPath: 'gitlab-org/gitlab',
@@ -119,14 +104,13 @@ describe('Pipelines app', () => {
         identityVerificationRequired: false,
         identityVerificationPath: '#',
         usesExternalConfig: false,
-        hasGitlabCi: false,
         ...provide,
       },
       stubs: {
         PipelinesTable,
       },
       propsData: { ...defaultProps, ...props },
-      apolloProvider,
+      apolloProvider: createMockApolloProvider(requestHandlers),
     });
   };
 
@@ -175,9 +159,10 @@ describe('Pipelines app', () => {
 
   describe('empty state', () => {
     it('shows error empty state when there is an error', async () => {
-      createComponent({
-        requestHandlers: [[getPipelinesQuery, failedHandler]],
-      });
+      createComponent(defaultProps, [
+        [getPipelinesQuery, failedHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+      ]);
 
       await waitForPromises();
 
@@ -193,9 +178,10 @@ describe('Pipelines app', () => {
         return Promise.resolve(mockPipelinesData);
       });
 
-      createComponent({
-        requestHandlers: [[getPipelinesQuery, dynamicHandler]],
-      });
+      createComponent(defaultProps, [
+        [getPipelinesQuery, dynamicHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+      ]);
 
       await waitForPromises();
 
@@ -215,9 +201,10 @@ describe('Pipelines app', () => {
     });
 
     it('shows no ci empty state when there are no pipelines', async () => {
-      createComponent({
-        requestHandlers: [[getPipelinesQuery, emptyHandler]],
-      });
+      createComponent(defaultProps, [
+        [getPipelinesQuery, emptyHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+      ]);
 
       await waitForPromises();
 
@@ -237,11 +224,8 @@ describe('Pipelines app', () => {
     });
 
     it('does render external config empty state', async () => {
-      createComponent({
-        requestHandlers: [[getPipelinesQuery, emptyHandler]],
-        provide: {
-          usesExternalConfig: true,
-        },
+      createComponent(defaultProps, [[getPipelinesQuery, emptyHandler]], {
+        usesExternalConfig: true,
       });
 
       await waitForPromises();
@@ -274,30 +258,16 @@ describe('Pipelines app', () => {
     });
 
     it('shows query error alert', async () => {
-      createComponent({
-        requestHandlers: [[getPipelinesQuery, failedHandler]],
-      });
+      createComponent(defaultProps, [
+        [getPipelinesQuery, failedHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+      ]);
 
       await waitForPromises();
 
       expect(createAlert).toHaveBeenCalledWith({
         message: 'An error occurred while loading pipelines',
       });
-    });
-
-    it('passes downstream pipeline data to mini graph', async () => {
-      createComponent({
-        requestHandlers: [
-          [getPipelinesQuery, downstreamHandler],
-          [getAllPipelinesCountQuery, countHandler],
-        ],
-      });
-
-      await waitForPromises();
-
-      expect(findTable().props('pipelines')[0].downstream.nodes[0]).toEqual(
-        mockPipelineWithDownstream.data.project.pipelines.nodes[0].downstream.nodes[0],
-      );
     });
   });
 
@@ -365,12 +335,11 @@ describe('Pipelines app', () => {
     });
 
     it('clears runner cache', async () => {
-      createComponent({
-        requestHandlers: [
-          [getPipelinesQuery, successHandler],
-          [clearRunnerCacheMutation, clearCacheMutationSuccessHandler],
-        ],
-      });
+      createComponent(defaultProps, [
+        [getPipelinesQuery, successHandler],
+        [clearRunnerCacheMutation, clearCacheMutationSuccessHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+      ]);
 
       await waitForPromises();
 
@@ -391,12 +360,11 @@ describe('Pipelines app', () => {
     });
 
     it('shows an error alert when clearing runner cache fails', async () => {
-      createComponent({
-        requestHandlers: [
-          [getPipelinesQuery, successHandler],
-          [clearRunnerCacheMutation, clearCacheMutationFailedHandler],
-        ],
-      });
+      createComponent(defaultProps, [
+        [getPipelinesQuery, successHandler],
+        [clearRunnerCacheMutation, clearCacheMutationFailedHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+      ]);
 
       await waitForPromises();
 
@@ -420,7 +388,7 @@ describe('Pipelines app', () => {
         username: 'root',
       };
 
-      createComponent({ props: { params: expectedParams } });
+      createComponent({ params: expectedParams });
 
       await waitForPromises();
 
@@ -438,7 +406,7 @@ describe('Pipelines app', () => {
         last: null,
         ref: 'test',
         scope: null,
-        source: 'schedule',
+        source: 'SCHEDULE',
         status: 'SUCCESS',
         username: 'root',
       };
@@ -525,12 +493,11 @@ describe('Pipelines app', () => {
     });
 
     it('calls mutation to save idType preference', async () => {
-      createComponent({
-        requestHandlers: [
-          [getPipelinesQuery, successHandler],
-          [setSortPreferenceMutation, setSortPreferenceMutationSuccessHandler],
-        ],
-      });
+      createComponent(defaultProps, [
+        [getPipelinesQuery, successHandler],
+        [setSortPreferenceMutation, setSortPreferenceMutationSuccessHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+      ]);
 
       await waitForPromises();
 
@@ -544,12 +511,11 @@ describe('Pipelines app', () => {
     });
 
     it('captures error when mutation response has errors', async () => {
-      createComponent({
-        requestHandlers: [
-          [getPipelinesQuery, successHandler],
-          [setSortPreferenceMutation, setSortPreferenceMutationFailedHandler],
-        ],
-      });
+      createComponent(defaultProps, [
+        [getPipelinesQuery, successHandler],
+        [setSortPreferenceMutation, setSortPreferenceMutationFailedHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+      ]);
 
       await waitForPromises();
 
@@ -605,13 +571,12 @@ describe('Pipelines app', () => {
   describe('events', () => {
     describe('successful events', () => {
       beforeEach(async () => {
-        createComponent({
-          requestHandlers: [
-            [getPipelinesQuery, successHandler],
-            [retryPipelineMutation, pipelineRetryMutationHandler],
-            [cancelPipelineMutation, pipelineCancelMutationHandler],
-          ],
-        });
+        createComponent(defaultProps, [
+          [getPipelinesQuery, successHandler],
+          [retryPipelineMutation, pipelineRetryMutationHandler],
+          [cancelPipelineMutation, pipelineCancelMutationHandler],
+          [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+        ]);
 
         await waitForPromises();
       });
@@ -637,13 +602,12 @@ describe('Pipelines app', () => {
 
     describe('errors during the mutations', () => {
       beforeEach(async () => {
-        createComponent({
-          requestHandlers: [
-            [getPipelinesQuery, successHandler],
-            [getAllPipelinesCountQuery, countHandler],
-            [retryPipelineMutation, pipelineRetryFailedMutationHandler],
-          ],
-        });
+        createComponent(defaultProps, [
+          [getPipelinesQuery, successHandler],
+          [getAllPipelinesCountQuery, countHandler],
+          [retryPipelineMutation, pipelineRetryFailedMutationHandler],
+          [ciPipelineStatusesUpdatedSubscription, subscriptionHandlerEmpty],
+        ]);
 
         await waitForPromises();
       });
@@ -662,115 +626,40 @@ describe('Pipelines app', () => {
   });
 
   describe('subscription', () => {
-    const successDynamicHandler = jest.fn((variables) => {
-      // Batch query (has ids parameter)
-      if (variables.ids) {
-        return Promise.resolve(mockBatchResponse);
-      }
-      // Regular query (pagination parameters)
-      return Promise.resolve(mockPipelinesData);
-    });
-
-    const failedDynamicHandler = jest.fn((variables) => {
-      // Make batch queries fail, regular queries succeed
-      if (variables.ids) {
-        return Promise.reject(new Error('Batch query failed'));
-      }
-      return Promise.resolve(mockPipelinesData);
-    });
-
     it('calls subscription with correct variables', async () => {
-      createComponent();
+      createComponent(defaultProps, [
+        [getPipelinesQuery, successHandler],
+        [getAllPipelinesCountQuery, countHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandler],
+      ]);
 
       await waitForPromises();
 
       expect(subscriptionHandler).toHaveBeenCalledWith({ projectId: 'gid://gitlab/Project/19' });
     });
 
+    it('passes updated pipeline from subscription to table', async () => {
+      createComponent(defaultProps, [
+        [getPipelinesQuery, successHandler],
+        [getAllPipelinesCountQuery, countHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandler],
+      ]);
+
+      await waitForPromises();
+
+      expect(findTable().props('pipelines')[0].detailedStatus.icon).toBe('status_running');
+    });
+
     it('skips subscription where there are no pipelines', async () => {
-      createComponent({
-        requestHandlers: [
-          [getPipelinesQuery, emptyHandler],
-          [getAllPipelinesCountQuery, countHandler],
-        ],
-      });
+      createComponent(defaultProps, [
+        [getPipelinesQuery, emptyHandler],
+        [getAllPipelinesCountQuery, countHandler],
+        [ciPipelineStatusesUpdatedSubscription, subscriptionHandler],
+      ]);
 
       await waitForPromises();
 
       expect(subscriptionHandler).not.toHaveBeenCalled();
-    });
-
-    it('calls debounced batch query when subscription fires for visible pipelines', async () => {
-      createComponent({
-        requestHandlers: [
-          [getPipelinesQuery, successDynamicHandler],
-          [getAllPipelinesCountQuery, countHandler],
-        ],
-      });
-
-      await waitForPromises();
-
-      successDynamicHandler.mockClear();
-
-      mockSubscription.next({
-        data: {
-          ciPipelineStatusesUpdated: { id: 'gid://gitlab/Ci::Pipeline/701' },
-        },
-      });
-
-      await waitForPromises();
-
-      expect(successDynamicHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fullPath: 'gitlab-org/gitlab',
-          ids: ['gid://gitlab/Ci::Pipeline/701'],
-          first: 1,
-        }),
-      );
-    });
-
-    it('ignores updates for pipelines not in the current view', async () => {
-      createComponent({
-        requestHandlers: [
-          [getPipelinesQuery, successDynamicHandler],
-          [getAllPipelinesCountQuery, countHandler],
-        ],
-      });
-
-      await waitForPromises();
-
-      successDynamicHandler.mockClear();
-
-      mockSubscription.next({
-        data: {
-          ciPipelineStatusesUpdated: { id: 'gid://gitlab/Ci::Pipeline/99999' },
-        },
-      });
-
-      await waitForPromises();
-
-      expect(successDynamicHandler).not.toHaveBeenCalled();
-    });
-
-    it('shows error alert when batch query fails', async () => {
-      createComponent({
-        requestHandlers: [
-          [getPipelinesQuery, failedDynamicHandler],
-          [getAllPipelinesCountQuery, countHandler],
-        ],
-      });
-
-      await waitForPromises();
-
-      mockSubscription.next({
-        data: { ciPipelineStatusesUpdated: { id: 'gid://gitlab/Ci::Pipeline/701' } },
-      });
-
-      await waitForPromises();
-
-      expect(createAlert).toHaveBeenCalledWith({
-        message: 'Something went wrong while updating pipeline information',
-      });
     });
   });
 });

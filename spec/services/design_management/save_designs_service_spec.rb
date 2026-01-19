@@ -105,6 +105,9 @@ RSpec.describe DesignManagement::SaveDesignsService, feature_category: :design_m
       end
 
       it 'creates a commit, an event in the activity stream and updates the creation count', :aggregate_failures do
+        expect(Gitlab::UsageDataCounters::IssueActivityUniqueCounter).to receive(:track_issue_designs_added_action)
+                                                                           .with(author: user, project: project)
+
         expect { run_service }
           .to change { Event.count }.by(1)
           .and change { Event.for_design.created_action.count }.by(1)
@@ -115,8 +118,23 @@ RSpec.describe DesignManagement::SaveDesignsService, feature_category: :design_m
         )
       end
 
+      it 'tracks internal events and increments usage metrics', :clean_gitlab_redis_shared_state do
+        expect { run_service }
+          .to trigger_internal_events(Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_DESIGNS_ADDED)
+            .with(user: user, project: project, category: 'InternalEventTracking')
+          .and trigger_internal_events('create_design_management_design')
+            .with(user: user, project: project)
+          .and increment_usage_metrics(
+            'redis_hll_counters.issues_edit.g_project_management_issue_designs_added_monthly',
+            'redis_hll_counters.issues_edit.g_project_management_issue_designs_added_weekly',
+            'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_monthly',
+            'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_weekly',
+            'counts.design_management_designs_create'
+          )
+      end
+
       it 'can run the same command in parallel',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/18760' do
+        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/450483' do
         parellism = 4
 
         blocks = Array.new(parellism).map do
@@ -206,6 +224,21 @@ RSpec.describe DesignManagement::SaveDesignsService, feature_category: :design_m
           expect(updated_designs.first.versions.size).to eq(2)
         end
 
+        it 'tracks internal events and increments usage metrics', :clean_gitlab_redis_shared_state do
+          expect { run_service }
+            .to trigger_internal_events(Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_DESIGNS_MODIFIED)
+              .with(user: user, project: project, category: 'InternalEventTracking')
+            .and trigger_internal_events('update_design_management_design')
+              .with(user: user, project: project)
+            .and increment_usage_metrics(
+              'redis_hll_counters.issues_edit.g_project_management_issue_designs_modified_monthly',
+              'redis_hll_counters.issues_edit.g_project_management_issue_designs_modified_weekly',
+              'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_monthly',
+              'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_weekly',
+              'counts.design_management_designs_update'
+            )
+        end
+
         it 'records the correct events' do
           expect { run_service }
             .to change { Event.count }.by(1)
@@ -283,6 +316,28 @@ RSpec.describe DesignManagement::SaveDesignsService, feature_category: :design_m
             .and change { Event.updated_action.count }.by(1)
             .and change { commit_count }.by(1)
         end
+
+        it 'tracks internal events and increments usage metrics', :clean_gitlab_redis_shared_state do
+          expect { run_service }
+            .to trigger_internal_events(
+              Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_DESIGNS_ADDED,
+              Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_DESIGNS_MODIFIED
+            ).with(user: user, project: project, category: 'InternalEventTracking')
+            .and trigger_internal_events(
+              'create_design_management_design',
+              'update_design_management_design'
+            ).with(user: user, project: project)
+            .and increment_usage_metrics(
+              'redis_hll_counters.issues_edit.g_project_management_issue_designs_modified_monthly',
+              'redis_hll_counters.issues_edit.g_project_management_issue_designs_modified_weekly',
+              'redis_hll_counters.issues_edit.g_project_management_issue_designs_added_monthly',
+              'redis_hll_counters.issues_edit.g_project_management_issue_designs_added_weekly',
+              'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_monthly',
+              'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_weekly',
+              'counts.design_management_designs_update',
+              'counts.design_management_designs_create'
+            )
+        end
       end
 
       context 'when uploading multiple files' do
@@ -312,6 +367,16 @@ RSpec.describe DesignManagement::SaveDesignsService, feature_category: :design_m
             .and change { DesignManagement::Version.count }.by(1)
             .and change { Gitlab::GitalyClient.get_request_count }.by(5)
             .and change { commit_count }.by(1)
+            .and trigger_internal_events(Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_DESIGNS_ADDED)
+              .twice.with(user: user, project: project, category: 'InternalEventTracking')
+            .and trigger_internal_events('create_design_management_design')
+              .twice.with(user: user, project: project)
+            .and increment_usage_metrics(
+              'redis_hll_counters.issues_edit.g_project_management_issue_designs_added_monthly',
+              'redis_hll_counters.issues_edit.g_project_management_issue_designs_added_weekly',
+              'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_monthly',
+              'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_weekly'
+            ).and increment_usage_metrics('counts.design_management_designs_create').by(2)
         end
 
         context 'when uploading too many files' do
@@ -392,99 +457,6 @@ RSpec.describe DesignManagement::SaveDesignsService, feature_category: :design_m
           baseline = ActiveRecord::QueryRecorder.new { run_service(one) }
 
           expect { run_service(two) }.not_to exceed_query_limit(baseline)
-        end
-      end
-
-      context 'with work item tracking' do
-        let(:current_user) { user }
-
-        def execute_service
-          run_service
-        end
-
-        context 'when by_action is nil' do
-          it 'does not raise an error' do
-            service = described_class.new(project, user, issue: issue, files: files)
-            expect(Gitlab::WorkItems::Instrumentation::TrackingService).not_to receive(:new)
-
-            expect { service.send(:track_design_actions, nil) }.not_to raise_error
-          end
-        end
-
-        context 'when action type is not tracked' do
-          it 'skips tracking for unknown actions' do
-            design = instance_double(DesignManagement::Design)
-            service = described_class.new(project, user, issue: issue, files: files)
-            by_action = { delete: [design] }
-
-            expect(Gitlab::WorkItems::Instrumentation::TrackingService).not_to receive(:new)
-
-            service.send(:track_design_actions, by_action)
-          end
-        end
-
-        context 'when creating a design' do
-          it_behaves_like 'tracks work item event', :issue, :current_user,
-            Gitlab::WorkItems::Instrumentation::EventActions::DESIGN_CREATE,
-            :execute_service
-        end
-
-        context 'when creating multiple designs' do
-          let(:files) { [rails_sample, dk_png] }
-
-          it 'tracks event for each design' do
-            tracking_service = instance_double(Gitlab::WorkItems::Instrumentation::TrackingService)
-
-            expect(Gitlab::WorkItems::Instrumentation::TrackingService).to receive(:new).twice.with(
-              work_item: issue,
-              current_user: user,
-              event: Gitlab::WorkItems::Instrumentation::EventActions::DESIGN_CREATE
-            ).and_return(tracking_service)
-
-            expect(tracking_service).to receive(:execute).twice
-
-            execute_service
-          end
-        end
-
-        context 'when updating a design' do
-          before do
-            run_service
-            touch_files
-          end
-
-          it_behaves_like 'tracks work item event', :issue, :current_user,
-            Gitlab::WorkItems::Instrumentation::EventActions::DESIGN_UPDATE,
-            :execute_service
-        end
-
-        context 'when mixing creates and updates' do
-          let(:files) { [rails_sample, dk_png] }
-
-          before do
-            run_service([files.first])
-            touch_files([files.first])
-          end
-
-          it 'tracks both create and update events' do
-            tracking_service = instance_double(Gitlab::WorkItems::Instrumentation::TrackingService)
-
-            expect(Gitlab::WorkItems::Instrumentation::TrackingService).to receive(:new).with(
-              work_item: issue,
-              current_user: user,
-              event: Gitlab::WorkItems::Instrumentation::EventActions::DESIGN_UPDATE
-            ).and_return(tracking_service)
-
-            expect(Gitlab::WorkItems::Instrumentation::TrackingService).to receive(:new).with(
-              work_item: issue,
-              current_user: user,
-              event: Gitlab::WorkItems::Instrumentation::EventActions::DESIGN_CREATE
-            ).and_return(tracking_service)
-
-            expect(tracking_service).to receive(:execute).twice
-
-            execute_service
-          end
         end
       end
     end

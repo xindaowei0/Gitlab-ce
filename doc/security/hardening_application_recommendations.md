@@ -10,13 +10,9 @@ For general hardening guidelines, see the [main hardening documentation](hardeni
 You control the hardening recommendations for GitLab instances through the
 web interface.
 
-## Prerequisites
-
-You must have administrator access.
-
 ## System hooks
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **System hooks**.
 
 In a typical hardened environment, internal information is not transmitted or stored
@@ -34,7 +30,7 @@ encouraged for communications through system hooks.
 
 ## Push rules
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Push rules**.
 
 Ensure that the following items are selected:
@@ -48,7 +44,7 @@ The adjustments help limit pushes to established and authorized users.
 
 ## Deploy keys
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Deploy keys**.
 
 Public deploy keys at are used to give read or read/write access to
@@ -60,7 +56,7 @@ the documentation on [deploy keys](../user/project/deploy_keys/_index.md) and
 
 ## General
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 
 Hardening adjustments can be made in 4 sections.
@@ -178,7 +174,7 @@ For more detailed information, see
 
 ## Integrations
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Integrations**.
 
 In general, as long as administrators control and monitor usage, integrations
@@ -189,7 +185,7 @@ process or authenticated user.
 
 ## Metrics and profiling
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Metrics and profiling**.
 
 The main focus for hardening is **Usage statistics**:
@@ -204,7 +200,7 @@ The main focus for hardening is **Usage statistics**:
 
 ## Network
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 
 For any setting that enables rate limiting, make sure it is selected. Default values
