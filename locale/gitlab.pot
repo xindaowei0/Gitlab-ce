@@ -29397,9 +29397,6 @@ msgstr ""
 msgid "Failed to sign in using smart card authentication."
 msgstr ""
 
-msgid "Failed to submit your comment. Please try again."
-msgstr ""
-
 msgid "Failed to unfollow user"
 msgstr ""
 
