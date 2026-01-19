@@ -1,9 +1,11 @@
 ---
 name: write_work_item
-description: Grants the ability to write work items
+description: Grants the ability to write and update work items
 permissions:
   - create_label
   - update_label
+  - create_epic
+  - update_epic
 boundaries:
   - group
   - project
