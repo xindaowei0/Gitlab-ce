@@ -79,8 +79,11 @@ see [Subdomains of subdomains](introduction.md#subdomains-of-subdomains).
 
 To understand Pages domains clearly, read the examples below.
 
-> [!note]
-> The following examples imply you disabled the **Use unique domain** setting. If you did not, refer to the previous table, replacing `example.io` by `gitlab.io`.
+{{< alert type="note" >}}
+
+The following examples imply you disabled the **Use unique domain** setting. If you did not, refer to the previous table, replacing `example.io` by `gitlab.io`.
+
+{{< /alert >}}
 
 ### Project website examples
 
@@ -122,8 +125,11 @@ To understand Pages domains clearly, read the examples below.
 
 ## URLs and base URLs
 
-> [!note]
-> The `baseurl` option might be named differently in some static site generators.
+{{< alert type="note" >}}
+
+The `baseurl` option might be named differently in some static site generators.
+
+{{< /alert >}}
 
 Every Static Site Generator (SSG) default configuration expects
 to find your website under a (sub)domain (`example.com`), not

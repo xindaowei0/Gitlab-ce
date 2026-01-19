@@ -340,7 +340,7 @@ export default {
         '-gl-mt-2': isLabelList && (!list.collapsed || (list.collapsed && isSwimlanesHeader)),
         'gl-pt-3': isLabelList && list.collapsed && isSwimlanesHeader,
       }"
-      class="board-title gl-m-0 gl-flex gl-h-9 gl-items-center gl-px-3 gl-text-base gl-will-change-transform"
+      class="board-title gl-m-0 gl-flex gl-h-9 gl-items-center gl-px-3 gl-text-base"
     >
       <gl-button
         v-gl-tooltip
@@ -425,7 +425,7 @@ export default {
         </span>
         <!-- EE end -->
         <gl-label
-          v-if="listType === 'label' && list.label"
+          v-if="listType === 'label'"
           v-gl-tooltip.bottom
           :background-color="list.label.color"
           :description="list.label.description"

@@ -27,11 +27,6 @@ export default {
       type: String,
       required: true,
     },
-    disabledItems: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
     listItems: {
       type: Array,
       required: false,
@@ -178,16 +173,9 @@ export default {
       this.$emit('searchStarted', value);
     },
     handleItemClick(item) {
-      // Handle both single and multi-select cases
-      const itemArray = Array.isArray(item) ? item : [item];
-      const itemsToUpdate = itemArray.filter((i) => !this.disabledItems.includes(i));
-
-      // For single select, unwrap the array
-      const finalValue = this.multiSelect ? itemsToUpdate : itemsToUpdate[0];
-
-      this.localSelectedItem = finalValue;
+      this.localSelectedItem = item;
       if (!this.multiSelect) {
-        this.$emit('updateValue', finalValue);
+        this.$emit('updateValue', item);
       } else {
         this.isDirty = true;
         this.$emit('updateSelected', this.localSelectedItem);

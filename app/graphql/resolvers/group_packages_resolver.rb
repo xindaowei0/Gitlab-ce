@@ -24,7 +24,11 @@ module Resolvers
       params = filters.merge(GROUP_SORT_TO_PARAMS_MAP.fetch(sort))
       params[:preload_pipelines] = false
 
-      ::Packages::PackagesFinder.new(projects, params).execute
+      if Feature.enabled?(:packages_projects_finder, object)
+        ::Packages::PackagesFinder.new(projects, params).execute
+      else
+        ::Packages::GroupPackagesFinder.new(current_user, object, params).execute
+      end
     end
 
     private

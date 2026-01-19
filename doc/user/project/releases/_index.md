@@ -26,8 +26,11 @@ Your users benefit from:
 - Ability to download specific versions with their corresponding assets
 - Simple way to track your project's evolution over time
 
-> [!warning]
-> Deleting a Git tag associated with a release also deletes the release.
+{{< alert type="warning" >}}
+
+Deleting a Git tag associated with a release also deletes the release.
+
+{{< /alert >}}
 
 When you create a release, or after, you can:
 
@@ -433,7 +436,7 @@ To make releases available publicly, set the following [project settings](../set
 - Users with at least the Developer role
   have write access to the project releases and assets.
 - If a release is associated with a [protected tag](../protected_tags.md),
-  the user must be [allowed to create the protected tag](../protected_tags.md#configure-protected-tags) too.
+  the user must be [allowed to create the protected tag](../protected_tags.md#configuring-protected-tags) too.
 
 As an example of release permission control, you can allow only
 users with at least the Maintainer role
@@ -484,7 +487,7 @@ the UI/API request might result in an authorization failures, such as:
 - `Something went wrong while creating a new release`
 
 Make sure that the user or a service/bot account is allowed to
-[create the protected tag](../protected_tags.md#configure-protected-tags) too.
+[create the protected tag](../protected_tags.md#configuring-protected-tags) too.
 
 See [the release permissions](#release-permissions) for more information.
 

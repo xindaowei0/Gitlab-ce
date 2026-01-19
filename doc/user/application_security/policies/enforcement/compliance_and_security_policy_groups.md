@@ -21,6 +21,14 @@ title: Compliance and security policy groups
 
 {{< /history >}}
 
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is subject to change and may not ready for production use.
+
+{{< /alert >}}
+
 Centralized security policy management allows instance administrators to designate a compliance and security policy group to apply security policies across multiple groups and projects from a single, centralized location.
 
 When you create or edit a security policy in the compliance and security policy group, you can scope the group to enforce the policy on:
@@ -65,10 +73,10 @@ To create the policies:
 1. Go to **Secure** > **Policies**.
 1. Create one or more security policies as you typically would. Before you save each policy:
    - In the **Policy scope** section, select a scope to apply the policy to:
-     - **Groups**: Apply the policy to specific groups and subgroups.
-     - **Projects**: Apply the policy individual projects.
-     - **All projects**: Apply to the entire instance.
-     - **All projects except**: Apply to all projects with specified exceptions.
+      - **Groups**: Apply the policy to specific groups and subgroups.
+      - **Projects**: Apply the policy individual projects.
+      - **All projects**: Apply to the entire instance.
+      - **All projects except**: Apply to all projects with specified exceptions.
 1. Save your policy configuration.
 
 ## Policy storage and configuration

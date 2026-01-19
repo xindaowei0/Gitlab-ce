@@ -15,13 +15,6 @@ RSpec.describe 'Sessions (JavaScript fixtures)' do
     end
 
     it 'sessions/new.html' do
-      stub_feature_flags(sign_in_form_vue: false)
-      get :new
-
-      expect(response).to be_successful
-    end
-
-    it 'sessions/new_vue.html' do
       get :new
 
       expect(response).to be_successful

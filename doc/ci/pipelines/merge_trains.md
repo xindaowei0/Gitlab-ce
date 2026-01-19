@@ -76,7 +76,7 @@ If `A` then completes successfully, it merges into the target branch, and `C` co
 to run. Any new merge requests added to the train include the `A` changes now in
 the target branch, and the `C` changes from the merge train.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch this video for a demonstration on [how parallel execution of merge trains can prevent commits from breaking the default branch](https://www.youtube.com/watch?v=D4qCqXgZkHQ).
 
 ### Automatic pipeline cancellation
@@ -154,7 +154,7 @@ The merge train details page shows active merge requests in the queue and merged
 To access the merge train details from the list of merge requests:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Merge requests**.
+1. Select **Code** > **Merge requests**.
 1. Above the list of merge requests, select **Merge trains**.
 1. Optional. Filter the merge trains by target branch.
 

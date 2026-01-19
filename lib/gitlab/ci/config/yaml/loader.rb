@@ -10,12 +10,11 @@ module Gitlab
           AVAILABLE_TAGS = [Config::Yaml::Tags::Reference].freeze
           MAX_DOCUMENTS = 2
 
-          def initialize(content, inputs: {}, context: Config::Yaml::Context.new, external_context: nil, filename: nil)
+          def initialize(content, inputs: {}, context: Config::Yaml::Context.new, external_context: nil)
             @content = content
             @inputs = inputs
             @context = context
             @external_context = external_context
-            @filename = filename
           end
 
           def load
@@ -44,7 +43,7 @@ module Gitlab
 
           private
 
-          attr_reader :content, :inputs, :context, :external_context, :filename
+          attr_reader :content, :inputs, :context, :external_context
 
           def load_yaml!
             ensure_custom_tags
@@ -53,8 +52,7 @@ module Gitlab
               content,
               max_documents: MAX_DOCUMENTS,
               additional_permitted_classes: AVAILABLE_TAGS,
-              reject_empty: true,
-              filename: filename
+              reject_empty: true
             ).load!
           end
 

@@ -79,7 +79,7 @@ describe('formatGraphQLGroupsAndProjects', () => {
       accessLevel: {
         integerValue: 50,
       },
-      availableActions: ['copy-id', 'edit'],
+      availableActions: ['copy-id', 'edit', 'archive'],
       customProperty: mockProject.nameWithNamespace,
       isPersonal: false,
       relativeWebUrl: `/gitlab/${mockProject.fullPath}`,

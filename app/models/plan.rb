@@ -55,19 +55,19 @@ class Plan < ApplicationRecord
   # rubocop: disable Database/AvoidUsingPluckWithoutLimit -- This method is prepared for manual usage in
   # Rails console on SaaS. Using pluck without limit in this case should be enough safe.
   def self.ids_for_names(names)
-    where(name: names).pluck(:id)
+    self.where(name: names).pluck(:id)
   end
   # rubocop: enable Database/AvoidUsingPluckWithoutLimit
 
   # rubocop: disable Database/AvoidUsingPluckWithoutLimit -- This method is prepared for manual usage in
   # Rails console on SaaS. Using pluck without limit in this case should be enough safe.
   def self.names_for_ids(plan_ids)
-    id_in(plan_ids).pluck(:name)
+    self.id_in(plan_ids).pluck(:name)
   end
   # rubocop: enable Database/AvoidUsingPluckWithoutLimit
 
   def actual_limits
-    limits || build_limits
+    self.limits || self.build_limits
   end
 
   def default?

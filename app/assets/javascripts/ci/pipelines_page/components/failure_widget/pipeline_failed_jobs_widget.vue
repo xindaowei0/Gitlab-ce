@@ -23,7 +23,7 @@ export default {
   props: {
     pipelineIid: {
       required: true,
-      type: String,
+      type: Number,
     },
     pipelinePath: {
       required: true,

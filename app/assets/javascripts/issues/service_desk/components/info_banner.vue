@@ -17,8 +17,8 @@ export default {
   inject: [
     'serviceDeskCalloutSvgPath',
     'serviceDeskEmailAddress',
-    'canAdminIssue',
-    'canAdminProject',
+    'canAdminIssues',
+    'canEditProjectSettings',
     'serviceDeskSettingsPath',
     'isServiceDeskEnabled',
     'serviceDeskHelpPath',
@@ -26,10 +26,10 @@ export default {
   i18n: { infoBannerTitle, infoBannerAdminNote, infoBannerUserNote, enableServiceDesk, learnMore },
   computed: {
     canSeeEmailAddress() {
-      return this.canAdminIssue && this.isServiceDeskEnabled;
+      return this.canAdminIssues && this.isServiceDeskEnabled;
     },
     canEnableServiceDesk() {
-      return this.canAdminProject && !this.isServiceDeskEnabled;
+      return this.canEditProjectSettings && !this.isServiceDeskEnabled;
     },
   },
 };
@@ -41,7 +41,7 @@ export default {
     <img :src="serviceDeskCalloutSvgPath" alt="" class="gl-hidden gl-p-5 @sm/panel:gl-block" />
     <!-- eslint-enable @gitlab/vue-require-i18n-attribute-strings -->
     <div class="gl-ml-3 gl-mt-3">
-      <p class="gl-mt-4 gl-font-bold">{{ $options.i18n.infoBannerTitle }}</p>
+      <h5>{{ $options.i18n.infoBannerTitle }}</h5>
       <p v-if="canSeeEmailAddress">
         {{ $options.i18n.infoBannerAdminNote }} <code>{{ serviceDeskEmailAddress }}</code>
       </p>

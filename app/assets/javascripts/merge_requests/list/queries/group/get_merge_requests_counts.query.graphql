@@ -24,7 +24,6 @@ query getGroupMergeRequestsCount(
   $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
   $or: UnionedMergeRequestFilterInput
-  $maxCount: Int
 ) {
   namespace: group(fullPath: $fullPath) {
     id
@@ -56,7 +55,7 @@ query getGroupMergeRequestsCount(
       or: $or
       includeSubgroups: true
     ) {
-      count(limit: $maxCount)
+      count
     }
     mergedMergeRequests: mergeRequests(
       state: merged
@@ -86,7 +85,7 @@ query getGroupMergeRequestsCount(
       or: $or
       includeSubgroups: true
     ) {
-      count(limit: $maxCount)
+      count
     }
     closedMergeRequests: mergeRequests(
       state: closed
@@ -116,7 +115,7 @@ query getGroupMergeRequestsCount(
       or: $or
       includeSubgroups: true
     ) {
-      count(limit: $maxCount)
+      count
     }
     allMergeRequests: mergeRequests(
       state: all
@@ -146,7 +145,7 @@ query getGroupMergeRequestsCount(
       or: $or
       includeSubgroups: true
     ) {
-      count(limit: $maxCount)
+      count
     }
   }
 }

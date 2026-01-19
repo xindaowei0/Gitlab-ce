@@ -202,5 +202,8 @@ your assumptions, resulting in performance degradation, instability, and even da
   [distributed reads](praefect/_index.md#distributed-reads), that depend on the gRPC interface and database
   to determine repository state.
 
-> [!warning]
-> Accessing Git repositories directly is done at your own risk and is not supported.
+{{< alert type="warning" >}}
+
+Accessing Git repositories directly is done at your own risk and is not supported.
+
+{{< /alert >}}

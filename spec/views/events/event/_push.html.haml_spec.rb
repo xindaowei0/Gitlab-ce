@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'events/event/_push.html.haml', feature_category: :source_code_management do
+RSpec.describe 'events/event/_push.html.haml' do
   let(:event) { build_stubbed(:push_event) }
   let(:event_presenter) { event.present }
 
@@ -23,8 +23,7 @@ RSpec.describe 'events/event/_push.html.haml', feature_category: :source_code_ma
     end
 
     context 'that has been deleted' do
-      it 'does not link to the branch',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/17063' do
+      it 'does not link to the branch', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/462538' do
         render partial: 'events/event/push', locals: { event: event_presenter }
 
         expect(rendered).not_to have_link(event.ref_name)

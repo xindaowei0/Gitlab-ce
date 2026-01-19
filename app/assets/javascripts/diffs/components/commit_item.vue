@@ -118,7 +118,7 @@ export default {
             v-if="isSelectable"
             :checked="checked"
             class="gl-mt-3"
-            @change="$emit('handle-checkbox-change', !checked)"
+            @change="$emit('handleCheckboxChange', !checked)"
           />
           <user-avatar-link
             :link-href="authorUrl"

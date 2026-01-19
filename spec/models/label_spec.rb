@@ -16,7 +16,6 @@ RSpec.describe Label, feature_category: :team_planning do
   describe 'associations' do
     it { is_expected.to have_many(:issues).through(:label_links).source(:target) }
     it { is_expected.to have_many(:label_links).dependent(:destroy) }
-    it { is_expected.to have_many(:resource_label_events).dependent(:nullify) }
     it { is_expected.to have_many(:lists).dependent(:destroy) }
     it { is_expected.to have_many(:priorities).class_name('LabelPriority') }
   end
@@ -150,7 +149,7 @@ RSpec.describe Label, feature_category: :team_planning do
           label = described_class.new
           label.valid?
 
-          expect(label.errors[:parent]).to include('Exactly one of project, organization, group must be present')
+          expect(label.errors[:parent]).to include('Exactly one of group, project, organization must be present')
         end
       end
 
@@ -241,31 +240,16 @@ RSpec.describe Label, feature_category: :team_planning do
         end
       end
     end
-
-    describe 'nullify_dependent_associations_in_batches' do
-      let_it_be(:issue) { create(:issue, :group_level, namespace: group) }
-      let_it_be_with_reload(:resource_label_event) { create(:resource_label_event, issue: issue) }
-      let(:label) { resource_label_event.label }
-
-      it 'nullifys associated resource_label_events' do
-        expect(label).to receive(:nullify_dependent_associations_in_batches).and_call_original
-
-        label.destroy!
-
-        expect(resource_label_event.reload.label_id).to be_nil
-        expect(described_class.find_by(id: label.id)).to be_nil
-      end
-    end
   end
 
   describe 'scopes' do
-    describe '.in_organization' do
+    describe '.for_organization' do
       let(:organization1) { create(:organization) }
       let(:organization2) { create(:organization) }
       let!(:label1) { create(:admin_label, organization: organization1) }
       let!(:label2) { create(:admin_label, organization: organization2) }
 
-      subject { described_class.in_organization(organization2) }
+      subject { described_class.for_organization(organization2) }
 
       it { is_expected.to contain_exactly(label2) }
     end
