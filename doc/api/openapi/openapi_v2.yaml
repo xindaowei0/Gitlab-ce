@@ -70734,7 +70734,7 @@ definitions:
         - aws_access_key_id
         - aws_secret_access_key
         - region
-      s3_compatible_configuration:
+      minio_configuration:
         type: object
         description: MinIO or other S3-compatible object storage configuration
         properties:
