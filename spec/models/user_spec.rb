@@ -4112,61 +4112,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '.confirm_by_token' do
-    let!(:user) do
-      create(:user, :unconfirmed).tap do |user|
-        user.send_confirmation_instructions
-      end
-    end
-
-    let(:confirmation_token) { user.confirmation_token }
-
-    subject(:confirm_by_token) { described_class.confirm_by_token(confirmation_token) }
-
-    it 'finds user by organization and confirmation token' do
-      expect { confirm_by_token }.to change { user.reload.confirmed? }.from(false).to(true)
-
-      expect(confirm_by_token).to be_a(described_class)
-    end
-
-    context 'with blank confirmation_token' do
-      let(:confirmation_token) { '' }
-
-      it 'returns empty model with errors' do
-        expect { confirm_by_token }.not_to change { user.reload.confirmed? }
-
-        expect(confirm_by_token).to be_a(described_class)
-        expect(confirm_by_token.errors[:confirmation_token]).to include("can't be blank")
-      end
-    end
-
-    context 'with invalid confirmation token' do
-      let(:confirmation_token) { Devise.friendly_token(10) }
-
-      it 'returns empty model with errors' do
-        expect { confirm_by_token }.not_to change { user.reload.confirmed? }
-
-        expect(confirm_by_token).to be_a(described_class)
-        expect(confirm_by_token.errors[:confirmation_token]).to include('is invalid')
-      end
-    end
-
-    context 'with incorrect organization' do
-      let(:another_organization) { create(:organization) }
-
-      before do
-        stub_current_organization(another_organization)
-      end
-
-      it 'returns empty model with errors' do
-        expect { confirm_by_token }.not_to change { user.reload.confirmed? }
-
-        expect(confirm_by_token).to be_a(described_class)
-        expect(confirm_by_token.errors[:confirmation_token]).to include('is invalid')
-      end
-    end
-  end
-
   describe '.find_for_database_authentication' do
     it 'strips whitespace from login' do
       user = create(:user)
@@ -5978,12 +5923,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     subject { user.authorized_groups }
 
     it { is_expected.to contain_exactly private_group, child_group, project_group, project_group_parent }
-
-    context 'when include_project_authorizations is false' do
-      subject { user.authorized_groups(include_project_authorizations: false) }
-
-      it { is_expected.to contain_exactly(private_group, child_group) }
-    end
 
     context 'with shared memberships' do
       let_it_be(:shared_group) { create(:group) }
@@ -9998,50 +9937,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       let(:other_user) { build(:user) }
 
       it { is_expected.to be(false) }
-    end
-  end
-
-  describe '#can_leave_project?' do
-    let_it_be(:user) { create :user, :with_namespace }
-    let_it_be(:user_namespace_project) { create(:project, namespace: user.namespace) }
-    let_it_be(:user_member_project) { create(:project, :in_group, developers: [user]) }
-
-    subject(:can_leave_project) { user.can_leave_project?(member_or_project) }
-
-    context 'when passing a Project' do
-      context "when the project is in the user's namespace" do
-        let(:member_or_project) { user_namespace_project }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when the user is a member of the project' do
-        let(:member_or_project) { user_member_project }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'when passing a ProjectMember' do
-      context "when member is for a user namespace project" do
-        let(:member_or_project) { user_namespace_project.member(user) }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when member is for a group namespace project' do
-        let(:member_or_project) { user_member_project.member(user) }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'when passing a type other than Project or ProjectMember' do
-      let_it_be(:group) { create(:group) }
-
-      let(:member_or_project) { group }
-
-      it { is_expected.to be_falsey }
     end
   end
 

@@ -94,7 +94,7 @@ class ProjectsController < Projects::ApplicationController
     @namespace = Namespace.find_by(id: params[:namespace_id]) if params[:namespace_id]
     return access_denied! if @namespace && !can?(current_user, :create_projects, @namespace)
 
-    @parent_group = @namespace if @namespace&.group_namespace?
+    @parent_group = Group.find_by(id: params[:namespace_id])
 
     manageable_groups = ::Groups::AcceptingProjectCreationsFinder.new(current_user).execute.limit(2)
 
@@ -415,7 +415,7 @@ class ProjectsController < Projects::ApplicationController
 
   def destroy_immediately
     ::Projects::DestroyService.new(@project, current_user, {}).async_execute
-    flash[:toast] = safe_format(_("%{project_name} is being deleted."), project_name: @project.name)
+    flash[:toast] = safe_format(_("Project '%{project_name}' is being deleted."), project_name: @project.full_name)
 
     redirect_to dashboard_projects_path, status: :found
   end

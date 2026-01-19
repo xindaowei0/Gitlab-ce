@@ -1,5 +1,5 @@
 import { OrderedList } from '@tiptap/extension-ordered-list';
-import { getMarkdownSource } from '../services/markdown_source';
+import { getMarkdownSource } from '../services/markdown_sourcemap';
 
 export default OrderedList.extend({
   addOptions() {
