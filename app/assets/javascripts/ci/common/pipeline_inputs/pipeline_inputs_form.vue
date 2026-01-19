@@ -197,12 +197,18 @@ export default {
 
         if (matchingRule) {
           const options = matchingRule.options || [];
-          const isValueValid = Array.isArray(options) && options.includes(input.value);
+          let value;
+
+          if (options.length > 0) {
+            value = options.includes(input.value) ? input.value : matchingRule.default ?? '';
+          } else {
+            value = input.value ?? matchingRule.default ?? '';
+          }
 
           return {
             ...input,
             options,
-            value: isValueValid ? input.value : matchingRule.default || '',
+            value,
             isSelected: true,
           };
         }

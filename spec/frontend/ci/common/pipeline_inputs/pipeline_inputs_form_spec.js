@@ -699,6 +699,73 @@ describe('PipelineInputsForm', () => {
     });
   });
 
+  describe('dynamic rules with free-form text input', () => {
+    const mockDataWithFreeFormInput = {
+      data: {
+        project: {
+          id: 'gid://gitlab/Project/1',
+          ciPipelineCreationInputs: [
+            {
+              name: 'workflow',
+              description: 'Workflow type',
+              default: 'deploy',
+              type: 'STRING',
+              required: false,
+              options: ['deploy', 'test'],
+              regex: null,
+              rules: null,
+            },
+            {
+              name: 'custom_value',
+              description: 'Custom value input',
+              default: null,
+              type: 'STRING',
+              required: false,
+              options: [],
+              regex: null,
+              rules: [
+                {
+                  conditionTree: {
+                    field: 'workflow',
+                    operator: 'equals',
+                    value: 'deploy',
+                    children: null,
+                  },
+                  default: null,
+                  options: null,
+                },
+              ],
+            },
+          ],
+          __typename: 'Project',
+        },
+      },
+    };
+
+    beforeEach(async () => {
+      pipelineInputsHandler = jest.fn().mockResolvedValue(mockDataWithFreeFormInput);
+      await createComponent();
+    });
+
+    it('preserves user input for rules with no options', async () => {
+      findInputsSelector().vm.$emit('select', ['workflow']);
+      await nextTick();
+
+      expect(getInputByName('custom_value').isSelected).toBe(true);
+      expect(getInputByName('custom_value').options).toEqual([]);
+
+      const customValueInput = getInputByName('custom_value');
+      findInputsTable().vm.$emit('update', {
+        ...customValueInput,
+        value: 'user-entered-text',
+      });
+      await nextTick();
+
+      expect(getInputByName('custom_value').value).toBe('user-entered-text');
+      expect(getInputByName('custom_value').isSelected).toBe(true);
+    });
+  });
+
   describe('dynamic rules with complex nested conditions', () => {
     beforeEach(async () => {
       pipelineInputsHandler = jest.fn().mockResolvedValue(mockPipelineInputsWithComplexRules);
