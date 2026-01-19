@@ -129,7 +129,6 @@ For premium models with optimized integration:
 | claude-sonnet-4 >200k tokens | 1.1 |
 | claude-sonnet-4.5 <=200k tokens | 2.0 |
 | claude-sonnet-4.5 >200k tokens | 1.1 |
-| claude-opus-4.5 | 1.2 |
 
 ### Features
 
@@ -229,7 +228,7 @@ Prerequisites:
 - You must have the Owner role for the group.
 
 1. On the left sidebar, select **Search or go to** and find your top-level group.
-1. Select **Settings** > **GitLab Credits**.
+1. Select **Settings** > **Usage**.
 
 {{< /tab >}}
 
@@ -241,7 +240,7 @@ Prerequisites:
 - Your instance must be able to synchronize your subscription data with GitLab.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Credits**.
+1. Select **Monitoring** > **Usage**.
 
 {{< /tab >}}
 

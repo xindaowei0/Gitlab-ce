@@ -58,38 +58,15 @@ Security vulnerabilities found late in development create costly delays and pote
 scans happen automatically with each commit, giving you immediate feedback without disrupting
 your workflow.
 
-## Reducing false positives and resolving vulnerabilities with GitLab Duo
+## Reducing false positives with GitLab Duo
 
-{{< details >}}
-
-- Tier: Ultimate
-- Add-on: GitLab Duo Core, Pro, or Enterprise
-
-{{< /details >}}
-
-SAST scanners can generate false positives that create noise in your vulnerability reports. GitLab Duo assists with vulnerability management.
-
-### False positive detection
-
-[GitLab Duo false positive detection](../vulnerabilities/false_positive_detection.md) automatically
-analyzes critical and high severity SAST vulnerabilities to identify likely false positives. This helps your
+SAST scanners can generate false positives that create noise in your vulnerability reports. The
+[GitLab Duo false positive detection](../vulnerabilities/false_positive_detection.md) feature automatically
+analyzes Critical and High severity SAST vulnerabilities to identify likely false positives. This helps your
 security team focus on genuine vulnerabilities and reduces time spent on manual triage.
 
 For Ultimate tier customers with a GitLab Duo add-on, false positive detection runs automatically
 after each security scan and provides confidence scores with explanations for each assessment.
-
-### Agentic SAST vulnerability resolution
-
-{{< details >}}
-
-- Add-on: GitLab Duo Enterprise
-
-{{< /details >}}
-
-[Agentic SAST Vulnerability Resolution](../vulnerabilities/agentic_vulnerability_resolution.md) automatically generates merge requests with context-aware code fixes for High and Critical severity SAST vulnerabilities. This agentic approach uses multi-shot reasoning to resolve vulnerabilities with minimal human intervention.
-
-For Ultimate tier customers with GitLab Duo Enterprise, agentic vulnerability resolution runs automatically
-after each security scan when vulnerabilities meet specific conditions.
 
 ## Features
 
@@ -104,7 +81,6 @@ The following table lists the GitLab tiers in which each feature is available.
 | New findings in [merge request changes view](#merge-request-changes-view)                                          | {{< no >}}        | {{< yes >}} |
 | [Vulnerability Management](../vulnerabilities/_index.md)                                                           | {{< no >}}        | {{< yes >}} |
 | [GitLab Duo false positive detection](../vulnerabilities/false_positive_detection.md) (requires GitLab Duo add-on) | {{< no >}}        | {{< yes >}} |
-| [Agentic SAST Vulnerability Resolution](../vulnerabilities/agentic_vulnerability_resolution.md) (requires GitLab Duo Enterprise) | {{< no >}}        | {{< yes >}} |
 | [UI-based scanner configuration](#enable-sast-by-using-the-ui)                                                     | {{< no >}}        | {{< yes >}} |
 | [Ruleset customization](customize_rulesets.md)                                                                     | {{< no >}}        | {{< yes >}} |
 | [Advanced Vulnerability Tracking](#advanced-vulnerability-tracking)                                                | {{< no >}}        | {{< yes >}} |
@@ -957,12 +933,12 @@ The following are Docker image-related CI/CD variables.
    For example, if `SAST_EXCLUDED_PATHS` is set to `*.py,tests`:
 
    - `*.py` ignores the following:
-     - `foo.py`
-     - `src/foo.py`
-     - `foo.py/bar.sh`
+      - `foo.py`
+      - `src/foo.py`
+      - `foo.py/bar.sh`
    - `tests` ignores:
-     - `tests/foo.py`
-     - `a/b/tests/c/foo.py`
+      - `tests/foo.py`
+      - `a/b/tests/c/foo.py`
 
    Each pattern is a glob-style pattern that uses the same syntax as [gitignore](https://git-scm.com/docs/gitignore#_pattern_format).
 
@@ -1064,11 +1040,7 @@ flags are added to the scanner's CLI options.
         <code>--multi-core</code>
       </td>
       <td>
-        Multi-core scanning is enabled by default, auto-detecting available CPU cores (capped at 4 on self-hosted runners).
-        Override with <code>--multi-core <number of cores></code> (for example, <code>--multi-core 12</code>).
-        Multi-core execution requires proportionally more memory. You should allocate 4 GB per core.
-        To disable, set <code>DISABLE_MULTI_CORE</code>.
-        Exceeding available resources may cause performance issues.
+        Multi-core scanning is enabled by default, automatically detecting and utilizing available CPU cores based on container information. On self-hosted runners, the maximum number of cores is capped at 4. You can override the automatic core detection by explicitly setting <code>--multi-core</code> to a specific value. Multi-core execution requires proportionally more memory than single-core execution. To disable multi-core scanning, set the environment variable <code>DISABLE_MULTI_CORE</code>. Exceeding available cores or memory resources may lead to resource contention and suboptimal performance.
       </td>
     </tr>
     <tr>

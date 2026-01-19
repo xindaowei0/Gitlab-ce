@@ -5,6 +5,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting the GitLab Duo Agent Platform
 ---
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
 If you are working with the GitLab Duo Agent Platform,
 you might encounter the following issues.
 
@@ -53,10 +61,6 @@ In the GitLab UI, foundational flows use a service account that:
 - Creates commits with its own email address.
 - Creates branches with the `workloads/` prefix (for example, `workloads/a1b2c3d4e5f`).
 
-Prerequisites:
-
-- Administrator access.
-
 To configure push rules for a project:
 
 1. Find the email address associated with the service account:
@@ -77,7 +81,7 @@ To configure push rules for a project:
       For example: `^(workloads|duo/feature)/.*$`
    1. Select **Save push rules**.
 
-To create push rules for the instance:
+If you are an administrator, you can create push rules for the instance:
 
 1. In the upper-right corner, select **Admin**.
 1. Select **Push rules**.

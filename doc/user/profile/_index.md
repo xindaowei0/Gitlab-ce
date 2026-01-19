@@ -162,8 +162,11 @@ You can also [use the API to delete a secondary email address](../../api/user_em
 
 You can make your user profile visible to only you and GitLab administrators.
 
-> [!note]
-> A GitLab administrator can [disable](../../administration/settings/account_and_limit_settings.md#prevent-users-from-making-their-profiles-private) this setting, forcing all profiles to be made public.
+{{< alert type="note" >}}
+
+A GitLab administrator can [disable](../../administration/settings/account_and_limit_settings.md#prevent-users-from-making-their-profiles-private) this setting, forcing all profiles to be made public.
+
+{{< /alert >}}
 
 To make your profile private:
 
@@ -414,8 +417,11 @@ You can disable following and being followed by other users.
 1. Clear the **Enable follow users** checkbox.
 1. Select **Save changes**.
 
-> [!note]
-> When this feature is being disabled, all current followed/following connections are deleted.
+{{< alert type="note" >}}
+
+When this feature is being disabled, all current followed/following connections are deleted.
+
+{{< /alert >}}
 
 ## View a user's activity
 

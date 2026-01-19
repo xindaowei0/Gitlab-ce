@@ -24,13 +24,7 @@ ECDSA_SK, or RSA over the older DSA. Administrators should strongly consider
 limiting the allowed SSH key algorithms to maintain security.
 
 GitLab allows you to restrict the allowed SSH key technology as well as specify
-the minimum key length for each technology.
-
-Prerequisites:
-
-- Administrator access.
-
-To configure SSH key restrictions:
+the minimum key length for each technology:
 
 1. In the upper-right corner, select **Admin**.
 1. Select **Settings** > **General** .
