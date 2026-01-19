@@ -5,6 +5,8 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+ee/app/helpers/ee/merge_requests_helper.rb:
+- render_items_list
 ee/app/helpers/ee/sorting_titles_values_helper.rb:
 - sort_value_version_asc
 - sort_value_version_desc
@@ -294,6 +296,8 @@ app/models/group.rb:
 - hierarchy_members_with_inactive
 app/models/import/source_user_placeholder_reference.rb:
 - aliased_composite_key
+app/models/integrations/drone_ci.rb:
+- allow_target_ci?
 app/models/issue.rb:
 - previous_updated_at
 - email_participants_emails
@@ -309,6 +313,8 @@ app/models/merge_request.rb:
 - find_assignee
 app/models/merge_request_diff.rb:
 - migrate_files_to_database!
+app/models/ml/experiment.rb:
+- count_for_project
 app/models/namespace.rb:
 - send_update_instructions
 - any_project_with_pages_deployed?
@@ -324,6 +330,7 @@ app/models/project.rb:
 - enable_ci
 - valid_runners_token?
 - storage_upgradable?
+- limited_protected_branches
 - deploy_token_create_url
 - deploy_token_revoke_url_for
 app/models/project_statistics.rb:
