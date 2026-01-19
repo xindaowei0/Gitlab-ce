@@ -1,0 +1,7 @@
+---
+name: read_merge_request_external_status_check
+description: Grants the ability to read external status checks for merge requests
+boundaries:
+  - project
+permissions:
+  - read_merge_request_external_status_check

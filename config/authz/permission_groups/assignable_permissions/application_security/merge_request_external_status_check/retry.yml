@@ -1,0 +1,7 @@
+---
+name: retry_merge_request_external_status_check
+description: Grants the ability to retry external status checks for merge requests
+boundaries:
+  - project
+permissions:
+  - retry_merge_request_external_status_check

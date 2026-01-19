@@ -1,0 +1,7 @@
+---
+name: create_external_status_check
+description: Grants the ability to create external status checks
+boundaries:
+  - project
+permissions:
+  - create_external_status_check

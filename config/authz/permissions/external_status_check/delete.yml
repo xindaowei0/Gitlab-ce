@@ -1,0 +1,5 @@
+---
+name: delete_external_status_check
+description: Grants the ability to delete external status checks
+boundaries:
+  - project

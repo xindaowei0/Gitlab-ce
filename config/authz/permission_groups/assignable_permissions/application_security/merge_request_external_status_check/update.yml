@@ -1,0 +1,7 @@
+---
+name: update_merge_request_external_status_check
+description: Grants the ability to update external status checks for merge requests
+boundaries:
+  - project
+permissions:
+  - update_merge_request_external_status_check
