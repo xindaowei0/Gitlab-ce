@@ -1,5 +1,0 @@
----
-name: read_go_module
-description: Grants the ability to read Go modules
-boundaries:
-  - project

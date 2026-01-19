@@ -123,20 +123,6 @@ CREATE TABLE ci_finished_builds
             pipeline_id,
             name,
             stage_name
-    ),
-    PROJECTION by_project_pipeline_finished_at_name
-    (
-        SELECT
-            *,
-            duration,
-            queueing_duration
-        ORDER BY
-            project_id,
-            pipeline_id,
-            finished_at,
-            name,
-            id,
-            version
     )
 )
 ENGINE = ReplacingMergeTree(version, deleted)
@@ -684,8 +670,7 @@ CREATE TABLE siphon_bulk_import_entities
     `migrate_memberships` Bool DEFAULT true,
     `organization_id` Nullable(Int64),
     `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false,
-    `source_xid_convert_to_bigint` Nullable(Int64)
+    `_siphon_deleted` Bool DEFAULT false
 )
 ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
 PRIMARY KEY id

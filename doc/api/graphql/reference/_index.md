@@ -264,6 +264,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="queryaicatalogconfigureditemsconfigurableforprojectid"></a>`configurableForProjectId` | [`ProjectID`](#projectid) | Project ID to filter AI Catalog item consumers. When provided with group_id, returns only consumers whose associated items are configurable within the project (i.e., group-enabled items that are public or owned by the project). Excludes consumers for items that are private to other projects. |
 | <a id="queryaicatalogconfigureditemsfoundationalflowreference"></a>`foundationalFlowReference` | [`String`](#string) | Filter by foundational flow reference. |
 | <a id="queryaicatalogconfigureditemsgroupid"></a>`groupId` | [`GroupID`](#groupid) | Group ID to retrieve configured AI Catalog items for. |
 | <a id="queryaicatalogconfigureditemsincludeinherited"></a>`includeInherited` | [`Boolean`](#boolean) | Include configured AI Catalog items inherited from parent groups. |
@@ -5060,30 +5061,6 @@ Input type: `ContainerUpstreamUpdateInput`
 | <a id="mutationcontainerupstreamupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationcontainerupstreamupdateupstream"></a>`upstream` | [`ContainerUpstreamDetails`](#containerupstreamdetails) | Container upstream after the mutation. |
 
-### `Mutation.containerVirtualRegistryDelete`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `ContainerVirtualRegistryDeleteInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrydeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrydeleteid"></a>`id` | [`VirtualRegistriesContainerRegistryID!`](#virtualregistriescontainerregistryid) | ID of the container virtual registry to be deleted. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrydeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrydeleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationcontainervirtualregistrydeleteregistry"></a>`registry` | [`ContainerRegistry`](#containerregistry) | Deleted container virtual registry. |
-
 ### `Mutation.corpusCreate`
 
 Input type: `CorpusCreateInput`
@@ -6392,33 +6369,6 @@ Input type: `DeletePagesDeploymentInput`
 | <a id="mutationdeletepagesdeploymentclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationdeletepagesdeploymenterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationdeletepagesdeploymentpagesdeployment"></a>`pagesDeployment` | [`PagesDeployment!`](#pagesdeployment) | Deleted Pages Deployment. |
-
-### `Mutation.deleteProjectCustomAttribute`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Deletes a custom attribute from a project. Only available to admins.
-
-Input type: `DeleteProjectCustomAttributeInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationdeleteprojectcustomattributeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationdeleteprojectcustomattributekey"></a>`key` | [`String!`](#string) | Key of the custom attribute to delete. |
-| <a id="mutationdeleteprojectcustomattributeprojectpath"></a>`projectPath` | [`ID!`](#id) | Full path of the project. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationdeleteprojectcustomattributeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationdeleteprojectcustomattributecustomattribute"></a>`customAttribute` | [`CustomAttribute`](#customattribute) | Deleted custom attribute. |
-| <a id="mutationdeleteprojectcustomattributeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
 ### `Mutation.designManagementDelete`
 
@@ -23452,29 +23402,6 @@ The edge type for [`SecurityPolicyType`](#securitypolicytype).
 | ---- | ---- | ----------- |
 | <a id="securitypolicytypeedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="securitypolicytypeedgenode"></a>`node` | [`SecurityPolicyType`](#securitypolicytype) | The item at the end of the edge. |
-
-#### `SecurityTrackedRefConnection`
-
-The connection type for [`SecurityTrackedRef`](#securitytrackedref).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securitytrackedrefconnectionedges"></a>`edges` | [`[SecurityTrackedRefEdge]`](#securitytrackedrefedge) | A list of edges. |
-| <a id="securitytrackedrefconnectionnodes"></a>`nodes` | [`[SecurityTrackedRef]`](#securitytrackedref) | A list of nodes. |
-| <a id="securitytrackedrefconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `SecurityTrackedRefEdge`
-
-The edge type for [`SecurityTrackedRef`](#securitytrackedref).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securitytrackedrefedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="securitytrackedrefedgenode"></a>`node` | [`SecurityTrackedRef`](#securitytrackedref) | The item at the end of the edge. |
 
 #### `SentryErrorConnection`
 
@@ -40745,7 +40672,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="namespaceavailablefeatureshasqualitymanagementfeature"></a>`hasQualityManagementFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.1. **Status**: Experiment. Whether quality management is enabled for the namespace. |
 | <a id="namespaceavailablefeatureshasscopedlabelsfeature"></a>`hasScopedLabelsFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.1. **Status**: Experiment. Whether scoped labels are enabled for the namespace. |
 | <a id="namespaceavailablefeatureshassubepicsfeature"></a>`hasSubepicsFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.1. **Status**: Experiment. Whether subepics are enabled for the namespace. |
+| <a id="namespaceavailablefeatureshasworkitemplanningviewfeature"></a>`hasWorkItemPlanningViewFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.6. **Status**: Experiment. Whether work item planning view is enabled for the namespace. |
 | <a id="namespaceavailablefeatureshasworkitemstatusfeature"></a>`hasWorkItemStatusFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.3. **Status**: Experiment. Whether work item statuses are enabled for the namespace. |
+| <a id="namespaceavailablefeatureshasworkitemssavedviewsfeature"></a>`hasWorkItemsSavedViewsFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.8. **Status**: Experiment. Whether work item saved views are enabled for the namespace. |
 
 ### `NamespaceBan`
 
@@ -44639,27 +44568,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="projectsecuritypolicyprojectsuggestionsonlylinked"></a>`onlyLinked` | [`Boolean`](#boolean) | Whether to suggest only projects already linked as security policy projects. |
 | <a id="projectsecuritypolicyprojectsuggestionssearch"></a>`search` | [`String!`](#string) | Search query for projects' full paths. |
 
-##### `Project.securityTrackedRefs`
-
-{{< details >}}
-**Introduced** in GitLab 18.8.
-**Status**: Experiment.
-{{< /details >}}
-
-Refs tracked for security vulnerabilities.
-
-Returns [`SecurityTrackedRefConnection`](#securitytrackedrefconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="projectsecuritytrackedrefsstate"></a>`state` | [`SecurityTrackedRefState`](#securitytrackedrefstate) | Filter by tracking state. Values: "TRACKED", "UNTRACKED". Returns all refs if not specified. |
-
 ##### `Project.securityTrainingProviders`
 
 List of security training providers for the project.
@@ -46965,24 +46873,6 @@ Represents a list of security scanners.
 | <a id="securityscannersavailable"></a>`available` | [`[SecurityScannerType!]`](#securityscannertype) | List of analyzers which are available for the project. |
 | <a id="securityscannersenabled"></a>`enabled` | [`[SecurityScannerType!]`](#securityscannertype) | List of analyzers which are enabled for the project. |
 | <a id="securityscannerspipelinerun"></a>`pipelineRun` | [`[SecurityScannerType!]`](#securityscannertype) | List of analyzers which ran successfully in the latest pipeline. |
-
-### `SecurityTrackedRef`
-
-Represents a ref (branch or tag) tracked for security vulnerabilities.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securitytrackedrefcommit"></a>`commit` | [`Commit`](#commit) | Latest commit on the ref. |
-| <a id="securitytrackedrefid"></a>`id` | [`ID!`](#id) | Global ID of the tracked ref. |
-| <a id="securitytrackedrefisdefault"></a>`isDefault` | [`Boolean!`](#boolean) | Whether the ref is the default branch. |
-| <a id="securitytrackedrefisprotected"></a>`isProtected` | [`Boolean!`](#boolean) | Whether the ref is protected. |
-| <a id="securitytrackedrefname"></a>`name` | [`String!`](#string) | Name of the ref (branch or tag name). |
-| <a id="securitytrackedrefreftype"></a>`refType` | [`SecurityTrackedRefType!`](#securitytrackedreftype) | Type of the ref being tracked. |
-| <a id="securitytrackedrefstate"></a>`state` | [`SecurityTrackedRefState!`](#securitytrackedrefstate) | Current tracking state of the ref. |
-| <a id="securitytrackedreftrackedat"></a>`trackedAt` | [`Time!`](#time) | When tracking was enabled for the ref. |
-| <a id="securitytrackedrefvulnerabilitiescount"></a>`vulnerabilitiesCount` | [`Int!`](#int) | Count of open vulnerabilities on the ref. |
 
 ### `SecurityTrainingUrl`
 
@@ -49962,7 +49852,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="workitemdescriptionhtml"></a>`descriptionHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `description`. |
 | <a id="workitemduplicatedtoworkitemurl"></a>`duplicatedToWorkItemUrl` | [`String`](#string) | URL of the work item that the work item is marked as a duplicate of. |
 | <a id="workitemexternalauthor"></a>`externalAuthor` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.8. **Status**: Experiment. Email address of non-GitLab user reporting the issue. For guests, the email address is obfuscated. |
-| <a id="workitemfeatures"></a>`features` {{< icon name="warning-solid" >}} | [`WorkItemFeatures!`](#workitemfeatures) | **Introduced** in GitLab 18.9. **Status**: Experiment. Features of the work item. |
 | <a id="workitemhidden"></a>`hidden` | [`Boolean`](#boolean) | Indicates the work item is hidden because the author has been banned. |
 | <a id="workitemid"></a>`id` | [`WorkItemID!`](#workitemid) | Global ID of the work item. |
 | <a id="workitemiid"></a>`iid` | [`String!`](#string) | Internal ID of the work item. |
@@ -50040,43 +49929,6 @@ Returns [`[WorkItemWidget!]`](#workitemwidget).
 | <a id="workitemdescriptiontemplatecontent"></a>`content` | [`String`](#string) | Content of Description Template. |
 | <a id="workitemdescriptiontemplatename"></a>`name` | [`String`](#string) | Name of Description Template. |
 | <a id="workitemdescriptiontemplateprojectid"></a>`projectId` | [`Int`](#int) | ID of the description template project. |
-
-### `WorkItemFeatures`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemfeaturesassignees"></a>`assignees` | [`WorkItemWidgetAssignees`](#workitemwidgetassignees) | Assignees widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesawardemoji"></a>`awardEmoji` | [`WorkItemWidgetAwardEmoji`](#workitemwidgetawardemoji) | Award emoji widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturescolor"></a>`color` | [`WorkItemWidgetColor`](#workitemwidgetcolor) | Color widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturescrmcontacts"></a>`crmContacts` | [`WorkItemWidgetCrmContacts`](#workitemwidgetcrmcontacts) | Crm contacts widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturescurrentusertodos"></a>`currentUserTodos` | [`WorkItemWidgetCurrentUserTodos`](#workitemwidgetcurrentusertodos) | Current user todos widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturescustomfields"></a>`customFields` | [`WorkItemWidgetCustomFields`](#workitemwidgetcustomfields) | Custom fields widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesdescription"></a>`description` | [`WorkItemWidgetDescription`](#workitemwidgetdescription) | Description widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesdesigns"></a>`designs` | [`WorkItemWidgetDesigns`](#workitemwidgetdesigns) | Designs widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesdevelopment"></a>`development` | [`WorkItemWidgetDevelopment`](#workitemwidgetdevelopment) | Development widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesemailparticipants"></a>`emailParticipants` | [`WorkItemWidgetEmailParticipants`](#workitemwidgetemailparticipants) | Email participants widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureserrortracking"></a>`errorTracking` | [`WorkItemWidgetErrorTracking`](#workitemwidgeterrortracking) | Error tracking widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureshealthstatus"></a>`healthStatus` | [`WorkItemWidgetHealthStatus`](#workitemwidgethealthstatus) | Health status widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureshierarchy"></a>`hierarchy` | [`WorkItemWidgetHierarchy`](#workitemwidgethierarchy) | Hierarchy widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesiteration"></a>`iteration` | [`WorkItemWidgetIteration`](#workitemwidgetiteration) | Iteration widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureslabels"></a>`labels` | [`WorkItemWidgetLabels`](#workitemwidgetlabels) | Labels widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureslinkeditems"></a>`linkedItems` | [`WorkItemWidgetLinkedItems`](#workitemwidgetlinkeditems) | Linked items widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureslinkedresources"></a>`linkedResources` | [`WorkItemWidgetLinkedResources`](#workitemwidgetlinkedresources) | Linked resources widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesmilestone"></a>`milestone` | [`WorkItemWidgetMilestone`](#workitemwidgetmilestone) | Milestone widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesnotes"></a>`notes` | [`WorkItemWidgetNotes`](#workitemwidgetnotes) | Notes widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesnotifications"></a>`notifications` | [`WorkItemWidgetNotifications`](#workitemwidgetnotifications) | Notifications widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesparticipants"></a>`participants` | [`WorkItemWidgetParticipants`](#workitemwidgetparticipants) | Participants widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesprogress"></a>`progress` | [`WorkItemWidgetProgress`](#workitemwidgetprogress) | Progress widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesrequirementlegacy"></a>`requirementLegacy` | [`WorkItemWidgetRequirementLegacy`](#workitemwidgetrequirementlegacy) | Requirement legacy widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesstartandduedate"></a>`startAndDueDate` | [`WorkItemWidgetStartAndDueDate`](#workitemwidgetstartandduedate) | Start and due date widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesstatus"></a>`status` | [`WorkItemWidgetStatus`](#workitemwidgetstatus) | Status widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturestestreports"></a>`testReports` | [`WorkItemWidgetTestReports`](#workitemwidgettestreports) | Test reports widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturestimetracking"></a>`timeTracking` | [`WorkItemWidgetTimeTracking`](#workitemwidgettimetracking) | Time tracking widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesverificationstatus"></a>`verificationStatus` | [`WorkItemWidgetVerificationStatus`](#workitemwidgetverificationstatus) | Verification status widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesvulnerabilities"></a>`vulnerabilities` | [`WorkItemWidgetVulnerabilities`](#workitemwidgetvulnerabilities) | Vulnerabilities widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesweight"></a>`weight` | [`WorkItemWidgetWeight`](#workitemwidgetweight) | Weight widget of the work item. Returns `null` if the widget is not available for the work item. |
 
 ### `WorkItemLifecycle`
 
@@ -54896,24 +54748,6 @@ The type of the security scanner.
 | <a id="securityscannertypesast_iac"></a>`SAST_IAC` | SAST IaC scanner. |
 | <a id="securityscannertypesecret_detection"></a>`SECRET_DETECTION` | Secret detection scanner. |
 
-### `SecurityTrackedRefState`
-
-State of security tracked ref.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="securitytrackedrefstatetracked"></a>`TRACKED` | Ref is being tracked for vulnerabilities. |
-| <a id="securitytrackedrefstateuntracked"></a>`UNTRACKED` | Ref is not being tracked for vulnerabilities. |
-
-### `SecurityTrackedRefType`
-
-Type of ref being tracked for security vulnerabilities.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="securitytrackedreftypebranch"></a>`BRANCH` | Branch ref. |
-| <a id="securitytrackedreftypetag"></a>`TAG` | Tag ref. |
-
 ### `SentryErrorStatus`
 
 State of a Sentry error.
@@ -55236,6 +55070,8 @@ Name of the feature that the callout is for.
 | <a id="usercalloutfeaturenameenumcluster_security_warning"></a>`CLUSTER_SECURITY_WARNING` | Callout feature name for cluster_security_warning. |
 | <a id="usercalloutfeaturenameenumdeployment_approvals_empty_state"></a>`DEPLOYMENT_APPROVALS_EMPTY_STATE` | Callout feature name for deployment_approvals_empty_state. |
 | <a id="usercalloutfeaturenameenumdeployment_details_feedback"></a>`DEPLOYMENT_DETAILS_FEEDBACK` | Callout feature name for deployment_details_feedback. |
+| <a id="usercalloutfeaturenameenumdora_dashboard_migration_group"></a>`DORA_DASHBOARD_MIGRATION_GROUP` | Callout feature name for dora_dashboard_migration_group. |
+| <a id="usercalloutfeaturenameenumdora_dashboard_migration_project"></a>`DORA_DASHBOARD_MIGRATION_PROJECT` | Callout feature name for dora_dashboard_migration_project. |
 | <a id="usercalloutfeaturenameenumduo_amazon_q_alert"></a>`DUO_AMAZON_Q_ALERT` | Callout feature name for duo_amazon_q_alert. |
 | <a id="usercalloutfeaturenameenumduo_chat_callout"></a>`DUO_CHAT_CALLOUT` | Callout feature name for duo_chat_callout. |
 | <a id="usercalloutfeaturenameenumemail_otp_enrollment_callout"></a>`EMAIL_OTP_ENROLLMENT_CALLOUT` | Callout feature name for email_otp_enrollment_callout. |
