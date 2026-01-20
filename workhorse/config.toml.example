@@ -69,6 +69,14 @@ URL = "unix:/home/git/gitlab/redis/redis.socket"
   max_requests = 1
   consecutive_failures = 5
 
+# Client retry configuration
+# controls retry behavior when connecting to Gitaly
+[client_retries]
+  # Maximum number of retry attempts for failed requests
+  max_attempts = 3
+  # Maximum backoff duration in seconds between retries
+  max_backoff = 5.0
+
 # Health check listener configuration
 # Enables a dedicated health check endpoint for readiness probes
 [health_check_listener]

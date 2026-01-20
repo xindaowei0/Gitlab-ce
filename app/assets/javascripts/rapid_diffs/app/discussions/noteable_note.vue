@@ -8,8 +8,8 @@ import { HTTP_STATUS_GONE } from '~/lib/utils/http_status';
 import { ignoreWhilePending } from '~/lib/utils/ignore_while_pending';
 import { __, sprintf } from '~/locale';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
+import { updateNoteErrorMessage } from '~/notes/utils';
 import { isCurrentUser } from '~/lib/utils/common_utils';
-import { UPDATE_COMMENT_FORM } from '~/notes/i18n';
 import NoteActions from './note_actions.vue';
 import NoteBody from './note_body.vue';
 import NoteHeader from './note_header.vue';
@@ -17,7 +17,6 @@ import TimelineEntryItem from './timeline_entry_item.vue';
 
 export default {
   name: 'NoteableNote',
-  UPDATE_COMMENT_FORM,
   components: {
     NoteHeader,
     NoteActions,
@@ -124,7 +123,7 @@ export default {
         this.isDeleting = false;
       }
     },
-    async saveNote(noteText) {
+    async saveNote({ noteText }) {
       const confirmSubmit = await detectAndConfirmSensitiveTokens({ content: noteText });
 
       if (!confirmSubmit) return;
@@ -135,9 +134,10 @@ export default {
         const {
           data: { note: updatedNote },
         } = await axios.put(this.note.path, {
-          rapid_diffs: true,
-          target_id: this.note.noteable_id,
-          note: { note: noteText },
+          params: {
+            target_id: this.note.noteable_id,
+            note: { note: noteText },
+          },
         });
         this.$emit('cancelEditing');
         this.$emit('noteUpdated', updatedNote);
@@ -145,14 +145,18 @@ export default {
         if (error.response && error.response.status === HTTP_STATUS_GONE) {
           this.$emit('noteDeleted');
         } else {
-          throw error;
+          createAlert({
+            message: updateNoteErrorMessage(error),
+            error,
+            parent: this.$el,
+          });
         }
       } finally {
         this.isSaving = false;
       }
     },
-    onCancelEditing: ignoreWhilePending(async function cancel(shouldConfirm) {
-      if (shouldConfirm) {
+    onCancelEditing: ignoreWhilePending(async function cancel({ shouldConfirm, isDirty }) {
+      if (shouldConfirm && isDirty) {
         const msg = sprintf(__('Are you sure you want to cancel editing this %{commentType}?'), {
           commentType: this.commentType,
         });
@@ -200,7 +204,7 @@ export default {
         :href="author.path"
         :data-user-id="authorId"
         :data-username="author.username"
-        class="js-user-link gl-mt-2"
+        class="js-user-link gl-mt-3"
       >
         <gl-avatar
           :src="author.avatar_url"
@@ -230,11 +234,7 @@ export default {
             :is-internal-note="note.internal"
             :is-imported="note.imported"
             :show-avatar="!timelineLayout"
-          >
-            <template #avatar-badge>
-              <slot name="avatar-badge"></slot>
-            </template>
-          </note-header>
+          />
           <note-actions
             :author-id="authorId"
             :note-url="note.noteable_note_url"
@@ -262,7 +262,6 @@ export default {
             :autosave-key="autosaveKey"
             :restore-from-autosave="restoreFromAutosave"
             :save-note="saveNote"
-            :save-note-error-messages="$options.UPDATE_COMMENT_FORM"
             @cancelEditing="onCancelEditing"
             @input="$emit('noteEdited', $event)"
             @award="toggleAward"

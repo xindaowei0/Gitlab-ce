@@ -235,6 +235,7 @@ type Config struct {
 	HealthCheckListener          *HealthCheckConfig       `toml:"health_check_listener" json:"health_check_listener"`
 	Sentinel                     *SentinelConfig          `toml:"Sentinel" json:"Sentinel"`
 	CircuitBreakerConfig         CircuitBreakerConfig     `toml:"circuit_breaker" json:"circuit_breaker"`
+	ClientRetries                ClientRetryConfig        `toml:"client_retries" json:"client_retries"`
 }
 
 // DefaultImageResizerConfig contains default settings for the image resizer
@@ -255,6 +256,13 @@ var DefaultCircuitBreakerConfig = CircuitBreakerConfig{
 	Interval:            180,
 	MaxRequests:         1,
 	ConsecutiveFailures: 5,
+}
+
+// ClientRetryConfig configures retry settings for when Gitaly is temporarily
+// unavailable.
+type ClientRetryConfig struct {
+	MaxAttempts int     `toml:"max_attempts" json:"max_attempts"`
+	MaxBackoff  float64 `toml:"max_backoff" json:"max_backoff"`
 }
 
 // NewDefaultConfig creates a new configuration with default values

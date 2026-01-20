@@ -10,6 +10,6 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	gitaly.InitializeSidechannelRegistry(logrus.StandardLogger())
+	gitaly.Initialize(nil, logrus.StandardLogger())
 	os.Exit(m.Run())
 }

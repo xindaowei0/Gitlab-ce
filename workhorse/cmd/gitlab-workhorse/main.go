@@ -281,7 +281,7 @@ func run(boot bootConfig, cfg config.Config) error {
 	}
 	defer accessCloser.Close() //nolint:errcheck
 
-	gitaly.InitializeSidechannelRegistry(accessLogger)
+	gitaly.Initialize(&cfg.ClientRetries, accessLogger)
 
 	// Initialize health check server
 	healthCheckServer, healthCancel, err := healthcheck.InitializeAndStart(cfg, accessLogger, finalErrors)

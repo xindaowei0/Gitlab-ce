@@ -133,8 +133,11 @@ To create a permalink:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 When viewing a repository file, GitLab shows a badge with the number of open merge requests that target
 the current branch and modify the file. This helps you identify files that have pending changes.
@@ -162,7 +165,7 @@ The file finder uses fuzzy search and highlights results as you type.
 To search for a file, press <kbd>t</kbd> anywhere in your project, or:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Repository**.
+1. Select **Code** > **Repository**.
 1. In the upper right, select **Find file**.
 1. On the dialog, start entering the filename:
 

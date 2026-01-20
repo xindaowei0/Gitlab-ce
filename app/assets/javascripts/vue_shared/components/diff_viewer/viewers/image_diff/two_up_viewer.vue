@@ -51,10 +51,8 @@ export default {
       :encode-path="encodePath"
       class="wrap !gl-w-1/2"
     >
-      <template #image-overlay="{ width, height, renderedWidth, renderedHeight }">
+      <template #image-overlay="{ renderedWidth, renderedHeight }">
         <slot
-          :width="width"
-          :height="height"
           :rendered-width="renderedWidth"
           :rendered-height="renderedHeight"
           name="image-overlay"

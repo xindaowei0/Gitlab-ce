@@ -57,8 +57,11 @@ If you use AWS, you can use our OpenTofu tutorial. For more information, see
 
 {{< /history >}}
 
-> [!warning]
-> Create a workspace only from trusted projects.
+{{< alert type="warning" >}}
+
+Create a workspace only from trusted projects.
+
+{{< /alert >}}
 
 Prerequisites:
 

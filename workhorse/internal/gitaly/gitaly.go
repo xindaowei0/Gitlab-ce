@@ -33,6 +33,7 @@ import (
 	"gitlab.com/gitlab-org/gitaly/v16/proto/go/gitalypb"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
+	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 
 	grpccorrelation "gitlab.com/gitlab-org/labkit/correlation/grpc"
 	grpctracing "gitlab.com/gitlab-org/labkit/tracing/grpc"
@@ -69,6 +70,8 @@ var (
 		connections: make(map[cacheKey]*grpc.ClientConn),
 	}
 	sidechannelRegistry *gitalyclient.SidechannelRegistry
+	retryConfig         *config.ClientRetryConfig
+	serviceConfig       string
 
 	connectionsTotal = promauto.NewCounterVec(
 		prometheus.CounterOpts{
@@ -79,11 +82,23 @@ var (
 	)
 )
 
-// InitializeSidechannelRegistry creates the side channel registry if it doesn't exist.
-func InitializeSidechannelRegistry(logger *logrus.Logger) {
+// Initialize initializes the Gitaly package with configuration and logger.
+func Initialize(cfg *config.ClientRetryConfig, logger *logrus.Logger) {
+	initializeServiceConfig(cfg)
+	initializeSidechannelRegistry(logger)
+}
+
+// initializeSidechannelRegistry creates the side channel registry if it doesn't exist.
+func initializeSidechannelRegistry(logger *logrus.Logger) {
 	if sidechannelRegistry == nil {
 		sidechannelRegistry = gitalyclient.NewSidechannelRegistry(logrus.NewEntry(logger))
 	}
+}
+
+// initializeServiceConfig builds and caches the gRPC service configuration.
+func initializeServiceConfig(cfg *config.ClientRetryConfig) {
+	retryConfig = cfg
+	serviceConfig = buildServiceConfig(cfg)
 }
 
 var allowedMetadataKeys = map[string]bool{
@@ -206,10 +221,56 @@ func CloseConnections() {
 	}
 }
 
+func buildServiceConfig(cfg *config.ClientRetryConfig) string {
+	// Use configured retry policy values or defaults
+	maxAttempts := 4
+	maxBackoff := 1.4
+
+	if cfg != nil {
+		if cfg.MaxAttempts > 0 {
+			maxAttempts = cfg.MaxAttempts
+		}
+		if cfg.MaxBackoff > 0 {
+			maxBackoff = cfg.MaxBackoff
+		}
+	}
+
+	// Define retry policy for read-only operations, matching Rails behavior.
+	// This enables automatic retries for transient failures (UNAVAILABLE, ABORTED)
+	// with exponential backoff. The backoff multiplier is fixed at 2.0 and initial
+	// backoff is 0.4s to match Rails behavior.
+	// Only read-only RPCs that Workhorse actually calls are included to avoid duplicate writes.
+	return fmt.Sprintf(`{
+		"methodConfig": [{
+			"name": [
+				{"service": "gitaly.BlobService", "method": "GetBlob"},
+				{"service": "gitaly.DiffService", "method": "RawDiff"},
+				{"service": "gitaly.DiffService", "method": "RawPatch"},
+				{"service": "gitaly.RepositoryService", "method": "GetArchive"},
+				{"service": "gitaly.RepositoryService", "method": "GetSnapshot"},
+				{"service": "gitaly.SmartHTTPService", "method": "InfoRefsUploadPack"},
+				{"service": "gitaly.SmartHTTPService", "method": "InfoRefsReceivePack"},
+				{"service": "gitaly.SmartHTTPService", "method": "PostUploadPackWithSidechannel"}
+			],
+			"retryPolicy": {
+				"maxAttempts": %d,
+				"initialBackoff": "0.4s",
+				"maxBackoff": "%gs",
+				"backoffMultiplier": 2,
+				"retryableStatusCodes": ["UNAVAILABLE", "ABORTED"]
+			}
+		}]
+	}`, maxAttempts, maxBackoff)
+}
+
 func newConnection(server api.GitalyServer) (*grpc.ClientConn, error) {
 	connOpts := gitalyclient.DefaultDialOpts
 	connOpts = append(connOpts,
 		grpc.WithPerRPCCredentials(gitalyauth.RPCCredentialsV2(server.Token)),
+
+		// Add service config for automatic retry on transient failures
+		grpc.WithDefaultServiceConfig(serviceConfig),
+
 		grpc.WithChainStreamInterceptor(
 			grpctracing.StreamClientTracingInterceptor(),
 			grpc_prometheus.StreamClientInterceptor,

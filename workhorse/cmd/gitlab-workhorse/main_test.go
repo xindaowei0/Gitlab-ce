@@ -54,7 +54,7 @@ func TestMain(m *testing.M) {
 		log.WithError(err).Fatal()
 	}
 
-	gitaly.InitializeSidechannelRegistry(logrus.StandardLogger())
+	gitaly.Initialize(nil, logrus.StandardLogger())
 
 	code := m.Run()
 

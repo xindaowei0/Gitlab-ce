@@ -13,7 +13,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	InitializeSidechannelRegistry(logrus.StandardLogger())
+	Initialize(nil, logrus.StandardLogger())
 	os.Exit(m.Run())
 }
 

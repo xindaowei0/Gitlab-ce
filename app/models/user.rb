@@ -1451,20 +1451,6 @@ class User < ApplicationRecord
     passkeys.any?
   end
 
-  def passkey_via_2fa_enabled?
-    Feature.enabled?(:passkeys, self) && self.two_factor_enabled? && self.passkeys_enabled?
-  end
-
-  # This predicate allows either passkeys or second_factor_webauthn_registrations
-  # to be used as a 2FA method without breaking existing 2FA implementations.
-  #
-  # Once passkeys are fully rolled out with adequate recovery options,
-  # #two_factor_webauthn_enabled? will become
-  # second_factor_webauthn_registrations.any? || passkeys_enabled?
-  def can_use_existing_webauthn_authenticator_for_2fa?
-    two_factor_webauthn_enabled? || passkey_via_2fa_enabled?
-  end
-
   def needs_new_otp_secret?
     !two_factor_otp_enabled? && otp_secret_expired?
   end
@@ -1547,29 +1533,23 @@ class User < ApplicationRecord
   end
 
   # Returns the groups a user has access to, either through direct or inherited membership or a project authorization
-  # with_minimal_access is used in EE only
-  def authorized_groups(with_minimal_access: true, include_project_authorizations: true)
+  def authorized_groups
     Group.unscoped do
       direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
       direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
 
+      groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id)).self_and_ancestors
       groups_from_shares = Group.joins(:shared_with_group_links)
                              .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
                              .self_and_descendants
 
-      union_relations = [
-        Group.from(direct_groups_cte_alias).self_and_descendants,
-        groups_from_shares
-      ]
-
-      if include_project_authorizations
-        groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id)).self_and_ancestors
-        union_relations << groups_from_authorized_projects
-      end
-
       Group
         .with(direct_groups_cte.to_arel)
-        .from_union(union_relations)
+        .from_union([
+          Group.from(direct_groups_cte_alias).self_and_descendants,
+          groups_from_authorized_projects,
+          groups_from_shares
+        ])
     end
   end
 
@@ -1944,14 +1924,6 @@ class User < ApplicationRecord
 
   def has_multiple_organizations?
     organization_users.many?
-  end
-
-  def can_leave_project?(member_or_project)
-    return can?(:destroy_project_member, member_or_project) if member_or_project.is_a?(ProjectMember)
-
-    return can?(:destroy_project_member, member_or_project.member(self)) if member_or_project.is_a?(Project)
-
-    false
   end
 
   def full_website_url
