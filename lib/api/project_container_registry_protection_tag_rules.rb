@@ -6,7 +6,6 @@ module API
 
     after_validation do
       authenticate!
-      authorize! :admin_container_image, user_project
     end
 
     params do
@@ -27,6 +26,8 @@ module API
           is_array true
         end
         get do
+          authorize! :admin_container_image, user_project
+
           present user_project.container_registry_protection_tag_rules.mutable,
             with: Entities::Projects::ContainerRegistry::Protection::TagRule
         end
@@ -57,6 +58,8 @@ module API
               'For example, Maintainer, Owner, or Admin.'
         end
         post do
+          authorize! :admin_container_image, user_project
+
           response =
             ::ContainerRegistry::Protection::CreateTagRuleService
               .new(project: user_project, current_user: current_user, params: declared_params)
@@ -66,6 +69,36 @@ module API
 
           present response[:container_protection_tag_rule],
             with: Entities::Projects::ContainerRegistry::Protection::TagRule
+        end
+
+        params do
+          requires :protection_rule_id, type: Integer,
+            desc: 'The ID of the container protection tag rule.'
+        end
+        resource ':protection_rule_id' do
+          desc 'Delete container protection tag rule' do
+            detail 'This feature was introduced in GitLab 18.9.'
+            success code: 204, message: 'Delete a container protection tag rule'
+            failure [
+              { code: 400, message: 'Bad Request' },
+              { code: 401, message: 'Unauthorized' },
+              { code: 403, message: 'Forbidden' },
+              { code: 404, message: 'Not Found' }
+            ]
+            tags %w[projects]
+          end
+          delete do
+            protection_rule = user_project.container_registry_protection_tag_rules.find(params[:protection_rule_id])
+
+            authorize! :destroy_container_registry_protection_tag_rule, protection_rule
+
+            destroy_conditionally!(protection_rule) do |protection_rule|
+              response = ::ContainerRegistry::Protection::DeleteTagRuleService.new(protection_rule,
+                current_user: current_user).execute
+
+              render_api_error!({ error: response.message }, :bad_request) if response.error?
+            end
+          end
         end
       end
     end
