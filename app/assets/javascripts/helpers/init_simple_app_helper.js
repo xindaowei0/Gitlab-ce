@@ -62,7 +62,11 @@ const getApolloProvider = (apolloProviderOption) => {
  * This will mount MyApp as root on '#mount-here'. It will receive {'some': 'object'} as it's
  * provide values.
  */
-export const initSimpleApp = (selector, component, { withApolloProvider, name } = {}) => {
+export const initSimpleApp = (
+  selector,
+  component,
+  { withApolloProvider, name, additionalProvide = {} } = {},
+) => {
   const element = document.querySelector(selector);
 
   if (!element) {
@@ -76,7 +80,10 @@ export const initSimpleApp = (selector, component, { withApolloProvider, name } 
     el: element,
     apolloProvider: getApolloProvider(withApolloProvider),
     name,
-    provide,
+    provide: {
+      ...provide,
+      ...additionalProvide,
+    },
     render(h) {
       return h(component, { props });
     },
