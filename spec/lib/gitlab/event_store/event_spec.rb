@@ -36,6 +36,28 @@ RSpec.describe Gitlab::EventStore::Event, feature_category: :shared do
       expect(event.data['project_id']).to eq(123)
     end
 
+    describe 'publishing_context' do
+      context 'when publishing_context is not provided' do
+        it 'defaults to nil' do
+          expect(event.publishing_context).to be_nil
+        end
+      end
+
+      context 'when publishing_context is provided' do
+        let(:project) { instance_double('Project', id: 1, name: 'test-project') }
+        let(:user) { instance_double('User', id: 2, email: 'user@example.com') }
+        let(:context) { { project: project, actor: user } }
+        let(:event) { event_class.new(data: data, publishing_context: context) }
+
+        it 'stores and provides access to complex objects' do
+          expect(event.publishing_context[:project]).to eq(project)
+          expect(event.publishing_context[:project].name).to eq('test-project')
+          expect(event.publishing_context[:actor]).to eq(user)
+          expect(event.publishing_context[:actor].email).to eq('user@example.com')
+        end
+      end
+    end
+
     describe 'schema validation' do
       context 'when data matches the schema' do
         it 'initializes the event correctly' do

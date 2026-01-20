@@ -359,15 +359,49 @@ the condition is met.
 This technique can avoid scheduling Sidekiq jobs if the subscriber is interested in a
 small subset of events.
 
+#### Passing arbitrary objects during publishing
+
+The condition block receives the `event` parameter, which includes both the serialized `data` and any
+arbitrary Ruby objects passed via `publishing_context`. This allows you to perform complex conditional
+logic without having to fetch data from the database or serialize complex objects into the event data.
+
+```ruby
+store.subscribe Security::Scans::IngestReportsWorker, to: Ci::BuildEndedEvent,
+  if: ->(event) { event.publishing_context.security_job? }
+```
+
+When publishing the event, pass arbitrary objects as the `publishing_context` parameter:
+
+```ruby
+event = Ci::BuildEndedEvent.new(
+  data: { build_id: build_id.id },
+  publishing_context: build)
+
+Gitlab::EventStore.publish(event)
+```
+
+This approach allows you to:
+
+- Avoid serializing complex objects into the event data
+- Keep the event schema focused on the domain event itself, not on context-specific information
+- Reduce the number of database queries in the subscriber by referencing available objects
+
 {{< alert type="warning" >}}
 
 When using conditional dispatch it must contain only cheap conditions because they are
-executed synchronously every time the given event is published.
+executed synchronously every time the given event is published. The `publishing_context`
+should contain pre-fetched objects to avoid N+1 queries or expensive database lookups.
+
+Note: The `publishing_context` is only available during the condition evaluation and is not
+passed to the subscriber worker. Subscribers only receive the event `data`.
 
 {{< /alert >}}
 
-For complex conditions it's best to subscribe to all the events and then handle the logic
-in the `handle_event` method of the subscriber worker.
+For subscribers that would process most of the events of a given type it would be preferable
+to subscribe to all events (not using conditional dispatch) and then handle the logic
+in the `handle_event` method of the subscriber worker. However, using the `publishing_context`
+can be a good middle ground when you need to avoid scheduling unnecessary jobs while keeping
+the condition logic simple and performant.
 
 ### Delayed dispatching of events
 

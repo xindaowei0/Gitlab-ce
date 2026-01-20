@@ -4,7 +4,8 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::EventStore::Store, feature_category: :shared do
   let(:event_klass) { stub_const('TestEvent', Class.new(Gitlab::EventStore::Event)) }
-  let(:event) { event_klass.new(data: data) }
+  let(:publishing_context) { nil }
+  let(:event) { event_klass.new(data: data, publishing_context: publishing_context) }
   let(:another_event_klass) { stub_const('TestAnotherEvent', Class.new(Gitlab::EventStore::Event)) }
 
   let(:worker) do
@@ -215,18 +216,38 @@ RSpec.describe Gitlab::EventStore::Store, feature_category: :shared do
     end
 
     context 'when event has subscribed workers with condition' do
-      let(:store) do
-        described_class.new do |s|
-          s.subscribe worker, to: event_klass, if: ->(event) { event.data[:name] == 'Bob' }
-          s.subscribe another_worker, to: event_klass, if: ->(event) { event.data[:name] == 'Alice' }
+      context 'when condition matches on :data' do
+        let(:store) do
+          described_class.new do |s|
+            s.subscribe worker, to: event_klass, if: ->(event) { event.data[:name] == 'Bob' }
+            s.subscribe another_worker, to: event_klass, if: ->(event) { event.data[:name] == 'Alice' }
+          end
+        end
+
+        it 'dispatches the event to the workers satisfying the condition' do
+          expect(worker).to receive(:perform_async).with('TestEvent', serialized_data)
+          expect(another_worker).not_to receive(:perform_async)
+
+          store.publish(event)
         end
       end
 
-      it 'dispatches the event to the workers satisfying the condition' do
-        expect(worker).to receive(:perform_async).with('TestEvent', serialized_data)
-        expect(another_worker).not_to receive(:perform_async)
+      context 'when condition matches on :publishing_context' do
+        let(:publishing_context) { double(some_method: 123) }
 
-        store.publish(event)
+        let(:store) do
+          described_class.new do |s|
+            s.subscribe worker, to: event_klass, if: ->(event) { event.publishing_context.some_method == 123 }
+            s.subscribe another_worker, to: event_klass, if: ->(event) { event.data[:name] == 'Alice' }
+          end
+        end
+
+        it 'dispatches the event to the workers satisfying the condition' do
+          expect(worker).to receive(:perform_async).with('TestEvent', serialized_data)
+          expect(another_worker).not_to receive(:perform_async)
+
+          store.publish(event)
+        end
       end
     end
 

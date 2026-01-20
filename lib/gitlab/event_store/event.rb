@@ -27,16 +27,19 @@
 module Gitlab
   module EventStore
     class Event
-      attr_reader :data
+      attr_reader :data, :publishing_context
 
       class << self
         attr_accessor :json_schema_valid
       end
 
-      def initialize(data:)
+      def initialize(data:, publishing_context: nil)
         validate_schema!
         validate_data!(data)
         @data = data.with_indifferent_access
+
+        # On the subscriber's end events are reconstructed with only the data.
+        @publishing_context = publishing_context
       end
 
       def schema
