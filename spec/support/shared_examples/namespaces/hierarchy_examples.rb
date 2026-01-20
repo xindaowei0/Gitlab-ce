@@ -15,7 +15,7 @@ RSpec.shared_examples 'hierarchy with traversal_ids' do
     end
   end
 
-  it 'is valid' do
+  it 'will be valid' do
     validate_traversal_ids(root)
   end
 end
