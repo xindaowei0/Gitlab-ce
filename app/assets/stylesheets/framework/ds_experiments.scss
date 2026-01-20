@@ -76,20 +76,4 @@
     }
   }
 
-  // Issue boards
-  // Profile readme
-  // User calendar
-  .board > .gl-rounded-base,
-  .board-card.gl-rounded-base,
-  .profile-readme.read-more-container.gl-rounded-base,
-  .read-more-trigger.gl-rounded-base,
-  .user-calendar.gl-rounded-base {
-    @apply gl-rounded-lg;
-  }
-
-  // Readme
-  .read-more-trigger.gl-rounded-b-base {
-    @apply gl-rounded-b-lg;
-  }
-
 }
