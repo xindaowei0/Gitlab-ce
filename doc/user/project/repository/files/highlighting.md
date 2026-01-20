@@ -37,8 +37,11 @@ library for syntax highlighting.
 
 ## Override syntax highlighting for a file type
 
-> [!note]
-> The Web IDE [does not support `.gitattribute` files](https://gitlab.com/gitlab-org/gitlab/-/issues/22014).
+{{< alert type="note" >}}
+
+The Web IDE [does not support `.gitattribute` files](https://gitlab.com/gitlab-org/gitlab/-/issues/22014).
+
+{{< /alert >}}
 
 To override syntax highlighting for a file type:
 

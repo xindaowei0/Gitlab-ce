@@ -155,7 +155,7 @@ export default {
         return this.currentSelectedReviewers[0] || '';
       },
       set(value) {
-        this.currentSelectedReviewers = [].concat(value);
+        this.currentSelectedReviewers = value;
       },
     },
     unassignLabel() {
@@ -224,6 +224,7 @@ export default {
         query: userAutocompleteWithMRPermissionsQuery,
         variables: {
           search,
+          hideServiceAccountsWithoutFlowTriggers: true,
           fullPath: this.projectPath,
           mergeRequestId: convertToGraphQLId(TYPENAME_MERGE_REQUEST, this.issuableId),
         },

@@ -10,13 +10,13 @@ title: External agent configuration examples
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Experiment
 
 {{< /details >}}
 
 {{< history >}}
 
 - Introduced in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `ai_flow_triggers`. Enabled by default.
-- [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218840) in GitLab 18.8.
 
 {{< /history >}}
 
@@ -33,13 +33,13 @@ These examples contain the following variables:
 
 The following agents are integrated with GitLab and available on GitLab.com.
 
-### Claude Code
+### Anthropic Claude
 
 ```yaml
 injectGatewayToken: true
 image: node:22-slim
 commands:
-  - echo "Installing Claude Code"
+  - echo "Installing claude"
   - npm install --global @anthropic-ai/claude-code
   - echo "Installing glab"
   - export GITLAB_TOKEN=$GITLAB_TOKEN_CLAUDE
@@ -49,11 +49,11 @@ commands:
   - echo "Configuring git"
   - git config --global user.email "claudecode@gitlab.com"
   - git config --global user.name "Claude Code"
-  - echo "Configuring Claude Code"
+  - echo "Configuring claude"
   - export ANTHROPIC_AUTH_TOKEN=$AI_FLOW_AI_GATEWAY_TOKEN
   - export ANTHROPIC_CUSTOM_HEADERS=$AI_FLOW_AI_GATEWAY_HEADERS
   - export ANTHROPIC_BASE_URL="https://cloud.gitlab.com/ai/v1/proxy/anthropic"
-  - echo "Running Claude Code"
+  - echo "Running claude"
   - |
     claude --debug --allowedTools="Bash(glab:*),Bash(git:*)" --permission-mode acceptEdits --verbose --output-format stream-json -p "
     You are an AI assistant helping with GitLab operations.

@@ -994,8 +994,6 @@ project:
 - security_scan_profiles_projects
 - enabled_foundational_flows
 - enabled_foundational_flow_records
-- provisioned_user_details
-- provisioned_users
 - relation_export_uploads
 award_emoji:
 - awardable
@@ -1325,7 +1323,6 @@ vulnerability_finding:
   - flip_guard
   - detection_transitions
   - project_tracked_context
-  - security_finding_enrichments
 scanner:
   - findings
   - security_findings

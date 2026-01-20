@@ -280,7 +280,6 @@ To delete a **group** label:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/4233) in GitLab 18.3 [with a flag](../../administration/feature_flags/_index.md) named `labels_archive`. Disabled by default.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211744) flag `labels_archive` so it can be turned on and off for a group in GitLab 18.7.
 
 {{< /history >}}
 
@@ -361,8 +360,11 @@ If other projects in the same group have a label with the same title, they are a
 merged with the new group label. If a group label with the same title exists, it is
 also merged.
 
-> [!warning]
-> Promoting a label is a permanent action and cannot be reversed.
+{{< alert type="warning" >}}
+
+Promoting a label is a permanent action and cannot be reversed.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -484,8 +486,11 @@ To filter issue, merge request, or epic lists by a given scope, enter
 For example, filtering by the `platform::*` label returns issues that have `platform::iOS`,
 `platform::Android`, or `platform::Linux` labels.
 
-> [!note]
-> Filtering by scoped labels not available on the issues or merge requests dashboard pages.
+{{< alert type="note" >}}
+
+Filtering by scoped labels not available on the issues or merge requests dashboard pages.
+
+{{< /alert >}}
 
 ### Scoped labels examples
 
@@ -639,8 +644,11 @@ Prerequisites:
 
 - You must have at least the Planner role for the project or group.
 
-> [!warning]
-> After you set a label as locked, nobody can undo it or delete the label.
+{{< alert type="warning" >}}
+
+After you set a label as locked, nobody can undo it or delete the label.
+
+{{< /alert >}}
 
 To set a label to get locked on merge:
 

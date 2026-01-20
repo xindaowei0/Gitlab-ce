@@ -83,7 +83,7 @@ export default {
     },
     {
       key: 'buttons',
-      label: __('Actions'),
+      label: '',
       tdClass: `${DEFAULT_TD_CLASSES} gl-whitespace-nowrap`,
     },
   ],

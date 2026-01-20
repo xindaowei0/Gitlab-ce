@@ -123,7 +123,7 @@ export default {
         this.isDeleting = false;
       }
     },
-    async saveNote(noteText) {
+    async saveNote({ noteText }) {
       const confirmSubmit = await detectAndConfirmSensitiveTokens({ content: noteText });
 
       if (!confirmSubmit) return;
@@ -134,9 +134,10 @@ export default {
         const {
           data: { note: updatedNote },
         } = await axios.put(this.note.path, {
-          rapid_diffs: true,
-          target_id: this.note.noteable_id,
-          note: { note: noteText },
+          params: {
+            target_id: this.note.noteable_id,
+            note: { note: noteText },
+          },
         });
         this.$emit('cancelEditing');
         this.$emit('noteUpdated', updatedNote);
@@ -233,11 +234,7 @@ export default {
             :is-internal-note="note.internal"
             :is-imported="note.imported"
             :show-avatar="!timelineLayout"
-          >
-            <template #avatar-badge>
-              <slot name="avatar-badge"></slot>
-            </template>
-          </note-header>
+          />
           <note-actions
             :author-id="authorId"
             :note-url="note.noteable_note_url"

@@ -11,8 +11,6 @@ title: Code Review Flow
 - Add-on: GitLab Duo Core or Pro
 - Offering: GitLab.com, GitLab Self-Managed
 
-This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
-
 {{< /details >}}
 
 {{< collapsible title="Model information" >}}
@@ -24,7 +22,7 @@ This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
 
 {{< history >}}
 
-- Introduced as [a beta](../../../../policy/development_stages_support.md) in GitLab [18.7](https://gitlab.com/groups/gitlab-org/-/epics/18645) [with a flag](../../../../administration/feature_flags/_index.md) named `duo_code_review_on_agent_platform`. Disabled by default.
+- Introduced as [a beta](../../../../policy/development_stages_support.md) in GitLab [18.6](https://gitlab.com/groups/gitlab-org/-/epics/18645) [with a flag](../../../../administration/feature_flags/_index.md) named `duo_code_review_on_agent_platform`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8. Feature flag `duo_code_review_on_agent_platform` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217209).
 
 {{< /history >}}
@@ -50,18 +48,14 @@ Prerequisites:
 - Ensure you meet [the other prerequisites](../_index.md#prerequisites).
 - Ensure that the Code Review Flow is [turned on](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-on-or-off).
 
-To use the Code Review Flow on a merge request:
+To trigger a Code Review Flow on a merge request:
 
 1. On the left sidebar, select **Code** > **Merge requests** and find your merge request.
-1. Use one of these methods to request a review:
-   - Assign `@GitLabDuo` as a reviewer.
+1. Use one of these methods to trigger the review:
+   - Assign GitLab Duo as a reviewer.
    - In a comment box, enter the quick action `/assign_reviewer @GitLabDuo`.
 
-After you request a review, Code Review Flow starts a [session](../../sessions/_index.md) that you
-can monitor until the review is complete.
-
-In addition to assigning GitLab Duo as a reviewer, you can interact with GitLab Duo
-by:
+You can interact with GitLab Duo by:
 
 - Replying to its review comments to ask for clarification or alternative approaches.
 - Mentioning `@GitLabDuo` in any discussion thread to ask follow-up questions.
