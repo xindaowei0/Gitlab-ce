@@ -2715,19 +2715,13 @@ msgstr ""
 msgid "AICatalog|Could not enable flow in the %{target}. Check that the %{target} meets the %{linkStart}prerequisites%{linkEnd} and try again."
 msgstr ""
 
-msgid "AICatalog|Could not update agent in the %{target}."
+msgid "AICatalog|Could not update %{itemType} in the %{target}."
 msgstr ""
 
-msgid "AICatalog|Could not update agent."
+msgid "AICatalog|Could not update %{itemType}."
 msgstr ""
 
 msgid "AICatalog|Could not update agent. Try again."
-msgstr ""
-
-msgid "AICatalog|Could not update flow in the %{target}."
-msgstr ""
-
-msgid "AICatalog|Could not update flow."
 msgstr ""
 
 msgid "AICatalog|Could not update flow. Try again."
@@ -4113,9 +4107,6 @@ msgstr ""
 msgid "AccessTokens|Create %{type}"
 msgstr ""
 
-msgid "AccessTokens|Create token"
-msgstr ""
-
 msgid "AccessTokens|Created"
 msgstr ""
 
@@ -4218,6 +4209,9 @@ msgstr ""
 msgid "AccessTokens|Generate fine-grained token"
 msgstr ""
 
+msgid "AccessTokens|Generate legacy token"
+msgstr ""
+
 msgid "AccessTokens|Generate token"
 msgstr ""
 
@@ -4275,6 +4269,9 @@ msgid "AccessTokens|Last used:"
 msgstr ""
 
 msgid "AccessTokens|Last used: %{date}"
+msgstr ""
+
+msgid "AccessTokens|Legacy personal access tokens are scoped to all groups and projects with broad permissions to resources."
 msgstr ""
 
 msgid "AccessTokens|Legacy token"

@@ -43,6 +43,7 @@ describe('useAccessTokens store', () => {
       expect(store.page).toBe(1);
       expect(store.perPage).toBe(null);
       expect(store.showCreateForm).toBe(false);
+      expect(store.showCreateFormInline).toBe(true);
       expect(store.token).toEqual(null);
       expect(store.tokens).toEqual([]);
       expect(store.total).toBe(0);
@@ -75,6 +76,8 @@ describe('useAccessTokens store', () => {
       'X-Total': 1,
     };
 
+    const showCreateFormInline = true;
+
     beforeEach(() => {
       mockAxios.reset();
     });
@@ -86,7 +89,7 @@ describe('useAccessTokens store', () => {
       const scopes = ['dummy-scope'];
 
       beforeEach(() => {
-        store.setup({ filters, id, page, sorting, urlCreate, urlShow });
+        store.setup({ filters, id, page, sorting, urlCreate, urlShow, showCreateFormInline });
       });
 
       it('dismisses any existing alert', () => {
@@ -180,6 +183,15 @@ describe('useAccessTokens store', () => {
             },
           }),
         );
+      });
+
+      it('does not refetch tokens if `showCreateFormInline` is false', async () => {
+        store.showCreateFormInline = false;
+
+        mockAxios.onPost().replyOnce(HTTP_STATUS_OK, { token: 'new-token' });
+        await store.createToken({ name, description, expiresAt, scopes });
+
+        expect(mockAxios.history.get).toHaveLength(0);
       });
     });
 

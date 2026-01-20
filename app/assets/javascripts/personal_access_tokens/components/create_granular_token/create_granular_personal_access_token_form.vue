@@ -9,11 +9,11 @@ import {
   ACCESS_SELECTED_MEMBERSHIPS_ENUM,
   MAX_DESCRIPTION_LENGTH,
 } from '~/personal_access_tokens/constants';
+import CreatedPersonalAccessToken from '../created_personal_access_token.vue';
 import PersonalAccessTokenExpirationDate from './personal_access_token_expiration_date.vue';
 import PersonalAccessTokenScopeSelector from './personal_access_token_scope_selector.vue';
 import PersonalAccessTokenNamespaceSelector from './personal_access_token_namespace_selector.vue';
 import PersonalAccessTokenPermissionsSelector from './personal_access_token_permissions_selector.vue';
-import CreatedPersonalAccessToken from './created_personal_access_token.vue';
 
 export default {
   name: 'CreateGranularPersonalAccessTokenForm',

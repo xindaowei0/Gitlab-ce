@@ -9,17 +9,22 @@ import {
 import { createTestingPinia } from '@pinia/testing';
 import Vue, { nextTick } from 'vue';
 import { PiniaVuePlugin } from 'pinia';
+import { visitUrl } from '~/lib/utils/url_utility';
 import AccessTokenForm from '~/vue_shared/access_tokens/components/access_token_form.vue';
 import { useAccessTokens } from '~/vue_shared/access_tokens/stores/access_tokens';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 
 Vue.use(PiniaVuePlugin);
 
+jest.mock('~/lib/utils/url_utility', () => ({
+  ...jest.requireActual('~/lib/utils/url_utility'),
+  visitUrl: jest.fn().mockName('visitUrlMock'),
+}));
+
 describe('AccessTokenForm', () => {
   let wrapper;
-
-  const pinia = createTestingPinia();
-  const store = useAccessTokens();
+  let pinia;
+  let store;
 
   const accessTokenMaxDate = '2021-07-06';
   const accessTokenMinDate = '2020-07-06';
@@ -29,6 +34,8 @@ describe('AccessTokenForm', () => {
     { value: 'other', text: 'scope 3' },
   ];
 
+  const accessTokenTableUrl = '/-/personal_access_tokens';
+
   const createComponent = (props = {}, provide = {}) => {
     wrapper = mountExtended(AccessTokenForm, {
       pinia,
@@ -36,6 +43,7 @@ describe('AccessTokenForm', () => {
         accessTokenMaxDate,
         accessTokenMinDate,
         accessTokenAvailableScopes,
+        accessTokenTableUrl,
         ...provide,
       },
       propsData: {
@@ -52,6 +60,26 @@ describe('AccessTokenForm', () => {
   const findTextArea = () => wrapper.findComponent(GlFormTextarea);
   const findErrorsAlert = () => wrapper.findComponent(GlAlert);
   const findCreateTokenButton = () => wrapper.findByTestId('create-token-button');
+
+  beforeEach(() => {
+    pinia = createTestingPinia();
+    store = useAccessTokens();
+  });
+
+  describe('form classes', () => {
+    it('applies styling classes when `showCreateFormInline` is true', () => {
+      createComponent();
+
+      expect(findForm().classes()).toEqual(['gl-rounded-base', 'gl-bg-subtle', 'gl-p-5']);
+    });
+
+    it('applies no styling classes when `showCreateFormInline` is false', () => {
+      store.showCreateFormInline = false;
+      createComponent();
+
+      expect(findForm().classes()).toEqual([]);
+    });
+  });
 
   it('contains a name field', () => {
     createComponent();
@@ -101,10 +129,22 @@ describe('AccessTokenForm', () => {
   describe('reset button', () => {
     it('emits a cancel event', () => {
       createComponent();
+
       expect(store.setShowCreateForm).toHaveBeenCalledTimes(0);
+
       findForm().trigger('reset');
 
       expect(store.setShowCreateForm).toHaveBeenCalledWith(false);
+    });
+
+    it('redirects to the table when `showCreateFormInline` is false', () => {
+      store.showCreateFormInline = false;
+
+      createComponent();
+
+      findForm().trigger('reset');
+
+      expect(visitUrl).toHaveBeenCalledWith(accessTokenTableUrl);
     });
   });
 
