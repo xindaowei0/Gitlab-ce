@@ -37,6 +37,10 @@ module LoginHelpers
   #   user = create(:user)
   #   gitlab_sign_in(user)
   def gitlab_sign_in(user_or_role, **kwargs)
+    # Feature specs for when two_step_sign_in is enabled will be added in
+    # https://gitlab.com/gitlab-org/gitlab/-/work_items/584318
+    stub_feature_flags(two_step_sign_in: false)
+
     user =
       if user_or_role.is_a?(User)
         user_or_role

@@ -14,6 +14,7 @@ export const initSignInForm = () => {
 
   const {
     signInPath,
+    usersSignInPathPath,
     passkeysSignInPath,
     isUnconfirmedEmail,
     newUserConfirmationPath,
@@ -30,6 +31,7 @@ export const initSignInForm = () => {
         props: {
           railsFields,
           signInPath,
+          usersSignInPathPath,
           passkeysSignInPath,
           isUnconfirmedEmail,
           newUserConfirmationPath,

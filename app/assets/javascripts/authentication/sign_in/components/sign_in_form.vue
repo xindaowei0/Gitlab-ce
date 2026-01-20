@@ -7,7 +7,8 @@ import { initRecaptchaScript } from '~/captcha/init_recaptcha_script';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import PasswordInput from '~/authentication/password/components/password_input.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { setUrlFragment } from '~/lib/utils/url_utility';
+import { setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
+import axios from '~/lib/utils/axios_utils';
 
 export default {
   name: 'SignInForm',
@@ -28,6 +29,10 @@ export default {
       required: true,
     },
     signInPath: {
+      type: String,
+      required: true,
+    },
+    usersSignInPathPath: {
       type: String,
       required: true,
     },
@@ -64,6 +69,8 @@ export default {
       },
       rememberMe: this.railsFields.rememberMe.value || '0',
       isSubmitDisabled: false,
+      showPasswordField: !this.glFeatures.twoStepSignIn || this.railsFields.login.value,
+      loading: false,
     };
   },
   computed: {
@@ -73,6 +80,13 @@ export default {
     rememberMeNameAttr() {
       return this.railsFields.rememberMe.name;
     },
+    autofocusFieldName() {
+      if (!this.glFeatures.twoStepSignIn) {
+        return 'login';
+      }
+
+      return this.railsFields.login.value ? 'password' : 'login';
+    },
     fields() {
       return {
         login: {
@@ -81,7 +95,7 @@ export default {
           validators: [formValidators.required(__('Username or primary email is required.'))],
           inputAttrs: {
             name: this.railsFields.login.name,
-            autofocus: true,
+            autofocus: this.hasAutofocusAttr('login'),
             autocomplete: 'username',
             autocapitalize: 'off',
             autocorrect: 'off',
@@ -89,24 +103,25 @@ export default {
             'data-testid': 'username-field',
           },
         },
-        password: {
-          id: this.railsFields.password.id,
-          label: __('Password'),
-          validators: [formValidators.required(__('Password is required.'))],
-        },
+        ...(this.showPasswordField
+          ? {
+              password: {
+                id: this.railsFields.password.id,
+                label: __('Password'),
+                validators: [formValidators.required(__('Password is required.'))],
+              },
+            }
+          : {}),
       };
     },
     isPasskeysEnabled() {
       return this.glFeatures.passkeys ?? false;
     },
     formAction() {
-      const fragment = document.location.hash;
-
-      if (!fragment) {
-        return this.signInPath;
-      }
-
-      return setUrlFragment(this.signInPath, fragment);
+      return this.addUrlFragment(this.signInPath);
+    },
+    submitButtonText() {
+      return this.showPasswordField ? __('Sign in') : __('Continue');
     },
   },
   async mounted() {
@@ -123,9 +138,59 @@ export default {
     }
   },
   methods: {
-    onSubmit(event) {
+    hasAutofocusAttr(fieldName) {
+      return this.autofocusFieldName === fieldName;
+    },
+    addUrlFragment(signInPath) {
+      const fragment = document.location.hash;
+
+      if (!fragment) {
+        return signInPath;
+      }
+
+      return setUrlFragment(signInPath, fragment);
+    },
+    async onSubmit(event) {
+      if (this.glFeatures.twoStepSignIn && !this.showPasswordField) {
+        await this.checkUsernameOrPrimaryEmail();
+
+        return;
+      }
+
       this.isSubmitDisabled = true;
       event.target.submit();
+    },
+    async showAndFocusPasswordField() {
+      this.showPasswordField = true;
+      await this.$nextTick();
+      this.$refs.password.$refs.input.focus();
+    },
+    async checkUsernameOrPrimaryEmail() {
+      this.loading = true;
+
+      try {
+        const {
+          data: { sign_in_path: signInPath },
+        } = await axios.get(this.usersSignInPathPath, {
+          params: { login: this.formFieldsValues.login },
+        });
+
+        if (signInPath === null) {
+          // Already on the cell the user is signing into.
+          // Show and focus password field
+          await this.showAndFocusPasswordField();
+        } else {
+          // User is trying to sign into a different cell, redirect to the sign in page on that cell
+          visitUrl(this.addUrlFragment(signInPath));
+        }
+      } catch (error) {
+        // There was an error fetching the sign in path
+        // Show the password field and fallback to the default sign in
+        await this.showAndFocusPasswordField();
+        Sentry.captureException(error);
+      } finally {
+        this.loading = false;
+      }
     },
   },
 };
@@ -160,9 +225,11 @@ export default {
         <template #input(password)="{ id, validation, value, input }">
           <password-input
             :id="id"
+            ref="password"
             :value="value"
             :state="validation.state"
             :name="passwordNameAttr"
+            :autofocus="hasAutofocusAttr('password')"
             testid="password-field"
             @input="input"
           />
@@ -195,11 +262,12 @@ export default {
         data-testid="sign-in-button"
         block
         :disabled="isSubmitDisabled"
-        >{{ __('Sign in') }}</gl-button
+        :loading="loading"
+        >{{ submitButtonText }}</gl-button
       >
     </gl-form>
     <gl-form
-      v-if="isPasskeysEnabled"
+      v-if="isPasskeysEnabled && showPasswordField"
       :action="passkeysSignInPath"
       method="post"
       class="gl-mt-3"

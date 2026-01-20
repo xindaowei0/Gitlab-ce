@@ -23,8 +23,10 @@ RSpec.describe SessionsController, type: :request, feature_category: :system_acc
       { 'meta.caller_id' => 'SessionsController#new' }
     end
 
+    let(:path) { new_user_session_path }
+
     subject(:perform_request) do
-      get new_user_session_path
+      get path
     end
 
     it 'pushes passkeys feature flag to frontend' do
@@ -37,6 +39,23 @@ RSpec.describe SessionsController, type: :request, feature_category: :system_acc
       perform_request
 
       expect(response.body).to have_pushed_frontend_feature_flags(signInFormVue: true)
+    end
+
+    it 'pushes twoStepSignIn feature flag to frontend' do
+      perform_request
+
+      expect(response.body).to have_pushed_frontend_feature_flags(twoStepSignIn: true)
+    end
+
+    context 'when login param is present' do
+      let(:path) { new_user_session_path(login: "<script></script>foo@bar.com") }
+
+      it 'sanitizes and sets value of login input' do
+        perform_request
+        page = Capybara::Node::Simple.new(response.body)
+
+        expect(page.find('#user_login', visible: :all).value).to eq('foo@bar.com')
+      end
     end
 
     include_examples 'set_current_context'

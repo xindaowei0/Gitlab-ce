@@ -36,9 +36,11 @@ class SessionsController < Devise::SessionsController
   before_action :save_failed_login, if: :action_new_and_failed_login?
   before_action :load_recaptcha
   before_action :set_invite_params, only: [:new]
+  before_action :set_login_param, only: [:new]
   before_action only: [:new] do
     push_frontend_feature_flag(:passkeys, Feature.current_request)
     push_frontend_feature_flag(:sign_in_form_vue, Feature.current_request)
+    push_frontend_feature_flag(:two_step_sign_in, Feature.current_request)
   end
 
   after_action :log_failed_login, if: :action_new_and_failed_login?
@@ -381,6 +383,16 @@ class SessionsController < Devise::SessionsController
 
   def set_invite_params
     @invite_email = ActionController::Base.helpers.sanitize(params[:invite_email])
+  end
+
+  def set_login_param
+    unless Feature.enabled?(:two_step_sign_in, Feature.current_request)
+      @login = nil
+
+      return
+    end
+
+    @login = ActionController::Base.helpers.sanitize(params[:login])
   end
 
   # overridden by EE module
