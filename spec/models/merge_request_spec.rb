@@ -545,6 +545,79 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
+    describe '.for_approval_reset' do
+      let_it_be(:project) { create(:project, :repository) }
+      let_it_be(:user) { create(:user) }
+
+      let!(:opened_mr) do
+        create(:merge_request,
+          source_project: project,
+          source_branch: 'feature',
+          target_branch: 'master',
+          target_project: project)
+      end
+
+      let!(:closed_mr_with_approval) do
+        create(:merge_request,
+          :closed,
+          source_project: project,
+          source_branch: 'feature',
+          target_branch: 'test',
+          target_project: project)
+      end
+
+      let!(:closed_mr_without_approval) do
+        create(:merge_request,
+          :closed,
+          source_project: project,
+          source_branch: 'feature',
+          target_branch: 'another-test',
+          target_project: project)
+      end
+
+      let!(:different_branch_mr) do
+        create(:merge_request,
+          source_project: project,
+          source_branch: 'other-branch',
+          target_branch: 'master',
+          target_project: project)
+      end
+
+      before do
+        closed_mr_with_approval.approvals.create!(user_id: user.id)
+      end
+
+      it 'returns opened MRs for the given branch' do
+        result = described_class.for_approval_reset(project, 'feature')
+
+        expect(result).to include(opened_mr)
+      end
+
+      it 'returns closed MRs with approvals for the given branch' do
+        result = described_class.for_approval_reset(project, 'feature')
+
+        expect(result).to include(closed_mr_with_approval)
+      end
+
+      it 'excludes closed MRs without approvals' do
+        result = described_class.for_approval_reset(project, 'feature')
+
+        expect(result).not_to include(closed_mr_without_approval)
+      end
+
+      it 'excludes MRs from different branches' do
+        result = described_class.for_approval_reset(project, 'feature')
+
+        expect(result).not_to include(different_branch_mr)
+      end
+
+      it 'preloads source_project association' do
+        result = described_class.for_approval_reset(project, 'feature')
+
+        expect(result.first.association(:source_project)).to be_loaded
+      end
+    end
+
     describe '.without_hidden', feature_category: :insider_threat do
       let_it_be(:banned_user) { create(:user, :banned) }
       let_it_be(:hidden_merge_request) { create(:merge_request, :unique_branches, author: banned_user) }

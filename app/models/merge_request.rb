@@ -451,6 +451,24 @@ class MergeRequest < ApplicationRecord
     where("target_branch LIKE ?", ApplicationRecord.sanitize_sql_like(wildcard_branch_name).tr('*', '%'))
   end
   scope :by_target_branch, ->(branch_name) { where(target_branch: branch_name) }
+  scope :by_source_branch, ->(branch_name) { where(source_branch: branch_name) }
+  scope :for_approval_reset, ->(project, branch_name) do
+    # Get opened MRs and closed MRs that have approvals
+    # For closed MRs, we only want those with existing approvals to avoid
+    # iterating through potentially thousands of closed MRs without approvals
+    opened_mrs = project.source_of_merge_requests
+      .by_source_branch(branch_name)
+      .with_state(:opened)
+
+    closed_mrs_with_approvals = project.source_of_merge_requests
+      .by_source_branch(branch_name)
+      .with_state(:closed)
+      .joins(:approvals)
+      .distinct
+
+    from_union([opened_mrs, closed_mrs_with_approvals])
+      .preload(:source_project)
+  end
   scope :order_by_metric, ->(metric, direction) do
     order = order_by_metric_column(metric, direction)
     order.apply_cursor_conditions(join_metrics).order(order)
