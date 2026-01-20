@@ -295,7 +295,7 @@ const mountComponent = ({
   });
 };
 
-const mountComponentWithShowParam = async (issue, mountOptions = {}) => {
+const mountComponentWithShowParam = async (issue) => {
   const showParams = {
     id: getIdFromGraphQLId(issue.id),
     iid: issue.iid,
@@ -305,13 +305,10 @@ const mountComponentWithShowParam = async (issue, mountOptions = {}) => {
   setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
   getParameterByName.mockReturnValue(show);
 
-  const { provide = {}, ...restOptions } = mountOptions;
   mountComponent({
     provide: {
       workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
-      ...provide,
     },
-    ...restOptions,
   });
   await waitForPromises();
   await nextTick();
@@ -2116,18 +2113,12 @@ describe('iid filter search', () => {
 
   it('closes the drawer if there is no `show` param', async () => {
     const issue = workItemsQueryResponseCombined.data.namespace.workItems.nodes[0];
-    await mountComponentWithShowParam(issue, {
-      queryHandler: jest.fn().mockResolvedValue(workItemsQueryResponseCombined),
-    });
+    await mountComponentWithShowParam(issue);
     await waitForPromises();
     expect(findDrawer().props('open')).toBe(true);
-    expect(findDrawer().props('activeItem')).toMatchObject({
-      id: issue.id,
-      iid: issue.iid,
-    });
+    expect(findDrawer().props('activeItem')).toMatchObject(issue);
 
     setWindowLocation('?');
-    getParameterByName.mockReturnValue(null);
     window.dispatchEvent(new Event('popstate'));
 
     await waitForPromises();
@@ -2180,8 +2171,10 @@ describe('when service desk list', () => {
   describe('nav actions', () => {
     it('does not render the bulk edit button, create work item modal, or actions dropdown', async () => {
       mountComponent({
-        provide: { isServiceDeskSupported: true, workItemType: WORK_ITEM_TYPE_NAME_TICKET },
-        workItemPlanningView: true,
+        provide: {
+          isServiceDeskSupported: true,
+          workItemType: WORK_ITEM_TYPE_NAME_TICKET,
+        },
       });
       await waitForPromises();
 
@@ -2210,18 +2203,6 @@ describe('when service desk list', () => {
       await waitForPromises();
 
       expect(findServiceDeskEmptyStateWithoutAnyIssues().exists()).toBe(true);
-    });
-  });
-
-  describe('document title', () => {
-    it('renders "Service Desk"', async () => {
-      mountComponent({
-        provide: { isServiceDeskSupported: true, workItemType: WORK_ITEM_TYPE_NAME_TICKET },
-        workItemPlanningView: true,
-      });
-      await waitForPromises();
-
-      expect(document.title).toBe('Service Desk · Test · GitLab');
     });
   });
 });

@@ -1244,13 +1244,19 @@ To set this limit to 100 KB on a GitLab Self-Managed instance, run the following
 Plan.default.actual_limits.update!(ci_job_annotations_size: 100.kilobytes)
 ```
 
-### Maximum database partition size for CI/CD tables
+### CI/CD partition creation strategy
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189131) in GitLab 18.0.
 
 {{< /history >}}
+
+You can configure how new CI/CD partitions are created: based on size threshold or on a time schedule.
+
+#### Size-based strategy (default)
+
+New partitions are created when the current partition exceeds the size threshold.
 
 The maximum amount of disk space, in bytes, that can be used by a partition of a partitioned table,
 before new partitions are automatically created. Defaults to 100 GB.
@@ -1261,6 +1267,21 @@ To change the limit, update `ci_partitions_size_limit` with the new value. For e
 ```ruby
 ApplicationSetting.update(ci_partitions_size_limit: 20.gigabytes)
 ```
+
+#### Time-based strategy
+
+New partitions are created on a regular time schedule (e.g., monthly). This enables better retention policies where old partitions can be dropped entirely.
+
+To enable time-based partition creation with a monthly schedule:
+
+```ruby
+ApplicationSetting.update(
+  ci_partitions_creation_strategy: 'time',
+  ci_partitions_time_window: '1 month'
+)
+```
+
+Valid time window values include: `'1 week'`, `'2 weeks'`, `'1 month'`, `'3 months'`, etc.
 
 ### Maximum config value for automatic pipeline cleanup
 

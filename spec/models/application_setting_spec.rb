@@ -1876,6 +1876,84 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           it { is_expected.not_to allow_value(true).for(:ci_job_live_trace_enabled) }
         end
       end
+
+      describe 'ci_partitions_creation_strategy defaults' do
+        it 'has correct default for ci_partitions_creation_strategy' do
+          expect(setting.ci_partitions_creation_strategy).to eq('size')
+        end
+
+        it 'has correct default for ci_partitions_time_window' do
+          expect(setting.ci_partitions_time_window).to eq('1 month')
+        end
+      end
+
+      describe 'ci_partitions_creation_strategy validations' do
+        it { is_expected.to allow_value('size').for(:ci_partitions_creation_strategy) }
+        it { is_expected.to allow_value('time').for(:ci_partitions_creation_strategy) }
+        it { is_expected.not_to allow_value('invalid').for(:ci_partitions_creation_strategy) }
+        it { is_expected.not_to allow_value(nil).for(:ci_partitions_creation_strategy) }
+        it { is_expected.not_to allow_value('').for(:ci_partitions_creation_strategy) }
+      end
+
+      describe 'ci_partitions_time_window validations' do
+        context 'when ci_partitions_creation_strategy is "time"' do
+          before do
+            setting.ci_partitions_creation_strategy = 'time'
+          end
+
+          it { is_expected.to allow_value('1 week').for(:ci_partitions_time_window) }
+          it { is_expected.to allow_value('2 weeks').for(:ci_partitions_time_window) }
+          it { is_expected.to allow_value('1 month').for(:ci_partitions_time_window) }
+          it { is_expected.to allow_value('3 months').for(:ci_partitions_time_window) }
+          it { is_expected.to allow_value('1 year').for(:ci_partitions_time_window) }
+          it { is_expected.not_to allow_value('invalid duration').for(:ci_partitions_time_window) }
+          it { is_expected.not_to allow_value('').for(:ci_partitions_time_window) }
+          it { is_expected.not_to allow_value(nil).for(:ci_partitions_time_window) }
+        end
+
+        context 'when ci_partitions_creation_strategy is "size"' do
+          before do
+            setting.ci_partitions_creation_strategy = 'size'
+          end
+
+          it 'allows blank time_window' do
+            setting.ci_partitions_time_window = ''
+            expect(setting).to be_valid
+          end
+
+          it 'allows nil time_window' do
+            setting.ci_partitions_time_window = nil
+            expect(setting).to be_valid
+          end
+        end
+      end
+
+      describe 'validate_ci_partitions_time_window' do
+        context 'when strategy is "time"' do
+          before do
+            setting.ci_partitions_creation_strategy = 'time'
+          end
+
+          it 'accepts valid ChronicDuration formats' do
+            valid_formats = ['1 week', '2 weeks', '1 month', '3 months', '1 year', '30 days']
+            valid_formats.each do |format|
+              setting.ci_partitions_time_window = format
+              expect(setting).to be_valid, "expected #{format} to be valid"
+            end
+          end
+
+          it 'rejects invalid duration strings' do
+            setting.ci_partitions_time_window = 'not a valid duration'
+            expect(setting).not_to be_valid
+            expect(setting.errors[:ci_partitions_time_window]).to include('is not a valid duration')
+          end
+
+          it 'rejects empty strings' do
+            setting.ci_partitions_time_window = ''
+            expect(setting).not_to be_valid
+          end
+        end
+      end
     end
 
     context 'for resource_access_tokens_settings' do

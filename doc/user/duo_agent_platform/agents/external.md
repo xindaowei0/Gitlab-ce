@@ -8,6 +8,7 @@ title: External agents
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
@@ -54,6 +55,7 @@ The external agent:
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com
 
 {{< /details >}}
@@ -77,8 +79,8 @@ without additional agent configuration necessary.
 
 The following agents are available in the AI Catalog:
 
-- [Claude Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/2337)
-- [Codex Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/2334/)
+- [Claude Code Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/499/)
+- [Codex Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/513/)
 
 Required steps to enable and use Claude or Codex:
 

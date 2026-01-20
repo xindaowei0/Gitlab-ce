@@ -20,11 +20,18 @@ module Ci
       attr_reader :partition
 
       def should_create_next?
-        above_threshold? && headroom_available?
+        should_create_based_on_strategy? && headroom_available?
       end
 
-      def above_threshold?
-        partition.above_threshold?
+      def should_create_based_on_strategy?
+        case ::Gitlab::CurrentSettings.ci_partitions_creation_strategy
+        when 'time'
+          partition.should_create_based_on_time?
+        when 'size'
+          partition.above_threshold?
+        else
+          false
+        end
       end
 
       def headroom_available?

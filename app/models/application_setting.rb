@@ -530,6 +530,8 @@ class ApplicationSetting < ApplicationRecord
       pipeline_variables_default_allowed: [:boolean, { default: true }],
       ci_job_live_trace_enabled: [:boolean, { default: false }],
       ci_partitions_size_limit: [::Gitlab::Database::Type::JsonbInteger.new, { default: 100.gigabytes }],
+      ci_partitions_creation_strategy: [:string, { default: 'size' }],
+      ci_partitions_time_window: [:string, { default: '1 month' }],
       ci_delete_pipelines_in_seconds_limit: [:integer, { default: ChronicDuration.parse('1 year') }],
       git_push_pipeline_limit: [:integer, { default: 4 }]
     }
@@ -541,6 +543,13 @@ class ApplicationSetting < ApplicationRecord
 
   validate :validate_object_storage_for_live_trace_configuration, if: -> { ci_job_live_trace_enabled? }
   validates :ci_partitions_size_limit, presence: true, numericality: { only_integer: true, greater_than: 0 }
+  validates :ci_partitions_creation_strategy,
+    inclusion: { in: %w[size time], message: N_('must be either "size" or "time"') }
+  validates :ci_partitions_time_window,
+    presence: true,
+    if: ->(setting) { setting.ci_partitions_creation_strategy == 'time' }
+  validate :validate_ci_partitions_time_window,
+    if: ->(setting) { setting.ci_partitions_creation_strategy == 'time' }
   validates :ci_delete_pipelines_in_seconds_limit, presence: true,
     numericality: { only_integer: true, greater_than_or_equal_to: 1.day }
 
@@ -1315,6 +1324,16 @@ class ApplicationSetting < ApplicationRecord
   end
 
   private
+
+  def validate_ci_partitions_time_window
+    return if ci_partitions_time_window.blank?
+
+    begin
+      ChronicDuration.parse(ci_partitions_time_window)
+    rescue ChronicDuration::DurationParseError
+      errors.add(:ci_partitions_time_window, 'is not a valid duration')
+    end
+  end
 
   def parsed_grafana_url
     @parsed_grafana_url ||= Gitlab::Utils.parse_url(grafana_url)

@@ -26,7 +26,12 @@ module Ci
       before_transition any => :current do |partition|
         next false unless partition.all_partitions_exist?
 
-        Ci::Partition.with_status(:current).update_all(status: Ci::Partition.statuses[:active])
+        partition.current_from ||= Time.current
+
+        Ci::Partition.with_status(:current).update_all(
+          current_until: partition.current_from,
+          status: Ci::Partition.statuses[:active]
+        )
       end
     end
 
@@ -80,7 +85,35 @@ module Ci
       end
     end
 
+    def should_create_next_partition?
+      case ::Gitlab::CurrentSettings.ci_partitions_creation_strategy
+      when 'time'
+        should_create_based_on_time?
+      when 'size'
+        above_threshold?
+      else
+        false
+      end
+    end
+
+    def should_create_based_on_time?
+      return false unless current_from.present?
+
+      time_window = parse_time_window(::Gitlab::CurrentSettings.ci_partitions_time_window)
+      (Time.current - current_from) >= time_window
+    end
+
     private
+
+    def parse_time_window(window_string)
+      return 1.month.to_i if window_string.blank?
+
+      begin
+        ChronicDuration.parse(window_string) || 1.month.to_i
+      rescue ChronicDuration::DurationParseError
+        1.month.to_i
+      end
+    end
 
     def with_ci_connection(&block)
       Gitlab::Database::SharedModel.using_connection(connection, &block)

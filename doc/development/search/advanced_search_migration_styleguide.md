@@ -7,8 +7,11 @@ title: Advanced search migration style guide
 
 ## Create a new advanced search migration
 
-> [!note]
-> This functionality is only supported for indices created in GitLab 13.0 and later.
+{{< alert type="note" >}}
+
+This functionality is only supported for indices created in GitLab 13.0 and later.
+
+{{< /alert >}}
 
 ### With a script
 
@@ -133,9 +136,12 @@ Validate that an Elasticsearch query contains the specified fields.
 
 #### `assert_named_queries`
 
-> [!warning]
-> This method requires sending a search request to Elasticsearch. Use `assert_names_in_query` to test
-> the queries generated directly.
+{{< alert type="warning" >}}
+
+This method requires sending a search request to Elasticsearch. Use `assert_names_in_query` to test
+the queries generated directly.
+
+{{< /alert >}}
 
 Validate that a request was made to Elasticsearch with [named queries](https://www.elastic.co/guide/en/elasticsearch/reference/8.18/query-dsl-bool-query.html#named-queries)
 Use `without` to validate the named query was not in the request.
@@ -394,8 +400,11 @@ Requires:
 - The `target_class` and `document_type` methods
 - Mappings and index settings for the class
 
-> [!warning]
-> You must perform a follow-up migration to populate the index in the same milestone.
+{{< alert type="warning" >}}
+
+You must perform a follow-up migration to populate the index in the same milestone.
+
+{{< /alert >}}
 
 ```ruby
 class MigrationName < Elastic::Migration
@@ -475,8 +484,11 @@ This migration helper uses the scroll API to handle larger batches (potentially 
 more efficiently, while the queue threshold prevents overwhelming downstream processing by pausing
 the migration when the bookkeeping queue exceeds capacity.
 
-> [!note]
-> Previously index mapping `schema_version` used `YYMM` format. New versions should use the `YYWW` format.
+{{< alert type="note" >}}
+
+Previously index mapping `schema_version` used `YYMM` format. New versions should use the `YYWW` format.
+
+{{< /alert >}}
 
 ```ruby
 class MigrationName < Elastic::Migration
@@ -509,8 +521,11 @@ Deletes all documents in the index that stores the specified document type and h
 Requires the `DOCUMENT_TYPE` constant and `schema_version` method.
 The index mapping must have a `schema_version` integer field in a `YYWW` (year/week) format.
 
-> [!note]
-> Previously index mapping `schema_version` used `YYMM` format. New versions should use the `YYWW` format.
+{{< alert type="note" >}}
+
+Previously index mapping `schema_version` used `YYMM` format. New versions should use the `YYWW` format.
+
+{{< /alert >}}
 
 ```ruby
 class MigrationName < Elastic::Migration

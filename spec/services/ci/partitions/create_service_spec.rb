@@ -61,5 +61,83 @@ RSpec.describe Ci::Partitions::CreateService, feature_category: :ci_scaling do
         expect { execute_service }.not_to change { Ci::Partition.count }
       end
     end
+
+    describe 'time-based partition creation' do
+      before do
+        stub_application_setting(ci_partitions_creation_strategy: 'time')
+        stub_application_setting(ci_partitions_time_window: '1 month')
+        ci_partition.update!(current_from: 2.months.ago)
+      end
+
+      it 'creates next partition when time window has elapsed' do
+        expect { execute_service }.to change { Ci::Partition.count }.by(1)
+      end
+
+      it 'does not create partition when time window has not elapsed' do
+        ci_partition.update!(current_from: 1.week.ago)
+        expect { execute_service }.not_to change { Ci::Partition.count }
+      end
+
+      it 'respects headroom limit even with time-based strategy' do
+        stub_const("#{described_class}::HEADROOM_PARTITIONS", 1)
+        create(:ci_partition)
+        expect { execute_service }.not_to change { Ci::Partition.count }
+      end
+    end
+  end
+
+  describe '#should_create_based_on_strategy?' do
+    context 'when strategy is "time"' do
+      before do
+        stub_application_setting(ci_partitions_creation_strategy: 'time')
+      end
+
+      it 'calls partition.should_create_based_on_time?' do
+        expect(ci_partition).to receive(:should_create_based_on_time?).and_return(true)
+        service.send(:should_create_based_on_strategy?)
+      end
+
+      it 'returns true when time-based check passes' do
+        allow(ci_partition).to receive(:should_create_based_on_time?).and_return(true)
+        expect(service.send(:should_create_based_on_strategy?)).to be(true)
+      end
+
+      it 'returns false when time-based check fails' do
+        allow(ci_partition).to receive(:should_create_based_on_time?).and_return(false)
+        expect(service.send(:should_create_based_on_strategy?)).to be(false)
+      end
+    end
+
+    context 'when strategy is "size"' do
+      before do
+        stub_application_setting(ci_partitions_creation_strategy: 'size')
+      end
+
+      it 'calls partition.above_threshold?' do
+        expect(ci_partition).to receive(:above_threshold?).and_return(false)
+        service.send(:should_create_based_on_strategy?)
+      end
+
+      it 'returns true when size-based check passes' do
+        allow(ci_partition).to receive(:above_threshold?).and_return(true)
+        expect(service.send(:should_create_based_on_strategy?)).to be(true)
+      end
+
+      it 'returns false when size-based check fails' do
+        allow(ci_partition).to receive(:above_threshold?).and_return(false)
+        expect(service.send(:should_create_based_on_strategy?)).to be(false)
+      end
+    end
+
+    context 'when strategy is invalid or unset' do
+      before do
+        stub_application_setting(ci_partitions_creation_strategy: 'invalid')
+      end
+
+      it 'defaults to size-based strategy' do
+        expect(ci_partition).to receive(:above_threshold?).and_return(false)
+        expect(service.send(:should_create_based_on_strategy?)).to be(false)
+      end
+    end
   end
 end

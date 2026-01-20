@@ -1,0 +1,8 @@
+name: ci_time_based_partitioning
+description: Enable time-based partition creation for CI tables
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/[MR_NUMBER]
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/577314
+milestone: '18.9'
+type: gitlab_com_derisk
+group: group::ci_platform
+default_enabled: false

@@ -54,10 +54,6 @@ export const useDiffDiscussions = defineStore('diffDiscussions', {
     updateNote(note) {
       merge(this.allNotesById[note.id], note);
     },
-    updateNoteTextById(noteId, noteBody) {
-      const note = this.allNotesById[noteId];
-      note.note = noteBody;
-    },
     editNote({ note, value }) {
       note.editedNote = value;
     },
@@ -74,7 +70,6 @@ export const useDiffDiscussions = defineStore('diffDiscussions', {
     },
     setEditingMode(note, value) {
       note.isEditing = value;
-      if (!value) note.editedNote = undefined;
     },
     requestLastNoteEditing(discussion) {
       const editableNote = discussion.notes.findLast((note) => {

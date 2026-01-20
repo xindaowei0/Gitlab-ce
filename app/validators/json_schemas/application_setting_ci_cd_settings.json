@@ -12,6 +12,18 @@
       "type": "integer",
       "description": "Maximum table size limit for a CI partition used for creating new partitions."
     },
+    "ci_partitions_creation_strategy": {
+      "type": "string",
+      "enum": [
+        "size",
+        "time"
+      ],
+      "description": "Strategy for creating new CI partitions: 'size' (based on partition size) or 'time' (based on time window)."
+    },
+    "ci_partitions_time_window": {
+      "type": "string",
+      "description": "Time window for creating new partitions when using time-based strategy (e.g., '1 month', '1 week')."
+    },
     "ci_delete_pipelines_in_seconds_limit": {
       "type": "integer",
       "description": "Maximum value allowed for configuring pipeline retention."
