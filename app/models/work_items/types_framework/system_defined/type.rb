@@ -8,18 +8,20 @@ module WorkItems
         include GlobalID::Identification
         include Gitlab::Utils::StrongMemoize
 
+        BASE_TYPES = [
+          WorkItems::TypesFramework::SystemDefined::Definitions::Issue.configuration,
+          WorkItems::TypesFramework::SystemDefined::Definitions::Incident.configuration,
+          WorkItems::TypesFramework::SystemDefined::Definitions::Task.configuration,
+          WorkItems::TypesFramework::SystemDefined::Definitions::Ticket.configuration
+        ].freeze
+
         attribute :name, :string
         attribute :base_type, :string
         attribute :icon_name, :string
 
         class << self
           def fixed_items
-            [
-              WorkItems::TypesFramework::SystemDefined::Definitions::Issue.configuration,
-              WorkItems::TypesFramework::SystemDefined::Definitions::Incident.configuration,
-              WorkItems::TypesFramework::SystemDefined::Definitions::Task.configuration,
-              WorkItems::TypesFramework::SystemDefined::Definitions::Ticket.configuration
-            ]
+            BASE_TYPES
           end
 
           def by_type(type)
@@ -32,6 +34,10 @@ module WorkItems
           end
 
           alias_method :default_by_type, :find_by_type
+
+          def find_by_name(name)
+            find_by(name: name.to_s)
+          end
 
           def default_issue_type
             find_by_type(:issue)
@@ -53,6 +59,12 @@ module WorkItems
 
           def name_sorting_asc(items)
             items.sort_by { |type| type.name.downcase }
+          end
+        end
+
+        BASE_TYPES.each do |type|
+          define_method :"#{type[:base_type]}?" do
+            base_type == type[:base_type]
           end
         end
 

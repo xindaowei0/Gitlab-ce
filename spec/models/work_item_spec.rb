@@ -88,25 +88,24 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
   describe ".with_enabled_widget_definition" do
     let_it_be(:issue) { create(:work_item, :issue) }
     let_it_be(:task) { create(:work_item, :task) }
-    let_it_be(:epic) { create(:work_item, :epic) }
 
     before do
       # Ensure that the widget definition does not exists.
-      WorkItems::WidgetDefinition.where(widget_type: "iteration", work_item_type: epic.work_item_type).delete_all
+      WorkItems::WidgetDefinition.where(widget_type: "iteration", work_item_type: issue.work_item_type).delete_all
     end
 
     subject(:with_enabled_widget_definition) { described_class.with_enabled_widget_definition(:iteration) }
 
     it "returns the items with widget iteration enabled" do
-      expect(with_enabled_widget_definition).not_to include(epic)
+      expect(with_enabled_widget_definition).not_to include(issue)
     end
   end
 
   describe '.with_parent_ids' do
-    let_it_be(:parent_item) { create(:work_item, :epic, project: reusable_project) }
+    let_it_be(:parent_item) { create(:work_item, :issue, project: reusable_project) }
 
     context 'when given valid parent IDs' do
-      let_it_be(:child_item) { create(:work_item, project: reusable_project) }
+      let_it_be(:child_item) { create(:work_item, :task, project: reusable_project) }
 
       before do
         create(:parent_link, work_item_parent: parent_item, work_item: child_item)
@@ -118,7 +117,7 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     end
 
     context 'when work item does not have parent link' do
-      let_it_be(:work_item_without_parent) { create(:work_item, project: reusable_project) }
+      let_it_be(:work_item_without_parent) { create(:work_item, :task, project: reusable_project) }
 
       it 'does not return the work item' do
         expect(described_class.with_work_item_parent_ids([parent_item.id])).to be_empty
@@ -126,6 +125,7 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     end
   end
 
+  # can be moved to EE
   describe '.within_namespace_hierarchy' do
     let_it_be(:root_group) { reusable_group }
     let_it_be(:subgroup) { create(:group, parent: root_group) }
@@ -154,6 +154,7 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     end
   end
 
+  # can be moved to EE
   describe '.with_group_level_and_project_issues_enabled' do
     let_it_be(:group) { create(:group) }
     let_it_be(:project_with_issues) { create(:project, group: group) }
@@ -404,68 +405,91 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
   end
 
   describe '#supported_quick_action_commands' do
-    let_it_be(:custom_type_without_widgets) { create(:work_item_type, :non_default) }
-    let_it_be(:custom_work_item_type) do
-      create(:work_item_type, :non_default, widgets: [
-        :assignees,
-        :labels,
-        :start_and_due_date,
-        :current_user_todos,
-        :development
-      ])
-    end
+    shared_examples "supports quick action commands" do
+      let_it_be(:work_item_with_widgets) { build(:work_item, work_item_type: custom_work_item_type) }
+      let_it_be(:work_item_without_widgets) { build(:work_item, work_item_type: custom_type_without_widgets) }
 
-    let_it_be(:work_item_with_widgets) { build(:work_item, work_item_type: custom_work_item_type) }
-    let_it_be(:work_item_without_widgets) { build(:work_item, work_item_type: custom_type_without_widgets) }
+      let(:work_item) { work_item_without_widgets }
 
-    let(:work_item) { work_item_without_widgets }
+      subject { work_item.supported_quick_action_commands }
 
-    subject { work_item.supported_quick_action_commands }
-
-    it 'returns quick action commands supported for all work items' do
-      is_expected.to include(:title, :reopen, :close, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
-        :subscribe, :unsubscribe, :confidential, :award, :move, :clone, :copy_metadata, :duplicate,
-        :promote_to_incident, :board_move, :convert_to_ticket, :zoom, :remove_zoom)
-    end
-
-    it 'omits quick action commands from assignees widget' do
-      is_expected.not_to include(:assign, :unassign, :reassign)
-    end
-
-    it 'omits quick action commands from labels widget' do
-      is_expected.not_to include(:label, :labels, :relabel, :remove_label, :unlabel)
-    end
-
-    it 'omits quick action commands from start and due date widget' do
-      is_expected.not_to include(:due, :remove_due_date)
-    end
-
-    it 'omits quick action commands from current user todos widget' do
-      is_expected.not_to include(:todo, :done)
-    end
-
-    context 'when work item type has relevant widgets' do
-      let(:work_item) { work_item_with_widgets }
-
-      it 'returns quick action commands from assignee widget' do
-        is_expected.to include(:assign, :unassign, :reassign)
+      it 'returns quick action commands supported for all work items' do
+        is_expected.to include(:title, :reopen, :close, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
+          :subscribe, :unsubscribe, :confidential, :award, :move, :clone, :copy_metadata, :duplicate,
+          :promote_to_incident, :board_move, :convert_to_ticket, :zoom, :remove_zoom)
       end
 
-      it 'returns quick action commands from labels widget' do
-        is_expected.to include(:label, :labels, :relabel, :remove_label, :unlabel)
+      it 'omits quick action commands from assignees widget' do
+        is_expected.not_to include(:assign, :unassign, :reassign)
       end
 
-      it 'returns quick action commands from start and due date widget' do
-        is_expected.to include(:due, :remove_due_date)
+      it 'omits quick action commands from labels widget' do
+        is_expected.not_to include(:label, :labels, :relabel, :remove_label, :unlabel)
       end
 
-      it 'returns quick action commands from current user todos widget' do
-        is_expected.to include(:todo, :done)
+      it 'omits quick action commands from start and due date widget' do
+        is_expected.not_to include(:due, :remove_due_date)
       end
 
-      it 'returns quick action commands from development widget' do
-        is_expected.to include(:create_merge_request)
+      it 'omits quick action commands from current user todos widget' do
+        is_expected.not_to include(:todo, :done)
       end
+
+      context 'when work item type has relevant widgets' do
+        let(:work_item) { work_item_with_widgets }
+
+        it 'returns quick action commands from assignee widget' do
+          is_expected.to include(:assign, :unassign, :reassign)
+        end
+
+        it 'returns quick action commands from labels widget' do
+          is_expected.to include(:label, :labels, :relabel, :remove_label, :unlabel)
+        end
+
+        it 'returns quick action commands from start and due date widget' do
+          is_expected.to include(:due, :remove_due_date)
+        end
+
+        it 'returns quick action commands from current user todos widget' do
+          is_expected.to include(:todo, :done)
+        end
+
+        it 'returns quick action commands from development widget' do
+          is_expected.to include(:create_merge_request)
+        end
+      end
+    end
+
+    context "when using the work_item_type model" do
+      before do
+        stub_feature_flags(work_item_system_defined_type: false)
+      end
+
+      let_it_be(:custom_type_without_widgets) do
+        create(:work_item_type, :task) do |work_item_type|
+          work_item_type.widget_definitions
+            .where(widget_type: %w[assignees labels start_and_due_date current_user_todos development])
+            .delete_all
+
+          work_item_type
+        end
+      end
+
+      let_it_be(:custom_work_item_type) { create(:work_item_type, :issue) }
+
+      it_behaves_like "supports quick action commands"
+    end
+
+    context "when using the system defined work_item_type model" do
+      before do
+        stub_feature_flags(work_item_system_defined_type: true)
+        allow(custom_type_without_widgets).to receive(:widget_definitions).and_return([])
+      end
+
+      let_it_be(:custom_type_without_widgets) { build_stubbed(:work_item_system_defined_type, :task) }
+      let_it_be(:custom_work_item_type) { build_stubbed(:work_item_system_defined_type) }
+
+      it_behaves_like "supports quick action commands"
     end
   end
 
@@ -541,6 +565,7 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
           )
       end
 
+      # can be moved in EE
       context 'when work item is of type epic' do
         it "triggers an internal event" do
           expect { create(:work_item, :epic, project: reusable_project, author: user) }
@@ -725,6 +750,7 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     end
   end
 
+  # can be moved to EE
   context 'with hierarchy' do
     let_it_be(:epic1) { create(:work_item, :epic, project: reusable_project) }
     let_it_be(:epic2) { create(:work_item, :epic, project: reusable_project) }
@@ -786,16 +812,38 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
   end
 
   describe '#allowed_work_item_type_change' do
-    let_it_be(:all_types) { WorkItems::Type::BASE_TYPES.keys }
+    context "when using the WorkItems::TypesFramework::SytemDefined::Type model" do
+      let_it_be(:all_types) { WorkItems::TypesFramework::SystemDefined::Type.all }
 
-    it 'is possible to change between all types', :aggregate_failures do
-      all_types.each do |type|
-        work_item = build(:work_item, type, project: reusable_project)
+      it 'is possible to change between all types', :aggregate_failures do
+        all_types.each do |type|
+          work_item = build(:work_item, work_item_type: type, project: reusable_project)
 
-        (all_types - [type]).each do |new_type|
-          work_item.work_item_type_id = WorkItems::Type.default_by_type(new_type).id
+          (all_types - [type]).each do |new_type|
+            work_item.work_item_type_id = new_type
 
-          expect(work_item).to be_valid, "#{type} to #{new_type}"
+            expect(work_item).to be_valid, "#{type} to #{new_type}"
+          end
+        end
+      end
+    end
+
+    context "when using the WorkItems::Type model" do
+      let_it_be(:all_types) { WorkItems::Type::BASE_TYPES.keys }
+
+      before do
+        stub_feature_flags(work_item_system_defined_type: false)
+      end
+
+      it 'is possible to change between all types', :aggregate_failures do
+        all_types.each do |type|
+          work_item = build(:work_item, type, project: reusable_project)
+
+          (all_types - [type]).each do |new_type|
+            work_item.work_item_type_id = WorkItems::Type.default_by_type(new_type).id
+
+            expect(work_item).to be_valid, "#{type} to #{new_type}"
+          end
         end
       end
     end

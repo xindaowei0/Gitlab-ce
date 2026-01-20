@@ -128,6 +128,30 @@ RSpec.describe WorkItems::TypesFramework::SystemDefined::Type, feature_category:
       end
     end
 
+    describe '.find_by_name' do
+      it 'finds issue type' do
+        type = described_class.find_by_name("Issue")
+
+        expect(type).to be_present
+        expect(type.name).to eq('Issue')
+        expect(type.base_type).to eq('issue')
+      end
+
+      it 'returns nil for non-existent type' do
+        expect(described_class.find_by_name("Nonexistent")).to be_nil
+      end
+
+      it 'accepts symbol as argument' do
+        type = described_class.find_by_name(:Task)
+
+        expect(type.name).to eq('Task')
+      end
+
+      it "is case sensitive" do
+        expect(described_class.find_by_name("issue")).to be_nil
+      end
+    end
+
     describe '.default_by_type' do
       it 'works the same as find_by_type' do
         expect(described_class.default_by_type(:issue)).to eq(described_class.find_by_type(:issue))
@@ -357,6 +381,35 @@ RSpec.describe WorkItems::TypesFramework::SystemDefined::Type, feature_category:
     describe '#to_gid' do
       it 'returns the same result as to_global_id' do
         expect(issue_type.to_gid).to eq(issue_type.to_global_id)
+      end
+    end
+  end
+
+  describe 'dynamically defined predicate methods' do
+    # Get all available types from the fixed_items configuration
+    let(:all_types) { described_class.all }
+    let(:type_names) { all_types.map(&:base_type) }
+
+    it 'defines predicate methods for all work item types' do
+      # Verify that predicate methods are defined for each type
+      type_names.each do |type_name|
+        expect(described_class.all.first).to respond_to(:"#{type_name}?")
+      end
+    end
+
+    context 'when verifying all types have unique predicates' do
+      it 'ensures each type only returns true for its own predicate' do
+        all_types.each do |type|
+          type_names.each do |type_name|
+            predicate_result = type.public_send(:"#{type_name}?")
+
+            if type.base_type == type_name
+              expect(predicate_result).to be true
+            else
+              expect(predicate_result).to be false
+            end
+          end
+        end
       end
     end
   end

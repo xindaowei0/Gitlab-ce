@@ -36,6 +36,7 @@ describe('GitlabDuoSettings', () => {
       provide: {
         glFeatures: {
           useDuoContextExclusion: true,
+          duoWorkflowInCi: false,
           aiExperimentSastFpDetection: true,
           ...provide,
         },
@@ -165,30 +166,37 @@ describe('GitlabDuoSettings', () => {
 
     describe('Duo Flow settings', () => {
       describe.each`
-        amazonQAvailable | duoFeaturesEnabled | shouldRender | scenario
-        ${true}          | ${true}            | ${false}     | ${'Amazon Q is enabled'}
-        ${false}         | ${false}           | ${false}     | ${'Duo features are not enabled'}
-        ${false}         | ${true}            | ${true}      | ${'all conditions are met'}
-      `('when $scenario', ({ amazonQAvailable, duoFeaturesEnabled, shouldRender }) => {
-        beforeEach(() => {
-          wrapper = createWrapper(
-            { amazonQAvailable, duoFeaturesEnabled },
-            { duoFoundationalFlows: true },
-          );
-        });
+        duoWorkflowInCi | amazonQAvailable | duoFeaturesEnabled | shouldRender | scenario
+        ${false}        | ${false}         | ${true}            | ${false}     | ${'duoWorkflowInCi flag is disabled'}
+        ${true}         | ${true}          | ${true}            | ${false}     | ${'Amazon Q is enabled'}
+        ${true}         | ${false}         | ${false}           | ${false}     | ${'Duo features are not enabled'}
+        ${true}         | ${false}         | ${true}            | ${true}      | ${'all conditions are met'}
+      `(
+        'when $scenario',
+        ({ duoWorkflowInCi, amazonQAvailable, duoFeaturesEnabled, shouldRender }) => {
+          beforeEach(() => {
+            wrapper = createWrapper(
+              { amazonQAvailable, duoFeaturesEnabled },
+              { duoWorkflowInCi, duoFoundationalFlows: true },
+            );
+          });
 
-        it(`${shouldRender ? 'renders' : 'does not render'} the Duo remote flows toggle`, () => {
-          expect(findDuoRemoteFlowsToggle().exists()).toBe(shouldRender);
-        });
+          it(`${shouldRender ? 'renders' : 'does not render'} the Duo remote flows toggle`, () => {
+            expect(findDuoRemoteFlowsToggle().exists()).toBe(shouldRender);
+          });
 
-        it(`${shouldRender ? 'renders' : 'does not render'} the Duo foundational flows toggle`, () => {
-          expect(findDuoFoundationalFlowsToggle().exists()).toBe(shouldRender);
-        });
-      });
+          it(`${shouldRender ? 'renders' : 'does not render'} the Duo foundational flows toggle`, () => {
+            expect(findDuoFoundationalFlowsToggle().exists()).toBe(shouldRender);
+          });
+        },
+      );
 
       describe('when Duo remote flows toggle is rendered', () => {
         beforeEach(() => {
-          wrapper = createWrapper({ duoFeaturesEnabled: true, amazonQAvailable: false }, {});
+          wrapper = createWrapper(
+            { duoFeaturesEnabled: true, amazonQAvailable: false },
+            { duoWorkflowInCi: true },
+          );
         });
 
         it('clicking on the remote flows checkbox and submitting passes along the data', async () => {
@@ -212,7 +220,7 @@ describe('GitlabDuoSettings', () => {
               amazonQAvailable: false,
               initialDuoRemoteFlowsAvailability: true,
             },
-            { duoFoundationalFlows: true },
+            { duoWorkflowInCi: true, duoFoundationalFlows: true },
           );
         });
 
@@ -227,7 +235,7 @@ describe('GitlabDuoSettings', () => {
               amazonQAvailable: false,
               initialDuoRemoteFlowsAvailability: false,
             },
-            { duoFoundationalFlows: true },
+            { duoWorkflowInCi: true, duoFoundationalFlows: true },
           );
 
           expect(findDuoFoundationalFlowsToggle().props('disabled')).toBe(true);
@@ -268,7 +276,7 @@ describe('GitlabDuoSettings', () => {
               duoFeaturesLocked: true,
               initialDuoRemoteFlowsAvailability: true,
             },
-            { duoFoundationalFlows: true },
+            { duoFoundationalFlows: true, duoWorkflowInCi: true },
           );
 
           expect(findDuoFoundationalFlowsToggle().props('disabled')).toBe(true);
@@ -284,7 +292,7 @@ describe('GitlabDuoSettings', () => {
                 lockedByApplicationSetting: false,
               },
             },
-            { duoFoundationalFlows: true },
+            { duoWorkflowInCi: true, duoFoundationalFlows: true },
           );
 
           expect(findDuoFoundationalFlowsToggle().props('disabled')).toBe(true);
@@ -296,7 +304,7 @@ describe('GitlabDuoSettings', () => {
         it('shows SAST FP Detection toggle when feature flag is enabled', () => {
           wrapper = createWrapper(
             { duoFeaturesEnabled: true, amazonQAvailable: false },
-            { aiExperimentSastFpDetection: true },
+            { duoWorkflowInCi: true, aiExperimentSastFpDetection: true },
           );
 
           expect(findDuoSastFpDetectionToggle().exists()).toBe(true);
@@ -306,7 +314,7 @@ describe('GitlabDuoSettings', () => {
         it('does not show SAST FP Detection toggle when feature flag is disabled', () => {
           wrapper = createWrapper(
             { duoFeaturesEnabled: true, amazonQAvailable: false },
-            { aiExperimentSastFpDetection: false },
+            { duoWorkflowInCi: true, aiExperimentSastFpDetection: false },
           );
 
           expect(findDuoSastFpDetectionToggle().exists()).toBe(false);
@@ -319,7 +327,7 @@ describe('GitlabDuoSettings', () => {
               duoFeaturesLocked: true,
               amazonQAvailable: false,
             },
-            { aiExperimentSastFpDetection: true },
+            { duoWorkflowInCi: true, aiExperimentSastFpDetection: true },
           );
 
           expect(findDuoSastFpDetectionToggle().props('disabled')).toBe(true);
@@ -331,7 +339,7 @@ describe('GitlabDuoSettings', () => {
               duoFeaturesEnabled: false,
               amazonQAvailable: false,
             },
-            { aiExperimentSastFpDetection: true },
+            { duoWorkflowInCi: true, aiExperimentSastFpDetection: true },
           );
 
           expect(findDuoSastFpDetectionToggle().exists()).toBe(false);
@@ -348,7 +356,7 @@ describe('GitlabDuoSettings', () => {
                 ancestorNamespace: { path: 'test-namespace', fullName: 'Test Namespace' },
               },
             },
-            { aiExperimentSastFpDetection: true },
+            { duoWorkflowInCi: true, aiExperimentSastFpDetection: true },
           );
 
           expect(findDuoSastFpDetectionCascadingLockIcon().exists()).toBe(true);
@@ -365,7 +373,7 @@ describe('GitlabDuoSettings', () => {
                 lockedByApplicationSetting: true,
               },
             },
-            { aiExperimentSastFpDetection: true },
+            { duoWorkflowInCi: true, aiExperimentSastFpDetection: true },
           );
 
           expect(findDuoSastFpDetectionCascadingLockIcon().exists()).toBe(true);
@@ -375,7 +383,7 @@ describe('GitlabDuoSettings', () => {
         it('does not show cascading lock icon when not locked', () => {
           wrapper = createWrapper(
             { duoFeaturesEnabled: true, amazonQAvailable: false },
-            { aiExperimentSastFpDetection: true },
+            { duoWorkflowInCi: true, aiExperimentSastFpDetection: true },
           );
 
           expect(findDuoSastFpDetectionCascadingLockIcon().exists()).toBe(false);
@@ -388,7 +396,7 @@ describe('GitlabDuoSettings', () => {
               amazonQAvailable: false,
               initialDuoSastFpDetectionEnabled: true,
             },
-            { aiExperimentSastFpDetection: true },
+            { duoWorkflowInCi: true, aiExperimentSastFpDetection: true },
           );
 
           const findHiddenInput = () =>

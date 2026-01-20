@@ -1,0 +1,37 @@
+# frozen_string_literal: true
+
+module WorkItems
+  module TypesFramework
+    module HasType
+      include ActiveRecord::FixedItemsModel::HasOne
+      include Gitlab::Utils::StrongMemoize
+
+      extend ActiveSupport::Concern
+
+      belongs_to_fixed_items :work_item_system_defined_type,
+        fixed_items_class: WorkItems::TypesFramework::SystemDefined::Type,
+        foreign_key: 'work_item_type_id'
+
+      def work_item_type
+        work_items_types_provider.fetch_work_item_type(super)
+      end
+
+      def work_item_type=(value)
+        work_item_type = if value.present?
+                           work_items_types_provider.fetch_work_item_type(value)
+                         else
+                           value
+                         end
+
+        self.work_item_type_id = work_item_type&.id
+      end
+
+      private
+
+      def work_items_types_provider
+        ::WorkItems::TypesFramework::Provider.new(namespace)
+      end
+      strong_memoize_attr :work_items_types_provider
+    end
+  end
+end

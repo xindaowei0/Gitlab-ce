@@ -1,0 +1,10 @@
+---
+name: work_item_system_defined_type
+description: Switch WorkItemType model from database to fixed item model.
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/583465
+milestone: '18.7'
+group: group::project management
+type: gitlab_com_derisk
+default_enabled: false

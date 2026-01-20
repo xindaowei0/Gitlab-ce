@@ -251,6 +251,10 @@ RSpec.describe Issue, feature_category: :team_planning do
       let_it_be(:incident_type) { create(:work_item_type, :incident) }
       let_it_be(:project) { create(:project) }
 
+      before do
+        stub_feature_flags(work_item_system_defined_type: false)
+      end
+
       context 'when a type was already set' do
         let_it_be(:issue, refind: true) { create(:issue, project: project) }
 
@@ -1494,6 +1498,10 @@ RSpec.describe Issue, feature_category: :team_planning do
     let_it_be(:issue1) { create(:issue, project: project, relative_position: nil) }
     let_it_be(:issue2) { create(:issue, project: project, relative_position: nil) }
 
+    before do
+      stub_feature_flags(work_item_system_defined_type: false)
+    end
+
     it_behaves_like "a class that supports relative positioning" do
       let_it_be(:project) { reusable_project }
       let(:factory) { :issue }
@@ -1860,7 +1868,7 @@ RSpec.describe Issue, feature_category: :team_planning do
   describe '#work_item_type_with_default' do
     subject { described_class.new.work_item_type_with_default }
 
-    it { is_expected.to eq(WorkItems::Type.default_by_type(::Issue::DEFAULT_ISSUE_TYPE)) }
+    it { is_expected.to eq(WorkItems::TypesFramework::Provider.new.default_issue_type) }
   end
 
   describe '#update_search_data!' do
@@ -1927,12 +1935,12 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '#has_widget?' do
-    let_it_be(:work_item_type) { create(:work_item_type, :non_default) }
-    let_it_be_with_reload(:issue) { create(:issue, project: reusable_project, work_item_type: work_item_type) }
+    let(:work_item_type) { create(:work_item_type, :task) }
+    let(:issue) { create(:issue, project: reusable_project, work_item_type: work_item_type) }
 
     # Setting a fixed widget here so we don't get a licensed widget from the list as that could break the specs.
     # Using const_get in the implementation will make sure the widget exists in CE (no licenses)
-    let(:widget_type) { :assignees }
+    let(:widget_type) { :designs }
 
     subject { issue.has_widget?(widget_type) }
 
@@ -1945,13 +1953,7 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
 
     context 'when the work item has the widget' do
-      before do
-        create(
-          :widget_definition,
-          widget_type: widget_type,
-          work_item_type: work_item_type
-        )
-      end
+      let(:work_item_type) { create(:work_item_type, :issue) }
 
       it { is_expected.to be_truthy }
     end
@@ -2116,94 +2118,34 @@ RSpec.describe Issue, feature_category: :team_planning do
   describe '#show_as_work_item?' do
     subject(:issue_as_work_item) { issue.show_as_work_item? }
 
-    where(:factory, :work_item_planning_view, :result) do
-      :issue                  | false | false
-      [:issue, :task]         | false | true
-      [:issue, :group_level]  | false | true
-      [:issue, :incident]     | false | false
-      [:issue, :service_desk] | false | false
-      :issue                  | true | true
-      [:issue, :task]         | true | true
-      [:issue, :group_level]  | true | true
-      [:issue, :incident]     | true | false
-      [:issue, :service_desk] | true | false
+    context 'with a service desk issue' do
+      let(:issue) { build_stubbed(:issue, project: reusable_project, author: support_bot) }
+
+      it { is_expected.to be false }
     end
 
-    with_them do
-      let(:issue) { build_stubbed(*Array(factory)) }
+    context 'with an incident' do
+      let(:issue) { build_stubbed(:incident, project: reusable_project) }
 
-      before do
-        stub_feature_flags(work_item_planning_view: work_item_planning_view)
-      end
-
-      it { is_expected.to be result }
+      it { is_expected.to be false }
     end
 
-    context 'when work_item_type is nil' do
-      let(:issue) { build_stubbed(:issue, work_item_type: nil, project: reusable_project) }
+    context 'when work_item_type is not set' do
+      let(:issue) { build_stubbed(:issue, work_item_type: nil) }
 
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      it 'returns true when planning view is enabled' do
-        expect(issue_as_work_item).to be true
-      end
-    end
-  end
-
-  describe '#use_work_item_url?' do
-    subject(:use_work_item_url) { issue.use_work_item_url? }
-
-    where(:factory, :work_item_planning_view, :result) do
-      :issue                  | false | false
-      [:issue, :task]         | false | true
-      [:issue, :incident]     | false | false
-      [:issue, :service_desk] | false | false
-      :issue                  | true  | true
-      [:issue, :task]         | true  | true
-      [:issue, :incident]     | true  | false
-      [:issue, :service_desk] | true  | false
+      it { is_expected.to be true }
     end
 
-    with_them do
-      let(:issue) { build_stubbed(*Array(factory)) }
+    context 'with a regular issue' do
+      let(:issue) { build_stubbed(:issue, project: reusable_project) }
 
-      before do
-        stub_feature_flags(work_item_planning_view: work_item_planning_view)
-      end
-
-      it { is_expected.to be result }
+      it { is_expected.to be true }
     end
 
-    context 'when work_item_type is nil' do
-      let(:issue) { build_stubbed(:issue, work_item_type: nil, project: reusable_project) }
+    context 'with a task' do
+      let(:issue) { build_stubbed(:issue, :task, project: reusable_project) }
 
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      it 'returns true when planning view is enabled' do
-        expect(use_work_item_url).to be true
-      end
-    end
-  end
-
-  describe '#require_legacy_views?' do
-    subject(:require_legacy_views) { issue.require_legacy_views? }
-
-    where(:factory, :result) do
-      :issue                  | false
-      [:issue, :task]         | false
-      [:issue, :group_level]  | false
-      [:issue, :incident]     | true
-      [:issue, :service_desk] | true
-    end
-
-    with_them do
-      let(:issue) { build_stubbed(*Array(factory)) }
-
-      it { is_expected.to be result }
+      it { is_expected.to be true }
     end
   end
 

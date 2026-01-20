@@ -12,8 +12,11 @@ title: Mock CI
 
 {{< /details >}}
 
-> [!note]
-> This integration is only available in a development environment.
+{{< alert type="note" >}}
+
+This integration is only available in a development environment.
+
+{{< /alert >}}
 
 To set up the mock CI service server, respond to the following endpoints:
 

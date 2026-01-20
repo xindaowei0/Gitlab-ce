@@ -84,14 +84,16 @@ body.modal-open {
   @apply gl-bg-overlay;
 
   .modal-content {
-    @apply gl-rounded-2xl;
+    border-radius: $modal-border-radius;
 
     > :first-child {
-      @apply gl-rounded-t-2xl;
+      border-top-left-radius: $modal-border-radius;
+      border-top-right-radius: $modal-border-radius;
     }
 
     > :last-child {
-      @apply gl-rounded-b-2xl;
+      border-bottom-left-radius: $modal-border-radius;
+      border-bottom-right-radius: $modal-border-radius;
     }
   }
 }
