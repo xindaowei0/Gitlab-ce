@@ -6008,7 +6008,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
       # We sanity check that we don't get:
       #   ActiveRecord::StatementInvalid: PG::SyntaxError: ERROR:  each UNION query must have the same number of columns
-      it 'does not raise errors' do
+      it 'will not raise errors' do
         expect { subject.count }.not_to raise_error
       end
     end
@@ -8403,7 +8403,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         let(:group) { create(:group) }
 
         context 'when group has no ancestors' do
-          it 'is a default Global notification setting' do
+          it 'will be a default Global notification setting' do
             expect(subject.notification_email).to eq(nil)
             expect(subject.level).to eq('global')
           end
@@ -9998,50 +9998,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       let(:other_user) { build(:user) }
 
       it { is_expected.to be(false) }
-    end
-  end
-
-  describe '#can_leave_project?' do
-    let_it_be(:user) { create :user, :with_namespace }
-    let_it_be(:user_namespace_project) { create(:project, namespace: user.namespace) }
-    let_it_be(:user_member_project) { create(:project, :in_group, developers: [user]) }
-
-    subject(:can_leave_project) { user.can_leave_project?(member_or_project) }
-
-    context 'when passing a Project' do
-      context "when the project is in the user's namespace" do
-        let(:member_or_project) { user_namespace_project }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when the user is a member of the project' do
-        let(:member_or_project) { user_member_project }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'when passing a ProjectMember' do
-      context "when member is for a user namespace project" do
-        let(:member_or_project) { user_namespace_project.member(user) }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when member is for a group namespace project' do
-        let(:member_or_project) { user_member_project.member(user) }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'when passing a type other than Project or ProjectMember' do
-      let_it_be(:group) { create(:group) }
-
-      let(:member_or_project) { group }
-
-      it { is_expected.to be_falsey }
     end
   end
 

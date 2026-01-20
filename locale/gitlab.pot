@@ -31481,9 +31481,6 @@ msgstr ""
 msgid "Git LFS status:"
 msgstr ""
 
-msgid "Git SSH operations"
-msgstr ""
-
 msgid "Git global setup"
 msgstr ""
 
@@ -41459,6 +41456,9 @@ msgid "Maximum number of scan execution policies allowed per security policy con
 msgstr ""
 
 msgid "Maximum number of schedule rules per scan execution policy"
+msgstr ""
+
+msgid "Maximum number of secrets (%{limit}) for this %{scope} has been reached. Please delete unused secrets or contact your administrator to increase the limit."
 msgstr ""
 
 msgid "Maximum number of stages per value stream exceeded"
@@ -54016,9 +54016,6 @@ msgstr ""
 msgid "Projects contributed to"
 msgstr ""
 
-msgid "Projects could not be loaded. Refresh the page to try again."
-msgstr ""
-
 msgid "Projects help you organize your work. They contain your file repository, issues, merge requests, and so much more."
 msgstr ""
 
@@ -54357,22 +54354,10 @@ msgstr ""
 msgid "Projects|Are you sure you want to withdraw your access request for the %{nameWithNamespace} project?"
 msgstr ""
 
-msgid "Projects|Browse projects to learn from and contribute to."
-msgstr ""
-
 msgid "Projects|Copy project ID: %{id}"
 msgstr ""
 
-msgid "Projects|Explore and collaborate on open-source projects"
-msgstr ""
-
-msgid "Projects|No inactive projects found"
-msgstr ""
-
 msgid "Projects|No projects found."
-msgstr ""
-
-msgid "Projects|No trending projects found"
 msgstr ""
 
 msgid "Projects|Project ID copied to clipboard."
@@ -54382,12 +54367,6 @@ msgid "Projects|Projects that are archived or pending deletion will appear here.
 msgstr ""
 
 msgid "Projects|Projects where you contribute code, create issues or epics, or participate in discussions will appear here."
-msgstr ""
-
-msgid "Projects|View projects that are archived or pending deletion."
-msgstr ""
-
-msgid "Projects|View projects that are trending."
 msgstr ""
 
 msgid "Projects|Visit a project and select the star icon to save projects you want to find later."
@@ -55530,9 +55509,6 @@ msgid "Rate limit period (in seconds)"
 msgstr ""
 
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
-msgstr ""
-
-msgid "Rate limits for Repository files API endpoints."
 msgstr ""
 
 msgid "Rate limits for specific Groups API endpoints."
@@ -56746,12 +56722,6 @@ msgid "Repository cleanup has started. You will receive an email once the cleanu
 msgstr ""
 
 msgid "Repository clone URL"
-msgstr ""
-
-msgid "Repository files API (Authenticated)"
-msgstr ""
-
-msgid "Repository files API (Unauthenticated)"
 msgstr ""
 
 msgid "Repository files count over the limit"
@@ -61885,9 +61855,6 @@ msgstr ""
 msgid "SecurityOrchestration|Inherited policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Input only one value. Wildcards are supported."
-msgstr ""
-
 msgid "SecurityOrchestration|Invalid Compliance Framework ID(s)"
 msgstr ""
 
@@ -62335,9 +62302,6 @@ msgid "SecurityOrchestration|Select frameworks"
 msgstr ""
 
 msgid "SecurityOrchestration|Select list type"
-msgstr ""
-
-msgid "SecurityOrchestration|Select one of the criteria"
 msgstr ""
 
 msgid "SecurityOrchestration|Select policies"
@@ -63488,9 +63452,6 @@ msgid "SecurityReports|Only the top %{count} projects with the highest risk scor
 msgstr ""
 
 msgid "SecurityReports|Oops, something doesn't seem right."
-msgstr ""
-
-msgid "SecurityReports|Open vulnerabilities by the amount of time since they were opened."
 msgstr ""
 
 msgid "SecurityReports|Open vulnerability trends over time. To interact with a link in a chart popover, click to pin the popover first."
@@ -79760,9 +79721,6 @@ msgid "You do not have permission to access dora metrics."
 msgstr ""
 
 msgid "You do not have permission to approve a member"
-msgstr ""
-
-msgid "You do not have permission to create saved views in this namespace."
 msgstr ""
 
 msgid "You do not have permission to leave this %{namespaceType}."
