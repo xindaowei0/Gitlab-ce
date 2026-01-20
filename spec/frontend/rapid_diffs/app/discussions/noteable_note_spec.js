@@ -230,14 +230,15 @@ describe('NoteableNote', () => {
       expect(wrapper.emitted('noteUpdated')).toBeUndefined();
     });
 
-    it('rethrows error on API failure', async () => {
+    it('creates alert on other API failure', async () => {
       mockAdapter.onPut(defaultProps.note.path).reply(HTTP_STATUS_INTERNAL_SERVER_ERROR);
 
       createComponent({ note: createNote({ isEditing: true }) });
+      findNoteBody().props('saveNote')(noteText);
 
-      await expect(findNoteBody().props('saveNote')(noteText)).rejects.toThrow();
       await axios.waitForAll();
 
+      expect(createAlert).toHaveBeenCalled();
       expect(wrapper.emitted('noteUpdated')).toBeUndefined();
     });
   });
@@ -245,18 +246,18 @@ describe('NoteableNote', () => {
   describe('cancel editing via NoteBody', () => {
     it('emits cancelEditing when confirmation is not needed', async () => {
       createComponent({ note: createNote({ isEditing: true }) });
-      findNoteBody().vm.$emit('cancelEditing', false);
+      findNoteBody().vm.$emit('cancelEditing', { shouldConfirm: false, isDirty: false });
 
       await nextTick();
 
       expect(wrapper.emitted('cancelEditing')).toStrictEqual([[]]);
     });
 
-    it('shows confirmation modal when needed and confirms, then emits cancelEditing', async () => {
+    it('shows confirmation modal when dirty and confirms, then emits cancelEditing', async () => {
       confirmAction.mockResolvedValueOnce(true);
 
       createComponent({ note: createNote({ isEditing: true }) });
-      findNoteBody().vm.$emit('cancelEditing', true);
+      findNoteBody().vm.$emit('cancelEditing', { shouldConfirm: true, isDirty: true });
 
       expect(confirmAction).toHaveBeenCalledWith(
         'Are you sure you want to cancel editing this comment?',
@@ -272,7 +273,7 @@ describe('NoteableNote', () => {
       confirmAction.mockResolvedValueOnce(false);
 
       createComponent({ note: createNote({ isEditing: true }) });
-      findNoteBody().vm.$emit('cancelEditing', true);
+      findNoteBody().vm.$emit('cancelEditing', { shouldConfirm: true, isDirty: true });
 
       await waitForPromises();
 

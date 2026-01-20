@@ -2580,9 +2580,6 @@ msgstr ""
 msgid "AICatalog|Agent enabled in %{targetType}."
 msgstr ""
 
-msgid "AICatalog|Agent hidden."
-msgstr ""
-
 msgid "AICatalog|Agent is now at version %{newVersion}."
 msgstr ""
 
@@ -2632,9 +2629,6 @@ msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow will al
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow, its service account, and any associated triggers will no longer work in this project."
-msgstr ""
-
-msgid "AICatalog|Are you sure you want to hide %{itemType} %{name}?"
 msgstr ""
 
 msgid "AICatalog|Basic information"
@@ -2901,9 +2895,6 @@ msgstr ""
 msgid "AICatalog|Flow enabled in %{targetType}."
 msgstr ""
 
-msgid "AICatalog|Flow hidden."
-msgstr ""
-
 msgid "AICatalog|Flow is now at version %{newVersion}."
 msgstr ""
 
@@ -2947,9 +2938,6 @@ msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
 msgid "AICatalog|Group is required."
-msgstr ""
-
-msgid "AICatalog|Hide %{itemType}"
 msgstr ""
 
 msgid "AICatalog|Hide from the AI Catalog"
@@ -13473,9 +13461,6 @@ msgstr ""
 msgid "CICDAnalytics|Median duration"
 msgstr ""
 
-msgid "CICDAnalytics|Other pipelines rate"
-msgstr ""
-
 msgid "CICDAnalytics|Projects with releases"
 msgstr ""
 
@@ -13503,9 +13488,6 @@ msgid "CICDAnalytics|The percentage of pipelines that completed successfully."
 msgstr ""
 
 msgid "CICDAnalytics|The percentage of pipelines that failed."
-msgstr ""
-
-msgid "CICDAnalytics|The percentage of pipelines that were skipped or canceled."
 msgstr ""
 
 msgid "CICDAnalytics|The total number of pipelines that have run in the selected time period."
@@ -21559,6 +21541,9 @@ msgid "CsvViewer|View raw data"
 msgstr ""
 
 msgid "Current"
+msgstr ""
+
+msgid "Current Chat"
 msgstr ""
 
 msgid "Current GitLab Duo Chat"

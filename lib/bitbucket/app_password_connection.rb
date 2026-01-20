@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-module Bitbucket # rubocop:disable Gitlab:BoundedContexts -- existing module
-  class ApiConnection
+module Bitbucket
+  class AppPasswordConnection
     include Bitbucket::ExponentialBackoff
 
-    attr_reader :username, :app_password, :email, :api_token
+    attr_reader :username, :app_password
 
     def initialize(options = {})
       @api_version = options.fetch(:api_version, Bitbucket::Connection::DEFAULT_API_VERSION)
@@ -13,8 +13,6 @@ module Bitbucket # rubocop:disable Gitlab:BoundedContexts -- existing module
 
       @username = options[:username]
       @app_password = options[:app_password]
-      @email = options[:email]
-      @api_token = options[:api_token]
     end
 
     def get(path, extra_query = {})
@@ -42,11 +40,10 @@ module Bitbucket # rubocop:disable Gitlab:BoundedContexts -- existing module
     end
 
     def basic_auth
-      if username.present? && app_password.present?
-        { username: username, password: app_password }
-      elsif email.present? && api_token.present?
-        { username: email, password: api_token }
-      end
+      {
+        username: username,
+        password: app_password
+      }
     end
 
     def headers
