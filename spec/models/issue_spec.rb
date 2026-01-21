@@ -154,7 +154,7 @@ RSpec.describe Issue, feature_category: :team_planning do
         it 'is possible to change type only between selected types' do
           issue = create(:issue, old_type, project: reusable_project)
 
-          issue.assign_attributes(work_item_type: WorkItems::Type.default_by_type(new_type))
+          issue.assign_attributes(work_item_type_id: build_stubbed(:work_item_system_defined_type, new_type).id)
 
           expect(issue.valid?).to eq(is_valid)
         end
@@ -1703,7 +1703,7 @@ RSpec.describe Issue, feature_category: :team_planning do
 
     with_them do
       before do
-        issue.update!(work_item_type: WorkItems::Type.default_by_type(issue_type))
+        issue.update!(work_item_type_id: build_stubbed(:work_item_system_defined_type, issue_type).id)
       end
 
       specify do
@@ -1742,7 +1742,7 @@ RSpec.describe Issue, feature_category: :team_planning do
 
     with_them do
       before do
-        issue.update!(work_item_type: WorkItems::Type.default_by_type(issue_type))
+        issue.update!(work_item_type_id: build_stubbed(:work_item_system_defined_type, issue_type).id)
       end
 
       specify do

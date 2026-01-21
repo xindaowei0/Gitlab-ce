@@ -15,7 +15,7 @@ RSpec.describe PgFullTextSearchable, feature_category: :global_search do
       belongs_to :namespace
       has_one :search_data, class_name: 'Issues::SearchData'
 
-      before_validation -> { self.work_item_type_id = ::WorkItems::Type.default_issue_type.id }
+      before_validation -> { self.work_item_type_id = build_stubbed(:work_item_system_defined_type, :issue).id }
 
       def persist_pg_full_text_search_vector(search_vector)
         Issues::SearchData.upsert({ project_id: project_id, issue_id: id, search_vector: search_vector }, unique_by: %i[project_id issue_id])
@@ -285,7 +285,7 @@ RSpec.describe PgFullTextSearchable, feature_category: :global_search do
           belongs_to :namespace
           has_one :search_data, class_name: 'Issues::SearchData'
 
-          before_validation -> { self.work_item_type_id = ::WorkItems::Type.default_issue_type.id }
+          before_validation -> { self.work_item_type_id = build_stubbed(:work_item_system_defined_type, :issue).id }
 
           def self.name
             'Issue'

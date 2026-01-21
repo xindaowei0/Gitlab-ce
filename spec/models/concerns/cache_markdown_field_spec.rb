@@ -10,7 +10,7 @@ RSpec.describe CacheMarkdownField, :clean_gitlab_redis_cache, feature_category: 
       cache_markdown_field :title, pipeline: :single_line
       cache_markdown_field :description
 
-      before_validation -> { self.work_item_type_id = ::WorkItems::Type.default_issue_type.id }
+      before_validation -> { self.work_item_type_id = build_stubbed(:work_item_system_defined_type, :issue).id }
     end
   end
 
@@ -20,7 +20,7 @@ RSpec.describe CacheMarkdownField, :clean_gitlab_redis_cache, feature_category: 
       include CacheMarkdownField
       cache_markdown_field :description
 
-      before_validation -> { self.work_item_type_id = ::WorkItems::Type.default_issue_type.id }
+      before_validation -> { self.work_item_type_id = build_stubbed(:work_item_system_defined_type, :issue).id }
 
       def store_mentions_after_commit?
         true

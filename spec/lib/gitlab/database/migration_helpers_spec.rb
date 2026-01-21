@@ -1554,7 +1554,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
           init: ->(s, _scope) { s&.project&.issues&.maximum(:iid) },
           presence: false
 
-        before_validation -> { self.work_item_type_id = ::WorkItems::Type.default_issue_type.id }
+        before_validation -> { self.work_item_type_id = build_stubbed(:work_item_system_defined_type, :issue).id }
 
         def self.name
           'Issue'

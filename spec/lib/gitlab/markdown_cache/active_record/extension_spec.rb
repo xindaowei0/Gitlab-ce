@@ -14,7 +14,7 @@ RSpec.describe Gitlab::MarkdownCache::ActiveRecord::Extension, feature_category:
       attribute :author
       attribute :project
 
-      before_validation -> { self.work_item_type_id = ::WorkItems::Type.default_issue_type.id }
+      before_validation -> { self.work_item_type_id = build_stubbed(:work_item_system_defined_type, :issue).id }
     end
   end
 
