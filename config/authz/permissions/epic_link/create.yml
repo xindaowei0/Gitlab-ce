@@ -1,5 +1,0 @@
----
-name: create_epic_link
-description: Grants the ability to create epic links
-boundaries:
-  - group

@@ -50,7 +50,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-self-center">
+  <div>
     <gl-disclosure-dropdown
       icon="plus"
       category="tertiary"

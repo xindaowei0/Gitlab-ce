@@ -190,18 +190,18 @@ by a reviewer before passing it to a maintainer as described in the
    backend review.
 
    For Haml template changes specifically:
-   - **Request backend review** when changes include Ruby logic, method calls,
-     variable assignments, conditionals, loops, data preparation, security checks,
-     or any server-side processing in the template.
-   - **Request frontend review** when changes affect DOM structure, CSS classes,
-     HTML attributes, accessibility features, user interactions, and responsive design,
-     or visual presentation.
-   - **Request both reviews** for complex changes that involve both Ruby logic and significant UI modifications, or when
-     backend and frontend are intertwined (such as when backend serves data that is consumed by Vue or JavaScript), to
-     ensure both the backend functionality and frontend user experience are properly evaluated.
-     - **Example:** A Haml template that calls Ruby methods to prepare data attributes for
-       a Vue.js component (for example, `project_id: @project&.to_global_id`) would benefit from a backend review for Ruby logic
-       correctness and frontend review for the component integration.
+    - **Request backend review** when changes include Ruby logic, method calls,
+      variable assignments, conditionals, loops, data preparation, security checks,
+      or any server-side processing in the template.
+    - **Request frontend review** when changes affect DOM structure, CSS classes,
+      HTML attributes, accessibility features, user interactions, and responsive design,
+      or visual presentation.
+    - **Request both reviews** for complex changes that involve both Ruby logic and significant UI modifications, or when
+      backend and frontend are intertwined (such as when backend serves data that is consumed by Vue or JavaScript), to
+      ensure both the backend functionality and frontend user experience are properly evaluated.
+      - **Example:** A Haml template that calls Ruby methods to prepare data attributes for
+        a Vue.js component (for example, `project_id: @project&.to_global_id`) would benefit from a backend review for Ruby logic
+        correctness and frontend review for the component integration.
 1. We encourage you to seek guidance from a database maintainer if your merge
    request is potentially introducing expensive queries. It is most efficient to comment
    on the line of code in question with the SQL queries so they can give their advice.
@@ -668,12 +668,10 @@ experience, refactors the existing code). Then:
   them. ("What do you think about using a custom validator here?")
 - Seek to understand the author's perspective.
 - Check out the branch, and test the changes locally. You can decide how much manual testing you want to perform.
-
   - If the merge request requires significant GDK modifications (such as adding new services, modifying environment variables, or complex configuration changes), consider these approaches:
     - **Skip local testing** and perform a thorough code review instead, then request a domain expert from the author's team to do local verification.
     - **Request additional verification** such as screenshots, videos, or detailed testing steps from the author.
     - **Identify the minimal change** needed to trigger the code path (for example, setting a condition to `true` in the code) rather than full environment setup.
-
   Your testing might result in opportunities to add automated tests.
 - If you don't understand a piece of code, _say so_. There's a good chance
   someone else would be confused by it as well.
@@ -783,9 +781,12 @@ Merge Results against the latest `main` at the time of the pipeline creation.
 
 ### Community contributions
 
-> [!warning]
-> **Review all changes thoroughly for malicious code before starting a
-> [merged results pipeline](../ci/pipelines/merge_request_pipelines.md#run-pipelines-in-the-parent-project).**
+{{< alert type="warning" >}}
+
+**Review all changes thoroughly for malicious code before starting a
+[merged results pipeline](../ci/pipelines/merge_request_pipelines.md#run-pipelines-in-the-parent-project).**
+
+{{< /alert >}}
 
 When reviewing merge requests added by wider community contributors:
 

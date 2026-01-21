@@ -103,6 +103,7 @@ Currently, we have a lot editable widgets which you can find in the [folder](htt
 - [Work item assignees widget](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/components/work_item_assignees.vue)
 - [Work item labels widget](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/components/work_item_labels.vue)
 - [Work item description widget](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/components/work_item_description.vue)
+...
 
 We also have a [reusable base dropdown widget wrapper](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/work_items/components/shared/work_item_sidebar_dropdown_widget.vue) which can be used for any new widget having a dropdown. It supports both multi select and single select.
 
@@ -155,9 +156,12 @@ Now you can update tests for existing files and write tests for the new files:
 1. `spec/frontend/work_items/graphql/resolvers_spec.js` or `ee/spec/frontend/work_items/graphql/resolvers_spec.js`.
 1. `spec/features/work_items/detail/work_item_detail_spec.rb` or `ee/spec/features/work_items/detail/work_item_detail_spec.rb`.
 
-> [!note]
-> You may find some feature specs failing because of excessive SQL queries.
-> To resolve this, update the mocked `Gitlab::QueryLimiting::Transaction.threshold` in `spec/support/shared_examples/features/work_items/rolledup_dates_shared_examples.rb`.
+{{< alert type="note" >}}
+
+You may find some feature specs failing because of excessive SQL queries.
+To resolve this, update the mocked `Gitlab::QueryLimiting::Transaction.threshold` in `spec/support/shared_examples/features/work_items/rolledup_dates_shared_examples.rb`.
+
+{{< /alert >}}
 
 ## Steps to implement a new work item widget on frontend in the create view
 

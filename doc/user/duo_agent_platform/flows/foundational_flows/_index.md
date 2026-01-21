@@ -8,9 +8,8 @@ title: Foundational flows
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
 
 {{< /details >}}
 
@@ -31,7 +30,6 @@ The following foundational flows are available:
 - [Fix CI/CD Pipeline](fix_pipeline.md): Diagnose and repair failed jobs.
 - [Convert to GitLab CI/CD](convert_to_gitlab_ci.md): Migrate Jenkins pipelines to CI/CD.
 - [Code Review](code_review.md): Automate code review with AI-native analysis and feedback.
-- [Agentic SAST Vulnerability Resolution](agentic_sast_vulnerability_resolution.md): Automatically generate merge requests to resolve SAST vulnerabilities.
 - [SAST false positive detection](sast_false_positive_detection.md): Automatically identify and filter false positives in SAST findings.
 
 ## Security for foundational flows

@@ -15,11 +15,7 @@ module Mutations
           required: true,
           description: 'Global ID of the personal access token that will be rotated.'
 
-        argument :expires_at, GraphQL::Types::ISO8601Date,
-          required: false,
-          description: 'Expiration date of the token.'
-
-        def resolve(id:, **args)
+        def resolve(id:)
           if Feature.disabled?(:granular_personal_access_tokens, current_user)
             raise_resource_not_available_error! '`granular_personal_access_tokens` feature flag is disabled.'
           end
@@ -27,8 +23,7 @@ module Mutations
           token = find_object(id)
           raise_resource_not_available_error! unless current_user.can?(:manage_user_personal_access_token, token&.user)
 
-          params = { expires_at: args[:expires_at] || token.expires_at }.compact
-          result = ::PersonalAccessTokens::RotateService.new(current_user, token, nil, params).execute
+          result = ::PersonalAccessTokens::RotateService.new(current_user, token).execute
           token = result.payload[:personal_access_token]
 
           return { errors: [result.message] } if result.error?
