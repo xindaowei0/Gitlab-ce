@@ -140,8 +140,11 @@ To set up a basic Postfix mail server with IMAP access on Ubuntu, follow the
 
 ### Security concerns
 
-> [!warning]
-> Be careful when choosing the domain used for receiving incoming email.
+{{< alert type="warning" >}}
+
+Be careful when choosing the domain used for receiving incoming email.
+
+{{< /alert >}}
 
 For example, suppose your top-level company domain is `hooli.com`.
 All employees in your company have an email address at that domain through Google
@@ -391,8 +394,11 @@ incoming_email:
 
 Example configuration for Gmail/Google Workspace. Assumes mailbox `gitlab-incoming@gmail.com`.
 
-> [!note]
-> `incoming_email_email` cannot be a Gmail alias account.
+{{< alert type="note" >}}
+
+`incoming_email_email` cannot be a Gmail alias account.
+
+{{< /alert >}}
 
 Example for Linux package installations:
 

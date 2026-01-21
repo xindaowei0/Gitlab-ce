@@ -3,10 +3,7 @@ import { GlButton, GlModal, GlDisclosureDropdownItem, GlTooltipDirective } from 
 import { visitUrl } from '~/lib/utils/url_utility';
 import { __, s__, sprintf } from '~/locale';
 import { isMetaClick } from '~/lib/utils/common_utils';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { newWorkItemPath, canRouterNav, getDraftWorkItemType } from '~/work_items/utils';
-import { routeForWorkItemTypeName } from '~/work_items/router/utils';
-
 import {
   NAME_TO_ENUM_MAP,
   NAME_TO_TEXT_LOWERCASE_MAP,
@@ -14,7 +11,6 @@ import {
   RELATED_ITEM_ID_URL_QUERY_PARAM,
   ROUTES,
   WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
 } from '../constants';
 import CreateWorkItem from './create_work_item.vue';
 import CreateWorkItemCancelConfirmationModal from './create_work_item_cancel_confirmation_modal.vue';
@@ -30,7 +26,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
   props: {
     alwaysShowWorkItemTypeSelect: {
       type: Boolean,
@@ -110,11 +105,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    createSource: {
-      type: String,
-      required: false,
-      default: null,
     },
   },
   data() {
@@ -267,15 +257,7 @@ export default {
                 issueAsWorkItem: true,
               })
             ) {
-              const { useWorkItemUrl } = this.glFeatures;
-              const workItemTypeName = workItem?.workItemType?.name.toLowerCase();
-              const workItemTypeParameter = useWorkItemUrl
-                ? WORK_ITEM_TYPE_ROUTE_WORK_ITEM
-                : routeForWorkItemTypeName(workItemTypeName);
-              this.$router.push({
-                name: 'workItem',
-                params: { iid: workItem.iid, type: workItemTypeParameter },
-              });
+              this.$router.push({ name: 'workItem', params: { iid: workItem.iid } });
             } else {
               visitUrl(workItem.webUrl);
             }
@@ -373,7 +355,6 @@ export default {
         :is-modal="true"
         :is-epics-list="isEpicsList"
         :from-global-menu="fromGlobalMenu"
-        :create-source="createSource"
         @changeType="selectedWorkItemTypeName = $event"
         @confirmCancel="handleConfirmCancellation"
         @discardDraft="handleDiscardDraft('createModal')"

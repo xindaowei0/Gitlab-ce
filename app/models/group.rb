@@ -720,12 +720,6 @@ class Group < Namespace
     add_member(user, :reporter, current_user: current_user)
   end
 
-  def add_security_manager(user, current_user = nil)
-    return unless Gitlab::Security::SecurityManagerConfig.enabled?
-
-    add_member(user, :security_manager, current_user: current_user)
-  end
-
   def add_developer(user, current_user = nil)
     add_member(user, :developer, current_user: current_user)
   end
@@ -1175,12 +1169,6 @@ class Group < Namespace
     user.present? && Feature.enabled?(:work_items_consolidated_list_user, user)
   end
 
-  def use_work_item_url?
-    return false if feature_flag_enabled_for_self_or_ancestor?(:work_item_legacy_url, type: :gitlab_com_derisk)
-
-    work_items_consolidated_list_enabled?
-  end
-
   # overriden in EE
   def has_active_hooks?(hooks_scope = :push_hooks)
     false
@@ -1297,20 +1285,6 @@ class Group < Namespace
     return false unless deletion_schedule
 
     deletion_schedule.marked_for_deletion_on.future?
-  end
-
-  def unarchive_descendants!
-    NamespaceSetting
-      .where(namespace_id: descendant_ids, archived: true)
-      .update_all(archived: false)
-  end
-
-  def unarchive_all_projects!
-    Project
-      .joins(:namespace)
-      .where("namespaces.traversal_ids @> '{?}'", id)
-      .where(archived: true)
-      .update_all(archived: false)
   end
 
   private

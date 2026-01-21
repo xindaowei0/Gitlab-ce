@@ -1,7 +1,0 @@
----
-name: read_user_email
-description: Grants the ability to read user email addresses
-boundaries:
-  - user
-permissions:
-  - read_user_email

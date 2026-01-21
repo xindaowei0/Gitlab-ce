@@ -19,12 +19,6 @@ class ProjectTeam
     add_member(user, :reporter, current_user: current_user)
   end
 
-  def add_security_manager(user, current_user: nil)
-    return unless Gitlab::Security::SecurityManagerConfig.enabled?
-
-    add_member(user, :security_manager, current_user: current_user)
-  end
-
   def add_developer(user, current_user: nil)
     add_member(user, :developer, current_user: current_user)
   end
@@ -86,6 +80,15 @@ class ProjectTeam
     @members ||= fetch_members
   end
   alias_method :users, :members
+
+  # `members` method uses project_authorizations table which
+  # is updated asynchronously, on project move it still contains
+  # old members who may not have access to the new location,
+  # so we filter out only members of project or project's group
+  def members_in_project_and_ancestors
+    members.where(id: member_user_ids)
+      .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/432606')
+  end
 
   def members_with_access_levels(access_levels = [])
     fetch_members(access_levels)

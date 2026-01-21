@@ -21,9 +21,12 @@ The following SAML SSO options are available:
 - [SAML SSO for groups](#saml-groups)
 - [Group sync](#group-sync)
 
-> [!note]
-> This configures SAML SSO for end users of your GitLab Dedicated instance.
-> To configure SSO for Switchboard administrators, see [configure Switchboard SSO](_index.md#configure-switchboard-sso).
+{{< alert type="note" >}}
+
+This configures SAML SSO for end users of your GitLab Dedicated instance.
+To configure SSO for Switchboard administrators, see [configure Switchboard SSO](_index.md#configure-switchboard-sso).
+
+{{< /alert >}}
 
 ## Prerequisites
 
@@ -121,8 +124,11 @@ If you are unable to use Switchboard to add or update SAML for your GitLab Dedic
 
 If [SAML request signing](../../../../integration/saml.md#sign-saml-authentication-requests-optional) is desired, a certificate must be obtained. This certificate can be self-signed which has the advantage of not having to prove ownership of an arbitrary Common Name (CN) to a public Certificate Authority (CA).
 
-> [!note]
-> Because SAML request signing requires certificate signing, you must complete these steps to use SAML with this feature enabled.
+{{< alert type="note" >}}
+
+Because SAML request signing requires certificate signing, you must complete these steps to use SAML with this feature enabled.
+
+{{< /alert >}}
 
 To enable SAML request signing:
 

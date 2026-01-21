@@ -413,10 +413,6 @@ also automated.
 
 ### Manually synchronize subscription data
 
-Prerequisites:
-
-- Administrator access.
-
 You can also manually synchronize subscription data at any time.
 
 1. In the upper-right corner, select **Admin**.
@@ -510,7 +506,7 @@ To change the group linked to a GitLab.com subscription:
 
 Only one namespace can be linked to a subscription.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a demo, see [Linking GitLab Subscription to the Namespace](https://youtu.be/8iOsN8ajBUw).
 
 ## Add or change subscription contacts
@@ -542,15 +538,11 @@ You cannot transfer:
 
 GitLab Enterprise Agile Planning is an add-on that helps bring non-technical users into the same
 DevSecOps platform where engineers build, test, secure, and deploy code.
-The add-on enables cross-team collaboration between developers and non-developers
-without having to purchase GitLab Ultimate licenses for non-engineering team members.
-
-If you have an active Ultimate license, you can purchase additional
-Enterprise Agile Planning seats for non-engineering team members.
-
+The add-on enables cross-team collaboration between developers and non-developers without having to
+purchase full GitLab licenses for non-engineering team members.
 With Enterprise Agile Planning seats, non-engineering team members can participate in planning
 workflows, measure software delivery velocity and impact with Value Stream Analytics, and use
 executive dashboards to drive organizational visibility.
 
-For more information about Enterprise Agile Planning seats and how to purchase them,
-contact your [GitLab sales representative](https://customers.gitlab.com/contact_us).
+To purchase additional Enterprise Agile Planning seats, contact your
+[GitLab sales representative](https://customers.gitlab.com/contact_us) for more information.

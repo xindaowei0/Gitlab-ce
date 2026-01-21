@@ -79,7 +79,7 @@ describe.each(triggerItems)('with triggerElement as %s', (triggerItem) => {
 
       findButton().vm.$emit('click');
 
-      expect(spy).toHaveBeenCalledWith('open-modal', {
+      expect(spy).toHaveBeenCalledWith('openModal', {
         source: triggerSource,
       });
     });

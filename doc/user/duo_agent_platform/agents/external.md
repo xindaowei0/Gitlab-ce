@@ -8,7 +8,9 @@ title: External agents
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Experiment
 
 {{< /details >}}
 
@@ -37,7 +39,9 @@ GitLab Duo agents work in parallel to help you create code, research results,
 and perform tasks simultaneously.
 
 You can create an agent and integrate it with an external
-AI model provider to customize it to your organization's needs.
+AI model provider to customize it to your organization's needs. You use your own
+API key to integrate with the model provider.
+
 Then, in a project issue, epic, or merge request, you can mention that external agent
 in a comment or discussion and ask the agent to complete a task.
 
@@ -49,70 +53,34 @@ The external agent:
 - Runs a CI/CD pipeline and responds inside GitLab with either a ready-to-merge
   change or an inline comment.
 
-## Security considerations
-
-External agents integrate with third-party AI model providers and have different security characteristics than GitLab built-in agents and flows. By using external agents, you accept the following risks:
-
-- **Prompt injection vulnerabilities**: GitLab implements third-party prompt scanning
-  to lower the risk of prompt injections. This scanning is not available for external agents.
-- **Third-party provider dependency**: The external AI model provider manages all
-  security controls (including prompt scanning, monitoring, and alerting), not GitLab.
-- **Network access**: External agents make network calls to third-party AI providers.
-  Data sent to these providers is subject to their security policies and data handling practices.
-- **Limited isolation**: External agents do not have the same level of network isolation
-  and security restrictions that are applied to GitLab native agents and flows.
-
-Before enabling external agents in your organization, review your security requirements
-and the security documentation provided by your chosen AI model provider.
-
-For a broader overview of security threats and mitigations in the Duo Agent Platform, see the [Duo Agent Platform security threats documentation](../security_threats.md).
-
-## Quickstart for GitLab-managed external agents
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-{{< history >}}
-
-- Introduced in GitLab 18.8 on GitLab.com.
-
-{{< /history >}}
-
 The following integrations have been tested by GitLab and are available:
 
-- [Claude Code](https://code.claude.com/docs/en/overview)
+- [Anthropic Claude](https://docs.anthropic.com/en/docs/claude-code/overview)
 - [OpenAI Codex](https://help.openai.com/en/articles/11096431-openai-codex-cli-getting-started)
+- [Opencode](https://opencode.ai/docs/gitlab/)
+- [Amazon Q](https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/command-line.html)
+- [Google Gemini CLI](https://github.com/google-gemini/gemini-cli)
 
-Before you can create an agent and integrate it with an external AI model
-provider, you must meet the [prerequisites for the GitLab Duo Agent Platform](../_index.md#prerequisites).
-
-Managed external agents use GitLab-managed credentials and can be enabled in groups
-without additional agent configuration necessary.
-
-The following agents are available in the AI Catalog:
-
-- [Claude Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/2337)
-- [Codex Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/2334/)
-
-Required steps to enable and use Claude or Codex:
-
-1. Access the agent in the AI Catalog. Search for `claude` or `codex`, or use the direct URL.
-1. [Enable the agent in a top-level group](#enable-the-agent-in-a-top-level-group).
-1. [Enable the agent in a project](#enable-in-a-project).
-1. [Use the external agent](#use-an-external-agent) in issues, epics or merge requests.
+For a click-through demo, see [GitLab Duo Agent Platform with Amazon Q](https://gitlab.navattic.com/dap-with-q).
+<!-- Demo published on 2025-11-03 -->
 
 ## Prerequisites
 
 Before you can create an agent and integrate it with an external AI model
 provider, you must meet the [prerequisites for the GitLab Duo Agent Platform](../_index.md#prerequisites).
 
-To integrate your agent with an external AI model provider, you must also have access credentials which are provided and manged by GitLab.
+To integrate your agent with an external AI model provider, you must also have access credentials.
+You can use either an API key for the model provider or GitLab-managed credentials.
 
-### Access credentials
+### API keys
+
+To integrate your agent with an external AI model provider,
+you can use an API key for the model provider:
+
+- For Anthropic Claude and Opencode, use an [Anthropic API key](https://docs.anthropic.com/en/api/admin-api/apikeys/get-api-key).
+- For OpenAI Codex, use an [OpenAI API key](https://platform.openai.com/docs/api-reference/authentication).
+
+### GitLab-managed credentials
 
 {{< history >}}
 
@@ -120,11 +88,14 @@ To integrate your agent with an external AI model provider, you must also have a
 
 {{< /history >}}
 
-External agents use GitLab-managed credentials through an AI gateway.
+Instead of using your own API keys for external AI model providers,
+you can configure external agents to use GitLab-managed credentials through an AI gateway.
+This way, you do not have to manage and rotate API keys yourself.
 
 When you use GitLab-managed credentials:
 
 - Set `injectGatewayToken: true` in your external agent configuration.
+- Remove the API key variables (for example, `ANTHROPIC_API_KEY`) from your CI/CD variables.
 - Configure the external agent to use the GitLab AI gateway proxy endpoints.
 
 The following environment variables are automatically injected when `injectGatewayToken` is `true`:
@@ -132,16 +103,20 @@ The following environment variables are automatically injected when `injectGatew
 - `AI_FLOW_AI_GATEWAY_TOKEN`: the authentication token for AI Gateway
 - `AI_FLOW_AI_GATEWAY_HEADERS`: formatted headers for API requests
 
-GitLab-managed credentials are available for only Anthropic Claude and OpenAI Codex.
+GitLab-managed credentials are available for Anthropic Claude and OpenAI Codex only.
 
-### Supported models
+#### Supported models
 
-The following AI models are supported:
+For GitLab-managed credentials, the following AI models are supported:
 
 Anthropic Claude:
 
+- `claude-3-sonnet-20240229`
+- `claude-3-5-sonnet-20240620`
 - `claude-3-haiku-20240307`
-- `claude-haiku-4-5-20251001`
+- `claude-3-5-haiku-20241022`
+- `claude-3-5-sonnet-20241022`
+- `claude-3-7-sonnet-20250219`
 - `claude-sonnet-4-20250514`
 - `claude-sonnet-4-5-20250929`
 
@@ -169,14 +144,14 @@ To add or update a variable in the project settings:
    - **Environments**: Select **All (default)**.
    - **Visibility**: Select the desired visibility.
 
-     For personal access token variables, select **Masked** or
+     For the API key and personal access token variables, select **Masked** or
      **Masked and hidden**.
    - Clear the **Protect variable** checkbox.
    - Clear the **Expand variable reference** checkbox.
    - **Description (optional)**: Enter a variable description.
    - **Key**: Enter the environment variable name of the CI/CD variable
      (for example, `GITLAB_HOST`).
-   - **Value**: The value of the personal access token or host.
+   - **Value**: The value of the API key, personal access token, or host.
 1. Select **Add variable**.
 
 For more information, see how to [add CI/CD variables to a project's settings](../../../ci/variables/_index.md#define-a-cicd-variable-in-the-ui).
@@ -185,10 +160,18 @@ For more information, see how to [add CI/CD variables to a project's settings](.
 
 The following CI/CD variables are available:
 
-| Environment variable         | Description |
-|------------------------------|-------------|
-| `GITLAB_TOKEN_<integration>` | Personal access token for the service account user. |
-| `GITLAB_HOST`                | GitLab instance hostname (for example, `gitlab.com`). |
+| Integration                | Environment variable         | Description |
+|----------------------------|------------------------------|-------------|
+| All                        | `GITLAB_TOKEN_<integration>` | Personal access token for the service account user. |
+| All                        | `GITLAB_HOST`                | GitLab instance hostname (for example, `gitlab.com`). |
+| Anthropic Claude, Opencode | `ANTHROPIC_API_KEY`          | Anthropic API key (optional when `injectGatewayToken: true` is set). |
+| OpenAI Codex               | `OPENAI_API_KEY`             | OpenAI API key. |
+| Amazon Q                   | `AWS_SECRET_NAME`            | AWS Secret Manager secret name. |
+| Amazon Q                   | `AWS_REGION_NAME`            | AWS region name. |
+| Amazon Q                   | `AMAZON_Q_SIGV4`             | Amazon Q Sig V4 credentials. |
+| Google Gemini CLI          | `GOOGLE_CREDENTIALS`         | JSON credentials file contents. |
+| Google Gemini CLI          | `GOOGLE_CLOUD_PROJECT`       | Google Cloud project ID. |
+| Google Gemini CLI          | `GOOGLE_CLOUD_LOCATION`      | Google Cloud project location. |
 
 ## Create an external agent
 
@@ -202,7 +185,7 @@ The preferred workflow is:
 
 In this case, a service account is created for you.
 When the agent runs, it uses a combination of the user's memberships and the service account memberships.
-This combination is called a [composite identity](../composite_identity.md).
+This combination is called a [composite identity](../security.md).
 
 If you'd prefer, you can [create an external agent manually](#create-an-external-agent-manually).
 
@@ -217,8 +200,6 @@ If you'd prefer, you can [create an external agent manually](#create-an-external
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/207610) in GitLab 18.6 with a flag named `ai_catalog_third_party_flows`. Enabled on GitLab.com.
-- [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218840) in GitLab 18.8.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217634) in GitLab 18.8 to require an additional [flag](../../../administration/feature_flags/_index.md) named `ai_catalog_create_third_party_flows`. Disabled by default.
 
 {{< /history >}}
 
@@ -322,19 +303,6 @@ Prerequisites:
 
 ## Create an external agent manually
 
-{{< history >}}
-
-- Changed in GitLab 18.8 to require an additional [flag](../../../administration/feature_flags/_index.md) named `ai_catalog_create_third_party_flows`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
 If you prefer to not follow the UI flow, you can create an external agent manually:
 
 1. Create a configuration file in your project.
@@ -364,7 +332,7 @@ You must create [a service account](../../../user/profile/service_accounts.md) t
 the projects where you expect to use an external agent.
 
 When the agent runs, it uses a combination of the user's memberships and the service account memberships.
-This combination is called a [composite identity](../composite_identity.md).
+This combination is called a [composite identity](../security.md).
 
 Prerequisites:
 

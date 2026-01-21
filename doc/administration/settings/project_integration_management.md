@@ -13,8 +13,11 @@ description: "Configure and manage settings for project and group integrations o
 
 {{< /details >}}
 
-> [!note]
-> This page contains administrator documentation for project and group integrations. For user documentation, see [Project integrations](../../user/project/integrations/_index.md).
+{{< alert type="note" >}}
+
+This page contains administrator documentation for project and group integrations. For user documentation, see [Project integrations](../../user/project/integrations/_index.md).
+
+{{< /alert >}}
 
 Project and group administrators can configure and enable integrations.
 As an instance administrator, you can:

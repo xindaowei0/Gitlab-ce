@@ -15,8 +15,11 @@ title: Moderate users
 
 If you are an instance administrator, you have several options to moderate and control user access.
 
-> [!note]
-> This topic is specifically related to user moderation in GitLab Self-Managed. For information related to groups, see the [group documentation](../user/group/moderate_users.md).
+{{< alert type="note" >}}
+
+This topic is specifically related to user moderation in GitLab Self-Managed. For information related to groups, see the [group documentation](../user/group/moderate_users.md).
+
+{{< /alert >}}
 
 ## View users by type
 
@@ -165,8 +168,11 @@ A blocked user can be unblocked from the **Admin** area. To do this:
 The user's state is set to active and they consume a
 [seat](../subscriptions/manage_users_and_seats.md#billable-users).
 
-> [!note]
-> Users can also be unblocked using the [GitLab API](../api/user_moderation.md#unblock-access-to-a-user).
+{{< alert type="note" >}}
+
+Users can also be unblocked using the [GitLab API](../api/user_moderation.md#unblock-access-to-a-user).
+
+{{< /alert >}}
 
 The unblock option may be unavailable for LDAP users. To enable the unblock option,
 the LDAP identity first needs to be deleted:
@@ -244,8 +250,11 @@ A maximum of 100,000 users can be deactivated per day.
 By default, users receive an email notification when their account is deactivated.
 You can disable [user deactivation emails](settings/email.md#user-deactivation-emails).
 
-> [!note]
-> GitLab generated bots are excluded from the automatic deactivation of dormant users.
+{{< alert type="note" >}}
+
+GitLab generated bots are excluded from the automatic deactivation of dormant users.
+
+{{< /alert >}}
 
 ### Automatically delete unconfirmed users
 
@@ -374,8 +383,11 @@ Use the **Admin** area to delete users.
 1. Type the username.
 1. Select **Delete user**.
 
-> [!note]
-> You can only delete a user if there are inherited or direct owners of a group. You cannot delete a user if they are the only group owner.
+{{< alert type="note" >}}
+
+You can only delete a user if there are inherited or direct owners of a group. You cannot delete a user if they are the only group owner.
+
+{{< /alert >}}
 
 You can also delete a user and their contributions, such as merge requests, issues, and groups of which they are the only group owner.
 
@@ -385,8 +397,11 @@ You can also delete a user and their contributions, such as merge requests, issu
 1. Type the username.
 1. Select **Delete user and contributions**.
 
-> [!note]
-> Before 15.1, additionally groups of which deleted user were the only owner among direct members were deleted.
+{{< alert type="note" >}}
+
+Before 15.1, additionally groups of which deleted user were the only owner among direct members were deleted.
+
+{{< /alert >}}
 
 ## Trust and untrust users
 
@@ -448,8 +463,11 @@ When moderating users, you may need to perform bulk actions on them based on cer
 
 Administrators can deactivate users that have no recent activity.
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 ```ruby
 days_inactive = 90
@@ -465,8 +483,11 @@ end
 
 Administrators can block users that have no recent activity.
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 ```ruby
 days_inactive = 90
@@ -482,8 +503,11 @@ end
 
 Administrators can block or delete users that have no projects or groups.
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 ```ruby
 users = User.where('id NOT IN (select distinct(user_id) from project_authorizations)')

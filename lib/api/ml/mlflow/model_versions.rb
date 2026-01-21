@@ -17,7 +17,6 @@ module API
           desc 'Creates a Model Version.' do
             success Entities::Ml::Mlflow::ModelVersion
             detail 'MLFlow Model Versions map to GitLab Model Versions. https://mlflow.org/docs/2.19.0/rest-api.html#create-modelversion'
-            tags ['mlops']
           end
           route_setting :api, write: true
           route_setting :model_registry, write: true
@@ -52,7 +51,6 @@ module API
           desc 'Fetch the download URI for the model version.' do
             success Entities::Ml::Mlflow::GetDownload
             detail 'Returns version in MLflow format "mlflow-artifacts:<version>" https://mlflow.org/docs/2.19.0/rest-api.html#get-download-uri-for-modelversion-artifacts'
-            tags ['mlops']
           end
           params do
             requires :name, type: String, desc: 'Model version name'
@@ -65,7 +63,6 @@ module API
           desc 'Fetch model version by name and version' do
             success Entities::Ml::Mlflow::ModelVersion
             detail 'https://mlflow.org/docs/2.19.0/rest-api.html#get-modelversion'
-            tags ['mlops']
           end
           params do
             requires :name, type: String, desc: 'Model version name'
@@ -79,7 +76,6 @@ module API
           desc 'Updates a Model Version.' do
             success Entities::Ml::Mlflow::ModelVersion
             detail 'https://mlflow.org/docs/2.19.0/rest-api.html#update-modelversion'
-            tags ['mlops']
           end
           route_setting :api, write: true
           route_setting :model_registry, write: true

@@ -193,6 +193,15 @@ GitLab documentation uses the following shortcodes:
   - Yes
   - No
 
+If a page has shortcodes and HTML tags on adjacent lines, there must be a newline between them.
+For example, in the [deprecations page](../../../update/deprecations.md):
+
+```markdown
+</div>
+
+{{</* alert type="note" */>}}
+```
+
 ## Language
 
 GitLab documentation should be clear and easy to understand.
@@ -656,16 +665,16 @@ Use lists to present information in a format that is easier to scan.
 - Start all items with a capital letter.
 - Give all items the same punctuation.
 - Do not use a period if the item is not a complete sentence.
-- Use a period after every complete sentence, or where the list item forms a complete sentence when combined with the introductory phrase.
+- Use a period after every complete sentence.
   Do not use semicolons or commas.
 - Add a colon (`:`) after the introductory phrase.
   For example:
 
   ```markdown
-  The basket contains these fruits:
+  To complete a task:
 
-  - Bananas
-  - Apples
+  - Do this thing.
+  - Do this other thing.
   ```
 
 - Do not use [bold](#bold) formatting to define keywords or concepts in a list. Use bold for UI element labels only. For example:
@@ -675,26 +684,6 @@ Use lists to present information in a format that is easier to scan.
 
   For keywords and concepts, consider a [reference topic](../topic_types/reference.md) or
   [description list](#description-lists-in-markdown) for alternative formatting.
-
-- Avoid using list items to complete an introductory phrase. This format can be difficult to localize
-  into languages that use different sentence structures.
-  For example, use:
-
-  ```markdown
-  You can get the license key in the following ways:
-
-  - Copy the license key from the email.
-  - Download the file.
-  ```
-
-  Instead of:
-
-  ```markdown
-  You can get the license key by:
-
-  - Copying it from the email.
-  - Downloading the file.
-  ```
 
 ### Choose between an ordered or unordered list
 
@@ -807,8 +796,11 @@ To create a guide, follow this example:
 
    This is an item with an alert.
 
-   > [!note]
-   > This is a note.
+   {{</* alert type="note" */>}}
+
+   This is a note.
+
+   {{</* /alert */>}}
 
 {{</* /guide */>}}
 ```
@@ -825,8 +817,11 @@ This code renders on the GitLab documentation site as:
 
    An item with an alert.
 
-   > [!note]
-   > This is a note.
+   {{< alert type="note" >}}
+
+   This is a note.
+
+   {{< /alert >}}
 
 {{< /guide >}}
 
@@ -1095,8 +1090,11 @@ To link to another documentation (`.md`) file in the same repository:
 - Use an inline link with a relative file path. For example, `[GitLab.com settings](../user/gitlab_com/_index.md)`.
 - Put the entire link on a single line, even if the link is very long. ([Vale](../testing/vale.md) rule: [`MultiLineLinks.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/MultiLineLinks.yml)).
 
-> [!note]
-> In the GitLab repository, do not link to the `/development` directory from any other directory.
+{{< alert type="note" >}}
+
+In the GitLab repository, do not link to the `/development` directory from any other directory.
+
+{{< /alert >}}
 
 To link to a file outside of the documentation files, for example to link from development
 documentation to a specific code file:
@@ -1295,7 +1293,7 @@ use these steps instead.
 To open project settings:
 
 ```markdown
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1303,7 +1301,7 @@ To open project settings:
 To open group settings:
 
 ```markdown
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1311,7 +1309,7 @@ To open group settings:
 To open settings for a top-level group:
 
 ```markdown
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
    This group must be at the top level.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
@@ -1320,7 +1318,7 @@ To open settings for a top-level group:
 To open either project or group settings:
 
 ```markdown
-1. In the top bar, select **Search or go to** and find your project or group.
+1. On the top bar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1344,12 +1342,12 @@ To open the **Admin** area:
 1. Select **Settings** > **CI/CD**.
 ```
 
-You do not have to repeat `In the left sidebar` in your second step.
+You do not have to repeat `On the left sidebar` in your second step.
 
 To open the **Your work** menu item:
 
 ```markdown
-1. In the top bar, select **Search or go to**.
+1. On the top bar, select **Search or go to**.
 1. Select **Your work**.
 ```
 
@@ -1363,7 +1361,7 @@ To save the selection in some dropdown lists:
 
 ```markdown
 1. Go to your issue.
-1. In the right sidebar, in the **Iteration** section, select **Edit**.
+1. On the right sidebar, in the **Iteration** section, select **Edit**.
 1. From the dropdown list, select the iteration to associate this issue with.
 1. Select any area outside the dropdown list.
 ```
@@ -1371,14 +1369,14 @@ To save the selection in some dropdown lists:
 To view all your projects:
 
 ```markdown
-1. In the top bar, select **Search or go to**.
+1. On the top bar, select **Search or go to**.
 1. Select **View all my projects**.
 ```
 
 To view all your groups:
 
 ```markdown
-1. In the top bar, select **Search or go to**.
+1. On the top bar, select **Search or go to**.
 1. Select **View all my groups**.
 ```
 
@@ -1418,7 +1416,7 @@ Use the phrase **Complete the fields**.
 
 For example:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **Repository**.
 1. Expand **Push rules**.
 1. Complete the fields.
@@ -1784,6 +1782,13 @@ To create a diagram for GitLab documentation with Mermaid:
 1. In the [Mermaid Live Editor](https://mermaid.live/), create the diagram.
 1. Copy the content of the **Code** pane and paste it in the Markdown file, wrapped in a `mermaid` code block. For more
    details, see [GitLab Flavored Markdown for Mermaid](../../../user/markdown.md#mermaid).
+1. To add GitLab font styling to your diagram, between the Mermaid code block declaration
+   and the type of diagram, add the following line:
+
+   ```plaintext
+   %%{init: { "fontFamily": "GitLab Sans" }}%%
+   ```
+
 1. On the next line after declaring the type of diagram
   (like `flowchart` or `sequenceDiagram`), add the following lines for accessibility:
 
@@ -1794,10 +1799,11 @@ To create a diagram for GitLab documentation with Mermaid:
 
    Make sure the title and description follow the [alternative text guidelines](#alternative-text).
 
-For example, this flowchart contains accessibility information:
+For example, this flowchart contains both accessibility and font information:
 
 ````markdown
 ```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
 flowchart TD
     accTitle: Example diagram title
     accDescr: A description of your diagram
@@ -2082,9 +2088,11 @@ you should avoid them.
 
 On the documentation site, you can format text to display as tabs.
 
-> [!warning]
-> Do not put version history bullets, topic headings, HTML, or tabs in tabs. Only use paragraphs, lists,
-> alert boxes, and code blocks. Other styles might not render properly. When in doubt, keep things simple.
+{{< alert type="warning" >}}
+
+Do not put version history bullets, topic headings, HTML, or tabs in tabs. Only use paragraphs, lists, alert boxes, and code blocks. Other styles might not render properly. When in doubt, keep things simple.
+
+{{< /alert >}}
 
 To create a set of tabs, follow this example:
 

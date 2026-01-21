@@ -271,7 +271,7 @@ which is an accessible but shortened version of information in the [GraphQL spec
 In March 2019, Nick Thomas hosted a Deep Dive (GitLab team members only: `https://gitlab.com/gitlab-org/create-stage/issues/1`)
 on the GitLab [GraphQL API](../api/graphql/_index.md) to share domain-specific knowledge
 with anyone who may work in this part of the codebase in the future. You can find the
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [recording on YouTube](https://www.youtube.com/watch?v=-9L_1MWrjkg), and the slides on
 [Google Slides](https://docs.google.com/presentation/d/1qOTxpkTdHIp1CRjuTvO-aXg0_rUtzE3ETfLUdnBB5uQ/edit)
 and in [PDF](https://gitlab.com/gitlab-org/create-stage/uploads/8e78ea7f326b2ef649e7d7d569c26d56/GraphQL_Deep_Dive__Create_.pdf).
@@ -1196,9 +1196,12 @@ An item marked as an experiment is
 removed at any time without notice. Mark an item as an experiment when it is subject to
 change and not ready for public use.
 
-> [!note]
-> Only mark new items as an experiment. Never mark existing items
-> as an experiment because they're already public.
+{{< alert type="note" >}}
+
+Only mark new items as an experiment. Never mark existing items
+as an experiment because they're already public.
+
+{{< /alert >}}
 
 To mark a schema item as an experiment, use the `experiment:` keyword.
 You must provide the `milestone:` that introduced the experimental item.

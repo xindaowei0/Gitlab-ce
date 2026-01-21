@@ -111,16 +111,16 @@ export default {
     },
     handleResponse({ data }) {
       this.toggleActionsDrawer();
-      this.$emit('show-alert', SUCCESS_ALERT, data.message);
+      this.$emit('showAlert', SUCCESS_ALERT, data.message);
       if (this.form.close) {
-        this.$emit('close-report');
+        this.$emit('closeReport');
       }
       this.resetForm();
     },
     handleError({ response }) {
       this.toggleActionsDrawer();
       const message = response?.data?.message || ERROR_MESSAGE;
-      this.$emit('show-alert', FAILED_ALERT, message);
+      this.$emit('showAlert', FAILED_ALERT, message);
     },
     resetForm() {
       this.form = { ...formDefaults };

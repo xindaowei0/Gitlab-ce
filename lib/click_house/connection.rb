@@ -25,12 +25,8 @@ module ClickHouse
       execute('SELECT 1')
     end
 
-    def database_config
-      configuration.databases[database] || raise(ClickHouse::Client::ConfigurationError)
-    end
-
     def database_name
-      database_config.database
+      configuration.databases[database]&.database
     end
 
     def database_engine

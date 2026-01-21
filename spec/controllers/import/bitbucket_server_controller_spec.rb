@@ -32,7 +32,7 @@ RSpec.describe Import::BitbucketServerController, feature_category: :importers d
     end
   end
 
-  describe 'POST create' do
+  describe 'POST create', :with_current_organization do
     let(:project_name) { "my-project_123" }
     let(:params) { { repo_id: repo_id } }
     let_it_be(:project) { create(:project) }

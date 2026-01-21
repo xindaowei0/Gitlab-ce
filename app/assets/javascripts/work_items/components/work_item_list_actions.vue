@@ -39,6 +39,9 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   inject: {
+    showExportButton: {
+      default: false,
+    },
     projectImportJiraPath: {
       default: null,
     },
@@ -66,7 +69,7 @@ export default {
       required: false,
       default: () => ({}),
     },
-    canExport: {
+    showImportExportButtons: {
       type: Boolean,
       required: false,
       default: false,
@@ -161,11 +164,11 @@ export default {
     isJiraImportVisible() {
       return Boolean(this.projectImportJiraPath) && this.canEdit;
     },
-    canImport() {
-      return this.isJiraImportVisible || this.canImportWorkItems;
-    },
     hasImportExportOptions() {
-      return Boolean(this.canExport || this.canImport);
+      return Boolean(
+        this.showImportExportButtons &&
+          (this.isJiraImportVisible || this.showExportButton || this.canImportWorkItems),
+      );
     },
     shouldShowDropdown() {
       return (
@@ -221,7 +224,7 @@ export default {
       />
 
       <gl-disclosure-dropdown-item
-        v-if="canExport"
+        v-if="showExportButton"
         v-gl-modal="$options.exportModalId"
         data-testid="export-as-csv-button"
         :item="exportAsCSV"
@@ -235,7 +238,7 @@ export default {
       />
 
       <work-item-csv-export-modal
-        v-if="canExport"
+        v-if="showExportButton"
         :modal-id="$options.exportModalId"
         :work-item-count="workItemCount"
         :query-variables="queryVariables"
