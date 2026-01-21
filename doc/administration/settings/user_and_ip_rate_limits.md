@@ -141,8 +141,11 @@ Rate limits are enforced through two independent systems:
 A single request can count toward both types of rate limits simultaneously.
 Response headers only show the most restrictive `Rack::Attack` rate limit status.
 
-> [!note]
-> Application rate limits are not included in response headers.
+{{< alert type="note" >}}
+
+Application rate limits are not included in response headers.
+
+{{< /alert >}}
 
 #### Example
 

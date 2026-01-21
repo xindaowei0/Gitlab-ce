@@ -5072,32 +5072,6 @@ Input type: `ContainerUpstreamUpdateInput`
 | <a id="mutationcontainerupstreamupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationcontainerupstreamupdateupstream"></a>`upstream` | [`ContainerUpstreamDetails`](#containerupstreamdetails) | Container upstream after the mutation. |
 
-### `Mutation.containerVirtualRegistryCreate`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `ContainerVirtualRegistryCreateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrycreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrycreatedescription"></a>`description` | [`String`](#string) | Description of the virtual registry. |
-| <a id="mutationcontainervirtualregistrycreategrouppath"></a>`groupPath` | [`ID`](#id) | Full path of the group with which the resource is associated. |
-| <a id="mutationcontainervirtualregistrycreatename"></a>`name` | [`String!`](#string) | Name of virtual registry. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrycreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrycreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationcontainervirtualregistrycreateregistry"></a>`registry` | [`ContainerRegistry`](#containerregistry) | Container virtual registry after the mutation. |
-
 ### `Mutation.containerVirtualRegistryDelete`
 
 {{< details >}}
@@ -26291,7 +26265,6 @@ AI features communication message.
 | <a id="aimessagechunkid"></a>`chunkId` | [`Int`](#int) | Incremental ID for a chunk from a streamed message. Null when it is not a streamed message. |
 | <a id="aimessagecontent"></a>`content` | [`String`](#string) | Raw response content. |
 | <a id="aimessagecontenthtml"></a>`contentHtml` | [`String`](#string) | Response content as HTML. |
-| <a id="aimessageerrorcode"></a>`errorCode` | [`String`](#string) | Error code for troubleshooting. |
 | <a id="aimessageerrors"></a>`errors` | [`[String!]`](#string) | Message errors. |
 | <a id="aimessageextras"></a>`extras` | [`AiMessageExtras`](#aimessageextras) | Extra message metadata. |
 | <a id="aimessageid"></a>`id` | [`ID`](#id) | UUID of the message. |
@@ -33899,7 +33872,6 @@ GPG signature for a signed commit.
 | <a id="groupdesignatedascsp"></a>`designatedAsCsp` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.1. **Status**: Experiment. Indicates whether the namespace is designated to centrally manage security policies. |
 | <a id="groupdora"></a>`dora` | [`GroupDora`](#groupdora) | Group's DORA metrics. |
 | <a id="groupduofeaturesenabled"></a>`duoFeaturesEnabled` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 16.10. **Status**: Experiment. Indicates whether GitLab Duo features are enabled for the group. |
-| <a id="groupduosettingspath"></a>`duoSettingsPath` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.9. **Status**: Experiment. Path of the group Duo settings page. |
 | <a id="groupeditpath"></a>`editPath` | [`String!`](#string) | Path for editing group. |
 | <a id="groupemailsdisabled"></a>`emailsDisabled` | [`Boolean`](#boolean) | Indicates if a group has email notifications disabled. |
 | <a id="groupemailsenabled"></a>`emailsEnabled` | [`Boolean`](#boolean) | Indicates if a group has email notifications enabled. |

@@ -9,13 +9,17 @@ const mockSavedView = {
 describe('WorkItemsSavedViewSelector', () => {
   let wrapper;
 
-  const createComponent = (routeMock = { params: { view_id: undefined } }) => {
+  const setPathname = (pathname) => {
+    Object.defineProperty(window, 'location', {
+      value: { pathname },
+      writable: true,
+    });
+  };
+  const createComponent = (props = {}) => {
     wrapper = shallowMountExtended(WorkItemsSavedViewSelector, {
       propsData: {
         savedView: mockSavedView,
-      },
-      mocks: {
-        $route: routeMock,
+        ...props,
       },
     });
   };
@@ -28,6 +32,7 @@ describe('WorkItemsSavedViewSelector', () => {
   const findDeleteAction = () => wrapper.findByTestId('delete-action');
 
   beforeEach(() => {
+    setPathname('/work_items');
     createComponent();
   });
 
@@ -44,8 +49,9 @@ describe('WorkItemsSavedViewSelector', () => {
     expect(findSelector().props('noCaret')).toBe(true);
   });
 
-  it('shows the caret when active and applies appropriate styles', () => {
-    createComponent({ params: { view_id: '1' } });
+  it('shows the caret when active and applies appripriate styles', () => {
+    setPathname('/work_items/saved_views/1');
+    createComponent();
 
     expect(findSelector().classes()).toContain('saved-view-selector-active');
     expect(findSelector().props('noCaret')).toBe(false);

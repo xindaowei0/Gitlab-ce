@@ -92,6 +92,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   ]
   urgency :low, [:pipeline_status, :pipelines, :exposed_artifacts]
 
+  helper_method :rapid_diffs_presenter
   helper_method :rapid_diffs_page_enabled?
 
   def index
@@ -113,13 +114,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   def rapid_diffs
     return render_404 unless rapid_diffs_page_enabled?
-
-    @rapid_diffs_presenter = ::RapidDiffs::MergeRequestPresenter.new(
-      @merge_request,
-      diff_view: diff_view,
-      diff_options: diff_options,
-      request_params: params
-    )
 
     show_merge_request
   end
@@ -695,10 +689,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     flash[:alert] =
       _("This merge request has too many diff commits, and can't be updated. " \
         "Close this merge request and create a new one.")
-  end
-
-  def diffs_resource(diff_options = {})
-    @merge_request.latest_diffs(diff_options)
   end
 
   def diff_file_component(base_args)

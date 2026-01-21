@@ -30,7 +30,7 @@ module RapidDiffs
       )
     end
 
-    def should_sort_metadata_files?
+    def sorted?
       true
     end
   end

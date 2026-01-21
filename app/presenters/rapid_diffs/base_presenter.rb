@@ -12,9 +12,39 @@ module RapidDiffs
 
     attr_reader :environment
 
+    def raw_diffs(options = {})
+      resource.diffs(@diff_options.merge(options))
+    end
+
+    def diff_files(options = {})
+      raw_diffs(options).diff_files(sorted: sorted?)
+    end
+
+    def first_diffs_slice
+      return if offset.nil? || offset == 0
+
+      @first_diffs_slice ||= resource.first_diffs_slice(offset, @diff_options)
+    end
+
+    def diff_files_for_streaming(diff_options = {})
+      resource.diffs_for_streaming(diff_options).diff_files(sorted: sorted?)
+    end
+
+    def diff_files_for_streaming_by_changed_paths(diff_options = {}, &)
+      resource.diffs_for_streaming_by_changed_paths(diff_options, &)
+    end
+
+    def linked_file
+      return if lazy? || (linked_file_params[:old_path].nil? && linked_file_params[:new_path].nil?)
+
+      @linked_file ||= resource.diffs(@diff_options.merge({
+        paths: [linked_file_params[:old_path], linked_file_params[:new_path]].compact
+      })).diff_files.first.tap { |file| file && (file.linked = true) }
+    end
+
     def diffs_stream_url
       return reload_stream_url(diff_view: @diff_view) if offset == 0
-      return if offset.nil? || offset >= diffs_count
+      return if offset.nil? || offset >= diff_files_for_streaming.count
 
       reload_stream_url(
         offset: linked_file ? nil : offset,
@@ -26,20 +56,6 @@ module RapidDiffs
 
     def reload_stream_url(offset: nil, diff_view: nil, skip_old_path: nil, skip_new_path: nil)
       raise NotImplementedError
-    end
-
-    def diffs_slice
-      return if offset.nil? || offset == 0
-
-      @diffs_slice ||= resource.first_diffs_slice(offset, @diff_options)
-    end
-
-    def linked_file
-      return if lazy? || (linked_file_params[:old_path].nil? && linked_file_params[:new_path].nil?)
-
-      @linked_file ||= resource.diffs(@diff_options.merge({
-        paths: [linked_file_params[:old_path], linked_file_params[:new_path]].compact
-      })).diff_files.first.tap { |file| file && (file.linked = true) }
     end
 
     def diffs_stats_endpoint
@@ -54,7 +70,7 @@ module RapidDiffs
       raise NotImplementedError
     end
 
-    def should_sort_metadata_files?
+    def sorted?
       false
     end
 
@@ -71,10 +87,6 @@ module RapidDiffs
     end
 
     private
-
-    def diffs_count
-      @diffs_count ||= resource.diffs_for_streaming.diff_files.count
-    end
 
     def linked_file_params
       {
