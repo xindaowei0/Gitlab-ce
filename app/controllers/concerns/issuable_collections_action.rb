@@ -28,9 +28,23 @@ module IssuableCollectionsAction
   end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
+  # rubocop:disable Gitlab/ModuleWithInstanceVariables -- Instance variables needed to pass data to views
   def merge_requests
-    render_merge_requests
+    respond_to do |format|
+      format.html do
+        render_merge_requests
+      end
+      format.atom do
+        @merge_requests = issuables_collection
+                          .page(params[:page])
+
+        @issuable_meta_data = Gitlab::IssuableMetadata.new(current_user, @merge_requests).data
+
+        render layout: 'xml'
+      end
+    end
   end
+  # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
   def issues_calendar
     render_issues_calendar(issuables_collection)
