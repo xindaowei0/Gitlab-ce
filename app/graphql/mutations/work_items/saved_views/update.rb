@@ -42,7 +42,13 @@ module Mutations
           required: false,
           description: 'Sorting option associated with the saved view.'
 
+        # TODO: Remove in 18.10, replaced by is_private
         argument :private,
+          GraphQL::Types::Boolean,
+          required: false,
+          description: 'Whether the saved view is private.'
+
+        argument :is_private,
           GraphQL::Types::Boolean,
           required: false,
           description: 'Whether the saved view is private.'
@@ -59,8 +65,12 @@ module Mutations
           scopes: [:api],
           description: 'Errors encountered during the mutation.'
 
-        def resolve(id:, **_attrs)
+        validates mutually_exclusive: [:private, :is_private]
+
+        def resolve(id:, **attrs)
           authorized_find!(id: id)
+
+          attrs[:private] = attrs.delete(:is_private) if attrs.key?(:is_private)
 
           { saved_view: nil, errors: [] }
         end

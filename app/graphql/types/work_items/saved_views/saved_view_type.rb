@@ -50,10 +50,17 @@ module Types
           null: true,
           description: 'Sort option associated with the saved view.'
 
+        # TODO: Remove in 18.10, replaced by is_private
         field :private,
           ::GraphQL::Types::Boolean,
           null: false,
           description: 'Whether the saved view is private.'
+
+        field :is_private,
+          ::GraphQL::Types::Boolean,
+          null: false,
+          description: 'Whether the saved view is private.',
+          method: :private
 
         field :share_url,
           ::GraphQL::Types::String,
