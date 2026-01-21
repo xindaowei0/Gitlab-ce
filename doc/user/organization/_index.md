@@ -30,8 +30,11 @@ This feature is available for testing, but not ready for production use.
 
 {{< alert type="disclaimer" />}}
 
-> [!note]
-> Organizations is in development.
+{{< alert type="note" >}}
+
+Organizations is in development.
+
+{{< /alert >}}
 
 Organizations will be above the [top-level namespaces](../namespace/_index.md) for you to manage
 everything you do as a GitLab administrator, including:

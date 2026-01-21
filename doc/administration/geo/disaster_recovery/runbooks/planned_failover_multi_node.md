@@ -16,9 +16,12 @@ title: Disaster Recovery (Geo) promotion runbooks
 
 Disaster Recovery (Geo) promotion runbooks.
 
-> [!warning]
-> This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
-> [disaster recovery documentation](../_index.md).
+{{< alert type="warning" >}}
+
+This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
+[disaster recovery documentation](../_index.md).
+
+{{< /alert >}}
 
 ## Geo planned failover for a multi-node configuration
 

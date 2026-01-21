@@ -20,10 +20,9 @@ your instance with an activation code.
 
 Prerequisites:
 
-- [A subscription](https://about.gitlab.com/pricing/).
-- GitLab Enterprise Edition (EE).
-- Your instance is connected to the internet.
-- Administrator access.
+- You must [purchase a subscription](https://about.gitlab.com/pricing/).
+- You must be running GitLab Enterprise Edition (EE).
+- Your instance must be connected to the internet.
 
 To activate your instance with an activation code:
 

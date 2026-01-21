@@ -1,10 +1,10 @@
-query savedViews($fullPath: ID!, $subscribedOnly: Boolean) {
+query savedViews($fullPath: ID!) {
   namespace(fullPath: $fullPath) @client {
     id
-    savedViews(subscribedOnly: $subscribedOnly) {
+    savedViews {
       nodes {
         id
-        name
+        title
         description
         isSubscribed
         isPrivate
