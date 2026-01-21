@@ -55,6 +55,12 @@ export default class Wikis {
 
     Wikis.trackPageView();
     Wikis.initShortcuts();
+
+    // Temporary hack until https://gitlab.com/gitlab-org/gitlab/-/merge_requests/212122 is merged
+    window.gl = {
+      ...window.gl,
+      wiki: this,
+    };
   }
 
   loadSidebarState() {
