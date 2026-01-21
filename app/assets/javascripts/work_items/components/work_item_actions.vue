@@ -81,7 +81,7 @@ export default {
   },
   mixins: [glFeatureFlagMixin(), Tracking.mixin({ label: 'actions_menu' })],
   isLoggedIn: isLoggedIn(),
-  inject: ['hasOkrsFeature', 'getWorkItemTypeConfiguration'],
+  inject: ['hasOkrsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -255,7 +255,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItemTypes?.nodes;
+        return data.workspace?.workItemTypes?.nodes;
       },
       skip() {
         return !this.canUpdateMetadata || this.workItemType !== WORK_ITEM_TYPE_NAME_KEY_RESULT;
@@ -325,17 +325,8 @@ export default {
         workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
       });
     },
-    workItemTypeConfiguration() {
-      return this.getWorkItemTypeConfiguration(this.workItemType);
-    },
     canPromoteToObjective() {
-      // User permissions
-      if (!this.canUpdateMetadata) return false;
-
-      return (
-        this.workItemTypeConfiguration?.canPromoteToObjective ||
-        this.workItemType === WORK_ITEM_TYPE_NAME_KEY_RESULT
-      );
+      return this.canUpdateMetadata && this.workItemType === WORK_ITEM_TYPE_NAME_KEY_RESULT;
     },
     confidentialItem() {
       return {

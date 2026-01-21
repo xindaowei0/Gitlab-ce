@@ -194,6 +194,11 @@
     }
   }
 
+  // Siderail agents selector icon
+  .ai-nav-icon-agents .gl-new-dropdown-icon-only {
+    border-radius: 100% !important;
+  }
+
   // Position for search overlay when Performance bar is visible
   &.with-performance-bar #super-sidebar-search-modal {
     padding-top: $performance-bar-height;
@@ -245,7 +250,8 @@
 
   // Unset fixed positions
   #js-peek,
-  #super-sidebar {
+  #super-sidebar,
+  .header-logged-out {
     @apply gl-relative #{!important};
     @apply gl-top-0;
   }
@@ -290,7 +296,7 @@
       }
 
       .container-fluid {
-        @apply gl-px-2 lg:gl-px-3;
+        @apply gl-px-0 lg:gl-px-3;
       }
 
       // Hide alert wrapper if it's empty
@@ -337,8 +343,8 @@
     overflow: inherit;
     @apply gl-px-0 sm:gl-px-3 lg:gl-px-2 lg:-gl-mx-2;
     --ai-panel-width: clamp(25rem, 20vw, 35rem);
-    --ai-panels-gap: var(--gl-spacing-scale-2);
-    --ai-navigation-rail-size: #{$gl-button-small-size};
+    --ai-panels-gap: var(--gl-spacing-scale-3);
+    --ai-navigation-rail-size: #{$gl-button-medium-size};
     --ai-navigation-rail-size-with-gap: calc(var(--ai-navigation-rail-size) + var(--ai-panels-gap));
 
     .ai-panel-header {
@@ -354,7 +360,7 @@
     }
 
     @media (max-width: $breakpoint-lg - 1) {
-      --ai-navigation-rail-size: calc(#{$gl-button-small-size} + var(--gl-spacing-scale-3) * 2);
+      --ai-navigation-rail-size: calc(#{$gl-button-medium-size} + var(--gl-spacing-scale-3) * 2);
     }
   }
 
@@ -644,7 +650,7 @@
       @apply gl-left-5 #{!important};
       top: var(--header-height);
       width: calc(100% - #{$gl-spacing-scale-5 * 2});
-      height: calc(100% - var(--system-header-height) - var(--performance-bar-height) - var(--header-height) - var(--ai-panel-height) + 1rem); // 1rem is to balance the -0.25rem top margin
+      height: calc(100% - var(--system-header-height) - var(--performance-bar-height) - var(--header-height) - var(--ai-panel-height) + 0.5rem); // 0.5rem is to balance the -0.25rem top margin
       z-index: 999;
     }
 
@@ -735,7 +741,12 @@
       --super-sidebar-nav-item-current-bg: hsla(from var(--theme-accent-color) h s l / 16%);
       --super-sidebar-nav-item-hover-bg: hsla(from var(--theme-accent-color) h s l / 16%);
       --super-sidebar-accent-color-badge: hsl(from var(--theme-accent-color) h s 90);
+      --super-sidebar-user-bar-notification-dot: hsl(from var(--theme-notification-color) calc(h - 2) s calc(l + 2));
       --super-sidebar-accent-color-bg: hsla(from var(--theme-accent-color) h s l / 16%);
+    }
+
+    .super-topbar .organization-switcher-button.gl-button:not(:hover):not(:focus):not(:active) {
+      @apply gl-bg-alpha-dark-6 gl-border-default;
     }
 
     .super-sidebar hr {
@@ -810,6 +821,7 @@
       --super-sidebar-accent-color-fg: hsl(from var(--theme-accent-color) h s 88);
       --super-sidebar-nav-item-hover-bg: hsla(from var(--theme-accent-color) h calc(s - 30) l / 16%);
       --super-sidebar-accent-color-badge: hsl(from var(--theme-accent-color) h s 85);
+      --super-sidebar-user-bar-notification-dot: hsl(from var(--theme-notification-color) calc(h - 2) s calc(l + 20));
       --super-sidebar-accent-color-bg: hsla(from var(--theme-accent-color) h s l / 32%);
     }
 
@@ -855,17 +867,6 @@
   .bottom-scrim-visible,
   .top-scrim-visible {
     border-color: var(--theme-border-color);
-  }
-
-  .organization-switcher-button {
-    @apply gl-bg-alpha-dark-8 dark:gl-bg-alpha-light-16;
-    @apply gl-border-transparent;
-
-    .gl-button-text {
-      display: flex;
-      align-items: center;
-      gap: var(--gl-spacing-scale-2);
-    }
   }
 
   .panel-header .top-bar-fixed,

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::ProjectSnippets, :aggregate_failures, feature_category: :source_code_management do
+RSpec.describe API::ProjectSnippets, :with_current_organization, :aggregate_failures, feature_category: :source_code_management do
   include SnippetHelpers
 
   let_it_be(:project) { create(:project, :public) }
@@ -61,18 +61,6 @@ RSpec.describe API::ProjectSnippets, :aggregate_failures, feature_category: :sou
       expect(json_response).to be_an Array
       expect(json_response.map { |snippet| snippet['id'] }).to contain_exactly(public_snippet.id, internal_snippet.id, private_snippet.id)
       expect(json_response.last).to have_key('web_url')
-    end
-
-    it 'passes organization_id to SnippetsFinder' do
-      project.add_developer(user)
-
-      expect(SnippetsFinder).to receive(:new)
-        .with(user, hash_including(organization_id: current_organization.id, project: project))
-        .and_call_original
-
-      get api("/projects/#{project.id}/snippets", user)
-
-      expect(response).to have_gitlab_http_status(:ok)
     end
 
     it 'hides private snippets from regular user' do

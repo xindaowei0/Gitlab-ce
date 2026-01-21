@@ -163,7 +163,10 @@ module Gitlab
       def package_url(package, **options)
         project = package.project
 
-        return instance.project_infrastructure_registry_url(project, package, **options) if package.terraform_module?
+        if package.terraform_module?
+          return instance.project_infrastructure_registry_url(project, package,
+**options)
+        end
 
         instance.project_package_url(project, package, **options)
       end

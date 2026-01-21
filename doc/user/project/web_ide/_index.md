@@ -361,7 +361,7 @@ The [AsciiDoc](https://open-vsx.org/extension/asciidoctor/asciidoctor-vscode) ex
 
 ## Related topics
 
-- [GitLab Duo Chat (Classic) in the Web IDE](../../gitlab_duo_chat/_index.md#use-gitlab-duo-chat-in-the-web-ide)
+- [GitLab Duo Chat in the Web IDE](../../gitlab_duo_chat/_index.md#use-gitlab-duo-chat-in-the-web-ide)
 
 ## Troubleshooting
 
@@ -400,10 +400,6 @@ The URL you're using to access the Web IDE and the configured OAuth callback URL
 ```
 
 To resolve this issue, you must update the OAuth callback URL to match the URL used to access the GitLab instance.
-
-Prerequisites:
-
-- Administrator access.
 
 To update the OAuth callback URL:
 

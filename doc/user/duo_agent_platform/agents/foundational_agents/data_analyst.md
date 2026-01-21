@@ -8,6 +8,7 @@ title: Data Analyst Agent
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
@@ -93,7 +94,7 @@ Prerequisites:
   - "Show me a table of issues with titles and labels assigned to me."
   - "List open merge requests by author."
 - Status and monitoring:
-  - "Show me open issues with `~priority::1` and `~bug` labels."
+  - "Show me open issues with ~priority::1 and ~bug labels."
   - "Show me overdue issues."
   - "What merge requests are waiting for review?"
   - "List issues in the current milestone."

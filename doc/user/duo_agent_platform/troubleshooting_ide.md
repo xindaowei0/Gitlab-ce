@@ -5,6 +5,15 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting the Agent Platform in your IDE
 ---
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
+
+{{< /details >}}
+
 If you are working with the GitLab Duo Agent Platform in your IDE,
 you might encounter the following issues.
 
@@ -24,7 +33,7 @@ WebSocket endpoints in your logs, your WebSocket connections may be blocked.
 
 Your GitLab instance must allow inbound WebSocket connections from IDE clients.
 Ask your network administrator to
-[allow WebSocket traffic to your GitLab instance](../../administration/gitlab_duo/configure/gitlab_self_managed.md#allow-inbound-connections-from-clients-to-the-gitlab-instance)
+[allow WebSocket traffic to your GitLab instance](../../administration/gitlab_duo/setup.md#allow-inbound-connections-from-clients-to-the-gitlab-instance)
 if you suspect this is the issue.
 
 ## View debugging logs in VS Code

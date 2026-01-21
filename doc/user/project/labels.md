@@ -77,7 +77,7 @@ You can also assign and unassign labels with quick actions:
 
 To view the **project's labels**:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 
 Or:
@@ -94,7 +94,7 @@ project or group path where it was created.
 
 To view the **group's labels**:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 
 Or:
@@ -122,7 +122,7 @@ Prerequisites:
 
 To create a project label:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter a short, descriptive name for the label. You
@@ -162,7 +162,7 @@ To do so:
 
 To create a group label:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Select **New label**.
 1. In the **Title** field, enter a short, descriptive name for the label. You
@@ -221,7 +221,7 @@ Prerequisites:
 
 To edit a **project** label:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Next to the label you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and then select **Edit**.
 1. Select **Save changes**.
@@ -230,7 +230,7 @@ To edit a **project** label:
 
 To edit a **group** label:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Next to the label you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and then select **Edit**.
 1. Select **Save changes**.
@@ -258,7 +258,7 @@ Prerequisites:
 
 To delete a **project** label:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Next to the **Subscribe** button, select ({{< icon name="ellipsis_v" >}}), and then select **Delete**.
 
@@ -266,7 +266,7 @@ To delete a **project** label:
 
 To delete a **group** label:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Either:
 
@@ -280,7 +280,6 @@ To delete a **group** label:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/4233) in GitLab 18.3 [with a flag](../../administration/feature_flags/_index.md) named `labels_archive`. Disabled by default.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211744) flag `labels_archive` so it can be turned on and off for a group in GitLab 18.7.
 
 {{< /history >}}
 
@@ -314,7 +313,7 @@ Prerequisites:
 
 To archive a label:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Next to the label you want to archive, select **Edit** ({{< icon name="pencil" >}}).
 1. Select the **Archived** checkbox.
@@ -326,7 +325,7 @@ The label is archived and [deprioritized](#set-label-priority).
 
 To view archived labels:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Go to the labels page for your project or group.
 1. Select the **Archived** tab.
@@ -339,7 +338,7 @@ Prerequisites:
 
 To unarchive a label:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Select the **Archived** tab.
 1. Next to the label you want to unarchive, select **Edit** ({{< icon name="pencil" >}}).
@@ -361,8 +360,11 @@ If other projects in the same group have a label with the same title, they are a
 merged with the new group label. If a group label with the same title exists, it is
 also merged.
 
-> [!warning]
-> Promoting a label is a permanent action and cannot be reversed.
+{{< alert type="warning" >}}
+
+Promoting a label is a permanent action and cannot be reversed.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -371,7 +373,7 @@ Prerequisites:
 
 To promote a project label to a group label:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Next to the **Subscribe** button, select the three dots ({{< icon name="ellipsis_v" >}}) and
    select **Promote to group label**.
@@ -434,7 +436,7 @@ Prerequisites:
 
 To add the default labels to the project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Select **Generate a default set of labels**.
 
@@ -484,8 +486,11 @@ To filter issue, merge request, or epic lists by a given scope, enter
 For example, filtering by the `platform::*` label returns issues that have `platform::iOS`,
 `platform::Android`, or `platform::Linux` labels.
 
-> [!note]
-> Filtering by scoped labels not available on the issues or merge requests dashboard pages.
+{{< alert type="note" >}}
+
+Filtering by scoped labels not available on the issues or merge requests dashboard pages.
+
+{{< /alert >}}
 
 ### Scoped labels examples
 
@@ -591,7 +596,7 @@ Prerequisites:
 
 To prioritize a label:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Next to a label you want to prioritize, select the star ({{< icon name="star-o" >}}).
 
@@ -639,12 +644,15 @@ Prerequisites:
 
 - You must have at least the Planner role for the project or group.
 
-> [!warning]
-> After you set a label as locked, nobody can undo it or delete the label.
+{{< alert type="warning" >}}
+
+After you set a label as locked, nobody can undo it or delete the label.
+
+{{< /alert >}}
 
 To set a label to get locked on merge:
 
-1. On the top bar, select **Search or go to** and find your group or project.
+1. On the left sidebar, select **Search or go to** and find your group or project. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Manage** > **Labels**.
 1. Next to the label you want to edit, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and then select **Edit**.
 1. Select the **Lock label after a merge request is merged** checkbox.

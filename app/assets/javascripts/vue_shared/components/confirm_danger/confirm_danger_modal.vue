@@ -107,9 +107,7 @@ export default {
       return a.trim().toLowerCase() === b.trim().toLowerCase();
     },
     focusConfirmInput() {
-      this.$nextTick(() => {
-        this.$refs.confirmInput.focus();
-      });
+      this.$refs.confirmInput.$el.focus();
     },
   },
   i18n: {

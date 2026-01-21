@@ -1,12 +1,9 @@
 <script>
 import { GlButton, GlSprintf, GlLink, GlAlert } from '@gitlab/ui';
 import { __ } from '~/locale';
-import { clearDraft } from '~/lib/utils/autosave';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import { COMMENT_FORM } from '~/notes/i18n';
-import { createAlert } from '~/alert';
-import { getNoteFormErrorMessages } from '~/notes/utils';
 
 export default {
   name: 'NoteForm',
@@ -66,11 +63,6 @@ export default {
       required: false,
       default: true,
     },
-    canCancel: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
     restoreFromAutosave: {
       type: Boolean,
       required: false,
@@ -80,11 +72,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    saveNoteErrorMessages: {
-      type: Object,
-      required: false,
-      default: null,
     },
   },
   data() {
@@ -127,8 +114,7 @@ export default {
     cancel(shouldConfirm = false) {
       // prevent closing the form when trying to close autocomplete
       if (this.$refs.form.querySelector('textarea.at-who-active')) return;
-      clearDraft(this.autosaveKey);
-      this.$emit('cancel', shouldConfirm && this.noteBody !== this.editedNoteBody);
+      this.$emit('cancel', shouldConfirm, this.noteBody !== this.editedNoteBody);
     },
     handleKeySubmit(shiftPressed = false) {
       this.handleUpdate(shiftPressed);
@@ -142,14 +128,6 @@ export default {
       );
       try {
         await this.saveNote(this.editedNoteBody, shiftPressed);
-        this.editedNoteBody = '';
-        clearDraft(this.autosaveKey);
-      } catch (error) {
-        createAlert({
-          message: getNoteFormErrorMessages(error.response, this.saveNoteErrorMessages),
-          parent: this.$el,
-          error,
-        });
       } finally {
         this.isSubmitting = false;
       }
@@ -206,7 +184,6 @@ export default {
           {{ saveButtonTitle }}
         </gl-button>
         <gl-button
-          v-if="canCancel"
           category="secondary"
           variant="default"
           data-testid="cancel"

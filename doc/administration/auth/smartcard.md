@@ -125,9 +125,12 @@ attribute. As a prerequisite, you must use an LDAP server that:
 
 {{< /history >}}
 
-> [!flag]
-> The functionality of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The functionality of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Active Directory does not support the `certificateExactMatch` rule or the `userCertificate` attribute. Most tools for certificate-based authentication such as smart cards use the `altSecurityIdentities` attribute, which can contain multiple certificates for each user. The data in the field must match [one of the formats Microsoft recommends](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-certificate-based-authentication-certificateuserids#supported-patterns-for-certificate-user-ids).
 
@@ -153,8 +156,11 @@ For `issuer_and_serial_number`, the `<SR>` portion is in reverse-byte-order, wit
 The reverse issuer formats sort the issuer string from the smallest unit to the largest. Some
 Active Directory servers store certificates in this format.
 
-> [!note]
-> If no `smartcard_ad_cert_format` is specified, but an LDAP server is configured with `active_directory: true` and smart cards enabled, GitLab defaults to the behavior of 16.8 and earlier, and uses `certificateExactMatch` on the `userCertificate` attribute.
+{{< alert type="note" >}}
+
+If no `smartcard_ad_cert_format` is specified, but an LDAP server is configured with `active_directory: true` and smart cards enabled, GitLab defaults to the behavior of 16.8 and earlier, and uses `certificateExactMatch` on the `userCertificate` attribute.
+
+{{< /alert >}}
 
 ### Authentication against Entra ID Domain Services
 

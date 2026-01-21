@@ -69,11 +69,6 @@ export default {
       required: false,
       default: false,
     },
-    supportsTableOfContents: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     canAttachFile: {
       type: Boolean,
       required: false,
@@ -148,11 +143,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    immersive: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -235,7 +225,6 @@ export default {
     textareaValue: {
       immediate: true,
       handler(textareaValue, oldVal) {
-        this.hidePreview();
         const all = /@all([^\w._-]|$)/;
         const hasAll = all.test(textareaValue);
         const hadAll = all.test(oldVal);
@@ -327,8 +316,7 @@ export default {
     },
 
     fetchMarkdown() {
-      const params = { text: this.textareaValue, no_header_anchors: !this.supportsTableOfContents };
-      return axios.post(this.markdownPreviewPath, params).then(({ data }) => {
+      return axios.post(this.markdownPreviewPath, { text: this.textareaValue }).then(({ data }) => {
         const { references } = data;
         if (references) {
           this.referencedCommands = references.commands;
@@ -380,10 +368,8 @@ export default {
   <div
     ref="gl-form"
     class="js-vue-markdown-field md-area gfm-form !gl-relative"
-    :class="{ 'immersive !gl-border-none !gl-bg-inherit': immersive, 'gl-relative': !immersive }"
     :data-uploads-path="uploadsPath"
   >
-    <slot v-if="immersive" name="header"></slot>
     <markdown-header
       :editor-ai-actions="editorAiActions"
       :preview-markdown="previewMarkdown"
@@ -399,22 +385,11 @@ export default {
       :supports-quick-actions="supportsQuickActions"
       data-testid="markdownHeader"
       :restricted-tool-bar-items="restrictedToolBarItems"
-      :immersive="immersive"
       @showPreview="showPreview"
       @hidePreview="hidePreview"
       @handleSuggestDismissed="() => $emit('handleSuggestDismissed')"
     >
-      <template #header-buttons>
-        <slot name="header-buttons"></slot>
-        <markdown-toolbar
-          v-if="immersive"
-          :markdown-docs-path="markdownDocsPath"
-          :can-attach-file="canAttachFile"
-          :show-comment-tool-bar="showCommentToolBar"
-          :show-content-editor-switcher="showContentEditorSwitcher"
-          @enableContentEditor="$emit('enableContentEditor')"
-        />
-      </template>
+      <template #header-buttons><slot name="header-buttons"></slot></template>
     </markdown-header>
     <div v-show="!previewMarkdown" class="md-write-holder">
       <div class="zen-backdrop">
@@ -428,12 +403,10 @@ export default {
           ><gl-icon variant="subtle" :size="24" name="minimize"
         /></a>
         <markdown-toolbar
-          v-if="!immersive"
           :markdown-docs-path="markdownDocsPath"
           :can-attach-file="canAttachFile"
           :show-comment-tool-bar="showCommentToolBar"
           :show-content-editor-switcher="showContentEditorSwitcher"
-          :class="{ showContentEditorSwitcher: 'gl-border-t' }"
           @enableContentEditor="$emit('enableContentEditor')"
         >
           <template #toolbar><slot name="toolbar"></slot></template>

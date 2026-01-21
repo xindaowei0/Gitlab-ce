@@ -49,8 +49,11 @@ Clusters defined in parent groups are not returned in this case. This behavior h
 
 Disabled clusters are returned as well to avoid accidentally leaving clusters behind.
 
-> [!note]
-> The cluster discovery API does not work for personal namespaces.
+{{< alert type="note" >}}
+
+The cluster discovery API does not work for personal namespaces.
+
+{{< /alert >}}
 
 ## Migrate generic deployments
 
