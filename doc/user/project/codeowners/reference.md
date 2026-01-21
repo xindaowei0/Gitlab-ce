@@ -22,8 +22,11 @@ The key elements are:
   Any Code Owners listed in a comment are parsed.
 - Sections: Optional groupings of rules, defined using `[Section name]`.
 
-> [!note]
-> If an entry is duplicated in a section, [the last entry is used](advanced.md#define-code-owners-for-specific-files-or-directories). Rules defined later in the file take precedence over earlier rules.
+{{< alert type="note" >}}
+
+If an entry is duplicated in a section, [the last entry is used](advanced.md#define-code-owners-for-specific-files-or-directories). Rules defined later in the file take precedence over earlier rules.
+
+{{< /alert >}}
 
 Here are some examples:
 
@@ -334,8 +337,11 @@ In this example:
 
   ![Merge request maintainers.](img/merge_request_maintainers_v17_9.png)
 
-> [!note]
-> When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](troubleshooting.md#incompatibility-with-global-group-memberships-locks).
+{{< alert type="note" >}}
+
+When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](troubleshooting.md#incompatibility-with-global-group-memberships-locks).
+
+{{< /alert >}}
 
 If you encounter issues, refer to [User not shown as possible approver](troubleshooting.md#user-not-shown-as-possible-approver).
 

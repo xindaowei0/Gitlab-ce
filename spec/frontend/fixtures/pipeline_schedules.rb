@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Pipeline schedules (JavaScript fixtures)', feature_category: :continuous_integration do
+RSpec.describe 'Pipeline schedules (JavaScript fixtures)' do
   include ApiHelpers
   include JavaScriptFixturesHelpers
   include GraphqlHelpers

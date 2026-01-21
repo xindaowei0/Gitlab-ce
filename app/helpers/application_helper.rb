@@ -325,6 +325,18 @@ module ApplicationHelper
     class_names
   end
 
+  def disable_fixed_body_scroll
+    content_for :disable_fixed_body_scroll, true
+  end
+
+  def body_scroll_classes
+    return '' if content_for(:disable_fixed_body_scroll).present?
+    return '' if project_studio_enabled?
+
+    # Custom class is used instead of Tailwind so people can discover this, do not replace this with Tailwind analog
+    'body-fixed-scrollbar'
+  end
+
   def system_message_class
     class_names = []
 
@@ -390,9 +402,11 @@ module ApplicationHelper
 
     url = user.mastodon.match UserDetail::MASTODON_VALIDATION_REGEX
 
-    return '' unless url
-
-    external_redirect_path(url: "https://#{url[2]}/@#{url[1]}", rel: 'me')
+    if url && Feature.enabled?(:verify_mastodon_user, user)
+      external_redirect_path(url: "https://#{url[2]}/@#{url[1]}", rel: 'me')
+    else
+      external_redirect_path(url: "https://#{url[2]}/@#{url[1]}")
+    end
   end
 
   def github_url(user)
