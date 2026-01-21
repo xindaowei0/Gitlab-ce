@@ -296,15 +296,6 @@ class MergeRequest < ApplicationRecord
       end
     end
 
-    after_transition any => :can_be_merged do |merge_request, transition|
-      next unless Feature.enabled?(:auto_merge_on_merge_status_change, merge_request.project)
-      next unless merge_request.auto_merge_enabled?
-
-      merge_request.run_after_commit do
-        AutoMergeProcessWorker.perform_async({ 'merge_request_id' => merge_request.id })
-      end
-    end
-
     # rubocop: disable CodeReuse/ServiceClass
     after_transition [:unchecked, :checking] => :cannot_be_merged do |merge_request, transition|
       if merge_request.notify_conflict?
@@ -2678,22 +2669,6 @@ class MergeRequest < ApplicationRecord
 
   delegate :squash_always?, :squash_never?, :squash_enabled_by_default?, :squash_readonly?, to: :squash_option
 
-  def log_approval_deletion_on_merged_or_locked_mr(source:, current_user:, cause: nil)
-    return unless Feature.enabled?(:log_merged_mr_approval_deletion, target_project)
-    return unless merged? || locked?
-
-    Gitlab::AppLogger.warn(
-      message: 'Approvals deleted on merged or locked MR',
-      source: source,
-      cause: cause,
-      merge_request_id: id,
-      merge_request_iid: iid,
-      merge_request_state: state,
-      project_id: target_project_id,
-      current_user_id: current_user&.id
-    )
-  end
-
   def reached_versions_limit?
     return false if Feature.disabled?(:merge_requests_diffs_limit, target_project)
 
@@ -2880,8 +2855,6 @@ class MergeRequest < ApplicationRecord
 
   def save_merge_data_changes
     return unless dual_write_to_merge_data_ff_enabled?
-
-    ensure_merge_data
     return unless merge_data&.changed?
 
     # id is set when merge_request gets saved so we need to manually

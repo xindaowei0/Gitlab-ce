@@ -39,9 +39,12 @@ The visibility level of a group can be changed only if all subgroups and
 sub-projects have the same or lower visibility level. For example, a group can be set
 to internal only if all subgroups and projects are internal or private.
 
-> [!warning]
-> If you migrate an existing group to a lower visibility level, that action does not migrate subgroups
-> in the same way. This is a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/22406).
+{{< alert type="warning" >}}
+
+If you migrate an existing group to a lower visibility level, that action does not migrate subgroups
+in the same way. This is a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/22406).
+
+{{< /alert >}}
 
 Visibility levels can be found in the `Gitlab::VisibilityLevel` module.
 
@@ -92,8 +95,11 @@ can still view the groups and their entities (like epics).
 Project membership (where the group membership is already taken into account)
 is stored in the `project_authorizations` table.
 
-> [!note]
-> Projects in personal namespaces have a maximum role of Owner.
+{{< alert type="note" >}}
+
+Projects in personal namespaces have a maximum role of Owner.
+
+{{< /alert >}}
 
 #### Guest role
 
@@ -146,11 +152,11 @@ into different features like Merge Requests and CI/CD flow.
 
 | Activity level | Resource                                        | Locations                                         | Permission dependency |
 |----------------|-------------------------------------------------|---------------------------------------------------|-----------------------|
-| View           | License information                             | Dependency list, license compliance               | Can view repository   |
-| View           | Dependency information                          | Dependency list, license compliance               | Can view repository   |
+| View           | License information                             | Dependency list, License Compliance               | Can view repository   |
+| View           | Dependency information                          | Dependency list, License Compliance               | Can view repository   |
 | View           | Vulnerabilities information                     | Dependency list                                   | Can view security findings |
-| View           | Allowlisted/Denylisted licenses for the project | License compliance, merge request                 | Can view repository   |
+| View           | Allowlisted/Denylisted licenses for the project | License Compliance, merge request                 | Can view repository   |
 | View           | Security findings                               | merge request, CI job page, Pipeline security tab | Can read the project and CI jobs |
 | View           | Vulnerability feedback                          | merge request                                     | Can read security findings |
 | View           | Dependency list page                            | Project                                           | Can access dependency information |
-| View           | License compliance page                         | Project                                           | Can access license information |
+| View           | License Compliance page                         | Project                                           | Can access License information |

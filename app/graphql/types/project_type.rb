@@ -146,11 +146,6 @@ module Types
       description: 'Admin path of the project. Only available to admins.',
       authorize: :admin_all_resources
 
-    field :custom_attributes, [Types::CustomAttributeType],
-      null: true,
-      description: 'Custom attributes of the project. Only available to admins.',
-      authorize: :read_custom_attribute
-
     field :forks_count, GraphQL::Types::Int,
       null: false,
       calls_gitaly: true, # 4 times
@@ -334,17 +329,14 @@ module Types
     # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/27536#note_871009675
     field :group, 'Types::GroupType',
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Group of the project.'
 
     field :root_group, 'Types::GroupType',
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Top-level group of the project.'
 
     field :namespace, Types::NamespaceType,
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Namespace of the project.'
 
     field :statistics, Types::ProjectStatisticsType,
@@ -1064,7 +1056,8 @@ module Types
           regex: input.regex,
           required?: input.required?,
           options: input.options,
-          rules: input.rules
+          rules: input.rules,
+          project: object # TODO: Remove when ci_dynamic_pipeline_inputs flag is removed
         }
       end
     end

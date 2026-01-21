@@ -1,5 +1,0 @@
----
-name: update_epic
-description: Grants the ability to update epics
-boundaries:
-  - group

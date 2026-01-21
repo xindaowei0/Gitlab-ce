@@ -4,7 +4,6 @@ module Organizations
   module Users
     class TransferService
       include Gitlab::Utils::StrongMemoize
-      include Organizations::Concerns::OrganizationUpdater
 
       BATCH_SIZE = 50
 
@@ -80,17 +79,7 @@ module Organizations
           update_users(user_ids)
           update_user_projects(user_ids)
           update_todos(user_ids)
-
-          update_associated_organization_ids(user_ids)
         end
-      end
-
-      # Add simple associated organization_id updates here.
-      # Use a block to define the where clause/scopes for the query.
-      # `.where(organization_id: old_organization.id)` is automatically added to all queries.
-      # See Organizations::Concerns::OrganizationUpdater#update_organization_id_for for more details.
-      def update_associated_organization_ids(user_ids)
-        update_organization_id_for(PersonalAccessToken) { |relation| relation.for_users(user_ids) }
       end
 
       def update_users(user_ids)
@@ -128,7 +117,7 @@ module Organizations
       def new_organization_bots
         # rubocop:disable GitlabSecurity/PublicSend -- Safe usage
         old_organization_bots.keys.index_with do |user_type|
-          ::Users::Internal.in_organization(new_organization).public_send(user_type.to_sym)
+          ::Users::Internal.for_organization(new_organization).public_send(user_type.to_sym)
         end
         # rubocop:enable GitlabSecurity/PublicSend
       end

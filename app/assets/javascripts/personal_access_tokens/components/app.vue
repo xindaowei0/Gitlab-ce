@@ -13,15 +13,9 @@ import {
   SORT_OPTIONS,
   DEFAULT_SORT,
   PAGE_SIZE,
-  ACTIONS,
 } from '../constants';
-import { convertFiltersToVariables } from '../utils';
-import CreatePersonalAccessTokenDropdown from './create_personal_access_token_dropdown.vue';
+import CreatePersonalAccessTokenButton from './create_personal_access_token_button.vue';
 import PersonalAccessTokensTable from './personal_access_tokens_table.vue';
-import PersonalAccessTokenDrawer from './personal_access_token_drawer.vue';
-import PersonalAccessTokenStatistics from './personal_access_token_statistics.vue';
-import PersonalAccessTokenActions from './personal_access_token_actions.vue';
-import RotatedPersonalAccessToken from './rotated_personal_access_token.vue';
 
 export default {
   name: 'PersonalAccessTokensApp',
@@ -32,11 +26,7 @@ export default {
     GlKeysetPagination,
     CrudComponent,
     PersonalAccessTokensTable,
-    CreatePersonalAccessTokenDropdown,
-    PersonalAccessTokenDrawer,
-    PersonalAccessTokenStatistics,
-    PersonalAccessTokenActions,
-    RotatedPersonalAccessToken,
+    CreatePersonalAccessTokenButton,
   },
   data() {
     return {
@@ -45,14 +35,7 @@ export default {
         pageInfo: {},
       },
       filter: structuredClone(DEFAULT_FILTER),
-      filterObject: convertFiltersToVariables(DEFAULT_FILTER),
       sort: structuredClone(DEFAULT_SORT),
-      selectedToken: null,
-      selectedActionableToken: {
-        token: null,
-        action: null,
-      },
-      rotatedToken: null,
       pagination: {
         first: PAGE_SIZE,
         after: null,
@@ -68,7 +51,7 @@ export default {
         return {
           id: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
           sort: this.currentSort,
-          ...this.filterObject,
+          ...this.filterVariables,
           ...this.pagination,
         };
       },
@@ -99,17 +82,20 @@ export default {
     showPagination() {
       return this.tokens?.pageInfo?.hasNextPage || this.tokens?.pageInfo?.hasPreviousPage;
     },
+    filterVariables() {
+      return Object.fromEntries(
+        this.filter.flatMap((filterToken) => {
+          const { type, value } = filterToken;
+
+          if (!value?.data) return [];
+
+          return [[type, value.data]];
+        }),
+      );
+    },
   },
   methods: {
     handleFilter() {
-      this.filterObject = convertFiltersToVariables(this.filter);
-
-      this.$apollo.queries.tokens.refetch();
-    },
-    handleFilterClear() {
-      this.filter = [];
-      this.filterObject = {};
-
       this.$apollo.queries.tokens.refetch();
     },
     handleSortChange(value) {
@@ -134,29 +120,6 @@ export default {
         before: item,
       };
     },
-    selectToken(token) {
-      this.selectedToken = token;
-    },
-    clearSelectedToken() {
-      this.selectedToken = null;
-    },
-    selectActionableToken(token, action) {
-      this.selectedActionableToken = { token, action };
-    },
-    clearActionableToken() {
-      this.selectedActionableToken = { token: null, action: null };
-    },
-    handleTokenRotated(token) {
-      this.rotatedToken = token;
-
-      this.clearSelectedToken();
-    },
-    handleStatisticsFilter(filter) {
-      this.filter = filter;
-      this.filterObject = convertFiltersToVariables(this.filter);
-
-      this.$apollo.queries.tokens.refetch();
-    },
   },
   i18n: {
     pageTitle: s__('AccessTokens|Personal access tokens'),
@@ -168,7 +131,6 @@ export default {
   },
   FILTER_OPTIONS,
   SORT_OPTIONS,
-  ACTIONS,
 };
 </script>
 
@@ -180,10 +142,6 @@ export default {
       </template>
     </page-heading>
 
-    <personal-access-token-statistics @filter="handleStatisticsFilter" />
-
-    <rotated-personal-access-token v-if="rotatedToken" v-model="rotatedToken" />
-
     <div class="gl-my-5 gl-flex gl-flex-col gl-gap-3 @md/panel:gl-flex-row">
       <gl-filtered-search
         v-model="filter"
@@ -192,7 +150,7 @@ export default {
         :available-tokens="$options.FILTER_OPTIONS"
         terms-as-tokens
         @submit="handleFilter"
-        @clear="handleFilterClear"
+        @clear="handleFilter"
       />
       <!-- eslint-disable vue/v-on-event-hyphenation -->
       <gl-sorting
@@ -209,17 +167,10 @@ export default {
 
     <crud-component :title="$options.i18n.pageTitle">
       <template #actions>
-        <create-personal-access-token-dropdown />
+        <create-personal-access-token-button />
       </template>
 
-      <personal-access-tokens-table
-        :tokens="tokens.list"
-        :loading="isLoading"
-        class="gl-mb-5"
-        @select="selectToken"
-        @rotate="selectActionableToken($event, $options.ACTIONS.ROTATE)"
-        @revoke="selectActionableToken($event, $options.ACTIONS.REVOKE)"
-      />
+      <personal-access-tokens-table :tokens="tokens.list" :loading="isLoading" class="gl-mb-5" />
 
       <template #pagination>
         <gl-keyset-pagination
@@ -230,20 +181,5 @@ export default {
         />
       </template>
     </crud-component>
-
-    <personal-access-token-drawer
-      :token="selectedToken"
-      @close="clearSelectedToken"
-      @rotate="selectActionableToken($event, $options.ACTIONS.ROTATE)"
-      @revoke="selectActionableToken($event, $options.ACTIONS.REVOKE)"
-    />
-
-    <personal-access-token-actions
-      :token="selectedActionableToken.token"
-      :action="selectedActionableToken.action"
-      @close="clearActionableToken"
-      @rotated="handleTokenRotated"
-      @revoked="clearSelectedToken"
-    />
   </div>
 </template>

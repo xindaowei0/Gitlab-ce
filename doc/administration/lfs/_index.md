@@ -297,9 +297,12 @@ processing is done in the background and requires no downtime.
 
 ### Migrating back to local storage
 
-> [!note]
-> For the Helm chart, you should use
-> [object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+{{< alert type="note" >}}
+
+For the Helm chart, you should use
+[object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+
+{{< /alert >}}
 
 To migrate back to local storage:
 
@@ -517,8 +520,11 @@ You can see the total storage used for LFS objects for groups and projects in:
 - The **Admin** area
 - The [groups](../../api/groups.md) and [projects](../../api/projects.md) APIs
 
-> [!note]
-> The storage statistics count each LFS object for every project linking to it.
+{{< alert type="note" >}}
+
+The storage statistics count each LFS object for every project linking to it.
+
+{{< /alert >}}
 
 ## Related topics
 
@@ -694,5 +700,8 @@ If you encounter this, follow these steps to diagnose and resolve the issue:
 
 1. Repeat the fork operation.
 
-> [!note]
-> For the GitLab Helm chart, use [`extraEnv`](https://docs.gitlab.com/charts/charts/globals.html#extraenv) to configure the environment variable `GITLAB_LFS_MAX_OID_TO_FETCH`.
+{{< alert type="note" >}}
+
+For the GitLab Helm chart, use [`extraEnv`](https://docs.gitlab.com/charts/charts/globals.html#extraenv) to configure the environment variable `GITLAB_LFS_MAX_OID_TO_FETCH`.
+
+{{< /alert >}}

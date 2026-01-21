@@ -102,8 +102,11 @@ You can also download the security scan results:
 
 For more details, see [Pipeline security report](../detect/security_scanning_results.md).
 
-> [!note]
-> Findings are generated on feature branches. When they are merged into the default branch, they become vulnerabilities. This distinction is important when evaluating your security posture.
+{{< alert type="note" >}}
+
+Findings are generated on feature branches. When they are merged into the default branch, they become vulnerabilities. This distinction is important when evaluating your security posture.
+
+{{< /alert >}}
 
 Additional ways to see IaC scanning results:
 
@@ -154,17 +157,11 @@ Supported configuration formats:
 
 {{< /details >}}
 
-You can optimize IaC scanning to reduce noise and focus on relevant findings:
+You can customize IaC scanning by:
 
-- Disable specific rules by using a `sast-ruleset.toml` file.
-- Override rule attributes (like severity) by using a `sast-ruleset.toml` file.
-- Disable scanning of specific files by using KICS annotations in those files.
-
-Use a `sast-ruleset.toml` file to disable rules or override rule attributes. This approach provides:
-
-- Integration with GitLab vulnerability management to automatically resolve existing findings when rules are disabled.
-- Version-controlled documentation of your security policy decisions.
-- Ability to share rulesets across multiple projects when you roll out IaC scanning.
+- Disabling a rule for all files.
+- Disabling scanning of a file, entirely or only for a rule.
+- Overriding a rule's attributes.
 
 ### Ruleset definition
 
@@ -182,8 +179,7 @@ Every IaC scanning rule is contained in a `ruleset` section, which contains:
 
 ### Disable rules
 
-You can disable specific IaC scanning rules. Findings previously detected by disabled rules are
-[automatically resolved](#automatic-vulnerability-resolution).
+You can disable specific IaC scanning rules.
 
 To disable analyzer rules:
 
@@ -411,7 +407,7 @@ For more information see [Downloading artifacts](../../../ci/jobs/job_artifacts.
 After validating the IaC scanning results for one project, you can implement the same approach across additional projects.
 
 - Use [enforced scan execution](../detect/security_configuration.md#create-a-shared-configuration) to apply IaC scanning settings across groups.
-- Share and reuse a central ruleset by [specifying a remote configuration file](../sast/customize_rulesets.md#remote-ruleset-file).
+- Share and reuse a central ruleset by [specifying a remote configuration file](../sast/customize_rulesets.md#specify-a-remote-configuration-file).
 
 ## Troubleshooting
 

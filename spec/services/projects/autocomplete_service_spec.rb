@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Projects::AutocompleteService, :with_current_organization, feature_category: :groups_and_projects do
+RSpec.describe Projects::AutocompleteService, feature_category: :groups_and_projects do
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :public, group: group) }
   let_it_be(:owner) { create(:user, owner_of: project) }
@@ -15,13 +15,8 @@ RSpec.describe Projects::AutocompleteService, :with_current_organization, featur
       let(:non_member) { create(:user) }
       let(:member) { create(:user) }
       let(:admin) { create(:admin) }
-      let!(:security_issue_1) do
-        create(:issue, :confidential, project: project, title: 'Security issue 1', author: author)
-      end
-
-      let!(:security_issue_2) do
-        create(:issue, :confidential, title: 'Security issue 2', project: project, assignees: [assignee])
-      end
+      let!(:security_issue_1) { create(:issue, :confidential, project: project, title: 'Security issue 1', author: author) }
+      let!(:security_issue_2) { create(:issue, :confidential, title: 'Security issue 2', project: project, assignees: [assignee]) }
 
       it 'includes work item icons in list' do
         autocomplete = described_class.new(project, nil)
@@ -184,14 +179,12 @@ RSpec.describe Projects::AutocompleteService, :with_current_organization, featur
     let_it_be(:project) { create(:project, :public, group: group) }
     let_it_be(:wiki) { create(:project_wiki, project: project) }
     let_it_be(:page1) { create(:wiki_page, wiki: wiki, title: 'page1', content: 'content1') }
-    let_it_be(:page2) do
-      create(:wiki_page, wiki: wiki, title: 'page2', content: "---\ntitle: Real title\n---\ncontent2")
-    end
+    let_it_be(:page2_template) { create(:wiki_page, wiki: wiki, title: 'templates/page2', content: 'content2') }
+    let_it_be(:page3) { create(:wiki_page, wiki: wiki, title: 'page3', content: "---\ntitle: Real title\n---\ncontent3") }
 
     context 'when user can read wiki' do
-      let(:service) { described_class.new(project, user) }
-
-      it 'returns wiki pages' do
+      it 'returns wiki pages (except templates)' do
+        service = described_class.new(project, user)
         results = service.wikis
 
         expect(results.size).to eq(2)
@@ -199,26 +192,11 @@ RSpec.describe Projects::AutocompleteService, :with_current_organization, featur
       end
 
       it 'loads real title of the page from frontmatter if present' do
+        service = described_class.new(project, user)
         results = service.wikis
 
         expect(results.size).to eq(2)
-        expect(results.last).to include(path: "/#{project.full_path}/-/wikis/page2", slug: 'page2', title: 'Real title')
-      end
-
-      %w[templates uploads].each_with_index do |prefix, index|
-        context "with #{prefix}" do
-          let(:page_number) { index + 3 }
-
-          before do
-            create(:wiki_page, wiki: wiki, title: "#{prefix}/page#{page_number}", content: "content#{page_number}")
-          end
-
-          it "does not return #{prefix}" do
-            results = service.wikis
-
-            expect(results.pluck(:slug)).not_to include("#{prefix}/page#{page_number}")
-          end
-        end
+        expect(results.last).to include(path: "/#{project.full_path}/-/wikis/page3", slug: 'page3', title: 'Real title')
       end
     end
 
@@ -384,19 +362,6 @@ RSpec.describe Projects::AutocompleteService, :with_current_organization, featur
           ))
         end
       end
-    end
-  end
-
-  describe '#snippets' do
-    let_it_be(:user) { create(:user) }
-
-    it 'passes organization_id to SnippetsFinder' do
-      expect(SnippetsFinder).to receive(:new).with(
-        user,
-        hash_including(organization_id: current_organization.id)
-      ).and_call_original
-
-      described_class.new(project, user, { organization_id: current_organization.id }).snippets
     end
   end
 end

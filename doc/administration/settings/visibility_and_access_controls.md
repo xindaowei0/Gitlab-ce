@@ -95,9 +95,10 @@ To disable the restriction:
 
 {{< history >}}
 
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 16.0. Premium and Ultimate only.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in GitLab 18.0.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) a feature flag in GitLab 18.5 called `allow_immediate_namespaces_deletion` that controls the immediate deletion instance setting for groups and projects scheduled for deletion. Enabled by default on GitLab Self-Managed and GitLab.com. Disabled by default on GitLab Dedicated.
+- Enabled delayed deletion for projects by default [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+- [Changed to default behavior for groups](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) on the Premium and Ultimate tier in GitLab 16.0.
+- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
+- [Instance setting](#immediate-deletion) to allow immediate deletion for groups or projects scheduled for deletion [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205556) in GitLab 18.5. Enabled by default. Disabled on GitLab.com and Dedicated.
 
 {{< /history >}}
 
@@ -108,7 +109,7 @@ For more information, see the history.
 
 {{< /alert >}}
 
-Deletion protection prevents accidental deletion of groups and projects on your instance.
+These protections help guard against accidental deletion of groups and projects on your instance.
 
 ### Retention period
 
@@ -117,21 +118,24 @@ the retention period is 30 days, but you can change it to a value between `1` an
 
 Prerequisites:
 
-- You must have administrator access.
+- You must be an administrator.
 
 To configure deletion protection for groups and projects:
 
 1. In the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
-1. Scroll to **Retention period** and set the retention period to a value between `1` and `90` days.
+1. Scroll to **Deletion protection** and set the retention period to a value between `1` and `90` days.
 1. Select **Save changes**.
 
 ### Immediate deletion
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) a feature flag in GitLab 18.5 called `allow_immediate_namespaces_deletion` that controls the immediate deletion instance setting for groups and projects scheduled for deletion. Enabled by default on GitLab Self-Managed and GitLab.com. Disabled by default on GitLab Dedicated.
+- Instance setting to allow immediate deletion for groups or projects scheduled for deletion
+  [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205556) in GitLab 18.5
+  [with a flag](../feature_flags/_index.md) named `allow_immediate_namespaces_deletion`.
+  Enabled by default on self-managed, but disabled on GitLab.com and Dedicated.
 
 {{< /history >}}
 
@@ -142,10 +146,10 @@ For more information, see the history.
 
 {{< /alert >}}
 
-By default, immediate deletion is turned on for groups and projects scheduled for deletion. This way, users
-can bypass the configured retention period and delete groups or projects immediately.
+By default, immediate deletion is allowed for groups and projects marked for deletion. This allows users
+to effectively bypass the configured retention period and delete groups or projects immediately.
 
-To disable immediate deletion:
+This can be disabled, so that groups and projects are only deleted automatically after the configured retention period:
 
 1. In the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
@@ -253,9 +257,9 @@ Prerequisites:
 1. Expand **Visibility and access controls**.
 1. For **Restricted visibility levels**, select the desired visibility levels to restrict.
    - If you restrict the **Public** level:
-     - Only administrators can create public groups, projects, and snippets.
-     - User profiles are visible to only authenticated users through the Web interface.
-     - User attributes are not visible through the GraphQL API.
+      - Only administrators can create public groups, projects, and snippets.
+      - User profiles are visible to only authenticated users through the Web interface.
+      - User attributes are not visible through the GraphQL API.
    - If you restrict the **Internal** level:
      - Only administrators can create internal groups, projects, and snippets.
    - If you restrict the **Private** level:
@@ -424,40 +428,4 @@ To prevent invitations:
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. Select the **Prevent group member invitations** checkbox.
-1. Select **Save changes**.
-
-## Display GitLab Credits user data
-
-{{< history >}}
-
-- Instance setting to allow the display of user data
-  [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214538) in GitLab 18.7
-  [with a flag](../feature_flags/_index.md) named `usage_billing_dev`.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-Prerequisites:
-
-- You must be an administrator.
-
-To turn on the display of user data on the [GitLab Credits dashboard](../../subscriptions/gitlab_credits.md#gitlab-credits-dashboard):
-
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
-1. Expand **Visibility and access controls**.
-1. For the **GitLab Credits dashboard**, select the **Display user data** checkbox.
 1. Select **Save changes**.

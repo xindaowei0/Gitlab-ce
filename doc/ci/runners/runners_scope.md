@@ -287,8 +287,11 @@ To create a group runner:
 
 You can also [use the API](../../api/users.md#create-a-runner-linked-to-a-user) to create a runner.
 
-> [!note]
-> The runner authentication token displays in the UI for only a short period of time during registration.
+{{< alert type="note" >}}
+
+The runner authentication token displays in the UI for only a short period of time during registration.
+
+{{< /alert >}}
 
 ### Create a group runner with a registration token (deprecated)
 
@@ -540,8 +543,11 @@ To create a project runner:
 
 You can also [use the API](../../api/users.md#create-a-runner-linked-to-a-user) to create a runner.
 
-> [!note]
-> The runner authentication token displays in the UI for only a short period of time during registration.
+{{< alert type="note" >}}
+
+The runner authentication token displays in the UI for only a short period of time during registration.
+
+{{< /alert >}}
 
 ### Create a project runner with a registration token (deprecated)
 
@@ -714,11 +720,6 @@ To view runner statistics:
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/365078) in GitLab 15.3.
 
 {{< /history >}}
-
-Prerequisites:
-
-- Administrator access to view instance runners.
-- The Maintainer or Owner role to view group runners.
 
 The version of GitLab Runner used by your runners should be
 [kept up-to-date](https://docs.gitlab.com/runner/#gitlab-runner-versions).

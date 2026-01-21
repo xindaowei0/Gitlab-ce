@@ -27,8 +27,11 @@ generally be avoided.
 Throughout the GitLab codebase, there may be historic uses of these anti-patterns. [Use discretion](https://handbook.gitlab.com/handbook/engineering/development/principles/#balance-refactoring-and-velocity)
 when figuring out whether or not to refactor, when touching code that uses one of these legacy patterns.
 
-> [!note]
-> For new features, anti-patterns are not necessarily prohibited, but it is **strongly suggested** to find another approach.
+{{< alert type="note" >}}
+
+For new features, anti-patterns are not necessarily prohibited, but it is **strongly suggested** to find another approach.
+
+{{< /alert >}}
 
 ### Shared Global Object
 
