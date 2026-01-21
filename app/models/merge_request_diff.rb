@@ -100,16 +100,17 @@ class MergeRequestDiff < ApplicationRecord
           .joins(
             "INNER JOIN merge_request_commits_metadata ON merge_request_commits_metadata.id = merge_request_diff_commits.merge_request_commits_metadata_id AND merge_request_commits_metadata.project_id = #{project.id}"
           )
+          .where(merge_request_diff_commits: { project_id: project.id })
           .where(merge_request_commits_metadata: { sha: serialized_shas })
 
       diff_commits_query =
         MergeRequestDiff
           .joins(:merge_request_diff_commits)
-          .where(merge_request_diff_commits: { sha: sha })
+          .where(merge_request_diff_commits: { sha: sha, project_id: project.id })
 
       from_union(metadata_query, diff_commits_query).reorder(nil)
     else
-      joins(:merge_request_diff_commits).where(merge_request_diff_commits: { sha: sha }).reorder(nil)
+      joins(:merge_request_diff_commits).where(merge_request_diff_commits: { sha: sha, project_id: project.id }).reorder(nil)
     end
   end
 
@@ -1050,7 +1051,7 @@ class MergeRequestDiff < ApplicationRecord
       .where(project: project, sha: shas)
       .where_exists(
         MergeRequestDiffCommit
-          .where(merge_request_diff_id: id)
+          .where(merge_request_diff_id: id, project_id: project_id)
           .where(
             MergeRequestDiffCommit.arel_table[:merge_request_commits_metadata_id]
                                   .eq(MergeRequest::CommitsMetadata.arel_table[:id])
@@ -1059,7 +1060,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def commit_shas_from_metadata(limit)
-    MergeRequestDiffCommit.for_merge_request_diff(id).commit_shas_from_metadata(project_id: project.id, limit: limit)
+    MergeRequestDiffCommit.for_merge_request_diff(id, project_id).commit_shas_from_metadata(project_id: project_id, limit: limit)
   end
 
   def diff_commits_dedup_enabled?

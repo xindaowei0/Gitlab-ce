@@ -190,7 +190,8 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
         merge_request_diff: merge_request_diff,
         merge_request_commits_metadata_id: commits_metadata.id,
         relative_order: 0,
-        sha: nil
+        sha: nil,
+        project_id: project.id
       )
     end
 
@@ -199,7 +200,8 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
         :merge_request_diff_commit,
         merge_request_diff: merge_request_diff,
         relative_order: 1,
-        sha: 'def456'
+        sha: 'def456',
+        project_id: project.id
       )
     end
 
@@ -251,6 +253,15 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
         expect(Gitlab::AppLogger).not_to receive(:info)
 
         by_commit_sha
+      end
+    end
+
+    context 'when querying for a different project' do
+      let(:sha) { 'def456' }
+      let_it_be(:other_project) { create(:project) }
+
+      it 'returns empty result' do
+        expect(described_class.by_commit_sha(other_project, sha)).to be_empty
       end
     end
   end
@@ -1550,7 +1561,8 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
         merge_request_diff: merge_request_diff,
         merge_request_commits_metadata_id: commits_metadata.id,
         relative_order: merge_request_diff.merge_request_diff_commits.count + 1,
-        sha: nil
+        sha: nil,
+        project_id: project.id
       )
     end
 
@@ -1558,7 +1570,8 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
       create(:merge_request_diff_commit,
         merge_request_diff: merge_request_diff,
         relative_order: merge_request_diff.merge_request_diff_commits.count + 1,
-        sha: 'def456'
+        sha: 'def456',
+        project_id: project.id
       )
     end
 

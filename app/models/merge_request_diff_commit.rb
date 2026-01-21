@@ -39,7 +39,11 @@ class MergeRequestDiffCommit < ApplicationRecord
   attribute :trailers, ::Gitlab::Database::Type::IndifferentJsonb.new
   validates :trailers, json_schema: { filename: 'git_trailers' }
 
-  scope :for_merge_request_diff, ->(diff_id) { where(merge_request_diff_id: diff_id) }
+  scope :for_merge_request_diff, ->(diff_id, project_id = nil) {
+    relation = where(merge_request_diff_id: diff_id)
+    relation = relation.where(project_id: project_id) if project_id
+    relation
+  }
 
   # A list of keys of which their values need to be trimmed before they can be
   # inserted into the merge_request_diff_commit_users table.
@@ -126,7 +130,7 @@ class MergeRequestDiffCommit < ApplicationRecord
         'INNER JOIN merge_requests ' \
           'ON merge_requests.latest_merge_request_diff_id = merge_request_diffs.id'
       )
-      .where(sha: shas)
+      .where(sha: shas, project_id: project_id)
       .where(
         merge_requests: {
           target_project_id: project_id,
@@ -147,7 +151,8 @@ class MergeRequestDiffCommit < ApplicationRecord
     # raw SQL in pluck() bypass ActiveRecord's type casting, so encode() is needed to convert bytea to hex
     shas_sql = Arel.sql("encode(COALESCE(merge_request_commits_metadata.sha, merge_request_diff_commits.sha), 'hex')")
 
-    relation = self.joins(self.sanitize_sql_array([metadata_join_sql, project_id]))
+    relation = self.where(project_id: project_id)
+      .joins(self.sanitize_sql_array([metadata_join_sql, project_id]))
       .order(:relative_order)
 
     relation = relation.limit(limit) if limit
