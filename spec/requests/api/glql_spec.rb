@@ -217,6 +217,22 @@ RSpec.describe API::Glql, feature_category: :custom_dashboards_foundation do
       expect(json_response['error']).to include('Query temporarily blocked')
     end
 
+    context 'with query execution errors' do
+      it 'returns 500 when GraphQL query execution fails' do
+        # Use a valid GLQL query that compiles but will fail during GraphQL execution
+        # by requesting a field that doesn't exist or causes an error
+        yaml = <<~YAML
+          fields: nonExistentField
+          query: group = "test-group" AND state = opened
+        YAML
+
+        post api(endpoint, user), params: { glql_yaml: yaml }
+
+        expect(response).to have_gitlab_http_status(:internal_server_error)
+        expect(json_response['error']).to include("Field 'nonExistentField' doesn't exist")
+      end
+    end
+
     context 'with limit parameter processing' do
       before do
         create_list(:issue, 5, :opened, project: project)
