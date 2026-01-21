@@ -2,7 +2,6 @@
 
 module Ci
   class Build < Ci::Processable
-    prepend Ci::BulkInsertableTags
     include Ci::Contextable
     include Ci::Deployable
     include TokenAuthenticatable
@@ -893,6 +892,14 @@ module Ci
       job_definition.tag_list
     end
     strong_memoize_attr :tag_list
+
+    override :save_tags
+    def save_tags
+      # Builds no longer use the p_ci_build_tags table for tag storage.
+      # Tags are stored in ci_job_definitions and accessed via job_definition.tag_list.
+      # Tag records in the `tags` table are created by Ci::PendingBuild.build_tags_ids.
+      # See https://gitlab.com/gitlab-org/gitlab/-/issues/580301
+    end
 
     def any_runners_online?
       cache_for_online_runners do

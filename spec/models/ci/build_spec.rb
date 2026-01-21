@@ -2403,17 +2403,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         expect(build.tags.map(&:name)).to be_empty
       end
     end
-
-    context 'with BulkInsertableTags.with_bulk_insert_tags' do
-      it 'does not save_tags' do
-        Ci::BulkInsertableTags.with_bulk_insert_tags do
-          build.save!
-        end
-
-        expect(build.tags).to be_empty
-        expect(build.taggings).to be_empty
-      end
-    end
   end
 
   describe '#has_tags?' do
