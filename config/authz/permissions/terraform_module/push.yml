@@ -1,0 +1,5 @@
+---
+name: push_terraform_module
+description: Grants the ability to push Terraform modules
+boundaries:
+  - project
