@@ -54,8 +54,15 @@ module API
         end
       end
 
+      # temporary method to allow using a feature flag
+      def search_params_keys
+        Helpers::SearchHelpers.search_param_keys.tap do |keys|
+          keys << :include_archived if ::Feature.enabled?(:search_api_fork_archived_filters, current_user)
+        end
+      end
+
       def search_params
-        keys = Helpers::SearchHelpers.search_param_keys
+        keys = search_params_keys
         params_hash = keys.filter_map do |key|
           [key, params[key]] if params.key?(key)
         end.to_h
@@ -167,7 +174,7 @@ module API
 
       params :search_params_archived_filter do
         optional :include_archived, type: Boolean, default: false,
-          desc: 'Includes archived projects in the search. Introduced in GitLab 18.9.'
+          desc: 'Includes archived projects in the search. Gated by the :search_api_fork_archived_filters feature flag'
       end
 
       params :search_params_common_ee do
@@ -201,7 +208,7 @@ module API
         use :pagination
       end
       route_setting :mcp, tool_name: :gitlab_search_in_instance,
-        params: Helpers::SearchHelpers.gitlab_search_mcp_params, aggregators: [::Mcp::Tools::SearchService]
+        params: Helpers::SearchHelpers.gitlab_search_mcp_params, aggregators: [::Mcp::Tools::GitlabSearchService]
       get do
         verify_search_scope!
 
@@ -230,7 +237,7 @@ module API
         use :pagination
       end
       route_setting :mcp, tool_name: :gitlab_search_in_group,
-        params: Helpers::SearchHelpers.gitlab_search_mcp_params, aggregators: [::Mcp::Tools::SearchService]
+        params: Helpers::SearchHelpers.gitlab_search_mcp_params, aggregators: [::Mcp::Tools::GitlabSearchService]
       get ':id/(-/)search' do
         verify_search_scope!(group_id: user_group.id)
         set_headers
@@ -259,7 +266,7 @@ module API
         use :pagination
       end
       route_setting :mcp, tool_name: :gitlab_search_in_project,
-        params: Helpers::SearchHelpers.gitlab_search_mcp_params, aggregators: [::Mcp::Tools::SearchService]
+        params: Helpers::SearchHelpers.gitlab_search_mcp_params, aggregators: [::Mcp::Tools::GitlabSearchService]
       get ':id/(-/)search' do
         set_headers
 

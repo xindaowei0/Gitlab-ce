@@ -43,10 +43,10 @@ title: Code Suggestions
 
 Use GitLab Duo Code Suggestions to write code more efficiently by using generative AI to suggest code while you're developing.
 
-- <i class="fa-youtube-play" aria-hidden="true"></i>
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
   [View a click-through demo](https://gitlab.navattic.com/code-suggestions).
   <!-- Video published on 2023-12-09 --> <!-- Demo published on 2024-02-01 -->
-- <i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://youtu.be/ds7SG1wgcVM)
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://youtu.be/ds7SG1wgcVM)
 
 ## Prerequisites
 
@@ -120,7 +120,7 @@ Code Suggestions uses code completion and code generation:
 Code Suggestions always uses both of these features. You cannot use only code
 generation or only code completion.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [View a code completion vs. code generation comparison demo](https://www.youtube.com/watch?v=9dsyqMt9yg4).
 <!-- Video published on 2024-09-26 -->
 
@@ -156,14 +156,12 @@ Because of LLM limits and performance reasons, the content of the currently
 opened file is truncated:
 
 - For code completion: to 32,000 tokens (roughly 128,000 characters).
-- For code generation: to 80,000 tokens (roughly 320,000 characters).
+- For code generation: to 200,000 tokens (roughly 800,000 characters).
 
 Content above the cursor is prioritized over content below the cursor. The content
 above the cursor is truncated from the left side, and content below the cursor
 is truncated from the right side. These numbers represent the maximum input context
 size for Code Suggestions.
-
-Support for increasing the code generation limit is proposed in [issue 585841](https://gitlab.com/gitlab-org/gitlab/-/issues/585841).
 
 ## Output length
 
@@ -222,10 +220,6 @@ Prompt caching is enabled by default to improve Code Suggestions latency. When p
 
 You can turn off prompt caching for top-level groups in the GitLab Duo settings.
 This also turns off prompt caching for [GitLab Duo Chat (Agentic)](../../../gitlab_duo_chat/agentic_chat.md#prompt-caching).
-
-Prerequisites:
-
-- Administrator access for GitLab Self-Managed.
 
 On GitLab.com:
 

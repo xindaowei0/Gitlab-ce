@@ -30,14 +30,11 @@ You can create and manage your snippets with:
 
 GitLab provides two types of snippets:
 
-- Personal snippets: Independent of any project. You can set the
-  [visibility level](public_access.md) to public or private.
-- Project snippets: Associated with a specific project. You can set the visibility
-  to public or visible to project members only.
-
-On GitLab.com, group Owners can
-[restrict personal snippet creation](group/manage.md#restrict-personal-snippets-for-enterprise-users)
-for [enterprise users](enterprise_user/_index.md).
+- Personal snippets: Created independent of any project.
+  You can set a [visibility level](public_access.md)
+  for your snippet: public or private.
+- Project snippets: Always related to a specific project.
+  Project snippets can be visible publicly, or to only project members.
 
 {{< alert type="note" >}}
 
@@ -83,7 +80,7 @@ To discover all snippets visible to you in GitLab, you can:
 
 - View a project's snippets:
   1. On the top bar, select **Search or go to** and find your project.
-  1. In the left sidebar, select **Code** > **Snippets**.
+  1. Select **Code** > **Snippets**.
 - View all the snippets you created:
   1. On the top bar, select **Search or go to**.
   1. Select **Your work**.
@@ -249,7 +246,7 @@ Prerequisites:
 To do this task:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Snippets**.
+1. Select **Code** > **Snippets**.
 1. Select the snippet you want to report as spam.
 1. Select **Submit as spam**.
 

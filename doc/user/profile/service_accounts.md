@@ -40,7 +40,7 @@ Service accounts:
 - Do not receive notification emails without [adding a custom email address](../../api/service_accounts.md#create-an-instance-service-account).
 - Are not [billable users](../../subscriptions/manage_users_and_seats.md#billable-users) or [internal users](../../administration/internal_users.md).
 - Are available for [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com&glm_content=free-user-limit-faq/ee/user/free_user_limit.html)
-  of GitLab.com after the Owner of the top-level group verifies their identity.
+  of GitLab.com after the Owner of the top-level group verifies their identity. Trial versions are limited to a maximum of 100 service accounts.
 - Can be used with trial versions of GitLab Self-Managed and GitLab Dedicated.
 
 You can also manage service accounts through the [service accounts API](../../api/service_accounts.md).
@@ -70,10 +70,6 @@ The service accounts page displays information about service accounts in your to
 {{< tabs >}}
 
 {{< tab title="Instance-wide service accounts" >}}
-
-Prerequisites:
-
-- Administrator access.
 
 To view service accounts for the entire instance:
 
@@ -112,7 +108,8 @@ to allow top-level group Owners to create group service accounts.
 The number of service accounts you can create is limited by your license:
 
 - On GitLab Free, you cannot create service accounts.
-- On GitLab Premium and Ultimate, you can create an unlimited number of service accounts.
+- On GitLab Premium, you can create one service account for every paid seat.
+- On GitLab Ultimate, you can create an unlimited number of service accounts.
 
 To create a service account:
 
@@ -250,8 +247,11 @@ To create a personal access token for a service account:
 
 You can rotate a personal access token to invalidate the current token and generate a new value.
 
-> [!warning]
-> This cannot be undone. Services that rely on the rotated token stop working.
+{{< alert type="warning" >}}
+
+This cannot be undone. Any services that rely on the rotated token will stop working.
+
+{{< /alert >}}
 
 To rotate a personal access token for a service account:
 
@@ -266,8 +266,11 @@ To rotate a personal access token for a service account:
 
 You can rotate a personal access token to invalidate the current token.
 
-> [!warning]
-> This cannot be undone. Services that rely on the revoked token stop working.
+{{< alert type="warning" >}}
+
+This cannot be undone. Any services that rely on the revoked token will stop working.
+
+{{< /alert >}}
 
 To revoke a personal access token for a service account:
 

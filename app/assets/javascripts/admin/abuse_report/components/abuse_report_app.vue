@@ -63,7 +63,7 @@ export default {
       v-if="abuseReport.user"
       :user="abuseReport.user"
       :report="abuseReport.report"
-      @show-alert="showAlert"
+      @showAlert="showAlert"
     />
     <user-details v-if="abuseReport.user" :user="abuseReport.user" />
 

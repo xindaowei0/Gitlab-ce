@@ -1,5 +1,4 @@
 <script>
-import emptyStateSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-service-desk-md.svg';
 import { GlEmptyState, GlLink } from '@gitlab/ui';
 import {
   noIssuesSignedOutButtonText,
@@ -10,7 +9,6 @@ import {
 } from '../constants';
 
 export default {
-  emptyStateSvg,
   i18n: {
     noIssuesSignedOutButtonText,
     infoBannerTitle,
@@ -23,16 +21,17 @@ export default {
     GlLink,
   },
   inject: [
+    'emptyStateSvgPath',
     'isSignedIn',
     'signInPath',
-    'canAdminIssue',
+    'canAdminIssues',
     'isServiceDeskEnabled',
     'serviceDeskEmailAddress',
     'serviceDeskHelpPath',
   ],
   computed: {
     canSeeEmailAddress() {
-      return this.canAdminIssue && this.isServiceDeskEnabled;
+      return this.canAdminIssues && this.isServiceDeskEnabled;
     },
   },
 };
@@ -42,7 +41,7 @@ export default {
   <div v-if="isSignedIn">
     <gl-empty-state
       :title="$options.i18n.infoBannerTitle"
-      :svg-path="$options.emptyStateSvg"
+      :svg-path="emptyStateSvgPath"
       data-testid="issues-service-desk-empty-state"
     >
       <template #description>
@@ -60,7 +59,7 @@ export default {
   <gl-empty-state
     v-else
     :title="$options.i18n.infoBannerTitle"
-    :svg-path="$options.emptyStateSvg"
+    :svg-path="emptyStateSvgPath"
     :primary-button-text="$options.i18n.noIssuesSignedOutButtonText"
     :primary-button-link="signInPath"
     data-testid="issues-service-desk-empty-state"
