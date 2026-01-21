@@ -652,8 +652,11 @@ To disable publishing duplicate file names:
 1. In the **Generic** row of the **Duplicate packages** table, turn off the **Allow duplicates** toggle.
 1. Optional. In the **Exceptions** text box, enter a regular expression that matches the names and versions of packages to allow.
 
-> [!note]
-> If **Allow duplicates** is turned on, you can specify package names and versions that should not have duplicates in the **Exceptions** text box.
+{{< alert type="note" >}}
+
+If **Allow duplicates** is turned on, you can specify package names and versions that should not have duplicates in the **Exceptions** text box.
+
+{{< /alert >}}
 
 ## Add a package retention policy
 

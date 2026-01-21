@@ -10,7 +10,7 @@ import {
   GlAlert,
 } from '@gitlab/ui';
 import produce from 'immer';
-import { isEmpty } from 'lodash';
+import { isEmpty, unionBy } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -136,13 +136,12 @@ import {
   WORK_ITEM_TYPE_NAME_TICKET,
   METADATA_KEYS,
   WORK_ITEM_CREATE_SOURCES,
-  ROUTES,
 } from '../constants';
 import workItemsReorderMutation from '../graphql/work_items_reorder.mutation.graphql';
 import EmptyStateWithAnyIssues from '../list/components/empty_state_with_any_issues.vue';
 import EmptyStateWithoutAnyIssues from '../list/components/empty_state_without_any_issues.vue';
 import searchProjectsQuery from '../list/graphql/search_projects.query.graphql';
-import { combineWorkItemLists, findHierarchyWidget } from '../utils';
+import { findHierarchyWidget } from '../utils';
 import getUserWorkItemsPreferences from '../graphql/get_user_preferences.query.graphql';
 
 const EmojiToken = () =>
@@ -267,6 +266,7 @@ export default {
       error: undefined,
       bulkEditInProgress: false,
       filterTokens: [],
+      hasAnyIssues: false,
       isInitialLoadComplete: false,
       pageInfo: {},
       pageParams: {},
@@ -286,7 +286,7 @@ export default {
       workItemTypes: [],
       isLoggedIn: isLoggedIn(),
       isSortKeyInitialized: !this.isLoggedIn,
-      hasWorkItems: false,
+      hasWorkItems: null,
       workItemsCount: null,
     };
   },
@@ -413,11 +413,7 @@ export default {
         return data?.[this.namespace]?.workItemStateCounts ?? {};
       },
       skip() {
-        return (
-          (this.isPlanningViewsEnabled && !this.isServiceDeskList) ||
-          isEmpty(this.pageParams) ||
-          this.metadataLoading
-        );
+        return this.isPlanningViewsEnabled || isEmpty(this.pageParams) || this.metadataLoading;
       },
       error(error) {
         Sentry.captureException(error);
@@ -439,8 +435,10 @@ export default {
         this.error = s__('WorkItem|An error occurred while getting work item counts.');
         Sentry.captureException(error);
       },
-      result() {
+      result({ data }) {
+        const count = data?.namespace?.workItems.nodes.length || 0;
         if (!this.isInitialLoadComplete) {
+          this.hasAnyIssues = Boolean(count);
           this.isInitialLoadComplete = true;
           this.initialLoadWasFiltered = this.filterTokens.length > 0;
         }
@@ -466,11 +464,16 @@ export default {
       return this.isServiceDeskList && this.isServiceDeskSupported && this.hasWorkItems;
     },
     workItems() {
-      return combineWorkItemLists(this.workItemsSlim, this.workItemsFull);
+      if (this.workItemsFull.length > 0 && this.workItemsSlim.length > 0 && !this.detailLoading) {
+        return this.combineSlimAndFullLists(this.workItemsSlim, this.workItemsFull);
+      }
+
+      return this.workItemsSlim;
     },
     shouldShowList() {
       return (
         this.hasWorkItems === true ||
+        this.hasAnyIssues ||
         this.error ||
         this.initialLoadWasFiltered ||
         this.workItems.length > 0 ||
@@ -942,7 +945,7 @@ export default {
   watch: {
     eeWorkItemUpdateCount() {
       // Only reset isInitialLoadComplete when there's no issues to minimize unmounting IssuableList
-      if (!this.hasWorkItems) {
+      if (!this.hasAnyIssues) {
         this.isInitialLoadComplete = false;
       }
       this.$apollo.queries.workItemStateCounts.refetch();
@@ -993,6 +996,26 @@ export default {
     setPageDefaultWidth();
   },
   methods: {
+    combineSlimAndFullLists(slim, full) {
+      const findSlimItem = (id) => slim.find((item) => item.id === id);
+
+      return full.map((fullItem) => {
+        const slimVersion = findSlimItem(fullItem.id);
+        const combinedWidgets = unionBy(fullItem.widgets, slimVersion?.widgets, 'type');
+        return {
+          ...fullItem,
+          widgets: combinedWidgets.reduce((acc, widget) => {
+            const slimWidget = slimVersion?.widgets.find((w) => w.type === widget.type);
+            if (slimWidget && Object.keys(slimWidget).length > Object.keys(widget).length) {
+              acc.push(slimWidget);
+            } else {
+              acc.push(widget);
+            }
+            return acc;
+          }, []),
+        };
+      });
+    },
     handleListDataResults(listData) {
       this.pageInfo = listData?.namespace?.workItems.pageInfo ?? {};
 
@@ -1019,9 +1042,6 @@ export default {
     },
     calculateDocumentTitle(data) {
       const middleCrumb = data.namespace.name;
-      if (this.isServiceDeskList) {
-        return `${__('Service Desk')} · ${middleCrumb} · GitLab`;
-      }
       if (this.isPlanningViewsEnabled) {
         return `${s__('WorkItem|Work items')} · ${middleCrumb} · GitLab`;
       }
@@ -1421,26 +1441,6 @@ export default {
         },
       });
     },
-    resetToDefaultView() {
-      this.filterTokens = [
-        {
-          type: TOKEN_TYPE_STATE,
-          value: {
-            data: STATUS_OPEN,
-            operator: OPERATOR_IS,
-          },
-        },
-      ];
-      this.state = STATUS_OPEN;
-      this.pageParams = getInitialPageParams(this.pageSize);
-      this.sortKey = CREATED_DESC;
-
-      this.$router.push({ name: ROUTES.index, query: this.urlParams }).catch((error) => {
-        if (error.name !== 'NavigationDuplicated') {
-          throw error;
-        }
-      });
-    },
   },
   constants: {
     METADATA_KEYS,
@@ -1451,10 +1451,7 @@ export default {
 <template>
   <gl-loading-icon v-if="shouldLoad" class="gl-mt-5" size="lg" />
 
-  <div
-    v-else-if="shouldShowList"
-    :class="{ 'work-item-list-container': isPlanningViewsEnabled && !isServiceDeskList }"
-  >
+  <div v-else-if="shouldShowList" :class="{ 'work-item-list-container': isPlanningViewsEnabled }">
     <div v-if="showLocalBoard">
       <local-board :work-item-list-data="workItems" @back="showLocalBoard = false" />
     </div>
@@ -1571,95 +1568,94 @@ export default {
           </div>
         </template>
 
-        <template v-if="isPlanningViewsEnabled && !isServiceDeskList" #list-header>
-          <div v-if="error" class="gl-mt-5">
-            <gl-alert variant="danger" :dismissible="hasWorkItems" @dismiss="error = undefined">
-              {{ error }}
-            </gl-alert>
-          </div>
-          <template v-if="!workItemsSavedViewsEnabled">
-            <work-item-list-heading>
-              <div class="gl-flex gl-justify-end gl-gap-3">
-                <gl-button
-                  v-if="enableClientSideBoardsExperiment"
-                  data-testid="show-local-board-button"
-                  @click="showLocalBoard = true"
-                >
-                  {{ __('Launch board') }}
-                </gl-button>
-                <gl-button
-                  v-if="allowBulkEditing"
-                  :disabled="isBulkEditDisabled"
-                  data-testid="bulk-edit-start-button"
-                  @click="showBulkEditSidebar = true"
-                >
-                  {{ __('Bulk edit') }}
-                </gl-button>
-                <create-work-item-modal
-                  v-if="showProjectNewWorkItem"
-                  :always-show-work-item-type-select="!isEpicsList"
-                  :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
-                  :full-path="rootPageFullPath"
-                  :is-group="isGroup"
-                  :preselected-work-item-type="preselectedWorkItemType"
-                  :is-epics-list="isEpicsList"
-                  :show-project-selector="!hasEpicsFeature"
-                  @workItemCreated="handleWorkItemCreated"
-                />
-                <new-resource-dropdown
-                  v-if="isGroupIssuesList"
-                  :query="$options.searchProjectsQuery"
-                  :query-variables="newIssueDropdownQueryVariables"
-                  :extract-projects="extractProjects"
-                  :group-id="groupId"
-                />
-                <work-item-list-actions
-                  :can-export="canExport"
-                  :show-work-item-by-email-button="showWorkItemByEmail"
-                  :work-item-count="workItemsCount"
-                  :query-variables="csvExportQueryVariables"
-                  :full-path="rootPageFullPath"
-                  :url-params="urlParams"
-                  :is-epics-list="isEpicsList"
-                  :is-group-issues-list="isGroupIssuesList"
-                />
-              </div>
-            </work-item-list-heading>
-          </template>
+        <template #list-header>
+          <template v-if="isPlanningViewsEnabled">
+            <div v-if="error" class="gl-mt-5">
+              <gl-alert variant="danger" :dismissible="hasWorkItems" @dismiss="error = undefined">
+                {{ error }}
+              </gl-alert>
+            </div>
+            <template v-if="!workItemsSavedViewsEnabled">
+              <work-item-list-heading>
+                <div class="gl-flex gl-justify-end gl-gap-3">
+                  <gl-button
+                    v-if="enableClientSideBoardsExperiment"
+                    data-testid="show-local-board-button"
+                    @click="showLocalBoard = true"
+                  >
+                    {{ __('Launch board') }}
+                  </gl-button>
+                  <gl-button
+                    v-if="allowBulkEditing"
+                    :disabled="isBulkEditDisabled"
+                    data-testid="bulk-edit-start-button"
+                    @click="showBulkEditSidebar = true"
+                  >
+                    {{ __('Bulk edit') }}
+                  </gl-button>
+                  <create-work-item-modal
+                    v-if="showProjectNewWorkItem"
+                    :always-show-work-item-type-select="!isEpicsList"
+                    :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
+                    :full-path="rootPageFullPath"
+                    :is-group="isGroup"
+                    :preselected-work-item-type="preselectedWorkItemType"
+                    :is-epics-list="isEpicsList"
+                    :show-project-selector="!hasEpicsFeature"
+                    @workItemCreated="handleWorkItemCreated"
+                  />
+                  <new-resource-dropdown
+                    v-if="isGroupIssuesList"
+                    :query="$options.searchProjectsQuery"
+                    :query-variables="newIssueDropdownQueryVariables"
+                    :extract-projects="extractProjects"
+                    :group-id="groupId"
+                  />
+                  <work-item-list-actions
+                    :can-export="canExport"
+                    :show-work-item-by-email-button="showWorkItemByEmail"
+                    :work-item-count="workItemsCount"
+                    :query-variables="csvExportQueryVariables"
+                    :full-path="rootPageFullPath"
+                    :url-params="urlParams"
+                    :is-epics-list="isEpicsList"
+                    :is-group-issues-list="isGroupIssuesList"
+                  />
+                </div>
+              </work-item-list-heading>
+            </template>
 
-          <template v-if="workItemsSavedViewsEnabled">
-            <work-items-saved-views-selectors
-              :full-path="rootPageFullPath"
-              @reset-to-default-view="resetToDefaultView"
-            >
-              <template #header-area>
-                <work-item-list-actions
-                  :can-export="canExport"
-                  :show-work-item-by-email-button="showWorkItemByEmail"
-                  :work-item-count="currentTabCount"
-                  :query-variables="csvExportQueryVariables"
-                  :full-path="rootPageFullPath"
-                  :url-params="urlParams"
-                  :is-epics-list="isEpicsList"
-                  :is-group-issues-list="isGroupIssuesList"
-                />
-                <create-work-item-modal
-                  v-if="showProjectNewWorkItem"
-                  :always-show-work-item-type-select="!isEpicsList"
-                  :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
-                  :full-path="rootPageFullPath"
-                  :is-group="isGroup"
-                  :preselected-work-item-type="preselectedWorkItemType"
-                  :is-epics-list="isEpicsList"
-                  :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
-                  @workItemCreated="handleWorkItemCreated"
-                />
-              </template>
-            </work-items-saved-views-selectors>
+            <template v-if="workItemsSavedViewsEnabled">
+              <work-items-saved-views-selectors :full-path="rootPageFullPath">
+                <template #header-area>
+                  <work-item-list-actions
+                    :can-export="canExport"
+                    :show-work-item-by-email-button="showWorkItemByEmail"
+                    :work-item-count="currentTabCount"
+                    :query-variables="csvExportQueryVariables"
+                    :full-path="rootPageFullPath"
+                    :url-params="urlParams"
+                    :is-epics-list="isEpicsList"
+                    :is-group-issues-list="isGroupIssuesList"
+                  />
+                  <create-work-item-modal
+                    v-if="showProjectNewWorkItem"
+                    :always-show-work-item-type-select="!isEpicsList"
+                    :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
+                    :full-path="rootPageFullPath"
+                    :is-group="isGroup"
+                    :preselected-work-item-type="preselectedWorkItemType"
+                    :is-epics-list="isEpicsList"
+                    :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
+                    @workItemCreated="handleWorkItemCreated"
+                  />
+                </template>
+              </work-items-saved-views-selectors>
+            </template>
           </template>
         </template>
 
-        <template v-if="isPlanningViewsEnabled && !isServiceDeskList" #before-list-items>
+        <template v-if="isPlanningViewsEnabled" #before-list-items>
           <!-- state-count -->
           <div class="gl-border-b gl-py-3" data-testid="work-item-count">
             {{ workItemTotalStateCount }}
@@ -1687,7 +1683,7 @@ export default {
           <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab">
             <template v-if="isServiceDeskList">
               <empty-state-with-any-tickets
-                v-if="hasWorkItems"
+                v-if="hasAnyIssues"
                 :has-search="hasSearch"
                 :is-open-tab="isOpenTab"
               />
@@ -1695,7 +1691,7 @@ export default {
             </template>
 
             <empty-state-with-any-issues
-              v-else-if="hasWorkItems"
+              v-else-if="hasAnyIssues"
               :has-search="hasSearch"
               :is-open-tab="isOpenTab"
               :is-epic="isEpicsList"

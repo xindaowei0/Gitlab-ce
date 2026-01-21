@@ -15,10 +15,6 @@ title: CI/CD settings
 
 Configure CI/CD settings for your GitLab instance in the Admin area.
 
-Prerequisites:
-
-- You must have administrator access.
-
 The following settings are available:
 
 - Variables: Configure CI/CD variables available to all projects in your instance.
@@ -110,8 +106,11 @@ Each artifact file in a job has a default maximum size of 100 MB.
 Job artifacts defined with `artifacts:reports` can have [different limits](../../administration/instance_limits.md#maximum-file-size-per-type-of-artifact).
 When different limits apply, the smaller value is used.
 
-> [!note]
-> This setting applies to the size of the final archive file, not individual files in a job.
+{{< alert type="note" >}}
+
+This setting applies to the size of the final archive file, not individual files in a job.
+
+{{< /alert >}}
 
 You can configure artifact size limits for:
 

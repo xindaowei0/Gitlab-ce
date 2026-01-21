@@ -7,7 +7,6 @@ import { initRecaptchaScript } from '~/captcha/init_recaptcha_script';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import PasswordInput from '~/authentication/password/components/password_input.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { setUrlFragment } from '~/lib/utils/url_utility';
 
 export default {
   name: 'SignInForm',
@@ -99,15 +98,6 @@ export default {
     isPasskeysEnabled() {
       return this.glFeatures.passkeys ?? false;
     },
-    formAction() {
-      const fragment = document.location.hash;
-
-      if (!fragment) {
-        return this.signInPath;
-      }
-
-      return setUrlFragment(this.signInPath, fragment);
-    },
   },
   async mounted() {
     if (!this.showCaptcha) return;
@@ -135,7 +125,7 @@ export default {
   <div>
     <gl-form
       :id="$options.formId"
-      :action="formAction"
+      :action="signInPath"
       method="post"
       aria-live="assertive"
       novalidate
@@ -178,13 +168,7 @@ export default {
 
       <div v-if="isRememberMeEnabled" class="gl-mb-3">
         <input type="hidden" :name="rememberMeNameAttr" :value="rememberMe" />
-        <gl-form-checkbox
-          id="user_remember_me"
-          v-model="rememberMe"
-          value="1"
-          unchecked-value="0"
-          autocomplete="off"
-        >
+        <gl-form-checkbox v-model="rememberMe" value="1" unchecked-value="0">
           {{ __('Remember me') }}
         </gl-form-checkbox>
       </div>
