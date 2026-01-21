@@ -24,10 +24,10 @@ EOF
 fi
 
 if [ "$HOOK_TYPE" == "pre-commit" ]; then
-  gitleaks git --pre-commit --staged --no-banner --redact --verbose
+  gitleaks git -c config/gitleaks.toml --pre-commit --staged --no-banner --redact --verbose
 elif [ "$HOOK_TYPE" == "pre-push" ]; then
   BASE_COMMIT=$(git merge-base origin/master HEAD)
-  gitleaks git --log-opts="$BASE_COMMIT..HEAD" --no-banner --redact --verbose
+  gitleaks git -c config/gitleaks.toml --log-opts="$BASE_COMMIT..HEAD" --no-banner --redact --verbose
 else
   cat >&2 <<EOF
 ERROR: Unsupported hook type '$HOOK_TYPE'.
