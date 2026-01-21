@@ -2,11 +2,14 @@ title = "extension of default gitleaks config"
 
 [extend]
 # Extends default packaged path
-path = "/gitleaks.toml"
+useDefault = true
 
 [allowlist]
   description = "global allow list"
   regexTarget = "match"
+  paths = [
+    '''^doc/api/openapi/openapi_v3\.yaml$'''
+  ]
   regexes = [
     # spotted in doc/user/application_security/secret_detection/_index.md and some frontend specs
     "glpat-1234567890abcdefghij",
