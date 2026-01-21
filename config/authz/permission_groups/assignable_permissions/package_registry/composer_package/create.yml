@@ -1,0 +1,7 @@
+---
+name: create_composer_package
+description: Grants the ability to create Composer packages
+permissions:
+  - create_composer_package
+boundaries:
+  - project
