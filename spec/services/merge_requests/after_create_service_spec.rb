@@ -256,13 +256,69 @@ RSpec.describe MergeRequests::AfterCreateService, feature_category: :code_review
       end
     end
 
-    it 'calls MergeRequests::LinkLfsObjectsService#execute' do
-      service = instance_spy(MergeRequests::LinkLfsObjectsService)
-      allow(MergeRequests::LinkLfsObjectsService).to receive(:new).with(project: merge_request.target_project).and_return(service)
+    describe 'linking lfs objects' do
+      let(:lfs_link_service_class) { MergeRequests::LinkLfsObjectsService }
+      let(:lfs_link_service) { instance_spy(lfs_link_service_class) }
 
-      execute_service
+      shared_examples_for 'executes an lfs link service' do
+        before do
+          execute_service
+        end
 
-      expect(service).to have_received(:execute).with(merge_request)
+        it 'executes an lfs linking service with the merge request' do
+          expect(lfs_link_service).to have_received(:execute).with(merge_request)
+        end
+      end
+
+      shared_examples_for 'does not initialize an lfs link service' do
+        before do
+          execute_service
+        end
+
+        it 'does not initialize an lfs link service' do
+          expect(lfs_link_service_class).not_to have_received(:new)
+        end
+      end
+
+      before do
+        allow(lfs_link_service_class)
+          .to receive(:new).with(project: merge_request.target_project)
+          .and_return(lfs_link_service)
+        allow(merge_request.target_project).to receive(:lfs_enabled?).and_return(lfs_enabled)
+      end
+
+      context 'when the target project is not the source project' do
+        let_it_be(:fork_network) { create(:fork_network) }
+        let_it_be(:target_project) { fork_network.root_project.reload }
+        let_it_be(:source_project) { create(:project, fork_network:) }
+        let_it_be(:merge_request) { create(:merge_request, source_project:, target_project:) }
+
+        context 'when lfs is enabled on the target project' do
+          let(:lfs_enabled) { true }
+
+          it_behaves_like 'executes an lfs link service'
+        end
+
+        context 'when lfs is disabled on the target project' do
+          let(:lfs_enabled) { false }
+
+          it_behaves_like 'does not initialize an lfs link service'
+        end
+      end
+
+      context 'when the target project is the source project' do
+        context 'when lfs is enabled on the target project' do
+          let(:lfs_enabled) { true }
+
+          it_behaves_like 'does not initialize an lfs link service'
+        end
+
+        context 'when lfs is disabled on the target project' do
+          let(:lfs_enabled) { false }
+
+          it_behaves_like 'does not initialize an lfs link service'
+        end
+      end
     end
 
     describe 'logging' do

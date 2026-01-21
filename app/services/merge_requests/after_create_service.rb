@@ -53,6 +53,8 @@ module MergeRequests
     end
 
     def link_lfs_objects(merge_request)
+      return unless merge_request.for_fork? && merge_request.target_project.lfs_enabled?
+
       LinkLfsObjectsService.new(project: merge_request.target_project).execute(merge_request)
     end
 

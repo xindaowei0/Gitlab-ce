@@ -140,6 +140,8 @@ module MergeRequests
       return unless @push.branch_updated?
 
       merge_requests_for_forks.find_each do |mr|
+        next unless mr.target_project.lfs_enabled?
+
         LinkLfsObjectsService
           .new(project: mr.target_project)
           .execute(mr, oldrev: @push.oldrev, newrev: @push.newrev)

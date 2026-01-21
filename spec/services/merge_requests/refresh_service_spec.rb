@@ -8,10 +8,14 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
 
   let(:project) { create(:project, :repository) }
   let(:user) { create(:user) }
-  let(:service) { described_class }
+  let(:lfs_enabled) { true }
+
+  subject(:service) { described_class }
 
   describe '#execute' do
     before do
+      stub_config(lfs: { enabled: lfs_enabled })
+
       @user = create(:user)
       group = create(:group)
       group.add_owner(@user)
@@ -74,8 +78,9 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
     end
 
     context 'push to origin repo source branch' do
-      let(:refresh_service) { service.new(project: @project, current_user: @user) }
       let(:notification_service) { spy('notification_service') }
+
+      subject(:refresh_service) { service.new(project: @project, current_user: @user) }
 
       before do
         allow(NotificationService).to receive(:new) { notification_service }
@@ -186,6 +191,45 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
       end
 
+      describe 'linking lfs files' do
+        let(:upstream_to_fork_merge_request) do
+          create(
+            :merge_request,
+            source_project: @project,
+            source_branch: 'master',
+            target_branch: 'feature',
+            target_project: @fork_project
+          )
+        end
+
+        let(:lfs_link_service_class) { MergeRequests::LinkLfsObjectsService }
+        let(:lfs_link_service) { instance_spy(lfs_link_service_class) }
+
+        before do
+          allow(lfs_link_service_class)
+            .to receive(:new).with(project: upstream_to_fork_merge_request.target_project)
+            .and_return(lfs_link_service)
+          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
+        end
+
+        context 'when lfs is enabled on a forked project MR' do
+          let(:lfs_enabled) { true }
+
+          it 'executes a link service for the forked MR' do
+            expect(lfs_link_service).to have_received(:execute)
+              .with(upstream_to_fork_merge_request, oldrev: @oldrev, newrev: @newrev)
+          end
+        end
+
+        context 'when lfs is disabled on the target project' do
+          let(:lfs_enabled) { false }
+
+          it 'does not initialize a link services for the forked project MR' do
+            expect(lfs_link_service_class).not_to have_received(:new)
+          end
+        end
+      end
+
       context 'when source branch ref does not exists' do
         before do
           ::Branches::DeleteService.new(@project, @user).execute(@merge_request.source_branch)
@@ -293,8 +337,9 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
     end
 
     context 'push to origin repo source branch' do
-      let(:refresh_service) { service.new(project: @project, current_user: @user) }
       let(:notification_service) { spy('notification_service') }
+
+      subject(:refresh_service) { service.new(project: @project, current_user: @user) }
 
       before do
         allow(NotificationService).to receive(:new) { notification_service }
