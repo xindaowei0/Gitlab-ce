@@ -25,6 +25,7 @@ import { isLoggedIn } from '~/lib/utils/common_utils';
 
 import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_change_type_modal.vue';
 import {
+  BASE_ALLOWED_CREATE_TYPES,
   CREATION_CONTEXT_RELATED_ITEM,
   NAME_TO_TEXT_LOWERCASE_MAP,
   STATE_CLOSED,
@@ -81,7 +82,7 @@ export default {
   },
   mixins: [glFeatureFlagMixin(), Tracking.mixin({ label: 'actions_menu' })],
   isLoggedIn: isLoggedIn(),
-  inject: ['hasOkrsFeature', 'getWorkItemTypeConfiguration'],
+  inject: ['hasOkrsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -255,7 +256,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItemTypes?.nodes;
+        return data.workspace?.workItemTypes?.nodes;
       },
       skip() {
         return !this.canUpdateMetadata || this.workItemType !== WORK_ITEM_TYPE_NAME_KEY_RESULT;
@@ -325,17 +326,8 @@ export default {
         workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
       });
     },
-    workItemTypeConfiguration() {
-      return this.getWorkItemTypeConfiguration(this.workItemType);
-    },
     canPromoteToObjective() {
-      // User permissions
-      if (!this.canUpdateMetadata) return false;
-
-      return (
-        this.workItemTypeConfiguration?.canPromoteToObjective ||
-        this.workItemType === WORK_ITEM_TYPE_NAME_KEY_RESULT
-      );
+      return this.canUpdateMetadata && this.workItemType === WORK_ITEM_TYPE_NAME_KEY_RESULT;
     },
     confidentialItem() {
       return {
@@ -392,6 +384,20 @@ export default {
     },
     showStateItem() {
       return this.canUpdate && !(this.workItemState === STATE_CLOSED && this.isDiscussionLocked);
+    },
+    allowedWorkItemTypes() {
+      if (this.isGroup) {
+        return [];
+      }
+
+      if (this.glFeatures.okrsMvc && this.hasOkrsFeature) {
+        return BASE_ALLOWED_CREATE_TYPES.concat(
+          WORK_ITEM_TYPE_NAME_KEY_RESULT,
+          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        );
+      }
+
+      return BASE_ALLOWED_CREATE_TYPES;
     },
     showMoveButton() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE && this.canMove;
@@ -663,7 +669,7 @@ export default {
         @action="showChangeTypeModal"
       >
         <template #list-item>
-          <gl-icon name="work-item-issue" class="gl-mr-2" variant="subtle" />
+          <gl-icon name="issue-type-issue" class="gl-mr-2" variant="subtle" />
           {{ $options.i18n.changeWorkItemType }}
         </template>
       </gl-disclosure-dropdown-item>
@@ -836,6 +842,7 @@ export default {
     </gl-modal>
 
     <create-work-item-modal
+      :allowed-work-item-types="allowedWorkItemTypes"
       :always-show-work-item-type-select="!isGroup"
       :creation-context="$options.CREATION_CONTEXT_RELATED_ITEM"
       :full-path="fullPath"

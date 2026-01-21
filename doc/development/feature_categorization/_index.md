@@ -48,13 +48,9 @@ For example, `capybara` is defined in both `Gemfile` and `qa/Gemfile` to run tes
 
 ### Shared feature category
 
-> [!warning]
-> The `:shared` feature category is **no longer supported** for gems.
-
-As part of efforts to provide good maintenance of gems, all gems must
-use a specific feature category.
-If you are uncertain about the ownership of a gem, please reach out to the
-[`#backend_maintainers`](https://app.slack.com/client/E03N1RJJX7C/CJHPLRTRD) channel for help.
+For gems that are used across different product groups we use
+`feature_category: :shared`. For example, `rails` is used through out the
+application and it's shared with multiple groups.
 
 ## Sidekiq workers
 
@@ -116,8 +112,11 @@ class MyBackgroundMigrationJob < BatchedMigrationJob
 end
 ```
 
-> [!note]
-> [`RuboCop::Cop::BackgroundMigration::FeatureCategory`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/rubocop/cop/background_migration/feature_category.rb) cop ensures a valid `feature_category` is defined.
+{{< alert type="note" >}}
+
+[`RuboCop::Cop::BackgroundMigration::FeatureCategory`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/rubocop/cop/background_migration/feature_category.rb) cop ensures a valid `feature_category` is defined.
+
+{{< /alert >}}
 
 ## Rails controllers
 
@@ -248,10 +247,13 @@ For example in [`spec/tooling/danger/specs_spec.rb`](https://gitlab.com/gitlab-o
 
 ### Shared feature category
 
-> [!warning]
-> The `:shared` feature category is **no longer supported** for tests.
+{{< alert type="warning" >}}
 
-As part of efforts to [streamline automating flaky and quarantined tests](https://gitlab.com/groups/gitlab-org/quality/-/epics/195), all specs must use a specific feature category. If you are uncertain about the ownership of a spec, please reach out to the [`#g_test_governance`](https://app.slack.com/client/T02592416/C064M4S0FU5) team for help. For migrating existing tests with `shared` ownership, please see [this issue](https://gitlab.com/gitlab-org/quality/quality-engineering/team-tasks/-/issues/3997) for details.
+The `:shared` feature category is **no longer supported** for tests.
+
+{{< /alert >}}
+
+As part of efforts to [streamline automating flaky and quarantined tests](https://gitlab.com/groups/gitlab-org/quality/-/epics/195), all specs must use a specific feature category. If you are uncertain about the ownership of a spec, please reach out to the [`#g_test_governance`](https://app.slack.com/huddle/T02592416/C064M4S0FU5) team for help. For migrating existing tests with `shared` ownership, please see [this issue](https://gitlab.com/gitlab-org/quality/quality-engineering/team-tasks/-/issues/3997) for details.
 
 ### Admin section
 

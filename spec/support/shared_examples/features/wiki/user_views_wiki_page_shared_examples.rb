@@ -77,7 +77,7 @@ RSpec.shared_examples 'User views a wiki page' do
       fill_in('Content', with: 'Updated Wiki Content')
       click_on('Save changes')
 
-      expect(page).to have_content('Updated Wiki Content')
+      expect(page).to have_content('Wiki page was successfully updated.')
 
       more_actions_dropdown.click
       click_on('Page history')
@@ -259,15 +259,12 @@ RSpec.shared_examples 'User views a wiki page' do
     end
   end
 
-  context 'when a page has headings', :js do
+  context 'when a page has headings' do
     before do
       wiki_page.update(content: "# Heading 1\n\n## Heading 1.1\n\n### Heading 1.1.1\n\n# Heading 2") # rubocop:disable Rails/SaveBang -- not an ActiveRecord
     end
 
-    it 'displays the table of contents for the page', quarantine: {
-      issue: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/24078',
-      type: :flaky
-    } do
+    it 'displays the table of contents for the page' do
       visit(wiki_page_path(wiki, wiki_page))
       click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
 

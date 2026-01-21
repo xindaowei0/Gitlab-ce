@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Users, :aggregate_failures, feature_category: :user_management do
+RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feature_category: :user_management do
   include WorkhorseHelpers
   include PaginationHelpers
   include CryptoHelpers
@@ -241,7 +241,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
             expect(json_response.second['username']).to eq('a-user2')
           end
 
-          it 'preserves requested ordering with order_by and sort', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/17023' do
+          it 'preserves requested ordering with order_by and sort', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500623' do
             get api(path, user, admin_mode: true), params: { search: first_user.username, order_by: 'name', sort: 'desc' }
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -832,13 +832,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       expect(json_response['username']).to eq(user.username)
     end
 
-    it_behaves_like 'authorizing granular token permissions', :read_user do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
-      end
-    end
-
     it "does not return the user's `is_admin` flag" do
       get api(path, user)
 
@@ -1099,14 +1092,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       it_behaves_like 'rendering user status' do
         let(:path) { "/users/#{user.id}/status" }
       end
-
-      it_behaves_like 'authorizing granular token permissions', :read_user_status do
-        let(:boundary_object) { :user }
-        let(:path) { "/users/#{user.id}/status" }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
-      end
     end
 
     context 'when finding the user by username' do
@@ -1166,13 +1151,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(response).to have_gitlab_http_status(:created)
       end
 
-      it_behaves_like 'authorizing granular token permissions', :follow_user do
-        let(:boundary_object) { :user }
-        let(:request) do
-          post api(path, personal_access_token: pat)
-        end
-      end
-
       it 'alerts and not follow when over followee limit' do
         stub_const('Users::UserFollowUser::MAX_FOLLOWEE_LIMIT', 2)
         Users::UserFollowUser::MAX_FOLLOWEE_LIMIT.times { user.follow(create(:user)) }
@@ -1228,13 +1206,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(user.followees).to be_empty
         expect(response).to have_gitlab_http_status(:created)
       end
-
-      it_behaves_like 'authorizing granular token permissions', :unfollow_user do
-        let(:boundary_object) { :user }
-        let(:request) do
-          post api(path, personal_access_token: pat)
-        end
-      end
     end
 
     context 'on an unfollowed user' do
@@ -1268,13 +1239,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to include_pagination_headers
         expect(json_response).to be_an Array
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :read_user_follower do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
       end
 
       it 'do not lists followers if profile is private' do
@@ -1348,13 +1312,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(json_response).to be_an Array
       end
 
-      it_behaves_like 'authorizing granular token permissions', :read_user_following do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
-      end
-
       it 'do not lists following user if profile is private' do
         user.follow(private_user)
 
@@ -1403,7 +1360,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe "POST /users" do
+  describe "POST /users", :with_current_organization do
     let(:path) { '/users' }
 
     it_behaves_like 'POST request permissions for admin mode' do
@@ -1983,87 +1940,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       end
     end
 
-    context 'when updating user_details with sanitizable fields' do
-      using RSpec::Parameterized::TableSyntax
-
-      let_it_be(:user_for_details) { create(:user) }
-      let(:details_path) { "/users/#{user_for_details.id}" }
-
-      subject(:put_request_response) { put api(details_path, admin, admin_mode: true), params: params }
-
-      shared_examples 'successful user_details update' do
-        with_them do
-          it 'responds :ok and sets the field correctly' do
-            put_request_response
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response).to include(expected_attributes)
-          end
-        end
-      end
-
-      shared_examples 'rejected user_details update' do
-        with_them do
-          it 'responds :bad_request with validation error' do
-            put_request_response
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(json_response['message'].values.flatten).to include(match(expected_error))
-          end
-        end
-      end
-
-      context 'with valid input' do
-        where(:params, :expected_attributes) do
-          { linkedin: 'https://linkedin.com/in/username' }  | { 'linkedin' => 'https://linkedin.com/in/username' }
-          { website_url: 'https://example.com?a=1&b=2' }    | { 'website_url' => 'https://example.com?a=1&b=2' }
-          { twitter: '<script>alert("xss")</script>@user' } | { 'twitter' => '@user' }
-        end
-
-        it_behaves_like 'successful user_details update'
-      end
-
-      context 'with invalid input' do
-        where(:params, :expected_error) do
-          { linkedin: '&lt;script&gt;alert(1)&lt;/script&gt;' } | /cannot contain escaped HTML entities/
-          { website_url: '%2526lt%253Bscript%2526gt%253B' }     | /cannot contain escaped components/
-          { github: 'main../../../../../../etc/passwd' }        | /cannot contain a path traversal component/
-        end
-
-        it_behaves_like 'rejected user_details update'
-      end
-
-      context 'when feature flag :validate_sanitizable_user_details is disabled' do
-        before do
-          stub_feature_flags(validate_sanitizable_user_details: false)
-        end
-
-        context 'with valid input' do
-          where(:params, :expected_attributes) do
-            { linkedin: 'https://linkedin.com/in/username' }  | { 'linkedin' => 'https://linkedin.com/in/username' }
-            { website_url: 'https://example.com?a=1&b=2' }    | { 'website_url' => 'https://example.com?a=1&b=2' }
-            { twitter: '<script>alert("xss")</script>@user' } | { 'twitter' => '@user' }
-
-            # Valid inputs when the feature flag :validate_sanitizable_user_details is enabled
-            { linkedin: '&lt;script&gt;alert(1)&lt;/script&gt;' } | { 'linkedin' => '&lt;script&gt;alert(1)&lt;/script&gt;' }
-            { website_url: '%2526lt%253Bscript%2526gt%253B' }     | { 'website_url' => '%2526lt%253Bscript%2526gt%253B' }
-            { github: 'main../../../../../../etc/passwd' }        | { 'github' => 'main../../../../../../etc/passwd' }
-          end
-
-          it_behaves_like 'successful user_details update'
-        end
-
-        context 'with input that was already invalid before this MR' do
-          where(:params, :expected_error) do
-            { linkedin: 'a' * 501 }            | /is too long/
-            { website_url: 'not-a-valid-url' } | /is not a valid URL/
-          end
-
-          it_behaves_like 'rejected user_details update'
-        end
-      end
-    end
-
     it 'updates user with avatar' do
       workhorse_form_with_file(
         api(path, admin, admin_mode: true),
@@ -2560,10 +2436,9 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
   describe "POST /users/:id/keys" do
     let(:path) { "/users/#{user.id}/keys" }
-    let(:key_params) { attributes_for(:key, usage_type: :signing) }
 
     it_behaves_like 'POST request permissions for admin mode' do
-      let(:params) { key_params }
+      let(:params) { attributes_for(:key, usage_type: :signing) }
     end
 
     it "does not create invalid ssh key" do
@@ -2717,16 +2592,9 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         end
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_user_project_deploy_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
-      end
-    end
   end
 
-  describe 'GET /users/:id/keys' do
+  describe 'GET /user/:id/keys' do
     subject(:request) { get api(path) }
 
     let(:path) { "/users/#{user.id}/keys" }
@@ -2811,7 +2679,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'GET /users/:username/keys' do
+  describe 'GET /user/:user_id/keys' do
     let(:path) { "/users/#{user.username}/keys" }
 
     before do
@@ -2823,13 +2691,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
       expect(response).to have_gitlab_http_status(:not_found)
       expect(json_response['message']).to eq('404 User Not Found')
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_user_ssh_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
-      end
     end
 
     it 'returns array of ssh keys' do
@@ -2856,7 +2717,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'GET /users/:id/keys/:key_id' do
+  describe 'GET /user/:id/keys/:key_id' do
     let(:path) { "/users/#{user.id}/keys/#{key.id}" }
 
     it 'gets existing key' do
@@ -2866,13 +2727,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response['title']).to eq(key.title)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_user_ssh_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
-      end
     end
 
     it 'returns 404 error if user not found' do
@@ -2923,7 +2777,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'DELETE /users/:id/keys/:key_id' do
+  describe 'DELETE /user/:id/keys/:key_id' do
     let(:path) { "/users/#{user.id}/keys/#{key.id}" }
 
     it_behaves_like 'DELETE request permissions for admin mode'
@@ -2968,10 +2822,9 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
   describe 'POST /users/:id/gpg_keys' do
     let(:path) { "/users/#{user.id}/gpg_keys" }
-    let(:key_params) { attributes_for :gpg_key, key: GpgHelpers::User2.public_key }
 
     it_behaves_like 'POST request permissions for admin mode' do
-      let(:params) { key_params }
+      let(:params) { attributes_for :gpg_key, key: GpgHelpers::User2.public_key }
     end
 
     it 'does not create invalid GPG key' do
@@ -3017,13 +2870,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       expect(response).to include_pagination_headers
       expect(json_response).to be_an Array
       expect(json_response.first['key']).to eq(gpg_key.key)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_user_gpg_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
-      end
     end
 
     context 'when rate limited' do
@@ -3073,13 +2919,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
       expect(response).to have_gitlab_http_status(:not_found)
       expect(json_response['message']).to eq('404 GPG Key Not Found')
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_user_gpg_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
-      end
     end
 
     it 'returns a single GPG key' do
@@ -3212,7 +3051,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
   describe "POST /users/:id/emails", :mailer do
     let(:path) { "/users/#{user.id}/emails" }
-    let(:email_attrs) { attributes_for :email }
 
     it_behaves_like 'POST request permissions for admin mode' do
       before do
@@ -3231,6 +3069,8 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
 
     it "creates unverified email" do
+      email_attrs = attributes_for :email
+
       perform_enqueued_jobs do
         expect do
           post api(path, admin, admin_mode: true), params: email_attrs
@@ -3483,7 +3323,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'GET /user' do
+  describe "GET /user" do
     let(:path) { '/user' }
 
     shared_examples 'get user info' do |version|
@@ -3504,13 +3344,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to match_response_schema('public_api/v4/user/public')
           expect(json_response['id']).to eq(user.id)
-        end
-
-        it_behaves_like 'authorizing granular token permissions', :read_user do
-          let(:boundary_object) { :user }
-          let(:request) do
-            get api(path, personal_access_token: pat, version: version)
-          end
         end
 
         context "scopes" do
@@ -3587,13 +3420,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(json_response["view_diffs_file_by_file"]).to eq(user.user_preference.view_diffs_file_by_file)
         expect(json_response["show_whitespace_in_diffs"]).to eq(user.user_preference.show_whitespace_in_diffs)
       end
-
-      it_behaves_like 'authorizing granular token permissions', :read_user_preference do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
-      end
     end
   end
 
@@ -3627,17 +3453,10 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(json_response["view_diffs_file_by_file"]).to eq(user.view_diffs_file_by_file)
         expect(json_response["show_whitespace_in_diffs"]).to eq(user.show_whitespace_in_diffs)
       end
-
-      it_behaves_like 'authorizing granular token permissions', :update_user_preference do
-        let(:boundary_object) { :user }
-        let(:request) do
-          put api(path, personal_access_token: pat), params: { view_diffs_file_by_file: true }
-        end
-      end
     end
   end
 
-  describe 'GET /user/keys' do
+  describe "GET /user/keys" do
     subject(:request) { get api(path, user) }
 
     let(:path) { "/user/keys" }
@@ -3659,13 +3478,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(response).to include_pagination_headers
         expect(json_response).to be_an Array
         expect(json_response.first["title"]).to eq(key.title)
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :read_user_ssh_key do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
       end
 
       it 'returns array of ssh keys with comments replaced with'\
@@ -3706,7 +3518,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'GET /user/keys/:key_id' do
+  describe "GET /user/keys/:key_id" do
     let(:path) { "/user/keys/#{key.id}" }
 
     it "returns single key" do
@@ -3715,13 +3527,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       get api(path, user)
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response["title"]).to eq(key.title)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_user_ssh_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
-      end
     end
 
     it 'exposes SSH key comment as a simple identifier of username + hostname' do
@@ -3811,13 +3616,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       post api(path, user), params: { key: "somekey" }
       expect(response).to have_gitlab_http_status(:bad_request)
     end
-
-    it_behaves_like 'authorizing granular token permissions', :create_user_ssh_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        post api('/user/keys', personal_access_token: pat), params: attributes_for(:key)
-      end
-    end
   end
 
   describe "DELETE /user/keys/:key_id" do
@@ -3831,14 +3629,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
         expect(response).to have_gitlab_http_status(:no_content)
       end.to change { user.keys.count }.by(-1)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :delete_user_ssh_key do
-      let(:boundary_object) { :user }
-      let(:key) { create(:key, user: user) }
-      let(:request) do
-        delete api("/user/keys/#{key.id}", personal_access_token: pat)
-      end
     end
 
     it_behaves_like '412 response' do
@@ -3889,13 +3679,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(json_response.first['key']).to eq(gpg_key.key)
       end
 
-      it_behaves_like 'authorizing granular token permissions', :read_user_gpg_key do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
-      end
-
       context 'scopes' do
         let(:api_call) { method(:api) }
 
@@ -3914,13 +3697,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response['key']).to eq(gpg_key.key)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_user_gpg_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
-      end
     end
 
     it 'returns 404 Not Found within invalid ID' do
@@ -3965,13 +3741,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       end.to change { user.gpg_keys.count }.by(1)
     end
 
-    it_behaves_like 'authorizing granular token permissions', :create_user_gpg_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        post api(path, personal_access_token: pat), params: attributes_for(:gpg_key, key: GpgHelpers::User2.public_key)
-      end
-    end
-
     it 'returns a 401 error if unauthorized' do
       post api(path), params: { key: 'some key' }
 
@@ -3995,13 +3764,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
         expect(response).to have_gitlab_http_status(:accepted)
       end.to change { user.gpg_keys.count }.by(-1)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :revoke_user_gpg_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        post api("/user/gpg_keys/#{gpg_key.id}/revoke", personal_access_token: pat)
-      end
     end
 
     it 'returns 404 if key ID not found' do
@@ -4037,13 +3799,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
         expect(response).to have_gitlab_http_status(:no_content)
       end.to change { user.gpg_keys.count }.by(-1)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :delete_user_gpg_key do
-      let(:boundary_object) { :user }
-      let(:request) do
-        delete api(path, personal_access_token: pat)
-      end
     end
 
     it 'returns 404 if key ID not found' do
@@ -4091,13 +3846,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(json_response.second['email']).to eq(email.email)
       end
 
-      it_behaves_like 'authorizing granular token permissions', :read_user_email do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
-      end
-
       context "scopes" do
         let(:api_call) { method(:api) }
 
@@ -4115,13 +3863,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       get api(path, user)
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response["email"]).to eq(email.email)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_user_email do
-      let(:boundary_object) { :user }
-      let(:request) do
-        get api(path, personal_access_token: pat)
-      end
     end
 
     it "returns 404 Not Found within invalid ID" do
@@ -4163,13 +3904,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       expect(response).to have_gitlab_http_status(:created)
     end
 
-    it_behaves_like 'authorizing granular token permissions', :create_user_email do
-      let(:boundary_object) { :user }
-      let(:request) do
-        post api(path, personal_access_token: pat), params: attributes_for(:email)
-      end
-    end
-
     it "returns a 401 error if unauthorized" do
       post api(path), params: { email: 'some email' }
       expect(response).to have_gitlab_http_status(:unauthorized)
@@ -4194,13 +3928,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
         expect(response).to have_gitlab_http_status(:no_content)
       end.to change { user.emails.count }.by(-1)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :delete_user_email do
-      let(:boundary_object) { :user }
-      let(:request) do
-        delete api(path, personal_access_token: pat)
-      end
     end
 
     it_behaves_like '412 response' do
@@ -5136,13 +4863,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
         expect(activity['last_activity_at']).to eq(2.days.ago.to_date.to_s)
       end
 
-      it_behaves_like 'authorizing granular token permissions', :read_user_activity do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
-      end
-
       context 'passing a :from parameter' do
         it 'returns the activities from the given date' do
           get api("#{path}?from=2000-1-1", user)
@@ -5264,13 +4984,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
     describe 'GET' do
       it_behaves_like 'rendering user status'
-
-      it_behaves_like 'authorizing granular token permissions', :read_user_status do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api(path, personal_access_token: pat)
-        end
-      end
     end
 
     describe 'PUT' do
@@ -5283,13 +4996,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       include_examples '/user/status passing nil for params'
 
       include_examples '/user/status clear_status_after field'
-
-      it_behaves_like 'authorizing granular token permissions', :update_user_status do
-        let(:boundary_object) { :user }
-        let(:request) do
-          put api(path, personal_access_token: pat), params: { emoji: 'smirk', message: 'hello' }
-        end
-      end
 
       context 'when passing empty params' do
         let(:request_user) { user_with_status }
@@ -5325,13 +5031,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       include_examples '/user/status passing nil for params'
 
       include_examples '/user/status clear_status_after field'
-
-      it_behaves_like 'authorizing granular token permissions', :update_user_status do
-        let(:boundary_object) { :user }
-        let(:request) do
-          patch api(path, personal_access_token: pat), params: { emoji: 'smirk', message: 'hello' }
-        end
-      end
 
       context 'when passing empty params' do
         let(:request_user) { user_with_status }
@@ -5375,18 +5074,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
       expect(json_response['avatar_url']).to include(user.avatar_path)
     end
 
-    it_behaves_like 'authorizing granular token permissions', :update_user_avatar do
-      let(:boundary_object) { :user }
-      let(:request) do
-        workhorse_form_with_file(
-          api(path, personal_access_token: pat),
-          method: :put,
-          file_key: :avatar,
-          params: { avatar: fixture_file_upload('spec/fixtures/banana_sample.gif', 'image/gif') }
-        )
-      end
-    end
-
     it "returns 400 when avatar file size over 200 KiB" do
       workhorse_form_with_file(
         api(path, user),
@@ -5400,7 +5087,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'POST /users/:user_id/personal_access_tokens' do
+  describe 'POST /users/:user_id/personal_access_tokens', :with_current_organization do
     let(:name) { 'new pat' }
     let(:description) { 'new pat description' }
     let(:expires_at) { 3.days.from_now }
@@ -5475,7 +5162,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'POST /user/personal_access_tokens' do
+  describe 'POST /user/personal_access_tokens', :with_current_organization do
     using RSpec::Parameterized::TableSyntax
 
     let(:name) { 'new pat' }
@@ -5496,13 +5183,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
       expect(response).to have_gitlab_http_status(:bad_request)
       expect(json_response['error']).to eq('name is missing, scopes is missing')
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :create_user_personal_access_token do
-      let(:boundary_object) { :user }
-      let(:request) do
-        post api(path, personal_access_token: pat), params: { name: 'test', scopes: ['k8s_proxy'] }
-      end
     end
 
     context 'when scope is not allowed' do
@@ -5665,7 +5345,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'POST /users/:user_id/impersonation_tokens' do
+  describe 'POST /users/:user_id/impersonation_tokens', :with_current_organization do
     let(:name) { 'my new pat' }
     let(:description) { 'my new pat description' }
     let(:expires_at) { '2016-12-28' }
@@ -5881,13 +5561,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
           expect(json_response).to be_a Hash
           expect(json_response).to match(associations)
         end
-
-        it_behaves_like 'authorizing granular token permissions', :read_user_association do
-          let(:boundary_object) { :user }
-          let(:request) do
-            get api(path, personal_access_token: pat)
-          end
-        end
       end
     end
   end
@@ -5897,20 +5570,13 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     let(:other_attributable) { admin }
   end
 
-  describe 'POST /user/support_pin' do
+  describe 'POST /api/v4/user/support_pin' do
     context 'when authenticated' do
       it 'creates a new support PIN' do
         post api('/user/support_pin', user)
 
         expect(response).to have_gitlab_http_status(:created)
         expect(json_response).to include('pin', 'expires_at')
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :create_user_support_pin do
-        let(:boundary_object) { :user }
-        let(:request) do
-          post api('/user/support_pin', personal_access_token: pat)
-        end
       end
 
       it "handles errors when creating a support PIN" do
@@ -5939,13 +5605,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response).to include('pin', 'expires_at')
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :read_user_support_pin do
-        let(:boundary_object) { :user }
-        let(:request) do
-          get api('/user/support_pin', personal_access_token: pat)
-        end
       end
 
       it 'returns 404 Not Found when no PIN exists' do
@@ -6092,7 +5751,7 @@ RSpec.describe API::Users, '(API behavior when Current.organization is nil)', fe
   let_it_be(:pat_target_user_no_org_context) { create(:user, username: 'pattarget_no_org_test') }
 
   before do
-    stub_current_organization(nil)
+    allow(Current).to receive(:organization).and_return(nil)
   end
 
   describe 'POST /users (when Current.organization is nil)' do

@@ -21,6 +21,7 @@ import {
   NAME_TO_TEXT_LOWERCASE_MAP,
   STATE_OPEN,
   WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
@@ -49,7 +50,6 @@ describe('WorkItemActions component', () => {
   Vue.use(VueApollo);
 
   let wrapper;
-  const getTypeMock = jest.fn();
   const mockWorkItemReference = 'gitlab-org/gitlab-test#1';
   const mockWorkItemCreateNoteEmail =
     'gitlab-incoming+gitlab-org-gitlab-test-2-ddpzuq0zd2wefzofcpcdr3dg7-issue-1@gmail.com';
@@ -206,7 +206,6 @@ describe('WorkItemActions component', () => {
           okrsMvc,
         },
         hasOkrsFeature,
-        getWorkItemTypeConfiguration: getTypeMock,
       },
       stubs: {
         GlModal: stubComponent(GlModal, {
@@ -518,73 +517,47 @@ describe('WorkItemActions component', () => {
     });
   });
 
-  describe('promote actions', () => {
-    describe('button visibility', () => {
-      it.each`
-        canUpdateMetadata | mockConfig                         | shouldExist | expectationText
-        ${true}           | ${{ canPromoteToObjective: true }} | ${true}     | ${'has permissions'}
-        ${false}          | ${{ canPromoteToObjective: true }} | ${false}    | ${'does not have permissions'}
-      `('when user $expectationText', ({ canUpdateMetadata, mockConfig, shouldExist }) => {
-        getTypeMock.mockReturnValue(mockConfig);
-        createComponent({ canUpdateMetadata, workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT });
+  describe('promote action', () => {
+    it.each`
+      workItemType                     | show
+      ${WORK_ITEM_TYPE_NAME_TASK}      | ${false}
+      ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${false}
+    `('does not show promote button for $workItemType', ({ workItemType, show }) => {
+      createComponent({ workItemType });
 
-        expect(findChangeTypeButton().exists()).toBe(shouldExist);
-      });
-
-      describe.each`
-        description                                             | workItemType                      | mockConfig                          | shouldShowButton
-        ${'when config is `null` and type is OKR'}              | ${WORK_ITEM_TYPE_NAME_KEY_RESULT} | ${undefined}                        | ${true}
-        ${'when config is `null` and type is not OKR'}          | ${WORK_ITEM_TYPE_NAME_TASK}       | ${undefined}                        | ${false}
-        ${'when config has canPromote `false` and type is OKR'} | ${WORK_ITEM_TYPE_NAME_KEY_RESULT} | ${{ canPromoteToObjective: false }} | ${true}
-        ${'when config has canPromote `true` and type is OKR'}  | ${WORK_ITEM_TYPE_NAME_KEY_RESULT} | ${{ canPromoteToObjective: true }}  | ${true}
-      `('$description', ({ workItemType, mockConfig, shouldShowButton }) => {
-        it('shows promote button correctly', async () => {
-          getTypeMock.mockReturnValue(mockConfig);
-          createComponent({ workItemType });
-          await waitForPromises();
-
-          expect(findPromoteButton().exists()).toBe(shouldShowButton);
-        });
-      });
+      expect(findPromoteButton().exists()).toBe(show);
     });
 
-    describe('when button is clicked', () => {
-      beforeEach(async () => {
-        createComponent({ workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT });
-        await waitForPromises();
+    it('promote key result to objective', async () => {
+      createComponent({ workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT });
+      await waitForPromises();
 
-        findPromoteButton().vm.$emit('action');
-        await waitForPromises();
-      });
+      expect(findPromoteButton().exists()).toBe(true);
 
-      it('promotes key result to objective', () => {
-        expect(convertWorkItemMutationSuccessHandler).toHaveBeenCalled();
-        expect($toast.show).toHaveBeenCalledWith('Promoted to objective.');
-        expect(wrapper.emitted('promotedToObjective')).toEqual([[]]);
-      });
+      findPromoteButton().vm.$emit('action');
+      await waitForPromises();
+
+      expect(convertWorkItemMutationSuccessHandler).toHaveBeenCalled();
+      expect($toast.show).toHaveBeenCalledWith('Promoted to objective.');
+      expect(wrapper.emitted('promotedToObjective')).toEqual([[]]);
     });
 
-    describe('when promote mutation fails', () => {
-      beforeEach(async () => {
-        createComponent({
-          workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT,
-          convertWorkItemMutationHandler: convertWorkItemMutationErrorHandler,
-        });
-
-        await waitForPromises();
+    it('emits error when promote mutation fails', async () => {
+      createComponent({
+        workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT,
+        convertWorkItemMutationHandler: convertWorkItemMutationErrorHandler,
       });
+      await waitForPromises();
 
-      it('emits error', async () => {
-        expect(findPromoteButton().exists()).toBe(true);
+      expect(findPromoteButton().exists()).toBe(true);
 
-        findPromoteButton().vm.$emit('action');
-        await waitForPromises();
+      findPromoteButton().vm.$emit('action');
+      await waitForPromises();
 
-        expect(convertWorkItemMutationErrorHandler).toHaveBeenCalled();
-        expect(wrapper.emitted('error')).toEqual([
-          ['Something went wrong while promoting the key result. Please try again.'],
-        ]);
-      });
+      expect(convertWorkItemMutationErrorHandler).toHaveBeenCalled();
+      expect(wrapper.emitted('error')).toEqual([
+        ['Something went wrong while promoting the key result. Please try again.'],
+      ]);
     });
   });
 
@@ -658,6 +631,42 @@ describe('WorkItemActions component', () => {
       await nextTick();
 
       expect(wrapper.emitted('toggleReportAbuseModal')).toEqual([[true]]);
+    });
+  });
+
+  describe('allowed work item types for modal', () => {
+    describe('when group', () => {
+      it('passes empty array', () => {
+        createComponent({ isGroup: true });
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([]);
+      });
+    });
+
+    describe('when okrs feature is not available', () => {
+      it('passes default of incident, issue, and task', () => {
+        createComponent({ hasOkrsFeature: false, okrsMvc: false });
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
+          WORK_ITEM_TYPE_NAME_INCIDENT,
+          WORK_ITEM_TYPE_NAME_ISSUE,
+          WORK_ITEM_TYPE_NAME_TASK,
+        ]);
+      });
+    });
+
+    describe('when okrs feature is available', () => {
+      it('passes default of incident, issue, and task', () => {
+        createComponent({ hasOkrsFeature: true, okrsMvc: true });
+
+        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
+          WORK_ITEM_TYPE_NAME_INCIDENT,
+          WORK_ITEM_TYPE_NAME_ISSUE,
+          WORK_ITEM_TYPE_NAME_TASK,
+          WORK_ITEM_TYPE_NAME_KEY_RESULT,
+          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        ]);
+      });
     });
   });
 

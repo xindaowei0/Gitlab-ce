@@ -12,10 +12,7 @@ title: Runners API
 
 {{< /details >}}
 
-Use this API to manage [runners](../ci/runners/_index.md) registered to an instance.
-
-To create new instance, group, or project runners, use the [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) endpoint.
-Use this API to manage existing runners.
+Use this API to manage [runners](../ci/runners/_index.md) registered to an instance. To create a runner linked to the current user, see [create a runner](users.md#create-a-runner-linked-to-a-user).
 
 [Pagination](rest/_index.md#pagination) is available on the following API endpoints (they return 20 items by default):
 
@@ -917,14 +914,6 @@ Example response:
 
 {{< alert type="warning" >}}
 
-The endpoint uses registration tokens ([deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872)),
-which are disabled by default in GitLab 17.0 and later.
-Use [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) instead to create runners with the recommended workflow.
-
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
 This endpoint returns an `HTTP 410 Gone` status code if registration with runner registration tokens
 is disabled in the project or group settings. If registration with runner registration tokens
 is disabled, use the [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) endpoint
@@ -1205,52 +1194,5 @@ Example response:
 {
     "token": "6337ff461c94fd3fa32ba3b1ff4125",
     "token_expires_at": "2021-09-27T21:05:03.203Z"
-}
-```
-
-## Discover Job Router information
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19607) in GitLab 18.7 [with feature flags](../administration/feature_flags/_index.md) named `job_router` and `job_router_instance_runners`. Disabled by default.
-
-{{< /history >}}
-
-Get Job Router discovery information for a runner.
-
-Prerequisites:
-
-- You must provide a valid runner authentication token.
-
-```plaintext
-GET /runners/router/discovery
-```
-
-```shell
-curl --header "Runner-Token: <runner_authentication_token>" \
-     "https://gitlab.example.com/api/v4/runners/router/discovery"
-```
-
-Response:
-
-The response contains the following fields:
-
-| Attribute    | Type     | Description           |
-|--------------|----------|-----------------------|
-| `server_url` | string   | URL to the Job Router |
-
-The response returns with one of the following status codes:
-
-| Status | Description                                   |
-|--------|-----------------------------------------------|
-| `200`  | Job Router information retrieved successfully |
-| `403`  | Forbidden                                     |
-| `501`  | Job Router is not available                   |
-
-Example response:
-
-```json
-{
-    "server_url": "wss://kas.example.com"
 }
 ```

@@ -12,8 +12,8 @@ resource has its own Markdown file, which is linked from
 [`api_resources.md`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/api/api_resources.md).
 
 When modifying the Markdown or API code, also update the corresponding
-[OpenAPI definition](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc/api/openapi), by running `bin/rake gitlab:openapi:v2:generate`.
-To check if the OpenAPI definition needs to be updated, you can run `bin/rake gitlab:openapi:v2:check_docs`.
+[OpenAPI definition](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc/api/openapi), by running `bin/rake gitlab:openapi:generate`.
+To check if the OpenAPI definition needs to be updated, you can run `bin/rake gitlab:openapi:check_docs`.
 This is also checked by the `openapi-doc-check` CI/CD job that runs for commits that modify API code or documentation.
 
 The Markdown topic for an API resource must include:
@@ -24,8 +24,8 @@ The Markdown topic for an API resource must include:
   GET /api/v4/projects/:id/repository/branches
   ```
 
-- A detailed [description of the attributes](#request-attributes).
-- A detailed [description of the response body](#response-attributes).
+- A detailed [description of the attributes](#attribute-descriptions).
+- A detailed [description of the response body](#response-body-description).
 - A cURL example.
 - A response body example (in JSON format).
 
@@ -157,23 +157,6 @@ For example:
 - `Use this API to interact with the [Maven package manager client](path/to/file).`
 - `Use this API to interact with namespaces, a special resource category used to organize users and groups. For more information, see [namespaces](path/to/file).`
 
-## Operation titles
-
-Start an operation title with a verb. For consistency,
-use these verbs based on the HTTP method:
-
-| HTTP method      | Verb     | Alternatives | Examples |
-| ---------------- | -------- | ------------ | -------- |
-| `GET` (multiple) | List all |              | `List all group access tokens` |
-| `GET` (single)   | Retrieve | Download     | `Retrieve a group audit event`, `Download a dependency list export` |
-| `POST`           | Create   | Add          | `Create a repository branch`, `Add a new emoji reaction` |
-| `PUT`            | Update   | Replace      | `Update a project topic` |
-| `PATCH`          | Update   | Modify       | `Update a freeze period`, `Modify an existing commit thread note` |
-| `DELETE`         | Delete   |              | `Delete a feature` |
-
-When possible, use the recommended verb. Alternatives might be needed in specific contexts, but
-minimize their use to maintain consistency.
-
 ## Operation descriptions
 
 Each operation should include a short description that explains its use, and highlights any
@@ -184,13 +167,13 @@ the operation. For example:
 - `Delete an SSH key` -> `Deletes an SSH key from your user account.`
 - `Get details on an enterprise user` -> `Gets details on a specified enterprise user.`
 
-## Request attributes
+## Attribute descriptions
 
-You must document the request attributes in an operation. When creating the table and attribute descriptions:
+You must document the attributes in an operation. When creating the table and attribute descriptions:
 
 - Use the following column names for attribute tables.
 - List any path attributes first, then any required attributes, then sort alphabetically.
-- Place the attribute name in code blocks using backticks (`` ` ``).
+- Place attributes name in code blocks using backticks (`` ` ``).
 - Document any tier or offering information specific to an attribute in the description.
   - If an attribute is available for Premium, mention that it's also available for Ultimate.
   - Combine this tier and offering information when possible. For example: `GitLab Self-Managed, Premium and Ultimate only.`
@@ -215,36 +198,25 @@ For information about writing attribute descriptions, see the [GraphQL API descr
 
 ### Conditionally required attributes
 
-If an attribute is related to another item, indicate this in the attribute description.
+If there are attributes where either one or both are required to make an API
+request:
 
-Generally, this happens if one of two attributes is required or if an attribute must be enabled and configured separately.
+1. Add `Conditionally` in the `Required` column.
+1. Clearly describe the related attributes in the description.
+   You can use the following template:
 
-First define the attribute itself, then mention any requirements. Use this format:
-
-  ```markdown
-  Required if `attribute1` is `true`.
-  ```
+   ```markdown
+   At least one of `attribute1` or `attribute2` must be included in the API call. Both may be used if needed.
+   ```
 
 For example:
 
-| Attribute                  | Type    | Required    | Description |
-| -------------------------- | ------- | ----------- | ----------- |
-| `include_saml_users`       | boolean | Conditional | If `true`, returns users with a SAML identity. Required if `include_service_accounts` is `false`. |
-| `include_service_accounts` | boolean | Conditional | If `true`, returns service account users. Required if `include_saml_users` is `false`. |
-| `a_related_setting`        | boolean | Conditional | If `true`, does something else. Required if `include_saml_users` is `true`. |
+| Attribute                  | Type           | Required       | Description                                                                                         |
+|:---------------------------|:---------------|:---------------|:--------------------------------------------------------------------------------------------------- |
+| `include_saml_users`       | boolean        | Conditionally  | Include users with a SAML identity. At least one of `include_saml_users` or `include_service_accounts` must be `true`. Both may be used if needed. |
+| `include_service_accounts` | boolean        | Conditionally  | Include service account users. At least one of `include_saml_users` or `include_service_accounts` must be `true`. Both may be used if needed. |
 
-## Response attributes
-
-You might sometimes need to document the response attributes in an operation. This is not usually required.
-When creating the table and attribute descriptions:
-
-- Use the following column names for attribute tables.
-- Sort the table alphabetically.
-- Place the attribute name in code blocks using backticks (`` ` ``).
-- If describing an object or array, use dot notation to represent the sub-attributes. For example, `project.name` or `projects[].name`.
-- Document any tier or offering information specific to an attribute in the description.
-  - If an attribute is available for Premium, mention that it's also available for Ultimate.
-  - Combine this tier and offering information when possible. For example: `GitLab Self-Managed, Premium and Ultimate only.`
+## Response body description
 
 Start the description with the following sentence, replacing `status code` with the
 relevant [HTTP status code](../../api/rest/troubleshooting.md#status-codes), for example:
@@ -254,21 +226,29 @@ If successful, returns [`200 OK`](../../api/rest/troubleshooting.md#status-codes
 following response attributes:
 ```
 
+Use the following table headers to describe the response bodies. Attributes should
+always be in code blocks using backticks (`` ` ``).
+
+If the attribute is a complex type, like another object, represent sub-attributes
+with dots (`.`), like `project.name` or `projects[].name` in case of an array.
+
+Sort the table alphabetically.
+
 ```markdown
-| Attribute      | Type          | Description |
-| -------------- | ------------- | ----------- |
-| `assignee_ids` | integer array | IDs of the users to assign the issue to. Premium and Ultimate only. |
-| `commits`      | object array  | Commits in the merge request diff. |
-| `commits[].id` | string        | ID of the commit. |
+| Attribute                    | Type          | Description                               |
+|------------------------------|---------------|-------------------------------------------|
+| `assignee_ids`               | integer array | IDs of the users to assign the issue to. Premium and Ultimate only. |
+| `confidential`               | boolean       | Whether the issue is confidential or not. |
+| `title`                      | string        | Title of the issue.                       |
 ```
 
 Rendered example:
 
-| Attribute      | Type          | Description |
-| -------------- | ------------- | ----------- |
-| `assignee_ids` | integer array | IDs of the users to assign the issue to. Premium and Ultimate only. |
-| `commits`      | object array  | Commits in the merge request diff. |
-| `commits[].id` | string        | ID of the commit. |
+| Attribute                    | Type          | Description                               |
+|------------------------------|---------------|-------------------------------------------|
+| `assignee_ids`               | integer array | IDs of the users to assign the issue to. Premium and Ultimate only. |
+| `confidential`               | boolean       | Whether the issue is confidential or not. |
+| `title`                      | string        | Title of the issue.                       |
 
 For information about writing attribute descriptions, see the [GraphQL API description style guide](../api_graphql_styleguide.md#description-style-guide).
 
@@ -298,10 +278,13 @@ For information about writing attribute descriptions, see the [GraphQL API descr
 The following sections include a set of [cURL](https://curl.se/) examples
 you can use in the API documentation.
 
-> [!warning]
-> Do not use information for real users, URLs, or tokens. For documentation, refer to our
-> relevant style guide sections on [fake user information](styleguide/_index.md#fake-user-information),
-> [fake URLs](styleguide/_index.md#fake-urls), and [fake tokens](styleguide/_index.md#fake-tokens).
+{{< alert type="warning" >}}
+
+Do not use information for real users, URLs, or tokens. For documentation, refer to our
+relevant style guide sections on [fake user information](styleguide/_index.md#fake-user-information),
+[fake URLs](styleguide/_index.md#fake-urls), and [fake tokens](styleguide/_index.md#fake-tokens).
+
+{{< /alert >}}
 
 ### Simple cURL command
 
@@ -324,54 +307,13 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
 ### Post data using cURL's `--data`
 
 Instead of using `--request POST` and appending the parameters to the URI, you
-can use cURL's `--data` option. The example below creates a new project
+can use cURL's `--data` option. The example below will create a new project
 `foo` under the authenticated user's namespace.
 
 ```shell
 curl --data "name=foo" \
   --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects"
-```
-
-### Post data using cURL's `--data-urlencode`
-
-Use `--data-urlencode` when the data contains special characters that require URL encoding.
-
-You can use this option for:
-
-- Markdown content with code blocks or special formatting.
-- Regular expressions containing `+`, `.`, or `*`.
-- Text with quotes, ampersands, or other reserved URL characters.
-- File content that might contain special characters.
-
-For alphanumeric data without special characters, use [`--data`](#post-data-using-curls---data) instead.
-
-For an attribute with special characters:
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data-urlencode "description=Fix issue with 'quotes' & ampersands" \
-  --url "https://gitlab.example.com/api/v4/projects/1/issues"
-```
-
-For content with regular expression patterns:
-
-```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data-urlencode "name_regex_delete=dev-.+" \
-  --url "https://gitlab.example.com/api/v4/projects/5/registry/repositories/2/tags"
-```
-
-For content from a file, use `attribute@filename`:
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data-urlencode "title=API documentation update" \
-  --data-urlencode "content@content.md" \
-  --url "https://gitlab.example.com/api/v4/projects/1/wikis"
 ```
 
 ### Post data using JSON content

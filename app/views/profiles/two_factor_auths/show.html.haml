@@ -3,23 +3,22 @@
 - page_title title, _('Account')
 - add_to_breadcrumbs _('Account'), profile_account_path
 - troubleshooting_link = link_to _('Try the troubleshooting steps here.'), help_page_path('user/profile/account/two_factor_authentication_troubleshooting.md'), target: '_blank', rel: 'noopener noreferrer'
+-# TODO: Swap out for real passkeys once backend is complete
+- @passkeys = ['todo']
 
 - content_for :after_flash_content do
-  .flash-container.flash-container-page.sticky
-    - if @error
+  - if @error
+    .flash-container.flash-container-page.sticky
       = render Pajamas::AlertComponent.new(title: @error[:message],
         variant: :danger,
         dismissible: false) do |c|
         - c.with_body do
           = troubleshooting_link
 
-    = render 'profiles/accounts/two_factor_enabled_alert'
-
 - if Feature.enabled?(:passkeys, current_user)
   = render ::Layouts::SettingsSectionComponent.new(s_("ProfilesAuthentication|Passkeys sign-in")) do |c|
     - c.with_description do
-      - learn_more_link = link_to('', help_page_path('auth/passkeys.md'), target: '_blank', rel: 'noreferrer')
-      = safe_format(s_("ProfilesAuthentication|Passkeys allow you to sign in securely with your device instead of a password. %{link_start}Learn more about passkeys%{link_end}."), tag_pair(learn_more_link, :link_start, :link_end))
+      = s_("ProfilesAuthentication|Passkeys allow you to sign in securely with your device instead of a password. Learn more about passkeys.")
     - c.with_body do
       %p
         %span.gl-font-bold
@@ -29,7 +28,7 @@
 
 = render ::Layouts::SettingsSectionComponent.new(title) do |c|
   - c.with_description do
-    .gl-flex.gl-flex-wrap.gl-gap-3.gl-justify-between.gl-items-center.gl-mt-2
+    .gl-flex.gl-flex-wrap.gl-gap-3.gl-justify-between.gl-mt-2
       %div
         = _("Increase your account's security by enabling two-factor authentication (2FA).")
       - if current_user.two_factor_enabled?
@@ -50,11 +49,3 @@
     = render 'passkeys_2fa'
     - if current_user.two_factor_enabled?
       = render 'recovery_codes'
-
-- if Feature.enabled?(:email_based_mfa, current_user)
-  #email-otp-settings
-    = render ::Layouts::SettingsSectionComponent.new(s_("Profiles|Email one-time password (email OTP)")) do |c|
-      - c.with_description do
-        = s_("Profiles|Automatically sends a verification code to your primary email address during sign-in.")
-      - c.with_body do
-        #js-email-otp-action-confirm{ data: email_otp_enrollment_restriction_confirm_data(current_user) }

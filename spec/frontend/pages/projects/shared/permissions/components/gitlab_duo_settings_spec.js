@@ -18,8 +18,6 @@ const defaultProps = {
     exclusionRules: ['*.log', 'node_modules/'],
   },
   initialDuoRemoteFlowsAvailability: false,
-  initialDuoFoundationalFlowsAvailability: false,
-  initialDuoSastFpDetectionEnabled: false,
 };
 
 describe('GitlabDuoSettings', () => {
@@ -36,7 +34,7 @@ describe('GitlabDuoSettings', () => {
       provide: {
         glFeatures: {
           useDuoContextExclusion: true,
-          aiExperimentSastFpDetection: true,
+          duoWorkflowInCi: false,
           ...provide,
         },
       },
@@ -54,18 +52,7 @@ describe('GitlabDuoSettings', () => {
     );
   const findDuoRemoteFlowsHiddenInput = () =>
     wrapper.find('input[name="project[project_setting_attributes][duo_remote_flows_enabled]"]');
-  const findDuoFoundationalFlowsHiddenInput = () =>
-    wrapper.find(
-      'input[name="project[project_setting_attributes][duo_foundational_flows_enabled]"]',
-    );
   const findDuoRemoteFlowsToggle = () => wrapper.findByTestId('duo-remote-flows-enabled');
-  const findDuoFoundationalFlowsToggle = () =>
-    wrapper.findByTestId('duo-foundational-flows-enabled');
-  const findDuoFoundationalFlowsCascadingLockIcon = () =>
-    wrapper.findByTestId('duo-foundational-flows-cascading-lock-icon');
-  const findDuoSastFpDetectionToggle = () => wrapper.findByTestId('duo-sast-fp-detection-enabled');
-  const findDuoSastFpDetectionCascadingLockIcon = () =>
-    wrapper.findByTestId('duo-sast-fp-detection-cascading-lock-icon');
   const findAutoReviewToggle = () => wrapper.findByTestId('amazon-q-auto-review-enabled');
 
   beforeEach(() => {
@@ -165,33 +152,33 @@ describe('GitlabDuoSettings', () => {
 
     describe('Duo Flow settings', () => {
       describe.each`
-        amazonQAvailable | duoFeaturesEnabled | shouldRender | scenario
-        ${true}          | ${true}            | ${false}     | ${'Amazon Q is enabled'}
-        ${false}         | ${false}           | ${false}     | ${'Duo features are not enabled'}
-        ${false}         | ${true}            | ${true}      | ${'all conditions are met'}
-      `('when $scenario', ({ amazonQAvailable, duoFeaturesEnabled, shouldRender }) => {
-        beforeEach(() => {
-          wrapper = createWrapper(
-            { amazonQAvailable, duoFeaturesEnabled },
-            { duoFoundationalFlows: true },
-          );
-        });
+        duoWorkflowInCi | amazonQAvailable | duoFeaturesEnabled | shouldRender | scenario
+        ${false}        | ${false}         | ${true}            | ${false}     | ${'duoWorkflowInCi flag is disabled'}
+        ${true}         | ${true}          | ${true}            | ${false}     | ${'Amazon Q is enabled'}
+        ${true}         | ${false}         | ${false}           | ${false}     | ${'Duo features are not enabled'}
+        ${true}         | ${false}         | ${true}            | ${true}      | ${'all conditions are met'}
+      `(
+        'when $scenario',
+        ({ duoWorkflowInCi, amazonQAvailable, duoFeaturesEnabled, shouldRender }) => {
+          beforeEach(() => {
+            wrapper = createWrapper({ amazonQAvailable, duoFeaturesEnabled }, { duoWorkflowInCi });
+          });
 
-        it(`${shouldRender ? 'renders' : 'does not render'} the Duo remote flows toggle`, () => {
-          expect(findDuoRemoteFlowsToggle().exists()).toBe(shouldRender);
-        });
-
-        it(`${shouldRender ? 'renders' : 'does not render'} the Duo foundational flows toggle`, () => {
-          expect(findDuoFoundationalFlowsToggle().exists()).toBe(shouldRender);
-        });
-      });
+          it(`${shouldRender ? 'renders' : 'does not render'} the Duo remote flows toggle`, () => {
+            expect(findDuoRemoteFlowsToggle().exists()).toBe(shouldRender);
+          });
+        },
+      );
 
       describe('when Duo remote flows toggle is rendered', () => {
         beforeEach(() => {
-          wrapper = createWrapper({ duoFeaturesEnabled: true, amazonQAvailable: false }, {});
+          wrapper = createWrapper(
+            { duoFeaturesEnabled: true, amazonQAvailable: false },
+            { duoWorkflowInCi: true },
+          );
         });
 
-        it('clicking on the remote flows checkbox and submitting passes along the data', async () => {
+        it('clicking on the checkbox and submitting passes along the data to the rest call', async () => {
           const duoRemoteFlowsToggle = findDuoRemoteFlowsToggle();
           const hiddenInput = findDuoRemoteFlowsHiddenInput();
 
@@ -203,259 +190,59 @@ describe('GitlabDuoSettings', () => {
           expect(parseBoolean(hiddenInput.attributes('value'))).toBe(true);
         });
       });
+    });
 
-      describe('when Duo foundational flows toggle is rendered', () => {
-        beforeEach(() => {
-          wrapper = createWrapper(
-            {
-              duoFeaturesEnabled: true,
-              amazonQAvailable: false,
-              initialDuoRemoteFlowsAvailability: true,
-            },
-            { duoFoundationalFlows: true },
-          );
-        });
-
-        it('renders the foundational flows toggle', () => {
-          expect(findDuoFoundationalFlowsToggle().exists()).toBe(true);
-        });
-
-        it('is disabled when remote flows is disabled', () => {
-          wrapper = createWrapper(
-            {
-              duoFeaturesEnabled: true,
-              amazonQAvailable: false,
-              initialDuoRemoteFlowsAvailability: false,
-            },
-            { duoFoundationalFlows: true },
-          );
-
-          expect(findDuoFoundationalFlowsToggle().props('disabled')).toBe(true);
-        });
-
-        it('is enabled when remote flows is enabled', () => {
-          expect(findDuoFoundationalFlowsToggle().props('disabled')).toBe(false);
-        });
-
-        it('clicking on the foundational flows checkbox updates the hidden input', async () => {
-          const duoFoundationalFlowsToggle = findDuoFoundationalFlowsToggle();
-          const hiddenInput = findDuoFoundationalFlowsHiddenInput();
-
-          expect(duoFoundationalFlowsToggle.exists()).toBe(true);
-          expect(parseBoolean(hiddenInput.attributes('value'))).toBe(false);
-
-          await duoFoundationalFlowsToggle.vm.$emit('change', true);
-
-          expect(parseBoolean(hiddenInput.attributes('value'))).toBe(true);
-        });
-
-        it('updates the hidden input value when toggled', async () => {
-          const duoFoundationalFlowsToggle = findDuoFoundationalFlowsToggle();
-          const hiddenInput = findDuoFoundationalFlowsHiddenInput();
-
-          expect(duoFoundationalFlowsToggle.exists()).toBe(true);
-          expect(parseBoolean(hiddenInput.attributes('value'))).toBe(false);
-
-          await duoFoundationalFlowsToggle.vm.$emit('change', true);
-
-          expect(parseBoolean(hiddenInput.attributes('value'))).toBe(true);
-        });
-
-        it('is disabled when Duo features are locked', () => {
-          wrapper = createWrapper(
-            {
-              duoFeaturesEnabled: true,
-              duoFeaturesLocked: true,
-              initialDuoRemoteFlowsAvailability: true,
-            },
-            { duoFoundationalFlows: true },
-          );
-
-          expect(findDuoFoundationalFlowsToggle().props('disabled')).toBe(true);
-        });
-
-        it('is disabled when cascading lock is active', () => {
-          wrapper = createWrapper(
-            {
-              duoFeaturesEnabled: true,
-              initialDuoRemoteFlowsAvailability: true,
-              duoFoundationalFlowsCascadingSettings: {
-                lockedByAncestor: true,
-                lockedByApplicationSetting: false,
-              },
-            },
-            { duoFoundationalFlows: true },
-          );
-
-          expect(findDuoFoundationalFlowsToggle().props('disabled')).toBe(true);
-          expect(findDuoFoundationalFlowsCascadingLockIcon().exists()).toBe(true);
-        });
-      });
-
-      describe('Duo SAST FP Detection settings', () => {
-        it('shows SAST FP Detection toggle when feature flag is enabled', () => {
-          wrapper = createWrapper(
-            { duoFeaturesEnabled: true, amazonQAvailable: false },
-            { aiExperimentSastFpDetection: true },
-          );
-
-          expect(findDuoSastFpDetectionToggle().exists()).toBe(true);
-          expect(findDuoSastFpDetectionToggle().props('disabled')).toBe(false);
-        });
-
-        it('does not show SAST FP Detection toggle when feature flag is disabled', () => {
-          wrapper = createWrapper(
-            { duoFeaturesEnabled: true, amazonQAvailable: false },
-            { aiExperimentSastFpDetection: false },
-          );
-
-          expect(findDuoSastFpDetectionToggle().exists()).toBe(false);
-        });
-
-        it('disables SAST FP Detection toggle when Duo features are locked', () => {
-          wrapper = createWrapper(
-            {
-              duoFeaturesEnabled: true,
-              duoFeaturesLocked: true,
-              amazonQAvailable: false,
-            },
-            { aiExperimentSastFpDetection: true },
-          );
-
-          expect(findDuoSastFpDetectionToggle().props('disabled')).toBe(true);
-        });
-
-        it('does not render SAST FP Detection toggle when Duo features are not enabled', () => {
-          wrapper = createWrapper(
-            {
-              duoFeaturesEnabled: false,
-              amazonQAvailable: false,
-            },
-            { aiExperimentSastFpDetection: true },
-          );
-
-          expect(findDuoSastFpDetectionToggle().exists()).toBe(false);
-        });
-
-        it('shows cascading lock icon when SAST FP Detection is locked by ancestor', () => {
-          wrapper = createWrapper(
-            {
-              duoFeaturesEnabled: true,
-              amazonQAvailable: false,
-              duoSastFpDetectionCascadingSettings: {
-                lockedByAncestor: true,
-                lockedByApplicationSetting: false,
-                ancestorNamespace: { path: 'test-namespace', fullName: 'Test Namespace' },
-              },
-            },
-            { aiExperimentSastFpDetection: true },
-          );
-
-          expect(findDuoSastFpDetectionCascadingLockIcon().exists()).toBe(true);
-          expect(findDuoSastFpDetectionToggle().props('disabled')).toBe(true);
-        });
-
-        it('shows cascading lock icon when SAST FP Detection is locked by application settings', () => {
-          wrapper = createWrapper(
-            {
-              duoFeaturesEnabled: true,
-              amazonQAvailable: false,
-              duoSastFpDetectionCascadingSettings: {
-                lockedByAncestor: false,
-                lockedByApplicationSetting: true,
-              },
-            },
-            { aiExperimentSastFpDetection: true },
-          );
-
-          expect(findDuoSastFpDetectionCascadingLockIcon().exists()).toBe(true);
-          expect(findDuoSastFpDetectionToggle().props('disabled')).toBe(true);
-        });
-
-        it('does not show cascading lock icon when not locked', () => {
-          wrapper = createWrapper(
-            { duoFeaturesEnabled: true, amazonQAvailable: false },
-            { aiExperimentSastFpDetection: true },
-          );
-
-          expect(findDuoSastFpDetectionCascadingLockIcon().exists()).toBe(false);
-        });
-
-        it('updates the hidden input value when toggled', async () => {
-          wrapper = createWrapper(
-            {
-              duoFeaturesEnabled: true,
-              amazonQAvailable: false,
-              initialDuoSastFpDetectionEnabled: true,
-            },
-            { aiExperimentSastFpDetection: true },
-          );
-
-          const findHiddenInput = () =>
-            wrapper.find(
-              'input[name="project[project_setting_attributes][duo_sast_fp_detection_enabled]"]',
-            );
-
-          expect(parseBoolean(findHiddenInput().attributes('value'))).toBe(true);
-
-          await findDuoSastFpDetectionToggle().vm.$emit('change', false);
-
-          expect(parseBoolean(findHiddenInput().attributes('value'))).toBe(false);
-        });
+    describe('when areDuoSettingsLocked is false', () => {
+      it('does not show CascadingLockIcon', () => {
+        wrapper = createWrapper({ duoFeaturesLocked: false });
+        expect(findDuoCascadingLockIcon().exists()).toBe(false);
       });
     });
-  });
 
-  describe('when areDuoSettingsLocked is false', () => {
-    it('does not show CascadingLockIcon', () => {
-      wrapper = createWrapper({ duoFeaturesLocked: false });
-      expect(findDuoCascadingLockIcon().exists()).toBe(false);
-    });
-  });
+    describe('when areDuoSettingsLocked is true', () => {
+      it('shows CascadingLockIcon when duoAvailabilityCascadingSettings is provided', () => {
+        wrapper = createWrapper({
+          duoAvailabilityCascadingSettings: {
+            lockedByAncestor: false,
+            lockedByApplicationSetting: false,
+            ancestorNamespace: null,
+          },
+          duoFeaturesLocked: true,
+        });
+        expect(findDuoCascadingLockIcon().exists()).toBe(true);
+      });
 
-  describe('when areDuoSettingsLocked is true', () => {
-    it('shows CascadingLockIcon when duoAvailabilityCascadingSettings is provided', () => {
-      wrapper = createWrapper({
-        duoAvailabilityCascadingSettings: {
-          lockedByAncestor: false,
-          lockedByApplicationSetting: false,
+      it('passes correct props to CascadingLockIcon', () => {
+        wrapper = createWrapper({
+          duoAvailabilityCascadingSettings: {
+            lockedByAncestor: false,
+            lockedByApplicationSetting: false,
+            ancestorNamespace: null,
+          },
+          duoFeaturesLocked: true,
+        });
+        expect(findDuoCascadingLockIcon().props()).toMatchObject({
+          isLockedByGroupAncestor: false,
+          isLockedByApplicationSettings: false,
           ancestorNamespace: null,
-        },
-        duoFeaturesLocked: true,
+        });
       });
-      expect(findDuoCascadingLockIcon().exists()).toBe(true);
-    });
 
-    it('passes correct props to CascadingLockIcon', () => {
-      wrapper = createWrapper({
-        duoAvailabilityCascadingSettings: {
-          lockedByAncestor: false,
-          lockedByApplicationSetting: false,
-          ancestorNamespace: null,
-        },
-        duoFeaturesLocked: true,
+      it('does not show CascadingLockIcon when duoAvailabilityCascadingSettings is empty', () => {
+        wrapper = createWrapper({
+          duoAvailabilityCascadingSettings: {},
+          duoFeaturesLocked: true,
+        });
+        expect(findDuoCascadingLockIcon().exists()).toBe(false);
       });
-      expect(findDuoCascadingLockIcon().props()).toMatchObject({
-        isLockedByGroupAncestor: false,
-        isLockedByApplicationSettings: false,
-        ancestorNamespace: null,
-      });
-    });
 
-    it('does not show CascadingLockIcon when duoAvailabilityCascadingSettings is empty', () => {
-      wrapper = createWrapper({
-        duoAvailabilityCascadingSettings: {},
-        duoFeaturesLocked: true,
+      it('does not show CascadingLockIcon when duoAvailabilityCascadingSettings is null', () => {
+        wrapper = createWrapper({
+          duoAvailabilityCascadingSettings: null,
+          duoFeaturesLocked: true,
+        });
+        expect(findDuoCascadingLockIcon().exists()).toBe(false);
       });
-      expect(findDuoCascadingLockIcon().exists()).toBe(false);
-    });
-
-    it('does not show CascadingLockIcon when duoAvailabilityCascadingSettings is null', () => {
-      wrapper = createWrapper({
-        duoAvailabilityCascadingSettings: null,
-        duoFeaturesLocked: true,
-      });
-      expect(findDuoCascadingLockIcon().exists()).toBe(false);
     });
   });
 

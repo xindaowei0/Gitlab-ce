@@ -1,8 +1,0 @@
----
-name: update_badge
-description: Grants the ability to update badges
-boundaries:
-  - project
-  - group
-permissions:
-  - update_badge

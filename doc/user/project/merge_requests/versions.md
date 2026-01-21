@@ -41,8 +41,8 @@ Prerequisites:
 
 To compare diff versions:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Merge requests**.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Code** > **Merge requests**.
 1. Select a merge request.
 1. To view the current diff version for this merge request, select **Changes**.
 1. Next to **Compare** ({{< icon name="file-tree" >}}), select the pushes to compare. This example

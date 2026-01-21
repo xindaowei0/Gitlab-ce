@@ -5,7 +5,6 @@
 # Controller concern to handle two-factor authentication
 module AuthenticatesWithTwoFactor
   extend ActiveSupport::Concern
-  include Authn::WebauthnInstrumentation
 
   # Store the user's ID in the session for later retrieval and render the
   # two factor code prompt
@@ -118,32 +117,14 @@ module AuthenticatesWithTwoFactor
   end
 
   def authenticate_with_two_factor_via_webauthn(user)
-    if user.passkey_via_2fa_enabled?
-      # Passkeys would be the default 2FA option so we can reasonably assume it'll be used
-      track_passkey_internal_event(
-        event_name: 'authenticate_passkey',
-        status: 0,
-        entry_point: 3,
-        user: current_user
-      )
-    end
-
-    result = Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
-
-    if result.success?
+    if Webauthn::AuthenticateService.new(user, user_params[:device_response], session[:challenge]).execute
       handle_two_factor_success(user)
     else
-      handle_two_factor_failure(user, 'WebAuthn', result.message)
+      handle_two_factor_failure(user, 'WebAuthn', _('Authentication via WebAuthn device failed.'))
     end
   end
 
   def authenticate_with_passwordless_authentication_via_passkey
-    track_passkey_internal_event(
-      event_name: 'authenticate_passkey',
-      status: 0,
-      entry_point: 4
-    )
-
     result = Authn::Passkey::AuthenticateService.new(
       passwordless_passkey_params[:device_response],
       session[:challenge]
@@ -158,9 +139,9 @@ module AuthenticatesWithTwoFactor
 
   # rubocop: disable CodeReuse/ActiveRecord
   def setup_webauthn_authentication(user)
-    if user.can_use_existing_webauthn_authenticator_for_2fa?
+    if user.second_factor_webauthn_registrations.present?
 
-      webauthn_registration_ids = if user.passkey_via_2fa_enabled?
+      webauthn_registration_ids = if passkey_via_2fa_enabled?(user)
                                     user.get_all_webauthn_credential_ids
                                   else
                                     user.second_factor_webauthn_registrations.pluck(:credential_xid)
@@ -188,15 +169,6 @@ module AuthenticatesWithTwoFactor
   end
 
   def handle_two_factor_success(user)
-    if user.passkey_via_2fa_enabled?
-      # Passkeys would be the default 2FA option so we can reasonably assume it'll be used
-      track_passkey_internal_event(
-        event_name: 'authenticate_passkey',
-        status: 1,
-        user: current_user
-      )
-    end
-
     # Remove any lingering user data from login
     clear_two_factor_attempt!
 
@@ -205,15 +177,6 @@ module AuthenticatesWithTwoFactor
   end
 
   def handle_two_factor_failure(user, method, message)
-    if user.passkey_via_2fa_enabled?
-      # Passkeys would be the default 2FA option so we can reasonably assume it'll be used
-      track_passkey_internal_event(
-        event_name: 'authenticate_passkey',
-        status: 2,
-        user: current_user
-      )
-    end
-
     user.increment_failed_attempts!
     log_failed_two_factor(user, method)
 
@@ -223,12 +186,6 @@ module AuthenticatesWithTwoFactor
   end
 
   def handle_passwordless_auth_with_passkey_success(user)
-    track_passkey_internal_event(
-      event_name: 'authenticate_passkey',
-      status: 1,
-      user: current_user
-    )
-
     clear_two_factor_attempt!
 
     remember_me(user) if passwordless_passkey_params[:remember_me] == '1'
@@ -238,11 +195,6 @@ module AuthenticatesWithTwoFactor
   end
 
   def handle_passwordless_auth_with_passkey_failure(method, message)
-    track_passkey_internal_event(
-      event_name: 'authenticate_passkey',
-      status: 2
-    )
-
     Gitlab::AppLogger.info(
       message: "Failed Login",
       login_method: method,
@@ -275,8 +227,8 @@ module AuthenticatesWithTwoFactor
     Digest::SHA256.hexdigest(user.encrypted_password) != session[:user_password_hash]
   end
 
-  def destroy_all_but_current_user_session!(user, session)
-    ActiveSession.destroy_all_but_current(user, session)
+  def passkey_via_2fa_enabled?(user)
+    Feature.enabled?(:passkeys, user) && user.two_factor_enabled? && user.passkeys_enabled?
   end
 end
 

@@ -48,9 +48,6 @@ import {
   getWorkItemWidgets,
   updateDraftWorkItemType,
   getDraftWorkItemType,
-  setLastUsedWorkItemTypeIdForNamespace,
-  getLastUsedWorkItemTypeIdForNamespace,
-  combineWorkItemLists,
 } from '~/work_items/utils';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { TYPE_EPIC } from '~/issues/constants';
@@ -440,7 +437,7 @@ describe('getNewWorkItemWidgetsAutoSaveKey', () => {
 describe('getWorkItemWidgets', () => {
   it('returns the correct widgets for a work item', () => {
     const result = getWorkItemWidgets({
-      namespace: {
+      workspace: {
         workItem: workItemQueryResponse.data.workItem,
       },
     });
@@ -463,7 +460,7 @@ describe('updateDraftWorkItemType', () => {
   const workItemType = {
     id: 'gid://gitlab/WorkItemType/1',
     name: WORK_ITEM_TYPE_NAME_ISSUE,
-    iconName: 'work-item-issue',
+    iconName: 'issue-type-issue',
   };
 
   afterEach(() => {
@@ -732,120 +729,5 @@ describe('createMR', () => {
     expect(path).toBe(
       '/gitlab-org/gitlab/-/merge_requests/new?merge_request%5Bissue_iid%5D=12&merge_request%5Bsource_branch%5D=source-branch%231&merge_request%5Btarget_branch%5D=target-branch%231',
     );
-  });
-});
-
-describe('getLastUsedWorkItemTypeIdForNamespace', () => {
-  useLocalStorageSpy();
-
-  afterEach(() => {
-    localStorage.clear();
-  });
-
-  it('calls getItem on localStorage with the correct key', () => {
-    getLastUsedWorkItemTypeIdForNamespace('gitlab-org/gitlab');
-    expect(localStorage.getItem).toHaveBeenCalledWith('freq-wi-type:gitlab-org/gitlab');
-  });
-});
-
-describe('setLastUsedWorkItemTypeIdForNamespace', () => {
-  useLocalStorageSpy();
-
-  afterEach(() => {
-    localStorage.clear();
-  });
-
-  it('calls setItem on localStorage with the correct key and value', () => {
-    setLastUsedWorkItemTypeIdForNamespace('gid://gitlab/WorkItems::Type/1', 'gitlab-org/gitlab');
-    expect(localStorage.setItem).toHaveBeenCalledWith(
-      'freq-wi-type:gitlab-org/gitlab',
-      'gid://gitlab/WorkItems::Type/1',
-    );
-  });
-});
-
-describe('combineWorkItemLists', () => {
-  const baseSlimList = [
-    { id: 1, widgets: [{ type: 'DESCRIPTION', value: 'slim desc' }] },
-    { id: 2, widgets: [{ type: 'ASSIGNEES', value: 'slim assignee' }] },
-  ];
-  const baseFullList = [
-    { id: 1, widgets: [{ type: 'DESCRIPTION', value: 'full desc' }] },
-    { id: 2, widgets: [{ type: 'ASSIGNEES', value: 'full assignee' }] },
-    { id: 3, widgets: [{ type: 'LABELS', value: 'full label' }] },
-  ];
-
-  describe('when slim list is empty', () => {
-    describe('and full list is empty', () => {
-      it('returns empty array', () => {
-        expect(combineWorkItemLists([], [])).toEqual([]);
-      });
-    });
-
-    describe('and full list has items', () => {
-      it('returns the full list', () => {
-        expect(combineWorkItemLists([], baseFullList)).toEqual(baseFullList);
-      });
-    });
-  });
-
-  describe('when both lists have items', () => {
-    describe('and slim list widgets have fewer keys than full list widgets', () => {
-      it('prioritizes full list widgets', () => {
-        const fullList = [
-          { ...baseFullList[0], widgets: [{ ...baseFullList[0].widgets[0], otherProp: true }] },
-          baseFullList[1],
-          baseFullList[2],
-        ];
-
-        const result = combineWorkItemLists(baseSlimList, fullList);
-
-        expect(result).toEqual([
-          { ...fullList[0], widgets: [fullList[0].widgets[0]] },
-          { ...fullList[1], widgets: [fullList[1].widgets[0]] },
-          fullList[2],
-        ]);
-      });
-    });
-
-    describe('and full list widgets have more keys than slim list widgets', () => {
-      it('prioritizes full list widgets', () => {
-        const fullList = [
-          { ...baseFullList[0], widgets: [{ ...baseFullList[0].widgets[0], otherProp: true }] },
-          { ...baseFullList[1], widgets: [{ ...baseFullList[1].widgets[0], otherProp: true }] },
-          baseFullList[2],
-        ];
-
-        const result = combineWorkItemLists(baseSlimList, fullList);
-
-        expect(result).toEqual([
-          { ...fullList[0], widgets: [fullList[0].widgets[0]] },
-          { ...fullList[1], widgets: [fullList[1].widgets[0]] },
-          fullList[2],
-        ]);
-      });
-    });
-
-    describe('and slim list has items not in full list', () => {
-      it('includes items from both lists', () => {
-        const slimList = [
-          ...baseSlimList,
-          { id: 4, widgets: [{ type: 'LABELS', value: 'slim label' }] },
-        ];
-        const fullList = [
-          baseFullList[0],
-          baseFullList[1],
-          { id: 3, widgets: [{ type: 'MILESTONE', value: 'full milestone' }] },
-        ];
-
-        const result = combineWorkItemLists(slimList, fullList);
-
-        expect(result).toEqual([
-          { ...fullList[0], widgets: [fullList[0].widgets[0]] },
-          { ...fullList[1], widgets: [fullList[1].widgets[0]] },
-          fullList[2],
-        ]);
-      });
-    });
   });
 });

@@ -25,9 +25,12 @@ the roles cannot perform all necessary configuration steps. In this case, use th
 
 {{< /alert >}}
 
-> [!note]
-> The stages of the setup process must be completed in the documented order.
-> If not, [complete all prior stages](_index.md#using-linux-package-installations) before proceeding.
+{{< alert type="note" >}}
+
+The stages of the setup process must be completed in the documented order.
+If not, [complete all prior stages](_index.md#using-linux-package-installations) before proceeding.
+
+{{< /alert >}}
 
 Ensure the **secondary** site is running the same version of GitLab Enterprise Edition as the **primary** site. Confirm you have added a license for a [Premium or Ultimate subscription](https://about.gitlab.com/pricing/) to your **primary** site.
 
@@ -515,9 +518,12 @@ needed files for streaming replication.
 The directories used are the defaults that are set up in a Linux package installation. If you have
 changed any defaults, configure the script accordingly (replacing any directories and paths).
 
-> [!warning]
-> Make sure to run this on the **secondary** site as it removes all PostgreSQL's
-> data before running `pg_basebackup`.
+{{< alert type="warning" >}}
+
+Make sure to run this on the **secondary** site as it removes all PostgreSQL's
+data before running `pg_basebackup`.
+
+{{< /alert >}}
 
 1. SSH into your GitLab **secondary** site and sign in as root:
 
@@ -571,11 +577,11 @@ changed any defaults, configure the script accordingly (replacing any directorie
 
    - If your primary site has a single node, use the primary node host as the `--host` parameter.
    - If your primary site is using an external PostgreSQL database, you need to adjust the `--host` parameter:
-     - For PgBouncer setups, target the actual PostgreSQL database host directly, not the PgBouncer address.
-     - For Patroni configurations, target the current Patroni leader host.
-     - When using a load balancer (for example, HAProxy), if the load balancer is configured to always route to the Patroni leader, you can target the load balancer's
-       If not, you must target the actual database host.
-     - For setups with a dedicated PostgreSQL node, target the dedicated database host directly.
+      - For PgBouncer setups, target the actual PostgreSQL database host directly, not the PgBouncer address.
+      - For Patroni configurations, target the current Patroni leader host.
+      - When using a load balancer (for example, HAProxy), if the load balancer is configured to always route to the Patroni leader, you can target the load balancer's
+        If not, you must target the actual database host.
+      - For setups with a dedicated PostgreSQL node, target the dedicated database host directly.
    - Change the `--slot-name` to the name of the replication slot
      to be used on the **primary** database. The script attempts to create the
      replication slot automatically if it does not exist.
@@ -597,8 +603,11 @@ changed any defaults, configure the script accordingly (replacing any directorie
 
 The replication process is now complete.
 
-> [!note]
-> The replication process only copies the data from the primary site's database to the secondary site's database. To complete your secondary site configuration, [add the secondary site on your primary site](../replication/configuration.md#step-3-add-the-secondary-site).
+{{< alert type="note" >}}
+
+The replication process only copies the data from the primary site's database to the secondary site's database. To complete your secondary site configuration, [add the secondary site on your primary site](../replication/configuration.md#step-3-add-the-secondary-site).
+
+{{< /alert >}}
 
 ### PgBouncer support (optional)
 
@@ -985,9 +994,12 @@ On each node running a PgBouncer instance on the **secondary** site:
 
 ##### Step 4. Configure a Standby cluster on the secondary site
 
-> [!note]
-> If you are converting a secondary site with a single PostgreSQL instance to a Patroni Cluster, you must start on the PostgreSQL instance. It becomes the Patroni Standby Leader instance,
-> and then you can switch over to another replica if you need to.
+{{< alert type="note" >}}
+
+If you are converting a secondary site with a single PostgreSQL instance to a Patroni Cluster, you must start on the PostgreSQL instance. It becomes the Patroni Standby Leader instance,
+and then you can switch over to another replica if you need to.
+
+{{< /alert >}}
 
 For each node running a Patroni instance on the secondary site:
 

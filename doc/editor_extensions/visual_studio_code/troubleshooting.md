@@ -105,25 +105,6 @@ For more information about simplifying this process, see
 [issue 577](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/577)
 in the `gitlab-vscode-extension` project.
 
-## GitLab Duo features do not appear
-
-If GitLab Duo Chat or GitLab Duo Code Suggestions are not available in VS Code:
-
-- Ensure you meet the [prerequisites](setup.md#configure-gitlab-duo).
-- Review diagnostics output:
-  1. Open the Command Palette with <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> or
-     <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>
-  1. Run the command `GitLab: Diagnostics` and review the output for any failed checks.
-- If the diagnostics indicate that the feature is not enabled:
-  1. On the left sidebar in VS Code, select **Extensions** > **GitLab Workflow**.
-  1. Select **Manage** ({{< icon name="settings" >}}), and then select **Settings**.
-  1. Find the **GitLab >** section for the missing feature and select the checkbox to enable it.
-
-For additional support:
-
-- [Troubleshooting the GitLab Duo Agent Platform in your IDE](../../user/duo_agent_platform/troubleshooting_ide.md)
-- [Troubleshooting Code Suggestions for VS Code](../../user/project/repository/code_suggestions/troubleshooting.md#vs-code-troubleshooting)
-
 ## Known issue: GitLab Duo Chat fails to initialize in remote environments
 
 When using GitLab Duo Chat in remote development environments (such as browser-based VS Code or remote
@@ -250,7 +231,7 @@ Gather this information from affected users, and provide it in your bug report:
 1. Describe how other GitLab Duo features are affected:
    - Is GitLab Quick Chat functional?
    - Is Code Suggestions working?
-   - Does GitLab Duo Chat in the Web IDE return responses?
+   - Does Web IDE Duo Chat return responses?
 1. Perform extension isolation testing as described in the
    [GitLab Workflow Extension Isolation Guide](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/814#step-2-extension-isolation-testing).
    Try disabling (or uninstalling) all other extensions to determine if another extension is causing

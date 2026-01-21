@@ -13,18 +13,12 @@ import { MR_PIPELINE_TYPE_DETACHED } from '~/ci/merge_requests/constants';
 import getMergeRequestsPipelines from '~/ci/merge_requests/graphql/queries/get_merge_request_pipelines.query.graphql';
 import cancelPipelineMutation from '~/ci/pipeline_details/graphql/mutations/cancel_pipeline.mutation.graphql';
 import retryPipelineMutation from '~/ci/pipeline_details/graphql/mutations/retry_pipeline.mutation.graphql';
-import mrPipelineStatusesUpdatedSubscription from '~/ci/merge_requests/graphql/subscriptions/mr_pipeline_statuses_updated.subscription.graphql';
 import {
   HTTP_STATUS_BAD_REQUEST,
   HTTP_STATUS_INTERNAL_SERVER_ERROR,
   HTTP_STATUS_UNAUTHORIZED,
 } from '~/lib/utils/http_status';
-import { DEFAULT_MANUAL_ACTIONS_LIMIT } from '~/ci/constants';
-import {
-  generateMRPipelinesResponse,
-  mockPipelineUpdateResponseEmpty,
-  mockPipelineUpdateResponse,
-} from '../mock_data';
+import { generateMRPipelinesResponse } from '../mock_data';
 
 Vue.use(VueApollo);
 
@@ -38,7 +32,6 @@ let wrapper;
 let mergeRequestPipelinesRequest;
 let cancelPipelineMutationRequest;
 let retryPipelineMutationRequest;
-let subscriptionHandler;
 let apolloMock;
 const showMock = jest.fn();
 
@@ -68,12 +61,11 @@ const createResponseWithPageInfo = ({ hasNextPage, hasPreviousPage }) => {
   return response;
 };
 
-const createComponent = ({ mountFn = shallowMountExtended, props = {}, glFeatures = {} } = {}) => {
+const createComponent = ({ mountFn = shallowMountExtended, props = {} } = {}) => {
   const handlers = [
     [getMergeRequestsPipelines, mergeRequestPipelinesRequest],
     [cancelPipelineMutation, cancelPipelineMutationRequest],
     [retryPipelineMutation, retryPipelineMutationRequest],
-    [mrPipelineStatusesUpdatedSubscription, subscriptionHandler],
   ];
 
   apolloMock = createMockApollo(handlers);
@@ -82,11 +74,6 @@ const createComponent = ({ mountFn = shallowMountExtended, props = {}, glFeature
     apolloProvider: apolloMock,
     provide: {
       ...defaultProvide,
-      manualActionsLimit: DEFAULT_MANUAL_ACTIONS_LIMIT,
-      glFeatures: {
-        ciPipelineStatusesUpdatedSubscription: true,
-        ...glFeatures,
-      },
     },
     propsData: {
       ...defaultProps,
@@ -127,8 +114,6 @@ beforeEach(() => {
 
   retryPipelineMutationRequest = jest.fn();
   retryPipelineMutationRequest.mockResolvedValue({ data: { pipelineRetry: { errors: [] } } });
-
-  subscriptionHandler = jest.fn().mockResolvedValue(mockPipelineUpdateResponseEmpty);
 });
 
 afterEach(() => {
@@ -211,7 +196,7 @@ describe('PipelinesTableWrapper component', () => {
           '/help/ci/pipelines/merge_request_pipelines.md#prerequisites',
         );
         expect(findUserPermissionsDocsLink().attributes('href')).toBe(
-          '/help/user/permissions.md#project-cicd',
+          '/help/user/permissions.md#cicd',
         );
 
         expect(findEmptyState().text()).toContain('To run a merge request pipeline');
@@ -527,32 +512,6 @@ describe('PipelinesTableWrapper component', () => {
           mergeRequestIid: '1',
         });
       });
-    });
-  });
-
-  describe('subscription', () => {
-    it('calls subscription with correct variables', async () => {
-      subscriptionHandler.mockResolvedValue(mockPipelineUpdateResponse);
-      await createComponent();
-
-      expect(subscriptionHandler).toHaveBeenCalledWith({
-        projectId: 'gid://gitlab/Project/5',
-      });
-    });
-
-    it('skips subscription when feature flag is disabled', async () => {
-      subscriptionHandler.mockResolvedValue(mockPipelineUpdateResponse);
-      await createComponent({ glFeatures: { ciPipelineStatusesUpdatedSubscription: false } });
-
-      expect(subscriptionHandler).not.toHaveBeenCalled();
-    });
-
-    it('skips subscription when there are no pipelines', async () => {
-      mergeRequestPipelinesRequest.mockResolvedValue(generateMRPipelinesResponse({ count: 0 }));
-      subscriptionHandler.mockResolvedValue(mockPipelineUpdateResponse);
-      await createComponent();
-
-      expect(subscriptionHandler).not.toHaveBeenCalled();
     });
   });
 });

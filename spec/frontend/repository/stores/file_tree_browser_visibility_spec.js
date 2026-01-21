@@ -1,5 +1,4 @@
 import { createTestingPinia } from '@pinia/testing';
-import { nextTick, reactive } from 'vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
 import { useMainContainer } from '~/pinia/global_stores/main_container';
 import { FILE_TREE_BROWSER_VISIBILITY } from '~/repository/constants';
@@ -14,11 +13,11 @@ describe('useFileTreeBrowserVisibility', () => {
   useLocalStorageSpy();
 
   beforeEach(() => {
-    mockMainContainerStore = reactive({
+    mockMainContainerStore = {
       isCompact: false,
       isIntermediate: false,
       isWide: true,
-    });
+    };
 
     useMainContainer.mockReturnValue(mockMainContainerStore);
     createTestingPinia({
@@ -102,10 +101,10 @@ describe('useFileTreeBrowserVisibility', () => {
       expect(store.fileTreeBrowserIsExpanded).toBe(expected);
     });
 
-    it('defaults to true for first-time users when localStorage is empty', () => {
+    it('does nothing when localStorage is empty', () => {
       store.loadFileTreeBrowserExpandedFromLocalStorage();
 
-      expect(store.fileTreeBrowserIsExpanded).toBe(true);
+      expect(store.fileTreeBrowserIsExpanded).toBe(false);
     });
 
     it('handles localStorage errors gracefully', () => {
@@ -123,13 +122,13 @@ describe('useFileTreeBrowserVisibility', () => {
 
   describe('handleFileTreeBrowserToggleClick', () => {
     it.each`
-      isCompact | initialState                        | expectedResult
-      ${true}   | ${{ peek: false, expanded: false }} | ${{ peek: true, expanded: false }}
-      ${false}  | ${{ peek: false, expanded: false }} | ${{ peek: false, expanded: true }}
+      isIntermediateSize | initialState                        | expectedResult
+      ${true}            | ${{ peek: false, expanded: false }} | ${{ peek: true, expanded: false }}
+      ${false}           | ${{ peek: false, expanded: false }} | ${{ peek: false, expanded: true }}
     `(
       'on $viewport viewport: toggles from $initialState to $expectedResult',
-      ({ isCompact, initialState, expectedResult }) => {
-        mockMainContainerStore.isCompact = isCompact;
+      ({ isIntermediateSize, initialState, expectedResult }) => {
+        mockMainContainerStore.isIntermediate = isIntermediateSize;
         store.fileTreeBrowserIsPeekOn = initialState.peek;
         store.fileTreeBrowserIsExpanded = initialState.expanded;
 
@@ -143,96 +142,16 @@ describe('useFileTreeBrowserVisibility', () => {
 
   describe('initializeFileTreeBrowser', () => {
     it.each`
-      isCompact | localStorageValue | expectedExpanded | description
-      ${false}  | ${'true'}         | ${true}          | ${'loads from localStorage on wide viewport'}
-      ${true}   | ${'true'}         | ${false}         | ${'does not load from localStorage on non-wide viewport'}
-    `('$description', ({ isCompact, localStorageValue, expectedExpanded }) => {
+      isWideSize | localStorageValue | expectedExpanded | description
+      ${true}    | ${'true'}         | ${true}          | ${'loads from localStorage on wide viewport'}
+      ${false}   | ${'true'}         | ${false}         | ${'does not load from localStorage on non-wide viewport'}
+    `('$description', ({ isWideSize, localStorageValue, expectedExpanded }) => {
       localStorage.setItem(FILE_TREE_BROWSER_VISIBILITY, localStorageValue);
-      mockMainContainerStore.isCompact = isCompact;
+      mockMainContainerStore.isWide = isWideSize;
 
       store.initializeFileTreeBrowser();
 
       expect(store.fileTreeBrowserIsExpanded).toBe(expectedExpanded);
-    });
-  });
-
-  describe('focus restoration', () => {
-    describe('shouldRestoreFocusToToggle state', () => {
-      it('initializes to false', () => {
-        expect(store.shouldRestoreFocusToToggle).toBe(false);
-      });
-    });
-
-    describe('handleFileTreeBrowserToggleClick', () => {
-      it('sets shouldRestoreFocusToToggle to true when toggling', () => {
-        store.handleFileTreeBrowserToggleClick();
-
-        expect(store.shouldRestoreFocusToToggle).toBe(true);
-      });
-
-      it('sets flag before toggling expanded state', () => {
-        const initialExpanded = store.fileTreeBrowserIsExpanded;
-
-        store.handleFileTreeBrowserToggleClick();
-
-        // Flag should be set
-        expect(store.shouldRestoreFocusToToggle).toBe(true);
-        // State should have toggled
-        expect(store.fileTreeBrowserIsExpanded).toBe(!initialExpanded);
-      });
-    });
-
-    describe('clearRestoreFocusFlag', () => {
-      it('sets shouldRestoreFocusToToggle to false', () => {
-        store.shouldRestoreFocusToToggle = true;
-
-        store.clearRestoreFocusFlag();
-
-        expect(store.shouldRestoreFocusToToggle).toBe(false);
-      });
-    });
-  });
-
-  describe('setupMainContainerWatcher', () => {
-    beforeEach(() => {
-      store.setupMainContainerWatcher();
-    });
-
-    describe('viewport transitions', () => {
-      it.each`
-        fromViewport      | toViewport   | initialState                       | expectedState                      | description
-        ${'wide'}         | ${'compact'} | ${{ expanded: true, peek: false }} | ${{ expanded: false, peek: true }} | ${'converts expanded to peak'}
-        ${'intermediate'} | ${'compact'} | ${{ expanded: true, peek: false }} | ${{ expanded: false, peek: true }} | ${'converts expanded to peak'}
-      `(
-        '$fromViewport -> $toViewport: $description',
-        async ({
-          fromViewport,
-          toViewport,
-          initialState,
-          expectedState,
-          wasVisibleBeforeCompact,
-        }) => {
-          // Set initial viewport
-          const viewportStates = {
-            compact: { isCompact: true, isIntermediate: false, isWide: false },
-            intermediate: { isCompact: false, isIntermediate: true, isWide: false },
-            wide: { isCompact: false, isIntermediate: false, isWide: true },
-          };
-
-          Object.assign(mockMainContainerStore, viewportStates[fromViewport]);
-          store.fileTreeBrowserIsExpanded = initialState.expanded;
-          store.fileTreeBrowserIsPeekOn = initialState.peek;
-          await nextTick();
-
-          // Transition to new viewport
-          Object.assign(mockMainContainerStore, viewportStates[toViewport]);
-          await nextTick();
-
-          expect(store.fileTreeBrowserIsExpanded).toBe(expectedState.expanded);
-          expect(store.fileTreeBrowserIsPeekOn).toBe(expectedState.peek);
-          expect(store.wasVisibleBeforeCompact).toBe(wasVisibleBeforeCompact);
-        },
-      );
     });
   });
 });

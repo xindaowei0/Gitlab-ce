@@ -35,7 +35,11 @@ module Gitlab
             }
           end
 
-          def uses_taggings?
+          def polymorphic_taggings?
+            true
+          end
+
+          def monomorphic_taggings?(_runner)
             true
           end
         end

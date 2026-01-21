@@ -15,7 +15,6 @@ import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import getCiCatalogResourceComponents from '../../graphql/queries/get_ci_catalog_resource_components.query.graphql';
 
 export default {
-  name: 'CiResourceComponents',
   components: {
     GlEmptyState,
     GlIcon,
@@ -145,7 +144,7 @@ export default {
             data-testid="usage-count"
             :title="
               s__(
-                'CiCatalogComponent|The number of projects that used this version of the component in the last 30 days.',
+                'CiCatalogComponent|The number of projects that used the component in the last 30 days.',
               )
             "
             class="gl-ml-2 gl-text-sm gl-font-normal gl-text-subtle"

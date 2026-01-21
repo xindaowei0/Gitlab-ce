@@ -189,13 +189,9 @@ may affect users with [Auditor level access](../../auditor_users.md). When
 downgrading from Premium/Ultimate, Auditor users who try to sign in
 may see the following message: `Access denied for your LDAP account`.
 
-The workaround is to change the access level of affected users.
+We have a workaround, based on toggling the access level of affected users:
 
-Prerequisites:
-
-- Administrator access.
-
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Select the name of the affected user.
 1. In the upper-right corner, select **Edit**.
@@ -252,7 +248,7 @@ field contains no data:
 
 To resolve this:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand both of the following:
    - **Account and limit**.
@@ -416,7 +412,7 @@ things to debug the situation.
 - Ensure the correct [LDAP group link is added to the GitLab group](ldap_synchronization.md#add-group-links).
 - Check that the user has an LDAP identity:
   1. Sign in to GitLab as an administrator user.
-  1. In the upper-right corner, select **Admin**.
+  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
   1. On the left sidebar, select **Overview** > **Users**.
   1. Search for the user.
   1. Open the user by selecting their name. Do not select **Edit**.
@@ -499,7 +495,7 @@ A displayed error can identify the problem and point to a solution. For example,
 
 ```ruby
 irb(main):018:0> group.members.map(&:errors).map(&:full_messages)
-=> [["The member's email address is not allowed for this group. Go to the group's 'Settings > General' page, and check 'Restrict membership by email domain'."]]
+=> [["The member's email address is not allowed for this group. Go to the group's &#39;Settings &gt; General&#39; page, and check &#39;Restrict membership by email domain&#39;."]]
 ```
 
 This error showed that an Administrator chose to [restrict group membership by email domain](../../../user/group/access_and_permissions.md#restrict-group-access-by-domain),
@@ -526,9 +522,12 @@ that the GitLab node can connect to LDAP.
 
 #### Sync all groups
 
-> [!note]
-> To sync all groups manually when debugging is unnecessary,
-> [use the Rake task](../../raketasks/ldap.md#run-a-group-sync) instead.
+{{< alert type="note" >}}
+
+To sync all groups manually when debugging is unnecessary,
+[use the Rake task](../../raketasks/ldap.md#run-a-group-sync) instead.
+
+{{< /alert >}}
 
 The output from a manual [group sync](ldap_synchronization.md#group-sync) can show you what happens
 when GitLab syncs its LDAP group memberships against LDAP. Enter the [rails console](#rails-console)
@@ -577,9 +576,12 @@ and more DNs may be added, or existing entries modified, based on additional
 LDAP group lookups. The very last occurrence of this entry should indicate
 exactly which users GitLab believes should be added to the group.
 
-> [!note]
-> 10 is `Guest`, 20 is `Reporter`, 30 is `Developer`, 40 is `Maintainer`
-> and 50 is `Owner`.
+{{< alert type="note" >}}
+
+10 is `Guest`, 20 is `Reporter`, 30 is `Developer`, 40 is `Maintainer`
+and 50 is `Owner`.
+
+{{< /alert >}}
 
 ```shell
 Resolved 'my_group' group member access: {"uid=john0,ou=people,dc=example,dc=com"=>30,
@@ -690,9 +692,12 @@ at least either:
 
 The following script updates the emails for all provided users so they aren't blocked or unable to access their accounts.
 
-> [!note]
-> The following script requires that any new accounts with the new
-> email address are removed first. Email addresses must be unique in GitLab.
+{{< alert type="note" >}}
+
+The following script requires that any new accounts with the new
+email address are removed first. Email addresses must be unique in GitLab.
+
+{{< /alert >}}
 
 Go to the [rails console](#rails-console) and then run:
 
@@ -769,8 +774,11 @@ You can solve this error in two ways.
 This solution is suitable when the LDAP servers are replicas of each other, and the affected users should be able to sign in using a configured LDAP server.
 For example, if a load balancer is now used to manage LDAP high availability and a separate secondary sign-in option is no longer needed.
 
-> [!note]
-> If the LDAP servers aren't replicas of each other, this solution stops affected users from being able to sign in.
+{{< alert type="note" >}}
+
+If the LDAP servers aren't replicas of each other, this solution stops affected users from being able to sign in.
+
+{{< /alert >}}
 
 To [rename references to the LDAP server](../../raketasks/ldap.md#other-options) that is no longer configured, run:
 
@@ -964,9 +972,12 @@ adfind -h ad.example.org:636 -ssl -u "CN=GitLabSRV,CN=Users,DC=GitLab,DC=org" -u
 
 ### Rails console
 
-> [!warning]
-> It is very easy to create, read, modify, and destroy data with the rails
-> console. Be sure to run commands exactly as listed.
+{{< alert type="warning" >}}
+
+It is very easy to create, read, modify, and destroy data with the rails
+console. Be sure to run commands exactly as listed.
+
+{{< /alert >}}
 
 The rails console is a valuable tool to help debug LDAP problems. It allows you to
 directly interact with the application by running commands and seeing how GitLab

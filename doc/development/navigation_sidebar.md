@@ -12,6 +12,10 @@ sidebar.
 These guidelines reflect the current state of the navigation sidebar. However,
 the sidebar is a work in progress, and so is this documentation.
 
+## Enable the new navigation sidebar
+
+To enable the new navigation sidebar, select your avatar, then turn on the **New navigation** toggle. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+
 ## Adding items to the sidebar
 
 Before adding an item to the sidebar, ensure you review and follow the
@@ -23,9 +27,12 @@ Pages can render arbitrary content into the sidebar using the `SidebarPortal`
 component. Content passed to its default slot is rendered below that
 page's navigation items in the sidebar.
 
-> [!note]
-> Only one instance of this component on a given page is supported. This is to
-> avoid ordering issues and cluttering the sidebar.
+{{< alert type="note" >}}
+
+Only one instance of this component on a given page is supported. This is to
+avoid ordering issues and cluttering the sidebar.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 

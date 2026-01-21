@@ -16,7 +16,7 @@ import {
 } from '~/behaviors/shortcuts/keybindings';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { getModifierKey } from '~/constants';
-import { getSelectedFragment, insertText } from '~/lib/utils/common_utils';
+import { getSelectedFragment } from '~/lib/utils/common_utils';
 import { truncateSha } from '~/lib/utils/text_utility';
 import { s__, __, sprintf } from '~/locale';
 import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
@@ -129,11 +129,6 @@ export default {
       required: false,
       default: false,
     },
-    immersive: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     const modifierKey = getModifierKey();
@@ -145,7 +140,6 @@ export default {
         find: '',
         replace: '',
         shouldShowBar: false,
-        shouldShowReplaceInput: false,
         totalMatchCount: 0,
         highlightedMatchIndex: 0,
       },
@@ -188,9 +182,6 @@ export default {
       return (
         this.glFeatures.findAndReplace && !this.restrictedToolBarItems.includes('find-and-replace')
       );
-    },
-    findAndReplace_ToggleIcon() {
-      return this.findAndReplace.shouldShowReplaceInput ? 'chevron-down' : 'chevron-right';
     },
     findAndReplace_MatchCountText() {
       if (!this.findAndReplace.totalMatchCount) {
@@ -427,9 +418,9 @@ export default {
 
       // Regex with global modifier maintains state between calls, causing inconsistent behaviour.
       // So we have to test against a regexp without the global flag when matching segments.
-      const regexWithoutG = new RegExp(escapedText, 'g');
+      const regexWithoutG = new RegExp(escapedText, 'gi');
 
-      const segments = textArea.value.split(new RegExp(`(${escapedText})`, 'g'));
+      const segments = textArea.value.split(new RegExp(`(${escapedText})`, 'gi'));
       const options = this.$options.findAndReplace;
 
       // Clear previous contents
@@ -541,36 +532,6 @@ export default {
         this.findAndReplace.highlightedMatchIndex = 1;
       }
     },
-    findAndReplace_replaceNext() {
-      const textArea = this.getCurrentTextArea();
-
-      if (!textArea) {
-        return;
-      }
-
-      function findNthOccurrence(str, searchStr, n) {
-        let index = -1;
-
-        for (let i = 0; i < n; i += 1) {
-          index = str.indexOf(searchStr, index + 1);
-          if (index === -1) return -1; // Not found
-        }
-
-        return index;
-      }
-
-      const index = findNthOccurrence(
-        textArea.value,
-        this.findAndReplace.find,
-        this.findAndReplace.highlightedMatchIndex,
-      );
-
-      textArea.setSelectionRange(index, index + this.findAndReplace.find.length);
-      insertText(textArea, this.findAndReplace.replace);
-
-      // Re-higlight
-      this.findAndReplace_highlightMatchingText(this.findAndReplace.find);
-    },
     skipToInput() {
       this.$el.closest('.md-area')?.querySelector('textarea')?.focus();
     },
@@ -616,10 +577,9 @@ export default {
       <div
         data-testid="md-header-toolbar"
         class="md-header-toolbar gl-flex gl-grow gl-items-start gl-gap-y-2 gl-py-3"
-        :class="{ 'gl-pt-0': immersive }"
       >
         <div
-          class="gl-flex gl-grow gl-flex-wrap gl-gap-y-2"
+          class="gl-flex gl-flex-wrap gl-gap-y-2"
           role="toolbar"
           :aria-label="$options.i18n.editorToolbar"
         >
@@ -845,11 +805,7 @@ export default {
           </template>
           <slot v-if="!previewMarkdown" name="header-buttons"></slot>
         </div>
-        <div
-          v-if="!previewMarkdown"
-          class="full-screen gl-flex gl-justify-end"
-          :class="{ 'gl-grow': !immersive }"
-        >
+        <div v-if="!previewMarkdown" class="full-screen gl-flex gl-grow gl-justify-end">
           <toolbar-button
             v-if="!restrictedToolBarItems.includes('full-screen')"
             class="js-zen-enter !gl-mr-0"
@@ -871,47 +827,21 @@ export default {
     </div>
     <div
       v-if="findAndReplace.shouldShowBar"
-      class="gl-border gl-absolute gl-right-0 gl-z-3 gl-flex gl-items-baseline gl-rounded-bl-base gl-border-r-0 gl-bg-section gl-p-3 gl-shadow-sm"
+      class="gl-border gl-absolute gl-right-0 gl-z-3 gl-flex gl-w-34 gl-items-center gl-rounded-bl-base gl-border-r-0 gl-bg-section gl-p-3 gl-shadow-sm"
       data-testid="find-and-replace"
     >
-      <div class="gl-mr-3">
-        <gl-button
-          category="tertiary"
-          size="small"
-          data-testid="replace-toggle"
-          aria-controls="replace-section"
-          :aria-expanded="findAndReplace.shouldShowReplaceInput"
-          :icon="findAndReplace_ToggleIcon"
-          :aria-label="s__('MarkdownEditor|Toggle section')"
-          @click="findAndReplace.shouldShowReplaceInput = !findAndReplace.shouldShowReplaceInput"
-        />
-      </div>
-      <div>
-        <gl-form-input
-          v-model="findAndReplace.find"
-          :placeholder="s__('MarkdownEditor|Find')"
-          autofocus
-          class="gl-min-w-36 gl-mb-3"
-          data-testid="find-input"
-          @keydown="findAndReplace_handleKeyDown"
-          @keyup="findAndReplace_handleKeyUp"
-        />
-        <div v-if="findAndReplace.shouldShowReplaceInput" aria-describedby="replace-section">
-          <gl-form-input
-            v-model="findAndReplace.replace"
-            :placeholder="s__('MarkdownEditor|Replace')"
-            class="gl-mb-3"
-            data-testid="replace-input"
-          />
-          <gl-button @click="findAndReplace_replaceNext">
-            {{ s__('MarkdownEditor|Replace') }}
-          </gl-button>
-        </div>
-      </div>
-      <div class="gl-ml-4 gl-min-w-12 gl-whitespace-nowrap" data-testid="find-and-replace-matches">
+      <gl-form-input
+        v-model="findAndReplace.find"
+        :placeholder="s__('MarkdownEditor|Find')"
+        autofocus
+        data-testid="find-btn"
+        @keydown="findAndReplace_handleKeyDown"
+        @keyup="findAndReplace_handleKeyUp"
+      />
+      <div class="gl-ml-4 gl-min-w-12 gl-whitespace-nowrap">
         {{ findAndReplace_MatchCountText }}
       </div>
-      <div class="gl-ml-2">
+      <div class="gl-ml-2 gl-flex gl-items-center">
         <gl-button
           category="tertiary"
           icon="arrow-up"
@@ -928,15 +858,15 @@ export default {
           :aria-label="s__('MarkdownEditor|Find next')"
           @click="findAndReplace_handleNext"
         />
-        <gl-button
-          category="tertiary"
-          icon="close"
-          size="small"
-          data-testid="find-and-replace-close"
-          :aria-label="s__('MarkdownEditor|Close find and replace bar')"
-          @click="findAndReplace_close"
-        />
       </div>
+      <gl-button
+        category="tertiary"
+        icon="close"
+        size="small"
+        data-testid="find-and-replace-close"
+        :aria-label="s__('MarkdownEditor|Close find and replace bar')"
+        @click="findAndReplace_close"
+      />
     </div>
   </div>
 </template>

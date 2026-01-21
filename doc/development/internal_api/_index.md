@@ -873,8 +873,11 @@ This group SCIM API is different to the [SCIM API](../../api/scim.md). The SCIM 
 - Does not implement the [RFC7644 protocol](https://www.rfc-editor.org/rfc/rfc7644).
 - Gets, checks, updates, and deletes SCIM identities in groups.
 
-> [!note]
-> This API does not require the `Gitlab-Shell-Api-Request` header.
+{{< alert type="note" >}}
+
+This API does not require the `Gitlab-Shell-Api-Request` header.
+
+{{< /alert >}}
 
 ### Get a list of SCIM provisioned users
 
@@ -893,8 +896,11 @@ Parameters:
 | `startIndex` | integer | no    | The 1-based index indicating where to start returning results from. A value of less than one is interpreted as 1. |
 | `count` | integer | no    | Desired maximum number of query results. |
 
-> [!note]
-> Pagination follows the [SCIM spec](https://www.rfc-editor.org/rfc/rfc7644#section-3.4.2.4) rather than GitLab pagination as used elsewhere. If records change between requests it is possible for a page to either be missing records that have moved to a different page or repeat records from a previous request.
+{{< alert type="note" >}}
+
+Pagination follows the [SCIM spec](https://www.rfc-editor.org/rfc/rfc7644#section-3.4.2.4) rather than GitLab pagination as used elsewhere. If records change between requests it is possible for a page to either be missing records that have moved to a different page or repeat records from a previous request.
+
+{{< /alert >}}
 
 Example request filtering on a specific identifier:
 
@@ -1026,8 +1032,11 @@ Example response:
 
 Returns a `201` status code if successful.
 
-> [!note]
-> After you create a group SCIM identity for a user, you can see that SCIM identity in the **Admin** area.
+{{< alert type="note" >}}
+
+After you create a group SCIM identity for a user, you can see that SCIM identity in the **Admin** area.
+
+{{< /alert >}}
 
 ### Update a single SCIM provisioned user
 
@@ -1132,8 +1141,11 @@ This instance SCIM API is different to the [SCIM API](../../api/scim.md). The SC
 - Does not implement the [RFC7644 protocol](https://www.rfc-editor.org/rfc/rfc7644).
 - Gets, checks, updates, and deletes SCIM identities within groups.
 
-> [!note]
-> This API does not require the `Gitlab-Shell-Api-Request` header.
+{{< alert type="note" >}}
+
+This API does not require the `Gitlab-Shell-Api-Request` header.
+
+{{< /alert >}}
 
 ### User endpoints
 
@@ -1155,8 +1167,11 @@ Parameters:
 | `startIndex` | integer | no    | The 1-based index indicating where to start returning results from. A value of less than one is interpreted as 1. |
 | `count` | integer | no    | Desired maximum number of query results. |
 
-> [!note]
-> Pagination follows the [SCIM spec](https://www.rfc-editor.org/rfc/rfc7644#section-3.4.2.4) rather than GitLab pagination as used elsewhere. If records change between requests it is possible for a page to either be missing records that have moved to a different page or repeat records from a previous request.
+{{< alert type="note" >}}
+
+Pagination follows the [SCIM spec](https://www.rfc-editor.org/rfc/rfc7644#section-3.4.2.4) rather than GitLab pagination as used elsewhere. If records change between requests it is possible for a page to either be missing records that have moved to a different page or repeat records from a previous request.
+
+{{< /alert >}}
 
 Example request:
 
@@ -1311,7 +1326,7 @@ Example request:
 
 ```shell
 curl --verbose --request PATCH "https://gitlab.example.com/api/scim/v2/application/Users/f0b1d561c-21ff-4092-beab-8154b17f82f2" \
-     --data '{ "Operations": [{"op":"Update","path":"active","value":"false"},{"op":"Update","path":"id","value":"foo"}] }' \
+     --data '{ "Operations": [{"op":"Update","path":"active","value":"false"}] }' \
      --header "Authorization: Bearer <your_scim_token>" --header "Content-Type: application/scim+json"
 ```
 
@@ -1365,8 +1380,11 @@ Parameters:
 | `count` | integer | no    | Desired maximum number of query results. |
 | `excludedAttributes` | string | no | Comma-separated list of attributes to exclude from the response. |
 
-> [!note]
-> Pagination follows the [SCIM spec](https://www.rfc-editor.org/rfc/rfc7644#section-3.4.2.4), not the GitLab pagination.
+{{< alert type="note" >}}
+
+Pagination follows the [SCIM spec](https://www.rfc-editor.org/rfc/rfc7644#section-3.4.2.4), not the GitLab pagination.
+
+{{< /alert >}}
 
 Example request:
 
@@ -1478,8 +1496,11 @@ Example response:
 
 Returns a `201` status code if successful.
 
-> [!note]
-> This endpoint does not create GitLab groups. It only associates a SCIM ID with existing SAML group links that have the specified display name.
+{{< alert type="note" >}}
+
+This endpoint does not create GitLab groups. It only associates a SCIM ID with existing SAML group links that have the specified display name.
+
+{{< /alert >}}
 
 #### Update a SCIM group
 
@@ -1546,8 +1567,11 @@ curl --verbose --request PUT "https://gitlab.example.com/api/scim/v2/application
 
 Response includes the updated group information.
 
-> [!warning]
-> The `PUT` operation replaces all group members. Any existing members not included in the request are removed from all GitLab groups associated with this SCIM group.
+{{< alert type="warning" >}}
+
+The `PUT` operation replaces all group members. Any existing members not included in the request are removed from all GitLab groups associated with this SCIM group.
+
+{{< /alert >}}
 
 #### Delete a SCIM group
 
@@ -1572,8 +1596,11 @@ curl --verbose --request DELETE "https://gitlab.example.com/api/scim/v2/applicat
 
 Returns an empty response with a `204` status code if successful.
 
-> [!note]
-> This endpoint does not delete GitLab groups. It only removes SCIM management from SAML group links with the specified SCIM group ID, allowing identity providers to deprovision unneeded SCIM groups.
+{{< alert type="note" >}}
+
+This endpoint does not delete GitLab groups. It only removes SCIM management from SAML group links with the specified SCIM group ID, allowing identity providers to deprovision unneeded SCIM groups.
+
+{{< /alert >}}
 
 ### Available filters
 

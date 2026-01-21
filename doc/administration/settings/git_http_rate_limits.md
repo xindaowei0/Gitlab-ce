@@ -29,10 +29,6 @@ the security and durability of your web application.
 
 {{< /alert >}}
 
-## Prerequisites
-
-You must have administrator access.
-
 ## Configure unauthenticated Git HTTP rate limits
 
 GitLab disables rate limits on unauthenticated Git HTTP requests by default.
@@ -40,7 +36,7 @@ GitLab disables rate limits on unauthenticated Git HTTP requests by default.
 To apply rate limits to Git HTTP requests that do not contain authentication
 parameters, enable and configure these limits:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **Git HTTP rate limits**.
 1. Select **Enable unauthenticated Git HTTP request rate limit**.
@@ -63,7 +59,7 @@ GitLab disables rate limits on authenticated Git HTTP requests by default.
 To apply rate limits to Git HTTP requests that contain authentication
 parameters, enable and configure these limits:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **Git HTTP rate limits**.
 1. Select **Enable authenticated Git HTTP request rate limit**.

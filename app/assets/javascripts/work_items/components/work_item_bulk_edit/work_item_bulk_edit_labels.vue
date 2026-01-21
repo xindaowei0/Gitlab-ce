@@ -1,6 +1,6 @@
 <script>
 import { GlButton, GlCollapsibleListbox, GlFormGroup } from '@gitlab/ui';
-import { debounce, intersectionBy, unionBy, uniqueId } from 'lodash';
+import { debounce, intersectionBy, unionBy } from 'lodash';
 import { createAlert } from '~/alert';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { __, createListFormat, s__, sprintf } from '~/locale';
@@ -48,7 +48,6 @@ export default {
   data() {
     return {
       labelsCache: [],
-      labelsToggleId: uniqueId('wi-labels-toggle-'),
       searchLabels: [],
       searchStarted: false,
       searchTerm: '',
@@ -70,7 +69,7 @@ export default {
         return !this.searchStarted;
       },
       update(data) {
-        return data.namespace?.labels?.nodes ?? [];
+        return data.workspace?.labels?.nodes ?? [];
       },
       error(error) {
         createAlert({
@@ -169,7 +168,7 @@ export default {
 </script>
 
 <template>
-  <gl-form-group :label="formLabel" :label-for="labelsToggleId">
+  <gl-form-group :label="formLabel">
     <gl-collapsible-listbox
       ref="listbox"
       block
@@ -182,7 +181,6 @@ export default {
       searchable
       :searching="isLoading"
       :selected="selectedIds"
-      :toggle-id="labelsToggleId"
       :toggle-text="toggleText"
       :disabled="disabled"
       @reset="handleSelect([])"

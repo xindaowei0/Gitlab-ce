@@ -48,12 +48,6 @@ export default {
       required: false,
       default: false,
     },
-    // Should be set to true if parent handles focus management (ARIA treeview pattern)
-    rovingTabindex: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     isTree() {
@@ -89,21 +83,6 @@ export default {
         : __('Expand %{name} directory');
       return sprintf(action, { name: this.file.name });
     },
-    buttonTabindex() {
-      return this.rovingTabindex ? -1 : 0;
-    },
-    // this.$router will throw if some of the apps did Vue.use(VueRouter) but your app didn't pass router in new Vue({ router })
-    hasRouter() {
-      try {
-        return Boolean(this.$router);
-      } catch (error) {
-        return false;
-      }
-    },
-    fileRowContainerClassList() {
-      // Left position: (1.5rem button / 2) - (1px line / 2)
-      return { 'before:!gl-left-[calc(0.75rem-0.5px)]': this.showTreeToggle };
-    },
   },
   watch: {
     'file.active': function fileActiveWatch(active) {
@@ -134,11 +113,7 @@ export default {
         this.toggleTreeOpen(this.file.path);
       }
 
-      if (this.file.submodule) this.$emit('clickSubmodule', this.file.webUrl);
-
-      if (this.hasRouter && !this.hasUrlAtCurrentRoute() && !this.file.submodule) {
-        this.$router.push(this.fileRouterUrl);
-      }
+      if (this.$router && !this.hasUrlAtCurrentRoute()) this.$router.push(this.fileRouterUrl);
 
       if (this.isBlob) this.$emit('clickFile', this.file);
     },
@@ -151,7 +126,7 @@ export default {
       });
     },
     hasPathAtCurrentRoute() {
-      if (!this.hasRouter || !this.$router.currentRoute || this.file.isShowMore) {
+      if (!this.$router || !this.$router.currentRoute || this.file.isShowMore) {
         return false;
       }
 
@@ -166,7 +141,7 @@ export default {
       return filePath === routePath;
     },
     hasUrlAtCurrentRoute() {
-      if (!this.hasRouter || !this.$router.currentRoute) return true;
+      if (!this.$router || !this.$router.currentRoute) return true;
 
       return escapeFileUrl(this.$router.currentRoute.path) === escapeFileUrl(this.fileRouterUrl);
     },
@@ -180,29 +155,22 @@ export default {
     v-else-if="file.isShowMore"
     category="tertiary"
     :loading="file.loading"
-    class="gl-w-full !gl-justify-start !gl-border-none !gl-pl-6 hover:!gl-bg-transparent"
+    class="!gl-border-none !gl-pl-6"
     button-text-classes="gl-text-blue-700"
-    :tabindex="buttonTabindex"
     @click="$emit('showMore', $event)"
   >
     {{ __('Show more') }}
   </gl-button>
 
-  <div
-    v-else
-    data-testid="file-row-container"
-    class="gl-flex gl-items-center"
-    :class="fileRowContainerClassList"
-  >
+  <div v-else class="gl-flex gl-items-center">
     <gl-button
       v-if="isTree && showTreeToggle"
       category="tertiary"
       size="small"
       :icon="chevronIcon"
       data-testid="tree-toggle-button"
-      class="file-row-indentation gl-z-3 gl-mr-1 gl-shrink-0 hover:!gl-bg-transparent"
+      class="file-row-indentation gl-z-3 gl-mr-1 gl-shrink-0"
       :aria-label="chevronAriaLabel"
-      :tabindex="buttonTabindex"
       @click="onChevronClick"
     />
 
@@ -215,7 +183,6 @@ export default {
       data-testid="file-row"
       :aria-expanded="file.type === 'tree' ? file.opened.toString() : undefined"
       :aria-label="file.name"
-      :tabindex="buttonTabindex"
       @click="clickFile"
     >
       <span

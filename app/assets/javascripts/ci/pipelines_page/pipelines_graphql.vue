@@ -6,11 +6,10 @@
 import NO_PIPELINES_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-pipeline-md.svg?url';
 import ERROR_STATE_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-job-failed-md.svg?url';
 import { GlCollapsibleListbox, GlEmptyState, GlKeysetPagination, GlLoadingIcon } from '@gitlab/ui';
-import { debounce } from 'lodash';
 import { createAlert, VARIANT_INFO, VARIANT_WARNING } from '~/alert';
+import { fetchPolicies } from '~/lib/graphql';
 import { s__, __ } from '~/locale';
 import Tracking from '~/tracking';
-import { fetchPolicies } from '~/lib/graphql';
 import { limitedCounterWithDelimiter } from '~/lib/utils/text_utility';
 import { getParameterByName, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -25,7 +24,7 @@ import {
   RAW_TEXT_WARNING,
   TRACKING_CATEGORIES,
 } from '~/ci/constants';
-import setSortPreferenceMutation from '~/issues/dashboard/queries/set_sort_preference.mutation.graphql';
+import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import ExternalConfigEmptyState from '~/ci/common/empty_state/external_config_empty_state.vue';
 import PipelinesFilteredSearch from './components/pipelines_filtered_search.vue';
 import NoCiEmptyState from './components/empty_state/no_ci_empty_state.vue';
@@ -37,6 +36,7 @@ import retryPipelineMutation from './graphql/mutations/retry_pipeline.mutation.g
 import cancelPipelineMutation from './graphql/mutations/cancel_pipeline.mutation.graphql';
 import ciPipelineStatusesUpdatedSubscription from './graphql/subscriptions/ci_pipeline_statuses_updated.subscription.graphql';
 import { PIPELINES_PER_PAGE, ANY_TRIGGER_AUTHOR } from './constants';
+import { updatePipelineNodes } from './utils';
 
 const DEFAULT_PAGINATION = {
   first: PIPELINES_PER_PAGE,
@@ -44,8 +44,6 @@ const DEFAULT_PAGINATION = {
   before: null,
   after: null,
 };
-
-const BATCH_DEBOUNCE = 3000;
 
 export default {
   name: 'PipelinesList',
@@ -97,9 +95,6 @@ export default {
     usesExternalConfig: {
       default: false,
     },
-    hasGitlabCi: {
-      default: false,
-    },
   },
   props: {
     params: {
@@ -115,10 +110,8 @@ export default {
   apollo: {
     pipelines: {
       query: getPipelinesQuery,
-      // we poll only for new pipeline creation
-      // and rely on the subscription for real-time
-      // existing status updates via batched ID fetches
-      pollInterval: 15000,
+      // Use cache-and-network to get refetches when scope is null
+      fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
       variables() {
         // Map frontend scope to GraphQL scope
         const scopeMap = {
@@ -149,13 +142,9 @@ export default {
           pageInfo: data?.project?.pipelines?.pageInfo || {},
         };
       },
-      result({ data }) {
+      result() {
         if (!this.hasInitiallyLoaded) {
           this.hasInitiallyLoaded = true;
-        }
-
-        if (data?.project?.pipelines?.nodes && this.pendingIds.size > 0) {
-          this.cancelBatch();
         }
       },
       error() {
@@ -183,15 +172,21 @@ export default {
           },
         ) {
           if (ciPipelineStatusesUpdated) {
-            const { id: updatedId } = ciPipelineStatusesUpdated;
+            const previousPipelines = previousData?.project?.pipelines?.nodes || [];
+            const updatedPipeline = ciPipelineStatusesUpdated;
 
-            const isVisible = this.pipelines.list.some((p) => p.id === updatedId);
+            const updatedNodes = updatePipelineNodes(previousPipelines, updatedPipeline);
 
-            // only fetch pipelines that are visible in the list
-            if (isVisible) {
-              this.pendingIds.add(updatedId);
-              this.fetchUpdatedPipelines();
-            }
+            return {
+              ...previousData,
+              project: {
+                ...previousData.project,
+                pipelines: {
+                  ...previousData.project.pipelines,
+                  nodes: updatedNodes,
+                },
+              },
+            };
           }
           return previousData;
         },
@@ -231,7 +226,6 @@ export default {
         ...DEFAULT_PAGINATION,
       },
       filterParams: validateParams(this.params),
-      pendingIds: new Set(),
     };
   },
   computed: {
@@ -251,16 +245,13 @@ export default {
       return (
         this.isEmptyState &&
         this.scope === this.$options.scopes.all &&
-        Object.keys(this.filterParams).length === 0 &&
-        !this.hasGitlabCi
+        Object.keys(this.filterParams).length === 0
       );
     },
     showEmptyTab() {
       return (
         this.isEmptyState &&
-        (this.scope !== this.$options.scopes.all ||
-          Object.keys(this.filterParams).length > 0 ||
-          this.hasGitlabCi)
+        (this.scope !== this.$options.scopes.all || Object.keys(this.filterParams).length > 0)
       );
     },
     showTable() {
@@ -324,12 +315,6 @@ export default {
     showControls() {
       return this.hasInitiallyLoaded && !this.showEmptyState;
     },
-  },
-  created() {
-    this.fetchUpdatedPipelines = debounce(this.updatePipelines, BATCH_DEBOUNCE);
-  },
-  beforeDestroy() {
-    this.cancelBatch();
   },
   methods: {
     onChangeTab(scope) {
@@ -503,7 +488,7 @@ export default {
     },
     transformFilterParams(filterParams) {
       // Transform filter params to be GraphQL compatible
-      const upperCaseFields = ['status'];
+      const upperCaseFields = ['status', 'source'];
 
       return Object.keys(filterParams).reduce((acc, key) => {
         acc[key] = upperCaseFields.includes(key)
@@ -511,37 +496,6 @@ export default {
           : filterParams[key];
         return acc;
       }, {});
-    },
-    async updatePipelines() {
-      if (this.pendingIds.size === 0) return;
-
-      // BE limit is 20
-      const MAX_BATCH_SIZE = 15;
-
-      const allIds = Array.from(this.pendingIds);
-      const idsToFetch = allIds.slice(0, MAX_BATCH_SIZE);
-
-      // Only remove the IDs we're actually fetching
-      // If there are more than 15 IDs we fetch
-      // those on the next batched call
-      idsToFetch.forEach((id) => this.pendingIds.delete(id));
-
-      try {
-        await this.$apollo.query({
-          fetchPolicy: fetchPolicies.NETWORK_ONLY,
-          query: getPipelinesQuery,
-          variables: { fullPath: this.fullPath, ids: idsToFetch, first: idsToFetch.length },
-        });
-      } catch (error) {
-        createAlert({
-          message: s__('Pipelines|Something went wrong while updating pipeline information'),
-        });
-        Sentry.captureException(error);
-      }
-    },
-    cancelBatch() {
-      this.fetchUpdatedPipelines?.cancel();
-      this.pendingIds.clear();
     },
   },
 };

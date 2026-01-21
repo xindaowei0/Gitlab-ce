@@ -12,10 +12,7 @@ RSpec.describe ::RapidDiffs::CommitPresenter, feature_category: :source_code_man
   let(:diffs_count) { 20 }
   let(:base_path) { "/#{namespace.to_param}/#{project.to_param}/-/commit/#{commit.sha}" }
 
-  subject(:presenter) do
-    described_class.new(commit, diff_view: diff_view, diff_options: diff_options, request_params: nil,
-      current_user: current_user)
-  end
+  subject(:presenter) { described_class.new(commit, diff_view, diff_options, nil, current_user) }
 
   before do
     allow(commit).to receive_message_chain(:diffs_for_streaming, :diff_files, :count).and_return(diffs_count)
@@ -75,12 +72,6 @@ RSpec.describe ::RapidDiffs::CommitPresenter, feature_category: :source_code_man
     it { is_expected.to eq("#{base_path}/discussions") }
   end
 
-  describe '#report_abuse_path' do
-    subject(:url) { presenter.report_abuse_path }
-
-    it { is_expected.to eq("/-/abuse_reports/add_category") }
-  end
-
   describe '#lazy?' do
     subject(:method) { presenter.lazy? }
 
@@ -127,17 +118,5 @@ RSpec.describe ::RapidDiffs::CommitPresenter, feature_category: :source_code_man
     subject(:method) { presenter.markdown_docs_path }
 
     it { is_expected.to eq('/help/user/markdown.md') }
-  end
-
-  describe '#register_path' do
-    subject(:method) { presenter.register_path }
-
-    it { is_expected.to eq('/users/sign_up?redirect_to_referer=yes') }
-  end
-
-  describe '#sign_in_path' do
-    subject(:method) { presenter.sign_in_path }
-
-    it { is_expected.to eq('/users/sign_in?redirect_to_referer=yes') }
   end
 end

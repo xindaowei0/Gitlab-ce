@@ -35,13 +35,9 @@ The following are also affected by rules for the entire instance:
 
 ## Enable merge request approval settings for an instance
 
-Prerequisites:
+To do this:
 
-- Administrator access.
-
-To enable merge request approval settings:
-
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Push rules**.
 1. Expand **Merge request approvals**.
 1. Select the checkbox for any of the approval rules.

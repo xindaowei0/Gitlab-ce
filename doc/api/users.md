@@ -99,8 +99,11 @@ For example:
 GET /users?username=jack_smith
 ```
 
-> [!note]
-> Username search is case-insensitive.
+{{< alert type="note" >}}
+
+Username search is case-insensitive.
+
+{{< /alert >}}
 
 In addition, you can filter users based on the states `blocked` and `active`.
 It does not support `active=false` or `blocked=false`.
@@ -506,8 +509,11 @@ Example response:
 }
 ```
 
-> [!note]
-> The `plan` and `trial` parameters are only available on GitLab Enterprise Edition.
+{{< alert type="note" >}}
+
+The `plan` and `trial` parameters are only available on GitLab Enterprise Edition.
+
+{{< /alert >}}
 
 Users on [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see
 the `shared_runners_minutes_limit`, `is_auditor`, and `extra_shared_runners_minutes_limit` parameters.
@@ -1077,14 +1083,6 @@ Upload an avatar for yourself.
 Prerequisites:
 
 - You must be authenticated.
-- Your file must be 200 KB or smaller. The ideal image size is 192 x 192 pixels.
-- The image must be one of the following file types:
-  - `.bmp`
-  - `.gif`
-  - `.ico`
-  - `.jpeg`
-  - `.png`
-  - `.tiff`
 
 ```plaintext
 PUT /user/avatar
@@ -1094,11 +1092,11 @@ Supported attributes:
 
 | Attribute | Type   | Required | Description |
 |:----------|:-------|:---------|:------------|
-| `avatar`  | string | Yes      | The file to be uploaded. |
+| `avatar`  | string | Yes      | The file to be uploaded. The ideal image size is 192 x 192 pixels. The maximum file size allowed is 200 KiB. |
 
 To upload an avatar from your file system, use the `--form` argument. This causes
 cURL to post data using the header `Content-Type: multipart/form-data`. The
-`avatar=` parameter must point to an image file on your file system and be
+`file=` parameter must point to an image file on your file system and be
 preceded by `@`.
 
 Example request:
@@ -1106,7 +1104,7 @@ Example request:
 ```shell
 curl --request PUT \
   --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form "avatar=@/path/to/your/avatar.png" \
+  --form "avatar=@avatar.png" \
   --url "https://gitlab.example.com/api/v4/user/avatar"
 ```
 
@@ -1114,7 +1112,7 @@ Example response:
 
 ```json
 {
-  "avatar_url": "http://gitlab.example.com/uploads/-/system/user/avatar/76/avatar.png",
+  "avatar_url": "http://gdk.test:3000/uploads/-/system/user/avatar/76/avatar.png",
 }
 ```
 
@@ -1280,16 +1278,7 @@ Lists all projects and groups a user is a member of.
 
 Returns the `source_id`, `source_name`, `source_type`, and `access_level` of a membership.
 Source can be of type `Namespace` (representing a group) or `Project`. The response represents only direct memberships. Inherited memberships, for example in subgroups, are not included.
-Access levels are represented by an integer value:
-
-- `0`: No access
-- `5`: Minimal access
-- `10`: Guest
-- `15`: Planner
-- `20`: Reporter
-- `30`: Developer
-- `40`: Maintainer
-- `50`: Owner
+Access levels are represented by an integer value. For more details, read about the meaning of [access level values](access_requests.md#valid-access-levels).
 
 ```plaintext
 GET /users/:id/memberships
@@ -1392,9 +1381,7 @@ Returns:
 
 {{< /details >}}
 
-Creates a runner linked to the current user. The user is listed as the owner for audit
-purposes, but runner availability is based on `runner_type`. For more information,
-see [Manage runners](../ci/runners/runners_scope.md).
+Create a runner linked to the current user.
 
 Prerequisites:
 

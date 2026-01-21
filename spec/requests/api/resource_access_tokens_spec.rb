@@ -31,11 +31,6 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
           end
         end
 
-        it_behaves_like 'authorizing granular token permissions', :read_resource_access_token do
-          let(:boundary_object) { resource }
-          let(:request) { get api("/#{source_type}s/#{resource_id}/access_tokens", personal_access_token: pat) }
-        end
-
         it "gets a list of all access tokens for the specified #{source_type}" do
           get_tokens
 
@@ -286,13 +281,6 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
       end
 
       context "when the user has valid permissions" do
-        it_behaves_like 'authorizing granular token permissions', :read_resource_access_token do
-          let(:boundary_object) { resource }
-          let(:request) do
-            get api("/#{source_type}s/#{resource_id}/access_tokens/#{token_id}", personal_access_token: pat)
-          end
-        end
-
         it "gets the #{source_type} access token from the #{source_type}" do
           get_token
 
@@ -382,27 +370,18 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
     end
 
     context "DELETE #{source_type}s/:id/access_tokens/:token_id", :sidekiq_inline do
-      let(:path) { "/#{source_type}s/#{resource_id}/access_tokens/#{token_id}" }
+      subject(:delete_token) { delete api("/#{source_type}s/#{resource_id}/access_tokens/#{token_id}", user) }
 
       let_it_be(:project_bot) { create(:user, :project_bot, bot_namespace: namespace) }
       let_it_be(:token) { create(:personal_access_token, user: project_bot) }
       let_it_be(:resource_id) { resource.id }
       let_it_be(:token_id) { token.id }
 
-      subject(:delete_token) { delete api(path, user) }
-
       before do
         resource.add_maintainer(project_bot)
       end
 
       context "when the user has valid permissions" do
-        it_behaves_like 'authorizing granular token permissions', :delete_resource_access_token do
-          let(:boundary_object) { resource }
-          let(:request) do
-            delete api(path, personal_access_token: pat)
-          end
-        end
-
         it "deletes the #{source_type} access token from the #{source_type}" do
           delete_token
 
@@ -467,33 +446,22 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
     end
 
     context "POST #{source_type}s/:id/access_tokens" do
-      let(:base_params) do
-        { name: "test", description: "description", scopes: ["api"] }
+      let(:params) do
+        { name: "test", description: "description", scopes: ["api"], expires_at: expires_at,
+          access_level: access_level }
       end
 
       let(:expires_at) { 1.month.from_now }
       let(:access_level) { 20 }
 
-      let(:path) { "/#{source_type}s/#{resource_id}/access_tokens" }
-      let(:params) do
-        base_params.merge(expires_at: expires_at, access_level: access_level)
-      end
-
-      subject(:create_token) { post api(path, user), params: params }
+      subject(:create_token) { post api("/#{source_type}s/#{resource_id}/access_tokens", user), params: params }
 
       context "when the user has valid permissions" do
         let_it_be(:resource_id) { resource.id }
 
         context "with valid params" do
-          it_behaves_like 'authorizing granular token permissions', :create_resource_access_token do
-            let(:boundary_object) { resource }
-            let(:request) do
-              post api(path, personal_access_token: pat), params: params
-            end
-          end
-
           context "with full params" do
-            it "creates a #{source_type} access token with the user-provided params", :aggregate_failures do
+            it "creates a #{source_type} access token with the params", :aggregate_failures do
               create_token
 
               expect(response).to have_gitlab_http_status(:created)
@@ -506,59 +474,26 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
             end
           end
 
-          context "when 'expires_at' is not provided" do
-            let(:params) { base_params.merge(access_level: access_level) }
+          context "when 'expires_at' is not set" do
+            let(:expires_at) { nil }
 
-            context 'when feature flag :allow_resource_access_token_creation_without_expiry_date is disabled' do
-              before do
-                stub_feature_flags(allow_resource_access_token_creation_without_expiry_date: false)
-              end
+            it "creates a #{source_type} access token with the default expires_at value", :aggregate_failures do
+              create_token
+              # When the test run just before 00:00Z sometimes this expires_at is one day later.
+              # We have tried both freeze_time and time_travel_to, but it doesn't work. It seems `create_token`
+              # operates in a different context.
+              expires_at = PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now.to_date
 
-              it 'returns a 400 bad request' do
-                create_token
-
-                expect(response).to have_gitlab_http_status(:bad_request)
-                expect(json_response['message']).to eq('400 Bad request - expires_at is missing')
-              end
-            end
-
-            context 'when feature flag :allow_resource_access_token_creation_without_expiry_date is enabled' do
-              before do
-                # Note: 'resource' is available from the outer 'it_behaves_like' context
-                stub_feature_flags(allow_resource_access_token_creation_without_expiry_date: resource)
-              end
-
-              context "when 'require_personal_access_token_expiry' is enabled" do
-                before do
-                  stub_application_setting(require_personal_access_token_expiry: true)
-                end
-
-                it 'returns a 400 bad request' do
-                  create_token
-
-                  expect(response).to have_gitlab_http_status(:bad_request)
-                  expect(json_response['message']).to eq('400 Bad request - expires_at is missing')
-                end
-              end
-
-              context "when 'require_personal_access_token_expiry' is disabled" do
-                before do
-                  stub_application_setting(require_personal_access_token_expiry: false)
-                end
-
-                it "creates a token with no expiry date (null)", :aggregate_failures do
-                  create_token
-
-                  expect(response).to have_gitlab_http_status(:created)
-                  expect(json_response["expires_at"]).to be_nil
-                  expect(json_response["name"]).to eq("test")
-                end
-              end
+              expect(response).to have_gitlab_http_status(:created)
+              expect(json_response["name"]).to eq("test")
+              expect(json_response["scopes"]).to eq(["api"])
+              # Because of the above issue, we decided to compare with `<=` operator instead of `eq`
+              expect(json_response["expires_at"].to_date).to be <= expires_at
             end
           end
 
           context "when 'access_level' is not set" do
-            let(:params) { base_params.merge(expires_at: expires_at) }
+            let(:access_level) { nil }
 
             it "creates a #{source_type} access token with the default access level", :aggregate_failures do
               create_token
@@ -703,11 +638,6 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['token']).not_to eq(token.token)
           expect(json_response['expires_at']).to eq(1.week.from_now.to_date.iso8601)
-        end
-
-        it_behaves_like 'authorizing granular token permissions', :rotate_resource_access_token do
-          let(:boundary_object) { resource }
-          let(:request) { post api(path, personal_access_token: pat), params: params }
         end
       end
 

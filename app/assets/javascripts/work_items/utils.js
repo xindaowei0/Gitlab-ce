@@ -1,4 +1,4 @@
-import { escapeRegExp, kebabCase, isEmpty, unionBy } from 'lodash';
+import { escapeRegExp, kebabCase } from 'lodash';
 import { ref } from 'vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { joinPaths, queryToObject } from '~/lib/utils/url_utility';
@@ -367,16 +367,16 @@ export const getNewWorkItemWidgetsAutoSaveKey = ({ fullPath, context, relatedIte
 };
 
 export const getWorkItemWidgets = (draftData) => {
-  if (!draftData?.namespace?.workItem) return {};
+  if (!draftData?.workspace?.workItem) return {};
 
   const widgets = {};
-  for (const widget of draftData.namespace.workItem.widgets || []) {
+  for (const widget of draftData.workspace.workItem.widgets || []) {
     if (widget.type) {
       widgets[widget.type] = widget;
     }
   }
-  widgets.TITLE = draftData.namespace.workItem.title;
-  widgets.TYPE = draftData.namespace.workItem.workItemType;
+  widgets.TITLE = draftData.workspace.workItem.title;
+  widgets.TYPE = draftData.workspace.workItem.workItemType;
 
   return widgets;
 };
@@ -416,7 +416,8 @@ export const canRouterNav = ({ fullPath, webUrl, isGroup, issueAsWorkItem }) => 
   const escapedFullPath = escapeRegExp(fullPath);
   // eslint-disable-next-line no-useless-escape
   const groupRegex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
-  const projectRegex = new RegExp(`${escapedFullPath}/-/(work_items|issues)(/\\d+)?/?$`);
+  // eslint-disable-next-line no-useless-escape
+  const projectRegex = new RegExp(`${escapedFullPath}\/-\/(work_items|issues)\/\\d+`);
   const canGroupNavigate = groupRegex.test(webUrl) && isGroup;
   const canProjectNavigate = projectRegex.test(webUrl) && issueAsWorkItem;
   return canGroupNavigate || canProjectNavigate;
@@ -508,42 +509,4 @@ export function trackCrudCollapse(action) {
   const category = 'Work item widget collapse';
 
   Tracking.event(category, action);
-}
-
-const LAST_USED_WORK_ITEM_TYPE_PREFIX = 'freq-wi-type';
-
-export function setLastUsedWorkItemTypeIdForNamespace(workItemTypeId, namespaceFullPath) {
-  if (AccessorUtilities.canUseLocalStorage()) {
-    const storageKey = `${LAST_USED_WORK_ITEM_TYPE_PREFIX}:${namespaceFullPath}`;
-    localStorage.setItem(storageKey, workItemTypeId.toString());
-  }
-}
-
-export function getLastUsedWorkItemTypeIdForNamespace(namespaceFullPath) {
-  if (AccessorUtilities.canUseLocalStorage()) {
-    const storageKey = `${LAST_USED_WORK_ITEM_TYPE_PREFIX}:${namespaceFullPath}`;
-    return localStorage.getItem(storageKey);
-  }
-  return null;
-}
-
-export function combineWorkItemLists(slimList, fullList) {
-  if (isEmpty(fullList)) return slimList;
-
-  return fullList.map((fullItem) => {
-    const slimVersion = slimList.find((item) => item.id === fullItem.id);
-    const combinedWidgets = unionBy(fullItem.widgets, slimVersion?.widgets, 'type');
-    return {
-      ...fullItem,
-      widgets: combinedWidgets.reduce((acc, widget) => {
-        const slimWidget = slimVersion?.widgets.find((w) => w.type === widget.type);
-        const widgetToUse =
-          slimWidget && Object.keys(slimWidget).length > Object.keys(widget).length
-            ? slimWidget
-            : widget;
-        acc.push(widgetToUse);
-        return acc;
-      }, []),
-    };
-  });
 }

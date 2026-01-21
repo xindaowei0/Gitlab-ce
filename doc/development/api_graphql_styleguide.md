@@ -271,7 +271,7 @@ which is an accessible but shortened version of information in the [GraphQL spec
 In March 2019, Nick Thomas hosted a Deep Dive (GitLab team members only: `https://gitlab.com/gitlab-org/create-stage/issues/1`)
 on the GitLab [GraphQL API](../api/graphql/_index.md) to share domain-specific knowledge
 with anyone who may work in this part of the codebase in the future. You can find the
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [recording on YouTube](https://www.youtube.com/watch?v=-9L_1MWrjkg), and the slides on
 [Google Slides](https://docs.google.com/presentation/d/1qOTxpkTdHIp1CRjuTvO-aXg0_rUtzE3ETfLUdnBB5uQ/edit)
 and in [PDF](https://gitlab.com/gitlab-org/create-stage/uploads/8e78ea7f326b2ef649e7d7d569c26d56/GraphQL_Deep_Dive__Create_.pdf).
@@ -676,28 +676,6 @@ GraphQL uses [cursor based pagination](https://graphql.org/learn/pagination/#pag
 to expose collections of items. This provides the clients with a lot
 of flexibility while also allowing the backend to use different
 pagination models.
-
-#### Choosing between CountableConnectionType and LimitedCountableConnectionType
-
-GitLab provides two connection types for collections that support counting:
-
-- `CountableConnectionType` - Returns exact counts by default, with optional limit argument for performance optimization
-- `LimitedCountableConnectionType` - Always returns limited counts (default limit: 1000)
-
-**Use `CountableConnectionType` when:**
-
-- Exact counts are important for the user experience (for example, showing total number of issues)
-- The collection size is typically small to moderate
-- Clients can opt-in to performance optimization by providing a `limit` argument when exact counts aren't needed
-
-**Use `LimitedCountableConnectionType` when:**
-
-- Exact counts are not critical for the user experience
-- The collection can be very large and counting all items would be expensive
-- You want to enforce a performance limit by default
-
-Both connection types use the same underlying limited counting logic when a limit is applied,
-sharing implementation through the `CountableConnectionHelper` module.
 
 To expose a collection of resources we can use a connection type. This wraps the array with default pagination fields. For example a query for project-pipelines could look like this:
 
@@ -1196,9 +1174,12 @@ An item marked as an experiment is
 removed at any time without notice. Mark an item as an experiment when it is subject to
 change and not ready for public use.
 
-> [!note]
-> Only mark new items as an experiment. Never mark existing items
-> as an experiment because they're already public.
+{{< alert type="note" >}}
+
+Only mark new items as an experiment. Never mark existing items
+as an experiment because they're already public.
+
+{{< /alert >}}
 
 To mark a schema item as an experiment, use the `experiment:` keyword.
 You must provide the `milestone:` that introduced the experimental item.
@@ -2469,12 +2450,6 @@ argument :id, Types::GlobalIDType[Discussion],
 ```
 
 See also [Deprecate Global IDs](#deprecate-global-ids).
-
-### Workhorse-assisted uploads
-
-All GraphQL API mutations that accept file content must use Workhorse-assisted uploads.
-
-See the [Workhorse uploads documentation](uploads/_index.md#workhorse-assisted-uploads) for implementation details.
 
 ### Sort arguments
 
