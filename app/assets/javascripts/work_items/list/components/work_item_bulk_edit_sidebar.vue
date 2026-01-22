@@ -13,9 +13,9 @@ import {
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_STATUS,
-} from '../../constants';
-import workItemBulkUpdateMutation from '../../graphql/list/work_item_bulk_update.mutation.graphql';
-import getAvailableBulkEditWidgets from '../../graphql/list/get_available_bulk_edit_widgets.query.graphql';
+} from '~/work_items/constants';
+import workItemBulkUpdateMutation from '../graphql/work_item_bulk_update.mutation.graphql';
+import getAvailableBulkEditWidgets from '../graphql/get_available_bulk_edit_widgets.query.graphql';
 import WorkItemBulkEditAssignee from './work_item_bulk_edit_assignee.vue';
 import WorkItemBulkEditDropdown from './work_item_bulk_edit_dropdown.vue';
 import WorkItemBulkEditLabels from './work_item_bulk_edit_labels.vue';
@@ -24,9 +24,9 @@ import WorkItemBulkEditParent from './work_item_bulk_edit_parent.vue';
 import WorkItemBulkMove from './work_item_bulk_move.vue';
 
 const WorkItemBulkEditIteration = () =>
-  import('ee_component/work_items/components/list/work_item_bulk_edit_iteration.vue');
+  import('ee_component/work_items/list/components/work_item_bulk_edit_iteration.vue');
 const WorkItemBulkEditStatus = () =>
-  import('ee_component/work_items/components/work_item_bulk_edit/work_item_bulk_edit_status.vue');
+  import('ee_component/work_items/list/components/work_item_bulk_edit_status.vue');
 
 const BULK_EDIT_CHUNK_SIZE = 25;
 
@@ -82,6 +82,7 @@ export default {
       required: true,
     },
   },
+  emits: ['start', 'success', 'finish'],
   data() {
     return {
       availableWidgets: [],

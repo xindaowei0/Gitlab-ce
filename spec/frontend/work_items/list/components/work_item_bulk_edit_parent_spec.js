@@ -9,7 +9,7 @@ import groupWorkItemsQuery from '~/work_items/graphql/group_work_items.query.gra
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
 import workItemsByReferencesQuery from '~/work_items/graphql/work_items_by_references.query.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
-import WorkItemBulkEditParent from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_parent.vue';
+import WorkItemBulkEditParent from '~/work_items/list/components/work_item_bulk_edit_parent.vue';
 import { BULK_EDIT_NO_VALUE } from '~/work_items/constants';
 import {
   availableObjectivesResponse,
