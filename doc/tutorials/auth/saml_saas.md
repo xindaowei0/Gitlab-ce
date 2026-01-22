@@ -78,9 +78,12 @@ To create an IdP application:
 
 The SAML application is created in Okta.
 
-> [!note]
-> For more information about SAML attributes and advanced configuration options,
-> see the [SAML SSO documentation](../../user/group/saml_sso/_index.md#okta).
+{{< alert type="note" >}}
+
+For more information about SAML attributes and advanced configuration options,
+see the [SAML SSO documentation](../../user/group/saml_sso/_index.md#okta).
+
+{{< /alert >}}
 
 {{< /tab >}}
 
@@ -116,9 +119,12 @@ The enterprise application is created in Microsoft Entra ID.
    - **Name identifier format**: Select **Persistent**.
 1. Select **Save**.
 
-> [!note]
-> For more information about SAML attributes and advanced configuration options,
-> see the [SAML SSO documentation](../../user/group/saml_sso/_index.md#azure).
+{{< alert type="note" >}}
+
+For more information about SAML attributes and advanced configuration options,
+see the [SAML SSO documentation](../../user/group/saml_sso/_index.md#azure).
+
+{{< /alert >}}
 
 {{< /tab >}}
 

@@ -11,9 +11,12 @@ in our guidelines. For example, you can use batched background
 migrations to migrate data that's stored in a single JSON column
 to a separate table instead.
 
-> [!note]
-> Batched background migrations replaced the legacy background migrations framework.
-> Check that documentation in reference to any changes involving that framework.
+{{< alert type="note" >}}
+
+Batched background migrations replaced the legacy background migrations framework.
+Check that documentation in reference to any changes involving that framework.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -276,9 +279,12 @@ queue_batched_background_migration(
   )
 ```
 
-> [!note]
-> This helper raises an error if the number of provided job arguments does not match
-> the number of [job arguments](#use-job-arguments) defined in `JOB_CLASS_NAME`.
+{{< alert type="note" >}}
+
+This helper raises an error if the number of provided job arguments does not match
+the number of [job arguments](#use-job-arguments) defined in `JOB_CLASS_NAME`.
+
+{{< /alert >}}
 
 Make sure the newly-created data is either migrated, or
 saved in both the old and new version upon creation. Removals in
@@ -296,8 +302,11 @@ to do so. Leaving around old batched background migration is a form of
 technical debt that needs to be maintained in tests and in application
 behavior.
 
-> [!note]
-> You cannot depend on any batched background migration being completed until after it is finalized.
+{{< alert type="note" >}}
+
+You cannot depend on any batched background migration being completed until after it is finalized.
+
+{{< /alert >}}
 
 We recommend that batched background migrations are finalized after all of the
 following conditions are met:
@@ -498,9 +507,12 @@ queue_batched_background_migration(
 )
 ```
 
-> [!note]
-> If the number of defined job arguments does not match the number of job arguments provided when
-> scheduling the migration, `queue_batched_background_migration` raises an error.
+{{< alert type="note" >}}
+
+If the number of defined job arguments does not match the number of job arguments provided when
+scheduling the migration, `queue_batched_background_migration` raises an error.
+
+{{< /alert >}}
 
 In this example, `copy_from` returns `name`, and `copy_to` returns `name_convert_to_text`:
 
@@ -541,8 +553,11 @@ However, using `scope_to` means the query must consider only rows matching the g
 
 It should be used only when the scoped conditions are indexed, and the batching query is not filtering out any rows.
 
-> [!warning]
-> A strong indicator of the proper index: the query plan should have an index-only scan without any additional filters.
+{{< alert type="warning" >}}
+
+A strong indicator of the proper index: the query plan should have an index-only scan without any additional filters.
+
+{{< /alert >}}
 
 To err on the side of caution, the `Database/AvoidScopeTo` cop is employed to prevent using `scope_to`. After you confirm that
 the selection query is performant (with a proper index), disable the cop and specify the index definition which
@@ -756,8 +771,11 @@ module Gitlab
 end
 ```
 
-> [!note]
-> [Additional filters](#perform-migration-for-a-subset-of-the-table) defined with `scope_to` are ignored by `LooseIndexScanBatchingStrategy` and `distinct_each_batch`.
+{{< alert type="note" >}}
+
+[Additional filters](#perform-migration-for-a-subset-of-the-table) defined with `scope_to` are ignored by `LooseIndexScanBatchingStrategy` and `distinct_each_batch`.
+
+{{< /alert >}}
 
 ### Calculate overall time estimation of a batched background migration
 
@@ -768,14 +786,20 @@ calculate all the singularities around the records being migrated, making furthe
 `interval * number of records / max batch size` can be used to determine an approximate estimation of how long the migration takes.
 Where `interval` and `max batch size` refer to options defined for the job, and the `total tuple count` is the number of records to be migrated.
 
-> [!note]
-> Estimations may be affected by the [migration optimization mechanism](#migration-optimization).
+{{< alert type="note" >}}
+
+Estimations may be affected by the [migration optimization mechanism](#migration-optimization).
+
+{{< /alert >}}
 
 ### Cleaning up a batched background migration
 
-> [!note]
-> Cleaning up any remaining background migrations must be done in either a major
-> or minor release. You must not do this in a patch release.
+{{< alert type="note" >}}
+
+Cleaning up any remaining background migrations must be done in either a major
+or minor release. You must not do this in a patch release.
+
+{{< /alert >}}
 
 Because background migrations can take a long time, you can't immediately clean
 things up after queueing them. For example, you can't drop a column used in the
@@ -814,8 +838,11 @@ creation.
 
 ### Execute a particular batch on the database testing pipeline
 
-> [!note]
-> Only [database maintainers](https://gitlab.com/groups/gitlab-org/maintainers/database/-/group_members?with_inherited_permissions=exclude) can view the database testing pipeline artifacts. Ask one for help if you need to use this method.
+{{< alert type="note" >}}
+
+Only [database maintainers](https://gitlab.com/groups/gitlab-org/maintainers/database/-/group_members?with_inherited_permissions=exclude) can view the database testing pipeline artifacts. Ask one for help if you need to use this method.
+
+{{< /alert >}}
 
 Let's assume that a batched background migration failed on a particular batch on GitLab.com and you want to figure out which query failed and why. At the moment, we don't have a good way to retrieve query information (especially the query parameters) and rerunning the entire migration with more logging would be a long process.
 
@@ -990,8 +1017,11 @@ and prepare for the migration:
 
 ## Managing
 
-> [!note]
-> BBM management takes place through `chatops` integration, which is limited to GitLab team members only.
+{{< alert type="note" >}}
+
+BBM management takes place through `chatops` integration, which is limited to GitLab team members only.
+
+{{< /alert >}}
 
 ### List batched background migrations
 
@@ -1018,8 +1048,11 @@ Output example:
 
 ![Output of the ChatOps command listing all the active batched background migrations.](img/list_v15_4.png)
 
-> [!note]
-> ChatOps returns 20 batched background migrations order by `created_at` (DESC).
+{{< alert type="note" >}}
+
+ChatOps returns 20 batched background migrations order by `created_at` (DESC).
+
+{{< /alert >}}
 
 ### Monitor the progress and status of a batched background migration
 
@@ -1045,8 +1078,11 @@ Output example:
 
 `Progress` represents the percentage of the background migration that has been completed.
 
-> [!note]
-> Progress percentage may not be reported correctly if the migration employs a cursor.
+{{< alert type="note" >}}
+
+Progress percentage may not be reported correctly if the migration employs a cursor.
+
+{{< /alert >}}
 
 Definitions of the batched background migration states:
 
@@ -1082,8 +1118,11 @@ Output example:
 
 ![Output of the ChatOps command to pause a specific batched background migration using MIGRATION_ID.](img/pause_v15_4.png)
 
-> [!note]
-> You can pause only `active` batched background migrations.
+{{< alert type="note" >}}
+
+You can pause only `active` batched background migrations.
+
+{{< /alert >}}
 
 ### Resume a batched background migration
 
@@ -1107,8 +1146,11 @@ Output example:
 
 ![Output of the ChatOps command to resume a specific batched background migration using MIGRATION_ID.](img/resume_v15_4.png)
 
-> [!note]
-> You can resume only `active` batched background migrations
+{{< alert type="note" >}}
+
+You can resume only `active` batched background migrations
+
+{{< /alert >}}
 
 ### Enable or disable background migrations
 
@@ -1411,8 +1453,8 @@ background migration.
    {{< /alert >}}
 
    After deployment, our application:
-   - Continues using the data as before.
-   - Ensures that both existing and new data are migrated.
+     - Continues using the data as before.
+     - Ensures that both existing and new data are migrated.
 
 1. Add a new post-deployment migration that checks that the batched background migration is complete. Also update
    `finalized_by` attribute in BBM dictionary with the version of this migration.

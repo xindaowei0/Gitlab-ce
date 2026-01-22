@@ -8,7 +8,7 @@ RSpec.describe Keeps::DeleteOldFeatureFlags, feature_category: :tooling do
     {
       foo: {
         label: 'group::global search',
-        engineers: ['@john_doe']
+        backend_engineers: ['@john_doe']
       }
     }
   end

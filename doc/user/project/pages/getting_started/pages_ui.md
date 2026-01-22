@@ -79,8 +79,11 @@ After your pipeline completes successfully:
 1. In **Deployments**, you can view your active deployment URL.
 1. To visit your deployed GitLab Pages site, select the URL.
 
-> [!note]
-> It might take a few minutes for your site to become available after the pipeline completes.
+{{< alert type="note" >}}
+
+It might take a few minutes for your site to become available after the pipeline completes.
+
+{{< /alert >}}
 
 ## Troubleshooting
 

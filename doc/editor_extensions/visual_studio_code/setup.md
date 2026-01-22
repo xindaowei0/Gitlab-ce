@@ -69,9 +69,12 @@ The extension matches your Git repository remote URL with the GitLab instance UR
 for your token. If you have multiple accounts or projects, you can choose the one you want to use.
 For more details, see [Switch GitLab accounts in VS Code](_index.md#switch-gitlab-accounts-in-vs-code).
 
-> [!note]
-> If your GitLab instance or network uses a custom SSL setup,
-> you can configure the extension to support self-signed certificates. For more information, see [using the extension with self-signed certificates](ssl.md).
+{{< alert type="note" >}}
+
+If your GitLab instance or network uses a custom SSL setup,
+you can configure the extension to support self-signed certificates. For more information, see [using the extension with self-signed certificates](ssl.md).
+
+{{< /alert >}}
 
 ### Connect to your repository
 
@@ -163,7 +166,7 @@ prerequisites:
 
 - You have the GitLab Duo add-on and a seat assigned.
 - You open a project that is linked to a remote repository on GitLab, or you set a
-  [default GitLab Duo namespace](../../user/profile/preferences.md#set-a-default-gitlab-duo-namespace).
+  [default GitLab Duo namespace](../../user/gitlab_duo/model_selection.md#assign-a-default-gitlab-duo-namespace).
 - For GitLab Duo Chat (Agentic) and GitLab Duo Code Suggestions, you meet the additional
   prerequisites:
   - [GitLab Duo Chat (Agentic)](../../user/gitlab_duo_chat/agentic_chat.md#use-gitlab-duo-chat-in-vs-code)

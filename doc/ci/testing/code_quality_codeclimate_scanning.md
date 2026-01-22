@@ -14,9 +14,12 @@ title: Configure CodeClimate-based Code Quality scanning (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](../../update/deprecations.md#codeclimate-based-code-quality-scanning-will-be-removed) in GitLab 17.3 and is planned for removal in 19.0.
-> [Integrate the results from a supported tool directly](code_quality.md#import-code-quality-results-from-a-cicd-job) instead. This change is a breaking change.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](../../update/deprecations.md#codeclimate-based-code-quality-scanning-will-be-removed) in GitLab 17.3 and is planned for removal in 19.0.
+[Integrate the results from a supported tool directly](code_quality.md#import-code-quality-results-from-a-cicd-job) instead. This change is a breaking change.
+
+{{< /alert >}}
 
 Code Quality includes a built-in CI/CD template, `Code-Quality.gitlab-ci.yaml`.
 This template runs a scan based on the open source CodeClimate scanning engine.
@@ -174,9 +177,12 @@ Both the JSON and HTML files are output as job artifacts. The HTML file is conta
 To download the Code Quality report in only HTML format, set `REPORT_FORMAT` to `html`, overriding
 the default definition of the `code_quality` job.
 
-> [!note]
-> This does not create a JSON format file, so Code Quality results are not shown in the merge request
-> widget, pipeline report, or changes view.
+{{< alert type="note" >}}
+
+This does not create a JSON format file, so Code Quality results are not shown in the merge request
+widget, pipeline report, or changes view.
+
+{{< /alert >}}
 
 ```yaml
 include:
@@ -517,7 +523,7 @@ command = [
     "--storage-driver=overlay2"
 ]
 entrypoint = ["dockerd"]
-name = "docker:29.1.4-dind"
+name = "docker:20.10.12-dind"
 ```
 
 {{< alert type="note" >}}
@@ -593,7 +599,7 @@ command = [
     "--storage-driver=overlay2"
 ]
 entrypoint = ["dockerd"]
-name = "docker:29.1.4-dind"
+name = "docker:20.10.12-dind"
 ```
 
 1. [Set the custom configuration to your runner](https://docs.gitlab.com/runner/configuration/configuring_runner_operator.html#customize-configtoml-with-a-configuration-template).

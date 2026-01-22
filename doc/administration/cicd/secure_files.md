@@ -217,9 +217,12 @@ See [the available connection settings for different providers](../object_storag
 
 {{< /history >}}
 
-> [!warning]
-> It's not possible to migrate Secure Files from object storage back to local storage,
-> so proceed with caution.
+{{< alert type="warning" >}}
+
+It's not possible to migrate Secure Files from object storage back to local storage,
+so proceed with caution.
+
+{{< /alert >}}
 
 To migrate Secure Files to object storage, follow the instructions below.
 

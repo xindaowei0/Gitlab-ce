@@ -696,9 +696,12 @@ gitlab_rails['omniauth_providers'] = [
 
 #### Configure Keycloak with a symmetric key algorithm
 
-> [!warning]
-> The following instructions are included for completeness, but only use symmetric key
-> encryption if absolutely necessary.
+{{< alert type="warning" >}}
+
+The following instructions are included for completeness, but only use symmetric key
+encryption if absolutely necessary.
+
+{{< /alert >}}
 
 To use symmetric key encryption:
 

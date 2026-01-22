@@ -310,8 +310,11 @@ module Types
 end
 ```
 
-> [!note]
-> If you are connecting an EE subscription, update `EE::Types::SubscriptionType` instead.
+{{< alert type="note" >}}
+
+If you are connecting an EE subscription, update `EE::Types::SubscriptionType` instead.
+
+{{< /alert >}}
 
 Make sure the `:issue_updated` argument matches the name used in the `subscription` request sent by the frontend in camel-case (`issueUpdated`), or `graphql-ruby` does not know which subscribers to inform. The event can now trigger.
 
@@ -333,8 +336,11 @@ module GraphqlTriggers
 end
 ```
 
-> [!note]
-> If the trigger is for an EE subscription, update `EE::GraphqlTriggers` instead.
+{{< alert type="note" >}}
+
+If the trigger is for an EE subscription, update `EE::GraphqlTriggers` instead.
+
+{{< /alert >}}
 
 - The first argument, `:issue_updated`, must match the `field` name used in the previous
   step.
@@ -587,9 +593,12 @@ It simplifies:
 - Client-side state management and response caching.
 - Integrating GraphQL with view components using a bridge module.
 
-> [!note]
-> When reading the Apollo Client documentation, it assumes that React.js is used for view rendering. We do not use React.js
-> at GitLab. We use Vue.js, which integrates with Apollo using the [Vue.js adapter](https://apollo.vuejs.org/).
+{{< alert type="note" >}}
+
+When reading the Apollo Client documentation, it assumes that React.js is used for view rendering. We do not use React.js
+at GitLab. We use Vue.js, which integrates with Apollo using the [Vue.js adapter](https://apollo.vuejs.org/).
+
+{{< /alert >}}
 
 Apollo provides functions and hooks with which you define how:
 

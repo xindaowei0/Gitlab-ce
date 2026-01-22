@@ -293,9 +293,12 @@ After the above steps have been completed, the automatic release process execute
 | Scope of the associated `GITLAB_TOKEN` | `api`                                                                                                                             |
 | Expiry date of `GITLAB_TOKEN`          | `December 3, 2025`                                                                                                              |
 
-> [!warning]
-> Any changes to the service account's access token scopes or the `GITLAB_TOKEN`
-> variable permissions should be announced in the section's Slack channel.
+{{< alert type="warning" >}}
+
+Any changes to the service account's access token scopes or the `GITLAB_TOKEN`
+variable permissions should be announced in the section's Slack channel.
+
+{{< /alert >}}
 
 ### Token rotation for service account
 
@@ -408,7 +411,7 @@ Assuming the current analyzer release is `v{N}`:
 
       Using `release candidates` allows us to release **all breaking changes in a single major version bump**, which follows the [semver guidance](https://semver.org) of only making breaking changes in a major version update.
 
-1. During the milestone of the major release, when there are no more changes to be merged into the `default` or `v{N+1}` branches:
+1. During the milestone of the major release, when there are no more changes to be merged into the `default`  or `v{N+1}` branches:
    1. Create a `v{N}` branch from the `default` branch.
    1. Create a Merge Request in the `v{N+1}` branch to squash all the `release candidate` changelog entries into a single entry for `v{N+1}`.
 
@@ -584,32 +587,32 @@ In order to push images to this location:
       - Maintainer: `@gitlab-org/secure/managers`, `@gitlab-org/govern/managers`
       - Developer: [@gl-service-dev-secure-analyzers-automation](https://gitlab.com/gl-service-dev-secure-analyzers-automation)
 
-        This is necessary to allow the [service account used in the automatic release process](#service-account-used-in-the-automatic-release-process) to push images to `registry.gitlab.com/security-products/<ANALYZER-NAME>:<TAG>`.
+         This is necessary to allow the [service account used in the automatic release process](#service-account-used-in-the-automatic-release-process) to push images to `registry.gitlab.com/security-products/<ANALYZER-NAME>:<TAG>`.
 
    1. Configure the following project settings:
 
       - `Settings -> General -> Visibility, project features, permissions`
-        - `Project visibility`
-          - `Public`
-        - `Additional options`
-          - `Users can request access`
+         - `Project visibility`
+            - `Public`
+         - `Additional options`
+            - `Users can request access`
+               - `Disabled`
+         - `Issues`
             - `Disabled`
-        - `Issues`
-          - `Disabled`
-        - `Repository`
-          - `Only Project Members`
-          - `Merge Requests`
+         - `Repository`
+            - `Only Project Members`
+            - `Merge Requests`
+               - `Disabled`
+            - `Forks`
+               - `Disabled`
+            - `Git Large File Storage (LFS)`
+               - `Disabled`
+            - `CI/CD`
+               - `Disabled`
+         - `Container Registry`
+            - `Everyone with access`
+         - `Analytics`, `Requirements`, `Security and compliance`, `Wiki`, `Snippets`, `Package registry`, `Model experiments`, `Model registry`, `Pages`, `Monitor`, `Environments`, `Feature flags`, `Infrastructure`, `Releases`, `GitLab Duo`
             - `Disabled`
-          - `Forks`
-            - `Disabled`
-          - `Git Large File Storage (LFS)`
-            - `Disabled`
-          - `CI/CD`
-            - `Disabled`
-        - `Container Registry`
-          - `Everyone with access`
-        - `Analytics`, `Requirements`, `Security and compliance`, `Wiki`, `Snippets`, `Package registry`, `Model experiments`, `Model registry`, `Pages`, `Monitor`, `Environments`, `Feature flags`, `Infrastructure`, `Releases`, `GitLab Duo`
-          - `Disabled`
 
 1. Configure the following options for the _analyzer project_, located at `https://gitlab.com/gitlab-org/security-products/analyzers/<ANALYZER_NAME>`:
 

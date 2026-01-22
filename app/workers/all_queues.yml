@@ -567,16 +567,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:ci_schedule_bulk_delete_job_artifact_cron
-  :worker_name: Ci::ScheduleBulkDeleteJobArtifactCronWorker
-  :feature_category: :job_artifacts
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:ci_schedule_delete_objects_cron
   :worker_name: Ci::ScheduleDeleteObjectsCronWorker
   :feature_category: :continuous_integration
@@ -2915,16 +2905,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :pipeline_hooks
-- :name: pipeline_hooks:ci_observability_group_export
-  :worker_name: Ci::Observability::GroupExportWorker
-  :feature_category: :observability
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :cpu
-  :weight: 2
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :pipeline_hooks
 - :name: pipeline_hooks:pipeline_hooks
   :worker_name: PipelineHooksWorker
   :feature_category: :continuous_integration
@@ -3615,8 +3595,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: true
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: bulk_imports_relation_export
   :worker_name: BulkImports::RelationExportWorker
@@ -3626,8 +3605,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: true
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: bulk_imports_transform_references
   :worker_name: BulkImports::TransformReferencesWorker
@@ -3657,16 +3635,6 @@
   :resource_boundary: :unknown
   :weight: 2
   :idempotent: false
-  :tags: []
-  :queue_namespace:
-- :name: ci_bulk_delete_expired_job_artifacts
-  :worker_name: Ci::BulkDeleteExpiredJobArtifactsWorker
-  :feature_category: :job_artifacts
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
   :queue_namespace:
 - :name: ci_cancel_pipeline
@@ -3775,16 +3743,6 @@
 - :name: ci_parse_secure_file_metadata
   :worker_name: Ci::ParseSecureFileMetadataWorker
   :feature_category: :mobile_devops
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: ci_pipeline_schedules_deactivate_schedules
-  :worker_name: Ci::PipelineSchedules::DeactivateSchedulesWorker
-  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

@@ -109,8 +109,11 @@ upload:
 
 ## Install a package
 
-> [!note]
-> For each package, only the most recent package file is returned.
+{{< alert type="note" >}}
+
+For each package, only the most recent package file is returned.
+
+{{< /alert >}}
 
 To install the latest version of a chart, use the following command:
 

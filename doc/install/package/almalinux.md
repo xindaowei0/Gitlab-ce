@@ -13,9 +13,12 @@ title: Install the Linux package on AlmaLinux and RHEL-compatible distributions
 
 {{< /details >}}
 
-> [!note]
-> See [supported platforms](_index.md#supported-platforms) for the full list of
-> supported distributions and architectures.
+{{< alert type="note" >}}
+
+See [supported platforms](_index.md#supported-platforms) for the full list of
+supported distributions and architectures.
+
+{{< /alert >}}
 
 ## Prerequisites
 

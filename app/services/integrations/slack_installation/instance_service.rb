@@ -10,7 +10,7 @@ module Integrations
       end
 
       def installation_alias
-        SlackIntegration.organization_alias(params[:organization_id])
+        SlackIntegration::INSTANCE_ALIAS
       end
 
       def fallback_alias; end
