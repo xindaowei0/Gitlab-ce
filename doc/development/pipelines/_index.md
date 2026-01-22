@@ -292,8 +292,11 @@ We have dedicated jobs for each [testing level](../testing_guide/testing_levels.
 changes made in your merge request.
 If you want to force all the RSpec jobs to run regardless of your changes, you can add the `pipeline:run-all-rspec` label to the merge request.
 
-> [!warning]
-> Forcing all jobs on docs only related MRs would not have the prerequisite jobs and would lead to errors
+{{< alert type="warning" >}}
+
+Forcing all jobs on docs only related MRs would not have the prerequisite jobs and would lead to errors
+
+{{< /alert >}}
 
 ### End-to-end jobs
 
@@ -420,8 +423,11 @@ appending `-jh` to the branch name. If a corresponding JH branch is found,
 as-if-jh pipeline grabs files from the respective branch, rather than from the
 default branch `main-jh`.
 
-> [!note]
-> For now, CI will try to fetch the branch on the [GitLab JH mirror](https://gitlab.com/gitlab-org/gitlab-jh-mirrors/gitlab), so it might take some time for the new JH branch to propagate to the mirror.
+{{< alert type="note" >}}
+
+For now, CI will try to fetch the branch on the [GitLab JH mirror](https://gitlab.com/gitlab-org/gitlab-jh-mirrors/gitlab), so it might take some time for the new JH branch to propagate to the mirror.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -436,8 +442,11 @@ from the main mirror, rather than the validation project.
 
 The whole process looks like this:
 
-> [!note]
-> We only run `sync-as-if-jh-branch` when there are dependencies changes.
+{{< alert type="note" >}}
+
+We only run `sync-as-if-jh-branch` when there are dependencies changes.
+
+{{< /alert >}}
 
 ```mermaid
 flowchart TD
@@ -626,31 +635,6 @@ First, review the coverage data from the `gitlab.lcov` artifact from the
 The `rspec:coverage` job might have failed to gather coverage data for various
 [reasons](https://gitlab.com/gitlab-org/gitlab/-/issues/578019).
 
-It is possible the `rspec:undercoverage` job will detect undercoverage for a method call but does not display [warnings](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218529).
-
-```ruby
-loc: app/controllers/projects/attestations_controller.rb:84:102, coverage: 87.5%
-  def parsed_attestation_file hits: n/a
-    @parsed_attestation_file ||= begin hits: 52
-      if attestation && attestation_file hits: 12 branches: 1/1
-        Gitlab::Json.parse(attestation_file.read) hits: 10
-      else hits: n/a
-        {} hits: 2
-      end hits: n/a
-    rescue JSON::ParserError => e hits: n/a
-      Gitlab::AppJsonLogger.error( hits: 2
-        message: 'Failed to parse attestation file', hits: n/a
-        error_class: e.class.name, hits: n/a
-        error_message: e.message, hits: n/a
-        attestation_id: attestation&.id, hits: n/a
-        project_id: project.id, hits: n/a
-        feature_category: 'artifact_security' hits: n/a
-      ) hits: n/a
-      {} hits: 2
-    end hits: n/a
-  end hits: n/a
-```
-
 The `rspec:undercoverage` job has [known bugs](https://gitlab.com/groups/gitlab-org/-/epics/8254)
 that can cause false positive failures. Such false positive failures may also happen if you are updating database migration that is too old.
 You can test coverage locally to determine if it's safe to apply `pipeline:skip-undercoverage`. For example, using `<spec>` as the name of the
@@ -707,7 +691,7 @@ After that, the next pipeline uses the up-to-date `knapsack/report-master.json` 
 We used to skip tests that are [known to be flaky](../testing_guide/unhealthy_tests.md#automatic-retries-and-flaky-tests-detection),
 but we stopped doing so since that could actually lead to actual broken `master`.
 Instead, we introduced
-[a fast-quarantining process](https://handbook.gitlab.com/handbook/engineering/testing/quarantine-process/#fast-quarantine)
+[a fast-quarantining process](../testing_guide/unhealthy_tests.md#fast-quarantine)
 to proactively quarantine any flaky test reported in `#master-broken` incidents.
 
 This fast-quarantining process can be disabled by setting the `$FAST_QUARANTINE`

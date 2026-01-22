@@ -13,42 +13,42 @@ module WorkItems
 
       def execute
         unless container&.work_items_saved_views_enabled?(current_user)
-          return ServiceResponse.error(message: _('Saved views are not enabled for this namespace.'))
+          return ServiceResponse.error(message: 'Saved views are not enabled for this namespace.')
         end
 
         unless Ability.allowed?(current_user, :create_saved_view, container)
-          return ServiceResponse.error(
-            message: _('You do not have permission to create saved views in this namespace.')
-          )
+          return ServiceResponse.error(message: 'You do not have permission to create saved views in this namespace.')
         end
 
-        filter_response = filter_service.execute
-        return filter_response unless filter_response.success?
+        filter_data = normalize_filters!(params)
+
+        # If the normalization failed, return the error
+        return filter_data unless filter_data.is_a?(Hash)
 
         saved_view = ::WorkItems::SavedViews::SavedView.new(
-          **params.except(:filters),
+          **params,
           namespace: container.is_a?(Project) ? container.project_namespace : container,
           created_by_id: current_user.id,
-          filter_data: filter_response.payload,
+          filter_data: filter_data,
           version: 1
         )
 
         if saved_view.save
-          auto_subscribe_creator(saved_view)
           ServiceResponse.success(payload: { saved_view: saved_view })
         else
           ServiceResponse.error(message: saved_view.errors.full_messages)
         end
       end
 
-      private
+      def normalize_filters!(params)
+        filter_response = FilterNormalizerService.new(
+          filter_data: params[:filters], container: container, current_user: current_user
+        ).execute
 
-      def filter_service
-        FilterNormalizerService.new(filter_data: params[:filters], container: container, current_user: current_user)
-      end
+        return filter_response unless filter_response.success?
 
-      def auto_subscribe_creator(saved_view)
-        UserSavedView.subscribe(user: current_user, saved_view: saved_view, auto_unsubscribe: true)
+        params.delete(:filters)
+        filter_response.payload
       end
     end
   end

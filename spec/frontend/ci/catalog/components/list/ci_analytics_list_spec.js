@@ -1,9 +1,9 @@
 import { GlTableLite } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
-import CiAnalyticsList from '~/ci/catalog/components/list/ci_analytics_list.vue';
+import CiResourcesAnalytics from '~/ci/catalog/components/list/ci_analytics_list.vue';
 import { catalogResponseBody } from '../../mock';
 
-describe('CiAnalyticsList', () => {
+describe('CiResourcesAnalytics', () => {
   let wrapper;
 
   const { nodes } = catalogResponseBody.data.ciCatalogResources;
@@ -14,7 +14,7 @@ describe('CiAnalyticsList', () => {
   const findTable = () => wrapper.findComponent(GlTableLite);
 
   const createComponent = ({ props } = {}) => {
-    wrapper = shallowMount(CiAnalyticsList, {
+    wrapper = shallowMount(CiResourcesAnalytics, {
       propsData: {
         ...defaultProps,
         ...props,

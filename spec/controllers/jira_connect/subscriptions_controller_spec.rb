@@ -14,25 +14,11 @@ RSpec.describe JiraConnect::SubscriptionsController, feature_category: :integrat
 
     let(:content_type) { 'text/html' }
 
-    shared_examples 'returns 403' do
+    context 'without JWT' do
+      let(:jwt) { nil }
+
       it 'returns 403' do
         expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
-    context 'with invalid JWT' do
-      context 'without JWT' do
-        let(:jwt) { nil }
-
-        it_behaves_like 'returns 403'
-      end
-
-      context 'with invalid qsh and non-JSON format' do
-        let(:content_type) { 'text/html' }
-        let(:qsh) { 'invalid-qsh' }
-        let(:jwt) { Atlassian::Jwt.encode({ iss: installation.client_key, qsh: qsh }, installation.shared_secret) }
-
-        it_behaves_like 'returns 403'
       end
     end
 
@@ -82,14 +68,6 @@ RSpec.describe JiraConnect::SubscriptionsController, feature_category: :integrat
           end
         end
       end
-
-      context 'with HTML format' do
-        let(:content_type) { 'text/html' }
-
-        it 'returns 200' do
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-      end
     end
   end
 
@@ -103,7 +81,9 @@ RSpec.describe JiraConnect::SubscriptionsController, feature_category: :integrat
 
     subject { post :create, params: { jwt: jwt, namespace_path: group.path, format: :json } }
 
-    shared_examples 'returns 403' do
+    context 'without JWT' do
+      let(:jwt) { nil }
+
       it 'returns 403' do
         sign_in(user)
 
@@ -111,24 +91,6 @@ RSpec.describe JiraConnect::SubscriptionsController, feature_category: :integrat
 
         expect(response).to have_gitlab_http_status(:forbidden)
       end
-    end
-
-    context 'without JWT' do
-      let(:jwt) { nil }
-
-      it_behaves_like 'returns 403'
-    end
-
-    context 'with oversized JWT' do
-      let(:jwt) { 'x' * 9.kilobytes }
-
-      it_behaves_like 'returns 403'
-    end
-
-    context 'with empty JWT' do
-      let(:jwt) { '' }
-
-      it_behaves_like 'returns 403'
     end
 
     context 'with valid JWT' do

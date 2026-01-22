@@ -1392,9 +1392,7 @@ Returns:
 
 {{< /details >}}
 
-Creates a runner linked to the current user. The user is listed as the owner for audit
-purposes, but runner availability is based on `runner_type`. For more information,
-see [Manage runners](../ci/runners/runners_scope.md).
+Create a runner linked to the current user.
 
 Prerequisites:
 

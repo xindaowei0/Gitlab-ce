@@ -1,12 +1,4 @@
-import { newDate } from '~/lib/utils/datetime/date_calculation_utility';
 import { __, s__ } from '~/locale';
-import {
-  ENTER_KEY,
-  ARROW_DOWN_KEY,
-  ARROW_UP_KEY,
-  ARROW_LEFT_KEY,
-  ARROW_RIGHT_KEY,
-} from '~/lib/utils/keys';
 
 export const BULK_EDIT_NO_VALUE = 'no-value';
 
@@ -22,8 +14,6 @@ export const STATE_CLOSED = 'CLOSED';
 export const STATE_EVENT_REOPEN = 'REOPEN';
 export const STATE_EVENT_CLOSE = 'CLOSE';
 
-export const TICKET_CALLOUT_DISMISSED_END_DATE = newDate('2026-02-18');
-export const TICKET_CALLOUT_DISMISSED_KEY = 'ticket_callout_dismissed';
 export const TRACKING_CATEGORY_SHOW = 'workItems:show';
 
 export const WIDGET_TYPE_ASSIGNEES = 'ASSIGNEES';
@@ -244,7 +234,6 @@ export const ROUTES = {
   workItem: 'workItem',
   new: 'new',
   design: 'design',
-  savedView: 'savedView',
 };
 
 export const WORK_ITEM_TYPE_ROUTE_WORK_ITEM = 'work_items';
@@ -485,57 +474,4 @@ export const WORK_ITEM_CREATE_SOURCES = {
   CHILD_ITEMS_WIDGET: 'child_items_widget',
   WORK_ITEM_LIST: 'work_item_list',
   VULNERABILITY: 'vulnerability',
-};
-
-export const WORK_ITEM_ICON_OPTIONS = [
-  'work-item-enhancement',
-  'work-item-epic',
-  'work-item-feature-flag',
-  'work-item-feature',
-  'work-item-incident',
-  'work-item-issue',
-  'work-item-keyresult',
-  'work-item-maintenance',
-  'work-item-objective',
-  'work-item-requirement',
-  'work-item-task',
-  'work-item-test-case',
-  'work-item-ticket',
-  'bug',
-];
-
-export const WI_TYPE_ICON_SELECTION_SET_SCREEN_READER_TEXT_MAP = {
-  /* eslint-disable @gitlab/require-i18n-strings */
-  'work-item-enhancement': 'Magic wand',
-  'work-item-epic': 'Stack',
-  'work-item-feature-flag': 'Flag',
-  'work-item-feature': 'Star',
-  'work-item-incident': 'Exclamation point',
-  'work-item-issue': 'Document',
-  'work-item-keyresult': 'Arrow',
-  'work-item-maintenance': 'Tools',
-  'work-item-objective': 'Target',
-  'work-item-requirement': 'Checklist',
-  'work-item-task': 'Check',
-  'work-item-test-case': 'Test tube',
-  'work-item-ticket': 'Ticket',
-  bug: 'Insect',
-  /* eslint-enable @gitlab/require-i18n-strings */
-};
-
-export const ICON_NAVIGATION_KEYS = {
-  PREVIOUS: [ARROW_LEFT_KEY, ARROW_UP_KEY],
-  NEXT: [ARROW_RIGHT_KEY, ARROW_DOWN_KEY],
-  IGNORE: [' ', ENTER_KEY],
-};
-
-export const DEFAULT_SETTINGS_CONFIG = {
-  showWorkItemTypesSettings: true,
-  showCustomFieldsSettings: true,
-  showCustomStatusSettings: true,
-  workItemTypeSettingsPermissions: ['edit', 'create', 'archive', 'list'], // 'read' is default hence showing custom work item types
-  // in future we may also have similar permissions on custom status and custom fields
-  // customStatusSettingsPermissions: ['createLifecycle', 'editLifecycle']
-  // we may allow editing lifecycle even at subgroup level that may change
-  layout: 'list', // 'table'
 };

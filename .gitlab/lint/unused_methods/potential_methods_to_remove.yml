@@ -5,6 +5,8 @@
 # If it turns out that a method you are attempting to remove is in fact in use,
 #   remove it from this file and add it to `excluded_methods.yml`.
 #
+ee/app/helpers/ee/merge_requests_helper.rb:
+- render_items_list
 ee/app/helpers/ee/sorting_titles_values_helper.rb:
 - sort_value_version_asc
 - sort_value_version_desc
@@ -71,6 +73,8 @@ ee/app/models/ee/group.rb:
 - count_within_namespaces
 ee/app/models/ee/group_member.rb:
 - provisioned_by_this_group?
+ee/app/models/ee/issue.rb:
+- can_assign_epic?
 ee/app/models/ee/merge_request.rb:
 - sync_project_approval_rules_for_policy_configuration
 - delete_approval_rules_for_policy_configuration
@@ -145,6 +149,12 @@ app/helpers/groups_helper.rb:
 app/helpers/integrations_helper.rb:
 - integration_issue_type
 - integration_todo_target_type
+app/helpers/issuables_helper.rb:
+- user_dropdown_label
+- project_dropdown_label
+- group_dropdown_label
+app/helpers/issues_helper.rb:
+- can_admin_issue?
 app/helpers/routing/groups/members_helper.rb:
 - approve_access_request_group_member_path
 - resend_invite_group_member_path
@@ -225,6 +235,10 @@ app/models/concerns/integrations/base/integration.rb:
 - instance_exists_for?
 app/models/concerns/integrations/base/issue_tracker.rb:
 - enabled_in_gitlab_config
+app/models/concerns/issuable.rb:
+- has_multiple_assignees?
+- supports_issue_type?
+- can_assign_epic?
 app/models/concerns/mentionable.rb:
 - referenced_projects
 - referenced_group_users
@@ -259,12 +273,16 @@ app/models/concerns/sha_attribute.rb:
 - load_schema!
 app/models/concerns/suppress_composite_primary_key_warning.rb:
 - suppress_composite_primary_key
+app/models/concerns/transactions.rb:
+- reset_open_transactions_baseline
 app/models/concerns/use_sql_function_for_primary_key_lookups.rb:
 - _query_by_sql
 app/models/concerns/user_mention_behaviour.rb:
 - has_mentions?
 - mentioned_groups
 - mentioned_projects
+app/models/environment.rb:
+- knative_services_finder
 app/models/event.rb:
 - find_sti_class
 - created_target?
@@ -278,6 +296,8 @@ app/models/group.rb:
 - hierarchy_members_with_inactive
 app/models/import/source_user_placeholder_reference.rb:
 - aliased_composite_key
+app/models/integrations/drone_ci.rb:
+- allow_target_ci?
 app/models/issue.rb:
 - previous_updated_at
 - email_participants_emails
@@ -317,6 +337,7 @@ app/models/project_statistics.rb:
 - update_uploads_size
 - update_container_registry_size
 app/models/project_team.rb:
+- members_in_project_and_ancestors
 - members_with_access_levels
 app/models/todo.rb:
 - unmergeable?

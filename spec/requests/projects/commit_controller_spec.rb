@@ -215,32 +215,6 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
         expect(discussion['notes'].first['note']).to eq('This is a positioned discussion')
       end
 
-      context 'with image comment' do
-        let(:position_data) do
-          {
-            new_path: diff_file.new_path,
-            old_path: diff_file.old_path,
-            position_type: 'image',
-            width: 10,
-            height: 10,
-            x: 5,
-            y: 2
-          }
-        end
-
-        it 'creates a positioned discussion successfully' do
-          expect { send_request }.to change { Note.count }.by(1)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          json_response = Gitlab::Json.parse(response.body)
-
-          discussion = json_response['discussion']
-          expect(discussion['diff_discussion']).to be true
-          expect(discussion['notes'].first['note']).to eq('This is a positioned discussion')
-          expect(discussion['notes'].first['position']['position_type']).to eq('image')
-        end
-      end
-
       context 'on a deleted line' do
         let_it_be(:sha) { "d59c60028b053793cecfb4022de34602e1a9218e" }
         let(:diff_file) { commit.diffs.diff_files.find { |f| f.old_path == 'files/js/commit.js.coffee' } }
@@ -365,13 +339,16 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
     end
   end
 
-  describe '#show' do
+  describe '#rapid_diffs' do
     let_it_be(:sha) { "913c66a37b4a45b9769037c55c2d238bd0942d2e" }
     let_it_be(:commit) { project.commit_by(oid: sha) }
     let_it_be(:diff_view) { :inline }
 
     let(:params) do
-      { view: diff_view }
+      {
+        rapid_diffs: 'true',
+        view: diff_view
+      }
     end
 
     subject(:send_request) { get project_commit_path(project, commit, params: params) }
@@ -384,7 +361,14 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
       send_request
 
       expect(response).to have_gitlab_http_status(:ok)
-      expect(response.body).to include('data-rapid-diffs')
+      expect(response.body).to include('data-page="projects:commit:rapid_diffs"')
+    end
+
+    it 'uses show action when rapid_diffs query parameter doesnt exist' do
+      get project_commit_path(project, commit)
+
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(response.body).to include('data-page="projects:commit:show"')
     end
 
     it 'shows only first 5 files' do
@@ -397,14 +381,6 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
       send_request
 
       expect(response).to render_template(:rapid_diffs)
-    end
-
-    it 'renders legacy template' do
-      stub_feature_flags(rapid_diffs_on_commit_show: false)
-      send_request
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(response).to render_template(:show)
     end
 
     it 'assigns files_changed_count' do
