@@ -683,9 +683,12 @@ Ordering records by mixed columns where one or more columns are coming from `JOI
 works with limitations. It requires extra configuration via Common Table Expression (CTE). The trick is to use a
 non-materialized CTE to act as a "fake" table which exposes all required columns.
 
-> [!note]
-> The query performance might not improve compared to the standard `IN` query. Always
-> check the query plan.
+{{< alert type="note" >}}
+
+The query performance might not improve compared to the standard `IN` query. Always
+check the query plan.
+
+{{< /alert >}}
 
 Example: order issues by `projects.name, issues.id` within the group hierarchy
 
@@ -975,9 +978,12 @@ Order the keyset arrays according to the original `ORDER BY` clause with `LIMIT 
 `UNNEST [] WITH ORDINALITY` table function. The function locates the "lowest" keyset cursor
 values and gives us the array position. These cursor values are used to locate the record.
 
-> [!note]
-> At this point, we haven't read anything from the database tables, because we relied on
-> fast index-only scans.
+{{< alert type="note" >}}
+
+At this point, we haven't read anything from the database tables, because we relied on
+fast index-only scans.
+
+{{< /alert >}}
 
 | `project_ids` | `created_at_values` | `id_values` |
 | ------------- | ------------------- | ----------- |

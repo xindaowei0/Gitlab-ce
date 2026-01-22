@@ -1379,6 +1379,25 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         it { is_expected.to be(true) }
       end
     end
+
+    context 'with a project marked for deletion' do
+      before do
+        project.marked_for_deletion_at = Time.current
+        project.save!
+      end
+
+      context 'when current user cannot manage archiving' do
+        include_context 'with current user :archive_project permission', false
+
+        it { is_expected.to be(false) }
+      end
+
+      context 'when current user can manage archiving' do
+        include_context 'with current user :archive_project permission', true
+
+        it { is_expected.to be(false) }
+      end
+    end
   end
 
   describe '#show_inactive_project_deletion_banner?' do
@@ -1602,9 +1621,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       Gitlab::Access::NO_ACCESS           | _('No access')
       Gitlab::Access::MINIMAL_ACCESS      | _("Minimal Access")
       Gitlab::Access::GUEST               | _('Guest')
-      Gitlab::Access::PLANNER             | _('Planner')
       Gitlab::Access::REPORTER            | _('Reporter')
-      Gitlab::Access::SECURITY_MANAGER    | _('Security Manager')
       Gitlab::Access::DEVELOPER           | _('Developer')
       Gitlab::Access::MAINTAINER          | _('Maintainer')
       Gitlab::Access::OWNER               | _('Owner')
@@ -1613,11 +1630,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     with_them do
       it 'with correct key' do
         expect(helper.localized_project_human_access(key)).to eq(localized_project_human_access)
-      end
-    end
-    context 'when security manager is disabled', :disable_security_manager do
-      it 'does not include Security Manager role' do
-        expect(helper.localized_project_human_access(Gitlab::Access::SECURITY_MANAGER)).to be_blank
       end
     end
   end
@@ -2028,7 +2040,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#project_archive_settings_app_data' do
-    let_it_be_with_reload(:project) { create(:project) }
+    let_it_be(:project) { create(:project) }
 
     subject { helper.project_archive_settings_app_data(project) }
 
@@ -2037,17 +2049,8 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         resource_type: 'project',
         resource_id: project.id,
         resource_path: including(project.full_path),
-        help_path: '/help/user/project/working_with_projects.md#archive-a-project',
-        marked_for_deletion: 'false'
+        help_path: '/help/user/project/working_with_projects.md#archive-a-project'
       })
-    end
-
-    context 'when project is marked for deletion' do
-      before do
-        project.update!(marked_for_deletion_at: Date.current)
-      end
-
-      it { is_expected.to match(hash_including(marked_for_deletion: 'true')) }
     end
   end
 

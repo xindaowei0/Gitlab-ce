@@ -8,8 +8,6 @@ module Types
 
         authorize :read_saved_view
 
-        expose_permissions Types::PermissionTypes::WorkItems::SavedView
-
         field :id,
           Types::GlobalIDType[::WorkItems::SavedViews::SavedView],
           null: false,
@@ -60,16 +58,10 @@ module Types
           null: false,
           description: 'URL to auto subscribe users to the view.'
 
-        field :subscribed,
-          ::GraphQL::Types::Boolean,
-          null: false,
-          description: 'Whether the current user is subscribed to the saved view.'
-
         field :work_items,
           ::Types::WorkItemType.connection_type,
           null: true,
-          experiment: { milestone: '18.8' },
-          resolver: ::Resolvers::WorkItems::SavedViews::WorkItemsResolver,
+          experiment: { milestone: '18.7' },
           description: 'Work items associated with the saved view.'
 
         def filters
@@ -80,22 +72,14 @@ module Types
           []
         end
 
-        def subscribed
-          false
-        end
-
-        def sort
-          object.sort&.to_sym
-        end
-
         def share_url
           namespace = object.namespace
 
           if namespace.is_a?(::Group)
-            Gitlab::Routing.url_helpers.group_saved_view_url(namespace, object.id)
+            Gitlab::Routing.url_helpers.subscribe_group_saved_view_url(namespace, object.id)
           else
             project = namespace.project
-            Gitlab::Routing.url_helpers.project_saved_view_url(project, object.id)
+            Gitlab::Routing.url_helpers.subscribe_project_saved_view_url(project, object.id)
           end
         end
       end

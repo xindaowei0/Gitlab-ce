@@ -13,7 +13,7 @@ jest.mock('~/lib/graphql', () => jest.fn(() => ({})));
 
 Vue.use(VueRouter);
 
-const RouterViewStub = {
+const routerViewStub = {
   template: `<div><slot :Component="mockComponent" /></div>`,
   data() {
     return {
@@ -34,7 +34,7 @@ describe('initSinglePageApplication', () => {
       propsData: props,
       router: mockRouter,
       stubs: {
-        RouterViewStub,
+        routerViewStub,
       },
     });
     return wrapper;

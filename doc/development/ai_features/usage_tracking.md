@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: AI-powered
 group: Optimize
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: AI Usage Tracking
@@ -25,9 +25,12 @@ enabled for analytics.
 
 ## Adding new event for tracking
 
-> [!note]
-> If you prefer to follow along an example, see [MR 197139](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197139) which contains all the required steps to add a new
-> event to the AI tracking system.
+{{< alert type="note" >}}
+
+If you prefer to follow along an example, see [MR 197139](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197139) which contains all the required steps to add a new
+event to the AI tracking system.
+
+{{< /alert >}}
 
 To add a new event you must first declare the corresponding event in the `InternalEvents` subsystem.
 See [Internal Event Quick Start guide](../internal_analytics/internal_event_instrumentation/quick_start.md#defining-event-and-metrics)

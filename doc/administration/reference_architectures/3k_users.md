@@ -723,9 +723,12 @@ before proceeding.
 Now that the PostgreSQL servers are all set up, let's configure PgBouncer
 for tracking and handling reads/writes to the primary database.
 
-> [!note]
-> PgBouncer is single threaded and doesn't significantly benefit from an increase in CPU cores.
-> Refer to the [scaling documentation](_index.md#scaling-an-environment) for more information.
+{{< alert type="note" >}}
+
+PgBouncer is single threaded and doesn't significantly benefit from an increase in CPU cores.
+Refer to the [scaling documentation](_index.md#scaling-an-environment) for more information.
+
+{{< /alert >}}
 
 The following IPs are used as an example:
 
@@ -1550,9 +1553,9 @@ Note the following:
   `listen_addr` and an encrypted listening address `tls_listen_addr` at the same time.
   This allows you to do a gradual transition from unencrypted to encrypted traffic, if
   necessary. To disable the unencrypted listener, set `praefect['configuration'][:listen_addr] = nil`.
-- The Internal Load Balancer must be configured to handle TLS connections. Configure the load balancer to support TLS passthrough, which is where the load balancer
-  forwards encrypted traffic to the backend without terminating it. Do not use a passthrough/direct server return (DSR) load balancer. The load balancer must actively proxy
-  the connections to maintain proper load balancing and health checking.
+- The Internal Load Balancer will also access to the certificates and must be configured
+  to allow for TLS passthrough.
+  Refer to the load balancers documentation on how to configure this.
 
 To configure Praefect with TLS:
 
@@ -1617,9 +1620,12 @@ Sidekiq requires connection to the [Redis](#configure-redis),
 [PostgreSQL](#configure-postgresql) and [Gitaly](#configure-gitaly) instances.
 It also requires a connection to [Object Storage](#configure-the-object-storage) as recommended.
 
-> [!note]
-> [Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
-> examples include the Object storage configuration.
+{{< alert type="note" >}}
+
+[Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
+examples include the Object storage configuration.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -1794,9 +1800,12 @@ Rails requires connections to the [Redis](#configure-redis),
 [PostgreSQL](#configure-postgresql) and [Gitaly](#configure-gitaly) instances.
 It also requires a connection to [Object Storage](#configure-the-object-storage) as recommended.
 
-> [!note]
-> [Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
-> examples include the Object storage configuration.
+{{< alert type="note" >}}
+
+[Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
+examples include the Object storage configuration.
+
+{{< /alert >}}
 
 On each node perform the following:
 

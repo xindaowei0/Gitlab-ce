@@ -69,7 +69,7 @@ Do not confuse **ability** or **able** with [permissions](#permissions) or [role
 Use:
 
 - You cannot change this setting.
-- To change this setting, you must have the Developer, Maintainer, or Owner role.
+- To change this setting, you must have at least the Developer role.
 - Confirm you can sign in.
 - The external load balancer cannot connect.
 - Option to delete branches introduced in GitLab 17.1.
@@ -161,16 +161,15 @@ Use title case for **Admin Mode**. The UI uses title case.
 Use **administrator access** instead of **admin** when talking about a user's access level
 to instance-wide settings on GitLab Self-Managed or GitLab Dedicated.
 
-For GitLab.com, instead of **administrator**, use [**Owner**](#owner) to refer to the most powerful
-access level for groups or projects.
+For GitLab.com, instead of **administrator** use [**Owner**](#owner) to refer to the highest permission level of a user for groups or projects.
 
 An **administrator** is not a [role](#roles) or [permission](#permissions).
 
 On GitLab Self-Managed and GitLab Dedicated, users can be administrators and modify instance-wide settings.
 Use:
 
-- Administrator access.
-- You must have administrator access.
+- To do this thing, you must be an administrator.
+- To do this thing, you must have administrator access.
 
 Instead of:
 
@@ -550,18 +549,6 @@ You can omit **CI/CD** when the context is clear, especially after the first use
 
 Do not use **CI/CD minutes**. This term was renamed to [**compute minutes**](#compute-minutes).
 
-## classic
-
-Some GitLab Duo features are non-agentic. These features should be described in the documentation
-with **(Classic)** after the feature name. For example:
-
-- GitLab Duo Chat (Classic)
-- GitLab Duo Vulnerability Resolution (Classic)
-
-You can also use a phrase that includes **classic** as lowercase. For example:
-
-- This new agentic feature is different from the classic version.
-
 ## click
 
 Do not use **click**. Instead, use **select** with buttons, links, menu items, and lists.
@@ -736,7 +723,7 @@ Use:
 
 ## create
 
-Use **create** when an object does not exist and you are creating it for the first time. **Create** is the opposite of [delete](#delete).
+Use **create** when an object does not exist and you are creating it for the first time.  **Create** is the opposite of [delete](#delete).
 
 For example:
 
@@ -822,16 +809,16 @@ See also: [ancestor](#ancestor), [child](#child), and [subgroup](#subgroup).
 
 ## Developer
 
-When writing about the Developer role, use a capital **D**.
+When writing about the Developer role:
 
-Write it out:
+- Use a capital **D**.
+- Write it out.
+  - Use: if you are assigned the Developer role
+  - Instead of: if you are a Developer
 
-- Use: if you are assigned the Developer role
-- Instead of: if you are a developer
-
-When the Developer role is the minimum required role, use:
-
-- the Developer, Maintainer, or Owner role
+- When the Developer role is the minimum required role:
+  - Use: at least the Developer role
+  - Instead of: the Developer role or higher
 
 Do not use bold.
 
@@ -1263,8 +1250,8 @@ Do not use **Dedicated for Government** by itself. Always use **GitLab Dedicated
 
 Do not use **Duo** by itself. Always use **GitLab Duo**.
 
-On first use on a page, use **GitLab Duo `<featurename>`**. As of Jan, 2026,
-the following are the names of classic GitLab Duo features:
+On first use on a page, use **GitLab Duo `<featurename>`**. As of Aug, 2024,
+the following are the names of GitLab Duo features:
 
 - GitLab Duo Chat
 - GitLab Duo Code Explanation
@@ -1287,14 +1274,11 @@ the following are the names of classic GitLab Duo features:
 Excluding GitLab Duo Self-Hosted, after the first use, use the feature name
 without **GitLab Duo**.
 
-You can add **(Classic)** after the feature name when comparing it to an agentic version.
-For more information, see [classic](#classic).
-
 ## GitLab Duo Agent Platform
 
 Use **GitLab Duo Agent Platform**. After first use, use **Agent Platform**.
 
-Do not use **Duo Agent Platform** or **DAP**.
+Do not use **Duo Agent Platform** by itself.
 
 ## GitLab Duo Core
 
@@ -1454,16 +1438,16 @@ Capitalize the first word when you refer to the UI.
 
 ## Guest
 
-When writing about the Guest role, use a capital **G**.
+When writing about the Guest role:
 
-Write it out:
+- Use a capital **G**.
+- Write it out:
+  - Use: if you are assigned the Guest role
+  - Instead of: if you are a guest
 
-- Use: if you are assigned the Guest role
-- Instead of: if you are a guest
-
-When the Guest role is the minimum required role, use:
-
-- the Guest, Planner, Reporter, Developer, Maintainer, or Owner role
+- When the Guest role is the minimum required role:
+  - Use: at least the Guest role
+  - Instead of: the Guest role or higher
 
 Do not use bold.
 
@@ -1777,16 +1761,16 @@ becoming inconsistent if we try to be more precise.
 
 ## Maintainer
 
-When writing about the Maintainer role, use a capital **M**.
+When writing about the Maintainer role:
 
-Write it out:
+- Use a capital **M**.
+- Write it out.
+  - Use: if you are assigned the Maintainer role
+  - Instead of: if you are a maintainer
 
-- Use: if you are assigned the Maintainer role
-- Instead of: if you are a maintainer
-
-When the Maintainer role is the minimum required role, use:
-
-- the Maintainer or Owner role
+- When the Maintainer role is the minimum required role:
+  - Use: the Maintainer or Owner role
+  - Instead of: the Maintainer role or higher
 
 Do not use bold.
 
@@ -2106,17 +2090,17 @@ For example, a log file might overwrite a log file of the same name.
 
 ## Owner
 
-When writing about the Owner role, use a capital **O**.
+When writing about the Owner role:
 
-Write it out:
-
-- Use: if you are assigned the Owner role
-- Instead of: if you are an owner
+- Use a capital **O**.
+- Write it out.
+  - Use: if you are assigned the Owner role
+  - Instead of: if you are an owner
 
 Do not use bold.
 
 Do not use **Owner permissions**. A user who is assigned the Owner role has a set of associated permissions.
-An Owner is the most powerful role a user can have, other than an administrator.
+An Owner is the highest role a user can have.
 
 ## package registry
 
@@ -2183,7 +2167,7 @@ When comparing the permissions required for certain actions, use **more** or **f
 For example:
 
 - The Guest role has fewer permissions than the Developer role.
-- To get more permissions, you must have a different role.
+- To get more permissions, you must have a higher role.
 - The Owner role has the most permissions.
 
 Do not use [**roles**](#roles) and **permissions** interchangeably. Each user is assigned a role. Each role includes a set of permissions.
@@ -2198,16 +2182,16 @@ Capitalize the first word when you refer to the UI.
 
 ## Planner
 
-When writing about the Planner role, use a capital **P**.
+When writing about the Planner role:
 
-Write it out:
+- Use a capital **P**.
+- Write it out.
+  - Use: if you are assigned the Planner role
+  - Instead of: if you are a Planner
 
-- Use: if you are assigned the Planner role
-- Instead of: if you are a planner
-
-When the Planner role is the minimum required role, use:
-
-- the Planner, Reporter, Developer, Maintainer, or Owner role
+- When the Planner role is the minimum required role:
+  - Use: at least the Planner role
+  - Instead of: the Planner role or higher
 
 Do not use bold.
 
@@ -2319,16 +2303,16 @@ When an object is completely deleted, use [**delete**](#delete) instead.
 
 ## Reporter
 
-When writing about the Reporter role, use a capital **R**.
+When writing about the Reporter role:
 
-Write it out:
+- Use a capital **R**.
+- Write it out.
+  - Use: if you are assigned the Reporter role
+  - Instead of: if you are a reporter
 
-- Use: if you are assigned the Reporter role
-- Instead of: if you are a reporter
-
-When the Reporter role is the minimum required role, use:
-
-- the Reporter, Developer, Maintainer, or Owner role
+- When the Reporter role is the minimum required role:
+  - Use: at least the Reporter role
+  - Instead of: the Reporter role or higher
 
 Do not use bold.
 
@@ -2401,9 +2385,9 @@ Instead of:
 
 - You must have the Owner role of the group.
 
-When referring to the role a user must have to perform an action, list all applicable roles, starting with the minimum:
+When referring to the minimum role a user must have to perform an action, use **at least**:
 
-- You must have the Developer, Maintainer, or Owner role.
+- You must have at least the Developer role.
 
 Do not use **roles** and [**permissions**](#permissions) interchangeably. Each user is assigned a role. Each role includes a set of permissions.
 

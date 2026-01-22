@@ -6,7 +6,6 @@ import NoteableNote from '~/rapid_diffs/app/discussions/noteable_note.vue';
 import NoteHeader from '~/rapid_diffs/app/discussions/note_header.vue';
 import NoteActions from '~/rapid_diffs/app/discussions/note_actions.vue';
 import NoteBody from '~/rapid_diffs/app/discussions/note_body.vue';
-import TimelineEntryItem from '~/rapid_diffs/app/discussions/timeline_entry_item.vue';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { createAlert } from '~/alert';
 import {
@@ -90,7 +89,6 @@ describe('NoteableNote', () => {
 
   const findNoteActions = () => wrapper.findComponent(NoteActions);
   const findNoteBody = () => wrapper.findComponent(NoteBody);
-  const findTimelineEntryItem = () => wrapper.findComponent(TimelineEntryItem);
 
   it('shows note header with correct props', () => {
     createComponent();
@@ -136,19 +134,6 @@ describe('NoteableNote', () => {
     createComponent();
     findNoteBody().vm.$emit('input', 'edit');
     expect(wrapper.emitted('noteEdited')).toStrictEqual([['edit']]);
-  });
-
-  describe('TimelineEntryItem', () => {
-    it.each`
-      prop                  | value        | expected
-      ${'timelineLayout'}   | ${true}      | ${true}
-      ${'isLastDiscussion'} | ${true}      | ${true}
-      ${'timelineLayout'}   | ${undefined} | ${false}
-      ${'isLastDiscussion'} | ${undefined} | ${false}
-    `('passes $prop as $expected when set to $value', ({ prop, value, expected }) => {
-      createComponent(value !== undefined ? { [prop]: value } : {});
-      expect(findTimelineEntryItem().props(prop)).toBe(expected);
-    });
   });
 
   describe('note deletion', () => {
@@ -208,7 +193,7 @@ describe('NoteableNote', () => {
       mockAdapter.onPut(defaultProps.note.path).reply(HTTP_STATUS_OK, { note: updatedNote });
 
       createComponent({ note: createNote({ isEditing: true }) });
-      findNoteBody().props('saveNote')(noteText);
+      findNoteBody().props('saveNote')({ noteText });
 
       expect(detectAndConfirmSensitiveTokens).toHaveBeenCalledWith({ content: noteText });
 
@@ -222,7 +207,7 @@ describe('NoteableNote', () => {
       mockAdapter.onPut(defaultProps.note.path).reply(HTTP_STATUS_GONE);
 
       createComponent({ note: createNote({ isEditing: true }) });
-      findNoteBody().props('saveNote')(noteText);
+      findNoteBody().props('saveNote')({ noteText });
 
       await axios.waitForAll();
 
@@ -230,14 +215,15 @@ describe('NoteableNote', () => {
       expect(wrapper.emitted('noteUpdated')).toBeUndefined();
     });
 
-    it('rethrows error on API failure', async () => {
+    it('creates alert on other API failure', async () => {
       mockAdapter.onPut(defaultProps.note.path).reply(HTTP_STATUS_INTERNAL_SERVER_ERROR);
 
       createComponent({ note: createNote({ isEditing: true }) });
+      findNoteBody().props('saveNote')({ noteText });
 
-      await expect(findNoteBody().props('saveNote')(noteText)).rejects.toThrow();
       await axios.waitForAll();
 
+      expect(createAlert).toHaveBeenCalled();
       expect(wrapper.emitted('noteUpdated')).toBeUndefined();
     });
   });
@@ -245,18 +231,18 @@ describe('NoteableNote', () => {
   describe('cancel editing via NoteBody', () => {
     it('emits cancelEditing when confirmation is not needed', async () => {
       createComponent({ note: createNote({ isEditing: true }) });
-      findNoteBody().vm.$emit('cancelEditing', false);
+      findNoteBody().vm.$emit('cancelEditing', { shouldConfirm: false, isDirty: false });
 
       await nextTick();
 
       expect(wrapper.emitted('cancelEditing')).toStrictEqual([[]]);
     });
 
-    it('shows confirmation modal when needed and confirms, then emits cancelEditing', async () => {
+    it('shows confirmation modal when dirty and confirms, then emits cancelEditing', async () => {
       confirmAction.mockResolvedValueOnce(true);
 
       createComponent({ note: createNote({ isEditing: true }) });
-      findNoteBody().vm.$emit('cancelEditing', true);
+      findNoteBody().vm.$emit('cancelEditing', { shouldConfirm: true, isDirty: true });
 
       expect(confirmAction).toHaveBeenCalledWith(
         'Are you sure you want to cancel editing this comment?',
@@ -272,7 +258,7 @@ describe('NoteableNote', () => {
       confirmAction.mockResolvedValueOnce(false);
 
       createComponent({ note: createNote({ isEditing: true }) });
-      findNoteBody().vm.$emit('cancelEditing', true);
+      findNoteBody().vm.$emit('cancelEditing', { shouldConfirm: true, isDirty: true });
 
       await waitForPromises();
 

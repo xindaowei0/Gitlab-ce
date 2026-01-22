@@ -1,6 +1,6 @@
 <script>
 import { GlLoadingIcon, GlIntersectionObserver, GlIcon } from '@gitlab/ui';
-import Draggable from '~/lib/utils/vue3compat/draggable_compat.vue';
+import Draggable from 'vuedraggable';
 import { STATUS_CLOSED } from '~/issues/constants';
 import { sprintf, __, s__ } from '~/locale';
 import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
@@ -127,7 +127,7 @@ export default {
         };
       },
       update(data) {
-        return getWorkItemTypeAllowedStatusMap(data.namespace?.workItemTypes?.nodes);
+        return getWorkItemTypeAllowedStatusMap(data.workspace?.workItemTypes?.nodes);
       },
       skip() {
         return this.isEpicBoard;
@@ -807,14 +807,13 @@ export default {
       :data-board="list.id"
       :data-board-type="list.listType"
       :class="{
-        'gl-rounded-bl-lg gl-rounded-br-lg gl-bg-red-50': boardLimitExceeded,
+        'gl-rounded-bl-base gl-rounded-br-base gl-bg-red-50': boardLimitExceeded,
         'gl-overflow-hidden': disableScrollingWhenMutationInProgress,
         'gl-overflow-y-auto': !disableScrollingWhenMutationInProgress,
         'list-empty': !listItemsCount,
         'list-collapsed': list.collapsed,
       }"
       :draggable="canMoveIssue ? '.board-card' : false"
-      item-key="id"
       class="board-list gl-mb-0 gl-h-full gl-w-full gl-list-none gl-overflow-x-hidden gl-p-3 gl-pt-2"
       data-testid="tree-root-wrapper"
       @start="handleDragOnStart"
@@ -875,21 +874,19 @@ export default {
         />
       </board-card>
       <!-- for supporting previous structure with intersection observer -->
-      <template #footer>
-        <li
-          v-if="showCount"
-          class="board-list-count gl-py-4 gl-text-center gl-text-subtle"
-          data-issue-id="-1"
-        >
-          <gl-loading-icon
-            v-if="isLoadingMore"
-            size="sm"
-            :label="$options.i18n.loadingMoreBoardItems"
-          />
-          <span v-if="showingAllItems">{{ showingAllItemsText }}</span>
-          <span v-else>{{ paginatedIssueText }}</span>
-        </li>
-      </template>
+      <li
+        v-if="showCount"
+        class="board-list-count gl-py-4 gl-text-center gl-text-subtle"
+        data-issue-id="-1"
+      >
+        <gl-loading-icon
+          v-if="isLoadingMore"
+          size="sm"
+          :label="$options.i18n.loadingMoreBoardItems"
+        />
+        <span v-if="showingAllItems">{{ showingAllItemsText }}</span>
+        <span v-else>{{ paginatedIssueText }}</span>
+      </li>
     </component>
   </div>
 </template>

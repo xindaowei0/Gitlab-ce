@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Tenant Services
+stage: Data access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Run multiple Sidekiq processes
 ---
@@ -16,8 +16,11 @@ GitLab allows you to start multiple Sidekiq processes to process background jobs
 at a higher rate on a single instance. By default, Sidekiq starts one worker
 process and only uses a single core.
 
-> [!note]
-> The information in this page applies only to Linux package installations.
+{{< alert type="note" >}}
+
+The information in this page applies only to Linux package installations.
+
+{{< /alert >}}
 
 ## Start multiple processes
 

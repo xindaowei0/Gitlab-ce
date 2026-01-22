@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Tenant Services
+stage: Data access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Redis replication and failover with the Linux package
 ---
@@ -165,8 +165,11 @@ is not achieved. In that case,
 a new attempt is made after the amount of time defined in
 `sentinel['failover_timeout']` (in milliseconds).
 
-> [!note]
-> We can see where `sentinel['failover_timeout']` is defined later.
+{{< alert type="note" >}}
+
+We can see where `sentinel['failover_timeout']` is defined later.
+
+{{< /alert >}}
 
 The `failover_timeout` variable has a lot of different use cases. According to
 the official documentation:
@@ -359,11 +362,11 @@ the same Sentinels.
 
 ### Step 3. Configuring the Redis Sentinel instances
 
-{{< history >}}
+{{< alert type="note" >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/235938) support for Sentinel password authentication in GitLab 16.1.
+[Support for Sentinel password authentication](https://gitlab.com/gitlab-org/gitlab/-/issues/235938) was introduced in GitLab 16.1.
 
-{{< /history >}}
+{{< /alert >}}
 
 Now that the Redis servers are all set up, let's configure the Sentinel
 servers.
@@ -485,9 +488,12 @@ the correct credentials for the Sentinel nodes.
 While it doesn't require a list of all Sentinel nodes, in case of a failure,
 it needs to access at least one of the listed.
 
-> [!note]
-> The following steps should be performed in the GitLab application server
-> which ideally should not have Redis or Sentinels on it for a HA setup.
+{{< alert type="note" >}}
+
+The following steps should be performed in the GitLab application server
+which ideally should not have Redis or Sentinels on it for a HA setup.
+
+{{< /alert >}}
 
 1. SSH into the server where the GitLab application is installed.
 1. Edit `/etc/gitlab/gitlab.rb` and add/change the following lines:

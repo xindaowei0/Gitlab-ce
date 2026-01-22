@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class PersonalAccessToken < ApplicationRecord
-  include AfterCommitQueue
   include Expirable
   include TokenAuthenticatable
   include Sortable
@@ -64,7 +63,7 @@ class PersonalAccessToken < ApplicationRecord
   scope :expired_after, ->(date) { expired.where(arel_table[:expires_at].gteq(date)) }
   scope :expires_before, ->(date) { where(arel_table[:expires_at].lt(date)) }
   scope :expires_after, ->(date) { where(arel_table[:expires_at].gteq(date)) }
-  scope :inactive, -> { revoked.or(expired) }
+  scope :inactive, -> { where("revoked = true OR expires_at < CURRENT_DATE") }
   scope :last_used_before_or_unused, ->(date) { where("personal_access_tokens.created_at < :date AND (last_used_at < :date OR last_used_at IS NULL)", date: date) }
   scope :with_impersonation, -> { where(impersonation: true) }
   scope :without_impersonation, -> { where(impersonation: false) }
@@ -74,7 +73,7 @@ class PersonalAccessToken < ApplicationRecord
   scope :for_user, ->(user) { where(user: user) }
   scope :for_users, ->(users) { where(user: users) }
   scope :for_user_types, ->(user_types) { where(user_type: user_types) }
-  scope :in_organization, ->(organization) { where(organization_id: organization) }
+  scope :for_organization, ->(organization) { where(organization_id: organization) }
   scope :for_group, ->(group) { where(group: group) }
   scope :preload_users, -> { preload(:user) }
   scope :order_name_asc_id_asc, -> { reorder(name: :asc, id: :asc) }
@@ -204,6 +203,10 @@ class PersonalAccessToken < ApplicationRecord
     return unless has_attribute?(:scopes)
 
     self.scopes = Gitlab::Auth::DEFAULT_SCOPES if self.scopes.empty?
+  end
+
+  def user_admin?
+    user.admin? # rubocop: disable Cop/UserAdmin
   end
 
   def prefix_from_application_current_settings

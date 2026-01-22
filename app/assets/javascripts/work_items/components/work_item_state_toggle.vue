@@ -98,7 +98,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItem ?? {};
+        return data.workspace?.workItem ?? {};
       },
       skip() {
         return !this.workItemIid;
@@ -120,10 +120,10 @@ export default {
       skip() {
         return !this.workItemIid;
       },
-      update({ namespace }) {
-        if (!namespace?.workItem) return [];
+      update({ workspace }) {
+        if (!workspace?.workItem) return [];
 
-        const linkedWorkItems = findLinkedItemsWidget(namespace.workItem)?.linkedItems?.nodes || [];
+        const linkedWorkItems = findLinkedItemsWidget(workspace.workItem)?.linkedItems?.nodes || [];
 
         return linkedWorkItems.filter((item) => {
           return (

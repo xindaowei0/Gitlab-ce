@@ -23,12 +23,11 @@ If you use Git HTTP in your repository, common Git operations can generate many 
 GitLab can enforce rate limits on both authenticated and unauthenticated Git HTTP requests to improve
 the security and durability of your web application.
 
-> [!note]
-> [General user and IP rate limits](user_and_ip_rate_limits.md) aren't applied to Git HTTP requests.
+{{< alert type="note" >}}
 
-## Prerequisites
+[General user and IP rate limits](user_and_ip_rate_limits.md) aren't applied to Git HTTP requests.
 
-You must have administrator access.
+{{< /alert >}}
 
 ## Configure unauthenticated Git HTTP rate limits
 

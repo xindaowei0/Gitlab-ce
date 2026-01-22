@@ -29,7 +29,7 @@ export default {
       type: Boolean,
     },
     pipelineIid: {
-      type: String,
+      type: Number,
       required: true,
     },
     pipelinePath: {

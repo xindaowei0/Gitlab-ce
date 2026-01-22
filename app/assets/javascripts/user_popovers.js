@@ -1,4 +1,4 @@
-import Vue, { ref } from 'vue';
+import Vue from 'vue';
 import { debounce } from 'lodash';
 import UsersCache from './lib/utils/users_cache';
 import UserPopover from './vue_shared/components/user_popover/user_popover.vue';
@@ -28,15 +28,13 @@ const getPreloadedUserInfo = (dataset) => {
  * Adds a UserPopover component to the body, hands over as much data as the target element has in data attributes.
  * loads based on data-user-id more data about a user from the API and sets it on the popover
  */
-const populateUserInfo = (userRef) => {
-  const { userId } = userRef.value;
+const populateUserInfo = (user) => {
+  const { userId } = user;
 
   return Promise.all([UsersCache.retrieveById(userId), UsersCache.retrieveStatusById(userId)]).then(
     ([userData, status]) => {
       if (userData) {
-        // eslint-disable-next-line no-param-reassign
-        userRef.value = {
-          ...userRef.value,
+        Object.assign(user, {
           id: userId,
           avatarUrl: userData.avatar_url,
           bot: userData.bot,
@@ -51,53 +49,38 @@ const populateUserInfo = (userRef) => {
           isFollowed: userData.is_followed,
           state: userData.state,
           loaded: true,
-        };
+        });
       }
 
       if (status) {
-        // eslint-disable-next-line no-param-reassign
-        userRef.value.status = status;
+        Object.assign(user, {
+          status,
+        });
       }
 
-      return userRef.value;
+      return user;
     },
   );
 };
 
-function createPopover(el, userRef) {
+function createPopover(el, user) {
   removeTitle(el);
   const preloadedUserInfo = getPreloadedUserInfo(el.dataset);
 
-  Object.assign(userRef.value, preloadedUserInfo);
+  Object.assign(user, preloadedUserInfo);
 
   if (preloadedUserInfo.userId) {
-    populateUserInfo(userRef);
+    populateUserInfo(user);
   }
+  const UserPopoverComponent = Vue.extend(UserPopover);
 
-  return new Vue({
-    name: 'UserPopoverRoot',
-    render(createElement) {
-      return createElement(UserPopover, {
-        props: {
-          target: el,
-          user: userRef.value,
-          show: true,
-          placement: el.dataset.placement || 'top',
-          container: el.parentNode?.id || null,
-        },
-        on: {
-          follow: () => {
-            UsersCache.updateById(preloadedUserInfo.userId, { is_followed: true });
-            // eslint-disable-next-line no-param-reassign
-            userRef.value.isFollowed = true;
-          },
-          unfollow: () => {
-            UsersCache.updateById(preloadedUserInfo.userId, { is_followed: false });
-            // eslint-disable-next-line no-param-reassign
-            userRef.value.isFollowed = false;
-          },
-        },
-      });
+  return new UserPopoverComponent({
+    propsData: {
+      target: el,
+      user,
+      show: true,
+      placement: el.dataset.placement || 'top',
+      container: el.parentNode?.id || null,
     },
   });
 }
@@ -128,7 +111,19 @@ function launchPopover(el, mountPopover) {
     },
     { once: true },
   );
-  const popoverInstance = createPopover(el, ref(emptyUser));
+  const popoverInstance = createPopover(el, Vue.observable(emptyUser));
+
+  const { userId } = el.dataset;
+
+  popoverInstance.$on('follow', () => {
+    UsersCache.updateById(userId, { is_followed: true });
+    el.user.isFollowed = true;
+  });
+
+  popoverInstance.$on('unfollow', () => {
+    UsersCache.updateById(userId, { is_followed: false });
+    el.user.isFollowed = false;
+  });
 
   mountPopover(popoverInstance);
 }

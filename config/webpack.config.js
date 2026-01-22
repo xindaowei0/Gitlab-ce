@@ -35,7 +35,6 @@ const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 const { StatsWriterPlugin } = require('webpack-stats-plugin');
 const WEBPACK_VERSION = require('webpack/package.json').version;
 const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin');
-const { isCustomElement } = require('./vue3migration/compiler');
 
 const {
   IS_EE,
@@ -231,9 +230,6 @@ const vueLoaderOptions = {
     VUE_LOADER_VERSION,
     EXPLICIT_VUE_VERSION,
   ].join('|'),
-  compilerOptions: {
-    whitespace: 'preserve',
-  },
 };
 
 const shouldExcludeFromCompiling = (modulePath) => {
@@ -264,10 +260,7 @@ if (USE_VUE3) {
     // ensure we always use the same type of module for Vue
     '@vue/compat': '@vue/compat/dist/vue.runtime.esm-bundler.js',
     vue: path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vue.js'),
-    vuedraggable: path.join(
-      ROOT_PATH,
-      'node_modules/@gitlab/vuedraggable-vue3/src/vuedraggable.js',
-    ),
+
     vuex: path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vuex.js'),
     'vue-apollo': path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vue_apollo.js'),
     'vue-router': path.join(ROOT_PATH, 'app/assets/javascripts/lib/utils/vue3compat/vue_router.js'),
@@ -275,24 +268,9 @@ if (USE_VUE3) {
     // 'pinia' uses 'vue-demi' to locate the current active version of Vue.
     // use an alias to ensure vue-demi finds the right version
     'vue-demi': path.join(ROOT_PATH, 'node_modules/vue-demi/lib/v3/index.mjs'),
-    'vendor/vue-virtual-scroller': path.join(
-      ROOT_PATH,
-      'vendor/assets/javascripts/vue-virtual-scroller-vue3/src/index.js',
-    ),
   });
 
   vueLoaderOptions.compiler = path.join(ROOT_PATH, 'config/vue3migration/compiler.js');
-  vueLoaderOptions.compilerOptions.compatConfig = {
-    MODE: 2,
-
-    COMPILER_V_BIND_OBJECT_ORDER: 'suppress-warning',
-    COMPILER_V_BIND_SYNC: 'suppress-warning',
-    COMPILER_V_IF_V_FOR_PRECEDENCE: 'suppress-warning',
-    COMPILER_V_ON_NATIVE: 'suppress-warning',
-  };
-  // Has no real effect here, since we're using thread-loader which serializes config passing to threads
-  // Implemented in custom compiler itself instead, kept here for future upgrade and consistency with vite
-  vueLoaderOptions.compilerOptions.isCustomElement = isCustomElement;
 }
 
 const entriesState = {
@@ -946,15 +924,6 @@ module.exports = {
       ...(IS_PRODUCTION ? {} : { LIVE_RELOAD: DEV_SERVER_LIVERELOAD }),
       'process.env.PDF_JS_WORKER_PUBLIC_PATH': JSON.stringify(PDF_JS_WORKER_PUBLIC_PATH),
       'process.env.PDF_JS_CMAPS_PUBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_PUBLIC_PATH),
-      // Vue 3 feature flags - https://link.vuejs.org/feature-flags
-      // These are required for the esm-bundler build of Vue to enable proper tree-shaking
-      ...(USE_VUE3
-        ? {
-            __VUE_OPTIONS_API__: JSON.stringify(true),
-            __VUE_PROD_DEVTOOLS__: JSON.stringify(false),
-            __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: JSON.stringify(false),
-          }
-        : {}),
     }),
 
     /* Pikaday has a optional dependency to moment.

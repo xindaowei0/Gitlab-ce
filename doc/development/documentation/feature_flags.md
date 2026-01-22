@@ -9,8 +9,12 @@ title: Document features deployed behind feature flags
 GitLab uses [feature flags](../feature_flags/_index.md) to roll
 out the deployment of its own features.
 
-> [!note]
-> The developer who changes the state of a feature flag is responsible for updating the documentation.
+{{< alert type="note" >}}
+
+The developer who changes the state of a feature flag is responsible for
+updating the documentation.
+
+{{< /alert >}}
 
 ## When to document features behind a feature flag
 
@@ -77,18 +81,24 @@ Add this feature flag note at the start of the topic, just below the history.
 The final sentence (`not ready for production use`) is optional.
 
 ```markdown
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{</* alert type="flag" */>}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{</* /alert */>}}
 ```
 
 This note renders on the GitLab documentation site as:
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 ## History examples
 
@@ -101,8 +111,11 @@ The following examples show the progression of a feature flag. Update the histor
 
 {{</* /history */>}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{</* alert type="flag" */>}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{</* /alert */>}}
 ```
 
 When the feature is enabled by default on GitLab.com:
@@ -115,8 +128,11 @@ When the feature is enabled by default on GitLab.com:
 
 {{</* /history */>}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{</* alert type="flag" */>}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{</* /alert */>}}
 ```
 
 When the feature is enabled by default for all offerings:
@@ -130,8 +146,11 @@ When the feature is enabled by default for all offerings:
 
 {{</* /history */>}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{</* alert type="flag" */>}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{</* /alert */>}}
 ```
 
 When the flag is removed, add a `Generally available` entry. Ensure that you delete the `FLAG` note as well:
@@ -176,30 +195,6 @@ If the feature flag is introduced and enabled in the same release, combine the e
 ```markdown
 - [Introduced](https://issue-link) in GitLab 17.7 [with a feature flag](../../administration/feature_flags/_index.md) named `forti_token_cloud`. Enabled by default.
 ```
-
-If there are multiple feature flags for a feature in the history details, to improve readability you 
-can use a nested list to group them with the feature:
-
-- Before:
-
-  ```markdown
-  - [Introduced](https://issue-link) in GitLab 18.3 [with feature flags](../../administration/feature_flags/_index.md) named `flag_one` and `flag_two`. Disabled by default.
-  - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://issue-link) in GitLab 18.4.
-  - Dependency report sidepanel [introduced](https://issue-link) in GitLab 18.4 [with feature flags](../../administration/feature_flags/_index.md) named `flag_one` and `flag_two`. Disabled by default.
-  - Dependency report sidepanel [enabled on GitLab Self-Managed and GitLab Dedicated](https://issue-link) in GitLab 18.5.
-  - Dependency report sidepanel [generally available](https://issue-link) in GitLab 18.6. Feature flags `flag_one` and `flag_two` removed.
-  ```
-
-- After:
-
-  ```markdown
-  - [Introduced](https://issue-link) in GitLab 18.3 [with feature flags](../../administration/feature_flags/_index.md) named `flag_one` and `flag_two`. Disabled by default.
-  - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://issue-link) in GitLab 18.4.
-  - Dependency report sidepanel:
-    - [Introduced](https://issue-link) in GitLab 18.4 [with feature flags](../../administration/feature_flags/_index.md) named `flag_one` and `flag_two`. Disabled by default.
-    - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://issue-link) in GitLab 18.5.
-    - [Generally available](https://issue-link) in GitLab 18.6. Feature flags `flag_one` and `flag_two` removed.
-  ```
 
 Delete `Enabled on GitLab.com` entries only when the feature is enabled by default for all offerings and the flag is removed:
 

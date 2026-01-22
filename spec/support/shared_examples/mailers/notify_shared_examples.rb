@@ -72,14 +72,6 @@ RSpec.shared_examples 'an email with X-GitLab headers containing IDs' do
       expect(subject.header["X-GitLab-#{model.class.name}-State"]).to eq nil
     end
   end
-
-  it 'has X-GitLab-*-Type header if model is a work item' do
-    if model.is_a?(WorkItem) && model.respond_to?(:work_item_type)
-      is_expected.to have_header "X-GitLab-#{model.class.name}-Type", model.work_item_type.name
-    else
-      expect(subject.header["X-GitLab-#{model.class.name}-Type"]).to eq nil
-    end
-  end
 end
 
 RSpec.shared_examples 'an email with X-GitLab headers containing project details' do
@@ -194,27 +186,11 @@ end
 RSpec.shared_examples 'it should show Gmail Actions View Issue link' do |group_level = false|
   it_behaves_like 'it should have Gmail Actions links'
 
-  context 'when work_item_planning_view: false' do
-    before do
-      stub_feature_flags(work_item_planning_view: false)
-    end
-
-    it 'show the correct view action text' do
-      if group_level
-        is_expected.to have_body_text('View Work item')
-      else
-        is_expected.to have_body_text('View Issue')
-      end
-    end
-  end
-
-  context 'when work_item_planning_view: true' do
-    before do
-      stub_feature_flags(work_item_planning_view: true)
-    end
-
-    it 'show the correct view action text' do
+  it 'show the correct view action text' do
+    if group_level
       is_expected.to have_body_text('View Work item')
+    else
+      is_expected.to have_body_text('View Issue')
     end
   end
 end

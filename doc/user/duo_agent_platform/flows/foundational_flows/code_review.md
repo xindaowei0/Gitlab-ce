@@ -8,9 +8,9 @@ title: Code Review Flow
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core or Pro
 - Offering: GitLab.com, GitLab Self-Managed
-
-This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
+- Status: Beta
 
 {{< /details >}}
 
@@ -24,12 +24,15 @@ This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
 {{< history >}}
 
 - Introduced as [a beta](../../../../policy/development_stages_support.md) in GitLab [18.7](https://gitlab.com/groups/gitlab-org/-/epics/18645) [with a flag](../../../../administration/feature_flags/_index.md) named `duo_code_review_on_agent_platform`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8. Feature flag `duo_code_review_on_agent_platform` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217209).
 
 {{< /history >}}
 
-> [!note]
-> Depending on your add-on, you might have access to GitLab Duo Code Review (Classic) instead. Learn how [Code Review Flow is different](#differences-from-gitlab-duo-code-review-classic).
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 The Code Review Flow helps you streamline code reviews with agentic AI.
 
@@ -42,62 +45,41 @@ This flow:
 
 This flow is available in the GitLab UI only.
 
+The Code Review Flow is [different from classic GitLab Duo Code Review](#differences-from-classic-gitlab-duo-code-review).
+
 ## Use the flow
 
 Prerequisites:
 
 - Ensure you meet [the other prerequisites](../_index.md#prerequisites).
-- Ensure that the Code Review Flow is [turned on](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-on-or-off).
 
-To use the Code Review Flow on a merge request:
+To trigger a Code Review Flow on a merge request:
 
 1. On the left sidebar, select **Code** > **Merge requests** and find your merge request.
-1. Use one of these methods to request a review:
-   - Assign `@GitLabDuo` as a reviewer.
-   - In a comment box, enter the quick action `/assign_reviewer @GitLabDuo`.
+1. Use one of these methods to trigger the review:
+   - Assign the review to `@GitLabDuo`
+   - Mention `@GitLabDuo` in a comment
 
-After you request a review, Code Review Flow starts a [session](../../sessions/_index.md) that you
-can monitor until the review is complete.
-
-## Interact with GitLab Duo in reviews
-
-In addition to assigning GitLab Duo as a reviewer, you can interact with GitLab Duo
-by:
+You can interact with GitLab Duo by:
 
 - Replying to its review comments to ask for clarification or alternative approaches.
 - Mentioning `@GitLabDuo` in any discussion thread to ask follow-up questions.
 
-Interactions with GitLab Duo can help to improve the suggestions and feedback as you work to improve
-your merge request.
+### Automatic code reviews
 
-Feedback provided to GitLab Duo does not influence later reviews of other merge requests.
-There is a feature request to add this functionality, see [issue 560116](https://gitlab.com/gitlab-org/gitlab/-/issues/560116).
+You can configure automatic code reviews for projects or groups to ensure all merge requests receive
+an initial review by GitLab Duo. After you create a merge request, GitLab Duo reviews it unless:
 
-## Custom code review instructions
+- It's marked as draft. For GitLab Duo to review the merge request, mark it ready.
+- It contains no changes. For GitLab Duo to review the merge request, add changes to it.
 
-Customize the behavior of Code Review Flow with repository-specific review instructions. You can
-guide GitLab Duo to:
-
-- Focus on specific code quality aspects (such as security, performance, and maintainability).
-- Enforce coding standards and best practices unique to your project.
-- Target specific file patterns with tailored review criteria.
-- Provide more detailed explanations for certain types of changes.
-
-To configure custom instructions, see [customize instructions for GitLab Duo](../../../gitlab_duo/customize_duo/review_instructions.md).
-
-## Automatic reviews from GitLab Duo for a project
+#### Enable automatic reviews for a project
 
 {{< history >}}
 
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/506537) to a UI setting in GitLab 18.0.
 
 {{< /history >}}
-
-Automatic reviews from GitLab Duo ensure that all merge requests in your project receive an initial review.
-After a merge request is created, GitLab Duo reviews it unless:
-
-- It's marked as draft. For GitLab Duo to review the merge request, mark it ready.
-- It contains no changes. For GitLab Duo to review the merge request, add changes to it.
 
 Prerequisites:
 
@@ -110,11 +92,11 @@ To enable `@GitLabDuo` to automatically review merge requests:
 1. In the **GitLab Duo Code Review** section, select **Enable automatic reviews by GitLab Duo**.
 1. Select **Save changes**.
 
-## Automatic reviews from GitLab Duo for groups and applications
+#### Enable automatic reviews for a group or application
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/554070) in GitLab 18.4 as a [beta](../../../../policy/development_stages_support.md#beta) [with a flag](../../../../administration/feature_flags/_index.md) named `cascading_auto_duo_code_review_settings`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/554070) in GitLab 18.4 as a [beta](../../../../policy/development_stages_support.md) [with a flag](../../../../administration/feature_flags/_index.md) named `cascading_auto_duo_code_review_settings`. Disabled by default.
 - Feature flag `cascading_auto_duo_code_review_settings` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213240) in GitLab 18.7.
 
 {{< /history >}}
@@ -143,10 +125,106 @@ To enable automatic reviews for all projects:
 
 Settings cascade from application to group to project. More specific settings override broader ones.
 
-## Differences from GitLab Duo Code Review (Classic)
+### Custom instructions
 
-While the Code Review Flow provides the same core functionality as
-[GitLab Duo Code Review (Classic)](../../../gitlab_duo/code_review_classic.md),
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/545136) in GitLab 18.2 as a [beta](../../../../policy/development_stages_support.md) [with a flag](../../../../administration/feature_flags/_index.md) named `duo_code_review_custom_instructions`. Disabled by default.
+- Feature flag `duo_code_review_custom_instructions` [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199802) in GitLab 18.3.
+- Feature flag `duo_code_review_custom_instructions` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202262) in GitLab 18.4.
+
+{{< /history >}}
+
+Customize the behavior of Code Review Flow with repository-specific review instructions. You can
+guide the agent to:
+
+- Focus on specific code quality aspects (such as security, performance, and maintainability).
+- Enforce coding standards and best practices unique to your project.
+- Target specific file patterns with tailored review criteria.
+- Provide more detailed explanations for certain types of changes.
+
+To configure custom instructions:
+
+1. In the root of your repository, create a `.gitlab/duo` directory if it doesn't already exist.
+1. In the `.gitlab/duo` directory, create a file named `mr-review-instructions.yaml`.
+1. Add your custom instructions using this format:
+
+   ```yaml
+   instructions:
+     - name: <instruction_group_name>
+       fileFilters:
+         - <glob_pattern_1>
+         - <glob_pattern_2>
+         - !<exclude_pattern>  # Exclude files matching this pattern
+       instructions: |
+         <your_custom_review_instructions>
+   ```
+
+   For example:
+
+   ```yaml
+   instructions:
+     - name: Ruby Style Guide
+       fileFilters:
+         - "*.rb"           # Ruby files in the root directory
+         - "lib/**/*.rb"    # Ruby files in lib and its subdirectories
+         - "!spec/**/*.rb"  # Exclude test files
+       instructions: |
+         1. Ensure all methods have proper documentation
+         2. Follow Ruby style guide conventions
+         3. Prefer symbols over strings for hash keys
+
+     - name: TypeScript Source Files
+       fileFilters:
+         - "**/*.ts"        # Typescript files in any directory
+         - "!**/*.test.ts"  # Exclude test files
+         - "!**/*.spec.ts"  # Exclude spec files
+       instructions: |
+         1. Ensure proper TypeScript types (avoid 'any')
+         2. Follow naming conventions
+         3. Document complex functions
+
+     - name: All Files Except Tests
+       fileFilters:
+         - "!**/*.test.*"   # Exclude all test files
+         - "!**/*.spec.*"   # Exclude all spec files
+         - "!test/**/*"     # Exclude test directories
+         - "!spec/**/*"     # Exclude spec directories
+       instructions: |
+         1. Follow consistent code style
+         2. Add meaningful comments for complex logic
+         3. Ensure proper error handling
+
+     - name: Test Coverage
+       fileFilters:
+         - "spec/**/*_spec.rb" # Ruby test files in spec directory
+       instructions: |
+         1. Test both happy paths and edge cases
+         2. Include error scenarios
+         3. Use shared examples to reduce duplication
+   ```
+
+1. Optional: Add a [Code Owners](../../../project/codeowners/_index.md) entry to protect changes to
+   the `mr-review-instructions.yaml` file.
+
+   ```markdown
+   [GitLab Duo]
+   .gitlab/duo @default-owner @tech-lead
+   ```
+
+1. [Create a merge request](../../../project/merge_requests/creating_merge_requests.md) to review
+   and merge the changes:
+
+   - Code Review automatically applies your custom instructions when the file patterns match.
+   - Multiple instruction groups can apply to a single file.
+1. Optional:
+   - Review the feedback and refine your instructions as needed.
+   - Test the patterns to ensure they match the intended files.
+
+## Differences from classic GitLab Duo Code Review
+
+While the Code Review Flow provides the same core functionality as the classic
+[GitLab Duo Code Review](../../../project/merge_requests/duo_in_merge_requests.md#have-gitlab-duo-review-your-code),
 the GitLab Duo Agent Platform implementation offers:
 
 - Improved context awareness: Better understanding of repository structure and cross-file dependencies.
@@ -155,7 +233,3 @@ the GitLab Duo Agent Platform implementation offers:
 
 All existing features including custom instructions, automatic reviews, and interaction patterns
 remain compatible.
-
-## Related topics
-
-- [GitLab Duo in merge requests](../../../../user/project/merge_requests/duo_in_merge_requests.md)

@@ -1,7 +1,0 @@
----
-name: create_cluster_agent_token
-description: Grants the ability to create cluster agent tokens
-boundaries:
-  - project
-permissions:
-  - create_cluster_agent_token

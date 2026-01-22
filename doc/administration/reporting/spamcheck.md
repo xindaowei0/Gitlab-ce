@@ -12,8 +12,11 @@ title: Spamcheck anti-spam service
 
 {{< /details >}}
 
-> [!warning]
-> Spamcheck is available to all tiers, but only on instances using GitLab Enterprise Edition (EE). For [licensing reasons](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/6259#note_726605397), it is not included in the GitLab Community Edition (CE) package. You can [migrate from CE to EE](../../update/convert_to_ee/package.md).
+{{< alert type="warning" >}}
+
+Spamcheck is available to all tiers, but only on instances using GitLab Enterprise Edition (EE). For [licensing reasons](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/6259#note_726605397), it is not included in the GitLab Community Edition (CE) package. You can [migrate from CE to EE](../../update/convert_to_ee/package.md).
+
+{{< /alert >}}
 
 [Spamcheck](https://gitlab.com/gitlab-org/gl-security/security-engineering/security-automation/spam/spamcheck) is an anti-spam engine
 developed by GitLab originally to combat rising amount of spam in GitLab.com,
@@ -43,10 +46,6 @@ Spamcheck is only available for package-based installations:
    ```
 
 ## Configure GitLab to use Spamcheck
-
-Prerequisites:
-
-- Administrator access.
 
 1. In the upper-right corner, select **Admin**.
 1. Select **Settings** > **Reporting**.

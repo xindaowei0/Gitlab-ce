@@ -464,9 +464,12 @@ def show
 end
 ```
 
-> [!note]
-> This example is unlikely in GitLab, because we usually look up the parent models to perform
-> permission checks.
+{{< alert type="note" >}}
+
+This example is unlikely in GitLab, because we usually look up the parent models to perform
+permission checks.
+
+{{< /alert >}}
 
 ## A note on `dependent: :destroy` and `dependent: :nullify`
 

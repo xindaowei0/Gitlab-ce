@@ -32,6 +32,7 @@ RSpec/AnyInstanceOf:
     - 'ee/spec/requests/omniauth_kerberos_spec.rb'
     - 'ee/spec/requests/repositories/git_http_controller_spec.rb'
     - 'ee/spec/services/ee/git/branch_push_service_spec.rb'
+    - 'ee/spec/services/ee/merge_requests/refresh_service_spec.rb'
     - 'ee/spec/services/ee/users/create_service_spec.rb'
     - 'ee/spec/services/geo/container_repository_sync_service_spec.rb'
     - 'ee/spec/services/geo/framework_repository_sync_service_spec.rb'
@@ -311,3 +312,4 @@ RSpec/AnyInstanceOf:
     - 'spec/workers/pipeline_process_worker_spec.rb'
     - 'spec/workers/pipeline_schedule_worker_spec.rb'
     - 'spec/workers/project_cache_worker_spec.rb'
+    - 'spec/workers/stage_update_worker_spec.rb'

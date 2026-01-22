@@ -18,9 +18,12 @@ Configure Gitaly Cluster (Praefect) using either:
 
 Smaller GitLab installations may need only [Gitaly itself](../_index.md).
 
-> [!note]
-> Gitaly Cluster (Praefect) is not yet supported in Kubernetes, Amazon ECS, or similar container environments. For more information, see
-> [epic 6127](https://gitlab.com/groups/gitlab-org/-/epics/6127).
+{{< alert type="note" >}}
+
+Gitaly Cluster (Praefect) is not yet supported in Kubernetes, Amazon ECS, or similar container environments. For more information, see
+[epic 6127](https://gitlab.com/groups/gitlab-org/-/epics/6127).
+
+{{< /alert >}}
 
 ## Requirements
 
@@ -31,8 +34,11 @@ The minimum recommended configuration for a Gitaly Cluster (Praefect) requires:
 - 3 Praefect nodes
 - 3 Gitaly nodes (1 primary, 2 secondary)
 
-> [!note]
-> [Disk requirements](../_index.md#disk-requirements) apply to Gitaly nodes.
+{{< alert type="note" >}}
+
+[Disk requirements](../_index.md#disk-requirements) apply to Gitaly nodes.
+
+{{< /alert >}}
 
 You should configure an odd number of Gitaly nodes so that transactions have a tie-breaker in case one of the
 Gitaly nodes fails in a mutating RPC call.
@@ -40,9 +46,12 @@ Gitaly nodes fails in a mutating RPC call.
 See the [design document](https://gitlab.com/gitlab-org/gitaly/-/blob/master/doc/design_ha.md)
 for implementation details.
 
-> [!note]
-> If not set in GitLab, feature flags are read as false from the console and Praefect uses their
-> default value. The default value depends on the GitLab version.
+{{< alert type="note" >}}
+
+If not set in GitLab, feature flags are read as false from the console and Praefect uses their
+default value. The default value depends on the GitLab version.
+
+{{< /alert >}}
 
 ### Network latency and connectivity
 
@@ -165,8 +174,11 @@ with secure tokens as you complete the setup process.
 
 We note in the instructions below where these secrets are required.
 
-> [!note]
-> Linux package installations can use `gitlab-secrets.json` for `GITLAB_SHELL_SECRET_TOKEN`.
+{{< alert type="note" >}}
+
+Linux package installations can use `gitlab-secrets.json` for `GITLAB_SHELL_SECRET_TOKEN`.
+
+{{< /alert >}}
 
 ### Customize time server setting
 
@@ -524,9 +536,12 @@ If there are multiple Praefect nodes:
 
 To complete this section you need a [configured PostgreSQL server](#postgresql), including:
 
-> [!warning]
-> Praefect should be run on a dedicated node. Do not run Praefect on the
-> application server, or a Gitaly node.
+{{< alert type="warning" >}}
+
+Praefect should be run on a dedicated node. Do not run Praefect on the
+application server, or a Gitaly node.
+
+{{< /alert >}}
 
 On the Praefect node:
 
@@ -1057,8 +1072,11 @@ Prerequisites:
 
 ### Gitaly
 
-> [!note]
-> Complete these steps for each Gitaly node.
+{{< alert type="note" >}}
+
+Complete these steps for each Gitaly node.
+
+{{< /alert >}}
 
 To complete this section you need:
 
@@ -1215,8 +1233,11 @@ For more information on Gitaly server configuration, see our
    gitlab-ctl restart gitaly
    ```
 
-> [!note]
-> The previous steps must be completed for each Gitaly node!
+{{< alert type="note" >}}
+
+The previous steps must be completed for each Gitaly node!
+
+{{< /alert >}}
 
 After all Gitaly nodes are configured, run the Praefect connection
 checker to verify Praefect can connect to all Gitaly servers in the Praefect
@@ -1235,9 +1256,12 @@ internal traffic from the GitLab application to the Praefect nodes. The
 specifics on which load balancer to use or the exact configuration is beyond the
 scope of the GitLab documentation.
 
-> [!note]
-> The load balancer must be configured to accept traffic from the Gitaly nodes in
-> addition to the GitLab nodes.
+{{< alert type="note" >}}
+
+The load balancer must be configured to accept traffic from the Gitaly nodes in
+addition to the GitLab nodes.
+
+{{< /alert >}}
 
 We hope that if you're managing fault-tolerant systems like GitLab, you have a load balancer
 of choice already. Some examples include [HAProxy](https://www.haproxy.org/)
@@ -1731,9 +1755,12 @@ You can configure either:
 
 ### Configure default replication factor
 
-> [!warning]
-> Reducing the default replication when there are object pools can cause some linked repositories to break.
-> Object pools have relative paths that begin with `@pools/`.
+{{< alert type="warning" >}}
+
+Reducing the default replication when there are object pools can cause some linked repositories to break.
+Object pools have relative paths that begin with `@pools/`.
+
+{{< /alert >}}
 
 If `default_replication_factor` is unset, the repositories are always replicated on every storage node defined in
 `virtual_storages`. If a new storage node is introduced to the virtual storage, both new and existing repositories are

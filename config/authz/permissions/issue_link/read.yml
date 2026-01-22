@@ -1,5 +1,0 @@
----
-name: read_issue_link
-description: Grants the ability to read issue links
-boundaries:
-  - project

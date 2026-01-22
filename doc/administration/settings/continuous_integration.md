@@ -15,10 +15,6 @@ title: CI/CD settings
 
 Configure CI/CD settings for your GitLab instance in the Admin area.
 
-Prerequisites:
-
-- You must have administrator access.
-
 The following settings are available:
 
 - Variables: Configure CI/CD variables available to all projects in your instance.
@@ -110,8 +106,11 @@ Each artifact file in a job has a default maximum size of 100 MB.
 Job artifacts defined with `artifacts:reports` can have [different limits](../../administration/instance_limits.md#maximum-file-size-per-type-of-artifact).
 When different limits apply, the smaller value is used.
 
-> [!note]
-> This setting applies to the size of the final archive file, not individual files in a job.
+{{< alert type="note" >}}
+
+This setting applies to the size of the final archive file, not individual files in a job.
+
+{{< /alert >}}
 
 You can configure artifact size limits for:
 
@@ -164,9 +163,12 @@ If turned off for an instance, it cannot be turned on for individual projects.
 When this feature is turned off, existing preserved artifacts don't immediately expire.
 A new successful pipeline must run on a branch before its artifacts can expire.
 
-> [!note]
-> All application settings have a [customizable cache expiry interval](../application_settings_cache.md),
-> which can delay the effect of settings changes.
+{{< alert type="note" >}}
+
+All application settings have a [customizable cache expiry interval](../application_settings_cache.md),
+which can delay the effect of settings changes.
+
+{{< /alert >}}
 
 To keep artifacts from the latest successful pipelines:
 
@@ -221,9 +223,12 @@ When disabled, the [default role to use pipeline variables](../../user/group/acc
 setting is set to **No one allowed** for new groups, which cascades to new projects in the new groups.
 When enabled, the setting defaults to **Developer** instead.
 
-> [!warning]
-> To keep the most secure defaults for new groups and projects, the recommendation is
-> to set this setting to disabled.
+{{< alert type="warning" >}}
+
+To keep the most secure defaults for new groups and projects, the recommendation is
+to set this setting to disabled.
+
+{{< /alert >}}
 
 To allow pipeline variables by default in all new projects in new groups:
 
@@ -555,11 +560,7 @@ To access these settings:
 
 Require all projects to control job token access using an allowlist.
 
-When this setting is enabled:
-
-- CI/CD job tokens can only access projects when the token's source project is added to the allowlist.
-- The [CI/CD job token scope API](../../api/project_job_token_scopes.md#patch-a-projects-cicd-job-token-access-settings) returns an error if a user attempts to disable the allowlist.
-
+When enforced, CI/CD job tokens can only access projects when the token's source project is added to the project's allowlist.
 For more information, see [control job token access to your project](../../ci/jobs/ci_job_token.md#control-job-token-access-to-your-project).
 
 To enforce job token allowlists:
@@ -615,7 +616,7 @@ To turn on incremental logging for all projects:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/work_items/582044) in GitLab 18.7.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/work_items/582044) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -646,7 +647,7 @@ You can define entries in the allowlist with:
 
 To configure the CI/CD Catalog publishing allowlist:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Catalog**.
 1. In the **CI/CD Catalog publishing allowlist** text area, enter one path pattern per line.
