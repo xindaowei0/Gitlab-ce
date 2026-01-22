@@ -43063,6 +43063,7 @@ Returns [`[CiInputsSpec!]`](#ciinputsspec).
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="projectcipipelinecreationinputsfailoncachemiss"></a>`failOnCacheMiss` | [`Boolean`](#boolean) | Whether to throw an error if cache is not ready. |
 | <a id="projectcipipelinecreationinputsref"></a>`ref` | [`String!`](#string) | Ref where to create the pipeline. |
 
 ##### `Project.ciPipelineCreationRequest`
