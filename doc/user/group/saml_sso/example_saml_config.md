@@ -29,8 +29,11 @@ This section includes relevant screenshots of the following example configuratio
 - [Okta](#okta)
 - [OneLogin](#onelogin)
 
-> [!warning]
-> These screenshots are updated only as needed by GitLab Support. They are **not** official documentation.
+{{< alert type="warning" >}}
+
+These screenshots are updated only as needed by GitLab Support. They are **not** official documentation.
+
+{{< /alert >}}
 
 If you are currently having an issue with GitLab, you may want to check your [support options](https://about.gitlab.com/support/).
 
@@ -216,7 +219,7 @@ searching for `SAMLResponse`. The decoded SAML response is in XML format. For ex
      <saml2:Attribute Name="email" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:unspecified">
        <saml2:AttributeValue xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="xs:string">useremail@domain.com</saml2:AttributeValue>
      </saml2:Attribute>
-     <saml2:Attribute Name="firstname" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:unspecified">
+     <saml2:Attribute Name="firtname" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:unspecified">
        <saml2:AttributeValue xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="xs:string">John</saml2:AttributeValue>
      </saml2:Attribute>
      <saml2:Attribute Name="lastname" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:unspecified">

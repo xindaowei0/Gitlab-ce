@@ -28,7 +28,7 @@ You can configure approvals to be optional or required, depending on your projec
   - Create a list of [Code Owners](../../codeowners/_index.md) for specific files.
   - Configure approvals
     [for the entire instance](../../../../administration/merge_requests_approvals.md).
-  - Configure [group merge request approval settings](../../../group/manage.md#group-merge-request-approval-settings).
+  - Configure  [group merge request approval settings](../../../group/manage.md#group-merge-request-approval-settings).
 
     {{< alert type="note" >}}
 
@@ -152,8 +152,8 @@ To [re-request a review](../reviews/_index.md#re-request-a-review), select the *
 
 Eligible approvers can approve merge requests in two ways:
 
-- In the merge request widget, select **Approve**.
-- Use the [`/approve` quick action](../../quick_actions.md#approve) in a comment.
+1. In the merge request widget, select **Approve**.
+1. Use the `/approve` [quick action](../../quick_actions.md) in a comment.
 
 Approved merge requests display a green check mark ({{< icon name="check-circle-filled" >}}) next to the user's name in the reviewer list.
 After a merge request receives the required approvals, it is ready to merge, unless it's blocked due to:

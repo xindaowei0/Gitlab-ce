@@ -173,14 +173,12 @@ export const VULNERABILITY_METRICS = {
 export const PIPELINE_ANALYTICS_TYPE_COUNT = 'pipeline_count';
 export const PIPELINE_ANALYTICS_TYPE_SUCCESS_RATE = 'pipeline_success_rate';
 export const PIPELINE_ANALYTICS_TYPE_FAILURE_RATE = 'pipeline_failed_rate';
-export const PIPELINE_ANALYTICS_TYPE_OTHER_RATE = 'pipeline_other_rate';
 export const PIPELINE_ANALYTICS_TYPE_MEDIAN = 'pipeline_duration_median';
 
 export const PIPELINE_ANALYTICS_METRICS = {
   COUNT: PIPELINE_ANALYTICS_TYPE_COUNT,
   SUCCESS_RATE: PIPELINE_ANALYTICS_TYPE_SUCCESS_RATE,
   FAILURE_RATE: PIPELINE_ANALYTICS_TYPE_FAILURE_RATE,
-  OTHER_RATE: PIPELINE_ANALYTICS_TYPE_OTHER_RATE,
   MEDIAN: PIPELINE_ANALYTICS_TYPE_MEDIAN,
 };
 
@@ -205,8 +203,6 @@ export const AI_METRICS = {
   DUO_USED_COUNT: 'duo_used_count',
   DUO_REVIEW_REQUESTS_COUNT: 'duo_review_requests_count',
   DUO_REVIEW_COMMENT_COUNT: 'duo_review_comment_count',
-  DUO_AGENT_PLATFORM_FLOWS: 'duo_agent_platform_flows',
-  DUO_AGENT_PLATFORM_CHATS: 'duo_agent_platform_chats',
 };
 
 export const VALUE_STREAM_METRIC_DISPLAY_UNITS = {
@@ -326,12 +322,6 @@ export const PIPELINE_ANALYTICS_METRIC_METADATA = {
     projectLink: '-/pipelines/charts',
     docsLink: helpPagePath('user/analytics/ci_cd_analytics#pipeline-metrics'),
   },
-  [PIPELINE_ANALYTICS_METRICS.OTHER_RATE]: {
-    description: s__('CICDAnalytics|The percentage of pipelines that were skipped or canceled.'),
-    groupLink: '',
-    projectLink: '-/pipelines/charts',
-    docsLink: helpPagePath('user/analytics/ci_cd_analytics#pipeline-metrics'),
-  },
   [PIPELINE_ANALYTICS_METRICS.MEDIAN]: {
     description: s__('CICDAnalytics|The median time it takes for pipelines to complete.'),
     groupLink: '',
@@ -436,22 +426,6 @@ export const VALUE_STREAM_METRIC_METADATA = {
   },
   [AI_METRICS.DUO_REVIEW_COMMENT_COUNT]: {
     description: s__('AiImpactAnalytics|Number of Duo Code Review comments.'),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/gitlab_duo/feature_summary'),
-  },
-  [AI_METRICS.DUO_AGENT_PLATFORM_CHATS]: {
-    description: s__(
-      'AiImpactAnalytics|Number of chat sessions initiated through GitLab Duo Agent Platform.',
-    ),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/gitlab_duo/feature_summary'),
-  },
-  [AI_METRICS.DUO_AGENT_PLATFORM_FLOWS]: {
-    description: s__(
-      'AiImpactAnalytics|Number of agent flows (excluding chats) executed through GitLab Duo Agent Platform.',
-    ),
     groupLink: '',
     projectLink: '',
     docsLink: helpPagePath('user/gitlab_duo/feature_summary'),

@@ -1,9 +1,13 @@
-import initCompareSelector from '~/projects/compare';
+import Diff from '~/diff';
 import GpgBadges from '~/gpg_badges';
-import { createRapidDiffsApp } from '~/rapid_diffs';
+import { initDiffStatsDropdown } from '~/init_diff_stats_dropdown';
+import initCompareSelector from '~/projects/compare';
+import syntaxHighlight from '~/syntax_highlight';
 
 initCompareSelector();
+
+new Diff(); // eslint-disable-line no-new
+initDiffStatsDropdown();
 GpgBadges.fetch();
 
-const app = createRapidDiffsApp();
-app.init();
+syntaxHighlight([document.querySelector('.files')]);

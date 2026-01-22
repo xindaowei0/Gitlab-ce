@@ -10,6 +10,7 @@ module Ci
     include TokenAuthenticatable
     include FeatureGate
     include Gitlab::Utils::StrongMemoize
+    include TaggableQueries
     include Presentable
     include EachBatch
     include Ci::HasRunnerStatus
@@ -23,7 +24,6 @@ module Ci
       encrypted: :required,
       expires_at: :compute_token_expiration,
       format_with_prefix: :prefix_for_new_and_legacy_runner,
-      encrypted_token_finder: 'Ci::Runners::PartitionedTokenFinder',
       routable_token: {
         if: ->(token_owner_record) { token_owner_record.owner },
         payload: {
@@ -322,13 +322,6 @@ module Ci
       else
         order_created_at_desc
       end
-    end
-
-    def self.arel_tag_names_array
-      taggings_join_model
-        .scoped_taggables
-        .joins(:tag)
-        .select('COALESCE(array_agg(tags.name ORDER BY tags.name), ARRAY[]::text[])')
     end
 
     def self.runner_matchers

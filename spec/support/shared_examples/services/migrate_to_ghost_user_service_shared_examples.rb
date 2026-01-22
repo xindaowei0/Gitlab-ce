@@ -12,7 +12,7 @@ RSpec.shared_examples "migrating a deleted user's associated records to the ghos
     end
   end
 
-  let(:ghost_user) { Users::Internal.in_organization(project.organization).ghost }
+  let(:ghost_user) { Users::Internal.for_organization(project.organization).ghost }
 
   before do
     project.add_developer(user)
@@ -44,7 +44,7 @@ RSpec.shared_examples "migrating a deleted user's associated records to the ghos
       end
     end
 
-    it 'only migrates specific records during a hard_delete' do
+    it 'will only migrate specific records during a hard_delete' do
       service.execute(hard_delete: true)
 
       migrated_record = record_class.find_by_id(record.id)

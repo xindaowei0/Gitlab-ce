@@ -16,9 +16,12 @@ title: Disaster Recovery (Geo) promotion runbooks
 
 Disaster Recovery (Geo) promotion runbooks.
 
-> [!warning]
-> This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
-> [disaster recovery documentation](../_index.md).
+{{< alert type="warning" >}}
+
+This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
+[disaster recovery documentation](../_index.md).
+
+{{< /alert >}}
 
 ## Geo planned failover for a multi-node configuration
 
@@ -31,23 +34,33 @@ Disaster Recovery (Geo) promotion runbooks.
 This runbook guides you through a planned failover of a multi-node Geo site
 with one secondary. The following [40 RPS / 2,000 user reference architecture](../../../reference_architectures/2k_users.md) is assumed:
 
-Primary Site (Multi-node):
+```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
+graph TD
+   accTitle: Geo planned-failover topology (multi-node)
+   accDescr: Multi-node Geo deployment for planned failover with primary and secondary sites. Each site has Rails, PostgreSQL, Gitaly, Redis, and monitoring nodes
 
-- Rails node 1
-- Rails node 2
-- PostgreSQL node
-- Gitaly node
-- Redis node
-- Monitoring node
+   subgraph main[Geo multi-node deployment architecture]
+      subgraph Primary[Primary site, multi-node]
+         Node_1[Rails node 1]
+         Node_2[Rails node 2]
+         Node_3[PostgreSQL node]
+         Node_4[Gitaly node]
+         Node_5[Redis node]
+         Node_6[Monitoring node]
+      end
+      subgraph Secondary[Secondary site]
+         Node_7[Rails node 1]
+         Node_8[Rails node 2]
+         Node_9[PostgreSQL node]
+         Node_10[Gitaly node]
+         Node_11[Redis node]
+         Node_12[Monitoring node]
+      end
+   end
+```
 
-Secondary Site:
-
-- Rails node 1
-- Rails node 2
-- PostgreSQL node
-- Gitaly node
-- Redis node
-- Monitoring node
+The load balancer node and optional NFS server are omitted for clarity.
 
 This guide results in the following:
 

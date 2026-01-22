@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Usage trends
@@ -33,10 +33,6 @@ The usage trends page displays:
 Usage trends data refreshes daily.
 
 ## View usage trends
-
-Prerequisites:
-
-- Administrator access.
 
 To view usage trends:
 

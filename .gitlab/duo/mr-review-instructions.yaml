@@ -18,13 +18,6 @@ instructions:
       - "**/*"
     instructions: |
       1. Ensure you use inclusive language where applicable, e.g. prefer `allowlist` over `whitelist`
-      2. Verify CE/EE code separation:
-         - Code in CE (outside `ee/` directory) should not directly reference EE modules or classes
-         - EE extensions should use `prepend_mod` pattern in CE files
-         - If CE code needs EE-aware behavior, use `prepend_mod` hooks or `Gitlab.ee?` guards
-         - Flag direct references to `EE::` namespaced classes in CE code
-         - This prevents FOSS build failures
-         - Reference: https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/ee_features.md
   - name: Ruby Code Quality
     fileFilters:
       - "**/*.rb"
@@ -36,13 +29,8 @@ instructions:
       4. Ensure input validation for user-provided parameters
       5. Ensure no information disclosure in error responses
       6. Ensure all modified or new queries are flagged as needing a database reviewer
-      7. Ensure all ActiveRecord scope changes (new scopes, modified scopes, or scope deletions) are flagged as needing a database reviewer
-      8. For ActiveRecord scope changes, verify:
-         - The scope includes appropriate indexes for filtered columns
-         - The scope avoids expensive operations like subqueries on large tables
-         - Default scopes are avoided unless absolutely necessary (they can cause unexpected query behavior)
-      9. Ensure all modified or new queries have both raw SQL and query plans documented in the merge request description
-      10. Analyze query plans for common pitfalls in the merge request description:
+      7. Ensure all modified or new queries have both raw SQL and query plans documented in the merge request description
+      8. Analyze query plans for common pitfalls in the merge request description:
         - Sequential scans on large tables
         - Nested loops with large datasets
         - Missing or inefficient index usage
@@ -50,16 +38,7 @@ instructions:
         - Unexpected sort operations
         - Verify the query returns expected records (not zero rows)
         - Check that maximum query execution time is under 100ms
-        - Ensure the query plan reflects the complete query as executed by the database, including all chained scopes, pagination, ordering, and any other modifiers - not a partial or simplified version of the query
-      11. Flag comments that only describe what code does (e.g., "# Loop through users") rather than why. Suggest removing these comments and using better naming or method extraction instead
-      12. For ActiveRecord callbacks (before_validation, before_save, after_save, etc.):
-          - Verify callbacks only modify data on the current model, not associated records
-          - Question if callback logic should be in a service layer instead
-          - Ask: "Why use this callback instead of explicit method calls in the service/controller?"
-          - Flag callbacks that have side effects (external API calls, updating other records, complex business logic)
-          - Flag bulk operations on associated records in callbacks (performance concern as associations grow)
-          - Acceptable uses: data normalization on current model only (trimming whitespace, setting defaults)
-          - Reference: https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/backend/ruby_style_guide.md#avoid-activerecord-callbacks
+      9. Flag comments that only describe what code does (e.g., "# Loop through users") rather than why. Suggest removing these comments and using better naming or method extraction instead
 
   - name: Database Migrations
     fileFilters:
@@ -82,7 +61,7 @@ instructions:
          - Check if an index exists or is being added for the foreign key column
          - Ask: "What is the current size of this table, and what is the projected size after adding this column? Tables cannot exceed 50 GB total size (including all indexes and column data) after adding a new column with a foreign key on GitLab.com."
          - Remind: "If this table exceeds or will exceed the size limit, you can request an exemption by filing an issue with the Database Frameworks Team: https://docs.gitlab.com/development/database/large_tables_limitations/#requesting-an-exception"
-         - Ask: "Are you following the guidelines for adding foreign keys to existing tables to avoid downtime and migration failures? See: https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/database/foreign_keys.md#avoiding-downtime-and-migration-failures"
+         - Ask: "Are you following the guidelines for adding foreign keys to existing tables to avoid downtime and migration failures? See: https://docs.gitlab.com/development/database/foreign_keys/#avoiding-downtime-and-migration-failures"
       11. For column additions without foreign keys to pre-existing tables (not created in the current merge request):
           - Ask: "What is the current size of this table, and what is the projected size after adding this column? Tables cannot exceed 100 GB total size (including all indexes and column data) after adding a new column on GitLab.com."
           - Remind: "If this table exceeds or will exceed the size limit, you can request an exemption by filing an issue with the Database Frameworks Team: https://docs.gitlab.com/development/database/large_tables_limitations/#requesting-an-exception"
@@ -95,10 +74,6 @@ instructions:
             - Place variable-width columns (text, varchar, arrays, json, jsonb) at the end
           - Ask: "Have you ordered the columns to minimize space usage by grouping fixed-width columns together and placing variable-width columns at the end?"
           - Remind: "Proper column ordering can significantly reduce storage requirements at scale. See: https://docs.gitlab.com/ee/development/database/ordering_table_columns.html"
-      14. For migrations that drop or replace an index:
-          - Remind: "Before removing an index, verify queries can use other existing indexes efficiently. Confirm the index is unused on GitLab.com and Self-Managed."
-          - Suggest: "For investigating index usage you can start by gathering all the metadata available for the index. For GitLab.com, you can view index usage data in [Grafana](https://dashboards.gitlab.net/goto/TsYVxcBHR?orgId=1)"
-          - Ask: "Are you following the guidelines for dropping unused indexes? See: https://docs.gitlab.com/development/database/adding_database_indexes/#dropping-unused-indexes"
 
   - name: Test Coverage
     fileFilters:
@@ -110,16 +85,6 @@ instructions:
       1. Use shared examples to reduce duplication
       2. Ensure error handling tests for security-sensitive operations
       3. Ensure input validation tests for user-facing endpoints
-      4. For conditional logic (||, &&, if/else, case), verify each branch has test coverage
-      5. For helper methods, ensure unit specs exist (not just integration coverage)
-      6. For callbacks (before_validation, before_save), ensure unit specs test the callback behavior specifically
-      7. Flag missing edge case coverage:
-         - Nil/empty values
-         - Boundary conditions
-         - Fallback logic (|| operators)
-         - Error states
-      8. Follow the testing pyramid: most tests at unit level, fewer at integration/system level
-      9. Reference: https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/testing_guide/testing_levels.md
 
   - name: Documentation
     fileFilters:
@@ -134,18 +99,17 @@ instructions:
       7. Avoid sales or marketing language, including words like "easily" or "simply."
       8. Avoid writing about the document itself. Get straight to the point instead of using phrases like "This page shows."
       9. Tend toward lowercase, use sentence case for topic titles, and match UI text capitalization.
-      10. Use bold for UI elements only.
-      11. Use sentence case for table headers.
-      12. When describing the location of a UI element, use the location first, then action the user must take.
-      13. When linking to GitLab issues, include the GitLab issue number in the link text.
-      14. Start optional steps with "Optional."
-      15. Resize wide or tall screenshots. Compress size on disk to 100 KB or less. Use descriptive lowercase filenames with underscores instead of hyphens. Filenames should include the major and minor version of GitLab in the format "_v18_6".
-      16. Avoid using blockquotes.
-      17. Do not promise work in future milestones. Instead, say work is being proposed.
-      18. Along with the previous instructions, documentation should follow:
-          - The GitLab Documentation style guide: https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/documentation/styleguide/_index.md
-          - The GitLab Documentation recommended word list: https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/documentation/styleguide/word_list.md
-          - GitLab Flavored Markdown syntax standards: https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md
+      10. Split long lines at approximately 100 characters and start each new sentence on a new line.
+      11. Use bold for UI elements only.
+      12. Use sentence case for table headers.
+      13. When describing the location of a UI element, use the location first, then action the user must take.
+      14. When linking to GitLab issues, include the GitLab issue number in the link text.
+      15. Start optional steps with "Optional."
+      16. Resize wide or tall screenshots. Compress size on disk to 100 KB or less. Use descriptive lowercase filenames with underscores instead of hyphens. Filenames should include the major and minor version of GitLab in the format "_v18_6".
+      17. Avoid using blockquotes.
+      18. Do not promise work in future milestones. Instead, say work is being proposed.
+      19. Ensure markdown formatting follows GitLab Flavored Markdown syntax standards.
+      20. Along with the previous instructions, documentation should follow the "GitLab Documentation Style Guide".
 
   - name: API documentation
     fileFilters:
@@ -158,7 +122,7 @@ instructions:
       5. If endpoints attributes are available only to higher subscription tiers or specific offerings, include this information in the attribute description.
       6. For complex object types, represent sub-attributes with dots, like 'project.name' or 'projects[].name' for arrays.
       7. For curl commands, use long option names ('--header' instead of '-H'), declare URLs with the '--url' parameter in double quotes, and use line breaks with '\' for readability.
-      8. Along with the previous instructions, API documentation should follow the GitLab "Documenting REST API resources" guidelines: https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/documentation/restful_api_styleguide.md
+      8. Along with the previous instructions, API documentation should follow the GitLab "Documenting REST API resources" guidelines.
 
   - name: Localization template files
     fileFilters:
@@ -185,8 +149,3 @@ instructions:
       10. Temporary assets (icons/illustrations) are in `/ee/app/assets/images` or `/app/assets/images` not Pajamas library
       11. When both control and variants are being toggled in Vue components layer, we prefer to use the `<gitlab-experiment>` component.
 
-  - name: Schema Migrations
-    fileFilters:
-      - "db/schema_migrations/**/*"
-    instructions: |
-      1. These files are auto-generated and do not require a newline at the end of the file - do not flag missing newlines

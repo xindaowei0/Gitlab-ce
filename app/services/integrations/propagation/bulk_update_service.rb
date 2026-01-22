@@ -68,7 +68,7 @@ module Integrations
         )
 
         Integrations::SlackWorkspace::IntegrationApiScope.update_scopes(
-          slack_integration_batch,
+          slack_integration_batch.pluck_primary_key,
           integration.slack_integration.slack_api_scopes
         )
       end
@@ -97,23 +97,13 @@ module Integrations
       def bulk_insert_slack_integration_scopes(inserted_slack_ids)
         return unless inserted_slack_ids.present?
 
-        # TODO: Remove finding by name once the backfill has been finalized
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/560356
-        scope_names = integration.slack_integration.slack_api_scopes.map(&:name)
-        scopes = SlackWorkspace::ApiScope.find_or_initialize_by_names(
-          scope_names, organization_id: integration.organization_id_from_parent
-        )
+        scopes = integration.slack_integration.slack_api_scopes
 
-        items_to_insert = SlackIntegration.id_in(inserted_slack_ids)
-                                          .preloaded_integration
-                                          .flat_map do |slack_integration|
-          scopes.map do |scope|
+        items_to_insert = scopes.flat_map do |scope|
+          inserted_slack_ids.map do |record_id|
             {
-              'slack_integration_id' => slack_integration.id,
-              'slack_api_scope_id' => scope.id,
-              'project_id' => slack_integration.integration.project_id,
-              'group_id' => slack_integration.integration.group_id,
-              'organization_id' => slack_integration.integration.organization_id
+              'slack_integration_id' => record_id,
+              'slack_api_scope_id' => scope.id
             }
           end
         end

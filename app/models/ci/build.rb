@@ -259,8 +259,7 @@ module Ci
 
     add_authentication_token_field :token,
       encrypted: :required,
-      format_with_prefix: :prefix_and_partition_for_token,
-      encrypted_token_finder: 'Ci::Jobs::PartitionedTokenFinder'
+      format_with_prefix: :prefix_and_partition_for_token
 
     after_save :stick_build_if_status_changed
 
@@ -395,14 +394,6 @@ module Ci
 
       after_transition any => [:running] do |build, transition|
         Ci::UpdateBuildQueueService.new.track(build, transition)
-
-        # The runner_manager join record is created immediately, since it is marked as `autosave: true` to avoid race
-        # conditions when one runner manager is assigned the job, and others are competing for the same job,
-        # which would cause duplicate key constraint failures.
-        # By only assigning the runner manager once the job starts running, we avoid the problem.
-        transition.args.first.try do |runner_manager|
-          build.runner_manager = runner_manager
-        end
       end
 
       after_transition running: any do |build, transition|
@@ -700,7 +691,6 @@ module Ci
           .append(key: 'CI_JOB_URL', value: Gitlab::Routing.url_helpers.project_job_url(project, self))
           .append(key: 'CI_JOB_TOKEN', value: token.to_s, public: false, masked: true)
           .append(key: 'CI_JOB_STARTED_AT', value: started_at&.iso8601)
-          .append(key: 'CI_JOB_STARTED_AT_SLUG', value: started_at && Gitlab::Utils.slugify(started_at.iso8601))
           .append(key: 'CI_REGISTRY_USER', value: ::Gitlab::Auth::CI_JOB_USER)
           .append(key: 'CI_REGISTRY_PASSWORD', value: token.to_s, public: false, masked: true)
           .append(key: 'CI_REPOSITORY_URL', value: repo_url.to_s, public: false)

@@ -120,8 +120,11 @@ has an existing membership in the destination namespace with a [higher role](../
 the one being mapped, the membership is mapped as a direct membership instead. This ensures the member does not get
 elevated permissions.
 
-> [!note]
-> There is a [known issue](_index.md#known-issues) affecting the mapping of shared memberships.
+{{< alert type="note" >}}
+
+There is a [known issue](_index.md#known-issues) affecting the mapping of shared memberships.
+
+{{< /alert >}}
 
 ### Configure users on destination instance
 
@@ -149,7 +152,7 @@ On the destination GitLab instance, create the group you want to import to and c
 1. Create either:
    - A new group. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New group**. Then select **Import group**.
    - A new subgroup. On existing group's page, either:
-     - Select **Create subgroup**.
+     - Select **New subgroup**.
      - In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New subgroup**. Then select the **import an existing group** link.
 1. Enter the base URL of a GitLab instance.
 1. Enter the [personal access token](../../profile/personal_access_tokens.md) for your source GitLab instance.

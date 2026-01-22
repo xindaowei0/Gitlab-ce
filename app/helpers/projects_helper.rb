@@ -578,14 +578,14 @@ module ProjectsHelper
   def archiving_available?(project)
     return false unless project
 
-    project.persisted? && can?(current_user, :archive_project, project)
+    project.persisted? && !project.self_deletion_scheduled? && can?(current_user, :archive_project, project)
   end
 
   def show_inactive_project_deletion_banner?(project)
     return false unless project
     return false unless delete_inactive_projects?
 
-    project.persisted? && project.dormant?
+    project.persisted? && project.inactive?
   end
 
   def inactive_project_deletion_date(project)
@@ -742,7 +742,6 @@ module ProjectsHelper
       resource_type: 'project',
       resource_id: project.id,
       resource_path: project_path(project),
-      marked_for_deletion: project.scheduled_for_deletion_in_hierarchy_chain?.to_s,
       help_path: help_page_path('user/project/working_with_projects.md', anchor: 'archive-a-project')
     }
   end
@@ -797,12 +796,6 @@ module ProjectsHelper
     ::Gitlab::UserAccess.new(current_user, container: project).can_push_to_branch?(ref)
   end
 
-  # This function is here to solve rubocop error of line too long.
-  # Need to remove in the cleanup of the security manager feature flag.
-  def localized_security_manager_role_name
-    (::Gitlab::Security::SecurityManagerConfig.enabled? ? _('Security Manager') : nil)
-  end
-
   def localized_access_names
     {
       Gitlab::Access::NO_ACCESS => _('No access'),
@@ -810,11 +803,10 @@ module ProjectsHelper
       Gitlab::Access::GUEST => _('Guest'),
       Gitlab::Access::PLANNER => _('Planner'),
       Gitlab::Access::REPORTER => _('Reporter'),
-      Gitlab::Access::SECURITY_MANAGER => localized_security_manager_role_name,
       Gitlab::Access::DEVELOPER => _('Developer'),
       Gitlab::Access::MAINTAINER => _('Maintainer'),
       Gitlab::Access::OWNER => _('Owner')
-    }.compact
+    }
   end
 
   def configure_oauth_import_message(provider, help_url)

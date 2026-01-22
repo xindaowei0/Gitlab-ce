@@ -110,22 +110,6 @@ RSpec.shared_examples 'wiki controller actions' do
         expect(response).to have_gitlab_http_status(:not_found)
       end
     end
-
-    context 'when wiki contains upload pages' do
-      let!(:file_in_uploads_directory) do
-        create(:wiki_page, wiki: wiki, title: 'uploads/image')
-      end
-
-      before do
-        get :pages, params: routing_params.merge(id: wiki_title)
-      end
-
-      it 'excludes upload pages from pages_list' do
-        titles = assigns(:pages_list).map(&:title)
-
-        expect(titles).to contain_exactly('page title test')
-      end
-    end
   end
 
   describe 'GET #history' do
@@ -294,27 +278,6 @@ RSpec.shared_examples 'wiki controller actions' do
           expect(response.cache_control[:public]).to be(false)
           expect(response.headers['Cache-Control']).to eq('max-age=60, private, must-revalidate, stale-while-revalidate=60, stale-if-error=300, s-maxage=60')
         end
-      end
-    end
-
-    context 'when the redirected page has leading and trailing slashes' do
-      let(:id) { 'PageA' }
-
-      before do
-        wiki.repository.update_file(
-          user,
-          '.gitlab/redirects.yml',
-          "PageA: PageB\nPageB: PageC\nPageC: /PageA/\n",
-          message: 'Create redirects file',
-          branch_name: 'master'
-        )
-      end
-
-      it 'renders the edit page with a notice' do
-        request
-
-        expect(response).to redirect_to_wiki(wiki, 'PageA', redirect_limit_reached: true)
-        expect(flash[:notice]).to eq('The page at <code>PageA</code> redirected too many times. You are now editing the page at <code>PageA</code>.')
       end
     end
 

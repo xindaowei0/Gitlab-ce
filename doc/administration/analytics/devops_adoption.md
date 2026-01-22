@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Monitor DevSecOps adoption in your GitLab instance, track feature usage, and get insights into team performance.
@@ -44,10 +44,6 @@ If you have just started using GitLab, it might take a few weeks for data to be 
 before this feature becomes available.
 
 ## View DevOps adoption
-
-Prerequisites:
-
-- Administrator access.
 
 To view DevOps adoption for your instance:
 

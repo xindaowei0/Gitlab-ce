@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::GroupsController, :without_current_organization, feature_category: :organization do
+RSpec.describe Organizations::GroupsController, feature_category: :organization do
   let_it_be(:organization) { create(:organization) }
 
   describe 'GET #new' do
@@ -115,7 +115,7 @@ RSpec.describe Organizations::GroupsController, :without_current_organization, f
       end
 
       context 'when the user is signed in' do
-        let_it_be(:user) { create(:user, organization: organization) }
+        let_it_be(:user) { create(:user) }
 
         before do
           sign_in(user)
@@ -233,7 +233,7 @@ RSpec.describe Organizations::GroupsController, :without_current_organization, f
       end
 
       context 'when the user is signed in' do
-        let_it_be(:user) { create(:user, organization: organization) }
+        let_it_be(:user) { create(:user) }
 
         before do
           sign_in(user)

@@ -68,7 +68,7 @@ To learn how to create better OKRs and how we use them at GitLab, see the
 
 To create an objective:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**.
 1. In the upper-right corner, next to **New issue**, select the down arrow {{< icon name="chevron-lg-down" >}} and then select **New objective**.
 1. Select **New objective** again.
@@ -81,7 +81,7 @@ To create a key result, [add it as a child](#add-a-child-key-result) to an exist
 
 To view an objective:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**.
 1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
    for `Type = objective`.
@@ -91,7 +91,7 @@ To view an objective:
 
 To view a key result:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**.
 1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
    for `Type = key_result`.
@@ -276,7 +276,7 @@ Prerequisites:
 
 To set progress of an objective or key result:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**.
 1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
    for `Type = objective` or `Type = key result` and select your item.
@@ -326,7 +326,7 @@ To promote a key result:
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
 1. Select **Promote to objective**.
 
-Alternatively, use the [`/promote_to objective` quick action](project/quick_actions.md#promote_to).
+Alternatively, use the `/promote_to objective` [quick action](project/quick_actions.md).
 
 ## Convert an OKR to another item type
 
@@ -344,8 +344,11 @@ Convert an objective or key result into another item type, such as:
 - Objective
 - Key result
 
-> [!warning]
-> Changing the type might result in data loss if the target type does not support all fields from the original type.
+{{< alert type="warning" >}}
+
+Changing the type might result in data loss if the target type does not support all fields from the original type.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -354,14 +357,14 @@ Prerequisites:
 
 To convert an OKR into another item type:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**, then select your issue to view it.
 1. In the issue list, find your objective or key result and select it.
 1. In the upper-right corner, select **More actions** ({{< icon name="ellipsis_v" >}}), then select **Change type**.
 1. Select the desired item type.
 1. If all conditions are met, select **Change type**.
 
-Alternatively, you can use the [`/type` quick action](project/quick_actions.md#type), followed
+Alternatively, you can use the `/type` [quick action](project/quick_actions.md#work-items), followed
 by `issue`, `task`, `objective` or `key result` in a comment.
 
 ## Copy objective or key result reference
@@ -377,7 +380,7 @@ To refer to an objective or key result elsewhere in GitLab, you can use its full
 
 To copy the objective or key result reference to your clipboard:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**, then select your objective or key result to view it.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy reference**.
 
@@ -401,7 +404,7 @@ For more information about creating comments by sending an email and the necessa
 
 To copy the objective's or key result's email address:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**, then select your issue to view it.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy objective email address** or **Copy key result email address**.
 
@@ -546,8 +549,26 @@ Prerequisites:
   Scheduling a check-in reminder for child objectives has no effect.
   The setting from the top-level objective is inherited to all child objectives.
 
-To schedule a recurring reminder for an objective, in a new comment use the
-[`/checkin_reminder` quick action](project/quick_actions.md#checkin_reminder).
+To schedule a recurring reminder for an objective, in a new comment use the `/checkin_reminder <cadence>`
+[quick action](project/quick_actions.md#work-items).
+The options for `<cadence>` are:
+
+- `weekly`
+- `twice-monthly`
+- `monthly`
+- `never` (default)
+
+For example, to schedule a weekly check-in reminder, enter:
+
+```plaintext
+/checkin_reminder weekly
+```
+
+To turn off a check-in reminder, enter:
+
+```plaintext
+/checkin_reminder never
+```
 
 ## Set an objective as a parent
 

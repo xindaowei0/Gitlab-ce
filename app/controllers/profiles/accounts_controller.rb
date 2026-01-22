@@ -2,7 +2,6 @@
 
 class Profiles::AccountsController < Profiles::ApplicationController
   include AuthHelper
-  include AuthenticatesWithTwoFactor
 
   feature_category :system_access
   urgency :low, [:show]

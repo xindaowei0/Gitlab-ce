@@ -8,22 +8,20 @@ title: Planner Agent
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
+- Add-on: GitLab Duo Core, Pro, or Enterprise
+- Offering: GitLab.com, GitLab Self-Managed
 
 {{< /details >}}
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/576618) as a beta in GitLab 18.6.
-- Create and edit features introduced in GitLab 18.7.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/576618) in GitLab 18.6.
+- Generally available in GitLab 18.7.
 
 {{< /history >}}
 
 The Planner Agent is a specialized AI agent that assists with product management
-and planning workflows in GitLab. It helps you create, prioritize, and track work more effectively
+and planning workflows in GitLab. It helps you organize, prioritize, and track work more effectively
 because it combines:
 
 - Product management expertise.
@@ -33,24 +31,24 @@ Use the Planner Agent when you need help with:
 
 - Prioritization: Applying frameworks like RICE, MoSCoW, or WSJF to rank work items.
 - Work breakdown: Decomposing initiatives into epics, features, and user stories.
-- Create: Drafting memos or creating objects to provide value.
 - Dependency analysis: Identifying blocked work and understanding relationships between items.
-- Edit: Editing existing objects to save time and improve efficiency.
 - Planning sessions: Organizing sprints, milestones, or quarterly planning.
 - Status reporting: Generating summaries of progress, risks, and blockers.
 - Backlog management: Identifying stale issues, duplicates, or items needing refinement.
 - Estimation: Suggesting relative sizing or effort estimates for work items.
 
-Please leave feedback in [issue 583008](https://gitlab.com/gitlab-org/gitlab/-/work_items/583008).
+Please leave feedback in [issue 576622](https://gitlab.com/gitlab-org/gitlab/-/issues/576622).
 
 ## Access the Planner Agent
 
 Prerequisites:
 
+- You must be working in a project, not a group.
 - Foundational agents must be [turned on](_index.md#turn-foundational-agents-on-or-off).
+- During the beta, the Planner Agent is in read-only mode.
 
-1. On the top bar, select **Search or go to** and find your project or group.
-1. Open an issue, epic, or merge request.
+1. On the top bar, select **Search or go to** and find your project.
+1. Open an issue, epic, or merge request in your project.
 1. On the GitLab Duo sidebar, select either **New GitLab Duo Chat**
    ({{< icon name="pencil-square" >}}) or **Current GitLab Duo Chat**
    ({{< icon name="duo-chat" >}}).
@@ -66,25 +64,23 @@ Prerequisites:
 
 ### Example prompts
 
-- "Generate an executive summary of this work items progress: (insert URL)"
-- "Draft a memo for this work item (insert URL) including objectives, success criteria, and key stakeholders."
-- "What tasks are needed to implement this work item?"
-- "Draft a technical requirements work item for this (insert URL) including API needs, data models, and integration points."
-- "What work items have missed their due dates?"
-- "Write a dependency map narrative in an work item explaining the relationships and sequencing between these work items: (insert URLs)."
-- "Find stale work items that haven't been updated in 6 months."
-- "Identify duplicate or similar work items in this project."
+- "Generate an executive summary of this epic's progress: (insert URL)"
+- "What tasks are needed to implement this user story?"
+- "What issues have missed their due dates?"
+- "Find stale issues that haven't been updated in 6 months."
+- "Identify duplicate or similar issues in this project."
 - "Break down this initiative (insert URL) into key features we need to deliver."
-- "How should we sequence the features in this work item? (insert URL)?"
-- "What work should we defer in this work item (insert URL) to reduce scope?"
-- "Close this work item (insert URL) as completed. Create a new retrospective work item documenting what went well and what needs improvement, and link it to the closed work item."
-- "Show work items assigned to me."
+- "How should we sequence the features in this initiative? (insert URL)?"
+- "What work should we defer in this epic (insert URL) to reduce scope?"
+- "Suggest how to organize these 20 issues (insert filter criteria) across Q1 sprints."
 - "Summarize blockers and mitigation plans for leadership: (insert URL)"
-- "Group these work items into logical release themes: (insert URL)"
-- "Rank these work items by strategic value for Q1."
+- "Which of the bugs with a "boards" label should we fix first, considering user impact?"
+- "Group these issues into logical release themes: (insert URL)"
+- "Identify which features are required for version 1, and which are optional, and explain why: (insert URL)"
+- "Rank these epics by strategic value for Q1."
 - "Suggest a phased approach for this project: (insert URL)"
-- "Help me prioritize work items in my backlog with the label (insert label name) by using the RICE framework."
-- "Which child items on this work item should I remove from the current scope to meet the deadline?"
+- "Help me prioritize issues in my backlog with the label (insert label name) by using the RICE framework."
+- "Which child items on this epic should I remove from the current scope to meet the deadline?"
 - "What would be the MVP version of this feature? (insert URL)"
 - "Help me prioritize technical debt against new features."
 - "Compare these features (insert URLs) using an effort versus impact matrix."

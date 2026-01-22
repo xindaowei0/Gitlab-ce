@@ -41,7 +41,7 @@ of the contributor when the user creates a commit.
 To see a file's Git history in the UI:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Repository**.
+1. Select **Code** > **Repository**.
 1. Go to your desired file in the repository.
 1. In the last commit block, select **History**.
 
@@ -80,4 +80,3 @@ https://gitlab.com/gitlab-org/gitlab/-/commits/master/CONTRIBUTING.md?ref_type=h
 - [Git blame](git_blame.md)
 - [Common Git commands](../../../../topics/git/commands.md)
 - [File management with Git](../../../../topics/git/file_management.md)
-- [File tree browser](file_tree_browser.md)

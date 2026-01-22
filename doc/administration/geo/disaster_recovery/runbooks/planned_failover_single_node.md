@@ -16,9 +16,12 @@ title: Disaster Recovery (Geo) promotion runbooks
 
 Disaster Recovery (Geo) promotion runbooks.
 
-> [!warning]
-> This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
-> [disaster recovery documentation](../_index.md).
+{{< alert type="warning" >}}
+
+This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
+[disaster recovery documentation](../_index.md).
+
+{{< /alert >}}
 
 ## Geo planned failover for a single-node configuration
 
@@ -31,13 +34,21 @@ Disaster Recovery (Geo) promotion runbooks.
 This runbook guides you through a planned failover of a single-node Geo site
 with one secondary. The following general architecture is assumed:
 
-Primary Site:
+```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
+graph TD
+  accTitle: Geo planned-failover topology (single-node)
+  accDescr: A single-node Geo deployment for planned failover, with one GitLab node at the primary site and one node at the secondary site.
 
-- GitLab node
-
-Secondary Site:
-
-- GitLab node
+  subgraph main[Geo single-node deployment]
+    subgraph Primary[Primary site]
+      Node_1[(GitLab node)]
+    end
+    subgraph Secondary1[Secondary site]
+      Node_2[(GitLab node)]
+    end
+  end
+```
 
 This guide results in the following:
 

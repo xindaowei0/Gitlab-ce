@@ -13,21 +13,6 @@ if (!REVEAL_ESLINT_TODO || REVEAL_ESLINT_TODO === 'false' || REVEAL_ESLINT_TODO 
   REVEAL_ESLINT_TODO = false;
 }
 
-const NO_HARDCODED_URLS_OPTIONS = {
-  allowedKeys: ['path', 'redirect'],
-  allowedFunctions: ['helpPagePath'],
-  allowedInterpolationVariables: [
-    'FORUM_URL',
-    'DOCS_URL',
-    'PROMO_URL',
-    'CONTRIBUTE_URL',
-    'DOCS_URL_IN_EE_DIR',
-    'CUSTOMERS_PORTAL_URL',
-  ],
-  allowedPatterns: ['\\/api\\/:version'],
-  disallowedObjectProperties: ['relative_url_root'],
-};
-
 const { dirname } = import.meta;
 const compat = new FlatCompat({
   baseDirectory: dirname,
@@ -267,14 +252,6 @@ export default [
       '@gitlab/vue-tailwind-no-interpolation': 'error',
       '@gitlab/tailwind-no-max-width-media-queries': 'error',
       '@gitlab/vue-tailwind-no-max-width-media-queries': 'error',
-      '@gitlab/no-hardcoded-urls': ['error', NO_HARDCODED_URLS_OPTIONS],
-      '@gitlab/vue-no-hardcoded-urls': [
-        'error',
-        {
-          allowedVueComponents: ['help-page-link'],
-          ...NO_HARDCODED_URLS_OPTIONS,
-        },
-      ],
 
       'no-param-reassign': [
         'error',
@@ -434,11 +411,6 @@ export default [
                 'We do not allow usage of React in our codebase except for the graphql_explorer',
             },
             restrictedImportsPatterns.gitlabUiDist,
-            {
-              group: ['../../*'],
-              message:
-                'Avoid relative imports two or more levels up. Use absolute imports instead.',
-            },
           ],
         },
       ],
@@ -484,30 +456,17 @@ export default [
             '^router-link$',
             '^router-view$',
             '^gl-emoji$',
-            'fe-island-duo-next'
+            'fe-island-duo-next',
+            'fe-island-visual-ci-editor',
           ],
         },
       ],
 
-      // Vue 3 events compatibility
+      // Vue 3 events compatibility rules
       'vue/v-on-event-hyphenation': 'error',
       'vue/custom-event-name-casing': ['error', 'kebab-case'],
-      'vue/require-explicit-emits': 'error',
-
-      // Vue 3 deprecated features
-      'vue/no-deprecated-data-object-declaration': 'error',
-      'vue/no-deprecated-html-element-is': 'error',
-      'vue/no-deprecated-inline-template': 'error',
-      'vue/no-deprecated-props-default-this': 'error',
-      'vue/no-deprecated-router-link-tag-prop': 'error',
-      'vue/no-deprecated-slot-attribute': 'error',
-      'vue/no-deprecated-v-bind-sync': 'error',
-      'vue/no-deprecated-v-is': 'error',
       'vue/no-deprecated-v-on-native-modifier': 'error',
-      'vue/no-deprecated-v-on-number-modifiers': 'error',
-      'vue/no-deprecated-vue-config-keycodes': 'error',
-
-      // Vue 3 components with render()
+      'vue/require-explicit-emits': 'error',
       'no-restricted-syntax': [
         'error',
         ...baseNoRestrictedSyntax,
@@ -529,8 +488,6 @@ export default [
       '@gitlab/vue-tailwind-no-interpolation': 'off',
       '@gitlab/no-max-width-media-queries': 'off',
       '@gitlab/vue-tailwind-no-max-width-media-queries': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'require-await': 'error',
       'import/no-dynamic-require': 'off',
       'no-import-assign': 'off',
@@ -663,8 +620,6 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'import/extensions': 'off',
       'import/no-extraneous-dependencies': 'off',
       'import/no-commonjs': 'off',
@@ -679,8 +634,6 @@ export default [
     rules: {
       'filenames/match-regex': 'off',
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'import/no-unresolved': [
         'error',
         // The test fixtures are dynamically generated in CI during
@@ -706,7 +659,6 @@ export default [
 
     plugins: {
       '@graphql-eslint': graphqlPlugin,
-      'local-rules': eslintLocalRules,
     },
 
     rules: {
@@ -718,8 +670,6 @@ export default [
       '@graphql-eslint/no-unused-variables': 'error',
       '@graphql-eslint/no-unused-fragments': 'error',
       '@graphql-eslint/no-duplicate-fields': 'error',
-      'local-rules/graphql-require-feature-category': 'error',
-      'local-rules/graphql-require-valid-urgency': 'error',
     },
   },
   {
@@ -744,8 +694,6 @@ export default [
       'import/no-extraneous-dependencies': 'off',
       'no-restricted-syntax': 'off',
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
     },
   },
 
@@ -762,8 +710,6 @@ export default [
     rules: {
       '@gitlab/require-i18n-strings': 'off',
       '@gitlab/vue-require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
     },
   },
 
@@ -773,8 +719,6 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'import/no-extraneous-dependencies': 'off',
       'import/no-commonjs': 'off',
       'import/no-nodejs-modules': 'off',
@@ -840,8 +784,6 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'no-restricted-imports': 'off',
     },
   },
@@ -870,8 +812,6 @@ export default [
       'import/extensions': 'off',
       // k6 performance tests don't need internationalization
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       // Console logging is expected in k6 tests
       'no-console': 'off',
       // Allow unnamed functions in k6 tests

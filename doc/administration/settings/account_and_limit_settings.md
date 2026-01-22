@@ -420,8 +420,6 @@ Custom token prefixes apply only to the following tokens:
 - [Personal access tokens](../../user/profile/personal_access_tokens.md)
 - [Pipeline trigger tokens](../../ci/triggers/_index.md#create-a-pipeline-trigger-token)
 - [Runner authentication tokens](../../security/tokens/_index.md#runner-authentication-tokens)
-- [SCIM tokens](../../security/tokens/_index.md#token-prefixes)
-- [Workspace tokens](../../security/tokens/_index.md#workspace-token)
 
 Prerequisites:
 
@@ -551,8 +549,11 @@ After a lifetime for SSH keys is set, GitLab:
 - Applies the lifetime restriction to existing SSH keys. Keys with no expiry or a lifetime
   greater than the maximum immediately become invalid.
 
-> [!note]
-> When a user's SSH key becomes invalid they can delete and re-add the same key again.
+{{< alert type="note" >}}
+
+When a user's SSH key becomes invalid they can delete and re-add the same key again.
+
+{{< /alert >}}
 
 ## User OAuth applications setting
 
@@ -744,8 +745,11 @@ By default, newly created users have a public profile. GitLab administrators can
 1. Select the **Make new users' profiles private by default** checkbox.
 1. Select **Save changes**.
 
-> [!note]
-> If [**Allow users to make their profiles private**](#prevent-users-from-making-their-profiles-private) is disabled, this setting is also disabled.
+{{< alert type="note" >}}
+
+If [**Allow users to make their profiles private**](#prevent-users-from-making-their-profiles-private) is disabled, this setting is also disabled.
+
+{{< /alert >}}
 
 ## Prevent users from deleting their accounts
 

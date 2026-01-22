@@ -183,8 +183,7 @@ docker logs <ai-gateway-container> | grep -E "(model_name|model_endpoint|litellm
 ```shell
 # Test model directly from AI Gateway container
 docker exec -it <ai-gateway-container> sh
-curl --request POST \
-     --url "<model_endpoint>/v1/chat/completions" \
+curl --request POST "<model_endpoint>/v1/chat/completions" \
      --header 'Content-Type: application/json' \
      --data '{"model": "<model_name>", "messages": [{"role": "user", "content": "Hello"}]}'
 ```
@@ -193,7 +192,7 @@ curl --request POST \
 
 ### Step 1: Enable Verbose Logging
 
-Check if **Enable AI logs** is checked under **Admin > GitLab Duo > Change Configuration**. This instance level setting is the same as configuring `enabled_instance_verbose_ai_logs` to true in the GitLab Rails console:
+Check if the `Capture detailed information about AI-related activities and requests` instance setting is enabled, in GitLab Rails console:
 
 ```ruby
 ::Ai::Setting.instance.enabled_instance_verbose_ai_logs
@@ -205,8 +204,11 @@ If it returns `false`, enable the flag using:
 ::Ai::Setting.instance.update!(enabled_instance_verbose_ai_logs: true)
 ```
 
-> [!note]
-> To enable logging, use the `enabled_instance_verbose_ai_logs` instance setting in the UI or rails console. Do not use the `expanded_ai_logging` feature flag. Only use the `expanded_ai_logging` feature flag on GitLab.com for debugging purposes. Do not use `expanded_ai_logging` in GitLab Self-Managed instances, including instances running GitLab Duo Self-Hosted.
+{{< alert type="note" >}}
+
+To enable logging, use the `enabled_instance_verbose_ai_logs` instance setting. Do not use the `expanded_ai_logging` feature flag. Only use the `expanded_ai_logging` feature flag on GitLab.com for debugging purposes. Do not use this feature flag in GitLab Self-Managed instances, including instances running GitLab Duo Self-Hosted.
+
+{{< /alert >}}
 
 ### Step 2: Reproduce the Issue
 
@@ -243,11 +245,7 @@ docker logs -f <ai-gateway-container>
 **1. Test AI Gateway health:**
 
 ```shell
-curl --request GET \
-     --silent \
-     --output /dev/null \
-     --write-out "%{http_code}" \
-     --url "<ai-gateway-url>/monitoring/healthz"
+curl --silent --output /dev/null --write-out "%{http_code}" "<ai-gateway-url>/monitoring/healthz"
 ```
 
 **2. Check AI Gateway environment variables:**
@@ -297,9 +295,7 @@ Feature.enabled?(:expanded_ai_logging)
 **7. Test connectivity from GitLab to AI Gateway:**
 
 ```shell
-curl --request GET \
-     --verbose \
-     --url "<ai-gateway-url>/monitoring/healthz"
+curl --verbose "<ai-gateway-url>/monitoring/healthz"
 ```
 
 ### Emergency Diagnostic One-liner
@@ -309,7 +305,7 @@ For quick issue identification:
 ```shell
 # Check all critical components at once
 docker exec <ai-gateway-container> env | grep AIGW_CUSTOM_MODELS__ENABLED && \
-curl --request GET --silent --url "<ai-gateway-url>/monitoring/healthz" && \
+curl --silent "<ai-gateway-url>/monitoring/healthz" && \
 sudo tail --lines=10 /var/log/gitlab/gitlab-rails/llm.log | jq '.level'
 ```
 

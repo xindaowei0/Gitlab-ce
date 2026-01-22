@@ -41,8 +41,12 @@ module QA
           end
 
           def go_to_admin_area
-            click_element('topbar-admin-link')
-            expand_sidebar_if_collapsed
+            if Runtime::Env.project_studio_enabled?
+              click_element('topbar-admin-link')
+              expand_sidebar_if_collapsed
+            else
+              go_to_places_item("Admin area")
+            end
 
             return unless has_text?('Enter admin mode', wait: 1.0)
 
@@ -75,7 +79,11 @@ module QA
           end
 
           def open_global_search_modal
-            click_element('super-topbar-search-button')
+            if Runtime::Env.project_studio_enabled?
+              click_element('super-topbar-search-button')
+            else
+              click_element('super-sidebar-search-button')
+            end
           end
         end
       end

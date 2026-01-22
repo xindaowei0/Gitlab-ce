@@ -44,7 +44,7 @@ merge request again.
 
 {{< /details >}}
 
-In addition to the [`/rebase` quick action](../quick_actions.md#ready),
+In addition to the `/rebase` [quick action](../quick_actions.md#issues-merge-requests-and-epics),
 users with access to the [Rails console](../../../administration/operations/rails_console.md)
 can rebase a merge request from the Rails console. Replace `<username>`,
 `<namespace/project>`, and `<iid>` with appropriate values:
@@ -108,8 +108,11 @@ merge request to display an incorrect message: `merged into <branch-name>`.
 If closing a merge request doesn't work through the UI or API, try closing it in a
 [Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 ```ruby
 u = User.find_by_username('<username>')

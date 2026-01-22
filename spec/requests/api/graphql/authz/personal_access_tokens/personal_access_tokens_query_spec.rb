@@ -14,12 +14,9 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
   end
 
   let_it_be(:legacy_token_revoked) { create(:personal_access_token, :revoked, user: user, name: 'Revoked token') }
-  let_it_be(:legacy_token_expired) { create(:personal_access_token, :expired, :with_last_used_ips, user:) }
-  let_it_be(:legacy_token_expiring_soon) { create(:personal_access_token, user: user, expires_at: 1.week.from_now) }
-  let_it_be(:boundary) { ::Authz::Boundary.for(group) }
+  let_it_be(:legacy_token_expired) { create(:personal_access_token, :expired, user:) }
   let_it_be(:granular_token) do
-    create(:granular_pat, name: 'Special token', last_used_at: 2.days.ago, permissions: ['read_member_role'],
-      user: user, boundary: boundary)
+    create(:granular_pat, last_used_at: 1.day.ago, permissions: ['read_member_role'], user: user, namespace: group)
   end
 
   let(:fields) do
@@ -45,7 +42,6 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
           }
         }
         active
-        lastUsedIps
         lastUsedAt
         createdAt
         expiresAt
@@ -84,7 +80,6 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
           'revoked' => false,
           'scopes' => [{ 'value' => 'api' }],
           'active' => true,
-          'lastUsedIps' => [],
           'lastUsedAt' => legacy_token.last_used_at.iso8601,
           'createdAt' => legacy_token.created_at.iso8601,
           'expiresAt' => legacy_token.expires_at.iso8601
@@ -96,12 +91,11 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
           'granular' => true,
           'revoked' => false,
           'scopes' => [{
-            'access' => 'SELECTED_MEMBERSHIPS',
+            'access' => 'PERSONAL_PROJECTS',
             'namespace' => { 'id' => group.to_gid.to_s },
             'permissions' => [{ 'name' => 'read_member_role' }]
           }],
           'active' => true,
-          'lastUsedIps' => [],
           'lastUsedAt' => granular_token.last_used_at.iso8601,
           'createdAt' => granular_token.created_at.iso8601,
           'expiresAt' => granular_token.expires_at.iso8601
@@ -112,25 +106,10 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
           'active' => false
         }),
         a_hash_including({
-          'name' => legacy_token_expiring_soon.name,
-          'active' => true
-        }),
-        a_hash_including({
           'name' => legacy_token_expired.name,
-          'active' => false,
-          'lastUsedIps' => legacy_token_expired.last_used_ips.map(&:ip_address)
+          'active' => false
         })
       )
-    end
-
-    describe 'count field' do
-      let(:fields) { 'count' }
-
-      it 'returns the count of PersonalAccessTokens' do
-        send_query
-
-        expect(graphql_data_at(*%i[user personalAccessTokens count])).to eq 5
-      end
     end
 
     it 'avoids N+1 queries' do
@@ -138,8 +117,7 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
         post_graphql(query, current_user: current_user)
       end
 
-      boundary = ::Authz::Boundary.for(create(:group))
-      create_list(:granular_pat, 10, permissions: ['read_member_role'], user: user, boundary: boundary)
+      create_list(:granular_pat, 10, permissions: ['read_member_role'], user: user, namespace: create(:group))
 
       expect { post_graphql(query, current_user: current_user) }.not_to exceed_query_limit(control)
     end
@@ -170,14 +148,6 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
     describe 'filters' do
       before do
         send_query
-      end
-
-      context 'with { search: "<query>" }' do
-        let(:args) { { search: 'special' } }
-
-        it 'returns only personal access tokens that match the query' do
-          expect(personal_access_tokens_data).to all(include('name' => 'Special token'))
-        end
       end
 
       context 'with { state: ACTIVE }' do
@@ -212,30 +182,12 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
         end
       end
 
-      context 'with { expires_before: <date> }' do
-        let(:args) { { expires_before: 2.weeks.from_now.to_date } }
-
-        it 'returns only personal access tokens that expire before the given date' do
-          expires_at_dates = personal_access_tokens_data.pluck('expiresAt').map(&:to_date)
-          expect(expires_at_dates).to all(be <= args[:expires_before])
-        end
-      end
-
       context 'with { expires_after: <date> }' do
         let(:args) { { expires_after: 50.days.from_now.to_date } }
 
         it 'returns only personal access tokens that expire after the given date' do
           expires_at_dates = personal_access_tokens_data.pluck('expiresAt').map(&:to_date)
           expect(expires_at_dates).to all(be >= args[:expires_after])
-        end
-      end
-
-      context 'with { created_before: <timestamp> }' do
-        let(:args) { { created_before: 4.days.ago } }
-
-        it 'returns only personal access tokens that were created before the given timestamp' do
-          created_at_times = personal_access_tokens_data.pluck('createdAt').map(&:in_time_zone)
-          expect(created_at_times).to be_present.and all(be <= args[:created_before])
         end
       end
 
@@ -248,17 +200,8 @@ RSpec.describe 'Get a list of personal access tokens that belong to a user', fea
         end
       end
 
-      context 'with { last_used_before: <timestamp> }' do
-        let(:args) { { last_used_before: 1.day.ago } }
-
-        it 'returns only personal access tokens that were last used before the given timestamp' do
-          last_used_at_times = personal_access_tokens_data.pluck('lastUsedAt').map(&:in_time_zone)
-          expect(last_used_at_times).to be_present.and all(be <= args[:last_used_before])
-        end
-      end
-
       context 'with { last_used_after: <date> }' do
-        let(:args) { { last_used_after: 3.days.ago } }
+        let(:args) { { last_used_after: 2.days.ago } }
 
         it 'returns only personal access tokens that were last used after the given date' do
           last_used_at_times = personal_access_tokens_data.pluck('lastUsedAt').map(&:in_time_zone)

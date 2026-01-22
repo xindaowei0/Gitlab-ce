@@ -337,9 +337,12 @@ User.create(params) # imagine the user submitted `admin=1`... :)
 User.create(declared(params, include_parent_namespaces: false).to_h)
 ```
 
-> [!note]
-> `declared(params)` return a `Hashie::Mash` object, on which you must
-> call `.to_h`.
+{{< alert type="note" >}}
+
+`declared(params)` return a `Hashie::Mash` object, on which you must
+call `.to_h`.
+
+{{< /alert >}}
 
 But we can use `params[key]` directly when we access single elements.
 
@@ -389,12 +392,6 @@ pass `params` to be `{ user_ids: [] }`.
 
 There is [an open issue in the Grape tracker](https://github.com/ruby-grape/grape/issues/2068)
 to make this easier.
-
-## Workhorse-assisted uploads
-
-All REST API endpoints that accept file content must use Workhorse-assisted uploads.
-
-See the [Workhorse uploads documentation](uploads/_index.md#workhorse-assisted-uploads) for implementation details.
 
 ## Using HTTP status helpers
 

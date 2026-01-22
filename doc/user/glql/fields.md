@@ -16,8 +16,9 @@ title: GLQL fields
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags/_index.md) named `glql_integration`. Disabled by default.
 - Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to [beta](../../policy/development_stages_support.md#beta) in GitLab 17.10.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/work_items/476990) in GitLab 17.10.
+- Promoted to [beta](../../policy/development_stages_support.md#beta) status in GitLab 17.10.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to beta in GitLab 17.10.
+- Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.10.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/554870) in GitLab 18.3. Feature flag `glql_integration` removed.
 
 {{< /history >}}
@@ -1319,7 +1320,7 @@ on or off.
 - Field `lastComment` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512154) in GitLab 17.11.
 - Support for epics [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
 - Fields `status`, `sourceBranch`, `targetBranch`, `sourceProject`, and `targetProject` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197407) in GitLab 18.2.
-- Fields `health` and `type` in epics [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/222) in GitLab 18.3.
+- Fields `health`, and `type` in epics [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/222) in GitLab 18.3.
 - Field `subscribed` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/223) in GitLab 18.3.
 
 {{< /history >}}
@@ -1501,21 +1502,3 @@ To resolve this issue, add filters to limit your search scope:
   query: project = "gitlab-org/gitlab" and state = opened and updated > -1m
   ```
   ````
-
-### Error: `Invalid username reference`
-
-You might get an error that states `Invalid username reference` when using the `@` symbol
-with a username that starts with a number in GLQL queries. For example:
-
-```plaintext
-An error occurred when trying to display this embedded view:
-* Error: Invalid username reference @123username
-```
-
-This issue occurs because the GLQL embedded view renderer does not support `@` mentions
-for usernames that start with a number, even though these are valid in GitLab.
-
-The workaround is to remove the `@` symbol and wrap the username in quotes.
-For example, use `assignee = "123username"` instead of `assignee = @123username`.
-
-For more information, see [issue 583119](https://gitlab.com/gitlab-org/gitlab/-/issues/583119).

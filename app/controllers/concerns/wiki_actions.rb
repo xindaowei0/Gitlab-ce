@@ -34,6 +34,7 @@ module WikiActions
 
     before_action do
       push_frontend_feature_flag(:wiki_immersive_editor, container)
+      push_frontend_feature_flag(:preserve_markdown, container)
 
       if Feature.enabled?(:glql_work_items, container) || Feature.enabled?(:glql_work_items, current_user)
         push_force_frontend_feature_flag(:glql_work_items, true)
@@ -95,7 +96,7 @@ module WikiActions
         # only include pages not starting with 'templates/'
         wiki
           .list_pages(direction: params[:direction])
-          .reject { |page| page.slug.start_with?('templates/', 'uploads/') }
+          .reject { |page| page.slug.start_with?('templates/') }
       ).page(pagination_params[:page])
     end
   end
@@ -452,7 +453,7 @@ module WikiActions
 
     redirect_limit.times do
       seen << current_path
-      next_path = find_single_redirection(current_path, redirect_limit)
+      next_path = find_single_redirection(current_path)
 
       # if no single redirect is found, then use the current path
       # unless it is the same as the original path
@@ -467,13 +468,11 @@ module WikiActions
     { error: true, reason: :limit }
   end
 
-  def find_single_redirection(path, redirect_limit)
+  def find_single_redirection(path)
     current = path
     rest = []
 
-    redirect_limit.times do
-      break if current == '.'
-
+    until current == '.'
       redirect = redirections[current]
       return File.join(redirect, *rest) if redirect
 
@@ -487,15 +486,7 @@ module WikiActions
   def redirections
     strong_memoize(:redirections) do
       redirects_file = wiki.repository.blob_at(wiki.default_branch, Wiki::REDIRECTS_YML, limit: 0.5.megabytes)
-
-      if redirects_file
-        YAML.safe_load(redirects_file.data)
-          .to_h
-          .transform_values { |v| v.to_s.gsub(%r{^[\\/]+}, "") } # Remove leading slashes from filenames
-          .transform_values { |v| v.to_s.gsub(%r{[\\/]+$}, "") } # Remove trailing slashes from filenames
-      else
-        {}
-      end
+      redirects_file ? YAML.safe_load(redirects_file.data).to_h : {}
     end
   end
 end

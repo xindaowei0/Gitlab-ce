@@ -11,9 +11,9 @@ module WaitHelpers
       result = yield
       break result if result
 
-      raise "Condition not met: #{condition_name}" if ::Gitlab::Metrics::System.monotonic_time > wait_until
-
       page.refresh if reload
+
+      raise "Condition not met: #{condition_name}" if ::Gitlab::Metrics::System.monotonic_time > wait_until
 
       sleep(polling_interval)
     end

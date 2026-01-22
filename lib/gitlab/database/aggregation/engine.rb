@@ -15,27 +15,12 @@ module Gitlab
             raise NoMethodError
           end
 
-          def filters_mapping
-            raise NoMethodError
-          end
-
           def dimensions_mapping
             raise NoMethodError
           end
 
           def build(&block)
             Class.new(self).tap { |klass| klass.class_eval(&block) }
-          end
-
-          def filters(&block)
-            @filters ||= []
-            return @filters unless block
-
-            @filters += DefinitionsCollector.new(filters_mapping).collect(&block)
-
-            guard_definitions_uniqueness!(filters)
-
-            @filters
           end
 
           def dimensions(&block)
@@ -45,7 +30,7 @@ module Gitlab
 
             @dimensions += DefinitionsCollector.new(dimensions_mapping).collect(&block)
 
-            guard_definitions_uniqueness!(dimensions + metrics)
+            guard_definitions_uniqueness!
 
             @dimensions
           end
@@ -56,15 +41,22 @@ module Gitlab
 
             @metrics += DefinitionsCollector.new(metrics_mapping).collect(&block)
 
-            guard_definitions_uniqueness!(dimensions + metrics)
+            guard_definitions_uniqueness!
 
             @metrics
           end
 
+          def to_hash
+            {
+              metrics: metrics.map(&:to_hash),
+              dimensions: dimensions.map(&:to_hash)
+            }
+          end
+
           private
 
-          def guard_definitions_uniqueness!(parts)
-            identifiers = parts.map(&:identifier)
+          def guard_definitions_uniqueness!
+            identifiers = dimensions.map(&:identifier) + metrics.map(&:identifier)
             duplicates = identifiers.group_by(&:itself).select { |_k, v| v.size > 1 }.keys
 
             return unless duplicates.present?
@@ -79,12 +71,9 @@ module Gitlab
           @context = context
         end
 
-        # @return [Gitlab::Database::Aggregation::AggregationResult]
         def execute(request)
-          validate
-
-          plan = request.to_query_plan(self)
-          plan.validate
+          plan = QueryPlan.build(request, self)
+          run_validations(plan)
           errors.merge!(plan.errors)
 
           if errors.any?
@@ -98,6 +87,31 @@ module Gitlab
 
         def execute_query_plan(_plan)
           raise NoMethodError
+        end
+
+        # Override this method if you want to add engine-specific validations.
+        def run_validations(plan)
+          ensure_instance_keys(:dimensions, plan.dimensions)
+          ensure_instance_keys(:metrics, plan.metrics)
+
+          return unless plan.metrics.empty?
+
+          errors.add(:metrics, s_("AggregationEngine|at least one metric is required"))
+        end
+
+        def ensure_instance_keys(error_key, collection)
+          instance_keys = collection.group_by(&:instance_key)
+          duplicates = instance_keys.select { |_value, occurrences| occurrences.size > 1 }.values
+
+          return unless duplicates.any?
+
+          duplicate = duplicates.first.first
+
+          placeholder = { identifier: duplicate.definition.identifier }
+          errors.add(
+            error_key,
+            format(s_("AggregationEngine|duplicated identifier found: %{identifier}"), placeholder)
+          )
         end
       end
     end

@@ -1,9 +1,9 @@
-import { createTestingPinia } from '@pinia/testing';
+import { createPinia, setActivePinia } from 'pinia';
 import { useDiffDiscussions } from '~/rapid_diffs/stores/diff_discussions';
 
 describe('diffDiscussions store', () => {
   beforeEach(() => {
-    createTestingPinia({ stubActions: false });
+    setActivePinia(createPinia());
     window.gon.current_user_id = 1;
   });
 
@@ -14,13 +14,6 @@ describe('diffDiscussions store', () => {
       expect(useDiffDiscussions().discussions[0].repliesExpanded).toBe(true);
       expect(useDiffDiscussions().discussions[0].notes[0].isEditing).toBe(false);
       expect(useDiffDiscussions().discussions[0].notes[0].editedNote).toBeNull();
-      expect(useDiffDiscussions().discussions[0].hidden).toBe(false);
-    });
-
-    it('does not overwrite existing properties', () => {
-      const discussions = [{ id: 'abc', notes: [{ id: 'bcd' }], hidden: true }];
-      useDiffDiscussions().setInitialDiscussions(discussions);
-      expect(useDiffDiscussions().discussions[0].hidden).toBe(true);
     });
   });
 
@@ -104,16 +97,6 @@ describe('diffDiscussions store', () => {
     });
   });
 
-  describe('updateNoteTextById', () => {
-    it('updates note text by id', () => {
-      useDiffDiscussions().discussions = [
-        { id: 'abc', notes: [{ id: 'foo', discussion_id: 'abc', note: 'Hello!' }] },
-      ];
-      useDiffDiscussions().updateNoteTextById('foo', 'Updated text');
-      expect(useDiffDiscussions().discussions[0].notes[0].note).toBe('Updated text');
-    });
-  });
-
   describe('editNote', () => {
     it('updates existing note', () => {
       const value = 'edit';
@@ -156,21 +139,12 @@ describe('diffDiscussions store', () => {
   });
 
   describe('setEditingMode', () => {
-    it('sets editing mode to true', () => {
+    it('sets editing mode', () => {
       const note = { id: 'foo', isEditing: false };
       const discussion = { id: 'efg', notes: [note] };
       useDiffDiscussions().discussions = [discussion];
       useDiffDiscussions().setEditingMode(useDiffDiscussions().discussions[0].notes[0], true);
       expect(useDiffDiscussions().discussions[0].notes[0].isEditing).toBe(true);
-    });
-
-    it('clears editedNote when setting editing mode to false', () => {
-      const note = { id: 'foo', isEditing: true, editedNote: 'some text' };
-      const discussion = { id: 'efg', notes: [note] };
-      useDiffDiscussions().discussions = [discussion];
-      useDiffDiscussions().setEditingMode(useDiffDiscussions().discussions[0].notes[0], false);
-      expect(useDiffDiscussions().discussions[0].notes[0].isEditing).toBe(false);
-      expect(useDiffDiscussions().discussions[0].notes[0].editedNote).toBeUndefined();
     });
   });
 
@@ -267,36 +241,6 @@ describe('diffDiscussions store', () => {
       expect(result).toBe(undefined);
     });
 
-    it('shows hidden discussions', () => {
-      const existingDiscussion = {
-        id: 'existing-id',
-        diff_discussion: true,
-        isForm: false,
-        repliesExpanded: false,
-        isReplying: false,
-        hidden: true,
-        position: {
-          old_path: defaultPosition.oldPath,
-          new_path: defaultPosition.newPath,
-          old_line: defaultPosition.oldLine,
-          new_line: defaultPosition.newLine,
-        },
-        notes: [],
-      };
-      useDiffDiscussions().setInitialDiscussions([existingDiscussion]);
-      useDiffDiscussions().addNewLineDiscussionForm(defaultPosition);
-      expect(useDiffDiscussions().discussions[0].hidden).toBe(false);
-    });
-  });
-
-  describe('replyToLineDiscussion', () => {
-    const defaultPosition = {
-      oldPath: 'old/file.js',
-      newPath: 'new/file.js',
-      oldLine: 10,
-      newLine: 20,
-    };
-
     it.each`
       oldLine                    | newLine
       ${null}                    | ${defaultPosition.newLine}
@@ -320,18 +264,13 @@ describe('diffDiscussions store', () => {
         };
         useDiffDiscussions().discussions = [existingDiscussion];
 
-        const result = useDiffDiscussions().replyToLineDiscussion(testPosition);
+        const result = useDiffDiscussions().addNewLineDiscussionForm(testPosition);
 
         expect(useDiffDiscussions().discussions[0].repliesExpanded).toBe(true);
         expect(useDiffDiscussions().discussions[0].isReplying).toBe(true);
         expect(result).toBe(existingDiscussion.id);
       },
     );
-
-    it('adds new form if none exists', () => {
-      useDiffDiscussions().replyToLineDiscussion(defaultPosition);
-      expect(useDiffDiscussions().discussions[0].isForm).toBe(true);
-    });
   });
 
   describe('removeNewLineDiscussionForm', () => {
@@ -459,43 +398,6 @@ describe('diffDiscussions store', () => {
     });
   });
 
-  describe('setFileDiscussionsHidden', () => {
-    beforeEach(() => {
-      useDiffDiscussions().discussions = [
-        {
-          id: '1',
-          diff_discussion: true,
-          position: { old_path: 'file1.js', new_path: 'file1.js' },
-        },
-        {
-          id: '2',
-          diff_discussion: true,
-          position: { old_path: 'file1.js', new_path: 'file1.js' },
-        },
-        {
-          id: '3',
-          diff_discussion: true,
-          position: { old_path: 'file2.js', new_path: 'file2.js' },
-        },
-      ];
-    });
-
-    it('hides all discussions for a file when newState is true', () => {
-      useDiffDiscussions().setFileDiscussionsHidden('file1.js', 'file1.js', true);
-
-      expect(useDiffDiscussions().discussions[0].hidden).toBe(true);
-      expect(useDiffDiscussions().discussions[1].hidden).toBe(true);
-    });
-
-    it('shows all discussions for a file when newState is false', () => {
-      useDiffDiscussions().setFileDiscussionsHidden('file1.js', 'file1.js', true);
-      useDiffDiscussions().setFileDiscussionsHidden('file1.js', 'file1.js', false);
-
-      expect(useDiffDiscussions().discussions[0].hidden).toBe(false);
-      expect(useDiffDiscussions().discussions[1].hidden).toBe(false);
-    });
-  });
-
   describe('allNotesById', () => {
     it('returns all notes by id', () => {
       const note1 = { id: 'foo' };
@@ -534,6 +436,7 @@ describe('diffDiscussions store', () => {
       useDiffDiscussions().discussions = [
         matchingDiscussion,
         { ...matchingDiscussion, id: 'match2' },
+        { ...matchingDiscussion, isForm: true, id: 'notmatch1' },
         { ...matchingDiscussion, diff_discussion: false, id: 'notmatch2' },
         {
           ...matchingDiscussion,
@@ -555,99 +458,13 @@ describe('diffDiscussions store', () => {
 
     it('returns an empty array if no discussions match', () => {
       useDiffDiscussions().discussions = [
+        { ...matchingDiscussion, isForm: true, id: 'notmatch1' },
         { ...matchingDiscussion, diff_discussion: false, id: 'notmatch2' },
       ];
 
       const found = useDiffDiscussions().findDiscussionsForPosition(position);
 
       expect(found).toHaveLength(0);
-    });
-
-    it('includes form discussions in results', () => {
-      const formDiscussion = { ...matchingDiscussion, isForm: true, id: 'form1' };
-      useDiffDiscussions().discussions = [matchingDiscussion, formDiscussion];
-
-      const found = useDiffDiscussions().findDiscussionsForPosition(position);
-
-      expect(found).toHaveLength(2);
-      expect(found.map((d) => d.id)).toEqual(['match', 'form1']);
-    });
-  });
-
-  describe('findDiscussionsForFile', () => {
-    beforeEach(() => {
-      useDiffDiscussions().discussions = [
-        {
-          id: '1',
-          diff_discussion: true,
-          position: { old_path: 'file1.js', new_path: 'file1.js' },
-        },
-        {
-          id: '2',
-          diff_discussion: true,
-          position: { old_path: 'file2.js', new_path: 'file2.js' },
-        },
-        {
-          id: '3',
-          isForm: true,
-          diff_discussion: true,
-          position: { old_path: 'file1.js', new_path: 'file1.js' },
-        },
-      ];
-    });
-
-    it('returns discussions matching the file paths', () => {
-      const discussions = useDiffDiscussions().findDiscussionsForFile({
-        oldPath: 'file1.js',
-        newPath: 'file1.js',
-      });
-
-      expect(discussions).toHaveLength(1);
-      expect(discussions[0].id).toBe('1');
-    });
-
-    it('excludes discussion forms', () => {
-      const discussions = useDiffDiscussions().findDiscussionsForFile({
-        oldPath: 'file1.js',
-        newPath: 'file1.js',
-      });
-
-      expect(discussions.every((d) => !d.isForm)).toBe(true);
-    });
-
-    it('returns empty array when no discussions match', () => {
-      const discussions = useDiffDiscussions().findDiscussionsForFile({
-        oldPath: 'nonexistent.js',
-        newPath: 'nonexistent.js',
-      });
-
-      expect(discussions).toHaveLength(0);
-    });
-  });
-
-  describe('getImageDiscussions', () => {
-    it('returns discussions with matching image position type', () => {
-      useDiffDiscussions().discussions = [
-        {
-          id: 1,
-          notes: [{ note: 'text note' }],
-        },
-        {
-          id: 2,
-          notes: [
-            {
-              position: {
-                position_type: 'image',
-                old_path: 'old.png',
-                new_path: 'new.png',
-              },
-            },
-          ],
-        },
-      ];
-      expect(useDiffDiscussions().getImageDiscussions('old.png', 'new.png')).toMatchObject([
-        useDiffDiscussions().discussions[1],
-      ]);
     });
   });
 });

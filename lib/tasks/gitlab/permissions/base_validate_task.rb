@@ -52,14 +52,14 @@ module Tasks
           "#{out}\n"
         end
 
-        def format_schema_errors(key = :schema)
-          return '' if violations[key].empty?
+        def format_schema_errors
+          return '' if violations[:schema].empty?
 
-          out = "#{error_messages[key]}\n\n"
+          out = "#{error_messages[:schema]}\n\n"
 
-          violations[key].each_key do |permission|
+          violations[:schema].each_key do |permission|
             out += "  - #{permission}\n"
-            violations[key][permission].each { |error| out += "      - #{JSONSchemer::Errors.pretty(error)}\n" }
+            violations[:schema][permission].each { |error| out += "      - #{JSONSchemer::Errors.pretty(error)}\n" }
           end
 
           "#{out}\n"

@@ -67,7 +67,7 @@ pre-push:
       tags: documentation
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       glob: '{doc/api/openapi/openapi_v2.yaml,lib/api/*.rb,ee/lib/api/*.rb}'
-      run: bundle exec rake gitlab:openapi:v2:check_docs
+      run: bundle exec rake gitlab:openapi:check_docs
     vale: # Requires Vale: https://docs.gitlab.com/development/documentation/testing/vale/
       tags: documentation style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
@@ -156,6 +156,11 @@ pre-push:
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       glob: '{config/authz/permissions/*.yml,app/policies/*,rb.ee/app/policies/*.rb}'
       run: bundle exec rake gitlab:permissions:validate
+    observed-feature-flags:
+      tags: backend
+      files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
+      glob: '{config/feature_flags/**/*.yml,ee/config/feature_flags/**/*.yml}'
+      run: scripts/validate_observed_feature_flags
     check-deprecated-files:
       tags: backend frontend view haml
       run: scripts/lint/check_deprecated_files.rb
@@ -164,11 +169,6 @@ pre-push:
       files: git diff --name-only --diff-filter=A $(git merge-base origin/master HEAD)..HEAD
       glob: '{spec,ee/spec}/**/*_spec.rb'
       run: scripts/lint/validate_fast_spec_helper_usage.rb
-    secrets-detection-clickhouse:
-      tags: backend database
-      files: git diff --name-only --diff-filter=A $(git merge-base origin/master HEAD)..HEAD
-      glob: 'db/click_house/main.sql'
-      run: scripts/lint-clickhouse-migrations.sh
 
   scripts:
     'merge_conflicts':
@@ -238,10 +238,6 @@ pre-commit:
       root: ee/frontend_islands
       glob: 'ee/frontend_islands/apps/**/*.{ts,vue}'
       run: 'yarn run lint:types'
-    secrets-detection-clickhouse:
-      tags: backend database
-      glob: 'db/click_house/main.sql'
-      run: scripts/lint-clickhouse-migrations.sh
 
 auto-fix:
   parallel: true

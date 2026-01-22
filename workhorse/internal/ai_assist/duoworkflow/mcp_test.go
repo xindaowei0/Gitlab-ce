@@ -908,19 +908,9 @@ func TestManager_buildTools(t *testing.T) {
 			w.Header().Set("Content-Type", "application/json")
 
 			var request map[string]any
-			err := json.NewDecoder(r.Body).Decode(&request)
-			if err != nil {
-				w.WriteHeader(http.StatusBadRequest)
-				return
-			}
+			json.NewDecoder(r.Body).Decode(&request)
 
-			method, ok := request["method"].(string)
-			if !ok {
-				w.WriteHeader(http.StatusBadRequest)
-				return
-			}
-
-			switch method {
+			switch request["method"].(string) {
 			case "initialize":
 				response := map[string]any{
 					"jsonrpc": "2.0",

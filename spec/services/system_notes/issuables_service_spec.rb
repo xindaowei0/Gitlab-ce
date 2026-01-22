@@ -521,39 +521,6 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
           subject
         end
       end
-
-      context 'with work item instrumentation tracking' do
-        before do
-          allow_next_instance_of(described_class) do |instance|
-            allow(instance).to receive(:cross_reference_disallowed?).and_return(false)
-          end
-        end
-
-        context 'when mentioned_in is a WorkItem' do
-          let(:mentioned_in) { create(:work_item, project: project) }
-
-          it_behaves_like 'tracks work item event', :mentioned_in, :author, 'work_item_reference_add', :subject
-        end
-
-        context 'when mentioned_in is an Issue' do
-          let(:mentioned_in) { create(:issue, project: project) }
-          let(:work_item) { WorkItem.find(mentioned_in.id) }
-
-          it_behaves_like 'tracks work item event', :work_item, :author, 'work_item_reference_add', :subject
-        end
-
-        context 'when mentioned_in is a MergeRequest' do
-          let(:mentioned_in) { create(:merge_request, :simple, source_project: project) }
-
-          it_behaves_like 'does not track work item event', :subject
-        end
-
-        context 'when mentioned_in is a Commit' do
-          let(:mentioned_in) { project.repository.commit }
-
-          it_behaves_like 'does not track work item event', :subject
-        end
-      end
     end
   end
 
@@ -657,7 +624,7 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
 
   describe '#change_task_status' do
     let(:noteable) { create(:issue, project: project) }
-    let(:task)     { double(:task, complete?: true, text: 'task', source: ' task') }
+    let(:task)     { double(:task, complete?: true, source: 'task') }
 
     subject { service.change_task_status(task) }
 
@@ -667,32 +634,6 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
 
     it "posts the 'marked the checklist item as complete' system note" do
       expect(subject.note).to eq("marked the checklist item **task** as completed")
-    end
-
-    context 'when task contains formatting' do
-      let(:markdown_before) { '- [ ] task with **Markdown**' }
-      let(:markdown_after) { '- [x] task with **Markdown**' }
-
-      let(:task) do
-        Taskable.get_updated_tasks(old_content: markdown_before, new_content: markdown_after).first
-      end
-
-      it 'does not leak Markdown into the system note' do
-        expect(subject.note).to eq("marked the checklist item **task with Markdown** as completed")
-      end
-    end
-
-    context 'when task contains partial formatting' do
-      let(:markdown_before) { '- [ ] task with** Markdown' }
-      let(:markdown_after) { '- [x] task with** Markdown' }
-
-      let(:task) do
-        Taskable.get_updated_tasks(old_content: markdown_before, new_content: markdown_after).first
-      end
-
-      it 'does not leak Markdown into the system note' do
-        expect(subject.note).to eq("marked the checklist item **task with\\*\\* Markdown** as completed")
-      end
     end
   end
 

@@ -47,6 +47,8 @@ module LoginHelpers
     gitlab_sign_in_with(user, **kwargs)
 
     @current_user = user
+
+    dismiss_welcome_banner_if_present(page)
   end
 
   def gitlab_sign_in_via(provider, user, uid, saml_response = nil)
@@ -65,6 +67,8 @@ module LoginHelpers
 
   # Requires Javascript driver.
   def gitlab_sign_out(user = @current_user)
+    dismiss_welcome_banner_if_present(page)
+
     if has_testid?('super-sidebar')
       click_on "#{user.name} user’s menu"
     else
@@ -102,7 +106,7 @@ module LoginHelpers
     # `app/assets/javascripts/authentication/password/components/password_input.vue`.
     expect(page).not_to have_selector('.js-password') if javascript_test?
 
-    fill_in "user_password", with: password || user.password
+    fill_in "user_password", with: (password || user.password)
 
     check 'user_remember_me' if remember
 
@@ -114,9 +118,6 @@ module LoginHelpers
       fill_in "user_otp_attempt", with: user.reload.current_otp
       click_button "Verify code"
     end
-
-    # Wait for all async client-side requests after signing in if JavaScript test
-    wait_for_requests if javascript_test?
   end
 
   def login_via(provider, user, uid, remember_me: false, additional_info: {})

@@ -1,5 +1,0 @@
----
-name: read_user_follower
-description: Grants the ability to read user follower information
-boundaries:
-  - user

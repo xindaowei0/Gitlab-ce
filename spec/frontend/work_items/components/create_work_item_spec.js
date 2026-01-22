@@ -30,7 +30,6 @@ import {
   WORK_ITEM_TYPE_NAME_TASK,
   WORK_ITEM_TYPE_NAME_TEST_CASE,
   WORK_ITEM_TYPE_NAME_TICKET,
-  WORK_ITEM_CREATE_SOURCES,
 } from '~/work_items/constants';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
@@ -78,7 +77,7 @@ describe('Create work item component', () => {
   const mutationErrorHandler = jest.fn().mockResolvedValue(createWorkItemMutationErrorResponse);
   const workItemQuerySuccessHandler = jest.fn().mockResolvedValue(createWorkItemQueryResponse());
   const namespaceWorkItemTypes =
-    namespaceWorkItemTypesQueryResponse.data.namespace.workItemTypes.nodes;
+    namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes;
   const mockRelatedItem = {
     id: 'gid://gitlab/WorkItem/22',
     type: 'Issue',
@@ -122,7 +121,7 @@ describe('Create work item component', () => {
     fullPath = 'full-path',
   } = {}) => {
     const namespaceResponseCopy = cloneDeep(namespaceQueryResponse);
-    namespaceResponseCopy.data.namespace.id = 'gid://gitlab/Group/33';
+    namespaceResponseCopy.data.workspace.id = 'gid://gitlab/Group/33';
     const namespaceResponse = isGroupWorkItem ? namespaceResponseCopy : namespaceQueryResponse;
 
     namespaceWorkItemTypesHandler = jest.fn().mockResolvedValue(namespaceResponse);
@@ -431,12 +430,11 @@ describe('Create work item component', () => {
       expect(findLoadingIcon().exists()).toBe(true);
     });
 
-    it('displays a list of work item types, excluding "Ticket" and including "Select type" options, when preselectedWorkItemType is not provided', async () => {
+    it('displays a list of work item types including "Select type" option when preselectedWorkItemType is not provided', async () => {
       createComponent({ props: { preselectedWorkItemType: null } });
       await waitForPromises();
-      const expectedOptions = namespaceWorkItemTypes
-        .filter((type) => type.name !== 'Ticket')
-        .concat({ name: 'Select type' }).length;
+      // +1 for the "Select type" option
+      const expectedOptions = namespaceWorkItemTypes.length + 1;
 
       expect(findSelect().attributes('options').split(',')).toHaveLength(expectedOptions);
     });
@@ -468,11 +466,10 @@ describe('Create work item component', () => {
         },
       });
       await waitForPromises();
-      const expectedOptions = namespaceWorkItemTypes.filter(
-        (type) => type.name !== 'Ticket',
-      ).length;
 
-      expect(findSelect().attributes('options').split(',')).toHaveLength(expectedOptions);
+      expect(findSelect().attributes('options').split(',')).toHaveLength(
+        namespaceWorkItemTypes.length,
+      );
     });
 
     it('selects a work item type on click', async () => {
@@ -718,72 +715,6 @@ describe('Create work item component', () => {
       await submitCreateForm();
 
       expect(findAlert().text()).toBe('an error');
-    });
-
-    it('includes createSource when prop is provided', async () => {
-      createComponent({
-        props: {
-          createSource: WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST,
-        },
-      });
-      await waitForPromises();
-
-      await updateWorkItemTitle();
-      await submitCreateForm();
-
-      expect(createWorkItemSuccessHandler).toHaveBeenCalledWith({
-        input: expect.objectContaining({
-          createSource: WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST,
-        }),
-      });
-    });
-
-    it('uses VULNERABILITY source when vulnerability_id param exists', async () => {
-      setWindowLocation('?vulnerability_id=123');
-      createComponent();
-      await waitForPromises();
-
-      await updateWorkItemTitle();
-      await submitCreateForm();
-
-      expect(createWorkItemSuccessHandler).toHaveBeenCalledWith({
-        input: expect.objectContaining({
-          createSource: WORK_ITEM_CREATE_SOURCES.VULNERABILITY,
-        }),
-      });
-    });
-
-    it('does not include createSource when neither prop nor vulnerability_id exists', async () => {
-      createComponent();
-      await waitForPromises();
-
-      await updateWorkItemTitle();
-      await submitCreateForm();
-
-      expect(createWorkItemSuccessHandler).toHaveBeenCalledWith({
-        input: expect.not.objectContaining({
-          createSource: expect.anything(),
-        }),
-      });
-    });
-
-    it('prioritizes createSource prop over vulnerability_id', async () => {
-      setWindowLocation('?vulnerability_id=123');
-      createComponent({
-        props: {
-          createSource: WORK_ITEM_CREATE_SOURCES.GLOBAL_NAV,
-        },
-      });
-      await waitForPromises();
-
-      await updateWorkItemTitle();
-      await submitCreateForm();
-
-      expect(createWorkItemSuccessHandler).toHaveBeenCalledWith({
-        input: expect.objectContaining({
-          createSource: WORK_ITEM_CREATE_SOURCES.GLOBAL_NAV, // Uses prop, not VULNERABILITY
-        }),
-      });
     });
   });
 
@@ -1108,8 +1039,8 @@ describe('Create work item component', () => {
   it('does not show work item widgets when userPermissions.setNewWorkItemMetadata is false', async () => {
     const namespaceQueryResponse = {
       data: {
-        namespace: {
-          ...namespaceWorkItemTypesQueryResponse.data.namespace,
+        workspace: {
+          ...namespaceWorkItemTypesQueryResponse.data.workspace,
           userPermissions: {
             setNewWorkItemMetadata: false,
           },
@@ -1260,39 +1191,6 @@ describe('Create work item component', () => {
             },
           }),
         });
-      });
-    });
-  });
-
-  describe('last used work item type persistence', () => {
-    describe('when the form is submitted', () => {
-      it('stores the last used work item type against the selected namespace on submit', async () => {
-        createComponent({ props: { preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE } });
-        await waitForPromises();
-        await updateWorkItemTitle();
-        await submitCreateForm();
-
-        expect(localStorage.setItem).toHaveBeenCalledWith(
-          'freq-wi-type:full-path',
-          'gid://gitlab/WorkItems::Type/1',
-        );
-      });
-    });
-    describe('loading the last used work item type', () => {
-      beforeEach(async () => {
-        createComponent({
-          props: { isGroup: true },
-          provide: { workItemPlanningViewEnabled: true, hasEpicsFeature: true },
-        });
-        await waitForPromises();
-      });
-      it('when the form loads', () => {
-        expect(localStorage.getItem).toHaveBeenCalledWith('freq-wi-type:full-path');
-      });
-      it('when selecting a different namespace', async () => {
-        findGroupProjectSelector().vm.$emit('selectNamespace', 'other-namespace/path');
-        await waitForPromises();
-        expect(localStorage.getItem).toHaveBeenCalledWith('freq-wi-type:other-namespace/path');
       });
     });
   });

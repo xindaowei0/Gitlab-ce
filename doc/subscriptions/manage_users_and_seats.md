@@ -53,9 +53,9 @@ A user is not counted as a billable user if:
 - They are [deactivated](../administration/moderate_users.md#deactivate-a-user),
   [banned](../user/group/moderate_users.md#ban-a-user),
   or [blocked](../administration/moderate_users.md#block-a-user).
-- They are not a member of any projects or groups (Ultimate subscriptions only).
+- They are not a member of any projects or groups.
 - They have only the [Guest role](#free-guest-users) (Ultimate subscriptions only).
-- They have only the [Minimal Access role](../user/permissions.md#users-with-minimal-access) for any GitLab.com subscriptions or GitLab Self-Managed Ultimate subscriptions.
+- They have only the [Minimal Access role](../user/permissions.md#users-with-minimal-access).
 - The account is a GitLab-created service account:
   - [Ghost User](../user/profile/account/delete_account.md#associated-records).
   - Bots:
@@ -192,10 +192,6 @@ The number of maximum users reflects the highest number of billable users on you
 You can view and export your [license usage](../administration/license_usage.md).
 
 ### View users
-
-Prerequisites:
-
-- Administrator access.
 
 View the lists of users in your instance:
 

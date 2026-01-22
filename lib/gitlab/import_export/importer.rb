@@ -18,7 +18,6 @@ module Gitlab
       end
 
       def execute
-        project.importing = true
         if import_file && check_version! && restorers.all?(&:restore) && overwrite_project
           remove_import_file
 
@@ -43,7 +42,7 @@ module Gitlab
 
       def restorers
         [repo_restorer, wiki_restorer, project_tree, avatar_restorer, design_repo_restorer,
-          uploads_restorer, lfs_restorer, statistics_restorer, snippets_repo_restorer]
+         uploads_restorer, lfs_restorer, statistics_restorer, snippets_repo_restorer]
       end
 
       def import_file
