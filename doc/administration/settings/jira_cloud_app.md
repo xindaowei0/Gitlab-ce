@@ -12,8 +12,11 @@ title: GitLab for Jira Cloud app administration
 
 {{< /details >}}
 
-> [!note]
-> This page contains administrator documentation for the GitLab for Jira Cloud app. For user documentation, see [GitLab for Jira Cloud app](../../integration/jira/connect-app.md).
+{{< alert type="note" >}}
+
+This page contains administrator documentation for the GitLab for Jira Cloud app. For user documentation, see [GitLab for Jira Cloud app](../../integration/jira/connect-app.md).
+
+{{< /alert >}}
 
 With the [GitLab for Jira Cloud](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud) app, you can connect GitLab and Jira Cloud to sync development information in real time. You can view this information in the [Jira development panel](../../integration/jira/development_panel.md).
 
@@ -324,9 +327,12 @@ Only one GitLab instance per organization can use the official Atlassian Marketp
 
 ## Configure your GitLab instance to serve as a proxy
 
-> [!note]
-> For most users, this configuration is not necessary. To Jira Cloud with multiple instances,
-> you can connect each instance with the GitLab for Jira Cloud app.
+{{< alert type="note" >}}
+
+For most users, this configuration is not necessary. To Jira Cloud with multiple instances,
+you can connect each instance with the GitLab for Jira Cloud app.
+
+{{< /alert >}}
 
 A GitLab instance can serve as a proxy for other GitLab instances through the GitLab for Jira Cloud app.
 You might want to use a proxy if you're managing multiple GitLab instances but only want to

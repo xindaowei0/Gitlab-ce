@@ -2760,6 +2760,9 @@ msgstr ""
 msgid "AICatalog|Describe any relevant information for your admin"
 msgstr ""
 
+msgid "AICatalog|Description"
+msgstr ""
+
 msgid "AICatalog|Description is required."
 msgstr ""
 
@@ -2770,6 +2773,9 @@ msgid "AICatalog|Disable agent from this %{namespaceType}"
 msgstr ""
 
 msgid "AICatalog|Disable flow from this %{namespaceType}"
+msgstr ""
+
+msgid "AICatalog|Display name"
 msgstr ""
 
 msgid "AICatalog|Duplicate"
@@ -3276,9 +3282,6 @@ msgstr ""
 msgid "AICatalog|Working with sensitive data."
 msgstr ""
 
-msgid "AICatalog|YAML configuration"
-msgstr ""
-
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
 msgstr ""
 
@@ -3658,6 +3661,9 @@ msgid "AWS secret access key (Optional)"
 msgstr ""
 
 msgid "Abort"
+msgstr ""
+
+msgid "About"
 msgstr ""
 
 msgid "About GitLab"
@@ -7233,6 +7239,9 @@ msgstr ""
 msgid "AiPowered|After the conversation was last updated"
 msgstr ""
 
+msgid "AiPowered|Agent & Flow Permissions"
+msgstr ""
+
 msgid "AiPowered|Allow GitLab Duo agents to execute flows for the instance. %{linkStart}What are flows%{linkEnd}?"
 msgstr ""
 
@@ -7326,19 +7335,13 @@ msgstr ""
 msgid "AiPowered|Control whether GitLab can process your code and project data to provide context to AI-powered features."
 msgstr ""
 
-msgid "AiPowered|Control who can use AI features that run using CI/CD pipelines."
-msgstr ""
-
-msgid "AiPowered|Control who can use AI features that run without using CI/CD pipelines."
-msgstr ""
-
-msgid "AiPowered|Define the minimum role for the following actions"
+msgid "AiPowered|Define the minimum role level to perform each of the following actions"
 msgstr ""
 
 msgid "AiPowered|Direct connections"
 msgstr ""
 
-msgid "AiPowered|Duo Agent Platform Permissions"
+msgid "AiPowered|Enable"
 msgstr ""
 
 msgid "AiPowered|Enable AI logs"
@@ -7362,10 +7365,7 @@ msgstr ""
 msgid "AiPowered|Enter the URL for your local AI Gateway. This endpoint is used for GitLab Duo Self-Hosted requests.%{br}The URL must be a complete URL, including either the \"http://\" or \"https://\" protocol. For example \"http://EXAMPLE-URL\".%{br}For more information, see how to %{linkStart}install the GitLab AI Gateway.%{linkEnd}"
 msgstr ""
 
-msgid "AiPowered|Execute Duo Agent Platform"
-msgstr ""
-
-msgid "AiPowered|Execute Duo Agent Platform with CI/CD pipelines"
+msgid "AiPowered|Execute"
 msgstr ""
 
 msgid "AiPowered|Experiment and beta features"
@@ -7452,6 +7452,9 @@ msgstr ""
 msgid "AiPowered|Lock tooltip icon"
 msgstr ""
 
+msgid "AiPowered|Manage"
+msgstr ""
+
 msgid "AiPowered|Maximum time in seconds to wait for responses from the AI Gateway (up to 600 seconds).%{br}Increasing this value might result in degraded user experience."
 msgstr ""
 
@@ -7459,6 +7462,15 @@ msgid "AiPowered|Member access"
 msgstr ""
 
 msgid "AiPowered|Membership grants access to"
+msgstr ""
+
+msgid "AiPowered|Minimum role required to create, duplicate, edit, delete, and show agents and flows."
+msgstr ""
+
+msgid "AiPowered|Minimum role required to enable agents and flows on projects."
+msgstr ""
+
+msgid "AiPowered|Minimum role required to execute agents and flows."
 msgstr ""
 
 msgid "AiPowered|Model Selection"
@@ -19500,9 +19512,6 @@ msgstr ""
 msgid "Container scanning"
 msgstr ""
 
-msgid "Container virtual registry not available"
-msgstr ""
-
 msgid "ContainerRegistry| Please visit the %{linkStart}administration settings%{linkEnd} to enable this feature."
 msgstr ""
 
@@ -26127,6 +26136,9 @@ msgstr ""
 msgid "DuoChat|Agentic mode (Beta)"
 msgstr ""
 
+msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
+msgstr ""
+
 msgid "DuoChat|Ask a question about GitLab"
 msgstr ""
 
@@ -26137,6 +26149,9 @@ msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
 msgstr ""
 
 msgid "DuoChat|GitLab Duo Chat"
+msgstr ""
+
+msgid "DuoChat|GitLab Duo with Amazon Q"
 msgstr ""
 
 msgid "DuoChat|Give feedback"
@@ -26164,6 +26179,12 @@ msgid "DuoChat|There was an error communicating with GitLab Duo Chat. Please try
 msgstr ""
 
 msgid "DuoChat|What is a fork?"
+msgstr ""
+
+msgid "DuoChat|group"
+msgstr ""
+
+msgid "DuoChat|project"
 msgstr ""
 
 msgid "DuoCodeReview|:warning: Code Review Flow is not enabled. Contact your group administrator to enable the Code Review foundational flow in the top-level group."
@@ -29266,9 +29287,6 @@ msgid "Failed to load projects"
 msgstr ""
 
 msgid "Failed to load related branches"
-msgstr ""
-
-msgid "Failed to load security configuration"
 msgstr ""
 
 msgid "Failed to load stack trace."
@@ -49215,9 +49233,6 @@ msgstr ""
 msgid "PerformanceBar|Frontend resources"
 msgstr ""
 
-msgid "PerformanceBar|GitLab running in SaaS mode"
-msgstr ""
-
 msgid "PerformanceBar|Gitaly calls"
 msgstr ""
 
@@ -49243,9 +49258,6 @@ msgid "PerformanceBar|Request made from Canary"
 msgstr ""
 
 msgid "PerformanceBar|SQL queries"
-msgstr ""
-
-msgid "PerformanceBar|SaaS"
 msgstr ""
 
 msgid "PerformanceBar|Show stats"
@@ -53674,9 +53686,6 @@ msgstr ""
 msgid "ProjectSettings|Publish, store, and view packages in a project."
 msgstr ""
 
-msgid "ProjectSettings|Regex explanation"
-msgstr ""
-
 msgid "ProjectSettings|Regex that all merge request titles must match"
 msgstr ""
 
@@ -53789,9 +53798,6 @@ msgid "ProjectSettings|The default template will be applied on save."
 msgstr ""
 
 msgid "ProjectSettings|The host of your data collector instance."
-msgstr ""
-
-msgid "ProjectSettings|The plain language explanation of what this expression enforces. Consider including examples that will pass."
 msgstr ""
 
 msgid "ProjectSettings|These checks must pass before merge requests can be merged."
@@ -55593,9 +55599,6 @@ msgid "Read"
 msgstr ""
 
 msgid "Read documentation"
-msgstr ""
-
-msgid "Read less"
 msgstr ""
 
 msgid "Read more"
@@ -61117,13 +61120,13 @@ msgstr ""
 msgid "SecurityInventory|Load more"
 msgstr ""
 
-msgid "SecurityInventory|Manage security configuration"
-msgstr ""
-
 msgid "SecurityInventory|Manage security scanners"
 msgstr ""
 
 msgid "SecurityInventory|Manage security scanners for subgroup projects"
+msgstr ""
+
+msgid "SecurityInventory|Manage tool coverage"
 msgstr ""
 
 msgid "SecurityInventory|No projects found"
@@ -61157,12 +61160,6 @@ msgid "SecurityInventory|Secret push protection"
 msgstr ""
 
 msgid "SecurityInventory|Secret push protection (SD)"
-msgstr ""
-
-msgid "SecurityInventory|Security configuration"
-msgstr ""
-
-msgid "SecurityInventory|Security configuration: %{projectName}"
 msgstr ""
 
 msgid "SecurityInventory|Security inventory"
@@ -63333,9 +63330,6 @@ msgid "SecurityReports|Export as PDF"
 msgstr ""
 
 msgid "SecurityReports|Failed to get security report information. Please reload the page or try again later."
-msgstr ""
-
-msgid "SecurityReports|Failed to load tracked refs."
 msgstr ""
 
 msgid "SecurityReports|Failed to retrieve the vulnerability data. Please refresh the page."
@@ -74931,9 +74925,6 @@ msgstr ""
 msgid "VirtualRegistries|Container upstreams"
 msgstr ""
 
-msgid "VirtualRegistries|Edit registry"
-msgstr ""
-
 msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
@@ -75096,13 +75087,7 @@ msgstr ""
 msgid "VirtualRegistry|Clearing the cache deletes all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs might fail. Are you sure you want to continue?"
 msgstr ""
 
-msgid "VirtualRegistry|Configure an upstream registry to manage Container artifacts and cache entries."
-msgstr ""
-
 msgid "VirtualRegistry|Configure an upstream registry to manage Maven artifacts and cache entries."
-msgstr ""
-
-msgid "VirtualRegistry|Connect Container virtual registry to an upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Connect Maven virtual registry to an upstream"
@@ -75201,10 +75186,10 @@ msgstr ""
 msgid "VirtualRegistry|Failed to fetch cache entries."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to fetch list of upstreams."
+msgid "VirtualRegistry|Failed to fetch list of maven upstream registries."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to fetch list of virtual registries."
+msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch upstream summary."
@@ -75362,9 +75347,6 @@ msgstr ""
 msgid "VirtualRegistry|The scheduled cache cleanup for %{group_link} could not be completed."
 msgstr ""
 
-msgid "VirtualRegistry|There are no container virtual registries yet"
-msgstr ""
-
 msgid "VirtualRegistry|There are no maven virtual registries yet"
 msgstr ""
 
@@ -75399,9 +75381,6 @@ msgid "VirtualRegistry|Upstream cache cleared successfully."
 msgstr ""
 
 msgid "VirtualRegistry|Upstream created successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Upstream has been deleted."
 msgstr ""
 
 msgid "VirtualRegistry|Upstream summary"
@@ -75943,10 +75922,13 @@ msgstr ""
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
-msgid "Vulnerability|AI false positive confidence score"
+msgid "Vulnerability|AI detected false positive"
 msgstr ""
 
-msgid "Vulnerability|AI false positive reasoning:"
+msgid "Vulnerability|AI false positive assessment details"
+msgstr ""
+
+msgid "Vulnerability|AI false positive confidence score"
 msgstr ""
 
 msgid "Vulnerability|AI false positive scan complete"
@@ -76078,13 +76060,13 @@ msgstr ""
 msgid "Vulnerability|For more information, view vulnerability details."
 msgstr ""
 
-msgid "Vulnerability|GitLab Duo scanned this vulnerability to identify the likelihood that it is a false positive (FP) and found that this vulnerability is %{falsePositiveResult}."
-msgstr ""
-
 msgid "Vulnerability|GitLab Security Report"
 msgstr ""
 
 msgid "Vulnerability|GitLab checks if detected secrets are active. You should revoke and replace active secrets immediately, because they can be used to impersonate legitimate activity."
+msgstr ""
+
+msgid "Vulnerability|Gitlab Duo has identified this vulnerability as a false positive"
 msgstr ""
 
 msgid "Vulnerability|Identifier"
@@ -76144,13 +76126,10 @@ msgstr ""
 msgid "Vulnerability|Project:"
 msgstr ""
 
-msgid "Vulnerability|Remove false positive flag"
+msgid "Vulnerability|Remove False Positive Flag"
 msgstr ""
 
 msgid "Vulnerability|Remove identifier row"
-msgstr ""
-
-msgid "Vulnerability|Remove the false positive flag from this vulnerability"
 msgstr ""
 
 msgid "Vulnerability|Removing this flag will not change the vulnerability's status. The vulnerability will remain in its current state but will no longer be marked as a false positive."
@@ -76298,15 +76277,6 @@ msgid "Vulnerability|circular dependency"
 msgstr ""
 
 msgid "Vulnerability|code_flow"
-msgstr ""
-
-msgid "Vulnerability|likely a false positive"
-msgstr ""
-
-msgid "Vulnerability|not a false positive"
-msgstr ""
-
-msgid "Vulnerability|possibly a false positive"
 msgstr ""
 
 msgid "WARNING:"
@@ -77421,6 +77391,9 @@ msgid "Work item creation via email is only supported for projects"
 msgstr ""
 
 msgid "Work item not supported"
+msgstr ""
+
+msgid "Work item settings"
 msgstr ""
 
 msgid "Work item type %{work_item_type_name} can only have a maximum of %{limit} active custom fields."

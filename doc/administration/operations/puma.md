@@ -272,9 +272,12 @@ configure this:
 
 ## Switch from Unicorn to Puma
 
-> [!note]
-> For Helm-based deployments, see the
-> [`webservice` chart documentation](https://docs.gitlab.com/charts/charts/gitlab/webservice/).
+{{< alert type="note" >}}
+
+For Helm-based deployments, see the
+[`webservice` chart documentation](https://docs.gitlab.com/charts/charts/gitlab/webservice/).
+
+{{< /alert >}}
 
 Puma is the default web server and Unicorn is no longer supported.
 

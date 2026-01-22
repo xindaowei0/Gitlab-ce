@@ -215,6 +215,7 @@ create_merge_request
 create_merge_request_approval_rules
 create_merge_request_from
 create_merge_request_in
+create_milestone
 create_non_backlog_issues
 create_note
 create_objective
@@ -227,12 +228,14 @@ create_path_lock
 create_project_secrets
 create_projects
 create_protected_tags
+create_release
 create_requirement
 create_requirement_test_report
 create_resource_access_tokens
 create_runners
 create_saved_replies
 create_sentry_issue
+create_service_account
 create_snippet
 create_squash_option
 create_subgroup
@@ -260,6 +263,7 @@ delete_o11y_settings
 delete_pipl_user
 delete_project_secrets
 delete_project_subscription
+delete_service_account
 delete_tag
 delete_user
 delete_work_item
@@ -553,6 +557,7 @@ read_member_access_request
 read_merge_request_closing_issue
 read_merge_request_iid
 read_merge_train_car
+read_milestone
 read_model_experiments
 read_model_registry
 read_namespace
@@ -567,6 +572,7 @@ read_operations_dashboard
 read_organization
 read_organization_cluster_agent_mapping
 read_organization_user
+read_package
 read_package_within_public_registries
 read_pages
 read_pages_content
@@ -593,6 +599,7 @@ read_prometheus
 read_protected_tags
 read_reject_non_dco_commits
 read_reject_unsigned_commits
+read_release
 read_release_evidence
 read_repository_graphs
 read_requirement
@@ -755,6 +762,7 @@ update_iteration
 update_max_artifacts_size
 update_max_pages_size
 update_merge_request
+update_milestone
 update_name
 update_note
 update_o11y_settings
@@ -767,6 +775,7 @@ update_pipeline
 update_project_member
 update_project_secrets
 update_protected_tags
+update_release
 update_requirement
 update_runner
 update_runners_registration_token
