@@ -6,6 +6,7 @@ module Import
       PUT_METHOD = 'PUT'
       POST_METHOD = 'POST'
       INVALID_HTTP_METHOD = 'invalid. Only PUT and POST methods allowed.'
+      FORBIDDEN_HTTP_STATUS = 403
 
       validates :url, addressable_url: true
 
@@ -17,6 +18,14 @@ module Import
 
       def initialize(url:, http_method: PUT_METHOD)
         super
+      end
+
+      def execute(current_user, project)
+        result = super
+
+        return false if project.import_export_shared.errors.any?
+
+        result
       end
 
       protected
@@ -64,7 +73,13 @@ module Import
       rescue Gitlab::ImportExport::RemoteStreamUpload::StreamError => e
         log_error(message: e.message, response_body: e.response_body.truncate(3000))
 
-        raise
+        raise unless e.response_code.to_i == FORBIDDEN_HTTP_STATUS
+
+        payload = { message: "After export strategy failed" }
+        Gitlab::ExceptionLogFormatter.format!(e, payload)
+        log_error(payload)
+
+        project.import_export_shared.add_error_message(e.message)
       end
 
       def export_file
