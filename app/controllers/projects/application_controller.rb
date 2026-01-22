@@ -39,7 +39,13 @@ class Projects::ApplicationController < ApplicationController
   end
 
   def auth_proc
-    ->(project) { !project.pending_delete? }
+    ->(project) do
+      if Feature.enabled?(:use_deletion_in_progress_state, project, type: :ops)
+        !project.deletion_in_progress?
+      else
+        !project.pending_delete?
+      end
+    end
   end
 
   def build_canonical_path(project)

@@ -680,6 +680,18 @@ class Project < ApplicationRecord
   validate :path_availability, if: :path_changed?
 
   # Scopes
+  scope :with_deletion_in_progress, -> {
+    joins(:project_namespace).where(namespaces: { state: Namespaces::Stateful::STATES[:deletion_in_progress] })
+  }
+
+  scope :without_deletion_in_progress, -> {
+    deletion_in_progress_state = Namespaces::Stateful::STATES[:deletion_in_progress]
+    left_joins(:project_namespace).where(
+      Namespace.arel_table[:state].not_eq(deletion_in_progress_state)
+        .or(Namespace.arel_table[:state].eq(nil))
+    )
+  }
+
   scope :pending_delete, -> { where(pending_delete: true) }
   scope :without_deleted, -> { where(pending_delete: false) }
   scope :not_hidden, -> { where(hidden: false) }

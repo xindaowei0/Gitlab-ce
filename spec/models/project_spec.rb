@@ -1231,6 +1231,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
 
       before do
+        stub_feature_flags(use_deletion_in_progress_state: false)
         new_project.validate
       end
 
@@ -3876,6 +3877,71 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
         expect(search_result).to eq([pending_delete_project])
       end
+    end
+  end
+
+  describe '.with_deletion_in_progress scope' do
+    let_it_be(:normal_project) { create(:project) }
+    let_it_be(:pending_delete_project) { create(:project, pending_delete: true) }
+    let_it_be(:deletion_in_progress_project) do
+      project = create(:project)
+      project.project_namespace.start_deletion!(transition_user: project.creator)
+      project
+    end
+
+    it 'returns only projects with with_deletion_in_progress state' do
+      result = described_class.with_deletion_in_progress
+
+      expect(result).to contain_exactly(deletion_in_progress_project)
+    end
+
+    it 'does not return projects with pending_delete column' do
+      result = described_class.with_deletion_in_progress
+
+      expect(result).not_to include(pending_delete_project)
+    end
+  end
+
+  describe '.without_deletion_in_progress scope' do
+    let_it_be(:normal_project) { create(:project) }
+    let_it_be(:pending_delete_project) { create(:project, pending_delete: true) }
+    let_it_be(:deletion_in_progress_project) do
+      project = create(:project)
+      project.project_namespace.start_deletion!(transition_user: project.creator)
+      project
+    end
+
+    it 'returns projects without with_deletion_in_progress state' do
+      result = described_class.without_deletion_in_progress
+
+      expect(result).to include(normal_project, pending_delete_project)
+      expect(result).not_to include(deletion_in_progress_project)
+    end
+  end
+
+  describe '#deletion_in_progress?' do
+    let_it_be(:project, reload: true) { create(:project) }
+
+    it 'delegates to project_namespace and returns false when not in deletion_in_progress state' do
+      expect(project.deletion_in_progress?).to be(false)
+    end
+
+    it 'delegates to project_namespace and returns true when in deletion_in_progress state' do
+      project.project_namespace.start_deletion!(transition_user: project.creator)
+
+      expect(project.deletion_in_progress?).to be(true)
+    end
+
+    it 'returns nil when project_namespace is nil' do
+      allow(project).to receive(:project_namespace).and_return(nil)
+
+      expect(project.deletion_in_progress?).to be_nil
+    end
+
+    it 'does not check pending_delete column' do
+      project.update_column(:pending_delete, true)
+
+      expect(project.deletion_in_progress?).to be(false)
     end
   end
 
