@@ -1,0 +1,15 @@
+# @feature_category: portfolio_management
+query savedViews($fullPath: ID!, $subscribedOnly: Boolean) {
+  namespace(fullPath: $fullPath) @client {
+    id
+    savedViews(subscribedOnly: $subscribedOnly) {
+      nodes {
+        id
+        name
+        description
+        isSubscribed
+        isPrivate
+      }
+    }
+  }
+}
