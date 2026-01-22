@@ -5,14 +5,14 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
-import WorkItemBulkEditAssignee from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_assignee.vue';
-import WorkItemBulkEditLabels from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_labels.vue';
-import WorkItemBulkEditMilestone from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_milestone.vue';
-import WorkItemBulkEditParent from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_parent.vue';
-import WorkItemBulkEditSidebar from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue';
-import WorkItemBulkMove from '~/work_items/components/work_item_bulk_edit/work_item_bulk_move.vue';
-import workItemBulkUpdateMutation from '~/work_items/graphql/list/work_item_bulk_update.mutation.graphql';
-import getAvailableBulkEditWidgets from '~/work_items/graphql/list/get_available_bulk_edit_widgets.query.graphql';
+import WorkItemBulkEditAssignee from '~/work_items/list/components/work_item_bulk_edit_assignee.vue';
+import WorkItemBulkEditLabels from '~/work_items/list/components/work_item_bulk_edit_labels.vue';
+import WorkItemBulkEditMilestone from '~/work_items/list/components/work_item_bulk_edit_milestone.vue';
+import WorkItemBulkEditParent from '~/work_items/list/components/work_item_bulk_edit_parent.vue';
+import WorkItemBulkEditSidebar from '~/work_items/list/components/work_item_bulk_edit_sidebar.vue';
+import WorkItemBulkMove from '~/work_items/list/components/work_item_bulk_move.vue';
+import workItemBulkUpdateMutation from '~/work_items/list/graphql/work_item_bulk_update.mutation.graphql';
+import getAvailableBulkEditWidgets from '~/work_items/list/graphql/get_available_bulk_edit_widgets.query.graphql';
 import {
   BULK_EDIT_NO_VALUE,
   WIDGET_TYPE_ASSIGNEES,

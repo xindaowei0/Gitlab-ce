@@ -8,7 +8,7 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { projectLabelsResponse } from 'jest/work_items/mock_data';
 import { createAlert } from '~/alert';
 import projectLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/project_labels.query.graphql';
-import WorkItemBulkEditLabels from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_labels.vue';
+import WorkItemBulkEditLabels from '~/work_items/list/components/work_item_bulk_edit_labels.vue';
 import { WIDGET_TYPE_LABELS } from '~/work_items/constants';
 
 jest.mock('~/alert');

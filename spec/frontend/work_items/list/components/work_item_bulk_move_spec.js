@@ -5,10 +5,10 @@ import VueApollo from 'vue-apollo';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { createAlert } from '~/alert';
-import WorkItemBulkMove from '~/work_items/components/work_item_bulk_edit/work_item_bulk_move.vue';
+import WorkItemBulkMove from '~/work_items/list/components/work_item_bulk_move.vue';
 import searchUserProjectsWithIssuesEnabledQuery from '~/vue_shared/components/new_resource_dropdown/graphql/search_user_projects_with_issues_enabled.query.graphql';
-import searchOrganizationProjectsWithIssuesEnabled from '~/work_items/graphql/get_organization_project_to_move.query.graphql';
-import moveMutation from '~/work_items/graphql/list/work_item_bulk_move.mutation.graphql';
+import searchOrganizationProjectsWithIssuesEnabled from '~/work_items/list/graphql/get_organization_project_to_move.query.graphql';
+import moveMutation from '~/work_items/list/graphql/work_item_bulk_move.mutation.graphql';
 import { searchUserProjectsResponse, searchOrganizationProjectsResponse } from '../../mock_data';
 
 Vue.use(VueApollo);
