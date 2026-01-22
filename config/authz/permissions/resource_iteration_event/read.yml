@@ -1,0 +1,5 @@
+---
+name: read_resource_iteration_event
+description: Grants the ability to read resource iteration events
+boundaries:
+  - project

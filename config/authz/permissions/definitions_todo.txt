@@ -593,7 +593,6 @@ read_release_evidence
 read_repository_graphs
 read_requirement
 read_resource_access_tokens
-read_resource_iteration_event
 read_resource_label_event
 read_resource_milestone_event
 read_resource_state_event
