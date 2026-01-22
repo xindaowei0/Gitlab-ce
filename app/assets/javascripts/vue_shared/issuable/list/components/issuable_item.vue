@@ -33,7 +33,6 @@ import {
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_TEST_CASE,
   WORK_ITEM_TYPE_ENUM_TICKET,
-  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
 } from '~/work_items/constants';
 import {
   isAssigneesWidget,
@@ -41,7 +40,6 @@ import {
   findLinkedItemsWidget,
   canRouterNav,
 } from '~/work_items/utils';
-import { routeForWorkItemTypeName } from '~/work_items/router/utils';
 import { SUPPORT_BOT_USERNAME } from '~/issues/show/utils/issuable_data';
 
 export default {
@@ -376,15 +374,10 @@ export default {
       });
 
       if (shouldRouterNav) {
-        const { useWorkItemUrl } = this.glFeatures;
-        const workItemTypeParameter = useWorkItemUrl
-          ? WORK_ITEM_TYPE_ROUTE_WORK_ITEM
-          : routeForWorkItemTypeName(this.issuable.workItemType?.name);
         this.$router.push({
           name: 'workItem',
           params: {
             iid: this.issuableIid,
-            type: workItemTypeParameter,
           },
         });
       } else {
@@ -540,20 +533,20 @@ export default {
               <span v-if="externalAuthor" data-testid="external-author"
                 >{{ externalAuthor }} {{ __('via') }}</span
               >
-              <slot name="author">
-                <gl-link
-                  :data-user-id="authorId"
-                  :data-username="author.username"
-                  :data-name="author.name"
-                  :data-avatar-url="author.avatarUrl"
-                  :href="author.webPath"
-                  data-testid="issuable-author"
-                  class="author-link js-user-link gl-text-sm !gl-text-subtle"
-                  @click.stop
-                >
-                  <span class="author">{{ author.name }}</span>
-                </gl-link>
-              </slot>
+              <slot v-if="hasSlotContents('author')" name="author"></slot>
+              <gl-link
+                v-else
+                :data-user-id="authorId"
+                :data-username="author.username"
+                :data-name="author.name"
+                :data-avatar-url="author.avatarUrl"
+                :href="author.webPath"
+                data-testid="issuable-author"
+                class="author-link js-user-link gl-text-sm !gl-text-subtle"
+                @click.stop
+              >
+                <span class="author">{{ author.name }}</span>
+              </gl-link>
             </template>
           </gl-sprintf>
           <gl-sprintf v-else :message="__('created %{timeAgo}')">

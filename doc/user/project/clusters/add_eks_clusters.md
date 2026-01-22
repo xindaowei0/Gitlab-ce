@@ -172,8 +172,11 @@ create another IAM role (**role B**) for GitLab authentication with AWS:
 
 After about 10 minutes, your cluster is ready to go.
 
-> [!note]
-> If you have [installed and configured](https://docs.aws.amazon.com/eks/latest/userguide/getting-started.html#get-started-kubectl) `kubectl` and you would like to manage your cluster with it, you must add your AWS external ID in the AWS configuration. For more information on how to configure AWS CLI, see [using an IAM role in the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-role.html#cli-configure-role-xaccount).
+{{< alert type="note" >}}
+
+If you have [installed and configured](https://docs.aws.amazon.com/eks/latest/userguide/getting-started.html#get-started-kubectl) `kubectl` and you would like to manage your cluster with it, you must add your AWS external ID in the AWS configuration. For more information on how to configure AWS CLI, see [using an IAM role in the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-role.html#cli-configure-role-xaccount).
+
+{{< /alert >}}
 
 #### Cluster settings
 
@@ -259,10 +262,6 @@ For example, the following policy document allows assuming a role whose name sta
 ```
 
 ### Configure Amazon authentication
-
-Prerequisites:
-
-- Administrator access.
 
 To configure Amazon authentication in GitLab, generate an access key for the
 IAM user in the Amazon AWS console, and follow these steps:

@@ -12,9 +12,12 @@ title: Place GitLab into a read-only state
 
 {{< /details >}}
 
-> [!note]
-> The recommended method to place GitLab in a read-only state is to enable
-> [maintenance mode](maintenance_mode/_index.md).
+{{< alert type="note" >}}
+
+The recommended method to place GitLab in a read-only state is to enable
+[maintenance mode](maintenance_mode/_index.md).
+
+{{< /alert >}}
 
 In some cases, you might want to place GitLab under a read-only state.
 The configuration for doing so depends on your desired outcome.

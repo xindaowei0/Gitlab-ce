@@ -190,8 +190,11 @@ Each widget reports:
 When adding new widgets, the above events must be marked as `known`, and have metrics
 created, to be reportable.
 
-> [!note]
-> Events that are only for EE should include `--ee` at the end of both shell commands below.
+{{< alert type="note" >}}
+
+Events that are only for EE should include `--ee` at the end of both shell commands below.
+
+{{< /alert >}}
 
 To generate these known events for a single widget:
 

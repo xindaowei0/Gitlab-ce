@@ -478,7 +478,6 @@ export const updateWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         title: 'Updated _title_',
@@ -591,31 +590,6 @@ export const updateWorkItemMutationErrorResponse = {
   },
 };
 
-export const workItemHierarchyAddChildrenMutationResponse = {
-  data: {
-    workItemHierarchyAddChildrenItems: {
-      addedChildren: [
-        {
-          id: 'gid://gitlab/WorkItem/444',
-          iid: '4',
-          createdAt: '2022-08-03T12:41:54Z',
-          closedAt: null,
-          confidential: false,
-          title: '123',
-          state: 'OPEN',
-          webUrl: '/gitlab-org/gitlab-test/-/work_items/4',
-          reference: 'test-project-path#4',
-          workItemType: {
-            id: '1',
-            name: 'Task',
-            iconName: 'issue-type-task',
-          },
-        },
-      ],
-    },
-  },
-};
-
 export const mockWorkItemReferenceQueryResponse = {
   data: {
     workItemsByReference: {
@@ -666,7 +640,6 @@ export const convertWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         title: 'Updated _title_',
@@ -1842,7 +1815,6 @@ export const workItemResponseFactory = ({
   parent = mockParent.parent,
   workItemType = taskType,
   author = mockAssignees[0],
-  externalAuthor = null,
   createdAt = '2022-08-03T12:41:54Z',
   updatedAt = '2022-08-08T12:32:54Z',
   awardEmoji = mockAwardsWidget,
@@ -1880,7 +1852,6 @@ export const workItemResponseFactory = ({
       id,
       iid,
       archived,
-      externalAuthor,
       hidden,
       imported,
       title: 'Updated _title_',
@@ -2299,7 +2270,6 @@ export const createWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         title: 'Updated _title_',
@@ -3630,7 +3600,6 @@ export const changeWorkItemParentMutationResponse = {
         id: 'gid://gitlab/WorkItem/2',
         iid: '2',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         state: 'OPEN',
@@ -5875,7 +5844,6 @@ export const workItemsWithSubChildQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -5923,7 +5891,6 @@ export const workItemsWithSubChildQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -5992,7 +5959,6 @@ export const workItemsQueryResponseNoLabels = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6034,7 +6000,6 @@ export const workItemsQueryResponseNoLabels = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6097,7 +6062,6 @@ export const workItemsQueryResponseNoAssignees = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6149,7 +6113,6 @@ export const workItemsQueryResponseNoAssignees = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6208,7 +6171,6 @@ export const combinedQueryResultExample = [
     closedAt: '',
     confidential: true,
     createdAt: '2020-01-23T12:34:56Z',
-    externalAuthor: null,
     hidden: true,
     namespace: {
       id: 'full-path-epic-id',
@@ -6267,7 +6229,6 @@ export const combinedQueryResultExample = [
     closedAt: '',
     confidential: true,
     createdAt: '2020-01-23T12:34:56Z',
-    externalAuthor: null,
     hidden: true,
     namespace: {
       id: 'full-path-epic-id',
@@ -6664,7 +6625,6 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
         hidden: false,
         imported: false,
         archived: false,
-        externalAuthor: null,
         title: '',
         titleHtml: null,
         movedToWorkItemUrl: null,
@@ -9042,17 +9002,6 @@ export const namespaceWorkItemTypesQueryResponse = {
   },
 };
 
-export const organisationWorkItemTypesQueryResponse = {
-  data: {
-    organisation: {
-      id: 'gid://gitlab/2',
-      workItemTypes: {
-        nodes: [...namespaceWorkItemTypesQueryResponse.data.namespace.workItemTypes.nodes],
-      },
-    },
-  },
-};
-
 export const namespaceWorkItemTypesWithOKRsQueryResponse = {
   data: {
     namespace: {
@@ -9640,160 +9589,6 @@ export const mockIssueSuggestionResponse = {
         __typename: 'IssueConnection',
       },
       __typename: 'Project',
-    },
-  },
-};
-
-export const mockMetadataQueryResponse = {
-  data: {
-    namespace: {
-      __typename: 'Group',
-      id: 'gid://gitlab/Group/15',
-      availableFeatures: {
-        __typename: 'AvailableFeatures',
-        hasDesignManagementFeature: true,
-        hasIssueWeightsFeature: true,
-        hasIterationsFeature: true,
-        hasOkrsFeature: true,
-        hasSubepicsFeature: true,
-        hasIssuableHealthStatusFeature: true,
-        hasEpicsFeature: true,
-        hasScopedLabelsFeature: true,
-        hasQualityManagementFeature: true,
-        hasLinkedItemsEpicsFeature: true,
-        hasIssueDateFilterFeature: true,
-        hasWorkItemStatusFeature: true,
-        hasBlockedIssuesFeature: true,
-        hasGroupBulkEditFeature: true,
-        hasCustomFieldsFeature: true,
-        hasDuoRemoteFlowsFeature: true,
-        hasProjects: true,
-      },
-      linkPaths: {
-        __typename: 'LinkPaths',
-        issuesList: '/issues',
-        epicsList: '/epics',
-        groupIssues: '/group/issues',
-        labelsFetch: '/labels/fetch',
-        labelsManage: '/labels/manage',
-        newProject: '/projects/new',
-        register: '/register',
-        reportAbuse: '/abuse',
-        signIn: '/sign_in',
-        calendarPath: '/calendar',
-        rssPath: '/rss',
-        autocompleteAwardEmojisPath: '/emojis',
-        newTrialPath: '/trial',
-        newIssuePath: '/issues/new',
-        groupPath: '/group',
-        releasesPath: '/releases',
-        projectImportJiraPath: '/jira',
-        exportCsvPath: '/export',
-        contributionGuidePath: '/contribute',
-        emailsHelpPagePath: '/help/emails',
-        markdownHelpPath: '/help/markdown',
-        quickActionsHelpPath: '/help/quick-actions',
-        issuesSettings: '/settings',
-        epicsListPath: '/epic/list',
-      },
-      userPermissions: {
-        __typename: 'NamespaceUserPermissions',
-        adminLabel: true,
-        createProjects: true,
-        bulkAdminEpic: true,
-        adminIssue: true,
-        adminProject: true,
-        importWorkItems: true,
-        readCrmOrganization: true,
-        readCrmContact: true,
-        createWorkItem: true,
-      },
-      metadata: {
-        __typename: 'NamespaceMetadata',
-        groupId: 1,
-        isIssueRepositioningDisabled: false,
-        maxAttachmentSize: 262144000,
-        showNewWorkItem: true,
-        timeTrackingLimitToHours: false,
-        userExportEmail: 'user@example.com',
-        newWorkItemEmailAddress: 'new@example.com',
-        createWorkItem: true,
-        issuesSettings: {
-          __typename: 'IssuesSettings',
-          epicsDisplayed: true,
-        },
-        namespaceFullPath: 'my-group',
-      },
-    },
-  },
-};
-
-export const mockWorkItemTypesConfigurationResponse = {
-  data: {
-    namespace: {
-      id: 'gid://gitlab/Group/1',
-      workItemTypes: {
-        nodes: [
-          {
-            id: 'gid://gitlab/WorkItems::Type/1',
-            name: 'Issue',
-            archived: false,
-            canPromoteToObjective: true,
-            canUserCreateItems: true,
-            isConfigurable: true,
-            isFilterable: true,
-            isGroupWorkItemType: false,
-            isIncidentManagement: false,
-            isServiceDesk: false,
-            showProjectSelector: false,
-            supportsMoveAction: true,
-            supportsRoadmapView: false,
-            useIssueView: true,
-            visibleInSettings: true,
-            widgetDefinitions: [
-              {
-                type: 'HIERARCHY',
-                propagatesMilestone: false,
-                autoExpandTreeOnMove: false,
-                __typename: 'WorkItemWidgetDefinitionHierarchy',
-              },
-            ],
-            __typename: 'WorkItemType',
-          },
-          {
-            id: 'gid://gitlab/WorkItems::Type/2',
-            name: 'Task',
-            archived: false,
-            canPromoteToObjective: false,
-            canUserCreateItems: true,
-            isConfigurable: true,
-            isFilterable: true,
-            isGroupWorkItemType: false,
-            isIncidentManagement: false,
-            isServiceDesk: false,
-            showProjectSelector: false,
-            supportsMoveAction: true,
-            supportsRoadmapView: false,
-            useIssueView: false,
-            visibleInSettings: true,
-            widgetDefinitions: [
-              {
-                type: 'PROGRESS',
-                showPopover: true,
-                __typename: 'WorkItemWidgetDefinitionProgress',
-              },
-              {
-                type: 'START_AND_DUE_DATE',
-                canRollUp: true,
-                __typename: 'WorkItemWidgetDefinitionStartAndDueDate',
-              },
-            ],
-            __typename: 'WorkItemType',
-          },
-        ],
-        __typename: 'WorkItemTypeConnection',
-      },
-      __typename: 'Namespace',
     },
   },
 };

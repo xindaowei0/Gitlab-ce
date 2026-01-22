@@ -264,7 +264,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="queryaicatalogconfigureditemsconfigurableforprojectid"></a>`configurableForProjectId` | [`ProjectID`](#projectid) | Project ID to filter AI Catalog item consumers. When provided with group_id, returns only consumers whose associated items are configurable within the project (i.e., group-enabled items that are public or owned by the project). Excludes consumers for items that are private to other projects. |
 | <a id="queryaicatalogconfigureditemsfoundationalflowreference"></a>`foundationalFlowReference` | [`String`](#string) | Filter by foundational flow reference. |
 | <a id="queryaicatalogconfigureditemsgroupid"></a>`groupId` | [`GroupID`](#groupid) | Group ID to retrieve configured AI Catalog items for. |
 | <a id="queryaicatalogconfigureditemsincludeinherited"></a>`includeInherited` | [`Boolean`](#boolean) | Include configured AI Catalog items inherited from parent groups. |
@@ -1822,18 +1821,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="querysecretpermissionsprojectpath"></a>`projectPath` | [`ID!`](#id) | Project the secret permission belong to. |
-
-### `Query.securityConfiguration`
-
-Security configuration for the project.
-
-Returns [`SecurityConfiguration`](#securityconfiguration).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="querysecurityconfigurationprojectid"></a>`projectId` | [`ProjectID!`](#projectid) | Project to get the security configuration for. |
 
 ### `Query.securityPoliciesSyncStatus`
 
@@ -5073,56 +5060,6 @@ Input type: `ContainerUpstreamUpdateInput`
 | <a id="mutationcontainerupstreamupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationcontainerupstreamupdateupstream"></a>`upstream` | [`ContainerUpstreamDetails`](#containerupstreamdetails) | Container upstream after the mutation. |
 
-### `Mutation.containerVirtualRegistryCreate`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `ContainerVirtualRegistryCreateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrycreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrycreatedescription"></a>`description` | [`String`](#string) | Description of the virtual registry. |
-| <a id="mutationcontainervirtualregistrycreategrouppath"></a>`groupPath` | [`ID`](#id) | Full path of the group with which the resource is associated. |
-| <a id="mutationcontainervirtualregistrycreatename"></a>`name` | [`String!`](#string) | Name of virtual registry. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrycreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrycreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationcontainervirtualregistrycreateregistry"></a>`registry` | [`ContainerRegistry`](#containerregistry) | Container virtual registry after the mutation. |
-
-### `Mutation.containerVirtualRegistryDelete`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `ContainerVirtualRegistryDeleteInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrydeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrydeleteid"></a>`id` | [`VirtualRegistriesContainerRegistryID!`](#virtualregistriescontainerregistryid) | ID of the container virtual registry to be deleted. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrydeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrydeleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationcontainervirtualregistrydeleteregistry"></a>`registry` | [`ContainerRegistry`](#containerregistry) | Deleted container virtual registry. |
-
 ### `Mutation.corpusCreate`
 
 Input type: `CorpusCreateInput`
@@ -6385,33 +6322,6 @@ Input type: `DeleteDuoWorkflowsWorkflowInput`
 | <a id="mutationdeleteduoworkflowsworkflowerrors"></a>`errors` | [`[String!]!`](#string) | List of errors that occurred whilst trying to delete the workflow. |
 | <a id="mutationdeleteduoworkflowsworkflowsuccess"></a>`success` | [`Boolean!`](#boolean) | Returns true if workflow was successfully deleted. |
 
-### `Mutation.deleteGroupCustomAttribute`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Deletes a custom attribute from a group. Only available to admins.
-
-Input type: `DeleteGroupCustomAttributeInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationdeletegroupcustomattributeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationdeletegroupcustomattributegrouppath"></a>`groupPath` | [`ID!`](#id) | Full path of the group. |
-| <a id="mutationdeletegroupcustomattributekey"></a>`key` | [`String!`](#string) | Key of the custom attribute to delete. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationdeletegroupcustomattributeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationdeletegroupcustomattributecustomattribute"></a>`customAttribute` | [`CustomAttribute`](#customattribute) | Deleted custom attribute. |
-| <a id="mutationdeletegroupcustomattributeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-
 ### `Mutation.deletePackagesProtectionRule`
 
 Deletes a protection rule for packages.
@@ -6458,33 +6368,6 @@ Input type: `DeletePagesDeploymentInput`
 | <a id="mutationdeletepagesdeploymentclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationdeletepagesdeploymenterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationdeletepagesdeploymentpagesdeployment"></a>`pagesDeployment` | [`PagesDeployment!`](#pagesdeployment) | Deleted Pages Deployment. |
-
-### `Mutation.deleteProjectCustomAttribute`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Deletes a custom attribute from a project. Only available to admins.
-
-Input type: `DeleteProjectCustomAttributeInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationdeleteprojectcustomattributeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationdeleteprojectcustomattributekey"></a>`key` | [`String!`](#string) | Key of the custom attribute to delete. |
-| <a id="mutationdeleteprojectcustomattributeprojectpath"></a>`projectPath` | [`ID!`](#id) | Full path of the project. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationdeleteprojectcustomattributeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationdeleteprojectcustomattributecustomattribute"></a>`customAttribute` | [`CustomAttribute`](#customattribute) | Deleted custom attribute. |
-| <a id="mutationdeleteprojectcustomattributeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
 ### `Mutation.designManagementDelete`
 
@@ -10653,7 +10536,6 @@ Input type: `PersonalAccessTokenRotateInput`
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="mutationpersonalaccesstokenrotateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationpersonalaccesstokenrotateexpiresat"></a>`expiresAt` | [`ISO8601Date`](#iso8601date) | Expiration date of the token. |
 | <a id="mutationpersonalaccesstokenrotateid"></a>`id` | [`PersonalAccessTokenID!`](#personalaccesstokenid) | Global ID of the personal access token that will be rotated. |
 
 #### Fields
@@ -11030,34 +10912,6 @@ Input type: `ProjectCiCdSettingsUpdateInput`
 | <a id="mutationprojectcicdsettingsupdatecicdsettings"></a>`ciCdSettings` | [`ProjectCiCdSetting!`](#projectcicdsetting) | CI/CD settings after mutation. |
 | <a id="mutationprojectcicdsettingsupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationprojectcicdsettingsupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-
-### `Mutation.projectCustomAttributeSet`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Sets (creates or updates) a custom attribute on a project. Only available to admins.
-
-Input type: `ProjectCustomAttributeSetInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationprojectcustomattributesetclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationprojectcustomattributesetkey"></a>`key` | [`String!`](#string) | Key of the custom attribute. |
-| <a id="mutationprojectcustomattributesetprojectpath"></a>`projectPath` | [`ID!`](#id) | Full path of the project. |
-| <a id="mutationprojectcustomattributesetvalue"></a>`value` | [`String!`](#string) | Value of the custom attribute. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationprojectcustomattributesetclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationprojectcustomattributesetcustomattribute"></a>`customAttribute` | [`CustomAttribute`](#customattribute) | Custom attribute after mutation. |
-| <a id="mutationprojectcustomattributeseterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
 ### `Mutation.projectInitializeProductAnalytics`
 
@@ -12843,56 +12697,6 @@ Input type: `SecurityPolicyProjectUnassignInput`
 | ---- | ---- | ----------- |
 | <a id="mutationsecuritypolicyprojectunassignclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationsecuritypolicyprojectunassignerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-
-### `Mutation.securityScanProfileAttach`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `SecurityScanProfileAttachInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityscanprofileattachclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityscanprofileattachgroupids"></a>`groupIds` | [`[GroupID!]`](#groupid) | Group IDs to attach the profile to. |
-| <a id="mutationsecurityscanprofileattachprojectids"></a>`projectIds` | [`[ProjectID!]`](#projectid) | Project IDs to attach the profile to. |
-| <a id="mutationsecurityscanprofileattachsecurityscanprofileid"></a>`securityScanProfileId` | [`SecurityScanProfileID!`](#securityscanprofileid) | Security scan profile ID to attach. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityscanprofileattachclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityscanprofileattacherrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-
-### `Mutation.securityScanProfileDetach`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `SecurityScanProfileDetachInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityscanprofiledetachclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityscanprofiledetachgroupids"></a>`groupIds` | [`[GroupID!]`](#groupid) | Group IDs to detach the profile from. |
-| <a id="mutationsecurityscanprofiledetachprojectids"></a>`projectIds` | [`[ProjectID!]`](#projectid) | Project IDs to detach the profile from. |
-| <a id="mutationsecurityscanprofiledetachsecurityscanprofileid"></a>`securityScanProfileId` | [`SecurityScanProfileID!`](#securityscanprofileid) | Security scan profile ID to detach. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationsecurityscanprofiledetachclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationsecurityscanprofiledetacherrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
 ### `Mutation.securityTrainingUpdate`
 
@@ -15601,8 +15405,8 @@ Input type: `WorkItemSavedViewReorderInput`
 | ---- | ---- | ----------- |
 | <a id="mutationworkitemsavedviewreorderclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationworkitemsavedviewreorderid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view to be reordered. |
-| <a id="mutationworkitemsavedviewreordermoveafterid"></a>`moveAfterId` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | Global ID of a saved view that the reordered view should be placed after. |
-| <a id="mutationworkitemsavedviewreordermovebeforeid"></a>`moveBeforeId` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | Global ID of a saved view that the reordered view should be placed before. |
+| <a id="mutationworkitemsavedviewreordermoveafterid"></a>`moveAfterId` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | Global ID of a saved view that should be placed after the saved view. |
+| <a id="mutationworkitemsavedviewreordermovebeforeid"></a>`moveBeforeId` | [`WorkItemsSavedViewsSavedViewID`](#workitemssavedviewssavedviewid) | Global ID of a saved view that should be placed before the saved view. |
 
 #### Fields
 
@@ -15645,7 +15449,7 @@ Input type: `WorkItemSavedViewSubscribeInput`
 **Status**: Experiment.
 {{< /details >}}
 
-Unsubscribes the current user from a saved view.
+Unsubscribes the current user to a saved view.
 
 Input type: `WorkItemSavedViewUnsubscribeInput`
 
@@ -15654,7 +15458,7 @@ Input type: `WorkItemSavedViewUnsubscribeInput`
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="mutationworkitemsavedviewunsubscribeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationworkitemsavedviewunsubscribeid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view to unsubscribe from. |
+| <a id="mutationworkitemsavedviewunsubscribeid"></a>`id` | [`WorkItemsSavedViewsSavedViewID!`](#workitemssavedviewssavedviewid) | Global ID of the saved view to unsubscribe to. |
 
 #### Fields
 
@@ -23548,29 +23352,6 @@ The edge type for [`SecurityPolicyType`](#securitypolicytype).
 | <a id="securitypolicytypeedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="securitypolicytypeedgenode"></a>`node` | [`SecurityPolicyType`](#securitypolicytype) | The item at the end of the edge. |
 
-#### `SecurityTrackedRefConnection`
-
-The connection type for [`SecurityTrackedRef`](#securitytrackedref).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securitytrackedrefconnectionedges"></a>`edges` | [`[SecurityTrackedRefEdge]`](#securitytrackedrefedge) | A list of edges. |
-| <a id="securitytrackedrefconnectionnodes"></a>`nodes` | [`[SecurityTrackedRef]`](#securitytrackedref) | A list of nodes. |
-| <a id="securitytrackedrefconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `SecurityTrackedRefEdge`
-
-The edge type for [`SecurityTrackedRef`](#securitytrackedref).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securitytrackedrefedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="securitytrackedrefedgenode"></a>`node` | [`SecurityTrackedRef`](#securitytrackedref) | The item at the end of the edge. |
-
 #### `SentryErrorConnection`
 
 The connection type for [`SentryError`](#sentryerror).
@@ -30929,17 +30710,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="currentuserworkspacesincludeactualstates"></a>`includeActualStates` {{< icon name="warning-solid" >}} | [`[String!]`](#string) | **Deprecated** in GitLab 16.7. Use actual_states instead. |
 | <a id="currentuserworkspacesprojectids"></a>`projectIds` | [`[ProjectID!]`](#projectid) | Filter workspaces by project GlobalIDs. |
 
-### `CustomAttribute`
-
-A custom attribute key-value pair. Only available to admins.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="customattributekey"></a>`key` | [`String!`](#string) | Key of the custom attribute. |
-| <a id="customattributevalue"></a>`value` | [`String!`](#string) | Value of the custom attribute. |
-
 ### `CustomDashboard`
 
 Customizable analytics dashboard.
@@ -32277,7 +32047,6 @@ GitLab Duo Agent Platform session.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="duoworkflowagentname"></a>`agentName` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.8. **Status**: Experiment. Name of the agent used for the workflow. |
 | <a id="duoworkflowagentprivilegesnames"></a>`agentPrivilegesNames` | [`[String!]`](#string) | Privileges granted to the agent during execution. |
 | <a id="duoworkflowaicatalogitemversionid"></a>`aiCatalogItemVersionId` {{< icon name="warning-solid" >}} | [`AiCatalogItemVersionID`](#aicatalogitemversionid) | **Introduced** in GitLab 18.4. **Status**: Experiment. ID of the AI catalog item version that triggered the workflow. |
 | <a id="duoworkflowallowagenttorequestuser"></a>`allowAgentToRequestUser` | [`Boolean`](#boolean) | Allow the agent to request user input. |
@@ -33882,7 +33651,6 @@ GPG signature for a signed commit.
 | <a id="groupcontainslockedprojects"></a>`containsLockedProjects` | [`Boolean`](#boolean) | Includes at least one project where the repository size exceeds the limit. This only applies to namespaces under Project limit enforcement. |
 | <a id="groupcreatedat"></a>`createdAt` | [`Time`](#time) | Timestamp of the group creation. |
 | <a id="groupcrossprojectpipelineavailable"></a>`crossProjectPipelineAvailable` | [`Boolean!`](#boolean) | Indicates if the cross_project_pipeline feature is available for the namespace. |
-| <a id="groupcustomattributes"></a>`customAttributes` | [`[CustomAttribute!]`](#customattribute) | Custom attributes of the group. Only available to admins. |
 | <a id="groupdependencyproxyblobcount"></a>`dependencyProxyBlobCount` | [`Int!`](#int) | Number of dependency proxy blobs cached in the group. |
 | <a id="groupdependencyproxyblobs"></a>`dependencyProxyBlobs` | [`DependencyProxyBlobConnection`](#dependencyproxyblobconnection) | Dependency Proxy blobs. (see [Connections](#connections)) |
 | <a id="groupdependencyproxyimagecount"></a>`dependencyProxyImageCount` | [`Int!`](#int) | Number of dependency proxy images cached in the group. |
@@ -33899,7 +33667,6 @@ GPG signature for a signed commit.
 | <a id="groupdesignatedascsp"></a>`designatedAsCsp` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.1. **Status**: Experiment. Indicates whether the namespace is designated to centrally manage security policies. |
 | <a id="groupdora"></a>`dora` | [`GroupDora`](#groupdora) | Group's DORA metrics. |
 | <a id="groupduofeaturesenabled"></a>`duoFeaturesEnabled` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 16.10. **Status**: Experiment. Indicates whether GitLab Duo features are enabled for the group. |
-| <a id="groupduosettingspath"></a>`duoSettingsPath` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.9. **Status**: Experiment. Path of the group Duo settings page. |
 | <a id="groupeditpath"></a>`editPath` | [`String!`](#string) | Path for editing group. |
 | <a id="groupemailsdisabled"></a>`emailsDisabled` | [`Boolean`](#boolean) | Indicates if a group has email notifications disabled. |
 | <a id="groupemailsenabled"></a>`emailsEnabled` | [`Boolean`](#boolean) | Indicates if a group has email notifications enabled. |
@@ -40842,7 +40609,9 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="namespaceavailablefeatureshasqualitymanagementfeature"></a>`hasQualityManagementFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.1. **Status**: Experiment. Whether quality management is enabled for the namespace. |
 | <a id="namespaceavailablefeatureshasscopedlabelsfeature"></a>`hasScopedLabelsFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.1. **Status**: Experiment. Whether scoped labels are enabled for the namespace. |
 | <a id="namespaceavailablefeatureshassubepicsfeature"></a>`hasSubepicsFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.1. **Status**: Experiment. Whether subepics are enabled for the namespace. |
+| <a id="namespaceavailablefeatureshasworkitemplanningviewfeature"></a>`hasWorkItemPlanningViewFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.6. **Status**: Experiment. Whether work item planning view is enabled for the namespace. |
 | <a id="namespaceavailablefeatureshasworkitemstatusfeature"></a>`hasWorkItemStatusFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.3. **Status**: Experiment. Whether work item statuses are enabled for the namespace. |
+| <a id="namespaceavailablefeatureshasworkitemssavedviewsfeature"></a>`hasWorkItemsSavedViewsFeature` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.8. **Status**: Experiment. Whether work item saved views are enabled for the namespace. |
 
 ### `NamespaceBan`
 
@@ -41001,8 +40770,6 @@ Describes where code is deployed for a project organized by folder.
 | <a id="notelasteditedat"></a>`lastEditedAt` | [`Time`](#time) | Timestamp when note was last edited. |
 | <a id="notelasteditedby"></a>`lastEditedBy` | [`UserCore`](#usercore) | User who last edited the note. |
 | <a id="notemaxaccesslevelofauthor"></a>`maxAccessLevelOfAuthor` | [`String`](#string) | Max access level of the note author in the project. |
-| <a id="notenoteableid"></a>`noteableId` | [`Int`](#int) | Noteable ID which the note belongs to. |
-| <a id="notenoteabletype"></a>`noteableType` | [`String!`](#string) | Noteable type which the note belongs to. |
 | <a id="noteposition"></a>`position` | [`DiffPosition`](#diffposition) | Position of the note on a diff. |
 | <a id="noteproject"></a>`project` | [`Project`](#project) | Project associated with the note. |
 | <a id="noteresolvable"></a>`resolvable` | [`Boolean!`](#boolean) | Indicates if the object can be resolved. |
@@ -42572,7 +42339,6 @@ Project-level settings for product analytics provider.
 | <a id="projectcontainertagsexpirationpolicy"></a>`containerTagsExpirationPolicy` | [`ContainerTagsExpirationPolicy`](#containertagsexpirationpolicy) | Container tags expiration policy of the project. |
 | <a id="projectcorpuses"></a>`corpuses` | [`CoverageFuzzingCorpusConnection`](#coveragefuzzingcorpusconnection) | Find corpuses of the project. (see [Connections](#connections)) |
 | <a id="projectcreatedat"></a>`createdAt` | [`Time`](#time) | Timestamp of the project creation. |
-| <a id="projectcustomattributes"></a>`customAttributes` | [`[CustomAttribute!]`](#customattribute) | Custom attributes of the project. Only available to admins. |
 | <a id="projectdastscannerprofiles"></a>`dastScannerProfiles` | [`DastScannerProfileConnection`](#dastscannerprofileconnection) | DAST scanner profiles associated with the project. (see [Connections](#connections)) |
 | <a id="projectdastsiteprofiles"></a>`dastSiteProfiles` | [`DastSiteProfileConnection`](#dastsiteprofileconnection) | DAST Site Profiles associated with the project. (see [Connections](#connections)) |
 | <a id="projectdependencyproxypackagessetting"></a>`dependencyProxyPackagesSetting` | [`DependencyProxyPackagesSetting`](#dependencyproxypackagessetting) | Packages Dependency Proxy settings for the project. Requires the packages and dependency proxy to be enabled in the config. Requires the packages feature to be enabled at the project level. |
@@ -44738,27 +44504,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="projectsecuritypolicyprojectsuggestionsonlylinked"></a>`onlyLinked` | [`Boolean`](#boolean) | Whether to suggest only projects already linked as security policy projects. |
 | <a id="projectsecuritypolicyprojectsuggestionssearch"></a>`search` | [`String!`](#string) | Search query for projects' full paths. |
 
-##### `Project.securityTrackedRefs`
-
-{{< details >}}
-**Introduced** in GitLab 18.8.
-**Status**: Experiment.
-{{< /details >}}
-
-Refs tracked for security vulnerabilities.
-
-Returns [`SecurityTrackedRefConnection`](#securitytrackedrefconnection).
-
-This field returns a [connection](#connections). It accepts the
-four standard [pagination arguments](#pagination-arguments):
-`before: String`, `after: String`, `first: Int`, and `last: Int`.
-
-###### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="projectsecuritytrackedrefsstate"></a>`state` | [`SecurityTrackedRefState`](#securitytrackedrefstate) | Filter by tracking state. Values: "TRACKED", "UNTRACKED". Returns all refs if not specified. |
-
 ##### `Project.securityTrainingProviders`
 
 List of security training providers for the project.
@@ -45529,7 +45274,6 @@ Returns [`String`](#string).
 | <a id="projectpermissionsadminwiki"></a>`adminWiki` | [`Boolean!`](#boolean) | If `true`, the user can perform `admin_wiki` on this resource. |
 | <a id="projectpermissionsadminworkitemlifecycle"></a>`adminWorkItemLifecycle` | [`Boolean!`](#boolean) | If `true`, the user can perform `admin_work_item_lifecycle` on this resource. |
 | <a id="projectpermissionsarchiveproject"></a>`archiveProject` | [`Boolean!`](#boolean) | If `true`, the user can perform `archive_project` on this resource. |
-| <a id="projectpermissionscanleave"></a>`canLeave` | [`Boolean!`](#boolean) | If `true`, the user can leave this project. |
 | <a id="projectpermissionschangenamespace"></a>`changeNamespace` | [`Boolean!`](#boolean) | If `true`, the user can perform `change_namespace` on this resource. |
 | <a id="projectpermissionschangevisibilitylevel"></a>`changeVisibilityLevel` | [`Boolean!`](#boolean) | If `true`, the user can perform `change_visibility_level` on this resource. |
 | <a id="projectpermissionscreatedeployment"></a>`createDeployment` | [`Boolean!`](#boolean) | If `true`, the user can perform `create_deployment` on this resource. |
@@ -46857,19 +46601,6 @@ JSON structure of each line in a matched chunk.
 | <a id="searchbloblinelinenumber"></a>`lineNumber` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.2. **Status**: Experiment. Line number of the blob. |
 | <a id="searchbloblinetext"></a>`text` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 17.2. **Status**: Experiment. Text content of the blob. |
 
-### `SecondarySecurityFeature`
-
-Secondary security feature information.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="secondarysecurityfeatureconfigurationtext"></a>`configurationText` | [`String!`](#string) | Display text for configuring the secondary feature. |
-| <a id="secondarysecurityfeaturedescription"></a>`description` | [`String!`](#string) | Description of what the secondary feature does. |
-| <a id="secondarysecurityfeaturename"></a>`name` | [`String!`](#string) | Name of the secondary feature. |
-| <a id="secondarysecurityfeaturetype"></a>`type` | [`String!`](#string) | Type identifier for the secondary feature. |
-
 ### `SecretPermission`
 
 Representation of a secret permission.
@@ -46930,60 +46661,6 @@ A security category.
 | <a id="securitycategoryname"></a>`name` | [`String!`](#string) | Name of the security category. |
 | <a id="securitycategorysecurityattributes"></a>`securityAttributes` | [`[SecurityAttribute!]`](#securityattribute) | Security attributes belonging to the category. |
 | <a id="securitycategorytemplatetype"></a>`templateType` | [`SecurityCategoryTemplateType`](#securitycategorytemplatetype) | Template type for predefined categories. |
-
-### `SecurityConfiguration`
-
-Security configuration data for a project.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securityconfigurationautodevopsenabled"></a>`autoDevopsEnabled` | [`Boolean`](#boolean) | Whether Auto DevOps is enabled for the project. |
-| <a id="securityconfigurationautodevopshelppagepath"></a>`autoDevopsHelpPagePath` | [`String`](#string) | Path to Auto DevOps help documentation. |
-| <a id="securityconfigurationautodevopspath"></a>`autoDevopsPath` | [`String`](#string) | Path to Auto DevOps settings. |
-| <a id="securityconfigurationcanenableautodevops"></a>`canEnableAutoDevops` | [`Boolean!`](#boolean) | Whether the current user can enable Auto DevOps. |
-| <a id="securityconfigurationcanenablespp"></a>`canEnableSpp` | [`Boolean!`](#boolean) | Whether the current user can enable secret push protection. |
-| <a id="securityconfigurationcanmanageattributes"></a>`canManageAttributes` | [`Boolean!`](#boolean) | Whether the current user can manage security attributes. |
-| <a id="securityconfigurationcanreadattributes"></a>`canReadAttributes` | [`Boolean!`](#boolean) | Whether the current user can read security attributes. |
-| <a id="securityconfigurationcontainerscanningforregistryenabled"></a>`containerScanningForRegistryEnabled` | [`Boolean`](#boolean) | Whether container scanning for registry is enabled. |
-| <a id="securityconfigurationfeatures"></a>`features` | [`[SecurityScanFeature!]!`](#securityscanfeature) | List of security scan features and their configuration status. |
-| <a id="securityconfigurationgitlabcihistorypath"></a>`gitlabCiHistoryPath` | [`String`](#string) | Path to the GitLab CI configuration file history. |
-| <a id="securityconfigurationgitlabcipresent"></a>`gitlabCiPresent` | [`Boolean!`](#boolean) | Whether a GitLab CI configuration file exists in the project. |
-| <a id="securityconfigurationgroupfullpath"></a>`groupFullPath` | [`String`](#string) | Full path of the root ancestor group. |
-| <a id="securityconfigurationgroupmanageattributespath"></a>`groupManageAttributesPath` | [`String`](#string) | Path to manage group security attributes. |
-| <a id="securityconfigurationhelppagepath"></a>`helpPagePath` | [`String`](#string) | Path to application security help documentation. |
-| <a id="securityconfigurationisgitlabcom"></a>`isGitlabCom` | [`Boolean`](#boolean) | Whether the instance is GitLab.com. |
-| <a id="securityconfigurationlatestpipelinepath"></a>`latestPipelinePath` | [`String`](#string) | Path to the latest pipeline on the default branch. |
-| <a id="securityconfigurationlicenseconfigurationsource"></a>`licenseConfigurationSource` | [`String`](#string) | Source of license configuration. |
-| <a id="securityconfigurationsecretdetectionconfigurationpath"></a>`secretDetectionConfigurationPath` | [`String`](#string) | Path to secret detection configuration. |
-| <a id="securityconfigurationsecretpushprotectionavailable"></a>`secretPushProtectionAvailable` | [`Boolean!`](#boolean) | Whether secret push protection is available at the instance level. |
-| <a id="securityconfigurationsecretpushprotectionenabled"></a>`secretPushProtectionEnabled` | [`Boolean`](#boolean) | Whether secret push protection is enabled for the project. |
-| <a id="securityconfigurationsecretpushprotectionlicensed"></a>`secretPushProtectionLicensed` | [`Boolean!`](#boolean) | Whether the project has a license for secret push protection. |
-| <a id="securityconfigurationsecuritytrainingenabled"></a>`securityTrainingEnabled` | [`Boolean!`](#boolean) | Whether security training is available for the project. |
-| <a id="securityconfigurationupgradepath"></a>`upgradePath` | [`String`](#string) | Path to upgrade security features. |
-| <a id="securityconfigurationuserisprojectadmin"></a>`userIsProjectAdmin` | [`Boolean!`](#boolean) | Whether the current user has admin permissions for security testing. |
-| <a id="securityconfigurationvaliditychecksavailable"></a>`validityChecksAvailable` | [`Boolean`](#boolean) | Whether secret detection validity checks are available. |
-| <a id="securityconfigurationvaliditychecksenabled"></a>`validityChecksEnabled` | [`Boolean`](#boolean) | Whether secret detection validity checks are enabled. |
-| <a id="securityconfigurationvulnerabilityarchiveexportpath"></a>`vulnerabilityArchiveExportPath` | [`String`](#string) | Path to export vulnerability archives via API. |
-| <a id="securityconfigurationvulnerabilitytrainingdocspath"></a>`vulnerabilityTrainingDocsPath` | [`String`](#string) | Path to vulnerability training documentation. |
-
-### `SecurityFeature`
-
-Security feature information for a scan type.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securityfeatureanchor"></a>`anchor` | [`String`](#string) | Anchor link for the security feature. |
-| <a id="securityfeatureconfigurationhelppath"></a>`configurationHelpPath` | [`String`](#string) | Path to configuration help documentation. |
-| <a id="securityfeaturedescription"></a>`description` | [`String!`](#string) | Description of what the security feature does. |
-| <a id="securityfeaturehelppath"></a>`helpPath` | [`String!`](#string) | Path to help documentation for the security feature. |
-| <a id="securityfeaturename"></a>`name` | [`String!`](#string) | Full name of the security feature. |
-| <a id="securityfeaturesecondary"></a>`secondary` | [`SecondarySecurityFeature`](#secondarysecurityfeature) | Secondary feature information. |
-| <a id="securityfeatureshortname"></a>`shortName` | [`String`](#string) | Short name of the security feature. |
-| <a id="securityfeaturetype"></a>`type` | [`String!`](#string) | Type identifier for the security feature. |
 
 ### `SecurityFindingTokenStatus`
 
@@ -47121,23 +46798,6 @@ Represents a section of a summary of a security report.
 | <a id="securityreportsummarysectionscans"></a>`scans` | [`ScanConnection!`](#scanconnection) | List of security scans ran for the type. (see [Connections](#connections)) |
 | <a id="securityreportsummarysectionvulnerabilitiescount"></a>`vulnerabilitiesCount` | [`Int`](#int) | Total number of vulnerabilities. |
 
-### `SecurityScanFeature`
-
-Security scan feature configuration.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securityscanfeatureavailable"></a>`available` | [`Boolean!`](#boolean) | Whether the security scan is available for the project. |
-| <a id="securityscanfeaturecanenablebymergerequest"></a>`canEnableByMergeRequest` | [`Boolean!`](#boolean) | Whether the security scan can be enabled via merge request. |
-| <a id="securityscanfeatureconfigurationpath"></a>`configurationPath` | [`String`](#string) | Path to configure the security scan. |
-| <a id="securityscanfeatureconfigured"></a>`configured` | [`Boolean!`](#boolean) | Whether the security scan is configured for the project. |
-| <a id="securityscanfeaturemetainfopath"></a>`metaInfoPath` | [`String`](#string) | Path to additional information about the security scan. |
-| <a id="securityscanfeatureondemandavailable"></a>`onDemandAvailable` | [`Boolean!`](#boolean) | Whether on-demand scanning is available for the scan type. |
-| <a id="securityscanfeaturesecurityfeatures"></a>`securityFeatures` | [`SecurityFeature`](#securityfeature) | Additional security features specific to the scan type. |
-| <a id="securityscanfeaturetype"></a>`type` | [`String!`](#string) | Type of security scan (e.g., sast, dast, secret_detection). |
-
 ### `SecurityScanners`
 
 Represents a list of security scanners.
@@ -47149,24 +46809,6 @@ Represents a list of security scanners.
 | <a id="securityscannersavailable"></a>`available` | [`[SecurityScannerType!]`](#securityscannertype) | List of analyzers which are available for the project. |
 | <a id="securityscannersenabled"></a>`enabled` | [`[SecurityScannerType!]`](#securityscannertype) | List of analyzers which are enabled for the project. |
 | <a id="securityscannerspipelinerun"></a>`pipelineRun` | [`[SecurityScannerType!]`](#securityscannertype) | List of analyzers which ran successfully in the latest pipeline. |
-
-### `SecurityTrackedRef`
-
-Represents a ref (branch or tag) tracked for security vulnerabilities.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securitytrackedrefcommit"></a>`commit` | [`Commit`](#commit) | Latest commit on the ref. |
-| <a id="securitytrackedrefid"></a>`id` | [`ID!`](#id) | Global ID of the tracked ref. |
-| <a id="securitytrackedrefisdefault"></a>`isDefault` | [`Boolean!`](#boolean) | Whether the ref is the default branch. |
-| <a id="securitytrackedrefisprotected"></a>`isProtected` | [`Boolean!`](#boolean) | Whether the ref is protected. |
-| <a id="securitytrackedrefname"></a>`name` | [`String!`](#string) | Name of the ref (branch or tag name). |
-| <a id="securitytrackedrefreftype"></a>`refType` | [`SecurityTrackedRefType!`](#securitytrackedreftype) | Type of the ref being tracked. |
-| <a id="securitytrackedrefstate"></a>`state` | [`SecurityTrackedRefState!`](#securitytrackedrefstate) | Current tracking state of the ref. |
-| <a id="securitytrackedreftrackedat"></a>`trackedAt` | [`Time!`](#time) | When tracking was enabled for the ref. |
-| <a id="securitytrackedrefvulnerabilitiescount"></a>`vulnerabilitiesCount` | [`Int!`](#int) | Count of open vulnerabilities on the ref. |
 
 ### `SecurityTrainingUrl`
 
@@ -50146,7 +49788,6 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="workitemdescriptionhtml"></a>`descriptionHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `description`. |
 | <a id="workitemduplicatedtoworkitemurl"></a>`duplicatedToWorkItemUrl` | [`String`](#string) | URL of the work item that the work item is marked as a duplicate of. |
 | <a id="workitemexternalauthor"></a>`externalAuthor` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.8. **Status**: Experiment. Email address of non-GitLab user reporting the issue. For guests, the email address is obfuscated. |
-| <a id="workitemfeatures"></a>`features` {{< icon name="warning-solid" >}} | [`WorkItemFeatures!`](#workitemfeatures) | **Introduced** in GitLab 18.9. **Status**: Experiment. Features of the work item. |
 | <a id="workitemhidden"></a>`hidden` | [`Boolean`](#boolean) | Indicates the work item is hidden because the author has been banned. |
 | <a id="workitemid"></a>`id` | [`WorkItemID!`](#workitemid) | Global ID of the work item. |
 | <a id="workitemiid"></a>`iid` | [`String!`](#string) | Internal ID of the work item. |
@@ -50224,43 +49865,6 @@ Returns [`[WorkItemWidget!]`](#workitemwidget).
 | <a id="workitemdescriptiontemplatecontent"></a>`content` | [`String`](#string) | Content of Description Template. |
 | <a id="workitemdescriptiontemplatename"></a>`name` | [`String`](#string) | Name of Description Template. |
 | <a id="workitemdescriptiontemplateprojectid"></a>`projectId` | [`Int`](#int) | ID of the description template project. |
-
-### `WorkItemFeatures`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="workitemfeaturesassignees"></a>`assignees` | [`WorkItemWidgetAssignees`](#workitemwidgetassignees) | Assignees widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesawardemoji"></a>`awardEmoji` | [`WorkItemWidgetAwardEmoji`](#workitemwidgetawardemoji) | Award emoji widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturescolor"></a>`color` | [`WorkItemWidgetColor`](#workitemwidgetcolor) | Color widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturescrmcontacts"></a>`crmContacts` | [`WorkItemWidgetCrmContacts`](#workitemwidgetcrmcontacts) | Crm contacts widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturescurrentusertodos"></a>`currentUserTodos` | [`WorkItemWidgetCurrentUserTodos`](#workitemwidgetcurrentusertodos) | Current user todos widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturescustomfields"></a>`customFields` | [`WorkItemWidgetCustomFields`](#workitemwidgetcustomfields) | Custom fields widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesdescription"></a>`description` | [`WorkItemWidgetDescription`](#workitemwidgetdescription) | Description widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesdesigns"></a>`designs` | [`WorkItemWidgetDesigns`](#workitemwidgetdesigns) | Designs widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesdevelopment"></a>`development` | [`WorkItemWidgetDevelopment`](#workitemwidgetdevelopment) | Development widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesemailparticipants"></a>`emailParticipants` | [`WorkItemWidgetEmailParticipants`](#workitemwidgetemailparticipants) | Email participants widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureserrortracking"></a>`errorTracking` | [`WorkItemWidgetErrorTracking`](#workitemwidgeterrortracking) | Error tracking widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureshealthstatus"></a>`healthStatus` | [`WorkItemWidgetHealthStatus`](#workitemwidgethealthstatus) | Health status widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureshierarchy"></a>`hierarchy` | [`WorkItemWidgetHierarchy`](#workitemwidgethierarchy) | Hierarchy widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesiteration"></a>`iteration` | [`WorkItemWidgetIteration`](#workitemwidgetiteration) | Iteration widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureslabels"></a>`labels` | [`WorkItemWidgetLabels`](#workitemwidgetlabels) | Labels widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureslinkeditems"></a>`linkedItems` | [`WorkItemWidgetLinkedItems`](#workitemwidgetlinkeditems) | Linked items widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeatureslinkedresources"></a>`linkedResources` | [`WorkItemWidgetLinkedResources`](#workitemwidgetlinkedresources) | Linked resources widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesmilestone"></a>`milestone` | [`WorkItemWidgetMilestone`](#workitemwidgetmilestone) | Milestone widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesnotes"></a>`notes` | [`WorkItemWidgetNotes`](#workitemwidgetnotes) | Notes widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesnotifications"></a>`notifications` | [`WorkItemWidgetNotifications`](#workitemwidgetnotifications) | Notifications widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesparticipants"></a>`participants` | [`WorkItemWidgetParticipants`](#workitemwidgetparticipants) | Participants widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesprogress"></a>`progress` | [`WorkItemWidgetProgress`](#workitemwidgetprogress) | Progress widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesrequirementlegacy"></a>`requirementLegacy` | [`WorkItemWidgetRequirementLegacy`](#workitemwidgetrequirementlegacy) | Requirement legacy widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesstartandduedate"></a>`startAndDueDate` | [`WorkItemWidgetStartAndDueDate`](#workitemwidgetstartandduedate) | Start and due date widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesstatus"></a>`status` | [`WorkItemWidgetStatus`](#workitemwidgetstatus) | Status widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturestestreports"></a>`testReports` | [`WorkItemWidgetTestReports`](#workitemwidgettestreports) | Test reports widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturestimetracking"></a>`timeTracking` | [`WorkItemWidgetTimeTracking`](#workitemwidgettimetracking) | Time tracking widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesverificationstatus"></a>`verificationStatus` | [`WorkItemWidgetVerificationStatus`](#workitemwidgetverificationstatus) | Verification status widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesvulnerabilities"></a>`vulnerabilities` | [`WorkItemWidgetVulnerabilities`](#workitemwidgetvulnerabilities) | Vulnerabilities widget of the work item. Returns `null` if the widget is not available for the work item. |
-| <a id="workitemfeaturesweight"></a>`weight` | [`WorkItemWidgetWeight`](#workitemwidgetweight) | Weight widget of the work item. Returns `null` if the widget is not available for the work item. |
 
 ### `WorkItemLifecycle`
 
@@ -51770,8 +51374,6 @@ Values for sorting AI user metrics.
 | <a id="aiusermetricssortrequest_review_duo_code_review_on_mr_by_non_author_desc"></a>`REQUEST_REVIEW_DUO_CODE_REVIEW_ON_MR_BY_NON_AUTHOR_DESC` | Request Review Duo Code Review On Mr By Non Author event count in descending order. |
 | <a id="aiusermetricssortstart_mcp_tool_call_asc"></a>`START_MCP_TOOL_CALL_ASC` | Start Mcp Tool Call event count in ascending order. |
 | <a id="aiusermetricssortstart_mcp_tool_call_desc"></a>`START_MCP_TOOL_CALL_DESC` | Start Mcp Tool Call event count in descending order. |
-| <a id="aiusermetricssorttotal_events_count_asc"></a>`TOTAL_EVENTS_COUNT_ASC` | Total count of all AI events in ascending order. |
-| <a id="aiusermetricssorttotal_events_count_desc"></a>`TOTAL_EVENTS_COUNT_DESC` | Total count of all AI events in descending order. |
 | <a id="aiusermetricssorttroubleshoot_job_asc"></a>`TROUBLESHOOT_JOB_ASC` | Troubleshoot Job event count in ascending order. |
 | <a id="aiusermetricssorttroubleshoot_job_desc"></a>`TROUBLESHOOT_JOB_DESC` | Troubleshoot Job event count in descending order. |
 | <a id="aiusermetricssorttroubleshoot_job_total_count_asc"></a>`TROUBLESHOOT_JOB_TOTAL_COUNT_ASC` | Troubleshoot Job total event count in ascending order. |
@@ -53829,7 +53431,6 @@ Member role permission.
 | <a id="memberrolepermissionadmin_terraform_state"></a>`ADMIN_TERRAFORM_STATE` | Execute terraform commands, lock/unlock terraform state files, and remove file versions. |
 | <a id="memberrolepermissionadmin_vulnerability"></a>`ADMIN_VULNERABILITY` | Edit the status, linked issue, and severity of a vulnerability object. Also requires the `read_vulnerability` permission. |
 | <a id="memberrolepermissionadmin_web_hook"></a>`ADMIN_WEB_HOOK` | Manage webhooks. |
-| <a id="memberrolepermissionapply_security_scan_profiles"></a>`APPLY_SECURITY_SCAN_PROFILES` | Apply security scan profiles. |
 | <a id="memberrolepermissionarchive_project"></a>`ARCHIVE_PROJECT` | Allows archiving of projects. |
 | <a id="memberrolepermissionmanage_deploy_tokens"></a>`MANAGE_DEPLOY_TOKENS` | Manage deploy tokens at the group or project level. |
 | <a id="memberrolepermissionmanage_group_access_tokens"></a>`MANAGE_GROUP_ACCESS_TOKENS` | Create, read, update, and delete group access tokens. When creating a token, users with this custom permission must select a role for that token that has the same or fewer permissions as the default role used as the base for the custom role. |
@@ -53874,7 +53475,6 @@ Member role standard permission.
 | <a id="memberrolestandardpermissionadmin_terraform_state"></a>`ADMIN_TERRAFORM_STATE` | Execute terraform commands, lock/unlock terraform state files, and remove file versions. |
 | <a id="memberrolestandardpermissionadmin_vulnerability"></a>`ADMIN_VULNERABILITY` | Edit the status, linked issue, and severity of a vulnerability object. Also requires the `read_vulnerability` permission. |
 | <a id="memberrolestandardpermissionadmin_web_hook"></a>`ADMIN_WEB_HOOK` | Manage webhooks. |
-| <a id="memberrolestandardpermissionapply_security_scan_profiles"></a>`APPLY_SECURITY_SCAN_PROFILES` | Apply security scan profiles. |
 | <a id="memberrolestandardpermissionarchive_project"></a>`ARCHIVE_PROJECT` | Allows archiving of projects. |
 | <a id="memberrolestandardpermissionmanage_deploy_tokens"></a>`MANAGE_DEPLOY_TOKENS` | Manage deploy tokens at the group or project level. |
 | <a id="memberrolestandardpermissionmanage_group_access_tokens"></a>`MANAGE_GROUP_ACCESS_TOKENS` | Create, read, update, and delete group access tokens. When creating a token, users with this custom permission must select a role for that token that has the same or fewer permissions as the default role used as the base for the custom role. |
@@ -55080,24 +54680,6 @@ The type of the security scanner.
 | <a id="securityscannertypesast_iac"></a>`SAST_IAC` | SAST IaC scanner. |
 | <a id="securityscannertypesecret_detection"></a>`SECRET_DETECTION` | Secret detection scanner. |
 
-### `SecurityTrackedRefState`
-
-State of security tracked ref.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="securitytrackedrefstatetracked"></a>`TRACKED` | Ref is being tracked for vulnerabilities. |
-| <a id="securitytrackedrefstateuntracked"></a>`UNTRACKED` | Ref is not being tracked for vulnerabilities. |
-
-### `SecurityTrackedRefType`
-
-Type of ref being tracked for security vulnerabilities.
-
-| Value | Description |
-| ----- | ----------- |
-| <a id="securitytrackedreftypebranch"></a>`BRANCH` | Branch ref. |
-| <a id="securitytrackedreftypetag"></a>`TAG` | Tag ref. |
-
 ### `SentryErrorStatus`
 
 State of a Sentry error.
@@ -55420,6 +55002,8 @@ Name of the feature that the callout is for.
 | <a id="usercalloutfeaturenameenumcluster_security_warning"></a>`CLUSTER_SECURITY_WARNING` | Callout feature name for cluster_security_warning. |
 | <a id="usercalloutfeaturenameenumdeployment_approvals_empty_state"></a>`DEPLOYMENT_APPROVALS_EMPTY_STATE` | Callout feature name for deployment_approvals_empty_state. |
 | <a id="usercalloutfeaturenameenumdeployment_details_feedback"></a>`DEPLOYMENT_DETAILS_FEEDBACK` | Callout feature name for deployment_details_feedback. |
+| <a id="usercalloutfeaturenameenumdora_dashboard_migration_group"></a>`DORA_DASHBOARD_MIGRATION_GROUP` | Callout feature name for dora_dashboard_migration_group. |
+| <a id="usercalloutfeaturenameenumdora_dashboard_migration_project"></a>`DORA_DASHBOARD_MIGRATION_PROJECT` | Callout feature name for dora_dashboard_migration_project. |
 | <a id="usercalloutfeaturenameenumduo_amazon_q_alert"></a>`DUO_AMAZON_Q_ALERT` | Callout feature name for duo_amazon_q_alert. |
 | <a id="usercalloutfeaturenameenumduo_chat_callout"></a>`DUO_CHAT_CALLOUT` | Callout feature name for duo_chat_callout. |
 | <a id="usercalloutfeaturenameenumemail_otp_enrollment_callout"></a>`EMAIL_OTP_ENROLLMENT_CALLOUT` | Callout feature name for email_otp_enrollment_callout. |
@@ -55480,7 +55064,6 @@ Name of the feature that the callout is for.
 | <a id="usercalloutfeaturenameenumunfinished_tag_cleanup_callout"></a>`UNFINISHED_TAG_CLEANUP_CALLOUT` | Callout feature name for unfinished_tag_cleanup_callout. |
 | <a id="usercalloutfeaturenameenumuser_reached_limit_free_plan_alert"></a>`USER_REACHED_LIMIT_FREE_PLAN_ALERT` | Callout feature name for user_reached_limit_free_plan_alert. |
 | <a id="usercalloutfeaturenameenumverification_reminder"></a>`VERIFICATION_REMINDER` | Callout feature name for verification_reminder. |
-| <a id="usercalloutfeaturenameenumvirtual_registry_permission_change_alert"></a>`VIRTUAL_REGISTRY_PERMISSION_CHANGE_ALERT` | Callout feature name for virtual_registry_permission_change_alert. |
 | <a id="usercalloutfeaturenameenumvsd_feedback_banner"></a>`VSD_FEEDBACK_BANNER` | Callout feature name for vsd_feedback_banner. |
 | <a id="usercalloutfeaturenameenumvulnerability_archival"></a>`VULNERABILITY_ARCHIVAL` | Callout feature name for vulnerability_archival. |
 | <a id="usercalloutfeaturenameenumvulnerability_report_grouping"></a>`VULNERABILITY_REPORT_GROUPING` | Callout feature name for vulnerability_report_grouping. |
@@ -55525,6 +55108,7 @@ Name of the feature that the callout is for.
 | <a id="usergroupcalloutfeaturenameunlimited_members_during_trial_alert"></a>`UNLIMITED_MEMBERS_DURING_TRIAL_ALERT` | Callout feature name for unlimited_members_during_trial_alert. |
 | <a id="usergroupcalloutfeaturenameusage_quota_trial_alert"></a>`USAGE_QUOTA_TRIAL_ALERT` | Callout feature name for usage_quota_trial_alert. |
 | <a id="usergroupcalloutfeaturenameuser_reached_limit_free_plan_alert"></a>`USER_REACHED_LIMIT_FREE_PLAN_ALERT` | Callout feature name for user_reached_limit_free_plan_alert. |
+| <a id="usergroupcalloutfeaturenamevirtual_registry_permission_change_alert"></a>`VIRTUAL_REGISTRY_PERMISSION_CHANGE_ALERT` | Callout feature name for virtual_registry_permission_change_alert. |
 | <a id="usergroupcalloutfeaturenameweb_hook_disabled"></a>`WEB_HOOK_DISABLED` | Callout feature name for web_hook_disabled. |
 
 ### `UserPromotionStatusType`

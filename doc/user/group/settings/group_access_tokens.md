@@ -63,8 +63,11 @@ For more information, see the history.
 
 {{< /alert >}}
 
-> [!warning]
-> The ability to create group access tokens without an expiry date was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/369122) in GitLab 15.4 and [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/392855) in GitLab 16.0. For more information on expiry dates added to existing tokens, see the documentation on [access token expiration](#access-token-expiration).
+{{< alert type="warning" >}}
+
+The ability to create group access tokens without an expiry date was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/369122) in GitLab 15.4 and [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/392855) in GitLab 16.0. For more information on expiry dates added to existing tokens, see the documentation on [access token expiration](#access-token-expiration).
+
+{{< /alert >}}
 
 ### With the UI
 
@@ -130,7 +133,7 @@ If you are an administrator, you can create group access tokens in the Rails con
 
    1. Use the group access token in the `PRIVATE-TOKEN` header with GitLab REST APIs. For example:
 
-      - [Create an epic](../../../api/epics.md#create-an-epic) in the group.
+      - [Create an epic](../../../api/epics.md#new-epic) in the group.
       - [Create a project pipeline](../../../api/pipelines.md#create-a-new-pipeline) in one of the group's projects.
       - [Create an issue](../../../api/issues.md#new-issue) in one of the group's projects.
 

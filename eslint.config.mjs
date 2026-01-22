@@ -484,7 +484,8 @@ export default [
             '^router-link$',
             '^router-view$',
             '^gl-emoji$',
-            'fe-island-duo-next'
+            'fe-island-duo-next',
+            'fe-island-visual-ci-editor',
           ],
         },
       ],
@@ -719,7 +720,6 @@ export default [
       '@graphql-eslint/no-unused-fragments': 'error',
       '@graphql-eslint/no-duplicate-fields': 'error',
       'local-rules/graphql-require-feature-category': 'error',
-      'local-rules/graphql-require-valid-urgency': 'error',
     },
   },
   {

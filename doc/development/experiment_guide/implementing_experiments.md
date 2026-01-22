@@ -86,9 +86,12 @@ variant, and 25% would be assigned the _blue_ variant:
 For an even distribution in this example, change the command to set it to 66% instead
 of 50.
 
-> [!note]
-> To immediately stop running an experiment, use the
-> `/chatops run feature set pill_color false` command.
+{{< alert type="note" >}}
+
+To immediately stop running an experiment, use the
+`/chatops run feature set pill_color false` command.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -219,9 +222,12 @@ experiment(:pill_color, actor: current_user) do |e|
 end
 ```
 
-> [!note]
-> When passing a block to the `experiment` method, it is implicitly invoked as
-> if `run` has been called.
+{{< alert type="note" >}}
+
+When passing a block to the `experiment` method, it is implicitly invoked as
+if `run` has been called.
+
+{{< /alert >}}
 
 #### Segmentation rules
 
@@ -253,9 +259,12 @@ defined. The first segmentation rule to produce a truthy result assigns the vari
 In our example, any user named `'Richard'`, regardless of account age, is always
 assigned the _red_ variant. If you want the opposite logic, flip the order.
 
-> [!note]
-> Keep in mind when defining segmentation rules: after a truthy result, the remaining
-> segmentation rules are skipped to achieve optimal performance.
+{{< alert type="note" >}}
+
+Keep in mind when defining segmentation rules: after a truthy result, the remaining
+segmentation rules are skipped to achieve optimal performance.
+
+{{< /alert >}}
 
 #### Exclusion rules
 
@@ -394,5 +403,8 @@ export default {
 </template>
 ```
 
-> [!note]
-> When there is no experiment data in the `window.gl.experiments` object for the given experiment name, the `control` slot is used, if it exists.
+{{< alert type="note" >}}
+
+When there is no experiment data in the `window.gl.experiments` object for the given experiment name, the `control` slot is used, if it exists.
+
+{{< /alert >}}

@@ -3,6 +3,8 @@
  */
 export default {
   files: [
+    'app/assets/javascripts/admin/abuse_report/components/abuse_report_app.vue',
+    'app/assets/javascripts/admin/abuse_report/components/report_header.vue',
     'app/assets/javascripts/admin/abuse_reports/components/abuse_reports_filtered_search_bar.vue',
     'app/assets/javascripts/analytics/cycle_analytics/components/base.vue',
     'app/assets/javascripts/analytics/cycle_analytics/components/filter_bar.vue',
@@ -23,6 +25,7 @@ export default {
     'app/assets/javascripts/ci/admin/jobs_table/admin_jobs_table_app.vue',
     'app/assets/javascripts/ci/artifacts/components/job_artifacts_table.vue',
     'app/assets/javascripts/ci/catalog/components/list/catalog_search.vue',
+    'app/assets/javascripts/ci/catalog/components/pages/ci_resources_page.vue',
     'app/assets/javascripts/ci/common/pipeline_summary/pipeline_summary.vue',
     'app/assets/javascripts/ci/common/pipelines_table.vue',
     'app/assets/javascripts/ci/common/private/job_dropdown_item.vue',
@@ -368,6 +371,8 @@ export default {
     'ee/app/assets/javascripts/workspaces/common/components/workspaces_list/workspaces_list.vue',
     'ee/app/assets/javascripts/workspaces/common/components/workspaces_list/workspaces_table.vue',
     'ee/app/assets/javascripts/workspaces/dropdown_group/components/workspaces_dropdown_group.vue',
+    'ee/app/assets/javascripts/workspaces/user/pages/create.vue',
+    'ee/app/assets/javascripts/workspaces/user/pages/list.vue',
   ],
   rules: {
     'vue/v-on-event-hyphenation': 'off',
