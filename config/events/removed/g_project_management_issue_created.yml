@@ -14,3 +14,6 @@ tiers:
   - free
   - premium
   - ultimate
+status: removed
+removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218514
+milestone_removed: '18.9'

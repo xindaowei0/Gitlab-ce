@@ -316,21 +316,6 @@ RSpec.describe Issue, feature_category: :team_planning do
       end
     end
 
-    describe '#record_create_action' do
-      it 'records the creation action after saving' do
-        expect(Gitlab::UsageDataCounters::IssueActivityUniqueCounter).to receive(:track_issue_created_action)
-
-        create(:issue)
-      end
-
-      it_behaves_like 'internal event tracking' do
-        let(:project) { reusable_project }
-        let(:event) { Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_CREATED }
-
-        subject { create(:issue, project: reusable_project, author: user) }
-      end
-    end
-
     context 'issue namespace' do
       let(:issue) { build(:issue, project: reusable_project) }
 

@@ -264,7 +264,6 @@ module SystemNotes
           author.id
         )
       else
-        track_cross_reference_action
 
         created_at = mentioned_in.created_at if USE_COMMIT_DATE_FOR_CROSS_REFERENCE_NOTE && mentioned_in.is_a?(Commit)
         note = create_note(NoteSummary.new(noteable, noteable.project, author, body, action: 'cross_reference', created_at: created_at), skip_touch_noteable: true)
@@ -517,10 +516,6 @@ module SystemNotes
       Gitlab::UsageDataCounters::WorkItemActivityUniqueCounter
     end
 
-    def track_cross_reference_action
-      track_issue_event(:track_issue_cross_referenced_action)
-    end
-
     def track_cross_reference(mentioned_in, note)
       work_item = case mentioned_in
                   when Epic
@@ -585,6 +580,9 @@ module SystemNotes
         reference.to_reference(noteable.resource_parent)
       end
     end
+
+    # overriden in EE temporarily until ee/lib/gitlab/usage_data_counters/epic_activity_unique_counter.rb is deprecated
+    def track_cross_reference_action; end
   end
 end
 

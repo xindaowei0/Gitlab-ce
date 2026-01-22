@@ -3,7 +3,7 @@ key_path: counts_monthly.aggregated_metrics.users_work_items
 description: Unique users interacting with work items
 product_group: product_planning
 value_type: number
-status: active
+status: removed
 milestone: '14.9'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/81336
 time_frame: 28d
@@ -31,3 +31,5 @@ tiers:
 - free
 - premium
 - ultimate
+removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218514
+milestone_removed: '18.9'

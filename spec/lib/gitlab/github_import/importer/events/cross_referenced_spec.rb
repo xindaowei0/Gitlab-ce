@@ -60,18 +60,6 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::CrossReferenced, :clean_g
         expect(issuable.notes[0]).to have_attributes expected_note_attrs
         expect(issuable.notes[0].system_note_metadata.action).to eq 'cross_reference'
       end
-
-      it_behaves_like 'internal event tracking' do
-        let(:event) { 'g_project_management_issue_cross_referenced' }
-        let(:subject) { importer.execute(issue_event) }
-        let(:user) { mapped_user }
-
-        before do
-          # Trigger g_project_management_issue_created event before executing subject
-          # as this has a different author & increments total issue-action metrics
-          issuable
-        end
-      end
     end
 
     context 'when referenced in pull request' do
@@ -93,12 +81,6 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::CrossReferenced, :clean_g
         expect(issuable.notes.count).to eq 1
         expect(issuable.notes[0]).to have_attributes expected_note_attrs
         expect(issuable.notes[0].system_note_metadata.action).to eq 'cross_reference'
-      end
-
-      it_behaves_like 'internal event not tracked' do
-        let(:event) { 'g_project_management_issue_cross_referenced' }
-
-        subject { importer.execute(issue_event) }
       end
     end
 

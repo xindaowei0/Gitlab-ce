@@ -51,15 +51,6 @@ RSpec.describe Gitlab::UsageDataCounters::IssueActivityUniqueCounter, :clean_git
     end
   end
 
-  context 'for Issue created actions' do
-    it_behaves_like 'internal event tracking' do
-      let(:event) { described_class::ISSUE_CREATED }
-      let(:project) { nil }
-
-      subject(:track_event) { described_class.track_issue_created_action(author: user, namespace: namespace) }
-    end
-  end
-
   context 'for Issue label changed actions' do
     it_behaves_like 'internal event tracking' do
       let(:event) { described_class::ISSUE_LABEL_CHANGED }
@@ -73,14 +64,6 @@ RSpec.describe Gitlab::UsageDataCounters::IssueActivityUniqueCounter, :clean_git
       let(:event) { described_class::ISSUE_MILESTONE_CHANGED }
 
       subject(:track_event) { described_class.track_issue_milestone_changed_action(author: user, project: project) }
-    end
-  end
-
-  context 'for Issue cross-referenced actions' do
-    it_behaves_like 'internal event tracking' do
-      let(:event) { described_class::ISSUE_CROSS_REFERENCED }
-
-      subject(:track_event) { described_class.track_issue_cross_referenced_action(author: user, project: project) }
     end
   end
 

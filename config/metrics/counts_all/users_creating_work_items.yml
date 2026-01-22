@@ -3,7 +3,7 @@ key_path: redis_hll_counters.work_items.users_creating_work_items
 description: Unique users creating work items
 product_group: project_management
 value_type: number
-status: active
+status: removed
 milestone: '14.9'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/81201
 time_frame:
@@ -18,3 +18,5 @@ tiers:
 - free
 - premium
 - ultimate
+removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218514
+milestone_removed: '18.9'

@@ -4,14 +4,12 @@ module Gitlab
   module UsageDataCounters
     module IssueActivityUniqueCounter
       ISSUE_ASSIGNEE_CHANGED = 'g_project_management_issue_assignee_changed'
-      ISSUE_CREATED = 'g_project_management_issue_created'
       ISSUE_DESCRIPTION_CHANGED = 'g_project_management_issue_description_changed'
       ISSUE_LABEL_CHANGED = 'g_project_management_issue_label_changed'
       ISSUE_MADE_CONFIDENTIAL = 'g_project_management_issue_made_confidential'
       ISSUE_MADE_VISIBLE = 'g_project_management_issue_made_visible'
       ISSUE_MILESTONE_CHANGED = 'g_project_management_issue_milestone_changed'
       ISSUE_TITLE_CHANGED = 'g_project_management_issue_title_changed'
-      ISSUE_CROSS_REFERENCED = 'g_project_management_issue_cross_referenced'
       ISSUE_MOVED = 'g_project_management_issue_moved'
       ISSUE_RELATED = 'g_project_management_issue_related'
       ISSUE_CLONED = 'g_project_management_issue_cloned'
@@ -28,10 +26,6 @@ module Gitlab
       ISSUE_DESIGN_COMMENT_REMOVED = 'g_project_management_issue_design_comments_removed'
 
       class << self
-        def track_issue_created_action(author:, namespace:)
-          track_internal_event(ISSUE_CREATED, author, namespace)
-        end
-
         def track_issue_title_changed_action(author:, project:)
           track_internal_event(ISSUE_TITLE_CHANGED, author, project)
         end
@@ -58,10 +52,6 @@ module Gitlab
 
         def track_issue_milestone_changed_action(author:, project:)
           track_internal_event(ISSUE_MILESTONE_CHANGED, author, project)
-        end
-
-        def track_issue_cross_referenced_action(author:, project:)
-          track_internal_event(ISSUE_CROSS_REFERENCED, author, project)
         end
 
         def track_issue_moved_action(author:, project:)

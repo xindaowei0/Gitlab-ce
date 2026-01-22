@@ -444,19 +444,6 @@ class WorkItem < Issue
     end
   end
 
-  def record_create_action
-    super
-
-    track_internal_event(
-      'users_creating_work_items',
-      user: author,
-      project: project,
-      additional_properties: {
-        label: work_item_type.base_type
-      }
-    )
-  end
-
   def hierarchy(options = {})
     base = self.class.where(id: id)
     base = base.where(work_item_type_id: work_item_type_id) if options[:same_type]
