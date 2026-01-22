@@ -6,7 +6,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
 import projectMilestonesQuery from '~/sidebar/queries/project_milestones.query.graphql';
-import WorkItemBulkEditMilestone from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_milestone.vue';
+import WorkItemBulkEditMilestone from '~/work_items/list/components/work_item_bulk_edit_milestone.vue';
 import { BULK_EDIT_NO_VALUE } from '~/work_items/constants';
 import { projectMilestonesResponse } from 'ee_else_ce_jest/work_items/mock_data';
 
