@@ -1,6 +1,6 @@
 import { GlCollapsibleListbox, GlFormGroup } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
-import WorkItemBulkEditDropdown from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_dropdown.vue';
+import WorkItemBulkEditDropdown from '~/work_items/list/components/work_item_bulk_edit_dropdown.vue';
 import { BULK_EDIT_NO_VALUE } from '~/work_items/constants';
 
 describe('WorkItemBulkEditDropdown component', () => {
