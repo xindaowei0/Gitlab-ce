@@ -305,7 +305,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :update_max_artifacts_size
     enable :create_projects
     enable :read_custom_attribute
-    enable :delete_custom_attribute
   end
 
   rule { can?(:read_all_resources) }.policy do

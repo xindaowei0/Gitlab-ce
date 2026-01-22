@@ -1295,7 +1295,7 @@ use these steps instead.
 To open project settings:
 
 ```markdown
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1303,7 +1303,7 @@ To open project settings:
 To open group settings:
 
 ```markdown
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1311,7 +1311,7 @@ To open group settings:
 To open settings for a top-level group:
 
 ```markdown
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
    This group must be at the top level.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
@@ -1320,7 +1320,7 @@ To open settings for a top-level group:
 To open either project or group settings:
 
 ```markdown
-1. In the top bar, select **Search or go to** and find your project or group.
+1. On the top bar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1344,12 +1344,12 @@ To open the **Admin** area:
 1. Select **Settings** > **CI/CD**.
 ```
 
-You do not have to repeat `In the left sidebar` in your second step.
+You do not have to repeat `On the left sidebar` in your second step.
 
 To open the **Your work** menu item:
 
 ```markdown
-1. In the top bar, select **Search or go to**.
+1. On the top bar, select **Search or go to**.
 1. Select **Your work**.
 ```
 
@@ -1363,7 +1363,7 @@ To save the selection in some dropdown lists:
 
 ```markdown
 1. Go to your issue.
-1. In the right sidebar, in the **Iteration** section, select **Edit**.
+1. On the right sidebar, in the **Iteration** section, select **Edit**.
 1. From the dropdown list, select the iteration to associate this issue with.
 1. Select any area outside the dropdown list.
 ```
@@ -1371,14 +1371,14 @@ To save the selection in some dropdown lists:
 To view all your projects:
 
 ```markdown
-1. In the top bar, select **Search or go to**.
+1. On the top bar, select **Search or go to**.
 1. Select **View all my projects**.
 ```
 
 To view all your groups:
 
 ```markdown
-1. In the top bar, select **Search or go to**.
+1. On the top bar, select **Search or go to**.
 1. Select **View all my groups**.
 ```
 
@@ -1418,7 +1418,7 @@ Use the phrase **Complete the fields**.
 
 For example:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **Repository**.
 1. Expand **Push rules**.
 1. Complete the fields.
@@ -1784,6 +1784,13 @@ To create a diagram for GitLab documentation with Mermaid:
 1. In the [Mermaid Live Editor](https://mermaid.live/), create the diagram.
 1. Copy the content of the **Code** pane and paste it in the Markdown file, wrapped in a `mermaid` code block. For more
    details, see [GitLab Flavored Markdown for Mermaid](../../../user/markdown.md#mermaid).
+1. To add GitLab font styling to your diagram, between the Mermaid code block declaration
+   and the type of diagram, add the following line:
+
+   ```plaintext
+   %%{init: { "fontFamily": "GitLab Sans" }}%%
+   ```
+
 1. On the next line after declaring the type of diagram
   (like `flowchart` or `sequenceDiagram`), add the following lines for accessibility:
 
@@ -1794,10 +1801,11 @@ To create a diagram for GitLab documentation with Mermaid:
 
    Make sure the title and description follow the [alternative text guidelines](#alternative-text).
 
-For example, this flowchart contains accessibility information:
+For example, this flowchart contains both accessibility and font information:
 
 ````markdown
 ```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
 flowchart TD
     accTitle: Example diagram title
     accDescr: A description of your diagram

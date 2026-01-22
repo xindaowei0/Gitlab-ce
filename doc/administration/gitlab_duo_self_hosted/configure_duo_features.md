@@ -95,13 +95,15 @@ For more information on troubleshooting timeout errors, see [Error A1000](troubl
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/558083) from experiment to beta in GitLab 18.5.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208951) in GitLab 18.7.
 - [Generally available](https://gitlab.com/groups/gitlab-org/-/work_items/19125) in GitLab 18.8.
-- Feature flag `self_hosted_agent_platform` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218589) in GitLab 18.9.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -211,9 +213,12 @@ Configure a GitLab Duo feature and sub-feature to send queries to the self-hoste
 
    ![GitLab Duo Self-Hosted Feature Configuration](img/gitlab_duo_self_hosted_feature_configuration_v17_11.png)
 
-> [!note]
-> If you don't specify a model for a GitLab Duo Chat sub-feature, it automatically uses the model configured for **General Chat**.
-> This ensures all Chat functionality works without requiring individual model configuration for each sub-feature.
+{{< alert type="note" >}}
+
+If you don't specify a model for a GitLab Duo Chat sub-feature, it automatically uses the model configured for **General Chat**.
+This ensures all Chat functionality works without requiring individual model configuration for each sub-feature.
+
+{{< /alert >}}
 
 ### Configure a feature to use a GitLab AI vendor model
 

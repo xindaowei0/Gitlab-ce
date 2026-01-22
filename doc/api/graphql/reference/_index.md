@@ -1822,18 +1822,6 @@ four standard [pagination arguments](#pagination-arguments):
 | ---- | ---- | ----------- |
 | <a id="querysecretpermissionsprojectpath"></a>`projectPath` | [`ID!`](#id) | Project the secret permission belong to. |
 
-### `Query.securityConfiguration`
-
-Security configuration for the project.
-
-Returns [`SecurityConfiguration`](#securityconfiguration).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="querysecurityconfigurationprojectid"></a>`projectId` | [`ProjectID!`](#projectid) | Project to get the security configuration for. |
-
 ### `Query.securityPoliciesSyncStatus`
 
 {{< details >}}
@@ -5072,32 +5060,6 @@ Input type: `ContainerUpstreamUpdateInput`
 | <a id="mutationcontainerupstreamupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 | <a id="mutationcontainerupstreamupdateupstream"></a>`upstream` | [`ContainerUpstreamDetails`](#containerupstreamdetails) | Container upstream after the mutation. |
 
-### `Mutation.containerVirtualRegistryCreate`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Input type: `ContainerVirtualRegistryCreateInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrycreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrycreatedescription"></a>`description` | [`String`](#string) | Description of the virtual registry. |
-| <a id="mutationcontainervirtualregistrycreategrouppath"></a>`groupPath` | [`ID`](#id) | Full path of the group with which the resource is associated. |
-| <a id="mutationcontainervirtualregistrycreatename"></a>`name` | [`String!`](#string) | Name of virtual registry. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationcontainervirtualregistrycreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationcontainervirtualregistrycreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
-| <a id="mutationcontainervirtualregistrycreateregistry"></a>`registry` | [`ContainerRegistry`](#containerregistry) | Container virtual registry after the mutation. |
-
 ### `Mutation.containerVirtualRegistryDelete`
 
 {{< details >}}
@@ -6383,33 +6345,6 @@ Input type: `DeleteDuoWorkflowsWorkflowInput`
 | <a id="mutationdeleteduoworkflowsworkflowclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationdeleteduoworkflowsworkflowerrors"></a>`errors` | [`[String!]!`](#string) | List of errors that occurred whilst trying to delete the workflow. |
 | <a id="mutationdeleteduoworkflowsworkflowsuccess"></a>`success` | [`Boolean!`](#boolean) | Returns true if workflow was successfully deleted. |
-
-### `Mutation.deleteGroupCustomAttribute`
-
-{{< details >}}
-**Introduced** in GitLab 18.9.
-**Status**: Experiment.
-{{< /details >}}
-
-Deletes a custom attribute from a group. Only available to admins.
-
-Input type: `DeleteGroupCustomAttributeInput`
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationdeletegroupcustomattributeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationdeletegroupcustomattributegrouppath"></a>`groupPath` | [`ID!`](#id) | Full path of the group. |
-| <a id="mutationdeletegroupcustomattributekey"></a>`key` | [`String!`](#string) | Key of the custom attribute to delete. |
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="mutationdeletegroupcustomattributeclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationdeletegroupcustomattributecustomattribute"></a>`customAttribute` | [`CustomAttribute`](#customattribute) | Deleted custom attribute. |
-| <a id="mutationdeletegroupcustomattributeerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
 ### `Mutation.deletePackagesProtectionRule`
 
@@ -10652,7 +10587,6 @@ Input type: `PersonalAccessTokenRotateInput`
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="mutationpersonalaccesstokenrotateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-| <a id="mutationpersonalaccesstokenrotateexpiresat"></a>`expiresAt` | [`ISO8601Date`](#iso8601date) | Expiration date of the token. |
 | <a id="mutationpersonalaccesstokenrotateid"></a>`id` | [`PersonalAccessTokenID!`](#personalaccesstokenid) | Global ID of the personal access token that will be rotated. |
 
 #### Fields
@@ -33898,7 +33832,6 @@ GPG signature for a signed commit.
 | <a id="groupdesignatedascsp"></a>`designatedAsCsp` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 18.1. **Status**: Experiment. Indicates whether the namespace is designated to centrally manage security policies. |
 | <a id="groupdora"></a>`dora` | [`GroupDora`](#groupdora) | Group's DORA metrics. |
 | <a id="groupduofeaturesenabled"></a>`duoFeaturesEnabled` {{< icon name="warning-solid" >}} | [`Boolean`](#boolean) | **Introduced** in GitLab 16.10. **Status**: Experiment. Indicates whether GitLab Duo features are enabled for the group. |
-| <a id="groupduosettingspath"></a>`duoSettingsPath` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 18.9. **Status**: Experiment. Path of the group Duo settings page. |
 | <a id="groupeditpath"></a>`editPath` | [`String!`](#string) | Path for editing group. |
 | <a id="groupemailsdisabled"></a>`emailsDisabled` | [`Boolean`](#boolean) | Indicates if a group has email notifications disabled. |
 | <a id="groupemailsenabled"></a>`emailsEnabled` | [`Boolean`](#boolean) | Indicates if a group has email notifications enabled. |
@@ -46856,19 +46789,6 @@ JSON structure of each line in a matched chunk.
 | <a id="searchbloblinelinenumber"></a>`lineNumber` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.2. **Status**: Experiment. Line number of the blob. |
 | <a id="searchbloblinetext"></a>`text` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 17.2. **Status**: Experiment. Text content of the blob. |
 
-### `SecondarySecurityFeature`
-
-Secondary security feature information.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="secondarysecurityfeatureconfigurationtext"></a>`configurationText` | [`String!`](#string) | Display text for configuring the secondary feature. |
-| <a id="secondarysecurityfeaturedescription"></a>`description` | [`String!`](#string) | Description of what the secondary feature does. |
-| <a id="secondarysecurityfeaturename"></a>`name` | [`String!`](#string) | Name of the secondary feature. |
-| <a id="secondarysecurityfeaturetype"></a>`type` | [`String!`](#string) | Type identifier for the secondary feature. |
-
 ### `SecretPermission`
 
 Representation of a secret permission.
@@ -46929,60 +46849,6 @@ A security category.
 | <a id="securitycategoryname"></a>`name` | [`String!`](#string) | Name of the security category. |
 | <a id="securitycategorysecurityattributes"></a>`securityAttributes` | [`[SecurityAttribute!]`](#securityattribute) | Security attributes belonging to the category. |
 | <a id="securitycategorytemplatetype"></a>`templateType` | [`SecurityCategoryTemplateType`](#securitycategorytemplatetype) | Template type for predefined categories. |
-
-### `SecurityConfiguration`
-
-Security configuration data for a project.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securityconfigurationautodevopsenabled"></a>`autoDevopsEnabled` | [`Boolean`](#boolean) | Whether Auto DevOps is enabled for the project. |
-| <a id="securityconfigurationautodevopshelppagepath"></a>`autoDevopsHelpPagePath` | [`String`](#string) | Path to Auto DevOps help documentation. |
-| <a id="securityconfigurationautodevopspath"></a>`autoDevopsPath` | [`String`](#string) | Path to Auto DevOps settings. |
-| <a id="securityconfigurationcanenableautodevops"></a>`canEnableAutoDevops` | [`Boolean!`](#boolean) | Whether the current user can enable Auto DevOps. |
-| <a id="securityconfigurationcanenablespp"></a>`canEnableSpp` | [`Boolean!`](#boolean) | Whether the current user can enable secret push protection. |
-| <a id="securityconfigurationcanmanageattributes"></a>`canManageAttributes` | [`Boolean!`](#boolean) | Whether the current user can manage security attributes. |
-| <a id="securityconfigurationcanreadattributes"></a>`canReadAttributes` | [`Boolean!`](#boolean) | Whether the current user can read security attributes. |
-| <a id="securityconfigurationcontainerscanningforregistryenabled"></a>`containerScanningForRegistryEnabled` | [`Boolean`](#boolean) | Whether container scanning for registry is enabled. |
-| <a id="securityconfigurationfeatures"></a>`features` | [`[SecurityScanFeature!]!`](#securityscanfeature) | List of security scan features and their configuration status. |
-| <a id="securityconfigurationgitlabcihistorypath"></a>`gitlabCiHistoryPath` | [`String`](#string) | Path to the GitLab CI configuration file history. |
-| <a id="securityconfigurationgitlabcipresent"></a>`gitlabCiPresent` | [`Boolean!`](#boolean) | Whether a GitLab CI configuration file exists in the project. |
-| <a id="securityconfigurationgroupfullpath"></a>`groupFullPath` | [`String`](#string) | Full path of the root ancestor group. |
-| <a id="securityconfigurationgroupmanageattributespath"></a>`groupManageAttributesPath` | [`String`](#string) | Path to manage group security attributes. |
-| <a id="securityconfigurationhelppagepath"></a>`helpPagePath` | [`String`](#string) | Path to application security help documentation. |
-| <a id="securityconfigurationisgitlabcom"></a>`isGitlabCom` | [`Boolean`](#boolean) | Whether the instance is GitLab.com. |
-| <a id="securityconfigurationlatestpipelinepath"></a>`latestPipelinePath` | [`String`](#string) | Path to the latest pipeline on the default branch. |
-| <a id="securityconfigurationlicenseconfigurationsource"></a>`licenseConfigurationSource` | [`String`](#string) | Source of license configuration. |
-| <a id="securityconfigurationsecretdetectionconfigurationpath"></a>`secretDetectionConfigurationPath` | [`String`](#string) | Path to secret detection configuration. |
-| <a id="securityconfigurationsecretpushprotectionavailable"></a>`secretPushProtectionAvailable` | [`Boolean!`](#boolean) | Whether secret push protection is available at the instance level. |
-| <a id="securityconfigurationsecretpushprotectionenabled"></a>`secretPushProtectionEnabled` | [`Boolean`](#boolean) | Whether secret push protection is enabled for the project. |
-| <a id="securityconfigurationsecretpushprotectionlicensed"></a>`secretPushProtectionLicensed` | [`Boolean!`](#boolean) | Whether the project has a license for secret push protection. |
-| <a id="securityconfigurationsecuritytrainingenabled"></a>`securityTrainingEnabled` | [`Boolean!`](#boolean) | Whether security training is available for the project. |
-| <a id="securityconfigurationupgradepath"></a>`upgradePath` | [`String`](#string) | Path to upgrade security features. |
-| <a id="securityconfigurationuserisprojectadmin"></a>`userIsProjectAdmin` | [`Boolean!`](#boolean) | Whether the current user has admin permissions for security testing. |
-| <a id="securityconfigurationvaliditychecksavailable"></a>`validityChecksAvailable` | [`Boolean`](#boolean) | Whether secret detection validity checks are available. |
-| <a id="securityconfigurationvaliditychecksenabled"></a>`validityChecksEnabled` | [`Boolean`](#boolean) | Whether secret detection validity checks are enabled. |
-| <a id="securityconfigurationvulnerabilityarchiveexportpath"></a>`vulnerabilityArchiveExportPath` | [`String`](#string) | Path to export vulnerability archives via API. |
-| <a id="securityconfigurationvulnerabilitytrainingdocspath"></a>`vulnerabilityTrainingDocsPath` | [`String`](#string) | Path to vulnerability training documentation. |
-
-### `SecurityFeature`
-
-Security feature information for a scan type.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securityfeatureanchor"></a>`anchor` | [`String`](#string) | Anchor link for the security feature. |
-| <a id="securityfeatureconfigurationhelppath"></a>`configurationHelpPath` | [`String`](#string) | Path to configuration help documentation. |
-| <a id="securityfeaturedescription"></a>`description` | [`String!`](#string) | Description of what the security feature does. |
-| <a id="securityfeaturehelppath"></a>`helpPath` | [`String!`](#string) | Path to help documentation for the security feature. |
-| <a id="securityfeaturename"></a>`name` | [`String!`](#string) | Full name of the security feature. |
-| <a id="securityfeaturesecondary"></a>`secondary` | [`SecondarySecurityFeature`](#secondarysecurityfeature) | Secondary feature information. |
-| <a id="securityfeatureshortname"></a>`shortName` | [`String`](#string) | Short name of the security feature. |
-| <a id="securityfeaturetype"></a>`type` | [`String!`](#string) | Type identifier for the security feature. |
 
 ### `SecurityFindingTokenStatus`
 
@@ -47119,23 +46985,6 @@ Represents a section of a summary of a security report.
 | <a id="securityreportsummarysectionscannedresourcescsvpath"></a>`scannedResourcesCsvPath` | [`String`](#string) | Path to download all the scanned resources in CSV format. |
 | <a id="securityreportsummarysectionscans"></a>`scans` | [`ScanConnection!`](#scanconnection) | List of security scans ran for the type. (see [Connections](#connections)) |
 | <a id="securityreportsummarysectionvulnerabilitiescount"></a>`vulnerabilitiesCount` | [`Int`](#int) | Total number of vulnerabilities. |
-
-### `SecurityScanFeature`
-
-Security scan feature configuration.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="securityscanfeatureavailable"></a>`available` | [`Boolean!`](#boolean) | Whether the security scan is available for the project. |
-| <a id="securityscanfeaturecanenablebymergerequest"></a>`canEnableByMergeRequest` | [`Boolean!`](#boolean) | Whether the security scan can be enabled via merge request. |
-| <a id="securityscanfeatureconfigurationpath"></a>`configurationPath` | [`String`](#string) | Path to configure the security scan. |
-| <a id="securityscanfeatureconfigured"></a>`configured` | [`Boolean!`](#boolean) | Whether the security scan is configured for the project. |
-| <a id="securityscanfeaturemetainfopath"></a>`metaInfoPath` | [`String`](#string) | Path to additional information about the security scan. |
-| <a id="securityscanfeatureondemandavailable"></a>`onDemandAvailable` | [`Boolean!`](#boolean) | Whether on-demand scanning is available for the scan type. |
-| <a id="securityscanfeaturesecurityfeatures"></a>`securityFeatures` | [`SecurityFeature`](#securityfeature) | Additional security features specific to the scan type. |
-| <a id="securityscanfeaturetype"></a>`type` | [`String!`](#string) | Type of security scan (e.g., sast, dast, secret_detection). |
 
 ### `SecurityScanners`
 
@@ -55479,7 +55328,6 @@ Name of the feature that the callout is for.
 | <a id="usercalloutfeaturenameenumunfinished_tag_cleanup_callout"></a>`UNFINISHED_TAG_CLEANUP_CALLOUT` | Callout feature name for unfinished_tag_cleanup_callout. |
 | <a id="usercalloutfeaturenameenumuser_reached_limit_free_plan_alert"></a>`USER_REACHED_LIMIT_FREE_PLAN_ALERT` | Callout feature name for user_reached_limit_free_plan_alert. |
 | <a id="usercalloutfeaturenameenumverification_reminder"></a>`VERIFICATION_REMINDER` | Callout feature name for verification_reminder. |
-| <a id="usercalloutfeaturenameenumvirtual_registry_permission_change_alert"></a>`VIRTUAL_REGISTRY_PERMISSION_CHANGE_ALERT` | Callout feature name for virtual_registry_permission_change_alert. |
 | <a id="usercalloutfeaturenameenumvsd_feedback_banner"></a>`VSD_FEEDBACK_BANNER` | Callout feature name for vsd_feedback_banner. |
 | <a id="usercalloutfeaturenameenumvulnerability_archival"></a>`VULNERABILITY_ARCHIVAL` | Callout feature name for vulnerability_archival. |
 | <a id="usercalloutfeaturenameenumvulnerability_report_grouping"></a>`VULNERABILITY_REPORT_GROUPING` | Callout feature name for vulnerability_report_grouping. |
@@ -55524,6 +55372,7 @@ Name of the feature that the callout is for.
 | <a id="usergroupcalloutfeaturenameunlimited_members_during_trial_alert"></a>`UNLIMITED_MEMBERS_DURING_TRIAL_ALERT` | Callout feature name for unlimited_members_during_trial_alert. |
 | <a id="usergroupcalloutfeaturenameusage_quota_trial_alert"></a>`USAGE_QUOTA_TRIAL_ALERT` | Callout feature name for usage_quota_trial_alert. |
 | <a id="usergroupcalloutfeaturenameuser_reached_limit_free_plan_alert"></a>`USER_REACHED_LIMIT_FREE_PLAN_ALERT` | Callout feature name for user_reached_limit_free_plan_alert. |
+| <a id="usergroupcalloutfeaturenamevirtual_registry_permission_change_alert"></a>`VIRTUAL_REGISTRY_PERMISSION_CHANGE_ALERT` | Callout feature name for virtual_registry_permission_change_alert. |
 | <a id="usergroupcalloutfeaturenameweb_hook_disabled"></a>`WEB_HOOK_DISABLED` | Callout feature name for web_hook_disabled. |
 
 ### `UserPromotionStatusType`

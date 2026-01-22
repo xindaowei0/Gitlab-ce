@@ -64,7 +64,6 @@ dotenv-vars:
 
 run-performance-tests:
   stage: test
-  allow_failure: true
   needs:
     - build-cng-env
     - build-cng
