@@ -23,7 +23,6 @@ CrystalballEnv.start!
 
 ENV["RAILS_ENV"] = 'test'
 ENV["IN_MEMORY_APPLICATION_SETTINGS"] = 'true'
-ENV["GITLAB_SECURITY_MANAGER_ROLE"] = 'true'
 
 require_relative '../config/environment'
 
@@ -40,9 +39,10 @@ require 'axe-rspec'
 
 require 'gitlab/rspec_flaky'
 
+rspec_profiling_is_configured = ENV['RSPEC_PROFILING_POSTGRES_URL'].present? || ENV['RSPEC_PROFILING']
 branch_can_be_profiled = ENV['CI_COMMIT_REF_NAME'] == 'master' || ENV['CI_COMMIT_REF_NAME']&.include?('rspec-profile')
 
-require 'rspec_profiling/rspec' if ENV['RSPEC_PROFILING'] && (!ENV.key?('CI') || branch_can_be_profiled)
+require 'rspec_profiling/rspec' if rspec_profiling_is_configured && (!ENV.key?('CI') || branch_can_be_profiled)
 
 Rainbow.enabled = false
 
@@ -90,6 +90,38 @@ RSpec.configure do |config|
       ::CrossDatabaseModification::TransactionStackTrackRecord.log_gitlab_transactions_stack(action: :after_failure, example: example.description)
     else
       ::CrossDatabaseModification::TransactionStackTrackRecord.log_gitlab_transactions_stack(action: :after_example, example: example.description)
+    end
+  end
+
+  config.after do |example|
+    # We fail early if we detect a PG::QueryCanceled error
+    #
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/402915
+    exception = example.exception
+    if exception && exception.message.include?('PG::QueryCanceled')
+      ENV['RSPEC_BYPASS_SYSTEM_EXIT_PROTECTION'] = 'true'
+
+      warn
+      warn "********************************************************************************************"
+      warn "********************************************************************************************"
+      warn "********************************************************************************************"
+      warn "*                                                                                          *"
+      warn "* We have detected a PG::QueryCanceled error in the specs, so we're failing early.         *"
+      warn "* Please retry this job.                                                                   *"
+      warn "*                                                                                          *"
+      warn "* See https://gitlab.com/gitlab-org/gitlab/-/issues/402915 for more info.                  *"
+      warn "*                                                                                          *"
+      warn "********************************************************************************************"
+      warn "********************************************************************************************"
+      warn "********************************************************************************************"
+      warn
+      warn exception.message
+      warn Gitlab::ExceptionLogFormatter.find_sql(exception)
+      warn
+      warn exception.backtrace.join("\n")
+      warn
+
+      exit 3
     end
   end
 
@@ -162,7 +194,6 @@ RSpec.configure do |config|
   config.include InspectRequests, :js
   config.include LiveDebugger, :js
   config.include MigrationsHelpers, :migration
-  config.include MigrationsHelpers, :background_operation
   config.include RedisHelpers
   config.include Rails.application.routes.url_helpers, type: :routing
   config.include Rails.application.routes.url_helpers, type: :component
@@ -318,6 +349,9 @@ RSpec.configure do |config|
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
 
+      # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
+      stub_feature_flags(allow_self_hosted_features_for_com: false)
+
       # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
       stub_feature_flags(cleanup_data_source_work_item_data: false)
 
@@ -370,9 +404,6 @@ RSpec.configure do |config|
 
       # This feature has global impact and most tests aren't ready for it yet
       stub_feature_flags(cells_unique_claims: false)
-
-      # This feature flag will be removed in %19.0
-      stub_feature_flags(work_item_legacy_url: false)
     else
       unstub_all_feature_flags
     end
@@ -409,12 +440,6 @@ RSpec.configure do |config|
       allow_any_instance_of(Gitlab::Auth::CurrentUserMode).to receive(:admin_mode?) do |current_user_mode|
         current_user_mode.send(:user)&.can_access_admin_area?
       end
-    end
-
-    # Security manager is enabled by default via ENV var
-    # Tests can opt out with :disable_security_manager tag
-    if example.metadata[:disable_security_manager]
-      stub_env('GITLAB_SECURITY_MANAGER_ROLE', 'false')
     end
 
     # Make sure specs test by default admin mode setting on, unless forced to the opposite
@@ -574,7 +599,7 @@ RSpec.configure do |config|
     Users::Internal.clear_memoization(:support_bot_id)
   end
 
-  config.before do |example|
+  config.before do
     # Reconfigures the Cloud Connector data loader to use YamlDataLoader as the default
     # instead of the DatabaseDataLoader. This is because specs should not rely on
     # database contents. But this can be overridden to use DatabaseDataLoader by explicitly specifying the
@@ -599,21 +624,10 @@ RSpec.configure do |config|
       config.logger = Labkit::Logging::JsonLogger.new("/dev/null")
     end
 
-    # Stub user experience SLI schema request by default to avoid external network calls.
-    # Tests can opt out with :allow_user_experience_sli_schema_request tag
-    unless example.metadata[:allow_user_experience_sli_schema_request]
-      schema_fixture = Rails.root.join('spec/fixtures/user_experience_sli/feature_categories_schema.json').read
-
-      WebMock
-        .stub_request(:get, "https://gitlab.com/gitlab-org/gitlab/-/raw/master/config/feature_categories/schema.json")
-        .to_return(status: 200, body: schema_fixture, headers: { 'Content-Type' => 'application/json' })
-    end
-
     example.run
 
     Labkit::UserExperienceSli::Current.reset
     Labkit::UserExperienceSli.reset_configuration
-    WebMock.reset!
   end
 
   config.backtrace_exclusion_patterns << %r{lib/gitlab/database}

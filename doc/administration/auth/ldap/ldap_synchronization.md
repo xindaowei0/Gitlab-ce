@@ -75,8 +75,11 @@ The process also updates the following user information:
 - SSH public keys if `sync_ssh_keys` is set.
 - Kerberos identity if Kerberos is enabled.
 
-> [!note]
-> If your LDAP server has a rate limit, that limit might be reached during the user sync process. Check the [rate limit documentation](#ldap-servers-with-rate-limits) for more information.
+{{< alert type="note" >}}
+
+If your LDAP server has a rate limit, that limit might be reached during the user sync process. Check the [rate limit documentation](#ldap-servers-with-rate-limits) for more information.
+
+{{< /alert >}}
 
 ### Synchronize LDAP user's profile name
 
@@ -200,9 +203,12 @@ A blocked user is unblocked when they sign in with LDAP if all of the following 
 
 **All users** are blocked if the LDAP server is unavailable when an LDAP user synchronization is run.
 
-> [!note]
-> If all users are blocked due to the LDAP server not being available when an LDAP user synchronization is run,
-> a subsequent LDAP user synchronization does not automatically unblock those users.
+{{< alert type="note" >}}
+
+If all users are blocked due to the LDAP server not being available when an LDAP user synchronization is run,
+a subsequent LDAP user synchronization does not automatically unblock those users.
+
+{{< /alert >}}
 
 ## Group sync
 
@@ -221,8 +227,11 @@ be available to GitLab. For example, `group_base` could be
 `ou=groups,dc=example,dc=com`. In the configuration file, it looks like the
 following.
 
-> [!note]
-> If your LDAP server has a rate limit, that limit might be reached during the group sync process. Check the [rate limit documentation](#ldap-servers-with-rate-limits) for more information.
+{{< alert type="note" >}}
+
+If your LDAP server has a rate limit, that limit might be reached during the group sync process. Check the [rate limit documentation](#ldap-servers-with-rate-limits) for more information.
+
+{{< /alert >}}
 
 {{< tabs >}}
 
@@ -327,9 +336,12 @@ following.
 To take advantage of group sync, group Owners or users with the [Maintainer role](../../../user/permissions.md) must
 [create one or more LDAP group links](../../../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
 
-> [!note]
-> If you frequently experience connection issues between your LDAP server and GitLab instance, try reducing the frequency with which GitLab performs an LDAP group sync by
-> setting the group sync worker interval to be greater than the 1 hour default.
+{{< alert type="note" >}}
+
+If you frequently experience connection issues between your LDAP server and GitLab instance, try reducing the frequency with which GitLab performs an LDAP group sync by
+setting the group sync worker interval to be greater than the 1 hour default.
+
+{{< /alert >}}
 
 ### Add group links
 
@@ -730,23 +742,10 @@ For example, if a user has the Owner role in a group and the
 next group sync reveals they should only have the Developer role, their
 access is adjusted accordingly. The only exception is if the user is the
 last owner in a group. Groups need at least one owner to fulfill
-administrative duties.
-
-#### Minimal Access role assignment with Restricted Access
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206932) in GitLab 18.6 [with a flag](../../../administration/feature_flags/_index.md) named `bso_minimal_access_fallback`. Disabled by default.
-
-{{< /history >}}
-
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-
-When [Restricted Access](../../../user/group/manage.md#restricted-access) is enabled and no subscription seats are available, users are assigned the Minimal Access role during LDAP group synchronization.
-
-For more information, see [Provisioning behavior with SAML, SCIM, and LDAP](../../../user/group/manage.md#provisioning-behavior-with-saml-scim-and-ldap).
+administrative duties. When seat control is set to restricted access and no
+subscription seats remain available, users are automatically assigned the Minimal
+Access role during group synchronization. This way, users can be synchronized
+without consuming a seat.
 
 #### Supported LDAP group types/attributes
 
@@ -815,8 +814,11 @@ You can change the time and interval when LDAP synchronizes users, groups, and G
 By default, GitLab runs a worker once per day at 01:30 AM server time to
 check and update GitLab users against LDAP.
 
-> [!warning]
-> Do not run the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule. For more information, see the [LDAP Security documentation](_index.md#security).
+{{< alert type="warning" >}}
+
+Do not run the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule. For more information, see the [LDAP Security documentation](_index.md#security).
+
+{{< /alert >}}
 
 You can manually configure LDAP user sync times by setting the
 following configuration values, in cron format. If needed, you can
@@ -920,8 +922,11 @@ By default, GitLab runs a group sync process every hour, on the hour.
 The values shown are in cron format. If needed, you can use a
 [crontab generator](https://it-tools.tech/crontab-generator).
 
-> [!warning]
-> Do not start the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule.
+{{< alert type="warning" >}}
+
+Do not start the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule.
+
+{{< /alert >}}
 
 You can manually configure LDAP group sync times by setting the
 following configuration values. The example below shows how to set group
@@ -1022,8 +1027,11 @@ sync to run once every two hours at the top of the hour.
 By default, GitLab runs a GitLab Duo add-on seat sync process once per day at 02:00 AM server time to
 check LDAP group membership and assign or remove GitLab Duo add-on seats accordingly.
 
-> [!warning]
-> Do not start the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule.
+{{< alert type="warning" >}}
+
+Do not start the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule.
+
+{{< /alert >}}
 
 You can manually configure LDAP GitLab Duo add-on seat sync times by setting configuration values. The following example shows how to set the sync to run once every four hours.
 

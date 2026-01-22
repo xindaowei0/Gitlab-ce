@@ -80,9 +80,8 @@ to use fast lookup automatically.
 
 Prerequisites:
 
-- OpenSSH 6.9 or later, because `AuthorizedKeysCommand` must
+- OpenSSH 6.9 or later is required because `AuthorizedKeysCommand` must
   accept a fingerprint. To check your version, run `sshd -V`.
-- Administrator access.
 
 To set up fast lookup with OpenSSH:
 
@@ -126,7 +125,7 @@ To set up fast lookup with OpenSSH:
       ssh -T git@gitlab.example.com
       ```
 
-      A successful pull or [welcome message](../../user/ssh.md#verify-your-ssh-connection)
+      A successful pull or [welcome message](../../user/ssh.md#verify-that-you-can-connect)
       means that GitLab found the key in the database because the key is not present in the file.
 
 If there are lookup failures, the `authorized_keys` file is still scanned.

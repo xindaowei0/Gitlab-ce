@@ -105,8 +105,11 @@ We provide two debugging scripts to help administrators verify their self-hosted
 
 After troubleshooting is complete, stop and restart the AI Gateway container **without** `AIGW_AUTH__BYPASS_EXTERNAL=true`.
 
-> [!warning]
-> You must not bypass authentication in production.
+{{< alert type="warning" >}}
+
+You must not bypass authentication in production.
+
+{{< /alert >}}
 
 Verify the output of the commands, and fix accordingly.
 
@@ -115,7 +118,7 @@ raise an issue on the issue tracker.
 
 ## GitLab Duo health check is not working
 
-When you [run a health check for GitLab Duo](../../administration/gitlab_duo/configure/gitlab_self_managed.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI Gateway`.
+When you [run a health check for GitLab Duo](../../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI Gateway`.
 
 To resolve, first check if GitLab Duo features are functioning correctly. For example, send a message to GitLab Duo Chat.
 
@@ -172,10 +175,6 @@ This missing configuration might be because of either of the following:
 - GitLab Duo was not configured to use a self-hosted model. To resolve, [check if the GitLab instance is configured to use self-hosted models](#check-if-gitlab-instance-is-configured-to-use-self-hosted-models).
 
 ## Check if GitLab instance is configured to use self-hosted models
-
-Prerequisites:
-
-- Administrator access.
 
 To check if GitLab Duo was configured correctly:
 
@@ -291,7 +290,7 @@ If the instance is not reachable (for example, because of proxy configuration er
   gitlab_cloud_connector.providers.CompositeProvider.CriticalAuthError: No keys founds in JWKS; are OIDC providers up?
   ```
 
-In this scenario, verify if `AIGW_GITLAB_URL` and `$AIGW_GITLAB_API_URL` are properly set to the container and accessible.
+In this scenario, verify if  `AIGW_GITLAB_URL` and `$AIGW_GITLAB_API_URL` are properly set to the container and accessible.
 The following commands should be successful when run from the container:
 
 ```shell
@@ -370,7 +369,7 @@ If you are experiencing issues accessing Code Suggestions after setup, try the f
 1. Check if the necessary features are enabled and available:
 
    ```shell
-   ::Ai::FeatureSetting.exists?(feature: [:code_generations, :code_completions], provider: :self_hosted) # Should be true
+   ::Ai::FeatureSetting.code_suggestions_self_hosted? # Should be true
    ```
 
 ## Error A1000

@@ -68,8 +68,11 @@ due to unresolved sync errors.
 
 ### Test backup timing in Geo environments
 
-> [!warning]
-> Backups from Geo replica databases might be canceled during active database transactions.
+{{< alert type="warning" >}}
+
+Backups from Geo replica databases might be canceled during active database transactions.
+
+{{< /alert >}}
 
 Test backup procedures ahead of time and consider these strategies:
 
@@ -79,8 +82,11 @@ Test backup procedures ahead of time and consider these strategies:
 
 ### Prepare comprehensive fallback procedures
 
-> [!warning]
-> Plan the rollback decision points before promotion completes, as falling back afterwards might result in data loss.
+{{< alert type="warning" >}}
+
+Plan the rollback decision points before promotion completes, as falling back afterwards might result in data loss.
+
+{{< /alert >}}
 
 Document specific steps to revert to the original primary, including:
 
@@ -426,14 +432,11 @@ follow the steps correctly, the old primary Geo site is disabled, and user traff
 newly-promoted site instead.
 
 When the promotion completes, the maintenance window is over, and your new primary site now
-begins to diverge from the old one. 
+begins to diverge from the old one. If problems occur at this point, [failing back](bring_primary_back.md)
+back to the old primary site is possible, but likely to result
+in the loss of any data uploaded to the new primary in the meantime.
 
 Don't forget to remove the broadcast message after the failover is complete.
 
-If everything is working as expected, you can 
-[bring the old site back as a secondary](bring_primary_back.md#configure-the-former-primary-site-to-be-a-secondary-site).
-
-### Fall back to the old primary
-
-If there are problems with the newly-promoted primary site, [failing back to the old one](bring_primary_back.md) is possible,
-however, all changes made on the new primary site are lost.
+Finally, bring the
+[old site back as a secondary](bring_primary_back.md#configure-the-former-primary-site-to-be-a-secondary-site).

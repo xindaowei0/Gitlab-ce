@@ -38,8 +38,6 @@ class GroupsController < Groups::ApplicationController
   # admin intervention for every affected group. Non-admin users still require step-up auth.
   skip_before_action :enforce_step_up_auth_for_namespace, if: :skip_step_up_auth_for_owner_on_edit_and_update?
 
-  before_action :set_group_markdown_flags
-
   before_action :group_projects, only: [:activity, :merge_requests]
   before_action :event_filter, only: [:activity]
 
@@ -398,7 +396,7 @@ class GroupsController < Groups::ApplicationController
 
   def destroy_immediately
     Groups::DestroyService.new(@group, current_user).async_execute
-    message = format(_("%{group_name} is being deleted."), group_name: @group.name)
+    message = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
 
     respond_to do |format|
       format.html do

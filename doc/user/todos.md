@@ -46,8 +46,11 @@ To sort the To-Do List:
 
 1. Optional. Select the sort direction.
 
-> [!note]
-> On the **Snoozed** and **Done** tabs, **Recommended** sorts items by their creation date only.
+{{< alert type="note" >}}
+
+On the **Snoozed** and **Done** tabs, **Recommended** sorts items by their creation date only.
+
+{{< /alert >}}
 
 ## Actions that create to-do items
 
@@ -177,6 +180,7 @@ There are two ways to do this:
 If you marked a to-do item as done by mistake, you can re-add it from the **Done** tab:
 
 1. In the upper-right corner, select **To-do items** ({{< icon name="task-done" >}}).
+<!-- When the feature flag paneled_view is removed, refer only to the button icon -->
 1. At the top, select **Done**.
 1. Find the to-do item you want to re-add.
 1. Next to this to-do item, select **Undo** {{< icon name="redo" >}}.

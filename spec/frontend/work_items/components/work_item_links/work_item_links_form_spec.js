@@ -16,12 +16,11 @@ import {
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_ISSUE,
   WORK_ITEM_TYPE_NAME_TASK,
-  WORK_ITEM_CREATE_SOURCES,
 } from '~/work_items/constants';
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import createWorkItemMutation from '~/work_items/graphql/create_work_item.mutation.graphql';
-import workItemHierarchyAddChildrenMutation from '~/work_items/graphql/work_item_hierarchy_add_children.mutation.graphql';
+import updateWorkItemHierarchyMutation from '~/work_items/graphql/update_work_item_hierarchy.mutation.graphql';
 import namespaceProjectsForLinksWidgetQuery from '~/work_items/graphql/namespace_projects_for_links_widget.query.graphql';
 import {
   availableWorkItemsResponse,
@@ -29,7 +28,7 @@ import {
   generateWorkItemsListWithId,
   namespaceProjectsList,
   namespaceWorkItemTypesQueryResponse,
-  workItemHierarchyAddChildrenMutationResponse,
+  updateWorkItemMutationResponse,
 } from 'ee_else_ce_jest/work_items/mock_data';
 
 Vue.use(VueApollo);
@@ -37,7 +36,7 @@ Vue.use(VueApollo);
 const projectData = namespaceProjectsList.data.namespace.projects.nodes;
 
 const findWorkItemTypeId = (typeName) => {
-  return namespaceWorkItemTypesQueryResponse.data.namespace.workItemTypes.nodes.find(
+  return namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
     (node) => node.name === typeName,
   ).id;
 };
@@ -52,10 +51,8 @@ describe('WorkItemLinksForm', () => {
    */
   let wrapper;
 
-  const addMutationResolver = jest
-    .fn()
-    .mockResolvedValue(workItemHierarchyAddChildrenMutationResponse);
-  const addMutationRejection = jest.fn().mockRejectedValue(new Error('error'));
+  const updateMutationResolver = jest.fn().mockResolvedValue(updateWorkItemMutationResponse);
+  const updateMutationRejection = jest.fn().mockRejectedValue(new Error('error'));
   const createMutationResolver = jest.fn().mockResolvedValue(createWorkItemMutationResponse);
   const createMutationRejection = jest.fn().mockRejectedValue(new Error('error'));
   const availableWorkItemsResolver = jest.fn().mockResolvedValue(availableWorkItemsResponse);
@@ -74,7 +71,7 @@ describe('WorkItemLinksForm', () => {
     formType = FORM_TYPES.create,
     parentWorkItemType = WORK_ITEM_TYPE_NAME_ISSUE,
     childrenType = WORK_ITEM_TYPE_NAME_TASK,
-    addMutation = addMutationResolver,
+    updateMutation = updateMutationResolver,
     createMutation = createMutationResolver,
     isGroup = false,
     createGroupLevelWorkItems = true,
@@ -84,7 +81,7 @@ describe('WorkItemLinksForm', () => {
         [projectWorkItemsQuery, availableWorkItemsResolver],
         [namespaceWorkItemTypesQuery, namespaceWorkItemTypesResolver],
         [namespaceProjectsForLinksWidgetQuery, namespaceProjectsFormLinksWidgetResolver],
-        [workItemHierarchyAddChildrenMutation, addMutation],
+        [updateWorkItemHierarchyMutation, updateMutation],
         [createWorkItemMutation, createMutation],
       ]),
       propsData: {
@@ -138,11 +135,11 @@ describe('WorkItemLinksForm', () => {
   });
 
   it.each`
-    namespace    | isGroup  | queryResolver
+    workspace    | isGroup  | queryResolver
     ${'project'} | ${false} | ${namespaceWorkItemTypesResolver}
     ${'group'}   | ${true}  | ${namespaceWorkItemTypesResolver}
   `(
-    'fetches $namespace work item types when isGroup is $isGroup',
+    'fetches $workspace work item types when isGroup is $isGroup',
     async ({ isGroup, queryResolver }) => {
       await createComponent({ isGroup });
 
@@ -213,7 +210,6 @@ describe('WorkItemLinksForm', () => {
               parentId: 'gid://gitlab/WorkItem/1',
             },
             confidential: false,
-            createSource: WORK_ITEM_CREATE_SOURCES.CHILD_ITEMS_WIDGET,
           },
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
@@ -238,7 +234,6 @@ describe('WorkItemLinksForm', () => {
               parentId: 'gid://gitlab/WorkItem/1',
             },
             confidential: true,
-            createSource: WORK_ITEM_CREATE_SOURCES.CHILD_ITEMS_WIDGET,
           },
         });
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
@@ -278,7 +273,6 @@ describe('WorkItemLinksForm', () => {
               parentId: 'gid://gitlab/WorkItem/1',
             },
             confidential: false,
-            createSource: WORK_ITEM_CREATE_SOURCES.CHILD_ITEMS_WIDGET,
           },
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
@@ -308,7 +302,6 @@ describe('WorkItemLinksForm', () => {
               parentId: 'gid://gitlab/WorkItem/1',
             },
             confidential: true,
-            createSource: WORK_ITEM_CREATE_SOURCES.CHILD_ITEMS_WIDGET,
           },
         });
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
@@ -392,7 +385,6 @@ describe('WorkItemLinksForm', () => {
             parentId: 'gid://gitlab/WorkItem/1',
           },
           confidential: false,
-          createSource: WORK_ITEM_CREATE_SOURCES.CHILD_ITEMS_WIDGET,
         },
       });
     });
@@ -420,7 +412,7 @@ describe('WorkItemLinksForm', () => {
 
   describe('adding an existing work item', () => {
     const selectAvailableWorkItemTokens = (
-      tokens = availableWorkItemsResponse.data.namespace.workItems.nodes,
+      tokens = availableWorkItemsResponse.data.workspace.workItems.nodes,
     ) => {
       findWorkItemTokenInput().vm.$emit('input', tokens);
     };
@@ -454,14 +446,14 @@ describe('WorkItemLinksForm', () => {
       expect(findAddChildButton().text()).toBe('Add tasks');
       expect(findWorkItemTokenInput().props('areWorkItemsToAddValid')).toBe(true);
       expect(findWorkItemTokenInput().props('value')).toBe(
-        availableWorkItemsResponse.data.namespace.workItems.nodes,
+        availableWorkItemsResponse.data.workspace.workItems.nodes,
       );
       findForm().vm.$emit('submit', {
         preventDefault: jest.fn(),
       });
       await waitForPromises();
 
-      expect(addMutationResolver).toHaveBeenCalled();
+      expect(updateMutationResolver).toHaveBeenCalled();
     });
 
     it('shows validation error when non-confidential child items are being added to confidential parent', async () => {
@@ -488,7 +480,7 @@ describe('WorkItemLinksForm', () => {
     });
 
     it('clears form error when token input is updated', async () => {
-      await createComponent({ formType: FORM_TYPES.add, addMutation: addMutationRejection });
+      await createComponent({ formType: FORM_TYPES.add, updateMutation: updateMutationRejection });
       await selectAvailableWorkItemTokens();
 
       // Trigger form submission
@@ -502,7 +494,7 @@ describe('WorkItemLinksForm', () => {
 
       // Trigger Token input update, causing error to clear
       await selectAvailableWorkItemTokens(
-        availableWorkItemsResponse.data.namespace.workItems.nodes.slice(0, 2),
+        availableWorkItemsResponse.data.workspace.workItems.nodes.slice(0, 2),
       );
 
       // Assert if error was cleared

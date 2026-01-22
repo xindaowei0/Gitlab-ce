@@ -37,7 +37,6 @@ class Repository
   attr_accessor :full_path, :shard, :disk_path, :container, :repo_type
 
   delegate :lfs_enabled?, to: :container
-  delegate :run_after_commit_or_now, to: :container
 
   delegate_missing_to :raw_repository
 
@@ -204,11 +203,11 @@ class Repository
     committed_after: nil,
     pagination_params: { page_token: nil, limit: 1000 }
   )
-    return empty_commit_collection_with_next_cursor unless exists? && has_visible_content? && ref.present?
+    return [] unless exists? && has_visible_content? && ref.present?
 
     pagination_params[:limit] ||= 1000
 
-    response = raw_repository.list_commits(
+    raw_commits = raw_repository.list_commits(
       ref: ref,
       query: query,
       author: author,
@@ -216,13 +215,8 @@ class Repository
       committed_after: committed_after,
       pagination_params: pagination_params
     )
-
-    Repositories::CommitCollectionWithNextCursor.new(
-      container,
-      response.map { |c| commit(c) },
-      ref,
-      next_cursor: response.next_cursor
-    )
+    commits = raw_commits.map { |c| commit(c) }
+    CommitCollection.new(container, commits, ref)
   end
 
   def find_branch(name)
@@ -508,8 +502,6 @@ class Repository
     expire_status_cache
 
     repository_event(:create_repository)
-
-    container.after_create_repository
   end
 
   # Runs code just before a repository is deleted.
@@ -780,9 +772,11 @@ class Repository
   end
 
   def list_last_commits_for_tree(sha, path, offset: 0, limit: 25, literal_pathspec: false)
-    raw_repository
-      .list_last_commits_for_tree(sha, path, offset: offset, limit: limit, literal_pathspec: literal_pathspec)
-      .transform_values { |commit| ::Commit.new(commit, container) }
+    commits = raw_repository.list_last_commits_for_tree(sha, path, offset: offset, limit: limit, literal_pathspec: literal_pathspec)
+
+    commits.each do |path, commit|
+      commits[path] = ::Commit.new(commit, container)
+    end
   end
 
   def last_commit_for_path(sha, path, literal_pathspec: false)
@@ -1419,11 +1413,25 @@ class Repository
       end
   end
 
-  private
+  def granular_ref_name_update(ref)
+    if Gitlab::Git.tag_ref?(ref)
+      cache_key = 'tag_names'
+    elsif Gitlab::Git.branch_ref?(ref)
+      cache_key = 'branch_names'
+    else
+      return
+    end
 
-  def empty_commit_collection_with_next_cursor
-    Repositories::CommitCollectionWithNextCursor.new(container, [], nil)
+    cache_value = Gitlab::Git.ref_name(ref)
+
+    exists = ref_exists?(ref)
+    operation = exists ? :add : :remove
+
+    redis_set_cache.granular_update(cache_key, cache_value, operation)
+    clear_memoization(memoizable_name(cache_key))
   end
+
+  private
 
   # Increase the limit by number of excluded refs
   # to prevent a situation when we return less refs than requested

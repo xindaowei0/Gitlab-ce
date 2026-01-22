@@ -7,6 +7,7 @@ import DiffsFileTree from '~/diffs/components/diffs_file_tree.vue';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
 import { useFileBrowser } from '~/diffs/stores/file_browser';
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
+import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 
 Vue.use(PiniaVuePlugin);
 
@@ -14,10 +15,9 @@ describe('FileBrowser', () => {
   let wrapper;
   let pinia;
 
-  const createComponent = (props = {}) => {
+  const createComponent = () => {
     wrapper = shallowMount(FileBrowser, {
       pinia,
-      propsData: props,
     });
   };
 
@@ -26,6 +26,7 @@ describe('FileBrowser', () => {
     useDiffsList();
     useDiffsView();
     useFileBrowser();
+    useLegacyDiffs();
   });
 
   it('passes down props', () => {
@@ -67,18 +68,6 @@ describe('FileBrowser', () => {
     const path = 'foo';
     createComponent();
     await wrapper.findComponent(DiffsFileTree).vm.$emit('toggleFolder', path);
-    expect(useFileBrowser().toggleTreeOpen).toHaveBeenCalledWith(path);
-  });
-
-  describe('linkedFilePath prop', () => {
-    it('passes linkedFilePath to DiffsFileTree', () => {
-      createComponent({ linkedFilePath: 'path/to/file.txt' });
-      expect(wrapper.findComponent(DiffsFileTree).props('linkedFilePath')).toBe('path/to/file.txt');
-    });
-
-    it('passes null when linkedFilePath is not provided', () => {
-      createComponent();
-      expect(wrapper.findComponent(DiffsFileTree).props('linkedFilePath')).toBeNull();
-    });
+    expect(useLegacyDiffs().toggleTreeOpen).toHaveBeenCalledWith(path);
   });
 });

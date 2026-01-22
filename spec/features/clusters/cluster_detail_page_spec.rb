@@ -11,7 +11,6 @@ RSpec.describe 'Clusterable > Show page', feature_category: :deployment_manageme
 
   before do
     sign_in(current_user)
-    stub_feature_flags(work_item_legacy_url: true)
   end
 
   shared_examples 'show page' do
@@ -142,7 +141,7 @@ RSpec.describe 'Clusterable > Show page', feature_category: :deployment_manageme
 
         it 'can update the migration issue URL', :js do
           issue = create(:issue, project: configuration_project)
-          issue_url = ::Gitlab::UrlBuilder.instance.issue_url(issue)
+          issue_url = project_issue_url(configuration_project, issue)
 
           extractor_double = instance_double(Gitlab::ReferenceExtractor)
           allow(Gitlab::ReferenceExtractor).to receive(:new).and_return(extractor_double)
@@ -175,7 +174,7 @@ RSpec.describe 'Clusterable > Show page', feature_category: :deployment_manageme
         it 'shows the linked issue information' do
           expect(page).to have_content('Migration issue')
           expect(page).to have_link("#{issue.title} (##{issue.id})",
-            href: ::Gitlab::UrlBuilder.instance.issue_path(issue))
+            href: project_issue_path(configuration_project, issue))
           expect(page).not_to have_field('Migration issue URL')
           expect(page).not_to have_button('Save migration issue')
         end

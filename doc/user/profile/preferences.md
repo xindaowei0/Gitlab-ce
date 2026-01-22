@@ -33,6 +33,8 @@ To change the appearance:
 1. In the **Mode** section, select an option.
 1. Select **Save changes**.
 
+<!-- When new navigation is released and feature flag `paneled_view` is removed, change **Navigation** to **Theme** -->
+
 ## Change the navigation theme
 
 {{< history >}}
@@ -50,7 +52,7 @@ To change the navigation theme:
 
 1. In the upper-right corner, select your avatar.
 1. Select **Preferences**.
-1. In the **Theme** section, select a theme.
+1. In the **Navigation** section, select a theme.
 
 ## Change the syntax highlighting theme
 
@@ -94,8 +96,6 @@ To change back to the default colors, clear the **Color for removed lines** and 
 ## Behavior
 
 Use the **Behavior** section to customize the behavior of the system layout and default views. You can change your layout width and choose the default content for your homepage, group and project overview pages. You have options to customize appearance and function, like whitespace rendering, file display, and text automation.
-
-You can also use this section to set a default namespace for GitLab Duo.
 
 ### Change the layout width on the UI
 
@@ -175,38 +175,6 @@ Your project overview page is the page you view when you select **Project overvi
 1. Select **Preferences**.
 1. Scroll to the **Behavior** section.
 1. From the **Project overview content** dropdown list, select an option.
-1. Select **Save changes**.
-
-### Set a default GitLab Duo namespace
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/552081) in GitLab 18.3 with a [flag](../../administration/feature_flags/_index.md) named `ai_user_default_duo_namespace`. Disabled by default.
-- [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/560319) in GitLab 18.4.
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/569140) `ai_user_default_duo_namespace` feature flag in GitLab 18.7.
-
-{{< /history >}}
-
-Set a default GitLab Duo namespace to ensure GitLab Duo is available to use with your project.
-GitLab Duo cannot automatically detect your namespace in the following scenarios:
-
-- You're not a member of the project you're working in.
-- You belong to multiple GitLab Duo namespaces.
-- You work in your IDE with a project that does not have a GitLab remote configured.
-- You use GitLab Duo in the CLI.
-
-In such cases, the default namespace is used to determine what models to use.
-
-If you do not set a default namespace, GitLab Duo Chat (Agentic) and the GitLab Duo Agent Platform are disabled.
-For projects you're not a member of, your default namespace determines your
-[GitLab Credits](../../subscriptions/gitlab_credits.md) and available GitLab Duo features.
-
-To set a default GitLab Duo namespace:
-
-1. In the upper-right corner, select your avatar.
-1. Select **Preferences**.
-1. Scroll to the **Behavior** section.
-1. From the **Default GitLab Duo namespace** dropdown list, select the namespace you want to set as your default.
 1. Select **Save changes**.
 
 ### Hide shortcut buttons

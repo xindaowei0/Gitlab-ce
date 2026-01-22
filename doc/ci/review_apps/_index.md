@@ -28,8 +28,11 @@ These environments help streamline the development workflow by:
 - Enabling stakeholders to preview changes with a URL.
 - Facilitating faster feedback cycles before changes reach production.
 
-> [!note]
-> If you have a Kubernetes cluster, you can set up review apps automatically using [Auto DevOps](../../topics/autodevops/_index.md).
+{{< alert type="note" >}}
+
+If you have a Kubernetes cluster, you can set up review apps automatically using [Auto DevOps](../../topics/autodevops/_index.md).
+
+{{< /alert >}}
 
 ## Review app workflow
 
@@ -76,6 +79,14 @@ flowchart TD
     Testing --> Approval
     Approval --> Merge
     Merge --> Production
+
+    classDef devNode fill:#e1e1e1,stroke:#666,stroke-width:1px
+    classDef reviewNode fill:#fff0dd,stroke:#f90,stroke-width:1px
+    classDef finalNode fill:#d5f5ff,stroke:#0095cd,stroke-width:1px
+
+    class TopicBranch,Commit,CreateMR devNode
+    class Pipeline,ReviewApp,Testing,Feedback,NewCommits reviewNode
+    class Approval,Merge,Production finalNode
 ```
 
 ## Configure review apps
@@ -347,7 +358,7 @@ To view a mapped page from a file:
 To view mapped pages from a commit:
 
 1. Go to a commit that has a review app deployment:
-   - For branch pipelines: In the left sidebar, select **Code** > **Commits** and select a commit with a pipeline badge.
+   - For branch pipelines: Select **Code** > **Commits** and select a commit with a pipeline badge.
    - For merge request pipelines: In your merge request, select the **Commits** tab and select a commit.
    - For merged results pipelines: In your merge request, select the **Pipelines** tab and select the pipeline commit.
 1. Select the review app icon ({{< icon name="external-link" >}}) next to a filename that matches your route map.

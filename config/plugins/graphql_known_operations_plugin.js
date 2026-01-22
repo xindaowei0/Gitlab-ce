@@ -16,60 +16,36 @@ const isGraphqlModule = (module) => {
 };
 
 /**
- * Extracts directive value from GraphQL source
- *
- * Looks for directives in the format: # @directiveName: value
- */
-const extractDirective = (source, directiveName) => {
-  const regex = new RegExp(`#\\s*@${directiveName}:\\s*([^\\\\]+)`);
-  const match = source.match(regex);
-  return match ? match[1].trim() : null;
-};
-
-/**
- * Returns graphql operation metadata we can parse from the given module
+ * Returns graphql operation names we can parse from the given module
  *
  * Since webpack gives us the source **after** the graphql-tag/loader runs,
  * we can look for specific lines we're guaranteed to have from the
  * graphql-tag/loader.
  */
-const getOperationMetadata = (module) => {
+const getOperationNames = (module) => {
   const originalSource = module.originalSource();
 
   if (!originalSource) {
-    return {};
+    return [];
   }
 
-  const sourceString = originalSource.source().toString();
-
-  const { exports: moduleExports } = evaluateModuleFromSource(sourceString, {
+  const { exports: moduleExports } = evaluateModuleFromSource(originalSource.source().toString(), {
     // what: stub require(...) when evaluating the graphql module
     // why: require(...) is used to fetch fragments. We only need operation metadata, so it's fine to stub these out.
     require: () => ({ definitions: [] }),
   });
 
-  const metadata = {};
-
-  moduleExports.definitions
+  const names = moduleExports.definitions
     .filter((x) => SUPPORTED_OPS.includes(x.operation))
-    .forEach((x) => {
-      const operationName = x.name?.value;
-      // why: It's possible for operations to not have a name. That violates our eslint rule, but either way, let's ignore those here.
-      if (operationName) {
-        metadata[operationName] = {
-          feature_category: extractDirective(sourceString, 'feature_category'),
-          urgency: extractDirective(sourceString, 'urgency') || 'default',
-        };
-      }
-    });
+    .map((x) => x.name?.value)
+    // why: It's possible for operations to not have a name. That violates our eslint rule, but either way, let's ignore those here.
+    .filter(Boolean);
 
-  return metadata;
+  return names;
 };
 
 const createFileContents = (knownOperations) => {
-  const sourceData = Object.fromEntries(
-    [...knownOperations.entries()].sort(([a], [b]) => a.localeCompare(b)),
-  );
+  const sourceData = Array.from(knownOperations.values()).sort((a, b) => a.localeCompare(b));
 
   return yaml.dump(sourceData);
 };
@@ -97,10 +73,7 @@ const onSucceedModule = ({ module, knownOperations }) => {
     return;
   }
 
-  const metadata = getOperationMetadata(module);
-  Object.entries(metadata).forEach(([name, data]) => {
-    knownOperations.set(name, data);
-  });
+  getOperationNames(module).forEach((name) => knownOperations.add(name));
 };
 
 const onCompilerEmit = ({ compilation, knownOperations, filename }) => {
@@ -128,7 +101,7 @@ class GraphqlKnownOperationsPlugin {
   }
 
   apply(compiler) {
-    const knownOperations = new Map();
+    const knownOperations = new Set();
 
     compiler.hooks.emit.tap(PLUGIN_NAME, (compilation) => {
       onCompilerEmit({

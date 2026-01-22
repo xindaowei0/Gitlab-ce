@@ -5,12 +5,10 @@
 - :allow_forgery_protection
 - :allow_rich_text_editor_for_new_users
 - :allow_unrouted_sidekiq_calls
-- :allow_user_experience_sli_schema_request
 - :allowed_to_be_slow
 - :api
 - :assume_throttled
 - :aws_s3
-- :background_operation
 - :block
 - :broken_storage
 - :capybara_ignore_server_errors
@@ -51,7 +49,6 @@
 - :elastic_clean
 - :elastic_delete_by_query
 - :elastic_helpers
-- :elasticsearch_adapter
 - :elasticsearch_settings_enabled
 - :enable_admin_mode
 - :event_store_publisher
@@ -101,7 +98,6 @@
 - :no_common_ancestor
 - :no_traveling
 - :numeric
-- :opensearch_adapter
 - :orphan_final_artifacts_cleanup
 - :path
 - :pending
@@ -176,10 +172,8 @@
 - :with_organization_url_helpers
 - :with_sidekiq_context
 - :with_trial_types
-- :without_current_organization
 - :without_license
 - :yaml_processor_feature_flag_corectness
 - :zoekt
 - :zoekt_cache_disabled
 - :zoekt_settings_enabled
-- :disable_security_manager

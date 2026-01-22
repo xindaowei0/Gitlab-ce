@@ -12,15 +12,8 @@ require_relative '../../tooling/lib/tooling/test_map_packer'
 #
 # E2E mappings (test -> sources) are inverted to source -> tests format,
 # then merged with Crystalball mappings to produce a combined mapping file.
-#
-# Crystalball provides two mapping strategies:
-# - DescribedClassStrategy: Maps tests based on the described class (packed-mapping.json.gz)
-# - CoverageStrategy: Maps tests based on actual code coverage (packed-mapping-alt.json.gz)
-#
-# Both strategies are merged to provide comprehensive test-to-source mappings.
 class BackendTestMappingMerger
-  CRYSTALBALL_DESCRIBED_MAPPING_PATH = 'crystalball/packed-mapping.json.gz'
-  CRYSTALBALL_COVERAGE_MAPPING_PATH = 'crystalball/packed-mapping-alt.json.gz'
+  CRYSTALBALL_MAPPING_PATH = 'crystalball/packed-mapping.json.gz'
   MERGED_MAPPING_PATH = 'crystalball/merged-mapping.json.gz'
   E2E_MAPPING_ARTIFACT_GLOB = 'e2e-test-mapping/test-code-paths-mapping-*.json'
 
@@ -28,39 +21,23 @@ class BackendTestMappingMerger
     puts "=== E2E Test Mapping Merger ==="
 
     e2e_mapping = load_e2e_mapping
-    inverted_e2e_mapping = if e2e_mapping.nil? || e2e_mapping.empty?
-                             puts "No E2E mappings found, will use Crystalball mapping only"
-                             {}
-                           else
-                             inverted = invert_mapping(e2e_mapping)
-                             puts "Inverted E2E mapping: #{inverted.size} source files"
-                             inverted
-                           end
-
-    described_mapping = load_crystalball_mapping(CRYSTALBALL_DESCRIBED_MAPPING_PATH)
-    if described_mapping.nil?
-      puts "Crystalball described_class mapping not found at #{CRYSTALBALL_DESCRIBED_MAPPING_PATH}"
-      described_mapping = {}
-    else
-      puts "Loaded Crystalball described_class mapping: #{described_mapping.size} source files"
-    end
-
-    coverage_mapping = load_crystalball_mapping(CRYSTALBALL_COVERAGE_MAPPING_PATH)
-    if coverage_mapping.nil?
-      puts "Crystalball coverage mapping not found at #{CRYSTALBALL_COVERAGE_MAPPING_PATH}"
-      coverage_mapping = {}
-    else
-      puts "Loaded Crystalball coverage mapping: #{coverage_mapping.size} source files"
-    end
-
-    if inverted_e2e_mapping.empty? && described_mapping.empty? && coverage_mapping.empty?
-      warn "ERROR: All mappings are missing, cannot produce merged mapping"
+    if e2e_mapping.nil? || e2e_mapping.empty?
+      warn "ERROR: No E2E mappings found"
       return false
     end
 
-    # Merge all mapping sources: described_class + coverage + e2e
-    merged_mapping = merge_mappings(described_mapping, coverage_mapping)
-    merged_mapping = merge_mappings(merged_mapping, inverted_e2e_mapping)
+    inverted_e2e_mapping = invert_mapping(e2e_mapping)
+    puts "Inverted E2E mapping: #{inverted_e2e_mapping.size} source files"
+
+    crystalball_mapping = load_crystalball_mapping
+    if crystalball_mapping.nil?
+      warn "ERROR: Crystalball mapping not found at #{CRYSTALBALL_MAPPING_PATH}"
+      return false
+    end
+
+    puts "Loaded Crystalball mapping: #{crystalball_mapping.size} source files"
+
+    merged_mapping = merge_mappings(crystalball_mapping, inverted_e2e_mapping)
     puts "Merged mapping: #{merged_mapping.size} source files"
 
     save_merged_mapping(merged_mapping)
@@ -99,10 +76,10 @@ class BackendTestMappingMerger
   end
 
   # Loads and unpacks Crystalball mapping from gzipped file.
-  def load_crystalball_mapping(path)
-    return unless File.exist?(path)
+  def load_crystalball_mapping
+    return unless File.exist?(CRYSTALBALL_MAPPING_PATH)
 
-    compressed = File.binread(path)
+    compressed = File.binread(CRYSTALBALL_MAPPING_PATH)
     json_content = Zlib::GzipReader.new(StringIO.new(compressed)).read
     packed_mapping = JSON.parse(json_content)
 

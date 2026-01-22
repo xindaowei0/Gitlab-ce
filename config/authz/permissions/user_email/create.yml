@@ -1,5 +1,0 @@
----
-name: create_user_email
-description: Grants the ability to create user email addresses
-boundaries:
-  - user

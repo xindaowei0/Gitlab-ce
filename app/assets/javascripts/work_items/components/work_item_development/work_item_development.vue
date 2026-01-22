@@ -185,7 +185,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItem || {};
+        return data.workspace?.workItem || {};
       },
       skip() {
         return !this.workItemIid;
@@ -237,7 +237,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.mergeRequestsEnabled ?? false;
+        return data.workspace?.mergeRequestsEnabled ?? false;
       },
       skip() {
         return !this.workItemFullPath;

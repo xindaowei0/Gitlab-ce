@@ -15,6 +15,6 @@ class StageUpdateWorker
   idempotent!
 
   def perform(stage_id)
-    # noop - will be removed
+    Ci::Stage.find_by_id(stage_id)&.update_legacy_status
   end
 end

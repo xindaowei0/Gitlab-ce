@@ -107,10 +107,8 @@ export default {
       :a-mode="aMode"
       :b-mode="bMode"
     >
-      <template #image-overlay="{ width, height, renderedWidth, renderedHeight }">
+      <template #image-overlay="{ renderedWidth, renderedHeight }">
         <slot
-          :width="width"
-          :height="height"
           :rendered-width="renderedWidth"
           :rendered-height="renderedHeight"
           name="image-overlay"

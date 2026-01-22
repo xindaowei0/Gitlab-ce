@@ -199,7 +199,7 @@ fmt: install-goimports
 .PHONY:	goimports
 install-goimports:
 	$(call message,$@)
-	go install golang.org/x/tools/cmd/goimports@v0.38.0
+	go install golang.org/x/tools/cmd/goimports
 
 .PHONY: deps-check
 deps-check:

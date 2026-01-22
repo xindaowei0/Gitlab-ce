@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
+RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_category: :team_planning do
   include_context 'with work item request context'
 
   let_it_be(:user) { create(:user) }
@@ -139,13 +139,14 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       end
     end
 
-    context 'when querying features' do
+    context 'when querying widgets' do
       describe 'description widget' do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              description {
+            widgets {
+              type
+              ... on WorkItemWidgetDescription {
                 description
                 descriptionHtml
                 edited
@@ -166,8 +167,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         it 'returns widget information' do
           expect(work_item_data).to include(
             'id' => work_item.to_gid.to_s,
-            'features' => {
-              'description' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'DESCRIPTION',
                 'description' => work_item.description,
                 'descriptionHtml' => ::MarkupHelper.markdown_field(work_item, :description, {}),
                 'edited' => true,
@@ -180,8 +182,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                   'completedCount' => 1,
                   'count' => 1
                 }
-              }
-            }
+              )
+            )
           )
         end
       end
@@ -190,8 +192,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              hierarchy {
+            widgets {
+              type
+              ... on WorkItemWidgetHierarchy {
                 parent {
                   id
                 }
@@ -226,8 +229,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         it 'returns widget information' do
           expect(work_item_data).to include(
             'id' => work_item.to_gid.to_s,
-            'features' => {
-              'hierarchy' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'HIERARCHY',
                 'parent' => nil,
                 'children' => { 'nodes' => match_array(
                   [
@@ -252,8 +256,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     'depthLimitReached' => false
                   )
                 ])
-              }
-            }
+              )
+            )
           )
         end
 
@@ -268,8 +272,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           let(:work_item_fields) do
             <<~GRAPHQL
               id
-              features {
-                hierarchy {
+              widgets {
+                ... on WorkItemWidgetHierarchy {
                   parent {
                     id
                   }
@@ -311,8 +315,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           it 'filters out not accessible children or parent' do
             expect(work_item_data).to include(
               'id' => work_item.to_gid.to_s,
-              'features' => {
-                'hierarchy' => hash_including({
+              'widgets' => include(
+                hash_including(
+                  'type' => 'HIERARCHY',
                   'parent' => nil,
                   'children' => { 'nodes' => match_array(
                     [
@@ -320,8 +325,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     ]) },
                   'hasChildren' => true,
                   'hasParent' => false
-                })
-              }
+                )
+              )
             )
           end
         end
@@ -333,14 +338,15 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           it 'returns parent information' do
             expect(work_item_data).to include(
               'id' => work_item.to_gid.to_s,
-              'features' => {
-                'hierarchy' => hash_including({
+              'widgets' => include(
+                hash_including(
+                  'type' => 'HIERARCHY',
                   'parent' => hash_including('id' => parent_link.work_item_parent.to_gid.to_s),
                   'children' => { 'nodes' => match_array([]) },
                   'hasChildren' => false,
                   'hasParent' => true
-                })
-              }
+                )
+              )
             )
           end
         end
@@ -351,7 +357,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           let_it_be(:newest_link) { create(:parent_link, work_item_parent: work_item, work_item: newest_child) }
           let_it_be(:oldest_link) { create(:parent_link, work_item_parent: work_item, work_item: oldest_child) }
 
-          let(:hierarchy_children) { work_item_data.dig('features', 'hierarchy', 'children', 'nodes') }
+          let(:hierarchy_widget) { work_item_data['widgets'].find { |widget| widget['type'] == 'HIERARCHY' } }
+          let(:hierarchy_children) { hierarchy_widget['children']['nodes'] }
 
           it 'places the oldest child item to the beginning of the children list' do
             expect(hierarchy_children.first['id']).to eq(oldest_child.to_gid.to_s)
@@ -390,8 +397,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              assignees {
+            widgets {
+              type
+              ... on WorkItemWidgetAssignees {
                 allowsMultipleAssignees
                 canInviteMembers
                 assignees {
@@ -408,8 +416,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         it 'returns widget information, assignees are ordered by name ASC id DESC' do
           expect(work_item_data).to include(
             'id' => work_item.to_gid.to_s,
-            'features' => {
-              'assignees' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'ASSIGNEES',
                 'allowsMultipleAssignees' => boolean,
                 'canInviteMembers' => boolean,
                 'assignees' => {
@@ -419,8 +428,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     { 'id' => assignees[0].to_gid.to_s, 'username' => assignees[0].username }
                   ]
                 }
-              }
-            }
+              )
+            )
           )
         end
       end
@@ -432,8 +441,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              labels {
+            widgets {
+              type
+              ... on WorkItemWidgetLabels {
                 labels {
                   nodes {
                     id
@@ -448,15 +458,16 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         it 'returns widget information' do
           expect(work_item_data).to include(
             'id' => work_item.to_gid.to_s,
-            'features' => {
-              'labels' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'LABELS',
                 'labels' => {
                   'nodes' => match_array(
                     labels.map { |a| { 'id' => a.to_gid.to_s, 'title' => a.title } }
                   )
                 }
-              }
-            }
+              )
+            )
           )
         end
       end
@@ -465,8 +476,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              startAndDueDate {
+            widgets {
+              type
+              ... on WorkItemWidgetStartAndDueDate {
                 startDate
                 dueDate
               }
@@ -477,12 +489,13 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         it 'returns widget information' do
           expect(work_item_data).to include(
             'id' => work_item.to_gid.to_s,
-            'features' => {
-              'startAndDueDate' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'START_AND_DUE_DATE',
                 'startDate' => work_item.start_date.to_s,
                 'dueDate' => work_item.due_date.to_s
-              }
-            }
+              )
+            )
           )
         end
       end
@@ -491,8 +504,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              milestone {
+            widgets {
+              type
+              ... on WorkItemWidgetMilestone {
                 milestone {
                   id
                 }
@@ -504,13 +518,14 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         it 'returns widget information' do
           expect(work_item_data).to include(
             'id' => work_item.to_gid.to_s,
-            'features' => {
-              'milestone' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'MILESTONE',
                 'milestone' => {
                   'id' => work_item.milestone.to_gid.to_s
                 }
-              }
-            }
+              )
+            )
           )
         end
       end
@@ -519,8 +534,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              notifications {
+            widgets {
+              type
+              ... on WorkItemWidgetNotifications {
                 subscribed
               }
             }
@@ -530,11 +546,12 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         it 'returns widget information' do
           expect(work_item_data).to include(
             'id' => work_item.to_gid.to_s,
-            'features' => {
-              'notifications' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'NOTIFICATIONS',
                 'subscribed' => work_item.subscribed?(current_user, project)
-              }
-            }
+              )
+            )
           )
         end
       end
@@ -558,8 +575,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              currentUserTodos {
+            widgets {
+              type
+              ... on WorkItemWidgetCurrentUserTodos {
                 currentUserTodos {
                   nodes {
                     id
@@ -575,15 +593,16 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           it 'returns widget information' do
             expect(work_item_data).to include(
               'id' => work_item.to_gid.to_s,
-              'features' => {
-                'currentUserTodos' => {
+              'widgets' => include(
+                hash_including(
+                  'type' => 'CURRENT_USER_TODOS',
                   'currentUserTodos' => {
                     'nodes' => match_array(
                       [done_todo, pending_todo].map { |t| { 'id' => t.to_gid.to_s, 'state' => t.state } }
                     )
                   }
-                }
-              }
+                )
+              )
             )
           end
         end
@@ -592,8 +611,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           let(:work_item_fields) do
             <<~GRAPHQL
               id
-              features {
-                currentUserTodos {
+              widgets {
+                type
+                ... on WorkItemWidgetCurrentUserTodos {
                   currentUserTodos(state: done) {
                     nodes {
                       id
@@ -608,15 +628,16 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           it 'returns widget information' do
             expect(work_item_data).to include(
               'id' => work_item.to_gid.to_s,
-              'features' => {
-                'currentUserTodos' => {
+              'widgets' => include(
+                hash_including(
+                  'type' => 'CURRENT_USER_TODOS',
                   'currentUserTodos' => {
                     'nodes' => match_array(
                       [done_todo].map { |t| { 'id' => t.to_gid.to_s, 'state' => t.state } }
                     )
                   }
-                }
-              }
+                )
+              )
             )
           end
         end
@@ -630,8 +651,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              awardEmoji {
+            widgets {
+              type
+              ... on WorkItemWidgetAwardEmoji {
                 upvotes
                 downvotes
                 newCustomEmojiPath
@@ -648,8 +670,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         it 'returns widget information' do
           expect(work_item_data).to include(
             'id' => work_item.to_gid.to_s,
-            'features' => {
-              'awardEmoji' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'AWARD_EMOJI',
                 'upvotes' => work_item.upvotes,
                 'downvotes' => work_item.downvotes,
                 'newCustomEmojiPath' => Gitlab::Routing.url_helpers.new_group_custom_emoji_path(group),
@@ -658,8 +681,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     [emoji, upvote, downvote].map { |e| { 'name' => e.name } }
                   )
                 }
-              }
-            }
+              )
+            )
           )
         end
 
@@ -696,8 +719,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              linkedItems {
+            widgets {
+              type
+              ... on WorkItemWidgetLinkedItems {
                 linkedItems {
                   nodes {
                     linkId
@@ -716,8 +740,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
         it 'returns widget information' do
           expect(work_item_data).to include(
-            'features' => {
-              'linkedItems' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'LINKED_ITEMS',
                 'linkedItems' => { 'nodes' => match_array(
                   [
                     hash_including(
@@ -732,8 +757,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     )
                   ]
                 ) }
-              }
-            }
+              )
+            )
           )
         end
 
@@ -745,7 +770,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           end
 
           it 'returns only items that the user has access to' do
-            expect(graphql_dig_at(work_item_data, :features, "linkedItems", "linkedItems", "nodes", "linkId"))
+            expect(graphql_dig_at(work_item_data, :widgets, "linkedItems", "nodes", "linkId"))
               .to match_array([link1.to_gid.to_s, link2.to_gid.to_s])
           end
 
@@ -759,7 +784,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             it 'returns only items that the user has access to' do
               post_graphql(query, current_user: current_user)
 
-              expect(graphql_dig_at(work_item_data, :features, "linkedItems", "linkedItems", "nodes", "linkId"))
+              expect(graphql_dig_at(work_item_data, :widgets, "linkedItems", "nodes", "linkId"))
                 .to match_array([link1.to_gid.to_s, link2.to_gid.to_s])
             end
           end
@@ -771,12 +796,12 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
             let(:first_param) { 1 }
             let(:all_records) { [link2, link1] }
-            let(:data_path) { %w[workItem features linkedItems linkedItems] }
+            let(:data_path) { %w[workItem widgets linkedItems] }
 
             def widget_fields(args)
               query_graphql_field(
-                :features, {}, query_graphql_field(
-                  'linkedItems', {}, query_graphql_field(
+                :widgets, {}, query_graphql_field(
+                  '... on WorkItemWidgetLinkedItems', {}, query_graphql_field(
                     'linkedItems', args, "#{page_info} nodes { linkId }"
                   )
                 )
@@ -796,8 +821,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         context 'when filtering by link type' do
           let(:work_item_fields) do
             <<~GRAPHQL
-              features {
-                linkedItems {
+              widgets {
+                type
+                ... on WorkItemWidgetLinkedItems {
                   linkedItems(filter: RELATED) {
                     nodes {
                       linkType
@@ -809,7 +835,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           end
 
           it 'returns items with specified type' do
-            widget_data = work_item_data.dig('features', 'linkedItems', 'linkedItems')
+            widget_data = work_item_data["widgets"].find { |widget| widget.key?("linkedItems") }["linkedItems"]
 
             expect(widget_data["nodes"].size).to eq(1)
             expect(widget_data.dig("nodes", 0, "linkType")).to eq('relates_to')
@@ -827,8 +853,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              linkedResources {
+            widgets {
+              type
+              ... on WorkItemWidgetLinkedResources {
                 linkedResources {
                   nodes {
                     url
@@ -842,8 +869,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         it 'returns widget information' do
           expect(work_item_data).to include(
             'id' => work_item.to_gid.to_s,
-            'features' => {
-              'linkedResources' => {
+            'widgets' => include(
+              hash_including(
+                'type' => 'LINKED_RESOURCES',
                 'linkedResources' => {
                   'nodes' => containing_exactly(
                     hash_including(
@@ -851,8 +879,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     )
                   )
                 }
-              }
-            }
+              )
+            )
           )
         end
       end
@@ -918,14 +946,13 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
     end
 
     describe 'notes widget' do
-      let(:notes_widget) { graphql_dig_at(work_item_data, :features, :notes) }
-
       context 'when fetching award emoji from notes' do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              notes {
+            widgets {
+              type
+              ... on WorkItemWidgetNotes {
                 discussions(filter: ALL_NOTES, first: 10) {
                   nodes {
                     id
@@ -983,6 +1010,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             let_it_be(:sys_note2) { create(:resource_state_event, user: developer, issue: work_item, state: :closed) }
 
             it 'returns resolve note permission' do
+              all_widgets = graphql_dig_at(work_item_data, :widgets)
+              notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
               discussions = graphql_dig_at(notes_widget['discussions'], :nodes)
 
               expect(discussions).to include(
@@ -1020,6 +1049,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         end
 
         it 'returns award emoji data' do
+          all_widgets = graphql_dig_at(work_item_data, :widgets)
+          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
           notes = graphql_dig_at(notes_widget['discussions'], :nodes).flat_map { |d| d['notes']['nodes'] }
 
           note_with_emoji = notes.find { |n| n['id'] == note.to_gid.to_s }
@@ -1039,6 +1070,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         end
 
         it 'returns author contributor status and max access level' do
+          all_widgets = graphql_dig_at(work_item_data, :widgets)
+          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
           notes = graphql_dig_at(notes_widget['discussions'], :nodes).flat_map { |d| d['notes']['nodes'] }
 
           expect(notes).to include(
@@ -1051,6 +1084,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
           post_graphql(query, current_user: developer)
 
+          all_widgets = graphql_dig_at(work_item_data, :widgets)
+          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
           note = graphql_dig_at(notes_widget['notes'], :nodes).last
 
           expect(note).to include(
@@ -1090,8 +1125,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              notes {
+            widgets(onlyTypes: [NOTES]) {
+              type
+              ... on WorkItemWidgetNotes {
                 discussions(filter: ALL_NOTES, first: 3, sort: CREATED_DESC) {
                   nodes {
                     id
@@ -1103,6 +1139,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         end
 
         it 'returns latest discussions' do
+          all_widgets = graphql_dig_at(work_item_data, :widgets)
+          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
           discussions = graphql_dig_at(notes_widget['discussions'], :nodes)
 
           expect(discussions).to include(
@@ -1125,8 +1163,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
       let(:work_item_fields) do
         query_graphql_field(
-          :features, {}, query_graphql_field(
-            :designs, {}, query_graphql_field(
+          :widgets, {}, query_graphql_field(
+            'type ... on WorkItemWidgetDesigns', {}, query_graphql_field(
               :design_collection, nil, design_collection_fields
             )
           )
@@ -1137,7 +1175,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
       let(:post_query) { post_graphql(query, current_user: current_user) }
 
-      let(:design_collection_data) { work_item_data.dig('features', 'designs', 'designCollection') }
+      let(:design_collection_data) { work_item_data['widgets'].find { |w| w['type'] == 'DESIGNS' }['designCollection'] }
 
       before do
         project.add_developer(developer)
@@ -1372,7 +1410,11 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           post_query
 
           expect(epic&.work_item_type&.base_type).not_to match('issue')
-          expect(work_item_data['features']['designs']).to be_nil
+          expect(work_item_data['widgets']).not_to include(
+            hash_including(
+              'type' => 'DESIGNS'
+            )
+          )
         end
       end
     end
@@ -1385,8 +1427,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              development {
+            widgets {
+              type
+              ... on WorkItemWidgetDevelopment {
                 relatedMergeRequests {
                   nodes {
                     id
@@ -1417,16 +1460,17 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
             expect(work_item_data).to include(
               'id' => work_item.to_global_id.to_s,
-              'features' => {
-                'development' => {
+              'widgets' => array_including(
+                hash_including(
+                  'type' => 'DEVELOPMENT',
                   'relatedMergeRequests' => {
                     'nodes' => [
                       hash_including('id' => merge_request2.to_gid.to_s, 'iid' => merge_request2.iid.to_s),
                       hash_including('id' => merge_request1.to_gid.to_s, 'iid' => merge_request1.iid.to_s)
                     ]
                   }
-                }
-              }
+                )
+              )
             )
           end
 
@@ -1457,8 +1501,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              development {
+            widgets {
+              type
+              ... on WorkItemWidgetDevelopment {
                 willAutoCloseByMergeRequest
                 closingMergeRequests {
                   count
@@ -1501,8 +1546,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           it 'returns related merge requests in the response' do
             expect(work_item_data).to include(
               'id' => work_item.to_global_id.to_s,
-              'features' => {
-                'development' => {
+              'widgets' => array_including(
+                hash_including(
+                  'type' => 'DEVELOPMENT',
                   'willAutoCloseByMergeRequest' => true,
                   'closingMergeRequests' => {
                     'count' => 2,
@@ -1519,8 +1565,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                       )
                     )
                   }
-                }
-              }
+                )
+              )
             )
           end
 
@@ -1553,8 +1599,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         let(:work_item_fields) do
           <<~GRAPHQL
             id
-            features {
-              development {
+            widgets {
+              type
+              ... on WorkItemWidgetDevelopment {
                 relatedBranches  {
                   nodes {
                     name
@@ -1598,8 +1645,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
             expect(work_item_data).to include(
               'id' => work_item.to_global_id.to_s,
-              'features' => {
-                'development' => {
+              'widgets' => array_including(
+                hash_including(
+                  'type' => 'DEVELOPMENT',
                   'relatedBranches' => {
                     'nodes' => containing_exactly(
                       hash_including(
@@ -1613,8 +1661,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                       )
                     )
                   }
-                }
-              }
+                )
+              )
             )
           end
         end
@@ -1629,8 +1677,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       let(:work_item_fields) do
         <<~GRAPHQL
           id
-          features {
-            emailParticipants {
+          widgets {
+            type
+            ... on WorkItemWidgetEmailParticipants {
               emailParticipants {
                 nodes {
                   email
@@ -1643,8 +1692,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
       it 'contains the email' do
         expect(work_item_data).to include(
-          'features' => {
-            'emailParticipants' => {
+          'widgets' => array_including(
+            hash_including(
+              'type' => 'EMAIL_PARTICIPANTS',
               'emailParticipants' => {
                 'nodes' => containing_exactly(
                   hash_including(
@@ -1652,8 +1702,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                   )
                 )
               }
-            }
-          }
+            )
+          )
         )
       end
 
@@ -1662,8 +1712,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
         it 'contains the obfuscated email' do
           expect(work_item_data).to include(
-            'features' => {
-              'emailParticipants' => {
+            'widgets' => array_including(
+              hash_including(
+                'type' => 'EMAIL_PARTICIPANTS',
                 'emailParticipants' => {
                   'nodes' => containing_exactly(
                     hash_including(
@@ -1671,33 +1722,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     )
                   )
                 }
-              }
-            }
+              )
+            )
           )
-        end
-      end
-    end
-
-    describe 'external author' do
-      let_it_be(:email) { 'user@example.com' }
-      let_it_be(:work_item) { create(:work_item, :ticket, project: project, service_desk_reply_to: email) }
-
-      let(:work_item_fields) do
-        <<~GRAPHQL
-          id
-          externalAuthor
-        GRAPHQL
-      end
-
-      it 'contains the email' do
-        expect(work_item_data).to include('externalAuthor' => email)
-      end
-
-      context 'when user has the guest role' do
-        let(:current_user) { guest }
-
-        it 'contains the obfuscated email' do
-          expect(work_item_data).to include('externalAuthor' => 'us*****@e*****.c**')
         end
       end
     end
@@ -1706,8 +1733,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       let(:work_item_fields) do
         <<~GRAPHQL
           id
-          features {
-            crmContacts {
+          widgets {
+            type
+            ... on WorkItemWidgetCrmContacts {
               contactsAvailable
               contacts {
                 nodes {
@@ -1722,14 +1750,15 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       context 'when no contacts are available' do
         it 'returns expected data' do
           expect(work_item_data).to include(
-            'features' => {
-              'crmContacts' => {
+            'widgets' => array_including(
+              hash_including(
+                'type' => 'CRM_CONTACTS',
                 'contactsAvailable' => false,
                 'contacts' => {
                   'nodes' => be_empty
                 }
-              }
-            }
+              )
+            )
           )
         end
       end
@@ -1740,8 +1769,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
         it 'returns expected data' do
           expect(work_item_data).to include(
-            'features' => {
-              'crmContacts' => {
+            'widgets' => array_including(
+              hash_including(
+                'type' => 'CRM_CONTACTS',
                 'contactsAvailable' => true,
                 'contacts' => {
                   'nodes' => containing_exactly(
@@ -1750,8 +1780,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     )
                   )
                 }
-              }
-            }
+              )
+            )
           )
         end
       end
