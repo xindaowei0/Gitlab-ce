@@ -13,7 +13,7 @@
 {"name":"activerecord","version":"7.2.3","platform":"ruby","checksum":"6facb7478ceb5f6baa9f0647daa50b4a3a43934997900f0011e6c667ff41a0d7"},
 {"name":"activestorage","version":"7.2.3","platform":"ruby","checksum":"4c1422bbfaa60c89e7b43cc38ade7bd3b8dc81024c48a21c1ac56814cf34ca2f"},
 {"name":"activesupport","version":"7.2.3","platform":"ruby","checksum":"5675c9770dac93e371412684249f9dc3c8cec104efd0624362a520ae685c7b10"},
-{"name":"addressable","version":"2.8.7","platform":"ruby","checksum":"462986537cf3735ab5f3c0f557f14155d778f4b43ea4f485a9deb9c8f7c58232"},
+{"name":"addressable","version":"2.8.8","platform":"ruby","checksum":"7c13b8f9536cf6364c03b9d417c19986019e28f7c00ac8132da4eb0fe393b057"},
 {"name":"aes_key_wrap","version":"1.1.0","platform":"ruby","checksum":"b935f4756b37375895db45669e79dfcdc0f7901e12d4e08974d5540c8e0776a5"},
 {"name":"akismet","version":"3.0.0","platform":"ruby","checksum":"74991b8e3d3257eeea996b47069abb8da2006c84a144255123e8dffd1c86b230"},
 {"name":"aliyun-sdk","version":"0.8.0","platform":"ruby","checksum":"65915d3f9b528082253d1f9ad0e4d13d6b552933fe49251c68c6915cd4d75b9d"},
