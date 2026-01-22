@@ -5,6 +5,7 @@ import { __ } from '~/locale';
 import { BULK_EDIT_NO_VALUE } from '~/work_items/constants';
 
 export default {
+  name: 'WorkItemBulkEditDropdown',
   components: {
     GlCollapsibleListbox,
     GlFormGroup,
@@ -38,6 +39,7 @@ export default {
       default: false,
     },
   },
+  emits: ['input'],
   data() {
     return {
       dropdownToggleId: uniqueId('wi-dropdown-toggle-'),

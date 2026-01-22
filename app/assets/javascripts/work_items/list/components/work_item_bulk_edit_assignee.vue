@@ -7,10 +7,11 @@ import usersSearchQuery from '~/graphql_shared/queries/workspace_autocomplete_us
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { __ } from '~/locale';
 import SidebarParticipant from '~/sidebar/components/assignees/sidebar_participant.vue';
-import { BULK_EDIT_NO_VALUE } from '../../constants';
-import { formatUserForListbox } from '../../utils';
+import { BULK_EDIT_NO_VALUE } from '~/work_items/constants';
+import { formatUserForListbox } from '~/work_items/utils';
 
 export default {
+  name: 'WorkItemBulkEditAssignee',
   BULK_EDIT_NO_VALUE,
   components: {
     GlCollapsibleListbox,
@@ -38,6 +39,7 @@ export default {
       default: false,
     },
   },
+  emits: ['input'],
   data() {
     return {
       assigneeToggleId: uniqueId('wi-assignee-toggle-'),
