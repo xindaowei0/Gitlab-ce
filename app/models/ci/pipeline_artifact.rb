@@ -16,12 +16,14 @@ module Ci
 
     DEFAULT_FILE_NAMES = {
       code_coverage: 'code_coverage.json',
-      code_quality_mr_diff: 'code_quality_mr_diff.json'
+      code_quality_mr_diff: 'code_quality_mr_diff.json',
+      pipeline_variables: 'pipeline_variables.json'
     }.freeze
 
     REPORT_TYPES = {
       code_coverage: :raw,
-      code_quality_mr_diff: :raw
+      code_quality_mr_diff: :raw,
+      pipeline_variables: :raw
     }.freeze
 
     belongs_to :project, class_name: "Project", inverse_of: :pipeline_artifacts
@@ -40,9 +42,11 @@ module Ci
 
     enum :file_type, {
       code_coverage: 1,
-      code_quality_mr_diff: 2
+      code_quality_mr_diff: 2,
+      pipeline_variables: 3
     }
 
+    scope :with_file_types, ->(file_types) { where(file_type: file_types) }
     scope :unlocked, -> { joins(:pipeline).merge(::Ci::Pipeline.unlocked) }
 
     class << self

@@ -37,9 +37,11 @@ FactoryBot.define do
       after(:build) do |artifact, _evaluator|
         artifact.file = fixture_file_upload(
           Rails.root.join('spec/fixtures/pipeline_artifacts/code_coverage.json'), 'application/json')
-      end
 
-      size { file.size }
+        # Looks like the changes to PipelineArtifactUploader cause `file` to be nil at build time,
+        # so the size has to be set here instead.
+        artifact.size = artifact.file.size
+      end
     end
 
     trait :with_coverage_multibyte_characters do
@@ -73,9 +75,9 @@ FactoryBot.define do
       after(:build) do |artifact, _evaluator|
         artifact.file = fixture_file_upload(
           Rails.root.join('spec/fixtures/pipeline_artifacts/code_quality_mr_diff.json'), 'application/json')
-      end
 
-      size { file.size }
+        artifact.size = artifact.file.size
+      end
     end
   end
 end

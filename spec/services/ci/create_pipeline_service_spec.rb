@@ -1162,7 +1162,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
       end
     end
 
-    context 'when pipeline variables are specified' do
+    shared_examples 'when pipeline variables are specified' do
       subject(:pipeline) { execute_service(variables_attributes: variables_attributes).payload }
 
       context 'with valid pipeline variables' do
@@ -1204,6 +1204,24 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
           expect(pipeline.variables).to be_empty
           expect(pipeline.errors[:base]).to eq(['Duplicate variable names: hello, other'])
         end
+      end
+    end
+
+    it_behaves_like 'when pipeline variables are specified'
+
+    context 'when FF `stop_writing_to_ci_pipeline_variables` is disabled' do
+      before do
+        stub_feature_flags(stop_writing_to_ci_pipeline_variables: false)
+      end
+
+      it_behaves_like 'when pipeline variables are specified'
+
+      context 'when FF `ci_read_pipeline_variables_from_artifact` is disabled' do
+        before do
+          stub_feature_flags(ci_read_pipeline_variables_from_artifact: false)
+        end
+
+        it_behaves_like 'when pipeline variables are specified'
       end
     end
 

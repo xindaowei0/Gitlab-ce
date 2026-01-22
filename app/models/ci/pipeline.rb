@@ -167,9 +167,17 @@ module Ci
     has_many :latest_builds_report_results, through: :latest_builds, source: :report_results
     has_many :pipeline_artifacts, class_name: 'Ci::PipelineArtifact', inverse_of: :pipeline, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
+    Ci::PipelineArtifact.file_types.each_key do |file_type|
+      has_one :"pipeline_artifacts_#{file_type}", -> { with_file_types(file_type) },
+        class_name: 'Ci::PipelineArtifact',
+        foreign_key: [:pipeline_id, :partition_id],
+        inverse_of: :pipeline
+    end
+
     has_many :job_environments, class_name: 'Environments::Job', inverse_of: :pipeline
 
-    accepts_nested_attributes_for :variables, reject_if: :persisted?
+    # TODO: Remove with FF `stop_writing_to_ci_pipeline_variables`
+    accepts_nested_attributes_for :variables, reject_if: :reject_variables_attributes?
 
     delegate :full_path, to: :project, prefix: true
     delegate :name, to: :pipeline_metadata, allow_nil: true
@@ -701,6 +709,48 @@ module Ci
       :ci_pipelines
     end
 
+    def self.projects_with_variables(project_ids, limit)
+      if Feature.disabled?(:query_projects_with_variables_from_ci_pipeline_artifacts, Feature.current_request)
+        return Ci::PipelineVariable.projects_with_variables(project_ids, limit)
+      end
+
+      pipeline_variables_table = Ci::PipelineVariable.quoted_table_name
+      pipeline_artifacts_table = Ci::PipelineArtifact.quoted_table_name
+
+      project_ids_from_pipeline_variables_sql = <<~SQL.squish
+        SELECT input_projects.project_id
+        FROM input_projects
+        WHERE EXISTS (
+          SELECT 1
+          FROM #{pipeline_variables_table}
+          WHERE #{pipeline_variables_table}.project_id = input_projects.project_id
+        )
+      SQL
+
+      project_ids_from_pipeline_artifacts_sql = <<~SQL.squish
+        SELECT input_projects.project_id
+        FROM input_projects
+        WHERE EXISTS (
+          SELECT 1
+          FROM #{pipeline_artifacts_table}
+          WHERE #{pipeline_artifacts_table}.project_id = input_projects.project_id
+            AND #{pipeline_artifacts_table}.file_type = #{Ci::PipelineArtifact.file_types[:pipeline_variables]}
+        )
+      SQL
+
+      project_ids_sql = <<~SQL.squish
+        WITH input_projects AS (
+          SELECT unnest(ARRAY[?]) AS project_id
+        )
+        (#{project_ids_from_pipeline_variables_sql})
+        UNION
+        (#{project_ids_from_pipeline_artifacts_sql})
+        LIMIT ?
+      SQL
+
+      connection.select_values(sanitize_sql_array([project_ids_sql, project_ids, limit]))
+    end
+
     def ci_pipeline_statuses_rate_limited?
       Gitlab::ApplicationRateLimiter.throttled?(
         :ci_pipeline_statuses_subscription,
@@ -1036,6 +1086,14 @@ module Ci
         merge_request? ? protected_for_merge_request? : project.protected_for?(git_ref)
       end
     end
+
+    def variables
+      return super if Feature.disabled?(:ci_read_pipeline_variables_from_artifact, project)
+
+      # TODO: Replace super with [] when Ci::PipelineVariable is dropped
+      read_variables_from_pipeline_artifact || super
+    end
+    strong_memoize_attr :variables
 
     def variables_builder
       @variables_builder ||= ::Gitlab::Ci::Variables::Builder.new(self)
@@ -1746,6 +1804,18 @@ module Ci
 
     rescue Repository::AmbiguousRefError
       false
+    end
+
+    def reject_variables_attributes?
+      persisted? || Feature.enabled?(:stop_writing_to_ci_pipeline_variables, project)
+    end
+
+    def read_variables_from_pipeline_artifact
+      artifact = pipeline_artifacts_pipeline_variables
+      return unless artifact
+
+      variables_attributes = Gitlab::Json.safe_parse(artifact.file.read)
+      variables_attributes.map { |var_attrs| Ci::PipelineVariableItem.new(pipeline: self, **var_attrs) }
     end
   end
 end

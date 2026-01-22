@@ -1,0 +1,10 @@
+---
+name: stop_writing_to_ci_pipeline_variables
+description:
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/work_items/580848
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218525
+rollout_issue_url:
+milestone: '18.8'
+group: group::ci platform
+type: wip
+default_enabled: false

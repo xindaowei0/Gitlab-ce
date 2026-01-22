@@ -7,7 +7,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Build::Associations, feature_categor
   let_it_be(:user) { create(:user, developer_of: project) }
 
   # Assigning partition_id here to validate it is being propagated correctly
-  let(:pipeline) { Ci::Pipeline.new(partition_id: ci_testing_partition_id) }
+  let(:pipeline) { Ci::Pipeline.new(partition_id: ci_testing_partition_id, project: project) }
   let(:bridge) { nil }
 
   let(:variables_attributes) do
@@ -65,143 +65,171 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Build::Associations, feature_categor
     end
   end
 
-  context 'when a bridge is passed in to the pipeline creation' do
-    let(:bridge) { create(:ci_bridge) }
+  shared_examples '#perform!' do
+    context 'when a bridge is passed in to the pipeline creation' do
+      let(:bridge) { create(:ci_bridge) }
 
-    it 'links the pipeline to the upstream bridge job' do
-      step.perform!
-
-      expect(pipeline.source_pipeline).to be_present
-      expect(pipeline.source_pipeline).to be_valid
-      expect(pipeline.source_pipeline).to have_attributes(
-        source_pipeline: bridge.pipeline, source_project: bridge.project,
-        source_bridge: bridge, project: project
-      )
-    end
-
-    it_behaves_like 'does not break the chain'
-  end
-
-  context 'when a bridge is not passed in to the pipeline creation' do
-    it 'leaves the source pipeline empty' do
-      step.perform!
-
-      expect(pipeline.source_pipeline).to be_nil
-    end
-
-    it_behaves_like 'does not break the chain'
-  end
-
-  it 'sets pipeline variables' do
-    step.perform!
-
-    expect(pipeline.variables.map { |var| var.slice(:key, :secret_value) })
-      .to eq variables_attributes.map(&:with_indifferent_access)
-  end
-
-  context 'when project setting restrict_user_defined_variables is enabled' do
-    before do
-      project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
-    end
-
-    context 'when user is developer' do
-      it_behaves_like 'breaks the chain'
-
-      it 'returns an error on variables_attributes', :aggregate_failures do
+      it 'links the pipeline to the upstream bridge job' do
         step.perform!
 
-        expect(pipeline.errors.full_messages).to eq(['Insufficient permissions to set pipeline variables'])
-        expect(pipeline.variables).to be_empty
+        expect(pipeline.source_pipeline).to be_present
+        expect(pipeline.source_pipeline).to be_valid
+        expect(pipeline.source_pipeline).to have_attributes(
+          source_pipeline: bridge.pipeline, source_project: bridge.project,
+          source_bridge: bridge, project: project
+        )
       end
 
-      context 'when variables_attributes is not specified' do
-        let(:variables_attributes) { nil }
+      it_behaves_like 'does not break the chain'
+    end
 
-        it_behaves_like 'does not break the chain'
+    context 'when a bridge is not passed in to the pipeline creation' do
+      it 'leaves the source pipeline empty' do
+        step.perform!
 
-        it 'assigns empty variables' do
+        expect(pipeline.source_pipeline).to be_nil
+      end
+
+      it_behaves_like 'does not break the chain'
+    end
+
+    it 'sets pipeline variables' do
+      step.perform!
+
+      expect(pipeline.variables.map { |var| var.slice(:key, :secret_value) })
+        .to eq variables_attributes.map(&:with_indifferent_access)
+    end
+
+    context 'when project setting restrict_user_defined_variables is enabled' do
+      before do
+        project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
+      end
+
+      context 'when user is developer' do
+        it_behaves_like 'breaks the chain'
+
+        it 'returns an error on variables_attributes', :aggregate_failures do
           step.perform!
 
+          expect(pipeline.errors.full_messages).to eq(['Insufficient permissions to set pipeline variables'])
           expect(pipeline.variables).to be_empty
         end
+
+        context 'when variables_attributes is not specified' do
+          let(:variables_attributes) { nil }
+
+          it_behaves_like 'does not break the chain'
+
+          it 'assigns empty variables' do
+            step.perform!
+
+            expect(pipeline.variables).to be_empty
+          end
+        end
+
+        context 'when source is :ondemand_dast_validation' do
+          let(:source) { :ondemand_dast_validation }
+
+          it_behaves_like 'does not break the chain'
+
+          it_behaves_like 'assigns variables_attributes'
+        end
+
+        context 'when source is :trigger with variables other then TRIGGER_PAYLOAD' do
+          let(:source) { :trigger }
+
+          let(:variables_attributes) do
+            [{ key: 'first', value: 'world' }]
+          end
+
+          it 'returns an insufficient permissions error' do
+            step.perform!
+
+            expect(pipeline.errors.full_messages).to eq(['Insufficient permissions to set pipeline variables'])
+          end
+        end
+
+        context 'when source is :trigger with no variables' do
+          let(:source) { :trigger }
+          let(:variables_attributes) { nil }
+
+          it_behaves_like 'does not break the chain'
+        end
+
+        context 'when source is :trigger with only TRIGGER_PAYLOAD' do
+          let(:source) { :trigger }
+
+          let(:variables_attributes) do
+            [{ key: 'TRIGGER_PAYLOAD', value: 'some payload' }]
+          end
+
+          it_behaves_like 'does not break the chain'
+        end
+      end
+    end
+
+    context 'when user is maintainer' do
+      before do
+        project.add_maintainer(user)
       end
 
-      context 'when source is :ondemand_dast_validation' do
-        let(:source) { :ondemand_dast_validation }
+      it_behaves_like 'does not break the chain'
 
-        it_behaves_like 'does not break the chain'
+      it_behaves_like 'assigns variables_attributes'
 
-        it_behaves_like 'assigns variables_attributes'
-      end
-
-      context 'when source is :trigger with variables other then TRIGGER_PAYLOAD' do
+      context "when source is :trigger and user has permissions to set pipeline variables" do
         let(:source) { :trigger }
 
         let(:variables_attributes) do
           [{ key: 'first', value: 'world' }]
         end
 
-        it 'returns an insufficient permissions error' do
-          step.perform!
-
-          expect(pipeline.errors.full_messages).to eq(['Insufficient permissions to set pipeline variables'])
-        end
-      end
-
-      context 'when source is :trigger with no variables' do
-        let(:source) { :trigger }
-        let(:variables_attributes) { nil }
-
-        it_behaves_like 'does not break the chain'
-      end
-
-      context 'when source is :trigger with only TRIGGER_PAYLOAD' do
-        let(:source) { :trigger }
-
-        let(:variables_attributes) do
-          [{ key: 'TRIGGER_PAYLOAD', value: 'some payload' }]
-        end
-
         it_behaves_like 'does not break the chain'
       end
     end
-  end
 
-  context 'when user is maintainer' do
-    before do
-      project.add_maintainer(user)
-    end
-
-    it_behaves_like 'does not break the chain'
-
-    it_behaves_like 'assigns variables_attributes'
-
-    context "when source is :trigger and user has permissions to set pipeline variables" do
-      let(:source) { :trigger }
-
+    context 'with duplicate pipeline variables' do
       let(:variables_attributes) do
-        [{ key: 'first', value: 'world' }]
+        [
+          { key: 'first', secret_value: 'world' },
+          { key: 'first', secret_value: 'second_world' }
+        ]
       end
 
-      it_behaves_like 'does not break the chain'
+      it_behaves_like 'breaks the chain'
+
+      it 'returns an error for variables_attributes' do
+        step.perform!
+
+        expect(pipeline.errors.full_messages).to eq(['Duplicate variable name: first'])
+        expect(pipeline.variables).to be_empty
+      end
     end
   end
 
-  context 'with duplicate pipeline variables' do
-    let(:variables_attributes) do
-      [
-        { key: 'first', secret_value: 'world' },
-        { key: 'first', secret_value: 'second_world' }
-      ]
+  it_behaves_like '#perform!'
+
+  context 'when FF `stop_writing_to_ci_pipeline_variables` is disabled' do
+    before do
+      stub_feature_flags(stop_writing_to_ci_pipeline_variables: false)
     end
 
-    it_behaves_like 'breaks the chain'
+    it_behaves_like '#perform!'
 
-    it 'returns an error for variables_attributes' do
-      step.perform!
+    context 'when FF `ci_read_pipeline_variables_from_artifact` is disabled' do
+      before do
+        stub_feature_flags(ci_read_pipeline_variables_from_artifact: false)
+      end
 
-      expect(pipeline.errors.full_messages).to eq(['Duplicate variable name: first'])
-      expect(pipeline.variables).to be_empty
+      it_behaves_like '#perform!'
+
+      context 'when FF `pipeline_variables_artifact_write` is disabled' do
+        before do
+          stub_feature_flags(pipeline_variables_artifact_write: false)
+        end
+
+        it_behaves_like '#perform!'
+      end
     end
   end
 end

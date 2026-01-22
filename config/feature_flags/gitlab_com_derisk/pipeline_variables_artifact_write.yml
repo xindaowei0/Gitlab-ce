@@ -1,0 +1,12 @@
+---
+name: pipeline_variables_artifact_write
+description: |
+  Currently, pipeline variables are stored in p_ci_pipeline_variables.
+  When enabled, this data will also be stored in object storage as pipeline artifacts.
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/work_items/580107
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218525
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/work_items/580472
+milestone: '18.8'
+group: group::ci platform
+type: gitlab_com_derisk
+default_enabled: false

@@ -46,6 +46,7 @@ module Gitlab
           chat_name.user,
           ref: branch,
           sha: commit,
+          variables_attributes: chat_variables,
           chat_data: {
             chat_name_id: chat_name.id,
             command: name,
@@ -55,20 +56,19 @@ module Gitlab
         )
 
         response = service.execute(:chat) do |pipeline|
-          build_environment_variables(pipeline)
           build_chat_data(pipeline)
         end
 
         response.payload
       end
 
-      # pipeline - The `Ci::Pipeline` to create the environment variables for.
-      def build_environment_variables(pipeline)
-        pipeline.variables.build(
-          [{ key: 'CHAT_INPUT', value: arguments },
-            { key: 'CHAT_CHANNEL', value: channel },
-            { key: 'CHAT_USER_ID', value: chat_name.chat_id }]
-        )
+      # Returns the chat environment variables as attributes for pipeline creation.
+      def chat_variables
+        [
+          { key: 'CHAT_INPUT', value: arguments },
+          { key: 'CHAT_CHANNEL', value: channel },
+          { key: 'CHAT_USER_ID', value: chat_name.chat_id }
+        ]
       end
 
       # pipeline - The `Ci::Pipeline` to create the chat data for.

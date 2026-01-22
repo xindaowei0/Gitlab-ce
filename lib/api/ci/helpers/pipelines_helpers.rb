@@ -30,7 +30,7 @@ module API
             optional :key, type: String, desc: 'The key of the variable', documentation: { example: 'UPLOAD_TO_S3' }
             optional :value, type: String, desc: 'The value of the variable', documentation: { example: 'true' }
             optional :variable_type, type: String,
-              values: ::Ci::PipelineVariable.variable_types.keys, default: 'env_var',
+              values: ::Ci::PipelineVariableItem::VARIABLE_TYPES, default: 'env_var',
               desc: 'The type of variable, must be one of env_var or file. Defaults to env_var'
           end
           optional :inputs, type: Hash, desc: 'The list of inputs to be used to create the pipeline.'

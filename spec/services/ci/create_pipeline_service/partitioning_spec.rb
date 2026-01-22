@@ -83,10 +83,10 @@ RSpec.describe Ci::CreatePipelineService, :aggregate_failures,
     end
 
     it 'assigns partition_id to variables' do
-      variables_partition_ids = pipeline.variables.map(&:partition_id).uniq
+      variables_partition_id = pipeline.pipeline_artifacts_pipeline_variables.partition_id
 
       expect(pipeline.variables.size).to eq(2)
-      expect(variables_partition_ids).to eq([current_partition_id])
+      expect(variables_partition_id).to eq(current_partition_id)
     end
 
     it 'assigns partition_id to needs' do

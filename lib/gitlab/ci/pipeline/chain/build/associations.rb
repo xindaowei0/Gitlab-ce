@@ -8,6 +8,7 @@ module Gitlab
           class Associations < Chain::Base
             include Gitlab::Allowable
             include Chain::Helpers
+            include ::Gitlab::Utils::StrongMemoize
 
             def perform!
               assign_pipeline_variables
@@ -21,7 +22,19 @@ module Gitlab
             private
 
             def assign_pipeline_variables
-              @pipeline.variables_attributes = variables_attributes
+              if Feature.disabled?(:stop_writing_to_ci_pipeline_variables, project)
+                @pipeline.variables_attributes = variables_attributes
+              end
+
+              if Feature.enabled?(:pipeline_variables_artifact_write, project)
+                Gitlab::Ci::Pipeline::Build::PipelineVariablesArtifactBuilder.new(@pipeline, variables_attributes).run
+              end
+            rescue ActiveModel::ValidationError => e
+              # We avoid memoizing this FF to make it simpler/more predictable in spec tests;
+              # this FF would rarely be called more than once for this step in normal operation.
+              raise if Feature.disabled?(:pipeline_variables_artifact_write, project)
+
+              error("Failed to build pipeline variables: #{e}", failure_reason: :config_error)
             end
 
             def assign_source_pipeline
@@ -41,6 +54,7 @@ module Gitlab
               variables = apply_permissions(variables)
               validate_uniqueness(variables)
             end
+            strong_memoize_attr :variables_attributes
 
             def apply_permissions(variables)
               # On demand DAST validation pipelines are created by the GitLab backend.
