@@ -42079,7 +42079,7 @@ CREATE INDEX index_ai_catalog_item_consumers_on_parent_item_consumer_id ON ai_ca
 
 CREATE INDEX index_ai_catalog_item_consumers_on_project_id ON ai_catalog_item_consumers USING btree (project_id);
 
-CREATE INDEX index_ai_catalog_item_consumers_on_service_account_id ON ai_catalog_item_consumers USING btree (service_account_id);
+CREATE UNIQUE INDEX index_ai_catalog_item_consumers_on_service_account_id_unique ON ai_catalog_item_consumers USING btree (service_account_id);
 
 CREATE INDEX index_ai_catalog_item_version_dependencies_on_dependency_id ON ai_catalog_item_version_dependencies USING btree (dependency_id);
 
@@ -45796,6 +45796,10 @@ CREATE INDEX index_saml_providers_on_member_role_id ON saml_providers USING btre
 CREATE UNIQUE INDEX index_saved_replies_on_name_text_pattern_ops ON saved_replies USING btree (user_id, name text_pattern_ops);
 
 CREATE INDEX index_saved_views_on_created_by_id ON saved_views USING btree (created_by_id);
+
+CREATE INDEX index_saved_views_on_description_trigram ON saved_views USING gin (description gin_trgm_ops);
+
+CREATE INDEX index_saved_views_on_name_trigram ON saved_views USING gin (name gin_trgm_ops);
 
 CREATE INDEX index_saved_views_on_namespace_id_and_name ON saved_views USING btree (namespace_id, name);
 
