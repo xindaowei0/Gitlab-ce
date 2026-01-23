@@ -5,6 +5,7 @@ import { __, sprintf } from '~/locale';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import FileHeader from '~/vue_shared/components/file_row_header.vue';
 import { InternalEvents } from '~/tracking';
+import { withLinkedFileUrlParams } from '~/rapid_diffs/utils/linked_file';
 
 export default {
   name: 'FileRow',
@@ -69,7 +70,7 @@ export default {
         'is-active': this.isBlob && this.file.active,
         folder: this.isTree,
         'is-open': this.file.opened,
-        'is-linked': this.file.linked,
+        '!gl-bg-feedback-info': this.file.linked,
         'pl-3': addFilePadding,
       };
     },
@@ -104,6 +105,14 @@ export default {
       // Left position: (1.5rem button / 2) - (1px line / 2)
       return { 'before:!gl-left-[calc(0.75rem-0.5px)]': this.showTreeToggle };
     },
+    href() {
+      if (!this.file.filePaths) return undefined;
+
+      return withLinkedFileUrlParams(new URL(window.location), {
+        oldPath: this.file.filePaths.old,
+        newPath: this.file.filePaths.new,
+      }).toString();
+    },
   },
   watch: {
     'file.active': function fileActiveWatch(active) {
@@ -125,7 +134,8 @@ export default {
       event.stopPropagation();
       this.$emit('clickTree');
     },
-    clickFile() {
+    clickFile(e) {
+      e.preventDefault();
       this.trackEvent('click_file_tree_browser_on_repository_page');
 
       // Manual Action if a tree is selected/opened
@@ -206,11 +216,13 @@ export default {
       @click="onChevronClick"
     />
 
-    <button
+    <component
+      :is="href ? 'a' : 'button'"
+      :href="href"
       :class="fileClass"
       :title="textForTitle"
       :data-level="level"
-      class="file-row gl-flex-grow-1"
+      class="file-row gl-flex-grow-1 hover:gl-text-inherit hover:gl-no-underline"
       :data-file-row="file.fileHash"
       data-testid="file-row"
       :aria-expanded="file.type === 'tree' ? file.opened.toString() : undefined"
@@ -235,7 +247,7 @@ export default {
       >
         <gl-icon
           v-if="file.linked"
-          v-gl-tooltip="
+          v-gl-tooltip.right="
             __('This file was linked in the page URL and will appear as the first one in the list')
           "
           name="link"
@@ -260,7 +272,7 @@ export default {
         <template v-else>{{ file.name }}</template>
       </span>
       <slot></slot>
-    </button>
+    </component>
   </div>
 </template>
 

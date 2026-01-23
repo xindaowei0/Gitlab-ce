@@ -358,4 +358,52 @@ describe('File row component', () => {
       expect(findChevronButton().exists()).toBe(false);
     });
   });
+
+  describe('linked files', () => {
+    it('renders as link element when file has filePaths', () => {
+      createComponent({
+        file: {
+          ...file('test.rb'),
+          filePaths: {
+            old: 'app/models/old_user.rb',
+            new: 'app/models/new_user.rb',
+          },
+        },
+        level: 0,
+      });
+
+      const button = findFileButton();
+      expect(button.element.tagName).toBe('A');
+      expect(button.attributes('href')).toContain('old_path=app%2Fmodels%2Fold_user.rb');
+      expect(button.attributes('href')).toContain('new_path=app%2Fmodels%2Fnew_user.rb');
+    });
+
+    it('renders as button element when no fileUrl or filePaths', () => {
+      createComponent({
+        file: file('test.rb'),
+        level: 0,
+      });
+
+      expect(findFileButton().element.tagName).toBe('BUTTON');
+      expect(findFileButton().attributes('href')).toBeUndefined();
+    });
+
+    it('emits clickFile when clicking file link', () => {
+      createComponent({
+        file: {
+          ...file('test.rb'),
+          type: 'blob',
+          filePaths: {
+            old: 'app/models/user.rb',
+            new: 'app/models/user.rb',
+          },
+        },
+        level: 0,
+      });
+
+      findFileButton().trigger('click');
+
+      expect(wrapper.emitted('clickFile')).toHaveLength(1);
+    });
+  });
 });
