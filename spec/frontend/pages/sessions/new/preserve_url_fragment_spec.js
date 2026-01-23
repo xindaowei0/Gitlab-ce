@@ -1,10 +1,8 @@
 import htmlSessionsNew from 'test_fixtures/sessions/new.html';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import {
-  appendUrlFragment,
   appendRedirectQuery,
   toggleRememberMeQuery,
-  toggleRememberMePasskey,
 } from '~/pages/sessions/new/preserve_url_fragment';
 
 describe('preserve_url_fragment', () => {
@@ -14,37 +12,6 @@ describe('preserve_url_fragment', () => {
 
   afterEach(() => {
     resetHTMLFixture();
-  });
-
-  describe('non-OAuth login forms', () => {
-    describe('appendUrlFragment', () => {
-      const findFormAction = () => document.querySelector('.js-non-oauth-login form').action;
-
-      it('adds the url fragment to the login form actions', () => {
-        appendUrlFragment('#L65');
-
-        expect(findFormAction()).toBe('http://test.host/users/sign_in#L65');
-      });
-
-      it('does not add an empty url fragment to the login form actions', () => {
-        appendUrlFragment();
-
-        expect(findFormAction()).toBe('http://test.host/users/sign_in');
-      });
-    });
-
-    describe('toggleRememberMePasskey', () => {
-      it('toggles "remember_me" hidden field', () => {
-        const rememberMe = document.querySelector('.js-remember-me-passkey');
-        const hiddenField = document.getElementById('js-remember-me-passkey-hidden-field');
-        toggleRememberMePasskey();
-        expect(hiddenField.value).toBe('0');
-
-        rememberMe.click();
-
-        expect(hiddenField.value).toBe('1');
-      });
-    });
   });
 
   describe('OAuth login forms', () => {

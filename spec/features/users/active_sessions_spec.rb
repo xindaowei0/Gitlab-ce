@@ -6,30 +6,28 @@ RSpec.describe 'Active user sessions', :clean_gitlab_redis_sessions, feature_cat
   let(:user) { create(:user) }
   let(:current_organization) { user.organization }
 
-  with_and_without_sign_in_form_vue do
-    it 'successful login adds a new active user login', :js do
-      now = Time.zone.now.change(usec: 0)
-      travel_to(now) do
-        gitlab_sign_in(user)
-        expect(page).to have_current_path root_path, ignore_query: true
+  it 'successful login adds a new active user login', :js do
+    now = Time.zone.now.change(usec: 0)
+    travel_to(now) do
+      gitlab_sign_in(user)
+      expect(page).to have_current_path root_path, ignore_query: true
 
-        sessions = ActiveSession.list(user)
-        expect(sessions.count).to eq 1
-        gitlab_sign_out
-      end
+      sessions = ActiveSession.list(user)
+      expect(sessions.count).to eq 1
+      gitlab_sign_out
+    end
 
-      # refresh the current page updates the updated_at
-      travel_to(now + 1.minute) do
-        gitlab_sign_in(user)
+    # refresh the current page updates the updated_at
+    travel_to(now + 1.minute) do
+      gitlab_sign_in(user)
 
-        visit current_path
+      visit current_path
 
-        sessions = ActiveSession.list(user)
-        expect(sessions.first).to have_attributes(
-          created_at: now,
-          updated_at: now + 1.minute
-        )
-      end
+      sessions = ActiveSession.list(user)
+      expect(sessions.first).to have_attributes(
+        created_at: now,
+        updated_at: now + 1.minute
+      )
     end
 
     it 'successful login cleans up obsolete entries' do

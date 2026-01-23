@@ -1,23 +1,4 @@
-import { mergeUrlParams, removeParams, setUrlFragment } from '~/lib/utils/url_utility';
-
-/**
- * Append the fragment to all non-OAuth login form actions so it is preserved
- * when the user is eventually redirected back to the originally requested URL.
- *
- * @param fragment {string} - url fragment to be preserved
- */
-export function appendUrlFragment(fragment = document.location.hash) {
-  if (!fragment) {
-    return;
-  }
-
-  const normalFragment = fragment.replace(/^#/, '');
-  const forms = document.querySelectorAll('.js-non-oauth-login form');
-  forms.forEach((form) => {
-    const actionWithFragment = setUrlFragment(form.getAttribute('action'), `#${normalFragment}`);
-    form.setAttribute('action', actionWithFragment);
-  });
-}
+import { mergeUrlParams, removeParams } from '~/lib/utils/url_utility';
 
 /**
  * Append a redirect_fragment query param to all OAuth login form actions. The
@@ -69,23 +50,4 @@ export function toggleRememberMeQuery() {
       oauthForm.setAttribute('action', newHref);
     });
   });
-}
-
-/**
- * Toggling the non-OAuthn `remember_me` checkbox toggles the value of the hidden `remember_me`
- * input field.
- */
-export function toggleRememberMePasskey() {
-  const checkbox = document.querySelector('.js-remember-me-passkey');
-  const hiddenField = document.getElementById('js-remember-me-passkey-hidden-field');
-
-  if (checkbox && hiddenField) {
-    checkbox.addEventListener('change', ({ currentTarget }) => {
-      if (currentTarget.checked) {
-        hiddenField.value = '1';
-      } else {
-        hiddenField.value = '0';
-      }
-    });
-  }
 }
