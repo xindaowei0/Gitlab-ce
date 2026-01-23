@@ -428,7 +428,7 @@ instead.
 
 {{< alert type="note" >}}
 
-Ensure the [**Allow password authentication for Git over HTTP(S)**](../administration/settings/sign_in_restrictions.md#password-authentication-enabled)
+Ensure the [**Allow password authentication for Git over HTTP(S)**](../administration/settings/sign_in_restrictions.md#password-and-passkey-authentication)
 checkbox is selected for the GitLab instance to support the password credentials flow.
 {{< /alert >}}
 
