@@ -1,20 +1,12 @@
-# Denies the use of ActiveRecord methods outside of configured
-# excluded directories
-# Directories that allow the use of the denied methods.
-# To start we provide a default configuration that matches
-# a standard Rails app and enable.
-# The default configuration can be overridden by
-# providing your own Exclusion list as follows:
-# CodeReuse/ActiveRecord:
-#  Enabled: true
-#  Exclude:
-#    - app/models/**/*.rb
-#    - config/**/*.rb
-#    - db/**/*.rb
-#    - lib/tasks/**/*.rb
-#    - spec/**/*.rb
-#    - lib/gitlab/**/*.rb
+# This file must be loaded AFTER gitlab-styles gem configs to ensure our
+# CodeReuse/ActiveRecord cop overrides the gem's version.
+
+require:
+  - ./gitlab_cop_patches
+
+# Our version is enabled and configured below
 CodeReuse/ActiveRecord:
+  Enabled: true
   Exclude:
     - app/models/**/*.rb
     - config/**/*.rb

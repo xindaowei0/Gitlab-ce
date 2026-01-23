@@ -1,6 +1,17 @@
 inherit_gem:
   gitlab-styles:
-    - rubocop-default.yml
+    # We inherit individual configs instead of rubocop-default.yml to exclude
+    # rubocop-code_reuse.yml, allowing us to use our own more permissive version
+    - rubocop-all.yml
+    - rubocop-capybara.yml
+    # - rubocop-code_reuse.yml  # EXCLUDED - using our local version instead
+    - rubocop-factory_bot.yml
+    - rubocop-graphql.yml
+    - rubocop-internal-affairs.yml
+    - rubocop-migrations.yml
+    - rubocop-minimal.yml
+    - rubocop-rails.yml
+    - rubocop-tailwind.yml
 
 require:
   - ./rubocop/rubocop
@@ -16,10 +27,11 @@ inherit_from:
   <% end %>
   - ./rubocop/rubocop-migrations.yml
   - ./rubocop/rubocop-usage-data.yml
-  - ./rubocop/rubocop-code_reuse.yml
   <% Dir.glob('jh/rubocop/**/*.yml').each do |jh_rubocop_yaml| %>
   - '<%= jh_rubocop_yaml %>'
   <% end %>
+  # Load LAST to override gem's CodeReuse/ActiveRecord cop
+  - ./rubocop/rubocop-code_reuse-override.yml
 
 inherit_mode:
   merge:
