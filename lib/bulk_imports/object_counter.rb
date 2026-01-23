@@ -7,6 +7,7 @@ module BulkImports
     IMPORTED_COUNTER = :imported
     COUNTER_TYPES = [SOURCE_COUNTER, FETCHED_COUNTER, IMPORTED_COUNTER].freeze
     CACHE_KEY = 'bulk_imports/object_counter/%{tracker_id}'
+    TRACKED_OBJECTS_KEY = 'bulk_imports/tracked_objects/%{tracker_id}/%{counter_type}'
 
     class << self
       def increment(tracker, counter_type, value = 1)
@@ -43,10 +44,38 @@ module BulkImports
         )
       end
 
+      def increment_by_object(tracker, counter_type, entry)
+        return false unless valid_counter_type?(counter_type)
+        return false unless entry
+        return false if entry.is_a?(Array) && entry.first.nil?
+
+        object_hash = Zlib.crc32(entry.to_s).to_s
+
+        return false unless object_hash
+
+        key = tracked_objects_key(tracker, counter_type)
+
+        Gitlab::Cache::Import::Caching.with_redis do |redis|
+          if redis.sadd?(key, object_hash)
+            redis.expire(key, Gitlab::Cache::Import::Caching::TIMEOUT)
+
+            increment(tracker, counter_type)
+
+            true
+          else
+            false
+          end
+        end
+      end
+
       private
 
       def counter_key(tracker)
         Kernel.format(CACHE_KEY, tracker_id: tracker.id)
+      end
+
+      def tracked_objects_key(tracker, counter_type)
+        Kernel.format(TRACKED_OBJECTS_KEY, tracker_id: tracker.id, counter_type: counter_type)
       end
 
       def valid_input?(counter_type, value)
@@ -55,6 +84,10 @@ module BulkImports
         return false unless COUNTER_TYPES.include?(counter_type)
 
         true
+      end
+
+      def valid_counter_type?(counter_type)
+        COUNTER_TYPES.include?(counter_type)
       end
 
       def empty_response
