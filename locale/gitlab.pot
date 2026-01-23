@@ -961,9 +961,6 @@ msgstr ""
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
-msgid "%{group_name}&%{work_item_iid} &middot; created %{work_item_created} by %{author}"
-msgstr ""
-
 msgid "%{groupsLength} group"
 msgid_plural "%{groupsLength} groups"
 msgstr[0] ""
@@ -1179,6 +1176,9 @@ msgid "%{model_name} not found"
 msgstr ""
 
 msgid "%{mrText}, this issue will be closed automatically."
+msgstr ""
+
+msgid "%{namespace}&%{work_item_iid} &middot; created %{work_item_created} by %{author}"
 msgstr ""
 
 msgid "%{name} %{codeStart}%{username}%{codeEnd}"
@@ -32563,6 +32563,9 @@ msgstr ""
 msgid "GlobalSearch|Wiki"
 msgstr ""
 
+msgid "GlobalSearch|Work Items"
+msgstr ""
+
 msgid "GlobalSearch|Your work"
 msgstr ""
 
@@ -60042,6 +60045,11 @@ msgid_plural "SearchResults|wiki results"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "SearchResults|work item"
+msgid_plural "SearchResults|work items"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "SearchToken|Assignee"
 msgstr ""
 
@@ -77505,6 +77513,9 @@ msgid "Withdraw access request"
 msgstr ""
 
 msgid "Work Item type with id %{id} was not found"
+msgstr ""
+
+msgid "Work Items"
 msgstr ""
 
 msgid "Work in progress (open and unassigned)"

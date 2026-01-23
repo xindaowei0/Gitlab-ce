@@ -30,6 +30,11 @@ const createState = ({
     fetching: false,
     data: [],
   },
+  workItemTypes: {
+    error: false,
+    fetching: false,
+    data: [],
+  },
   searchLabelString: '',
   searchType,
   searchLevel,

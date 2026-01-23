@@ -21,6 +21,7 @@ import {
   mergeById,
   isSidebarDirty,
   getAggregationsUrl,
+  getWorkItemTypesUrl,
   prepareSearchAggregations,
   setDataToLS,
   buildDocumentTitle,
@@ -194,6 +195,7 @@ export const setQuery = async ({ state, commit, getters, dispatch }, { key, valu
 
 export const applyQuery = ({ state }) => {
   const query = omitBy(state.query, (item) => item === '');
+
   visitUrl(
     setUrlParams(
       { ...query, page: null },
@@ -240,5 +242,18 @@ export const fetchAllAggregation = ({ commit, state }) => {
     .catch((e) => {
       logError(e);
       commit(types.RECEIVE_AGGREGATIONS_ERROR);
+    });
+};
+
+export const fetchWorkItemTypes = ({ commit }) => {
+  commit(types.REQUEST_WORK_ITEM_TYPES);
+  return axios
+    .get(getWorkItemTypesUrl())
+    .then(({ data }) => {
+      commit(types.RECEIVE_WORK_ITEM_TYPES_SUCCESS, data);
+    })
+    .catch((e) => {
+      logError(e);
+      commit(types.RECEIVE_WORK_ITEM_TYPES_ERROR);
     });
 };

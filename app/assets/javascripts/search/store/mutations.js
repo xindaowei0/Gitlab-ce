@@ -45,6 +45,15 @@ export default {
   [types.RECEIVE_AGGREGATIONS_ERROR](state) {
     state.aggregations = { fetching: false, error: true, data: [] };
   },
+  [types.REQUEST_WORK_ITEM_TYPES](state) {
+    state.workItemTypes = { fetching: true, error: false, data: [] };
+  },
+  [types.RECEIVE_WORK_ITEM_TYPES_SUCCESS](state, data) {
+    state.workItemTypes = { fetching: false, error: false, data: [...data] };
+  },
+  [types.RECEIVE_WORK_ITEM_TYPES_ERROR](state) {
+    state.workItemTypes = { fetching: false, error: true, data: [] };
+  },
   [types.SET_LABEL_SEARCH_STRING](state, value) {
     state.searchLabelString = value;
   },

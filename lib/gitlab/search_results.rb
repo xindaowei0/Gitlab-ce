@@ -51,6 +51,8 @@ module Gitlab
         formatted_limited_count(limited_projects_count)
       when 'issues'
         formatted_limited_count(limited_issues_count)
+      when 'work_items'
+        work_items_search_enabled? ? formatted_limited_count(limited_issues_count) : '0'
       when 'merge_requests'
         formatted_limited_count(limited_merge_requests_count)
       when 'milestones'
@@ -144,6 +146,8 @@ module Gitlab
         projects
       when 'issues'
         issues
+      when 'work_items'
+        work_items_search_enabled? ? issues : Issue.none
       when 'merge_requests'
         merge_requests
       when 'milestones'
@@ -262,7 +266,24 @@ module Gitlab
         params[:state] = filters[:state] if filters.key?(:state)
 
         params[:confidential] = filters[:confidential] if [true, false].include?(filters[:confidential])
+
+        if work_items_search_enabled? && filters[:work_item_type_ids].present?
+          type_ids = parse_array_filter(filters[:work_item_type_ids])
+          params[:work_item_type_ids] = type_ids if type_ids.present?
+        end
       end
+    end
+
+    def parse_array_filter(value)
+      return if value.blank?
+      return value if value.is_a?(Array)
+
+      if value.is_a?(String) && value.start_with?('[')
+        parsed = Gitlab::Json.safe_parse(value, legacy_mode: false)
+        return parsed if parsed.is_a?(Array)
+      end
+
+      [value]
     end
 
     def current_user_authorized_group_ids
@@ -281,6 +302,10 @@ module Gitlab
 
     def limited_count(relation)
       relation.without_order.limit(count_limit).size
+    end
+
+    def work_items_search_enabled?
+      ::Feature.enabled?(:search_scope_work_item, :instance)
     end
   end
 end

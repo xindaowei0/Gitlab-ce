@@ -92,6 +92,7 @@ InitializerConnections.raise_if_new_database_connection do
 
       Gitlab.ee do
         get 'search/aggregations' => 'search#aggregations', as: :search_aggregations
+        get 'search/work_item_types' => 'search#work_item_types', as: :search_work_item_types
       end
 
       # JSON Web Token

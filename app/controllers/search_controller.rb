@@ -335,7 +335,32 @@ class SearchController < ApplicationController
   end
 
   def filter_params
-    params.permit(:confidential, :state, language: [])
+    permitted = params.permit(:confidential, :state, language: [], work_item_type_ids: [])
+
+    # Parse array parameters (supports both JSON and Rails array syntax)
+    language = parse_array_param(permitted[:language])
+    work_item_type_ids = parse_array_param(permitted[:work_item_type_ids])
+
+    result = {
+      confidential: permitted[:confidential],
+      state: permitted[:state]
+    }
+    result[:language] = language if language.present?
+    result[:work_item_type_ids] = work_item_type_ids if work_item_type_ids.present?
+    result
+  end
+
+  def parse_array_param(value)
+    return if value.blank?
+    return value if value.is_a?(Array)
+
+    # Try to parse as JSON if it's a string starting with '['
+    if value.is_a?(String) && value.start_with?('[')
+      parsed = Gitlab::Json.safe_parse(value, legacy_mode: false)
+      return parsed if parsed.is_a?(Array)
+    end
+
+    [value]
   end
 
   def settings_for_project(project_id)

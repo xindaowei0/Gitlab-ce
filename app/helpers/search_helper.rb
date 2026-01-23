@@ -54,7 +54,7 @@ module SearchHelper
       projects_autocomplete(term)
     when :users
       users_autocomplete(term)
-    when :issues
+    when :issues, :work_items
       recent_issues_autocomplete(term)
     else
       []
@@ -97,6 +97,8 @@ module SearchHelper
       ns_('SearchResults|commit', 'SearchResults|commits', count)
     when 'issues'
       ns_('SearchResults|issue', 'SearchResults|issues', count)
+    when 'work_items'
+      ns_('SearchResults|work item', 'SearchResults|work items', count)
     when 'merge_requests'
       ns_('SearchResults|merge request', 'SearchResults|merge requests', count)
     when 'milestones'

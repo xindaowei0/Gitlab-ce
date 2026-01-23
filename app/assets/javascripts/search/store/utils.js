@@ -142,6 +142,12 @@ export const getAggregationsUrl = () => {
   return currentUrl.toString();
 };
 
+export const getWorkItemTypesUrl = () => {
+  const currentUrl = new URL(window.location.href);
+  currentUrl.pathname = joinPaths('/search', 'work_item_types');
+  return currentUrl.toString();
+};
+
 const sortLanguages = (state, entries) => {
   const queriedLanguages = state.query?.[LANGUAGE_FILTER_PARAM] || [];
 

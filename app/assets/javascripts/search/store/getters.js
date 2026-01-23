@@ -31,7 +31,51 @@ const unappliedNewLabelKeys = (state) => {
   );
 };
 
-export const queryLanguageFilters = (state) => state.query[LANGUAGE_FILTER_PARAM] || [];
+export const queryLanguageFilters = (state) => {
+  const value = state.query[LANGUAGE_FILTER_PARAM];
+  if (!value) return [];
+
+  if (Array.isArray(value)) return value;
+
+  // Handle JSON-encoded arrays
+  if (typeof value === 'string' && value.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      // Fall through
+    }
+  }
+
+  return [value];
+};
+
+export const queryWorkItemTypeFilters = (state) => {
+  const value = state.query.work_item_type_ids;
+  if (!value) return [];
+
+  let result = [];
+  if (Array.isArray(value)) {
+    result = value;
+  } else if (typeof value === 'string' && value.startsWith('[')) {
+    // Handle JSON-encoded arrays
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        result = parsed;
+      } else {
+        result = [value];
+      }
+    } catch {
+      result = [value];
+    }
+  } else {
+    result = [value];
+  }
+
+  // Convert string values to integers
+  return result.map((v) => (typeof v === 'string' ? parseInt(v, 10) : v));
+};
 
 export const frequentGroups = (state) => {
   return state.frequentItems[GROUPS_LOCAL_STORAGE_KEY];
@@ -122,3 +166,7 @@ export const navigationItems = (state) =>
   });
 
 export const hasMissingProjectContext = (state) => !state?.projectInitialJson?.id;
+
+export const workItemTypes = (state) => state.workItemTypes.data || [];
+export const workItemTypesFetching = (state) => state.workItemTypes.fetching;
+export const workItemTypesError = (state) => state.workItemTypes.error;
