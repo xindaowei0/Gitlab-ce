@@ -260,7 +260,7 @@ Use title case for **AI Catalog**. Do not use **AI catalog** (lowercase), and do
 
 ## AI Gateway
 
-Use title case for **AI Gateway**. Do not use **AI gateway** (lowercase), and do not hyphenate.
+Use title case for **AI Gateway**. Do not use **AI Gateway** (lowercase), and do not hyphenate.
 
 ## AI-powered, AI-native
 
@@ -745,6 +745,16 @@ For example:
 Do not confuse **create** with [**add**](#add).
 
 Do not use **create new**. The word **create** implies that the object is new, and the extra word is not necessary.
+
+## credits, GitLab Credits
+
+Use **GitLab Credits** (uppercase) to refer to the usage-based billing feature.
+Use **credits** (lowercase) to refer to the unit of measurement.
+
+For example:
+
+- GitLab Credits are the standardized consumption unit used for usage-based billing.
+- You can view your credit usage in the GitLab Credits dashboard.
 
 ## currently
 
@@ -1235,7 +1245,7 @@ This guidance follows the [Use of Third-party Trademarks](https://handbook.gitla
 
 Use **GitLab AI vendor model** to refer to a [language model](#language-model-large-language-model)
 that is hosted by a third-party provider, and that customers access by using the GitLab
-[AI gateway](#ai-gateway) through the [Cloud Connector](../../cloud_connector/architecture.md).
+[AI Gateway](#ai-gateway) through the [Cloud Connector](../../cloud_connector/architecture.md).
 
 Do not use this term when the [language model is hosted by a customer](#self-hosted-model),
 or when the customer uses the [GitLab Duo Self-Hosted](#gitlab-duo-self-hosted)
