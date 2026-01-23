@@ -118,7 +118,13 @@ export default {
       );
     },
     workItems() {
-      return this.availableWorkItems?.map(({ id, title }) => ({ text: title, value: id })) || [];
+      const items = this.availableWorkItems ?? [];
+      const finalWorkItems =
+        this.parent && !items.some(({ id }) => id === this.parent.id)
+          ? [this.parent, ...items]
+          : items;
+
+      return finalWorkItems.map(({ id, title }) => ({ text: title, value: id }));
     },
     parentWebUrl() {
       return this.parent?.webUrl;
