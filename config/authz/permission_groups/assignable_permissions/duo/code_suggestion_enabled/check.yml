@@ -1,0 +1,7 @@
+---
+name: check_code_suggestion_enabled
+description: Grants the ability to check if code suggestions are enabled for a project
+permissions:
+  - check_code_suggestion_enabled
+boundaries:
+  - project
