@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Usage::EventSelectionRule, feature_category: :service_ping do
+  before do
+    described_class.clear_memoization(:key_overrides)
+  end
+
   after do
     described_class.clear_memoization(:key_overrides)
   end
