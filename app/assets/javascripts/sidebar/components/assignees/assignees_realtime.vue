@@ -35,7 +35,7 @@ export default normalizeRender({
         return this.queryVariables;
       },
       update(data) {
-        return data.namespace?.issuable;
+        return data.workspace?.issuable;
       },
       subscribeToMore: {
         document() {

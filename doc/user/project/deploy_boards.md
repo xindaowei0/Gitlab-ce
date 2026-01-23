@@ -26,8 +26,11 @@ to add this functionality to the [agent](../clusters/agent/_index.md).
 
 {{< /alert >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags/_index.md) named `certificate_based_clusters`.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags/_index.md) named `certificate_based_clusters`.
+
+{{< /alert >}}
 
 GitLab deploy boards offer a consolidated view of the current health and
 status of each CI [environment](../../ci/environments/_index.md) running on [Kubernetes](https://kubernetes.io), displaying the status
@@ -35,8 +38,12 @@ of the pods in the deployment. Developers and other teammates can view the
 progress and status of a rollout, pod by pod, in the workflow they already use
 without any need to access Kubernetes.
 
+{{< alert type="note" >}}
+
 If you have a Kubernetes cluster, you can Auto Deploy applications to production
 environments by using [Auto DevOps](../../topics/autodevops/_index.md).
+
+{{< /alert >}}
 
 With deploy boards you can gain more insight into deploys with benefits such as:
 

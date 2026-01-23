@@ -12,10 +12,6 @@ title: Project settings
 
 {{< /details >}}
 
-## Prerequisites
-
-- The Maintainer or Owner role for the project.
-
 ## Configure project features and permissions
 
 To configure features and permissions for a project:
@@ -68,8 +64,11 @@ To toggle the availability of individual features in a project:
 
 ## Turn off project analytics
 
-> [!note]
-> Turning off project analytics only removes the **Analyze** navigation item, but data is still being computed and available through the respective API endpoints.
+{{< alert type="note" >}}
+
+Turning off project analytics only removes the **Analyze** navigation item, but data is still being computed and available through the respective API endpoints.
+
+{{< /alert >}}
 
 By default, project analytics are displayed under the **Analyze** item in the left sidebar.
 To turn this feature off and remove the **Analyze** item from the left sidebar:

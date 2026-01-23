@@ -14,8 +14,11 @@ title: Metrics
 
 {{< /details >}}
 
-> [!note]
-> This feature is not under active development.
+{{< alert type="note" >}}
+
+This feature is not under active development.
+
+{{< /alert >}}
 
 {{< history >}}
 

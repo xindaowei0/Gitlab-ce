@@ -58,7 +58,7 @@ Create a new description template as a Markdown (`.md`) file inside the `.gitlab
 To create a work item description template:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Repository**.
+1. Select **Code** > **Repository**.
 1. Next to the default branch, select {{< icon name="plus" >}}.
 1. Select **New file**.
 1. Next to the default branch, in the **File name** text box, enter `.gitlab/issue_templates/mytemplate.md`,
@@ -82,7 +82,7 @@ For more information, see [creating merge requests](merge_requests/creating_merg
 To create a merge request description template for a project:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Repository**.
+1. Select **Code** > **Repository**.
 1. Next to the default branch, select {{< icon name="plus" >}}.
 1. Select **New file**.
 1. Next to the default branch, in the **File name** text box, enter `.gitlab/merge_request_templates/mytemplate.md`,
@@ -109,9 +109,12 @@ To discard any changes to the description you've made after selecting the templa
 
 ![Choosing a description template in an issue](img/description_templates_v17_10.png)
 
-> [!note]
-> You can create shortcut links to create an issue using a designated template.
-> For example: `https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal`. Read more about [creating issues using a URL with prefilled values](issues/create_issues.md#using-a-url-with-prefilled-values).
+{{< alert type="note" >}}
+
+You can create shortcut links to create an issue using a designated template.
+For example: `https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal`. Read more about [creating issues using a URL with prefilled values](issues/create_issues.md#using-a-url-with-prefilled-values).
+
+{{< /alert >}}
 
 ### Supported variables in merge request templates
 
@@ -121,9 +124,12 @@ To discard any changes to the description you've made after selecting the templa
 
 {{< /history >}}
 
-> [!note]
-> This feature is available only for
-> [the default template](#set-a-default-template-for-merge-requests-and-issues).
+{{< alert type="note" >}}
+
+This feature is available only for
+[the default template](#set-a-default-template-for-merge-requests-and-issues).
+
+{{< /alert >}}
 
 When you save a merge request for the first time, GitLab replaces these variables in
 your merge request template with their values:

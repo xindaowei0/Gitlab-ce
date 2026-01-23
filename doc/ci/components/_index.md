@@ -296,19 +296,6 @@ build-image:
 
 You can also use component context to [reference versioned resources](examples.md#use-component-context-to-reference-versioned-resources).
 
-### Component `spec` section
-
-The `spec` section in a component template defines the component's configuration and inputs.
-You can use the following keywords in the `spec` section:
-
-- [`inputs`](../yaml/_index.md#specinputs): Define input parameters for users to customize component configuration.
-- [`component`](../yaml/_index.md#speccomponent): Declare which component context fields to make available for interpolation (like `name`, `sha`, `version`, and `reference`).
-
-> [!note]
-> You cannot use [`spec:include`](../yaml/_index.md#specinclude) in components.
-> Components should be self-contained and not depend on external files. Define inputs
-> directly in the component instead of including them from separate files.
-
 ## Write a component
 
 This section describes some best practices for creating high quality component projects.
@@ -759,9 +746,12 @@ For example, `1.0.0`, `2.3.4`, and `1.0.0-alpha` are all valid semantic versions
 To remove a component project from the catalog, turn off the [**CI/CD Catalog resource**](#set-a-component-project-as-a-catalog-project)
 toggle in the project settings.
 
-> [!warning]
-> This action destroys the metadata about the component project and its versions published
-> in the catalog. The project and its repository still exist, but are not visible in the catalog.
+{{< alert type="warning" >}}
+
+This action destroys the metadata about the component project and its versions published
+in the catalog. The project and its repository still exist, but are not visible in the catalog.
+
+{{< /alert >}}
 
 To publish the component project in the catalog again, you need to [publish a new release](#publish-a-new-release).
 

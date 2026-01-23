@@ -21,8 +21,11 @@ work and timelines to make it production ready.
 
 {{< /alert >}}
 
-> [!note]
-> The Conan registry is not FIPS compliant and is disabled when FIPS mode is enabled.
+{{< alert type="note" >}}
+
+The Conan registry is not FIPS compliant and is disabled when FIPS mode is enabled.
+
+{{< /alert >}}
 
 Publish Conan packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.
@@ -152,9 +155,12 @@ conan user <gitlab_username or deploy_token_username> -r gitlab -p <personal_acc
 Now when you run commands with `--remote=gitlab`, your username and password are
 included in the requests.
 
-> [!note]
-> Because your authentication with GitLab expires on a regular basis, you may
-> occasionally need to re-enter your personal access token.
+{{< alert type="note" >}}
+
+Because your authentication with GitLab expires on a regular basis, you may
+occasionally need to re-enter your personal access token.
+
+{{< /alert >}}
 
 ### Set a default remote for your project (optional)
 
@@ -168,9 +174,12 @@ In a terminal, run this command:
 conan remote add_ref Hello/0.1@mycompany/beta gitlab
 ```
 
-> [!note]
-> The package recipe includes the version, so the default remote for
-> `Hello/0.1@user/channel` doesn't work for `Hello/0.2@user/channel`.
+{{< alert type="note" >}}
+
+The package recipe includes the version, so the default remote for
+`Hello/0.1@user/channel` doesn't work for `Hello/0.2@user/channel`.
+
+{{< /alert >}}
 
 If you don't set a default user or remote, you can still include the user and
 remote in your commands:
@@ -354,8 +363,11 @@ conan info Hello/0.1@mycompany/beta
 
 ## Download a Conan package
 
-> [!note]
-> Packages uploaded before [Conan info metadata extraction](#extract-conan-metadata) was enabled cannot be downloaded with the `conan download` CLI command.
+{{< alert type="flag" >}}
+
+Packages uploaded before [Conan info metadata extraction](#extract-conan-metadata) was enabled cannot be downloaded with the `conan download` CLI command.
+
+{{< /alert >}}
 
 You can download a Conan package's recipe and binaries to your local cache without using settings that use the `conan download` command.
 
@@ -422,8 +434,11 @@ When you upload a Conan package, GitLab automatically extracts metadata from the
 - Package options
 - Package requirements and dependencies
 
-> [!note]
-> Packages uploaded before this feature was enabled (GitLab 17.10) do not have their metadata extracted. For these packages, some search and download functionalities are limited.
+{{< alert type="note" >}}
+
+Packages uploaded before this feature was enabled (GitLab 17.10) do not have their metadata extracted. For these packages, some search and download functionalities are limited.
+
+{{< /alert >}}
 
 ## Conan revisions
 
@@ -434,14 +449,20 @@ When you upload a Conan package, GitLab automatically extracts metadata from the
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+Conan 1 revisions are supported only when the remote is setup on a [project](#add-a-remote-for-your-project),
+not for the entire [instance](#add-a-remote-for-your-instance).
+
+{{< /alert >}}
 
 Conan 1 revisions provide package immutability in the package registry. When you make changes to a recipe or a package without changing its version, Conan calculates a unique identifier (revision) to track these changes.
-
-> [!note]
-> Conan 1 revisions are supported only when the remote is setup on a [project](#add-a-remote-for-your-project),
-> not for the entire [instance](#add-a-remote-for-your-instance).
 
 ### Types of revisions
 
@@ -530,8 +551,11 @@ Or:
 conan remove package_name/version@user/channel#revision_hash:package_id --remote=gitlab
 ```
 
-> [!note]
-> When you delete packages with revisions, you must include the `--remote=gitlab` flag. Otherwise, the package is removed only from your local system cache.
+{{< alert type="note" >}}
+
+When you delete packages with revisions, you must include the `--remote=gitlab` flag. Otherwise, the package is removed only from your local system cache.
+
+{{< /alert >}}
 
 ### Immutable revisions workflow
 

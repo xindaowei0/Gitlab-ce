@@ -51,9 +51,12 @@ to store the token, like HashiCorp Vault or the Keeper Secrets Manager Terraform
 
 {{< /history >}}
 
-> [!flag]
-> The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 1. In the upper-right corner, select your avatar.
 1. Select **Edit profile**.
@@ -74,9 +77,12 @@ to store the token, like HashiCorp Vault or the Keeper Secrets Manager Terraform
 
 {{< /history >}}
 
-> [!flag]
-> The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 

@@ -8,7 +8,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     if: :current_password_required?
   before_action :update_current_user_otp!, only: [:show]
 
-  helper_method :current_password_required?
+  helper_method :current_password_required?, :passkey_via_2fa_enabled?
 
   feature_category :system_access
 
@@ -71,7 +71,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
         redirect_to profile_two_factor_auth_path, notice: notice
       else
 
-        Users::UpdateService.new(current_user, user: current_user).execute! do |_user|
+        Users::UpdateService.new(current_user, user: current_user).execute! do |user|
           @codes = current_user.generate_otp_backup_codes!
         end
         helpers.dismiss_two_factor_auth_recovery_settings_check

@@ -197,8 +197,11 @@ To add the package registry as a source with a .NET configuration file:
 
 {{< /tabs >}}
 
-> [!note]
-> The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+{{< alert type="note" >}}
+
+The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+
+{{< /alert >}}
 
 ### With the group endpoint
 
@@ -320,8 +323,11 @@ To add the package registry as a source with a .NET configuration file:
 
 {{< /tabs >}}
 
-> [!note]
-> The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+{{< alert type="note" >}}
+
+The previous example commands add a source named `gitlab`. Subsequent example commands refer to the source name (`gitlab`), not the source URL.
+
+{{< /alert >}}
 
 ## Publish a package
 
@@ -700,8 +706,11 @@ choco upgrade MyPackage -Source gitlab -Version 1.0.3
 
 {{< /history >}}
 
-> [!warning]
-> Deleting a package is a permanent action that cannot be undone.
+{{< alert type="warning" >}}
+
+Deleting a package is a permanent action that cannot be undone.
+
+{{< /alert >}}
 
 Prerequisites:
 

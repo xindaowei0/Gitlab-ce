@@ -112,9 +112,12 @@ This process:
 - Does not specify commit signatures.
 - Is irreversible.
 
-> [!note]
-> Information about commits, including file content, is cached in the database, and remains visible
-> even after they have been removed from the repository.
+{{< alert type="note" >}}
+
+Information about commits, including file content, is cached in the database, and remains visible
+even after they have been removed from the repository.
+
+{{< /alert >}}
 
 ### Clean up repository
 
@@ -129,9 +132,12 @@ This process:
 - Recalculates repository size on disk.
 - Is irreversible.
 
-> [!warning]
-> Removing internal Git references causes associated merge request commits, pipelines, and change
-> details to become unavailable.
+{{< alert type="warning" >}}
+
+Removing internal Git references causes associated merge request commits, pipelines, and change
+details to become unavailable.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -190,9 +196,12 @@ This process:
 - Requires re-cloning of local repositories.
 - Is irreversible.
 
-> [!note]
-> You can also replace strings with the replacement string `***REMOVED***`. For more information, see
-> [redact text from repository](#redact-text-from-repository).
+{{< alert type="note" >}}
+
+You can also replace strings with the replacement string `***REMOVED***`. For more information, see
+[redact text from repository](#redact-text-from-repository).
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -202,9 +211,12 @@ Prerequisites:
   - A fork of a public upstream project.
   - A public upstream project with downstream forks.
 
-> [!note]
-> To ensure successful blob removal, consider temporarily restricting repository access during the
-> process. New commits pushed during blob removal can cause the operation to fail.
+{{< alert type="note" >}}
+
+To ensure successful blob removal, consider temporarily restricting repository access during the
+process. New commits pushed during blob removal can cause the operation to fail.
+
+{{< /alert >}}
 
 To remove blobs from your repository:
 
@@ -282,8 +294,11 @@ Permanently delete sensitive or confidential information that was accidentally c
 it's no longer accessible in your repository's history.
 Replaces a list of strings with `***REMOVED***`.
 
-> [!warning]
-> This action is irreversible. After rewriting history and running housekeeping, the changes are permanent.
+{{< alert type="warning" >}}
+
+This action is irreversible. After rewriting history and running housekeeping, the changes are permanent.
+
+{{< /alert >}}
 
 While redacting files in GitLab removes exposed secrets, it also:
 
@@ -420,6 +435,9 @@ If you've reached the repository size limit:
 - If you still can't push changes, contact your GitLab administrator to temporarily [increase the limit for your project](../../../administration/settings/account_and_limit_settings.md#repository-size-limit).
 - As a last resort, create a new project and migrate your data.
 
-> [!note]
-> Deleting files in a new commit doesn't reduce repository size immediately, as earlier commits and blobs still exist.
-> To effectively reduce size, you must rewrite history using a tool like [`git filter-repo`](https://github.com/newren/git-filter-repo).
+{{< alert type="note" >}}
+
+Deleting files in a new commit doesn't reduce repository size immediately, as earlier commits and blobs still exist.
+To effectively reduce size, you must rewrite history using a tool like [`git filter-repo`](https://github.com/newren/git-filter-repo).
+
+{{< /alert >}}

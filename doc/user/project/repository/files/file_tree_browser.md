@@ -19,9 +19,12 @@ title: File tree browser
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 The file tree browser is a drawer that displays your repository's files and directories in
 a collapsible tree structure. Use it to navigate your repository without scrolling
@@ -37,7 +40,7 @@ The file tree browser helps you:
 
 To show or hide the file tree browser:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to your repository files at `/<project>/-/tree/<branch>`.
 1. In the upper-left corner, select the file tree browser icon ({{< icon name="file-tree" >}}).
 

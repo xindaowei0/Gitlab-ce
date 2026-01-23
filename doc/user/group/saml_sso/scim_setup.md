@@ -50,8 +50,11 @@ You can configure one of the following as an identity provider:
 - [Azure Active Directory](#configure-microsoft-entra-id-formerly-azure-active-directory).
 - [Okta](#configure-okta).
 
-> [!note]
-> Other providers can work with GitLab but they have not been tested and are not supported. You should contact the provider for support. GitLab support can assist by reviewing related log entries.
+{{< alert type="note" >}}
+
+Other providers can work with GitLab but they have not been tested and are not supported. You should contact the provider for support. GitLab support can assist by reviewing related log entries.
+
+{{< /alert >}}
 
 ### Configure Microsoft Entra ID (formerly Azure Active Directory)
 
@@ -236,27 +239,6 @@ During the synchronization process, all new users:
 - Are welcomed to their groups with an invitation email.
   You can [bypass email confirmation with a verified domain](_index.md#bypass-user-email-confirmation-with-verified-domains).
 
-### Provisioning behavior with Restricted Access
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206932) in GitLab 18.6 [with a flag](../../../administration/feature_flags/_index.md) named `bso_minimal_access_fallback`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-When [restricted access](../manage.md#restricted-access) is enabled and no subscription seats are available, users provisioned through SCIM are assigned the Minimal Access role.
-
-When this happens, users are successfully created with Minimal Access (response `HTTP 201 Created`), and the user's `roles` attribute reflects this assignment. Subsequent role update operations may fail if no seats are available.
-
-For more information, see [Provisioning behavior with SAML, SCIM, and LDAP](../manage.md#provisioning-behavior-with-saml-scim-and-ldap).
-
 The following diagram describes what happens when you add users to your SCIM app:
 
 ```mermaid
@@ -320,8 +302,11 @@ the user's membership is revoked and they lose access.
 When you enable SCIM, this does not automatically remove existing users who do
 not have a SAML identity.
 
-> [!note]
-> Deprovisioning does not delete the GitLab user account.
+{{< alert type="note" >}}
+
+Deprovisioning does not delete the GitLab user account.
+
+{{< /alert >}}
 
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%

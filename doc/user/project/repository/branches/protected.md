@@ -13,8 +13,11 @@ title: Protected branches
 
 {{< /details >}}
 
-> [!note]
-> The **Protected branches** settings for projects will be removed. Configure protected branches from **Settings** > **Repository** > **Branch rules** instead.
+{{< alert type="flag" >}}
+
+The **Protected branches** settings for projects will be removed. Configure protected branches from **Settings** > **Repository** > **Branch rules** instead.
+
+{{< /alert >}}
 
 Protected branches enforce specific permissions on branches in GitLab to ensure code stability
 and quality. Protected branches:
@@ -26,9 +29,12 @@ and quality. Protected branches:
 - Regulate force push permissions to maintain commit history.
 - Control access through both the UI and the Protected branches API.
 
-> [!note]
-> The default branch for your repository is protected by default.
-> For more information about default branch settings, see [default branch](default.md).
+{{< alert type="note" >}}
+
+The default branch for your repository is protected by default.
+For more information about default branch settings, see [default branch](default.md).
+
+{{< /alert >}}
 
 For information about how protection rules behave when a branch matches multiple rules or has
 complex permission requirements, see [Protection rules](protection_rules.md).
@@ -63,9 +69,12 @@ To protect a branch:
      1. If desired, search to add **Deploy keys**.
      1. Select **Save changes**.
 
-> [!note]
-> In GitLab Premium and Ultimate, you can also add groups or individual users
-> to **Allowed to merge** and **Allowed to push and merge**.
+{{< alert type="note" >}}
+
+In GitLab Premium and Ultimate, you can also add groups or individual users
+to **Allowed to merge** and **Allowed to push and merge**.
+
+{{< /alert >}}
 
 ### In a group
 
@@ -274,9 +283,12 @@ to a protected branch:
 
 1. Select **Save changes**.
 
-> [!note]
-> When you assign a group to a protected branch, only direct members of that group are included.
-> Members from parent groups are not automatically granted permissions to the protected branch.
+{{< alert type="note" >}}
+
+When you assign a group to a protected branch, only direct members of that group are included.
+Members from parent groups are not automatically granted permissions to the protected branch.
+
+{{< /alert >}}
 
 #### Group inheritance requirements
 
@@ -323,9 +335,12 @@ To grant access to Subgroup Y members for Project A, you must share the project 
 the subgroup. Adding the subgroup directly to the protected branch settings is not effective
 and isn't applicable to subgroup members.
 
-> [!note]
-> For a group to have protected branch permissions, the project must be directly shared with the group.
-> Inherited project membership from parent groups is not sufficient for protected branch permissions.
+{{< alert type="note" >}}
+
+For a group to have protected branch permissions, the project must be directly shared with the group.
+Inherited project membership from parent groups is not sufficient for protected branch permissions.
+
+{{< /alert >}}
 
 ### Enable deploy key access
 
@@ -487,7 +502,7 @@ Prerequisites:
 To create a new branch with protections:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Branches**.
+1. Select **Code** > **Branches**.
 1. Select **New branch**.
 1. Fill in the branch name and select an existing branch, tag, or commit to
    base the new branch on. If you require everyone to submit merge requests for a protected branch,
@@ -503,7 +518,7 @@ Users with at least the Maintainer role can manually delete protected
 branches by using the GitLab web interface:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Branches**.
+1. Select **Code** > **Branches**.
 1. Next to the branch you want to delete, select **More actions** ({{< icon name="ellipsis_v" >}}).
 1. Select **Delete protected branch**.
 1. On the confirmation dialog, enter the branch name and select **Yes, delete protected branch**.

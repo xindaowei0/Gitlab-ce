@@ -549,9 +549,12 @@ only. For example:
 
 {{< /details >}}
 
-> [!note]
-> GitLab Free tracks a small number of different audit events.
-> GitLab Premium tracks many more.
+{{< alert type="note" >}}
+
+GitLab Free tracks a small number of different audit events.
+GitLab Premium tracks many more.
+
+{{< /alert >}}
 
 This log is located:
 

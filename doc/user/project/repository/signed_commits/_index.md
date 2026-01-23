@@ -27,9 +27,12 @@ It's important to understand the difference between signed and verified commits:
 If GitLab can verify the committer's identity with a public key, the commit is
 marked **Verified** in the GitLab UI.
 
-> [!note]
-> The committer and author fields are distinct in Git. The author writes the commit, and the committer
-> applies it. Commit signing verifies only the committer's identity.
+{{< alert type="note" >}}
+
+The committer and author fields are distinct in Git. The author writes the commit, and the committer
+applies it. Commit signing verifies only the committer's identity.
+
+{{< /alert >}}
 
 GitLab supports the following commit signing methods:
 
@@ -45,7 +48,7 @@ To review commits for a merge request, or for an entire project, and verify they
 1. To review commits:
    - For a project, select **Code** > **Commits**.
    - For a merge request:
-     1. In the left sidebar, select **Code** > **Merge requests**, then select your merge request.
+     1. Select **Code** > **Merge requests**, then select your merge request.
      1. Select **Commits**.
 1. Identify the commit you want to review. Depending on the verification status of the signature,
    signed commits display either a **Verified** or **Unverified** badge.
@@ -78,9 +81,12 @@ using the [Web Commits API](../../../../api/web_commits.md#get-public-signing-ke
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 The [`gitmailmap`](https://git-scm.com/docs/gitmailmap) feature allows users to map author names and email addresses.
 GitLab uses these email addresses to provide links to the commit author.

@@ -140,9 +140,12 @@ can be a nested JSON object. For example:
 { "foo": { "bar": { "baz": 42 } } }
 ```
 
-> [!note]
-> Ensure your requests are smaller than the
-> [payload application limits](../../administration/instance_limits.md#generic-alert-json-payloads).
+{{< alert type="note" >}}
+
+Ensure your requests are smaller than the
+[payload application limits](../../administration/instance_limits.md#generic-alert-json-payloads).
+
+{{< /alert >}}
 
 #### Example request body
 
@@ -215,9 +218,12 @@ can be a nested JSON object. For example:
 }
 ```
 
-> [!note]
-> Ensure your requests are smaller than the
-> [payload application limits](../../administration/instance_limits.md#generic-alert-json-payloads).
+{{< alert type="note" >}}
+
+Ensure your requests are smaller than the
+[payload application limits](../../administration/instance_limits.md#generic-alert-json-payloads).
+
+{{< /alert >}}
 
 #### Prometheus severity options
 
@@ -290,9 +296,12 @@ Example request payload:
 }
 ```
 
-> [!note]
-> When [triggering a test alert](#triggering-test-alerts), enter the whole payload as shown in the example.
-> When [configuring custom mappings](#map-fields-in-custom-alerts), enter only the first item from the `alerts` array as the sample payload.
+{{< alert type="note" >}}
+
+When [triggering a test alert](#triggering-test-alerts), enter the whole payload as shown in the example.
+When [configuring custom mappings](#map-fields-in-custom-alerts), enter only the first item from the `alerts` array as the sample payload.
+
+{{< /alert >}}
 
 ## Authorization
 
@@ -339,9 +348,12 @@ curl --request POST \
   <username:password@url>
 ```
 
-> [!warning]
-> Using your authorization key in the URL is insecure, as it's visible in server logs. We recommend
-> using one of the header options described previously if your tooling supports it.
+{{< alert type="warning" >}}
+
+Using your authorization key in the URL is insecure, as it's visible in server logs. We recommend
+using one of the header options described previously if your tooling supports it.
+
+{{< /alert >}}
 
 ## Response body
 
