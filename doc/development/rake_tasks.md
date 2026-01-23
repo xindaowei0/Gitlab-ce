@@ -534,8 +534,11 @@ For information on updating audit event types documentation, see
 
 ## Update OpenAPI client for Error Tracking feature
 
-> [!note]
-> This Rake task needs `docker` to be installed.
+{{< alert type="note" >}}
+
+This Rake task needs `docker` to be installed.
+
+{{< /alert >}}
 
 To update generated code for OpenAPI client located in
 `gems/error_tracking_open_api` run the following commands:

@@ -162,8 +162,11 @@ class PreparePrimaryKeyForPartitioning < Gitlab::Database::Migration[2.1]
 end
 ```
 
-> [!note]
-> Do not forget to set the primary key explicitly in your model as `ActiveRecord` does not support composite primary keys.
+{{< alert type="note" >}}
+
+Do not forget to set the primary key explicitly in your model as `ActiveRecord` does not support composite primary keys.
+
+{{< /alert >}}
 
 ```ruby
 class Model < ApplicationRecord

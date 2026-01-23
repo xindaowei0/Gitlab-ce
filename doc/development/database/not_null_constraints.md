@@ -488,8 +488,11 @@ CREATE TABLE labels (
 
 #### Example
 
-> [!note]
-> The milestone number is just an example. Use the correct version.
+{{< alert type="note" >}}
+
+The milestone number is just an example. Use the correct version.
+
+{{< /alert >}}
 
 ```ruby
 # frozen_string_literal: true
@@ -552,8 +555,11 @@ CREATE TABLE labels (
 
 #### Example
 
-> [!note]
-> The milestone number is just an example. Use the correct version.
+{{< alert type="note" >}}
+
+The milestone number is just an example. Use the correct version.
+
+{{< /alert >}}
 
 ```ruby
 # frozen_string_literal: true
