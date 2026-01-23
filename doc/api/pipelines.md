@@ -288,8 +288,11 @@ Example of response
 
 ## Get a test report for a pipeline
 
-> [!note]
-> This API route is part of the [Unit test report](../ci/testing/unit_test_reports.md) feature.
+{{< alert type="note" >}}
+
+This API route is part of the [Unit test report](../ci/testing/unit_test_reports.md) feature.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/pipelines/:pipeline_id/test_report
@@ -347,8 +350,11 @@ Sample response:
 
 ## Get a test report summary for a pipeline
 
-> [!note]
-> This API route is part of the [Unit test report](../ci/testing/unit_test_reports.md) feature.
+{{< alert type="note" >}}
+
+This API route is part of the [Unit test report](../ci/testing/unit_test_reports.md) feature.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/pipelines/:pipeline_id/test_report_summary
@@ -434,10 +440,10 @@ Example request with [inputs](../ci/inputs/_index.md):
 
 ```shell
 curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
   --header "Content-Type: application/json" \
   --data '{"inputs": {"environment": "environment", "scan_security": false, "level": 3}}' \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipeline?ref=main"
+  --header "PRIVATE-TOKEN: <your_access_token>" \
+  "https://gitlab.example.com/api/v4/projects/1/pipeline?ref=main"
 ```
 
 Example of response
@@ -539,9 +545,12 @@ Response:
 POST /projects/:id/pipelines/:pipeline_id/cancel
 ```
 
-> [!note]
-> This endpoint returns a success response `200` regardless of the pipeline's state.
-> For more information, see [issue 414963](https://gitlab.com/gitlab-org/gitlab/-/issues/414963).
+{{< alert type="note" >}}
+
+This endpoint returns a success response `200` regardless of the pipeline's state.
+For more information, see [issue 414963](https://gitlab.com/gitlab-org/gitlab/-/issues/414963).
+
+{{< /alert >}}
 
 | Attribute     | Type           | Required | Description |
 |---------------|----------------|----------|-------------|
@@ -631,11 +640,7 @@ PUT /projects/:id/pipelines/:pipeline_id/metadata
 Sample request:
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --header "Content-Type: application/json" \
-  --data '{"name": "Some new pipeline name"}' \
-  --url "https://gitlab.example.com/api/v4/projects/1/pipelines/46/metadata"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" --data "name=Some new pipeline name" "https://gitlab.example.com/api/v4/projects/1/pipelines/46/metadata"
 ```
 
 Sample response:

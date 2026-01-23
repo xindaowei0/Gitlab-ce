@@ -234,9 +234,12 @@ job1:
       - rspec.xmp
 ```
 
-> [!warning]
-> Do not save tokens, passwords, or other sensitive information in artifacts,
-> as they could be viewed by any user with access to the pipelines.
+{{< alert type="warning" >}}
+
+Do not save tokens, passwords, or other sensitive information in artifacts,
+as they could be viewed by any user with access to the pipelines.
+
+{{< /alert >}}
 
 ### Run the job's commands locally
 
@@ -376,7 +379,7 @@ message that does not disappear after a few minutes, you can try one of these wo
 
 - Refresh the merge request page.
 - Close & Re-open the merge request.
-- Rebase the merge request with the [`/rebase` quick action](../user/project/quick_actions.md#rebase).
+- Rebase the merge request with the `/rebase` [quick action](../user/project/quick_actions.md).
 - If you have already confirmed the merge request is ready to be merged, you can merge
   it with the `/merge` quick action.
 
@@ -413,7 +416,7 @@ To resolve this, check that:
 - The path of the project is in the format `my-group/my-project` and does not include
   any folders in the repository.
 - The user running the pipeline is a [member of the projects](../user/project/members/_index.md#add-users-to-a-project)
-  that contain the included files. Users must also have the [permission](../user/permissions.md#project-cicd)
+  that contain the included files. Users must also have the [permission](../user/permissions.md#cicd)
   to run CI/CD jobs in the same projects.
 
 ### `The parsed YAML is too big` message
@@ -518,12 +521,15 @@ To resolve this, see the [workaround in issue 352382](https://gitlab.com/gitlab-
 
 ### `config should be an array of hashes` error message
 
-You might see an error similar to the following when using multiple [`!reference` tags](yaml/yaml_optimization.md#reference-tags) in an array:
+You might see an error similar to the following when using [`!reference` tags](yaml/yaml_optimization.md#reference-tags)
+with the [`parallel:matrix` keyword](yaml/_index.md#parallelmatrix):
 
 ```plaintext
 This GitLab CI configuration is invalid: jobs:my_job_name:parallel:matrix config should be an array of hashes.
 ```
 
-While the `script`, `rules`, and `stages` keywords support using multiple reference tags, other keywords expecting an array do not.
-You can [use nesting to work around this limitation](https://gitlab.com/gitlab-org/gitlab/-/issues/439828#note_1918858137),
-or use [YAML anchors](yaml/yaml_optimization.md#anchors) instead.
+The `parallel:matrix` keyword does not support multiple `!reference` tags at the same time.
+Try using [YAML anchors](yaml/yaml_optimization.md#anchors) instead.
+
+[Issue 439828](https://gitlab.com/gitlab-org/gitlab/-/issues/439828) proposes improving
+`!reference` tag support in `parallel:matrix`.

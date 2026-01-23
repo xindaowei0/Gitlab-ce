@@ -13,7 +13,6 @@ module BulkImports
     feature_category :importers
     sidekiq_options status_expiration: StuckExportJobsWorker::EXPORT_JOBS_EXPIRATION, retry: 6
     worker_resource_boundary :memory
-    tags :import_shared_storage
 
     sidekiq_retries_exhausted do |job, exception|
       perform_failure(job, exception)
@@ -32,7 +31,7 @@ module BulkImports
       portable = portable(portable_id, portable_type)
       user = User.find(user_id)
 
-      export = portable.bulk_import_exports.for_user_and_relation(user, relation).for_offline_export(nil)
+      export = portable.bulk_import_exports.for_user_and_relation(user, relation)
 
       Gitlab::ErrorTracking.track_exception(exception, portable_id: portable_id, portable_type: portable.class.name)
 

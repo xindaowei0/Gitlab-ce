@@ -2,7 +2,7 @@
 stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Epic Issues API (deprecated)
+title: Epic Issues API
 ---
 
 {{< details >}}
@@ -30,11 +30,14 @@ results in a `404` status code.
 Epics are available only in GitLab [Premium and Ultimate](https://about.gitlab.com/pricing/).
 If the Epics feature is not available, a `403` status code is returned.
 
-## List all issues for an epic
+## Epic Issues pagination
 
-Lists all issues assigned to a specified epic.
+API results [are paginated](rest/_index.md#pagination). Requests that return
+multiple issues default to returning 20 results at a time.
 
-Responses are [paginated](rest/_index.md#pagination) and return 20 results by default.
+## List issues for an epic
+
+Gets all issues that are assigned to an epic and the authenticated user has access to.
 
 ```plaintext
 GET /groups/:id/epics/:epic_iid/issues
@@ -126,12 +129,15 @@ Example response:
 ]
 ```
 
-> [!note]
-> The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+{{< alert type="note" >}}
 
-## Assign an issue to an epic
+The `assignee` column is deprecated. It is now a single-sized `assignees` array.
 
-Assigns an issue to a specified epic. If the issue already belongs to another epic, it is unassigned from that epic first.
+{{< /alert >}}
+
+## Assign an issue to the epic
+
+Creates an epic - issue association. If the issue in question belongs to another epic it is unassigned from that epic.
 
 ```plaintext
 POST /groups/:id/epics/:epic_iid/issues/:issue_id
@@ -235,12 +241,15 @@ Example response:
 }
 ```
 
-> [!note]
-> The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+{{< alert type="note" >}}
 
-## Remove an issue from an epic
+The `assignee` column is deprecated. It is now a single-sized `assignees` array.
 
-Removes an issue from a specified epic.
+{{< /alert >}}
+
+## Remove an issue from the epic
+
+Removes an epic - issue association.
 
 ```plaintext
 DELETE /groups/:id/epics/:epic_iid/issues/:epic_issue_id
@@ -250,7 +259,7 @@ DELETE /groups/:id/epics/:epic_iid/issues/:epic_issue_id
 | ------------------- | ---------------- | ---------- | -----------------------------------------------------------------------------------------------------|
 | `id`                | integer or string   | yes        | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group                |
 | `epic_iid`          | integer or string   | yes        | The internal ID of the epic.                |
-| `epic_issue_id`     | integer or string   | yes        | The ID of the epic-issue association.     |
+| `epic_issue_id`     | integer or string   | yes        | The ID of the issue - epic association.     |
 
 ```shell
 curl --request DELETE \
@@ -345,12 +354,15 @@ Example response:
 }
 ```
 
-> [!note]
-> The `assignee` column is deprecated. It is now a single-sized `assignees` array.
+{{< alert type="note" >}}
 
-## Update an epic-issue association
+The `assignee` column is deprecated. It is now a single-sized `assignees` array.
 
-Updates an epic-issue association.
+{{< /alert >}}
+
+## Update epic - issue association
+
+Updates an epic - issue association.
 
 ```plaintext
 PUT /groups/:id/epics/:epic_iid/issues/:epic_issue_id
@@ -360,9 +372,9 @@ PUT /groups/:id/epics/:epic_iid/issues/:epic_issue_id
 | ------------------- | ---------------- | ---------- | -----------------------------------------------------------------------------------------------------|
 | `id`                | integer or string   | yes        | The ID or [URL-encoded path](rest/_index.md#namespaced-paths) of the group                |
 | `epic_iid`          | integer or string   | yes        | The internal ID of the epic.                |
-| `epic_issue_id`     | integer or string   | yes        | The ID of the epic-issue association.     |
-| `move_before_id`    | integer or string   | no         | The ID of the epic-issue association that should be placed before the link in the question.     |
-| `move_after_id`     | integer or string   | no         | The ID of the epic-issue association that should be placed after the link in the question.     |
+| `epic_issue_id`     | integer or string   | yes        | The ID of the issue - epic association.     |
+| `move_before_id`    | integer or string   | no         | The ID of the issue - epic association that should be placed before the link in the question.     |
+| `move_after_id`     | integer or string   | no         | The ID of the issue - epic association that should be placed after the link in the question.     |
 
 ```shell
 curl --request PUT \

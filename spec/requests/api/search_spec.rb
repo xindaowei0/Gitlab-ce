@@ -168,28 +168,6 @@ RSpec.describe API::Search, :clean_gitlab_redis_rate_limiting, feature_category:
       end
     end
 
-    describe 'include_archived filter' do
-      let_it_be(:archived_project) do
-        create(:project, :public, :archived, name: 'archived project', group: group)
-      end
-
-      it 'excludes archived projects by default' do
-        get api(endpoint, user), params: { scope: 'projects', search: 'project' }
-
-        expect(response).to have_gitlab_http_status(:success)
-        project_ids = json_response.pluck('id')
-        expect(project_ids).not_to include(archived_project.id)
-      end
-
-      it 'includes archived projects when include_archived is true' do
-        get api(endpoint, user), params: { scope: 'projects', search: 'project', include_archived: true }
-
-        expect(response).to have_gitlab_http_status(:success)
-        project_ids = json_response.pluck('id')
-        expect(project_ids).to include(archived_project.id)
-      end
-    end
-
     context 'when DB timeouts occur from global searches', :aggregate_failures do
       %w[
         issues

@@ -180,6 +180,12 @@ class EventCreateService
 
     Gitlab::UsageDataCounters::HLLRedisCounter.track_event(:git_write_action, values: author.id)
 
+    track_internal_event("performed_wiki_action",
+      project: wiki_page_meta.project,
+      user: author,
+      additional_properties: { label: action.to_s }
+    )
+
     duplicate = Event.for_wiki_meta(wiki_page_meta).for_fingerprint(fingerprint).first
     return duplicate if duplicate.present?
 
@@ -244,7 +250,7 @@ class EventCreateService
 
     # Track human users only (excluding bots) for customer health scoring
     unless current_user.bot?
-      track_internal_event('perform_git_operation_on_project', user: current_user, project: project)
+      Gitlab::UsageDataCounters::HLLRedisCounter.track_event(:project_action_human_users, values: current_user.id)
     end
 
     namespace = project.namespace
@@ -279,27 +285,11 @@ class EventCreateService
     )
     attributes.merge!(parent_attrs(resource_parent, current_user))
 
-    event = if attributes[:fingerprint].present?
-              Event.safe_find_or_create_by!(attributes)
-            else
-              Event.create!(attributes)
-            end
-
-    # Track all manage events (including bots)
-    tracking_params = { user: current_user }
-    if resource_parent.is_a?(Project)
-      tracking_params[:project] = resource_parent
-      tracking_params[:namespace] = resource_parent.namespace
-    elsif resource_parent.is_a?(Group)
-      tracking_params[:namespace] = resource_parent
+    if attributes[:fingerprint].present?
+      Event.safe_find_or_create_by!(attributes)
+    else
+      Event.create!(attributes)
     end
-
-    track_internal_event('manage_event', **tracking_params)
-
-    # Track human users only (excluding bots) for customer health scoring
-    track_internal_event('manage_event_human_users', **tracking_params) unless current_user.bot?
-
-    event
   end
 
   def parent_attrs(resource_parent, current_user)

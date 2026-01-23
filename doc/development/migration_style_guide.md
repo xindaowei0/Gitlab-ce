@@ -52,16 +52,16 @@ work it needs to perform and how long it takes to complete:
    These migrations can be used for schema changes that aren't critical for the application to operate, or data migrations that take at most a few minutes.
    Common examples for schema changes that should run post-deploy include:
 
-   - Clean-ups, like removing unused columns.
-   - Adding non-critical indices on high-traffic tables.
-   - Adding non-critical indices that take a long time to create.
+     - Clean-ups, like removing unused columns.
+     - Adding non-critical indices on high-traffic tables.
+     - Adding non-critical indices that take a long time to create.
 
    These migrations should not be used for schema changes that are critical for the application to operate. Making such
    schema changes in a post-deployment migration have caused issues in the past, for example [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/378582).
    Changes that should always be a regular schema migration and not be executed in a post-deployment migration include:
 
-   - Creating a new table, example: `create_table`.
-   - Adding a new column to an existing table, example: `add_column`.
+     - Creating a new table, example: `create_table`.
+     - Adding a new column to an existing table, example: `add_column`.
 
     {{< alert type="note" >}}
 
@@ -101,8 +101,11 @@ In general, all migrations for a single deploy shouldn't take longer than
 1 hour for GitLab.com. The following guidelines are not hard rules, they were
 estimated to keep migration duration to a minimum.
 
-> [!note]
-> Keep in mind that all durations should be measured against GitLab.com.
+{{< alert type="note" >}}
+
+Keep in mind that all durations should be measured against GitLab.com.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -327,9 +330,12 @@ depending on [how long a migration takes](#how-long-a-migration-should-take)
     they automatically turn off the statement timeout as needed.
     In rare cases, you might need to set the timeout limit yourself by [using `disable_statement_timeout`](#temporarily-turn-off-the-statement-timeout-limit).
 
-> [!note]
-> To run migrations, we directly connect to the primary database, bypassing PgBouncer
-> to control settings like `statement_timeout` and `lock_wait_timeout`.
+{{< alert type="note" >}}
+
+To run migrations, we directly connect to the primary database, bypassing PgBouncer
+to control settings like `statement_timeout` and `lock_wait_timeout`.
+
+{{< /alert >}}
 
 #### Temporarily turn off the statement timeout limit
 
@@ -494,8 +500,11 @@ This script:
 1. Updates both the filename and the timestamp within the migration class
 1. Handles both regular and post-deployment migrations
 
-> [!note]
-> Run this script before merging if your migrations have been in review for a long time (_> 3 weeks_) or when rebasing old migration branches.
+{{< alert type="note" >}}
+
+Run this script before merging if your migrations have been in review for a long time (_> 3 weeks_) or when rebasing old migration branches.
+
+{{< /alert >}}
 
 ## Migration helpers and versioning
 
@@ -932,9 +941,12 @@ In this particular case, the default value exists and we're just changing the me
 `request_access_enabled` column, which does not imply a rewrite of all the existing records
 in the `namespaces` table. Only when creating a new column with a default, all the records are going be rewritten.
 
-> [!note]
-> A faster [ALTER TABLE ADD COLUMN with a non-null default](https://www.depesz.com/2018/04/04/waiting-for-postgresql-11-fast-alter-table-add-column-with-a-non-null-default/)
-> was introduced on PostgreSQL 11.0, removing the need of rewriting the table when a new column with a default value is added.
+{{< alert type="note" >}}
+
+A faster [ALTER TABLE ADD COLUMN with a non-null default](https://www.depesz.com/2018/04/04/waiting-for-postgresql-11-fast-alter-table-add-column-with-a-non-null-default/)
+was introduced on PostgreSQL 11.0, removing the need of rewriting the table when a new column with a default value is added.
+
+{{< /alert >}}
 
 For the reasons mentioned above, it's safe to use `change_column_default` in a single-transaction migration
 without requiring `disable_ddl_transaction!`.
@@ -1001,9 +1013,12 @@ end
 
 ## Dropping a database table
 
-> [!note]
-> After a table has been dropped, it should be added to the database dictionary, following the
-> steps in the [database dictionary guide](database/database_dictionary.md#dropping-tables).
+{{< alert type="note" >}}
+
+After a table has been dropped, it should be added to the database dictionary, following the
+steps in the [database dictionary guide](database/database_dictionary.md#dropping-tables).
+
+{{< /alert >}}
 
 Dropping a database table is uncommon, and the `drop_table` method
 provided by Rails is generally considered safe. Before dropping the table,
@@ -1049,9 +1064,7 @@ Table **has foreign keys**:
 - Remove the application code related to the table, such as models,
   controllers, and services.
 - In a post-deployment migration, remove the foreign keys using the
-  `with_lock_retries` helper method. If you are removing multiple foreign
-  keys, you must drop each key in a separate migration to avoid lock contention.
-- In another subsequent post-deployment
+  `with_lock_retries` helper method. In another subsequent post-deployment
   migration, use `drop_table`.
 
 This can all be in a single migration if you're sure the code is not used.
@@ -1131,9 +1144,12 @@ class DropSequenceTest < Gitlab::Database::Migration[2.1]
 end
 ```
 
-> [!note]
-> `add_sequence` should be avoided for columns with foreign keys.
-> Adding sequence to these columns is **only allowed** in the down method (restore previous schema state).
+{{< alert type="note" >}}
+
+`add_sequence` should be avoided for columns with foreign keys.
+Adding sequence to these columns is **only allowed** in the down method (restore previous schema state).
+
+{{< /alert >}}
 
 ## Truncate a table
 
@@ -1192,9 +1208,12 @@ class SwapPrimaryKey < Gitlab::Database::Migration[2.1]
 end
 ```
 
-> [!note]
-> Make sure to introduce the new index beforehand in a separate migration in order
-> to swap the primary key.
+{{< alert type="note" >}}
+
+Make sure to introduce the new index beforehand in a separate migration in order
+to swap the primary key.
+
+{{< /alert >}}
 
 ## Integer column type
 

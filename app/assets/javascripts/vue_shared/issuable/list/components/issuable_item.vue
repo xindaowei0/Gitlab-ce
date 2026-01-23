@@ -22,18 +22,15 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import WorkItemPrefetch from '~/work_items/components/work_item_prefetch.vue';
 import {
-  METADATA_KEYS,
-  STATE_CLOSED,
   STATE_OPEN,
+  STATE_CLOSED,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TEST_CASE,
-  WORK_ITEM_TYPE_NAME_TICKET,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_NAME_TEST_CASE,
   WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  WORK_ITEM_TYPE_ENUM_TICKET,
-  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
+  METADATA_KEYS,
 } from '~/work_items/constants';
 import {
   isAssigneesWidget,
@@ -41,7 +38,6 @@ import {
   findLinkedItemsWidget,
   canRouterNav,
 } from '~/work_items/utils';
-import { routeForWorkItemTypeName } from '~/work_items/router/utils';
 import { SUPPORT_BOT_USERNAME } from '~/issues/show/utils/issuable_data';
 
 export default {
@@ -150,14 +146,11 @@ export default {
       );
     },
     isServiceDeskIssue() {
-      const isServiceDeskIssue =
+      return (
         (this.issuable?.type === WORK_ITEM_TYPE_ENUM_ISSUE ||
           this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_ISSUE) &&
-        this.issuable?.author?.username === SUPPORT_BOT_USERNAME;
-      const isTicket =
-        this.issuable?.type === WORK_ITEM_TYPE_ENUM_TICKET ||
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_TICKET;
-      return isServiceDeskIssue || isTicket;
+        this.issuable?.author?.username === SUPPORT_BOT_USERNAME
+      );
     },
     isTestCase() {
       return (
@@ -310,7 +303,8 @@ export default {
         // incidents and Service Desk issues
         !this.isIncident &&
         !this.isServiceDeskIssue &&
-        !this.isTestCase
+        !this.isTestCase &&
+        this.glFeatures.workItemViewForIssues
       );
     },
     hiddenIssuableTitle() {
@@ -376,15 +370,10 @@ export default {
       });
 
       if (shouldRouterNav) {
-        const { useWorkItemUrl } = this.glFeatures;
-        const workItemTypeParameter = useWorkItemUrl
-          ? WORK_ITEM_TYPE_ROUTE_WORK_ITEM
-          : routeForWorkItemTypeName(this.issuable.workItemType?.name);
         this.$router.push({
           name: 'workItem',
           params: {
             iid: this.issuableIid,
-            type: workItemTypeParameter,
           },
         });
       } else {
@@ -403,7 +392,7 @@ export default {
 <template>
   <li
     :id="`issuable_${issuableId}`"
-    class="issue !gl-flex gl-flex-col gl-gap-y-3 !gl-px-5 @sm/panel:gl-flex-row"
+    class="issue !gl-flex !gl-px-5"
     :class="{
       closed: issuable.closedAt,
       '!gl-bg-feedback-info': isActive,
@@ -436,7 +425,7 @@ export default {
       <span class="gl-sr-only">{{ issuable.title }}</span>
     </gl-form-checkbox>
     <div class="issuable-main-info">
-      <div data-testid="issuable-title" class="issue-title title gl-text-[0]">
+      <div data-testid="issuable-title" class="issue-title title">
         <status-badge
           v-if="showDraftStatusBadge"
           :state="issuable.state"
@@ -450,7 +439,6 @@ export default {
           class="gl-mr-2"
           :work-item-type="type"
           show-tooltip-on-hover
-          icon-variant="subtle"
         />
         <button
           v-if="issuable.confidential"
@@ -459,7 +447,7 @@ export default {
           class="button-reset gl-mr-2 gl-inline-block gl-w-5"
           data-testid="confidential-icon-container"
         >
-          <gl-icon name="eye-slash" variant="warning" />
+          <gl-icon name="eye-slash" />
         </button>
         <span
           v-if="issuable.hidden"
@@ -516,32 +504,34 @@ export default {
           {{ taskStatus }}
         </span>
       </div>
-      <div class="issuable-info gl-flex gl-flex-wrap gl-items-center gl-gap-3 gl-gap-y-1">
+      <div class="issuable-info">
         <slot v-if="hasSlotContents('reference')" name="reference"></slot>
         <span v-else data-testid="issuable-reference" class="issuable-reference">
           {{ reference }}
         </span>
-        <span class="-gl-ml-2 gl-hidden @sm/panel:gl-block" aria-hidden="true">&middot;</span>
-        <span class="issuable-authored -gl-ml-2 gl-hidden @sm/panel:gl-block">
-          <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
-            <template #timeAgo>
-              <button
-                v-if="issuable.createdAt"
-                v-gl-tooltip.bottom
-                :title="tooltipTitle(issuable.createdAt)"
-                :aria-label="tooltipTitle(issuable.createdAt)"
-                data-testid="issuable-created-at"
-                class="button-reset gl-text-subtle"
-              >
-                {{ createdAt }}
-              </button>
-            </template>
-            <template #author>
-              <span v-if="externalAuthor" data-testid="external-author"
-                >{{ externalAuthor }} {{ __('via') }}</span
-              >
-              <slot name="author">
+        <span class="gl-hidden @sm/panel:gl-inline">
+          <span aria-hidden="true">&middot;</span>
+          <span class="issuable-authored gl-mr-3">
+            <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
+              <template #timeAgo>
+                <button
+                  v-if="issuable.createdAt"
+                  v-gl-tooltip.bottom
+                  :title="tooltipTitle(issuable.createdAt)"
+                  :aria-label="tooltipTitle(issuable.createdAt)"
+                  data-testid="issuable-created-at"
+                  class="button-reset gl-text-subtle"
+                >
+                  {{ createdAt }}
+                </button>
+              </template>
+              <template #author>
+                <span v-if="externalAuthor" data-testid="external-author"
+                  >{{ externalAuthor }} {{ __('via') }}</span
+                >
+                <slot v-if="hasSlotContents('author')" name="author"></slot>
                 <gl-link
+                  v-else
                   :data-user-id="authorId"
                   :data-username="author.username"
                   :data-name="author.name"
@@ -553,33 +543,35 @@ export default {
                 >
                   <span class="author">{{ author.name }}</span>
                 </gl-link>
-              </slot>
-            </template>
-          </gl-sprintf>
-          <gl-sprintf v-else :message="__('created %{timeAgo}')">
-            <template #timeAgo>
-              <span
-                v-if="issuable.createdAt"
-                v-gl-tooltip.bottom
-                :title="tooltipTitle(issuable.createdAt)"
-                data-testid="issuable-created-at"
-              >
-                {{ createdAt }}
-              </span>
-            </template>
-          </gl-sprintf>
+              </template>
+            </gl-sprintf>
+            <gl-sprintf v-else :message="__('created %{timeAgo}')">
+              <template #timeAgo>
+                <span
+                  v-if="issuable.createdAt"
+                  v-gl-tooltip.bottom
+                  :title="tooltipTitle(issuable.createdAt)"
+                  data-testid="issuable-created-at"
+                >
+                  {{ createdAt }}
+                </span>
+              </template>
+            </gl-sprintf>
+          </span>
+          <slot name="timeframe"></slot>
+          <slot name="target-branch"></slot>
         </span>
-        <slot name="timeframe"></slot>
-        <slot name="target-branch"></slot>
-        <template
+        <p
           v-if="
             labels.length && !hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.LABELS)
           "
+          role="group"
+          :aria-label="__('Labels')"
+          class="gl-mb-0 gl-mt-1 gl-flex gl-flex-wrap gl-gap-2"
         >
           <gl-label
             v-for="(label, index) in labels"
             :key="index"
-            :class="{ '-gl-mr-2': index < labels.length - 1 }"
             :background-color="label.color"
             :title="labelTitle(label)"
             :description="label.description"
@@ -587,10 +579,10 @@ export default {
             :target="labelTarget(label)"
             @click.stop
           />
-        </template>
+        </p>
       </div>
     </div>
-    <div class="issuable-meta @sm/panel:gl-max-w-2/8 @md/panel:gl-max-w-3/8">
+    <div class="issuable-meta gl-max-w-2/8 @md/panel:gl-max-w-3/8">
       <ul
         v-if="showIssuableMeta"
         class="controls gl-flex gl-max-w-full gl-flex-wrap-reverse gl-justify-end gl-gap-3 gl-gap-y-2"

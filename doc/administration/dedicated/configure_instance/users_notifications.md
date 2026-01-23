@@ -13,15 +13,22 @@ title: GitLab Dedicated users and notifications
 
 {{< /details >}}
 
-Manage users who can access Switchboard and configure notifications for your GitLab Dedicated instance.
+Manage users who can access Switchboard and configure email notifications for your GitLab Dedicated instance.
+
+## Switchboard user management
+
+Switchboard is the administrative interface for managing your GitLab Dedicated instance.
+Switchboard users are administrators who can configure and monitor the instance.
+
+{{< alert type="note" >}}
 
 Switchboard users are separate from the users on your GitLab Dedicated instance.
-
-Switchboard has its own authentication system, separate from your GitLab Dedicated instance.
-For information about configuring authentication for your GitLab Dedicated instance users,
+For information about configuring authentication for both Switchboard and your GitLab Dedicated instance,
 see [authentication for GitLab Dedicated](authentication/_index.md).
 
-## Add Switchboard users
+{{< /alert >}}
+
+### Add Switchboard users
 
 Administrators can add two types of Switchboard users to manage and view their GitLab Dedicated instance:
 
@@ -38,7 +45,7 @@ To add a new user to Switchboard for your GitLab Dedicated instance:
 
 An invitation to use Switchboard is sent to the user.
 
-## Reset your password
+### Reset your password
 
 To reset your Switchboard password:
 
@@ -53,33 +60,33 @@ To reset your Switchboard password:
 After your password is reset, you're automatically signed in to Switchboard.
 If multi-factor authentication (MFA) is set up for your account, you're prompted to enter your MFA verification code.
 
-## Reset multi-factor authentication
+### Reset multi-factor authentication
 
 To reset your MFA for Switchboard, [submit a support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
 The support team will help you regain access to your account.
 
-## Notifications
+## Email notifications
 
-GitLab sends notifications about instance incidents, maintenance,
-performance issues, and security updates through Switchboard.
+GitLab sends email notifications about instance incidents, maintenance, performance issues,
+and security updates.
 
 Notifications are sent to:
 
-- Switchboard users: Users who can access Switchboard. They receive notifications based on their notification settings.
-- Operational contacts: Designated individuals or groups who serve as the primary point of communication for operational matters.
-  They receive notifications for important instance events and service updates, regardless of their notification settings.
+- Switchboard users: Receive notifications based on their notification settings.
+- Operational contacts: Receive notifications for important instance events and service updates,
+  regardless of their notification settings.
 
-Operational contacts receive notifications, even if recipients:
+Operational contacts receive customer notifications, even if recipients:
 
 - Are not Switchboard users.
 - Have not signed in to Switchboard.
-- Turn off notifications.
+- Turn off email notifications.
 
 ### Manage email addresses for operational contacts
 
 Add multiple email addresses or a distribution list as operational contacts.
 
-To manage email addresses for operational contacts:
+To manage operational contact addresses:
 
 1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
 1. At the top of the page, select **Configuration**.
@@ -97,19 +104,19 @@ To manage email addresses for operational contacts:
      1. Select the trash can ({{< icon name="remove" >}}) next to the address.
      1. On the confirmation dialog, select **Delete**.
 
-### Manage notification settings
+### Manage notification preferences
 
-Switchboard users can control their personal notification settings.
+To receive email notifications, you must first:
 
-To receive notifications, you must first:
-
-- Receive an invitation and sign in to Switchboard.
+- Receive an email invitation and sign in to Switchboard.
 - Set up a password and two-factor authentication (2FA).
 
 To turn your personal notifications on or off:
 
 1. Select the dropdown list next to your user name.
 1. Select **Toggle email notifications off** or **Toggle email notifications on**.
+
+An alert confirms that your notification preferences have been updated.
 
 ## SMTP email service
 

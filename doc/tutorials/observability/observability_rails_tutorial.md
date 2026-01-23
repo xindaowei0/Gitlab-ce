@@ -5,9 +5,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: 'Tutorial: Use GitLab Observability with a Ruby on Rails application'
 ---
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> <!-- Update this note when observability_features flag is removed -->
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+<!-- Update this note when observability_features flag is removed -->
+
+{{< /alert >}}
 
 In this tutorial, you'll learn how to create, configure, instrument, and monitor a Ruby on Rails application using GitLab Observability features.
 
@@ -24,7 +27,7 @@ Take a moment and make sure you have the following:
 First, create a new GitLab project and a corresponding access token.
 This tutorial uses the project name `animals`.
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Create blank project**.
 1. Enter the project details.
    - In the **Project name** field, enter `animals`.

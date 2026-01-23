@@ -15,7 +15,7 @@ RSpec.describe 'User views an open merge request', feature_category: :code_revie
     end
 
     it 'renders both the title and the description' do
-      node = find('.md h1#user-content-description-header a')
+      node = find('.md h1 a#user-content-description-header')
       expect(node[:href]).to end_with('#description-header')
 
       # Work around a weird Capybara behavior where calling `parent` on a node
@@ -92,8 +92,7 @@ RSpec.describe 'User views an open merge request', feature_category: :code_revie
         visit(merge_request_path(merge_request))
       end
 
-      it 'shows diverged commits count',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/9495' do
+      it 'shows diverged commits count', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/408223' do
         expect(page).not_to have_content(/([0-9]+ commits? behind)/)
       end
     end

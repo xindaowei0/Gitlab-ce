@@ -3,8 +3,8 @@
 module SendFileUpload
   def send_upload(
     file_upload, send_params: {}, redirect_params: {}, attachment: nil, proxy: false,
-    disposition: 'attachment', ssrf_params: {}, sanitize_content_type: false)
-    content_type = content_type_for(attachment, sanitize: sanitize_content_type)
+    disposition: 'attachment', ssrf_params: {})
+    content_type = content_type_for(attachment)
 
     if attachment
       response_disposition = ActionDispatch::Http::ContentDisposition.format(disposition: disposition,
@@ -25,7 +25,7 @@ module SendFileUpload
 
     if image_scaling_request?(file_upload)
       location = file_upload.file_storage? ? file_upload.path : file_upload.url
-      headers.store(*Gitlab::Workhorse.send_scaled_image(location, safe_width, content_type))
+      headers.store(*Gitlab::Workhorse.send_scaled_image(location, params[:width].to_i, content_type))
       head :ok
     elsif file_upload.file_storage?
       send_file file_upload.path, send_params
@@ -41,13 +41,10 @@ module SendFileUpload
     end
   end
 
-  def content_type_for(attachment, sanitize:)
+  def content_type_for(attachment)
     return '' unless attachment
 
-    content_type = ::Gitlab::Utils::MimeType.from_filename(attachment)
-    return content_type unless sanitize
-
-    ::Gitlab::ContentTypes.sanitize_content_type(content_type)
+    ::Gitlab::Utils::MimeType.from_filename(attachment)
   end
 
   private
@@ -77,13 +74,6 @@ module SendFileUpload
   end
 
   def valid_image_scaling_width?(allowed_scalar_widths)
-    allowed_scalar_widths.include?(safe_width)
-  end
-
-  def safe_width
-    width = params[:width]
-    return 0 unless width.is_a?(String) || width.is_a?(Integer)
-
-    width.to_i
+    allowed_scalar_widths.include?(params[:width]&.to_i)
   end
 end

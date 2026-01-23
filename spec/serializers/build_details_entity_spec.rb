@@ -105,7 +105,7 @@ RSpec.describe BuildDetailsEntity, feature_category: :continuous_integration do
     context 'when the user can only read the build' do
       let(:user) { create(:user) }
 
-      it "does not display the paths to issues and merge requests" do
+      it "won't display the paths to issues and merge requests" do
         expect(subject['new_issue_path']).to be_nil
         expect(subject['merge_request_path']).to be_nil
       end
@@ -323,17 +323,6 @@ RSpec.describe BuildDetailsEntity, feature_category: :continuous_integration do
 
     describe 'metadata timeout fields' do
       subject(:metadata) { serialized_entity[:metadata] }
-
-      before_all do
-        Ci::ApplicationRecord.connection.execute(<<~SQL)
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_100"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (100);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_101"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (101);
-          CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_102"
-            PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (102);
-        SQL
-      end
 
       context 'when metadata exists' do
         before do

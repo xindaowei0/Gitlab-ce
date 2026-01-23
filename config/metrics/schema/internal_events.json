@@ -21,7 +21,15 @@
               "type": "string"
             },
             "unique": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "user.id",
+                "project.id",
+                "namespace.id",
+                "label",
+                "property",
+                "value"
+              ]
             },
             "filter": {
               "type": "object",

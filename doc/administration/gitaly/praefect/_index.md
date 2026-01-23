@@ -37,9 +37,12 @@ Using Gitaly Cluster (Praefect) increases fault tolerance by:
 - Detecting Gitaly node failures.
 - Automatically routing Git requests to an available Gitaly node.
 
-> [!note]
-> Technical support for Gitaly Cluster (Praefect) is limited to GitLab Premium and Ultimate
-> customers.
+{{< alert type="note" >}}
+
+Technical support for Gitaly Cluster (Praefect) is limited to GitLab Premium and Ultimate
+customers.
+
+{{< /alert >}}
 
 The following shows GitLab set up to access `storage-1`, a virtual storage provided by Gitaly Cluster (Praefect):
 
@@ -69,9 +72,12 @@ The availability objectives for Gitaly Cluster (Praefect) assuming a single node
 
 Improvements to RPO and RTO are proposed in epic [8903](https://gitlab.com/groups/gitlab-org/-/epics/8903).
 
-> [!warning]
-> If complete cluster failure occurs, disaster recovery plans should be executed. These can affect the
-> RPO and RTO discussed previously.
+{{< alert type="warning" >}}
+
+If complete cluster failure occurs, disaster recovery plans should be executed. These can affect the
+RPO and RTO discussed previously.
+
+{{< /alert >}}
 
 ## Before deploying Gitaly Cluster (Praefect)
 
@@ -511,8 +517,11 @@ To roll back a Gitaly Cluster (Praefect), assuming multiple Praefect nodes:
 
 ## Migrate to Gitaly Cluster (Praefect)
 
-> [!warning]
-> Some [known issues](#known-issues) exist in Gitaly Cluster (Praefect). Review the following information before you continue.
+{{< alert type="warning" >}}
+
+Some [known issues](#known-issues) exist in Gitaly Cluster (Praefect). Review the following information before you continue.
+
+{{< /alert >}}
 
 Before migrating to Gitaly Cluster (Praefect):
 

@@ -86,7 +86,7 @@ RSpec.describe 'Group step-up authentication', :with_current_organization, :js, 
           expect(page).to have_current_path(edit_group_path(group))
 
           visit issues_group_path(group)
-          expect(page).to have_current_path(group_work_items_path(group))
+          expect(page).to have_current_path(group_work_items_path(group, params: { 'not[type][]' => 'epic' }))
 
           # Test Case 3: Navigation in and out of group scope
           # Verify step-up auth session persists when navigating away and returning
@@ -128,14 +128,12 @@ RSpec.describe 'Group step-up authentication', :with_current_organization, :js, 
           it_behaves_like 'user can access group page successfully'
         end
 
-        with_and_without_sign_in_form_vue do
-          context 'when user signed in initially with username and password' do
-            before do
-              gitlab_sign_in(user)
-            end
-
-            it_behaves_like 'successful group step-up auth process'
+        context 'when user signed in initially with username and password' do
+          before do
+            gitlab_sign_in(user)
           end
+
+          it_behaves_like 'successful group step-up auth process'
         end
 
         context 'when user signed in initially with same omniauth provider (openid_connect)' do
@@ -203,7 +201,7 @@ RSpec.describe 'Group step-up authentication', :with_current_organization, :js, 
           expect(page).to have_content(group.name)
 
           visit issues_group_path(group)
-          expect(page).to have_current_path(group_work_items_path(group))
+          expect(page).to have_current_path(group_work_items_path(group, params: { 'not[type][]' => 'epic' }))
         end
       end
     end

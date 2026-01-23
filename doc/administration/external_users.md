@@ -13,7 +13,7 @@ description: Grant limited access to external members with restricted permission
 
 {{< /details >}}
 
-External users have limited access to internal or private groups and projects in the instance. Unlike regular users, external users must be explicitly added to a group or project. However, like regular users, external users are assigned a member role and gain all the associated [permissions](../user/permissions.md#project-permissions).
+External users have limited access to internal or private groups and projects in the instance. Unlike regular users, external users must be explicitly added to a group or project. However, like regular users, external users are assigned a member role and gain all the associated [permissions](../user/permissions.md#project-members-permissions).
 
 External users:
 
@@ -29,18 +29,17 @@ specific project. When assigning a role to an external user, you should be aware
 associated with the role. For example, if an external user is assigned the Guest role for a
 private project, they cannot access the code.
 
-> [!note]
-> An external user counts as a billable user and consumes a license seat.
+{{< alert type="note" >}}
+
+An external user counts as a billable user and consumes a license seat.
+
+{{< /alert >}}
 
 ## Create an external user
 
-Prerequisites:
-
-- Administrator access.
-
 To create a new external user:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Select **New user**.
 1. In the **Account** section, enter the required account information.
@@ -73,8 +72,11 @@ For example:
 - `\.int@example\.com$`: Matches email addresses that end with `.int@domain.com`.
 - `^(?:(?!\.ext@example\.com).)*$\r?`: Matches email address that don't include `.ext@example.com`.
 
-> [!warning]
-> Adding a regular expression can increase the risk of a regular expression denial of service (ReDoS) attack.
+{{< alert type="warning" >}}
+
+Adding an regular expression can increase the risk of a regular expression denial of service (ReDoS) attack.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -82,7 +84,7 @@ Prerequisites:
 
 To make new users external by default:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Account and limit** section.
 1. Select the **Make new users external by default** checkbox.

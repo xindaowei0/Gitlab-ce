@@ -35,8 +35,7 @@ module Oauth
         redirect_uri: Array(redirect_uris).join("\n"),
         scopes: scopes,
         confidential: false,
-        dynamic: true,
-        organization: Current.organization
+        dynamic: true
       )
 
       if application.persisted?

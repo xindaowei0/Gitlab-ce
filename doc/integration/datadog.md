@@ -28,7 +28,7 @@ or for a specific project or group:
 1. *For integrations for a specific project or group:* In GitLab, go to your project or group.
 1. *For integrations for the entire instance:*
    1. Sign in to GitLab as a user with administrator access.
-   1. In the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Integrations**.
 1. Scroll to **Add an integration**, and select **Datadog**.
 1. Select **Active** to enable the integration.
@@ -45,9 +45,12 @@ failures and performance issues.
 
 For more information, see the [Datadog CI Visibility documentation](https://docs.datadoghq.com/continuous_integration/pipelines/?tab=gitlab).
 
-> [!warning]
-> Datadog CI Visibility is priced per committer. Using this feature might affect your Datadog bill.
-> For details, see the [Datadog pricing page](https://www.datadoghq.com/pricing/?product=ci-pipeline-visibility#products).
+{{< alert type="warning" >}}
+
+Datadog CI Visibility is priced per committer. Using this feature might affect your Datadog bill.
+For details, see the [Datadog pricing page](https://www.datadoghq.com/pricing/?product=ci-pipeline-visibility#products).
+
+{{< /alert >}}
 
 This feature is based on [Webhooks](../user/project/integrations/webhooks.md),
 and only requires configuration in GitLab:

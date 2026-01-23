@@ -77,9 +77,9 @@ export const getNewCustomEmojiPath = ({ cache, fullPath, workItemIid }) => {
 
   const sourceData = cache.readQuery(query);
 
-  if (!sourceData?.namespace?.workItem) {
+  if (!sourceData?.workspace?.workItem) {
     return '';
   }
 
-  return findAwardEmojiWidget(sourceData.namespace.workItem)?.newCustomEmojiPath || '';
+  return findAwardEmojiWidget(sourceData.workspace.workItem)?.newCustomEmojiPath || '';
 };

@@ -5,9 +5,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: 'Tutorial: Use GitLab Observability with a Java Spring application'
 ---
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> <!-- Update this note when observability_features flag is removed -->
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+<!-- Update this note when observability_features flag is removed -->
+
+{{< /alert >}}
 
 In this tutorial, you'll learn how to create, configure, instrument, and monitor a Java Spring application using GitLab Observability features.
 
@@ -23,7 +26,7 @@ To follow along this tutorial, you must have:
 
 First, create a GitLab project and a corresponding access token.
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Create from template**.
 1. Select **Spring** and then **Use template**.
 1. Enter the project details.
@@ -115,5 +118,5 @@ The OpenTelemetry autoconfigure libraries read their configuration from environm
 
 To view the exported information from your test project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Monitor**, then either **Logs**, **Metrics**, or **Traces**.

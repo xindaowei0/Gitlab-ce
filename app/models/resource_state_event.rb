@@ -9,13 +9,14 @@ class ResourceStateEvent < ResourceEvent
   belongs_to :source_merge_request, class_name: 'MergeRequest', foreign_key: :source_merge_request_id
   belongs_to :namespace
 
-  validates_with ExactlyOnePresentValidator, fields: :issuable_id_attrs, unless: :importing?
+  validate :exactly_one_issuable, unless: :importing?
   validates :namespace, presence: true
 
   # state is used for issue and merge request states.
   enum :state, Issue.available_states.merge(MergeRequest.available_states).merge(reopened: 5)
 
   before_validation :ensure_namespace_id
+  after_create :issue_usage_metrics
 
   scope :merged_with_no_event_source, -> do
     where(state: :merged, source_merge_request: nil, source_commit: nil)
@@ -41,6 +42,23 @@ class ResourceStateEvent < ResourceEvent
 
   def ensure_namespace_id
     self.namespace_id = Gitlab::Issuable::NamespaceGetter.new(issuable, allow_nil: true).namespace_id
+  end
+
+  def issue_usage_metrics
+    return unless for_issue?
+
+    case state
+    when 'closed'
+      issue_usage_counter.track_issue_closed_action(author: user, project: issue.project)
+    when 'reopened'
+      issue_usage_counter.track_issue_reopened_action(author: user, project: issue.project)
+    else
+      # no-op, nothing to do, not a state we're tracking
+    end
+  end
+
+  def issue_usage_counter
+    Gitlab::UsageDataCounters::IssueActivityUniqueCounter
   end
 end
 

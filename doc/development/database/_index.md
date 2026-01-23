@@ -18,7 +18,6 @@ title: Database development guidelines
 ## Upgrade
 
 - [Timeline for version upgrades](pg_upgrade_timeline.md)
-- [Database upgrade DDL lock](database_upgrade_ddl_lock.md)
 
 ## Tooling
 
@@ -125,7 +124,6 @@ including the major methods:
 ## ClickHouse
 
 - [Introduction](clickhouse/_index.md)
-- [Table design with Siphon](clickhouse/clickhouse_table_design_with_siphon.md)
 - [ClickHouse within GitLab](clickhouse/clickhouse_within_gitlab.md)
 - [Optimizing query execution](clickhouse/optimization.md)
 - [Rebuild GitLab features using ClickHouse 1: Activity data](clickhouse/gitlab_activity_data.md)

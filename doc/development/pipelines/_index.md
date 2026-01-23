@@ -245,7 +245,7 @@ Merge train pipelines run a single `pre-merge-checks` job which ensures the late
 
 1. A [Merged Results pipeline](../../ci/pipelines/merged_results_pipelines.md)
 1. A [`tier-3` pipeline](#pipeline-tiers) (a full pipeline, not a predictive one)
-1. Created at most 16 hours ago (72 hours for stable branches)
+1. Created at most 8 hours ago (72 hours for stable branches)
 
 We opened [a feedback issue](https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/513)
 to iterate on this solution.
@@ -292,8 +292,11 @@ We have dedicated jobs for each [testing level](../testing_guide/testing_levels.
 changes made in your merge request.
 If you want to force all the RSpec jobs to run regardless of your changes, you can add the `pipeline:run-all-rspec` label to the merge request.
 
-> [!warning]
-> Forcing all jobs on docs only related MRs would not have the prerequisite jobs and would lead to errors
+{{< alert type="warning" >}}
+
+Forcing all jobs on docs only related MRs would not have the prerequisite jobs and would lead to errors
+
+{{< /alert >}}
 
 ### End-to-end jobs
 
@@ -420,8 +423,11 @@ appending `-jh` to the branch name. If a corresponding JH branch is found,
 as-if-jh pipeline grabs files from the respective branch, rather than from the
 default branch `main-jh`.
 
-> [!note]
-> For now, CI will try to fetch the branch on the [GitLab JH mirror](https://gitlab.com/gitlab-org/gitlab-jh-mirrors/gitlab), so it might take some time for the new JH branch to propagate to the mirror.
+{{< alert type="note" >}}
+
+For now, CI will try to fetch the branch on the [GitLab JH mirror](https://gitlab.com/gitlab-org/gitlab-jh-mirrors/gitlab), so it might take some time for the new JH branch to propagate to the mirror.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -436,8 +442,11 @@ from the main mirror, rather than the validation project.
 
 The whole process looks like this:
 
-> [!note]
-> We only run `sync-as-if-jh-branch` when there are dependencies changes.
+{{< alert type="note" >}}
+
+We only run `sync-as-if-jh-branch` when there are dependencies changes.
+
+{{< /alert >}}
 
 ```mermaid
 flowchart TD
@@ -626,31 +635,6 @@ First, review the coverage data from the `gitlab.lcov` artifact from the
 The `rspec:coverage` job might have failed to gather coverage data for various
 [reasons](https://gitlab.com/gitlab-org/gitlab/-/issues/578019).
 
-It is possible the `rspec:undercoverage` job will detect undercoverage for a method call but does not display [warnings](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218529).
-
-```ruby
-loc: app/controllers/projects/attestations_controller.rb:84:102, coverage: 87.5%
-  def parsed_attestation_file hits: n/a
-    @parsed_attestation_file ||= begin hits: 52
-      if attestation && attestation_file hits: 12 branches: 1/1
-        Gitlab::Json.parse(attestation_file.read) hits: 10
-      else hits: n/a
-        {} hits: 2
-      end hits: n/a
-    rescue JSON::ParserError => e hits: n/a
-      Gitlab::AppJsonLogger.error( hits: 2
-        message: 'Failed to parse attestation file', hits: n/a
-        error_class: e.class.name, hits: n/a
-        error_message: e.message, hits: n/a
-        attestation_id: attestation&.id, hits: n/a
-        project_id: project.id, hits: n/a
-        feature_category: 'artifact_security' hits: n/a
-      ) hits: n/a
-      {} hits: 2
-    end hits: n/a
-  end hits: n/a
-```
-
 The `rspec:undercoverage` job has [known bugs](https://gitlab.com/groups/gitlab-org/-/epics/8254)
 that can cause false positive failures. Such false positive failures may also happen if you are updating database migration that is too old.
 You can test coverage locally to determine if it's safe to apply `pipeline:skip-undercoverage`. For example, using `<spec>` as the name of the
@@ -660,8 +644,6 @@ test causing the failure:
 1. Run `scripts/undercoverage`.
 
 If these commands return `undercover: ✅ No coverage is missing in latest changes` then you can apply `pipeline:skip-undercoverage` to bypass pipeline failures.
-
-If you have to use `pipeline:skip-undercoverage` to bypass unrelated pipeline failures, please open a follow up MR to add the required test coverage. This leaves the system in a better state for others.
 
 ### `pajamas_adoption` job
 
@@ -700,42 +682,6 @@ Our current RSpec tests parallelization setup is as follows:
 
 After that, the next pipeline uses the up-to-date `knapsack/report-master.json` file.
 
-## Code coverage
-
-We collect code coverage data from our test suites to power test selection, coverage analytics, and flaky test analysis.
-
-### Coverage types
-
-| Type | Collection method | Tests |
-|------|------------------|-------|
-| Backend | SimpleCov → LCOV | RSpec |
-| Backend E2E | Coverband | E2E specs |
-| Frontend | Istanbul | Jest |
-| Frontend E2E | Istanbul | E2E specs |
-| Workhorse | Go coverage | Go tests |
-
-### CI jobs
-
-Coverage data flows through several CI jobs:
-
-1. **Collection**: Tests run with coverage instrumentation
-   - `rspec` jobs collect backend coverage via SimpleCov
-   - `jest` jobs collect frontend coverage via Istanbul
-   - `e2e:test-on-gdk` collects E2E coverage via Coverband (backend) and Istanbul (frontend)
-   - `workhorse` jobs collect Go coverage
-
-1. **Merging**: Coverage from parallel jobs and E2E is merged
-   - `rspec:coverage` merges RSpec coverage into `coverage/lcov/gitlab.lcov`
-   - `coverage-frontend` merges Jest coverage
-   - Merge scripts combine E2E coverage with unit/integration coverage
-
-1. **Export**: Merged coverage is exported to ClickHouse
-   - `test-coverage:export-rspec-and-e2e` exports backend coverage
-   - `test-coverage:export-jest-and-e2e` exports frontend coverage
-   - `test-coverage:export-workhorse` exports Workhorse coverage
-
-For detailed documentation on coverage collection, data flow, and ClickHouse storage, see [Code coverage](code_coverage.md).
-
 ## Flaky tests
 
 ### Automatic skipping of flaky tests
@@ -743,7 +689,7 @@ For detailed documentation on coverage collection, data flow, and ClickHouse sto
 We used to skip tests that are [known to be flaky](../testing_guide/unhealthy_tests.md#automatic-retries-and-flaky-tests-detection),
 but we stopped doing so since that could actually lead to actual broken `master`.
 Instead, we introduced
-[a fast-quarantining process](https://handbook.gitlab.com/handbook/engineering/testing/quarantine-process/#fast-quarantine)
+[a fast-quarantining process](../testing_guide/unhealthy_tests.md#fast-quarantine)
 to proactively quarantine any flaky test reported in `#master-broken` incidents.
 
 This fast-quarantining process can be disabled by setting the `$FAST_QUARANTINE`
@@ -787,7 +733,7 @@ Ruby version only:
 Our test suite runs against PostgreSQL 16 as GitLab.com runs on PostgreSQL 16 and
 [Omnibus defaults to PG14 for new installs and upgrades](../../administration/package_information/postgresql_versions.md).
 
-We run our test suite against PostgreSQL 16, 17 and 18 on nightly scheduled pipelines.
+We run our test suite against PostgreSQL 14, 15, 16, and 17 on nightly scheduled pipelines.
 
 NOTE: With the addition of PG17, we are close to the limit of nightly jobs, with 1946 out of 2000 jobs per pipeline. Adding new job families could cause the nightly pipeline to fail.
 
@@ -799,7 +745,7 @@ NOTE: With the addition of PG17, we are close to the limit of nightly jobs, with
 | `master` branch commits                                                                         | 16 (default version)                | 3.2 (default version) |
 | `maintenance` scheduled pipelines for the `master` branch (every even-numbered hour at XX:05)   | 16 (default version)                | 3.2 (default version) |
 | `maintenance` scheduled pipelines for the `ruby-next` branch (every odd-numbered hour at XX:10) | 16 (default version)                | 3.3                   |
-| `nightly` scheduled pipelines for the `master` branch                                           | 16 (default version), 17 and 18     | 3.2 (default version) |
+| `nightly` scheduled pipelines for the `master` branch                                           | 16 (default version), 14, 15 and 17 | 3.2 (default version) |
 | `weekly` scheduled pipelines for the `master` branch                                            | 16 (default version)                | 3.2 (default version) |
 
 For the next Ruby versions we're testing against with, we run

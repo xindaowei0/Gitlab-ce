@@ -93,13 +93,10 @@ module Cells
       raise Error, 'Attributes can now only be claimed on main DB' if Cells::OutstandingLease.connection != @connection
 
       @outstanding_lease = Cells::OutstandingLease.create_from_request!(
-        create_records: sanitize_records_for_grpc(create_records),
-        destroy_records: sanitize_records_for_grpc(destroy_records),
+        create_records: create_records,
+        destroy_records: destroy_records,
         deadline: deadline
       )
-    rescue GRPC::BadStatus => e
-      raise_committing_error!(e)
-      raise ActiveRecord::Rollback
     end
 
     def rolledback!(force_restore_state: false, should_run_callbacks: true) # rubocop:disable Lint/UnusedMethodArgument -- this needs to follow the interface
@@ -127,19 +124,8 @@ module Cells
 
     attr_reader :create_records, :destroy_records, :done, :outstanding_lease
 
-    def sanitize_records_for_grpc(records)
-      records.map { |record| record.except(:record) }
-    end
-
     def deadline
       GRPC::Core::TimeConsts.from_relative_time(TIMEOUT_IN_SECONDS)
-    end
-
-    def raise_committing_error!(error)
-      create_records.map do |record|
-        value = record.dig(:bucket, :value)
-        record[:record].handle_grpc_error(error, value)
-      end
     end
   end
 end

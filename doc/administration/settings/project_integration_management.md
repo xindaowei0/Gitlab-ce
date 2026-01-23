@@ -13,8 +13,11 @@ description: "Configure and manage settings for project and group integrations o
 
 {{< /details >}}
 
-> [!note]
-> This page contains administrator documentation for project and group integrations. For user documentation, see [Project integrations](../../user/project/integrations/_index.md).
+{{< alert type="note" >}}
+
+This page contains administrator documentation for project and group integrations. For user documentation, see [Project integrations](../../user/project/integrations/_index.md).
+
+{{< /alert >}}
 
 Project and group administrators can configure and enable integrations.
 As an instance administrator, you can:
@@ -30,15 +33,18 @@ Prerequisites:
 
 To configure default settings for an integration:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Integrations**.
 1. Select an integration.
 1. Complete the fields.
 1. Select **Save changes**.
 
-> [!warning]
-> This may affect all or most of the groups and projects on your GitLab instance. Review the details
-> below.
+{{< alert type="warning" >}}
+
+This may affect all or most of the groups and projects on your GitLab instance. Review the details
+below.
+
+{{< /alert >}}
 
 If this is the first time you are setting up instance-level settings for an integration:
 
@@ -71,7 +77,7 @@ Prerequisites:
 
 To remove default settings for an integration:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Integrations**.
 1. Select an integration.
 1. Select **Reset** and confirm.
@@ -86,7 +92,7 @@ Prerequisites:
 
 To view projects in your instance that [use custom settings](../../user/project/integrations/_index.md#use-custom-settings-for-a-project-or-group-integration):
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Integrations**.
 1. Select an integration.
 1. Select the **Projects using custom settings** tab.
@@ -123,7 +129,7 @@ Prerequisites:
 
 To allow only integrations on the allowlist:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Integration settings** section.
 1. Select **Allow only integrations on this allowlist**.
@@ -138,7 +144,7 @@ Prerequisites:
 
 To allow all integrations on a GitLab instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Integration settings** section.
 1. Select **Allow all integrations**.

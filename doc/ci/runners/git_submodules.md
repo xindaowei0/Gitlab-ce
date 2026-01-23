@@ -58,9 +58,12 @@ You do not need to configure additional variables in this case, but you need to 
 
 ### Using relative URLs
 
-> [!warning]
-> If you use relative URLs, submodules may resolve incorrectly in forking workflows.
-> Use absolute URLs instead if you expect your project to have forks.
+{{< alert type="warning" >}}
+
+If you use relative URLs, submodules may resolve incorrectly in forking workflows.
+Use absolute URLs instead if you expect your project to have forks.
+
+{{< /alert >}}
 
 When your submodule is on the same GitLab server, you can also use relative URLs in
 your `.gitmodules` file:
@@ -128,180 +131,6 @@ To make submodules work correctly in CI/CD jobs:
      GIT_SUBMODULE_UPDATE_FLAGS: --jobs 4
    ```
 
-### Check out nested submodules
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/5912) in GitLab Runner 18.6.
-
-{{< /history >}}
-
-Nested submodules are submodules that contain their own submodules. You
-might need to check out only specific nested submodules rather than all
-submodules in your repository.
-
-GitLab Runner 18.6 and later externalizes Git configuration (including
-credentials) to a separate file to avoid tainting the build
-directory. When you navigate into a submodule directory and run Git
-commands, the main repository's configuration is automatically inherited
-for all submodules depending on `GIT_SUBMODULE_STRATEGY`:
-
-- If `GIT_SUBMODULE_STRATEGY: normal` is used, then the top-level submodules are initialized.
-- If `GIT_SUBMODULE_STRATEGY: recursive` is used, then all the nested submodules are initialized.
-
-To check out a subset of nested submodules:
-
-1. Set the `GIT_SUBMODULE_STRATEGY` to `normal`:
-
-   ```yaml
-      variables:
-        GIT_SUBMODULE_STRATEGY: normal
-   ```
-
-1. In your job, explicitly pass the externalized configuration:
-
-   ```yaml
-      my-job:
-        script:
-          - git submodule sync
-          - git submodule update --init
-          - cd path/to/submodule-with-nested-submodule
-          - git -c "include.path=$(git -C $CI_PROJECT_DIR config include.path)" submodule update --init nested-submodule
-   ```
-
-The `git -C $CI_PROJECT_DIR config include.path` command retrieves the
-path to the externalized configuration file from the main repository.
-This ensures that credentials and other settings are available when you
-check out the nested submodule.
-
-## Use submodules from another GitLab instance
-
-When your submodule is hosted on a different GitLab instance than your main project,
-the `CI_JOB_TOKEN` from your current instance cannot authenticate to the external instance.
-You must use a token created on the external instance to authenticate.
-
-You have two main approaches for authenticating with external GitLab instances:
-
-- URL rewriting: Modifies Git URLs to include authentication credentials.
-- Git credential helper: Stores credentials that Git automatically uses when needed.
-
-The authentication method you choose depends on your GitLab Runner executor type:
-
-- Containerized executors (Docker or Kubernetes): Each job runs in an isolated container,
-  so global Git configuration changes only affect the current job and are automatically
-  cleaned up when the container is destroyed.
-
-- Shell executors: Jobs run directly on the runner host system, so global Git
-  configuration changes persist between jobs. This can cause authentication conflicts
-  if different jobs use different credentials.
-
-{{< alert type="warning" >}}
-
-When using shell executors, avoid `git config --global` commands that persist authentication
-credentials. These settings remain active between jobs and can cause authentication failures
-or security issues if different jobs use different credentials.
-
-{{< /alert >}}
-
-You can use one of the following token types:
-
-- [Personal access token](../../user/profile/personal_access_tokens.md)
-- [Deploy token](../../user/project/deploy_tokens/_index.md)
-- [Project access token](../../user/project/settings/project_access_tokens.md)
-
-### Configure authentication with URL rewriting
-
-To configure authentication with URL rewriting:
-
-1. In your `.gitmodules` file, use an absolute HTTPS URL for the submodule:
-
-   ```ini
-   [submodule "external-project"]
-     path = external-project
-     url = https://other-gitlab.example.com/group/project.git
-   ```
-
-1. On the external GitLab instance, create a token with the `read_repository` scope.
-1. In your main project, add the token as a [masked CI/CD variable](../variables/_index.md#mask-a-cicd-variable).
-   For example, name it `EXTERNAL_GITLAB_TOKEN`.
-1. In your `.gitlab-ci.yml` file, configure authentication based on your executor type:
-
-   For containerized executors (Docker or Kubernetes):
-
-   ```yaml
-   variables:
-     GIT_SUBMODULE_STRATEGY: recursive
-
-   my-job:
-     before_script:
-       - git config --global url."https://<username>:${EXTERNAL_GITLAB_TOKEN}@other-gitlab.example.com/".insteadOf "https://other-gitlab.example.com/"
-     script:
-       - echo "Submodules are fetched with authentication"
-       - ls -la external-project/
-   ```
-
-   For shell executors:
-
-   ```yaml
-   variables:
-     GIT_SUBMODULE_STRATEGY: none
-
-   my-job:
-     before_script:
-       - parent_include_path=$(git -C $CI_PROJECT_DIR config include.path)
-       - git -c "include.path=${parent_include_path}" -c "url.https://<username>:${EXTERNAL_GITLAB_TOKEN}@other-gitlab.example.com/.insteadOf=https://other-gitlab.example.com/" submodule update --init --recursive --force
-     script:
-       - echo "Submodules are fetched with authentication"
-       - ls -la external-project/
-   ```
-
-   Replace `<username>` with the GitLab username associated with the token.
-
-   To configure authentication globally for all jobs in containerized executors only:
-
-   ```yaml
-   hooks:
-     pre_get_sources_script:
-       - git config --global url."https://<username>:${EXTERNAL_GITLAB_TOKEN}@other-gitlab.example.com/".insteadOf "https://other-gitlab.example.com/"
-   ```
-
-### Configure authentication with Git credential helper
-
-To configure authentication with Git credential helper:
-
-1. On the external GitLab instance, create a token with the `read_repository` scope.
-1. In your main project, add the token as a [masked CI/CD variable](../variables/_index.md#mask-a-cicd-variable).
-   For example, name it `EXTERNAL_GITLAB_TOKEN`.
-1. In your `.gitlab-ci.yml` file, configure the credential helper based on your executor type:
-
-   For containerized executors (Docker or Kubernetes):
-
-   ```yaml
-   my-job:
-     before_script:
-       - git config --global credential.helper store
-       - echo "https://<username>:${EXTERNAL_GITLAB_TOKEN}@other-gitlab.example.com" >> ~/.git-credentials
-     script:
-       - echo "Submodules are fetched with authentication"
-       - ls -la external-project/
-   ```
-
-   For shell executors:
-
-   ```yaml
-   my-job:
-     before_script:
-       - TEMP_CREDS=$(mktemp)
-       - echo "https://<username>:${EXTERNAL_GITLAB_TOKEN}@other-gitlab.example.com" > "$TEMP_CREDS"
-       - git config credential.helper "store --file=$TEMP_CREDS"
-       - trap "rm -f $TEMP_CREDS" EXIT
-     script:
-       - echo "Submodules are fetched with authentication"
-       - ls -la external-project/
-   ```
-
-   Replace `<username>` with the GitLab username associated with the token.
-
 ## Troubleshooting
 
 ### Can't find the `.gitmodules` file
@@ -321,34 +150,27 @@ Setting the `GIT_STRATEGY` to `clone` should resolve the issue.
 
 ### Error: `fatal: could not read Username for 'https://gitlab.com': No such device or address`
 
-You might encounter this error when your CI/CD job attempts to clone, fetch, or perform other Git operations with submodules.
-This issue occurs when:
+If you're using GitLab hosted runners, you may encounter this error when your CI/CD job attempts to clone or fetch Git submodules.
 
-- Running Git commands (like `git fetch`) from within a submodule directory, because the externalized Git configuration may not be automatically inherited for all Git operations.
-- Working with nested submodules, because GitLab Runner 18.6 and later externalizes Git configuration, which may not be automatically inherited by submodules.
-- Using GitLab-hosted runners with submodules that reference `https://gitlab.com`, because the `CI_SERVER_FQDN` differs from `gitlab.com`.
-  GitLab Runner automatically performs Git URL substitution during initial checkout, but this may not apply to subsequent Git operations within submodule directories.
+During CI/CD pipeline execution, GitLab Runners automatically perform Git URL substitution to authenticate
+through `CI_JOB_TOKEN`:
 
-To resolve this issue:
+```shell
+git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}".insteadOf "${CI_SERVER_FQDN}"
+```
 
-- For nested submodules, see [check out nested submodules](#check-out-nested-submodules).
-- For Git operations within submodule directories, explicitly pass the externalized configuration:
+For GitLab hosted runners, the `CI_SERVER_FQDN` is different from `https://gitlab.com`.
+If your submodule resides in `https://gitlab.com`,
+this substitution is not performed, leading to the error.
 
-  ```yaml
-    my-job:
-      script:
-        - cd path/to/submodule
-        - git -c "include.path=$(git -C $CI_PROJECT_DIR config include.path)" fetch origin
-  ```
+One way to resolve this error is to create a `pre_get_sources_script` and
+configure the URL substitution with `CI_JOB_TOKEN` manually:
 
-- For GitLab-hosted runners or jobs with multiple Git operations within submodules,
-  configure URL substitution with `CI_JOB_TOKEN`:
-
-  ```yaml
-  my-job:
-    script:
-      - cd path/to/submodule
-      - git -c "include.path=$(git -C $CI_PROJECT_DIR config include.path)" -c "url.https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}/.insteadOf=https://gitlab.com/" fetch origin
-  ```
-
-  For executor-specific configuration options, see [use submodules from another GitLab instance](#use-submodules-from-another-gitlab-instance).
+   ```yaml
+   variables:
+     GIT_SUBMODULE_STRATEGY: recursive
+     GIT_SUBMODULE_DEPTH: 1
+   hooks:
+     pre_get_sources_script:
+       - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}".insteadOf "${SUBMODULE_URL}"
+   ```

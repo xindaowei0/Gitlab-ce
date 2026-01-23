@@ -7,11 +7,14 @@ title: Deprecated keywords
 
 Some CI/CD keywords are deprecated and no longer recommended for use.
 
-> [!warning]
-> These keywords are still usable to ensure backwards compatibility,
-> but could be scheduled for removal in a future major milestone.
+{{< alert type="warning" >}}
 
-## Globally-defined `image`, `services`, `cache`, `before_script`, `after_script`
+These keywords are still usable to ensure backwards compatibility,
+but could be scheduled for removal in a future major milestone.
+
+{{< /alert >}}
+
+### Globally-defined `image`, `services`, `cache`, `before_script`, `after_script`
 
 Defining `image`, `services`, `cache`, `before_script`, and `after_script` globally is deprecated.
 Use [`default`](_index.md#default) instead.
@@ -32,21 +35,27 @@ default:
     - rm -rf tmp/
 ```
 
-## `only` / `except`
+### `only` / `except`
 
-> [!note]
-> `only` and `except` are deprecated. To control when to add jobs to pipelines, use [`rules`](_index.md#rules) instead.
+{{< alert type="note" >}}
+
+`only` and `except` are deprecated. To control when to add jobs to pipelines, use [`rules`](_index.md#rules) instead.
+
+{{< /alert >}}
 
 You can use `only` and `except` to control when to add jobs to pipelines.
 
 - Use `only` to define when a job runs.
 - Use `except` to define when a job **does not** run.
 
-### `only:refs` / `except:refs`
+#### `only:refs` / `except:refs`
 
-> [!note]
-> `only:refs` and `except:refs` are deprecated. To use refs, regular expressions, or variables
-> to control when to add jobs to pipelines, use [`rules:if`](_index.md#rulesif) instead.
+{{< alert type="note" >}}
+
+`only:refs` and `except:refs` are deprecated. To use refs, regular expressions, or variables
+to control when to add jobs to pipelines, use [`rules:if`](_index.md#rulesif) instead.
+
+{{< /alert >}}
 
 You can use the `only:refs` and `except:refs` keywords to control when to add jobs to a
 pipeline based on branch names or pipeline types.
@@ -130,11 +139,14 @@ job2:
       - tags
   ```
 
-### `only:variables` / `except:variables`
+#### `only:variables` / `except:variables`
 
-> [!note]
-> `only:variables` and `except:variables` are deprecated. To use refs, regular expressions, or variables
-> to control when to add jobs to pipelines, use [`rules:if`](_index.md#rulesif) instead.
+{{< alert type="note" >}}
+
+`only:variables` and `except:variables` are deprecated. To use refs, regular expressions, or variables
+to control when to add jobs to pipelines, use [`rules:if`](_index.md#rulesif) instead.
+
+{{< /alert >}}
 
 You can use the `only:variables` or `except:variables` keywords to control when to add jobs
 to a pipeline, based on the status of [CI/CD variables](../variables/_index.md).
@@ -156,11 +168,14 @@ deploy:
       - $STAGING
 ```
 
-### `only:changes` / `except:changes`
+#### `only:changes` / `except:changes`
 
-> [!note]
-> `only:changes` and `except:changes` are deprecated. To use changed files to control
-> when to add a job to a pipeline, use [`rules:changes`](_index.md#ruleschanges) instead.
+{{< alert type="note" >}}
+
+`only:changes` and `except:changes` are deprecated. To use changed files to control
+when to add a job to a pipeline, use [`rules:changes`](_index.md#ruleschanges) instead.
+
+{{< /alert >}}
 
 Use the `changes` keyword with `only` to run a job, or with `except` to skip a job,
 when a Git push event modifies a file.
@@ -215,7 +230,7 @@ docker build:
 
 - [Jobs or pipelines can run unexpectedly when using `only: changes`](../jobs/job_troubleshooting.md#jobs-or-pipelines-run-unexpectedly-when-using-changes).
 
-### `only:kubernetes` / `except:kubernetes`
+#### `only:kubernetes` / `except:kubernetes`
 
 {{< alert type="note" >}}
 
@@ -245,14 +260,14 @@ deploy:
 In this example, the `deploy` job runs only when the Kubernetes service is active
 in the project.
 
-## `publish` keyword and `pages` job name for GitLab Pages
+### `publish` keyword and `pages` job name for GitLab Pages
 
 The job-level `publish` keyword and the `pages` job name for GitLab Pages deployment jobs are deprecated.
 
 To control the pages deployment, use the [`pages`](_index.md#pages) and [`pages.publish`](_index.md#pagespublish)
 keywords instead.
 
-## `environment:kubernetes:namespace` and `environment:kubernetes:flux_resource_path`
+### `environment:kubernetes:namespace` and `environment:kubernetes:flux_resource_path`
 
 {{< alert type="note" >}}
 

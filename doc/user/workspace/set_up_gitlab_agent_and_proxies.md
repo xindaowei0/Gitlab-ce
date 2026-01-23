@@ -37,10 +37,12 @@ Before starting this tutorial, you must have:
 For this tutorial, the following hierarchy is used:
 
 ```mermaid
-%%{init: {  "fontFamily": "GitLab Sans" }}%%
+%%{init: { "theme": "neutral", "fontFamily": "GitLab Sans" }}%%
 graph TD
     accTitle: Hierarchy structure for GitLab workspaces
     accDescr: Workspace projects inherit agent access through the group hierarchy with agents connected to separate agent projects.
+
+    classDef active fill:lightgreen, stroke:#green, color:green, stroke-width:1px;
 
     topGroup[Top-level group]
     subGroup[Subgroup]
@@ -99,7 +101,7 @@ The GitLab agent server for Kubernetes (KAS) is the component that communicates 
 
 To configure the `remote_development` module in the agent project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. In your project, create a `.gitlab/agents/<agentName>/config.yaml` file.
    `agentName` is the name of the agent you configured when you set up workspace infrastructure.
 1. In `config.yaml`, use the following configuration for workspace settings:
@@ -127,12 +129,15 @@ The configured agent is not visible until you
 When you allow an agent in a group, the group, its subgroups, and all projects in those groups can
 use that agent.
 
-> [!note]
-> Only one agent is required. You can create workspaces from all projects in a group with the same agent.
+{{< alert type="note" >}}
+
+Only one agent is required. You can create workspaces from all projects in a group with the same agent.
+
+{{< /alert >}}
 
 To allow your GitLab agent for Kubernetes in a group and make it available to all projects in that group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Workspaces**.
 1. In the **Group agents** section, select the **All agents** tab.
 1. For the GitLab agent for Kubernetes, select **Allow**.

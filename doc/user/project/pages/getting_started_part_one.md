@@ -72,15 +72,19 @@ For example, if the unique ID is `f85695`, the last example is
 
 {{< alert type="warning" >}}
 
-For limitations regarding namespaces served under the general domain name and HTTPS,
-see [Subdomains of subdomains](introduction.md#subdomains-of-subdomains).
+There are some known [limitations](introduction.md#subdomains-of-subdomains)
+regarding namespaces served under the general domain name and HTTPS.
+Make sure to read that section.
 
 {{< /alert >}}
 
 To understand Pages domains clearly, read the examples below.
 
-> [!note]
-> The following examples imply you disabled the **Use unique domain** setting. If you did not, refer to the previous table, replacing `example.io` by `gitlab.io`.
+{{< alert type="note" >}}
+
+The following examples imply you disabled the **Use unique domain** setting. If you did not, refer to the previous table, replacing `example.io` by `gitlab.io`.
+
+{{< /alert >}}
 
 ### Project website examples
 
@@ -122,8 +126,11 @@ To understand Pages domains clearly, read the examples below.
 
 ## URLs and base URLs
 
-> [!note]
-> The `baseurl` option might be named differently in some static site generators.
+{{< alert type="note" >}}
+
+The `baseurl` option might be named differently in some static site generators.
+
+{{< /alert >}}
 
 Every Static Site Generator (SSG) default configuration expects
 to find your website under a (sub)domain (`example.com`), not

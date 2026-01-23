@@ -7,10 +7,9 @@ module RapidDiffs
 
     renders_one :header
 
-    def initialize(diff_file:, parallel_view: false, plain_view: false, environment: nil)
-      @diff_file = plain_view ? diff_file : diff_file.rendered || diff_file
+    def initialize(diff_file:, parallel_view: false)
+      @diff_file = diff_file
       @parallel_view = parallel_view
-      @environment = environment
     end
 
     def id
@@ -47,15 +46,12 @@ module RapidDiffs
     end
 
     def default_header
-      render RapidDiffs::DiffFileHeaderComponent.new(
-        diff_file: @diff_file,
-        environment: @environment
-      )
+      render RapidDiffs::DiffFileHeaderComponent.new(diff_file: @diff_file)
     end
 
     # enables virtual rendering through content-visibility: auto, significantly boosts client performance
     def virtual?
-      !viewer_component_instance.virtual_rendering_params.nil? && !@diff_file.rendered?
+      viewer_component_instance.virtual_rendering_params != nil
     end
 
     def virtual_rendering_styles
@@ -66,12 +62,6 @@ module RapidDiffs
 
     def heading_id
       file_heading_id(@diff_file)
-    end
-
-    def classes
-      [
-        ('rd-diff-file-component-linked' if @diff_file.linked)
-      ]
     end
   end
 end

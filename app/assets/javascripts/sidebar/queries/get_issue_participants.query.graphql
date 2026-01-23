@@ -1,9 +1,8 @@
 #import "~/graphql_shared/fragments/user.fragment.graphql"
 #import "~/graphql_shared/fragments/user_availability.fragment.graphql"
-#import "~/graphql_shared/fragments/user_disabled_for_duo_usage.fragment.graphql"
 
 query issueParticipants($fullPath: ID!, $iid: String!, $getStatus: Boolean = false) {
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     issuable: issue(iid: $iid) {
       id
@@ -12,7 +11,6 @@ query issueParticipants($fullPath: ID!, $iid: String!, $getStatus: Boolean = fal
         nodes {
           ...User
           ...UserAvailability @include(if: $getStatus)
-          ...UserDisabledForDuoUsage
         }
       }
     }

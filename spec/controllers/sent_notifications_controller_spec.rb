@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe SentNotificationsController, feature_category: :shared do
+  include SentNotificationHelpers
+
   let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :public) }
   let_it_be(:private_project) { create(:project, :private) }
@@ -32,7 +34,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
   let(:target_project) { project }
 
   let(:sent_notification) do
-    create(:sent_notification, project: target_project, noteable: noteable, recipient: user)
+    create_sent_notification(project: target_project, noteable: noteable, recipient: user)
   end
 
   let(:id) { sent_notification.partitioned_reply_key }
@@ -102,9 +104,8 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
 
   shared_examples 'unsubscribes an external participant' do
     context 'when support bot is the notification recipient' do
-      let(:support_bot) { create(:support_bot) }
       let(:sent_notification) do
-        create(:sent_notification, project: target_project, noteable: noteable, recipient: support_bot)
+        create_sent_notification(project: target_project, noteable: noteable, recipient: Users::Internal.support_bot)
       end
 
       it 'deletes the external author on the issue' do
@@ -117,11 +118,10 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
         end
 
         let(:sent_notification) do
-          create(
-            :sent_notification,
+          create_sent_notification(
             project: target_project,
             noteable: noteable,
-            recipient: support_bot,
+            recipient: Users::Internal.support_bot,
             issue_email_participant: other_issue_email_participant
           )
         end
@@ -302,7 +302,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
 
         it 'redirects to the issue page' do
           force_unsubscribe
-          expect(response).to redirect_to(::Gitlab::UrlBuilder.instance.issue_path(issue))
+          expect(response).to redirect_to(project_issue_path(project, issue))
         end
       end
 
@@ -314,7 +314,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
         end
 
         let(:sent_notification) do
-          create(:sent_notification, project: project, noteable: merge_request, recipient: user)
+          create_sent_notification(project: project, noteable: merge_request, recipient: user)
         end
 
         before do
@@ -342,7 +342,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
           end
 
           let(:sent_notification) do
-            create(:sent_notification, project: project, noteable: design, recipient: user)
+            create_sent_notification(project: project, noteable: design, recipient: user)
           end
 
           before do
@@ -382,7 +382,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
           end
 
           it 'unsubscribes user and redirects to issue path' do
-            expect(response).to redirect_to(::Gitlab::UrlBuilder.instance.issue_path(issue))
+            expect(response).to redirect_to(project_issue_path(private_project, issue))
           end
 
           it 'does not delete the issue email participant for non-service-desk issue' do
@@ -431,7 +431,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
 
       it 'redirects to the issue page' do
         post_unsubscribe
-        expect(response).to redirect_to(::Gitlab::UrlBuilder.instance.issue_path(issue))
+        expect(response).to redirect_to(project_issue_path(project, issue))
       end
     end
   end

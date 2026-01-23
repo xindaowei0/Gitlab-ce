@@ -91,7 +91,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       visit_pipeline
 
       within_testid 'pipeline-header' do
-        expect(page).to have_content("In #{pipeline.ref}")
+        expect(page).to have_content("For #{pipeline.ref}")
         expect(page).to have_content("#{pipeline.statuses.count} jobs")
         expect(page).to have_link(pipeline.ref,
           href: project_commits_path(pipeline.project, pipeline.ref))
@@ -842,8 +842,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
           expect(page).to have_selector('[data-testid="pipeline-schedule-description"]', text: 'blocked user schedule')
         end
 
-        it 'does not create a new Pipeline',
-          quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/24866' do
+        it 'does not create a new Pipeline', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/408215' do
           visit project_pipelines_path(project)
 
           expect(page).not_to have_selector('.ci-table')

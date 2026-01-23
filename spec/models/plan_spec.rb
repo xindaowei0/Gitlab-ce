@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Plan, feature_category: :subscription_management do
+RSpec.describe Plan do
   describe 'validations' do
     describe 'plan_name_uid' do
       it 'validates presence on create' do
@@ -48,7 +48,7 @@ RSpec.describe Plan, feature_category: :subscription_management do
 
     Plan.default_plans.each do |plan|
       context "when '#{plan}'" do
-        let(:plan) { build(:"#{plan}_plan") }
+        let(:plan) { build("#{plan}_plan".to_sym) }
 
         it { is_expected.to be_truthy }
       end
@@ -104,11 +104,5 @@ RSpec.describe Plan, feature_category: :subscription_management do
     subject(:plan) { described_class.names_for_ids([default_plan.id]) }
 
     it { is_expected.to eq([default_plan.name]) }
-  end
-
-  describe '#ultimate_or_ultimate_trial_plans?' do
-    subject(:plan) { build(:default_plan).ultimate_or_ultimate_trial_plans? }
-
-    it { is_expected.to be_falsey }
   end
 end

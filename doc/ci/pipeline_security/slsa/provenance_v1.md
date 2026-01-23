@@ -7,7 +7,7 @@ title: SLSA provenance specification
 
 {{< details >}}
 
-- Tier: Ultimate
+- Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Experiment
 
@@ -46,9 +46,12 @@ This official [SLSA Provenance](https://slsa.dev/spec/v1.1/provenance) `buildTyp
 This `buildType` describes the execution of a workflow that builds a software
 artifact.
 
-> [!note]
-> Consumers should ignore unrecognized external parameters. Any changes must
-> not change the semantics of existing external parameters.
+{{< alert type="note" >}}
+
+Consumers should ignore unrecognized external parameters. Any changes must
+not change the semantics of existing external parameters.
+
+{{< /alert >}}
 
 ### External parameters
 

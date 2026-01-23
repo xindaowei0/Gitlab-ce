@@ -1,7 +1,7 @@
 import { produce } from 'immer';
 import { map, isEqual } from 'lodash';
+import { getApolloProvider } from '~/issues/list/issue_client';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
-import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { getBaseURL } from '~/lib/utils/url_utility';
 import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
@@ -44,11 +44,11 @@ import workItemByIidQuery from './work_item_by_iid.query.graphql';
 import workItemByIdQuery from './work_item_by_id.query.graphql';
 import getWorkItemTreeQuery from './work_item_tree.query.graphql';
 
-const getNotesWidgetFromSourceData = (draftData) => findNotesWidget(draftData?.namespace?.workItem);
+const getNotesWidgetFromSourceData = (draftData) => findNotesWidget(draftData?.workspace?.workItem);
 
 const updateNotesWidgetDataInDraftData = (draftData, notesWidget) => {
-  const noteWidgetIndex = draftData.namespace.workItem.widgets.findIndex(isNotesWidget);
-  draftData.namespace.workItem.widgets[noteWidgetIndex] = notesWidget;
+  const noteWidgetIndex = draftData.workspace.workItem.widgets.findIndex(isNotesWidget);
+  draftData.workspace.workItem.widgets[noteWidgetIndex] = notesWidget;
 };
 
 /**
@@ -206,9 +206,15 @@ export const addHierarchyChild = ({ cache, id, workItem, atIndex = null }) => {
   });
 };
 
-export const addHierarchyChildren = ({ cache, id, newChildren }) => {
+export const addHierarchyChildren = ({ cache, id, workItem, childrenIds }) => {
+  const hierarchyWidget = findHierarchyWidget(workItem);
+  if (!hierarchyWidget) return;
+
   const cacheId = cache.identify({ __typename: 'WorkItem', id });
   if (!cacheId) return;
+
+  const newChildren =
+    hierarchyWidget.children?.nodes?.filter((child) => childrenIds.includes(child.id)) || [];
 
   cache.modify({
     id: cacheId,
@@ -219,18 +225,18 @@ export const addHierarchyChildren = ({ cache, id, newChildren }) => {
 
           const existingChildren = widget.children || {};
           const existingNodes = existingChildren.nodes || [];
+
           const existingIds = existingNodes.map((n) => n.id);
 
-          // Filter duplicates
+          // Avoid duplicates
           const uniqueNewChildren = newChildren.filter((child) => !existingIds.includes(child.id));
 
           // Separate open/closed
           const openChildren = uniqueNewChildren.filter((child) => child.state !== STATE_CLOSED);
           const closedChildren = uniqueNewChildren.filter((child) => child.state === STATE_CLOSED);
 
-          // Merge order: open first → existing → closed
+          // Open first, then existing, then closed
           const mergedNodes = [...openChildren, ...existingNodes, ...closedChildren];
-
           return {
             ...widget,
             children: {
@@ -284,7 +290,7 @@ export const updateParent = ({ cache, fullPath, iid, workItem }) => {
   cache.writeQuery({
     ...queryArgs,
     data: produce(sourceData, (draftState) => {
-      const children = findHierarchyWidgetChildren(draftState.namespace?.workItem);
+      const children = findHierarchyWidgetChildren(draftState.workspace?.workItem);
       const index = children.findIndex((child) => child.id === workItem.id);
       if (index >= 0) children.splice(index, 1);
     }),
@@ -304,7 +310,7 @@ export const updateWorkItemCurrentTodosWidget = ({ cache, fullPath, iid, todos }
   }
 
   const newData = produce(sourceData, (draftState) => {
-    const widgetCurrentUserTodos = findCurrentUserTodosWidget(draftState.namespace.workItem);
+    const widgetCurrentUserTodos = findCurrentUserTodosWidget(draftState.workspace.workItem);
     widgetCurrentUserTodos.currentUserTodos.nodes = todos;
   });
 
@@ -626,7 +632,7 @@ export const getNewWorkItemSharedCache = ({
   };
 };
 
-export const setNewWorkItemCache = ({
+export const setNewWorkItemCache = async ({
   fullPath,
   context,
   widgetDefinitions,
@@ -687,10 +693,12 @@ export const setNewWorkItemCache = ({
   const { draftTitle } = sharedCache;
   widgets.push(...sharedCache.widgets);
 
+  const cacheProvider = await getApolloProvider();
+
   const newWorkItemPath = newWorkItemFullPath(fullPath, workItemType);
 
   // get the widgets stored in draft data
-  const draftDataWidgetTypes = map(draftData?.namespace?.workItem?.widgets, 'type') || [];
+  const draftDataWidgetTypes = map(draftData?.workspace?.workItem?.widgets, 'type') || [];
   const freshWidgetTypes = map(widgets, 'type') || [];
 
   // this is to fix errors when we are introducing a new widget and the cache always updates from the old widgets
@@ -701,27 +709,29 @@ export const setNewWorkItemCache = ({
   );
 
   const isValidDraftData =
-    draftData?.namespace?.workItem && getStorageDraftString && draftWidgetsAreSameAsCacheDigits;
+    draftData?.workspace?.workItem &&
+    getStorageDraftString &&
+    draftData?.workspace?.workItem &&
+    draftWidgetsAreSameAsCacheDigits;
 
   /** check in case of someone plays with the localstorage, we need to be sure */
   if (!isValidDraftData) {
     clearDraft(autosaveKey);
   }
 
-  apolloProvider.clients.defaultClient.cache.writeQuery({
+  cacheProvider.clients.defaultClient.cache.writeQuery({
     query: workItemByIidQuery,
     variables: {
       fullPath: newWorkItemPath,
       iid: NEW_WORK_ITEM_IID,
     },
     data: {
-      namespace: {
+      workspace: {
         id: newWorkItemPath,
         workItem: {
           id: newWorkItemId(workItemType),
           iid: NEW_WORK_ITEM_IID,
           archived: false,
-          externalAuthor: null,
           hidden: false,
           imported: false,
           title: isValidWorkItemTitle ? workItemTitle : draftTitle,

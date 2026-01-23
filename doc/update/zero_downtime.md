@@ -194,8 +194,11 @@ In the future this functionality may be changed, [refer to this Epic](https://gi
 
 {{< /alert >}}
 
-> [!note]
-> This section focuses exclusively on the Praefect component, not its [required PostgreSQL database](../administration/gitaly/praefect/configure.md#postgresql). The [GitLab Linux package does not offer HA](https://gitlab.com/groups/gitlab-org/-/epics/7814) and subsequently Zero Downtime support for the Praefect database. A third party database solution is required to avoid downtime.
+{{< alert type="note" >}}
+
+This section focuses exclusively on the Praefect component, not its [required PostgreSQL database](../administration/gitaly/praefect/configure.md#postgresql). The [GitLab Linux package does not offer HA](https://gitlab.com/groups/gitlab-org/-/epics/7814) and subsequently Zero Downtime support for the Praefect database. A third party database solution is required to avoid downtime.
+
+{{< /alert >}}
 
 Praefect must also perform database migrations to upgrade any existing data. To avoid clashes,
 migrations should run on only one Praefect node. To do this, designate a **Praefect deploy node** that runs the migrations:
@@ -396,9 +399,12 @@ for each secondary site. The required order is upgrading the primary first, then
 the secondaries. You must also run any post-deployment migrations on the primary after
 all secondaries have been updated.
 
-> [!note]
-> The same [requirements](#requirements) and [considerations](#considerations) apply for upgrading a live GitLab environment with
-> Geo.
+{{< alert type="note" >}}
+
+The same [requirements](#requirements) and [considerations](#considerations) apply for upgrading a live GitLab environment with
+Geo.
+
+{{< /alert >}}
 
 ### Primary site
 

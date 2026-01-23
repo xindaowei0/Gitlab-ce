@@ -59,13 +59,13 @@ The configuration for each unit primitive adhere to the following schema.
 
 ##### Required Fields
 
-| Field               | Type   | Description |
-|---------------------|--------|-------------|
-| `name`              | string | Unit primitive name in `snake_case` format (lowercase letters, numbers, underscores). Should follow `$VERB_$NOUN` pattern (for example, `explain_vulnerability`). |
-| `description`       | string | Description of the unit primitive's purpose and functionality. |
-| `group`             | string | Engineering group that owns the unit primitive (for example, `group::duo chat`). |
-| `feature_category`  | string | Feature category classification (see [categories](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/categories.yml)). |
-| `documentation_url` | string | URL to the unit primitive's documentation. |
+| Field | Type | Description                                                                                                                                                       |
+|-------|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `name` | string | Unit primitive name in `snake_case` format (lowercase letters, numbers, underscores). Should follow `$VERB_$NOUN` pattern (for example, `explain_vulnerability`). |
+| `description` | string | Description of the unit primitive's purpose and functionality.                                                                                                    |
+| `group` | string | Engineering group that owns the unit primitive (for example, "group::duo chat").                                                                                     |
+| `feature_category` | string | Feature category classification (see [categories](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/categories.yml)).                               |
+| `documentation_url` | string | URL to the unit primitive's documentation.                                                                                                                        |
 
 ##### Optional Fields
 
@@ -86,7 +86,7 @@ The configuration for each unit primitive adhere to the following schema.
 |-------|------|-------------------------------------------------------------------------|
 | `license_types` | array[string] | GitLab license types that can access this primitive. Possible values must match the name field in corresponding files under `config/license_types` (for example, `premium`).|
 | `backend_services` | array[string] | Backend services hosting this primitive. Possible values must match the name field in corresponding files under `config/backend_services` (for example, `ai_gateway`).|
-| `add_ons` | array[string] | Add-on products including this primitive. To have access to this feature, you must have at least one of the listed add-ons. Possible values must match the name field in corresponding files under `config/add_ons` (for example, `duo_pro`). **NOTE:** This field is enforced only with a defined `cut_off_date` beyond which a feature moves out of free access or beta status. |
+| `add_ons` | array[string] | Add-on products including this primitive. To have access to this feature, you must have all listed add-ons. Possible values must match the name field in corresponding files under `config/add_ons` (for example, `duo_pro`). **NOTE:** This field is enforced only with a defined `cut_off_date` beyond which a feature moves out of free access or beta status. |
 
 Example unit primitive configuration:
 
@@ -116,15 +116,18 @@ According to this definition, the feature:
 - Describes "New Feature" owned by "Your Group".
 - Is available in beta (free of charge) starting with GitLab 16.8.
 - It is only available via paid add-ons on GitLab versions 16.9 or newer.
-- It transitions from free access to paid access on October 17, 2024 at midnight UTC. Beyond this point, you must have either GitLab Duo Pro or GitLab Duo Enterprise, and a Premium or Ultimate subscription.
+- It transitions from free access to paid access on October 17, 2024 at midnight UTC. Beyond this point, you must have either Duo Pro or Duo Enterprise, and a Premium or Ultimate subscription.
 - If the above listed conditions hold true, a Cloud Connector token will carry this feature
   in its `scopes` claim, allowing backend services to verify access accordingly.
 - This feature is only relevant for requests to the AI gateway. The corresponding entry in `scopes` does not need to be present
   in `scopes` when a token is attached to requests sent to other backend services.
 
-> [!note]
-> Not setting any `cut_off_date` implies a feature remains freely available, regardless of what
-> `add_ons` are defined.
+{{< alert type="note" >}}
+
+Not setting any `cut_off_date` implies a feature remains freely available, regardless of what
+`add_ons` are defined.
+
+{{< /alert >}}
 
 #### Related Configurations
 

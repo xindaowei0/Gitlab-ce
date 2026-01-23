@@ -64,10 +64,10 @@ module API
 
           params do
             requires :id, types: [String, Integer], allow_blank: false, desc: 'The ID or full path of a project'
-            requires :module_name, type: String, allow_blank: false, regexp: API::NO_SLASH_URL_PART_REGEX,
-              desc: 'Module name', documentation: { example: 'infra-registry' }
-            requires :module_system, type: String, allow_blank: false, regexp: API::NO_SLASH_URL_PART_REGEX,
-              desc: 'Module system', documentation: { example: 'aws' }
+            with(type: String, allow_blank: false, regexp: API::NO_SLASH_URL_PART_REGEX) do
+              requires :module_name, desc: 'Module name', documentation: { example: 'infra-registry' }
+              requires :module_system, desc: 'Module system', documentation: { example: 'aws' }
+            end
           end
 
           resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
@@ -93,7 +93,6 @@ module API
               params do
                 use :terraform_get
               end
-              route_setting :authorization, permissions: :download_terraform_module, boundary_type: :project
               get do
                 present_package_file
               end
@@ -116,7 +115,6 @@ module API
                 params do
                   use :terraform_get
                 end
-                route_setting :authorization, permissions: :download_terraform_module, boundary_type: :project
                 get format: false do
                   present_package_file
                 end
@@ -137,7 +135,6 @@ module API
                     tags %w[terraform_registry]
                   end
 
-                  route_setting :authorization, permissions: :authorize_terraform_module, boundary_type: :project
                   put :authorize do
                     authorize_workhorse!(**authorize_workhorse_params)
                   end
@@ -161,7 +158,6 @@ module API
                       documentation: { type: 'file' }
                   end
 
-                  route_setting :authorization, permissions: :upload_terraform_module, boundary_type: :project
                   put do
                     authorize_upload!(authorized_user_project)
 

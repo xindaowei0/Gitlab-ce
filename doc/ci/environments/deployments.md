@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Deployments
 description: Deployments, rollbacks, safety, and approvals.
@@ -105,9 +105,12 @@ Archived deployments are still available, in the UI or by using the API, for aud
 Also, you can still fetch the deployed commit from the repository
 with specifying the commit SHA (for example, `git checkout <deployment-sha>`), even after archive.
 
-> [!note]
-> GitLab preserves all commits as [`keep-around` refs](../../user/project/repository/repository_size.md#methods-to-reduce-repository-size)
-> so that deployed commits are not garbage collected, even if it's not referenced by the deployment refs.
+{{< alert type="note" >}}
+
+GitLab preserves all commits as [`keep-around` refs](../../user/project/repository/repository_size.md#methods-to-reduce-repository-size)
+so that deployed commits are not garbage collected, even if it's not referenced by the deployment refs.
+
+{{< /alert >}}
 
 ## Deployment rollback
 
@@ -130,7 +133,7 @@ If there is a problem with a deployment, you can retry it or roll it back.
 
 To retry or roll back a deployment:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Operate** > **Environments**.
 1. Select the environment.
 1. To the right of the deployment name:

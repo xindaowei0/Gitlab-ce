@@ -80,7 +80,7 @@ module API
         tags %w[composer_packages]
       end
       route_setting :authentication, job_token_allowed: :basic_auth, basic_auth_personal_access_token: true, deploy_token_allowed: true
-      route_setting :authorization, skip_job_token_policies: true, permissions: :read_composer_package, boundary_type: :group
+      route_setting :authorization, skip_job_token_policies: true
       get ':id/-/packages/composer/packages', urgency: :low do
         presenter.root
       end
@@ -98,7 +98,7 @@ module API
         requires :sha, type: String, desc: 'Shasum of current json', documentation: { example: '673594f85a55fe3c0eb45df7bd2fa9d95a1601ab' }
       end
       route_setting :authentication, job_token_allowed: :basic_auth, basic_auth_personal_access_token: true, deploy_token_allowed: true
-      route_setting :authorization, skip_job_token_policies: true, permissions: :read_composer_package, boundary_type: :group
+      route_setting :authorization, skip_job_token_policies: true
       get ':id/-/packages/composer/p/:sha', urgency: :low do
         presenter.provider
       end
@@ -116,7 +116,7 @@ module API
         requires :package_name, type: String, file_path: true, desc: 'The Composer package name', documentation: { example: 'my-composer-package' }
       end
       route_setting :authentication, job_token_allowed: :basic_auth, basic_auth_personal_access_token: true, deploy_token_allowed: true
-      route_setting :authorization, skip_job_token_policies: true, permissions: :read_composer_package, boundary_type: :group
+      route_setting :authorization, skip_job_token_policies: true
       get ':id/-/packages/composer/p2/*package_name', requirements: COMPOSER_ENDPOINT_REQUIREMENTS, file_path: true, urgency: :low do
         not_found! if packages.empty?
 
@@ -136,7 +136,7 @@ module API
         requires :package_name, type: String, file_path: true, desc: 'The Composer package name', documentation: { example: 'my-composer-package' }
       end
       route_setting :authentication, job_token_allowed: :basic_auth, basic_auth_personal_access_token: true, deploy_token_allowed: true
-      route_setting :authorization, skip_job_token_policies: true, permissions: :read_composer_package, boundary_type: :group
+      route_setting :authorization, skip_job_token_policies: true
       get ':id/-/packages/composer/*package_name', requirements: COMPOSER_ENDPOINT_REQUIREMENTS, file_path: true, urgency: :low do
         not_found! if packages.empty?
         not_found! if params[:sha].blank?
@@ -152,8 +152,7 @@ module API
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       namespace ':id/packages/composer' do
         route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true, deploy_token_allowed: true
-        route_setting :authorization, job_token_policies: :admin_packages, permissions: :publish_composer_package,
-          boundary_type: :project
+        route_setting :authorization, job_token_policies: :admin_packages
 
         desc 'Composer packages endpoint for registering packages' do
           detail 'This feature was introduced in GitLab 13.1'
@@ -207,8 +206,7 @@ module API
         end
         route_setting :authentication, job_token_allowed: :basic_auth, basic_auth_personal_access_token: true, deploy_token_allowed: true
         route_setting :authorization, job_token_policies: :read_packages,
-          allow_public_access_for_enabled_project_features: :package_registry, permissions: :read_composer_package,
-          boundary_type: :project
+          allow_public_access_for_enabled_project_features: :package_registry
         get 'archives/*package_name', urgency: :default do
           project = authorized_user_project(action: :read_package)
           authorize_job_token_policies!(project)
@@ -224,7 +222,7 @@ module API
 
           # For now we keep writing to the existing packages_packages table.
           # It contains the trigger to sync the data with packages_composer_packages table.
-          ::Packages::Composer::Sti::Package.touch_last_downloaded_at(package.id) unless request.head?
+          ::Packages::Composer::Sti::Package.touch_last_downloaded_at(package.id)
 
           send_git_archive project.repository, ref: package.target_sha, format: 'zip', append_sha: true
         end

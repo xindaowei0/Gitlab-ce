@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Track deployments of an external deployment tool
 ---
@@ -22,9 +22,12 @@ For example, the following features are available by setting up tracking:
 - [View environments and deployments](_index.md#view-environments-and-deployments).
 - [Track newly included merge requests per deployment](deployments.md#track-newly-included-merge-requests-per-deployment).
 
-> [!note]
-> Some of the features are not available because GitLab can't authorize and leverage those external deployments, including
-> [Protected Environments](protected_environments.md), [Deployment Approvals](deployment_approvals.md), [Deployment safety](deployment_safety.md), and [Deployment rollback](deployments.md#deployment-rollback).
+{{< alert type="note" >}}
+
+Some of the features are not available because GitLab can't authorize and leverage those external deployments, including
+[Protected Environments](protected_environments.md), [Deployment Approvals](deployment_approvals.md), [Deployment safety](deployment_safety.md), and [Deployment rollback](deployments.md#deployment-rollback).
+
+{{< /alert >}}
 
 ## How to set up deployment tracking
 
@@ -35,8 +38,11 @@ You can configure your tool to make a request to the GitLab [Deployment API](../
 - When a deployment succeeds, [update the deployment status to `success`](../../api/deployments.md#update-a-deployment).
 - When a deployment fails, [update the deployment status to `failed`](../../api/deployments.md#update-a-deployment).
 
-> [!note]
-> You can create a [project access token](../../user/project/settings/project_access_tokens.md) for the GitLab API authentication.
+{{< alert type="note" >}}
+
+You can create a [project access token](../../user/project/settings/project_access_tokens.md) for the GitLab API authentication.
+
+{{< /alert >}}
 
 ### Example: Track deployments of ArgoCD
 

@@ -20,7 +20,7 @@ title: Merge requests API
 - `reference` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) in GitLab 12.7.
 - `merged_by` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350534) in GitLab 14.7.
 - `merge_status` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in favor of `detailed_merge_status` in GitLab 15.6.
-- `with_merge_status_recheck` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115948) in GitLab 15.11 [with a flag](../administration/feature_flags/_index.md) named `restrict_merge_status_recheck` to be ignored for requests from users with insufficient permissions. Disabled by default.
+- `with_merge_status_recheck` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115948) in GitLab 15.11 [with a flag](../administration/feature_flags/_index.md) named `restrict_merge_status_recheck` to be ignored for requests from users insufficient permissions. Disabled by default.
 - `approvals_before_merge` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119503) in GitLab 16.0.
 - `prepared_at` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/122001) in GitLab 16.1.
 - `merge_after` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165092) in GitLab 17.5.
@@ -1512,9 +1512,12 @@ Example response:
 
 Shows information about the merge request dependencies that must be resolved before merging.
 
-> [!note]
-> If the user does not have access to the blocking merge request, no `blocking_merge_request`
-> attribute is returned.
+{{< alert type="note" >}}
+
+If the user does not have access to the blocking merge request, no `blocking_merge_request`
+attribute is returned.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/blocks
@@ -2368,9 +2371,12 @@ Example response:
 ]
 ```
 
-> [!note]
-> This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
-> Merge requests that exceed the diff limits return limited results.
+{{< alert type="note" >}}
+
+This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
+Merge requests that exceed the diff limits return limited results.
+
+{{< /alert >}}
 
 ## Show merge request raw diffs
 
@@ -2429,9 +2435,12 @@ index e02d9eea1852f19fe5311acda6aa17465eeb422e..f32b38585398a18fea75c11d7b8ebb73
      before { authenticate_non_get! }
 ```
 
-> [!note]
-> This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
-> Merge requests that exceed the diff limits return limited results.
+{{< alert type="note" >}}
+
+This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
+Merge requests that exceed the diff limits return limited results.
+
+{{< /alert >}}
 
 ## List merge request pipelines
 
@@ -2554,7 +2563,7 @@ POST /projects/:id/merge_requests
 | `milestone_id`             | integer           | No       | The global ID of a milestone. |
 | `remove_source_branch`     | boolean           | No       | Flag indicating if a merge request should remove the source branch when merging. |
 | `reviewer_ids`             | integer array     | No       | The ID of the users added as a reviewer to the merge request. If set to `0` or left empty, no reviewers are added. |
-| `squash`                   | boolean           | No       | If `true`, squash all commits into a single commit on merge. When not provided, defaults to the [project's squash option setting](../user/project/merge_requests/squash_and_merge.md#configure-squash-options-for-a-project). Project settings might override this value at merge time. |
+| `squash`                   | boolean           | No       | If `true`, squash all commits into a single commit on merge. [Project settings](../user/project/merge_requests/squash_and_merge.md#configure-squash-options-for-a-project) might override this value. |
 | `target_project_id`        | integer           | No       | Numeric ID of the target project. |
 
 Example response:
@@ -2711,7 +2720,7 @@ PUT /projects/:id/merge_requests/:merge_request_iid
 | `remove_labels`            | string            | No       | Comma-separated label names to remove from a merge request. |
 | `remove_source_branch`     | boolean           | No       | Flag indicating if a merge request should remove the source branch when merging. |
 | `reviewer_ids`             | integer array     | No       | The ID of the users set as a reviewer to the merge request. Set the value to `0` or provide an empty value to unset all reviewers. |
-| `squash`                   | boolean           | No       | If `true`, squash all commits into a single commit on merge. When not provided, defaults to the [project's squash option setting](../user/project/merge_requests/squash_and_merge.md#configure-squash-options-for-a-project). If the project is configured to **Require** or **Do not allow** squashing, that setting takes precedence at merge time. |
+| `squash`                   | boolean           | No       | If `true`, squash all commits into a single commit on merge. [Project settings](../user/project/merge_requests/squash_and_merge.md#configure-squash-options-for-a-project) might override this value. |
 | `state_event`              | string            | No       | New state (close/reopen). |
 | `target_branch`            | string            | No       | The target branch. |
 | `title`                    | string            | No       | Title of MR. |
@@ -2897,7 +2906,7 @@ Supported attributes:
 | `auto_merge`                   | boolean           | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `merge_commit_message`         | string            | No       | Custom merge commit message. |
 | `merge_when_pipeline_succeeds` | boolean           | No       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/521291) in GitLab 17.11. Use `auto_merge` instead. |
-| `sha`                          | string            | No       | If present, this SHA must match the HEAD of the source branch. Use to ensure that only reviewed commits are merged. |
+| `sha`                          | string            | No       | If present, then this SHA must match the HEAD of the source branch, otherwise the merge fails. |
 | `should_remove_source_branch`  | boolean           | No       | If `true`, removes the source branch. |
 | `squash_commit_message`        | string            | No       | Custom squash commit message. |
 | `squash`                       | boolean           | No       | If `true`, squash all commits into a single commit on merge. |

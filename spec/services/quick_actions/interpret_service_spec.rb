@@ -5,6 +5,7 @@ require 'spec_helper'
 RSpec.describe QuickActions::InterpretService, feature_category: :text_editors do
   include AfterNextHelpers
 
+  let_it_be(:support_bot) { Users::Internal.support_bot }
   let_it_be(:group) { create(:group) }
   let_it_be(:public_project) { create(:project, :public, group: group) }
   let_it_be(:repository_project) { create(:project, :repository) }
@@ -16,8 +17,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
   let_it_be(:inprogress) { create(:label, project: project, title: 'In Progress') }
   let_it_be(:helmchart) { create(:label, project: project, title: 'Helm Chart Registry') }
   let_it_be(:bug) { create(:label, project: project, title: 'Bug') }
-
-  let_it_be(:support_bot) { create(:support_bot) }
 
   let(:milestone) { create(:milestone, project: project, title: '9.10') }
   let(:commit) { create(:commit, project: project) }
@@ -34,6 +33,8 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     )
     project.add_developer(current_user)
   end
+
+  before_all { Users::Internal.support_bot_id }
 
   describe '#execute' do
     let_it_be(:work_item) { create(:work_item, :task, project: project) }
@@ -451,7 +452,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     end
 
     shared_examples 'spend command with invalid date' do
-      it 'does not create any note and timelog' do
+      it 'will not create any note and timelog' do
         _, updates, _ = service.execute(content, issuable)
 
         expect(updates).to eq({})
@@ -459,7 +460,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     end
 
     shared_examples 'spend command with future date' do
-      it 'does not create any note and timelog' do
+      it 'will not create any note and timelog' do
         _, updates, _ = service.execute(content, issuable)
 
         expect(updates).to eq({})
@@ -606,7 +607,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
         expect(updates).to eq(merge: merge_request.diff_head_sha)
 
-        expect(message).to eq(_('Set to auto-merge.'))
+        expect(message).to eq(_('Scheduled to merge this merge request (Merge when checks pass).'))
       end
     end
 
@@ -2584,15 +2585,15 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
       expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
         .to receive(:track_unique_action)
-        .with('shrug', args: 'test', user: developer, project: project, additional_properties: nil)
+        .with('shrug', args: 'test', user: developer, project: project)
 
       expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
         .to receive(:track_unique_action)
-        .with('assign', args: 'me', user: developer, project: project, additional_properties: nil)
+        .with('assign', args: 'me', user: developer, project: project)
 
       expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
         .to receive(:track_unique_action)
-        .with('milestone', args: '%4', user: developer, project: project, additional_properties: nil)
+        .with('milestone', args: '%4', user: developer, project: project)
 
       service.execute(content, issue)
     end
@@ -2690,23 +2691,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         end
 
         context 'with review state parameter' do
-          it 'sends additional properties to internal tracking' do
-            merge_request.reviewers << developer
-
-            create(:draft_note, merge_request: merge_request, author: developer)
-
-            expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
-              .to receive(:track_unique_action)
-              .with(
-                'submit_review',
-                args: 'requested_changes',
-                user: developer,
-                project: project,
-                additional_properties: { is_reviewer: 'true', pending_comments: 1, state: 'requested_changes' })
-
-            service.execute('/submit_review requested_changes', merge_request)
-          end
-
           it 'calls MergeRequests::UpdateReviewerStateService service' do
             expect_next_instance_of(
               MergeRequests::UpdateReviewerStateService, project: merge_request.project, current_user: current_user
@@ -3118,17 +3102,17 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           expect(message).to eq(s_('ServiceDesk|Converted issue to Service Desk ticket.'))
           expect(item).to have_attributes(
             confidential: expected_confidentiality,
-            author_id: support_bot.id,
+            author_id: Users::Internal.support_bot_id,
             service_desk_reply_to: 'user@example.com'
           )
 
           reopen_note = item.notes.last
-          expect(reopen_note.author).to eq(support_bot)
+          expect(reopen_note.author).to eq(Users::Internal.support_bot)
           expect(reopen_note).to be_confidential
         end
       end
 
-      let_it_be_with_reload(:item) { create(:work_item, :issue, project: project) }
+      let_it_be_with_reload(:item) { create(:issue, project: project) }
       let_it_be(:original_author) { item.author }
 
       let(:content) { '/convert_to_ticket' }
@@ -3198,23 +3182,15 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
             it_behaves_like 'a successful command execution'
           end
 
-          context 'when item is a legacy issue' do
-            let_it_be_with_reload(:item) { create(:issue, project: project) }
+          context 'when item is a work item of type issue' do
+            let_it_be_with_reload(:item) { create(:work_item, :issue, project: project) }
 
             it_behaves_like 'a successful command execution'
           end
         end
-
-        context 'when item is ticket' do
-          let_it_be_with_reload(:item) { create(:work_item, :ticket, project: project) }
-
-          let(:expected_message) { "Could not apply convert_to_ticket command." }
-
-          it_behaves_like 'a failed command execution'
-        end
       end
 
-      context 'when item is Service Desk issue' do
+      context 'when issue is Service Desk issue' do
         before do
           item.update!(
             author: support_bot,
@@ -3227,23 +3203,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         end
       end
 
-      context 'when item is ticket' do
-        let_it_be_with_reload(:item) { create(:work_item, :ticket, project: project) }
-
-        it 'is not part of the available commands' do
-          expect(service.available_commands(item)).not_to include(a_hash_including(name: :convert_to_ticket))
-        end
-      end
-
-      context 'with non-persisted work item' do
-        let(:item) { build(:work_item, :issue) }
-
-        it 'is not part of the available commands' do
-          expect(service.available_commands(item)).not_to include(a_hash_including(name: :convert_to_ticket))
-        end
-      end
-
-      context 'with non-persisted legacy issue' do
+      context 'with non-persisted issue' do
         let(:item) { build(:issue) }
 
         it 'is not part of the available commands' do
@@ -3346,23 +3306,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           expect(message).to eq("Approved the current merge request.")
         end
 
-        it 'sends additional properties to internal tracking' do
-          merge_request.reviewers << developer
-
-          create(:draft_note, merge_request: merge_request, author: developer)
-
-          expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
-            .to receive(:track_unique_action)
-            .with(
-              'approve',
-              args: nil,
-              user: developer,
-              project: project,
-              additional_properties: { is_reviewer: 'true', pending_comments: 1 })
-
-          service.execute(content, merge_request)
-        end
-
         context 'when the draft note has /approve quick action' do
           it 'submits the users current review' do
             draft_note = create(:draft_note, merge_request: merge_request, author: developer, note: 'Test\n/approve')
@@ -3417,21 +3360,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         service.execute(content, merge_request)
 
         expect(merge_request.approved_by_users).to be_empty
-      end
-
-      it 'sends additional properties to internal tracking' do
-        merge_request.reviewers << developer
-
-        expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
-          .to receive(:track_unique_action)
-          .with(
-            'unapprove',
-            args: nil,
-            user: developer,
-            project: project,
-            additional_properties: { is_reviewer: 'true' })
-
-        service.execute(content, merge_request)
       end
 
       it 'calls MergeRequests::UpdateReviewerStateService' do
@@ -3514,91 +3442,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           expect(result).to eq(
             ['', {}, 'Actions to ship this merge request have been scheduled.', ['ship']]
           )
-        end
-      end
-    end
-
-    describe 'run_pipeline command' do
-      let_it_be(:merge_request) { create(:merge_request, source_project: project) }
-
-      let(:content) { '/run_pipeline' }
-      let(:create_pipeline_service) do
-        instance_double(
-          ::MergeRequests::CreatePipelineService,
-          allowed?: service_allowed,
-          execute_async: service_result
-        )
-      end
-
-      before do
-        allow(::MergeRequests::CreatePipelineService)
-          .to receive(:new)
-          .with(
-            project: merge_request.project,
-            current_user: current_user,
-            params: { allow_duplicate: true }
-          )
-          .and_return(create_pipeline_service)
-      end
-
-      context 'when user is allowed to create pipeline' do
-        let(:service_allowed) { true }
-        let(:service_result) { { status: :success } }
-
-        it 'executes the pipeline creation asynchronously' do
-          expect(create_pipeline_service).to receive(:execute_async).with(merge_request)
-
-          _, _, message = service.execute(content, merge_request)
-
-          expect(message).to eq(_('New pipeline has been triggered and will appear shortly.'))
-        end
-
-        it 'tracks the quick action usage' do
-          expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
-            .to receive(:track_unique_action)
-            .with('run_pipeline', args: nil, user: current_user, project: project, additional_properties: nil)
-
-          service.execute(content, merge_request)
-        end
-      end
-
-      context 'when user is not allowed to create pipeline' do
-        let(:service_allowed) { false }
-        let(:service_result) { nil }
-
-        it 'does not execute the pipeline creation' do
-          expect(create_pipeline_service).not_to receive(:execute_async)
-
-          _, _, message = service.execute(content, merge_request)
-
-          expect(message).to eq('Could not apply run_pipeline command.')
-        end
-      end
-
-      context 'when target is an issue' do
-        let(:service_allowed) { false }
-        let(:service_result) { nil }
-
-        it 'does not execute the command' do
-          expect(create_pipeline_service).not_to receive(:execute_async)
-
-          _, _, message = service.execute(content, issue)
-
-          expect(message).to eq('Could not apply run_pipeline command.')
-        end
-      end
-
-      context 'when merge request is not persisted' do
-        let(:merge_request) { build(:merge_request, source_project: project) }
-        let(:service_allowed) { false }
-        let(:service_result) { nil }
-
-        it 'does not execute the command' do
-          expect(create_pipeline_service).not_to receive(:execute_async)
-
-          _, _, message = service.execute(content, merge_request)
-
-          expect(message).to eq('Could not apply run_pipeline command.')
         end
       end
     end
@@ -4692,78 +4535,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         it 'does not recognize the action' do
           expect(service.available_commands(target).pluck(:name)).not_to include(:move, :clone)
         end
-      end
-    end
-  end
-
-  describe '#auto_merge_strategy_copy' do
-    # Define expected copy for each strategy. All strategies must be explicitly
-    # listed here - if a new strategy is added, this test will fail until the
-    # expected copy is added, ensuring we don't forget to update the copy.
-    let(:strategy_copies) do
-      copies = {
-        AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS => {
-          desc: 'Set to auto-merge',
-          explanation: 'Sets this merge request to auto-merge when ready.',
-          feedback: 'Set to auto-merge.'
-        }
-      }
-
-      if Gitlab.ee?
-        copies[AutoMergeService::STRATEGY_ADD_TO_MERGE_TRAIN_WHEN_CHECKS_PASS] = {
-          desc: 'Add to merge train when ready',
-          explanation: 'Adds this merge request to merge train when ready.',
-          feedback: 'Set to add to merge train when ready.'
-        }
-        copies[EE::AutoMergeService::STRATEGY_MERGE_TRAIN] = {
-          desc: 'Add to merge train',
-          explanation: 'Adds this merge request to merge train.',
-          feedback: 'Added to merge train.'
-        }
-      end
-
-      copies
-    end
-
-    AutoMergeService.all_strategies_ordered_by_preference.each do |strategy|
-      context "with #{strategy} strategy" do
-        it 'has expected copy defined in strategy_copies' do
-          expect(strategy_copies).to have_key(strategy),
-            "Missing expected copy for strategy '#{strategy}'. " \
-              "Please add the expected desc, explanation, and feedback to strategy_copies."
-        end
-
-        it 'returns correct desc copy' do
-          expect(service.auto_merge_strategy_copy(strategy, :desc)).to eq(strategy_copies.dig(strategy, :desc))
-        end
-
-        it 'returns correct explanation copy' do
-          expect(service.auto_merge_strategy_copy(strategy, :explanation)).to eq(strategy_copies.dig(strategy, :explanation))
-        end
-
-        it 'returns correct feedback copy' do
-          expect(service.auto_merge_strategy_copy(strategy, :feedback)).to eq(strategy_copies.dig(strategy, :feedback))
-        end
-      end
-    end
-
-    context 'with unknown strategy' do
-      it 'returns default desc copy' do
-        expect(service.auto_merge_strategy_copy('unknown_strategy', :desc)).to eq('Set to auto-merge')
-      end
-
-      it 'returns default explanation copy' do
-        expect(service.auto_merge_strategy_copy('unknown_strategy', :explanation)).to eq('Sets this merge request to auto-merge when ready.')
-      end
-
-      it 'returns default feedback copy' do
-        expect(service.auto_merge_strategy_copy('unknown_strategy', :feedback)).to eq('Set to auto-merge.')
-      end
-    end
-
-    context 'with unknown type' do
-      it 'returns nil' do
-        expect(service.auto_merge_strategy_copy(AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS, :unknown)).to be_nil
       end
     end
   end

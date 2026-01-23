@@ -4,11 +4,6 @@ class Route < ApplicationRecord
   include CaseSensitivity
   include Gitlab::SQL::Pattern
   include EachBatch
-  include Cells::Claimable
-
-  cells_claims_attribute :path, type: CLAIMS_BUCKET_TYPE::ROUTES
-
-  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::NAMESPACE, subject_key: :namespace_id
 
   belongs_to :source, polymorphic: true, inverse_of: :route # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :namespace, inverse_of: :namespace_route
@@ -57,9 +52,5 @@ class Route < ApplicationRecord
 
   def create_redirect_for_old_path
     create_redirect(path_before_last_save) if saved_change_to_path?
-  end
-
-  def unique_attribute
-    :path
   end
 end

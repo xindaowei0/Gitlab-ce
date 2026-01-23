@@ -20,7 +20,7 @@ title: Set up Code Suggestions
 
 {{< /history >}}
 
-You can use GitLab Duo Code Suggestions in several different IDEs.
+You can use Code Suggestions in several different IDEs.
 To set up Code Suggestions, follow the instructions for your IDE.
 
 ## Prerequisites
@@ -58,10 +58,10 @@ To verify that Code Suggestions is turned on in VS Code:
 
 1. In VS Code, go to **Settings** > **Extensions** > **GitLab Workflow**.
 1. Select **Manage** ({{< icon name="settings" >}}).
-1. Ensure that **GitLab** > **Duo Code Suggestions: Enabled** is selected.
-1. Optional. For **GitLab** > **Duo Code Suggestions: Enabled Supported Languages**,
+1. Ensure that **GitLab › Duo Code Suggestions: Enabled** is selected.
+1. Optional. For **GitLab › Duo Code Suggestions: Enabled Supported Languages**,
    select the languages you want to suggest or generate code for.
-1. Optional. For **GitLab** > **Duo Code Suggestions: Additional Languages**, add other languages you'd like to use.
+1. Optional. For **GitLab › Duo Code Suggestions: Additional Languages**, add other languages you'd like to use.
 
 ### Visual Studio
 
@@ -116,8 +116,11 @@ To review certificates you've already accepted:
 
 ### Eclipse
 
-> [!note]
-> To enable GitLab Duo Code Suggestions, open an Eclipse project. If you open a single file, Code Suggestions is disabled for all file types.
+{{< alert type="note" >}}
+
+To enable GitLab Duo Code Suggestions, open an Eclipse project. If you open a single file, Code Suggestions is disabled for all file types.
+
+{{< /alert >}}
 
 To verify that Code Suggestions is turned on in Eclipse:
 
@@ -154,8 +157,11 @@ For example, in Visual Studio:
 
 The process for turning off Code Suggestions is different for each IDE.
 
-> [!note]
-> You cannot turn off code generation and code completion separately.
+{{< alert type="note" >}}
+
+You cannot turn off code generation and code completion separately.
+
+{{< /alert >}}
 
 ### VS Code
 

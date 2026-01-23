@@ -40,9 +40,12 @@ status code of `401`:
 }
 ```
 
-> [!note]
-> Deploy tokens can't be used with the GitLab public API. For details, see
-> [Deploy Tokens](../../user/project/deploy_tokens/_index.md).
+{{< alert type="note" >}}
+
+Deploy tokens can't be used with the GitLab public API. For details, see
+[Deploy Tokens](../../user/project/deploy_tokens/_index.md).
+
+{{< /alert >}}
 
 ## OAuth 2.0 tokens
 

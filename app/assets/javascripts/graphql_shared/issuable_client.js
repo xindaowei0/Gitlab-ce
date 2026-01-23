@@ -4,6 +4,7 @@ import { unionBy } from 'lodash';
 import { concatPagination } from '@apollo/client/utilities';
 import { makeVar } from '@apollo/client/core';
 import errorQuery from '~/boards/graphql/client/error.query.graphql';
+import selectedBoardItemsQuery from '~/boards/graphql/client/selected_board_items.query.graphql';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import getIssueStateQuery from '~/issues/show/queries/get_issue_state.query.graphql';
 import createDefaultClient from '~/lib/graphql';
@@ -21,12 +22,7 @@ import {
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
 import activeDiscussionQuery from '~/work_items/components/design_management/graphql/client/active_design_discussion.query.graphql';
-import {
-  updateNewWorkItemCache,
-  workItemBulkEdit,
-  allSavedViews,
-  allSubscribedSavedViews,
-} from '~/work_items/graphql/resolvers';
+import { updateNewWorkItemCache, workItemBulkEdit } from '~/work_items/graphql/resolvers';
 import { preserveDetailsState } from '~/work_items/utils';
 
 export const linkedItems = makeVar({});
@@ -42,6 +38,11 @@ export const config = {
           isShowingLabels: {
             read(currentState) {
               return currentState ?? true;
+            },
+          },
+          selectedBoardItems: {
+            read(currentState) {
+              return currentState ?? [];
             },
           },
           boardList: {
@@ -77,28 +78,17 @@ export const config = {
               return { ...existing, ...incoming };
             },
           },
-          savedViews: {
-            read(_, { args }) {
-              const { subscribedOnly } = args;
-
-              const nodes = subscribedOnly ? allSubscribedSavedViews : allSavedViews;
-
-              return { nodes };
-            },
-          },
         },
       },
       WorkItemPermissions: {
-        merge: true,
+        merge(existing = {}, incoming = {}) {
+          return { ...existing, ...incoming };
+        },
       },
       NamespacePermissions: {
-        merge: true,
-      },
-      ProjectPermissions: {
-        merge: true,
-      },
-      ProjectNamespaceMarkdownPaths: {
-        merge: true,
+        merge(existing = {}, incoming = {}) {
+          return { ...existing, ...incoming };
+        },
       },
       WorkItemWidgetDescription: {
         fields: {
@@ -442,6 +432,21 @@ export const resolvers = {
         data: { activeBoardItem: { ...boardItem, listId } },
       });
       return { ...boardItem, listId };
+    },
+    setSelectedBoardItems(_, { itemId }, { cache }) {
+      const sourceData = cache.readQuery({ query: selectedBoardItemsQuery });
+      cache.writeQuery({
+        query: selectedBoardItemsQuery,
+        data: { selectedBoardItems: [...sourceData.selectedBoardItems, itemId] },
+      });
+      return [...sourceData.selectedBoardItems, itemId];
+    },
+    unsetSelectedBoardItems(_, _variables, { cache }) {
+      cache.writeQuery({
+        query: selectedBoardItemsQuery,
+        data: { selectedBoardItems: [] },
+      });
+      return [];
     },
     setError(_, { error }, { cache }) {
       cache.writeQuery({

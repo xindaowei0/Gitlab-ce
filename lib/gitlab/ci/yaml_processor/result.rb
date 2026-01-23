@@ -46,29 +46,8 @@ module Gitlab
 
         def uses_keyword?(keyword)
           jobs.values.any? do |job|
-            job.key?(keyword)
+            job[keyword].present?
           end
-        end
-
-        def uses_nested_keyword?(path)
-          jobs.values.any? do |job|
-            has_nested_key?(job, *path)
-          end
-        end
-
-        def uses_inputs?
-          return false unless @ci_config
-
-          @ci_config.spec[:inputs].present?
-        end
-
-        def uses_input_rules?
-          return false unless @ci_config
-
-          inputs = @ci_config.spec[:inputs]
-          return false unless inputs.is_a?(Hash)
-
-          inputs.values.any? { |input_spec| input_spec.is_a?(Hash) && input_spec.key?(:rules) }
         end
 
         def included_components
@@ -101,18 +80,6 @@ module Gitlab
         end
 
         private
-
-        def has_nested_key?(hash, *keys)
-          current = hash
-
-          keys.each do |key|
-            return false unless current.is_a?(Hash) && current.key?(key)
-
-            current = current[key]
-          end
-
-          true
-        end
 
         def assign_valid_attributes
           @root_variables = transform_to_array(@ci_config.variables_with_data)

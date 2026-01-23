@@ -5,6 +5,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Customize pipeline secret detection
 ---
 
+<!-- markdownlint-disable MD025 -->
+
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
@@ -273,7 +275,7 @@ variables:
   SECRET_DETECTION_RULESET_GIT_REFERENCE: "group_2504721_bot_7c9311ffb83f2850e794d478ccee36f5:$GROUP_ACCESS_TOKEN@gitlab.com/example-group/remote-ruleset-project"
 ```
 
-The group access token must have the `read_repository` scope and at least the Reporter role. For details, see [Repository permissions](../../../permissions.md#project-repositories).
+The group access token must have the `read_repository` scope and at least the Reporter role. For details, see [Repository permissions](../../../permissions.md#repository).
 
 See [bot users for groups](../../../group/settings/group_access_tokens.md#bot-users-for-groups) to learn how to find the username associated with a group access token.
 
@@ -379,8 +381,11 @@ For more information on the passthrough syntax to use, see [Schema](custom_rules
 
 If a ruleset configuration is stored in a private repository you must provide the credentials to access the repository by using the passthrough's [`auth` setting](custom_rulesets_schema.md#the-secretspassthrough-section).
 
-> [!note]
-> The `auth` setting only works with `git` passthrough.
+{{< alert type="note" >}}
+
+The `auth` setting only works with `git` passthrough.
+
+{{< /alert >}}
 
 To use a remote ruleset stored in a private repository, add the following to the `.gitlab/secret-detection-ruleset.toml` configuration file stored in a repository, adjust the `value` to point to the address of the Git repository, and update `auth` to use the appropriate credentials:
 
@@ -394,8 +399,11 @@ To use a remote ruleset stored in a private repository, add the following to the
     value  = "https://gitlab.com/user_group/central_repository_with_shared_ruleset"
 ```
 
-> [!warning]
-> Beware of leaking credentials when using this feature. Check [this section](custom_rulesets_schema.md#interpolate) for an example on how to use environment variables to minimize the risk.
+{{< alert type="warning" >}}
+
+Beware of leaking credentials when using this feature. Check [this section](custom_rulesets_schema.md#interpolate) for an example on how to use environment variables to minimize the risk.
+
+{{< /alert >}}
 
 For more information on the passthrough syntax to use, see [Schema](custom_rulesets_schema.md#schema).
 

@@ -53,6 +53,7 @@
   }
 
   .wiki-sidebar .sidebar-container {
+    @apply gl-pt-3;
     position: sticky;
   }
 }
@@ -97,13 +98,10 @@
       overflow: hidden;
       visibility: hidden;
     }
-
-    .resizer {
-      display: none;
-    }
   }
 
   .sidebar-container {
+    @apply gl-pt-5;
     top: $calc-application-header-height;
     bottom: $calc-application-footer-height;
     z-index: 3;
@@ -208,11 +206,11 @@
   }
 }
 
-.wiki-page-details, .wiki-comments {
+.wiki-page-details {
   @apply gl-w-full;
   @apply gl-mx-auto;
-  @apply gl-relative;
   max-width: $wiki-content-default-width;
+  overflow-x: auto;
 }
 
 .wiki-overview {
@@ -220,7 +218,7 @@
 }
 
 .layout-fluid .wiki-page-details {
-  max-width: $wiki-content-max-width;
+  max-width: 100%;
 }
 
 ul.wiki-pages-list.content-list {
@@ -248,44 +246,10 @@ ul.wiki-pages-list.content-list {
   }
 }
 
-.panel-content-inner:has(.wiki-form.immersive) {
-  padding-left: 0;
-  padding-right: 0;
-}
-
-.wiki-overview:has(.wiki-form.immersive) {
-  gap: 0;
-}
-
-.wiki-page-details:has(.wiki-form.immersive) {
-  max-width: none;
-}
-
 .wiki-form .markdown-area,
 .wiki-form .ProseMirror {
   min-height: min(20vh, 320px);
   max-height: 55vh;
-}
-
-.wiki-form.immersive {
-  --immersive-editor-text-width: #{$wiki-content-default-width};
-}
-
-.wiki-form {
-  .flexible-input-container {
-    @apply gl-w-full;
-  }
-
-  @supports (field-sizing: content) {
-    .flexible-input {
-      // stylelint-disable-next-line property-no-unknown
-      field-sizing: content;
-    }
-
-    .flexible-input-container {
-      @apply gl-w-auto;
-    }
-  }
 }
 
 .wiki-list {
@@ -312,11 +276,6 @@ ul.wiki-pages-list.content-list {
   }
 }
 
-/** Remove the below when the vue-wiki-sidebar FF is removed */
-.blocks-container:has(.wiki-list.collapsed) {
-  flex-grow: 0;
-}
-
 .drawio-editor {
   position: fixed;
   top: 0;
@@ -334,12 +293,8 @@ ul.wiki-pages-list.content-list {
     display: none;
   }
 
-  .wiki-sidebar {
-    display: none;
-  }
-
   .content-wrapper {
-    padding: 0;
+    padding: 0 !important;
   }
 
   .container-limited.limit-container-width {

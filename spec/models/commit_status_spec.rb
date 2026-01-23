@@ -964,6 +964,7 @@ RSpec.describe CommitStatus, feature_category: :continuous_integration do
         :api_failure | true
         :stuck_or_timeout_failure | true
         :runner_system_failure | true
+        :runner_provisioning_timeout | true
       end
 
       with_them do
@@ -1090,10 +1091,6 @@ RSpec.describe CommitStatus, feature_category: :continuous_integration do
     let(:attr_value) { :unknown_failure }
 
     it_behaves_like 'having enum with nil value'
-
-    it 'supports job_router_failure' do
-      expect(described_class.failure_reasons).to include('job_router_failure' => 1_014)
-    end
   end
 
   describe '#archived?' do

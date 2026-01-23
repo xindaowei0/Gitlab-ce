@@ -33,8 +33,6 @@ title: Fine-grained permissions for CI/CD job tokens
 You can use fine-grained permissions to explicitly allow access to a limited set of REST API endpoints.
 These permissions are applied to the CI/CD job tokens in a specified project.
 
-Share your feedback in [issue 519575](https://gitlab.com/gitlab-org/gitlab/-/issues/519575).
-
 ## Add fine-grained permissions to the job token allowlist
 
 Prerequisites:
@@ -48,7 +46,7 @@ resources are available to these groups and projects.
 
 To add fine-grained permissions to groups or projects on the job token allowlist:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Job token permissions**.
 1. In the **CI/CD job token allowlist** section, select **Add**.
@@ -101,7 +99,6 @@ CI/CD job tokens can access the following REST API endpoints:
 | Download the artifacts file for job | `GET /jobs/:id/artifacts` | `READ_JOBS` | Read |
 | Get a projects jobs | `GET /projects/:id/jobs` | `READ_JOBS` | Read |
 | Get pipeline jobs | `GET /projects/:id/pipelines/:pipeline_id/jobs` | `READ_JOBS` | Read |
-| List all files in the artifacts archive | `GET /projects/:id/jobs/:job_id/artifacts/tree` | `READ_JOBS` | Read |
 
 ### Merge requests endpoints
 
@@ -246,7 +243,6 @@ CI/CD job tokens can access the following REST API endpoints:
 | Get Merge Requests associated with a commit | `GET /projects/:id/repository/commits/:sha/merge_requests` | `READ_REPOSITORIES` | Read |
 | Get a project repository branches | `GET /projects/:id/repository/branches` | `READ_REPOSITORIES` | Read |
 | Get a project repository tags | `GET /projects/:id/repository/tags` | `READ_REPOSITORIES` | Read |
-| Get a single repository tag | `GET /projects/:id/repository/tags/:tag_name` | `READ_REPOSITORIES` | Read |
 | Get a specific commit of a project | `GET /projects/:id/repository/commits/:sha` | `READ_REPOSITORIES` | Read |
 | Get raw file contents from the repository | `GET /projects/:id/repository/files/:file_path/raw` | `READ_REPOSITORIES` | Read |
 

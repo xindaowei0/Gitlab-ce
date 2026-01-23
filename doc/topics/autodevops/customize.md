@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Customize Auto DevOps
 ---
@@ -99,9 +99,12 @@ For example, to build a Docker image based on based on the
 To pass complex values like spaces and newlines, use Base64 encoding.
 Complex, unencoded values can cause issues with character escaping.
 
-> [!warning]
-> Do not pass secrets as Docker build arguments. Secrets might persist in your image. For more information, see
-> [this discussion of best practices with secrets](https://github.com/moby/moby/issues/13490).
+{{< alert type="warning" >}}
+
+Do not pass secrets as Docker build arguments. Secrets might persist in your image. For more information, see
+[this discussion of best practices with secrets](https://github.com/moby/moby/issues/13490).
+
+{{< /alert >}}
 
 ## Custom container image
 

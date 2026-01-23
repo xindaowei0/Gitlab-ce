@@ -36,7 +36,7 @@ Prerequisites:
 
 To configure GitLab SAML SSO SCIM:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **SAML SSO**.
 1. Select **Generate a SCIM token**.
 1. For configuration of your identity provider, save the:
@@ -50,8 +50,11 @@ You can configure one of the following as an identity provider:
 - [Azure Active Directory](#configure-microsoft-entra-id-formerly-azure-active-directory).
 - [Okta](#configure-okta).
 
-> [!note]
-> Other providers can work with GitLab but they have not been tested and are not supported. You should contact the provider for support. GitLab support can assist by reviewing related log entries.
+{{< alert type="note" >}}
+
+Other providers can work with GitLab but they have not been tested and are not supported. You should contact the provider for support. GitLab support can assist by reviewing related log entries.
+
+{{< /alert >}}
 
 ### Configure Microsoft Entra ID (formerly Azure Active Directory)
 
@@ -208,7 +211,7 @@ Prerequisites:
 To configure Okta for SCIM:
 
 1. Sign in to Okta.
-1. In the upper-right corner, select **Admin**. The button is not visible from the **Admin** area.
+1. In the upper-right corner, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**. The button is not visible from the **Admin** area.
 1. In the **Application** tab, select **Browse App Catalog**.
 1. Search for **GitLab**, find and select the **GitLab** application.
 1. On the GitLab application overview page, select **Add**.
@@ -235,27 +238,6 @@ During the synchronization process, all new users:
 - Receive GitLab accounts.
 - Are welcomed to their groups with an invitation email.
   You can [bypass email confirmation with a verified domain](_index.md#bypass-user-email-confirmation-with-verified-domains).
-
-### Provisioning behavior with Restricted Access
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206932) in GitLab 18.6 [with a flag](../../../administration/feature_flags/_index.md) named `bso_minimal_access_fallback`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-When [restricted access](../manage.md#restricted-access) is enabled and no subscription seats are available, users provisioned through SCIM are assigned the Minimal Access role.
-
-When this happens, users are successfully created with Minimal Access (response `HTTP 201 Created`), and the user's `roles` attribute reflects this assignment. Subsequent role update operations may fail if no seats are available.
-
-For more information, see [Provisioning behavior with SAML, SCIM, and LDAP](../manage.md#provisioning-behavior-with-saml-scim-and-ldap).
 
 The following diagram describes what happens when you add users to your SCIM app:
 
@@ -320,8 +302,11 @@ the user's membership is revoked and they lose access.
 When you enable SCIM, this does not automatically remove existing users who do
 not have a SAML identity.
 
-> [!note]
-> Deprovisioning does not delete the GitLab user account.
+{{< alert type="note" >}}
+
+Deprovisioning does not delete the GitLab user account.
+
+{{< /alert >}}
 
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%

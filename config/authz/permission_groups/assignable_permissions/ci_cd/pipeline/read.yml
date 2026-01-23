@@ -1,7 +1,0 @@
----
-name: read_pipeline
-description: Grants the ability to read pipelines
-permissions:
-  - read_pipeline
-boundaries:
-  - project

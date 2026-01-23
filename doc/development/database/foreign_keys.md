@@ -45,15 +45,13 @@ traverse the entire table which will be time consuming for large/high-traffic ta
 So in almost all cases we have to run them in separate transactions to avoid holding the
 stricter lock and blocking other operations on the tables for a longer time.
 
-### On a new table
-
-1. If the new table is referencing only one other table, it is straightforward. `create_table (t.references, ..., foreign_key: true)` can be used regardless of the referenced table.
-1. If the new table is referencing two other different tables. Please refer to [creating a new table when we have two foreign keys](../migration_style_guide.md#creating-a-new-table-when-we-have-two-foreign-keys).
-
 ### On a new column
 
-If you have a new (without many records) table, either of below approaches can be used. If you need
-to add two foreign keys, please split them in different migrations, to avoid locking more than one table in the same migration.
+If the FK is added while creating the table, it is straight forward and
+`create_table (t.references, ..., foreign_key: true)` can be used.
+
+If you have a new (without much records) or empty table that doesn't reference a
+[high-traffic table](../migration_style_guide.md#high-traffic-tables), either of below approaches can be used.
 
 1. add_reference(... foreign_key: true)
 1. add_column(...) and add_foreign_key(...) in the same transaction.
@@ -65,8 +63,11 @@ separate transactions.
 
 Adding a foreign key to an existing database column requires database structure changes and potential data changes.
 
-> [!note]
-> In case the table is in use, we should always assume that there is inconsistent data.
+{{< alert type="note" >}}
+
+In case the table is in use, we should always assume that there is inconsistent data.
+
+{{< /alert >}}
 
 Adding a FK constraint to an existing column is a multi-milestone process:
 
@@ -169,9 +170,12 @@ short lock on the table before being able to enforce the constraint on new data.
 
 Also `add_concurrent_foreign_key` will add the constraint only if it's not existing.
 
-> [!warning]
-> Avoid using `add_foreign_key` or `add_concurrent_foreign_key` constraints more than
-> once per migration file, unless the source and target tables are identical.
+{{< alert type="warning" >}}
+
+Avoid using `add_foreign_key` or `add_concurrent_foreign_key` constraints more than
+once per migration file, unless the source and target tables are identical.
+
+{{< /alert >}}
 
 #### Data migration to fix existing records
 
@@ -206,9 +210,12 @@ class RemoveRecordsWithoutUserFromEmailsTable < Gitlab::Database::Migration[2.1]
 end
 ```
 
-> [!note]
-> The MR that adds this data migration should have ~data-deletion label applied.
-> Refer [preparation-when-adding-data-migrations](../database_review.md#preparation-when-adding-data-migrations) for more information.
+{{< alert type="note" >}}
+
+The MR that adds this data migration should have ~data-deletion label applied.
+Refer [preparation-when-adding-data-migrations](../database_review.md#preparation-when-adding-data-migrations) for more information.
+
+{{< /alert >}}
 
 #### Validate the foreign key
 
@@ -548,12 +555,12 @@ have a foreign key constraint. If that spec fails, add the column to
 `ignored_fk_columns_map` if the column fits any of the two criteria:
 
 1. The column references another table, such as the two tables belong to
-   [GitLab schemas](multiple_databases.md#gitlab-schema) that don't
-   allow Foreign Keys between them.
+[GitLab schemas](multiple_databases.md#gitlab-schema) that don't
+allow Foreign Keys between them.
 1. The foreign key is replaced by a [Loose Foreign Key](loose_foreign_keys.md) for performance reasons.
 1. The column represents a [polymorphic relationship](polymorphic_associations.md). Note that polymorphic associations should not be used.
 1. The column is not meant to reference another table. For example, it's common to have `partition_id`
-   for partitioned tables.
+for partitioned tables.
 
 ## Dependent removals
 

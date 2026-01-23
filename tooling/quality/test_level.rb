@@ -16,13 +16,11 @@ module Quality
         frontend/fixtures
       ],
       unit: %w[
-        active_context
         bin
         cells
         channels
         components
         config
-        constraints
         contracts
         db
         dependencies

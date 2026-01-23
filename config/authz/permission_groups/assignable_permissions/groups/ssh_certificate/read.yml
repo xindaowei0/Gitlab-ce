@@ -1,7 +1,0 @@
----
-name: read_ssh_certificate
-description: Grants the ability to read SSH certificates
-boundaries:
-  - group
-permissions:
-  - read_ssh_certificate

@@ -21,7 +21,7 @@ end
 # TODO: Update feature_category once object storage group ownership has been determined.
 RSpec.describe ObjectStorage, :clean_gitlab_redis_shared_state, feature_category: :shared do
   let(:uploader_class) { Implementation }
-  let(:object) { create(:user) }
+  let(:object) { build_stubbed(:user) }
   let(:file_column) { :file }
   let(:uploader) { uploader_class.new(object, file_column) }
 
@@ -1168,10 +1168,10 @@ RSpec.describe ObjectStorage, :clean_gitlab_redis_shared_state, feature_category
 
             context 'when bucket prefix is configured' do
               let(:fog_config) do
-                config = Gitlab.config.uploads.object_store.dup
-                config[:remote_directory] = 'main-bucket'
-                config[:bucket_prefix] = 'my/uploads'
-                config
+                Gitlab.config.uploads.object_store.tap do |config|
+                  config[:remote_directory] = 'main-bucket'
+                  config[:bucket_prefix] = 'my/uploads'
+                end
               end
 
               let(:bucket) { 'main-bucket' }

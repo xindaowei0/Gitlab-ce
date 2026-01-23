@@ -81,7 +81,7 @@ Administrators can look up a project's hashed path from its name or ID using:
 
 To look up a project's hash path in the **Admin** area:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Projects** and select the project.
 1. Locate the **Relative path** field. The value is similar to:
 
@@ -162,9 +162,12 @@ project. Object pool repositories are stored similarly to regular repositories i
 "@pools/#{hash[0..1]}/#{hash[2..3]}/#{hash}.git"
 ```
 
-> [!warning]
-> Do not run `git prune` or `git gc` in object pool repositories, which are stored in the `@pools` directory.
-> This can cause data loss in the regular repositories that depend on the object pool.
+{{< alert type="warning" >}}
+
+Do not run `git prune` or `git gc` in object pool repositories, which are stored in the `@pools` directory.
+This can cause data loss in the regular repositories that depend on the object pool.
+
+{{< /alert >}}
 
 ### Translate hashed object pool storage paths
 
@@ -212,26 +215,21 @@ Users can download an archive in formats such as `.zip` or `.tar.gz` of a reposi
 
 GitLab stores this archive in a cache in a directory on the GitLab server.
 
-The location of the cache depends on your installation method:
-
-- For Linux package instances, the default directory for the file archive cache is `/var/opt/gitlab/gitlab-rails/shared/cache/archive`. You can configure this with
-  the `gitlab_rails['gitlab_repository_downloads_path']` setting in `/etc/gitlab/gitlab.rb`.
-- For Helm chart instances, the cache is stored in `/srv/gitlab/shared/cache/archive`. The directory cannot be configured.
-
 A background job running on Sidekiq periodically cleans out stale
 archives from this directory. For this reason, this directory must be
-accessible by all Sidekiq and GitLab Workhorse nodes. If Sidekiq
+accessible by both the Sidekiq and GitLab Workhorse services. If Sidekiq
 can't access the same directory used by GitLab Workhorse, the [disk containing the directory fills up](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/6005).
 
 If you don't want to use a shared mount for Sidekiq and GitLab
 Workhorse, you can instead configure a separate `cron` job to delete
 files from this directory.
 
-Alternatively, you can disable the cache entirely:
-
 {{< tabs >}}
 
 {{< tab title="Linux package (Omnibus)" >}}
+
+The default directory for the file archive cache is `/var/opt/gitlab/gitlab-rails/shared/cache/archive`. You can
+configure this with the `gitlab_rails['gitlab_repository_downloads_path']` setting in `/etc/gitlab/gitlab.rb`.
 
 To disable the cache:
 
@@ -254,6 +252,9 @@ To disable the cache:
 {{< /tab >}}
 
 {{< tab title="Helm chart (Kubernetes)" >}}
+
+The Helm chart stores the cache in `/srv/gitlab/shared/cache/archive`.
+The directory cannot be configured.
 
 To disable the cache, you can use `--set gitlab.webservice.extraEnv.WORKHORSE_ARCHIVE_CACHE_DISABLED="1"`, or
 specify the following in your values file:
@@ -318,7 +319,7 @@ LFS objects are also [S3-compatible](lfs/_index.md#storing-lfs-objects-in-remote
 
 After you [configure multiple repository storages](https://docs.gitlab.com/omnibus/settings/configuration.html#store-git-data-in-an-alternative-directory), you can choose where new repositories are stored:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Repository**.
 1. Expand **Repository storage**.
 1. Enter values in the **Storage nodes for new repositories** fields.

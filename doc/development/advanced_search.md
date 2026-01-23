@@ -16,10 +16,10 @@ These recordings and presentations provide in-depth knowledge about the Advanced
 
 |    Date     | Topic                                                                                                     |    Presenter     | Resources                                                                                                                                                                                                                                                                                                                                                                   | GitLab Version |
 |:-----------:|-----------------------------------------------------------------------------------------------------------|:----------------:|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------------:|
-|  July 2024  | Advanced search basics, integration, indexing, and search                                                 |    Terri Chu     | <i class="fa-youtube-play" aria-hidden="true"></i>[Recording on YouTube](https://youtu.be/5OXK1isDaks) (GitLab team members only)<br>[Google slides](https://docs.google.com/presentation/d/1Fy3pfFIGK_2ZCoB93EksRKhaS7uuNp81I3L5_joWa04/edit?usp=sharing_) (GitLab team members only)                                                                          |  GitLab 17.0   |
+|  July 2024  | Advanced search basics, integration, indexing, and search                                                 |    Terri Chu     | <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>[Recording on YouTube](https://youtu.be/5OXK1isDaks) (GitLab team members only)<br>[Google slides](https://docs.google.com/presentation/d/1Fy3pfFIGK_2ZCoB93EksRKhaS7uuNp81I3L5_joWa04/edit?usp=sharing_) (GitLab team members only)                                                                          |  GitLab 17.0   |
 |  June 2021  | GitLabs data migration process for Advanced search                                                       |   Dmitry Gruzd   | [Blog post](https://about.gitlab.com/blog/2021/06/01/advanced-search-data-migrations/)                                                                                                                                                                                                                                                                                      |     GitLab 13.12      |
 | August 2020 | [GitLab-specific architecture for multi-indices support](#zero-downtime-reindexing-with-multiple-indices) |    Mark Chao     | [Recording on YouTube](https://www.youtube.com/watch?v=0WdPR9oB2fg)<br>[Google slides](https://lulalala.gitlab.io/gitlab-elasticsearch-deepdive/)                                                                                                                                                                                                                           |  GitLab 13.3   |
-|  June 2019  | GitLab [Elasticsearch integration](../integration/advanced_search/elasticsearch.md)                       | Mario de la Ossa | <i class="fa-youtube-play" aria-hidden="true"></i>[Recording on YouTube](https://www.youtube.com/watch?v=vrvl-tN2EaA)<br>[Google slides](https://docs.google.com/presentation/d/1H-pCzI_LNrgrL5pJAIQgvLX8Ji0-jIKOg1QeJQzChug/edit)<br>[PDF](https://gitlab.com/gitlab-org/create-stage/uploads/c5aa32b6b07476fa8b597004899ec538/Elasticsearch_Deep_Dive.pdf) |  GitLab 12.0   |
+|  June 2019  | GitLab [Elasticsearch integration](../integration/advanced_search/elasticsearch.md)                       | Mario de la Ossa | <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>[Recording on YouTube](https://www.youtube.com/watch?v=vrvl-tN2EaA)<br>[Google slides](https://docs.google.com/presentation/d/1H-pCzI_LNrgrL5pJAIQgvLX8Ji0-jIKOg1QeJQzChug/edit)<br>[PDF](https://gitlab.com/gitlab-org/create-stage/uploads/c5aa32b6b07476fa8b597004899ec538/Elasticsearch_Deep_Dive.pdf) |  GitLab 12.0   |
 
 ## Elasticsearch configuration
 
@@ -413,8 +413,11 @@ All new indexes must have:
 Data types for primary and foreign keys must match the column type in the database. For example, the database column
 type `integer` maps to `integer` and `bigint` maps to `long` in the mapping.
 
-> [!warning]
-> [Nested fields](https://www.elastic.co/guide/en/elasticsearch/reference/current/nested.html#_limits_on_nested_mappings_and_objects) introduce significant overhead. A flattened multi-value approach is recommended instead.
+{{< alert type="warning" >}}
+
+[Nested fields](https://www.elastic.co/guide/en/elasticsearch/reference/current/nested.html#_limits_on_nested_mappings_and_objects) introduce significant overhead. A flattened multi-value approach is recommended instead.
+
+{{< /alert >}}
 
 | PostgreSQL type         | Elasticsearch mapping                                                                                                                                                                                                                                                                  |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -592,8 +595,11 @@ New scopes must be added to the following constants:
 - `ALLOWED_SCOPES` in `Gitlab::Search::AbuseDetection`
 - `search_tab_ability_map` method in `Search::Navigation`. Override in the EE version if needed
 
-> [!note]
-> Global search can be disabled for a scope. You can do the following changes for disabling global search:
+{{< alert type="note" >}}
+
+Global search can be disabled for a scope. You can do the following changes for disabling global search:
+
+{{< /alert >}}
 
 1. Add an application setting named `global_search_SCOPE_enabled` that defaults to `true` under the `search` jsonb accessor in [`app/models/application_setting.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/d52af9fafd5016ea25a665a9d5cb797b37a39b10/app/models/application_setting.rb#L738).
 1. Add an entry in JSON schema validator file [`application_setting_search.json`](https://gitlab.com/gitlab-org/gitlab/-/blob/d52af9fafd5016ea25a665a9d5cb797b37a39b10/app/validators/json_schemas/application_setting_search.json)
@@ -748,8 +754,11 @@ for each scope. See [roles and permissions documentation](../user/permissions.md
 The query builder framework is used to build Elasticsearch queries. We also support a legacy query framework implemented
 in the `Elastic::Latest::ApplicationClassProxy` class and classes that inherit it.
 
-> [!note]
-> New document types must use the query builder framework.
+{{< alert type="note" >}}
+
+New document types must use the query builder framework.
+
+{{< /alert >}}
 
 ### Creating a query
 
@@ -1011,8 +1020,11 @@ Requires options: `vectors_supported` (set to `:elasticsearch` or `:opensearch`)
 
 Performs a hybrid search using embeddings. Uses `full_text_search` unless embeddings are supported.
 
-> [!warning]
-> Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this query must be used with the `by_knn` filter.
+{{< alert type="warning" >}}
+
+Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this query must be used with the `by_knn` filter.
+
+{{< /alert >}}
 
 The example below is for Elasticsearch.
 
@@ -1582,10 +1594,17 @@ Requires `source_branch` field. Query with `source_branch` or `not_source_branch
 Requires `current_user`, `group_ids`, `traversal_id`, `search_level` fields. Query with `search_level` and
 filter on `namespace_visibility_level` based on permissions user has for each group.
 
+{{< alert type="note" >}}
+
 This filter can be used in place of `by_search_level_and_membership` if the data being searched does not contain the `project_id` field.
 
-> [!note]
-> Examples are shown for an authenticated user. The JSON may be different for users with authorizations, admins, external, or anonymous users
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+Examples are shown for an authenticated user. The JSON may be different for users with authorizations, admins, external, or anonymous users
+
+{{< /alert >}}
 
 ##### global
 
@@ -1755,8 +1774,11 @@ Filtering is applied for:
 - membership for direct membership to groups and projects or shared membership through direct access to a group
 - any feature access levels passed through `features`
 
-> [!note]
-> Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
+{{< alert type="note" >}}
+
+Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
+
+{{< /alert >}}
 
 ##### global
 
@@ -2200,9 +2222,12 @@ Requires `search_level` field and at least one of `use_group_authorization` or `
 
 Requires options: `vectors_supported` (set to `:elasticsearch` or `:opensearch`) and `embedding_field`. Callers may optionally provide options: `embeddings`
 
-> [!warning]
-> Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this filter must be used with the
-> `by_knn` query.
+{{< alert type="warning" >}}
+
+Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this filter must be used with the
+`by_knn` query.
+
+{{< /alert >}}
 
 #### `by_noteable_type`
 
@@ -2690,8 +2715,11 @@ in the EE specs:
 
 ## Zero-downtime reindexing with multiple indices
 
-> [!note]
-> This is not applicable yet as multiple indices functionality is not fully implemented.
+{{< alert type="note" >}}
+
+This is not applicable yet as multiple indices functionality is not fully implemented.
+
+{{< /alert >}}
 
 Currently, GitLab can only handle a single version of setting. Any setting/schema changes would require reindexing everything from scratch. Since reindexing can take a long time, this can cause search functionality downtime.
 

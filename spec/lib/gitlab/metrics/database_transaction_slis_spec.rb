@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Metrics::DatabaseTransactionSlis, feature_category: :error_budgets do
   using RSpec::Parameterized::TableSyntax

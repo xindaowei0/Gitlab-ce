@@ -136,8 +136,11 @@ The following parameters are available:
   that specifies whether to include in the output repositories that are available but have
   some assigned copies that are not available.
 
-> [!note]
-> `dataloss` is still in [beta](../../../policy/development_stages_support.md#beta) and the output format is subject to change.
+{{< alert type="note" >}}
+
+`dataloss` is still in [beta](../../../policy/development_stages_support.md#beta) and the output format is subject to change.
+
+{{< /alert >}}
 
 To check for repositories with outdated primaries or for unavailable repositories, run:
 
@@ -239,9 +242,12 @@ To check a project's repository checksums across on all Gitaly nodes, run the
 
 ### Accept data loss
 
-> [!warning]
-> `accept-dataloss` causes permanent data loss by overwriting other versions of the repository. Data
-> [recovery efforts](#data-recovery) must be performed before using it.
+{{< alert type="warning" >}}
+
+`accept-dataloss` causes permanent data loss by overwriting other versions of the repository. Data
+[recovery efforts](#data-recovery) must be performed before using it.
+
+{{< /alert >}}
 
 If it is not possible to bring one of the up to date replicas back online, you may have to accept data
 loss. When accepting data loss, Praefect marks the chosen replica of the repository as the latest version
@@ -255,9 +261,12 @@ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefec
 
 ### Enable writes or accept data loss
 
-> [!warning]
-> `accept-dataloss` causes permanent data loss by overwriting other versions of the repository.
-> Data [recovery efforts](#data-recovery) must be performed before using it.
+{{< alert type="warning" >}}
+
+`accept-dataloss` causes permanent data loss by overwriting other versions of the repository.
+Data [recovery efforts](#data-recovery) must be performed before using it.
+
+{{< /alert >}}
 
 Praefect provides the following subcommands to re-enable writes or accept data loss. If it is not possible to bring one
 of the up-to-date nodes back online, you might have to accept data loss:
@@ -420,9 +429,9 @@ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefec
 
 {{< alert type="warning" >}}
 
-Because of a [known issue](https://gitlab.com/gitlab-org/gitaly/-/issues/5402), in GitLab 16.0 and earlier, you can't
-add repositories to the Praefect tracking database with Praefect-generated replica paths (`@cluster`). These
-repositories are not associated with the repository path used by GitLab and are inaccessible.
+Because of a [known issue](https://gitlab.com/gitlab-org/gitaly/-/issues/5402), you can't add repositories to the
+Praefect tracking database with Praefect-generated replica paths (`@cluster`). These repositories are not associated with the repository path used by GitLab and are
+inaccessible.
 
 {{< /alert >}}
 
@@ -479,9 +488,9 @@ This command fails if:
 
 {{< alert type="warning" >}}
 
-Because of a [known issue](https://gitlab.com/gitlab-org/gitaly/-/issues/5402), in GitLab 16.0 and earlier, you can't
-add repositories to the Praefect tracking database with Praefect-generated replica paths (`@cluster`). These
-repositories are not associated with the repository path used by GitLab and are inaccessible.
+Because of a [known issue](https://gitlab.com/gitlab-org/gitaly/-/issues/5402), you can't add repositories to the
+Praefect tracking database with Praefect-generated replica paths (`@cluster`). These repositories are not associated with the repository path used by GitLab and are
+inaccessible.
 
 {{< /alert >}}
 
