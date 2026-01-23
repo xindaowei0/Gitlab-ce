@@ -8,14 +8,17 @@ import (
 	"encoding/hex"
 	"hash"
 	"io"
-	"slices"
 )
 
-var hashFactories = map[string]func() hash.Hash{
+var hashFactories = map[string](func() hash.Hash){
 	"md5":    md5.New,
 	"sha1":   sha1.New,
 	"sha256": sha256.New,
 	"sha512": sha512.New,
+}
+
+func factories() map[string](func() hash.Hash) {
+	return hashFactories
 }
 
 type multiHash struct {
@@ -28,34 +31,33 @@ func permittedHashFunction(hashFunctions []string, hash string) bool {
 		return true
 	}
 
-	return slices.Contains(hashFunctions, hash)
+	for _, name := range hashFunctions {
+		if name == hash {
+			return true
+		}
+	}
+
+	return false
 }
 
-func newMultiHash(hashFunctions []string) *multiHash {
-	hashes := make(map[string]hash.Hash)
+func newMultiHash(hashFunctions []string) (m *multiHash) {
+	m = &multiHash{}
+	m.hashes = make(map[string]hash.Hash)
 
 	var writers []io.Writer
-	for hashName, hashFactory := range hashFactories {
-		if !permittedHashFunction(hashFunctions, hashName) {
+	for hash, hashFactory := range factories() {
+		if !permittedHashFunction(hashFunctions, hash) {
 			continue
 		}
 
 		writer := hashFactory()
 
-		hashes[hashName] = writer
+		m.hashes[hash] = writer
 		writers = append(writers, writer)
 	}
 
-	var w io.Writer
-	if len(writers) == 1 {
-		w = writers[0]
-	} else {
-		w = io.MultiWriter(writers...)
-	}
-	return &multiHash{
-		Writer: w,
-		hashes: hashes,
-	}
+	m.Writer = io.MultiWriter(writers...)
+	return m
 }
 
 func (m *multiHash) finish() map[string]string {

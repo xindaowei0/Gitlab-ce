@@ -13529,7 +13529,6 @@ CREATE TABLE application_settings (
     iframe_rendering_allowlist text,
     database_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     usage_billing jsonb DEFAULT '{}'::jsonb NOT NULL,
-    topology_service_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -14536,8 +14535,7 @@ CREATE TABLE award_emoji (
     updated_at timestamp without time zone,
     awardable_id bigint,
     namespace_id bigint,
-    organization_id bigint,
-    CONSTRAINT check_8ef14b7067 CHECK ((num_nonnulls(namespace_id, organization_id) = 1))
+    organization_id bigint
 );
 
 CREATE TABLE award_emoji_archived (
@@ -36410,6 +36408,9 @@ ALTER TABLE ONLY group_type_ci_runners
 
 ALTER TABLE clusters_kubernetes_namespaces
     ADD CONSTRAINT check_8556b17a2a CHECK ((num_nonnulls(group_id, organization_id, sharding_project_id) = 1)) NOT VALID;
+
+ALTER TABLE award_emoji
+    ADD CONSTRAINT check_8ef14b7067 CHECK ((num_nonnulls(namespace_id, organization_id) = 1)) NOT VALID;
 
 ALTER TABLE merge_request_context_commit_diff_files
     ADD CONSTRAINT check_90390c308c CHECK ((project_id IS NOT NULL)) NOT VALID;

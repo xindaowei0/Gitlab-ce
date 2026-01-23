@@ -13,9 +13,10 @@ permissions:
   - read_label
   - read_merge_request_time_statistic
   - read_milestone
+  - read_milestone_burndown_event
   - read_milestone_issue
   - read_milestone_merge_request
-  - read_milestone_burndown_event
+  - read_related_epic_link
 boundaries:
   - group
   - project

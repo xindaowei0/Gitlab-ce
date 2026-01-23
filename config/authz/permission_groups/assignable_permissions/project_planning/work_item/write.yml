@@ -12,6 +12,7 @@ permissions:
   - create_label
   - create_merge_request_time_estimate
   - create_milestone
+  - create_related_epic_link
   - promote_milestone
   - reset_issue_spent_time
   - reset_issue_time_estimate
