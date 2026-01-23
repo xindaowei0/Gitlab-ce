@@ -538,8 +538,11 @@ class Group < Namespace
 end
 ```
 
-> [!warning]
-> Overriding an association can have unintended consequences and may even lead to data loss, as we noticed in [issue 424307](https://gitlab.com/gitlab-org/gitlab/-/issues/424307). Do not override existing ActiveRecord associations to mark a cross-join as allowed, as in the example below.
+{{< alert type="warning" >}}
+
+Overriding an association can have unintended consequences and may even lead to data loss, as we noticed in [issue 424307](https://gitlab.com/gitlab-org/gitlab/-/issues/424307). Do not override existing ActiveRecord associations to mark a cross-join as allowed, as in the example below.
+
+{{< /alert >}}
 
 ```ruby
 class Group < Namespace
@@ -823,9 +826,12 @@ For this purpose, GitLab provides separate Rake tasks, one for each database:
 - `gitlab:db:truncate_legacy_tables:ci` will truncate the legacy tables in CI database.
 - `gitlab:db:truncate_legacy_tables:sec` will truncate the legacy tables in Sec database.
 
-> [!note]
-> These tasks can only be run when the tables in the database are
-> [locked for writes](#locking-writes-on-the-tables-that-dont-belong-to-the-database-schemas).
+{{< alert type="note" >}}
+
+These tasks can only be run when the tables in the database are
+[locked for writes](#locking-writes-on-the-tables-that-dont-belong-to-the-database-schemas).
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 

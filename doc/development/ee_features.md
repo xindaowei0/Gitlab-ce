@@ -1726,8 +1726,11 @@ export default {
 </template>
 ```
 
-> [!note]
-> Do not use mixins unless ABSOLUTELY NECESSARY. Try to find an alternative pattern.
+{{< alert type="note" >}}
+
+Do not use mixins unless ABSOLUTELY NECESSARY. Try to find an alternative pattern.
+
+{{< /alert >}}
 
 ##### Recommended alternative approach (named/scoped slots)
 

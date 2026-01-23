@@ -264,9 +264,12 @@ LangSmith integration works with any tools, including [GitLab Centralized Evalua
 
 ### Use tracing with LangSmith
 
-> [!note]
-> Tracing is available in Development and Testing environment only.
-> It's not available in Production environment.
+{{< alert type="note" >}}
+
+Tracing is available in Development and Testing environment only.
+It's not available in Production environment.
+
+{{< /alert >}}
 
 1. Access [LangSmith](https://smith.langchain.com/) and create an account
    1. Optional. [Create an Access Request](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/new?issuable_template=Individual_Bulk_Access_Request) to be added to the GitLab organization in LangSmith.
@@ -604,8 +607,11 @@ return `true` in different contexts.
 
 ### (Deprecated) Issue and epic experiments
 
-> [!note]
-> This section is deprecated in favor of the [development seed file](../development_seed_files.md#seed-project-and-group-resources-for-gitlab-duo).
+{{< alert type="note" >}}
+
+This section is deprecated in favor of the [development seed file](../development_seed_files.md#seed-project-and-group-resources-for-gitlab-duo).
+
+{{< /alert >}}
 
 If you would like to use the evaluation framework (as described [in the evaluation documentation](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/eval_scenarios/duo_chat/docs.md))
 you can import the required groups and projects using this Rake task:
@@ -622,8 +628,11 @@ desired.
 
 #### (Deprecated) Epic and issue fixtures
 
-> [!note]
-> This section is deprecated in favor of the [development seed file](../development_seed_files.md#seed-project-and-group-resources-for-gitlab-duo).
+{{< alert type="note" >}}
+
+This section is deprecated in favor of the [development seed file](../development_seed_files.md#seed-project-and-group-resources-for-gitlab-duo).
+
+{{< /alert >}}
 
 The fixtures are the replicas of the _public_ issues and epics from projects and groups _owned by_ GitLab.
 The internal notes were excluded when they were sampled. The fixtures have been committed into the canonical `gitlab` repository.
@@ -672,9 +681,9 @@ flow of how we construct a Chat prompt:
    ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/989ead63fae493efab255180a51786b69a403b49/ai_gateway/api/v2/chat/agent.py#L133))
 1. `api.v2.agent.chat.agent.chat` creates the `GLAgentRemoteExecutor` through the `gl_agent_remote_executor_factory` ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/989ead63fae493efab255180a51786b69a403b49/ai_gateway/api/v2/chat/agent.py#L166)).
 
-   Upon creation of the `GLAgentRemoteExecutor`, the following parameters are passed:
-   - `tools_registry` - the registry of all available tools; this is passed through the factory ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/989ead63fae493efab255180a51786b69a403b49/ai_gateway/chat/container.py#L35))
-   - `agent` - `ReActAgent` object that wraps the prompt information, including the chosen LLM model, prompt template, etc
+      Upon creation of the `GLAgentRemoteExecutor`, the following parameters are passed:
+      - `tools_registry` - the registry of all available tools; this is passed through the factory ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/989ead63fae493efab255180a51786b69a403b49/ai_gateway/chat/container.py#L35))
+      - `agent` - `ReActAgent` object that wraps the prompt information, including the chosen LLM model, prompt template, etc
 
 1. `api.v2.agent.chat.agent.chat` calls the `GLAgentRemoteExecutor.on_behalf`, which gets the user tools early to raise an exception as soon as possible if an error occurs ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/989ead63fae493efab255180a51786b69a403b49/ai_gateway/chat/executor.py#L56)).
 1. `api.v2.agent.chat.agent.chat` calls the `GLAgentRemoteExecutor.stream` ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/989ead63fae493efab255180a51786b69a403b49/ai_gateway/chat/executor.py#L81)).

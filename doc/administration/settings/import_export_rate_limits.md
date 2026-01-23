@@ -13,11 +13,7 @@ description: "Configure rate limit settings for your GitLab instance when import
 
 {{< /details >}}
 
-You can configure the rate limits for imports and exports of projects and groups.
-
-Prerequisites:
-
-- Administrator access.
+You can configure the rate limits for imports and exports of projects and groups:
 
 To change a rate limit:
 

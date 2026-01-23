@@ -363,7 +363,7 @@ List projects.
 
 {{< alert type="flag" >}}
 
-The availability of the `web_based_commit_signing_enabled` attribute is controlled by a feature flag.
+The availability of the  `web_based_commit_signing_enabled` attribute is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
@@ -2203,9 +2203,12 @@ Marks a project for deletion. Projects are deleted at the end of the retention p
 
 This endpoint can also immediately delete a project that was previously marked for deletion.
 
-> [!warning]
-> On GitLab.com, after a project is deleted, its data is retained for 30 days, and immediate deletion is not available.
-> If you really need to delete a project immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
+{{< alert type="warning" >}}
+
+On GitLab.com, after a project is deleted, its data is retained for 30 days, and immediate deletion is not available.
+If you really need to delete a project immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
+
+{{< /alert >}}
 
 ```plaintext
 DELETE /projects/:id

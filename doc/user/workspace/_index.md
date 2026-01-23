@@ -401,8 +401,11 @@ events:
     - setup-database
 ```
 
-> [!note]
-> This container `image` is for demonstration purposes only.
+{{< alert type="note" >}}
+
+This container `image` is for demonstration purposes only.
+
+{{< /alert >}}
 
 For other examples, see the [`examples` projects](https://gitlab.com/gitlab-org/remote-development/examples).
 

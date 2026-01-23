@@ -64,7 +64,7 @@ describe('CreateMenu component', () => {
       createWrapper();
 
       expect(findGlDisclosureDropdown().props('dropdownOffset')).toEqual({
-        crossAxis: -8,
+        crossAxis: -158,
         mainAxis: 4,
       });
     });
@@ -246,7 +246,7 @@ describe('CreateMenu component', () => {
     createWrapper({ provide: { isImpersonating: true } });
 
     expect(findGlDisclosureDropdown().props('dropdownOffset')).toEqual({
-      crossAxis: -8,
+      crossAxis: -158,
       mainAxis: 4,
     });
   });

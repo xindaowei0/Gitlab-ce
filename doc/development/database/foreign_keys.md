@@ -65,8 +65,11 @@ separate transactions.
 
 Adding a foreign key to an existing database column requires database structure changes and potential data changes.
 
-> [!note]
-> In case the table is in use, we should always assume that there is inconsistent data.
+{{< alert type="note" >}}
+
+In case the table is in use, we should always assume that there is inconsistent data.
+
+{{< /alert >}}
 
 Adding a FK constraint to an existing column is a multi-milestone process:
 
@@ -169,9 +172,12 @@ short lock on the table before being able to enforce the constraint on new data.
 
 Also `add_concurrent_foreign_key` will add the constraint only if it's not existing.
 
-> [!warning]
-> Avoid using `add_foreign_key` or `add_concurrent_foreign_key` constraints more than
-> once per migration file, unless the source and target tables are identical.
+{{< alert type="warning" >}}
+
+Avoid using `add_foreign_key` or `add_concurrent_foreign_key` constraints more than
+once per migration file, unless the source and target tables are identical.
+
+{{< /alert >}}
 
 #### Data migration to fix existing records
 
@@ -206,9 +212,12 @@ class RemoveRecordsWithoutUserFromEmailsTable < Gitlab::Database::Migration[2.1]
 end
 ```
 
-> [!note]
-> The MR that adds this data migration should have ~data-deletion label applied.
-> Refer [preparation-when-adding-data-migrations](../database_review.md#preparation-when-adding-data-migrations) for more information.
+{{< alert type="note" >}}
+
+The MR that adds this data migration should have ~data-deletion label applied.
+Refer [preparation-when-adding-data-migrations](../database_review.md#preparation-when-adding-data-migrations) for more information.
+
+{{< /alert >}}
 
 #### Validate the foreign key
 

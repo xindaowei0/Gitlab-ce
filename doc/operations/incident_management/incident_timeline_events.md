@@ -83,9 +83,12 @@ Prerequisites:
 
 - You must have at least the Developer role for the project.
 
-> [!warning]
-> Internal notes added to incident timelines in public and internal
-> incidents are visible to anyone with access to the incident.
+{{< alert type="warning" >}}
+
+Internal notes added to incident timelines in public and internal
+incidents are visible to anyone with access to the incident.
+
+{{< /alert >}}
 
 To create a timeline event from a comment on the incident:
 

@@ -20,9 +20,12 @@ description: Create and manage virtual registries for the container registry, an
 
 {{< /history >}}
 
-> [!flag]
-> The availability of these endpoints is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of these endpoints is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Use this API to:
 

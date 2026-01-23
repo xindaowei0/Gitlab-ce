@@ -73,8 +73,11 @@ You can configure redirects for your site using a `_redirects` file. For more in
 
 Permanently delete all Pages deployments for a project.
 
-> [!warning]
-> The change cannot be undone.
+{{< alert type="note" >}}
+
+The change cannot be undone.
+
+{{< /alert >}}
 
 To delete your pages:
 
@@ -320,8 +323,11 @@ create-pages:
       - dist
 ```
 
-> [!note]
-> The top-level `publish` keyword was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/519499) in GitLab 17.9 and must now be nested under the `pages` keyword.
+{{< alert type="warning" >}}
+
+The top-level `publish` keyword was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/519499) in GitLab 17.9 and must now be nested under the `pages` keyword.
+
+{{< /alert >}}
 
 ## Regenerate unique domain for GitLab Pages
 
@@ -343,7 +349,7 @@ Prerequisites
 
 To regenerate a unique domain for your GitLab Pages site:
 
-1. On the left sidebar, select **Deploy** > **Pages**.
+1. On the left sidebar, select  **Deploy** > **Pages**.
 1. Next to **Access pages**, press **Regenerate unique domain**.
 1. GitLab generates a new unique domain for your Pages site.
 

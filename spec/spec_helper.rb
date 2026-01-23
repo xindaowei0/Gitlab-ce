@@ -162,7 +162,6 @@ RSpec.configure do |config|
   config.include InspectRequests, :js
   config.include LiveDebugger, :js
   config.include MigrationsHelpers, :migration
-  config.include MigrationsHelpers, :background_operation
   config.include RedisHelpers
   config.include Rails.application.routes.url_helpers, type: :routing
   config.include Rails.application.routes.url_helpers, type: :component
@@ -318,6 +317,9 @@ RSpec.configure do |config|
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
 
+      # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
+      stub_feature_flags(allow_self_hosted_features_for_com: false)
+
       # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
       stub_feature_flags(cleanup_data_source_work_item_data: false)
 
@@ -371,7 +373,6 @@ RSpec.configure do |config|
       # This feature has global impact and most tests aren't ready for it yet
       stub_feature_flags(cells_unique_claims: false)
 
-      # This feature flag will be removed in %19.0
       stub_feature_flags(work_item_legacy_url: false)
     else
       unstub_all_feature_flags
@@ -574,7 +575,7 @@ RSpec.configure do |config|
     Users::Internal.clear_memoization(:support_bot_id)
   end
 
-  config.before do |example|
+  config.before do
     # Reconfigures the Cloud Connector data loader to use YamlDataLoader as the default
     # instead of the DatabaseDataLoader. This is because specs should not rely on
     # database contents. But this can be overridden to use DatabaseDataLoader by explicitly specifying the
@@ -599,21 +600,10 @@ RSpec.configure do |config|
       config.logger = Labkit::Logging::JsonLogger.new("/dev/null")
     end
 
-    # Stub user experience SLI schema request by default to avoid external network calls.
-    # Tests can opt out with :allow_user_experience_sli_schema_request tag
-    unless example.metadata[:allow_user_experience_sli_schema_request]
-      schema_fixture = Rails.root.join('spec/fixtures/user_experience_sli/feature_categories_schema.json').read
-
-      WebMock
-        .stub_request(:get, "https://gitlab.com/gitlab-org/gitlab/-/raw/master/config/feature_categories/schema.json")
-        .to_return(status: 200, body: schema_fixture, headers: { 'Content-Type' => 'application/json' })
-    end
-
     example.run
 
     Labkit::UserExperienceSli::Current.reset
     Labkit::UserExperienceSli.reset_configuration
-    WebMock.reset!
   end
 
   config.backtrace_exclusion_patterns << %r{lib/gitlab/database}

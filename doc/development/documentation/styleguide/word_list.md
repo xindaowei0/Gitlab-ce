@@ -550,18 +550,6 @@ You can omit **CI/CD** when the context is clear, especially after the first use
 
 Do not use **CI/CD minutes**. This term was renamed to [**compute minutes**](#compute-minutes).
 
-## classic
-
-Some GitLab Duo features are non-agentic. These features should be described in the documentation
-with **(Classic)** after the feature name. For example:
-
-- GitLab Duo Chat (Classic)
-- GitLab Duo Vulnerability Resolution (Classic)
-
-You can also use a phrase that includes **classic** as lowercase. For example:
-
-- This new agentic feature is different from the classic version.
-
 ## click
 
 Do not use **click**. Instead, use **select** with buttons, links, menu items, and lists.
@@ -736,7 +724,7 @@ Use:
 
 ## create
 
-Use **create** when an object does not exist and you are creating it for the first time. **Create** is the opposite of [delete](#delete).
+Use **create** when an object does not exist and you are creating it for the first time.  **Create** is the opposite of [delete](#delete).
 
 For example:
 
@@ -745,16 +733,6 @@ For example:
 Do not confuse **create** with [**add**](#add).
 
 Do not use **create new**. The word **create** implies that the object is new, and the extra word is not necessary.
-
-## credits, GitLab Credits
-
-Use **GitLab Credits** (uppercase) to refer to the usage-based billing feature.
-Use **credits** (lowercase) to refer to the unit of measurement.
-
-For example:
-
-- GitLab Credits are the standardized consumption unit used for usage-based billing.
-- You can view your credit usage in the GitLab Credits dashboard.
 
 ## currently
 
@@ -1273,8 +1251,8 @@ Do not use **Dedicated for Government** by itself. Always use **GitLab Dedicated
 
 Do not use **Duo** by itself. Always use **GitLab Duo**.
 
-On first use on a page, use **GitLab Duo `<featurename>`**. As of Jan, 2026,
-the following are the names of classic GitLab Duo features:
+On first use on a page, use **GitLab Duo `<featurename>`**. As of Aug, 2024,
+the following are the names of GitLab Duo features:
 
 - GitLab Duo Chat
 - GitLab Duo Code Explanation
@@ -1297,14 +1275,11 @@ the following are the names of classic GitLab Duo features:
 Excluding GitLab Duo Self-Hosted, after the first use, use the feature name
 without **GitLab Duo**.
 
-You can add **(Classic)** after the feature name when comparing it to an agentic version.
-For more information, see [classic](#classic).
-
 ## GitLab Duo Agent Platform
 
 Use **GitLab Duo Agent Platform**. After first use, use **Agent Platform**.
 
-Do not use **Duo Agent Platform** or **DAP**.
+Do not use **Duo Agent Platform** by itself.
 
 ## GitLab Duo Core
 
