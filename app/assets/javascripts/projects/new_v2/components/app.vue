@@ -14,6 +14,7 @@ import CommandLine from './command_line.vue';
 import ImportByUrlForm from './import_by_url_form.vue';
 
 export default {
+  name: 'NewV2App',
   OPTIONS,
   components: {
     GlButton,

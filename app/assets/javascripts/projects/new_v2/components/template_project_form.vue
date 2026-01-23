@@ -3,6 +3,7 @@ import { GlButton } from '@gitlab/ui';
 import MultiStepFormTemplate from '~/vue_shared/components/multi_step_form_template.vue';
 
 export default {
+  name: 'TemplateProjectForm',
   components: {
     GlButton,
     MultiStepFormTemplate,

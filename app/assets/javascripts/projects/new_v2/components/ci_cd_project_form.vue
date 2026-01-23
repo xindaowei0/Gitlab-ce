@@ -16,6 +16,7 @@ import { isReasonableGitUrl } from '~/lib/utils/url_utility';
 import SharedProjectCreationFields from './shared_project_creation_fields.vue';
 
 export default {
+  name: 'CiCdProjectForm',
   components: {
     GlFormGroup,
     GlButton,

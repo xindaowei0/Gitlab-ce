@@ -5,6 +5,7 @@ import SuperSidebarToggle from '~/super_sidebar/components/super_sidebar_toggle.
 import { JS_TOGGLE_EXPAND_CLASS } from '~/super_sidebar/constants';
 
 export default {
+  name: 'FormBreadcrumb',
   components: {
     GlBreadcrumb,
     SuperSidebarToggle,

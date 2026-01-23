@@ -5,6 +5,7 @@ import { DEBOUNCE_DELAY } from '~/vue_shared/components/filtered_search_bar/cons
 import searchProjectNameAvailabilityQuery from '../queries/search_project_name_availability.query.graphql';
 
 export default {
+  name: 'ProjectNameValidator',
   components: {
     GlAlert,
   },

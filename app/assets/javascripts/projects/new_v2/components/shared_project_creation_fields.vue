@@ -20,6 +20,7 @@ import NewProjectDestinationSelect from './project_destination_select.vue';
 import ProjectNameValidator from './project_name_validator.vue';
 
 export default {
+  name: 'SharedProjectCreationFields',
   components: {
     GlFormGroup,
     GlFormInput,

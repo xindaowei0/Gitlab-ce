@@ -18,6 +18,7 @@ import MultiStepFormTemplate from '~/vue_shared/components/multi_step_form_templ
 import SharedProjectCreationFields from './shared_project_creation_fields.vue';
 
 export default {
+  name: 'ImportByUrlForm',
   components: {
     SharedProjectCreationFields,
     GlButton,

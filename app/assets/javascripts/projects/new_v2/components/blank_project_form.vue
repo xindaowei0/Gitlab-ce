@@ -8,6 +8,7 @@ import MultipleChoiceSelectorItem from '~/vue_shared/components/multiple_choice_
 import SharedProjectCreationFields from './shared_project_creation_fields.vue';
 
 export default {
+  name: 'BlankProjectForm',
   components: {
     GlButton,
     GlFormGroup,

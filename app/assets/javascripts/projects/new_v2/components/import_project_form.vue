@@ -7,6 +7,7 @@ import SingleChoiceSelector from '~/vue_shared/components/single_choice_selector
 import SingleChoiceSelectorItem from '~/vue_shared/components/single_choice_selector_item.vue';
 
 export default {
+  name: 'ImportProjectForm',
   components: {
     GlButton,
     GlFormGroup,
