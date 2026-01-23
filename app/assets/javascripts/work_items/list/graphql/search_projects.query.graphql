@@ -1,4 +1,3 @@
-# @feature_category: portfolio_management
 query searchProjects($fullPath: ID!, $search: String) {
   group(fullPath: $fullPath) {
     id

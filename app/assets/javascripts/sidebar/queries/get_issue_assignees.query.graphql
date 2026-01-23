@@ -2,7 +2,7 @@
 #import "~/graphql_shared/fragments/user_availability.fragment.graphql"
 
 query issueAssignees($fullPath: ID!, $iid: String!) {
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     issuable: issue(iid: $iid) {
       id

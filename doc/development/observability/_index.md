@@ -111,8 +111,11 @@ You can reference the [instructions for running the demo app](https://openteleme
             exporters: [otlphttp/gitlab]
    ```
 
-> [!note]
-> For GDK and Docker to communicate you may need to set up a [loopback interface](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/local_network/#create-loopback-interface).
+{{< alert type="note" >}}
+
+For GDK and Docker to communicate you may need to set up a [loopback interface](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/local_network/#create-loopback-interface).
+
+{{< /alert >}}
 
 1. Save the configuration and start the demo app:
 

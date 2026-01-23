@@ -58,7 +58,7 @@ This should return a URL that points to your local and uses the right port: `htt
 If the value points to a non-local URL, you should ensure that:
 
 - `DEVELOPMENT_AI_GATEWAY_URL` is set to `"http://0.0.0.0:5052"`
-- `AI_GATEWAY_URL` is unset and `Ai::Setting.instance.ai_gateway_url` is `nil`.
+- `AI_GATEWAY_URL` is unset and `Ai::Setting.instance.ai_gateway_url` is `nil.
 
 If you are setting up GitLab Duo Self-Hosted, the there are [specific instructions](developing_ai_features_for_duo_self_hosted.md) for that GDK configuration.
 
@@ -249,8 +249,11 @@ to send the response.
 
 The API requests to AI providers are handled in a background job. We therefore do not keep the request alive and the Frontend needs to match the request to the response from the subscription.
 
-> [!warning]
-> Determining the right response to a request can cause problems when only `userId` and `resourceId` are used. For example, when two AI features use the same `userId` and `resourceId` both subscriptions will receive the response from each other. To prevent this interference, we introduced the `clientSubscriptionId`.
+{{< alert type="warning" >}}
+
+Determining the right response to a request can cause problems when only `userId` and `resourceId` are used. For example, when two AI features use the same `userId` and `resourceId` both subscriptions will receive the response from each other. To prevent this interference, we introduced the `clientSubscriptionId`.
+
+{{< /alert >}}
 
 To match a response on the `aiCompletionResponse` subscription, you can provide a `clientSubscriptionId` to the `aiAction` mutation.
 

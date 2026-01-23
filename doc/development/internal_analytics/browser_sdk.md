@@ -194,8 +194,11 @@ glClient.refreshLinkClickTracking();
 
 ### `trackError`
 
-> [!note]
-> `trackError` is supported on the Browser SDK, but the resulting events are not used or available.
+{{< alert type="note" >}}
+
+`trackError` is supported on the Browser SDK, but the resulting events are not used or available.
+
+{{< /alert >}}
 
 Used to capture errors. This works only when the `errorTracking` plugin is enabled. The [plugin](#plugins) is enabled by default.
 

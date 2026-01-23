@@ -24,9 +24,12 @@ To follow along, you must have:
 - Access to a running Vault server (at least v1.2.0) to configure authentication and to create roles and policies.
   For HashiCorp Vaults, this can be the Open Source or Enterprise version.
 
-> [!note]
-> You must replace the `vault.example.com` URL in the following example with the URL of your Vault server,
-> and `gitlab.example.com` with the URL of your GitLab instance.
+{{< alert type="note" >}}
+
+You must replace the `vault.example.com` URL in the following example with the URL of your Vault server,
+and `gitlab.example.com` with the URL of your GitLab instance.
+
+{{< /alert >}}
 
 ## Configure the vault
 
@@ -278,9 +281,12 @@ job_with_secrets:
     - access-second-db.sh --token $SECOND_DB_PASSWORD
 ```
 
-> [!note]
-> Starting in Vault 1.17, [JWT auth login requires bound audiences on the role](https://developer.hashicorp.com/vault/docs/upgrading/upgrade-to-1.17.x#jwt-auth-login-requires-bound-audiences-on-the-role)
-> when the JWT contains an `aud` claim. The `aud` claim can be a single string or a list of strings.
+{{< alert type="note" >}}
+
+Starting in Vault 1.17, [JWT auth login requires bound audiences on the role](https://developer.hashicorp.com/vault/docs/upgrading/upgrade-to-1.17.x#jwt-auth-login-requires-bound-audiences-on-the-role)
+when the JWT contains an `aud` claim. The `aud` claim can be a single string or a list of strings.
+
+{{< /alert >}}
 
 ### Manual authentication
 

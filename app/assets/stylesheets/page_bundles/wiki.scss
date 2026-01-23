@@ -97,10 +97,6 @@
       overflow: hidden;
       visibility: hidden;
     }
-
-    .resizer {
-      display: none;
-    }
   }
 
   .sidebar-container {
@@ -269,23 +265,6 @@ ul.wiki-pages-list.content-list {
 
 .wiki-form.immersive {
   --immersive-editor-text-width: #{$wiki-content-default-width};
-}
-
-.wiki-form {
-  .flexible-input-container {
-    @apply gl-w-full;
-  }
-
-  @supports (field-sizing: content) {
-    .flexible-input {
-      // stylelint-disable-next-line property-no-unknown
-      field-sizing: content;
-    }
-
-    .flexible-input-container {
-      @apply gl-w-auto;
-    }
-  }
 }
 
 .wiki-list {

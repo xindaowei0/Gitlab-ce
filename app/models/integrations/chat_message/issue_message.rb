@@ -10,7 +10,6 @@ module Integrations
       attr_reader :state
       attr_reader :description
       attr_reader :object_kind
-      attr_reader :type
 
       def initialize(params)
         super
@@ -24,7 +23,6 @@ module Integrations
         @state = obj_attr[:state]
         @description = obj_attr[:description] || ''
         @object_kind = params[:object_kind]
-        @type = obj_attr[:type]
       end
 
       def attachments
@@ -35,11 +33,9 @@ module Integrations
       end
 
       def activity
-        subtitle = project_link ? "in #{project_link}" : ""
-
         {
           title: "#{issue_type} #{state} by #{strip_markup(user_combined_name)}",
-          subtitle: subtitle,
+          subtitle: "in #{project_link}",
           text: issue_link,
           image: user_avatar
         }
@@ -52,8 +48,7 @@ module Integrations
       private
 
       def message
-        project_part = project_link ? "[#{project_link}] " : ""
-        "#{project_part}#{issue_type} #{issue_link} #{state} by #{strip_markup(user_combined_name)}"
+        "[#{project_link}] #{issue_type} #{issue_link} #{state} by #{strip_markup(user_combined_name)}"
       end
 
       def opened_issue?
@@ -70,8 +65,6 @@ module Integrations
       end
 
       def project_link
-        return if project_name.blank?
-
         link(project_name, project_url)
       end
 
@@ -84,11 +77,7 @@ module Integrations
       end
 
       def issue_type
-        @issue_type ||= type || fallback_type
-      end
-
-      def fallback_type
-        object_kind == 'incident' ? 'Incident' : 'Issue'
+        @issue_type ||= object_kind == 'incident' ? 'Incident' : 'Issue'
       end
     end
   end

@@ -102,6 +102,11 @@ To change GitLab Duo Core availability:
 
 GitLab Duo Agent Platform includes GitLab Duo Chat (Agentic), agents, and flows. This setting is on by default.
 
+This setting does not override other GitLab Duo settings. For GitLab Duo Agent Platform to work:
+
+- GitLab Duo must be enabled.
+- Experiment and beta features must be enabled because GitLab Duo Agent Platform is in beta.
+
 ### On GitLab.com
 
 On GitLab.com, you can control GitLab Duo Agent Platform availability for your top-level group (namespace).
@@ -167,10 +172,10 @@ To change GitLab Duo availability for the top-level group:
 1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
    When turned on, agents execute in CI/CD pipelines and consume compute minutes.
 1. To use [foundational flows](../duo_agent_platform/flows/foundational_flows/_index.md),
-   turn on the **Allow foundational flows** toggle.
-   Individual foundational flows are only available if the corresponding flows
-   are turned on for the top-level group and their prerequisites are met.
-   It can take a few minutes for these settings to propagate across groups.
+   turn on the **Allow foundational flows** toggle. Individual foundational flows
+   must also be turned on for the top-level group. Review the documentation for the
+   specific flow to confirm any additional prerequisites. It can take a few minutes 
+   for these settings to propagate across groups before the feature is available.
 1. Select **Save changes**.
 
 GitLab Duo availability changes for all subgroups and projects.
@@ -188,9 +193,9 @@ To change GitLab Duo availability for a group or subgroup:
 1. Expand **GitLab Duo features**.
 1. Under **GitLab Duo availability**, select an option.
 1. To use [foundational flows](../duo_agent_platform/flows/foundational_flows/_index.md),
-   turn on the **Allow foundational flows** toggle.
-   Individual foundational flows are only available if the corresponding flows
-   are turned on for the top-level group and their prerequisites are met.
+   turn on the **Allow foundational flows** toggle. Individual foundational flows are
+   only available if the corresponding flows are turned on at the top-level group and 
+   any additional prerequisites from the flow documentation are met.
 1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
    When turned on, agents execute in CI/CD pipelines and consume compute minutes.
 1. Select **Save changes**.
@@ -210,9 +215,9 @@ To change GitLab Duo availability for a project:
 1. Expand **GitLab Duo**.
 1. Turn the **Use AI-native features in this project** toggle on or off.
 1. To use [foundational flows](../duo_agent_platform/flows/foundational_flows/_index.md),
-   turn on the **Allow foundational flows** toggle.
-   Individual foundational flows are only available if the corresponding flows
-   are turned on for the top-level group and their prerequisites are met.
+   turn on the **Allow foundational flows** toggle. Individual foundational flows are
+   only available if the corresponding flows are turned on at the top-level group and 
+   any additional prerequisites from the flow documentation are met.
 1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
    When turned on, agents execute in CI/CD pipelines and consume compute minutes.
 1. Select **Save changes**.
@@ -234,11 +239,6 @@ To change GitLab Duo availability for the instance:
 1. On the left sidebar, select **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **GitLab Duo availability**, select an option.
-1. To use [foundational flows](../duo_agent_platform/flows/foundational_flows/_index.md),
-   turn on the **Allow foundational flows** toggle.
-   Individual foundational flows are only available if the corresponding flows
-   are turned on for the top-level group and their prerequisites are met.
-   It can take a few minutes for these settings to propagate across groups.
 1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
    When turned on, agents execute in CI/CD pipelines and consume compute minutes.
 1. Select **Save changes**.
@@ -257,10 +257,6 @@ To change GitLab Duo availability for a group or subgroup:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Under **GitLab Duo availability**, select an option.
-1. To use [foundational flows](../duo_agent_platform/flows/foundational_flows/_index.md),
-   turn on the **Allow foundational flows** toggle.
-   Individual foundational flows are only available if the corresponding flows
-   are turned on for the top-level group and their prerequisites are met.
 1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
    When turned on, agents execute in CI/CD pipelines and consume compute minutes.
 1. Select **Save changes**.
@@ -279,10 +275,6 @@ To change GitLab Duo availability for a project:
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo**.
 1. Turn the **Use AI-native features in this project** toggle on or off.
-1. To use [foundational flows](../duo_agent_platform/flows/foundational_flows/_index.md),
-   turn on the **Allow foundational flows** toggle.
-   Individual foundational flows are only available if the corresponding flows
-   are turned on for the top-level group and their prerequisites are met.
 1. Use the **Allow flow execution** toggle to control whether agents can run in the GitLab UI.
    When turned on, agents execute in CI/CD pipelines and consume compute minutes.
 1. Select **Save changes**.

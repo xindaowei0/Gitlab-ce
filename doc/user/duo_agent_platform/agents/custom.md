@@ -8,9 +8,8 @@ title: Custom agents
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
-
-This feature uses [GitLab Credits](../../../subscriptions/gitlab_credits.md).
 
 {{< /details >}}
 
@@ -101,7 +100,7 @@ To create an agent:
    select which tools the agent can access.
    For example, for the agent to create issues automatically, select **Create issue**.
 
-   For more information, see the list of [agent tools](tools.md).
+   For a list of available tools, see the [built-in tool definitions](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb).
 1. Select **Create agent**.
 
 {{< /tab >}}

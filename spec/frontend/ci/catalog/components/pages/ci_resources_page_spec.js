@@ -41,7 +41,6 @@ describe('CiResourcesPage', () => {
     scope: SCOPE.all,
     searchTerm: null,
     sortValue: DEFAULT_SORT_VALUE,
-    minAccessLevel: null,
   };
 
   const createComponent = () => {
@@ -99,7 +98,6 @@ describe('CiResourcesPage', () => {
 
       it('renders the empty state', () => {
         expect(findEmptyState().exists()).toBe(true);
-        expect(findEmptyState().props('currentTab')).toBe('all');
       });
 
       it('renders the search', () => {
@@ -135,40 +133,24 @@ describe('CiResourcesPage', () => {
       });
 
       it('updates the scope after switching tabs', async () => {
-        await findCatalogTabs().vm.$emit('tab-change', {
-          scope: SCOPE.namespaces,
-          name: 'namespaces',
-        });
+        await findCatalogTabs().vm.$emit('setScope', SCOPE.namespaces);
 
         expect(catalogResourcesResponse).toHaveBeenCalledWith({
           ...defaultQueryVariables,
           scope: SCOPE.namespaces,
         });
 
-        await findCatalogTabs().vm.$emit('tab-change', { scope: SCOPE.all, name: 'all' });
+        await findCatalogTabs().vm.$emit('setScope', SCOPE.all);
 
         expect(catalogResourcesResponse).toHaveBeenCalledWith({
           ...defaultQueryVariables,
           scope: SCOPE.all,
-        });
-
-        await findCatalogTabs().vm.$emit('tab-change', {
-          scope: SCOPE.namespaces,
-          name: 'analytics',
-          minAccessLevel: 'MAINTAINER',
-        });
-
-        expect(catalogResourcesResponse).toHaveBeenCalledWith({
-          ...defaultQueryVariables,
-          scope: SCOPE.namespaces,
-          minAccessLevel: 'MAINTAINER',
         });
       });
 
       it('passes down props to the resources list', () => {
         expect(findCiResourcesList().props()).toMatchObject({
           resources: nodes,
-          currentTab: 'all',
           pageInfo,
         });
       });
@@ -182,8 +164,8 @@ describe('CiResourcesPage', () => {
   describe('pagination', () => {
     it.each`
       eventName
-      ${'on-prev-page'}
-      ${'on-next-page'}
+      ${'onPrevPage'}
+      ${'onNextPage'}
     `('refetch query with new params when receiving $eventName', async ({ eventName }) => {
       const { pageInfo } = catalogResponseBody.data.ciCatalogResources;
 
@@ -196,7 +178,7 @@ describe('CiResourcesPage', () => {
 
       expect(catalogResourcesResponse).toHaveBeenCalledTimes(2);
 
-      if (eventName === 'on-next-page') {
+      if (eventName === 'onNextPage') {
         expect(catalogResourcesResponse.mock.calls[1][0]).toEqual({
           ...defaultQueryVariables,
           after: pageInfo.endCursor,
@@ -326,7 +308,7 @@ describe('CiResourcesPage', () => {
         });
 
         it('does not increment the page and calls createAlert', async () => {
-          findCiResourcesList().vm.$emit('on-next-page');
+          findCiResourcesList().vm.$emit('onNextPage');
           await waitForPromises();
 
           expect(createAlert).toHaveBeenCalledWith({ message: errorMessage, variant: 'danger' });
@@ -346,10 +328,10 @@ describe('CiResourcesPage', () => {
         });
 
         it('does not decrement the page and calls createAlert', async () => {
-          findCiResourcesList().vm.$emit('on-next-page');
+          findCiResourcesList().vm.$emit('onNextPage');
           await waitForPromises();
 
-          findCiResourcesList().vm.$emit('on-prev-page');
+          findCiResourcesList().vm.$emit('onPrevPage');
           await waitForPromises();
 
           expect(createAlert).toHaveBeenCalledWith({ message: errorMessage, variant: 'danger' });

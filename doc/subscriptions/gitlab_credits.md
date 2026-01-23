@@ -62,7 +62,7 @@ The commitment is billed up front at the start of the contract term.
 Credits become available immediately after purchase, and reset on the first of every month.
 Unused credits do not roll over to the next month.
 
-## On-Demand credits
+## On-Demand Credits
 
 On-Demand credits cover usage incurred after you have used all included credits
 and the credits in the Monthly Committed Pool.
@@ -129,7 +129,6 @@ For premium models with optimized integration:
 | claude-sonnet-4 >200k tokens | 1.1 |
 | claude-sonnet-4.5 <=200k tokens | 2.0 |
 | claude-sonnet-4.5 >200k tokens | 1.1 |
-| claude-opus-4.5 | 1.2 |
 
 ### Features
 
@@ -229,7 +228,7 @@ Prerequisites:
 - You must have the Owner role for the group.
 
 1. On the left sidebar, select **Search or go to** and find your top-level group.
-1. Select **Settings** > **GitLab Credits**.
+1. Select **Settings** > **Usage**.
 
 {{< /tab >}}
 
@@ -241,11 +240,8 @@ Prerequisites:
 - Your instance must be able to synchronize your subscription data with GitLab.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Credits**.
+1. Select **Monitoring** > **Usage**.
 
 {{< /tab >}}
 
 {{< /tabs >}}
-
-By default, individual user data is not displayed in the GitLab Credits dashboard.
-To display it, you must enable this setting for your [group](../user/group/manage.md#display-gitlab-credits-user-data) or [instance](../administration/settings/visibility_and_access_controls.md#display-gitlab-credits-user-data).

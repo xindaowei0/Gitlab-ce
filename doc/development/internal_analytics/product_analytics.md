@@ -154,9 +154,12 @@ Prerequisites:
 
 - You must have administrator access for the instance.
 
-> [!note]
-> These instance-level settings are required to enable product analytics on GitLab Self-Managed,
-> and cascade to all projects by default.
+{{< alert type="note" >}}
+
+These instance-level settings are required to enable product analytics on GitLab Self-Managed,
+and cascade to all projects by default.
+
+{{< /alert >}}
 
 To enable product analytics on your instance:
 
