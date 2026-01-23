@@ -6,16 +6,22 @@ return if ENV['GENERATE_FRONTEND_FIXTURES_MAPPING'] == 'true'
 class ClickHouseTestRunner
   include ClickHouseSchemaHelpers
 
+  TABLE_CHECK_BATCH_SIZE = 20
+
   def truncate_tables
     ClickHouse::Client.configuration.databases.each_key do |db|
+      tables = tables_for(db)
+      next if tables.empty?
+
       # Select tables with at least one row
-      query = tables_for(db).map do |table|
-        "(SELECT '#{table}' AS table FROM #{table} LIMIT 1)"
-      end.join(' UNION ALL ')
+      tables_with_data = tables.each_slice(TABLE_CHECK_BATCH_SIZE).flat_map do |batch|
+        query = batch.map do |table|
+          "(SELECT '#{table}' AS table FROM #{table} LIMIT 1)"
+        end.join(' UNION ALL ')
 
-      next if query.empty?
+        ClickHouse::Client.select(query, db).pluck('table')
+      end
 
-      tables_with_data = ClickHouse::Client.select(query, db).pluck('table')
       tables_with_data.each do |table|
         ClickHouse::Client.execute("TRUNCATE TABLE #{table}", db)
       end
