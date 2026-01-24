@@ -1031,6 +1031,36 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
     end
   end
 
+  describe '.remove_all' do
+    before do
+      stub_feature_flag_definition(:default_enabled_flag, default_enabled: true)
+      stub_feature_flag_definition(:default_disabled_flag, default_enabled: false)
+
+      described_class.disable(:default_enabled_flag)
+      described_class.enable(:default_disabled_flag)
+    end
+
+    it 'resets feature flags to their default state' do
+      expect(described_class.enabled?(:default_enabled_flag)).to eq(false)
+      expect(described_class.enabled?(:default_disabled_flag)).to eq(true)
+
+      described_class.remove_all
+
+      expect(described_class.enabled?(:default_enabled_flag)).to eq(true)
+      expect(described_class.enabled?(:default_disabled_flag)).to eq(false)
+    end
+
+    context 'when no feature flags are persisted' do
+      it 'does not raise an error' do
+        described_class.persisted_names.each { |name| described_class.remove(name) }
+
+        expect(described_class.persisted_names).to be_empty
+
+        expect { described_class.remove_all }.not_to raise_error
+      end
+    end
+  end
+
   describe '.log_feature_flag_states?' do
     let(:log_state_changes) { false }
     let(:milestone) { "0.0" }

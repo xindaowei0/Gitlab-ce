@@ -848,6 +848,12 @@ To reset the feature flag to the default status:
 Feature.remove(:feature_flag_name)
 ```
 
+To reset all feature flags to their default status:
+
+```ruby
+Feature.remove_all
+```
+
 #### On your browser
 
 Access `http://gdk.test:3000/rails/features` to see the manage locally the feature flag.

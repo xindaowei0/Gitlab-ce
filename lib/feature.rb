@@ -242,6 +242,13 @@ module Feature
       with_feature(key, &:remove)
     end
 
+    def remove_all
+      return if persisted_names.empty?
+
+      log(key: :all, action: __method__)
+      persisted_names.each { |name| remove(name) }
+    end
+
     def reset
       Gitlab::SafeRequestStore.delete(:flipper) if Gitlab::SafeRequestStore.active?
       @flipper = nil
