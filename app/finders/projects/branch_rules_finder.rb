@@ -129,7 +129,7 @@ module Projects
 
       decoded_cursor = Base64.strict_decode64(encoded_cursor)
 
-      Gitlab::Json.parse(decoded_cursor)
+      Gitlab::Json.safe_parse(decoded_cursor)
     rescue ArgumentError, JSON::ParserError => e
       raise Gitlab::Graphql::Errors::ArgumentError, "Invalid cursor: #{e.message}"
     end

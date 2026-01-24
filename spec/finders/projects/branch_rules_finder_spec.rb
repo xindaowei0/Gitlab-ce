@@ -283,14 +283,14 @@ RSpec.describe Projects::BranchRulesFinder, feature_category: :source_code_manag
 
     it 'encodes cursor with name and id' do
       cursor = finder.send(:encode_cursor, 'test', 123)
-      decoded = Gitlab::Json.parse(Base64.strict_decode64(cursor))
+      decoded = Gitlab::Json.safe_parse(Base64.strict_decode64(cursor))
 
       expect(decoded).to eq({ 'name' => 'test', 'id' => 123 })
     end
 
     it 'encodes cursor with name only' do
       cursor = finder.send(:encode_cursor, 'test')
-      decoded = Gitlab::Json.parse(Base64.strict_decode64(cursor))
+      decoded = Gitlab::Json.safe_parse(Base64.strict_decode64(cursor))
 
       expect(decoded).to eq({ 'name' => 'test', 'id' => nil })
     end
