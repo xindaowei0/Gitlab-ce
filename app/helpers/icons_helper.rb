@@ -235,7 +235,7 @@ module IconsHelper
   end
 
   def parse_sprite_definition(sprite_definition)
-    Gitlab::Json.parse(
+    Gitlab::Json.safe_parse(
       Rails.application
            .assets_manifest
            .find_sources(sprite_definition)
