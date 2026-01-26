@@ -1395,6 +1395,10 @@ production: &base
     # username_file: /home/git/gitlab/.gitlab_zoekt_username
     # password_file: /home/git/gitlab/.gitlab_zoekt_password
 
+  ## GitLab Knowledge Graph settings
+  # knowledge_graph:
+    # base_url: http://localhost:8080
+
   ## GitLab Elasticsearch settings
   elasticsearch:
     indexer_path: /home/git/gitlab-elasticsearch-indexer/

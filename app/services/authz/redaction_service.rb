@@ -50,13 +50,16 @@ module Authz
       RESOURCE_CLASSES.keys
     end
 
-    def initialize(user:, resources_by_type:, source:, logger: nil)
+    attr_reader :authorization_context
+
+    def initialize(user:, resources_by_type:, source:, logger: nil, authorization_context: nil)
       raise ArgumentError, 'user is required' if user.nil?
 
       @user = user
       @resources_by_type = resources_by_type
       @source = source
       @logger = logger
+      @authorization_context = authorization_context
     end
 
     def execute
