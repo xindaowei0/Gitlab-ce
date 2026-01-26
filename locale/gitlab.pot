@@ -2902,6 +2902,9 @@ msgstr ""
 msgid "AICatalog|Flows use multiple agents to complete tasks automatically."
 msgstr ""
 
+msgid "AICatalog|Foundational"
+msgstr ""
+
 msgid "AICatalog|Foundational agent"
 msgstr ""
 
@@ -5719,7 +5722,10 @@ msgstr ""
 msgid "AdminSelfHostedModels|Test connection"
 msgstr ""
 
-msgid "AdminSelfHostedModels|The self-hosted model was successfully %{action}."
+msgid "AdminSelfHostedModels|The self-hosted model was successfully created. Link it to a feature to start using it."
+msgstr ""
+
+msgid "AdminSelfHostedModels|The self-hosted model was successfully saved."
 msgstr ""
 
 msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
@@ -5746,7 +5752,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|You are about to delete the %{boldStart}%{modelName}%{boldEnd} self-hosted model. This action cannot be undone."
 msgstr ""
 
-msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. %{linkStart}Add a self-hosted model%{linkEnd} to get started."
+msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. %{newModelLinkStart}Add a self-hosted model%{newModelLinkEnd} and link it to an %{featuresTabLinkStart}AI-native feature%{featuresTabLinkEnd} to start using it."
 msgstr ""
 
 msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. A GitLab Duo Enterprise add-on is required to manage self-hosted models."
