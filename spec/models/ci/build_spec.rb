@@ -150,7 +150,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
     end
 
-    describe 'timed_out_running_builds', :freeze_time do
+    describe 'timed_out_builds', :freeze_time do
       let!(:running_build) { create(:ci_running_build, build: build) }
       let!(:timed_out_running_build) do
         create(:ci_running_build,
@@ -158,12 +158,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           created_at: timed_out_build.timeout.seconds.ago)
       end
 
-      let!(:pending_build) { create(:ci_build, :pending, timeout: 600) }
       let(:build) { create(:ci_build, :running, timeout: 600) }
       let(:timed_out_build) { create(:ci_build, :running, timeout: 300) }
 
-      it 'only fetches the timed out running builds' do
-        expect(described_class.timed_out_running_builds.pluck(:id)).to contain_exactly(timed_out_build.id)
+      it 'only fetches the timed out builds' do
+        expect(described_class.timed_out_builds.pluck(:id)).to contain_exactly(timed_out_build.id)
       end
     end
 
@@ -179,7 +178,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:timed_out_build) { create(:ci_build, :running, timeout: 300) }
 
       it 'only fetches the timed out builds' do
-        expect(described_class.not_timed_out_running_builds.pluck(:id)).to contain_exactly(build.id)
+        expect(described_class.not_timed_out_builds.pluck(:id)).to contain_exactly(build.id)
       end
     end
 
@@ -6570,28 +6569,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           expect(recorder.log).not_to include(/"p_ci_builds"."partition_id" =/)
         end
       end
-    end
-  end
-
-  describe '.by_ref' do
-    subject(:with_ref) { described_class.with_ref(ref) }
-
-    let_it_be(:build2) do
-      create(:ci_build, pipeline: pipeline, yaml_variables: [])
-    end
-
-    context 'when matching ref exists' do
-      let(:ref) { project.default_branch }
-
-      it 'returns the matching build' do
-        is_expected.to contain_exactly(build, build2)
-      end
-    end
-
-    context 'when matching ref does not exist' do
-      let(:ref) { 'nonexistent_ref' }
-
-      it { is_expected.to be_empty }
     end
   end
 end

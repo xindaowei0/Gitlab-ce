@@ -51,10 +51,13 @@ The package is permanently deleted.
 
 To delete a package, you can also use [the API](../../../api/packages.md#delete-a-project-package).
 
-> [!note]
-> You can introduce a dependency confusion risk
-> if you delete a package while
-> [request forwarding](supported_functionality.md#forwarding-requests) is turned on.
+{{< alert type="note" >}}
+
+You can introduce a dependency confusion risk
+if you delete a package while
+[request forwarding](supported_functionality.md#forwarding-requests) is turned on.
+
+{{< /alert >}}
 
 ## Delete package assets
 

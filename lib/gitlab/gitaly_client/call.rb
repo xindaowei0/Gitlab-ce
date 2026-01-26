@@ -16,7 +16,10 @@ module Gitlab
 
       def call(&block)
         response = recording_request do
-          GitalyClient.execute(@storage, @service, @rpc, @request, remote_storage: @remote_storage, timeout: @timeout, gitaly_context: @gitaly_context, &block)
+          GitalyClient.execute(@storage, @service, @rpc, @request,
+            remote_storage: @remote_storage,
+            timeout: @timeout,
+            gitaly_context: @gitaly_context, &block)
         end
 
         if response.is_a?(Enumerator)
@@ -29,21 +32,25 @@ module Gitlab
           instrument_stream(response)
         else
           store_timings
-          response
+          circuit_breaker.call { response }
         end
       rescue StandardError => err
         store_timings
         set_gitaly_error_metadata(err) if err.is_a?(::GRPC::BadStatus)
 
-        raise err
+        circuit_breaker.call { raise err }
       end
 
       private
 
+      def circuit_breaker
+        @circuit_breaker ||= CircuitBreaker.new(service: @service, rpc: @rpc)
+      end
+
       def instrument_stream(response)
         Enumerator.new do |yielder|
           loop do
-            value = recording_request { response.next }
+            value = recording_request { circuit_breaker.call { response.next } }
 
             yielder.yield(value)
           end

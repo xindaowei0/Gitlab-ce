@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::GitalyClient::Call, feature_category: :gitaly do
+RSpec.describe Gitlab::GitalyClient::Call, :clean_gitlab_redis_rate_limiting, feature_category: :gitaly do
   describe '#call', :request_store do
     let(:client) { Gitlab::GitalyClient }
     let(:storage) { 'default' }
@@ -170,6 +170,99 @@ RSpec.describe Gitlab::GitalyClient::Call, feature_category: :gitaly do
                 }
               )
             end
+          end
+        end
+      end
+    end
+
+    describe 'circuit breaker integration' do
+      before do
+        allow(Gitlab::GitalyClient).to receive(:stub).and_return(double)
+      end
+
+      let(:exhausted_exception) { GRPC::ResourceExhausted.new("Gitaly exhausted") }
+
+      it 'opens circuit after threshold of ResourceExhausted errors' do
+        allow(Gitlab::GitalyClient).to receive(:execute).and_raise(exhausted_exception)
+
+        gitaly_call = described_class.new(storage, service, rpc, request, nil, 10)
+
+        10.times do
+          expect { gitaly_call.call }.to raise_error(GRPC::ResourceExhausted)
+        end
+
+        expect { gitaly_call.call }.to raise_error(Gitlab::Git::ResourceExhaustedError, /Circuit is open/)
+      end
+
+      it 'bypasses circuit breaker for authenticated requests' do
+        user = build(:user)
+        allow(Gitlab::GitalyClient).to receive(:execute).and_raise(exhausted_exception)
+
+        Gitlab::ApplicationContext.with_context(user: user) do
+          gitaly_call = described_class.new(storage, service, rpc, request, nil, 10)
+
+          # Should not open circuit even after many failures
+          15.times do
+            expect { gitaly_call.call }.to raise_error(GRPC::ResourceExhausted)
+          end
+        end
+      end
+
+      it 'isolates circuits by service and rpc' do
+        rpc1 = :find_all_branches
+        rpc2 = :find_all_tags
+
+        allow(Gitlab::GitalyClient).to receive(:execute).and_call_original
+        allow(Gitlab::GitalyClient).to receive(:execute)
+          .with(anything, anything, rpc1, anything, anything)
+          .and_raise(exhausted_exception)
+
+        gitaly_call1 = described_class.new(storage, service, rpc1, request, nil, 10)
+        10.times { expect { gitaly_call1.call }.to raise_error(GRPC::ResourceExhausted) }
+        expect { gitaly_call1.call }.to raise_error(/Circuit is open/)
+
+        allow(Gitlab::GitalyClient).to receive(:execute)
+          .with(anything, anything, rpc2, anything, anything)
+          .and_return(double)
+
+        gitaly_call2 = described_class.new(storage, service, rpc2, request, nil, 10)
+        expect { gitaly_call2.call }.not_to raise_error
+      end
+
+      context 'with streaming enumerator responses' do
+        it 'opens circuit when enumerator consumption fails with ResourceExhausted' do
+          allow(Gitlab::GitalyClient).to receive(:execute) do
+            Enumerator.new do
+              raise exhausted_exception
+            end
+          end
+
+          gitaly_call = described_class.new(storage, service, rpc, request, nil, 10)
+
+          # Fail 10 times during enumerator consumption
+          10.times do
+            response = gitaly_call.call
+            expect { response.to_a }.to raise_error(GRPC::ResourceExhausted)
+          end
+
+          # On the 11th attempt, circuit should be open
+          response = gitaly_call.call
+          expect { response.to_a }.to raise_error(Gitlab::Git::ResourceExhaustedError, /Circuit is open/)
+        end
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(add_curcuit_breaker_to_gitaly: false)
+        end
+
+        it 'does not open circuit' do
+          allow(Gitlab::GitalyClient).to receive(:execute).and_raise(exhausted_exception)
+
+          gitaly_call = described_class.new(storage, service, rpc, request, nil, 10)
+
+          15.times do
+            expect { gitaly_call.call }.to raise_error(GRPC::ResourceExhausted)
           end
         end
       end

@@ -101,6 +101,11 @@ msgid_plural "%d Modules"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d Package"
+msgid_plural "%d Packages"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d Scanned URL"
 msgid_plural "%d Scanned URLs"
 msgstr[0] ""
@@ -2806,6 +2811,9 @@ msgstr ""
 msgid "AICatalog|Enable in group"
 msgstr ""
 
+msgid "AICatalog|Enable in project"
+msgstr ""
+
 msgid "AICatalog|Excessive resource usage"
 msgstr ""
 
@@ -4204,9 +4212,6 @@ msgstr ""
 msgid "AccessTokens|Grant permissions only to specific resources in your groups or projects."
 msgstr ""
 
-msgid "AccessTokens|Grant permissions to resources in your GitLab user account."
-msgstr ""
-
 msgid "AccessTokens|Group and project access"
 msgstr ""
 
@@ -4453,9 +4458,6 @@ msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
 msgstr ""
 
 msgid "AccessTokens|User permissions"
-msgstr ""
-
-msgid "AccessTokens|User resources"
 msgstr ""
 
 msgid "AccessTokens|View details"
@@ -16776,9 +16778,6 @@ msgstr ""
 msgid "Collapse all files"
 msgstr ""
 
-msgid "Collapse directory / Move to parent"
-msgstr ""
-
 msgid "Collapse eligible approvers"
 msgstr ""
 
@@ -21128,9 +21127,6 @@ msgid "CreateGroup|You don’t have permission to create groups."
 msgstr ""
 
 msgid "CreateGroup|You have reached the group limit until you verify your account."
-msgstr ""
-
-msgid "CreateGroup|You have reached the limit of three top-level groups. To create another group, reduce the number of groups you have, or upgrade to a paid tier."
 msgstr ""
 
 msgid "CreateTag|Tag"
@@ -28673,16 +28669,10 @@ msgstr ""
 msgid "Expand all"
 msgstr ""
 
-msgid "Expand all directories on the same level"
-msgstr ""
-
 msgid "Expand all files"
 msgstr ""
 
 msgid "Expand all lines"
-msgstr ""
-
-msgid "Expand directory / Move to first child"
 msgstr ""
 
 msgid "Expand eligible approvers"
@@ -29778,9 +29768,6 @@ msgid "File %{current} of %{total}"
 msgstr ""
 
 msgid "File Tree"
-msgstr ""
-
-msgid "File Tree Browser"
 msgstr ""
 
 msgid "File actions"
@@ -34077,9 +34064,6 @@ msgstr ""
 msgid "Groups are the best way to manage projects and members."
 msgstr ""
 
-msgid "Groups couldn't be loaded. Refresh the page to try again."
-msgstr ""
-
 msgid "GroupsEmptyState|A group is a collection of several projects"
 msgstr ""
 
@@ -34260,12 +34244,6 @@ msgstr ""
 msgid "Groups|Avatar will be removed. Are you sure?"
 msgstr ""
 
-msgid "Groups|Browse groups that are archived or pending deletion."
-msgstr ""
-
-msgid "Groups|Browse groups to learn from and contribute to."
-msgstr ""
-
 msgid "Groups|Cancel, keep group"
 msgstr ""
 
@@ -34291,9 +34269,6 @@ msgid "Groups|Enter a descriptive name for your group."
 msgstr ""
 
 msgid "Groups|Enter a path for your group."
-msgstr ""
-
-msgid "Groups|Explore active groups"
 msgstr ""
 
 msgid "Groups|Group ID"
@@ -34333,9 +34308,6 @@ msgid "Groups|Members, projects, trials, and paid subscriptions are tied to a sp
 msgstr ""
 
 msgid "Groups|Must start with letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
-msgstr ""
-
-msgid "Groups|No inactive groups found"
 msgstr ""
 
 msgid "Groups|Remove avatar"
@@ -39975,9 +39947,6 @@ msgstr ""
 msgid "Learn more about deploying to a cluster"
 msgstr ""
 
-msgid "Learn more about free user limits"
-msgstr ""
-
 msgid "Learn more about group-level project templates"
 msgstr ""
 
@@ -43924,12 +43893,6 @@ msgid "Move"
 msgstr ""
 
 msgid "Move down"
-msgstr ""
-
-msgid "Move focus to the next file or directory"
-msgstr ""
-
-msgid "Move focus to the previous file or directory"
 msgstr ""
 
 msgid "Move issue"
@@ -48152,11 +48115,6 @@ msgstr ""
 
 msgid "Package type must be PyPI"
 msgstr ""
-
-msgid "PackageRegistry|%d package"
-msgid_plural "PackageRegistry|%d packages"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "PackageRegistry|%{count} selected"
 msgid_plural "PackageRegistry|%{count} selected"
@@ -53491,9 +53449,6 @@ msgstr ""
 msgid "ProjectSettings|Delete project"
 msgstr ""
 
-msgid "ProjectSettings|Describe what this regex enforces. Include examples of valid titles."
-msgstr ""
-
 msgid "ProjectSettings|Determine what happens to the commit history when you merge a merge request."
 msgstr ""
 
@@ -53737,7 +53692,10 @@ msgstr ""
 msgid "ProjectSettings|Publish, store, and view packages in a project."
 msgstr ""
 
-msgid "ProjectSettings|Regular expression that all merge request titles must match. %{link_start}What is a regex?%{link_end}"
+msgid "ProjectSettings|Regex explanation"
+msgstr ""
+
+msgid "ProjectSettings|Regex that all merge request titles must match"
 msgstr ""
 
 msgid "ProjectSettings|Relative path:"
@@ -53851,6 +53809,9 @@ msgstr ""
 msgid "ProjectSettings|The host of your data collector instance."
 msgstr ""
 
+msgid "ProjectSettings|The plain language explanation of what this expression enforces. Consider including examples that will pass."
+msgstr ""
+
 msgid "ProjectSettings|These checks must pass before merge requests can be merged."
 msgstr ""
 
@@ -53873,12 +53834,6 @@ msgid "ProjectSettings|This setting will be applied to all projects unless overr
 msgstr ""
 
 msgid "ProjectSettings|Title regex"
-msgstr ""
-
-msgid "ProjectSettings|Title regex description"
-msgstr ""
-
-msgid "ProjectSettings|Titles must start with a tag, e.g. [Feature] Add login"
 msgstr ""
 
 msgid "ProjectSettings|Topics are publicly visible even on private projects. Do not include sensitive information in topic names. %{linkStart}Learn more%{linkEnd}."
@@ -59396,6 +59351,9 @@ msgstr ""
 msgid "ScanResultPolicy|For scanners that require builds, when a project does not have a build pipeline."
 msgstr ""
 
+msgid "ScanResultPolicy|Global Settings"
+msgstr ""
+
 msgid "ScanResultPolicy|Grant bypass permissions to users based on their organizational role or custom role assignments."
 msgstr ""
 
@@ -59633,6 +59591,9 @@ msgstr ""
 msgid "ScanResultPolicy|Service accounts"
 msgstr ""
 
+msgid "ScanResultPolicy|Severity and status settings will apply to all scan rules"
+msgstr ""
+
 msgid "ScanResultPolicy|Severity is:"
 msgstr ""
 
@@ -59670,6 +59631,9 @@ msgid "ScanResultPolicy|When %{scanners} finds scanner-specific conditions in an
 msgstr ""
 
 msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} %{boldDescription} all the following criteria:"
+msgstr ""
+
+msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} vulnerability type that matches all the following criteria:"
 msgstr ""
 
 msgid "ScanResultPolicy|When a security policy fails for an unspecified reason."
@@ -61747,9 +61711,6 @@ msgstr ""
 msgid "SecurityOrchestration|Denylist details"
 msgstr ""
 
-msgid "SecurityOrchestration|Dependency Scanning Rule"
-msgstr ""
-
 msgid "SecurityOrchestration|Description"
 msgstr ""
 
@@ -61843,9 +61804,6 @@ msgstr ""
 msgid "SecurityOrchestration|Excluded projects"
 msgstr ""
 
-msgid "SecurityOrchestration|Exploit settings"
-msgstr ""
-
 msgid "SecurityOrchestration|External event"
 msgstr ""
 
@@ -61901,9 +61859,6 @@ msgid "SecurityOrchestration|For large groups, there may be a significant delay 
 msgstr ""
 
 msgid "SecurityOrchestration|Gather violation data and developer feedback"
-msgstr ""
-
-msgid "SecurityOrchestration|Global Settings"
 msgstr ""
 
 msgid "SecurityOrchestration|Group ID: %{id}"
@@ -62286,9 +62241,6 @@ msgstr ""
 msgid "SecurityOrchestration|Run scans for merge request pipelines targeting default branches and on default branches. Optimized for MR approval policy compatibility"
 msgstr ""
 
-msgid "SecurityOrchestration|Runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} vulnerability type that matches all the following criteria:"
-msgstr ""
-
 msgid "SecurityOrchestration|Runs comprehensive scans for `release/*` branches and when merging to main/production branches"
 msgstr ""
 
@@ -62458,9 +62410,6 @@ msgid "SecurityOrchestration|Settings from outside of the policy cannot override
 msgstr ""
 
 msgid "SecurityOrchestration|Several merge request approval policy criteria have been deprecated. Policies using these criteria will not work after GitLab 18.0 (May 10, 2025). You must edit these policies to replace or remove the deprecated criteria."
-msgstr ""
-
-msgid "SecurityOrchestration|Severity and status settings will apply to all scan rules"
 msgstr ""
 
 msgid "SecurityOrchestration|Severity is %{severity}."
@@ -62766,9 +62715,6 @@ msgstr ""
 msgid "SecurityOrchestration|When %{scanners} %{vulnerabilitiesAllowed} %{vulnerability} in an open merge request %{targeting}%{branches}%{branchExceptionsString}%{criteriaApply}"
 msgstr ""
 
-msgid "SecurityOrchestration|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} vulnerability type that matches all the following criteria:"
-msgstr ""
-
 msgid "SecurityOrchestration|When license scanner finds any license except %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
 msgstr ""
 
@@ -63018,9 +62964,6 @@ msgstr ""
 msgid "SecurityOrchestration|scanner finds"
 msgstr ""
 
-msgid "SecurityOrchestration|scanners"
-msgstr ""
-
 msgid "SecurityOrchestration|scanners find"
 msgstr ""
 
@@ -63061,9 +63004,6 @@ msgid "SecurityOrchestration|type: scan_result_policy is replaced with %{linkSta
 msgstr ""
 
 msgid "SecurityOrchestration|v2"
-msgstr ""
-
-msgid "SecurityOrchestration|vulnerabilities allowed"
 msgstr ""
 
 msgid "SecurityOrchestration|with %{exceptionType}"
@@ -64246,9 +64186,6 @@ msgstr ""
 msgid "Select target project"
 msgstr ""
 
-msgid "Select the focused file or directory"
-msgstr ""
-
 msgid "Select timezone"
 msgstr ""
 
@@ -64316,9 +64253,6 @@ msgid "Send notifications for broken pipelines."
 msgstr ""
 
 msgid "Send notifications for the default branch."
-msgstr ""
-
-msgid "Send notifications only when the pipeline status changes."
 msgstr ""
 
 msgid "Send report"
@@ -70823,9 +70757,6 @@ msgstr ""
 msgid "To continue, you need to select the link in the confirmation email we sent to verify your email address. If you didn't get our email, select %{strongStart}Resend confirmation email.%{strongEnd}"
 msgstr ""
 
-msgid "To create another group, reduce the number of groups you have, or upgrade to a paid tier."
-msgstr ""
-
 msgid "To delete the item from the UI:"
 msgstr ""
 
@@ -71826,9 +71757,6 @@ msgid "TransferGroup|Transfer failed: %{error_message}"
 msgstr ""
 
 msgid "TransferGroup|You don't have enough permissions."
-msgstr ""
-
-msgid "TransferGroup|You have reached the limit of three top-level groups. To transfer this group to the top-level, reduce the number of top-level groups you have, or upgrade to a paid tier."
 msgstr ""
 
 msgid "TransferOrganization|Cannot transfer users because the existing organization could not be found."
@@ -78104,9 +78032,6 @@ msgstr ""
 msgid "WorkItem|Development"
 msgstr ""
 
-msgid "WorkItem|Disable list item"
-msgstr ""
-
 msgid "WorkItem|Discard changes"
 msgstr ""
 
@@ -78156,9 +78081,6 @@ msgid "WorkItem|Email work item to this project"
 msgstr ""
 
 msgid "WorkItem|Emoji reactions"
-msgstr ""
-
-msgid "WorkItem|Enable list item"
 msgstr ""
 
 msgid "WorkItem|Enter the work item description"
@@ -80170,9 +80092,6 @@ msgstr ""
 msgid "You have no permissions"
 msgstr ""
 
-msgid "You have reached the limit of three top-level groups"
-msgstr ""
-
 msgid "You have successfully purchased %{product}. You'll receive a receipt by email. Your purchase may take a minute to sync, so refresh the page if you don't see it yet."
 msgstr ""
 
@@ -80681,10 +80600,10 @@ msgstr ""
 msgid "Your merge requests have a new homepage!"
 msgstr ""
 
-msgid "Your merge requests merged in the last 2 weeks."
+msgid "Your merge requests that are waiting for approvals."
 msgstr ""
 
-msgid "Your merge requests that are waiting for approvals."
+msgid "Your merge requests that have been merged."
 msgstr ""
 
 msgid "Your merge requests with approvals by all assigned reviewers."
@@ -80786,7 +80705,7 @@ msgstr ""
 msgid "Your review"
 msgstr ""
 
-msgid "Your review requests merged in the last 2 weeks."
+msgid "Your review requests that have been merged."
 msgstr ""
 
 msgid "Your reviews you've requested changes for or commented on."
