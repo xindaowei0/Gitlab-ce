@@ -1,14 +1,9 @@
 <script>
 import Tracking from '~/tracking';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { SUPPORT_BOT_USERNAME } from '~/issues/show/utils/issuable_data';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { sprintf, __ } from '~/locale';
-import {
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_TICKET,
-} from '~/work_items/constants';
+import { WORK_ITEM_TYPE_ENUM_INCIDENT, WORK_ITEM_TYPE_ENUM_TICKET } from '~/work_items/constants';
 import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_active_board_item.mutation.graphql';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
 import BoardCardInner from './board_card_inner.vue';
@@ -126,13 +121,11 @@ export default {
 
       e.preventDefault();
 
-      // we redirect to legacy page instead of opening the drawer
-      // should be removed when we introduce incident/ticket WI type
+      // we redirect to incident page instead of opening the drawer
+      // should be removed when we introduce incident WI type
       if (
         this.item.type === WORK_ITEM_TYPE_ENUM_INCIDENT ||
-        this.item.type === WORK_ITEM_TYPE_ENUM_TICKET ||
-        (this.item.type === WORK_ITEM_TYPE_ENUM_ISSUE &&
-          this.item.author?.username === SUPPORT_BOT_USERNAME)
+        this.item.type === WORK_ITEM_TYPE_ENUM_TICKET
       ) {
         visitUrl(this.item.webUrl);
         return;
@@ -223,7 +216,7 @@ export default {
     :data-item-iid="item.iid"
     :data-item-path="item.referencePath"
     data-testid="board-card"
-    class="board-card gl-border gl-relative gl-mb-3 gl-rounded-lg gl-border-section gl-bg-section gl-leading-normal hover:gl-bg-subtle dark:hover:gl-bg-gray-200"
+    class="board-card gl-border gl-relative gl-mb-3 gl-rounded-base gl-border-section gl-bg-section gl-leading-normal hover:gl-bg-subtle dark:hover:gl-bg-gray-200"
   >
     <div @click="toggleIssue">
       <a
@@ -240,7 +233,7 @@ export default {
         :data-row-index="rowIndex"
         :style="cardStyle"
         data-testid="board-card-button"
-        class="board-card-button gl-absolute gl-inset-0 gl-block gl-rounded-lg gl-border-0 gl-bg-transparent gl-p-0 gl-outline-none focus:gl-focus"
+        class="board-card-button gl-absolute gl-inset-0 gl-block gl-rounded-base gl-border-0 gl-bg-transparent gl-p-0 gl-outline-none focus:gl-focus"
         @keydown.left.exact.prevent="focusLeft"
         @keydown.right.exact.prevent="focusRight"
         @keydown.down.exact.prevent="focusNext"

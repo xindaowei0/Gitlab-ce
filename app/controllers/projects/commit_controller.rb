@@ -31,8 +31,6 @@ class Projects::CommitController < Projects::ApplicationController
   feature_category :source_code_management
   urgency :low, [:pipelines, :merge_requests, :show]
 
-  helper_method :rapid_diffs_presenter
-
   def show
     apply_diff_view_cookie!
 
@@ -41,6 +39,14 @@ class Projects::CommitController < Projects::ApplicationController
         if rapid_diffs_enabled? && !rapid_diffs_force_disabled?
           @js_action_name = 'rapid_diffs'
           @files_changed_count = @commit.stats.files
+          @rapid_diffs_presenter = RapidDiffs::CommitPresenter.new(
+            @commit,
+            diff_view,
+            commit_diff_options,
+            nil,
+            current_user,
+            define_environment
+          )
           render action: :rapid_diffs
         else
           @ref = commit_params_safe[:id]
@@ -180,17 +186,6 @@ class Projects::CommitController < Projects::ApplicationController
 
   private
 
-  def rapid_diffs_presenter
-    @rapid_diffs_presenter ||= RapidDiffs::CommitPresenter.new(
-      @commit,
-      diff_view: diff_view,
-      diff_options: commit_diff_options,
-      request_params: params,
-      current_user: current_user,
-      environment: define_environment
-    )
-  end
-
   def rapid_diffs_enabled?
     ::Feature.enabled?(:rapid_diffs_on_commit_show, current_user, type: :wip)
   end
@@ -223,7 +218,7 @@ class Projects::CommitController < Projects::ApplicationController
     params.require(:note).permit(
       :type,
       :note,
-      position: [:old_path, :new_path, :old_line, :new_line, :position_type, :x, :y, :width, :height]
+      position: [:old_path, :new_path, :old_line, :new_line]
     ).tap do |create_params|
       enrich_note_params(create_params, params[:in_reply_to_discussion_id])
     end
@@ -236,7 +231,6 @@ class Projects::CommitController < Projects::ApplicationController
       create_params[:position][:old_line] = create_params[:position][:old_line]&.to_i.presence
       create_params[:position][:new_line] = create_params[:position][:new_line]&.to_i.presence
       create_params[:type] = 'DiffNote' if create_params[:type].blank?
-      create_params[:position][:position_type] = 'text' unless create_params[:position][:position_type].present?
       create_params[:position] = enrich_position_data(create_params[:position])
     end
 
@@ -251,7 +245,8 @@ class Projects::CommitController < Projects::ApplicationController
     position.reverse_merge!(
       'base_sha' => noteable.diff_refs.base_sha,
       'start_sha' => noteable.diff_refs.start_sha,
-      'head_sha' => noteable.diff_refs.head_sha
+      'head_sha' => noteable.diff_refs.head_sha,
+      'position_type' => 'text'
     )
 
     position

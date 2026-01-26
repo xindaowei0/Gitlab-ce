@@ -364,68 +364,6 @@ deploy:
 In this example, the `requires_approval` input is set to `true` when `deployment_type` is either
 `canary` or `blue-green`. In all other cases, the default is `false` and both `true` or `false` are allowed options.
 
-### Allow user-entered values with `default: null`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218804) in GitLab 18.9.
-
-{{< /history >}}
-
-Use `spec:inputs:rules` with `default: null` and without `options` to allow users to enter
-their own value for an input. This is useful for workflow-specific values like environment names
-or test configurations.
-
-For example:
-
-```yaml
-spec:
-  inputs:
-    deployment_type:
-      options: ['standard', 'custom']
-      default: 'standard'
-
-    custom_config:
-      description: 'Custom configuration value'
-      rules:
-        - if: $[[ inputs.deployment_type ]] == 'custom'
-          default: null
----
-
-deploy:
-  script: echo "Config: $[[ inputs.custom_config ]]"
-```
-
-In this example, when `deployment_type` is `custom`, the `custom_config` input is listed on the run pipeline page
-and users must enter a value for the input.
-
-### Use boolean inputs with `spec:inputs:rules`
-
-You can use boolean inputs in rule conditions. Boolean values can be compared using boolean literals (`true`/`false`):
-
-```yaml
-spec:
-  inputs:
-    publish:
-      type: boolean
-      default: true
-
-    publish_stage:
-      rules:
-        - if: $[[ inputs.publish ]] == true
-          default: 'publish'
-        - if: $[[ inputs.publish ]] == false
-          default: 'test'
----
-
-job:
-  stage: $[[ inputs.publish_stage ]]
-  script: echo "Publishing is $[[ inputs.publish ]]"
-```
-
-In this example, when `publish` is `true`, `publish_stage` defaults to `publish`. When `publish` is `false`,
-it defaults to `test`.
-
 ## Set input values
 
 ### For configuration added with `include`
@@ -581,7 +519,7 @@ This feature is available for testing, but not ready for production use.
 {{< /alert >}}
 
 You can reuse input definitions across multiple CI/CD configurations by defining them in external files
-and including them a project's pipeline configuration with [`spec:include`](../yaml/_index.md#specinclude).
+and including them with [`spec:include`](../yaml/_index.md#specinclude).
 
 Create a file with input definitions, for example in a file named `shared-inputs.yml`:
 
@@ -625,28 +563,34 @@ spec:
 ---
 ```
 
-> [!note]
-> You cannot use `spec:include` in [CI/CD components](../components/_index.md#component-spec-section).
-
 ### Override inputs from an external file
 
-{{< history >}}
+If you define an input in both an included input file, and the `inputs:` section in the `.gitlab-ci.yml` configuration,
+the inputs from the file are overridden.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/557867) in GitLab 18.9.
+For example, in a `shared-inputs.yml` file:
 
-{{< /history >}}
-
-Input keys must be unique across all included files and inline specifications.
-If you define an input with the same key in multiple included files, or in both
-an included file and the `inputs:` section in the `.gitlab-ci.yml` configuration,
-the following error is returned:
-
-```plaintext
-Duplicate input keys found: environment. Input keys must be unique across all included files and inline specifications.
+```yaml
+inputs:
+  environment:
+    options: ['staging', 'production']
+  region:
+    default: 'us-east-1'
 ```
 
-To fix this error, ensure each input key is defined only once, either in an included
-file or in the inline `inputs:` section, but not both.
+Then then you include the file in your `.gitlab-ci.yml`:
+
+```yaml
+spec:
+  include:
+    - local: /shared-inputs.yml
+  inputs:
+    environment: 'canary'
+---
+```
+
+In this case, the `environment` input options in the file are overridden by the
+`inputs: environment` configuration in the `.gitlab-ci.yml` file.
 
 ## Specify functions to manipulate input values
 

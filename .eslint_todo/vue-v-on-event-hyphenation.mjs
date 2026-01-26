@@ -3,6 +3,8 @@
  */
 export default {
   files: [
+    'app/assets/javascripts/admin/abuse_report/components/abuse_report_app.vue',
+    'app/assets/javascripts/admin/abuse_report/components/report_header.vue',
     'app/assets/javascripts/admin/abuse_reports/components/abuse_reports_filtered_search_bar.vue',
     'app/assets/javascripts/analytics/cycle_analytics/components/base.vue',
     'app/assets/javascripts/analytics/cycle_analytics/components/filter_bar.vue',
@@ -207,6 +209,7 @@ export default {
     'app/assets/javascripts/work_items/components/work_item_actions.vue',
     'app/assets/javascripts/work_items/components/work_item_assignees.vue',
     'app/assets/javascripts/work_items/components/work_item_attributes_wrapper.vue',
+    'app/assets/javascripts/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue',
     'app/assets/javascripts/work_items/components/work_item_crm_contacts.vue',
     'app/assets/javascripts/work_items/components/work_item_dates.vue',
     'app/assets/javascripts/work_items/components/work_item_description.vue',
@@ -228,7 +231,6 @@ export default {
     'app/assets/javascripts/work_items/components/work_item_relationships/work_item_relationship_list.vue',
     'app/assets/javascripts/work_items/components/work_item_relationships/work_item_relationships.vue',
     'app/assets/javascripts/work_items/components/work_item_sticky_header.vue',
-    'app/assets/javascripts/work_items/list/components/work_item_bulk_edit_sidebar.vue',
     'app/assets/javascripts/work_items/pages/create_work_item.vue',
     'app/assets/javascripts/work_items/pages/work_item_root.vue',
     'app/assets/javascripts/work_items/pages/work_items_list_app.vue',
@@ -368,6 +370,8 @@ export default {
     'ee/app/assets/javascripts/workspaces/common/components/workspaces_list/workspaces_list.vue',
     'ee/app/assets/javascripts/workspaces/common/components/workspaces_list/workspaces_table.vue',
     'ee/app/assets/javascripts/workspaces/dropdown_group/components/workspaces_dropdown_group.vue',
+    'ee/app/assets/javascripts/workspaces/user/pages/create.vue',
+    'ee/app/assets/javascripts/workspaces/user/pages/list.vue',
   ],
   rules: {
     'vue/v-on-event-hyphenation': 'off',

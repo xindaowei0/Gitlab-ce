@@ -43,7 +43,7 @@ RSpec.describe Banzai::Filter::MarkdownFilter, feature_category: :markdown do
     it 'adds language to lang attribute when specified' do
       result = filter("```html\nsome code\n```", no_sourcepos: true)
 
-      expect(result).to start_with('<pre lang="html"><code>')
+      expect(result).to start_with('<pre data-lang="html"><code>')
     end
 
     it 'does not add language to lang attribute when not specified' do
@@ -55,13 +55,13 @@ RSpec.describe Banzai::Filter::MarkdownFilter, feature_category: :markdown do
     it 'works with utf8 chars in language' do
       result = filter("```日\nsome code\n```", no_sourcepos: true)
 
-      expect(result).to start_with('<pre lang="日"><code>')
+      expect(result).to start_with('<pre data-lang="日"><code>')
     end
 
     it 'works with additional language parameters' do
       result = filter("```ruby:red gem foo\nsome code\n```", no_sourcepos: true)
 
-      expect(result).to include('lang="ruby:red"')
+      expect(result).to include('data-lang="ruby:red"')
       expect(result).to include('data-meta="gem foo"')
     end
   end
@@ -175,7 +175,7 @@ RSpec.describe Banzai::Filter::MarkdownFilter, feature_category: :markdown do
         <p><span data-math-style="display">
         5+5
         </span></p>
-        <pre lang="math" data-math-style="display"><code>6+6
+        <pre data-lang="math" data-math-style="display"><code>6+6
         </code></pre>
       EXPECTED
 

@@ -14,13 +14,20 @@ title: Composer API
 
 Use this API to interact with the [Composer package manager client](../../user/packages/composer_repository/_index.md).
 
-> [!warning]
-> This API is used by the [Composer package manager client](https://getcomposer.org/)
-> and is generally not meant for manual consumption.
+{{< alert type="warning" >}}
+
+This API is used by the [Composer package manager client](https://getcomposer.org/)
+and is generally not meant for manual consumption.
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
 
 These endpoints do not adhere to the standard API authentication methods.
 See the [Composer package registry documentation](../../user/packages/composer_repository/_index.md)
 for details on which headers and token types are supported. Undocumented authentication methods might be removed in the future.
+
+{{< /alert >}}
 
 ## Base repository request
 

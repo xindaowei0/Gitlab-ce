@@ -379,7 +379,7 @@ RSpec.describe Banzai::Pipeline::AsciiDocPipeline, feature_category: :wiki do
           <div>
           <div>
           <div class="gl-relative markdown-code-block js-markdown-code">
-          <pre data-canonical-lang="js" class="code highlight js-syntax-highlight language-javascript" v-pre="true"><code><span id="LC1" class="line" lang="javascript"><span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="dl">'</span><span class="s1">hello world</span><span class="dl">'</span><span class="p">)</span></span></code></pre>
+          <pre data-canonical-lang="js" class="code highlight js-syntax-highlight language-javascript" v-pre="true"><code><span id="LC1" class="line" data-lang="javascript"><span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="dl">'</span><span class="s1">hello world</span><span class="dl">'</span><span class="p">)</span></span></code></pre>
           <copy-code></copy-code><insert-code-snippet></insert-code-snippet>
           </div>
           </div>
@@ -409,11 +409,11 @@ RSpec.describe Banzai::Pipeline::AsciiDocPipeline, feature_category: :wiki do
           <div>class.cpp</div>
           <div>
           <div class="gl-relative markdown-code-block js-markdown-code">
-          <pre data-canonical-lang="c++" class="code highlight js-syntax-highlight language-cpp" v-pre="true"><code><span id="LC1" class="line" lang="cpp"><span class="cp">#include</span> <span class="cpf">&lt;stdio.h&gt;</span></span>
-          <span id="LC2" class="line" lang="cpp"></span>
-          <span id="LC3" class="line" lang="cpp"><span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span></span>
-          <span id="LC4" class="line" lang="cpp">  <span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="o">&lt;&lt;</span><span class="s">"*"</span><span class="o">&lt;&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span></span>
-          <span id="LC5" class="line" lang="cpp"><span class="p">}</span></span></code></pre>
+          <pre data-canonical-lang="c++" class="code highlight js-syntax-highlight language-cpp" v-pre="true"><code><span id="LC1" class="line" data-lang="cpp"><span class="cp">#include</span> <span class="cpf">&lt;stdio.h&gt;</span></span>
+          <span id="LC2" class="line" data-lang="cpp"></span>
+          <span id="LC3" class="line" data-lang="cpp"><span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span></span>
+          <span id="LC4" class="line" data-lang="cpp">  <span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="o">&lt;&lt;</span><span class="s">"*"</span><span class="o">&lt;&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span></span>
+          <span id="LC5" class="line" data-lang="cpp"><span class="p">}</span></span></code></pre>
           <copy-code></copy-code><insert-code-snippet></insert-code-snippet>
           </div>
           </div>
@@ -469,7 +469,7 @@ RSpec.describe Banzai::Pipeline::AsciiDocPipeline, feature_category: :wiki do
 
         expect(render(input, context))
           .to include('<pre data-math-style="display" class="js-render-math" v-pre="true"><code>' \
-            '<span id="LC1" class="line" lang="plaintext">eta_x gamma</span></code></pre>')
+            '<span id="LC1" class="line" data-lang="plaintext">eta_x gamma</span></code></pre>')
         expect(render(input, context))
           .to include('<p><code data-math-style="inline" class="js-render-math">2+2</code> is 4</p>')
       end

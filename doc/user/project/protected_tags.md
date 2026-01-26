@@ -114,9 +114,12 @@ graph LR
 To grant access to Subgroup Y members for Project A, you must share the project with the subgroup.
 Adding the subgroup directly to the protected tag settings is not effective and isn't applicable to subgroup members.
 
-> [!note]
-> For a group to have protected tag permissions, the project must be directly shared with the group.
-> Inherited project membership from parent groups is not sufficient for protected tag permissions.
+{{< alert type="note" >}}
+
+For a group to have protected tag permissions, the project must be directly shared with the group.
+Inherited project membership from parent groups is not sufficient for protected tag permissions.
+
+{{< /alert >}}
 
 ## Wildcard protected tags
 
@@ -229,7 +232,7 @@ Prerequisites:
 To delete a protected tag:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Tags**.
+1. Select **Code** > **Tags**.
 1. Next to the tag you want to delete, select **Delete** ({{< icon name="remove" >}}).
 1. On the confirmation dialog, enter the tag name and select **Yes, delete protected tag**.
 

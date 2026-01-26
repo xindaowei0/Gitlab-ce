@@ -9,7 +9,6 @@ Gitlab/UsersInternalOrganization:
     - 'app/services/incident_management/pager_duty/create_incident_issue_service.rb'
     - 'app/services/issues/close_service.rb'
     - 'app/services/merge_requests/base_service.rb'
-    - 'app/services/notes/create_service.rb'
     - 'app/services/observability/access_request_service.rb'
     - 'app/services/system_notes/alert_management_service.rb'
     - 'app/workers/incident_management/close_incident_worker.rb'

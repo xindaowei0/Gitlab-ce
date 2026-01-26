@@ -97,9 +97,12 @@ Considering a given release milestone, such as 13.0.
 After checking our production database, we know that there are `epics` with `NULL` descriptions,
 so we cannot add and validate the constraint in one step.
 
-> [!note]
-> Even if we did not have any epic with a `NULL` description, another instance of GitLab could have
-> such records, so we would follow the same process either way.
+{{< alert type="note" >}}
+
+Even if we did not have any epic with a `NULL` description, another instance of GitLab could have
+such records, so we would follow the same process either way.
+
+{{< /alert >}}
 
 #### Prevent new invalid records (current release)
 
@@ -488,8 +491,11 @@ CREATE TABLE labels (
 
 #### Example
 
-> [!note]
-> The milestone number is just an example. Use the correct version.
+{{< alert type="note" >}}
+
+The milestone number is just an example. Use the correct version.
+
+{{< /alert >}}
 
 ```ruby
 # frozen_string_literal: true
@@ -552,8 +558,11 @@ CREATE TABLE labels (
 
 #### Example
 
-> [!note]
-> The milestone number is just an example. Use the correct version.
+{{< alert type="note" >}}
+
+The milestone number is just an example. Use the correct version.
+
+{{< /alert >}}
 
 ```ruby
 # frozen_string_literal: true

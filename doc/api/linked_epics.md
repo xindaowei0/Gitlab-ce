@@ -31,9 +31,10 @@ This change is a breaking change.
 
 If the Related Epics feature is not available in your GitLab plan, a `403` status code is returned.
 
-## List all related epic links for a group
+## List related epic links from a group
 
-Lists all related epic links for a specified group and its subgroups. The user needs to have access to both the `source_epic` and `target_epic` to view the related epic link.
+Get a list of a given group's related epic links within group and sub-groups, filtered according to the user authorizations.
+The user needs to have access to the `source_epic` and `target_epic` to access the related epic link.
 
 ```plaintext
 GET /groups/:id/related_epic_links
@@ -154,9 +155,9 @@ Example response:
 ]
 ```
 
-## List all linked epics for an epic
+## List linked epics from an epic
 
-Lists all linked epics for a specified epic.
+Get a list of a given epic's linked epics filtered according to the user authorizations.
 
 ```plaintext
 GET /groups/:id/epics/:epic_iid/related_epics
@@ -240,7 +241,7 @@ Example response:
 
 {{< /history >}}
 
-Creates a two-way relation between two epics. The user must have at least the Guest role for both groups.
+Create a two-way relation between two epics. The user must have at least the Guest role for both groups.
 
 ```plaintext
 POST /groups/:id/epics/:epic_iid/related_epics
@@ -367,7 +368,7 @@ Example response:
 
 {{< /history >}}
 
-Deletes a two-way relation between two specified epics. The user must have at least the Guest role for both groups.
+Delete a two-way relation between two epics. The user must have at least the Guest role for both groups.
 
 ```plaintext
 DELETE /groups/:id/epics/:epic_iid/related_epics/:related_epic_link_id

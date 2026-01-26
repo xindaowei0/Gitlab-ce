@@ -146,10 +146,13 @@ to configure the container registry:
 Ensure you choose a port different than the one that Registry listens to (`5000` by default),
 otherwise conflicts occur.
 
-> [!note]
-> Host and container firewall rules must be configured to allow traffic in through the port listed
-> under the `registry_external_url` line, rather than the port listed under
-> `gitlab_rails['registry_port']` (default `5000`).
+{{< alert type="note" >}}
+
+Host and container firewall rules must be configured to allow traffic in through the port listed
+under the `registry_external_url` line, rather than the port listed under
+`gitlab_rails['registry_port']` (default `5000`).
+
+{{< /alert >}}
 
 {{< tabs >}}
 
@@ -298,24 +301,6 @@ credentials:
 ```shell
 docker login <registry.gitlab.example.com>
 ```
-
-#### Configure self-signed certificates
-
-If you want to use self-signed certificates with the container registry,
-you must configure the Docker daemon to trust self-signed certificates:
-
-1. Instruct the Docker daemon to [use self-signed certificates](https://distribution.github.io/distribution/about/insecure/#use-self-signed-certificates). These steps vary based on your operating system.
-1. In the GitLab Runner `config.toml` file, mount the Docker daemon and set `privileged = false`:
-
-   ```toml
-     [runners.docker]
-       image = "ruby:2.6"
-       privileged = false
-       volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache"]
-   ```
-
-   Setting `privileged = true` takes precedence over the Docker daemon.
-1. Restart Docker.
 
 ## Disable container registry site-wide
 
@@ -584,10 +569,13 @@ you can configure one of the supported storage drivers.
 
 For more information, see [Object storage](../object_storage.md).
 
-> [!warning]
-> GitLab does not back up Docker images that are not stored on the
-> file system. Enable backups with your object storage provider if
-> desired.
+{{< alert type="warning" >}}
+
+GitLab does not back up Docker images that are not stored on the
+file system. Enable backups with your object storage provider if
+desired.
+
+{{< /alert >}}
 
 #### Configure object storage for Linux package installations
 
@@ -645,9 +633,12 @@ To prevent storage cost increases, configure a lifecycle policy in your S3 bucke
 The container registry does not automatically clean these up.
 A three-day expiration policy for incomplete multipart uploads works well for most usage patterns.
 
-> [!note]
-> `loglevel` settings differ between the [`s3_v1`](https://gitlab.com/gitlab-org/container-registry/-/blob/f4ece8cdba4413b968c8a3fd20497a8186f23d26/docs/storage-drivers/s3_v1.md#configuration-parameters) and [`s3_v2`](https://gitlab.com/gitlab-org/container-registry/-/blob/f4ece8cdba4413b968c8a3fd20497a8186f23d26/docs/storage-drivers/s3_v2.md#configuration-parameters) drivers.
-> If you set the `loglevel` for the wrong driver, it is ignored and a warning message is printed.
+{{< alert type="note" >}}
+
+`loglevel` settings differ between the [`s3_v1`](https://gitlab.com/gitlab-org/container-registry/-/blob/f4ece8cdba4413b968c8a3fd20497a8186f23d26/docs/storage-drivers/s3_v1.md#configuration-parameters) and [`s3_v2`](https://gitlab.com/gitlab-org/container-registry/-/blob/f4ece8cdba4413b968c8a3fd20497a8186f23d26/docs/storage-drivers/s3_v2.md#configuration-parameters) drivers.
+If you set the `loglevel` for the wrong driver, it is ignored and a warning message is printed.
+
+{{< /alert >}}
 
 When using MinIO with the `s3_v2` driver, add the `checksum_disabled` parameter to disable AWS checksums:
 
@@ -1399,9 +1390,12 @@ Prerequisites:
 - You must have installed GitLab by using a Linux package or the
   [GitLab Helm chart](https://docs.gitlab.com/charts/charts/registry/#garbage-collection).
 
-> [!note]
-> Retention policies in an object storage provider, such as Amazon S3 Lifecycle, may prevent
-> objects from being properly deleted.
+{{< alert type="note" >}}
+
+Retention policies in an object storage provider, such as Amazon S3 Lifecycle, may prevent
+objects from being properly deleted.
+
+{{< /alert >}}
 
 The container registry can use considerable amounts of storage space, and you might want to
 [reduce storage usage](../../user/packages/container_registry/reduce_container_registry_storage.md).

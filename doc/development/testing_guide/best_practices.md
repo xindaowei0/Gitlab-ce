@@ -387,13 +387,19 @@ Instead, you can use `stub_method` to stub the method:
   end
 ```
 
-> [!note]
-> `stub_method` does not work when used in conjunction with `let_it_be_with_refind`. This is because `stub_method` will stub a method on an instance and `let_it_be_with_refind` will create a new instance of the object for each run.
+{{< alert type="note" >}}
+
+`stub_method` does not work when used in conjunction with `let_it_be_with_refind`. This is because `stub_method` will stub a method on an instance and `let_it_be_with_refind` will create a new instance of the object for each run.
+
+{{< /alert >}}
 
 `stub_method` does not support method existence and method arity checks.
 
-> [!warning]
-> `stub_method` is supposed to be used in factories only. It's strongly discouraged to be used elsewhere. Consider using [RSpec mocks](https://rspec.info/features/3-12/rspec-mocks/) if available.
+{{< alert type="warning" >}}
+
+`stub_method` is supposed to be used in factories only. It's strongly discouraged to be used elsewhere. Consider using [RSpec mocks](https://rspec.info/features/3-12/rspec-mocks/) if available.
+
+{{< /alert >}}
 
 #### Stubbing member access level
 
@@ -412,9 +418,12 @@ it 'allows admin_project ability' do
 end
 ```
 
-> [!note]
-> Refrain from using this stub helper if the test code relies on persisting
-> `project_authorizations` or `Member` records. Use `Project#add_member` or `Group#add_member` instead.
+{{< alert type="note" >}}
+
+Refrain from using this stub helper if the test code relies on persisting
+`project_authorizations` or `Member` records. Use `Project#add_member` or `Group#add_member` instead.
+
+{{< /alert >}}
 
 #### Additional profiling metrics
 
@@ -571,9 +580,12 @@ Use the coverage reports to ensure your tests cover 100% of your code.
 
 ### System / Feature tests
 
-> [!note]
-> Before writing a new system test,
-> [consider this guide around their use](testing_levels.md#white-box-tests-at-the-system-level-formerly-known-as-system--feature-tests)
+{{< alert type="note" >}}
+
+Before writing a new system test,
+[consider this guide around their use](testing_levels.md#white-box-tests-at-the-system-level-formerly-known-as-system--feature-tests)
+
+{{< /alert >}}
 
 - Feature specs should be named `ROLE_ACTION_spec.rb`, such as
   `user_changes_password_spec.rb`.
@@ -918,9 +930,12 @@ so we need to set some guidelines for their use going forward:
 
 ### Common test setup
 
-> [!note]
-> `let_it_be` and `before_all` do not work with DatabaseCleaner's deletion strategy. This includes migration specs, Rake task specs, and specs that have the `:delete` RSpec metadata tag.
-> For more information, see [issue 420379](https://gitlab.com/gitlab-org/gitlab/-/issues/420379).
+{{< alert type="note" >}}
+
+`let_it_be` and `before_all` do not work with DatabaseCleaner's deletion strategy. This includes migration specs, Rake task specs, and specs that have the `:delete` RSpec metadata tag.
+For more information, see [issue 420379](https://gitlab.com/gitlab-org/gitlab/-/issues/420379).
+
+{{< /alert >}}
 
 In some cases, there is no need to recreate the same object for tests
 again for each example. For example, a project and a guest of that project

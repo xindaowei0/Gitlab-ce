@@ -654,7 +654,7 @@ export default {
               />
               <gl-popover
                 v-if="suggestPopoverVisible"
-                :target="() => $refs.suggestButton && $refs.suggestButton.$el"
+                :target="$refs.suggestButton.$el"
                 :css-classes="['diff-suggest-popover']"
                 placement="bottom"
                 :show="suggestPopoverVisible"
@@ -847,7 +847,7 @@ export default {
         </div>
         <div
           v-if="!previewMarkdown"
-          class="full-screen gl-flex gl-justify-end"
+          class="full-screen gl-flex gl-justify-end gl-py-2"
           :class="{ 'gl-grow': !immersive }"
         >
           <toolbar-button

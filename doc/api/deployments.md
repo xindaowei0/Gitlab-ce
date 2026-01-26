@@ -505,10 +505,13 @@ Example responses:
 
 ## List of merge requests associated with a deployment
 
-> [!note]
-> Not all deployments can be associated with merge requests. See
-> [Track what merge requests were deployed to an environment](../ci/environments/deployments.md#track-newly-included-merge-requests-per-deployment)
-> for more information.
+{{< alert type="note" >}}
+
+Not all deployments can be associated with merge requests. See
+[Track what merge requests were deployed to an environment](../ci/environments/deployments.md#track-newly-included-merge-requests-per-deployment)
+for more information.
+
+{{< /alert >}}
 
 This API retrieves the list of merge requests shipped with a given deployment:
 

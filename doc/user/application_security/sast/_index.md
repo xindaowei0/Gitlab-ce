@@ -58,49 +58,32 @@ Security vulnerabilities found late in development create costly delays and pote
 scans happen automatically with each commit, giving you immediate feedback without disrupting
 your workflow.
 
-## Reducing false positives and resolving vulnerabilities with GitLab Duo
+## Reducing false positives with GitLab Duo
 
-{{< details >}}
-
-- Tier: Ultimate
-
-{{< /details >}}
-
-SAST scanners can generate false positives that create noise in your vulnerability reports. GitLab Duo assists with vulnerability management.
-
-### False positive detection
-
-[GitLab Duo false positive detection](../vulnerabilities/false_positive_detection.md) automatically
-analyzes critical and high severity SAST vulnerabilities to identify likely false positives. This helps your
+SAST scanners can generate false positives that create noise in your vulnerability reports. The
+[GitLab Duo false positive detection](../vulnerabilities/false_positive_detection.md) feature automatically
+analyzes Critical and High severity SAST vulnerabilities to identify likely false positives. This helps your
 security team focus on genuine vulnerabilities and reduces time spent on manual triage.
 
 For Ultimate tier customers with a GitLab Duo add-on, false positive detection runs automatically
 after each security scan and provides confidence scores with explanations for each assessment.
 
-### Agentic SAST vulnerability resolution
-
-[Agentic SAST Vulnerability Resolution](../vulnerabilities/agentic_vulnerability_resolution.md) automatically generates merge requests with context-aware code fixes for High and Critical severity SAST vulnerabilities. This agentic approach uses multi-shot reasoning to resolve vulnerabilities with minimal human intervention.
-
-For Ultimate tier customers with GitLab Duo Enterprise, agentic vulnerability resolution runs automatically
-after each security scan when vulnerabilities meet specific conditions.
-
 ## Features
 
 The following table lists the GitLab tiers in which each feature is available.
 
-| Feature                                                                                                                          | In Free & Premium | In Ultimate |
-|:---------------------------------------------------------------------------------------------------------------------------------|:------------------|:------------|
-| Basic scanning with [open-source analyzers](#supported-languages-and-frameworks)                                                 | {{< yes >}}       | {{< yes >}} |
-| Downloadable [SAST JSON report](#download-a-sast-report)                                                                         | {{< yes >}}       | {{< yes >}} |
-| Cross-file, cross-function scanning with [GitLab Advanced SAST](gitlab_advanced_sast.md)                                         | {{< no >}}        | {{< yes >}} |
-| New findings in [merge request widget](#merge-request-widget)                                                                    | {{< no >}}        | {{< yes >}} |
-| New findings in [merge request changes view](#merge-request-changes-view)                                                        | {{< no >}}        | {{< yes >}} |
-| [Vulnerability Management](../vulnerabilities/_index.md)                                                                         | {{< no >}}        | {{< yes >}} |
-| [GitLab Duo false positive detection](../vulnerabilities/false_positive_detection.md) (requires GitLab Duo add-on)               | {{< no >}}        | {{< yes >}} |
-| [Agentic SAST Vulnerability Resolution](../vulnerabilities/agentic_vulnerability_resolution.md) (requires GitLab Duo Enterprise) | {{< no >}}        | {{< yes >}} |
-| [UI-based scanner configuration](#enable-sast-by-using-the-ui)                                                                   | {{< no >}}        | {{< yes >}} |
-| [Ruleset customization](customize_rulesets.md)                                                                                   | {{< no >}}        | {{< yes >}} |
-| [Advanced Vulnerability Tracking](#advanced-vulnerability-tracking)                                                              | {{< no >}}        | {{< yes >}} |
+| Feature                                                                                                            | In Free & Premium | In Ultimate |
+|:-------------------------------------------------------------------------------------------------------------------|:------------------|:------------|
+| Basic scanning with [open-source analyzers](#supported-languages-and-frameworks)                                   | {{< yes >}}       | {{< yes >}} |
+| Downloadable [SAST JSON report](#download-a-sast-report)                                                           | {{< yes >}}       | {{< yes >}} |
+| Cross-file, cross-function scanning with [GitLab Advanced SAST](gitlab_advanced_sast.md)                           | {{< no >}}        | {{< yes >}} |
+| New findings in [merge request widget](#merge-request-widget)                                                      | {{< no >}}        | {{< yes >}} |
+| New findings in [merge request changes view](#merge-request-changes-view)                                          | {{< no >}}        | {{< yes >}} |
+| [Vulnerability Management](../vulnerabilities/_index.md)                                                           | {{< no >}}        | {{< yes >}} |
+| [GitLab Duo false positive detection](../vulnerabilities/false_positive_detection.md) (requires GitLab Duo add-on) | {{< no >}}        | {{< yes >}} |
+| [UI-based scanner configuration](#enable-sast-by-using-the-ui)                                                     | {{< no >}}        | {{< yes >}} |
+| [Ruleset customization](customize_rulesets.md)                                                                     | {{< no >}}        | {{< yes >}} |
+| [Advanced Vulnerability Tracking](#advanced-vulnerability-tracking)                                                | {{< no >}}        | {{< yes >}} |
 
 ## Getting started
 
@@ -140,10 +123,13 @@ customizations. The method you can use depends on your GitLab license tier.
 
 {{< /history >}}
 
-> [!note]
-> The UI configuration method works best with minimal or no existing `.gitlab-ci.yml` file. If you
-> have a complex configuration, the tool might fail to parse it. In that case,
-> [edit the CI/CD file](#enable-sast-by-editing-the-cicd-file) instead.
+{{< alert type="note" >}}
+
+The UI configuration method works best with minimal or no existing `.gitlab-ci.yml` file. If you
+have a complex configuration, the tool might fail to parse it. In that case,
+[edit the CI/CD file](#enable-sast-by-editing-the-cicd-file) instead.
+
+{{< /alert >}}
 
 To enable and configure SAST with customizations:
 
@@ -165,10 +151,13 @@ appear under the `test` stage in the project's pipeline.
 
 #### Enable SAST with default settings only
 
-> [!note]
-> The UI configuration method works best with minimal or no existing `.gitlab-ci.yml` file. If you
-> have a complex configuration, the tool might fail to parse it. In that case,
-> [edit the CI/CD file](#enable-sast-by-editing-the-cicd-file) instead.
+{{< alert type="note" >}}
+
+The UI configuration method works best with minimal or no existing `.gitlab-ci.yml` file. If you
+have a complex configuration, the tool might fail to parse it. In that case,
+[edit the CI/CD file](#enable-sast-by-editing-the-cicd-file) instead.
+
+{{< /alert >}}
 
 To enable and configure SAST with default settings:
 
@@ -362,7 +351,7 @@ For more information about configuration options, see [Available CI/CD variables
 After you are confident in the SAST results for a single project, you can extend its implementation to additional projects:
 
 - Use [enforced scan execution](../detect/security_configuration.md#create-a-shared-configuration) to apply SAST settings across groups.
-- Share and reuse a central ruleset by [specifying a remote configuration file](customize_rulesets.md#remote-ruleset-file).
+- Share and reuse a central ruleset by [specifying a remote configuration file](customize_rulesets.md#specify-a-remote-configuration-file).
 - If you have unique requirements, SAST can be run in an offline environment or under SELinux constraints.
 
 ## Supported languages and frameworks
@@ -501,7 +490,7 @@ For more information, see the confidential project `https://gitlab.com/gitlab-or
 
 To help you focus on the vulnerabilities that are still relevant, GitLab SAST automatically [resolves](../vulnerabilities/_index.md#vulnerability-status-values) vulnerabilities when:
 
-- You [disable a predefined rule](customize_rulesets.md#disable-default-rules).
+- You [disable a predefined rule](customize_rulesets.md#disable-predefined-rules).
 - A rule is removed from the default ruleset.
 
 Automatic resolution is available only for findings from the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep).
@@ -642,7 +631,7 @@ variables:
 You can customize the Semgrep-based SAST analyzer to scan languages that are not supported by a
 GitLab-managed ruleset. However, because GitLab does not provide rulesets for these other languages,
 you must
-[replace or add to the default rules](customize_rulesets.md#replace-or-add-to-the-default-rules)
+[replace or add to the predefined rules](customize_rulesets.md#replace-or-add-to-the-predefined-rules)
 to cover them. You must also modify the `rules` of the `semgrep-sast` CI/CD job so that the job runs
 when the relevant files are modified.
 
@@ -664,7 +653,7 @@ For example, to scan a Rust application, you must:
        target = "rust.yml"
    ```
 
-   For more details, see [Replace or add to the predefined rules](customize_rulesets.md#replace-or-add-to-the-default-rules).
+   For more details, see [Replace or add to the predefined rules](customize_rulesets.md#replace-or-add-to-the-predefined-rules).
 
 1. Override the `semgrep-sast` job to add a rule that detects Rust (`.rs`) files. Define the following in the `.gitlab-ci.yml` file:
 
@@ -783,10 +772,13 @@ spotbugs-sast:
 
 SAST can be configured using the `variables` parameter in `.gitlab-ci.yml`.
 
-> [!warning]
-> All customization of GitLab security scanning tools should be tested in a merge request before
-> merging these changes to the default branch. Failure to do so can give unexpected results,
-> including a large number of false positives.
+{{< alert type="warning" >}}
+
+All customization of GitLab security scanning tools should be tested in a merge request before
+merging these changes to the default branch. Failure to do so can give unexpected results,
+including a large number of false positives.
+
+{{< /alert >}}
 
 The following example includes the SAST template to override the `SEARCH_MAX_DEPTH` variable to `10`
 in all jobs. The template is evaluated before the pipeline configuration, so the last mention of the

@@ -19,8 +19,11 @@ GitLab can display two types of broadcast messages to users of a GitLab instance
 
 Broadcast messages can be managed using the [broadcast messages API](../api/broadcast_messages.md).
 
-> [!warning]
-> Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
+{{< alert type="warning" >}}
+
+Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
+
+{{< /alert >}}
 
 ## Banners
 
@@ -74,8 +77,11 @@ You must have administrator access.
 
 To display messages to users on your GitLab instance, add a broadcast message.
 
-> [!warning]
-> Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
+{{< alert type="warning" >}}
+
+Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
+
+{{< /alert >}}
 
 To add a broadcast message:
 

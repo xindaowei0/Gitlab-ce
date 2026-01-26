@@ -256,9 +256,12 @@ services.
 | Amazon RDS (PostgreSQL) | Uses SSL/TLS (minimum TLS 1.2) to encrypt database connections. |
 | AWS KMS | Uses TLS to encrypt API requests. |
 
-> [!note]
-> Encryption for data in transit is performed with TLS using keys generated and managed by GitLab
-> Dedicated components, and is not covered by BYOK.
+{{< alert type="note" >}}
+
+Encryption for data in transit is performed with TLS using keys generated and managed by GitLab
+Dedicated components, and is not covered by BYOK.
+
+{{< /alert >}}
 
 ### Custom TLS certificates
 

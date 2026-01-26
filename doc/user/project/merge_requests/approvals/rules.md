@@ -148,7 +148,7 @@ To override approvers of a merge request:
    and add or remove your desired approval rules before selecting **Create merge request**.
 1. When viewing an existing merge request:
    1. On the top bar, select **Search or go to** and find your project.
-   1. In the left sidebar, select **Code** > **Merge requests** and find your merge request.
+   1. Select **Code** > **Merge requests** and find your merge request.
    1. Select **Edit**.
    1. Scroll to the **Approval Rules** section.
    1. Add or remove your desired approval rules.
@@ -337,9 +337,12 @@ like `@group-name`, only direct members of eligible groups can provide approvals
 | The project's group                                                                              | {{< yes >}}    | {{< yes >}} |
 | A parent of the project's group                                                                  | {{< yes >}}    | {{< yes >}} |
 
-> [!note]
-> For group-based approvals, only direct members of the group can approve merge requests.
-> Inherited members of the eligible groups cannot provide approvals.
+{{< alert type="note" >}}
+
+For group-based approvals, only direct members of the group can approve merge requests.
+Inherited members of the eligible groups cannot provide approvals.
+
+{{< /alert >}}
 
 ### Group approvers
 

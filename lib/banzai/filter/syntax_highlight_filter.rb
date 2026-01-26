@@ -53,7 +53,7 @@ module Banzai
           # be a pretty bad upstream bug.
           return if retried
 
-          language = nil
+          language = ''
           lexer = Rouge::Lexers::PlainText.new
           retried = true
 
@@ -67,7 +67,7 @@ module Banzai
         pre_node.children = code_node
 
         pre_node.add_class(CSS_CLASSES)
-        pre_node.add_class("language-#{language}") if language
+        pre_node.add_class("language-#{language}") if language.present?
         pre_node.set_attribute('v-pre', 'true')
         copy_code_btn = "<copy-code></copy-code>" unless language == 'suggestion'
         insert_code_snippet_btn = "<insert-code-snippet></insert-code-snippet>" unless language == 'suggestion'

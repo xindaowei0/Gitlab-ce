@@ -43,8 +43,11 @@ On GitLab Self-Managed, this feature is disabled by default. Use the
 {{< /alert >}}
 
 You can schedule your account for deletion. When you delete your account, it enters a pending
-deletion state. Generally, deletions complete in one or two hours but can take up to seven days for
-accounts that are associated with comments, issues, merge requests, notes, or snippets.
+deletion state. Generally, deletions happen in an hour, but can take up to seven days for
+accounts that are either:
+
+- Associated with comments, issues, merge requests, notes, or snippets
+- Not part of a paid plan
 
 While your account is pending deletion:
 
@@ -53,9 +56,12 @@ While your account is pending deletion:
 - You cannot create a new account with the same primary email address unless you change the
   email address first.
 
-> [!note]
-> After the account is deleted, any user can create a user account with the same username. If
-> another user takes the username, you cannot reclaim it.
+{{< alert type="note" >}}
+
+After the account is deleted, any user can create a user account with the same username. If
+another user takes the username, you cannot reclaim it.
+
+{{< /alert >}}
 
 To delete your own account:
 
@@ -91,9 +97,12 @@ To delete a user:
    - **Delete user and contributions** to delete the user and their associated records. This option also removes all groups (and
      projects within these groups) where the user is the sole direct Owner of a group. Inherited ownership doesn't apply.
 
-> [!warning]
-> Using the **Delete user and contributions** option may result in removing more data than intended. See
-> [associated records](#associated-records) for additional details.
+{{< alert type="warning" >}}
+
+Using the **Delete user and contributions** option may result in removing more data than intended. See
+[associated records](#associated-records) for additional details.
+
+{{< /alert >}}
 
 ### Associated records
 

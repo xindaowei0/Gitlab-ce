@@ -8,6 +8,7 @@ title: External agents
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
@@ -49,29 +50,12 @@ The external agent:
 - Runs a CI/CD pipeline and responds inside GitLab with either a ready-to-merge
   change or an inline comment.
 
-## Security considerations
-
-External agents integrate with third-party AI model providers and have different security characteristics than GitLab built-in agents and flows. By using external agents, you accept the following risks:
-
-- **Prompt injection vulnerabilities**: GitLab implements third-party prompt scanning
-  to lower the risk of prompt injections. This scanning is not available for external agents.
-- **Third-party provider dependency**: The external AI model provider manages all
-  security controls (including prompt scanning, monitoring, and alerting), not GitLab.
-- **Network access**: External agents make network calls to third-party AI providers.
-  Data sent to these providers is subject to their security policies and data handling practices.
-- **Limited isolation**: External agents do not have the same level of network isolation
-  and security restrictions that are applied to GitLab native agents and flows.
-
-Before enabling external agents in your organization, review your security requirements
-and the security documentation provided by your chosen AI model provider.
-
-For a broader overview of security threats and mitigations in the Duo Agent Platform, see the [Duo Agent Platform security threats documentation](../security_threats.md).
-
 ## Quickstart for GitLab-managed external agents
 
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com
 
 {{< /details >}}
@@ -95,8 +79,8 @@ without additional agent configuration necessary.
 
 The following agents are available in the AI Catalog:
 
-- [Claude Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/2337)
-- [Codex Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/2334/)
+- [Claude Code Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/499/)
+- [Codex Agent by GitLab](https://gitlab.com/explore/ai-catalog/agents/513/)
 
 Required steps to enable and use Claude or Codex:
 
@@ -120,12 +104,12 @@ To integrate your agent with an external AI model provider, you must also have a
 
 {{< /history >}}
 
-External agents use GitLab-managed credentials through an AI Gateway.
+External agents use GitLab-managed credentials through an AI gateway.
 
 When you use GitLab-managed credentials:
 
 - Set `injectGatewayToken: true` in your external agent configuration.
-- Configure the external agent to use the GitLab AI Gateway proxy endpoints.
+- Configure the external agent to use the GitLab AI gateway proxy endpoints.
 
 The following environment variables are automatically injected when `injectGatewayToken` is `true`:
 

@@ -74,42 +74,6 @@ RSpec.describe '1_settings', feature_category: :settings do
         expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(false)
       end
     end
-
-    context 'when GITLAB_PRODUCT_USAGE_DATA_ENABLED is set to false' do
-      before do
-        stub_env('GITLAB_PRODUCT_USAGE_DATA_ENABLED', 'false')
-        Settings.gitlab['initial_gitlab_product_usage_data'] = nil
-        load_settings
-      end
-
-      it 'disables product usage data' do
-        expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(false)
-      end
-    end
-
-    context 'when GITLAB_PRODUCT_USAGE_DATA_ENABLED is set to true' do
-      before do
-        stub_env('GITLAB_PRODUCT_USAGE_DATA_ENABLED', 'true')
-        Settings.gitlab['initial_gitlab_product_usage_data'] = nil
-        load_settings
-      end
-
-      it 'enables product usage data' do
-        expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(true)
-      end
-    end
-
-    context 'when GITLAB_PRODUCT_USAGE_DATA_ENABLED overrides configured value' do
-      before do
-        stub_env('GITLAB_PRODUCT_USAGE_DATA_ENABLED', 'false')
-        Settings.gitlab['initial_gitlab_product_usage_data'] = true
-        load_settings
-      end
-
-      it 'uses the environment variable value' do
-        expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(false)
-      end
-    end
   end
 
   describe 'cell configuration' do
@@ -336,7 +300,6 @@ RSpec.describe '1_settings', feature_category: :settings do
         loose_foreign_keys_cleanup_worker
         loose_foreign_keys_merge_request_diff_commit_cleanup_worker
         lost_transaction_recovery_worker
-        topology_service_stale_requests_cleanup_worker
         manage_evidence_worker
         member_invitation_reminder_emails_worker
         members_expiring_worker

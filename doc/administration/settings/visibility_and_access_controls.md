@@ -58,9 +58,12 @@ Prerequisites:
    - Developers.
 1. Select **Save changes**.
 
-> [!note]
-> If you select **Administrators** and [Admin Mode](sign_in_restrictions.md#admin-mode)
-> is enabled, administrators must enter Admin Mode to create new projects.
+{{< alert type="note" >}}
+
+If you select **Administrators** and [Admin Mode](sign_in_restrictions.md#admin-mode)
+is enabled, administrators must enter Admin Mode to create new projects.
+
+{{< /alert >}}
 
 ## Restrict project deletion to administrators
 
@@ -98,9 +101,12 @@ To disable the restriction:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Deletion protection prevents accidental deletion of groups and projects on your instance.
 
@@ -129,9 +135,12 @@ To configure deletion protection for groups and projects:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 By default, immediate deletion is turned on for groups and projects scheduled for deletion. This way, users
 can bypass the configured retention period and delete groups or projects immediately.
@@ -144,8 +153,11 @@ To disable immediate deletion:
 1. Scroll to **Immediate deletion** and uncheck the checkbox.
 1. Select **Save changes**.
 
-> [!note]
-> Administrators can always immediately delete groups and projects through the Admin pages.
+{{< alert type="note" >}}
+
+Administrators can always immediately delete groups and projects through the Admin pages.
+
+{{< /alert >}}
 
 ### Override defaults and delete immediately
 
@@ -250,9 +262,12 @@ Prerequisites:
      - Only administrators can create private groups, projects, and snippets.
 1. Select **Save changes**.
 
-> [!note]
-> You cannot restrict a visibility level that is set as the default for new projects or groups.
-> Conversely, you cannot set a restricted visibility level as the default for new projects or groups.
+{{< alert type="note" >}}
+
+You cannot restrict a visibility level that is set as the default for new projects or groups.
+Conversely, you cannot set a restricted visibility level as the default for new projects or groups.
+
+{{< /alert >}}
 
 ## Configure enabled Git access protocols
 
@@ -282,10 +297,13 @@ Prerequisites:
    - Only HTTP(S).
 1. Select **Save changes**.
 
-> [!warning]
-> GitLab [allows the HTTP(S) protocol](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/18021)
-> for Git clone or fetch requests performed [with GitLab CI/CD job tokens](../../ci/jobs/ci_job_token.md).
-> This happens even if you select **Only SSH**, because GitLab Runner and CI/CD jobs require this setting.
+{{< alert type="warning" >}}
+
+GitLab [allows the HTTP(S) protocol](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/18021)
+for Git clone or fetch requests performed [with GitLab CI/CD job tokens](../../ci/jobs/ci_job_token.md).
+This happens even if you select **Only SSH**, because GitLab Runner and CI/CD jobs require this setting.
+
+{{< /alert >}}
 
 ## Customize Git clone URL for HTTP(S)
 
@@ -390,8 +408,11 @@ Prerequisites:
 Administrators can prevent non-administrators from inviting users to all groups or projects on the instance.
 When you configure this setting, only administrators can invite users to groups or projects on the instance.
 
-> [!note]
-> Features such as [sharing](../../user/project/members/sharing_projects_groups.md) or [migrations](../../user/import/_index.md) can still allow access to these groups and projects.
+{{< alert type="note" >}}
+
+Features such as [sharing](../../user/project/members/sharing_projects_groups.md) or [migrations](../../user/import/_index.md) can still allow access to these groups and projects.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -415,9 +436,12 @@ To prevent invitations:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 {{< details >}}
 

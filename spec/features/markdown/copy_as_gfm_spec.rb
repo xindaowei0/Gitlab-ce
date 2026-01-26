@@ -706,7 +706,7 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
             verify(
               '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_10"]',
               <<~GFM,
-                ```ruby
+                ```
                       raise RuntimeError, "System commands must be given as an array of strings"
                     end
                 ```
@@ -741,7 +741,7 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
             verify(
               '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_8_8"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_9_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_10"]',
               <<~GFM,
-                ```ruby
+                ```
                     unless cmd.is_a?(Array)
                       raise "System commands must be given as an array of strings"
                     end
@@ -757,7 +757,7 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
             verify(
               '[id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_8_8"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_9_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9"], [id="2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_10"]',
               <<~GFM,
-                ```ruby
+                ```
                     unless cmd.is_a?(Array)
                       raise RuntimeError, "System commands must be given as an array of strings"
                     end
@@ -799,7 +799,7 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
           verify(
             '.line[id="LC9"], .line[id="LC10"]',
             <<~GFM
-              ```ruby
+              ```
                     raise RuntimeError, "System commands must be given as an array of strings"
                   end
               ```

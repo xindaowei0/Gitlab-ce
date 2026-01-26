@@ -4,10 +4,7 @@ import {
   GlDisclosureDropdownItem,
   GlIcon,
   GlDisclosureDropdownGroup,
-  GlButton,
 } from '@gitlab/ui';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { ROUTES } from '../constants';
 
 export default {
   name: 'WorkItemsSavedViewSelector',
@@ -16,7 +13,6 @@ export default {
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlDisclosureDropdownGroup,
-    GlButton,
   },
   props: {
     savedView: {
@@ -26,15 +22,17 @@ export default {
   },
   computed: {
     isViewActive() {
-      const id = getIdFromGraphQLId(this.savedView.id).toString();
-      return this.$route.params.view_id === id;
-    },
-    viewLink() {
-      const id = getIdFromGraphQLId(this.savedView.id).toString();
-      return { name: ROUTES.savedView, params: { view_id: id } };
+      return window.location.pathname.includes(this.savedView.id);
     },
   },
   methods: {
+    onViewClick() {
+      // TODO: To be replaced with redirect to this.$router.push to `work_items/saved_views/:id`
+      if (this.isViewActive) {
+        return '';
+      }
+      return '';
+    },
     editView() {
       // TODO: to replace this with logic to edit a view
       return '';
@@ -61,13 +59,14 @@ export default {
 </script>
 
 <template>
-  <div data-testid="selector-wrapper">
+  <div data-testid="selector-wrapper" @click="onViewClick">
     <gl-disclosure-dropdown
-      v-if="isViewActive"
       category="tertiary"
       :toggle-text="savedView.name"
       auto-close
-      class="saved-view-selector saved-view-selector-active !gl-h-full !gl-rounded-none"
+      :no-caret="!isViewActive"
+      class="saved-view-selector !gl-h-full !gl-rounded-none"
+      :class="{ 'saved-view-selector-active': isViewActive }"
       data-testid="saved-view-selector"
     >
       <gl-disclosure-dropdown-item data-testid="edit-action" @action="editView">
@@ -111,13 +110,5 @@ export default {
         </gl-disclosure-dropdown-item>
       </gl-disclosure-dropdown-group>
     </gl-disclosure-dropdown>
-    <gl-button
-      v-else
-      category="tertiary"
-      :to="viewLink"
-      class="saved-view-selector gl-h-full !gl-rounded-none"
-    >
-      {{ savedView.name }}
-    </gl-button>
   </div>
 </template>

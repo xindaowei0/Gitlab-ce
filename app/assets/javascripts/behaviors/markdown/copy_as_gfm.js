@@ -144,7 +144,7 @@ export class CopyAsGFM {
       codeElement.className = 'code highlight';
 
       const [firstLine] = lineElements;
-      const lang = firstLine.getAttribute('lang') || firstLine.dataset.lang;
+      const { lang } = firstLine.dataset;
       if (lang) {
         codeElement.setAttribute('lang', lang);
       }

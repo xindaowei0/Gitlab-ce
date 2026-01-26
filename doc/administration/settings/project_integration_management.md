@@ -13,8 +13,11 @@ description: "Configure and manage settings for project and group integrations o
 
 {{< /details >}}
 
-> [!note]
-> This page contains administrator documentation for project and group integrations. For user documentation, see [Project integrations](../../user/project/integrations/_index.md).
+{{< alert type="note" >}}
+
+This page contains administrator documentation for project and group integrations. For user documentation, see [Project integrations](../../user/project/integrations/_index.md).
+
+{{< /alert >}}
 
 Project and group administrators can configure and enable integrations.
 As an instance administrator, you can:
@@ -36,9 +39,12 @@ To configure default settings for an integration:
 1. Complete the fields.
 1. Select **Save changes**.
 
-> [!warning]
-> This may affect all or most of the groups and projects on your GitLab instance. Review the details
-> below.
+{{< alert type="warning" >}}
+
+This may affect all or most of the groups and projects on your GitLab instance. Review the details
+below.
+
+{{< /alert >}}
 
 If this is the first time you are setting up instance-level settings for an integration:
 

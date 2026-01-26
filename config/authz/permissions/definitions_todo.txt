@@ -143,6 +143,7 @@ admin_work_item
 admin_work_item_lifecycle
 admin_work_item_link
 apply_suggestion
+approve_merge_request
 approve_user
 archive_group
 assign_default_duo_group
@@ -193,9 +194,12 @@ create_coverage_fuzzing_corpus
 create_custom_emoji
 create_design
 create_environment_terminal
+create_epic
 create_epic_tree_relation
 create_external_issue_link
+create_feature_flag
 create_feature_flags_client
+create_freeze_period
 create_group
 create_group_link
 create_group_stage
@@ -205,6 +209,7 @@ create_incident
 create_instance_runners
 create_issue_board
 create_issue_board_list
+create_issue_link
 create_iteration
 create_iteration_cadence
 create_jira_connect_subscription
@@ -213,6 +218,7 @@ create_merge_request
 create_merge_request_approval_rules
 create_merge_request_from
 create_merge_request_in
+create_milestone
 create_non_backlog_issues
 create_note
 create_objective
@@ -225,12 +231,14 @@ create_path_lock
 create_project_secrets
 create_projects
 create_protected_tags
+create_release
 create_requirement
 create_requirement_test_report
 create_resource_access_tokens
 create_runners
 create_saved_replies
 create_sentry_issue
+create_service_account
 create_snippet
 create_squash_option
 create_subgroup
@@ -258,6 +266,7 @@ delete_o11y_settings
 delete_pipl_user
 delete_project_secrets
 delete_project_subscription
+delete_service_account
 delete_tag
 delete_user
 delete_work_item
@@ -447,8 +456,10 @@ read_cloud_connector_status
 read_cluster_environments
 read_code
 read_code_review_analytics
+read_commit
 read_commit_committer_check
 read_commit_committer_name_check
+read_commit_status
 read_compliance_adherence_report
 read_compliance_dashboard
 read_compliance_framework
@@ -473,6 +484,7 @@ read_dedicated_hosted_runner_usage
 read_dependency_list_export
 read_dependency_proxy
 read_deploy_board
+read_deploy_key
 read_design
 read_design_activity
 read_dora4_analytics
@@ -483,13 +495,19 @@ read_duo_workflow_event
 read_emoji
 read_enterprise_ai_analytics
 read_ephemeral_token
+read_epic
+read_epic_board
+read_epic_board_list
 read_epic_iid
 read_epic_link_relation
 read_epic_relation
 read_event
 read_external_emails
+read_external_status_check
 read_external_status_check_response
+read_feature_flag
 read_finding_token_status
+read_freeze_period
 read_geo_node
 read_geo_registry
 read_google_cloud_artifact_registry
@@ -536,6 +554,7 @@ read_issue_analytics
 read_issue_board
 read_issue_board_list
 read_issue_iid
+read_issue_link
 read_iteration_cadence
 read_job_artifacts
 read_jobs_statistics
@@ -546,6 +565,7 @@ read_member_access_request
 read_merge_request_closing_issue
 read_merge_request_iid
 read_merge_train_car
+read_milestone
 read_model_experiments
 read_model_registry
 read_namespace
@@ -560,6 +580,7 @@ read_operations_dashboard
 read_organization
 read_organization_cluster_agent_mapping
 read_organization_user
+read_package
 read_package_within_public_registries
 read_pages
 read_pages_content
@@ -586,6 +607,7 @@ read_prometheus
 read_protected_tags
 read_reject_non_dco_commits
 read_reject_unsigned_commits
+read_release
 read_release_evidence
 read_repository_graphs
 read_requirement
@@ -725,13 +747,17 @@ update_commit_status
 update_container_image
 update_custom_attribute
 update_default_branch_protection
+update_deploy_key
 update_deploy_key_title
 update_deploy_keys_project
 update_deploy_token
 update_design
 update_duo_workflow
+update_epic
 update_escalation_status
+update_feature_flag
 update_feature_flags_client
+update_freeze_period
 update_git_access_protocol
 update_group_deploy_key
 update_group_deploy_key_for_group
@@ -746,6 +772,7 @@ update_iteration
 update_max_artifacts_size
 update_max_pages_size
 update_merge_request
+update_milestone
 update_name
 update_note
 update_o11y_settings
@@ -758,6 +785,7 @@ update_pipeline
 update_project_member
 update_project_secrets
 update_protected_tags
+update_release
 update_requirement
 update_runner
 update_runners_registration_token

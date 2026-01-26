@@ -8,6 +8,7 @@ title: Convert to GitLab CI/CD Flow
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
 
 This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
@@ -40,7 +41,7 @@ The Convert to GitLab CI/CD Flow helps you migrate your Jenkins pipelines to Git
 
 This flow is available in the GitLab UI only.
 
-> [!note]
+> ![note]
 > The Convert to GitLab CI/CD Flow creates merge requests by using a service account. Organizations with SOC 2, SOX, ISO 27001, or FedRAMP requirements should ensure appropriate peer review policies are in place. For more information, see [compliance considerations for merge requests](../../composite_identity.md#compliance-considerations-for-merge-requests).
 
 ## Prerequisites

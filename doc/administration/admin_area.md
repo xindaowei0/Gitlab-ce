@@ -28,9 +28,12 @@ If the GitLab instance uses Admin Mode, you must
 [enable Admin Mode for your session](settings/sign_in_restrictions.md#turn-on-admin-mode-for-your-session) before
 **Admin** is visible.
 
-> [!note]
-> Only administrators on GitLab Self-Managed or GitLab Dedicated can access the **Admin** area.
-> On GitLab.com, the **Admin** area feature is not available.
+{{< alert type="note" >}}
+
+Only administrators on GitLab Self-Managed or GitLab Dedicated can access the **Admin** area.
+On GitLab.com, the **Admin** area feature is not available.
+
+{{< /alert >}}
 
 ## Administering projects
 
@@ -275,9 +278,12 @@ After you turn off this setting:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 To administer all groups in the GitLab instance:
 

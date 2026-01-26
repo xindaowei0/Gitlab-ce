@@ -42,6 +42,10 @@ module Banzai
         # Allow marks
         allowlist[:elements].push('mark')
 
+        # Allow data-lang on pre tags (temporary attribute used by AsciiDoc before conversion to data-canonical-lang)
+        allowlist[:attributes]['pre'] ||= []
+        allowlist[:attributes]['pre'].push('data-lang') unless allowlist[:attributes]['pre'].include?('data-lang')
+
         # Allow any classes in `span`, `i`, `div`, `td`, `ul`, `ol` and `a` elements
         # but then remove any unknown classes
         allowlist[:attributes]['span'] = %w[class]

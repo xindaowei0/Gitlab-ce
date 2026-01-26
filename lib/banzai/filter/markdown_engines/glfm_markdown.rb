@@ -20,7 +20,7 @@ module Banzai
           escaped_char_spans: true,
           footnotes: true,
           full_info_string: true,
-          github_pre_lang: true,
+          github_pre_lang: false,
           hardbreaks: false,
           header_accessibility: true,
           header_ids: Banzai::Renderer::USER_CONTENT_ID_PREFIX,

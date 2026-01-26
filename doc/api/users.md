@@ -743,10 +743,13 @@ Prerequisites:
 
 - You must be an administrator.
 
-> [!note]
-> `private_profile` defaults to the value of the
-> [Set profiles of new users to private by default](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default)
-> setting. `bio` defaults to `""` instead of `null`.
+{{< alert type="note" >}}
+
+`private_profile` defaults to the value of the
+[Set profiles of new users to private by default](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default)
+setting. `bio` defaults to `""` instead of `null`.
+
+{{< /alert >}}
 
 ```plaintext
 POST /users
@@ -1389,9 +1392,7 @@ Returns:
 
 {{< /details >}}
 
-Creates a runner linked to the current user. The user is listed as the owner for audit
-purposes, but runner availability is based on `runner_type`. For more information,
-see [Manage runners](../ci/runners/runners_scope.md).
+Create a runner linked to the current user.
 
 Prerequisites:
 

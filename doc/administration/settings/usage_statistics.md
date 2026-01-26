@@ -293,8 +293,11 @@ To control Service Ping Generation through configuration:
 
 GitLab differentiates between operational and optional collected data.
 
-> [!note]
-> The **Include optional data in Service Ping** option is available only if either **Enable Service Ping** or **Enable Service Ping Generation** is enabled. If both settings are disabled, this option is disabled automatically.
+{{< alert type="note" >}}
+
+The **Include optional data in Service Ping** option is available only if either **Enable Service Ping** or **Enable Service Ping Generation** is enabled. If both settings are disabled, this option is disabled automatically.
+
+{{< /alert >}}
 
 ### Through the UI
 

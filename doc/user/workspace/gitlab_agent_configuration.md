@@ -109,9 +109,12 @@ To remove an allowed cluster agent from a group:
 
 GitLab updates the status of the selected agent to **Blocked**, and removes the agent from the **Allowed agents** tab.
 
-> [!note]
-> Removing an allowed cluster agent from a group does not immediately stop running workspaces using
-> the agent. Running workspaces stop when they are automatically terminated or manually stopped.
+{{< alert type="note" >}}
+
+Removing an allowed cluster agent from a group does not immediately stop running workspaces using
+the agent. Running workspaces stop when they are automatically terminated or manually stopped.
+
+{{< /alert >}}
 
 ## Allow a cluster agent for workspaces on the instance
 
@@ -154,9 +157,12 @@ To remove an allowed cluster agent from the instance:
 1. Expand **Available agents for workspaces**.
 1. From the list of allowed agents, find the agent you want to remove, and clear the availability toggle.
 
-> [!note]
-> Removing an allowed cluster agent from an instance does not immediately stop running workspaces using
-> the agent. Running workspaces stop when they are automatically terminated or manually stopped.
+{{< alert type="note" >}}
+
+Removing an allowed cluster agent from an instance does not immediately stop running workspaces using
+the agent. Running workspaces stop when they are automatically terminated or manually stopped.
+
+{{< /alert >}}
 
 ## Legacy agent authorization strategy
 

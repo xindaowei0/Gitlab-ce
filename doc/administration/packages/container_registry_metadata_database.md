@@ -225,9 +225,12 @@ To skip post-deployment migrations:
    sudo -u registry gitlab-ctl registry-database migrate up
    ```
 
-> [!note]
-> The `migrate up` command offers some extra flags that can be used to control how the migrations are applied.
-> Run `sudo gitlab-ctl registry-database migrate up --help` for details.
+{{< alert type="note" >}}
+
+The `migrate up` command offers some extra flags that can be used to control how the migrations are applied.
+Run `sudo gitlab-ctl registry-database migrate up --help` for details.
+
+{{< /alert >}}
 
 ## Online garbage collection monitoring
 
@@ -410,16 +413,22 @@ registry['database'] = {
 }
 ```
 
-> [!note]
-> When using an external database, omit the `-u registry` option from the
-> commands throughout this documentation.
+{{< alert type="note" >}}
+
+When using an external database, omit the `-u registry` option from the
+commands throughout this documentation.
+
+{{< /alert >}}
 
 ## Backup with metadata database
 
-> [!note]
-> If you have configured your own database for container registry metadata,
-> you must manage backups manually. `gitlab-backup` does not backup the metadata database.
-> For progress on automatic database backups see [issue 532507](https://gitlab.com/gitlab-org/gitlab/-/issues/532507).
+{{< alert type="note" >}}
+
+If you have configured your own database for container registry metadata,
+you must manage backups manually. `gitlab-backup` does not backup the metadata database.
+For progress on automatic database backups see [issue 532507](https://gitlab.com/gitlab-org/gitlab/-/issues/532507).
+
+{{< /alert >}}
 
 When the metadata database is enabled, backups must capture both the object storage
 used by the registry, as before, but also the database. Backups of object storage
@@ -488,9 +497,12 @@ Use separate database instances on each site because:
 
 You can revert your registry to use object storage metadata after completing a metadata import.
 
-> [!warning]
-> When you revert to object storage metadata, any container images, tags, or repositories
-> added or deleted between the import completion and this revert operation are not available.
+{{< alert type="warning" >}}
+
+When you revert to object storage metadata, any container images, tags, or repositories
+added or deleted between the import completion and this revert operation are not available.
+
+{{< /alert >}}
 
 To revert to object storage metadata:
 

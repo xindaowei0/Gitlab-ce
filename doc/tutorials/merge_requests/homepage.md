@@ -22,9 +22,12 @@ title: 'Tutorial: Understand your merge requests on the Merge requests homepage'
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 This tutorial introduces you to the new user interface for managing merge requests.
 

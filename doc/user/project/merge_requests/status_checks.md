@@ -207,7 +207,7 @@ When there are pending status checks, the widget polls for updates every few sec
 To retry a failed status check:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Merge requests** and find your merge request.
+1. Select **Code** > **Merge requests** and find your merge request.
 1. Scroll to the merge request reports section, and expand the dropdown list to show the list of external status checks.
 1. Select **Retry** ({{< icon name="retry" >}}) on the failed external status check row. The status check is put back into a pending state.
 
@@ -215,9 +215,12 @@ An organization might have a policy that does not allow merging merge requests i
 external status checks do not pass. However, the details in the widget are for informational
 purposes only.
 
-> [!note]
-> GitLab cannot guarantee that the external status checks are properly processed by
-> the related external service.
+{{< alert type="note" >}}
+
+GitLab cannot guarantee that the external status checks are properly processed by
+the related external service.
+
+{{< /alert >}}
 
 ## Troubleshooting
 

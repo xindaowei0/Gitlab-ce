@@ -62,7 +62,7 @@ The commitment is billed up front at the start of the contract term.
 Credits become available immediately after purchase, and reset on the first of every month.
 Unused credits do not roll over to the next month.
 
-## On-Demand credits
+## On-Demand Credits
 
 On-Demand credits cover usage incurred after you have used all included credits
 and the credits in the Monthly Committed Pool.
@@ -246,6 +246,3 @@ Prerequisites:
 {{< /tab >}}
 
 {{< /tabs >}}
-
-By default, individual user data is not displayed in the GitLab Credits dashboard.
-To display it, you must enable this setting for your [group](../user/group/manage.md#display-gitlab-credits-user-data) or [instance](../administration/settings/visibility_and_access_controls.md#display-gitlab-credits-user-data).

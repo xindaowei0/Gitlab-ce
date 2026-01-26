@@ -19,9 +19,12 @@ GitLab can integrate with [Kerberos](https://web.mit.edu/kerberos/) as an authen
 
 Kerberos is only available on instances that use GitLab Enterprise Edition (EE). If you're running GitLab Community Edition (CE), you can [convert from GitLab CE to GitLab EE](../update/convert_to_ee/package.md).
 
-> [!warning]
-> GitLab CI/CD doesn't work with a Kerberos-enabled GitLab instance unless the integration is
-> [set to use a dedicated port](#http-git-access-with-kerberos-token-passwordless-authentication).
+{{< alert type="warning" >}}
+
+GitLab CI/CD doesn't work with a Kerberos-enabled GitLab instance unless the integration is
+[set to use a dedicated port](#http-git-access-with-kerberos-token-passwordless-authentication).
+
+{{< /alert >}}
 
 ## Configuration
 
@@ -51,9 +54,12 @@ sudo chmod 0600 /etc/http.keytab
 
 #### Self-compiled installations
 
-> [!note]
-> For self-compiled installations, make sure the `kerberos` gem group
-> [has been installed](../install/self_compiled/_index.md#install-gems).
+{{< alert type="note" >}}
+
+For self-compiled installations, make sure the `kerberos` gem group
+[has been installed](../install/self_compiled/_index.md#install-gems).
+
+{{< /alert >}}
 
 1. Edit the `kerberos` section of [`gitlab.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/gitlab.yml.example) to enable Kerberos ticket-based
    authentication. In most cases, you only need to enable Kerberos and specify
@@ -129,7 +135,7 @@ If you're not an administrator:
 
 1. In the upper-right corner, select your avatar.
 1. Select **Edit profile**.
-1. In the left sidebar, select **Account**.
+1. On the left sidebar, select **Account**.
 1. In the **Service sign-in** section, select **Connect Kerberos**.
    If you don't see a **Service sign-in** Kerberos option, follow the
    requirements in [Enable single sign-on](#enable-single-sign-on).

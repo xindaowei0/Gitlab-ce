@@ -30,12 +30,23 @@ module Banzai
       def transform_node(code_node)
         return if code_node.parent&.parent.nil?
 
-        lang, lang_params = parse_lang_params(code_node)
         pre_node = code_node.parent
 
+        # Extract language from code class (from Markdown/Commonmarker)
+        if code_node['class']&.match(/language-([\w:+-]+)/)
+          language = Regexp.last_match(1)
+          code_node.remove_class("language-#{language}")
+          pre_node['data-lang'] = language unless pre_node['data-lang']
+        end
+
+        lang, lang_params = parse_lang_params(code_node)
+
+        # Clean up temporary attributes
         if lang.present?
           code_node.remove_attribute('lang')
+          code_node.remove_attribute('data-lang')
           pre_node.remove_attribute('lang')
+          pre_node.remove_attribute('data-lang')
         end
 
         pre_node.set_attribute(LANG_ATTR, escape_once(lang)) if lang.present?
@@ -61,7 +72,11 @@ module Banzai
       # "```suggestion:+1-10 more```" -> '<pre data-canonical-lang="suggestion" data-lang-params="+1-10 more">'.
       def parse_lang_params(code_node)
         pre_node = code_node.parent
-        language = pre_node.attr('lang') || code_node.attr('lang')
+        # Check data-lang first (AsciiDoc, Markdown via class conversion), then lang (Org mode, other formats)
+        language = pre_node.attr('data-lang') ||
+          pre_node.attr('lang') ||
+          code_node&.attr('data-lang') ||
+          code_node&.attr('lang')
 
         return unless language
 
