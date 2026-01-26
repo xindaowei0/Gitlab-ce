@@ -253,7 +253,6 @@ export default {
         projectPath,
         fromMergeRequestIid,
         targetProjectPath,
-        targetProjectId,
         projectId,
         originalBranch,
         newMergeRequestPath,
@@ -265,7 +264,6 @@ export default {
         redirectToForkMergeRequest({
           url,
           targetProjectPath,
-          targetProjectId,
           projectId,
           originalBranch,
           sourceBranch: resultingBranch,

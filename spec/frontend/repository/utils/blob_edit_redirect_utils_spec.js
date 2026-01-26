@@ -92,7 +92,6 @@ describe('blobEditRedirectUtils', () => {
       redirectToForkMergeRequest({
         url: 'https://gitlab.com/user/forked-project/-/blob/main/file.js',
         targetProjectPath: '/user/forked-project',
-        targetProjectId: '456',
         sourceBranch: 'patch-1',
         projectId: '123',
         originalBranch: 'main',
@@ -101,7 +100,6 @@ describe('blobEditRedirectUtils', () => {
       const calledUrl = urlUtility.visitUrl.mock.calls[0][0];
 
       expect(calledUrl).toContain('/user/forked-project/-/merge_requests/new');
-      expect(calledUrl).toContain('merge_request%5Bsource_project_id%5D=456');
       expect(calledUrl).toContain('merge_request%5Bsource_branch%5D=patch-1');
       expect(calledUrl).toContain('merge_request%5Btarget_project_id%5D=123');
       expect(calledUrl).toContain('merge_request%5Btarget_branch%5D=main');
@@ -111,7 +109,6 @@ describe('blobEditRedirectUtils', () => {
       redirectToForkMergeRequest({
         url: 'https://gitlab.com/fork/project/-/blob/feature/file.js',
         targetProjectPath: '/fork/project',
-        targetProjectId: '789',
         sourceBranch: 'my-feature',
         projectId: '100',
         originalBranch: 'develop',
@@ -119,7 +116,6 @@ describe('blobEditRedirectUtils', () => {
 
       const calledUrl = urlUtility.visitUrl.mock.calls[0][0];
 
-      expect(calledUrl).toContain('merge_request%5Bsource_project_id%5D=789');
       expect(calledUrl).toContain('merge_request%5Bsource_branch%5D=my-feature');
       expect(calledUrl).toContain('merge_request%5Btarget_project_id%5D=100');
       expect(calledUrl).toContain('merge_request%5Btarget_branch%5D=develop');

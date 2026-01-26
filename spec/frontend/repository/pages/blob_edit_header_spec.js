@@ -472,7 +472,6 @@ describe('BlobEditHeader', () => {
           expect(redirectUtils.redirectToForkMergeRequest).toHaveBeenCalledWith({
             url: window.location.href,
             targetProjectPath: 'user/gitlab-fork',
-            targetProjectId: 456,
             projectId: 123,
             originalBranch: 'main',
             sourceBranch: 'patch-1',
@@ -511,7 +510,6 @@ describe('BlobEditHeader', () => {
           expect(redirectUtils.redirectToForkMergeRequest).toHaveBeenCalledWith({
             url: window.location.href,
             targetProjectPath: 'user/gitlab-fork',
-            targetProjectId: 456,
             projectId: 123,
             originalBranch: 'main',
             sourceBranch: 'patch-1',

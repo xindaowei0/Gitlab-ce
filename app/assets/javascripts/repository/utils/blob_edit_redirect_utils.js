@@ -58,16 +58,13 @@ export const redirectToCreateMergeRequest = ({ newMergeRequestPath, sourceBranch
 export const redirectToForkMergeRequest = ({
   url,
   targetProjectPath,
-  targetProjectId,
   sourceBranch,
   projectId,
   originalBranch,
 }) => {
   const urlCopy = new URL(url);
   urlCopy.pathname = joinPaths(targetProjectPath, '/-/merge_requests/new');
-
   const mrParams = {
-    'merge_request[source_project_id]': targetProjectId,
     'merge_request[source_branch]': sourceBranch,
     'merge_request[target_project_id]': projectId,
     'merge_request[target_branch]': originalBranch,
