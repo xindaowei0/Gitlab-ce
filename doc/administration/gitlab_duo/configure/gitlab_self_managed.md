@@ -15,10 +15,17 @@ gitlab_dedicated: no
 
 ## Prerequisites
 
-- Silent Mode is [turned off](../../silent_mode/_index.md#turn-off-silent-mode).
-- [Your instance is activated with an activation code](../../license.md#activate-gitlab-ee).
-  - You cannot use a license key.
-  - You cannot use GitLab Duo with an offline license, with the exception of [GitLab Duo Self-Hosted](../../gitlab_duo_self_hosted/_index.md).
+- Allow both outbound and inbound connections.
+  Network firewalls might cause delay.
+- [Turn off Silent Mode](../../silent_mode/_index.md#turn-off-silent-mode).
+- [Activate your GitLab instance with an activation code](../../license.md#activate-gitlab-ee).
+  You cannot use a legacy license.
+  Except for [GitLab Duo Self-Hosted](../../gitlab_duo_self_hosted/_index.md),
+  you also cannot use an offline license.
+- Turn on composite identity.
+
+For the best results, use GitLab 17.2 and later.
+Earlier versions might continue to work, but performance might be degraded.
 
 ## Turn on composite identity
 
@@ -150,14 +157,14 @@ see the [troubleshooting page](../../../user/gitlab_duo/troubleshooting.md).
 
 ## Other hosting options
 
-By default, GitLab Duo uses supported AI vendor language models and sends data through a cloud-based AI Gateway that's hosted by GitLab.
+By default, GitLab Duo uses supported AI vendor language models and sends data through a cloud-based AI gateway that's hosted by GitLab.
 
-If you want to host your own language models or AI Gateway:
+If you want to host your own language models or AI gateway:
 
-- You can [use GitLab Duo Self-Hosted to host the AI Gateway and use any of the supported self-hosted models](../../gitlab_duo_self_hosted/_index.md#self-hosted-ai-gateway-and-llms).
+- You can [use GitLab Duo Self-Hosted to host the AI gateway and use any of the supported self-hosted models](../../gitlab_duo_self_hosted/_index.md#self-hosted-ai-gateway-and-llms).
   This option provides full control over your data and security.
 - Use a [hybrid configuration](../../gitlab_duo_self_hosted/_index.md#hybrid-ai-gateway-and-model-configuration),
-  where you host your own AI Gateway and models for some features, but configure other features to use the GitLab AI Gateway and vendor models.
+  where you host your own AI gateway and models for some features, but configure other features to use the GitLab AI gateway and vendor models.
 
 ## Hide sidebar widget that shows GitLab Duo Core availability (removed)
 

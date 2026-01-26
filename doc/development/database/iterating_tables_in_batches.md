@@ -257,8 +257,11 @@ the actual table to find the first matching row.
 
 ![Reading the index with extra filter](img/each_batch_users_table_filter_v13_7.png)
 
-> [!note]
-> The number of scanned rows depends on the data distribution in the table.
+{{< alert type="note" >}}
+
+The number of scanned rows depends on the data distribution in the table.
+
+{{< /alert >}}
 
 - Best case scenario: the first user was never logged in. The database reads only one row.
 - Worst case scenario: all users were logged in at least once. The database reads all rows.
@@ -377,8 +380,11 @@ constant "load" on the query which often ends up in statement timeouts. We have 
 of [confidential issues](../../user/project/issues/confidential_issues.md), the execution time
 and the accessed database rows depend on the data distribution in the `issues` table.
 
-> [!note]
-> Using subqueries works only when the subquery returns a small number of rows.
+{{< alert type="note" >}}
+
+Using subqueries works only when the subquery returns a small number of rows.
+
+{{< /alert >}}
 
 #### Improving Subqueries
 
@@ -616,8 +622,11 @@ iterator.each_batch(of: 100) do |records|
 end
 ```
 
-> [!note]
-> To keep the iteration stable and predictable, avoid updating the columns in the `ORDER BY` clause.
+{{< alert type="note" >}}
+
+To keep the iteration stable and predictable, avoid updating the columns in the `ORDER BY` clause.
+
+{{< /alert >}}
 
 ### Iterate over the `merge_request_diff_commits` table
 

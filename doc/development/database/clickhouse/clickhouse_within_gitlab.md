@@ -7,8 +7,11 @@ title: ClickHouse within GitLab
 
 This document gives a high-level overview of how to develop features using ClickHouse in the GitLab Rails application.
 
-> [!note]
-> Most of the tooling and APIs are considered unstable.
+{{< alert type="note" >}}
+
+Most of the tooling and APIs are considered unstable.
+
+{{< /alert >}}
 
 ## GDK setup
 
@@ -177,8 +180,11 @@ select dictGetOrDefault('project_traversal_paths_dictionary', 'traversal_path', 
 - `3`: Project ID value
 - `0/`: Default value in case the record cannot be found in the dictionary
 
-> [!note]
-> Depending on the dictionary configuration, data loaded by the dictionary might be stale. When using dictionaries, always consider consistency requirements and ways to correct inconsistent data eventually.
+{{< alert type="note" >}}
+
+Depending on the dictionary configuration, data loaded by the dictionary might be stale. When using dictionaries, always consider consistency requirements and ways to correct inconsistent data eventually.
+
+{{< /alert >}}
 
 ## Post deployment migrations
 
@@ -312,8 +318,11 @@ CsvBuilder::Gzip.new(iterator, column_mapping).render do |tempfile|
 end
 ```
 
-> [!note]
-> It's important to test and verify efficient batching of database records from PostgreSQL. Consider using the techniques described in the [Iterating tables in batches](../iterating_tables_in_batches.md).
+{{< alert type="note" >}}
+
+It's important to test and verify efficient batching of database records from PostgreSQL. Consider using the techniques described in the [Iterating tables in batches](../iterating_tables_in_batches.md).
+
+{{< /alert >}}
 
 ## Iterating over tables
 

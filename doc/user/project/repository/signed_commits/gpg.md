@@ -16,9 +16,12 @@ title: Sign commits with GPG
 You can sign the commits you make in a GitLab repository with a
 GPG ([GNU Privacy Guard](https://gnupg.org/)) key.
 
-> [!note]
-> GitLab uses the term GPG for all OpenPGP, PGP, and GPG-related material and
-> implementations.
+{{< alert type="note" >}}
+
+GitLab uses the term GPG for all OpenPGP, PGP, and GPG-related material and
+implementations.
+
+{{< /alert >}}
 
 For GitLab to consider a commit verified:
 

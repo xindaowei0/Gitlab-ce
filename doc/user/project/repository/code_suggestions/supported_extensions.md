@@ -80,9 +80,12 @@ Code Suggestions also works with other languages, but you must [manually add sup
 1. VS Code requires a third-party extension that provides Terraform support.
 1. Neovim requires a third-party extension that provides the `terraform` file type.
 
-> [!note]
-> Some languages are not supported in all JetBrains IDEs, or might require additional
-> plugin support. Refer to the JetBrains documentation for specifics on your IDE.
+{{< alert type="note" >}}
+
+Some languages are not supported in all JetBrains IDEs, or might require additional
+plugin support. Refer to the JetBrains documentation for specifics on your IDE.
+
+{{< /alert >}}
 
 ## Support for Infrastructure-as-Code (IaC)
 

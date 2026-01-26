@@ -29,7 +29,6 @@ RSpec.describe 'organization transfer support tracking', :aggregate_failures, fe
       ai_usage_events
       analytics_cycle_analytics_stage_event_hashes
       authentication_events
-      award_emoji
       background_operation_jobs
       background_operation_workers
       bulk_import_batch_trackers
@@ -96,7 +95,6 @@ RSpec.describe 'organization transfer support tracking', :aggregate_failures, fe
       scim_oauth_access_tokens
       security_policy_settings
       slack_api_scopes
-      slack_integrations
       slack_integrations_scopes
       snippet_repositories
       snippet_repository_storage_moves

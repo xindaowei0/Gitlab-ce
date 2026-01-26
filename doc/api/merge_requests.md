@@ -406,7 +406,7 @@ Supported attributes:
 | `order_by`                      | string         | No       | Returns requests ordered by `created_at`, `title` or `updated_at` fields. Default is `created_at`. |
 | `reviewer_id`                   | integer        | No       | Returns merge requests which have the user as a [reviewer](../user/project/merge_requests/reviews/_index.md) with the given user `id`. `None` returns merge requests with no reviewers. `Any` returns merge requests with any reviewer. Mutually exclusive with `reviewer_username`.  |
 | `reviewer_username`             | string         | No       | Returns merge requests which have the user as a [reviewer](../user/project/merge_requests/reviews/_index.md) with the given `username`. `None` returns merge requests with no reviewers. `Any` returns merge requests with any reviewer. Mutually exclusive with `reviewer_id`. |
-| `scope`                         | string         | No       | Returns merge requests for the given scope: `created_by_me`, `assigned_to_me`, `reviews_for_me`, or `all`. `reviews_for_me` returns merge requests where the current user is assigned as a reviewer. |
+| `scope`                         | string         | No       | Returns merge requests for the given scope: `created_by_me`, `assigned_to_me`, or `all`. |
 | `search`                        | string         | No       | Search merge requests against their `title` and `description`. |
 | `sort`                          | string         | No       | Returns requests sorted in `asc` or `desc` order. Default is `desc`. |
 | `source_branch`                 | string         | No       | Returns merge requests with the given source branch. |
@@ -1188,7 +1188,7 @@ Example response:
   "milestone": null,
   "merge_when_pipeline_succeeds": false,
   "merge_status": "can_be_merged",
-  "detailed_merge_status": "mergeable",
+  "detailed_merge_status": "can_be_merged",
   "sha": "e82eb4a098e32c796079ca3915e07487fc4db24c",
   "merge_commit_sha": null,
   "squash_commit_sha": null,
@@ -1512,9 +1512,12 @@ Example response:
 
 Shows information about the merge request dependencies that must be resolved before merging.
 
-> [!note]
-> If the user does not have access to the blocking merge request, no `blocking_merge_request`
-> attribute is returned.
+{{< alert type="note" >}}
+
+If the user does not have access to the blocking merge request, no `blocking_merge_request`
+attribute is returned.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/blocks
@@ -2241,7 +2244,7 @@ Example response:
   },
   "merge_when_pipeline_succeeds": true,
   "merge_status": "can_be_merged",
-  "detailed_merge_status": "mergeable",
+  "detailed_merge_status": "can_be_merged",
   "subscribed" : true,
   "sha": "8888888888888888888888888888888888888888",
   "merge_commit_sha": null,
@@ -2368,9 +2371,12 @@ Example response:
 ]
 ```
 
-> [!note]
-> This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
-> Merge requests that exceed the diff limits return limited results.
+{{< alert type="note" >}}
+
+This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
+Merge requests that exceed the diff limits return limited results.
+
+{{< /alert >}}
 
 ## Show merge request raw diffs
 
@@ -2429,9 +2435,12 @@ index e02d9eea1852f19fe5311acda6aa17465eeb422e..f32b38585398a18fea75c11d7b8ebb73
      before { authenticate_non_get! }
 ```
 
-> [!note]
-> This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
-> Merge requests that exceed the diff limits return limited results.
+{{< alert type="note" >}}
+
+This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
+Merge requests that exceed the diff limits return limited results.
+
+{{< /alert >}}
 
 ## List merge request pipelines
 

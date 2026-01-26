@@ -250,10 +250,13 @@ Use the following customization options to optimize coverage-guided fuzz testing
 
 Use the following variables to configure coverage-guided fuzz testing in your CI/CD pipeline.
 
-> [!warning]
-> All customization of GitLab security scanning tools should be tested in a merge request before
-> merging these changes to the default branch. Failure to do so can give unexpected results, including
-> a large number of false positives.
+{{< alert type="warning" >}}
+
+All customization of GitLab security scanning tools should be tested in a merge request before
+merging these changes to the default branch. Failure to do so can give unexpected results, including
+a large number of false positives.
+
+{{< /alert >}}
 
 | CI/CD variable            | Description                                                                     |
 |---------------------------|---------------------------------------------------------------------------------|

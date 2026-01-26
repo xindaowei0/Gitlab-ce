@@ -221,21 +221,6 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION cluster_platforms_kubernetes_sharding_key() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-  IF num_nonnulls(NEW.organization_id, NEW.group_id, NEW.project_id) != 1 THEN
-    SELECT "organization_id", "group_id", "project_id"
-    INTO NEW."organization_id", NEW."group_id", NEW."project_id"
-    FROM "clusters"
-    WHERE "clusters"."id" = NEW."cluster_id";
-  END IF;
-
-  RETURN NEW;
-END
-$$;
-
 CREATE FUNCTION cluster_providers_aws_sharding_key() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -9125,456 +9110,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_entries
     CONSTRAINT chk_rails_cf0e2a2780 CHECK ((octet_length(file_sha1) = 20))
 );
 
-CREATE SEQUENCE virtual_registries_container_cache_remote_entries_iid_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-CREATE TABLE virtual_registries_container_cache_remote_entries (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-)
-PARTITION BY HASH (group_id);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_00 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_01 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_02 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_03 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_04 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_05 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_06 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_07 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_08 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_09 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_10 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_11 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_12 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_13 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_14 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
-CREATE TABLE gitlab_partitions_static.virtual_registries_container_cache_remote_entries_15 (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    iid bigint DEFAULT nextval('virtual_registries_container_cache_remote_entries_iid_seq'::regclass) NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    size integer NOT NULL,
-    file_store smallint DEFAULT 1 NOT NULL,
-    status smallint DEFAULT 0 NOT NULL,
-    file_sha1 bytea NOT NULL,
-    relative_path text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    file text NOT NULL,
-    CONSTRAINT check_6847a04300 CHECK ((char_length(file) <= 1024)),
-    CONSTRAINT check_6e0cc6c36e CHECK ((char_length(object_storage_key) <= 1024)),
-    CONSTRAINT check_f8dfd83288 CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_fe82daca73 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_ff83dec0d4 CHECK ((char_length(relative_path) <= 1024)),
-    CONSTRAINT chk_rails_2ababf8b58 CHECK ((octet_length(file_sha1) = 20))
-);
-
 CREATE TABLE virtual_registries_packages_maven_cache_entries (
     group_id bigint NOT NULL,
     upstream_id bigint NOT NULL,
@@ -13979,7 +13514,6 @@ CREATE TABLE application_settings (
     iframe_rendering_allowlist text,
     database_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     usage_billing jsonb DEFAULT '{}'::jsonb NOT NULL,
-    topology_service_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -14504,29 +14038,6 @@ CREATE SEQUENCE arkose_sessions_id_seq
 
 ALTER SEQUENCE arkose_sessions_id_seq OWNED BY arkose_sessions.id;
 
-CREATE TABLE ascp_scans (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    project_id bigint NOT NULL,
-    base_scan_id bigint,
-    scan_sequence integer NOT NULL,
-    scan_type smallint DEFAULT 0 NOT NULL,
-    commit_sha text NOT NULL,
-    base_commit_sha text,
-    CONSTRAINT check_50c7afc508 CHECK ((char_length(commit_sha) <= 64)),
-    CONSTRAINT check_510aade8e9 CHECK ((char_length(base_commit_sha) <= 64))
-);
-
-CREATE SEQUENCE ascp_scans_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE ascp_scans_id_seq OWNED BY ascp_scans.id;
-
 CREATE TABLE atlassian_identities (
     user_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -14986,8 +14497,7 @@ CREATE TABLE award_emoji (
     updated_at timestamp without time zone,
     awardable_id bigint,
     namespace_id bigint,
-    organization_id bigint,
-    CONSTRAINT check_8ef14b7067 CHECK ((num_nonnulls(namespace_id, organization_id) = 1))
+    organization_id bigint
 );
 
 CREATE TABLE award_emoji_archived (
@@ -16639,22 +16149,6 @@ CREATE SEQUENCE ci_resources_id_seq
 
 ALTER SEQUENCE ci_resources_id_seq OWNED BY ci_resources.id;
 
-CREATE TABLE ci_runner_controller_instance_level_scopings (
-    id bigint NOT NULL,
-    runner_controller_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL
-);
-
-CREATE SEQUENCE ci_runner_controller_instance_level_scopings_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE ci_runner_controller_instance_level_scopings_id_seq OWNED BY ci_runner_controller_instance_level_scopings.id;
-
 CREATE TABLE ci_runner_controller_tokens (
     id bigint NOT NULL,
     description text,
@@ -17267,10 +16761,7 @@ CREATE TABLE cluster_platforms_kubernetes (
     encrypted_password_iv character varying,
     encrypted_token text,
     encrypted_token_iv character varying,
-    authorization_type smallint,
-    organization_id bigint,
-    group_id bigint,
-    project_id bigint
+    authorization_type smallint
 );
 
 CREATE SEQUENCE cluster_platforms_kubernetes_id_seq
@@ -29651,8 +29142,7 @@ CREATE TABLE system_note_metadata (
     description_version_id bigint,
     note_id bigint NOT NULL,
     id bigint NOT NULL,
-    namespace_id bigint,
-    CONSTRAINT check_9135b6f0b6 CHECK ((namespace_id IS NOT NULL))
+    namespace_id bigint
 );
 
 CREATE SEQUENCE system_note_metadata_id_seq
@@ -32141,28 +31631,6 @@ CREATE SEQUENCE work_item_custom_statuses_id_seq
 
 ALTER SEQUENCE work_item_custom_statuses_id_seq OWNED BY work_item_custom_statuses.id;
 
-CREATE TABLE work_item_custom_types (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    organization_id bigint,
-    namespace_id bigint,
-    icon_name smallint DEFAULT 0 NOT NULL,
-    converted_from_system_defined_type_identifier smallint,
-    name text NOT NULL,
-    CONSTRAINT check_26af0900e6 CHECK ((char_length(name) <= 48)),
-    CONSTRAINT check_8d909174fb CHECK ((num_nonnulls(namespace_id, organization_id) = 1))
-);
-
-CREATE SEQUENCE work_item_custom_types_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE work_item_custom_types_id_seq OWNED BY work_item_custom_types.id;
-
 CREATE TABLE work_item_date_field_values (
     id bigint NOT NULL,
     namespace_id bigint NOT NULL,
@@ -33320,38 +32788,6 @@ ALTER TABLE ONLY virtual_registries_container_cache_entries ATTACH PARTITION git
 
 ALTER TABLE ONLY virtual_registries_container_cache_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_15 FOR VALUES WITH (modulus 16, remainder 15);
 
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_00 FOR VALUES WITH (modulus 16, remainder 0);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_01 FOR VALUES WITH (modulus 16, remainder 1);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_02 FOR VALUES WITH (modulus 16, remainder 2);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_03 FOR VALUES WITH (modulus 16, remainder 3);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_04 FOR VALUES WITH (modulus 16, remainder 4);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_05 FOR VALUES WITH (modulus 16, remainder 5);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_06 FOR VALUES WITH (modulus 16, remainder 6);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_07 FOR VALUES WITH (modulus 16, remainder 7);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_08 FOR VALUES WITH (modulus 16, remainder 8);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_09 FOR VALUES WITH (modulus 16, remainder 9);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_10 FOR VALUES WITH (modulus 16, remainder 10);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_11 FOR VALUES WITH (modulus 16, remainder 11);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_12 FOR VALUES WITH (modulus 16, remainder 12);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_13 FOR VALUES WITH (modulus 16, remainder 13);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_14 FOR VALUES WITH (modulus 16, remainder 14);
-
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_15 FOR VALUES WITH (modulus 16, remainder 15);
-
 ALTER TABLE ONLY virtual_registries_packages_maven_cache_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_00 FOR VALUES WITH (modulus 16, remainder 0);
 
 ALTER TABLE ONLY virtual_registries_packages_maven_cache_entries ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_01 FOR VALUES WITH (modulus 16, remainder 1);
@@ -33820,8 +33256,6 @@ ALTER TABLE ONLY approvals ALTER COLUMN id SET DEFAULT nextval('approvals_id_seq
 
 ALTER TABLE ONLY arkose_sessions ALTER COLUMN id SET DEFAULT nextval('arkose_sessions_id_seq'::regclass);
 
-ALTER TABLE ONLY ascp_scans ALTER COLUMN id SET DEFAULT nextval('ascp_scans_id_seq'::regclass);
-
 ALTER TABLE ONLY atlassian_identities ALTER COLUMN user_id SET DEFAULT nextval('atlassian_identities_user_id_seq'::regclass);
 
 ALTER TABLE ONLY audit_events ALTER COLUMN id SET DEFAULT nextval('audit_events_id_seq'::regclass);
@@ -33997,8 +33431,6 @@ ALTER TABLE ONLY ci_refs ALTER COLUMN id SET DEFAULT nextval('ci_refs_id_seq'::r
 ALTER TABLE ONLY ci_resource_groups ALTER COLUMN id SET DEFAULT nextval('ci_resource_groups_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_resources ALTER COLUMN id SET DEFAULT nextval('ci_resources_id_seq'::regclass);
-
-ALTER TABLE ONLY ci_runner_controller_instance_level_scopings ALTER COLUMN id SET DEFAULT nextval('ci_runner_controller_instance_level_scopings_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_runner_controller_tokens ALTER COLUMN id SET DEFAULT nextval('ci_runner_controller_tokens_id_seq'::regclass);
 
@@ -35192,8 +34624,6 @@ ALTER TABLE ONLY work_item_custom_status_mappings ALTER COLUMN id SET DEFAULT ne
 
 ALTER TABLE ONLY work_item_custom_statuses ALTER COLUMN id SET DEFAULT nextval('work_item_custom_statuses_id_seq'::regclass);
 
-ALTER TABLE ONLY work_item_custom_types ALTER COLUMN id SET DEFAULT nextval('work_item_custom_types_id_seq'::regclass);
-
 ALTER TABLE ONLY work_item_date_field_values ALTER COLUMN id SET DEFAULT nextval('work_item_date_field_values_id_seq'::regclass);
 
 ALTER TABLE ONLY work_item_number_field_values ALTER COLUMN id SET DEFAULT nextval('work_item_number_field_values_id_seq'::regclass);
@@ -35984,57 +35414,6 @@ ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_ent
 ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_entries_15
     ADD CONSTRAINT virtual_registries_container_cache_entries_15_pkey PRIMARY KEY (upstream_id, relative_path, status);
 
-ALTER TABLE ONLY virtual_registries_container_cache_remote_entries
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_00
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_00_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_01
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_01_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_02
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_02_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_03
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_03_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_04
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_04_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_05
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_05_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_06
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_06_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_07
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_07_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_08
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_08_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_09
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_09_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_10
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_10_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_11
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_11_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_12
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_12_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_13
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_13_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_14
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_14_pkey PRIMARY KEY (group_id, iid);
-
-ALTER TABLE ONLY gitlab_partitions_static.virtual_registries_container_cache_remote_entries_15
-    ADD CONSTRAINT virtual_registries_container_cache_remote_entries_15_pkey PRIMARY KEY (group_id, iid);
-
 ALTER TABLE ONLY virtual_registries_packages_maven_cache_entries
     ADD CONSTRAINT virtual_registries_packages_maven_cache_entries_pkey PRIMARY KEY (upstream_id, relative_path, status);
 
@@ -36698,9 +36077,6 @@ ALTER TABLE ONLY ar_internal_metadata
 ALTER TABLE ONLY arkose_sessions
     ADD CONSTRAINT arkose_sessions_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY ascp_scans
-    ADD CONSTRAINT ascp_scans_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY atlassian_identities
     ADD CONSTRAINT atlassian_identities_pkey PRIMARY KEY (user_id);
 
@@ -36947,9 +36323,6 @@ ALTER TABLE epic_issues
 ALTER TABLE bulk_import_batch_trackers
     ADD CONSTRAINT check_13004cd9a8 CHECK ((num_nonnulls(namespace_id, organization_id, project_id) = 1)) NOT VALID;
 
-ALTER TABLE user_agent_details
-    ADD CONSTRAINT check_17a3a18e31 CHECK ((organization_id IS NOT NULL)) NOT VALID;
-
 ALTER TABLE workspaces
     ADD CONSTRAINT check_2a89035b04 CHECK ((personal_access_token_id IS NOT NULL)) NOT VALID;
 
@@ -36980,17 +36353,20 @@ ALTER TABLE note_metadata
 ALTER TABLE cluster_providers_aws
     ADD CONSTRAINT check_6d49cca3b0 CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1)) NOT VALID;
 
-ALTER TABLE cluster_platforms_kubernetes
-    ADD CONSTRAINT check_73ecf3bb91 CHECK ((num_nonnulls(group_id, organization_id, project_id) = 1)) NOT VALID;
-
 ALTER TABLE ONLY group_type_ci_runners
     ADD CONSTRAINT check_81b90172a6 UNIQUE (id);
 
 ALTER TABLE clusters_kubernetes_namespaces
     ADD CONSTRAINT check_8556b17a2a CHECK ((num_nonnulls(group_id, organization_id, sharding_project_id) = 1)) NOT VALID;
 
+ALTER TABLE award_emoji
+    ADD CONSTRAINT check_8ef14b7067 CHECK ((num_nonnulls(namespace_id, organization_id) = 1)) NOT VALID;
+
 ALTER TABLE merge_request_context_commit_diff_files
     ADD CONSTRAINT check_90390c308c CHECK ((project_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE system_note_metadata
+    ADD CONSTRAINT check_9135b6f0b6 CHECK ((namespace_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE related_epic_links
     ADD CONSTRAINT check_a6d9d7c276 CHECK ((issue_link_id IS NOT NULL)) NOT VALID;
@@ -37135,9 +36511,6 @@ ALTER TABLE ONLY ci_resource_groups
 
 ALTER TABLE ONLY ci_resources
     ADD CONSTRAINT ci_resources_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY ci_runner_controller_instance_level_scopings
-    ADD CONSTRAINT ci_runner_controller_instance_level_scopings_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ci_runner_controller_tokens
     ADD CONSTRAINT ci_runner_controller_tokens_pkey PRIMARY KEY (id);
@@ -39392,9 +38765,6 @@ ALTER TABLE ONLY work_item_custom_status_mappings
 ALTER TABLE ONLY work_item_custom_statuses
     ADD CONSTRAINT work_item_custom_statuses_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY work_item_custom_types
-    ADD CONSTRAINT work_item_custom_types_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY work_item_date_field_values
     ADD CONSTRAINT work_item_date_field_values_pkey PRIMARY KEY (id);
 
@@ -39555,10 +38925,6 @@ CREATE INDEX index_0e98daa03c ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_0f28a65451 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_09 USING btree (stage_event_hash_id, group_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
-CREATE INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ON ONLY virtual_registries_packages_maven_cache_remote_entries USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
-CREATE INDEX index_0fc6617161 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_06 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
 CREATE UNIQUE INDEX i_v_container_cache_entries_on_uniq_object_storage_key_group_id ON ONLY virtual_registries_container_cache_entries USING btree (relative_path, object_storage_key, group_id);
 
 CREATE UNIQUE INDEX index_1004c7b0c8 ON gitlab_partitions_static.virtual_registries_container_cache_entries_07 USING btree (relative_path, object_storage_key, group_id);
@@ -39590,8 +38956,6 @@ CREATE UNIQUE INDEX index_161d562e07 ON gitlab_partitions_static.virtual_registr
 CREATE INDEX index_16627b455e ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_27 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
 CREATE UNIQUE INDEX index_1714ba4053 ON gitlab_partitions_static.virtual_registries_container_cache_entries_09 USING btree (relative_path, object_storage_key, group_id);
-
-CREATE INDEX index_1718fc2cc6 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_04 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
 
 CREATE INDEX index_17fa2812c5 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_17 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id);
 
@@ -39661,8 +39025,6 @@ CREATE INDEX index_25e2aaee9b ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_2653e7eeb8 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_06 USING btree (stage_event_hash_id, project_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
-CREATE INDEX index_2680cdd4ec ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_08 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
 CREATE INDEX index_27371c023a ON gitlab_partitions_static.virtual_registries_container_cache_entries_14 USING btree (upstream_id, created_at) WHERE (status = 0);
 
 CREATE INDEX index_2745f5a388 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_31 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
@@ -39708,8 +39070,6 @@ CREATE INDEX index_2fc271c673 ON gitlab_partitions_static.analytics_cycle_analyt
 CREATE INDEX index_2fcfd0dc70 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_16 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
 CREATE INDEX index_3005c75335 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_23 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
-
-CREATE INDEX index_30764715b9 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_02 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
 
 CREATE INDEX index_3206c1e6af ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_29 USING btree (stage_event_hash_id, project_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
@@ -39771,8 +39131,6 @@ CREATE INDEX index_4537e7023a ON gitlab_partitions_static.virtual_registries_pac
 
 CREATE INDEX index_453a659cb6 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_16 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
-CREATE INDEX index_4585d1a955 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_07 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
 CREATE INDEX index_46b989b294 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_02 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_4717e7049b ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_05 USING btree (stage_event_hash_id, group_id, end_event_timestamp, issue_id);
@@ -39819,8 +39177,6 @@ CREATE INDEX index_50272372ba ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_5034eae5ff ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_05 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id);
 
-CREATE INDEX index_5051c3468f ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_12 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
 CREATE UNIQUE INDEX index_5079dc225c ON gitlab_partitions_static.virtual_registries_container_cache_entries_04 USING btree (relative_path, object_storage_key, group_id);
 
 CREATE INDEX index_50c09f6e04 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_06 USING btree (stage_event_hash_id, project_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
@@ -39853,8 +39209,6 @@ CREATE INDEX index_59ce40fcc4 ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_59cfd5bc9a ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_12 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id);
 
-CREATE INDEX index_5a527bd324 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_03 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
 CREATE INDEX index_5a5f39d824 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_19 USING btree (stage_event_hash_id, project_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_5b613b5fcf ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_25 USING btree (stage_event_hash_id, project_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
@@ -39876,8 +39230,6 @@ CREATE INDEX index_5e78c2eac1 ON gitlab_partitions_static.analytics_cycle_analyt
 CREATE INDEX index_5ee060202f ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_20 USING btree (stage_event_hash_id, group_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_5f24f6ead2 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_05 USING btree (stage_event_hash_id, project_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
-
-CREATE INDEX index_5f9468d857 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_09 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
 
 CREATE INDEX index_5f96b344e2 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_14 USING btree (stage_event_hash_id, project_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
@@ -39963,8 +39315,6 @@ CREATE INDEX index_71c2b26944 ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_72027c157f ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_27 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
-CREATE INDEX index_72c169b8b9 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_14 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
 CREATE INDEX index_737197bd05 ON gitlab_partitions_static.virtual_registries_container_cache_entries_01 USING btree (group_id, upstream_etag);
 
 CREATE INDEX index_739845f617 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_31 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
@@ -40002,8 +39352,6 @@ CREATE INDEX index_7ead2300ca ON gitlab_partitions_static.analytics_cycle_analyt
 CREATE INDEX index_7ecb5b68b4 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_07 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_7f2722013e ON gitlab_partitions_static.virtual_registries_container_cache_entries_13 USING btree (group_id, upstream_etag);
-
-CREATE INDEX index_7f4901535d ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_01 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
 
 CREATE INDEX index_7f543eed8d ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_13 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id);
 
@@ -40126,8 +39474,6 @@ CREATE INDEX index_a3feed3097 ON gitlab_partitions_static.analytics_cycle_analyt
 CREATE INDEX index_a46b7b7f26 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_02 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id);
 
 CREATE INDEX index_a4f5106804 ON gitlab_partitions_static.issue_search_data_11 USING btree (namespace_id);
-
-CREATE INDEX index_a54c7a846a ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_13 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
 
 CREATE INDEX index_a6999c65c9 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_09 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
@@ -40255,8 +39601,6 @@ CREATE INDEX index_c17dae3605 ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_c1cdd90d0d ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_15 USING btree (stage_event_hash_id, project_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
-CREATE INDEX index_c23ed308be ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_15 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
 CREATE INDEX index_c2b951bf20 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_20 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
 CREATE INDEX index_c2cd6c0784 ON gitlab_partitions_static.virtual_registries_container_cache_entries_13 USING btree (upstream_id, created_at) WHERE (status = 0);
@@ -40335,8 +39679,6 @@ CREATE INDEX index_d2fe918e83 ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_d35c969634 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_09 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
-CREATE INDEX index_d384a99971 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_05 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
 CREATE INDEX index_d3b6418940 ON gitlab_partitions_static.issue_search_data_17 USING btree (namespace_id);
 
 CREATE INDEX index_d493a5c171 ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_21 USING btree (stage_event_hash_id, group_id, end_event_timestamp, merge_request_id);
@@ -40366,8 +39708,6 @@ CREATE INDEX index_de0334da63 ON gitlab_partitions_static.analytics_cycle_analyt
 CREATE UNIQUE INDEX index_de3cae661c ON gitlab_partitions_static.virtual_registries_container_cache_entries_10 USING btree (relative_path, object_storage_key, group_id);
 
 CREATE INDEX index_df62a8c50e ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_07 USING btree (stage_event_hash_id, project_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
-
-CREATE INDEX index_e12e0bea20 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_10 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
 
 CREATE INDEX index_e184323900 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_12 USING btree (upstream_id, status, relative_path, downloaded_at);
 
@@ -40471,15 +39811,11 @@ CREATE INDEX index_fbf2d3310b ON gitlab_partitions_static.analytics_cycle_analyt
 
 CREATE INDEX index_fccbe45c32 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_03 USING btree (stage_event_hash_id, group_id, start_event_timestamp, issue_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
-CREATE INDEX index_fe07d85fc4 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_11 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
-
 CREATE INDEX index_fee429223e ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_07 USING btree (stage_event_hash_id, project_id, end_event_timestamp, merge_request_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
 
 CREATE INDEX index_ff00c038cc ON gitlab_partitions_static.analytics_cycle_analytics_merge_request_stage_events_03 USING btree (stage_event_hash_id, project_id, start_event_timestamp, merge_request_id) WHERE ((end_event_timestamp IS NULL) AND (state_id = 1));
 
 CREATE INDEX index_ff39be5400 ON gitlab_partitions_static.analytics_cycle_analytics_issue_stage_events_04 USING btree (stage_event_hash_id, project_id, end_event_timestamp, issue_id, start_event_timestamp) WHERE (end_event_timestamp IS NOT NULL);
-
-CREATE INDEX index_ff3e09d808 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_remote_entries_00 USING btree (group_id, iid, downloaded_at) WHERE (status = 0);
 
 CREATE INDEX index_ff740d3db5 ON gitlab_partitions_static.virtual_registries_packages_maven_cache_entries_06 USING btree (upstream_id, status, relative_path, downloaded_at);
 
@@ -40811,50 +40147,6 @@ CREATE INDEX namespace_descendants_30_namespace_id_idx ON gitlab_partitions_stat
 
 CREATE INDEX namespace_descendants_31_namespace_id_idx ON gitlab_partitions_static.namespace_descendants_31 USING btree (namespace_id) WHERE (outdated_at IS NOT NULL);
 
-CREATE UNIQUE INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ON ONLY virtual_registries_container_cache_remote_entries USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_objec_idx1 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_01 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_objec_idx2 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_02 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_objec_idx3 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_03 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_objec_idx4 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_04 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_objec_idx5 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_05 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_objec_idx6 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_06 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_objec_idx7 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_07 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_objec_idx8 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_08 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_objec_idx9 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_09 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_relative_path_object_idx ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_00 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ON ONLY virtual_registries_container_cache_remote_entries USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relativ_idx1 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_01 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relativ_idx2 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_02 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relativ_idx3 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_03 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relativ_idx4 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_04 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relativ_idx5 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_05 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relativ_idx6 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_06 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relativ_idx7 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_07 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relativ_idx8 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_08 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relativ_idx9 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_09 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container__group_id_upstream_id_relative_idx ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_00 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
 CREATE INDEX idx_vregs_container_cache_entries_on_upt_id_relpath ON ONLY virtual_registries_container_cache_entries USING btree (upstream_id, relative_path) WHERE (status = 2);
 
 CREATE INDEX virtual_registries_container_ca_upstream_id_relative_path_idx10 ON gitlab_partitions_static.virtual_registries_container_cache_entries_10 USING btree (upstream_id, relative_path) WHERE (status = 2);
@@ -40922,98 +40214,6 @@ CREATE INDEX virtual_registries_container_cache_entries_13_relative_path_idx ON 
 CREATE INDEX virtual_registries_container_cache_entries_14_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_14 USING gin (relative_path gin_trgm_ops);
 
 CREATE INDEX virtual_registries_container_cache_entries_15_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_entries_15 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX idx_vreg_cont_cache_remote_upstream_status ON ONLY virtual_registries_container_cache_remote_entries USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_rem_upstream_id_status_idx10 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_10 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_rem_upstream_id_status_idx11 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_11 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_rem_upstream_id_status_idx12 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_12 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_rem_upstream_id_status_idx13 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_13 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_rem_upstream_id_status_idx14 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_14 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_rem_upstream_id_status_idx15 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_15 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remo_upstream_id_status_idx1 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_01 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remo_upstream_id_status_idx2 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_02 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remo_upstream_id_status_idx3 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_03 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remo_upstream_id_status_idx4 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_04 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remo_upstream_id_status_idx5 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_05 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remo_upstream_id_status_idx6 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_06 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remo_upstream_id_status_idx7 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_07 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remo_upstream_id_status_idx8 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_08 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remo_upstream_id_status_idx9 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_09 USING btree (upstream_id, status);
-
-CREATE INDEX virtual_registries_container_cache_remot_upstream_id_status_idx ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_00 USING btree (upstream_id, status);
-
-CREATE INDEX idx_vreg_cont_cache_remote_rel_path_trigram ON ONLY virtual_registries_container_cache_remote_entries USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_e_relative_path_idx10 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_10 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_e_relative_path_idx11 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_11 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_e_relative_path_idx12 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_12 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_e_relative_path_idx13 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_13 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_e_relative_path_idx14 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_14 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_e_relative_path_idx15 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_15 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_en_relative_path_idx1 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_01 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_en_relative_path_idx2 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_02 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_en_relative_path_idx3 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_03 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_en_relative_path_idx4 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_04 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_en_relative_path_idx5 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_05 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_en_relative_path_idx6 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_06 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_en_relative_path_idx7 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_07 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_en_relative_path_idx8 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_08 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_en_relative_path_idx9 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_09 USING gin (relative_path gin_trgm_ops);
-
-CREATE INDEX virtual_registries_container_cache_remote_ent_relative_path_idx ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_00 USING gin (relative_path gin_trgm_ops);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_relative_path_objec_idx10 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_10 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_relative_path_objec_idx11 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_11 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_relative_path_objec_idx12 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_12 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_relative_path_objec_idx13 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_13 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_relative_path_objec_idx14 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_14 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_relative_path_objec_idx15 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_15 USING btree (group_id, relative_path, object_storage_key);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_upstream_id_relativ_idx10 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_10 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_upstream_id_relativ_idx11 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_11 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_upstream_id_relativ_idx12 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_12 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_upstream_id_relativ_idx13 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_13 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_upstream_id_relativ_idx14 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_14 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
-
-CREATE UNIQUE INDEX virtual_registries_container_group_id_upstream_id_relativ_idx15 ON gitlab_partitions_static.virtual_registries_container_cache_remote_entries_15 USING btree (group_id, upstream_id, relative_path) WHERE (status = 0);
 
 CREATE UNIQUE INDEX idx_uniq_vreg_pkgs_mvn_cache_remote_entries_on_rel_path_and_key ON ONLY virtual_registries_packages_maven_cache_remote_entries USING btree (relative_path, object_storage_key, group_id);
 
@@ -42131,12 +41331,6 @@ CREATE UNIQUE INDEX idx_ci_runner_taggings_proj_type_on_tag_id_runner_id_and_typ
 
 CREATE INDEX idx_ci_running_builds_on_runner_type_and_owner_xid_and_id ON ci_running_builds USING btree (runner_type, runner_owner_namespace_xid, runner_id);
 
-CREATE INDEX idx_cluster_platforms_kubernetes_on_group_id ON cluster_platforms_kubernetes USING btree (group_id);
-
-CREATE INDEX idx_cluster_platforms_kubernetes_on_organization_id ON cluster_platforms_kubernetes USING btree (organization_id);
-
-CREATE INDEX idx_cluster_platforms_kubernetes_on_project_id ON cluster_platforms_kubernetes USING btree (project_id);
-
 CREATE INDEX idx_cluster_providers_aws_on_group_id ON cluster_providers_aws USING btree (group_id);
 
 CREATE INDEX idx_cluster_providers_aws_on_organization_id ON cluster_providers_aws USING btree (organization_id);
@@ -42743,10 +41937,6 @@ CREATE UNIQUE INDEX idx_wi_type_custom_lifecycles_on_namespace_and_work_item_typ
 
 CREATE INDEX idx_wi_type_custom_lifecycles_on_work_item_type_id ON work_item_type_custom_lifecycles USING btree (work_item_type_id);
 
-CREATE UNIQUE INDEX idx_work_item_custom_types_on_ns_id_and_name ON work_item_custom_types USING btree (namespace_id, lower(name)) WHERE (namespace_id IS NOT NULL);
-
-CREATE UNIQUE INDEX idx_work_item_custom_types_on_org_id_and_name ON work_item_custom_types USING btree (organization_id, lower(name)) WHERE (organization_id IS NOT NULL);
-
 CREATE INDEX idx_workflows_status_updated_at_id ON duo_workflows_workflows USING btree (status, updated_at, id);
 
 CREATE INDEX idx_zoekt_last_indexed_at_gt_used_storage_bytes_updated_at ON zoekt_indices USING btree (used_storage_bytes_updated_at) WHERE (last_indexed_at >= used_storage_bytes_updated_at);
@@ -42889,7 +42079,7 @@ CREATE INDEX index_ai_catalog_item_consumers_on_parent_item_consumer_id ON ai_ca
 
 CREATE INDEX index_ai_catalog_item_consumers_on_project_id ON ai_catalog_item_consumers USING btree (project_id);
 
-CREATE UNIQUE INDEX index_ai_catalog_item_consumers_on_service_account_id_unique ON ai_catalog_item_consumers USING btree (service_account_id);
+CREATE INDEX index_ai_catalog_item_consumers_on_service_account_id ON ai_catalog_item_consumers USING btree (service_account_id);
 
 CREATE INDEX index_ai_catalog_item_version_dependencies_on_dependency_id ON ai_catalog_item_version_dependencies USING btree (dependency_id);
 
@@ -43154,14 +42344,6 @@ CREATE INDEX index_arkose_sessions_on_session_xid ON arkose_sessions USING btree
 CREATE INDEX index_arkose_sessions_on_user_id ON arkose_sessions USING btree (user_id);
 
 CREATE INDEX index_arkose_sessions_on_verified_at ON arkose_sessions USING btree (verified_at);
-
-CREATE INDEX index_ascp_scans_on_base_scan_id ON ascp_scans USING btree (base_scan_id);
-
-CREATE INDEX index_ascp_scans_on_commit_sha ON ascp_scans USING btree (commit_sha);
-
-CREATE UNIQUE INDEX index_ascp_scans_on_project_id_and_scan_sequence ON ascp_scans USING btree (project_id, scan_sequence);
-
-CREATE INDEX index_ascp_scans_on_project_id_and_scan_type ON ascp_scans USING btree (project_id, scan_type);
 
 CREATE UNIQUE INDEX index_atlassian_identities_on_extern_uid ON atlassian_identities USING btree (extern_uid);
 
@@ -43628,8 +42810,6 @@ CREATE INDEX index_ci_project_mirrors_on_namespace_id ON ci_project_mirrors USIN
 CREATE UNIQUE INDEX index_ci_project_mirrors_on_project_id ON ci_project_mirrors USING btree (project_id);
 
 CREATE UNIQUE INDEX index_ci_project_monthly_usages_on_project_id_and_date ON ci_project_monthly_usages USING btree (project_id, date);
-
-CREATE UNIQUE INDEX index_ci_rc_instance_level_scopings_on_runner_controller_id ON ci_runner_controller_instance_level_scopings USING btree (runner_controller_id);
 
 CREATE UNIQUE INDEX index_ci_refs_on_project_id_and_ref_path ON ci_refs USING btree (project_id, ref_path);
 
@@ -45115,7 +44295,7 @@ CREATE INDEX index_members_on_member_role_id ON members USING btree (member_role
 
 CREATE INDEX index_members_on_requested_at ON members USING btree (requested_at);
 
-CREATE INDEX index_members_on_source_access_level_user_id_member_role_null ON members USING btree (source_id, source_type, access_level, user_id) WHERE (member_role_id IS NULL);
+CREATE INDEX index_members_on_source_and_access_level_and_member_role ON members USING btree (source_id, source_type, access_level) WHERE (member_role_id IS NULL);
 
 CREATE INDEX index_members_on_source_and_type_and_access_level ON members USING btree (source_id, source_type, type, access_level);
 
@@ -46837,11 +46017,7 @@ CREATE INDEX index_slack_integrations_on_organization_id ON slack_integrations U
 
 CREATE INDEX index_slack_integrations_on_project_id ON slack_integrations USING btree (project_id);
 
-CREATE UNIQUE INDEX index_slack_integrations_on_team_id_alias_group_id ON slack_integrations USING btree (team_id, alias, group_id);
-
-CREATE UNIQUE INDEX index_slack_integrations_on_team_id_alias_organization_id ON slack_integrations USING btree (team_id, alias, organization_id);
-
-CREATE UNIQUE INDEX index_slack_integrations_on_team_id_alias_project_id ON slack_integrations USING btree (team_id, alias, project_id);
+CREATE UNIQUE INDEX index_slack_integrations_on_team_id_and_alias ON slack_integrations USING btree (team_id, alias);
 
 CREATE INDEX index_slack_integrations_scopes_on_group_id ON slack_integrations_scopes USING btree (group_id);
 
@@ -48697,8 +47873,6 @@ ALTER INDEX index_issue_stage_events_for_consistency_check ATTACH PARTITION gitl
 
 ALTER INDEX index_merge_request_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_0f28a65451;
 
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_0fc6617161;
-
 ALTER INDEX i_v_container_cache_entries_on_uniq_object_storage_key_group_id ATTACH PARTITION gitlab_partitions_static.index_1004c7b0c8;
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_10588dbff0;
@@ -48724,8 +47898,6 @@ ALTER INDEX i_v_container_cache_entries_on_uniq_object_storage_key_group_id ATTA
 ALTER INDEX index_merge_request_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_16627b455e;
 
 ALTER INDEX i_v_container_cache_entries_on_uniq_object_storage_key_group_id ATTACH PARTITION gitlab_partitions_static.index_1714ba4053;
-
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_1718fc2cc6;
 
 ALTER INDEX index_issue_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_17fa2812c5;
 
@@ -48791,8 +47963,6 @@ ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_part
 
 ALTER INDEX index_merge_request_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_2653e7eeb8;
 
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_2680cdd4ec;
-
 ALTER INDEX idx_vregs_container_cache_entries_on_pending_upt_id_created_at ATTACH PARTITION gitlab_partitions_static.index_27371c023a;
 
 ALTER INDEX index_merge_request_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_2745f5a388;
@@ -48838,8 +48008,6 @@ ALTER INDEX index_merge_request_stage_events_group_in_progress_duration ATTACH P
 ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_2fcfd0dc70;
 
 ALTER INDEX index_merge_request_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_3005c75335;
-
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_30764715b9;
 
 ALTER INDEX index_merge_request_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_3206c1e6af;
 
@@ -48901,8 +48069,6 @@ ALTER INDEX idx_maven_cache_entries_requiring_cleanup_columns ATTACH PARTITION g
 
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_453a659cb6;
 
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_4585d1a955;
-
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_46b989b294;
 
 ALTER INDEX index_issue_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_4717e7049b;
@@ -48949,8 +48115,6 @@ ALTER INDEX index_issue_stage_events_for_consistency_check ATTACH PARTITION gitl
 
 ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_5034eae5ff;
 
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_5051c3468f;
-
 ALTER INDEX i_v_container_cache_entries_on_uniq_object_storage_key_group_id ATTACH PARTITION gitlab_partitions_static.index_5079dc225c;
 
 ALTER INDEX index_issue_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_50c09f6e04;
@@ -48983,8 +48147,6 @@ ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_part
 
 ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_59cfd5bc9a;
 
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_5a527bd324;
-
 ALTER INDEX index_issue_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_5a5f39d824;
 
 ALTER INDEX index_issue_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_5b613b5fcf;
@@ -49006,8 +48168,6 @@ ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_
 ALTER INDEX index_merge_request_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_5ee060202f;
 
 ALTER INDEX index_issue_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_5f24f6ead2;
-
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_5f9468d857;
 
 ALTER INDEX index_issue_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_5f96b344e2;
 
@@ -49093,8 +48253,6 @@ ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_part
 
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_72027c157f;
 
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_72c169b8b9;
-
 ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_737197bd05;
 
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_739845f617;
@@ -49132,8 +48290,6 @@ ALTER INDEX index_issue_stage_events_group_duration ATTACH PARTITION gitlab_part
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_7ecb5b68b4;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_group_id_upstream_etag ATTACH PARTITION gitlab_partitions_static.index_7f2722013e;
-
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_7f4901535d;
 
 ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_7f543eed8d;
 
@@ -49256,8 +48412,6 @@ ALTER INDEX index_merge_request_stage_events_group_in_progress_duration ATTACH P
 ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_a46b7b7f26;
 
 ALTER INDEX index_issue_search_data_on_namespace_id ATTACH PARTITION gitlab_partitions_static.index_a4f5106804;
-
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_a54c7a846a;
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_a6999c65c9;
 
@@ -49385,8 +48539,6 @@ ALTER INDEX index_merge_request_stage_events_project_duration ATTACH PARTITION g
 
 ALTER INDEX index_merge_request_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_c1cdd90d0d;
 
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_c23ed308be;
-
 ALTER INDEX index_merge_request_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_c2b951bf20;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_pending_upt_id_created_at ATTACH PARTITION gitlab_partitions_static.index_c2cd6c0784;
@@ -49465,8 +48617,6 @@ ALTER INDEX index_merge_request_stage_events_group_duration ATTACH PARTITION git
 
 ALTER INDEX index_merge_request_stage_events_group_duration ATTACH PARTITION gitlab_partitions_static.index_d35c969634;
 
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_d384a99971;
-
 ALTER INDEX index_issue_search_data_on_namespace_id ATTACH PARTITION gitlab_partitions_static.index_d3b6418940;
 
 ALTER INDEX index_mr_stage_events_for_consistency_check ATTACH PARTITION gitlab_partitions_static.index_d493a5c171;
@@ -49496,8 +48646,6 @@ ALTER INDEX index_issue_stage_events_for_consistency_check ATTACH PARTITION gitl
 ALTER INDEX i_v_container_cache_entries_on_uniq_object_storage_key_group_id ATTACH PARTITION gitlab_partitions_static.index_de3cae661c;
 
 ALTER INDEX index_issue_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_df62a8c50e;
-
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_e12e0bea20;
 
 ALTER INDEX idx_maven_cache_entries_requiring_cleanup_columns ATTACH PARTITION gitlab_partitions_static.index_e184323900;
 
@@ -49601,15 +48749,11 @@ ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION
 
 ALTER INDEX index_issue_stage_events_group_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_fccbe45c32;
 
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_fe07d85fc4;
-
 ALTER INDEX index_merge_request_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_fee429223e;
 
 ALTER INDEX index_merge_request_stage_events_project_in_progress_duration ATTACH PARTITION gitlab_partitions_static.index_ff00c038cc;
 
 ALTER INDEX index_issue_stage_events_project_duration ATTACH PARTITION gitlab_partitions_static.index_ff39be5400;
-
-ALTER INDEX index_vr_pkg_maven_cache_rem_entries_on_requiring_cleanup ATTACH PARTITION gitlab_partitions_static.index_ff3e09d808;
 
 ALTER INDEX idx_maven_cache_entries_requiring_cleanup_columns ATTACH PARTITION gitlab_partitions_static.index_ff740d3db5;
 
@@ -50255,46 +49399,6 @@ ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_
 
 ALTER INDEX p_ci_pipeline_iids_pkey ATTACH PARTITION gitlab_partitions_static.p_ci_pipeline_iids_63_pkey;
 
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_objec_idx1;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_objec_idx2;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_objec_idx3;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_objec_idx4;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_objec_idx5;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_objec_idx6;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_objec_idx7;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_objec_idx8;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_objec_idx9;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_relative_path_object_idx;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relativ_idx1;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relativ_idx2;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relativ_idx3;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relativ_idx4;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relativ_idx5;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relativ_idx6;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relativ_idx7;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relativ_idx8;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relativ_idx9;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container__group_id_upstream_id_relative_idx;
-
 ALTER INDEX idx_vregs_container_cache_entries_on_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_ca_upstream_id_relative_path_idx10;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_upt_id_relpath ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_ca_upstream_id_relative_path_idx11;
@@ -50390,126 +49494,6 @@ ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PA
 ALTER INDEX virtual_registries_container_cache_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_15_pkey;
 
 ALTER INDEX idx_vregs_container_cache_entries_on_relative_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_entries_15_relative_path_idx;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_rem_upstream_id_status_idx10;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_rem_upstream_id_status_idx11;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_rem_upstream_id_status_idx12;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_rem_upstream_id_status_idx13;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_rem_upstream_id_status_idx14;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_rem_upstream_id_status_idx15;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remo_upstream_id_status_idx1;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remo_upstream_id_status_idx2;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remo_upstream_id_status_idx3;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remo_upstream_id_status_idx4;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remo_upstream_id_status_idx5;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remo_upstream_id_status_idx6;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remo_upstream_id_status_idx7;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remo_upstream_id_status_idx8;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remo_upstream_id_status_idx9;
-
-ALTER INDEX idx_vreg_cont_cache_remote_upstream_status ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remot_upstream_id_status_idx;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_e_relative_path_idx10;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_e_relative_path_idx11;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_e_relative_path_idx12;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_e_relative_path_idx13;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_e_relative_path_idx14;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_e_relative_path_idx15;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_en_relative_path_idx1;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_en_relative_path_idx2;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_en_relative_path_idx3;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_en_relative_path_idx4;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_en_relative_path_idx5;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_en_relative_path_idx6;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_en_relative_path_idx7;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_en_relative_path_idx8;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_en_relative_path_idx9;
-
-ALTER INDEX idx_vreg_cont_cache_remote_rel_path_trigram ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_ent_relative_path_idx;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_00_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_01_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_02_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_03_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_04_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_05_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_06_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_07_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_08_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_09_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_10_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_11_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_12_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_13_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_14_pkey;
-
-ALTER INDEX virtual_registries_container_cache_remote_entries_pkey ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_cache_remote_entries_15_pkey;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_relative_path_objec_idx10;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_relative_path_objec_idx11;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_relative_path_objec_idx12;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_relative_path_objec_idx13;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_relative_path_objec_idx14;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_rel_path_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_relative_path_objec_idx15;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_upstream_id_relativ_idx10;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_upstream_id_relativ_idx11;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_upstream_id_relativ_idx12;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_upstream_id_relativ_idx13;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_upstream_id_relativ_idx14;
-
-ALTER INDEX idx_uniq_vreg_cont_cache_remote_upstream_rel_path ATTACH PARTITION gitlab_partitions_static.virtual_registries_container_group_id_upstream_id_relativ_idx15;
 
 ALTER INDEX idx_uniq_vreg_pkgs_mvn_cache_remote_entries_on_rel_path_and_key ATTACH PARTITION gitlab_partitions_static.virtual_registries_packages__relative_path_object_storage_idx10;
 
@@ -52071,8 +51055,6 @@ CREATE TRIGGER ai_conversation_threads_loose_fk_trigger AFTER DELETE ON ai_conve
 
 CREATE TRIGGER approval_policy_rules_loose_fk_trigger AFTER DELETE ON approval_policy_rules REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
-CREATE TRIGGER ascp_scans_loose_fk_trigger AFTER DELETE ON ascp_scans REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
-
 CREATE TRIGGER assign_ci_runner_machines_id_trigger BEFORE INSERT ON ci_runner_machines FOR EACH ROW EXECUTE FUNCTION assign_ci_runner_machines_id_value();
 
 CREATE TRIGGER assign_ci_runner_taggings_id_trigger BEFORE INSERT ON ci_runner_taggings FOR EACH ROW EXECUTE FUNCTION assign_ci_runner_taggings_id_value();
@@ -52585,8 +51567,6 @@ CREATE TRIGGER trigger_cfbec3f07e2b BEFORE INSERT OR UPDATE ON deployment_merge_
 
 CREATE TRIGGER trigger_cleanup_pipeline_iid_after_delete AFTER DELETE ON p_ci_pipelines FOR EACH ROW EXECUTE FUNCTION cleanup_pipeline_iid_after_delete();
 
-CREATE TRIGGER trigger_cluster_platforms_kubernetes_sharding_key BEFORE INSERT OR UPDATE ON cluster_platforms_kubernetes FOR EACH ROW EXECUTE FUNCTION cluster_platforms_kubernetes_sharding_key();
-
 CREATE TRIGGER trigger_cluster_providers_aws_sharding_key BEFORE INSERT OR UPDATE ON cluster_providers_aws FOR EACH ROW EXECUTE FUNCTION cluster_providers_aws_sharding_key();
 
 CREATE TRIGGER trigger_cluster_providers_gcp_sharding_key BEFORE INSERT OR UPDATE ON cluster_providers_gcp FOR EACH ROW EXECUTE FUNCTION cluster_providers_gcp_sharding_key();
@@ -52800,9 +51780,6 @@ ALTER TABLE ONLY cluster_agent_url_configurations
 
 ALTER TABLE ONLY incident_management_escalation_rules
     ADD CONSTRAINT fk_0314ee86eb FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY cluster_platforms_kubernetes
-    ADD CONSTRAINT fk_0358d71adf FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY merge_requests_approval_rules
     ADD CONSTRAINT fk_03983bf729 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -53058,9 +52035,6 @@ ALTER TABLE ONLY ai_catalog_item_version_dependencies
 
 ALTER TABLE ONLY jira_tracker_data
     ADD CONSTRAINT fk_16ddb573de FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE NOT VALID;
-
-ALTER TABLE ONLY ascp_scans
-    ADD CONSTRAINT fk_16efa16ef2 FOREIGN KEY (base_scan_id) REFERENCES ascp_scans(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY incident_management_timeline_events
     ADD CONSTRAINT fk_17a5fafbd4 FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;
@@ -53521,9 +52495,6 @@ ALTER TABLE ONLY wiki_page_slugs
 ALTER TABLE ONLY security_orchestration_policy_rule_schedules
     ADD CONSTRAINT fk_3e78b9a150 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY work_item_custom_types
-    ADD CONSTRAINT fk_3eb8ff21e3 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY abuse_reports
     ADD CONSTRAINT fk_3fe6467b93 FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE SET NULL;
 
@@ -53625,9 +52596,6 @@ ALTER TABLE ONLY sbom_occurrences
 
 ALTER TABLE ONLY issue_assignees
     ADD CONSTRAINT fk_4b97267a3e FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY work_item_custom_types
-    ADD CONSTRAINT fk_4bb3a3cc16 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY import_offline_configurations
     ADD CONSTRAINT fk_4c2f23efc7 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
@@ -55111,9 +54079,6 @@ ALTER TABLE ONLY protected_branches
 ALTER TABLE ONLY packages_composer_packages
     ADD CONSTRAINT fk_de97b49a7b FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY cluster_platforms_kubernetes
-    ADD CONSTRAINT fk_deca307b23 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY snippet_user_mentions
     ADD CONSTRAINT fk_def441dfc3 FOREIGN KEY (snippet_organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
@@ -55230,9 +54195,6 @@ ALTER TABLE ONLY board_labels
 
 ALTER TABLE ONLY packages_debian_project_distribution_keys
     ADD CONSTRAINT fk_eb2224a3c0 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY cluster_platforms_kubernetes
-    ADD CONSTRAINT fk_eb81334270 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY tag_gpg_signatures
     ADD CONSTRAINT fk_ebf091e1c4 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL;
@@ -56929,9 +55891,6 @@ ALTER TABLE ONLY dependency_proxy_packages_settings
 ALTER TABLE ONLY todos
     ADD CONSTRAINT fk_rails_a27c483435 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE virtual_registries_container_cache_remote_entries
-    ADD CONSTRAINT fk_rails_a291dcd83e FOREIGN KEY (group_id) REFERENCES namespaces(id);
-
 ALTER TABLE ONLY protected_environments
     ADD CONSTRAINT fk_rails_a354313d11 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -57102,9 +56061,6 @@ ALTER TABLE ONLY approval_project_rules_users
 
 ALTER TABLE ONLY lists
     ADD CONSTRAINT fk_rails_baed5f39b7 FOREIGN KEY (milestone_id) REFERENCES milestones(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY ci_runner_controller_instance_level_scopings
-    ADD CONSTRAINT fk_rails_bb47c7999d FOREIGN KEY (runner_controller_id) REFERENCES ci_runner_controllers(id) ON DELETE CASCADE;
 
 ALTER TABLE security_findings
     ADD CONSTRAINT fk_rails_bb63863cf1 FOREIGN KEY (scan_id) REFERENCES security_scans(id) ON DELETE CASCADE;

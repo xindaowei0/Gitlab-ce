@@ -1208,7 +1208,7 @@ class Group < Namespace
   override :feature_available?
   def feature_available?(feature, user = nil)
     # when we check the :issues feature at group level we need to check the `epics` license feature instead
-    feature = :epics if feature == :issues
+    feature = feature == :issues ? :epics : feature
 
     if ::Groups::FeatureSetting.available_features.include?(feature)
       group_feature.feature_available?(feature, user) # rubocop:disable Gitlab/FeatureAvailableUsage

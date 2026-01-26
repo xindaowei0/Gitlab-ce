@@ -39,10 +39,6 @@ approval_merge_request_rules:
   - table: approval_policy_rules
     column: approval_policy_rule_id
     on_delete: async_nullify
-ascp_scans:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 background_operation_jobs:
   - table: organizations
     column: organization_id
@@ -924,12 +920,6 @@ user_details:
     column: enterprise_group_id
     on_delete: async_nullify
 virtual_registries_container_cache_entries:
-  - table: virtual_registries_container_upstreams
-    column: upstream_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
-virtual_registries_container_cache_remote_entries:
   - table: virtual_registries_container_upstreams
     column: upstream_id
     on_delete: update_column_to

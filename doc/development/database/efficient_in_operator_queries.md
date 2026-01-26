@@ -166,8 +166,11 @@ The technique can only optimize `IN` queries that satisfy the following requirem
 - The columns in the `ORDER BY` clause are distinct
   (the combination of the columns uniquely identifies one particular row in the table).
 
-> [!warning]
-> This technique does not improve the performance of the `COUNT(*)` queries.
+{{< alert type="warning" >}}
+
+This technique does not improve the performance of the `COUNT(*)` queries.
+
+{{< /alert >}}
 
 ## The `InOperatorOptimization` module
 
@@ -588,8 +591,11 @@ FROM
 LIMIT 20
 ```
 
-> [!note]
-> To make the query efficient, the following columns need to be covered with an index: `project_id`, `issue_type`, `created_at`, and `id`.
+{{< alert type="note" >}}
+
+To make the query efficient, the following columns need to be covered with an index: `project_id`, `issue_type`, `created_at`, and `id`.
+
+{{< /alert >}}
 
 #### Using calculated `ORDER BY` expression
 

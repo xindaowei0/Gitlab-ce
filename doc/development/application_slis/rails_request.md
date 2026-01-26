@@ -254,8 +254,11 @@ specify do
 end
 ```
 
-> [!warning]
-> We can't specify the urgency at the namespace level. The directive is ignored when doing so.
+{{< alert type="warning" >}}
+
+We can't specify the urgency at the namespace level. The directive is ignored when doing so.
+
+{{< /alert >}}
 
 ### Error budget attribution and ownership
 

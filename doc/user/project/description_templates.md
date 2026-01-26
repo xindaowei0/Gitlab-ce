@@ -109,9 +109,12 @@ To discard any changes to the description you've made after selecting the templa
 
 ![Choosing a description template in an issue](img/description_templates_v17_10.png)
 
-> [!note]
-> You can create shortcut links to create an issue using a designated template.
-> For example: `https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal`. Read more about [creating issues using a URL with prefilled values](issues/create_issues.md#using-a-url-with-prefilled-values).
+{{< alert type="note" >}}
+
+You can create shortcut links to create an issue using a designated template.
+For example: `https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal`. Read more about [creating issues using a URL with prefilled values](issues/create_issues.md#using-a-url-with-prefilled-values).
+
+{{< /alert >}}
 
 ### Supported variables in merge request templates
 
@@ -121,9 +124,12 @@ To discard any changes to the description you've made after selecting the templa
 
 {{< /history >}}
 
-> [!note]
-> This feature is available only for
-> [the default template](#set-a-default-template-for-merge-requests-and-issues).
+{{< alert type="note" >}}
+
+This feature is available only for
+[the default template](#set-a-default-template-for-merge-requests-and-issues).
+
+{{< /alert >}}
 
 When you save a merge request for the first time, GitLab replaces these variables in
 your merge request template with their values:

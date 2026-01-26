@@ -51,8 +51,11 @@ If you prefer to use GDK locally without a container, use the steps in [Install 
 
 [View a demo video of this step](https://go.gitlab.com/b54mHb).
 
-> [!note]
-> You might need to modify the system configuration of your container runtime (CPU cores and RAM) before starting it. A suggested configuration is at least 12 GB RAM, and 4 cores.
+{{< alert type="note" >}}
+
+You might need to modify the system configuration of your container runtime (CPU cores and RAM) before starting it. A suggested configuration is at least 12 GB RAM, and 4 cores.
+
+{{< /alert >}}
 
 1. Start the container.
 1. In VS Code, select **Terminal** > **New terminal**, then run a `curl` command to add an SSH key to your local `~/.ssh/config`:
@@ -109,8 +112,11 @@ docker start gdk
 
 ## Remove the GDK Container
 
-> [!warning]
-> This deletes the current container and any data inside. Ensure you have committed any changes before running this command.
+{{< alert type="warning" >}}
+
+This deletes the current container and any data inside. Ensure you have committed any changes before running this command.
+
+{{< /alert >}}
 
 You can remove the container by running the following command on your host:
 

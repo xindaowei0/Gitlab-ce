@@ -1324,7 +1324,6 @@ deploy:
 
 **Additional details**:
 
-- You cannot use `spec:include` in [CI/CD components](../components/_index.md#component-spec-section).
 - External input files must contain only the `inputs` key. Other keys cause validation errors.
 - External inputs are merged first, then inline inputs are applied.
 - Inline inputs take precedence over external inputs with the same name.
@@ -1878,9 +1877,12 @@ job:
 
 {{< /history >}}
 
-> [!note]
-> `artifacts:public` is now superseded by [`artifacts:access`](#artifactsaccess) which
-> has more options.
+{{< alert type="note" >}}
+
+`artifacts:public` is now superseded by [`artifacts:access`](#artifactsaccess) which
+has more options.
+
+{{< /alert >}}
 
 Use `artifacts:public` to control whether job artifacts in public pipelines are available for download
 with the GitLab UI and API by anonymous users, or Guest and Reporter roles.
@@ -2418,9 +2420,12 @@ rspec:
 Use `cache:unprotect` to set a cache to be shared between [protected](../../user/project/repository/branches/protected.md)
 and unprotected branches.
 
-> [!warning]
-> When set to `true`, users without access to protected branches can read and write to
-> cache keys used by protected branches.
+{{< alert type="warning" >}}
+
+When set to `true`, users without access to protected branches can read and write to
+cache keys used by protected branches.
+
+{{< /alert >}}
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -4517,6 +4522,8 @@ for `PROVIDER` and `STACK`:
         - OS2: [ubuntu]
           PROVIDER: [aws, gcp]
   ```
+
+  - There's a [known issue](../debugging.md#config-should-be-an-array-of-hashes-error-message) when using [`!reference` tags](yaml_optimization.md#reference-tags) with `parallel:matrix`.
 
 **Related topics**:
 

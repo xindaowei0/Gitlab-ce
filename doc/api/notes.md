@@ -525,10 +525,13 @@ This change is a breaking change.
 
 Gets a list of all notes for a single epic. Epic notes are comments users can post to an epic.
 
-> [!note]
-> The epics notes API uses the epic ID instead of epic IID. If you use the epic's IID, GitLab returns either a 404
-> error or notes for the wrong epic. It's different from the [issue notes API](#issues) and
-> [merge requests notes API](#merge-requests).
+{{< alert type="note" >}}
+
+The epics notes API uses the epic ID instead of epic IID. If you use the epic's IID, GitLab returns either a 404
+error or notes for the wrong epic. It's different from the [issue notes API](#issues) and
+[merge requests notes API](#merge-requests).
+
+{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/epics/:epic_id/notes
@@ -669,9 +672,12 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 Gets a list of all notes for a project wiki page. Project wiki notes are comments users can post to a wiki page.
 
-> [!note]
-> The wiki page notes API uses the wiki page meta ID instead of wiki page slug. If you use the page's slug, GitLab returns a 404
-> error. You can retrieve the meta ID from the [project wikis API](wikis.md).
+{{< alert type="note" >}}
+
+The wiki page notes API uses the wiki page meta ID instead of wiki page slug. If you use the page's slug, GitLab returns a 404
+error. You can retrieve the meta ID from the [project wikis API](wikis.md).
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/wiki_pages/:wiki_page_meta_id/notes
@@ -819,9 +825,12 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 Gets a list of all notes for a group wiki page. Group wiki notes are comments users can post to a wiki page.
 
-> [!note]
-> The wiki page notes API uses the wiki page meta ID instead of wiki page slug. If you use the page's slug, GitLab returns a 404
-> error. You can retrieve the meta ID from the [group wikis API](group_wikis.md).
+{{< alert type="note" >}}
+
+The wiki page notes API uses the wiki page meta ID instead of wiki page slug. If you use the page's slug, GitLab returns a 404
+error. You can retrieve the meta ID from the [group wikis API](group_wikis.md).
+
+{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/wiki_pages/:wiki_page_meta_id/notes
