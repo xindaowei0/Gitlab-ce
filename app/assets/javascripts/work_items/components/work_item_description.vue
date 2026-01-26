@@ -22,7 +22,13 @@ import projectPermissionsQuery from '../graphql/ai_permissions_for_project.query
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '../graphql/work_item_description_template.query.graphql';
 import namespacePathsQuery from '../graphql/namespace_paths.query.graphql';
-import { i18n, NEW_WORK_ITEM_IID, TRACKING_CATEGORY_SHOW, ROUTES } from '../constants';
+import {
+  i18n,
+  NEW_WORK_ITEM_IID,
+  DEFAULT_DESCRIPTION_TEMPLATE_NAME,
+  TRACKING_CATEGORY_SHOW,
+  ROUTES,
+} from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
 import WorkItemDescriptionTemplateListbox from './work_item_description_template_listbox.vue';
 
@@ -358,12 +364,11 @@ export default {
     },
   },
   mounted() {
-    const DEFAULT_TEMPLATE_NAME = 'default';
     const templateNameFromRoute =
       this.$route?.query[paramName] || this.$route?.query[oldParamNameFromPreWorkItems];
     const templateName = !this.isNewWorkItemRoute
-      ? DEFAULT_TEMPLATE_NAME
-      : templateNameFromRoute || DEFAULT_TEMPLATE_NAME;
+      ? DEFAULT_DESCRIPTION_TEMPLATE_NAME
+      : templateNameFromRoute || DEFAULT_DESCRIPTION_TEMPLATE_NAME;
 
     // Ensure that template is set during Create Flow only if any of the following is true:
     // - Template name is present in URL.
