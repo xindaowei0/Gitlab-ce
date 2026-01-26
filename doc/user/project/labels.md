@@ -77,13 +77,13 @@ You can also assign and unassign labels with quick actions:
 
 To view the **project's labels**:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Manage** > **Labels**.
 
 Or:
 
 1. View an issue or merge request.
-1. In the right sidebar, in the **Labels** section, select **Edit**.
+1. On the right sidebar, in the **Labels** section, select **Edit**.
 1. Select **Manage project labels**.
 
 The list of labels includes both the labels created in the project and
@@ -94,13 +94,13 @@ project or group path where it was created.
 
 To view the **group's labels**:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Manage** > **Labels**.
 
 Or:
 
 1. View an epic.
-1. In the right sidebar, in the **Labels** section, select **Edit**.
+1. On the right sidebar, in the **Labels** section, select **Edit**.
 1. Select **Manage group labels**.
 
 The list includes all labels created only in the group. It does not list any labels created in
@@ -151,7 +151,7 @@ Prerequisites:
 To do so:
 
 1. View an issue or merge request.
-1. In the right sidebar, in the **Labels** section, select **Edit**.
+1. On the right sidebar, in the **Labels** section, select **Edit**.
 1. Select **Create project label**.
 1. Fill in the name field. You can't specify a description if creating a label this way.
    You can add a description later by [editing the label](#edit-a-label).
@@ -198,7 +198,7 @@ Prerequisites:
 To do so:
 
 1. View an epic.
-1. In the right sidebar, in the **Labels** section, select **Edit**.
+1. On the right sidebar, in the **Labels** section, select **Edit**.
 1. Select **Create group label**.
 1. Fill in the name field. You can't specify a description if creating a label this way.
    You can add a description later by [editing the label](#edit-a-label).
@@ -281,10 +281,13 @@ To delete a **group** label:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 You can archive labels that are no longer actively used but need to be preserved
 for historical perspective and search purposes.
@@ -613,10 +616,13 @@ To learn what happens when you sort by priority or label priority, see
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 To comply with certain auditing requirements, you can set a label to be locked.
 When a merge request with locked labels gets merged, nobody can remove them from the MR.

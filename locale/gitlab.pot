@@ -2806,6 +2806,9 @@ msgstr ""
 msgid "AICatalog|Enable in group"
 msgstr ""
 
+msgid "AICatalog|Enable in project"
+msgstr ""
+
 msgid "AICatalog|Excessive resource usage"
 msgstr ""
 
@@ -2900,9 +2903,6 @@ msgid "AICatalog|Flows"
 msgstr ""
 
 msgid "AICatalog|Flows use multiple agents to complete tasks automatically."
-msgstr ""
-
-msgid "AICatalog|Foundational"
 msgstr ""
 
 msgid "AICatalog|Foundational agent"
@@ -16779,9 +16779,6 @@ msgstr ""
 msgid "Collapse all files"
 msgstr ""
 
-msgid "Collapse directory / Move to parent"
-msgstr ""
-
 msgid "Collapse eligible approvers"
 msgstr ""
 
@@ -28676,16 +28673,10 @@ msgstr ""
 msgid "Expand all"
 msgstr ""
 
-msgid "Expand all directories on the same level"
-msgstr ""
-
 msgid "Expand all files"
 msgstr ""
 
 msgid "Expand all lines"
-msgstr ""
-
-msgid "Expand directory / Move to first child"
 msgstr ""
 
 msgid "Expand eligible approvers"
@@ -29781,9 +29772,6 @@ msgid "File %{current} of %{total}"
 msgstr ""
 
 msgid "File Tree"
-msgstr ""
-
-msgid "File Tree Browser"
 msgstr ""
 
 msgid "File actions"
@@ -34080,9 +34068,6 @@ msgstr ""
 msgid "Groups are the best way to manage projects and members."
 msgstr ""
 
-msgid "Groups couldn't be loaded. Refresh the page to try again."
-msgstr ""
-
 msgid "GroupsEmptyState|A group is a collection of several projects"
 msgstr ""
 
@@ -34263,12 +34248,6 @@ msgstr ""
 msgid "Groups|Avatar will be removed. Are you sure?"
 msgstr ""
 
-msgid "Groups|Browse groups that are archived or pending deletion."
-msgstr ""
-
-msgid "Groups|Browse groups to learn from and contribute to."
-msgstr ""
-
 msgid "Groups|Cancel, keep group"
 msgstr ""
 
@@ -34294,9 +34273,6 @@ msgid "Groups|Enter a descriptive name for your group."
 msgstr ""
 
 msgid "Groups|Enter a path for your group."
-msgstr ""
-
-msgid "Groups|Explore active groups"
 msgstr ""
 
 msgid "Groups|Group ID"
@@ -34336,9 +34312,6 @@ msgid "Groups|Members, projects, trials, and paid subscriptions are tied to a sp
 msgstr ""
 
 msgid "Groups|Must start with letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
-msgstr ""
-
-msgid "Groups|No inactive groups found"
 msgstr ""
 
 msgid "Groups|Remove avatar"
@@ -41702,7 +41675,7 @@ msgstr ""
 msgid "MemberRole|Admin role is used by one or more LDAP synchronizations. Remove LDAP syncs, then delete role."
 msgstr ""
 
-msgid "MemberRole|Also applies to users that are assigned a custom admin role. To enhance security, enable Admin Mode. Admin Mode requires users to re-authenticate before accessing the Admin area."
+msgid "MemberRole|Also applies to users that are assigned a custom admin role."
 msgstr ""
 
 msgid "MemberRole|Are you sure you want to delete this role?"
@@ -42011,7 +41984,7 @@ msgstr ""
 msgid "MemberRole|To delete custom member role, remove role from the following security policies:"
 msgstr ""
 
-msgid "MemberRole|To enhance security, we recommend enabling %{adminModeLinkStart}Admin Mode%{adminModeLinkEnd} and %{mfaLinkStart}Enforce two-factor authentication for administrators%{mfaLinkEnd} when using custom admin roles. Admin Mode requires users to re-authenticate before accessing the Admin area."
+msgid "MemberRole|To enhance security, we recommend enabling %{adminModeLinkStart}Admin Mode%{adminModeLinkEnd} and %{mfaLinkStart}Require administrators to enable 2FA%{mfaLinkEnd} when using custom admin roles. Enabling Admin Mode will require users to re-authenticate in GitLab before accessing the Admin area."
 msgstr ""
 
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
@@ -43927,12 +43900,6 @@ msgid "Move"
 msgstr ""
 
 msgid "Move down"
-msgstr ""
-
-msgid "Move focus to the next file or directory"
-msgstr ""
-
-msgid "Move focus to the previous file or directory"
 msgstr ""
 
 msgid "Move issue"
@@ -53494,9 +53461,6 @@ msgstr ""
 msgid "ProjectSettings|Delete project"
 msgstr ""
 
-msgid "ProjectSettings|Describe what this regex enforces. Include examples of valid titles."
-msgstr ""
-
 msgid "ProjectSettings|Determine what happens to the commit history when you merge a merge request."
 msgstr ""
 
@@ -53740,7 +53704,10 @@ msgstr ""
 msgid "ProjectSettings|Publish, store, and view packages in a project."
 msgstr ""
 
-msgid "ProjectSettings|Regular expression that all merge request titles must match. %{link_start}What is a regex?%{link_end}"
+msgid "ProjectSettings|Regex explanation"
+msgstr ""
+
+msgid "ProjectSettings|Regex that all merge request titles must match"
 msgstr ""
 
 msgid "ProjectSettings|Relative path:"
@@ -53854,6 +53821,9 @@ msgstr ""
 msgid "ProjectSettings|The host of your data collector instance."
 msgstr ""
 
+msgid "ProjectSettings|The plain language explanation of what this expression enforces. Consider including examples that will pass."
+msgstr ""
+
 msgid "ProjectSettings|These checks must pass before merge requests can be merged."
 msgstr ""
 
@@ -53876,12 +53846,6 @@ msgid "ProjectSettings|This setting will be applied to all projects unless overr
 msgstr ""
 
 msgid "ProjectSettings|Title regex"
-msgstr ""
-
-msgid "ProjectSettings|Title regex description"
-msgstr ""
-
-msgid "ProjectSettings|Titles must start with a tag, e.g. [Feature] Add login"
 msgstr ""
 
 msgid "ProjectSettings|Topics are publicly visible even on private projects. Do not include sensitive information in topic names. %{linkStart}Learn more%{linkEnd}."
@@ -56989,6 +56953,9 @@ msgid "Requests per period"
 msgstr ""
 
 msgid "Require additional authentication for administrative tasks."
+msgstr ""
+
+msgid "Require administrators to enable two-factor authentication"
 msgstr ""
 
 msgid "Require email verification when account is locked."
@@ -64246,9 +64213,6 @@ msgstr ""
 msgid "Select target project"
 msgstr ""
 
-msgid "Select the focused file or directory"
-msgstr ""
-
 msgid "Select timezone"
 msgstr ""
 
@@ -70830,9 +70794,6 @@ msgid "To delete the item from the UI:"
 msgstr ""
 
 msgid "To disable the setting, set this value to 0."
-msgstr ""
-
-msgid "To enhance security, enable Admin Mode. Admin Mode requires users to re-authenticate before accessing the Admin area."
 msgstr ""
 
 msgid "To ensure %{project_link} is unscheduled for deletion, check that activity has been logged by GitLab. For example:"
@@ -77561,7 +77522,7 @@ msgstr ""
 msgid "Withdraw access request"
 msgstr ""
 
-msgid "Work Item type %{gid} was not found"
+msgid "Work Item type with id %{id} was not found"
 msgstr ""
 
 msgid "Work in progress (open and unassigned)"
@@ -78107,9 +78068,6 @@ msgstr ""
 msgid "WorkItem|Development"
 msgstr ""
 
-msgid "WorkItem|Disable list item"
-msgstr ""
-
 msgid "WorkItem|Discard changes"
 msgstr ""
 
@@ -78159,9 +78117,6 @@ msgid "WorkItem|Email work item to this project"
 msgstr ""
 
 msgid "WorkItem|Emoji reactions"
-msgstr ""
-
-msgid "WorkItem|Enable list item"
 msgstr ""
 
 msgid "WorkItem|Enter the work item description"

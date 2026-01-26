@@ -10,7 +10,19 @@ export default {
     BlockersListItem: () =>
       import('ee_component/merge_requests/reports/components/blockers_list_item.vue'),
   },
-  inject: ['hasPolicies'],
+  inject: ['hasPolicies', 'codequalityReportsPath'],
+  provide() {
+    return {
+      licenseCompliancePaths: {
+        collapsed: window.gl?.mrWidgetData?.license_scanning_comparison_collapsed_path,
+        expanded: window.gl?.mrWidgetData?.license_scanning_comparison_path,
+        fullReport: window.gl?.mrWidgetData?.license_scanning?.full_report_path,
+      },
+      codeQualityPaths: {
+        report: this.codequalityReportsPath,
+      },
+    };
+  },
   data() {
     return {
       mr: null,

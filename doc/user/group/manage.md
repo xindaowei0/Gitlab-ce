@@ -75,10 +75,13 @@ To change your group path (group URL):
 1. Under **Change group URL**, enter a new name.
 1. Select **Change group URL**.
 
-> [!warning]
-> It is not possible to rename a namespace if it contains a
-> project with [Container Registry](../packages/container_registry/_index.md) tags,
-> because the project cannot be moved.
+{{< alert type="warning" >}}
+
+It is not possible to rename a namespace if it contains a
+project with [Container Registry](../packages/container_registry/_index.md) tags,
+because the project cannot be moved.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -111,10 +114,13 @@ for the group's projects to meet your group's needs.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Archive a group and all of its subgroups and projects. When archived, a group and its contents become read-only, and group data is preserved for future reference.
 

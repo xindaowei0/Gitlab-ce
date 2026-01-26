@@ -598,10 +598,13 @@ approval_policy:
 
 ##### Example of `policy_tuning` with a pipeline execution policy
 
-> [!warning]
-> This feature does not work with pipeline execution policies created before GitLab 17.10.
-> To use this feature with older pipeline execution policies, copy, delete, and recreate the policies.
-> For more information, see [Recreate pipeline execution policies created before GitLab 17.10](#recreate-pipeline-execution-policies-created-before-gitlab-1710).
+{{< alert type="warning" >}}
+
+This feature does not work with pipeline execution policies created before GitLab 17.10.
+To use this feature with older pipeline execution policies, copy, delete, and recreate the policies.
+For more information, see [Recreate pipeline execution policies created before GitLab 17.10](#recreate-pipeline-execution-policies-created-before-gitlab-1710).
+
+{{< /alert >}}
 
 You can use this example in a `.gitlab/security-policies/policy.yml` file stored in a
 [security policy project](enforcement/security_policy_projects.md):
@@ -641,10 +644,10 @@ To recreate a pipeline execution policy:
 
 <!-- markdownlint-disable MD044 -->
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Secure** > **Policies**.
 1. Select the pipeline execution policy you want to recreate.
-1. In the right sidebar, select the **YAML** tab and copy the contents of the entire policy file.
+1. On the right sidebar, select the **YAML** tab and copy the contents of the entire policy file.
 1. Next to the policies table, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and select **Delete**.
 1. Merge the generated merge request.
 1. Go back to **Secure** > **Policies** and select **New policy**.

@@ -368,10 +368,13 @@ README.md @username
 internal/README.md
 ```
 
-> [!note]
-> When using globstar paths, be cautious of unintended matches.
-> For example, `README.md` without a leading `/` matches any `README.md`
-> file in any directory or subdirectory of the repository.
+{{< alert type="note" >}}
+
+When using globstar paths, be cautious of unintended matches.
+For example, `README.md` without a leading `/` matches any `README.md`
+file in any directory or subdirectory of the repository.
+
+{{< /alert >}}
 
 ### Directory paths
 
