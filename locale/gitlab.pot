@@ -78459,6 +78459,9 @@ msgstr ""
 msgid "WorkItem|New view"
 msgstr ""
 
+msgid "WorkItem|New view created."
+msgstr ""
+
 msgid "WorkItem|No assignees"
 msgstr ""
 

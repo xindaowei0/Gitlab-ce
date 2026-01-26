@@ -60,7 +60,7 @@ export default {
       :items="dropdownItems"
       data-testid="add-saved-view-toggle"
     />
-    <work-items-new-saved-view-modal v-model="isNewViewModalVisible" />
+    <work-items-new-saved-view-modal v-model="isNewViewModalVisible" :full-path="fullPath" />
     <work-items-existing-saved-views-modal
       v-model="isExistingViewModalVisible"
       :full-path="fullPath"

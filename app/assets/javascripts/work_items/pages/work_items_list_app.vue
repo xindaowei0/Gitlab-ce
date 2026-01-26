@@ -1741,6 +1741,7 @@ export default {
               </gl-button>
               <work-items-new-saved-view-modal
                 v-model="isNewViewModalVisible"
+                :full-path="rootPageFullPath"
                 :title="s__('WorkItem|Save view')"
               />
             </template>

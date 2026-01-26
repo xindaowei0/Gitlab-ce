@@ -9,8 +9,13 @@ import {
   GlFormGroup,
   GlFormRadio,
 } from '@gitlab/ui';
+import { produce } from 'immer';
+
 import { s__ } from '~/locale';
-import { SAVED_VIEW_VISIBILITY } from '../constants';
+import { SAVED_VIEW_VISIBILITY, NEW_SAVED_VIEWS_GID } from '../constants';
+import getSubscribedSavedViewsQuery from '../graphql/work_item_saved_views_namespace.query.graphql';
+
+import createSavedViewMutation from '../graphql/create_saved_view.mutation.graphql';
 
 export default {
   name: 'WorkItemsNewSavedViewModal',
@@ -46,8 +51,22 @@ export default {
       required: false,
       default: s__('WorkItem|New view'),
     },
+    filters: {
+      type: Object,
+      required: false,
+      default: () => {},
+    },
+    displaySettings: {
+      type: Object,
+      required: false,
+      default: () => {},
+    },
+    fullPath: {
+      type: String,
+      required: true,
+    },
   },
-  emits: ['hide'],
+  emits: ['hide', 'error'],
   MAX_DESCRIPTION_LENGTH: 140,
   SAVED_VIEW_VISIBILITY,
   data() {
@@ -65,15 +84,73 @@ export default {
     validateTitle() {
       this.isTitleValid = Boolean(this.savedViewTitle.trim());
     },
-    createSavedView() {
+    async createSavedView() {
       this.validateTitle();
 
       if (!this.isTitleValid) {
         return;
       }
-      // TODO: Add further logic to create saved view
 
-      this.hideAddNewViewModal();
+      try {
+        const inputVariables = {
+          name: this.savedViewTitle,
+          description: this.savedViewDescription,
+          private: this.savedViewVisibility === SAVED_VIEW_VISIBILITY.PRIVATE,
+          filters: this.filters || {},
+          displaySettings: this.displaySettings || {},
+        };
+        await this.$apollo.mutate({
+          mutation: createSavedViewMutation,
+          variables: {
+            input: inputVariables,
+          },
+          optimisticResponse: {
+            workItemSavedViewCreate: {
+              errors: [],
+              savedView: {
+                id: NEW_SAVED_VIEWS_GID,
+                name: this.savedViewTitle,
+                description: this.savedViewDescription,
+                isPrivate: this.savedViewVisibility === SAVED_VIEW_VISIBILITY.PRIVATE,
+                subscribed: true,
+                filters: this.filters || {},
+                displaySettings: this.displaySettings || {},
+                userPermissions: {
+                  updateSavedView: true,
+                },
+              },
+            },
+          },
+          update: (cache, { data }) => {
+            const query = {
+              query: getSubscribedSavedViewsQuery,
+              variables: {
+                fullPath: this.fullPath,
+                subscribedOnly: false,
+              },
+            };
+            const sourceData = cache.readQuery(query);
+
+            if (!sourceData) {
+              return;
+            }
+
+            const newData = produce(sourceData, (draftState) => {
+              const newSavedView = data.workItemSavedViewCreate.savedView;
+              const savedViews = draftState.namespace.savedViews.nodes;
+              savedViews.push(newSavedView);
+            });
+
+            cache.writeQuery({ ...query, data: newData });
+          },
+        });
+
+        this.$toast.show(s__('WorkItem|New view created.'));
+      } catch (e) {
+        this.$emit('error');
+      } finally {
+        this.hideAddNewViewModal();
+      }
     },
     resetModal() {
       this.isTitleValid = true;

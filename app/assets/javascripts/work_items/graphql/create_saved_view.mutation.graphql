@@ -1,0 +1,15 @@
+mutation workItemSavedViewCreate($input: WorkItemSavedViewCreateInput!) {
+  workItemSavedViewCreate(input: $input) @client {
+    savedView {
+      id
+      name
+      description
+      subscribed
+      isPrivate: private
+      userPermissions {
+        updateSavedView
+      }
+    }
+    errors
+  }
+}

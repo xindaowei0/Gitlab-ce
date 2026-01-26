@@ -16,6 +16,7 @@ import {
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_VULNERABILITIES,
   WIDGET_TYPE_STATUS,
+  NEW_SAVED_VIEWS_GID,
 } from '~/work_items/constants';
 
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
@@ -78,12 +79,17 @@ export const config = {
             },
           },
           savedViews: {
-            read(_, { args }) {
+            read(existing, { args }) {
+              if (existing) return existing;
+
               const { subscribedOnly } = args;
 
               const nodes = subscribedOnly ? allSubscribedSavedViews : allSavedViews;
 
               return { nodes };
+            },
+            merge(existing = {}, incoming = {}) {
+              return { ...existing, ...incoming };
             },
           },
         },
@@ -502,6 +508,19 @@ export const resolvers = {
       };
 
       cache.writeQuery({ query: activeDiscussionQuery, data });
+    },
+    workItemSavedViewCreate: (_, { input }) => {
+      return {
+        savedView: {
+          id: NEW_SAVED_VIEWS_GID,
+          subscribed: true,
+          userPermissions: {
+            updateSavedView: true,
+          },
+          ...input,
+        },
+        errors: [],
+      };
     },
   },
 };
