@@ -539,11 +539,7 @@ module SystemNotes
 
       child_type = child.issue_type.humanize(capitalize: false)
       parent_type = parent.issue_type.humanize(capitalize: false)
-      child_reference, parent_reference = if child.namespace_id == parent.namespace_id
-                                            [child.to_reference, parent.to_reference]
-                                          else
-                                            [child.to_reference(full: true), parent.to_reference(full: true)]
-                                          end
+      child_reference, parent_reference = hierarchy_references(parent, child)
 
       if action == 'relate'
         {
@@ -579,6 +575,54 @@ module SystemNotes
         reference.map { |item| item.to_reference(noteable.resource_parent) }.to_sentence
       else
         reference.to_reference(noteable.resource_parent)
+      end
+    end
+
+    # Generate unambiguous references for hierarchy notes (parent/child relationships).
+    #
+    # References can be ambiguous when two namespaces have the same path names. For example,
+    # when a group and project are both named "foo" (foo/foo), a reference like "#23" could
+    # resolve to either a project-level issue or a group-level epic.
+    #
+    # This method applies the same logic used in Issue#gfm_reference to ensure references
+    # are unambiguous by using absolute paths when referencing a root group from a project.
+    #
+    # @param parent [WorkItem] the parent work item
+    # @param child [WorkItem] the child work item
+    # @return [Array<String>] tuple of [child_reference, parent_reference]
+    def hierarchy_references(parent, child)
+      if child.namespace_id == parent.namespace_id
+        [child.to_reference, parent.to_reference]
+      else
+        [
+          reference_for_hierarchy_note(child, parent),
+          reference_for_hierarchy_note(parent, child)
+        ]
+      end
+    end
+
+    # Generate a reference for `item` as seen from `from_item`'s context.
+    # Uses absolute paths when necessary to avoid ambiguity.
+    #
+    # The ambiguity problem occurs when:
+    # - A project and its parent group have the same path (e.g., foo/foo)
+    # - We reference a group-level item from a project-level item
+    # - The reference parser looks for namespaces within the project's parent first
+    # - This causes it to find the wrong item (project issue instead of group epic)
+    #
+    # We use absolute paths (with leading /) when referencing a root group from a project,
+    # as this is the case where ambiguity can occur.
+    #
+    # @param item [WorkItem] the item to generate a reference for
+    # @param from_item [WorkItem] the context from which the reference will be viewed
+    # @return [String] the reference string
+    def reference_for_hierarchy_note(item, from_item)
+      # When referencing a root group-level item from a project, use absolute path
+      # to avoid ambiguity with project-level items that may have the same IID
+      if from_item.project_id.present? && item.group_level? && !item.namespace.has_parent?
+        item.to_reference(full: true, absolute_path: true)
+      else
+        item.to_reference(full: true)
       end
     end
   end

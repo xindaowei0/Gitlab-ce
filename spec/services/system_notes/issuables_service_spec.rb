@@ -1096,7 +1096,8 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
         it 'uses full references on the system notes' do
           expect { subject }.to change { Note.system.count }.by(2)
           expect(work_item.notes.last.note).to eq("added #{task.namespace.full_path}##{task.iid} as child task")
-          expect(task.notes.last.note).to eq("added #{work_item.namespace.full_path}##{work_item.iid} as parent issue")
+          # When referencing a root group from a project, use absolute path to avoid ambiguity
+          expect(task.notes.last.note).to eq("added /#{work_item.namespace.full_path}##{work_item.iid} as parent issue")
         end
       end
     end
@@ -1121,7 +1122,8 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
         it 'uses full references on the system notes' do
           expect { subject }.to change { Note.system.count }.by(2)
           expect(work_item.notes.last.note).to eq("removed child task #{task.namespace.full_path}##{task.iid}")
-          expect(task.notes.last.note).to eq("removed parent issue #{work_item.namespace.full_path}##{work_item.iid}")
+          # When referencing a root group from a project, use absolute path to avoid ambiguity
+          expect(task.notes.last.note).to eq("removed parent issue /#{work_item.namespace.full_path}##{work_item.iid}")
         end
       end
     end
