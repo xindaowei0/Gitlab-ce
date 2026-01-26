@@ -559,9 +559,12 @@ incoming_email:
 
 ##### Dedicated email address
 
-> [!note]
-> Supports [Reply by Email](reply_by_email.md) only.
-> Cannot support [Service Desk](../user/project/service_desk/_index.md).
+{{< alert type="note" >}}
+
+Supports [Reply by Email](reply_by_email.md) only.
+Cannot support [Service Desk](../user/project/service_desk/_index.md).
+
+{{< /alert >}}
 
 Assumes the dedicated email address `incoming@exchange.example.com`.
 
@@ -774,9 +777,12 @@ incoming_email:
 
 ##### Dedicated email address
 
-> [!note]
-> Supports [Reply by Email](reply_by_email.md) only.
-> Cannot support [Service Desk](../user/project/service_desk/_index.md).
+{{< alert type="note" >}}
+
+Supports [Reply by Email](reply_by_email.md) only.
+Cannot support [Service Desk](../user/project/service_desk/_index.md).
+
+{{< /alert >}}
 
 This example for Linux package installations assumes the dedicated email address `incoming@office365.example.com`:
 

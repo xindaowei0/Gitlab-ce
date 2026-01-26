@@ -51108,9 +51108,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -51275,9 +51272,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -51365,10 +51359,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       alert_events:
@@ -51412,9 +51402,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -51697,9 +51684,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -51736,10 +51720,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       use_inherited_settings:
@@ -51834,9 +51814,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       notify_only_default_branch:
         type: boolean
         description: Send notifications for the default branch.
@@ -51884,9 +51861,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52060,9 +52034,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52150,10 +52121,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       alert_events:
@@ -52175,9 +52142,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52233,9 +52197,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52323,10 +52284,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       use_inherited_settings:
@@ -52390,9 +52347,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52429,10 +52383,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       use_inherited_settings:
@@ -52452,9 +52402,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52504,9 +52451,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52912,10 +52856,6 @@ definitions:
         type: string
       downvotes:
         type: string
-      start_date:
-        type: string
-        format: date
-        example: '2022-11-18'
       due_date:
         type: string
         format: date
@@ -57855,9 +57795,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58022,9 +57959,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58112,10 +58046,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       alert_events:
@@ -58159,9 +58089,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58444,9 +58371,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58483,10 +58407,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       use_inherited_settings:
@@ -58581,9 +58501,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       notify_only_default_branch:
         type: boolean
         description: Send notifications for the default branch.
@@ -58631,9 +58548,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58807,9 +58721,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58897,10 +58808,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       alert_events:
@@ -58922,9 +58829,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58980,9 +58884,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59070,10 +58971,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       use_inherited_settings:
@@ -59137,9 +59034,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59176,10 +59070,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       use_inherited_settings:
@@ -59199,9 +59089,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59251,9 +59138,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59775,9 +59659,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59942,9 +59823,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60032,10 +59910,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       alert_events:
@@ -60079,9 +59953,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60364,9 +60235,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60403,10 +60271,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       use_inherited_settings:
@@ -60501,9 +60365,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       notify_only_default_branch:
         type: boolean
         description: Send notifications for the default branch.
@@ -60551,9 +60412,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60727,9 +60585,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60817,10 +60672,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       alert_events:
@@ -60842,9 +60693,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60900,9 +60748,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60990,10 +60835,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       use_inherited_settings:
@@ -61057,9 +60898,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -61096,10 +60934,6 @@ definitions:
       incident_events:
         type: boolean
         description: Trigger event when an incident is created.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       vulnerability_events:
         type: boolean
       use_inherited_settings:
@@ -61119,9 +60953,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -61171,9 +61002,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -61516,10 +61344,6 @@ definitions:
         type: string
       downvotes:
         type: string
-      start_date:
-        type: string
-        format: date
-        example: '2022-11-18'
       due_date:
         type: string
         format: date
@@ -61691,10 +61515,6 @@ definitions:
         type: string
       downvotes:
         type: string
-      start_date:
-        type: string
-        format: date
-        example: '2022-11-18'
       due_date:
         type: string
         format: date

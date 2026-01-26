@@ -61,8 +61,11 @@ For a full list of reference architectures, see
    such as like [migrations](#gitlab-rails-post-configuration) and [Mailroom](../incoming_email.md) can only be run on one node, which is handled better in Kubernetes.
 <!-- markdownlint-enable MD029 -->
 
-> [!note]
-> For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+{{< alert type="note" >}}
+
+For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+
+{{< /alert >}}
 
 ```plantuml
 @startuml 3k
@@ -434,8 +437,11 @@ Refer to your preferred Load Balancer's documentation for further guidance.
 
 Next, we set up the Consul servers.
 
-> [!note]
-> Consul must be deployed in an odd number of 3 nodes or more. This is to ensure the nodes can take votes as part of a quorum.
+{{< alert type="note" >}}
+
+Consul must be deployed in an odd number of 3 nodes or more. This is to ensure the nodes can take votes as part of a quorum.
+
+{{< /alert >}}
 
 The following IPs will be used as an example:
 
@@ -717,9 +723,12 @@ before proceeding.
 Now that the PostgreSQL servers are all set up, let's configure PgBouncer
 for tracking and handling reads/writes to the primary database.
 
-> [!note]
-> PgBouncer is single threaded and doesn't significantly benefit from an increase in CPU cores.
-> Refer to the [scaling documentation](_index.md#scaling-an-environment) for more information.
+{{< alert type="note" >}}
+
+PgBouncer is single threaded and doesn't significantly benefit from an increase in CPU cores.
+Refer to the [scaling documentation](_index.md#scaling-an-environment) for more information.
+
+{{< /alert >}}
 
 The following IPs are used as an example:
 
@@ -833,8 +842,11 @@ Using [Redis](https://redis.io/) in scalable environment is possible using a **P
 topology with a [Redis Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/) service to watch and automatically
 start the failover procedure.
 
-> [!note]
-> Redis clusters must each be deployed in an odd number of 3 nodes or more. This is to ensure Redis Sentinel can take votes as part of a quorum. This does not apply when configuring Redis externally, such as a cloud provider service.
+{{< alert type="note" >}}
+
+Redis clusters must each be deployed in an odd number of 3 nodes or more. This is to ensure Redis Sentinel can take votes as part of a quorum. This does not apply when configuring Redis externally, such as a cloud provider service.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -1210,8 +1222,11 @@ This is how this would work with a Linux package PostgreSQL setup:
 Praefect is the router and transaction manager for Gitaly Cluster (Praefect) and all connections to Gitaly go through
 it. This section details how to configure it.
 
-> [!note]
-> Praefect must be deployed in an odd number of 3 nodes or more. This is to ensure the nodes can take votes as part of a quorum.
+{{< alert type="note" >}}
+
+Praefect must be deployed in an odd number of 3 nodes or more. This is to ensure the nodes can take votes as part of a quorum.
+
+{{< /alert >}}
 
 Praefect requires several secret tokens to secure communications across the cluster:
 
@@ -1605,9 +1620,12 @@ Sidekiq requires connection to the [Redis](#configure-redis),
 [PostgreSQL](#configure-postgresql) and [Gitaly](#configure-gitaly) instances.
 It also requires a connection to [Object Storage](#configure-the-object-storage) as recommended.
 
-> [!note]
-> [Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
-> examples include the Object storage configuration.
+{{< alert type="note" >}}
+
+[Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
+examples include the Object storage configuration.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -1782,9 +1800,12 @@ Rails requires connections to the [Redis](#configure-redis),
 [PostgreSQL](#configure-postgresql) and [Gitaly](#configure-gitaly) instances.
 It also requires a connection to [Object Storage](#configure-the-object-storage) as recommended.
 
-> [!note]
-> [Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
-> examples include the Object storage configuration.
+{{< alert type="note" >}}
+
+[Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
+examples include the Object storage configuration.
+
+{{< /alert >}}
 
 On each node perform the following:
 
@@ -2130,8 +2151,11 @@ required. Each component has various considerations and rules to follow, and the
 meets all of these. Smaller versions of this architecture will be fundamentally the same,
 but with smaller performance requirements, the following modifications are supported as follows:
 
-> [!note]
-> If not stated below, no other modifications are supported for lower use counts.
+{{< alert type="note" >}}
+
+If not stated below, no other modifications are supported for lower use counts.
+
+{{< /alert >}}
 
 - Lowering node specs: Depending on your user count, you can lower all suggested node specs as desired. However, it's recommended that you don't go lower than the [general requirements](../../install/requirements.md).
 - Combining select nodes: The following specific components are supported to be combined onto the same nodes to reduce complexity at the cost of some performance:
@@ -2230,8 +2254,11 @@ services where applicable):
    However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact Git and Gitaly performance and further adjustments will likely be required.
 <!-- markdownlint-enable MD029 -->
 
-> [!note]
-> For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+{{< alert type="note" >}}
+
+For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+
+{{< /alert >}}
 
 ```plantuml
 @startuml 3k
@@ -2364,5 +2391,8 @@ After following this guide you should now have a fresh GitLab environment with c
 
 You may want to configure additional optional features of GitLab depending on your requirements. See [Steps after installing GitLab](../../install/next_steps.md) for more information.
 
-> [!note]
-> Depending on your environment and requirements, additional hardware requirements or adjustments may be required to set up additional features as desired. Refer to the individual pages for more information.
+{{< alert type="note" >}}
+
+Depending on your environment and requirements, additional hardware requirements or adjustments may be required to set up additional features as desired. Refer to the individual pages for more information.
+
+{{< /alert >}}

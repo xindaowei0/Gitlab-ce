@@ -101,6 +101,11 @@ msgid_plural "%d Modules"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d Package"
+msgid_plural "%d Packages"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d Scanned URL"
 msgid_plural "%d Scanned URLs"
 msgstr[0] ""
@@ -4207,9 +4212,6 @@ msgstr ""
 msgid "AccessTokens|Grant permissions only to specific resources in your groups or projects."
 msgstr ""
 
-msgid "AccessTokens|Grant permissions to resources in your GitLab user account."
-msgstr ""
-
 msgid "AccessTokens|Group and project access"
 msgstr ""
 
@@ -4456,9 +4458,6 @@ msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
 msgstr ""
 
 msgid "AccessTokens|User permissions"
-msgstr ""
-
-msgid "AccessTokens|User resources"
 msgstr ""
 
 msgid "AccessTokens|View details"
@@ -5242,6 +5241,9 @@ msgstr ""
 msgid "Admin notes"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|AI agents, such as Agentic Chat and agent flows, that work in parallel to accomplish tasks simultaneously. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|AI-native features"
 msgstr ""
 
@@ -5300,9 +5302,6 @@ msgid "AdminAIPoweredFeatures|GitLab managed model"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Multiple AI agents that work in parallel to help you create code, research results, and perform tasks simultaneously. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Other GitLab Duo features"
@@ -6454,9 +6453,6 @@ msgstr ""
 msgid "AdminUsers|Can create top-level group"
 msgstr ""
 
-msgid "AdminUsers|Cannot be nil."
-msgstr ""
-
 msgid "AdminUsers|Cannot sign in or access instance information"
 msgstr ""
 
@@ -6476,9 +6472,6 @@ msgid "AdminUsers|Confirm user"
 msgstr ""
 
 msgid "AdminUsers|Confirm user %{username}?"
-msgstr ""
-
-msgid "AdminUsers|Control when a user will need to enter an OTP during sign in."
 msgstr ""
 
 msgid "AdminUsers|Could not load custom admin roles."
@@ -6536,9 +6529,6 @@ msgid "AdminUsers|Edit"
 msgstr ""
 
 msgid "AdminUsers|Edit service account"
-msgstr ""
-
-msgid "AdminUsers|Email OTP required after"
 msgstr ""
 
 msgid "AdminUsers|Export permissions as CSV (max 100,000 users)"
@@ -13959,9 +13949,6 @@ msgstr ""
 msgid "Cannot be merged automatically"
 msgstr ""
 
-msgid "Cannot create an immutable tag rule from a protection rule"
-msgstr ""
-
 msgid "Cannot create organization. The `o` namespace is a reserved path. Please rename the group or user before creating an organization."
 msgstr ""
 
@@ -16777,9 +16764,6 @@ msgid "Collapse %{section} merge requests"
 msgstr ""
 
 msgid "Collapse all files"
-msgstr ""
-
-msgid "Collapse directory / Move to parent"
 msgstr ""
 
 msgid "Collapse eligible approvers"
@@ -20533,7 +20517,7 @@ msgstr ""
 msgid "Copy %{protocol} clone URL"
 msgstr ""
 
-msgid "Copy Chat Session ID: %{id}"
+msgid "Copy Chat Session ID (%{id})"
 msgstr ""
 
 msgid "Copy ID"
@@ -21131,9 +21115,6 @@ msgid "CreateGroup|You don’t have permission to create groups."
 msgstr ""
 
 msgid "CreateGroup|You have reached the group limit until you verify your account."
-msgstr ""
-
-msgid "CreateGroup|You have reached the limit of three top-level groups. To create another group, reduce the number of groups you have, or upgrade to a paid tier."
 msgstr ""
 
 msgid "CreateTag|Tag"
@@ -24849,6 +24830,9 @@ msgstr ""
 msgid "DesignManagement|The maximum number of designs allowed to be uploaded is %{upload_limit}. Please try again."
 msgstr ""
 
+msgid "DesignManagement|To upload designs, you'll need to enable LFS and have an admin enable hashed storage. %{linkStart}More information%{linkEnd}"
+msgstr ""
+
 msgid "DesignManagement|Unselect the design"
 msgstr ""
 
@@ -26182,9 +26166,6 @@ msgstr ""
 msgid "DuoChat|What is a fork?"
 msgstr ""
 
-msgid "DuoCodeReview|:warning: Code Review Flow is enabled but the service account needs to be verified. Contact your administrator."
-msgstr ""
-
 msgid "DuoCodeReview|:warning: Code Review Flow is not enabled. Contact your group administrator to enable the Code Review foundational flow in the top-level group."
 msgstr ""
 
@@ -26221,7 +26202,7 @@ msgstr ""
 msgid "DuoCodeReview|GitLab Duo Code Review"
 msgstr ""
 
-msgid "DuoCodeReview|GitLab Duo Code Review was not automatically added. Contact your administrator to verify your account has access to this feature."
+msgid "DuoCodeReview|GitLab Duo Code Review was not automatically added because your account requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
 msgstr ""
 
 msgid "DuoCodeReview|I encountered some problems while responding to your query. Please try again later."
@@ -26239,16 +26220,13 @@ msgstr ""
 msgid "DuoCodeReview|When enabled, GitLab Duo will automatically review new merge requests. Draft merge requests and merge requests without changes are skipped."
 msgstr ""
 
-msgid "DuoCodeReview|You don't have access to GitLab Duo Code Review. Contact your administrator to verify your account has access to this feature."
+msgid "DuoCodeReview|You don't have access to GitLab Duo Code Review. This feature requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
 msgstr ""
 
 msgid "DuoCodeReview|is reviewing your merge request and will let you know when it's finished"
 msgstr ""
 
 msgid "DuoCodeReview|is working on a reply"
-msgstr ""
-
-msgid "DuoCodeReview|started %{session_link} and will let you know when it's finished"
 msgstr ""
 
 msgid "DuoCoreTrialDiscover|Accelerate learning and collaboration through AI interaction"
@@ -26964,9 +26942,6 @@ msgstr ""
 msgid "Email address copied"
 msgstr ""
 
-msgid "Email address is required."
-msgstr ""
-
 msgid "Email address suffix"
 msgstr ""
 
@@ -27393,10 +27368,10 @@ msgstr ""
 msgid "Ends: %{endsAt}"
 msgstr ""
 
-msgid "Enforce two-factor authentication"
+msgid "Enforce Two-Factor authentication for administrator users"
 msgstr ""
 
-msgid "Enforce two-factor authentication for administrators"
+msgid "Enforce two-factor authentication"
 msgstr ""
 
 msgid "Enforce two-factor authentication for all user sign-ins."
@@ -28676,16 +28651,10 @@ msgstr ""
 msgid "Expand all"
 msgstr ""
 
-msgid "Expand all directories on the same level"
-msgstr ""
-
 msgid "Expand all files"
 msgstr ""
 
 msgid "Expand all lines"
-msgstr ""
-
-msgid "Expand directory / Move to first child"
 msgstr ""
 
 msgid "Expand eligible approvers"
@@ -29299,9 +29268,6 @@ msgstr ""
 msgid "Failed to load related branches"
 msgstr ""
 
-msgid "Failed to load security configuration"
-msgstr ""
-
 msgid "Failed to load stack trace."
 msgstr ""
 
@@ -29781,9 +29747,6 @@ msgid "File %{current} of %{total}"
 msgstr ""
 
 msgid "File Tree"
-msgstr ""
-
-msgid "File Tree Browser"
 msgstr ""
 
 msgid "File actions"
@@ -30491,6 +30454,9 @@ msgid "GCP region configured"
 msgstr ""
 
 msgid "GPG Key ID:"
+msgstr ""
+
+msgid "GPG key mismatch"
 msgstr ""
 
 msgid "GPG key was added to your account"
@@ -39963,9 +39929,6 @@ msgstr ""
 msgid "Learn more about deploying to a cluster"
 msgstr ""
 
-msgid "Learn more about free user limits"
-msgstr ""
-
 msgid "Learn more about group-level project templates"
 msgstr ""
 
@@ -41579,7 +41542,7 @@ msgstr ""
 msgid "Maximum time between updates that a mirror can have when scheduled to synchronize."
 msgstr ""
 
-msgid "Maximum time in hours users can delay setting up two-factor authentication. Set to 0 to enforce at next sign-in."
+msgid "Maximum time that users are allowed to skip the setup of two-factor authentication (in hours). Set to 0 (zero) to enforce at next sign in."
 msgstr ""
 
 msgid "Maximum time, in seconds, for a web terminal websocket connection. 0 for unlimited."
@@ -43912,12 +43875,6 @@ msgid "Move"
 msgstr ""
 
 msgid "Move down"
-msgstr ""
-
-msgid "Move focus to the next file or directory"
-msgstr ""
-
-msgid "Move focus to the previous file or directory"
 msgstr ""
 
 msgid "Move issue"
@@ -47460,9 +47417,6 @@ msgstr ""
 msgid "Only required if not using role instance credentials."
 msgstr ""
 
-msgid "Only the author can change visibility settings"
-msgstr ""
-
 msgid "Only track method calls that take longer to complete than the given duration."
 msgstr ""
 
@@ -48140,11 +48094,6 @@ msgstr ""
 
 msgid "Package type must be PyPI"
 msgstr ""
-
-msgid "PackageRegistry|%d package"
-msgid_plural "PackageRegistry|%d packages"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "PackageRegistry|%{count} selected"
 msgid_plural "PackageRegistry|%{count} selected"
@@ -49263,7 +49212,7 @@ msgstr ""
 msgid "PerformanceBar|Frontend resources"
 msgstr ""
 
-msgid "PerformanceBar|GitLab running in SaaS mode"
+msgid "PerformanceBar|GDK running in SaaS mode"
 msgstr ""
 
 msgid "PerformanceBar|Gitaly calls"
@@ -53722,9 +53671,6 @@ msgstr ""
 msgid "ProjectSettings|Publish, store, and view packages in a project."
 msgstr ""
 
-msgid "ProjectSettings|Regex explanation"
-msgstr ""
-
 msgid "ProjectSettings|Regex that all merge request titles must match"
 msgstr ""
 
@@ -53837,9 +53783,6 @@ msgid "ProjectSettings|The default template will be applied on save."
 msgstr ""
 
 msgid "ProjectSettings|The host of your data collector instance."
-msgstr ""
-
-msgid "ProjectSettings|The plain language explanation of what this expression enforces. Consider including examples that will pass."
 msgstr ""
 
 msgid "ProjectSettings|These checks must pass before merge requests can be merged."
@@ -55643,9 +55586,6 @@ msgstr ""
 msgid "Read documentation"
 msgstr ""
 
-msgid "Read less"
-msgstr ""
-
 msgid "Read more"
 msgstr ""
 
@@ -56973,7 +56913,7 @@ msgstr ""
 msgid "Require additional authentication for administrative tasks."
 msgstr ""
 
-msgid "Require administrators to enable two-factor authentication"
+msgid "Require administrators to enable 2FA"
 msgstr ""
 
 msgid "Require email verification when account is locked."
@@ -59381,6 +59321,9 @@ msgstr ""
 msgid "ScanResultPolicy|For scanners that require builds, when a project does not have a build pipeline."
 msgstr ""
 
+msgid "ScanResultPolicy|Global Settings"
+msgstr ""
+
 msgid "ScanResultPolicy|Grant bypass permissions to users based on their organizational role or custom role assignments."
 msgstr ""
 
@@ -59618,6 +59561,9 @@ msgstr ""
 msgid "ScanResultPolicy|Service accounts"
 msgstr ""
 
+msgid "ScanResultPolicy|Severity and status settings will apply to all scan rules"
+msgstr ""
+
 msgid "ScanResultPolicy|Severity is:"
 msgstr ""
 
@@ -59655,6 +59601,9 @@ msgid "ScanResultPolicy|When %{scanners} finds scanner-specific conditions in an
 msgstr ""
 
 msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} %{boldDescription} all the following criteria:"
+msgstr ""
+
+msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} vulnerability type that matches all the following criteria:"
 msgstr ""
 
 msgid "ScanResultPolicy|When a security policy fails for an unspecified reason."
@@ -61156,13 +61105,13 @@ msgstr ""
 msgid "SecurityInventory|Load more"
 msgstr ""
 
-msgid "SecurityInventory|Manage security configuration"
-msgstr ""
-
 msgid "SecurityInventory|Manage security scanners"
 msgstr ""
 
 msgid "SecurityInventory|Manage security scanners for subgroup projects"
+msgstr ""
+
+msgid "SecurityInventory|Manage tool coverage"
 msgstr ""
 
 msgid "SecurityInventory|No projects found"
@@ -61196,12 +61145,6 @@ msgid "SecurityInventory|Secret push protection"
 msgstr ""
 
 msgid "SecurityInventory|Secret push protection (SD)"
-msgstr ""
-
-msgid "SecurityInventory|Security configuration"
-msgstr ""
-
-msgid "SecurityInventory|Security configuration: %{projectName}"
 msgstr ""
 
 msgid "SecurityInventory|Security inventory"
@@ -61732,9 +61675,6 @@ msgstr ""
 msgid "SecurityOrchestration|Denylist details"
 msgstr ""
 
-msgid "SecurityOrchestration|Dependency Scanning Rule"
-msgstr ""
-
 msgid "SecurityOrchestration|Description"
 msgstr ""
 
@@ -61828,9 +61768,6 @@ msgstr ""
 msgid "SecurityOrchestration|Excluded projects"
 msgstr ""
 
-msgid "SecurityOrchestration|Exploit settings"
-msgstr ""
-
 msgid "SecurityOrchestration|External event"
 msgstr ""
 
@@ -61886,9 +61823,6 @@ msgid "SecurityOrchestration|For large groups, there may be a significant delay 
 msgstr ""
 
 msgid "SecurityOrchestration|Gather violation data and developer feedback"
-msgstr ""
-
-msgid "SecurityOrchestration|Global Settings"
 msgstr ""
 
 msgid "SecurityOrchestration|Group ID: %{id}"
@@ -62271,9 +62205,6 @@ msgstr ""
 msgid "SecurityOrchestration|Run scans for merge request pipelines targeting default branches and on default branches. Optimized for MR approval policy compatibility"
 msgstr ""
 
-msgid "SecurityOrchestration|Runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} vulnerability type that matches all the following criteria:"
-msgstr ""
-
 msgid "SecurityOrchestration|Runs comprehensive scans for `release/*` branches and when merging to main/production branches"
 msgstr ""
 
@@ -62443,9 +62374,6 @@ msgid "SecurityOrchestration|Settings from outside of the policy cannot override
 msgstr ""
 
 msgid "SecurityOrchestration|Several merge request approval policy criteria have been deprecated. Policies using these criteria will not work after GitLab 18.0 (May 10, 2025). You must edit these policies to replace or remove the deprecated criteria."
-msgstr ""
-
-msgid "SecurityOrchestration|Severity and status settings will apply to all scan rules"
 msgstr ""
 
 msgid "SecurityOrchestration|Severity is %{severity}."
@@ -62751,9 +62679,6 @@ msgstr ""
 msgid "SecurityOrchestration|When %{scanners} %{vulnerabilitiesAllowed} %{vulnerability} in an open merge request %{targeting}%{branches}%{branchExceptionsString}%{criteriaApply}"
 msgstr ""
 
-msgid "SecurityOrchestration|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} vulnerability type that matches all the following criteria:"
-msgstr ""
-
 msgid "SecurityOrchestration|When license scanner finds any license except %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
 msgstr ""
 
@@ -63003,9 +62928,6 @@ msgstr ""
 msgid "SecurityOrchestration|scanner finds"
 msgstr ""
 
-msgid "SecurityOrchestration|scanners"
-msgstr ""
-
 msgid "SecurityOrchestration|scanners find"
 msgstr ""
 
@@ -63046,9 +62968,6 @@ msgid "SecurityOrchestration|type: scan_result_policy is replaced with %{linkSta
 msgstr ""
 
 msgid "SecurityOrchestration|v2"
-msgstr ""
-
-msgid "SecurityOrchestration|vulnerabilities allowed"
 msgstr ""
 
 msgid "SecurityOrchestration|with %{exceptionType}"
@@ -63416,13 +63335,7 @@ msgstr ""
 msgid "SecurityReports|GitLab Duo SAST false positive detection - available for a limited time in free Beta"
 msgstr ""
 
-msgid "SecurityReports|GitLab Duo can automatically review new critical and high severity SAST vulnerabilities on the default branch to %{linkStart}identify potential false positives%{linkEnd}. GitLab Duo can assign each false positive a confidence score and %{dismissLinkStart}you can bulk dismiss the identified false positives%{dismissLinkEnd} in the vulnerability report. The feature is available as a free beta for a limited time and is disabled by default. You can turn on this feature in the GitLab Duo settings."
-msgstr ""
-
-msgid "SecurityReports|GitLab Duo can automatically scan security findings to %{fpLinkStart}identify false positives%{fpLinkEnd} and %{vrLinkStart}generate fixes for vulnerabilities%{vrLinkEnd}. GitLab Duo can assign each finding a GitLab Duo confidence score. You can adjust or disable these features in the GitLab Duo Settings."
-msgstr ""
-
-msgid "SecurityReports|GitLab Duo security features are here!"
+msgid "SecurityReports|GitLab Duo will automatically review new critical and high severity %{linkStart}SAST vulnerabilities on the default branch to identify potential false positives%{linkEnd}. GitLab Duo assigns each false positive a confidence score and %{dismissLinkStart}you can bulk dismiss the identified false positives%{dismissLinkEnd} in the vulnerability report. The service is a free beta for a limited time and is disabled by default. You can turn on this feature in the GitLab Duo settings."
 msgstr ""
 
 msgid "SecurityReports|Go to policies"
@@ -64231,9 +64144,6 @@ msgstr ""
 msgid "Select target project"
 msgstr ""
 
-msgid "Select the focused file or directory"
-msgstr ""
-
 msgid "Select timezone"
 msgstr ""
 
@@ -64301,9 +64211,6 @@ msgid "Send notifications for broken pipelines."
 msgstr ""
 
 msgid "Send notifications for the default branch."
-msgstr ""
-
-msgid "Send notifications only when the pipeline status changes."
 msgstr ""
 
 msgid "Send report"
@@ -65451,9 +65358,6 @@ msgid "SignUp|Username is too long (maximum is %{max_length} characters)."
 msgstr ""
 
 msgid "SignUp|Username is too short (minimum is %{min_length} characters)."
-msgstr ""
-
-msgid "Signature key mismatch"
 msgstr ""
 
 msgid "Signed in"
@@ -69680,7 +69584,7 @@ msgstr ""
 msgid "This commit was signed with a verified signature and the committer email was verified to belong to the same user."
 msgstr ""
 
-msgid "This commit was signed with a verified signature, but the committer email is not verified."
+msgid "This commit was signed with a verified signature, but the committer email is not associated with the GPG Key."
 msgstr ""
 
 msgid "This commit was signed with an %{strong_open}unverified%{strong_close} signature."
@@ -70808,9 +70712,6 @@ msgstr ""
 msgid "To continue, you need to select the link in the confirmation email we sent to verify your email address. If you didn't get our email, select %{strongStart}Resend confirmation email.%{strongEnd}"
 msgstr ""
 
-msgid "To create another group, reduce the number of groups you have, or upgrade to a paid tier."
-msgstr ""
-
 msgid "To delete the item from the UI:"
 msgstr ""
 
@@ -71813,9 +71714,6 @@ msgstr ""
 msgid "TransferGroup|You don't have enough permissions."
 msgstr ""
 
-msgid "TransferGroup|You have reached the limit of three top-level groups. To transfer this group to the top-level, reduce the number of top-level groups you have, or upgrade to a paid tier."
-msgstr ""
-
 msgid "TransferOrganization|Cannot transfer users because the existing organization could not be found."
 msgstr ""
 
@@ -71933,12 +71831,6 @@ msgstr ""
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
 msgstr ""
 
-msgid "Trial|By clicking %{buttonText} or registering through a third party, you accept the %{subscriptionAgreement} and acknowledge the %{privacyStatement}."
-msgstr ""
-
-msgid "Trial|Company name"
-msgstr ""
-
 msgid "Trial|Continue"
 msgstr ""
 
@@ -71951,37 +71843,13 @@ msgstr ""
 msgid "Trial|Cookie Policy."
 msgstr ""
 
-msgid "Trial|Country or region"
-msgstr ""
-
-msgid "Trial|First name"
-msgstr ""
-
-msgid "Trial|Get started"
-msgstr ""
-
 msgid "Trial|GitLab Subscription Agreement"
-msgstr ""
-
-msgid "Trial|Having trouble with this form? You can also request a trial on %{link}."
 msgstr ""
 
 msgid "Trial|Help us personalize your GitLab experience by answering a few questions"
 msgstr ""
 
-msgid "Trial|I agree that GitLab can contact me by email about its product, services, or events."
-msgstr ""
-
-msgid "Trial|Last name"
-msgstr ""
-
-msgid "Trial|Note: You must have an internet connection."
-msgstr ""
-
 msgid "Trial|Privacy Statement"
-msgstr ""
-
-msgid "Trial|Select a country or region"
 msgstr ""
 
 msgid "Trial|Select state or province"
@@ -71990,16 +71858,10 @@ msgstr ""
 msgid "Trial|Start your free Ultimate and GitLab Duo Enterprise trial"
 msgstr ""
 
-msgid "Trial|Start your free Ultimate trial!"
-msgstr ""
-
 msgid "Trial|Start your free trial"
 msgstr ""
 
 msgid "Trial|State or province"
-msgstr ""
-
-msgid "Trial|We need a few more details from you to activate your trial for your GitLab instance."
 msgstr ""
 
 msgid "Trial|We need a few more details from you to activate your trial."
@@ -72009,9 +71871,6 @@ msgid "Trial|Welcome to GitLab"
 msgstr ""
 
 msgid "Trial|What's your reason for joining GitLab?"
-msgstr ""
-
-msgid "Trial|Work email address"
 msgstr ""
 
 msgid "Trial|Your free Ultimate & GitLab Duo Enterprise Trial lasts for %{duration} days. After this period, you can maintain a GitLab Free account forever, or upgrade to a paid plan."
@@ -75054,12 +74913,6 @@ msgstr ""
 msgid "VirtualRegistries|Container upstreams"
 msgstr ""
 
-msgid "VirtualRegistries|Edit registry"
-msgstr ""
-
-msgid "VirtualRegistries|New registry"
-msgstr ""
-
 msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
@@ -75327,10 +75180,10 @@ msgstr ""
 msgid "VirtualRegistry|Failed to fetch cache entries."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to fetch list of upstreams."
+msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to fetch list of virtual registries."
+msgid "VirtualRegistry|Failed to fetch list of upstreams."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to fetch upstream summary."
@@ -75416,15 +75269,6 @@ msgstr ""
 msgid "VirtualRegistry|Name"
 msgstr ""
 
-msgid "VirtualRegistry|Name cannot be longer than %{length} characters."
-msgstr ""
-
-msgid "VirtualRegistry|Name is required."
-msgstr ""
-
-msgid "VirtualRegistry|New container virtual registry"
-msgstr ""
-
 msgid "VirtualRegistry|New maven virtual registry"
 msgstr ""
 
@@ -75495,9 +75339,6 @@ msgid "VirtualRegistry|The cache cleanup policy has completed successfully for %
 msgstr ""
 
 msgid "VirtualRegistry|The scheduled cache cleanup for %{group_link} could not be completed."
-msgstr ""
-
-msgid "VirtualRegistry|There are no container virtual registries yet"
 msgstr ""
 
 msgid "VirtualRegistry|There are no maven virtual registries yet"
@@ -75575,9 +75416,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "VirtualRegistry|You can add GitLab-hosted repositories as upstreams. Use your GitLab username and a personal access token as the password."
-msgstr ""
-
-msgid "VirtualRegistry|You can add up to %{count} registries per top-level group."
 msgstr ""
 
 msgid "VirtualRegistry|You can add up to 20 registries per top-level group."
@@ -76009,9 +75847,6 @@ msgstr ""
 msgid "VulnerabilityManagement|Something went wrong while trying to unlink the issue. Please try again later."
 msgstr ""
 
-msgid "VulnerabilityManagement|Something went wrong, could not fetch AI resolution configuration."
-msgstr ""
-
 msgid "VulnerabilityManagement|Something went wrong, could not get user."
 msgstr ""
 
@@ -76084,10 +75919,13 @@ msgstr ""
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
-msgid "Vulnerability|AI false positive confidence score"
+msgid "Vulnerability|AI detected false positive"
 msgstr ""
 
-msgid "Vulnerability|AI false positive reasoning:"
+msgid "Vulnerability|AI false positive assessment details"
+msgstr ""
+
+msgid "Vulnerability|AI false positive confidence score"
 msgstr ""
 
 msgid "Vulnerability|AI false positive scan complete"
@@ -76219,13 +76057,13 @@ msgstr ""
 msgid "Vulnerability|For more information, view vulnerability details."
 msgstr ""
 
-msgid "Vulnerability|GitLab Duo scanned this vulnerability to identify the likelihood that it is a false positive (FP) and found that this vulnerability is %{falsePositiveResult}."
-msgstr ""
-
 msgid "Vulnerability|GitLab Security Report"
 msgstr ""
 
 msgid "Vulnerability|GitLab checks if detected secrets are active. You should revoke and replace active secrets immediately, because they can be used to impersonate legitimate activity."
+msgstr ""
+
+msgid "Vulnerability|Gitlab Duo has identified this vulnerability as a false positive"
 msgstr ""
 
 msgid "Vulnerability|Identifier"
@@ -76285,13 +76123,10 @@ msgstr ""
 msgid "Vulnerability|Project:"
 msgstr ""
 
-msgid "Vulnerability|Remove false positive flag"
+msgid "Vulnerability|Remove False Positive Flag"
 msgstr ""
 
 msgid "Vulnerability|Remove identifier row"
-msgstr ""
-
-msgid "Vulnerability|Remove the false positive flag from this vulnerability"
 msgstr ""
 
 msgid "Vulnerability|Removing this flag will not change the vulnerability's status. The vulnerability will remain in its current state but will no longer be marked as a false positive."
@@ -76439,15 +76274,6 @@ msgid "Vulnerability|circular dependency"
 msgstr ""
 
 msgid "Vulnerability|code_flow"
-msgstr ""
-
-msgid "Vulnerability|likely a false positive"
-msgstr ""
-
-msgid "Vulnerability|not a false positive"
-msgstr ""
-
-msgid "Vulnerability|possibly a false positive"
 msgstr ""
 
 msgid "WARNING:"
@@ -77388,9 +77214,6 @@ msgid "WikiPage|{Give this page a title}"
 msgstr ""
 
 msgid "Wiki|Add custom sidebar"
-msgstr ""
-
-msgid "Wiki|Close sidebar"
 msgstr ""
 
 msgid "Wiki|Commit message"
@@ -78630,9 +78453,6 @@ msgstr ""
 msgid "WorkItem|Save and overwrite"
 msgstr ""
 
-msgid "WorkItem|Save view"
-msgstr ""
-
 msgid "WorkItem|Search by view name or description"
 msgstr ""
 
@@ -78921,9 +78741,6 @@ msgstr ""
 msgid "WorkItem|This is a %{emailsHelpLinkStart}private email address%{emailsHelpLinkEnd} generated just for you. Anyone who has it can create work items as if they were you. If that happens, %{resetLinkStart}reset this token%{resetLinkEnd}."
 msgstr ""
 
-msgid "WorkItem|This is a system type that cannot be renamed, disabled, or deleted."
-msgstr ""
-
 msgid "WorkItem|This item is hidden because its author has been banned."
 msgstr ""
 
@@ -79003,12 +78820,6 @@ msgid "WorkItem|Update work items"
 msgstr ""
 
 msgid "WorkItem|Usage"
-msgstr ""
-
-msgid "WorkItem|Usage is controlled by the Service Desk feature."
-msgstr ""
-
-msgid "WorkItem|Usage is limited to groups."
 msgstr ""
 
 msgid "WorkItem|Usage:"
@@ -79264,9 +79075,6 @@ msgid "Workspaces|Devfile"
 msgstr ""
 
 msgid "Workspaces|Devfile Validation Rules."
-msgstr ""
-
-msgid "Workspaces|Devfile can't be empty."
 msgstr ""
 
 msgid "Workspaces|Devfile is invalid."
@@ -79978,9 +79786,6 @@ msgstr ""
 msgid "You do not have permission to update the environment."
 msgstr ""
 
-msgid "You do not have permission to update this saved view."
-msgstr ""
-
 msgid "You do not have permission to view this embedded view."
 msgstr ""
 
@@ -80147,9 +79952,6 @@ msgid "You have no comment templates yet."
 msgstr ""
 
 msgid "You have no permissions"
-msgstr ""
-
-msgid "You have reached the limit of three top-level groups"
 msgstr ""
 
 msgid "You have successfully purchased %{product}. You'll receive a receipt by email. Your purchase may take a minute to sync, so refresh the page if you don't see it yet."
@@ -80660,10 +80462,10 @@ msgstr ""
 msgid "Your merge requests have a new homepage!"
 msgstr ""
 
-msgid "Your merge requests merged in the last 2 weeks."
+msgid "Your merge requests that are waiting for approvals."
 msgstr ""
 
-msgid "Your merge requests that are waiting for approvals."
+msgid "Your merge requests that have been merged."
 msgstr ""
 
 msgid "Your merge requests with approvals by all assigned reviewers."
@@ -80765,7 +80567,7 @@ msgstr ""
 msgid "Your review"
 msgstr ""
 
-msgid "Your review requests merged in the last 2 weeks."
+msgid "Your review requests that have been merged."
 msgstr ""
 
 msgid "Your reviews you've requested changes for or commented on."

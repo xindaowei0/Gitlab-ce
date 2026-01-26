@@ -20,9 +20,12 @@ title: Rate limit on Organizations API
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Requests over the rate limit are logged into the `auth.log` file.
 

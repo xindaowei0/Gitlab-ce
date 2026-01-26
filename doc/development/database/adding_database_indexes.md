@@ -157,8 +157,11 @@ GitLab enforces a limit of **15 indexes** per table. This limitation:
 - Reduces maintenance overhead
 - Prevents excessive disk space usage
 
-> [!note]
-> If you need to add an index to a table that already has 15 indexes, consider:
+{{< alert type="note" >}}
+
+If you need to add an index to a table that already has 15 indexes, consider:
+
+{{< /alert >}}
 
 - Removing unused indexes
 - Combining existing indexes
@@ -333,9 +336,12 @@ them by index size in descending order. More information on the meaning of the v
 For GitLab.com, you can check the latest generated [production reports](https://console.postgres.ai/gitlab/reports/)
 on postgres.ai and inspect the `H002 Unused Indexes` file.
 
-> [!warning]
-> These reports only show indexes that have no recorded usage **since the last statistics reset.**
-> They do not guarantee that the indexes are never used.
+{{< alert type="warning" >}}
+
+These reports only show indexes that have no recorded usage **since the last statistics reset.**
+They do not guarantee that the indexes are never used.
+
+{{< /alert >}}
 
 ### Verifying that an index is unused
 
@@ -743,12 +749,19 @@ def down
 end
 ```
 
+{{< alert type="note" >}}
+
 Async indexes are only supported for GitLab.com environments,
 so `prepare_async_index` and `prepare_partitioned_async_index` are no-ops for other environments.
 
-> [!note]
-> `prepare_partitioned_async_index` only creates the indexes for partitions asynchronously. It doesn't attach the partition indexes to the partitioned table.
-> In the [next step for the partitioned table](#create-the-index-synchronously-for-partitioned-table), `add_concurrent_partitioned_index` will not only add the index synchronously but also attach the partition indexes to the partitioned table.
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+`prepare_partitioned_async_index` only creates the indexes for partitions asynchronously. It doesn't attach the partition indexes to the partitioned table.
+In the [next step for the partitioned table](#create-the-index-synchronously-for-partitioned-table), `add_concurrent_partitioned_index` will not only add the index synchronously but also attach the partition indexes to the partitioned table.
+
+{{< /alert >}}
 
 ### Verify the MR was deployed and the index exists in production
 

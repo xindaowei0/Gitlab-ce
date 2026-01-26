@@ -58,9 +58,12 @@ Prerequisites:
    - Developers.
 1. Select **Save changes**.
 
-> [!note]
-> If you select **Administrators** and [Admin Mode](sign_in_restrictions.md#admin-mode)
-> is enabled, administrators must enter Admin Mode to create new projects.
+{{< alert type="note" >}}
+
+If you select **Administrators** and [Admin Mode](sign_in_restrictions.md#admin-mode)
+is enabled, administrators must enter Admin Mode to create new projects.
+
+{{< /alert >}}
 
 ## Restrict project deletion to administrators
 
@@ -98,9 +101,12 @@ To disable the restriction:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Deletion protection prevents accidental deletion of groups and projects on your instance.
 
@@ -129,9 +135,12 @@ To configure deletion protection for groups and projects:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 By default, immediate deletion is turned on for groups and projects scheduled for deletion. This way, users
 can bypass the configured retention period and delete groups or projects immediately.
@@ -250,9 +259,12 @@ Prerequisites:
      - Only administrators can create private groups, projects, and snippets.
 1. Select **Save changes**.
 
-> [!note]
-> You cannot restrict a visibility level that is set as the default for new projects or groups.
-> Conversely, you cannot set a restricted visibility level as the default for new projects or groups.
+{{< alert type="note" >}}
+
+You cannot restrict a visibility level that is set as the default for new projects or groups.
+Conversely, you cannot set a restricted visibility level as the default for new projects or groups.
+
+{{< /alert >}}
 
 ## Configure enabled Git access protocols
 
@@ -418,9 +430,12 @@ To prevent invitations:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 {{< details >}}
 

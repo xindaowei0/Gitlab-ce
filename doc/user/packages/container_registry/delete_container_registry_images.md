@@ -22,9 +22,12 @@ for deleting container images from specific projects.
 To delete specific container images from a project or group, you can use [the GitLab UI](#use-the-gitlab-ui)
 or [GitLab API](#use-the-gitlab-api).
 
-> [!warning]
-> Deleting container images is a destructive action and can't be undone. To restore
-> a deleted container image, you must rebuild and re-upload it.
+{{< alert type="warning" >}}
+
+Deleting container images is a destructive action and can't be undone. To restore
+a deleted container image, you must rebuild and re-upload it.
+
+{{< /alert >}}
 
 ## Garbage collection
 
@@ -128,9 +131,12 @@ delete_image:
     - regctl tag rm $IMAGE
 ```
 
-> [!note]
-> You can download the latest `regctl` release from [the releases page](https://github.com/regclient/regclient/releasess), then update
-> the code example by changing the `REGCTL_VERSION` variable defined in the `delete_image` job.
+{{< alert type="note" >}}
+
+You can download the latest `regctl` release from [the releases page](https://github.com/regclient/regclient/releasess), then update
+the code example by changing the `REGCTL_VERSION` variable defined in the `delete_image` job.
+
+{{< /alert >}}
 
 ## Use a cleanup policy
 

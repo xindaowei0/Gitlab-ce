@@ -743,10 +743,13 @@ Prerequisites:
 
 - You must be an administrator.
 
-> [!note]
-> `private_profile` defaults to the value of the
-> [Set profiles of new users to private by default](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default)
-> setting. `bio` defaults to `""` instead of `null`.
+{{< alert type="note" >}}
+
+`private_profile` defaults to the value of the
+[Set profiles of new users to private by default](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default)
+setting. `bio` defaults to `""` instead of `null`.
+
+{{< /alert >}}
 
 ```plaintext
 POST /users

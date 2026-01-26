@@ -50,16 +50,14 @@ export default {
         :class="headingClasses"
         data-testid="settings-section-heading"
       >
-        <slot name="heading">
-          {{ heading }}
-        </slot>
+        <slot v-if="$scopedSlots.heading" name="heading"></slot>
+        <template v-else>{{ heading }}</template>
       </h2>
     </div>
     <div v-if="hasDescription" class="settings-sticky-header-description gl-mb-6">
       <p class="gl-mb-0 gl-text-subtle" data-testid="settings-section-description">
-        <slot name="description">
-          {{ description }}
-        </slot>
+        <slot v-if="$scopedSlots.description" name="description"></slot>
+        <template v-else>{{ description }}</template>
       </p>
     </div>
     <div class="gl-mt-3">

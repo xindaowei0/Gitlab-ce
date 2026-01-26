@@ -19,10 +19,13 @@ title: Virtual registries cleanup policies API
 
 {{< /history >}}
 
-> [!flag]
-> The availability of these endpoints is controlled by a feature flag.
-> For more information, see the history.
-> Review the documentation carefully before you use them.
+{{< alert type="flag" >}}
+
+The availability of these endpoints is controlled by a feature flag.
+For more information, see the history.
+Review the documentation carefully before you use them.
+
+{{< /alert >}}
 
 Use this API to:
 

@@ -101,8 +101,11 @@ In general, all migrations for a single deploy shouldn't take longer than
 1 hour for GitLab.com. The following guidelines are not hard rules, they were
 estimated to keep migration duration to a minimum.
 
-> [!note]
-> Keep in mind that all durations should be measured against GitLab.com.
+{{< alert type="note" >}}
+
+Keep in mind that all durations should be measured against GitLab.com.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -494,8 +497,11 @@ This script:
 1. Updates both the filename and the timestamp within the migration class
 1. Handles both regular and post-deployment migrations
 
-> [!note]
-> Run this script before merging if your migrations have been in review for a long time (_> 3 weeks_) or when rebasing old migration branches.
+{{< alert type="note" >}}
+
+Run this script before merging if your migrations have been in review for a long time (_> 3 weeks_) or when rebasing old migration branches.
+
+{{< /alert >}}
 
 ## Migration helpers and versioning
 
