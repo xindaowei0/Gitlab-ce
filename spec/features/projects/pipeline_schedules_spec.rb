@@ -20,7 +20,7 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
     before do
       project.add_developer(user)
       pipeline_schedule.update!(owner: user)
-      sign_in(user)
+      gitlab_sign_in(user)
     end
 
     describe 'GET /projects/pipeline_schedules' do
@@ -101,7 +101,7 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
     before do
       project.add_maintainer(user)
       pipeline_schedule.update!(owner: maintainer)
-      sign_in(user)
+      gitlab_sign_in(user)
     end
 
     describe 'GET /projects/pipeline_schedules' do
@@ -135,7 +135,7 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
           expect(page).to have_content('Schedule a new pipeline')
         end
 
-        it 'changes ownership of the pipeline', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/9431' do
+        it 'changes ownership of the pipeline', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/541745' do
           find_by_testid('take-ownership-pipeline-schedule-btn').click
 
           send_keys [:tab, :enter]
@@ -341,7 +341,7 @@ RSpec.describe 'Pipeline Schedules', :js, feature_category: :continuous_integrat
 
   context 'logged in as non-member' do
     before do
-      sign_in(user)
+      gitlab_sign_in(user)
     end
 
     it_behaves_like 'user without project access'

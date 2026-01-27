@@ -6,7 +6,7 @@ query alertAssignees(
   $fullPath: ID!
   $iid: String!
 ) {
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     issuable: alertManagementAlert(domain: $domain, iid: $iid) {
       id
@@ -15,7 +15,6 @@ query alertAssignees(
         nodes {
           ...User
           ...UserAvailability
-          compositeIdentityEnforced @gl_introduced(version: "18.8.0")
         }
       }
     }

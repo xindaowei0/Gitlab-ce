@@ -6,6 +6,17 @@ RSpec.describe Gitlab::Ci::Tags::BulkInsert, feature_category: :continuous_integ
   using RSpec::Parameterized::TableSyntax
 
   let_it_be(:project) { create(:project, :repository) }
+  let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
+  let_it_be_with_refind(:job) { create(:ci_build, :unique_name, pipeline: pipeline) }
+  let_it_be_with_refind(:other_job) { create(:ci_build, :unique_name, pipeline: pipeline) }
+  let_it_be_with_refind(:job_without_definition) do
+    create(:ci_build, :unique_name, :without_job_definition, pipeline: pipeline)
+  end
+
+  let_it_be_with_refind(:other_job_without_definition) do
+    create(:ci_build, :unique_name, :without_job_definition, pipeline: pipeline)
+  end
+
   let_it_be_with_refind(:runner) { create(:ci_runner) }
   let_it_be_with_refind(:other_runner) { create(:ci_runner, :project_type, projects: [project]) }
 
@@ -14,8 +25,14 @@ RSpec.describe Gitlab::Ci::Tags::BulkInsert, feature_category: :continuous_integ
 
   subject(:service) { described_class.new(statuses, config: config) }
 
-  where(:taggable_class, :taggable, :other_taggable, :join_model_class, :expected_configuration) do
-    Ci::Runner | ref(:runner) | ref(:other_runner) | Ci::RunnerTagging | described_class::RunnerTaggingsConfiguration
+  where(:taggable_class, :taggable, :other_taggable, :tagging_class, :taggable_id_column, :partition_column,
+    :use_job_definition, :expected_configuration) do
+    Ci::Build  | ref(:job_without_definition) | ref(:other_job_without_definition) | Ci::BuildTag | :build_id |
+      :partition_id | false | described_class::BuildsTagsConfiguration
+    Ci::Build  | ref(:job)    | ref(:other_job)    | Ci::BuildTag      | :build_id  | :partition_id | true |
+      described_class::BuildsTagsConfiguration
+    Ci::Runner | ref(:runner) | ref(:other_runner) | Ci::RunnerTagging | :runner_id | :runner_type  | false |
+      described_class::RunnerTaggingsConfiguration
   end
 
   with_them do
@@ -35,44 +52,43 @@ RSpec.describe Gitlab::Ci::Tags::BulkInsert, feature_category: :continuous_integ
     end
 
     describe '#insert!' do
-      subject(:insert!) { service.insert! }
-
       it 'generates a valid config' do
         expect(service.config).to be_a(expected_configuration)
       end
 
       context 'without tags' do
-        it { is_expected.to be_truthy }
+        it { expect(service.insert!).to be_truthy }
       end
 
       context 'with tags' do
-        let(:expected_taggings) { 2 }
-        let(:expected_other_taggings) { 3 }
-
         before do
           set_tag_list(taggable, %w[tag1 tag2])
           set_tag_list(other_taggable, %w[tag2 tag3 tag4])
         end
 
         it 'persists tags' do
-          expect(insert!).to be_truthy
+          expect(service.insert!).to be_truthy
 
           expect(taggable.reload.tag_list).to match_array(%w[tag1 tag2])
           expect(other_taggable.reload.tag_list).to match_array(%w[tag2 tag3 tag4])
         end
 
         it 'persists taggings' do
-          insert!
+          service.insert!
 
-          expect(taggable.taggings.size).to eq(expected_taggings)
-          expect(other_taggable.taggings.size).to eq(expected_other_taggings)
+          expect(taggable.taggings.size).to eq(2)
+          expect(other_taggable.taggings.size).to eq(3)
+
+          expect(taggable_class.tagged_with('tag1')).to include(taggable)
+          expect(taggable_class.tagged_with('tag2')).to include(taggable, other_taggable)
+          expect(taggable_class.tagged_with('tag3')).to include(other_taggable)
         end
 
         context 'when tagging class has name column' do
           it 'sets names to tag names for runner taggings' do
-            next unless join_model_class == Ci::RunnerTagging
+            next unless tagging_class == Ci::RunnerTagging
 
-            insert!
+            service.insert!
 
             taggable.taggings.each do |tagging|
               expect(tagging.tag_name).to eq(tagging.tag.name)
@@ -84,19 +100,11 @@ RSpec.describe Gitlab::Ci::Tags::BulkInsert, feature_category: :continuous_integ
           end
         end
 
-        context 'when tags have white-space' do
-          let(:expected_tags) { %w[taga tagb tagc] }
+        it 'strips tags' do
+          set_tag_list(taggable, ['       taga', 'tagb      ', '   tagc    '])
 
-          before do
-            set_tag_list(taggable, ['       taga', 'tagb      ', '   tagc    '])
-          end
-
-          it 'strips tags' do
-            insert!
-
-            expect(taggable.tag_list).to match_array(expected_tags)
-            expect(taggable.tags.map(&:name)).to match_array(expected_tags)
-          end
+          service.insert!
+          expect(taggable.tags.map(&:name)).to match_array(%w[taga tagb tagc])
         end
 
         context 'when batching inserts for tags' do
@@ -105,7 +113,7 @@ RSpec.describe Gitlab::Ci::Tags::BulkInsert, feature_category: :continuous_integ
           end
 
           it 'inserts tags in batches' do
-            recorder = ActiveRecord::QueryRecorder.new { insert! }
+            recorder = ActiveRecord::QueryRecorder.new { service.insert! }
             count = recorder.log.count { |query| query.include?('INSERT INTO "tags"') }
 
             expect(count).to eq(2)
@@ -117,9 +125,9 @@ RSpec.describe Gitlab::Ci::Tags::BulkInsert, feature_category: :continuous_integ
             stub_const("#{described_class}::TAGGINGS_BATCH_SIZE", 2)
           end
 
-          it 'inserts expected taggings in batches' do
-            recorder = ActiveRecord::QueryRecorder.new { insert! }
-            count = recorder.log.count { |query| query.include?("INSERT INTO \"#{join_model_class.table_name}\"") }
+          it 'inserts taggings in batches' do
+            recorder = ActiveRecord::QueryRecorder.new { service.insert! }
+            count = recorder.log.count { |query| query.include?("INSERT INTO \"#{tagging_class.table_name}\"") }
 
             expect(count).to eq(3)
           end
@@ -132,16 +140,17 @@ RSpec.describe Gitlab::Ci::Tags::BulkInsert, feature_category: :continuous_integ
         end
 
         it 'persists tags' do
-          expect(insert!).to be_truthy
+          expect(service.insert!).to be_truthy
 
           expect(taggable.reload.tag_list).to match_array(%w[tag1 tag2])
           expect(other_taggable.reload.tag_list).to be_empty
         end
 
-        it 'persists expected taggings' do
-          insert!
+        it 'persists taggings' do
+          service.insert!
 
           expect(taggable.taggings.size).to eq(2)
+
           expect(taggable_class.tagged_with('tag1')).to include(taggable)
           expect(taggable_class.tagged_with('tag2')).to include(taggable)
         end
@@ -151,6 +160,8 @@ RSpec.describe Gitlab::Ci::Tags::BulkInsert, feature_category: :continuous_integ
     private
 
     def set_tag_list(taggable, tags)
+      return stub_ci_job_definition(taggable, tag_list: tags) if use_job_definition
+
       taggable.tag_list = tags
     end
   end

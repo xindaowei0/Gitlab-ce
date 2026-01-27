@@ -39,10 +39,13 @@ You can use GitLab Flavored Markdown in:
 You can also use other rich text files in GitLab. You might have to install a dependency
 to do so. For more information, see the [`gitlab-markup` gem project](https://gitlab.com/gitlab-org/gitlab-markup).
 
-> [!note]
-> This Markdown specification is valid for GitLab only. We do our best to render the Markdown faithfully here,
-> however the [GitLab documentation website](https://docs.gitlab.com) and the [GitLab handbook](https://handbook.gitlab.com)
-> use a different Markdown renderer.
+{{< alert type="note" >}}
+
+This Markdown specification is valid for GitLab only. We do our best to render the Markdown faithfully here,
+however the [GitLab documentation website](https://docs.gitlab.com) and the [GitLab handbook](https://handbook.gitlab.com)
+use a different Markdown renderer.
+
+{{< /alert >}}
 
 To see exact examples of how GitLab renders any of these examples:
 
@@ -169,11 +172,6 @@ The IDs are generated from the content of the heading according to the following
 
 Example:
 
-<!--
-Translation note: DO NOT TRANSLATE this example. The example must stay untranslated
-to stay in sync with the example link IDs.
--->
-
 ```markdown
 # This heading has spaces in it
 ## This heading has a :thumbsup: in it
@@ -293,11 +291,6 @@ dealing with code and names that often appear with multiple underscores.
 GitLab Flavored Markdown ignores multiple underlines in words,
 to allow better rendering of Markdown documents discussing code:
 
-<!--
-Translation note: DO NOT TRANSLATE these examples or the rendered versions.
-The mid-word emphasis examples do not work in all languages and must stay in English to render correctly.
--->
-
 ```markdown
 perform_complicated_task
 
@@ -338,11 +331,6 @@ With inline diff tags, you can display `{+ additions +}` or `[- deletions -]`.
 
 The wrapping tags can be either curly braces or square brackets:
 
-<!--
-Translation note: DO NOT TRANSLATE this example. The example must stay untranslated
-to stay in sync with the image.
--->
-
 ```markdown
 - {+ addition 1 +}
 - [+ addition 2 +]
@@ -365,11 +353,6 @@ However, you cannot mix the wrapping tags:
 
 Diff highlighting doesn't work with `` `inline code` ``. If your text includes backticks (`` ` ``), [escape](#escape-characters)
 each backtick with a backslash ` \ `:
-
-<!--
-Translation note: DO NOT TRANSLATE this example. The example must stay untranslated
-to stay in sync with the image.
--->
 
 ```markdown
 - {+ Just regular text +}
@@ -618,9 +601,12 @@ Fruits
 : orange
 ```
 
-> [!note]
-> The rich text editor does not support inserting new description lists. To insert a new description list, use the
-> plain text editor. For more information, see [issue 535956](https://gitlab.com/gitlab-org/gitlab/-/issues/535956).
+{{< alert type="note" >}}
+
+The rich text editor does not support inserting new description lists. To insert a new description list, use the
+plain text editor. For more information, see [issue 535956](https://gitlab.com/gitlab-org/gitlab/-/issues/535956).
+
+{{< /alert >}}
 
 ### Task lists
 
@@ -634,11 +620,6 @@ Besides complete and incomplete, tasks can also be **inapplicable**. Selecting a
 in an issue, merge request, epic, or comment has no effect.
 
 To create a task list, follow the format of an ordered or unordered list:
-
-<!--
-Translation note: DO NOT TRANSLATE this example. The example must stay untranslated
-to stay in sync with the image.
--->
 
 ```markdown
 - [x] Completed task
@@ -760,9 +741,9 @@ When rendered, the example looks similar to:
 
 - Autocomplete for wiki pages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442229) in GitLab 16.11.
 - Option to reference labels from groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455120) in GitLab 17.1.
-- Option to reference issues, epics, and work items with `[work_item:123]` syntax:
-  - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.1 [with a flag](../administration/feature_flags/_index.md) named `extensible_reference_filters`. Disabled by default.
-  - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197052) in GitLab 18.2. Feature flag `extensible_reference_filters` removed.
+- Option to reference issues, epics, and work items with `[work_item:NUMBER]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.2.
+- Option to reference issues, epics, and work items with `[work_item:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.1 [with a flag](../administration/feature_flags/_index.md) named `extensible_reference_filters`. Disabled by default.
+- Option to reference issues, epics, and work items with `[work_item:123]` syntax [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197052) in GitLab 18.2. Feature flag `extensible_reference_filters` removed.
 - Option to reference epics with `[epic:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352864) in GitLab 18.4.
 
 {{< /history >}}
@@ -1472,12 +1453,11 @@ Visit the [official page](https://mermaidjs.github.io/) for more details. The
 learn Mermaid and debug issues in your Mermaid code. Use it to identify and resolve
 issues in your diagrams.
 
-GitLab.com supports Mermaid version 10.
-
 To generate a diagram or flowchart, write your text inside the `mermaid` block:
 
 ````markdown
 ```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
     accTitle: Basic Mermaid diagram example
     accDescr: Simple flowchart showing nodes A, B, C, and D with connections between them.
@@ -1492,6 +1472,7 @@ graph TD
 When rendered, the example looks similar to:
 
 ```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
     accTitle: Basic Mermaid diagram example
     accDescr: Simple flowchart showing nodes A, B, C, and D with connections between them.
@@ -1506,6 +1487,7 @@ You can also include subgraphs:
 
 ````markdown
 ```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
     accTitle: Mermaid diagram with subgraphs
     accDescr: Flowchart showing main graph with two subgraphs containing nodes and decision flows.
@@ -1529,6 +1511,7 @@ graph TB
 When rendered, the example looks similar to:
 
 ```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
     accTitle: Mermaid diagram with subgraphs rendered
     accDescr: Flowchart showing main graph with two subgraphs containing nodes and decision flows as rendered.
@@ -1593,11 +1576,6 @@ is rendered inline with the text.
 Math written between double dollar signs (`$$...$$`) or in a [code block](#code-spans-and-blocks) with
 the language declared as `math` is rendered on a separate line:
 
-<!--
-Translation note: DO NOT TRANSLATE this example. The example must stay untranslated
-to stay in sync with the image.
--->
-
 `````markdown
 This math is inline: $`a^2+b^2=c^2`$.
 
@@ -1620,9 +1598,12 @@ When rendered, the example looks like:
 
 ![Example of math in GitLab](img/markdown_math_v17_2.png)
 
-> [!note]
-> The rich text editor does not support inserting new math blocks. To insert a new math block, use the
-> plain text editor. For more information, see [issue 366527](https://gitlab.com/gitlab-org/gitlab/-/issues/366527).
+{{< alert type="note" >}}
+
+The rich text editor does not support inserting new math blocks. To insert a new math block, use the
+plain text editor. For more information, see [issue 366527](https://gitlab.com/gitlab-org/gitlab/-/issues/366527).
+
+{{< /alert >}}
 
 ## Table of contents
 
@@ -1651,15 +1632,13 @@ or
 - Merge requests.
 - Epics.
 
-> [!note]
-> A table of contents renders also when you use the TOC code in single square brackets, regardless of
-> being on its own line or not. This behavior is unintended.
-> For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/issues/359077).
+{{< alert type="note" >}}
 
-<!--
-Translation note: DO NOT TRANSLATE this example. The example must stay untranslated
-to stay in sync with the image.
--->
+A table of contents renders also when you use the TOC code in single square brackets, regardless of
+being on its own line or not. This behavior is unintended.
+For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/issues/359077).
+
+{{< /alert >}}
 
 ```markdown
 This is an intro sentence to my wiki page.
@@ -1690,11 +1669,6 @@ uses the Markdown blockquote syntax followed by the type of alert.
 You can use alerts in any text box that supports Markdown.
 
 You can use the following types of alerts:
-
-<!--
-Translation note: DO NOT TRANSLATE any examples in this section. The examples must stay untranslated
-to stay in sync with the image.
--->
 
 - Note: information that users should take into account, even when skimming:
 
@@ -2036,10 +2010,13 @@ When rendered, the example looks similar to:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Placeholders can be used to display certain types of changeable data, such as a project's title
 or latest tag. They are filled in each time the Markdown is rendered.
@@ -2172,10 +2149,6 @@ numbering.
 
 Regardless where you put the note, it's always shown at the bottom of the rendered file.
 
-> [!note]
-> The rich text editor does not support inserting new footnotes. To insert a new footnote, use the
-> plain text editor. For more information, see [issue 365265](https://gitlab.com/gitlab-org/gitlab/-/issues/365265).
-
 For example:
 
 - Referencing footnotes:
@@ -2202,6 +2175,13 @@ When rendered, footnotes look similar to:
 > [^1]: This text is inside a footnote.
 >
 > [^footnote-42]: This text is another footnote.
+
+{{< alert type="note" >}}
+
+The rich text editor does not support inserting new footnotes. To insert a new footnote, use the
+plain text editor. For more information, see [issue 365265](https://gitlab.com/gitlab-org/gitlab/-/issues/365265).
+
+{{< /alert >}}
 
 ## Inline HTML
 

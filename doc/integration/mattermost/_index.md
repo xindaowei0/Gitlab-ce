@@ -107,9 +107,8 @@ By default, Mattermost uses the Linux package bundled PostgreSQL service. If you
 
 ## Running GitLab Mattermost on its own server
 
-If you run GitLab and GitLab Mattermost on two separate servers, GitLab services are still set up on your GitLab Mattermost server. However, the GitLab services do not accept
-user requests or consume system resources. You can use the following settings and configuration details on the GitLab Mattermost server to effectively disable the GitLab
-services that are bundled in the Linux package.
+If you want to run GitLab and GitLab Mattermost on two separate servers the GitLab services are still set up on your GitLab Mattermost server, but they do not accept user requests or
+consume system resources. You can use the following settings and configuration details on the GitLab Mattermost server to effectively disable the GitLab service bundled into the Linux package.
 
 ```ruby
 mattermost_external_url 'http://mattermost.example.com'
@@ -342,10 +341,13 @@ This setting can also be configured in `/var/opt/gitlab/mattermost/config.json`.
 
 ## Upgrading GitLab Mattermost
 
-> [!note]
-> When upgrading the Mattermost version, it is essential to check the
-> [Important Upgrade Notes](https://docs.mattermost.com/administration/important-upgrade-notes.html)
-> for Mattermost to address any changes or migrations that need to be performed.
+{{< alert type="note" >}}
+
+When upgrading the Mattermost version, it is essential to check the
+[Important Upgrade Notes](https://docs.mattermost.com/administration/important-upgrade-notes.html)
+for Mattermost to address any changes or migrations that need to be performed.
+
+{{< /alert >}}
 
 GitLab Mattermost can be upgraded through the regular Linux package update process. When upgrading previous versions of
 GitLab, the update process can only be used if Mattermost configuration settings have not been changed outside of GitLab. That is, no changes to the Mattermost `config.json`
@@ -372,11 +374,7 @@ The following table outlines Mattermost version changes for GitLab 15.0 and late
 
 | GitLab version | Mattermost version |
 |:---------------|:-------------------|
-| 18.7           | 10.11.8            |
-| 18.6           | 10.11.8            |
-| 18.5           | 10.10.2            |
-| 18.4           | 10.10.2            |
-| 18.3           | 10.10.2            |
+| 18.3           | 10.10              |
 | 18.2           | 10.9               |
 | 18.1           | 10.8               |
 | 18.0           | 10.7               |
@@ -411,8 +409,11 @@ The following table outlines Mattermost version changes for GitLab 15.0 and late
 | 15.1           | 6.7                |
 | 15.0           | 6.6                |
 
-> [!note]
-> The Mattermost upgrade notes refer to different impacts when used with a PostgreSQL versus a MySQL database. The GitLab Mattermost included with the Linux package uses a PostgreSQL database.
+{{< alert type="note" >}}
+
+The Mattermost upgrade notes refer to different impacts when used with a PostgreSQL versus a MySQL database. The GitLab Mattermost included with the Linux package uses a PostgreSQL database.
+
+{{< /alert >}}
 
 The Linux package bundles the [Mattermost Team Edition](https://docs.mattermost.com/about/editions-and-offerings.html#mattermost-team-edition), which is a free and open source edition and does not include its commercial features.
 To upgrade to the [Mattermost Enterprise Edition](https://docs.mattermost.com/about/editions-and-offerings.html#mattermost-enterprise-edition) see the Mattermost [documentation on upgrading](https://docs.mattermost.com/install/enterprise-install-upgrade.html#upgrading-to-enterprise-edition-in-gitlab-omnibus).

@@ -34,7 +34,7 @@ that tell your IdP how to communicate with your GitLab group.
 
 To gather the GitLab information:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **SAML SSO**.
 1. Note these values:
    - **Identifier**
@@ -78,9 +78,12 @@ To create an IdP application:
 
 The SAML application is created in Okta.
 
-> [!note]
-> For more information about SAML attributes and advanced configuration options,
-> see the [SAML SSO documentation](../../user/group/saml_sso/_index.md#okta).
+{{< alert type="note" >}}
+
+For more information about SAML attributes and advanced configuration options,
+see the [SAML SSO documentation](../../user/group/saml_sso/_index.md#okta).
+
+{{< /alert >}}
 
 {{< /tab >}}
 
@@ -116,9 +119,12 @@ The enterprise application is created in Microsoft Entra ID.
    - **Name identifier format**: Select **Persistent**.
 1. Select **Save**.
 
-> [!note]
-> For more information about SAML attributes and advanced configuration options,
-> see the [SAML SSO documentation](../../user/group/saml_sso/_index.md#azure).
+{{< alert type="note" >}}
+
+For more information about SAML attributes and advanced configuration options,
+see the [SAML SSO documentation](../../user/group/saml_sso/_index.md#azure).
+
+{{< /alert >}}
 
 {{< /tab >}}
 
@@ -183,10 +189,13 @@ To configure SAML:
 
 The basic SAML connection is now configured.
 
-> [!note]
-> You can set the default membership role to any role. All new users are assigned this role when
-> they first sign in through SAML. Setting the default to [**Minimal Access**](../../user/permissions.md#users-with-minimal-access)
-> and promoting users later reduces the risk of users having too much access.
+{{< alert type="note" >}}
+
+You can set the default membership role to any role. All new users are assigned this role when
+they first sign in through SAML. Setting the default to [**Minimal Access**](../../user/permissions.md#users-with-minimal-access)
+and promoting users later reduces the risk of users having too much access.
+
+{{< /alert >}}
 
 ## Step 5: Test the SAML configuration
 
@@ -226,7 +235,7 @@ which strengthens security. However, it prevents access through other authentica
 
 To turn on SSO enforcement:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings** > **SAML SSO**.
 1. Select **Enforce SSO-only authentication for web activity for this group**.
 1. Select **Save changes**.

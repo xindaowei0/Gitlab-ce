@@ -40,9 +40,12 @@ incoming data.
 
 Audit events are sent using the POST request method protocol supported by HTTP.
 
-> [!warning]
-> Streaming destinations receive all audit event data, which could include sensitive information. Make sure you trust
-> the streaming destination.
+{{< alert type="warning" >}}
+
+Streaming destinations receive all audit event data, which could include sensitive information. Make sure you trust
+the streaming destination.
+
+{{< /alert >}}
 
 ## HTTP destinations
 

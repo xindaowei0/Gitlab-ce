@@ -15,13 +15,12 @@ module Gitlab
 
         attr_reader :raw
 
-        def initialize(config, additional_permitted_classes: [], filename: nil)
+        def initialize(config, additional_permitted_classes: [])
           @raw = config
           @config = YAML.safe_load(config,
             permitted_classes: [Symbol, *additional_permitted_classes],
             permitted_symbols: [],
-            aliases: true,
-            filename: filename
+            aliases: true
           )
         rescue Psych::Exception => e
           raise Loader::FormatError, e.message

@@ -17,15 +17,18 @@ For a step-by-step guide for first-time contributors, see [Tutorial: Make a GitL
 ## How to contribute
 
 1. Read the [Code of Conduct](https://about.gitlab.com/community/contribute/code-of-conduct/).
-1. [Start your contributor onboarding](https://contributors.gitlab.com/start).
+1. [Request access to the community forks](https://gitlab.com/groups/gitlab-community/community-members/-/group_members/request_access).
 1. [Choose or create an issue to work on](#choose-or-create-an-issue).
 1. [Choose a development environment](#choose-a-development-environment).
 1. [Make changes and open a merge request](#make-changes-and-open-a-merge-request)
 1. Your merge request is triaged, reviewed, and can then be incorporated into the product.
 
-> [!note]
-> All contributions must be submitted in English. GitLab engineering work is done in English,
-> and merge requests and issues in other languages cannot be reviewed or accepted.
+{{< alert type="note" >}}
+
+All contributions must be submitted in English. GitLab engineering work is done in English,
+and merge requests and issues in other languages cannot be reviewed or accepted.
+
+{{< /alert >}}
 
 ## GitLab technologies
 
@@ -63,10 +66,9 @@ For details, see [the issues workflow](issue_workflow.md).
 
 ## Join the community
 
-[Start your contributor onboarding](https://contributors.gitlab.com/start) to get access to
-the [community forks](https://gitlab.com/gitlab-community),
+[Request access to the community forks](https://gitlab.com/groups/gitlab-community/community-members/-/group_members/request_access),
 a set of forks mirrored from GitLab repositories in order to improve the contributor experience.
-When you start onboarding you will receive an onboarding issue in the
+When you request access to the community forks you will receive an onboarding issue in the
 [community onboarding project](https://gitlab.com/gitlab-community/community-members/onboarding/-/issues).
 For more information, read about the community forks in the [Meta repository README](https://gitlab.com/gitlab-community/meta#why).
 

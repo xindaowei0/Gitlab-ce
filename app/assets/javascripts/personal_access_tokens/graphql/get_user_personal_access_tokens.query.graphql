@@ -9,13 +9,9 @@ query getUserPersonalAccessTokens(
   $sort: AccessTokenSort
   $state: AccessTokenState
   $revoked: Boolean
-  $expiresBefore: Date
   $expiresAfter: Date
-  $createdBefore: Time
   $createdAfter: Time
-  $lastUsedBefore: Time
   $lastUsedAfter: Time
-  $search: String
 ) {
   user(id: $id) {
     id
@@ -27,13 +23,9 @@ query getUserPersonalAccessTokens(
       sort: $sort
       state: $state
       revoked: $revoked
-      expiresBefore: $expiresBefore
       expiresAfter: $expiresAfter
-      createdBefore: $createdBefore
       createdAfter: $createdAfter
-      lastUsedBefore: $lastUsedBefore
       lastUsedAfter: $lastUsedAfter
-      search: $search
     ) {
       nodes {
         id
@@ -45,27 +37,6 @@ query getUserPersonalAccessTokens(
         lastUsedAt
         createdAt
         expiresAt
-        lastUsedIps
-        scopes {
-          __typename
-          ... on AccessTokenLegacyScope {
-            value
-          }
-          ... on AccessTokenGranularScope {
-            access
-            namespace {
-              id
-              fullName
-              fullPath
-              webUrl
-              avatarUrl
-            }
-            permissions {
-              action
-              resource
-            }
-          }
-        }
       }
       pageInfo {
         ...PageInfo

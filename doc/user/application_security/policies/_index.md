@@ -83,7 +83,7 @@ subgroups and their projects), excluding the project with ID `64`.
 
 ```yaml
 - name: Enforce specified scans in every default branch pipeline
-  description: This policy enforces secret detection and SAST scans for the default branch
+  description: This policy enforces Secret Detection and SAST scans for the default branch
   enabled: true
   rules:
   - type: pipeline
@@ -138,8 +138,11 @@ To create and manage security policies:
   - You must be the project owner.
   - You must be a group member with permissions to create projects in the group.
 
-> [!note]
-> If you're not a group member, you may face limitations in adding or editing policies for your project. The ability to create and manage policies requires permissions to create projects in the group. Make sure you have the required permissions in the group, even when working with project-level policies.
+{{< alert type="note" >}}
+
+If you're not a group member, you may face limitations in adding or editing policies for your project. The ability to create and manage policies requires permissions to create projects in the group. Make sure you have the required permissions in the group, even when working with project-level policies.
+
+{{< /alert >}}
 
 ## Policy recommendations
 
@@ -263,8 +266,11 @@ experiments:
 
 After you enable the option, any change to the security policies made with the GitLab [policy editor](#policy-editor) creates annotation comments next to the IDs in the `policy.yml` file.
 
-> [!note]
-> To apply the annotations, you must use the policy editor. If you edit the `policy.yml` file manually (for example, with a Git commit), the annotations are not applied.
+{{< alert type="note" >}}
+
+To apply the annotations, you must use the policy editor. If you edit the `policy.yml` file manually (for example, with a Git commit), the annotations are not applied.
+
+{{< /alert>}}
 
 For example:
 
@@ -286,8 +292,11 @@ approval_policy:
     - 203 # security-approvers
 ```
 
-> [!note]
-> When you apply annotations for the first time, GitLab creates the annotations for all IDs in the `policy.yml` file, including those in policies that you aren't editing.
+{{< alert type="note" >}}
+
+When you apply annotations for the first time, GitLab creates the annotations for all IDs in the `policy.yml` file, including those in policies that you aren't editing.
+
+{{< /alert >}}
 
 ## GitLab Security Policy Bot user
 
@@ -335,7 +344,7 @@ Vulnerability with abuse reports: GitLab Security Policy Bot instances can be ba
 
 - Reporting a Security Policy Bot for abuse can lead to the bot being banned or deleted.
 - Banning or deleting the bot causes scheduled pipelines to fail.
-- Once banned, you cannot restore the bot through standard administrative actions.
+- Once banned, you cannot easily restore the bot through standard administrative actions.
 - Security policy enforcement is completely disrupted until the bot is restored.
 
 To prevent accidental disruption of security policies, administrators should exercise caution when processing abuse reports for internal user accounts.

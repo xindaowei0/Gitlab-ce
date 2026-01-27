@@ -4,7 +4,7 @@ import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import Protection, { i18n } from '~/projects/settings/branch_rules/components/view/protection.vue';
 import ProtectionRow from '~/projects/settings/branch_rules/components/view/protection_row.vue';
 import DisabledByPolicyPopover from '~/projects/settings/branch_rules/components/view/disabled_by_policy_popover.vue';
-import GroupInheritancePopover from '~/vue_shared/components/settings/group_inheritance_popover.vue';
+import GroupInheritancePopover from '~/projects/settings/branch_rules/components/view/group_inheritance_popover.vue';
 import {
   protectionPropsMock,
   protectionEmptyStatePropsMock,
@@ -134,7 +134,7 @@ describe('Branch rule protection', () => {
       });
     });
 
-    describe('when protected by enforced security policies', () => {
+    describe('when protected by security policies', () => {
       beforeEach(() => {
         createComponent(
           { editBranchRules: true },
@@ -145,24 +145,6 @@ describe('Branch rule protection', () => {
       it('renders disabled by policy popover and disabled `Edit` button, when protection is on', () => {
         expect(findEditButton().props('disabled')).toBe(true);
         expect(findDisabledByPolicyPopover().exists()).toBe(true);
-      });
-    });
-
-    describe('when protected by warn mode security policies', () => {
-      beforeEach(() => {
-        createComponent(
-          { editBranchRules: true },
-          { isEditAvailable: true, isProtectedByWarnPolicy: true },
-        );
-      });
-
-      it('renders disabled by policy popover with warn mode', () => {
-        expect(findDisabledByPolicyPopover().exists()).toBe(true);
-        expect(findDisabledByPolicyPopover().props('isProtectedByPolicy')).toBe(false);
-      });
-
-      it('does not disable the `Edit` button', () => {
-        expect(findEditButton().props('disabled')).toBe(false);
       });
     });
   });

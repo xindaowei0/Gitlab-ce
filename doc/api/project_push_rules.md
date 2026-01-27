@@ -15,8 +15,11 @@ description: Manage project push rules to enforce commit standards, validate mes
 
 Use this API to manage project [push rules](../user/project/repository/push_rules.md).
 
-> [!note]
-> GitLab uses [RE2 syntax](https://github.com/google/re2/wiki/Syntax) for all regular expressions in push rules.
+{{< alert type="note" >}}
+
+GitLab uses [RE2 syntax](https://github.com/google/re2/wiki/Syntax) for all regular expressions in push rules.
+
+{{< /alert >}}
 
 ## Get project push rules
 
@@ -57,9 +60,12 @@ response attributes:
 If push rules were never configured for the project, returns HTTP `200 OK` with the literal string
 `"null"` as the response body.
 
-> [!note]
-> This differs from the [group push rules API](group_push_rules.md#get-the-push-rules-of-a-group),
-> which returns `404 Not Found` error.
+{{< alert type="note" >}}
+
+This differs from the [group push rules API](group_push_rules.md#get-the-push-rules-of-a-group),
+which returns `404 Not Found` error.
+
+{{< /alert >}}
 
 Example request:
 

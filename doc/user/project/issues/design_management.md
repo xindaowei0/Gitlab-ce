@@ -34,7 +34,7 @@ engineers can collaborate on designs with a single source of truth.
 You can share mockups of designs with your team, or visual regressions can be
 viewed and addressed.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a video overview, see [Design Management](https://www.youtube.com/watch?v=CCMtCqdK_aM).
 <!-- Video published on 2019-07-11 -->
 
@@ -59,7 +59,7 @@ For a video overview, see [Design Management](https://www.youtube.com/watch?v=CC
   Image thumbnails are stored as other uploads, and are not associated with a project but rather
   with a specific design model.
 
-  A GitLab administrator can verify the relative path of a hashed-stored project by going to **Admin** > **Projects**
+  A GitLab administrator can verify the relative path of a hashed-stored project by going to **Admin area** > **Projects**
   and then selecting the project in question. The **Relative path** field contains `@hashed` in its value.
 
 If the requirements are not met, you are notified in the **Designs** section.

@@ -9,7 +9,7 @@ module Authz
 
       class << self
         def all_permissions
-          definitions.flat_map(&:permissions).uniq
+          definitions.flat_map(&:permissions)
         end
 
         def for_permission(permission)
@@ -17,7 +17,7 @@ module Authz
         end
 
         def config_path
-          Rails.root.join(BASE_PATH, '**/[a-z]?*.yml')
+          Rails.root.join(BASE_PATH, '**/*.yml')
         end
 
         def definitions

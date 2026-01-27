@@ -56,10 +56,6 @@ tips and tricks to get the most out of white-box testing.
 What are [flaky tests](unhealthy_tests.md#flaky-tests), the different kind of flaky tests we encountered, and what
 we do about them.
 
-## Quarantining tests
-
-Technical reference for [quarantining tests](quarantining_tests.md): RSpec and Jest syntax, metadata types, and commands.
-
 ## GitLab pipelines
 
 How GitLab test suite [is run in the CI context](../pipelines/_index.md): setup, caches, artifacts,
@@ -89,9 +85,5 @@ How we track our [test suite run results](test_results_tracking.md).
 ## Testing AI features
 
 Practices to keep in mind when [testing AI-powered features](testing_ai_features.md).
-
-## Writing tests with Organizations
-
-Guidelines for writing tests with [Organizations](testing_with_organizations.md).
 
 [Return to Development documentation](../_index.md)

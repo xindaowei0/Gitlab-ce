@@ -204,8 +204,11 @@ create a deployer user on AWS:
 1. Select **Create user**.
 1. Take note of the **Access key ID** and **Secret access key** of the created user.
 
-> [!note]
-> Do not share the secret access key in a public place. You must save it in a secure place.
+{{< alert type="note" >}}
+
+Do not share the secret access key in a public place. You must save it in a secure place.
+
+{{< /alert >}}
 
 ### Setup credentials in GitLab to let pipeline jobs access to ECS
 
@@ -241,9 +244,12 @@ Change a file in the project and see if it's reflected in the demo application o
 
 Congratulations! You successfully set up continuous deployment to ECS.
 
-> [!note]
-> ECS deploy jobs wait for the rollout to complete before exiting. To disable this behavior,
-> set `CI_AWS_ECS_WAIT_FOR_ROLLOUT_COMPLETE_DISABLED` to a non-empty value.
+{{< alert type="note" >}}
+
+ECS deploy jobs wait for the rollout to complete before exiting. To disable this behavior,
+set `CI_AWS_ECS_WAIT_FOR_ROLLOUT_COMPLETE_DISABLED` to a non-empty value.
+
+{{< /alert >}}
 
 ## Set up review apps
 

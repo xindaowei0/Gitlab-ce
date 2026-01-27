@@ -64,8 +64,11 @@ When the `geo_object_storage_verification` feature flag is disabled:
 
 {{< /history >}}
 
-> [!warning]
-> In case of issues, avoid manually deleting individual files as that can lead to [data inconsistencies](#inconsistencies-after-the-migration).
+{{< alert type="warning" >}}
+
+In case of issues, avoid manually deleting individual files as that can lead to [data inconsistencies](#inconsistencies-after-the-migration).
+
+{{< /alert >}}
 
 **Secondary** sites can replicate files stored by the **primary** site regardless of
 whether they are stored on the local file system or in object storage.
@@ -99,10 +102,13 @@ If the **Allow this secondary site to replicate content on Object Storage** sett
 is disabled, and if you have migrated all your files from local storage to object storage,
 then many **Admin** > **Geo** > **Sites** progress bars display **Nothing to synchronize**.
 
-> [!warning]
-> To avoid data loss, you should only enable the **Allow this secondary site to replicate content on
-> Object Storage** setting if you are using separate object stores for the Primary and Secondary
-> sites.
+{{< alert type="warning" >}}
+
+To avoid data loss, you should only enable the **Allow this secondary site to replicate content on
+Object Storage** setting if you are using separate object stores for the Primary and Secondary
+sites.
+
+{{< /alert >}}
 
 GitLab does not support the case where both:
 

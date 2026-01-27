@@ -15,7 +15,6 @@ import {
   PACKAGE_ERROR_STATUS,
 } from '~/packages_and_registries/package_registry/constants';
 import getPackagesQuery from '~/packages_and_registries/package_registry/graphql/queries/get_packages.query.graphql';
-import getPackagesCountQuery from '~/packages_and_registries/package_registry/graphql/queries/get_packages_count.query.graphql';
 import getGroupPackageSettings from '~/packages_and_registries/package_registry/graphql/queries/get_group_package_settings.query.graphql';
 import DeletePackages from '~/packages_and_registries/package_registry/components/functional/delete_packages.vue';
 import PackageErrorsCount from '~/packages_and_registries/package_registry/components/list/package_errors_count.vue';
@@ -56,8 +55,6 @@ export default {
   data() {
     return {
       packagesResource: {},
-      packagesCount: 0,
-      packagesCountLoadingKey: 0,
       sort: '',
       filters: {},
       isDeleteInProgress: false,
@@ -67,31 +64,9 @@ export default {
     };
   },
   apollo: {
-    packagesCount: {
-      query: getPackagesCountQuery,
-      loadingKey: 'packagesCountLoadingKey',
-      context: {
-        batchKey: 'getPackages',
-      },
-      variables() {
-        return this.countQueryVariables;
-      },
-      update(data) {
-        return data[this.graphqlResource]?.packages?.count ?? 0;
-      },
-      skip() {
-        return !this.sort;
-      },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
     packagesResource: {
       query: getPackagesQuery,
       fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
-      context: {
-        batchKey: 'getPackages',
-      },
       variables() {
         return this.queryVariables;
       },
@@ -127,25 +102,17 @@ export default {
     },
   },
   computed: {
-    packagesCountLoading() {
-      return Boolean(this.packagesCountLoadingKey);
-    },
     packages() {
       return this.packagesResource?.packages ?? {};
     },
-    countQueryVariables() {
-      return {
-        fullPath: this.fullPath,
-        isGroupPage: this.isGroupPage,
-        ...this.packageParams,
-      };
-    },
     queryVariables() {
       return {
-        ...this.countQueryVariables,
+        isGroupPage: this.isGroupPage,
+        fullPath: this.fullPath,
         sort: this.isGroupPage ? undefined : this.sort,
         groupSort: this.isGroupPage ? this.sort : undefined,
         first: this.pageSize,
+        ...this.packageParams,
         ...this.pageParams,
       };
     },
@@ -162,6 +129,9 @@ export default {
         packageVersion: this.filters?.packageVersion,
         packageStatus: this.filters?.packageStatus,
       };
+    },
+    packagesCount() {
+      return this.packages?.count;
     },
     hasFilters() {
       return (
@@ -196,10 +166,6 @@ export default {
         {
           query: getPackagesQuery,
           variables: this.queryVariables,
-        },
-        {
-          query: getPackagesCountQuery,
-          variables: this.countQueryVariables,
         },
       ];
     },
@@ -273,7 +239,7 @@ export default {
 
 <template>
   <div>
-    <package-title :count="packagesCount" :is-loading="packagesCountLoading">
+    <package-title :count="packagesCount" :is-loading="isLoading">
       <template v-if="settingsPath" #settings-link>
         <gl-button
           v-gl-tooltip="$options.i18n.settingsText"
@@ -322,8 +288,9 @@ export default {
         </div>
       </template>
     </delete-packages>
-    <div v-if="!isDeleteInProgress" class="gl-flex gl-justify-between @md/panel:gl-justify-center">
+    <div v-if="!isDeleteInProgress" class="gl-flex gl-justify-center">
       <persisted-pagination
+        class="gl-mt-3"
         :pagination="pageInfo"
         @prev="fetchPreviousPage"
         @next="fetchNextPage"
@@ -331,7 +298,7 @@ export default {
       <page-size-selector
         v-if="packagesCount"
         :value="pageSize"
-        class="gl-relative gl-right-0 @md/panel:gl-absolute @md/panel:gl-right-5"
+        class="gl-relative gl-right-5 @md/panel:gl-absolute"
         @input="handlePageSizeChange"
       />
     </div>

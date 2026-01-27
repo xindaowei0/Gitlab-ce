@@ -219,8 +219,11 @@ Instead of adding users one by one, you can [share a project with an entire grou
 You can import another project's direct members to your own project.
 Imported project members retain the same permissions as the project you import them from.
 
-> [!note]
-> Only direct members of a project are imported. Inherited or shared members of a project are not imported.
+{{< alert type="note" >}}
+
+Only direct members of a project are imported. Inherited or shared members of a project are not imported.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -367,9 +370,12 @@ Prerequisites:
 1. Under **Project visibility**, ensure the **Users can request access** checkbox is not selected.
 1. Select **Save changes**.
 
-> [!note]
-> Disabling the **Allow users to request access** setting prevents new access requests.
-> Existing pending requests are not removed and can still be approved or denied.
+{{< alert type="note" >}}
+
+Disabling the **Allow users to request access** setting prevents new access requests.
+Existing pending requests are not removed and can still be approved or denied.
+
+{{< /alert >}}
 
 ## Membership and visibility rights
 
@@ -413,6 +419,7 @@ In the following example, `User` is a:
 graph TD
   accTitle: Diagram of group inheritance
   accDescr: User inheritance, both direct and indirect through subgroups
+  classDef user stroke:green,color:green;
 
   root --> subgroup --> subsubgroup
   root-2 --> subgroup-2 --> subsubgroup-2

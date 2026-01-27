@@ -581,11 +581,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :integrations, json_schema: { filename: "application_setting_integrations" }
 
-  jsonb_accessor :topology_service_settings,
-    topology_service_concurrency_limit: [:integer, { default: 200 }]
-
-  validates :topology_service_settings, json_schema: { filename: "application_setting_topology_service_settings" }
-
   with_options(presence: true, if: :slack_app_enabled?) do
     validates :slack_app_id
     validates :slack_app_secret
@@ -644,8 +639,7 @@ class ApplicationSetting < ApplicationRecord
       :throttle_unauthenticated_packages_api_period_in_seconds,
       :throttle_unauthenticated_packages_api_requests_per_period,
       :throttle_unauthenticated_period_in_seconds,
-      :throttle_unauthenticated_requests_per_period,
-      :topology_service_concurrency_limit
+      :throttle_unauthenticated_requests_per_period
   end
 
   with_options(numericality: { only_integer: true, greater_than_or_equal_to: 0 }) do
@@ -785,7 +779,14 @@ class ApplicationSetting < ApplicationRecord
   validates :default_search_scope,
     inclusion: {
       in: -> {
-        ::Search::Scopes.all_scope_names + [SEARCH_SCOPE_SYSTEM_DEFAULT]
+        scopes =
+          if Feature.enabled?(:search_scope_registry, :instance)
+            ::Search::Scopes.all_scope_names
+          else
+            ::Gitlab::Search::AbuseDetection::LEGACY_ALLOWED_SCOPES
+          end
+
+        scopes + [SEARCH_SCOPE_SYSTEM_DEFAULT]
       },
       message: 'invalid scope selected'
     },
@@ -1317,7 +1318,11 @@ class ApplicationSetting < ApplicationRecord
   end
 
   def custom_default_search_scope_set?
-    ::Search::Scopes.all_scope_names.include?(default_search_scope)
+    if Feature.enabled?(:search_scope_registry, :instance)
+      ::Search::Scopes.all_scope_names.include?(default_search_scope)
+    else
+      ::Gitlab::Search::AbuseDetection::LEGACY_ALLOWED_SCOPES.include?(default_search_scope)
+    end
   end
 
   private

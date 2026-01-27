@@ -5,5 +5,4 @@ rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/416343
 milestone: '16.2'
 type: development
 group: group::project management
-default_enabled: true
-intended_to_rollout_by_date: '2026-03-19'
+default_enabled: false

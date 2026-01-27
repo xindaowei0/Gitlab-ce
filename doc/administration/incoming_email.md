@@ -140,8 +140,11 @@ To set up a basic Postfix mail server with IMAP access on Ubuntu, follow the
 
 ### Security concerns
 
-> [!warning]
-> Be careful when choosing the domain used for receiving incoming email.
+{{< alert type="warning" >}}
+
+Be careful when choosing the domain used for receiving incoming email.
+
+{{< /alert >}}
 
 For example, suppose your top-level company domain is `hooli.com`.
 All employees in your company have an email address at that domain through Google
@@ -391,8 +394,11 @@ incoming_email:
 
 Example configuration for Gmail/Google Workspace. Assumes mailbox `gitlab-incoming@gmail.com`.
 
-> [!note]
-> `incoming_email_email` cannot be a Gmail alias account.
+{{< alert type="note" >}}
+
+`incoming_email_email` cannot be a Gmail alias account.
+
+{{< /alert >}}
 
 Example for Linux package installations:
 
@@ -559,9 +565,12 @@ incoming_email:
 
 ##### Dedicated email address
 
-> [!note]
-> Supports [Reply by Email](reply_by_email.md) only.
-> Cannot support [Service Desk](../user/project/service_desk/_index.md).
+{{< alert type="note" >}}
+
+Supports [Reply by Email](reply_by_email.md) only.
+Cannot support [Service Desk](../user/project/service_desk/_index.md).
+
+{{< /alert >}}
 
 Assumes the dedicated email address `incoming@exchange.example.com`.
 
@@ -627,10 +636,13 @@ Example configurations for Microsoft Office 365 with IMAP enabled.
 
 ##### Sub-addressing mailbox
 
-> [!note]
-> As of September 2020 sub-addressing support
-> [has been added to Office 365](https://support.microsoft.com/en-us/office/uservoice-pages-430e1a78-e016-472a-a10f-dc2a3df3450a). This feature is not
-> enabled by default, and must be enabled through PowerShell.
+{{< alert type="note" >}}
+
+As of September 2020 sub-addressing support
+[has been added to Office 365](https://support.microsoft.com/en-us/office/uservoice-pages-430e1a78-e016-472a-a10f-dc2a3df3450a). This feature is not
+enabled by default, and must be enabled through PowerShell.
+
+{{< /alert >}}
 
 This series of PowerShell commands enables [sub-addressing](#email-sub-addressing)
 at the organization level in Office 365. This allows all mailboxes in the organization
@@ -771,9 +783,12 @@ incoming_email:
 
 ##### Dedicated email address
 
-> [!note]
-> Supports [Reply by Email](reply_by_email.md) only.
-> Cannot support [Service Desk](../user/project/service_desk/_index.md).
+{{< alert type="note" >}}
+
+Supports [Reply by Email](reply_by_email.md) only.
+Cannot support [Service Desk](../user/project/service_desk/_index.md).
+
+{{< /alert >}}
 
 This example for Linux package installations assumes the dedicated email address `incoming@office365.example.com`:
 

@@ -50,6 +50,10 @@ module Ci
     end
 
     def find_from_database_token
+      partition_id = ::Ci::Builds::TokenPrefix.decode_partition(token)
+      job = ::Ci::Build.in_partition(partition_id).find_by_token(token) if partition_id.present?
+      return job if job
+
       ::Ci::Build.find_by_token(token)
     end
 

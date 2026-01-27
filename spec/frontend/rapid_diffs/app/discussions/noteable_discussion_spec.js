@@ -4,6 +4,7 @@ import { nextTick } from 'vue';
 import { merge } from 'lodash';
 import { stubComponent } from 'helpers/stub_component';
 import waitForPromises from 'helpers/wait_for_promises';
+import { createAlert } from '~/alert';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
@@ -19,7 +20,6 @@ jest.mock('~/alert');
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 jest.mock('~/lib/utils/secret_detection');
 jest.mock('~/lib/utils/common_utils');
-jest.mock('~/lib/utils/autosave');
 
 describe('NoteableDiscussion', () => {
   let wrapper;
@@ -83,11 +83,6 @@ describe('NoteableDiscussion', () => {
     createComponent();
     expect(wrapper.findComponent(DiscussionReplyPlaceholder).exists()).toBe(true);
     expect(wrapper.findComponent(NoteForm).exists()).toBe(false);
-  });
-
-  it('hides reply wrapper for individual notes', () => {
-    createComponent({ props: { discussion: createDiscussion({ individual_note: true }) } });
-    expect(wrapper.find('[data-testid="reply-wrapper"]').exists()).toBe(false);
   });
 
   it('starts replying', async () => {
@@ -175,41 +170,25 @@ describe('NoteableDiscussion', () => {
     expect(wrapper.emitted('noteEdited')).toStrictEqual([[{ note, value }]]);
   });
 
-  describe('timelineLayout prop', () => {
-    it('passes timelineLayout to DiscussionNotes', () => {
-      createComponent({ props: { timelineLayout: true } });
-      expect(wrapper.findComponent(DiscussionNotes).props('timelineLayout')).toBe(true);
-    });
-
-    it('defaults timelineLayout to false', () => {
-      createComponent();
-      expect(wrapper.findComponent(DiscussionNotes).props('timelineLayout')).toBe(false);
-    });
-  });
-
-  describe('isLastDiscussion prop', () => {
-    it('passes isLastDiscussion to DiscussionNotes', () => {
-      createComponent({ props: { isLastDiscussion: true } });
-      expect(wrapper.findComponent(DiscussionNotes).props('isLastDiscussion')).toBe(true);
-    });
-
-    it('defaults isLastDiscussion to false', () => {
-      createComponent();
-      expect(wrapper.findComponent(DiscussionNotes).props('isLastDiscussion')).toBe(false);
-    });
-  });
-
   describe('when saving reply', () => {
     beforeEach(() => {
       detectAndConfirmSensitiveTokens.mockResolvedValue(true);
     });
 
-    it('adds reply and closes form', async () => {
-      const discussion = {};
-      axiosMock.onPost(defaultProvide.endpoints.discussions).reply(HTTP_STATUS_OK, { discussion });
+    it('adds reply', async () => {
+      const note = {};
+      axiosMock.onPost(defaultProvide.endpoints.createNote).reply(HTTP_STATUS_OK, { note });
       createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
       await wrapper.findComponent(NoteForm).props('saveNote')('test note');
-      expect(wrapper.emitted('discussionUpdated')).toStrictEqual([[discussion]]);
+      expect(wrapper.emitted('replyAdded')).toStrictEqual([[note]]);
+    });
+
+    it('hides note form after successful save', async () => {
+      const note = {};
+      axiosMock.onPost(defaultProvide.endpoints.createNote).reply(HTTP_STATUS_OK, { note });
+      createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
+      await wrapper.findComponent(NoteForm).props('saveNote')('test note');
+      await nextTick();
       expect(wrapper.emitted('stopReplying')).toStrictEqual([[]]);
     });
 
@@ -217,20 +196,21 @@ describe('NoteableDiscussion', () => {
       detectAndConfirmSensitiveTokens.mockResolvedValue(false);
       createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
       await wrapper.findComponent(NoteForm).props('saveNote')('test note');
-      expect(wrapper.emitted('discussionUpdated')).toBe(undefined);
+      expect(wrapper.emitted('replyAdded')).toBe(undefined);
     });
 
-    it('throws error when save fails', async () => {
+    it('shows alert when save fails', async () => {
       axiosMock
-        .onPost(defaultProvide.endpoints.discussions)
+        .onPost(defaultProvide.endpoints.createNote)
         .reply(HTTP_STATUS_INTERNAL_SERVER_ERROR);
       createComponent({ props: { discussion: createDiscussion({ isReplying: true }) } });
-
-      await expect(
-        wrapper.findComponent(NoteForm).props('saveNote')('test note'),
-      ).rejects.toThrow();
-
-      expect(wrapper.emitted('discussionUpdated')).toBe(undefined);
+      try {
+        await wrapper.findComponent(NoteForm).props('saveNote')('test note');
+      } catch (error) {
+        expect(error).toBeInstanceOf(Error);
+      }
+      expect(createAlert).toHaveBeenCalled();
+      expect(wrapper.emitted('replyAdded')).toBe(undefined);
     });
   });
 

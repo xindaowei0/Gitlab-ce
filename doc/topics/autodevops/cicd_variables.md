@@ -63,8 +63,11 @@ Use these variables to customize and deploy your build.
 
 ## Database variables
 
-> [!warning]
-> From [GitLab 16.0](https://gitlab.com/gitlab-org/gitlab/-/issues/343988), `POSTGRES_ENABLED` is no longer set by default.
+{{< alert type="warning" >}}
+
+From [GitLab 16.0](https://gitlab.com/gitlab-org/gitlab/-/issues/343988), `POSTGRES_ENABLED` is no longer set by default.
+
+{{< /alert >}}
 
 Use these variables to integrate CI/CD with PostgreSQL databases.
 

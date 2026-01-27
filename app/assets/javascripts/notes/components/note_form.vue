@@ -191,7 +191,7 @@ export default {
     markdownPreviewPath() {
       const notable = this.getNoteableData.preview_note_path;
 
-      const previewSuggestions = Boolean(this.line && this.diffParams);
+      const previewSuggestions = this.line && this.diffParams;
       const params = previewSuggestions
         ? {
             preview_suggestions: previewSuggestions,
@@ -409,7 +409,6 @@ export default {
           :autocomplete-data-sources="autocompleteDataSources"
           :disabled="shouldDisableField"
           supports-quick-actions
-          :supports-table-of-contents="false"
           :autofocus="autofocus"
           :restore-from-autosave="restoreFromAutosave"
           @keydown.shift.meta.enter="handleKeySubmit((forceUpdate = true))"

@@ -4,7 +4,6 @@ import { __, s__ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import BrandLogo from 'jh_else_ce/super_sidebar/components/brand_logo.vue';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import { EVENT_OPEN_GLOBAL_SEARCH } from '~/vue_shared/global_search/constants';
 import SuperSidebarToggle from './super_sidebar_toggle.vue';
 import CreateMenu from './create_menu.vue';
 import UserMenu from './user_menu.vue';
@@ -80,16 +79,6 @@ export default {
       );
     },
   },
-  methods: {
-    onSearchButtonDrop(event) {
-      const text = event.dataTransfer.getData('text/plain');
-      if (text) {
-        document.dispatchEvent(
-          new CustomEvent(EVENT_OPEN_GLOBAL_SEARCH, { detail: { searchText: text } }),
-        );
-      }
-    },
-  },
 };
 </script>
 
@@ -145,8 +134,6 @@ export default {
       category="tertiary"
       class="topbar-search-button !gl-rounded-[.75rem] !gl-bg-default !gl-pl-3 hover:!gl-border-alpha-dark-40 md:!gl-pr-2 dark:!gl-bg-alpha-light-8 dark:hover:!gl-border-alpha-light-36"
       data-testid="super-topbar-search-button"
-      @drop.prevent="onSearchButtonDrop"
-      @dragover.prevent
     >
       <gl-icon name="search" class="gl-shrink-0" />
       <span class="topbar-search-button-placeholder gl-min-w-[20vw] gl-truncate gl-text-left">{{
@@ -162,7 +149,7 @@ export default {
           :groups="sidebarData.create_new_menu_groups"
         />
         <div
-          class="gl-border-r gl-mx-2 gl-my-3 gl-block gl-h-5 gl-w-1 gl-border-r-strong md:gl-ml-3 md:gl-mr-0"
+          class="gl-border-r gl-mx-2 gl-my-3 gl-hidden gl-h-5 gl-w-1 gl-border-r-strong lg:gl-block"
         ></div>
 
         <user-counts
@@ -187,11 +174,7 @@ export default {
       <template v-else>
         <gl-button
           v-if="allowSignUp"
-          :href="
-            isSaas && sidebarData.trial_registration_path
-              ? sidebarData.trial_registration_path
-              : sidebarData.new_user_registration_path
-          "
+          :href="sidebarData.new_user_registration_path"
           variant="confirm"
           class="topbar-signup-button gl-hidden lg:gl-flex"
           data-testid="topbar-signup-button"

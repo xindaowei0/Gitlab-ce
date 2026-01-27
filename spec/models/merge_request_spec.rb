@@ -597,105 +597,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     it { is_expected.to eq(project_setting) }
   end
 
-  describe '#log_approval_deletion_on_merged_or_locked_mr' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:user) { create(:user) }
-
-    subject(:log_approval_deletion) do
-      merge_request.log_approval_deletion_on_merged_or_locked_mr(
-        source: 'TestSource',
-        current_user: user,
-        cause: 'test_cause'
-      )
-    end
-
-    context 'when feature flag is disabled' do
-      let(:merge_request) { create(:merge_request, :merged, source_project: project) }
-
-      before do
-        stub_feature_flags(log_merged_mr_approval_deletion: false)
-      end
-
-      it 'does not log anything' do
-        expect(Gitlab::AppLogger).not_to receive(:warn)
-
-        log_approval_deletion
-      end
-    end
-
-    context 'when feature flag is enabled' do
-      before do
-        stub_feature_flags(log_merged_mr_approval_deletion: true)
-      end
-
-      shared_examples 'logs for protected states' do |state_trait|
-        let(:merge_request) { create(:merge_request, state_trait, source_project: project) }
-
-        it 'logs a warning with merge request details' do
-          expect(Gitlab::AppLogger).to receive(:warn).with(
-            hash_including(
-              message: 'Approvals deleted on merged or locked MR',
-              source: 'TestSource',
-              cause: 'test_cause',
-              merge_request_id: merge_request.id,
-              merge_request_iid: merge_request.iid,
-              merge_request_state: state_trait.to_s,
-              project_id: project.id,
-              current_user_id: user.id
-            )
-          )
-
-          log_approval_deletion
-        end
-      end
-
-      shared_examples 'does not log anything' do |state_trait|
-        let(:merge_request) do
-          state_trait ? create(:merge_request, state_trait, source_project: project) : create(:merge_request, source_project: project)
-        end
-
-        it 'does not log anything' do
-          expect(Gitlab::AppLogger).not_to receive(:warn)
-
-          log_approval_deletion
-        end
-      end
-
-      context 'when merge request is merged' do
-        it_behaves_like 'logs for protected states', :merged
-      end
-
-      context 'when merge request is locked' do
-        it_behaves_like 'logs for protected states', :locked
-      end
-
-      context 'when merge request is opened' do
-        it_behaves_like 'does not log anything', nil
-      end
-
-      context 'when merge request is closed' do
-        it_behaves_like 'does not log anything', :closed
-      end
-
-      context 'when current_user is nil' do
-        let(:merge_request) { create(:merge_request, :merged, source_project: project) }
-
-        it 'logs with nil current_user_id' do
-          expect(Gitlab::AppLogger).to receive(:warn).with(
-            hash_including(
-              current_user_id: nil
-            )
-          )
-
-          merge_request.log_approval_deletion_on_merged_or_locked_mr(
-            source: 'TestSource',
-            current_user: nil
-          )
-        end
-      end
-    end
-  end
-
   describe '#squash?' do
     let(:merge_request) { build(:merge_request, squash: squash) }
 
@@ -3140,39 +3041,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '#committer_ids_to_filter_from_approvers' do
-    let(:commits) { double }
-    let(:committers) { double }
-
-    it 'calls committers with expected params and selects id', :aggregate_failures do
-      expect(subject).to receive(:commits).and_return(commits)
-      expect(commits).to receive(:committers).with(
-        with_merge_commits: true,
-        lazy: false,
-        include_author_when_signed: true
-      ).and_return(committers)
-      expect(committers).to receive(:select).with(:id).and_return(committers)
-
-      expect(subject.committer_ids_to_filter_from_approvers).to eq(committers)
-    end
-  end
-
-  describe '#committers_to_filter_from_approvers' do
-    let(:commits) { double }
-    let(:committers) { double }
-
-    it 'calls committers with expected params', :aggregate_failures do
-      expect(subject).to receive(:commits).and_return(commits)
-      expect(commits).to receive(:committers).with(
-        with_merge_commits: true,
-        lazy: true,
-        include_author_when_signed: true
-      ).and_return(committers)
-
-      expect(subject.committers_to_filter_from_approvers).to eq(committers)
-    end
-  end
-
   describe '#diverged_commits_count' do
     let(:project) { create(:project, :repository) }
     let(:forked_project) { fork_project(project, nil, repository: true) }
@@ -4612,9 +4480,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   end
 
   describe '#mergeable?' do
-    let_it_be_with_refind(:mr) { create(:merge_request) }
-
-    subject { mr }
+    subject { build_stubbed(:merge_request) }
 
     it 'returns false if #mergeable_state? is false' do
       expect(subject).to receive(:mergeable_state?) { false }
@@ -5952,89 +5818,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           .from(merge_status.to_s)
           .to(expected_merge_status)
         expect(subject.transitioning?).to be_falsey
-      end
-    end
-
-    describe 'auto merge on merge status change' do
-      describe 'after_transition to can_be_merged' do
-        let_it_be(:user) { create(:user) }
-
-        context 'when auto merge is enabled' do
-          it 'enqueues AutoMergeProcessWorker' do
-            merge_request = create(
-              :merge_request,
-              source_project: project,
-              target_project: project,
-              auto_merge_enabled: true,
-              merge_user: user,
-              merge_status: 'checking'
-            )
-
-            expect(AutoMergeProcessWorker).to receive(:perform_async)
-              .with({ 'merge_request_id' => merge_request.id })
-
-            merge_request.mark_as_mergeable
-          end
-
-          context 'when feature flag is disabled' do
-            before do
-              stub_feature_flags(auto_merge_on_merge_status_change: false)
-            end
-
-            it 'does not enqueue AutoMergeProcessWorker' do
-              merge_request = create(
-                :merge_request,
-                source_project: project,
-                target_project: project,
-                auto_merge_enabled: true,
-                merge_user: user,
-                merge_status: 'checking'
-              )
-
-              expect(AutoMergeProcessWorker).not_to receive(:perform_async)
-
-              merge_request.mark_as_mergeable
-            end
-          end
-        end
-
-        context 'when auto merge is not enabled' do
-          it 'does not enqueue AutoMergeProcessWorker' do
-            merge_request = create(
-              :merge_request,
-              source_project: project,
-              target_project: project,
-              auto_merge_enabled: false,
-              merge_status: 'checking'
-            )
-
-            expect(AutoMergeProcessWorker).not_to receive(:perform_async)
-
-            merge_request.mark_as_mergeable
-          end
-        end
-
-        context 'when transitioning from different states' do
-          %w[unchecked cannot_be_merged_recheck checking cannot_be_merged_rechecking].each do |initial_state|
-            context "when transitioning from #{initial_state}" do
-              it 'enqueues AutoMergeProcessWorker' do
-                merge_request = create(
-                  :merge_request,
-                  source_project: project,
-                  target_project: project,
-                  auto_merge_enabled: true,
-                  merge_user: user,
-                  merge_status: initial_state
-                )
-
-                expect(AutoMergeProcessWorker).to receive(:perform_async)
-                  .with({ 'merge_request_id' => merge_request.id })
-
-                merge_request.mark_as_mergeable
-              end
-            end
-          end
-        end
       end
     end
 
@@ -8198,63 +7981,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
           merge_request.ensure_merge_data
         end
-      end
-    end
-
-    context 'save_merge_data_changes' do
-      context 'when merge_data does not exist before save' do
-        context 'And no merge_data attributes being accessed' do
-          let(:merge_request) do
-            build(:merge_request,
-              source_project: project,
-              target_project: project,
-              title: 'One Title'
-            )
-          end
-
-          it 'calls ensure_merge_data and creates merge_data on save' do
-            merge_request.merge_data = nil
-            expect(merge_request.merge_data).to be_nil
-
-            expect(merge_request).to receive(:ensure_merge_data).and_call_original
-            merge_request.save!
-
-            expect(merge_request.merge_data).to be_present
-            expect(merge_request.merge_data.persisted?).to be_truthy
-            expect(merge_request.merge_data.merge_jid).to eq(nil)
-          end
-        end
-
-        context 'And has merge_data attributes being accessed already' do
-          let(:merge_request) do
-            build(:merge_request,
-              source_project: project,
-              target_project: project,
-              title: 'One Title',
-              merge_jid: 'job123' # merge_data attributes
-            )
-          end
-
-          it 'calls ensure_merge_data and creates merge_data on save' do
-            merge_request.merge_data = nil
-            expect(merge_request.merge_data).to be_nil
-
-            expect(merge_request).to receive(:ensure_merge_data).and_call_original
-            merge_request.save!
-
-            expect(merge_request.merge_data).to be_present
-            expect(merge_request.merge_data.persisted?).to be_truthy
-            expect(merge_request.merge_data.merge_jid).to eq('job123')
-          end
-        end
-      end
-
-      it 'saves all attributes when state changes' do
-        merge_request.merge_jid = "job1234"
-        merge_request.mark_as_preparing!
-
-        expect(merge_data.merge_status).to eq('preparing')
-        expect(merge_data.merge_jid).to eq("job1234")
       end
     end
 

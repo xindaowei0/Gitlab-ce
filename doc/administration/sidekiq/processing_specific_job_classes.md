@@ -1,14 +1,17 @@
 ---
-stage: Tenant Scale
-group: Tenant Services
+stage: Data access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Processing specific job classes
 ---
 
-> [!warning]
-> These are advanced settings. While they are used on GitLab.com, most GitLab
-> instances should only add more processes that listen to all queues. This is the
-> same approach described in the [Reference Architectures](../reference_architectures/_index.md).
+{{< alert type="warning" >}}
+
+These are advanced settings. While they are used on GitLab.com, most GitLab
+instances should only add more processes that listen to all queues. This is the
+same approach described in the [Reference Architectures](../reference_architectures/_index.md).
+
+{{< /alert >}}
 
 Most GitLab instances should have [all processes to listen to all queues](extra_sidekiq_processes.md#start-multiple-processes).
 

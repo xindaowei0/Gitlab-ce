@@ -51,10 +51,13 @@ Policies enforced on an existing group or subgroup are automatically enforced in
 - The new subgroups and projects are included in the scope definition of the policy (for example, the scope includes all projects in this group).
 - The existing group or subgroup is already linked to the security policy project.
 
-> [!note]
-> GitLab.com users can enforce policies against their top-level group or across subgroups, but cannot
-> enforce policies across GitLab.com top-level groups. GitLab Self-Managed administrators can enforce policies
-> across multiple top-level groups in their instance.
+{{< alert type="note" >}}
+
+GitLab.com users can enforce policies against their top-level group or across subgroups, but cannot
+enforce policies across GitLab.com top-level groups. GitLab Self-Managed administrators can enforce policies
+across multiple top-level groups in their instance.
+
+{{< /alert >}}
 
 The following example illustrates two groups and their structure:
 
@@ -78,17 +81,17 @@ The following example illustrates two groups and their structure:
 - Security Policy Management
 - Security Policy Management - security policy project
   - SAST policy
-  - Secret detection policy
+  - Secret Detection policy
 
 Assuming no policies are enforced, consider the following examples:
 
 - If the "SAST" policy is enforced at group Alpha, the policy applies to both of Alpha's subgroups, Finance and
-  Engineering, and all their projects and subgroups. If the secret detection policy is enforced
+  Engineering, and all their projects and subgroups. If the "Secret Detection" policy is enforced
   also at subgroup "Accounts receiving", both policies apply to projects B and C. However, only the
   "SAST" policy applies to project A.
 - If the "SAST" policy is enforced at subgroup "Accounts receiving", it applies only to projects B
   and C. No policy applies to project A.
-- If the secret detection policy is enforced at project K, it applies only to project K. No other
+- If the "Secret Detection" policy is enforced at project K, it applies only to project K. No other
   subgroups or projects have a policy apply to them.
 
 #### Scope

@@ -19,10 +19,13 @@ with a web site. The file extension `.har` is commonly used.
 HAR files can be used to perform [web API fuzz testing](configuration/enabling_the_analyzer.md#http-archive-har)
 in CI/CD pipelines.
 
-> [!warning]
-> A HAR file stores information exchanged between web client and web server. It could also
-> store sensitive information such as authentication tokens, API keys, and session cookies. We
-> recommend that you review the HAR file contents before adding them to a repository.
+{{< alert type="warning" >}}
+
+A HAR file stores information exchanged between web client and web server. It could also
+store sensitive information such as authentication tokens, API keys, and session cookies. We
+recommend that you review the HAR file contents before adding them to a repository.
+
+{{< /alert >}}
 
 ## HAR file creation
 
@@ -40,9 +43,12 @@ automatically record your network activity and generate the HAR file:
 - Chrome web browser
 - Firefox web browser
 
-> [!warning]
-> HAR files may contain sensitive information such as authentication tokens, API keys, and session
-> cookies. You should review the HAR file contents before adding them to a repository.
+{{< alert type="warning" >}}
+
+HAR files may contain sensitive information such as authentication tokens, API keys, and session
+cookies. You should review the HAR file contents before adding them to a repository.
+
+{{< /alert >}}
 
 ### GitLab HAR recorder
 

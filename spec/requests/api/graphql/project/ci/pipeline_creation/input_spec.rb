@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe 'Query.project.ciPipelineCreationInputs', feature_category: :pipeline_composition do
   include GraphqlHelpers
-  include ReactiveCachingHelpers
 
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) { create(:user) }
@@ -123,23 +122,10 @@ RSpec.describe 'Query.project.ciPipelineCreationInputs', feature_category: :pipe
       project.add_developer(user)
     end
 
-    let(:service) do
-      Ci::PipelineCreation::FindPipelineInputsService.new(
-        current_user: user,
-        project: project,
-        ref: ref
-      )
-    end
-
     before do
       allow(Gitlab::Ci::Config::FeatureFlags).to receive(:enabled?)
         .with(:ci_file_inputs)
         .and_return(true)
-
-      allow(Ci::PipelineCreation::FindPipelineInputsService)
-        .to receive(:new)
-        .and_return(service)
-      synchronous_reactive_cache(service)
     end
 
     context 'when inputs exist' do
@@ -301,34 +287,55 @@ RSpec.describe 'Query.project.ciPipelineCreationInputs', feature_category: :pipe
         GQL
       end
 
-      it 'returns inputs with rules' do
-        post_graphql(query_with_rules, current_user: user)
+      context 'when the feature flag is enabled' do
+        before do
+          stub_feature_flags(ci_dynamic_pipeline_inputs: project)
+        end
 
-        expect(graphql_data['project']['ciPipelineCreationInputs']).to contain_exactly(
-          a_hash_including(
-            'name' => 'environment',
-            'type' => 'STRING',
-            'default' => 'dev',
-            'options' => %w[dev staging prod],
-            'rules' => nil
-          ),
-          a_hash_including(
-            'name' => 'instance_type',
-            'type' => 'STRING',
-            'rules' => contain_exactly(
-              a_hash_including(
-                'if' => '$[[ inputs.environment ]] == "dev"',
-                'options' => %w[t3.micro t3.small],
-                'default' => 't3.micro'
-              ),
-              a_hash_including(
-                'if' => '$[[ inputs.environment ]] == "prod"',
-                'options' => %w[m5.large m5.xlarge],
-                'default' => 'm5.large'
+        it 'returns inputs with rules' do
+          post_graphql(query_with_rules, current_user: user)
+
+          expect(graphql_data['project']['ciPipelineCreationInputs']).to contain_exactly(
+            a_hash_including(
+              'name' => 'environment',
+              'type' => 'STRING',
+              'default' => 'dev',
+              'options' => %w[dev staging prod],
+              'rules' => nil
+            ),
+            a_hash_including(
+              'name' => 'instance_type',
+              'type' => 'STRING',
+              'rules' => contain_exactly(
+                a_hash_including(
+                  'if' => '$[[ inputs.environment ]] == "dev"',
+                  'options' => %w[t3.micro t3.small],
+                  'default' => 't3.micro'
+                ),
+                a_hash_including(
+                  'if' => '$[[ inputs.environment ]] == "prod"',
+                  'options' => %w[m5.large m5.xlarge],
+                  'default' => 'm5.large'
+                )
               )
             )
           )
-        )
+        end
+      end
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_dynamic_pipeline_inputs: false)
+        end
+
+        it 'does not return rules field' do
+          post_graphql(query_with_rules, current_user: user)
+
+          inputs = graphql_data['project']['ciPipelineCreationInputs']
+          instance_type_input = inputs.find { |i| i['name'] == 'instance_type' }
+
+          expect(instance_type_input['rules']).to be_nil
+        end
       end
     end
 
@@ -406,167 +413,96 @@ RSpec.describe 'Query.project.ciPipelineCreationInputs', feature_category: :pipe
           branch_name: 'feature-comprehensive')
       end
 
-      it 'returns all input types correctly formatted as hashes' do
-        post_graphql(comprehensive_query, current_user: user)
+      context 'when feature flag is enabled' do
+        before do
+          stub_feature_flags(ci_dynamic_pipeline_inputs: project)
+        end
 
-        inputs = graphql_data['project']['ciPipelineCreationInputs']
+        it 'returns all input types correctly formatted as hashes' do
+          post_graphql(comprehensive_query, current_user: user)
 
-        expect(inputs).to contain_exactly(
-          a_hash_including(
-            'name' => 'string_with_description',
-            'type' => 'STRING',
-            'description' => 'A string input with description',
-            'default' => 'test-value',
-            'required' => false,
-            'options' => nil,
-            'regex' => nil,
-            'rules' => nil
-          ),
-          a_hash_including(
-            'name' => 'string_with_options',
-            'type' => 'STRING',
-            'default' => 'option1',
-            'options' => %w[option1 option2 option3],
-            'required' => false,
-            'regex' => nil,
-            'rules' => nil
-          ),
-          a_hash_including(
-            'name' => 'string_with_regex',
-            'type' => 'STRING',
-            'default' => 'abc',
-            'regex' => '^[a-z]+$',
-            'required' => false,
-            'options' => nil,
-            'rules' => nil
-          ),
-          a_hash_including(
-            'name' => 'number_input',
-            'type' => 'NUMBER',
-            'default' => 42,
-            'required' => false,
-            'options' => nil,
-            'regex' => nil,
-            'rules' => nil
-          ),
-          a_hash_including(
-            'name' => 'boolean_input',
-            'type' => 'BOOLEAN',
-            'default' => true,
-            'required' => false,
-            'options' => nil,
-            'regex' => nil,
-            'rules' => nil
-          ),
-          a_hash_including(
-            'name' => 'required_input',
-            'type' => 'STRING',
-            'required' => true,
-            'default' => nil,
-            'options' => nil,
-            'regex' => nil,
-            'rules' => nil
-          ),
-          a_hash_including(
-            'name' => 'rules_based_input',
-            'type' => 'STRING',
-            'required' => false,
-            'rules' => contain_exactly(
-              a_hash_including(
-                'if' => '$[[ inputs.string_with_options ]] == "option1"',
-                'options' => %w[a b],
-                'default' => 'a'
-              ),
-              a_hash_including(
-                'if' => '$[[ inputs.string_with_options ]] == "option2"',
-                'options' => %w[c d],
-                'default' => 'c'
+          inputs = graphql_data['project']['ciPipelineCreationInputs']
+
+          expect(inputs).to contain_exactly(
+            a_hash_including(
+              'name' => 'string_with_description',
+              'type' => 'STRING',
+              'description' => 'A string input with description',
+              'default' => 'test-value',
+              'required' => false,
+              'options' => nil,
+              'regex' => nil,
+              'rules' => nil
+            ),
+            a_hash_including(
+              'name' => 'string_with_options',
+              'type' => 'STRING',
+              'default' => 'option1',
+              'options' => %w[option1 option2 option3],
+              'required' => false,
+              'regex' => nil,
+              'rules' => nil
+            ),
+            a_hash_including(
+              'name' => 'string_with_regex',
+              'type' => 'STRING',
+              'default' => 'abc',
+              'regex' => '^[a-z]+$',
+              'required' => false,
+              'options' => nil,
+              'rules' => nil
+            ),
+            a_hash_including(
+              'name' => 'number_input',
+              'type' => 'NUMBER',
+              'default' => 42,
+              'required' => false,
+              'options' => nil,
+              'regex' => nil,
+              'rules' => nil
+            ),
+            a_hash_including(
+              'name' => 'boolean_input',
+              'type' => 'BOOLEAN',
+              'default' => true,
+              'required' => false,
+              'options' => nil,
+              'regex' => nil,
+              'rules' => nil
+            ),
+            a_hash_including(
+              'name' => 'required_input',
+              'type' => 'STRING',
+              'required' => true,
+              'default' => nil,
+              'options' => nil,
+              'regex' => nil,
+              'rules' => nil
+            ),
+            a_hash_including(
+              'name' => 'rules_based_input',
+              'type' => 'STRING',
+              'required' => false,
+              'rules' => contain_exactly(
+                a_hash_including(
+                  'if' => '$[[ inputs.string_with_options ]] == "option1"',
+                  'options' => %w[a b],
+                  'default' => 'a'
+                ),
+                a_hash_including(
+                  'if' => '$[[ inputs.string_with_options ]] == "option2"',
+                  'options' => %w[c d],
+                  'default' => 'c'
+                )
               )
             )
           )
-        )
-      end
-
-      it 'successfully queries all input fields' do
-        expect { post_graphql(comprehensive_query, current_user: user) }.not_to raise_error
-        expect(graphql_errors).to be_nil
-      end
-    end
-
-    context 'when cache is empty' do
-      let(:ref) { 'master' }
-
-      before do
-        # Override the parent `before` block to simulate cache miss
-        allow(Ci::PipelineCreation::FindPipelineInputsService)
-          .to receive(:new)
-          .and_call_original
-      end
-
-      context 'when failOnCacheMiss is false' do
-        let(:query_without_fail) do
-          <<~GQL
-            query {
-              project(fullPath: "#{project.full_path}") {
-                ciPipelineCreationInputs(ref: "#{ref}", failOnCacheMiss: false) {
-                  name
-                  type
-                }
-              }
-            }
-          GQL
         end
 
-        it 'returns nothing' do
-          post_graphql(query_without_fail, current_user: user)
-
-          expect(graphql_data['project']['ciPipelineCreationInputs']).to be_nil
+        it 'successfully queries all input fields' do
+          expect { post_graphql(comprehensive_query, current_user: user) }.not_to raise_error
+          expect(graphql_errors).to be_nil
         end
-      end
-
-      context 'when failOnCacheMiss is true' do
-        let(:query_with_fail) do
-          <<~GQL
-            query {
-              project(fullPath: "#{project.full_path}") {
-                ciPipelineCreationInputs(ref: "#{ref}", failOnCacheMiss: true) {
-                  name
-                  type
-                }
-              }
-            }
-          GQL
-        end
-
-        it 'returns an error' do
-          post_graphql(query_with_fail, current_user: user)
-
-          expect(graphql_errors).to include(
-            a_hash_including(
-              'message' => 'Failed to retrieve pipeline inputs from cache.'
-            )
-          )
-        end
-      end
-    end
-
-    context 'when ci_pipeline_inputs_reactive_cache feature flag is disabled' do
-      let(:ref) { 'master' }
-
-      before do
-        stub_feature_flags(ci_pipeline_inputs_reactive_cache: false)
-
-        # Override the parent `before` block to call the original service
-        allow(Ci::PipelineCreation::FindPipelineInputsService)
-          .to receive(:new)
-          .and_call_original
-      end
-
-      it 'returns inputs directly without caching' do
-        post_graphql(query, current_user: user)
-
-        expect(graphql_data['project']['ciPipelineCreationInputs']).to be_an(Array)
-        expect(graphql_data['project']['ciPipelineCreationInputs'].length).to be > 0
       end
     end
   end

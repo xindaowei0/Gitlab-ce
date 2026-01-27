@@ -34,9 +34,12 @@ If the answer is **Yes** for any of the questions above, you should strongly con
 You can always start by creating a new Gem [in the same repository](#in-the-same-repo) and later evaluate whether to migrate it to a separate repository, when it is intended
 to be used by a wider community.
 
-> [!warning]
-> To prevent malicious actors from name-squatting the extracted Gems, follow the instructions
-> to [reserve a gem name](#reserve-a-gem-name).
+{{< alert type="warning" >}}
+
+To prevent malicious actors from name-squatting the extracted Gems, follow the instructions
+to [reserve a gem name](#reserve-a-gem-name).
+
+{{< /alert >}}
 
 ## Advantages of using Gems
 
@@ -79,9 +82,12 @@ and prevents complexity (coordinating changes across repositories, new permissio
 
 Gems stored in the same repository should be referenced in `Gemfile` with the `path:` syntax.
 
-> [!warning]
-> To prevent malicious actors from name-squatting the extracted Gems, follow the instructions
-> to [reserve a gem name](#reserve-a-gem-name).
+{{< alert type="warning" >}}
+
+To prevent malicious actors from name-squatting the extracted Gems, follow the instructions
+to [reserve a gem name](#reserve-a-gem-name).
+
+{{< /alert >}}
 
 ### Create and use a new Gem
 
@@ -90,7 +96,6 @@ You can see example adding a new gem: [!121676](https://gitlab.com/gitlab-org/gi
 1. Pick a good name for the gem, by following the [Gem naming](#gem-naming) convention.
 1. Create the new gem in `gems/<name-of-gem>` with `bundle gem gems/<name-of-gem> --no-exe --no-coc --no-ext --no-mit`.
 1. Remove the `.git` folder in `gems/<name-of-gem>` with `rm -rf gems/<name-of-gem>/.git`.
-1. Remove the auto-generated RBS `sig/` directory with `rm -r gems/<name-of-gem>/sig/`.
 1. Edit `gems/<name-of-gem>/README.md` to provide a simple description of the Gem.
 1. Edit `gems/<name-of-gem>/<name-of-gem>.gemspec` and fill the details about the Gem as in the following example:
 

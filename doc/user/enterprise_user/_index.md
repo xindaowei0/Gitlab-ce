@@ -191,14 +191,8 @@ reduce the security footprint of your users.
 
 - [Disable password authentication](../group/saml_sso/_index.md#disable-password-authentication-for-enterprise-users).
 - [Disable personal access tokens](../../user/profile/personal_access_tokens.md#disable-personal-access-tokens-for-enterprise-users).
-- [Disable SSH Keys](../../user/ssh_advanced.md#disable-ssh-keys-for-enterprise-users).
+- [Disable SSH Keys](../../user/ssh.md#disable-ssh-keys-for-enterprise-users).
 - [Disable two-factor authentication](../../security/two_factor_authentication.md#enterprise-users).
-
-### Restrict personal snippets
-
-You can prevent enterprise users from creating [personal snippets](../snippets.md) in their
-personal namespace. For more information, see
-[Restrict personal snippets for enterprise users](../group/manage.md#restrict-personal-snippets-for-enterprise-users).
 
 ### Restrict group and project creation
 
@@ -260,7 +254,7 @@ the user, you can choose to either:
 
 - Permanently delete the user and their
   [contributions](../../user/profile/account/delete_account.md#associated-records).
-- Keep their contributions and transfer them to a ghost user.
+- Keep their contributions and transfer them to a system-wide ghost user account.
 
 ### Release an enterprise user
 

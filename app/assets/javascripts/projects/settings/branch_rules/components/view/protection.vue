@@ -3,9 +3,9 @@ import { GlLink, GlButton } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import GroupInheritancePopover from '~/vue_shared/components/settings/group_inheritance_popover.vue';
 import ProtectionRow from './protection_row.vue';
 import DisabledByPolicyPopover from './disabled_by_policy_popover.vue';
+import GroupInheritancePopover from './group_inheritance_popover.vue';
 
 export const i18n = {
   rolesTitle: s__('BranchRules|Roles'),
@@ -26,10 +26,6 @@ export default {
     GroupInheritancePopover,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: {
-    canAdminGroupProtectedBranches: { default: false },
-    groupSettingsRepositoryPath: { default: '' },
-  },
   props: {
     header: {
       type: String,
@@ -56,11 +52,6 @@ export default {
       default: null,
     },
     isProtectedByPolicy: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isProtectedByWarnPolicy: {
       type: Boolean,
       required: false,
       default: false,
@@ -130,9 +121,6 @@ export default {
     isEditDisabled() {
       return this.isGroupLevel || this.isProtectedByPolicy;
     },
-    isProtectedByAnyPolicy() {
-      return this.isProtectedByPolicy || this.isProtectedByWarnPolicy;
-    },
     showDivider() {
       return this.hasRoles || this.hasUsers;
     },
@@ -155,9 +143,8 @@ export default {
 <template>
   <crud-component :title="header" :icon="icon" :count="count" data-testid="status-checks">
     <template v-if="showDescriptionSlot" #description>
-      <slot name="description">
-        {{ helpText }}
-      </slot>
+      <slot v-if="$scopedSlots.description" name="description"></slot>
+      <template v-else>{{ helpText }}</template>
     </template>
     <template #actions>
       <div v-if="glFeatures.editBranchRules && isEditAvailable" class="gl-flex">
@@ -168,15 +155,8 @@ export default {
           @click="$emit('edit')"
           >{{ __('Edit') }}
         </gl-button>
-        <disabled-by-policy-popover
-          v-if="isProtectedByAnyPolicy"
-          :is-protected-by-policy="isProtectedByPolicy"
-        />
-        <group-inheritance-popover
-          v-else-if="isGroupLevel"
-          :has-group-permissions="canAdminGroupProtectedBranches"
-          :group-settings-repository-path="groupSettingsRepositoryPath"
-        />
+        <disabled-by-policy-popover v-if="isProtectedByPolicy" />
+        <group-inheritance-popover v-else-if="isGroupLevel" />
       </div>
       <gl-link v-else-if="headerLinkHref && headerLinkTitle" :href="headerLinkHref">{{
         headerLinkTitle

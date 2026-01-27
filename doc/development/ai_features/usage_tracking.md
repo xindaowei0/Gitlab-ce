@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: AI-powered
 group: Optimize
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: AI Usage Tracking
@@ -25,9 +25,12 @@ enabled for analytics.
 
 ## Adding new event for tracking
 
-> [!note]
-> If you prefer to follow along an example, see [MR 197139](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197139) which contains all the required steps to add a new
-> event to the AI tracking system.
+{{< alert type="note" >}}
+
+If you prefer to follow along an example, see [MR 197139](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197139) which contains all the required steps to add a new
+event to the AI tracking system.
+
+{{< /alert >}}
 
 To add a new event you must first declare the corresponding event in the `InternalEvents` subsystem.
 See [Internal Event Quick Start guide](../internal_analytics/internal_event_instrumentation/quick_start.md#defining-event-and-metrics)
@@ -65,8 +68,11 @@ After you have defined the event, you must register it for AI tracking:
 
 ## Removing an event from AI usage tracking
 
-> [!note]
-> If you like to be guided by example you can check [MR 199111](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199111) which contains all required steps to remove an event from AI tracking system.
+{{< alert type="note" >}}
+
+If you like to be guided by example you can check [MR 199111](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199111) which contains all required steps to remove an event from AI tracking system.
+
+{{< /alert >}}
 
 To remove your event from the AI usage tracking system:
 
@@ -100,5 +106,8 @@ when tracking for events outside of Rails app. For example in IDE extension. Ext
 curl "https://gitlab.com/api/v4/usage_data/track_event" --request POST --header "Authorization: Bearer glpat-XXX" --header 'Content-Type: application/json' --data '{"event": "code_suggestion_accepted_in_ide", "additional_properties": {"language": "javascript", "suggestion_size": 9, "timestamp": "2025-07-02 12:55:11 UTC", "branch_name": "my-new-feature"}, "project_id": 4}'
 ```
 
-> [!note]
-> Since external events can pass any data in `additional_properties` hash, it's recommended to allowlist related attributes in your event transformation block.
+{{< alert type="note" >}}
+
+Since external events can pass any data in `additional_properties` hash, it's recommended to allowlist related attributes in your event transformation block.
+
+{{< /alert >}}

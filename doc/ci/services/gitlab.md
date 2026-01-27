@@ -29,9 +29,12 @@ tests access to the GitLab API.
      GITLAB_ROOT_PASSWORD: "password"  # to access the api with user root:password
    ```
 
-> [!note]
-> Variables set in the GitLab UI are not passed down to the service containers.
-> For more information, see [GitLab CI/CD variables](../variables/_index.md).
+{{< alert type="note" >}}
+
+Variables set in the GitLab UI are not passed down to the service containers.
+For more information, see [GitLab CI/CD variables](../variables/_index.md).
+
+{{< /alert >}}
 
 Then, commands in `script` sections in your `.gitlab-ci.yml` file can access the API at `http://gitlab/api/v4`.
 
