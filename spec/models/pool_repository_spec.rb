@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe PoolRepository, feature_category: :source_code_management do
   describe 'associations' do
     it { is_expected.to belong_to(:shard) }
-    it { is_expected.to belong_to(:organization).optional(true) }
+    it { is_expected.to belong_to(:organization) }
     it { is_expected.to belong_to(:source_project) }
     it { is_expected.to have_many(:member_projects) }
   end
