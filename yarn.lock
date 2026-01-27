@@ -1440,6 +1440,7 @@
   integrity sha512-/7Q5Sy9Q3pmutV/1EgURm3iDZtV0HcE4nTwFpHLCrGDdxQ3pNv6SdujzeJExnfiI5Y+1FGfOvKwOlmiVuyDtzA==
 
 "@gitlab/noop@^1.0.1", jackspeak@^3.1.2, "jackspeak@npm:@gitlab/noop@1.0.1":
+  name jackspeak
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.1.tgz#71a831146ee02732b4a61d2d3c11204564753454"
   integrity sha512-s++4wjMYeDvBp9IO59DBrWjy8SE/gFkjTDO5ck2W0S6Vv7OlqgErwL7pHngAnrSmTJAzyUG8wHGqo0ViS4jn5Q==
@@ -1466,10 +1467,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.152.0.tgz#7b46f31051d764cbc3c9b370d9113f4a79dc046b"
   integrity sha512-k26K51TXOw8vae3GdFe84iKWZsXjTlDFGuJmBo0okf1hU/8xPfD4p/rjjrJVlwmqyQKUZLLbt3C5KcFcX+kjFQ==
 
-"@gitlab/ui@128.1.0":
-  version "128.1.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-128.1.0.tgz#62cb1449e924437bcd7684eef3e33e6a1a1fa61a"
-  integrity sha512-NpYFTAzGUAHEkB/PJipPL0/0+lwM3lr98WCOILszLSkelErX0Dl/O9ct0XJZte3inxQp/2k771Q0BnbOsI1FCQ==
+"@gitlab/ui@128.3.0":
+  version "128.3.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-128.3.0.tgz#30e97fe4337fa49ccd3aefa3d49ce7572883aef9"
+  integrity sha512-hg8GlIuDN/DCkjpOxhG4wCKc297VgLutntA4VenIkvyUVRM4DuDSif1QolQuom5rzx4NDQf1mmQC8HEIPF5Kog==
   dependencies:
     "@floating-ui/dom" "1.7.4"
     echarts "^5.6.0"
