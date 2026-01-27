@@ -17846,6 +17846,9 @@ msgstr ""
 msgid "ComplianceReport|%{percent}%% coverage for %{framework}"
 msgstr ""
 
+msgid "ComplianceReport|%{title} (CSP)"
+msgstr ""
+
 msgid "ComplianceReport|Action"
 msgstr ""
 
@@ -39071,6 +39074,9 @@ msgstr ""
 msgid "Job|Retry"
 msgstr ""
 
+msgid "Job|Retry job with modified value"
+msgstr ""
+
 msgid "Job|Run again"
 msgstr ""
 
@@ -39156,9 +39162,6 @@ msgid "Job|This job is stuck because you don't have any active runners that can 
 msgstr ""
 
 msgid "Job|Trigger"
-msgstr ""
-
-msgid "Job|Update CI/CD variables"
 msgstr ""
 
 msgid "Job|View raw"
