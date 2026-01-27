@@ -155,9 +155,12 @@ Both configuration files use the same JSON format, with the details in the `mcpS
 }
 ```
 
-> [!note]
-> For other MCP clients, the Atlassian documentation uses `mcp.servers` in the sample configuration file.
-> For GitLab, use `mcpServers` instead.
+{{< alert type="note" >}}
+
+For other MCP clients, the Atlassian documentation uses `mcp.servers` in the sample configuration file.
+For GitLab, use `mcpServers` instead.
+
+{{< /alert >}}
 
 ### Configure tool approval
 

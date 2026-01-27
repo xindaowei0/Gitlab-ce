@@ -12,9 +12,12 @@ title: Composite identity
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Composite identity is an authentication and authorization mechanism that combines two identities into a single token:
 
