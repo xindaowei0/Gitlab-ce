@@ -27,9 +27,9 @@ Prerequisites:
 - You must have administrator access to the instance.
 - Your instance must have the Ultimate tier to use security policies.
 
-## Retrieve security policy settings
+## Get security policy settings
 
-Retrieves the current security policy settings for this GitLab instance.
+Gets the current security policy settings for this GitLab instance.
 
 ```plaintext
 GET /admin/security/compliance_policy_settings

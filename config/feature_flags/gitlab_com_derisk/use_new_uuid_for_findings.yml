@@ -1,0 +1,9 @@
+---
+name: use_new_uuid_for_findings
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/587800
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/220872
+rollout_issue_url:
+milestone: '18.9'
+group: group::security infrastructure
+type: gitlab_com_derisk
+default_enabled: false
