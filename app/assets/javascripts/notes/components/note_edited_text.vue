@@ -41,7 +41,7 @@ export default {
 </script>
 
 <template>
-  <div :class="className" class="gl-text-sm gl-text-subtle">
+  <div :class="className" class="gl-text-sm">
     <gl-sprintf v-if="editedBy" :message="$options.i18n.actionWithAuthor">
       <template #actionText>
         {{ actionText }}
@@ -56,7 +56,7 @@ export default {
         <gl-link
           :href="editedBy.path"
           :data-user-id="editedBy.id"
-          class="js-user-link author-link gl-break-words gl-text-default hover:gl-underline"
+          class="js-user-link author-link gl-text-default hover:gl-underline"
         >
           {{ editedBy.name }}
         </gl-link>

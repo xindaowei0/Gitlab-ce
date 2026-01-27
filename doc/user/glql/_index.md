@@ -17,7 +17,7 @@ title: GitLab Query Language (GLQL)
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags/_index.md) named `glql_integration`. Disabled by default.
 - Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to beta in GitLab 17.10.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/work_items/476990) in GitLab 17.10.
+- Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.10.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/554870) in GitLab 18.3. Feature flag `glql_integration` removed.
 
 {{< /history >}}
@@ -45,9 +45,12 @@ Share your feedback in the [embedded views, powered by GLQL, feedback issue](htt
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 GLQL uses Advanced Search when available to speed up queries. Advanced Search
 provides faster response times for complex queries across large datasets.
@@ -82,10 +85,10 @@ For a full list of supported fields, supported operators, and value types, see [
 | `=`           | Equals / Includes all in list           | `is` (equal to)        |
 | `!=`          | Doesn't equal / Isn't contained in list | `is not` (equal to)    |
 | `in`          | Contained in list                       | `or` / `is one of`     |
-| `>`           | Greater than                            | {{< no >}} |
-| `<`           | Less than                               | {{< no >}} |
-| `>=`          | Greater than or equal to                | {{< no >}} |
-| `<=`          | Less than or equal to                   | {{< no >}} |
+| `>`           | Greater than                            | {{< icon name="dotted-circle" >}} No |
+| `<`           | Less than                               | {{< icon name="dotted-circle" >}} No |
+| `>=`          | Greater than or equal to                | {{< icon name="dotted-circle" >}} No |
+| `<=`          | Less than or equal to                   | {{< icon name="dotted-circle" >}} No |
 
 **Logical operators**: Only `and` is supported.
 `or` is indirectly supported for some fields by using the `in` comparison operator.
@@ -249,8 +252,8 @@ This source displays a view with columns `Title`, `Workflow` and `Priority`.
 
 {{< /history >}}
 
-When a view appears on a page, use the **View actions** ({{< icon name="ellipsis_v" >}})
-dropdown list to take an action on it.
+When a view appears on a page, use the **View actions** ({{< icon name="ellipsis_v" >}}) dropdown to take
+an action on it.
 
 Supported actions:
 

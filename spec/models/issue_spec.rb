@@ -10,8 +10,6 @@ RSpec.describe Issue, feature_category: :team_planning do
   let_it_be(:user) { create(:user) }
   let_it_be_with_reload(:reusable_project) { create(:project) }
 
-  let_it_be(:support_bot) { create(:support_bot) }
-
   describe "Associations" do
     it { is_expected.to belong_to(:milestone) }
     it { is_expected.to belong_to(:project) }
@@ -400,46 +398,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
-  describe '.within_namespace_hierarchy' do
-    let_it_be(:root_group) { create(:group) }
-    let_it_be(:subgroup) { create(:group, parent: root_group) }
-    let_it_be(:other_group) { create(:group) }
-
-    let_it_be(:root_group_project) { create(:project, group: root_group) }
-    let_it_be(:subgroup_project) { create(:project, group: subgroup) }
-    let_it_be(:other_group_project) { create(:project, group: other_group) }
-
-    let_it_be(:root_group_issue) { create(:issue, project: root_group_project) }
-    let_it_be(:subgroup_issue) { create(:issue, project: subgroup_project) }
-    let_it_be(:other_group_issue) { create(:issue, project: other_group_project) }
-
-    context 'when filtering by root group' do
-      it 'returns issues within the hierarchy' do
-        result = described_class.within_namespace_hierarchy(root_group)
-
-        expect(result).to contain_exactly(root_group_issue, subgroup_issue)
-        expect(result).not_to include(other_group_issue)
-      end
-    end
-
-    context 'when filtering by subgroup' do
-      it 'returns issues within the subgroup hierarchy only' do
-        result = described_class.within_namespace_hierarchy(subgroup)
-
-        expect(result).to contain_exactly(subgroup_issue)
-        expect(result).not_to include(root_group_issue, other_group_issue)
-      end
-    end
-
-    context 'when namespace is nil' do
-      it 'returns no issues' do
-        result = described_class.within_namespace_hierarchy(nil)
-
-        expect(result).to be_empty
-      end
-    end
-  end
-
   context 'order by upvotes' do
     let!(:issue) { create(:issue) }
     let!(:issue2) { create(:issue) }
@@ -548,46 +506,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     it 'returns issues without the given issue types' do
       expect(described_class.without_issue_type(%w[issue incident]))
         .to contain_exactly(task)
-    end
-  end
-
-  describe '.non_archived' do
-    let_it_be(:archived_project) { create(:project, :archived) }
-    let_it_be(:active_project) { create(:project) }
-    let_it_be(:group) { create(:group) }
-
-    let_it_be(:issue_in_archived_project) { create(:issue, project: archived_project) }
-    let_it_be(:issue_in_active_project) { create(:issue, project: active_project) }
-    let_it_be(:group_level_issue) { create(:issue, :group_level, namespace: group) }
-
-    context 'when use_existing_join is false' do
-      it 'returns issues from non-archived projects and group-level issues' do
-        expect(described_class.non_archived).to contain_exactly(
-          issue_in_active_project,
-          group_level_issue
-        )
-      end
-
-      it 'excludes issues from archived projects' do
-        expect(described_class.non_archived).not_to include(issue_in_archived_project)
-      end
-    end
-
-    context 'when use_existing_join is true' do
-      it 'returns issues from non-archived projects and group-level issues' do
-        result = described_class.left_joins(:project).non_archived(use_existing_join: true)
-
-        expect(result).to contain_exactly(
-          issue_in_active_project,
-          group_level_issue
-        )
-      end
-
-      it 'excludes issues from archived projects' do
-        result = described_class.left_joins(:project).non_archived(use_existing_join: true)
-
-        expect(result).not_to include(issue_in_archived_project)
-      end
     end
   end
 
@@ -1109,7 +1027,7 @@ RSpec.describe Issue, feature_category: :team_planning do
     subject { issue.from_service_desk? }
 
     context 'when issue author is support bot' do
-      let(:issue) { create(:issue, project: reusable_project, author: support_bot) }
+      let(:issue) { create(:issue, project: reusable_project, author: ::Users::Internal.support_bot) }
 
       it { is_expected.to be_truthy }
     end
@@ -1403,6 +1321,8 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '#check_for_spam?' do
+    let_it_be(:support_bot) { ::Users::Internal.support_bot }
+
     where(:support_bot?, :visibility_level, :confidential, :new_attributes, :check_for_spam?) do
       ### non-support-bot cases
       # spammable attributes changing
@@ -1513,8 +1433,7 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '.service_desk' do
-    let_it_be(:service_desk_issue) { create(:issue, project: reusable_project, author: support_bot) }
-
+    let_it_be(:service_desk_issue) { create(:issue, project: reusable_project, author: ::Users::Internal.support_bot) }
     let_it_be(:regular_issue) { create(:issue, project: reusable_project) }
     let_it_be(:ticket) { create(:work_item, :ticket, project: reusable_project, author: user) }
 
@@ -1976,10 +1895,6 @@ RSpec.describe Issue, feature_category: :team_planning do
 
     subject { issue.has_widget?(widget_type) }
 
-    before do
-      stub_feature_flags(work_item_system_defined_type: false)
-    end
-
     context 'when the work item does not have the widget' do
       it { is_expected.to be_falsey }
     end
@@ -2149,163 +2064,6 @@ RSpec.describe Issue, feature_category: :team_planning do
 
         expect(issue.reload.description).to eq("new")
         expect(issue.work_item_description.description).to eq("old")
-      end
-    end
-  end
-
-  describe '#show_as_work_item?' do
-    subject(:issue_as_work_item) { issue.show_as_work_item? }
-
-    where(:factory, :work_item_planning_view, :result) do
-      :issue                  | false | false
-      [:issue, :task]         | false | true
-      [:issue, :group_level]  | false | true
-      [:issue, :incident]     | false | false
-      [:issue, :service_desk] | false | false
-      :issue                  | true | true
-      [:issue, :task]         | true | true
-      [:issue, :group_level]  | true | true
-      [:issue, :incident]     | true | false
-      [:issue, :service_desk] | true | false
-    end
-
-    with_them do
-      let(:issue) { build_stubbed(*Array(factory)) }
-
-      before do
-        stub_feature_flags(work_item_planning_view: work_item_planning_view)
-      end
-
-      it { is_expected.to be result }
-    end
-
-    context 'when work_item_type is nil' do
-      let(:issue) { build_stubbed(:issue, work_item_type: nil, project: reusable_project) }
-
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      it 'returns true when planning view is enabled' do
-        expect(issue_as_work_item).to be true
-      end
-    end
-  end
-
-  describe '#use_work_item_url?' do
-    subject(:use_work_item_url) { issue.use_work_item_url? }
-
-    where(:factory, :work_item_planning_view, :result) do
-      :issue                  | false | false
-      [:issue, :task]         | false | true
-      [:issue, :incident]     | false | false
-      [:issue, :service_desk] | false | false
-      :issue                  | true  | true
-      [:issue, :task]         | true  | true
-      [:issue, :incident]     | true  | false
-      [:issue, :service_desk] | true  | false
-    end
-
-    with_them do
-      let(:issue) { build_stubbed(*Array(factory)) }
-
-      before do
-        stub_feature_flags(work_item_planning_view: work_item_planning_view)
-      end
-
-      it { is_expected.to be result }
-    end
-
-    context 'when work_item_type is nil' do
-      let(:issue) { build_stubbed(:issue, work_item_type: nil, project: reusable_project) }
-
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      it 'returns true when planning view is enabled' do
-        expect(use_work_item_url).to be true
-      end
-    end
-  end
-
-  describe '#require_legacy_views?' do
-    subject(:require_legacy_views) { issue.require_legacy_views? }
-
-    where(:factory, :result) do
-      :issue                  | false
-      [:issue, :task]         | false
-      [:issue, :group_level]  | false
-      [:issue, :incident]     | true
-      [:issue, :service_desk] | true
-    end
-
-    with_them do
-      let(:issue) { build_stubbed(*Array(factory)) }
-
-      it { is_expected.to be result }
-    end
-  end
-
-  describe '#==' do
-    let(:issue) { build_stubbed(:issue, project: reusable_project) }
-
-    it 'returns false when comparing with a non-ActiveRecord object' do
-      expect(issue == :some_symbol).to eq(false)
-    end
-
-    it 'returns false when comparing with an unrelated ActiveRecord object' do
-      user = build_stubbed(:user, id: issue.id)
-
-      expect(issue == user).to eq(false)
-    end
-
-    it 'returns false when issues have different ids' do
-      other_issue = build_stubbed(:issue, project: reusable_project)
-
-      expect(issue == other_issue).to eq(false)
-    end
-
-    it 'returns false when comparing different unpersisted issues' do
-      expect(build(:issue) == build(:issue)).to eq(false)
-    end
-
-    it 'returns true when comparing the same unpersisted issue' do
-      new_issue = build(:issue)
-
-      expect(new_issue == new_issue).to eq(true)
-    end
-
-    it 'returns true when ids are the same' do
-      other_issue_instance = build_stubbed(:issue, project: reusable_project, id: issue.id)
-
-      expect(issue == other_issue_instance).to eq(true)
-    end
-
-    it 'returns true when compared with subclass having the same id' do
-      work_item = build_stubbed(:work_item, project: reusable_project, id: issue.id)
-
-      expect(issue == work_item).to eq(true)
-    end
-  end
-
-  describe '#referenced_mentionables' do
-    let_it_be(:issue) { create(:issue, project: reusable_project) }
-
-    context 'when mentioning an issue from the work item version of itself' do
-      it 'does not include the self-reference' do
-        issue_as_work_item = WorkItem.find(issue.id)
-        issue_as_work_item.description = issue.to_reference
-
-        expect(issue_as_work_item.referenced_mentionables).to be_empty
-      end
-    end
-
-    context 'when mentioning a work item from the issue version of itself' do
-      it 'does not include the self-reference' do
-        issue.description = Gitlab::Routing.url_helpers.project_work_item_url(issue.project, issue)
-
-        expect(issue.referenced_mentionables).to be_empty
       end
     end
   end

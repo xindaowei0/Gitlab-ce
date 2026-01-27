@@ -5,8 +5,7 @@ require 'spec_helper'
 RSpec.describe '1_settings', feature_category: :settings do
   include_context 'when loading 1_settings initializer'
 
-  it 'settings do not change after reload',
-    quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16813' do
+  it 'settings do not change after reload', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/501317' do
     original_settings = Settings.to_h
 
     load_settings
@@ -71,42 +70,6 @@ RSpec.describe '1_settings', feature_category: :settings do
       end
 
       it 'uses the configured value' do
-        expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(false)
-      end
-    end
-
-    context 'when GITLAB_PRODUCT_USAGE_DATA_ENABLED is set to false' do
-      before do
-        stub_env('GITLAB_PRODUCT_USAGE_DATA_ENABLED', 'false')
-        Settings.gitlab['initial_gitlab_product_usage_data'] = nil
-        load_settings
-      end
-
-      it 'disables product usage data' do
-        expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(false)
-      end
-    end
-
-    context 'when GITLAB_PRODUCT_USAGE_DATA_ENABLED is set to true' do
-      before do
-        stub_env('GITLAB_PRODUCT_USAGE_DATA_ENABLED', 'true')
-        Settings.gitlab['initial_gitlab_product_usage_data'] = nil
-        load_settings
-      end
-
-      it 'enables product usage data' do
-        expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(true)
-      end
-    end
-
-    context 'when GITLAB_PRODUCT_USAGE_DATA_ENABLED overrides configured value' do
-      before do
-        stub_env('GITLAB_PRODUCT_USAGE_DATA_ENABLED', 'false')
-        Settings.gitlab['initial_gitlab_product_usage_data'] = true
-        load_settings
-      end
-
-      it 'uses the environment variable value' do
         expect(Settings.gitlab.initial_gitlab_product_usage_data).to be(false)
       end
     end
@@ -239,37 +202,6 @@ RSpec.describe '1_settings', feature_category: :settings do
     end
   end
 
-  describe 'IAM Service configuration' do
-    let(:config) do
-      {
-        url: 'http://iam-service-host:9000',
-        audience: 'custom-audience'
-      }
-    end
-
-    context 'with default configuration' do
-      before do
-        stub_config(authn: { iam_service: {} })
-        load_settings
-      end
-
-      it { expect(Settings.authn.iam_service.enabled).to be(false) }
-      it { expect(Settings.authn.iam_service.url).to eq('http://localhost:8084') }
-      it { expect(Settings.authn.iam_service.audience).to eq('gitlab-rails') }
-    end
-
-    context 'with custom configuration' do
-      before do
-        stub_config(authn: { iam_service: { enabled: true }.merge(config) })
-        load_settings
-      end
-
-      it { expect(Settings.authn.iam_service.enabled).to be(true) }
-      it { expect(Settings.authn.iam_service.url).to eq(config[:url]) }
-      it { expect(Settings.authn.iam_service.audience).to eq(config[:audience]) }
-    end
-  end
-
   describe 'cron jobs', unless: Gitlab.ee? do
     let(:expected_jobs) do
       %w[
@@ -281,17 +213,10 @@ RSpec.describe '1_settings', feature_category: :settings do
         authn_data_retention_oauth_access_grant_archive_worker
         authn_data_retention_oauth_access_token_archive_worker
         authorized_project_update_periodic_recalculate_worker
-        background_operations_worker_main_database
-        background_operations_worker_ci_database
-        background_operations_worker_sec_database
-        background_operations_worker_cell_local_main_database
-        background_operations_worker_cell_local_ci_database
-        background_operations_worker_cell_local_sec_database
         batched_background_migrations_worker
         batched_background_migration_worker_ci_database
         batched_background_migration_worker_sec_database
         batched_git_ref_updates_cleanup_scheduler_worker
-        bbo_users_delete_unconfirmed_secondary
         bulk_imports_stale_import_worker
         ci_archive_traces_cron_worker
         ci_catalog_resources_aggregate_last30_day_usage_worker
@@ -303,7 +228,6 @@ RSpec.describe '1_settings', feature_category: :settings do
         ci_pipelines_expire_artifacts_worker
         ci_runners_stale_machines_cleanup_worker
         ci_runner_versions_reconciliation_worker
-        ci_schedule_bulk_delete_job_artifact_cron_worker
         ci_schedule_delete_objects_worker
         ci_schedule_old_pipelines_removal_cron_worker
         ci_schedule_unlock_pipelines_in_queue_worker
@@ -317,7 +241,6 @@ RSpec.describe '1_settings', feature_category: :settings do
         deactivate_expired_deployments_cron_worker
         delete_expired_trigger_token_worker
         deploy_tokens_expiring_worker
-        drop_timed_out_worker
         environments_auto_delete_cron_worker
         environments_auto_stop_cron_worker
         expire_build_artifacts_worker
@@ -335,8 +258,6 @@ RSpec.describe '1_settings', feature_category: :settings do
         loose_foreign_keys_ci_pipelines_builds_cleanup_worker
         loose_foreign_keys_cleanup_worker
         loose_foreign_keys_merge_request_diff_commit_cleanup_worker
-        lost_transaction_recovery_worker
-        topology_service_stale_requests_cleanup_worker
         manage_evidence_worker
         member_invitation_reminder_emails_worker
         members_expiring_worker

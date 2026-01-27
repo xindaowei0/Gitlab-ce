@@ -84,13 +84,9 @@ If you are able to sign in to the web interface for the **primary** site, but yo
 when attempting to sign in to a **secondary** web interface, you should verify the Geo
 site's URL matches its external URL.
 
-Prerequisites:
-
-- Administrator access.
-
 On the **primary** site:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Geo** > **Sites**.
 1. Find the affected **secondary** site and select **Edit**.
 1. Ensure the **URL** field matches the value found in `/etc/gitlab/gitlab.rb`

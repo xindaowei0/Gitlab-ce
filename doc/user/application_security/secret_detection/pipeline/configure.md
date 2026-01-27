@@ -5,6 +5,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Customize pipeline secret detection
 ---
 
+<!-- markdownlint-disable MD025 -->
+
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
@@ -29,24 +31,21 @@ Depending on your [subscription tier](_index.md#availability) and configuration 
 
 To change how the analyzer behaves, define variables using the [`variables`](../../../../ci/yaml/_index.md#variables) parameter in `.gitlab-ci.yml`.
 
-> [!warning]
-> All configuration of GitLab security scanning tools should be tested in a merge request before
-> merging these changes to the default branch. Failure to do so can give unexpected results,
-> including a large number of false positives.
+{{< alert type="warning" >}}
+
+All configuration of GitLab security scanning tools should be tested in a merge request before
+merging these changes to the default branch. Failure to do so can give unexpected results,
+including a large number of false positives.
+
+{{< /alert >}}
 
 ### Add new patterns
 
 To search for other types of secrets in your repositories, you can [customize analyzer rulesets](#customize-analyzer-rulesets).
 
-### Propose new detection rules
+To propose a new detection rule for all users of pipeline secret detection, see the GitLab rules [single source of truth](https://gitlab.com/gitlab-org/security-products/secret-detection/secret-detection-rules/-/blob/main/README.md) and follow the guidance to create a merge request.
 
-You can propose new detection rules for all pipeline secret detection users in two ways:
-
-- Request a new rule: Create an issue using the [Secret Detection Pattern Change issue template](https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Secret_Detection_Pattern_Change). The GitLab team will review the request, and get in touch with you to decide how and when the new rule will be implemented.
-
-- Contribute a new rule: If you want to contribute the rule yourself, follow the [contribution guidelines](https://gitlab.com/gitlab-org/security-products/secret-detection/secret-detection-rules/-/blob/main/README.md#adding-new-rules) in the Secret Detection Rules repository.
-
-If you operate a cloud or SaaS product and you're interested in partnering with GitLab to better protect your users, see GitLab [partner program for leaked credential notifications](../automatic_response.md#partner-program-for-leaked-credential-notifications).
+If you operate a cloud or SaaS product and you're interested in partnering with GitLab to better protect your users, learn more about the GitLab [partner program for leaked credential notifications](../automatic_response.md#partner-program-for-leaked-credential-notifications).
 
 ### Pin to specific analyzer version
 
@@ -251,9 +250,12 @@ variables:
 
 Pipeline secret detection assumes the configuration is defined in `.gitlab/secret-detection-ruleset.toml` file in the repository referenced by the CI/CD variable where the remote ruleset is stored. If that file doesn't exist, make sure to [create one](#create-a-ruleset-configuration-file) and follow the steps to [override](#override-a-rule) or [disable](#disable-a-rule) a predefined rule as previously outlined.
 
-> [!note]
-> A local `.gitlab/secret-detection-ruleset.toml` file in the project takes precedence over `SECRET_DETECTION_RULESET_GIT_REFERENCE` by default because `SECURE_ENABLE_LOCAL_CONFIGURATION` is set to `true`.
-> If you set `SECURE_ENABLE_LOCAL_CONFIGURATION` to `false`, the local file is ignored and the default configuration or `SECRET_DETECTION_RULESET_GIT_REFERENCE` (if set) is used.
+{{< alert type="note" >}}
+
+A local `.gitlab/secret-detection-ruleset.toml` file in the project takes precedence over `SECRET_DETECTION_RULESET_GIT_REFERENCE` by default because `SECURE_ENABLE_LOCAL_CONFIGURATION` is set to `true`.
+If you set `SECURE_ENABLE_LOCAL_CONFIGURATION` to `false`, the local file is ignored and the default configuration or `SECRET_DETECTION_RULESET_GIT_REFERENCE` (if set) is used.
+
+{{< /alert >}}
 
 The `SECRET_DETECTION_RULESET_GIT_REFERENCE` variable uses a format similar to [Git URLs](https://git-scm.com/docs/git-clone#_git_urls) for specifying a URI, optional authentication, and optional Git SHA. The variable uses the following format:
 
@@ -273,7 +275,7 @@ variables:
   SECRET_DETECTION_RULESET_GIT_REFERENCE: "group_2504721_bot_7c9311ffb83f2850e794d478ccee36f5:$GROUP_ACCESS_TOKEN@gitlab.com/example-group/remote-ruleset-project"
 ```
 
-The group access token must have the `read_repository` scope and at least the Reporter role. For details, see [Repository permissions](../../../permissions.md#project-repositories).
+The group access token must have the `read_repository` scope and at least the Reporter role. For details, see [Repository permissions](../../../permissions.md#repository).
 
 See [bot users for groups](../../../group/settings/group_access_tokens.md#bot-users-for-groups) to learn how to find the username associated with a group access token.
 
@@ -379,8 +381,11 @@ For more information on the passthrough syntax to use, see [Schema](custom_rules
 
 If a ruleset configuration is stored in a private repository you must provide the credentials to access the repository by using the passthrough's [`auth` setting](custom_rulesets_schema.md#the-secretspassthrough-section).
 
-> [!note]
-> The `auth` setting only works with `git` passthrough.
+{{< alert type="note" >}}
+
+The `auth` setting only works with `git` passthrough.
+
+{{< /alert >}}
 
 To use a remote ruleset stored in a private repository, add the following to the `.gitlab/secret-detection-ruleset.toml` configuration file stored in a repository, adjust the `value` to point to the address of the Git repository, and update `auth` to use the appropriate credentials:
 
@@ -394,8 +399,11 @@ To use a remote ruleset stored in a private repository, add the following to the
     value  = "https://gitlab.com/user_group/central_repository_with_shared_ruleset"
 ```
 
-> [!warning]
-> Beware of leaking credentials when using this feature. Check [this section](custom_rulesets_schema.md#interpolate) for an example on how to use environment variables to minimize the risk.
+{{< alert type="warning" >}}
+
+Beware of leaking credentials when using this feature. Check [this section](custom_rulesets_schema.md#interpolate) for an example on how to use environment variables to minimize the risk.
+
+{{< /alert >}}
 
 For more information on the passthrough syntax to use, see [Schema](custom_rulesets_schema.md#schema).
 
@@ -516,9 +524,12 @@ in a test suite.
 In that case, you can use the [Gitleaks' native `[allowlist]`](https://github.com/gitleaks/gitleaks#configuration)
 directive to ignore specific patterns or paths.
 
-> [!note]
-> This feature works regardless of whether you're using a local or a remote ruleset configuration
-> file. The examples below use a local ruleset using `file` passthrough though.
+{{< alert type="note" >}}
+
+This feature works regardless of whether you're using a local or a remote ruleset configuration
+file. The examples below use a local ruleset using `file` passthrough though.
+
+{{< /alert >}}
 
 To ignore a pattern, add the following to the `.gitlab/secret-detection-ruleset.toml` configuration file stored in the same repository, and adjust the `value` as appropriate to point to the path of the extended configuration file:
 
@@ -677,10 +688,13 @@ path = "/gitleaks.toml"
   keywords = ["pwd", "passwd", "password"]
 ```
 
-> [!note]
-> This example configuration is provided only for convenience, and might not work
-> for all use cases. If you configure your ruleset to detect complex strings, you might
-> create a large number of false positives, or fail to capture certain patterns.
+{{< alert type="note" >}}
+
+This example configuration is provided only for convenience, and might not work
+for all use cases. If you configure your ruleset to detect complex strings, you might
+create a large number of false positives, or fail to capture certain patterns.
+
+{{< /alert >}}
 
 ### Demonstrations
 

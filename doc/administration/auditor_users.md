@@ -34,18 +34,17 @@ Auditor users are sometimes used in situations where:
   manually adding the user to every project, you can create an auditor user that can access
   every project automatically.
 
-> [!note]
-> An auditor user counts as a billable user and consumes a license seat.
+{{< alert type="note" >}}
+
+An auditor user counts as a billable user and consumes a license seat.
+
+{{< /alert >}}
 
 ## Create an auditor user
 
-Prerequisites:
-
-- Administrator access.
-
 To create a new auditor user:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Select **New user**.
 1. In the **Account** section, enter the required account information.

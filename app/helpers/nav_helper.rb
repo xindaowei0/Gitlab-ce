@@ -11,6 +11,10 @@ module NavHelper
     header_links.include?(link)
   end
 
+  def extra_top_bar_classes
+    # overridden in ee
+  end
+
   def page_with_sidebar_class
     class_name = page_gutter_class
 
@@ -23,6 +27,8 @@ module NavHelper
   end
 
   def super_sidebar_loading_state_class
+    return '' unless project_studio_enabled?
+
     cookies['super_sidebar_collapsed'] == 'true' ? 'super-sidebar-is-icon-only' : ''
   end
 
@@ -93,7 +99,10 @@ module NavHelper
   end
 
   def new_issue_look?
-    current_controller?('issues') && @issue&.show_as_work_item?
+    current_controller?('issues') &&
+      Feature.enabled?(:work_item_view_for_issues, @project&.group) &&
+      !@issue&.work_item_type&.incident? &&
+      !@issue&.from_service_desk?
   end
 
   def skip_right_sidebar_classes?

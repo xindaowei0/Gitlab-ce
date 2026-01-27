@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Connect existing clusters through cluster certificates (deprecated)
 ---
@@ -18,10 +18,13 @@ title: Connect existing clusters through cluster certificates (deprecated)
 
 {{< /history >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-> To connect your cluster to GitLab, use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md)
-> instead.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+To connect your cluster to GitLab, use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md)
+instead.
+
+{{< /alert >}}
 
 If you have an existing Kubernetes cluster, you can add it to a project, group,
 or instance and benefit from the integration with GitLab.
@@ -46,10 +49,13 @@ To host them on premises and with other providers,
 use either the EKS or GKE method to guide you through and enter your cluster's
 settings manually.
 
-> [!warning]
-> GitLab doesn't support `arm64` clusters. See the issue
-> [Helm Tiller fails to install on `arm64` cluster](https://gitlab.com/gitlab-org/gitlab/-/issues/29838)
-> for details.
+{{< alert type="warning" >}}
+
+GitLab doesn't support `arm64` clusters. See the issue
+[Helm Tiller fails to install on `arm64` cluster](https://gitlab.com/gitlab-org/gitlab/-/issues/29838)
+for details.
+
+{{< /alert >}}
 
 ### EKS clusters
 

@@ -25,7 +25,7 @@ Maintenance Mode allows most external actions that do not change internal state.
 Enable Maintenance Mode as an administrator in one of these ways:
 
 - **Web UI**:
-  1. In the upper-right corner, select **Admin**.
+  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
   1. On the left sidebar, select **Settings** > **General**.
   1. Expand **Maintenance Mode**, and toggle **Enable Maintenance Mode**.
      You can optionally add a message for the banner as well.
@@ -42,7 +42,7 @@ Enable Maintenance Mode as an administrator in one of these ways:
 Disable Maintenance Mode in one of three ways:
 
 - **Web UI**:
-  1. In the upper-right corner, select **Admin**.
+  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
   1. On the left sidebar, select **Settings** > **General**.
   1. Expand **Maintenance Mode**, and toggle **Enable Maintenance Mode**.
      You can optionally add a message for the banner as well.
@@ -63,8 +63,11 @@ An error is displayed when a user tries to perform a write operation that isn't 
 
 ![Maintenance Mode banner and error message](img/maintenance_mode_error_message_v17_6.png)
 
-> [!note]
-> In some cases, visual feedback from an action might be misleading. For example, when starring a project, the **Star** button changes to show the **Unstar** action. However, this only updates the UI and doesn't take into account the status of the POST request.
+{{< alert type="note" >}}
+
+In some cases, the visual feedback from an action could be misleading. For example, when starring a project, the **Star** button changes to show the **Unstar** action. However, this is only the frontend update, and it doesn't take into account the failed status of the POST request. These visual bugs are to be fixed [in follow-up iterations](https://gitlab.com/gitlab-org/gitlab/-/issues/295197).
+
+{{< /alert >}}
 
 ### Administrator functions
 
@@ -141,9 +144,12 @@ After Maintenance Mode is disabled, new jobs are picked up again. Jobs that were
 in the `running` state before enabling Maintenance Mode resume and their logs start
 updating again.
 
-> [!note]
-> You should restart previously `running` pipelines after Maintenance Mode
-> is turned off.
+{{< alert type="note" >}}
+
+You should restart previously `running` pipelines after Maintenance Mode
+is turned off.
+
+{{< /alert >}}
 
 ### Deployments
 
@@ -174,7 +180,7 @@ you should disable all cron jobs except for those related to Geo.
 
 To monitor queues and disable jobs:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Monitoring** > **Background jobs**.
 1. In the Sidekiq dashboard, select **Cron** and disable jobs individually or all at once by selecting **Disable All**.
 
@@ -205,7 +211,7 @@ Exporting a vulnerability list from a vulnerability report page does not work.
 
 Changing the status on a finding or vulnerability object does not work, even though no error is shown in the UI.
 
-SAST and secret detection cannot be initiated because they depend on passing CI/CD jobs to create artifacts.
+SAST and Secret Detection cannot be initiated because they depend on passing CI jobs to create artifacts.
 
 ## An example use case: a planned failover
 

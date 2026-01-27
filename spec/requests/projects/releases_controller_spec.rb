@@ -75,7 +75,7 @@ RSpec.describe 'Projects::ReleasesController', feature_category: :release_orches
 
       subject { get url, params: { private_token: personal_access_token.token } }
 
-      it 'allows sessionless users to download the file' do
+      it 'will allow sessionless users to download the file' do
         subject
 
         expect(controller.current_user).to eq(user)
@@ -127,26 +127,6 @@ RSpec.describe 'Projects::ReleasesController', feature_category: :release_orches
         get(project_releases_url(project, format: :atom))
 
         expect(response.body).to include(release.commit.message)
-      end
-    end
-
-    context 'when release commit is missing' do
-      let_it_be(:release) { create(:release, project: project, tag: 'missing-tag', sha: '0000000') }
-
-      before do
-        login_as(user)
-      end
-
-      it 'does not show summary for the release' do
-        get(project_releases_url(project, format: :atom))
-
-        expect(response).to have_gitlab_http_status(:ok)
-
-        doc = Hash.from_xml(response.body)
-        entry = doc.dig('feed', 'entry')
-
-        expect(entry).to include('title' => 'missing-tag')
-        expect(entry).not_to include('summary')
       end
     end
 

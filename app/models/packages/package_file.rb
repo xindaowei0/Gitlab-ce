@@ -14,6 +14,7 @@ module Packages
     ENCODED_SLASH = "%2F"
     SORTABLE_COLUMNS = %w[id file_name created_at].freeze
 
+    delegate :project, :project_id, to: :package
     delegate :conan_file_type, to: :conan_file_metadatum
     delegate :file_type, :dsc?, :component, :architecture, :fields, to: :debian_file_metadatum, prefix: :debian
     delegate :channel, :metadata, to: :helm_file_metadatum, prefix: :helm, allow_nil: true
@@ -21,7 +22,6 @@ module Packages
     enum :status, { default: 0, pending_destruction: 1, processing: 2, error: 3 }
 
     belongs_to :package
-    belongs_to :project
 
     # used to move the linked file within object storage
     attribute :new_file_path, default: nil
@@ -31,7 +31,6 @@ module Packages
     has_many :pipelines, through: :package_file_build_infos, disable_joins: true
     has_one :debian_file_metadatum, inverse_of: :package_file, class_name: 'Packages::Debian::FileMetadatum'
     has_one :helm_file_metadatum, inverse_of: :package_file, class_name: 'Packages::Helm::FileMetadatum'
-    has_one :pypi_file_metadatum, inverse_of: :package_file, class_name: 'Packages::Pypi::FileMetadatum'
 
     accepts_nested_attributes_for :conan_file_metadatum
     accepts_nested_attributes_for :debian_file_metadatum
@@ -59,7 +58,7 @@ module Packages
     }
 
     scope :preload_package, -> { preload(:package) }
-    scope :preload_project, -> { preload(:project) }
+    scope :preload_project, -> { preload(package: :project) }
     scope :preload_pipelines, -> { preload(pipelines: :user) }
 
     scope :preload_pipelines_with_user_project_namespace_route, -> do
@@ -162,19 +161,23 @@ module Packages
     skip_callback :commit, :after, :remove_previously_stored_file, if: :execute_move_in_object_storage?
     after_commit :move_in_object_storage, if: :execute_move_in_object_storage?
 
-    # Returns the most recent installable package file for each package in the given set,
-    # filtered by Helm channel.
-    #
-    # Uses DISTINCT ON to select only the newest file per package (by package file ID).
-    # Results are ordered by package_id descending.
-    def self.most_recent_for_helm_with_channel(packages, channel)
-      ::Packages::PackageFile
-        .installable
-        .joins(:helm_file_metadatum)
-        .where(packages_helm_file_metadata: { channel: channel })
-        .where(package_id: packages)
-        .select('DISTINCT ON (packages_package_files.package_id) packages_package_files.*')
-        .order('packages_package_files.package_id DESC, packages_package_files.id DESC')
+    # Returns the most recent installable package file for *each* of the given packages.
+    # The order is not guaranteed.
+    def self.most_recent_for(packages, extra_join: nil, extra_where: nil)
+      cte_name = :packages_cte
+      cte = Gitlab::SQL::CTE.new(cte_name, packages.select(:id))
+
+      package_files = ::Packages::PackageFile.installable
+                                             .limit_recent(1)
+                                             .where(arel_table[:package_id].eq(Arel.sql("#{cte_name}.id")))
+
+      package_files = package_files.joins(extra_join) if extra_join
+      package_files = package_files.where(extra_where) if extra_where
+
+      query = select('finder.*')
+                .from([Arel.sql(cte_name.to_s), package_files.arel.lateral.as('finder')])
+
+      query.with(cte.to_arel)
     end
 
     def self.installable_statuses

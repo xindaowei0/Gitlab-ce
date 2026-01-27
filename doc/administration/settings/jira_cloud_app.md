@@ -12,8 +12,11 @@ title: GitLab for Jira Cloud app administration
 
 {{< /details >}}
 
-> [!note]
-> This page contains administrator documentation for the GitLab for Jira Cloud app. For user documentation, see [GitLab for Jira Cloud app](../../integration/jira/connect-app.md).
+{{< alert type="note" >}}
+
+This page contains administrator documentation for the GitLab for Jira Cloud app. For user documentation, see [GitLab for Jira Cloud app](../../integration/jira/connect-app.md).
+
+{{< /alert >}}
 
 With the [GitLab for Jira Cloud](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud) app, you can connect GitLab and Jira Cloud to sync development information in real time. You can view this information in the [Jira development panel](../../integration/jira/development_panel.md).
 
@@ -22,7 +25,7 @@ To set up the GitLab for Jira Cloud app on your GitLab Self-Managed instance, do
 - [Install the GitLab for Jira Cloud app from the Atlassian Marketplace](#install-the-gitlab-for-jira-cloud-app-from-the-atlassian-marketplace) (GitLab 15.7 and later).
 - [Install the GitLab for Jira Cloud app manually](#install-the-gitlab-for-jira-cloud-app-manually).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see:
 
 - [Installing the GitLab for Jira Cloud app from the Atlassian Marketplace for a GitLab Self-Managed instance](https://youtu.be/RnDw4PzmdW8?list=PL05JrBw4t0Koazgli_PmMQCER2pVH7vUT)
@@ -44,13 +47,9 @@ For Jira Data Center or Jira Server, use the [Jira DVCS connector](../../integra
 
 Whether you want to install the GitLab for Jira Cloud app [from the Atlassian Marketplace](#install-the-gitlab-for-jira-cloud-app-from-the-atlassian-marketplace) or [manually](#install-the-gitlab-for-jira-cloud-app-manually), you must create an OAuth application.
 
-Prerequisites:
-
-- Administrator access.
-
 To create an OAuth application on your GitLab Self-Managed instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Applications**.
 1. Select **New application**.
 1. In **Redirect URI**:
@@ -143,7 +142,7 @@ Alternatively, you might want to [install the GitLab for Jira Cloud app manually
 
 To set up your GitLab Self-Managed instance for Atlassian Marketplace installation in GitLab 15.7 and later:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab for Jira App**.
 1. In **Jira Connect Proxy URL**, enter `https://gitlab.com` to install the app from the Atlassian Marketplace.
@@ -185,10 +184,13 @@ to check if Jira Cloud is linked to:
 
 ## Install the GitLab for Jira Cloud app manually
 
-> [!warning]
-> In GitLab 17.5 and earlier, you might encounter an issue when you install the GitLab for Jira Cloud app manually.
-> For more information, see [issue 505372](https://gitlab.com/gitlab-org/gitlab/-/issues/505372).
-> This issue does not affect [installations from the Atlassian Marketplace](#install-the-gitlab-for-jira-cloud-app-from-the-atlassian-marketplace).
+{{< alert type="warning" >}}
+
+In GitLab 17.5 and earlier, you might encounter an issue when you install the GitLab for Jira Cloud app manually.
+For more information, see [issue 505372](https://gitlab.com/gitlab-org/gitlab/-/issues/505372).
+This issue does not affect [installations from the Atlassian Marketplace](#install-the-gitlab-for-jira-cloud-app-from-the-atlassian-marketplace).
+
+{{< /alert >}}
 
 If you do not want to [use the official Atlassian Marketplace listing](#install-the-gitlab-for-jira-cloud-app-from-the-atlassian-marketplace),
 install the GitLab for Jira Cloud app manually.
@@ -220,7 +222,7 @@ To support your GitLab Self-Managed instance with Jira Cloud, do one of the foll
 
 To set up your GitLab Self-Managed instance for manual installation in GitLab 15.7 and later:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab for Jira App**.
 1. Leave **Jira Connect Proxy URL** blank to install the app manually.
@@ -321,9 +323,12 @@ Only one GitLab instance per organization can use the official Atlassian Marketp
 
 ## Configure your GitLab instance to serve as a proxy
 
-> [!note]
-> For most users, this configuration is not necessary. To Jira Cloud with multiple instances,
-> you can connect each instance with the GitLab for Jira Cloud app.
+{{< alert type="note" >}}
+
+For most users, this configuration is not necessary. To Jira Cloud with multiple instances,
+you can connect each instance with the GitLab for Jira Cloud app.
+
+{{< /alert >}}
 
 A GitLab instance can serve as a proxy for other GitLab instances through the GitLab for Jira Cloud app.
 You might want to use a proxy if you're managing multiple GitLab instances but only want to
@@ -331,7 +336,7 @@ You might want to use a proxy if you're managing multiple GitLab instances but o
 
 To configure your GitLab instance to serve as a proxy:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab for Jira App**.
 1. Select **Enable public key storage**.
@@ -502,7 +507,7 @@ In some reverse proxy configurations, you might have to set
 the reverse proxy FQDN as an additional JWT audience.
 To set an additional JWT audience:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab for Jira App**.
 1. In **Jira Connect Additional Audience URL**, enter the additional audience

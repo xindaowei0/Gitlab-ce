@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::GonHelper, feature_category: :navigation do
+RSpec.describe Gitlab::GonHelper, feature_category: :shared do
   let_it_be(:organization) { create(:organization) }
   let(:helper) do
     Class.new do
@@ -234,36 +234,6 @@ RSpec.describe Gitlab::GonHelper, feature_category: :navigation do
         .with({ math_rendering_limits_enabled: false })
 
       helper.push_namespace_setting(:math_rendering_limits_enabled, group)
-    end
-  end
-
-  describe '#push_application_setting' do
-    it 'pushes an application setting to the frontend' do
-      stub_application_setting(signup_enabled: true)
-
-      gon = class_double('Gon')
-      allow(helper)
-        .to receive(:gon)
-        .and_return(gon)
-
-      expect(gon)
-        .to receive(:push)
-        .with({ signup_enabled: true })
-
-      helper.push_application_setting(:signup_enabled)
-    end
-
-    it 'does not push if missing application setting entry' do
-      gon = class_double('Gon')
-      allow(helper)
-        .to receive(:gon)
-        .and_return(gon)
-
-      expect(gon)
-        .not_to receive(:push)
-        .with({ non_existent_application_setting: true })
-
-      helper.push_application_setting(:non_existent_application_setting)
     end
   end
 

@@ -117,9 +117,7 @@ module PreferencesHelper
     user_application_color_mode == 'gl-system'
   end
 
-  def user_theme_primary_color(dark = false)
-    return Gitlab::Themes.for_user(current_user).primary_color_dark if dark
-
+  def user_theme_primary_color
     Gitlab::Themes.for_user(current_user).primary_color
   end
 

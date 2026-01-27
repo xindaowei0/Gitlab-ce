@@ -17,7 +17,7 @@ Otherwise, add your license in the Admin area.
 ## Add license in the Admin area
 
 1. Sign in to GitLab as an administrator.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. In the **Add License** area, add a license by either uploading the file or entering the key.
 1. Select the **Terms of Service** checkbox.
@@ -60,9 +60,12 @@ If you have a license, you can also import it when you install GitLab.
 
 - For Helm Charts installations, use [the `global.gitlab.license` configuration keys](https://docs.gitlab.com/charts/installation/command-line-options.html#basic-configuration).
 
-> [!warning]
-> These methods only add a license at the time of installation. To renew or upgrade
-> a license, add the license in the **Admin** area in the web user interface.
+{{< alert type="warning" >}}
+
+These methods only add a license at the time of installation. To renew or upgrade
+a license, add the license in the **Admin** area in the web user interface.
+
+{{< /alert >}}
 
 ## Submit license usage data
 
@@ -97,7 +100,7 @@ For example, if a license has a start date of January 1, 2024 and an end date of
 
 To remove the read-only state and resume functionality, [renew your subscription](../subscriptions/manage_subscription.md#renew-manually).
 
-If the license has been expired for more than 30 days, you must purchase a [new subscription](../subscriptions/manage_subscription.md) to resume functionality.
+If the license has been expired for more than 30 days, you must purchase a [new subscription](../subscriptions/self_managed/_index.md) to resume functionality.
 
 To go back to Free features, [delete all expired licenses](#remove-a-license).
 
@@ -105,7 +108,7 @@ To go back to Free features, [delete all expired licenses](#remove-a-license).
 
 To remove a license from a GitLab Self-Managed instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Subscription**.
 1. Select **Remove license**.
 
@@ -115,7 +118,7 @@ Repeat these steps to remove all licenses, including those applied in the past.
 
 To view your license details:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Subscription**.
 
 You can add and view more than one license, but only the latest license in
@@ -124,15 +127,18 @@ the current date range is the active license.
 When you add a future-dated license, it doesn't take effect until its applicable date.
 You can view all active subscriptions in the **Subscription history** table.
 
-You can also [export](../subscriptions/manage_subscription.md) your license usage information to a CSV file.
+You can also [export](../subscriptions/self_managed/_index.md) your license usage information to a CSV file.
 
 ## License commands in the Rails console
 
 The following commands can be run in the [Rails console](operations/rails_console.md#starting-a-rails-console-session).
 
-> [!warning]
-> Any command that changes data directly could be damaging if not run correctly, or under the right conditions.
-> We highly recommend running them in a test environment with a backup of the instance ready to be restored, just in case.
+{{< alert type="warning" >}}
+
+Any command that changes data directly could be damaging if not run correctly, or under the right conditions.
+We highly recommend running them in a test environment with a backup of the instance ready to be restored, just in case.
+
+{{< /alert >}}
 
 ### See current license information
 
@@ -242,7 +248,7 @@ This issue might occur if:
 - You're running GitLab Community Edition. Before you add your license, you
   must upgrade to Enterprise Edition.
 - You're using GitLab.com. You cannot add a GitLab Self-Managed license to GitLab.com.
-  To use paid features on GitLab.com, [purchase a separate subscription](../subscriptions/manage_users_and_seats.md#gitlabcom-billing-and-usage).
+  To use paid features on GitLab.com, [purchase a separate subscription](../subscriptions/gitlab_com/_index.md).
 
 ### Users exceed license limit upon renewal
 

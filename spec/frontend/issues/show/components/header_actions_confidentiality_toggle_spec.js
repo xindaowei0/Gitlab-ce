@@ -22,7 +22,7 @@ describe('HeaderActionsConfidentialityToggle', () => {
 
   const mockConfidentialityQueryResponse = {
     data: {
-      namespace: {
+      workspace: {
         id: '1',
         issuable: {
           id: '1',

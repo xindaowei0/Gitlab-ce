@@ -21,7 +21,7 @@ For a resource that was not closed or re-opened, an empty list is returned.
 
 ### List project issue state events
 
-Lists all state events for a single issue.
+Gets a list of all state events for a single issue.
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/resource_state_events
@@ -55,8 +55,6 @@ Example response:
     "created_at": "2018-08-20T13:38:20.077Z",
     "resource_type": "Issue",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "opened"
   },
   {
@@ -72,16 +70,14 @@ Example response:
     "created_at": "2018-08-21T14:38:20.077Z",
     "resource_type": "Issue",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "closed"
   }
 ]
 ```
 
-### Retrieve a single issue state event
+### Get single issue state event
 
-Retrieves a single state event for a specific project issue.
+Returns a single state event for a specific project issue
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/resource_state_events/:resource_state_event_id
@@ -117,8 +113,6 @@ Example response:
   "created_at": "2018-08-21T14:38:20.077Z",
   "resource_type": "Issue",
   "resource_id": 11,
-  "source_commit": null,
-  "source_merge_request_id": null,
   "state": "closed"
 }
 ```
@@ -127,7 +121,7 @@ Example response:
 
 ### List project merge request state events
 
-Lists all state events for a single merge request.
+Gets a list of all state events for a single merge request.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/resource_state_events
@@ -161,8 +155,6 @@ Example response:
     "created_at": "2018-08-20T13:38:20.077Z",
     "resource_type": "MergeRequest",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "opened"
   },
   {
@@ -178,16 +170,14 @@ Example response:
     "created_at": "2018-08-21T14:38:20.077Z",
     "resource_type": "MergeRequest",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "closed"
   }
 ]
 ```
 
-### Retrieve a single merge request state event
+### Get single merge request state event
 
-Retrieves a single state event for a specific project merge request.
+Returns a single state event for a specific project merge request
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/resource_state_events/:resource_state_event_id
@@ -223,8 +213,6 @@ Example response:
   "created_at": "2018-08-21T14:38:20.077Z",
   "resource_type": "MergeRequest",
   "resource_id": 11,
-  "source_commit": null,
-  "source_merge_request_id": null,
   "state": "closed"
 }
 ```
@@ -249,7 +237,7 @@ This change is a breaking change.
 
 ### List group epic state events
 
-Lists all state events for a single epic.
+Returns a list of all state events for a single epic.
 
 ```plaintext
 GET /groups/:id/epics/:epic_id/resource_state_events
@@ -283,8 +271,6 @@ Example response:
     "created_at": "2018-08-20T13:38:20.077Z",
     "resource_type": "Epic",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "opened"
   },
   {
@@ -300,16 +286,14 @@ Example response:
     "created_at": "2018-08-21T14:38:20.077Z",
     "resource_type": "Epic",
     "resource_id": 11,
-    "source_commit": null,
-    "source_merge_request_id": null,
     "state": "closed"
   }
 ]
 ```
 
-### Retrieve a single epic state event
+### Get single epic state event
 
-Retrieves a single epic state event.
+Returns a single state event for a specific group epic.
 
 ```plaintext
 GET /groups/:id/epics/:epic_id/resource_state_events/:resource_state_event_id
@@ -345,8 +329,6 @@ Example response:
   "created_at": "2018-08-21T14:38:20.077Z",
   "resource_type": "Epic",
   "resource_id": 11,
-  "source_commit": null,
-  "source_merge_request_id": null,
   "state": "closed"
 }
 ```

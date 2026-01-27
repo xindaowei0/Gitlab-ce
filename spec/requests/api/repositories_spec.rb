@@ -166,13 +166,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(json_response).to be_an(Array)
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_repository_tree do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
-      end
-    end
   end
 
   describe "GET /projects/:id/repository/blobs/:sha" do
@@ -246,13 +239,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         let(:request) { get api(route, guest) }
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_repository_blob do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
-      end
-    end
   end
 
   describe "GET /projects/:id/repository/blobs/:sha/raw" do
@@ -324,13 +310,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
     context 'when authenticated', 'as a guest' do
       it_behaves_like '403 response' do
         let(:request) { get api(route, guest) }
-      end
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_repository_blob do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
       end
     end
   end
@@ -472,7 +451,7 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         with_them do
           let(:redirect_route) { 'new/project/location' }
           let(:route) { "/projects/#{CGI.escape(redirect_route)}/#{url_suffix}" }
-          let(:location) { "#{::Settings.gitlab.url}/api/v4/projects/#{project.id}/#{url_suffix}" }
+          let(:location) { "#{request.base_url}/api/v4/projects/#{project.id}/#{url_suffix}" }
 
           before do
             project.route.create_redirect(redirect_route)
@@ -522,13 +501,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         let(:request) { get api(route, guest) }
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_repository_archive do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
-      end
-    end
   end
 
   describe 'GET /projects/:id/repository/compare' do
@@ -547,7 +519,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(json_response['commits']).to be_present
         expect(json_response['diffs']).to be_present
         expect(json_response['web_url']).to be_present
-        expect(json_response['web_url']).to include('...')
       end
 
       it "compares branches with explicit merge-base mode" do
@@ -560,7 +531,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(json_response['commits']).to be_present
         expect(json_response['diffs']).to be_present
         expect(json_response['web_url']).to be_present
-        expect(json_response['web_url']).to include('...')
       end
 
       it "compares branches with explicit straight mode" do
@@ -573,7 +543,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(json_response['commits']).to be_present
         expect(json_response['diffs']).to be_present
         expect(json_response['web_url']).to be_present
-        expect(json_response['web_url']).to include('..').and exclude('...')
       end
 
       it "compares tags" do
@@ -753,13 +722,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         let(:request) { get api(route, guest) }
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_repository_comparison do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat), params: { from: 'master', to: 'feature' }
-      end
-    end
   end
 
   describe 'GET /projects/:id/repository/contributors' do
@@ -874,16 +836,13 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(first_link_url).to include('sort=asc')
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_repository_contributor do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
-      end
-    end
   end
 
   describe 'GET :id/repository/health' do
+    before do
+      stub_feature_flags(project_repositories_health: true)
+    end
+
     let(:params) { nil }
 
     subject(:request) do
@@ -952,7 +911,7 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
     end
 
     context 'when authenticated', 'as a developer' do
-      it_behaves_like 'health' do
+      it_behaves_like '403 response' do
         let(:current_user) { developer }
       end
     end
@@ -963,11 +922,13 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
       end
     end
 
-    it_behaves_like 'authorizing granular token permissions', :read_repository_health do
-      let(:params) { { generate: true } }
-      let(:boundary_object) { project }
-      let(:request) do
-        get api("/projects/#{project.id}/repository/health", personal_access_token: pat), params: params
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(project_repositories_health: false)
+      end
+
+      it_behaves_like '404 response' do
+        let(:current_user) { user }
       end
     end
   end
@@ -1041,13 +1002,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
 
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['message']).to eq('Provide at least 2 refs')
-      end
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_repository_merge_base do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api("/projects/#{project.id}/repository/merge_base", personal_access_token: pat), params: { refs: refs }
       end
     end
   end
@@ -1257,25 +1211,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         let(:message) { 'Failed to generate the changelog: The commit start range is unspecified, and no previous tag could be found to use instead' }
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_repository_changelog do
-      let(:boundary_object) { project }
-
-      before do
-        spy = instance_spy(::Repositories::ChangelogService, execute: 'Release notes')
-
-        allow(::Repositories::ChangelogService)
-          .to receive(:new)
-          .and_return(spy)
-      end
-
-      let(:request) do
-        get api("/projects/#{project.id}/repository/changelog", personal_access_token: pat),
-          params: {
-            version: '1.0.0'
-          }
-      end
-    end
   end
 
   describe 'POST /projects/:id/repository/changelog' do
@@ -1475,27 +1410,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
       )
 
       expect(response).to have_gitlab_http_status(:too_many_requests)
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :create_repository_changelog do
-      let(:boundary_object) { project }
-
-      before do
-        spy = instance_spy(::Repositories::ChangelogService)
-
-        allow(::Repositories::ChangelogService)
-          .to receive(:new)
-          .and_return(spy)
-
-        allow(spy).to receive(:execute).with(commit_to_changelog: true)
-      end
-
-      let(:request) do
-        post api("/projects/#{project.id}/repository/changelog", personal_access_token: pat),
-          params: {
-            version: '1.0.0'
-          }
-      end
     end
   end
 end

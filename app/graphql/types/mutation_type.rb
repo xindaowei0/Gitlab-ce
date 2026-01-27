@@ -130,8 +130,6 @@ module Types
     mount_mutation Mutations::Organizations::Update, experiment: { milestone: '16.7' }
     mount_mutation Mutations::Organizations::OrganizationUsers::Update, experiment: { milestone: '17.5' }
     mount_mutation Mutations::Projects::BlobsRemove, calls_gitaly: true, experiment: { milestone: '17.1' }
-    mount_mutation Mutations::Projects::CustomAttributes::Delete, experiment: { milestone: '18.9' }
-    mount_mutation Mutations::Projects::CustomAttributes::Set, experiment: { milestone: '18.9' }
     mount_mutation Mutations::Projects::SyncFork, calls_gitaly: true, experiment: { milestone: '15.9' }
     mount_mutation Mutations::Projects::TextReplace, calls_gitaly: true, experiment: { milestone: '17.1' }
     mount_mutation Mutations::Projects::Star, experiment: { milestone: '16.7' }
@@ -194,6 +192,8 @@ module Types
     mount_mutation Mutations::Ci::JobTokenScope::RemoveGroup
     mount_mutation Mutations::Ci::JobTokenScope::RemoveProject
     mount_mutation Mutations::Ci::JobTokenScope::UpdateJobTokenPolicies, experiment: { milestone: '17.6' }
+    mount_mutation Mutations::Ci::JobTokenScope::AutopopulateAllowlist, experiment: { milestone: '17.9' }
+    mount_mutation Mutations::Ci::JobTokenScope::ClearAllowlistAutopopulations, experiment: { milestone: '17.9' }
     mount_mutation Mutations::Ci::Lint
     mount_mutation Mutations::Ci::NamespaceSettingsUpdate, experiment: { milestone: '17.9' }
     mount_mutation Mutations::Ci::Pipeline::Cancel
@@ -224,7 +224,6 @@ module Types
     }
     mount_mutation Mutations::Namespace::PackageSettings::Update
     mount_mutation Mutations::Namespaces::RegenerateNewWorkItemEmailAddress, experiment: { milestone: '18.2' }
-    mount_mutation Mutations::Groups::CustomAttributes::Delete, experiment: { milestone: '18.9' }
     mount_mutation Mutations::Groups::Update
     mount_mutation Mutations::UserCallouts::Create
     mount_mutation Mutations::Users::GroupCallouts::Create
@@ -255,12 +254,6 @@ module Types
     mount_mutation Mutations::WorkItems::BulkMove, experiment: { milestone: '18.2' }
     mount_mutation Mutations::WorkItems::Reorder, experiment: { milestone: '18.3' }
     mount_mutation Mutations::WorkItems::UserPreference::Update, experiment: { milestone: '17.10' }
-    mount_mutation Mutations::WorkItems::SavedViews::Create, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Update, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Delete, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Subscribe, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Unsubscribe, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::WorkItems::SavedViews::Reorder, experiment: { milestone: '18.7' }
     mount_mutation Mutations::Users::SavedReplies::Create
     mount_mutation Mutations::Users::SavedReplies::Update
     mount_mutation Mutations::Users::SavedReplies::Destroy
@@ -281,9 +274,6 @@ module Types
     mount_mutation Mutations::Pages::Deployment::Delete, experiment: { milestone: '17.1' }
     mount_mutation Mutations::Pages::Deployment::Restore, experiment: { milestone: '17.1' }
     mount_mutation Mutations::Wikis::WikiPageSubscribe, experiment: { milestone: '18.1' }
-    mount_mutation Mutations::Users::PersonalAccessTokens::Create, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::Users::PersonalAccessTokens::Rotate, experiment: { milestone: '18.7' }
-    mount_mutation Mutations::Users::PersonalAccessTokens::Revoke, experiment: { milestone: '18.8' }
   end
 end
 

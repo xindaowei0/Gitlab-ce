@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Workhorse, feature_category: :gitaly do
+RSpec.describe Gitlab::Workhorse, feature_category: :shared do
   let_it_be(:project) { create(:project, :repository) }
   let(:features) { { 'gitaly-feature-enforce-requests-limits' => 'true' } }
 
@@ -423,22 +423,6 @@ RSpec.describe Gitlab::Workhorse, feature_category: :gitaly do
       it 'does not include RemoteIP params' do
         result = described_class.git_http_ok(repository, Gitlab::GlRepository::PROJECT, user, action)
         expect(result[:GitalyServer][:call_metadata]).not_to have_key('remote_ip')
-      end
-    end
-
-    context 'with composite identity', :request_store do
-      let(:primary_user) { create(:user, :service_account, composite_identity_enforced: true) }
-      let(:scoped_user) { user }
-      let(:identity) { ::Gitlab::Auth::Identity.fabricate(primary_user) }
-
-      it { expect(subject).not_to have_key('GlScopedUserID') }
-
-      context 'when identity is linked' do
-        before do
-          identity.link!(scoped_user)
-        end
-
-        it { expect(subject).to include(GlScopedUserID: scoped_user.id.to_s) }
       end
     end
   end

@@ -3,14 +3,13 @@ import { clamp } from 'lodash';
 import { fetchPolicies } from '~/lib/graphql';
 import { HTTP_STATUS_SERVICE_UNAVAILABLE } from '~/lib/utils/http_status';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 import { QUERIES } from '../constants';
 import eventHub from '../event_hub';
 
 const PER_PAGE = 20;
 const RETRY_COUNT = 3;
 
-export default normalizeRender({
+export default {
   apollo: {
     mergeRequests: {
       query() {
@@ -260,5 +259,5 @@ export default normalizeRender({
       draftsCount: this.draftsCount,
     });
   },
-});
+};
 </script>

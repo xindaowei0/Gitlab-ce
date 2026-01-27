@@ -515,7 +515,6 @@ Parameters:
 | `note_events` | boolean | no | Enable notifications for note events. |
 | `note_channel` | string | no | The webhook override to receive notifications for note events. |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `pipeline_events` | boolean | no | Enable notifications for pipeline events. |
 | `pipeline_channel` | string | no | The webhook override to receive notifications for pipeline events. |
 | `push_events` | boolean | no | Enable notifications for push events. |
@@ -695,9 +694,12 @@ GET /groups/:id/integrations/external-wiki
 
 {{< /details >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags/_index.md) named `git_guardian_integration`.
-> On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../administration/feature_flags/_index.md) named `git_guardian_integration`.
+On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
+
+{{< /alert >}}
 
 [GitGuardian](https://www.gitguardian.com/) is a cybersecurity service that detects sensitive data such as API keys
 and passwords in source code repositories.
@@ -706,7 +708,15 @@ fix security issues before hackers can exploit them.
 
 You can configure GitLab to reject commits based on GitGuardian policies.
 
-For known issues and troubleshooting steps, see [GitGuardian troubleshooting](../user/project/integrations/git_guardian.md#troubleshooting).
+### Known issues
+
+- Pushes can be delayed or can time out. With the GitGuardian integration, pushes are sent to a third-party, and GitLab has no control over the connection with GitGuardian or the GitGuardian process.
+- Due to a [GitGuardian API limitation](https://api.gitguardian.com/docs#operation/multiple_scan), the integration ignores files over the size of 1 MB. They are not scanned.
+- If a pushed file has a name over 256 characters long the push won't go through.
+  For more information, see [GitGuardian API documentation](https://api.gitguardian.com/docs#operation/multiple_scan) .
+
+Troubleshooting steps on [the integration page](../user/project/integrations/git_guardian.md#troubleshooting)
+show how to mitigate some of these problems.
 
 ### Set up GitGuardian
 
@@ -830,7 +840,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `channel` | string | no | Default channel to use if no other channel is configured. |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `alert_events` | boolean | no | Enable notifications for alert events. |
@@ -895,7 +904,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `webhook` | string | yes | The Hangouts Chat webhook (for example, `https://chat.googleapis.com/v1/spaces...`). |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `push_events` | boolean | no | Enable notifications for push events. |
@@ -1149,6 +1157,7 @@ Parameters:
 | `api_url`   | string | no | The base URL to the Jira instance API. Web URL value is used if not set (for example, `https://jira-api.example.com`). |
 | `username`      | string | no   | The email or username to be used with Jira. For Jira Cloud use an email, for Jira Data Center and Jira Server use a username. Required when using Basic authentication (`jira_auth_type` is `0`). |
 | `password`      | string | yes  | The Jira API token, password, or personal access token to be used with Jira. When your authentication method is basic (`jira_auth_type` is `0`), use an API token for Jira Cloud or a password for Jira Data Center or Jira Server. When your authentication method is a Jira personal access token (`jira_auth_type` is `1`), use the personal access token. |
+| `active`        | boolean | no  | Activates or deactivates the integration. Defaults to `false` (deactivated). |
 | `jira_auth_type`| integer | no  | The authentication method to be used with Jira. `0` means Basic Authentication. `1` means Jira personal access token. Defaults to `0`. |
 | `jira_issue_prefix` | string | no | Prefix to match Jira issue keys. |
 | `jira_issue_regex` | string | no | Regular expression to match Jira issue keys. |
@@ -1234,7 +1243,6 @@ Parameters:
 | `token`   | string | yes | The Matrix access token (for example, `syt-zyx57W2v1u123ew11`). |
 | `room` | string | yes | Unique identifier for the target room (in the format `!qPKKM111FFKKsfoCVy:matrix.org`). |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `issues_events` | boolean | no | Enable notifications for issue events. |
@@ -1281,7 +1289,6 @@ Parameters:
 | `username` | string | no | Mattermost notifications username. |
 | `channel` | string | no | Default channel to use if no other channel is configured. |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `labels_to_be_notified` | string | no | Labels to send notifications for. Leave blank to receive notifications for all events. |
@@ -1371,7 +1378,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `webhook` | string | yes | The Microsoft Teams webhook (for example, `https://outlook.office.com/webhook/...`). |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `push_events` | boolean | no | Enable notifications for push events. |
@@ -1603,7 +1609,6 @@ Parameters:
 | `merge_requests_events` | boolean | no | Enable notifications for merge request events. |
 | `note_events` | boolean | no | Enable notifications for note events. |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `pipeline_events` | boolean | no | Enable notifications for pipeline events. |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
@@ -1716,7 +1721,6 @@ Parameters:
 | `username` | string | no | Slack notifications username. |
 | `channel` | string | no | Default channel to use if no other channel is configured. |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `notify_only_default_branch` | boolean | no | **Deprecated**: This parameter has been replaced with `branches_to_be_notified`. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `labels_to_be_notified` | string | no | Labels to send notifications for. Leave blank to receive notifications for all events. |
@@ -1877,7 +1881,6 @@ Parameters:
 | `room` | string | yes | Unique identifier for the target chat or the username of the target channel (in the format `@channelusername`). |
 | `thread` | integer | no | Unique identifier for the target message thread (topic in a forum supergroup). |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `push_events` | boolean | yes | Enable notifications for push events. |
 | `issues_events` | boolean | yes | Enable notifications for issue events. |
@@ -1922,7 +1925,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `webhook` | string | yes | The Unify Circuit webhook (for example, `https://circuit.com/rest/v2/webhooks/incoming/...`). |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `issues_events` | boolean | no | Enable notifications for issue events. |
@@ -1967,7 +1969,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `webhook` | string | yes | The Webex Teams webhook (for example, `https://api.ciscospark.com/v1/webhooks/incoming/...`). |
 | `notify_only_broken_pipelines` | boolean | no | Send notifications for broken pipelines. |
-| `notify_only_when_pipeline_status_changes` | boolean | no | Send notifications only when the pipeline status for the ref changes. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `issues_events` | boolean | no | Enable notifications for issue events. |

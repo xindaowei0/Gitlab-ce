@@ -1,7 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlBadge, GlAvatar } from '@gitlab/ui';
-import getUserAchievementsWithRelativeRootResponse from 'test_fixtures/graphql/get_user_achievements_with_relative_root_response.json';
 import getUserAchievementsEmptyResponse from 'test_fixtures/graphql/get_user_achievements_empty_response.json';
 import getUserAchievementsLongResponse from 'test_fixtures/graphql/get_user_achievements_long_response.json';
 import getUserAchievementsResponse from 'test_fixtures/graphql/get_user_achievements_with_avatar_and_description_response.json';
@@ -16,7 +15,6 @@ import { mountExtended } from 'helpers/vue_test_utils_helper';
 
 const USER_ID = 123;
 const ROOT_URL = 'https://gitlab.com/';
-const RELATIVE_ROOT_URL = 'https://gitlab.com/gitlab/';
 const PLACEHOLDER_URL = 'https://gitlab.com/assets/gitlab_logo.png';
 const userAchievement1 = getUserAchievementsResponse.data.user.userAchievements.nodes[0];
 
@@ -29,16 +27,13 @@ describe('UserAchievements', () => {
   const findUserAchievement = () => wrapper.findByTestId('user-achievement');
   const findAvatar = () => wrapper.findComponent(GlAvatar);
 
-  const createComponent = ({
-    queryHandler = getUserAchievementsQueryHandler,
-    rootUrl = ROOT_URL,
-  } = {}) => {
+  const createComponent = ({ queryHandler = getUserAchievementsQueryHandler } = {}) => {
     const fakeApollo = createMockApollo([[getUserAchievements, queryHandler]]);
 
     wrapper = mountExtended(UserAchievements, {
       apolloProvider: fakeApollo,
       provide: {
-        rootUrl,
+        rootUrl: ROOT_URL,
         userId: USER_ID,
       },
     });
@@ -123,26 +118,5 @@ describe('UserAchievements', () => {
     await waitForPromises();
 
     expect(wrapper.findAllByTestId('achievement-description')).toHaveLength(0);
-  });
-
-  it('constructs correct URL when using relative root', async () => {
-    window.gon = { relative_url_root: '/gitlab' };
-
-    createComponent({
-      queryHandler: jest.fn().mockResolvedValue(getUserAchievementsWithRelativeRootResponse),
-      rootUrl: RELATIVE_ROOT_URL,
-    });
-
-    await waitForPromises();
-
-    const {
-      achievement: {
-        namespace: { achievementsPath },
-      },
-    } = getUserAchievementsWithRelativeRootResponse.data.user.userAchievements.nodes[0];
-    const expectedHref = new URL(RELATIVE_ROOT_URL).origin + achievementsPath;
-
-    const link = findUserAchievement().find('a');
-    expect(link.attributes('href')).toBe(expectedHref);
   });
 });

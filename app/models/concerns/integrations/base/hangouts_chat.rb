@@ -34,8 +34,7 @@ module Integrations
         end
 
         def supported_events
-          %w[push issue confidential_issue work_item confidential_work_item merge_request
-            note confidential_note tag_push pipeline wiki_page]
+          %w[push issue confidential_issue merge_request note confidential_note tag_push pipeline wiki_page]
         end
       end
 
@@ -49,11 +48,6 @@ module Integrations
           type: :checkbox,
           section: Integrations::Base::Integration::SECTION_TYPE_CONFIGURATION,
           description: -> { _('Send notifications for broken pipelines.') }
-
-        field :notify_only_when_pipeline_status_changes,
-          type: :checkbox,
-          section: Integrations::Base::Integration::SECTION_TYPE_CONFIGURATION,
-          description: -> { _('Send notifications only when the pipeline status changes.') }
 
         field :branches_to_be_notified,
           type: :select,
@@ -92,7 +86,7 @@ module Integrations
         when Integrations::ChatMessage::NoteMessage
           message.target
         when Integrations::ChatMessage::IssueMessage
-          "#{message.issue_type.downcase} #{message.project_name}#{Issue.reference_prefix}#{message.issue_iid}"
+          "issue #{message.project_name}#{Issue.reference_prefix}#{message.issue_iid}"
         when Integrations::ChatMessage::MergeMessage
           "merge request #{message.project_name}#{MergeRequest.reference_prefix}#{message.merge_request_iid}"
         when Integrations::ChatMessage::PushMessage

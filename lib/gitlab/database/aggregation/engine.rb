@@ -6,102 +6,83 @@ module Gitlab
       class Engine
         include ActiveModel::Validations
 
-        class << self
-          def name
-            to_s
-          end
+        attr_reader :context
 
-          def metrics_mapping
-            raise NoMethodError
-          end
+        TYPE_CASTERS = {
+          integer: ->(v) { { integer_value: ::ActiveRecord::Type.lookup(:integer).cast(v) } },
+          float: ->(v) { { float_value: ::ActiveRecord::Type.lookup(:float).cast(v) } },
+          timestamp: ->(v) { { timestamp_value: ::ActiveRecord::Type.lookup(:datetime).cast(v) } },
+          string: ->(v) { { string_value: v.to_s } }
+        }.freeze
 
-          def filters_mapping
-            raise NoMethodError
-          end
-
-          def dimensions_mapping
-            raise NoMethodError
-          end
-
-          def build(&block)
-            Class.new(self).tap { |klass| klass.class_eval(&block) }
-          end
-
-          def filters(&block)
-            @filters ||= []
-            return @filters unless block
-
-            @filters += DefinitionsCollector.new(filters_mapping).collect(&block)
-
-            guard_definitions_uniqueness!(filters)
-
-            @filters
-          end
-
-          def dimensions(&block)
-            @dimensions ||= []
-
-            return @dimensions unless block
-
-            @dimensions += DefinitionsCollector.new(dimensions_mapping).collect(&block)
-
-            guard_definitions_uniqueness!(dimensions + metrics)
-
-            @dimensions
-          end
-
-          def metrics(&block)
-            @metrics ||= []
-            return @metrics unless block
-
-            @metrics += DefinitionsCollector.new(metrics_mapping).collect(&block)
-
-            guard_definitions_uniqueness!(dimensions + metrics)
-
-            @metrics
-          end
-
-          private
-
-          def guard_definitions_uniqueness!(parts)
-            identifiers = parts.map(&:identifier)
-            duplicates = identifiers.group_by(&:itself).select { |_k, v| v.size > 1 }.keys
-
-            return unless duplicates.present?
-
-            raise "Identical engine parts found: #{duplicates.inspect}. Engine parts identifiers must be unique."
-          end
+        def self.name
+          self.class.to_s
         end
 
-        attr_reader :context
+        def self.mapping
+          raise NotImplementedError
+        end
+
+        def self.build(&block)
+          klass = Class.new(self)
+          klass.class_eval(&block)
+          klass
+        end
+
+        def self.dimensions(&block)
+          return @dimensions unless block
+
+          @dimensions = Dimensions.new(mapping)
+          @dimensions.instance_exec(&block)
+          @dimensions
+        end
+
+        def self.metrics(&block)
+          return @metrics unless block
+
+          @metrics = Metrics.new(mapping)
+          @metrics.instance_exec(&block)
+          @metrics
+        end
+
+        def self.to_hash
+          {
+            metrics: metrics.map(&:to_hash),
+            dimensions: dimensions.map(&:to_hash)
+          }
+        end
 
         def initialize(context:)
           @context = context
         end
 
-        # @return [Gitlab::Database::Aggregation::AggregationResult]
         def execute(request)
-          if request_valid?(request)
-            ServiceResponse.success(payload: { data: execute_query_plan(request.to_query_plan(self)) })
-          else
+          plan = QueryPlan.build(request, self.class)
+          run_validations(plan)
+          errors.merge!(plan.errors)
+
+          if errors.any?
             ServiceResponse.error(payload: { errors: errors }, message: errors.full_messages.join(', '))
+          else
+            ServiceResponse.success(payload: { data: execute_query(plan) })
           end
         end
 
-        def request_valid?(request)
-          validate
-
-          plan = request.to_query_plan(self)
-          plan.validate
-          errors.merge!(plan.errors)
-
-          errors.empty?
+        def execute_query(plan)
+          raise NotImplementedError
         end
 
         private
 
-        def execute_query_plan(_plan)
-          raise NoMethodError
+        # Override this method if you want to add engine-specific validations.
+        def run_validations(plan)
+          return unless plan.metrics.empty?
+
+          errors.add(:metrics, s_("AggregationEngine|at least one metric is required"))
+        end
+
+        def to_value_hash(type, value)
+          TYPE_CASTERS.fetch(type).call(value)
         end
       end
     end

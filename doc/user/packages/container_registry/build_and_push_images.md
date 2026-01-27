@@ -162,7 +162,8 @@ build:
 
 In the previous example:
 
-- `$CI_REGISTRY_IMAGE` resolves to the address of the registry tied to this project.
+- `$CI_REGISTRY_IMAGE` resolves to the address of the registry tied
+to this project.
 - `$IMAGE_TAG` is a custom variable that combines the registry address with `$CI_COMMIT_REF_SLUG`, the image tag. The [`$CI_COMMIT_REF_NAME` predefined variable](../../../ci/variables/predefined_variables.md#predefined-variables) resolves to the branch or tag name and can contain forward slashes. Image tags cannot contain forward slashes. Use `$CI_COMMIT_REF_SLUG` instead.
 
 The following example splits CI/CD tasks into four pipeline stages, including two tests that run in parallel.
@@ -226,7 +227,10 @@ deploy:
   environment: production
 ```
 
-> [!note]
-> The previous example explicitly calls `docker pull`. If you prefer to implicitly pull the container image using `image:`,
-> and use either the [Docker](https://docs.gitlab.com/runner/executors/docker.html) or [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/) executor,
-> make sure that [`pull_policy`](https://docs.gitlab.com/runner/executors/docker.html#set-the-always-pull-policy) is set to `always`.
+{{< alert type="note" >}}
+
+The previous example explicitly calls `docker pull`. If you prefer to implicitly pull the container image using `image:`,
+and use either the [Docker](https://docs.gitlab.com/runner/executors/docker.html) or [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/) executor,
+make sure that [`pull_policy`](https://docs.gitlab.com/runner/executors/docker.html#set-the-always-pull-policy) is set to `always`.
+
+{{< /alert >}}

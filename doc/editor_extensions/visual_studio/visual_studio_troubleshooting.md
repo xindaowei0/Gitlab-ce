@@ -11,25 +11,8 @@ If the steps on this page don't solve your problem, check the
 in the Visual Studio plugin's project. If an issue matches your problem, update the issue.
 If no issues match your problem, [create a new issue](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/issues/new).
 
-## GitLab Duo features do not appear
-
-If GitLab Duo Chat or GitLab Duo Code Suggestions are not available in Visual Studio:
-
-- Ensure you meet the [prerequisites](setup.md#configure-gitlab-duo).
-- Check that GitLab Duo Chat (Agentic) is enabled:
-  1. In Visual Studio, go to **Tools** > **Options** > **GitLab**.
-  1. Under **GitLab**, select **General**.
-  1. Check that **Enable Agentic Duo Chat** is set to **True**.
-- Check that Code Suggestions is enabled:
-  1. In Visual Studio, on the bottom status bar, check the GitLab icon's tooltip for the current
-     status of the feature.
-  1. If Code Suggestions is not enabled, on the top bar, select **Extensions** > **GitLab** >
-     **Toggle Code Suggestions**
-
-For additional support:
-
-- [Troubleshooting the GitLab Duo Agent Platform in your IDE](../../user/duo_agent_platform/troubleshooting_ide.md)
-- [Troubleshooting Code Suggestions for Visual Studio](../../user/project/repository/code_suggestions/troubleshooting.md#microsoft-visual-studio-troubleshooting)
+For troubleshooting the extension for GitLab Duo Code Suggestions,
+see [Troubleshooting Code Suggestions](../../user/project/repository/code_suggestions/troubleshooting.md#microsoft-visual-studio-troubleshooting)..
 
 ## View more logs
 
@@ -59,7 +42,7 @@ Replace these values in the directory path:
 - `WINDOWS_USERNAME`: Your Windows username.
 - `VS_VERSION`: The version of your Visual Studio installation.
 
-## Required information for support
+## Required Information for Support
 
 Before contacting Support, make sure the latest GitLab extension is installed. Visual Studio should automatically update to the latest version of the extension.
 
@@ -81,7 +64,7 @@ Gather this information from affected users, and provide it in your bug report:
 1. Describe how to reproduce the error Include a screen recording, if possible.
 1. Describe how other GitLab Duo features are affected:
    - Is Code Suggestions working?
-   - Does GitLab Duo Chat in the Web IDE return responses?
+   - Does Web IDE Duo Chat return responses?
 1. Perform extension isolation testing. Try disabling (or uninstalling) all other extensions to determine
    if another extension is causing the issue. This helps determine if the problem is with our extension,
    or from an external source.

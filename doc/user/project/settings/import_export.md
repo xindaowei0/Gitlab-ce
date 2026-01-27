@@ -2,7 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate GitLab data by using file exports
+title: Migrate GitLab data by using by using file exports
 description: "Use file exports to migrate GitLab data."
 ---
 
@@ -24,9 +24,12 @@ Use file exports to:
 
 [Direct transfer](../../group/import/_index.md) remains the recommended migration method for most situations.
 
-> [!note]
-> You should not use project export files to back up your data.
-> Using project export files for backups does not always work, and not all items are exported.
+{{< alert type="note" >}}
+
+You should not use project export files to back up your data.
+Using project export files for backups does not always work, and not all items are exported.
+
+{{< /alert >}}
 
 ## Known issues
 
@@ -140,7 +143,7 @@ Before you can migrate projects on GitLab Self-Managed using file exports, GitLa
 
 To enable file exports as an import source for the destination instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Import and export settings**.
 1. Scroll to **Import sources**.
@@ -168,7 +171,7 @@ Prerequisites:
 
 To export a project and its data, follow these steps:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. Select **Export project**.
@@ -259,9 +262,12 @@ You can import a project and its data. The amount of data you can import depends
   [set maximum import file size](#set-maximum-import-file-size).
 - On GitLab.com, the value is [set to 5 GB](../../gitlab_com/_index.md#account-and-limit-settings).
 
-> [!warning]
-> Only import projects from sources you trust. If you import a project from an untrusted source, it
-> may be possible for an attacker to steal your sensitive data.
+{{< alert type="warning" >}}
+
+Only import projects from sources you trust. If you import a project from an untrusted source, it
+may be possible for an attacker to steal your sensitive data.
+
+{{< /alert >}}
 
 #### Prerequisites
 
@@ -276,13 +282,12 @@ You can import a project and its data. The amount of data you can import depends
   than the GitLab version you exported from.
 - Review [compatibility](#compatibility) for any issues.
 - At least the Maintainer role on the destination group to migrate to.
-- The `tar` command must be installed on both the source and destination GitLab instances.
 
 #### Import a project
 
 To import a project:
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Import project**.
 1. In **Import project from**, select **GitLab export**.
 1. Enter your project name and URL. Then select the file you exported previously.
@@ -350,9 +355,9 @@ To help avoid abuse, by default, users are rate limited to:
 {{< alert type="warning" >}}
 
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/-/epics/4619) in GitLab 14.6 and replaced by
-[migrating groups by direct transfer](../../group/import/_index.md). However, this feature is still recommended
-for migrations in [offline environments](../../application_security/offline_deployments/_index.md). Support for migration between offline instances is proposed in
-[epic 8985](https://gitlab.com/groups/gitlab-org/-/epics/8985).
+[migrating groups by direct transfer](../../group/import/_index.md). However, this feature is still recommended for migrating groups between
+offline systems. To follow progress on an alternative solution for [offline environments](../../application_security/offline_deployments/_index.md), see
+[the relevant epic](https://gitlab.com/groups/gitlab-org/-/epics/8985).
 
 {{< /alert >}}
 
@@ -456,7 +461,7 @@ Prerequisites:
 
 To export the contents of a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. In the **Advanced** section, select **Export group**.
 1. After the export is generated, you can:
@@ -467,7 +472,7 @@ To export the contents of a group:
 
 To import the group:
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New group**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Import group**.
 1. In the **Import group from file** section, enter a group name and accept or modify the associated group URL.
 1. Select **Choose file**.

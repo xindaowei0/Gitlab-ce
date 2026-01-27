@@ -66,7 +66,7 @@ anyone else.
 
 To edit your notification settings:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. In **Global notification email**, enter the email address your notifications are sent to.
@@ -137,7 +137,7 @@ You can select a notification level and email address for each group.
 
 To select a notification level for a group, use either of these methods:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. Locate the group in the **Groups** section.
@@ -145,7 +145,7 @@ To select a notification level for a group, use either of these methods:
 
 Or:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select the notification dropdown list, next to the bell icon ({{< icon name="notifications" >}}).
 1. Select the desired [notification level](#notification-levels).
 
@@ -154,7 +154,7 @@ Or:
 You can select an email address to receive notifications for each group you belong to.
 You can use group notifications, for example, if you work freelance, and want to keep email about clients' projects separate.
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. Locate the group in the **Groups** section.
@@ -166,7 +166,7 @@ To help you stay up to date, you can select a notification level for each projec
 
 To select a notification level for a project, use either of these methods:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. Locate the project in the **Projects** section.
@@ -174,11 +174,11 @@ To select a notification level for a project, use either of these methods:
 
 Or:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select the notification dropdown list, next to the bell icon ({{< icon name="notifications" >}}).
 1. Select the desired [notification level](#notification-levels).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 To learn how to be notified when a new release is available, watch [Notification for releases](https://www.youtube.com/watch?v=qyeNkGgqmH4).
 
 ## Notification events
@@ -360,8 +360,11 @@ To toggle notifications on a specific issue, merge request, or epic:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history. Enabling this feature flag moves the notifications and to-do item buttons to the upper-right corner of the page.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history. Enabling this feature flag moves the notifications and to-do item buttons to the upper-right corner of the page.
+
+{{< /alert >}}
 
 When you **turn on** notifications, you start receiving notifications on each update, even if you
 haven't participated in the discussion.
@@ -396,10 +399,13 @@ For example:
 
 {{< /history >}}
 
-> [!note]
-> This feature is enabled by default for GitLab Self-Managed instances. Administrators may disable this feature
-> through the [Sign-in restrictions](../../administration/settings/sign_in_restrictions.md#email-notification-for-unknown-sign-ins) section of the UI.
-> The feature is always enabled on GitLab.com.
+{{< alert type="note" >}}
+
+This feature is enabled by default for GitLab Self-Managed instances. Administrators may disable this feature
+through the [Sign-in restrictions](../../administration/settings/sign_in_restrictions.md#email-notification-for-unknown-sign-ins) section of the UI.
+The feature is always enabled on GitLab.com.
+
+{{< /alert >}}
 
 When a user successfully signs in from a previously unknown IP address or device,
 GitLab notifies the user by email. In this way, GitLab proactively alerts users of potentially
@@ -457,7 +463,7 @@ This reminds group or project members to extend their access duration if they wa
 
 If you no longer wish to receive any email notifications:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
 1. Set your **Global notification level** to **Disabled**.
@@ -505,9 +511,6 @@ The `List-Unsubscribe` header has two entries:
   Sending a `GET` request to this link shows a confirmation dialog instead of unsubscribing.
 - An email address for software to send an unsubscribe email.
   The content of the email is ignored.
-
-Unsubscribing by email is subject to the same two year
-[retention policy](../../administration/reply_by_email.md#retention-policy-for-notifications) as replying by email.
 
 ## Email headers you can use to filter email
 

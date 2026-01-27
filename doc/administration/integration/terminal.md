@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Web terminals (deprecated)
 description: Information about Web terminals.
@@ -15,13 +15,21 @@ description: Information about Web terminals.
 
 {{< history >}}
 
-- This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 - [Disabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/353410) in GitLab 15.0.
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags/_index.md) named `certificate_based_clusters`.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+
+{{< /alert >}}
+
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags/_index.md) named `certificate_based_clusters`.
+
+{{< /alert >}}
 
 - Read more about the non-deprecated [Web Terminals accessible through the Web IDE](../../user/project/web_ide/_index.md).
 - Read more about the non-deprecated [Web Terminals accessible from a running CI job](../../ci/interactive_web_terminal/_index.md).
@@ -33,8 +41,11 @@ GitLab can store and use credentials for a Kubernetes cluster.
 GitLab uses these credentials to provide access to
 [web terminals](../../ci/environments/_index.md#web-terminals-deprecated) for environments.
 
-> [!note]
-> Only users with at least the [Maintainer role](../../user/permissions.md) for the project access web terminals.
+{{< alert type="note" >}}
+
+Only users with at least the [Maintainer role](../../user/permissions.md) for the project access web terminals.
+
+{{< /alert >}}
 
 ## How web terminals work
 
@@ -120,14 +131,9 @@ they receive a `Connection failed` message.
 
 ## Limiting WebSocket connection time
 
-By default, terminal sessions do not expire.
+By default, terminal sessions do not expire. To limit the terminal session
+lifetime in your GitLab instance:
 
-Prerequisites:
-
-- Administrator access.
-
-To limit the terminal session lifetime in your GitLab instance:
-
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Web terminal**.
 1. Set a `max session time`.

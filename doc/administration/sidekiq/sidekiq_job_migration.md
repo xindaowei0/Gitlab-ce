@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Tenant Services
+stage: Data Access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Sidekiq job migration Rake tasks
 ---
@@ -12,8 +12,11 @@ title: Sidekiq job migration Rake tasks
 
 {{< /details >}}
 
-> [!warning]
-> This operation should be very uncommon. We do not recommend it for the vast majority of GitLab instances.
+{{< alert type="warning" >}}
+
+This operation should be very uncommon. We do not recommend it for the vast majority of GitLab instances.
+
+{{< /alert >}}
 
 Sidekiq routing rules allow administrators to re-route certain background jobs from their regular queue to an alternative queue. By default, GitLab uses one queue per background job type. GitLab has over 400 background job types, and so correspondingly it has over 400 queues.
 

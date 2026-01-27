@@ -170,13 +170,6 @@ Style/SignalException:
     - '**/*/Dangerfile'
     - 'tooling/danger/**/*.rb'
 
-# See https://gitlab.com/groups/gitlab-org/-/epics/5076
-RSpec/RailsControllerTesting:
-  Enabled: true
-  Include:
-    - '{,ee/,jh/}spec/controllers/**/*'
-    - '{,ee/,jh/}spec/requests/**/*'
-
 RSpec/SpecFilePathFormat:
   Exclude:
     - 'qa/**/*'
@@ -216,7 +209,6 @@ Naming/FileName:
     - 'ee/config/**/*'
     - 'jh/config/**/*'
     - 'db/**/*'
-    - 'ee/active_context/migrate/*'
     - 'ee/db/**/*'
     - 'ee/elastic/migrate/*'
     - 'lib/tasks/**/*.rake'
@@ -461,11 +453,6 @@ Gitlab/Json:
     - 'lib/quality/**/*'
     - 'tooling/danger/**/*'
 
-Gitlab/JsonSafeParse:
-  Description: 'Prefer Gitlab::Json.safe_parse over Gitlab::Json.parse for untrusted input'
-  Enabled: true
-  SafeAutoCorrect: false # Default parse_limits may not work always
-
 Gitlab/AvoidUploadedFileFromParams:
   Enabled: true
   Exclude:
@@ -594,7 +581,6 @@ Gitlab/AvoidUserOrganization:
     - 'lib/gitlab/current/organization.rb'
     - 'spec/**/*'
     - 'ee/spec/**/*'
-    - 'ee/db/fixtures/development/**/*'
 
 Gitlab/DisallowCurrentOrganizationIdSafeNavigation:
   Description: 'Use `Current.organization.id` instead of `Current.organization&.id`. `Current.organization` is expected to be assigned.'
@@ -862,13 +848,6 @@ API/DescriptionSuccessResponse:
     - 'lib/**/api/**/*.rb'
     - 'ee/lib/**/api/**/*.rb'
 
-API/DescriptionSummary:
-  Enabled: true
-  SafeAutoCorrect: false
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
 API/DescriptionTags:
   Enabled: true
   SafeAutoCorrect: false
@@ -876,19 +855,7 @@ API/DescriptionTags:
     - 'lib/**/api/**/*.rb'
     - 'ee/lib/**/api/**/*.rb'
 
-API/EntityFieldType:
-  Enabled: true
-  Include:
-    - 'lib/**/api/entities/**/*.rb'
-    - 'ee/lib/**/api/entities/**/*.rb'
-
 API/ParameterDescription:
-  Enabled: true
-  Include:
-    - 'lib/**/api/**/*.rb'
-    - 'ee/lib/**/api/**/*.rb'
-
-API/ParameterType:
   Enabled: true
   Include:
     - 'lib/**/api/**/*.rb'
@@ -1153,7 +1120,6 @@ Gitlab/NamespacedClass:
     - 'config/**/*.rb'
     - 'db/**/*.rb'
     - 'ee/bin/**/*'
-    - 'ee/active_context/migrate/*.rb'
     - 'ee/db/**/*.rb'
     - 'ee/elastic/**/*.rb'
     - 'scripts/**/*'
@@ -1451,10 +1417,6 @@ Tailwind/StringInterpolation:
   - '{,ee/,jh/}app/views/**/*.haml'
 
 Cop/ActiveRecordDependent:
-  Exclude:
-    # We need to allow `dependent:` clauses in the `User` model for batched deletion
-    # during `User#destroy`. See: https://gitlab.com/gitlab-org/gitlab/-/issues/378217
-    - app/models/user.rb
   Include:
     - ee/app/models/**/*.rb
 
@@ -1512,14 +1474,4 @@ Gitlab/NoHelpersInPresenters:
     - '{,ee/,jh/}app/presenters/**/*.rb'
 
 Gitlab/PreventOrganizationFirst:
-  Enabled: true
-
-Gitlab/AvoidDefaultOrganization:
-  Enabled: true
-
-Gitlab/AvoidConstDefaultOrganizationId:
-  Enabled: true
-
-Gitlab/UsersInternalOrganization:
-  Description: 'Enforce using Users::Internal.in_organization(organization) for bot methods'
   Enabled: true

@@ -83,19 +83,15 @@ Merge request diffs can be stored:
 
 ## Using object storage
 
-> [!warning]
-> Migrating to object storage is not reversible.
+{{< alert type="warning" >}}
 
-Instead of storing the external diffs on disk, you should use an object
-store like AWS S3. This configuration relies on valid preconfigured AWS credentials.
+Migrating to object storage is not reversible.
 
-> [!note]
-> Configuring object storage for external diffs in the
-> consolidated object storage settings
-> does not automatically enable external storage for merge request diffs.
-> You must explicitly set `external_diffs_enabled` to `true`.
+{{< /alert >}}
 
-To configure object storage for external diffs:
+Instead of storing the external diffs on disk, we recommended the use of an object
+store like AWS S3 instead. This configuration relies on valid AWS credentials to
+be configured already.
 
 {{< tabs >}}
 
@@ -107,9 +103,9 @@ To configure object storage for external diffs:
    gitlab_rails['external_diffs_enabled'] = true
    ```
 
-1. Configure the
-   [consolidated object storage settings](object_storage.md#configure-a-single-storage-connection-for-all-object-types-consolidated-form).
+1. Set [object storage settings](#object-storage-settings).
 1. Save the file and [reconfigure GitLab](restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
+   GitLab then migrates your existing merge request diffs to external storage.
 
 {{< /tab >}}
 
@@ -123,18 +119,20 @@ To configure object storage for external diffs:
      enabled: true
    ```
 
-1. Configure the
-   [consolidated object storage settings](object_storage.md#configure-a-single-storage-connection-for-all-object-types-consolidated-form).
+1. Set [object storage settings](#object-storage-settings).
 1. Save the file and [restart GitLab](restart_gitlab.md#self-compiled-installations) for the changes to take effect.
+   GitLab then migrates your existing merge request diffs to external storage.
 
 {{< /tab >}}
 
 {{< /tabs >}}
 
-After you reconfigure or restart GitLab, your existing merge request diffs are
-migrated to external storage.
+[Read more about using object storage with GitLab](object_storage.md).
 
-For more information, see [Object storage](object_storage.md).
+### Object Storage Settings
+
+You should use the
+[consolidated object storage settings](object_storage.md#configure-a-single-storage-connection-for-all-object-types-consolidated-form).
 
 ## Alternative in-database storage
 

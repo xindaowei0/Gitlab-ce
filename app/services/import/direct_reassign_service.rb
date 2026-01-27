@@ -67,27 +67,6 @@ module Import
       MODEL_LIST
     end
 
-    # Determines if reassignment without placeholder references can be used for the given model, attribute and
-    # source user.
-    #
-    # @param model_class [Class] The model class (e.g., Issue, MergeRequest)
-    # @param attribute [String] The model attribute/database column name
-    # @param source_user [Import::SourceUser] The source user being reassigned
-    #
-    # @return [Boolean] true if direct reassignment is supported, false otherwise
-    #
-    # == Decision Logic
-    #
-    # Direct reassignment is *not supported* when:
-    # 1. The placeholder user is an import_user type
-    # 2. The model class and attribute are excluded from the model list
-    def self.supported?(model_class, attribute, source_user)
-      return false if source_user.placeholder_user.import_user?
-
-      model_attributes = model_list[model_class.base_class.name]
-      !!model_attributes&.include?(attribute.to_s)
-    end
-
     def initialize(import_source_user, reassignment_throttling:, sleep_time: BATCH_SLEEP)
       @import_source_user = import_source_user
       @reassigned_by_user = import_source_user.reassigned_by_user
@@ -97,6 +76,7 @@ module Import
     end
 
     def execute
+      return if Feature.disabled?(:user_mapping_direct_reassignment, reassigned_by_user)
       return unless import_source_user.placeholder_user.placeholder?
 
       self.class.model_list.each do |model, columns|
@@ -114,14 +94,8 @@ module Import
 
     attr_accessor :import_source_user, :reassigned_by_user, :sleep_time, :execution_tracker, :reassignment_throttling
 
-    def transaction(model_class, _contributions)
-      model_class.transaction do
-        yield
-      end
-    end
-
-    # @param model [String] - Model name as string
-    # @param column [String] - Model attribute/db column
+    # @param model [String]
+    # @param column [String]
     def direct_reassign_model_user_references(model, column)
       model_class = model.constantize
 
@@ -130,7 +104,7 @@ module Import
 
         begin
           # First, try to update user references in batches
-          update_count = transaction(model_class, contributions) do
+          update_count = model_class.transaction do
             contributions.update_all(column => import_source_user.reassign_to_user_id)
           end
 
@@ -150,8 +124,8 @@ module Import
       end
     end
 
-    # @param model_class [Class] - Model class, for example Issue
-    # @param column [String] - Model attribute/db column
+    # @param model [String]
+    # @param column [String]
     # rubocop:disable CodeReuse/ActiveRecord -- this query is performed in several distinct model
     def find_batch_of_contributions(model_class, column)
       model_class.where(column => import_source_user.placeholder_user_id)
@@ -160,7 +134,7 @@ module Import
     # rubocop:enable CodeReuse/ActiveRecord
 
     def reassign_single_contribution(model_class, contribution, column)
-      transaction(model_class, contribution) do
+      model_class.transaction do
         contribution.update_column(column, import_source_user.reassign_to_user_id)
       end
     rescue ActiveRecord::RecordNotUnique

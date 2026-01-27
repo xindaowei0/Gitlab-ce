@@ -17,8 +17,11 @@ Users can be deleted from a GitLab instance, either by:
 - The user themselves.
 - An administrator.
 
-> [!note]
-> Deleting a user deletes all projects in that user namespace.
+{{< alert type="note" >}}
+
+Deleting a user deletes all projects in that user namespace.
+
+{{< /alert >}}
 
 ## Delete your own account
 
@@ -34,14 +37,20 @@ Users can be deleted from a GitLab instance, either by:
 
 {{< /history >}}
 
-> [!note]
-> On GitLab Self-Managed, this feature is disabled by default. Use the
-> [application settings API](../../../api/settings.md) to enable the
-> `delay_user_account_self_deletion` setting for the instance.
+{{< alert type="note" >}}
+
+On GitLab Self-Managed, this feature is disabled by default. Use the
+[application settings API](../../../api/settings.md) to enable the
+`delay_user_account_self_deletion` setting for the instance.
+
+{{< /alert >}}
 
 You can schedule your account for deletion. When you delete your account, it enters a pending
-deletion state. Generally, deletions complete in one or two hours but can take up to seven days for
-accounts that are associated with comments, issues, merge requests, notes, or snippets.
+deletion state. Generally, deletions happen in an hour, but can take up to seven days for
+accounts that are either:
+
+- Associated with comments, issues, merge requests, notes, or snippets
+- Not part of a paid plan
 
 While your account is pending deletion:
 
@@ -50,13 +59,16 @@ While your account is pending deletion:
 - You cannot create a new account with the same primary email address unless you change the
   email address first.
 
-> [!note]
-> After the account is deleted, any user can create a user account with the same username. If
-> another user takes the username, you cannot reclaim it.
+{{< alert type="note" >}}
+
+After the account is deleted, any user can create a user account with the same username. If
+another user takes the username, you cannot reclaim it.
+
+{{< /alert >}}
 
 To delete your own account:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Select **Delete account**.
@@ -79,7 +91,7 @@ Prerequisites:
 
 To delete a user:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Select a user.
 1. Under the **Account** tab, select:
@@ -88,18 +100,20 @@ To delete a user:
    - **Delete user and contributions** to delete the user and their associated records. This option also removes all groups (and
      projects within these groups) where the user is the sole direct Owner of a group. Inherited ownership doesn't apply.
 
-> [!warning]
-> Using the **Delete user and contributions** option may result in removing more data than intended. See
-> [associated records](#associated-records) for additional details.
+{{< alert type="warning" >}}
+
+Using the **Delete user and contributions** option may result in removing more data than intended. See
+[associated records](#associated-records) for additional details.
+
+{{< /alert >}}
 
 ### Associated records
 
 When deleting users, you can either:
 
-- Delete just the user, but move contributions to a ghost user:
-  - This internal user acts as a container for all deleted users' contributions.
-  - On GitLab.com, this user is called Ghost User (`@ghost1`).
-  - The user's profile and personal projects are deleted, instead of moved to Ghost User.
+- Delete just the user, but move contributions to a system-wide "Ghost User":
+  - The `@ghost` acts as a container for all deleted users' contributions.
+  - The user's profile and personal projects are deleted, instead of moved to the Ghost User.
 - Delete the user and their contributions, including:
   - Abuse reports.
   - Emoji reactions.
@@ -127,12 +141,11 @@ records are always removed.
 The deleting associated records option can be requested in the [API](../../../api/users.md#delete-a-user) as well as
 the **Admin** area.
 
-> [!warning]
-> User approvals are associated with a user ID. Other user contributions do not have an associated user ID. When you
-> delete a user and their contributions are moved to a ghost user, the approval contributions refer to a missing or
-> invalid user ID. Instead of deleting users, consider [blocking](../../../administration/moderate_users.md#block-a-user),
-> [banning](../../../administration/moderate_users.md#ban-a-user), or [deactivating](../../../administration/moderate_users.md#deactivate-a-user)
-> them.
+{{< alert type="warning" >}}
+
+User approvals are associated with a user ID. Other user contributions do not have an associated user ID. When you delete a user and their contributions are moved to a "Ghost User", the approval contributions refer to a missing or invalid user ID. Instead of deleting users, consider [blocking](../../../administration/moderate_users.md#block-a-user), [banning](../../../administration/moderate_users.md#ban-a-user), or [deactivating](../../../administration/moderate_users.md#deactivate-a-user) them.
+
+{{< /alert >}}
 
 ## Delete the root account on a GitLab Self-Managed instance
 
@@ -142,8 +155,11 @@ the **Admin** area.
 
 {{< /details >}}
 
-> [!warning]
-> The root account is the most privileged account on the system. Deleting the root account might result in losing access to the instance [**Admin** area](../../../administration/admin_area.md) if there is no other administrator available on the instance.
+{{< alert type="warning" >}}
+
+The root account is the most privileged account on the system. Deleting the root account might result in losing access to the instance [**Admin** area](../../../administration/admin_area.md) if there is no other administrator available on the instance.
+
+{{< /alert >}}
 
 You can delete the root account using either the UI or the [GitLab Rails console](../../../administration/operations/rails_console.md).
 
@@ -166,8 +182,11 @@ To delete the root account:
 
 ### Use the GitLab Rails console
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 Prerequisites:
 

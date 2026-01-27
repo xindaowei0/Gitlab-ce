@@ -56,7 +56,7 @@ Prerequisites:
 
 To create a custom field:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Settings** > **Issues**.
 1. Select **Create field**.
@@ -87,7 +87,7 @@ Prerequisites:
 
 To edit a custom field:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Settings** > **Issues**.
 1. Next to the field you want to edit, select **Edit `<field name>`** ({{< icon name="pencil" >}}).
@@ -105,7 +105,7 @@ Prerequisites:
 
 To archive a custom field:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Settings** > **Issues**.
 1. Next to the field you want to archive, select **Archive `<field name>`** ({{< icon name="archive" >}}).
@@ -121,7 +121,7 @@ Prerequisites:
 
 To unarchive a custom field:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    This group must be at the top level.
 1. Select **Settings** > **Issues**.
 1. Select the **Archived** tab to list archived fields.
@@ -137,7 +137,7 @@ Prerequisites:
 - If you have the Guest role, you can set custom fields only when creating a work item.
 
 1. Go to a work item.
-1. In the right sidebar, find the section for the custom field you want to edit, and then select **Edit**.
+1. On the right sidebar, find the section for the custom field you want to edit, and then select **Edit**.
 1. Enter or select the desired value.
    - A text field value can have at most 1024 characters.
 1. Select any area outside the field.

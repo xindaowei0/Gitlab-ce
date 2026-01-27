@@ -59,7 +59,6 @@ export default {
         return {
           iid: this.pipeline.iid,
           fullPath: this.projectPath,
-          retried: false,
         };
       },
       skip() {
@@ -132,10 +131,9 @@ export default {
     @hidden="onHideDropdown"
     @shown="onShowDropdown"
   >
-    <template #toggle="{ accessibilityAttributes }">
+    <template #toggle>
       <gl-button
         v-gl-tooltip.hover="dropdownTooltipTitle"
-        v-bind="accessibilityAttributes"
         data-testid="pipeline-mini-graph-dropdown-toggle"
         :title="dropdownTooltipTitle"
         class="!gl-rounded-full"

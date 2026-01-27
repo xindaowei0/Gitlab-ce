@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'json'
-require_relative '../../../../scripts/coverage/path_normalizer'
 
 module QA
   module Support
@@ -13,7 +12,7 @@ module QA
         def initialize(output)
           super
 
-          @full_coverage_by_example = {}
+          @test_mapping = Hash.new { |hsh, key| hsh[key] = [] }
           @logger = Runtime::Logger.logger
           @cov_api_endpoint = "#{Runtime::Scenario.gitlab_address}/api/v4/internal/coverage"
           @headers_access_token = {
@@ -33,7 +32,7 @@ module QA
         # @param [RSpec::Core::Notifications::ExamplesNotification] notification
         # @return [void]
         def stop(_notification)
-          save_coverage_data
+          save_test_mapping
         end
 
         # Example start event
@@ -72,11 +71,7 @@ module QA
           end
 
           example_path = example_notification.example.metadata[:location]
-          full_coverage_data = JSON.parse(response.body)
-
-          # Store full coverage data for both test selection and LCOV conversion
-          full_coverage_by_example[example_path] = full_coverage_data
-
+          test_mapping[example_path] = JSON.parse(response.body)
           logger.info("Fetched coverage data")
         rescue StandardError
           logger.error("Failed to fetch coverage data, code: #{response.code}, body: #{response.body}")
@@ -86,43 +81,22 @@ module QA
           example_notification.example.execution_result.status == :failed
         end
 
-        # Save coverage data
-        # - Test mapping (file paths only) for test selection
-        # - Full coverage data for LCOV conversion
+        # Save coverage test mapping file
         #
         # @return [void]
-        def save_coverage_data
-          return if full_coverage_by_example.empty?
+        def save_test_mapping
+          file = "tmp/test-code-paths-mapping-#{ENV['CI_JOB_NAME_SLUG'] || 'local'}-#{SecureRandom.hex(6)}.json"
+          # To write two different files in case of failed specs being retried
 
-          # Normalize paths in coverage data (Coverband returns absolute paths)
-          normalized_coverage = full_coverage_by_example.transform_values do |coverage_data|
-            normalize_coverage_paths(coverage_data)
-          end
-
-          # Derive test mapping from normalized coverage data
-          test_mapping = normalized_coverage.transform_values(&:keys)
-
-          mapping_file = "tmp/test-code-paths-mapping-#{ENV['CI_JOB_NAME_SLUG'] || 'local'}-#{SecureRandom.hex(6)}.json"
-          File.write(mapping_file, test_mapping.to_json)
-          logger.info("Saved test coverage mapping data to #{mapping_file}")
-
-          coverage_file = "tmp/coverband-coverage-#{ENV['CI_JOB_NAME_SLUG'] || 'local'}-#{SecureRandom.hex(6)}.json"
-          File.write(coverage_file, normalized_coverage.to_json)
-          logger.info("Saved full Coverband coverage data to #{coverage_file}")
+          File.write(file, test_mapping.to_json)
+          logger.info("Saved test coverage mapping data to #{file}")
         rescue StandardError => e
-          logger.error("Failed to save coverage data, error: #{e}")
+          logger.error("Failed to save test coverage mapping data, error: #{e}")
         end
 
         private
 
-        attr_reader :full_coverage_by_example, :logger, :headers_access_token, :cov_api_endpoint
-
-        # Normalizes file paths from Coverband API to clean relative paths.
-        # Coverband returns absolute paths like /builds/gitlab-org/gitlab/app/models/user.rb
-        # This normalizes to: app/models/user.rb
-        def normalize_coverage_paths(coverage_data)
-          coverage_data.transform_keys { |path| PathNormalizer.normalize(path) }
-        end
+        attr_reader :test_mapping, :logger, :headers_access_token, :cov_api_endpoint
       end
     end
   end

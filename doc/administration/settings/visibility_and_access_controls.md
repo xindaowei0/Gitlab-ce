@@ -30,7 +30,7 @@ Prerequisites:
 
 To access the visibility and access control options:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 
@@ -47,7 +47,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. For **Default minimum role required to create projects**, select the desired role:
@@ -58,9 +58,12 @@ Prerequisites:
    - Developers.
 1. Select **Save changes**.
 
-> [!note]
-> If you select **Administrators** and [Admin Mode](sign_in_restrictions.md#admin-mode)
-> is enabled, administrators must enter Admin Mode to create new projects.
+{{< alert type="note" >}}
+
+If you select **Administrators** and [Admin Mode](sign_in_restrictions.md#admin-mode)
+is enabled, administrators must enter Admin Mode to create new projects.
+
+{{< /alert >}}
 
 ## Restrict project deletion to administrators
 
@@ -77,7 +80,7 @@ Prerequisites:
 
 To restrict project deletion to only administrators:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. Scroll to **Allowed to delete projects**, and select **Administrators**.
@@ -92,17 +95,21 @@ To disable the restriction:
 
 {{< history >}}
 
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 16.0. Premium and Ultimate only.
-- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in GitLab 18.0.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) a feature flag in GitLab 18.5 called `allow_immediate_namespaces_deletion` that controls the immediate deletion instance setting for groups and projects scheduled for deletion. Enabled by default on GitLab Self-Managed and GitLab.com. Disabled by default on GitLab Dedicated.
+- Enabled delayed deletion for projects by default [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+- [Changed to default behavior for groups](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) on the Premium and Ultimate tier in GitLab 16.0.
+- [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
+- [Instance setting](#immediate-deletion) to allow immediate deletion for groups or projects scheduled for deletion [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205556) in GitLab 18.5. Enabled by default. Disabled on GitLab.com and Dedicated.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
 
-Deletion protection prevents accidental deletion of groups and projects on your instance.
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+These protections help guard against accidental deletion of groups and projects on your instance.
 
 ### Retention period
 
@@ -111,41 +118,50 @@ the retention period is 30 days, but you can change it to a value between `1` an
 
 Prerequisites:
 
-- You must have administrator access.
+- You must be an administrator.
 
 To configure deletion protection for groups and projects:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
-1. Scroll to **Retention period** and set the retention period to a value between `1` and `90` days.
+1. Scroll to **Deletion protection** and set the retention period to a value between `1` and `90` days.
 1. Select **Save changes**.
 
 ### Immediate deletion
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) a feature flag in GitLab 18.5 called `allow_immediate_namespaces_deletion` that controls the immediate deletion instance setting for groups and projects scheduled for deletion. Enabled by default on GitLab Self-Managed and GitLab.com. Disabled by default on GitLab Dedicated.
+- Instance setting to allow immediate deletion for groups or projects scheduled for deletion
+  [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/205556) in GitLab 18.5
+  [with a flag](../feature_flags/_index.md) named `allow_immediate_namespaces_deletion`.
+  Enabled by default on self-managed, but disabled on GitLab.com and Dedicated.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
 
-By default, immediate deletion is turned on for groups and projects scheduled for deletion. This way, users
-can bypass the configured retention period and delete groups or projects immediately.
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
-To disable immediate deletion:
+{{< /alert >}}
 
-1. In the upper-right corner, select **Admin**.
+By default, immediate deletion is allowed for groups and projects marked for deletion. This allows users
+to effectively bypass the configured retention period and delete groups or projects immediately.
+
+This can be disabled, so that groups and projects are only deleted automatically after the configured retention period:
+
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. Scroll to **Immediate deletion** and uncheck the checkbox.
 1. Select **Save changes**.
 
-> [!note]
-> Administrators can always immediately delete groups and projects through the Admin pages.
+{{< alert type="note" >}}
+
+Administrators can always immediately delete groups and projects through the Admin pages.
+
+{{< /alert >}}
 
 ### Override defaults and delete immediately
 
@@ -163,7 +179,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. Select the desired default project visibility:
@@ -181,7 +197,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. For **Default snippet visibility**, select your desired visibility level:
@@ -200,7 +216,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. For **Default group visibility**, select your desired visibility level:
@@ -236,23 +252,26 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. For **Restricted visibility levels**, select the desired visibility levels to restrict.
    - If you restrict the **Public** level:
-     - Only administrators can create public groups, projects, and snippets.
-     - User profiles are visible to only authenticated users through the Web interface.
-     - User attributes are not visible through the GraphQL API.
+      - Only administrators can create public groups, projects, and snippets.
+      - User profiles are visible to only authenticated users through the Web interface.
+      - User attributes are not visible through the GraphQL API.
    - If you restrict the **Internal** level:
      - Only administrators can create internal groups, projects, and snippets.
    - If you restrict the **Private** level:
      - Only administrators can create private groups, projects, and snippets.
 1. Select **Save changes**.
 
-> [!note]
-> You cannot restrict a visibility level that is set as the default for new projects or groups.
-> Conversely, you cannot set a restricted visibility level as the default for new projects or groups.
+{{< alert type="note" >}}
+
+You cannot restrict a visibility level that is set as the default for new projects or groups.
+Conversely, you cannot set a restricted visibility level as the default for new projects or groups.
+
+{{< /alert >}}
 
 ## Configure enabled Git access protocols
 
@@ -273,7 +292,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. For **Enabled Git access protocols**, select your desired protocols:
@@ -282,10 +301,13 @@ Prerequisites:
    - Only HTTP(S).
 1. Select **Save changes**.
 
-> [!warning]
-> GitLab [allows the HTTP(S) protocol](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/18021)
-> for Git clone or fetch requests performed [with GitLab CI/CD job tokens](../../ci/jobs/ci_job_token.md).
-> This happens even if you select **Only SSH**, because GitLab Runner and CI/CD jobs require this setting.
+{{< alert type="warning" >}}
+
+GitLab [allows the HTTP(S) protocol](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/18021)
+for Git clone or fetch requests performed [with GitLab CI/CD job tokens](../../ci/jobs/ci_job_token.md).
+This happens even if you select **Only SSH**, because GitLab Runner and CI/CD jobs require this setting.
+
+{{< /alert >}}
 
 ## Customize Git clone URL for HTTP(S)
 
@@ -310,7 +332,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. Enter a root URL for **Custom Git clone URL for HTTP(S)**.
@@ -322,7 +344,7 @@ These options specify the [permitted types and lengths](../../security/ssh_keys_
 
 To specify a restriction for each key type:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. Go to **RSA SSH keys**.
@@ -347,7 +369,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Repository**.
 1. Expand **Repository mirroring**.
 1. Select **Allow project maintainers to configure repository mirroring**.
@@ -370,7 +392,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. In **Globally-allowed IP ranges**, provide a list of IP address ranges. This list:
@@ -390,8 +412,11 @@ Prerequisites:
 Administrators can prevent non-administrators from inviting users to all groups or projects on the instance.
 When you configure this setting, only administrators can invite users to groups or projects on the instance.
 
-> [!note]
-> Features such as [sharing](../../user/project/members/sharing_projects_groups.md) or [migrations](../../user/import/_index.md) can still allow access to these groups and projects.
+{{< alert type="note" >}}
+
+Features such as [sharing](../../user/project/members/sharing_projects_groups.md) or [migrations](../../user/project/import/_index.md) can still allow access to these groups and projects.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -399,41 +424,8 @@ Prerequisites:
 
 To prevent invitations:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. Select the **Prevent group member invitations** checkbox.
-1. Select **Save changes**.
-
-## Display GitLab Credits user data
-
-{{< history >}}
-
-- Instance setting to allow the display of user data
-  [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214538) in GitLab 18.7
-  [with a flag](../feature_flags/_index.md) named `usage_billing_dev`.
-
-{{< /history >}}
-
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-Prerequisites:
-
-- You must be an administrator.
-
-To turn on the display of user data on the [GitLab Credits dashboard](../../subscriptions/gitlab_credits.md#gitlab-credits-dashboard):
-
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **General**.
-1. Expand **Visibility and access controls**.
-1. For the **GitLab Credits dashboard**, select the **Display user data** checkbox.
 1. Select **Save changes**.

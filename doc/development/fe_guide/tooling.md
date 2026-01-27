@@ -9,8 +9,6 @@ title: Tooling
 
 We use ESLint to encapsulate and enforce frontend code standards. Our configuration may be found in the [`gitlab-eslint-config`](https://gitlab.com/gitlab-org/gitlab-eslint-config) project.
 
-You can set the environment variable `REVEAL_ESLINT_TODO` to `1` in your environment (and your IDE's) to see pending eslint todo's that were excluded by `.eslint_todo/*.mjs`. This allows you to reveal existing `eslint` exceptions to fix them along your daily work.
-
 ### Yarn Script
 
 This section describes yarn scripts that are available to validate and apply automatic fixes to files using ESLint.
@@ -53,8 +51,11 @@ yarn run lint:eslint:all:fix
 
 If manual changes are required, a list of changes are sent to the console.
 
-> [!warning]
-> Limit use to global rule updates. Otherwise, the changes can lead to huge Merge Requests.
+{{< alert type="warning" >}}
+
+Limit use to global rule updates. Otherwise, the changes can lead to huge Merge Requests.
+
+{{< /alert >}}
 
 ### Disabling ESLint in new files
 
@@ -174,8 +175,11 @@ It is strongly encouraged that you:
 - Put in an **alternative path for developers** looking to use this function.
 - **Provide a link to the issue** that tracks the migration process.
 
-> [!note]
-> Uses are detected if you import the deprecated function into another file. They are not detected when the function is used in the same file.
+{{< alert type="note" >}}
+
+Uses are detected if you import the deprecated function into another file. They are not detected when the function is used in the same file.
+
+{{< /alert >}}
 
 Running `$ yarn eslint` after this will give us the list of deprecated usages:
 

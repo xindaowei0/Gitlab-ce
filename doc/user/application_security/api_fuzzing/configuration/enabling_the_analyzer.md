@@ -46,12 +46,12 @@ a YAML snippet that you can paste in your GitLab CI/CD configuration.
 
 To generate an API fuzzing configuration snippet:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **API Fuzzing** row, select **Enable API Fuzzing**.
 1. Complete the fields. For details see [available CI/CD variables](variables.md).
 1. Select **Generate code snippet**.
-   A dialog opens with the YAML snippet corresponding to the options you've selected in the form.
+   A modal opens with the YAML snippet corresponding to the options you've selected in the form.
 1. Do one of the following:
    1. To copy the snippet to your clipboard, select **Copy code only**.
    1. To add the snippet to your project's `.gitlab-ci.yml` file, select
@@ -156,9 +156,12 @@ uses them to perform testing.
 
 For more details, including how to create a HAR file, see [HTTP archive format](../create_har_files.md).
 
-> [!warning]
-> HAR files may contain sensitive information such as authentication tokens, API keys, and session
-> cookies. You should review the HAR file contents before adding them to a repository.
+{{< alert type="warning" >}}
+
+HAR files may contain sensitive information such as authentication tokens, API keys, and session
+cookies. You should review the HAR file contents before adding them to a repository.
+
+{{< /alert >}}
 
 ### Configure web API fuzzing with a HAR file
 
@@ -236,8 +239,11 @@ Introspection is enabled by default to allow tools like GraphiQL to work.
 
 The GraphQL support in API fuzzing is able to query a GraphQL endpoint for the schema.
 
-> [!note]
-> The GraphQL endpoint must support introspection queries for this method to work correctly.
+{{< alert type="note" >}}
+
+The GraphQL endpoint must support introspection queries for this method to work correctly.
+
+{{< /alert >}}
 
 To configure API fuzzing to use an GraphQL endpoint URL that provides information about the target API to test:
 
@@ -343,10 +349,13 @@ When used with the GitLab API fuzzer, Postman Collections must contain definitio
 test with valid data. The API fuzzer extracts all the API definitions and uses them to perform
 testing.
 
-> [!warning]
-> Postman Collection files may contain sensitive information such as authentication tokens, API keys,
-> and session cookies. You should review the Postman Collection file contents before adding
-> them to a repository.
+{{< alert type="warning" >}}
+
+Postman Collection files may contain sensitive information such as authentication tokens, API keys,
+and session cookies. You should review the Postman Collection file contents before adding
+them to a repository.
+
+{{< /alert >}}
 
 ### Configure Web API fuzzing with a Postman Collection file
 
@@ -437,10 +446,13 @@ Variable scopes in Postman can be a daunting topic and not everyone is familiar 
 
 As mentioned previously, there are different variable scopes, and each of them has a purpose and can be used to provide more flexibility to your Postman document. There is an important note on how values for variables are computed, as per Postman documentation:
 
-> [!note]
-> If a variable with the same name is declared in two different scopes, the value stored in the variable
-> with narrowest scope is used. For example, if there is a global variable named `username` and
-> a local variable named `username`, the local value is used when the request runs.
+{{< alert type="note" >}}
+
+If a variable with the same name is declared in two different scopes, the value stored in the variable
+with narrowest scope is used. For example, if there is a global variable named `username` and
+a local variable named `username`, the local value is used when the request runs.
+
+{{< /alert >}}
 
 The following is a summary of the variable scopes supported by the Postman Client and API fuzzing:
 
@@ -449,7 +461,7 @@ The following is a summary of the variable scopes supported by the Postman Clien
   The Postman Client supports a single active environment along with the global environment. The variables defined in an active user-created environment take precedence over variables defined in the global environment. The Postman Client allows exporting your environment into a JSON file, which can be used with API fuzzing.
 - **Collection scope** is a group of variables declared in a given collection. The collection variables are available to the collection where they have been declared and the nested requests or collections. Variables defined in the collection scope take precedence over the global environment scope and also the environment scope.
   The Postman Client can export one or more collections into a JSON file, this JSON file contains selected collections, requests, and collection variables.
-- **API fuzzing scope** is a new scope added by API fuzzing to allow users to provide extra variables, or override variables defined in other supported scopes. This scope is not supported by Postman. The API fuzzing scope variables are provided using a [custom JSON file format](#api-fuzzing-scope-custom-json-file-format).
+- **API fuzzing scope** is a new scope added by API fuzzing to allow users to provide extra variables, or override variables defined in other supported scopes. This scope is not supported by Postman. The API Fuzzing Scope variables are provided using a [custom JSON file format](#api-fuzzing-scope-custom-json-file-format).
   - Override values defined in the environment or collection
   - Defining variables from scripts
   - Define a single row of data from the unsupported _data scope_
@@ -491,7 +503,7 @@ For more details on exporting variables in different supported scopes, see:
 
 The custom JSON file format is a JSON object where each object property represents a variable name and the property value represents the variable value. This file can be created using your favorite text editor, or it can be produced by an earlier job in your pipeline.
 
-This example defines two variables `base_url` and `token` in the API fuzzing scope:
+This example defines two variables `base_url` and `token` in the API Fuzzing scope:
 
 ```json
 {
@@ -506,7 +518,7 @@ The scopes: global, environment, collection, and GitLab API fuzzing are supporte
 
 The following table provides a quick reference for mapping scope files/URLs to API fuzzing configuration variables:
 
-| Scope              |  How to provide |
+| Scope              |  How to Provide |
 | ------------------ | --------------- |
 | Global environment | FUZZAPI_POSTMAN_COLLECTION_VARIABLES |
 | Environment        | FUZZAPI_POSTMAN_COLLECTION_VARIABLES |
@@ -888,7 +900,7 @@ Follow these steps to view details of a fuzzing fault:
      page. This page shows all vulnerabilities from the default branch only.
    - In a merge request, go the merge request's **Security** section and select the **Expand**
      button. API fuzzing faults are available in a section labeled
-     **API fuzzing detected N potential vulnerabilities**. Select the title to display the fault
+     **API Fuzzing detected N potential vulnerabilities**. Select the title to display the fault
      details.
 
 1. Select the fault's title to display the fault's details. The table below describes these details.

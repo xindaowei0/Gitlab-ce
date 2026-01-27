@@ -15,10 +15,6 @@ title: CI/CD settings
 
 Configure CI/CD settings for your GitLab instance in the Admin area.
 
-Prerequisites:
-
-- You must have administrator access.
-
 The following settings are available:
 
 - Variables: Configure CI/CD variables available to all projects in your instance.
@@ -34,7 +30,7 @@ Customize CI/CD settings, including Auto DevOps, instance runners, and job artif
 
 To access these settings:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 
@@ -74,7 +70,7 @@ To add instance runner details:
 
 To view the rendered details:
 
-1. In the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Runners**.
 
@@ -90,7 +86,7 @@ Prerequisites:
 
 To share a project runner with multiple projects:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. From the left sidebar, select **CI/CD** > **Runners**.
 1. Select the runner you want to edit.
 1. In the upper-right corner, select **Edit** ({{< icon name="pencil" >}}).
@@ -110,8 +106,11 @@ Each artifact file in a job has a default maximum size of 100 MB.
 Job artifacts defined with `artifacts:reports` can have [different limits](../../administration/instance_limits.md#maximum-file-size-per-type-of-artifact).
 When different limits apply, the smaller value is used.
 
-> [!note]
-> This setting applies to the size of the final archive file, not individual files in a job.
+{{< alert type="note" >}}
+
+This setting applies to the size of the final archive file, not individual files in a job.
+
+{{< /alert >}}
 
 You can configure artifact size limits for:
 
@@ -128,7 +127,7 @@ To change the maximum artifact size for an instance:
 
 To change the maximum artifact size for a group or project:
 
-1. In the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 1. Change the value of **Maximum artifacts size** (in MB).
@@ -164,9 +163,12 @@ If turned off for an instance, it cannot be turned on for individual projects.
 When this feature is turned off, existing preserved artifacts don't immediately expire.
 A new successful pipeline must run on a branch before its artifacts can expire.
 
-> [!note]
-> All application settings have a [customizable cache expiry interval](../application_settings_cache.md),
-> which can delay the effect of settings changes.
+{{< alert type="note" >}}
+
+All application settings have a [customizable cache expiry interval](../application_settings_cache.md),
+which can delay the effect of settings changes.
+
+{{< /alert >}}
 
 To keep artifacts from the latest successful pipelines:
 
@@ -221,9 +223,12 @@ When disabled, the [default role to use pipeline variables](../../user/group/acc
 setting is set to **No one allowed** for new groups, which cascades to new projects in the new groups.
 When enabled, the setting defaults to **Developer** instead.
 
-> [!warning]
-> To keep the most secure defaults for new groups and projects, the recommendation is
-> to set this setting to disabled.
+{{< alert type="warning" >}}
+
+To keep the most secure defaults for new groups and projects, the recommendation is
+to set this setting to disabled.
+
+{{< /alert >}}
 
 To allow pipeline variables by default in all new projects in new groups:
 
@@ -287,7 +292,7 @@ The default value is `0`, which means there is no restriction.
 Set the maximum number of tag or branch pipelines that can be triggered by a single Git push.
 For more information about this limit, see [number of pipelines per Git push](../instance_limits.md#number-of-pipelines-per-git-push).
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 1. Change the value of **Pipeline limit per Git push**.
@@ -383,7 +388,7 @@ Configure NuGet package validation, Helm package limits, package file size limit
 
 To access these settings:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Package registry**.
 
@@ -441,22 +446,17 @@ Control whether package requests are forwarded to public registries when package
 
 By default, GitLab forwards package requests to their respective public registries:
 
-- Maven requests are forwarded to [Maven Central](https://search.maven.org/).
-- npm requests are forwarded to [npmjs.com](https://www.npmjs.com/).
-- PyPI requests are forwarded to [pypi.org](https://pypi.org/).
+- Maven requests to [Maven Central](https://search.maven.org/)
+- npm requests to [npmjs.com](https://www.npmjs.com/)
+- PyPI requests to [pypi.org](https://pypi.org/)
 
-To turn off package forwarding:
+To stop package forwarding:
 
-1. In the upper-right corner, select **Admin**.
-1. Select **Overview** > **Groups**.
-1. On the left sidebar, select **Settings** > **CI/CD**.
-1. Expand **Package registry**.
-1. Clear either of the following checkboxes:
-   - **Forward npm package requests**
-   - **Forward PyPI package requests**
+1. Clear any of these checkboxes:
+   - **Forward Maven package requests to the Maven registry if the packages are not found in the GitLab Package registry**
+   - **Forward npm package requests to the npm registry if the packages are not found in the GitLab package registry**
+   - **Forward PyPI package requests to the PyPI registry if the packages are not found in the GitLab package registry**
 1. Select **Save changes**.
-
-To turn off request forwarding for Maven packages, see [Maven packages in the package registry](../../user/packages/maven_repository/_index.md#request-forwarding-to-maven-central).
 
 ## Access runner settings
 
@@ -464,7 +464,7 @@ Configure runner version management and registration settings.
 
 To access these settings:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Runners**.
 
@@ -510,10 +510,13 @@ To restrict runner registration:
    - **Members of the group can create runners**
 1. Select **Save changes**.
 
-> [!note]
-> When you disable runner registration for project members, the registration
-> token automatically rotates. The previous token becomes invalid and you must
-> use the new registration token for the project.
+{{< alert type="note" >}}
+
+When you disable runner registration for project members, the registration
+token automatically rotates. The previous token becomes invalid and you must
+use the new registration token for the project.
+
+{{< /alert >}}
 
 ### Restrict runner registration for a specific group
 
@@ -526,7 +529,7 @@ Prerequisites:
 
 To restrict runner registration for a specific group:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Groups** and find your group.
 1. Select **Edit**.
 1. Under **Runner Registration**, clear the **New group runners can be registered** checkbox.
@@ -538,7 +541,7 @@ Control how CI/CD job tokens can access your projects.
 
 To access these settings:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Job token permissions**.
 
@@ -552,11 +555,7 @@ To access these settings:
 
 Require all projects to control job token access using an allowlist.
 
-When this setting is enabled:
-
-- CI/CD job tokens can only access projects when the token's source project is added to the allowlist.
-- The [CI/CD job token scope API](../../api/project_job_token_scopes.md#patch-a-projects-cicd-job-token-access-settings) returns an error if a user attempts to disable the allowlist.
-
+When enforced, CI/CD job tokens can only access projects when the token's source project is added to the project's allowlist.
 For more information, see [control job token access to your project](../../ci/jobs/ci_job_token.md#control-job-token-access-to-your-project).
 
 To enforce job token allowlists:
@@ -570,7 +569,7 @@ Control how CI/CD job logs are stored and processed.
 
 To access these settings:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Job logs**.
 
@@ -595,61 +594,11 @@ Prerequisites:
 
 To turn on incremental logging for all projects:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand the **Job logs** section.
 1. Under **Incremental logging configuration**, select the **Turn on incremental logging** checkbox.
 1. Select **Save changes**.
-
-## CI/CD Catalog settings
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/work_items/582044) in GitLab 18.7.
-
-{{< /history >}}
-
-Control which projects can publish components to the [CI/CD Catalog](../../ci/components/_index.md).
-
-To access these settings:
-
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**.
-1. Expand **Catalog**.
-
-### Restrict CI/CD Catalog publishing
-
-By default, any project can publish components to the CI/CD Catalog.
-You can restrict publishing to specific projects by configuring an allowlist.
-
-When the allowlist is:
-
-- Empty (default): All projects can publish to the Catalog.
-- Populated with any number of projects: Only projects matching an entry in the allowlist can publish.
-
-You can define entries in the allowlist with:
-
-- Exact project paths, for example `my-group/my-project`.
-- Regular expressions: for example:
-  - `my-group/.*`: all projects in the group.
-  - `my-group/security-.*`: Projects starting with `security-`.
-
-To configure the CI/CD Catalog publishing allowlist:
-
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **CI/CD**.
-1. Expand **Catalog**.
-1. In the **CI/CD Catalog publishing allowlist** text area, enter one path pattern per line.
-1. Select **Save changes**.
-
-Projects not in the allowlist receive a `not authorized to publish` error when attempting to publish a component version.
 
 ## Required pipeline configuration (deprecated)
 
@@ -668,10 +617,13 @@ Projects not in the allowlist receive a `not authorized to publish` error when a
 
 {{< /history >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 15.9
-> and was removed in 17.0. From 17.4, it is available only behind the feature flag `required_pipelines`, disabled by default.
-> Use [compliance pipelines](../../user/compliance/compliance_pipelines.md) instead. This change is a breaking change.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 15.9
+and was removed in 17.0. From 17.4, it is available only behind the feature flag `required_pipelines`, disabled by default.
+Use [compliance pipelines](../../user/compliance/compliance_pipelines.md) instead. This change is a breaking change.
+
+{{< /alert >}}
 
 You can set a [CI/CD template](../../ci/examples/_index.md#cicd-templates)
 as a required pipeline configuration for all projects on a GitLab instance. You can
@@ -697,7 +649,7 @@ in the pipeline editor.
 
 To select a CI/CD template for the required pipeline configuration:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings** > **CI/CD**.
 1. Expand the **Required pipeline configuration** section.
 1. Select a CI/CD template from the dropdown list.

@@ -60,7 +60,7 @@ see [epic 3869](https://gitlab.com/groups/gitlab-org/-/epics/3869).
 
 By default, merge requests in projects can be merged even if external status checks fail. To block the merging of merge requests when external checks fail:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. Select the **Status checks must succeed** checkbox.
 1. Select **Save changes**.
@@ -100,7 +100,7 @@ using the API. You don't need to wait for a merge request webhook payload to be 
 
 To view a list of status check services added to a project from the merge request settings:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. Scroll down to **Status checks**. This list shows the service name, API URL, targeted branch,
    and HMAC authentication status.
@@ -130,8 +130,11 @@ The **Update status check** form is then shown.
 
 ![Status checks update form](img/status_checks_update_form_v14_0.png)
 
-> [!note]
-> You cannot see or modify the value of the HMAC shared secret. To change the shared secret, delete and recreate the external status check with a new value for the shared secret.
+{{< alert type="note" >}}
+
+You cannot see or modify the value of the HMAC shared secret. To change the shared secret, delete and recreate the external status check with a new value for the shared secret.
+
+{{< /alert >}}
 
 To update the status check, change the values in the form and select **Update status check**.
 
@@ -179,7 +182,7 @@ and ensures they come from a legitimate source.
 
 Within the **Status checks** sub-section, select **Remove** ({{< icon name="remove" >}})
 next to the status check you want to delete.
-The **Remove status check?** dialog is then shown.
+The **Remove status check?** modal is then shown.
 
 ![Status checks delete modal](img/status_checks_delete_modal_v14_0.png)
 
@@ -206,8 +209,8 @@ When there are pending status checks, the widget polls for updates every few sec
 
 To retry a failed status check:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Merge requests** and find your merge request.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Code** > **Merge requests** and find your merge request.
 1. Scroll to the merge request reports section, and expand the dropdown list to show the list of external status checks.
 1. Select **Retry** ({{< icon name="retry" >}}) on the failed external status check row. The status check is put back into a pending state.
 
@@ -215,9 +218,12 @@ An organization might have a policy that does not allow merging merge requests i
 external status checks do not pass. However, the details in the widget are for informational
 purposes only.
 
-> [!note]
-> GitLab cannot guarantee that the external status checks are properly processed by
-> the related external service.
+{{< alert type="note" >}}
+
+GitLab cannot guarantee that the external status checks are properly processed by
+the related external service.
+
+{{< /alert >}}
 
 ## Troubleshooting
 

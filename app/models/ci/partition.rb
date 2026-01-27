@@ -26,12 +26,7 @@ module Ci
       before_transition any => :current do |partition|
         next false unless partition.all_partitions_exist?
 
-        partition.current_from ||= Time.current
-
-        Ci::Partition.with_status(:current).update_all(
-          current_until: partition.current_from,
-          status: Ci::Partition.statuses[:active]
-        )
+        Ci::Partition.with_status(:current).update_all(status: Ci::Partition.statuses[:active])
       end
     end
 

@@ -1,6 +1,7 @@
 import getStateKey from 'ee_else_ce/vue_merge_request_widget/stores/get_state_key';
 import { STATUS_CLOSED, STATUS_MERGED, STATUS_OPEN } from '~/issues/constants';
 import {
+  formatDate,
   getTimeago,
   localeDateFormat,
   newDate,
@@ -304,6 +305,13 @@ export default class MergeRequestStore {
     this.headBlobPath = blobPath.head_path || '';
     this.baseBlobPath = blobPath.base_path || '';
     this.codequalityReportsPath = data.codequality_reports_path;
+
+    // Security reports
+    this.sastComparisonPath = data.sast_comparison_path;
+    this.secretDetectionComparisonPath = data.secret_detection_comparison_path;
+
+    this.sastComparisonPathV2 = data.new_sast_comparison_path;
+    this.secretDetectionComparisonPathV2 = data.new_secret_detection_comparison_path;
   }
 
   get isNothingToMergeState() {
@@ -322,7 +330,7 @@ export default class MergeRequestStore {
     return {
       mergedBy: MergeRequestStore.formatUserObject(metrics.merged_by),
       closedBy: MergeRequestStore.formatUserObject(metrics.closed_by),
-      closedAt: localeDateFormat.asDateTimeFull.format(newDate(metrics.closed_at)),
+      closedAt: formatDate(metrics.closed_at),
       mergedAt: localeDateFormat.asDateTimeFull.format(newDate(metrics.merged_at)),
       readableMergedAt: MergeRequestStore.getReadableDate(metrics.merged_at),
       readableClosedAt: MergeRequestStore.getReadableDate(metrics.closed_at),

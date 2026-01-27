@@ -8,15 +8,15 @@ module Packages
       create_package!(
         packages_class,
         name: name,
-        version: version,
+        version: "#{PACKAGE_VERSION}-#{uuid}",
         status: 'processing'
       )
     end
 
     private
 
-    def version
-      "#{PACKAGE_VERSION}-#{SecureRandom.uuid}"
+    def uuid
+      SecureRandom.uuid
     end
   end
 end

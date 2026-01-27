@@ -10,7 +10,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
   let_it_be_with_refind(:project, reload: true) { create(:project, :public) }
   let_it_be_with_refind(:assignee) { create(:user) }
 
-  let_it_be(:ghost_user) { Users::Internal.in_organization(project.organization).ghost }
+  let_it_be(:ghost_user) { Users::Internal.for_organization(project.organization).ghost }
 
   let(:notification) { described_class.new }
 
@@ -1084,14 +1084,10 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
           allow(::Gitlab::Email::IncomingEmail).to receive(:supports_wildcard?).and_return(true)
         end
 
-        let_it_be(:project) { create(:project) }
-        let_it_be(:support_bot) { create(:support_bot) }
         let(:mailer) { double(deliver_later: true) }
-        let(:issue) { create(:issue, project: project, author: support_bot) }
-        let(:work_item) { create(:work_item, :ticket, project: project, author: support_bot) }
-        let(:noteable) { issue }
-
-        let(:note) { create(:note, noteable: noteable, project: project) }
+        let(:issue) { create(:issue, author: Users::Internal.support_bot) }
+        let(:project) { issue.project }
+        let(:note) { create(:note, noteable: issue, project: project) }
 
         subject(:notification_service) { described_class.new }
 
@@ -1116,119 +1112,109 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
           it_behaves_like 'notification with exact metric events', 0
         end
 
-        shared_examples 'about sending service desk emails' do
-          it_behaves_like 'no participants are notified'
+        it_behaves_like 'no participants are notified'
 
-          context 'when issue email participants exist and note not confidential' do
-            let!(:issue_email_participant) { noteable.issue_email_participants.create!(email: 'service.desk@example.com') }
+        context 'do exist and note not confidential' do
+          let!(:issue_email_participant) { issue.issue_email_participants.create!(email: 'service.desk@example.com') }
 
-            before do
-              noteable.update!(external_author: 'service.desk@example.com')
-              project.update!(service_desk_enabled: true)
-            end
-
-            it 'sends the email' do
-              expect(Notify).to receive(:service_desk_new_note_email)
-                .with(noteable.id, note.id, issue_email_participant)
-
-              notification_service.new_note(note)
-            end
-
-            it_behaves_like 'notification with exact metric events', 1
-
-            context 'when service desk is disabled' do
-              before do
-                project.update!(service_desk_enabled: false)
-              end
-
-              it_behaves_like 'no participants are notified'
-            end
-
-            context 'with multiple external participants' do
-              let!(:other_external_participant) { noteable.issue_email_participants.create!(email: 'user@example.com') }
-
-              it 'sends emails' do
-                expect(Notify).to receive(:service_desk_new_note_email)
-                  .with(noteable.id, note.id, IssueEmailParticipant).twice
-
-                notification_service.new_note(note)
-              end
-
-              context 'when note is from an external participant' do
-                shared_examples 'only sends one Service Desk notification email' do
-                  it 'sends one email' do
-                    expect(Notify).not_to receive(:service_desk_new_note_email)
-                      .with(noteable.id, note.id, non_recipient)
-
-                    expect(Notify).to receive(:service_desk_new_note_email)
-                      .with(noteable.id, note.id, recipient)
-
-                    notification_service.new_note(note)
-                  end
-                end
-
-                let!(:note) do
-                  create(
-                    :note_on_issue,
-                    author: support_bot,
-                    noteable: noteable,
-                    project_id: noteable.project_id,
-                    note: '@mention referenced, @unsubscribed_mentioned and @outsider also'
-                  )
-                end
-
-                context 'and the note is from the external issue author' do
-                  let(:non_recipient) { issue_email_participant }
-                  let(:recipient) { other_external_participant }
-                  let!(:note_metadata) do
-                    create(:note_metadata, note: note, email_participant: issue_email_participant.email)
-                  end
-
-                  it_behaves_like 'only sends one Service Desk notification email'
-                end
-
-                context 'and the note is from another external participant' do
-                  let(:non_recipient) { other_external_participant }
-                  let(:recipient) { issue_email_participant }
-                  let!(:note_metadata) do
-                    create(:note_metadata, note: note, email_participant: other_external_participant.email)
-                  end
-
-                  it_behaves_like 'only sends one Service Desk notification email'
-
-                  context 'and the external note auhor email has different format' do
-                    let(:non_recipient) { other_external_participant }
-                    let(:recipient) { issue_email_participant }
-                    let!(:note_metadata) do
-                      create(:note_metadata, note: note, email_participant: 'USER@example.com')
-                    end
-
-                    it_behaves_like 'only sends one Service Desk notification email'
-                  end
-                end
-              end
-            end
+          before do
+            issue.update!(external_author: 'service.desk@example.com')
+            project.update!(service_desk_enabled: true)
           end
 
-          context 'when issue email participants exist and note is confidential' do
-            let(:note) { create(:note, noteable: noteable, project: project, confidential: true) }
-            let!(:issue_email_participant) { noteable.issue_email_participants.create!(email: 'service.desk@example.com') }
+          it 'sends the email' do
+            expect(Notify).to receive(:service_desk_new_note_email)
+              .with(issue.id, note.id, issue_email_participant)
 
+            notification_service.new_note(note)
+          end
+
+          it_behaves_like 'notification with exact metric events', 1
+
+          context 'when service desk is disabled' do
             before do
-              noteable.update!(external_author: 'service.desk@example.com')
-              project.update!(service_desk_enabled: true)
+              project.update!(service_desk_enabled: false)
             end
 
             it_behaves_like 'no participants are notified'
           end
+
+          context 'with multiple external participants' do
+            let!(:other_external_participant) { issue.issue_email_participants.create!(email: 'user@example.com') }
+
+            it 'sends emails' do
+              expect(Notify).to receive(:service_desk_new_note_email)
+                .with(issue.id, note.id, IssueEmailParticipant).twice
+
+              notification_service.new_note(note)
+            end
+
+            context 'when note is from an external participant' do
+              shared_examples 'only sends one Service Desk notification email' do
+                it 'sends one email' do
+                  expect(Notify).not_to receive(:service_desk_new_note_email)
+                    .with(issue.id, note.id, non_recipient)
+
+                  expect(Notify).to receive(:service_desk_new_note_email)
+                    .with(issue.id, note.id, recipient)
+
+                  notification_service.new_note(note)
+                end
+              end
+
+              let!(:note) do
+                create(
+                  :note_on_issue,
+                  author: Users::Internal.support_bot,
+                  noteable: issue,
+                  project_id: issue.project_id,
+                  note: '@mention referenced, @unsubscribed_mentioned and @outsider also'
+                )
+              end
+
+              context 'and the note is from the external issue author' do
+                let(:non_recipient) { issue_email_participant }
+                let(:recipient) { other_external_participant }
+                let!(:note_metadata) do
+                  create(:note_metadata, note: note, email_participant: issue_email_participant.email)
+                end
+
+                it_behaves_like 'only sends one Service Desk notification email'
+              end
+
+              context 'and the note is from another external participant' do
+                let(:non_recipient) { other_external_participant }
+                let(:recipient) { issue_email_participant }
+                let!(:note_metadata) do
+                  create(:note_metadata, note: note, email_participant: other_external_participant.email)
+                end
+
+                it_behaves_like 'only sends one Service Desk notification email'
+
+                context 'and the external note auhor email has different format' do
+                  let(:non_recipient) { other_external_participant }
+                  let(:recipient) { issue_email_participant }
+                  let!(:note_metadata) do
+                    create(:note_metadata, note: note, email_participant: 'USER@example.com')
+                  end
+
+                  it_behaves_like 'only sends one Service Desk notification email'
+                end
+              end
+            end
+          end
         end
 
-        include_examples 'about sending service desk emails'
+        context 'do exist and note is confidential' do
+          let(:note) { create(:note, noteable: issue, project: project, confidential: true) }
+          let!(:issue_email_participant) { issue.issue_email_participants.create!(email: 'service.desk@example.com') }
 
-        context 'when noteable is a work item ticket' do
-          let(:noteable) { work_item }
+          before do
+            issue.update!(external_author: 'service.desk@example.com')
+            project.update!(service_desk_enabled: true)
+          end
 
-          include_examples 'about sending service desk emails'
+          it_behaves_like 'no participants are notified'
         end
       end
 
@@ -1830,9 +1816,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
           notification.new_note(note)
 
-          expect(SentNotification.last(3).map(&:recipient).map(&:id))
+          expect(PartitionedSentNotification.last(3).map(&:recipient).map(&:id))
             .to contain_exactly(*merge_request.assignees.pluck(:id), merge_request.author.id, @u_watcher.id)
-          expect(SentNotification.last.in_reply_to_discussion_id).to eq(note.discussion_id)
+          expect(PartitionedSentNotification.last.in_reply_to_discussion_id).to eq(note.discussion_id)
         end
 
         it_behaves_like 'project emails are disabled' do
@@ -2046,9 +2032,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
   end
 
-  describe 'Issues and Work Items', :aggregate_failures do
+  describe 'Issues', :aggregate_failures do
     let(:another_project) { create(:project, :public, namespace: group) }
-    let(:issue) { create(:issue, project: project, assignees: [assignee], description: 'cc @participant @unsubscribed_mentioned') }
+    let(:issue) { create :issue, project: project, assignees: [assignee], description: 'cc @participant @unsubscribed_mentioned' }
 
     let_it_be(:group) { create(:group) }
     let_it_be(:project) { create(:project, :public, namespace: group) }
@@ -2215,28 +2201,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
           let(:current_user) { create(:user, :ghost) }
 
           include_examples 'is not able to send notifications', check_delivery_jobs_queue: true
-        end
-      end
-
-      context 'with work item' do
-        shared_examples 'notifies user with custom notification settings' do
-          it 'notifies user with custom notification settings' do
-            expect do
-              notification.new_issue(item, @u_guest_custom)
-            end.to enqueue_mail_with(Notify, :new_issue_email, @u_guest_custom, item, nil)
-          end
-        end
-
-        context 'of type task' do
-          let(:item) { create(:work_item, :task, project: project) }
-
-          include_examples 'notifies user with custom notification settings'
-        end
-
-        context 'of type ticket' do
-          let(:item) { create(:work_item, :ticket, project: project) }
-
-          include_examples 'notifies user with custom notification settings'
         end
       end
     end
@@ -2948,7 +2912,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
         let(:maintainer) { create(:user) }
 
         describe '#approve_mr' do
-          it 'notifies the author, subscribers, and assigned users' do
+          it 'will notify the author, subscribers, and assigned users' do
             notification.approve_mr(merge_request, maintainer)
 
             merge_request.assignees.each { |assignee| should_email(assignee) }
@@ -2973,7 +2937,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
         end
 
         describe '#unapprove_mr' do
-          it 'notifies the author, subscribers, and assigned users' do
+          it 'will notify the author, subscribers, and assigned users' do
             notification.unapprove_mr(merge_request, maintainer)
 
             merge_request.assignees.each { |assignee| should_email(assignee) }
@@ -3999,6 +3963,68 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
           end
         end
       end
+    end
+  end
+
+  describe '#new_member', :deliver_mails_inline do
+    let_it_be(:source) { create(:group) }
+    let_it_be(:added_user) { create(:user) }
+
+    subject(:new_member) { notification.new_member(member) }
+
+    shared_examples_for 'new member added' do |source_type|
+      it 'triggers a notification about about the added access', deliver_mails_inline: false do
+        new_member
+
+        expect_delivery_jobs_count(1)
+        expect_enqueud_email(source_type, member.id, mail: 'member_access_granted_email')
+      end
+    end
+
+    context 'when source is a Group' do
+      it_behaves_like 'new member added', 'Group' do
+        let_it_be(:member) { create(:group_member, source: source) }
+      end
+
+      it_behaves_like 'group emails are disabled' do
+        let(:notification_target) { source }
+        let(:notification_trigger) { notification_target.add_guest(added_user) }
+      end
+    end
+
+    context 'when source is a Project' do
+      let_it_be(:source) { create(:project) }
+
+      it_behaves_like 'new member added', 'Project' do
+        let_it_be(:member) { create(:project_member, source: project) }
+      end
+
+      it_behaves_like 'project emails are disabled' do
+        let_it_be(:notification_target) { source }
+        let(:notification_trigger) { source.add_guest(added_user) }
+      end
+    end
+
+    context 'when notifications are disabled' do
+      before do
+        create_global_setting_for(added_user, :disabled)
+      end
+
+      it 'does not send a notification' do
+        source.add_guest(added_user)
+        should_not_email_anyone
+      end
+    end
+  end
+
+  describe '#updated_member_access_level' do
+    let_it_be(:member) { create(:group_member) }
+
+    it 'triggers a notification about the access_level change' do
+      notification.updated_member_access_level(member)
+
+      expect_delivery_jobs_count(1)
+      expect_enqueud_email('Group', member.id, mail: 'member_access_granted_email')
     end
   end
 

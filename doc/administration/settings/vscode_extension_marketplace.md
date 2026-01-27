@@ -16,9 +16,12 @@ title: Configure VS Code Extension Marketplace
 The VS Code Extension Marketplace provides access to extensions that enhance the functionality of the
 Web IDE and Workspaces. Administrators can configure access to the marketplace for the entire instance.
 
-> [!note]
-> To access the VS Code Extension Marketplace, your browser must be able to access the `.cdn.web-ide.gitlab-static.net` assets host.
-> This security requirement ensures that third-party extensions run in isolation and cannot access your account.
+{{< alert type="note" >}}
+
+To access the VS Code Extension Marketplace, your browser must be able to access the `.cdn.web-ide.gitlab-static.net` assets host.
+This security requirement ensures that third-party extensions run in isolation and cannot access your account.
+
+{{< /alert >}}
 
 ## Access VS Code Extension Marketplace settings
 
@@ -28,7 +31,7 @@ Prerequisites:
 
 To access the VS Code Extension Marketplace settings:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **VS Code Extension Marketplace**.
 
@@ -41,7 +44,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **VS Code Extension Marketplace**.
 1. Toggle on **Enable Extension Marketplace** to enable the extension marketplace across the GitLab instance.
@@ -54,7 +57,7 @@ Prerequisites:
 
 To modify the extension registry:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **VS Code Extension Marketplace**.
 1. Expand **Extension registry settings**.

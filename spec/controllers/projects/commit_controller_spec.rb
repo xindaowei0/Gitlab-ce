@@ -36,19 +36,7 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
         go(id: commit.id)
 
         expect(response).to be_ok
-      end
-
-      context 'with legacy diffs' do
-        before do
-          stub_feature_flags(rapid_diffs_on_commit_show: false)
-        end
-
-        it 'assigns ref' do
-          go(id: commit.id)
-
-          expect(response).to be_ok
-          expect(assigns(:ref)).to eq commit.id
-        end
+        expect(assigns(:ref)).to eq commit.id
       end
 
       context 'when a pipeline job is running' do
@@ -627,15 +615,6 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
                 get_pipelines(id: commit.id, ref: project.default_branch, page: 2, format: :json)
 
                 expect(json_response['pipelines'].count).to eq(1)
-                expect(json_response['count']['all']).to eq 2
-              end
-            end
-
-            context 'when page is invalid' do
-              it 'does not fail' do
-                get_pipelines(id: commit.id, ref: project.default_branch, page: ['wrong'], format: :json)
-
-                expect(json_response['pipelines'].count).to eq(2)
                 expect(json_response['count']['all']).to eq 2
               end
             end

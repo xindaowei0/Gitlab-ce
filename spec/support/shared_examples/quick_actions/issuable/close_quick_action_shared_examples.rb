@@ -5,7 +5,7 @@ RSpec.shared_examples 'close quick action' do |issuable_type|
 
   before do
     project.add_maintainer(maintainer)
-    sign_in(maintainer)
+    gitlab_sign_in(maintainer)
   end
 
   context "new #{issuable_type}", :js do
@@ -26,7 +26,7 @@ RSpec.shared_examples 'close quick action' do |issuable_type|
       issuable = project.public_send(issuable_type.to_s.pluralize).first
 
       expect(issuable.description).to eq 'bug description'
-      expect(issuable).to be_closed
+      expect(issuable).to be_opened
       expect(page).to have_content 'bug 345'
       expect(page).to have_content 'bug description'
     end
@@ -58,7 +58,7 @@ RSpec.shared_examples 'close quick action' do |issuable_type|
         project.add_guest(guest)
 
         gitlab_sign_out
-        sign_in(guest)
+        gitlab_sign_in(guest)
         visit public_send("project_#{issuable_type}_path", project, issuable)
       end
 

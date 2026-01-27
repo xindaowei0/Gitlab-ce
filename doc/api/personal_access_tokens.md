@@ -22,8 +22,8 @@ Use this API to interact with [personal access tokens](../user/profile/personal_
 
 {{< /history >}}
 
-Lists all personal access tokens accessible by the authenticated user. For administrators, returns
-all personal access tokens in the instance. For non-administrators, returns all
+Lists all personal access tokens accessible by the authenticating user. For administrators, returns
+a list of all personal access tokens in the instance. For non-administrators, returns a list of all
 of their personal access tokens.
 
 ```plaintext
@@ -89,7 +89,7 @@ Other possible response:
 
 - `401: Unauthorized` if a non-administrator uses the `user_id` attribute to filter for other users.
 
-## Retrieve a personal access token
+## Get details on a personal access token
 
 {{< history >}}
 
@@ -98,8 +98,8 @@ Other possible response:
 
 {{< /history >}}
 
-Retrieves details for a specified personal access token. Administrators can retrieve details on any token.
-Non-administrators can only retrieve details on their own tokens.
+Gets details on a specified personal access token. Administrators can get details on any token.
+Non-administrators can only get details on their own tokens.
 
 ```plaintext
 GET /personal_access_tokens/:id
@@ -321,7 +321,7 @@ Supported attributes:
 
 | Attribute           | Type     | Required | Description                                                              |
 |---------------------|----------|----------|--------------------------------------------------------------------------|
-| `min_access_level`  | integer  | No       | Limit to groups and projects where the token has at least the specified access level. Possible values: `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). |
+| `min_access_level`  | integer  | No       | Limit by current user minimal [role (`access_level`)](group_members.md#roles). |
 | `page`              | integer  | No       | Page to retrieve. Defaults to `1`.                                       |
 | `per_page`          | integer  | No       | Number of records to return per page. Defaults to `20`.                  |
 

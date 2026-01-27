@@ -117,11 +117,7 @@ module ActiveContext
         end
 
         def remove_alias(strategy)
-          indices = raw_client.indices.get_alias(name: strategy.collection_name)
-
-          indices.each_key do |index|
-            raw_client.indices.delete_alias(index: index, name: strategy.collection_name)
-          end
+          raw_client.indices.delete_alias(index: '_all', name: strategy.collection_name)
         end
 
         def remove_index(partition_name)
@@ -130,24 +126,6 @@ module ActiveContext
 
         def settings(_)
           {}
-        end
-
-        def do_add_field(collection, field)
-          strategy = PartitionStrategy.new(
-            name: collection.name,
-            number_of_partitions: collection.number_of_partitions
-          )
-
-          field_mapping = build_field_mappings([field])
-
-          strategy.each_partition do |partition_name|
-            next unless index_exists?(partition_name)
-
-            raw_client.indices.put_mapping(
-              index: partition_name,
-              body: { properties: field_mapping }
-            )
-          end
         end
       end
     end

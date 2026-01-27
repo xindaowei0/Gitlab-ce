@@ -42,17 +42,19 @@ const defaultArgs = {
   editUrl: '/edit',
   webIdeUrl: '/ide',
   pipelineEditorUrl: '/pipeline-editor',
-  isBlob: true,
 };
 
 export const Default = {
   render: createTemplate(),
-  args: { ...defaultArgs, isBlob: false },
+  args: defaultArgs,
 };
 
 export const Blob = {
   render: createTemplate(),
-  args: defaultArgs,
+  args: {
+    ...defaultArgs,
+    isBlob: true,
+  },
 };
 
 export const WithButtonVariant = {

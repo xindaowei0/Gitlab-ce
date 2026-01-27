@@ -1,12 +1,4 @@
-import { newDate } from '~/lib/utils/datetime/date_calculation_utility';
 import { __, s__ } from '~/locale';
-import {
-  ENTER_KEY,
-  ARROW_DOWN_KEY,
-  ARROW_UP_KEY,
-  ARROW_LEFT_KEY,
-  ARROW_RIGHT_KEY,
-} from '~/lib/utils/keys';
 
 export const BULK_EDIT_NO_VALUE = 'no-value';
 
@@ -22,8 +14,6 @@ export const STATE_CLOSED = 'CLOSED';
 export const STATE_EVENT_REOPEN = 'REOPEN';
 export const STATE_EVENT_CLOSE = 'CLOSE';
 
-export const TICKET_CALLOUT_DISMISSED_END_DATE = newDate('2026-02-18');
-export const TICKET_CALLOUT_DISMISSED_KEY = 'ticket_callout_dismissed';
 export const TRACKING_CATEGORY_SHOW = 'workItems:show';
 
 export const WIDGET_TYPE_ASSIGNEES = 'ASSIGNEES';
@@ -114,7 +104,7 @@ export const FORM_TYPES = {
   create: 'create',
   add: 'add',
   [WORK_ITEM_TYPE_ENUM_OBJECTIVE]: {
-    icon: `work-item-objective`,
+    icon: `issue-type-issue`,
     name: s__('WorkItem|Objective'),
   },
 };
@@ -188,11 +178,6 @@ export const LINKED_ITEM_TYPE_VALUE = {
   BLOCKS: 'BLOCKS',
 };
 
-export const SAVED_VIEW_VISIBILITY = {
-  PRIVATE: 'private',
-  SHARED: 'shared',
-};
-
 export const LINK_ITEM_FORM_HEADER_LABEL = {
   [WORK_ITEM_TYPE_NAME_OBJECTIVE]: s__('WorkItem|The current objective'),
   [WORK_ITEM_TYPE_NAME_KEY_RESULT]: s__('WorkItem|The current key result'),
@@ -205,7 +190,7 @@ export const TASKS_ANCHOR = 'tasks';
 export const DEVELOPMENT_ITEMS_ANCHOR = 'developmentitems';
 export const VULNERABILITIES_ITEMS_ANCHOR = 'vulnerabilitiesitems';
 
-export const ISSUABLE_EPIC = 'work-item-epic';
+export const ISSUABLE_EPIC = 'issue-type-epic';
 
 export const EPIC_COLORS = [
   { '#1068bf': s__('WorkItem|Blue') },
@@ -244,19 +229,16 @@ export const ROUTES = {
   workItem: 'workItem',
   new: 'new',
   design: 'design',
-  savedView: 'savedView',
 };
 
 export const WORK_ITEM_TYPE_ROUTE_WORK_ITEM = 'work_items';
 export const WORK_ITEM_TYPE_ROUTE_ISSUE = 'issues';
 export const WORK_ITEM_TYPE_ROUTE_EPIC = 'epics';
-export const WORK_ITEM_TYPE_ROUTE_SERVICE_DESK = 'service_desk';
 
 export const WORK_ITEM_BASE_ROUTE_MAP = {
   [WORK_ITEM_TYPE_ROUTE_WORK_ITEM]: null,
   [WORK_ITEM_TYPE_ROUTE_ISSUE]: WORK_ITEM_TYPE_ENUM_ISSUE,
   [WORK_ITEM_TYPE_ROUTE_EPIC]: WORK_ITEM_TYPE_ENUM_EPIC,
-  [WORK_ITEM_TYPE_ROUTE_SERVICE_DESK]: WORK_ITEM_TYPE_ENUM_TICKET,
 };
 
 export const WORKITEM_LINKS_SHOWLABELS_LOCALSTORAGEKEY = 'workItemLinks.showLabels';
@@ -264,6 +246,13 @@ export const WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY = 'workItemTree.showLabels
 export const WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY = 'workItemTree.showClosed';
 export const WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY = 'workItemRelationships.showLabels';
 export const WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY = 'workItemRelationships.showClosed';
+
+export const INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION = Symbol(
+  'injection:prevent-router-navigation',
+);
+
+export const WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_SOURCE = 'source';
+export const WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_BRANCH = 'branch';
 
 export const BASE_ALLOWED_CREATE_TYPES = [
   WORK_ITEM_TYPE_NAME_INCIDENT,
@@ -291,15 +280,15 @@ export const NAME_TO_ENUM_MAP = {
 };
 
 export const NAME_TO_ICON_MAP = {
-  [WORK_ITEM_TYPE_NAME_EPIC]: 'work-item-epic',
-  [WORK_ITEM_TYPE_NAME_INCIDENT]: 'work-item-incident',
-  [WORK_ITEM_TYPE_NAME_ISSUE]: 'work-item-issue',
-  [WORK_ITEM_TYPE_NAME_KEY_RESULT]: 'work-item-keyresult',
-  [WORK_ITEM_TYPE_NAME_OBJECTIVE]: 'work-item-objective',
-  [WORK_ITEM_TYPE_NAME_REQUIREMENTS]: 'work-item-requirement',
-  [WORK_ITEM_TYPE_NAME_TASK]: 'work-item-task',
-  [WORK_ITEM_TYPE_NAME_TEST_CASE]: 'work-item-test-case',
-  [WORK_ITEM_TYPE_NAME_TICKET]: 'work-item-ticket',
+  [WORK_ITEM_TYPE_NAME_EPIC]: 'epic',
+  [WORK_ITEM_TYPE_NAME_INCIDENT]: 'issue-type-incident',
+  [WORK_ITEM_TYPE_NAME_ISSUE]: 'issue-type-issue',
+  [WORK_ITEM_TYPE_NAME_KEY_RESULT]: 'issue-type-keyresult',
+  [WORK_ITEM_TYPE_NAME_OBJECTIVE]: 'issue-type-objective',
+  [WORK_ITEM_TYPE_NAME_REQUIREMENTS]: 'issue-type-requirements',
+  [WORK_ITEM_TYPE_NAME_TASK]: 'issue-type-task',
+  [WORK_ITEM_TYPE_NAME_TEST_CASE]: 'issue-type-test-case',
+  [WORK_ITEM_TYPE_NAME_TICKET]: 'issue-type-ticket',
 };
 
 export const NAME_TO_ROUTE_MAP = {
@@ -479,63 +468,3 @@ export const WORK_ITEMS_NO_PARENT_LIST = [
   WORK_ITEM_TYPE_ENUM_TEST_CASE,
   WORK_ITEM_TYPE_ENUM_TICKET,
 ];
-
-export const WORK_ITEM_CREATE_SOURCES = {
-  GLOBAL_NAV: 'global_nav',
-  CHILD_ITEMS_WIDGET: 'child_items_widget',
-  WORK_ITEM_LIST: 'work_item_list',
-  VULNERABILITY: 'vulnerability',
-};
-
-export const WORK_ITEM_ICON_OPTIONS = [
-  'work-item-enhancement',
-  'work-item-epic',
-  'work-item-feature-flag',
-  'work-item-feature',
-  'work-item-incident',
-  'work-item-issue',
-  'work-item-keyresult',
-  'work-item-maintenance',
-  'work-item-objective',
-  'work-item-requirement',
-  'work-item-task',
-  'work-item-test-case',
-  'work-item-ticket',
-  'bug',
-];
-
-export const WI_TYPE_ICON_SELECTION_SET_SCREEN_READER_TEXT_MAP = {
-  /* eslint-disable @gitlab/require-i18n-strings */
-  'work-item-enhancement': 'Magic wand',
-  'work-item-epic': 'Stack',
-  'work-item-feature-flag': 'Flag',
-  'work-item-feature': 'Star',
-  'work-item-incident': 'Exclamation point',
-  'work-item-issue': 'Document',
-  'work-item-keyresult': 'Arrow',
-  'work-item-maintenance': 'Tools',
-  'work-item-objective': 'Target',
-  'work-item-requirement': 'Checklist',
-  'work-item-task': 'Check',
-  'work-item-test-case': 'Test tube',
-  'work-item-ticket': 'Ticket',
-  bug: 'Insect',
-  /* eslint-enable @gitlab/require-i18n-strings */
-};
-
-export const ICON_NAVIGATION_KEYS = {
-  PREVIOUS: [ARROW_LEFT_KEY, ARROW_UP_KEY],
-  NEXT: [ARROW_RIGHT_KEY, ARROW_DOWN_KEY],
-  IGNORE: [' ', ENTER_KEY],
-};
-
-export const DEFAULT_SETTINGS_CONFIG = {
-  showWorkItemTypesSettings: true,
-  showCustomFieldsSettings: true,
-  showCustomStatusSettings: true,
-  workItemTypeSettingsPermissions: ['edit', 'create', 'archive', 'list'], // 'read' is default hence showing custom work item types
-  // in future we may also have similar permissions on custom status and custom fields
-  // customStatusSettingsPermissions: ['createLifecycle', 'editLifecycle']
-  // we may allow editing lifecycle even at subgroup level that may change
-  layout: 'list', // 'table'
-};

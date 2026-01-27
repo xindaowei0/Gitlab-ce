@@ -30,10 +30,13 @@ These limits are set to 1000 requests per minute per user.
 Each Git LFS object uploaded or downloaded generates an HTTP request that counts toward
 this limit.
 
-> [!note]
-> Projects with multiple large files may encounter an HTTP rate limit error.
-> This error occurs during cloning or pulling, when performed from a single IP address in automated
-> environments like CI/CD pipelines.
+{{< alert type="note" >}}
+
+Projects with multiple large files may encounter an HTTP rate limit error.
+This error occurs during cloning or pulling, when performed from a single IP address in automated
+environments like CI/CD pipelines.
+
+{{< /alert >}}
 
 ## On GitLab Self-Managed
 
@@ -50,7 +53,7 @@ Prerequisites:
 
 To configure Git LFS rate limits:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **Git LFS Rate Limits**.
 1. Select **Enable authenticated Git LFS request rate limit**.

@@ -46,7 +46,6 @@ module ActiveContext
 
         create_missing_migration_records!(migration_files - migration_records)
         delete_orphaned_migration_records!(migration_records - migration_files)
-        reevaluate_skipped_migrations!
       end
 
       def execute_current_migration
@@ -57,38 +56,27 @@ module ActiveContext
           return true
         end
 
-        migration_class = find_migration_class(migration_record.version)
-        migration_instance = migration_class.new
-
-        if migration_instance.skip?
-          mark_migration_as_skipped(migration_record)
-          return true
-        end
-
-        process_migration!(migration_record, migration_instance)
+        process_migration!(migration_record)
 
         true
       end
 
-      def mark_migration_as_skipped(migration_record)
-        return if migration_record.skipped?
+      def process_migration!(migration_record)
+        migration_class = find_migration_class(migration_record.version)
 
-        log "Skipping migration #{migration_record.version}"
-        migration_record.skipped!
-      end
+        migration_instance = migration_class.new
 
-      def process_migration!(migration_record, migration_instance)
         log "Starting migration #{migration_record.version}"
 
-        migration_record.mark_as_started! unless migration_record.in_progress?
+        migration_record.mark_as_started!
         migration_instance.migrate!
 
-        if migration_instance.completed?
+        if migration_instance.all_operations_completed?
           log "Marking migration #{migration_record.version} as completed"
 
           migration_record.mark_as_completed!
         else
-          log "Migration #{migration_record.version} incomplete, re-enqueueing worker"
+          log "Migration #{migration_record.version} partially completed, re-enqueueing worker"
 
           re_enqueue_worker
         end
@@ -116,18 +104,6 @@ module ActiveContext
         migrations.where(version: versions).delete_all
 
         log "Deleted orphaned migration records for #{versions.join(', ')}"
-      end
-
-      def reevaluate_skipped_migrations!
-        migrations.skipped.each do |migration_record|
-          migration_class = find_migration_class(migration_record.version)
-          migration_instance = migration_class.new
-
-          unless migration_instance.skip?
-            log "Migration #{migration_record.version} no longer skipped, marking as pending"
-            migration_record.pending!
-          end
-        end
       end
 
       def re_enqueue_worker

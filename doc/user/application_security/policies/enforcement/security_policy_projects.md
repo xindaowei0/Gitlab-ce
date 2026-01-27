@@ -90,8 +90,11 @@ The high-level workflow for enforcing policies globally across all subgroups and
 
 {{< /details >}}
 
-> [!note]
-> In GitLab Self-Managed, you can also use [compliance and security policy groups](compliance_and_security_policy_groups.md) to enforce security policies across your instance.
+{{< alert type="note" >}}
+
+In GitLab Self-Managed, you can also use [compliance and security policy groups](compliance_and_security_policy_groups.md) to enforce security policies across your instance.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -152,7 +155,7 @@ Prerequisites:
 
 To link a group, subgroup, or project to a security policy project:
 
-1. On the top bar, select **Search or go to** and find your project, subgroup, or group.
+1. On the left sidebar, select **Search or go to** and find your project, subgroup, or group. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Policies**.
 1. Select **Edit Policy Project**, then search for and select the project you would like to link
    from the dropdown list.
@@ -187,8 +190,11 @@ You can link a security policy project to more than one group or project. Anyone
 
 For performance reasons, GitLab limits the number of policies that can be configured in a security policy project.
 
-> [!warning]
-> If you reduce the limit below the number of policies currently stored in a security policy project, GitLab does not enforce any policies after the limit. To re-enable the policies, increase the limit to match the number of policies in the largest security policy project.
+{{< alert type="warning" >}}
+
+If you reduce the limit below the number of policies currently stored in a security policy project, GitLab does not enforce any policies after the limit. To re-enable the policies, increase the limit to match the number of policies in the largest security policy project.
+
+{{< /alert >}}
 
 The default limits are:
 
@@ -204,13 +210,9 @@ Administrator can also change the limits for a specific top-level group.
 
 ### Change the policy limits for an instance
 
-Prerequisites:
-
-- Administrator access.
-
 To change the maximum number of policies your organization can store in a security policy project:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Security and compliance**.
 1. Expand the **Security policies** section.
 1. For each type of policy you want to change, set a new value for **Maximum number of {policy type} allowed per security policy configuration**.
@@ -220,16 +222,15 @@ To change the maximum number of policies your organization can store in a securi
 
 Group limits can exceed the configured or default instance limits. To change the maximum number of policies your organization can store in a security policy project for a top-level group:
 
-> [!note]
-> Increasing these limits can affect system performance, especially if you apply a large number of complex policies.
+{{< alert type="note" >}}
 
-Prerequisites:
+Increasing these limits can affect system performance, especially if you apply a large number of complex policies.
 
-- Administrator access.
+{{< /alert >}}
 
 To adjust the limit for a top-level group:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Groups**.
 1. In the row of the top-level group you want to modify, select **Edit**.
 1. For each type of policy you want to change, set a new value for **Maximum number of {policy type} allowed per security policy configuration**.

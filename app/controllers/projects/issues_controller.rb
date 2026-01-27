@@ -10,12 +10,6 @@ class Projects::IssuesController < Projects::ApplicationController
 
   ISSUES_EXCEPT_ACTIONS = %i[index calendar new create bulk_update import_csv export_csv service_desk can_create_branch].freeze
   SET_ISSUABLES_INDEX_ONLY_ACTIONS = %i[index calendar service_desk].freeze
-  WORK_ITEM_REDIRECT_EXCEPT_ACTIONS = (ISSUES_EXCEPT_ACTIONS + [
-    :discussions,                # it's a JSON action, but not always passed on the tests requests
-    :designs,                    # redirected on the show action
-    :description_diff,
-    :delete_description_version
-  ]).freeze
 
   prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:rss) }
   prepend_before_action(only: [:calendar]) { authenticate_sessionless_user!(:ics) }
@@ -37,14 +31,14 @@ class Projects::IssuesController < Projects::ApplicationController
     SET_ISSUABLES_INDEX_ONLY_ACTIONS.include?(c.action_name.to_sym) && !index_html_request? && params[:search].present?
   }
 
-  before_action :redirect_if_work_item
+  before_action :redirect_if_work_item, unless: ->(c) { work_item_redirect_except_actions.include?(c.action_name.to_sym) }
   before_action :redirect_index_to_work_items, only: :index
 
   # Allow write(create) issue
   before_action :authorize_create_issue!, only: [:new, :create]
 
   # Allow modify issue
-  before_action :authorize_update_issuable!, only: [:update, :move, :reorder]
+  before_action :authorize_update_issuable!, only: [:edit, :update, :move, :reorder]
 
   # Allow create a new branch and empty WIP merge request from current issue
   before_action :authorize_create_merge_request_from!, only: [:create_merge_request]
@@ -53,10 +47,17 @@ class Projects::IssuesController < Projects::ApplicationController
   before_action :authorize_read_code!, only: [:related_branches]
 
   before_action do
+    push_frontend_feature_flag(:preserve_markdown, project)
+    push_frontend_feature_flag(:service_desk_ticket)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
     push_force_frontend_feature_flag(:work_item_planning_view, !!project&.work_items_consolidated_list_enabled?(current_user))
     push_force_frontend_feature_flag(:glql_load_on_click, !!project&.glql_load_on_click_feature_flag_enabled?)
+    push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
     push_frontend_feature_flag(:hide_incident_management_features, project)
+  end
+
+  before_action only: :show do
+    push_frontend_feature_flag(:epic_widget_edit_confirmation, project)
   end
 
   after_action :log_issue_show, only: :show
@@ -132,7 +133,7 @@ class Projects::IssuesController < Projects::ApplicationController
   end
 
   def show
-    return super if issue.require_legacy_views? || !html_request?
+    return super unless issue.show_as_work_item? && request.format.html?
 
     if project&.work_items_consolidated_list_enabled?(current_user)
       if params[:vueroute].present? && request.path.include?('/designs/')
@@ -153,14 +154,7 @@ class Projects::IssuesController < Projects::ApplicationController
   alias_method :designs, :show
 
   def edit
-    # Check if user can edit the issue
-    if can?(current_user, :update_issue, issue)
-      # Redirect to issues detail page with edit mode enabled
-      redirect_to project_issue_path(project, issue, edit: 'true')
-    else
-      # Redirect to issues detail page without edit mode
-      redirect_to project_issue_path(project, issue)
-    end
+    respond_with(@issue)
   end
 
   def create
@@ -375,7 +369,7 @@ class Projects::IssuesController < Projects::ApplicationController
       lock_version
       discussion_locked
       issue_type
-    ] + [{ label_ids: [], assignee_ids: [], update_task: [:checked, :line_source, :line_sourcepos] }]
+    ] + [{ label_ids: [], assignee_ids: [], update_task: [:index, :checked, :line_number, :line_source] }]
   end
 
   def reorder_params
@@ -427,6 +421,10 @@ class Projects::IssuesController < Projects::ApplicationController
     Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/546668', new_threshold: 150)
   end
 
+  def work_item_redirect_except_actions
+    ISSUES_EXCEPT_ACTIONS
+  end
+
   def render_by_create_result_error(result)
     Gitlab::AppLogger.warn(
       message: 'Cannot create issue',
@@ -457,7 +455,7 @@ class Projects::IssuesController < Projects::ApplicationController
 
     if service_desk?
       options.reject! { |key| key == 'author_username' || key == 'author_id' }
-      options[:author_id] = Users::Internal.in_organization(project.organization_id).support_bot
+      options[:author_id] = Users::Internal.support_bot
     end
 
     options
@@ -475,20 +473,10 @@ class Projects::IssuesController < Projects::ApplicationController
   # Overridden in EE
   def create_vulnerability_issue_feedback(issue); end
 
-  # Overriden on EE
-  def work_item_redirect_except_actions
-    WORK_ITEM_REDIRECT_EXCEPT_ACTIONS
-  end
-
   def redirect_if_work_item
-    return if work_item_redirect_except_actions.include?(action_name.to_sym)
-    return unless html_request?
-    return unless issue.show_as_work_item?
+    return unless use_work_items_path?(issue)
 
-    query_params = request.query_parameters
-    query_params = query_params.merge(edit: 'true') if action_name == 'edit' && can?(current_user, :update_issue, issue)
-
-    redirect_to project_work_item_path(project, issue.iid, query_params)
+    redirect_to project_work_item_path(project, issue.iid, params: request.query_parameters)
   end
 
   def redirect_index_to_work_items

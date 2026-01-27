@@ -32,16 +32,21 @@ module WorkItems
     # This constant is used by the DB seeder
     # TODO - where to add new icon names created?
     BASE_TYPES = {
-      issue: { name: TYPE_NAMES[:issue], icon_name: 'work-item-issue', enum_value: 0, id: 1 },
-      incident: { name: TYPE_NAMES[:incident], icon_name: 'work-item-incident', enum_value: 1, id: 2 },
-      test_case: { name: TYPE_NAMES[:test_case], icon_name: 'work-item-test-case', enum_value: 2, id: 3 }, ## EE-only
-      requirement: { name: TYPE_NAMES[:requirement], icon_name: 'work-item-requirement', enum_value: 3, id: 4 }, ## EE
-      task: { name: TYPE_NAMES[:task], icon_name: 'work-item-task', enum_value: 4, id: 5 },
-      objective: { name: TYPE_NAMES[:objective], icon_name: 'work-item-objective', enum_value: 5, id: 6 }, ## EE-only
-      key_result: { name: TYPE_NAMES[:key_result], icon_name: 'work-item-keyresult', enum_value: 6, id: 7 }, ## EE-only
-      epic: { name: TYPE_NAMES[:epic], icon_name: 'work-item-epic', enum_value: 7, id: 8 }, ## EE-only
-      ticket: { name: TYPE_NAMES[:ticket], icon_name: 'work-item-ticket', enum_value: 8, id: 9 }
+      issue: { name: TYPE_NAMES[:issue], icon_name: 'issue-type-issue', enum_value: 0, id: 1 },
+      incident: { name: TYPE_NAMES[:incident], icon_name: 'issue-type-incident', enum_value: 1, id: 2 },
+      test_case: { name: TYPE_NAMES[:test_case], icon_name: 'issue-type-test-case', enum_value: 2, id: 3 }, ## EE-only
+      requirement: { name: TYPE_NAMES[:requirement], icon_name: 'issue-type-requirements', enum_value: 3, id: 4 }, ## EE
+      task: { name: TYPE_NAMES[:task], icon_name: 'issue-type-task', enum_value: 4, id: 5 },
+      objective: { name: TYPE_NAMES[:objective], icon_name: 'issue-type-objective', enum_value: 5, id: 6 }, ## EE-only
+      key_result: { name: TYPE_NAMES[:key_result], icon_name: 'issue-type-keyresult', enum_value: 6, id: 7 }, ## EE-only
+      epic: { name: TYPE_NAMES[:epic], icon_name: 'issue-type-epic', enum_value: 7, id: 8 }, ## EE-only
+      ticket: { name: TYPE_NAMES[:ticket], icon_name: 'issue-type-issue', enum_value: 8, id: 9 }
     }.freeze
+
+    # A list of types user can change between - both original and new
+    # type must be included in this list. This is needed for legacy issues
+    # where it's possible to switch between issue and incident.
+    CHANGEABLE_BASE_TYPES = %w[issue incident test_case].freeze
 
     EE_BASE_TYPES = %w[epic key_result objective requirement].freeze
 
@@ -109,7 +114,7 @@ module WorkItems
     end
 
     def allowed_child_types_by_name
-      child_type_ids = WorkItems::TypesFramework::SystemDefined::HierarchyRestriction
+      child_type_ids = WorkItems::SystemDefined::HierarchyRestriction
         .where(parent_type_id: id)
         .map(&:child_type_id)
 
@@ -117,7 +122,7 @@ module WorkItems
     end
 
     def allowed_parent_types_by_name
-      parent_type_ids = WorkItems::TypesFramework::SystemDefined::HierarchyRestriction
+      parent_type_ids = WorkItems::SystemDefined::HierarchyRestriction
         .where(child_type_id: id)
         .map(&:parent_type_id)
       WorkItems::Type.where(id: parent_type_ids).order_by_name_asc
@@ -164,74 +169,9 @@ module WorkItems
         break if next_level_child_types.empty?
       end
 
-      descendant_types.uniq
+      descendant_types
     end
     strong_memoize_attr :descendant_types
-
-    # Temporary method for adding configuration thought the API
-    def supports_roadmap_view?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def use_legacy_view?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def can_promote_to_objective?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def show_project_selector?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def supports_move_action?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def service_desk?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def incident_management?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def configurable?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def creatable?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def visible_in_settings?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def archived?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def filterable?
-      nil
-    end
-
-    # Temporary method for adding configuration thought the API
-    def only_for_group?
-      nil
-    end
 
     private
 

@@ -11,7 +11,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
     sign_in(user)
   end
 
-  context 'when there are some existing pages', :js do
+  context 'when there are some existing pages' do
     before do
       create(:wiki_page, wiki: wiki, title: 'home', content: 'home')
       create(:wiki_page, wiki: wiki, title: 'another', content: 'another')
@@ -20,7 +20,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
     context 'when there is no custom sidebar' do
       before do
         visit wiki_path(wiki)
-        click_button('Open sidebar') if page.has_button?('Open sidebar', wait: 1)
+        click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
       end
 
       it 'renders a default sidebar' do
@@ -31,10 +31,12 @@ RSpec.shared_examples 'User views wiki sidebar' do
         end
       end
 
-      it 'can create a custom sidebar' do
+      it 'can create a custom sidebar', :js do
         click_on 'Add custom sidebar'
         fill_in :wiki_content, with: 'My custom sidebar'
         click_on 'Create custom sidebar'
+
+        click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
 
         within('.wiki-sidebar') do
           expect(page).to have_content('My custom sidebar')
@@ -43,12 +45,12 @@ RSpec.shared_examples 'User views wiki sidebar' do
       end
     end
 
-    context 'when there is a custom sidebar', :js do
+    context 'when there is a custom sidebar' do
       before do
         create(:wiki_page, wiki: wiki, title: '_sidebar', content: 'My custom sidebar')
 
         visit wiki_path(wiki)
-        click_button('Open sidebar') if page.has_button?('Open sidebar', wait: 1)
+        click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
       end
 
       it 'renders both the custom sidebar and the default one' do
@@ -58,7 +60,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
         end
       end
 
-      it 'can expand list of pages in sidebar' do
+      it 'can expand list of pages in sidebar', :js do
         find("[data-testid='expand-pages-list']").click
 
         within('.wiki-sidebar') do
@@ -66,13 +68,14 @@ RSpec.shared_examples 'User views wiki sidebar' do
         end
       end
 
-      it 'can edit the custom sidebar' do
+      it 'can edit the custom sidebar', :js do
         click_on 'Edit custom sidebar'
 
         expect(page).to have_field(:wiki_content, with: 'My custom sidebar')
 
         fill_in :wiki_content, with: 'My other custom sidebar'
         click_on 'Save changes'
+        click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
 
         within('.wiki-sidebar') do
           expect(page).to have_content('My other custom sidebar')
@@ -91,7 +94,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
 
     it 'shows all pages in the sidebar' do
       visit wiki_path(wiki)
-      click_button('Open sidebar') if page.has_button?('Open sidebar', wait: 1)
+      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
 
       (1..15).each { |i| expect(page).to have_content("my page #{i}") }
       expect(page).to have_link('View all pages')
@@ -99,7 +102,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
 
     it 'shows all collapse buttons in the sidebar' do
       visit wiki_path(wiki)
-      click_button('Open sidebar') if page.has_button?('Open sidebar', wait: 1)
+      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
 
       within('.wiki-sidebar') do
         expect(page.all("[data-testid='wiki-sidebar-entry-collapser']").size).to eq(3)
@@ -108,7 +111,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
 
     it 'collapses/expands children when click collapse/expand button in the sidebar', :js do
       visit wiki_path(wiki)
-      click_button('Open sidebar') if page.has_button?('Open sidebar', wait: 1)
+      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
 
       within('.wiki-sidebar') do
         first("[data-testid='wiki-sidebar-entry-collapser']").click
@@ -125,7 +128,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
 
     it 'shows create child page button when hover to the page title in the sidebar', :js do
       visit wiki_path(wiki)
-      click_button('Open sidebar') if page.has_button?('Open sidebar', wait: 1)
+      click_button('Toggle sidebar') if page.has_button?('Toggle sidebar', wait: 1)
 
       within('.wiki-sidebar') do
         first_wiki_list = first("[data-testid='wiki-list']")

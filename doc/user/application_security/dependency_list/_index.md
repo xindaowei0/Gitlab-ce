@@ -26,7 +26,7 @@ dependencies, including their known vulnerabilities. This list is a collection o
 project, including existing and new findings. This information is sometimes referred to as a
 Software Bill of Materials, SBOM, or BOM.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Project Dependency - Advanced Security Testing](https://www.youtube.com/watch?v=ckqkn9Tnbw4).
 
 ## Set up the dependency list
@@ -40,9 +40,12 @@ latest default branch pipeline.
 The CycloneDX reports must comply with [the CycloneDX specification](https://github.com/CycloneDX/specification) version `1.4`, `1.5`, or `1.6`.
 You can use the [CycloneDX Web Tool](https://cyclonedx.github.io/cyclonedx-web-tool/validate) to validate CycloneDX reports.
 
-> [!note]
-> Although this is not mandatory for populating the dependency list, the SBOM document must include and comply with the
-> GitLab CycloneDX property taxonomy to provide some properties and to enable some security features.
+{{< alert type="note" >}}
+
+Although this is not mandatory for populating the dependency list, the SBOM document must include and comply with the
+GitLab CycloneDX property taxonomy to provide some properties and to enable some security features.
+
+{{< /alert >}}
 
 ## View project dependencies
 
@@ -55,13 +58,16 @@ You can use the [CycloneDX Web Tool](https://cyclonedx.github.io/cyclonedx-web-t
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 To view the dependencies of a project or all projects in a group:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Dependency list**.
 1. Optional. If there are transitive dependencies, you can also view all of the dependency paths:
    - For a project, in the **Location** column, select **View dependency paths**.
@@ -110,7 +116,7 @@ To filter by component version, you must filter by exactly one component first.
 
 To filter the dependency list:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Dependency list**.
 1. Select the filter bar.
 1. Select a filter, then from the dropdown list select one or more criteria.
@@ -129,9 +135,12 @@ The dependency list shows only dependencies that match your filters.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of support for vulnerabilities associated with [SBOM-based dependency scanning](../dependency_scanning/dependency_scanning_sbom/_index.md) is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of support for vulnerabilities associated with [SBOM-based dependency scanning](../dependency_scanning/dependency_scanning_sbom/_index.md) is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 If a dependency has known vulnerabilities, view them by selecting the arrow next to the
 dependency's name or the badge that indicates how many known vulnerabilities exist. For each
@@ -187,7 +196,7 @@ You can export the dependency list in:
 
 To export the dependency list:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Dependency list**.
 1. Select **Export** and then select the file format.
 
@@ -209,7 +218,7 @@ Check the license specified for the dependency upstream:
 - For C/C++ packages, check [Conancenter](https://conan.io/center).
 - For npm packages, check [npmjs.com](https://www.npmjs.com/).
 - For Python packages, check [PyPI](https://pypi.org/).
-- For NuGet packages, check [NuGet](https://www.nuget.org/packages).
+- For NuGet packages, check [Nuget](https://www.nuget.org/packages).
 - For Go packages, check [pkg.go.dev](https://pkg.go.dev/).
 
 If the license appears as `unknown` upstream, it is expected that GitLab will show the **License** for that dependency to be `unknown` as well.

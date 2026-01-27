@@ -23,9 +23,6 @@ class ProjectPolicy < BasePolicy
   desc "User has reporter access"
   condition(:reporter) { team_access_level >= Gitlab::Access::REPORTER }
 
-  desc "User has security manager access"
-  condition(:security_manager) { Gitlab::Security::SecurityManagerConfig.enabled? && team_access_level == Gitlab::Access::SECURITY_MANAGER }
-
   desc "User has developer access"
   condition(:developer) { team_access_level >= Gitlab::Access::DEVELOPER }
 
@@ -340,9 +337,6 @@ class ProjectPolicy < BasePolicy
   rule { admin }.policy do
     enable :update_max_artifacts_size
     enable :read_storage_disk_path
-    enable :read_custom_attribute
-    enable :delete_custom_attribute
-    enable :update_custom_attribute
   end
 
   rule { can?(:read_all_resources) }.enable :read_confidential_issues
@@ -350,7 +344,6 @@ class ProjectPolicy < BasePolicy
   rule { guest }.enable :guest_access
   rule { planner }.enable :planner_access
   rule { reporter }.enable :reporter_access
-  rule { security_manager }.enable :security_manager_access
   rule { developer }.enable :developer_access
   rule { maintainer }.enable :maintainer_access
   rule { owner | admin | organization_owner }.enable :owner_access
@@ -361,7 +354,6 @@ class ProjectPolicy < BasePolicy
     enable :guest_access
     enable :planner_access
     enable :reporter_access
-    enable :security_manager_access
     enable :developer_access
     enable :maintainer_access
 
@@ -404,6 +396,7 @@ class ProjectPolicy < BasePolicy
     enable :read_snippet
     enable :read_project_member
     enable :read_note
+    enable :create_project
     enable :create_issue
     enable :create_note
     enable :upload_file
@@ -413,7 +406,6 @@ class ProjectPolicy < BasePolicy
     enable :read_analytics
     enable :read_insights
     enable :read_upload
-    enable :export_work_items
   end
 
   rule { internal_pages & ~anonymous & ~external_user }.policy do
@@ -445,12 +437,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_wiki
     enable :read_internal_note
     enable :read_merge_request
-    enable :read_code
-    enable :download_code
-  end
-
-  rule { private_project & planner }.policy do
-    prevent :create_merge_request_in
+    enable :export_work_items
   end
 
   rule { can?(:reporter_access) & can?(:create_issue) }.enable :create_incident
@@ -468,6 +455,8 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:create_issue) }.enable :create_task
 
+  # These abilities are not allowed to admins that are not members of the project,
+  # that's why they are defined separately.
   rule { guest & can?(:download_code) }.enable :build_download_code
   rule { guest & can?(:read_container_image) }.enable :build_read_container_image
 
@@ -507,6 +496,7 @@ class ProjectPolicy < BasePolicy
     enable :read_external_emails
     enable :read_internal_note
     enable :read_grafana
+    enable :export_work_items
     enable :create_design
     enable :update_design
     enable :move_design
@@ -739,6 +729,7 @@ class ProjectPolicy < BasePolicy
     enable :manage_merge_request_settings
     enable :manage_protected_tags
     enable :change_restrict_user_defined_variables
+    enable :create_protected_branch
     enable :create_branch_rule
     enable :admin_protected_branch
     enable :admin_protected_environments
@@ -758,13 +749,6 @@ class ProjectPolicy < BasePolicy
     enable :create_protected_tags
     enable :update_protected_tags
     enable :destroy_protected_tags
-  end
-
-  rule { can?(:admin_protected_branch) }.policy do
-    enable :read_protected_branch
-    enable :create_protected_branch
-    enable :update_protected_branch
-    enable :destroy_protected_branch
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger
@@ -1186,10 +1170,6 @@ class ProjectPolicy < BasePolicy
     prevent :guest_access
   end
 
-  rule { (can?(:planner_access) | can?(:reporter_access)) & service_desk_enabled }.policy do
-    enable :create_ticket
-  end
-
   rule { project_bot }.enable :project_bot_access
 
   rule { can?(:read_all_resources) & resource_access_token_feature_available }.enable :read_resource_access_tokens
@@ -1257,10 +1237,6 @@ class ProjectPolicy < BasePolicy
   rule { can?(:read_project) }.policy do
     enable :read_incident_management_timeline_event_tag
     enable :read_project_metadata
-  end
-
-  rule { can?(:read_project) & ~anonymous }.policy do
-    enable :create_saved_view
   end
 
   rule { public_project & model_registry_enabled }.policy do
@@ -1361,8 +1337,8 @@ class ProjectPolicy < BasePolicy
     return ::Gitlab::Access::REPORTER if alert_bot?
     return ::Gitlab::Access::REPORTER if support_bot? && service_desk_enabled?
 
-    # NOTE: max_member_access_for_user is cached
-    project.max_member_access_for_user(@user)
+    # NOTE: max_member_access has its own cache
+    project.team.max_member_access(@user.id)
   end
 
   def access_allowed_to?(feature)

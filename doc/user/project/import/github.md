@@ -33,7 +33,7 @@ Using the GitLab UI, the GitHub importer always imports from the
 
 You can change the target namespace and target repository name before you import.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview of the import process, see [How to migrate from GitHub to GitLab including Actions](https://www.youtube.com/watch?v=0Id5oMl1Kqs).
 
 ## Estimating import duration
@@ -71,6 +71,19 @@ on the GitLab instance you import to.
 
 {{< /history >}}
 
+Before using [the old method of user contribution mapping](#old-method-of-user-contribution-mapping) for imports to GitLab Self-Managed and GitLab
+Dedicated, you must meet certain requirements. Imports to GitLab.com use an [improved method](_index.md#user-contribution-and-membership-mapping)
+that doesn't require preparation.
+
+These requirements are:
+
+- Each GitHub author and assignee in the repository must have a
+  [public-facing email address](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address).
+- The GitHub user's email address must match their GitLab email address.
+- If a user's email address in GitHub is set as their secondary email address in GitLab, they must confirm it.
+
+GitHub Enterprise does not require a public email address, so you might have to add it to existing accounts.
+
 ## Known issues
 
 - GitHub pull request comments (known as diff notes in GitLab) created before 2017 are imported in separate threads.
@@ -93,12 +106,6 @@ on the GitLab instance you import to.
   - Issues or merge request descriptions, GitLab doesn't create links for any references because their imported
     counterparts might not have been created on the destination yet.
 
-- When importing from GitHub accounts with SAML single sign-on (SSO) enabled, Markdown attachments might fail to import. This issue is caused by a GitHub
-  API limitation where assets cannot be downloaded using a personal access token when SSO is enforced. To workaround the issue, add the GitLab user performing
-  the import as an
-  [Outside Collaborator](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-outside-collaborators/adding-outside-collaborators-to-repositories-in-your-organization)
-  to the GitHub repository. This permits access to private attachments during import.
-
 ## Import your GitHub repository into GitLab
 
 You can import your GitHub repository by either:
@@ -116,7 +123,7 @@ If you are importing to GitLab.com or to a GitLab Self-Managed that has GitHub O
 This method has an advantage over using a [personal access token (PAT)](#use-a-github-personal-access-token)
 because the backend exchanges the access token with the appropriate permissions.
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Import project** and then **GitHub**.
 1. Select **Authorize with GitHub**.
 1. Proceed to [selecting which repositories to import](#select-which-repositories-to-import).
@@ -134,7 +141,7 @@ To import your GitHub repository using a GitHub personal access token:
    1. Select the `repo` scope.
    1. Optional. To [import collaborators](#select-additional-items-to-import), or if your project has [Git LFS files](../../../topics/git/lfs/_index.md), select the `read:org` scope.
    1. Select **Generate token**.
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the GitLab left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Import project** and then **GitHub**.
 1. Select **Authorize with GitHub**.
 1. In the **Personal access token** field, paste the GitHub personal access token.
@@ -265,46 +272,24 @@ These backticks prevent linking to an incorrect user with the same username on t
 
 {{< history >}}
 
-- [Changed on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14667) to [**user contribution and membership mapping**](../../import/mapping.md) in GitLab 17.8.
+- [Changed on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14667) to [**user contribution and membership mapping**](_index.md#user-contribution-and-membership-mapping) in GitLab 17.8.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176675) in GitLab 17.8.
 
 {{< /history >}}
 
-The GitHub importer uses a [post-migration method](../../import/mapping.md)
+The GitHub importer uses an [improved method](_index.md#user-contribution-and-membership-mapping)
 of mapping user contributions for GitLab.com, GitLab Self-Managed, and GitLab Dedicated.
 
-### Alternative method of mapping
+### Old method of user contribution mapping
 
-In GitLab 18.7 and earlier, you can disable the `github_user_mapping` feature flag to use the alternative user
-contribution mapping method for imports.
+You can use the old user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
+To use this method, `github_user_mapping` must be disabled.
+For imports to GitLab.com, you must
+use the [improved method](_index.md#user-contribution-and-membership-mapping) instead.
 
-{{< alert type="flag" >}}
+Using the old method, when [user accounts are provisioned correctly](#accounts-for-user-contribution-mapping), users are mapped during the import.
 
-The availability of this feature is controlled by a feature flag. This feature is not recommended and is unavailable
-for:
-
-- Migrations to GitLab.com.
-- Migrations to GitLab Self-Managed and GitLab Dedicated 18.8 and later.
-
-Problems that are found in this mapping method are unlikely to be fixed. Use the
-[post-migration method](../../import/mapping.md) instead that doesn't have these limitations.
-
-For more information, see [issue 510963](https://gitlab.com/gitlab-org/gitlab/-/work_items/510963).
-
-{{< /alert >}}
-
-Requirements:
-
-- Each GitHub author and assignee in the repository must have a
-  [public-facing email address](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address).
-  GitHub Enterprise does not require a public email address, so you might have to add it to existing accounts.
-- The GitHub user's email address must match their GitLab email address.
-- If a user's email address in GitHub is set as their secondary email address in GitLab, they must confirm it.
-
-Using this method, when [user accounts are provisioned correctly](#accounts-for-user-contribution-mapping), users are
-mapped during the import.
-
-If the requirements are not met, the importer can't map the particular user's contributions. In this case:
+If the requirements are not met, the importer can't map the particular user's contributions. In that case:
 
 - The project creator is set as the author and assignee of issues and merge requests. The project creator is usually the
   user that initiated the import process. For some contributions that have a description or note such as pull requests,
@@ -330,8 +315,11 @@ Additionally, you can configure GitLab to send pipeline status updates back to G
 If you import your project using [CI/CD for external repository](../../../ci/ci_cd_for_external_repos/_index.md), then both
 features are automatically configured.
 
-> [!note]
-> Mirroring does not sync any new or updated pull requests from your GitHub project.
+{{< alert type="note" >}}
+
+Mirroring does not sync any new or updated pull requests from your GitHub project.
+
+{{< /alert >}}
 
 ## Improve the speed of imports on GitLab Self-Managed instances
 
@@ -527,9 +515,12 @@ git clone -c http.extraHeader="Authorization: basic <base64 encode YOUR-TOKEN>" 
 
 The following configuration is an example on how to configure Apache HTTP Server as a reverse proxy
 
-> [!warning]
-> For simplicity, the snippet does not have configuration to encrypt the connection between the client and the proxy. However, for security reasons you should include that
-> configuration. See [sample Apache TLS/SSL configuration](https://ssl-config.mozilla.org/#server=apache&version=2.4.41&config=intermediate&openssl=1.1.1k&guideline=5.6).
+{{< alert type="warning" >}}
+
+For simplicity, the snippet does not have configuration to encrypt the connection between the client and the proxy. However, for security reasons you should include that
+configuration. See [sample Apache TLS/SSL configuration](https://ssl-config.mozilla.org/#server=apache&version=2.4.41&config=intermediate&openssl=1.1.1k&guideline=5.6).
+
+{{< /alert >}}
 
 ```plaintext
 # Required modules
@@ -566,10 +557,3 @@ LoadModule ssl_module lib/httpd/modules/mod_ssl.so
   Header edit* Link "https://GITHUB_ENTERPRISE_HOSTNAME" "https://PROXY_HOSTNAME"
 </VirtualHost>
 ```
-
-## Related topics
-
-- [Import and export settings](../../../administration/settings/import_and_export_settings.md).
-- [Sidekiq configuration for imports](../../../administration/sidekiq/configuration_for_imports.md).
-- [Running multiple Sidekiq processes](../../../administration/sidekiq/extra_sidekiq_processes.md).
-- [Processing specific job classes](../../../administration/sidekiq/processing_specific_job_classes.md).

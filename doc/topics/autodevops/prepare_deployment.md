@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Prepare Auto DevOps for deployment
 ---
@@ -34,9 +34,12 @@ You can choose the deployment method when enabling Auto DevOps or later:
 1. Choose the deployment strategy.
 1. Select **Save changes**.
 
-> [!note]
-> Use the [blue-green deployment](../../ci/environments/incremental_rollouts.md#blue-green-deployment) technique
-> to minimize downtime and risk.
+{{< alert type="note" >}}
+
+Use the [blue-green deployment](../../ci/environments/incremental_rollouts.md#blue-green-deployment) technique
+to minimize downtime and risk.
+
+{{< /alert >}}
 
 ## Auto DevOps base domain
 

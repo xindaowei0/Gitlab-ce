@@ -56,7 +56,7 @@ Alternatively, learn where to install custom certificates by using
 
 The external authorization service can be enabled by an administrator:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **External authorization**.
 1. Complete the fields.
@@ -80,15 +80,18 @@ Prerequisites:
 
 To allow authorization with deploy tokens and keys:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **External authorization**, and:
    - Leave the service URL field empty.
    - Select **Allow deploy tokens and deploy keys to be used with external authorization**.
 1. Select **Save changes**.
 
-> [!warning]
-> If you enable external authorization, deploy tokens cannot access container or package registries. If you use deploy tokens to access these registries, this measure breaks this use of these tokens. Disable external authorization to use tokens with container or package registries.
+{{< alert type="warning" >}}
+
+If you enable external authorization, deploy tokens cannot access container or package registries. If you use deploy tokens to access these registries, this measure breaks this use of these tokens. Disable external authorization to use tokens with container or package registries.
+
+{{< /alert >}}
 
 ## How GitLab connects to an external authorization service
 
@@ -136,7 +139,7 @@ not respond" is displayed.
 ## Classification labels
 
 You can use your own classification label in the project's
-**Settings** > **General** > **General project settings** page in the "Classification
+**Settings > General > General project settings** page in the "Classification
 label" box. When no classification label is specified on a project, the default
 label defined in the [global settings](#configuration) is used.
 

@@ -3,26 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe RapidDiffs::BasePresenter, feature_category: :source_code_management do
-  let(:diff_view) { :inline }
-  let(:diff_options) { {} }
-  let(:environment) { nil }
-
-  subject(:presenter) do
-    described_class.new(Class.new, diff_view: diff_view, diff_options: diff_options, request_params: nil,
-      environment: environment)
-  end
-
-  describe '#environment' do
-    subject(:method) { presenter.environment }
-
-    it { is_expected.to be_nil }
-
-    context 'when environment is provided' do
-      let(:environment) { build(:environment) }
-
-      it { is_expected.to eq(environment) }
-    end
-  end
+  subject(:presenter) { described_class.new(Class.new, :inline, {}) }
 
   describe 'abstract methods' do
     it 'raises a NotImplementedError for #diffs_stats_endpoint' do

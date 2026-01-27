@@ -153,10 +153,10 @@ Tests can be put in quarantine by assigning `:quarantine` metadata. This means t
 bundle exec rspec --tag quarantine
 ```
 
-Alternatively, the `GLCI_DISABLE_QUARANTINE` variable can be used
+Alternatively, the `DISABLE_QUARATINE` variable can be used
 
 ```shell
-GLCI_DISABLE_QUARANTINE=true bundle exec bin/qa Test::Instance::All http://localhost:3000
+DISABLE_QUARANTINE=true bundle exec bin/qa Test::Instance::All http://localhost:3000
 ```
 
 ### Custom `bin/qa` test runner
@@ -189,8 +189,11 @@ bundle exec bin/qa Test::Instance::All http://localhost:3000 --disable-feature g
 
 This will instruct the QA framework to disable the `gitaly_enforce_requests_limits` feature flag ([via the API](../../../../api/features.md)) if not already disabled, run all the tests in the `Test::Instance::All` scenario, and then enable the feature flag again if it was enabled earlier.
 
-> [!note]
-> You can also [toggle feature flags in the tests themselves](../best_practices/feature_flags.md).
+{{< alert type="note" >}}
+
+You can also [toggle feature flags in the tests themselves](../best_practices/feature_flags.md).
+
+{{< /alert >}}
 
 Note also that the `--` separator isn't used because `--enable-feature` and `--disable-feature` are QA framework options, not `rspec` options.
 

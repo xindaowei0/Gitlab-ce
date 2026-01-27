@@ -24,7 +24,6 @@ module API
           requires :id, types: [String, Integer], desc: "ID or URL-encoded path of the #{source_type}"
           use :access_token_params
         end
-        route_setting :authorization, permissions: :read_resource_access_token, boundary_type: source_type.to_sym
         get ":id/access_tokens" do
           resource = find_source(source_type, params[:id])
 
@@ -45,7 +44,6 @@ module API
           requires :id, types: [String, Integer], desc: "ID or URL-encoded path of the #{source_type}"
           requires :token_id, type: String, desc: "The ID of the token"
         end
-        route_setting :authorization, permissions: :read_resource_access_token, boundary_type: source_type.to_sym
         get ":id/access_tokens/:token_id" do
           resource = find_source(source_type, params[:id])
 
@@ -72,7 +70,6 @@ module API
           requires :id, type: String, desc: "The #{source_type} ID"
           requires :token_id, type: String, desc: "The ID of the token"
         end
-        route_setting :authorization, permissions: :delete_resource_access_token, boundary_type: source_type.to_sym
         delete ':id/access_tokens/:token_id' do
           resource = find_source(source_type, params[:id])
           token = find_token(resource, params[:token_id])
@@ -104,11 +101,13 @@ module API
             values: ::Gitlab::Auth.resource_bot_scopes.map(&:to_s),
             desc: "The permissions of the token",
             documentation: { example: %w[api read_repository] }
-          optional :expires_at,
+          requires :expires_at,
             type: Date,
-            desc: "The expiration date of the token. If 'Require personal access token expiry' is enabled, you must provide a valid value, if not, the token will never expire.",
+            desc: "The expiration date of the token",
+            default: PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now,
             documentation: {
-              example: '2026-02-14T17:26:19.810Z'
+              example: '2026-02-14T17:26:19.810Z',
+              default: "As default, the current time + #{PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS} days will be calculated"
             }
           optional :access_level,
             type: Integer,
@@ -117,14 +116,13 @@ module API
             desc: "The access level of the token in the #{source_type}",
             documentation: { example: 40 }
         end
-        route_setting :authorization, permissions: :create_resource_access_token, boundary_type: source_type.to_sym
         post ':id/access_tokens' do
           resource = find_source(source_type, params[:id])
 
           token_response = ::ResourceAccessTokens::CreateService.new(
             current_user,
             resource,
-            declared(params, include_missing: false)
+            declared_params
           ).execute
 
           if token_response.success?
@@ -147,7 +145,6 @@ module API
             desc: "The expiration date of the token",
             documentation: { example: '2021-01-31' }
         end
-        route_setting :authorization, permissions: :rotate_resource_access_token, boundary_type: source_type.to_sym
         post ':id/access_tokens/:token_id/rotate' do
           resource = find_source(source_type, params[:id])
 

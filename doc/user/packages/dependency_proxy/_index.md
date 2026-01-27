@@ -46,7 +46,7 @@ For a list of planned additions, view the
 
 To enable or turn off the dependency proxy for a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Packages and registries**.
 1. Expand the **Dependency Proxy** section.
 1. To enable the proxy, turn on **Enable Proxy**. To turn it off, turn the toggle off.
@@ -59,7 +59,7 @@ for the entire GitLab instance.
 
 To view the dependency proxy for container images:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Operate** > **Dependency Proxy**.
 
 The dependency proxy is not available for projects.
@@ -89,8 +89,11 @@ you must authenticate with it.
 Follow the [instructions for using images from a private registry](../../../ci/docker/using_docker_images.md#access-an-image-from-a-private-container-registry),
 but instead of using `registry.example.com:5000`, use your GitLab domain with no port `gitlab.example.com`.
 
-> [!note]
-> [Admin Mode](../../../administration/settings/sign_in_restrictions.md#admin-mode) does not apply during authentication with the dependency proxy for container images. If you are an administrator with Admin Mode enabled, and you create a personal access token without the `admin_mode` scope, that token works even though Admin Mode is enabled.
+{{< alert type="note" >}}
+
+[Admin Mode](../../../administration/settings/sign_in_restrictions.md#admin-mode) does not apply during authentication with the dependency proxy for container images. If you are an administrator with Admin Mode enabled, and you create a personal access token without the `admin_mode` scope, that token works even though Admin Mode is enabled.
+
+{{< /alert >}}
 
 For example, to manually sign in:
 
@@ -225,7 +228,7 @@ To authenticate with Docker Hub, you can use:
 
 To set Docker Hub credentials for the dependency proxy for a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Packages and registries**.
 1. Expand the **Dependency Proxy** section.
 1. Turn on **Enable Proxy**.
@@ -283,7 +286,7 @@ If authentication is successful, you'll see activity in your [Docker Hub Usage d
 
 To store a Docker image in dependency proxy storage:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Operate** > **Dependency Proxy**.
 1. Copy the **Dependency Proxy image prefix**.
 1. Use one of these commands. In these examples, the image is `alpine:latest`.
@@ -325,7 +328,7 @@ For information on reducing your storage use on the dependency proxy for contain
 
 ## Docker Hub rate limits and the dependency proxy
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch how to [use the dependency proxy to help avoid Docker Hub rate limits](https://youtu.be/Nc4nUo7Pq08).
 
 Docker Hub enforces [rate limits on pulls](https://docs.docker.com/docker-hub/usage/pulls/).
@@ -468,10 +471,13 @@ see [issue 354826](https://gitlab.com/gitlab-org/gitlab/-/issues/354826).
 
 ### `exec format error` when running images from the dependency proxy
 
-> [!note]
-> This issue was [resolved](https://gitlab.com/gitlab-org/gitlab/-/issues/325669) in GitLab 16.3.
-> For GitLab Self-Managed instances that are 16.2 or earlier, you can update your instance to 16.3
-> or use the workaround documented below.
+{{< alert type="note" >}}
+
+This issue was [resolved](https://gitlab.com/gitlab-org/gitlab/-/issues/325669) in GitLab 16.3.
+For GitLab Self-Managed instances that are 16.2 or earlier, you can update your instance to 16.3
+or use the workaround documented below.
+
+{{< /alert >}}
 
 This error occurs if you try to use the dependency proxy on an ARM-based Docker install in GitLab 16.2 or earlier.
 The dependency proxy only supports the x86_64 architecture when pulling an image with a specific tag.

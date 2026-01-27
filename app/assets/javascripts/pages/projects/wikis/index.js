@@ -1,7 +1,10 @@
+import Wikis from '~/wikis/wikis';
 import { mountApplications } from '~/wikis/edit';
 import { mountMoreActions } from '~/wikis/more_actions';
-import { mountWikiSidebar } from '~/wikis/mount_sidebar';
+import { mountWikiSidebarEntries } from '~/wikis/show';
 
-mountWikiSidebar();
+mountWikiSidebarEntries();
 mountApplications();
 mountMoreActions();
+
+export default new Wikis();

@@ -2,41 +2,37 @@
 stage: AI-powered
 group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Duo Chat（エージェント）
+title: GitLab Duoチャット（エージェント型）
 ---
 
 {{< details >}}
 
 - プラン: Premium、Ultimate
-- アドオン: GitLab Duo Core、Pro、またはEnterprise
-- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicatedこの機能は[GitLab Credits](../../subscriptions/gitlab_credits.md)を使用します。
+- アドオン: GitLab Duo Core、Pro、またはEnterprise。
+- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- ステータス: ベータ
 
 {{< /details >}}
 
 {{< collapsible title="モデル情報" >}}
 
-- デフォルトLLM: Anthropic [Claude Haiku 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-haiku-4-5)
-- [セルフホストモデル対応のGitLab Duo](../../administration/gitlab_duo_self_hosted/_index.md)で利用可能
+- LLM: Anthropic [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
+- [GitLab Duoセルフホストモデル](../../administration/gitlab_duo_self_hosted/_index.md)で利用可能: はい
 
 {{< /collapsible >}}
 
 {{< history >}}
 
-- VS Codeは、[実験的機能](../../policy/development_stages_support.md)として`duo_agentic_chat`[フラグ](../../administration/feature_flags/_index.md)とともに、GitLab 18.1の[GitLab.comで導入](https://gitlab.com/gitlab-org/gitlab/-/work_items/540917)されました。デフォルトでは無効になっています。
-- VS Codeは、GitLab 18.2の[GitLab Self-Managedで有効](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196688)になりました。
-- GitLab UIは、`duo_workflow_workhorse`および`duo_workflow_web_chat_mutation_tools`[フラグ](../../administration/feature_flags/_index.md)とともに、GitLab 18.2の[GitLab.comとGitLab Self-Managedで導入](https://gitlab.com/gitlab-org/gitlab/-/issues/546140)されました。どちらのフラグもデフォルトで有効になっています。
+- VS CodeがGitLab 18.1で[GitLab.comで導入](https://gitlab.com/gitlab-org/gitlab/-/work_items/540917)された[実験](../../policy/development_stages_support.md)として、`duo_agentic_chat`という名前の[FF](../../administration/feature_flags/_index.md)があります。デフォルトでは無効になっています。
+- [GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196688)でVS Codeが有効になったのはGitLab 18.2です。
+- GitLab UIがGitLab 18.2で[GitLab.comとGitLab Self-Managedで導入](https://gitlab.com/gitlab-org/gitlab/-/issues/546140)され、`duo_workflow_workhorse`と`duo_workflow_web_chat_mutation_tools`という名前の[FF](../../administration/feature_flags/_index.md)があります。どちらの機能フラグもデフォルトで有効になっています。
 - 機能フラグ`duo_agentic_chat`は、GitLab 18.2でデフォルトで有効になっています。
 - JetBrains IDEがGitLab 18.2で[導入](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/1077)されました。
 - GitLab 18.2でベータ版に変更されました。
 - Visual Studio for WindowsがGitLab 18.3で[導入](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/issues/245)されました。
 - GitLab 18.3でGitLab Duo Coreに[追加](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201721)されました。
-- 機能フラグ`duo_workflow_workhorse`および`duo_workflow_web_chat_mutation_tools`は、GitLab 18.4で[削除](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198487)されました。
-- GitLab Duo Agent Platform（[セルフホストモデル](../../administration/gitlab_duo_self_hosted/_index.md)とクラウド接続されたGitLabモデルの両方）が[実験](../../policy/development_stages_support.md#experiment)としてGitLab 18.4で[導入](https://gitlab.com/groups/gitlab-org/-/epics/19213)されました。名前が`self_hosted_agent_platform`の[機能フラグ](../../administration/feature_flags/_index.md)を使用します。デフォルトでは無効になっています。
-- GitLab Duo Agent Platform（GitLab Self-Managed）は、GitLab 18.5で実験から[ベータ](https://gitlab.com/groups/gitlab-org/-/epics/19402)に変わりました。
-- GitLab 18.6で[デフォルトLLMを更新](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/1541)してClaude Sonnet 4.5にしました。
-- GitLab 18.7で機能フラグ`self_hosted_agent_platform`は[有効](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208951)になりました。
-- GitLab 18.7で[デフォルトLLMを更新](https://gitlab.com/groups/gitlab-org/-/epics/19998)してClaude Haiku 4.5にしました。
-- [一般提供](https://gitlab.com/gitlab-org/gitlab/-/issues/581872)がGitLab 18.8で開始されました。名前が`agentic_chat_ga`と`ai_duo_agent_platform_ga_rollout_self_managed`の[フラグ](../../administration/feature_flags/_index.md)を使用します。どちらのフラグもデフォルトで有効になっています。機能フラグ`duo_agentic_chat`は削除されました。
+- 機能フラグ`duo_workflow_workhorse`と`duo_workflow_web_chat_mutation_tools`は、GitLab 18.4で[削除](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198487)されました。
+- [セルフホストモデル](../../administration/gitlab_duo_self_hosted/_index.md)のGitLab Duoの場合、GitLab 18.4で[導入](https://gitlab.com/groups/gitlab-org/-/epics/19213)された[実験](../../policy/development_stages_support.md#experiment)として、`self_hosted_agent_platform`という名前の[機能フラグ](../../administration/feature_flags/_index.md)があります。デフォルトでは無効になっています。
 
 {{< /history >}}
 
@@ -46,26 +42,25 @@ title: GitLab Duo Chat（エージェント）
 
 {{< /alert >}}
 
-GitLab Duo Chat（エージェント）は、GitLab Duo Chat（クラシック）の拡張バージョンです。この新しいChatは、複雑な質問に対しより包括的に回答できるよう、ユーザーに代わって自律的にアクションを実行できます。
+GitLab Duoチャット（エージェント型）は、GitLab Duoチャット（クラシック）の拡張バージョンです。この新しいチャットは、複雑な質問に対しより包括的に回答できるよう、お客様に代わって自律的にアクションを実行できます。
 
-クラシックモードのChatが単一のコンテキストに基づいて質問に回答するのに対し、エージェントモードのChatは、GitLabプロジェクト全体の複数のソースから情報を検索、取得、統合することで、より徹底的で関連性の高い回答を提供します。
+従来のチャットが単一のコンテキストに基づいて質問に回答するのに対し、エージェント型のチャットは、GitLabプロジェクト全体の複数のソースから情報を検索、取得する、組み合わせることで、より徹底的で関連性の高い回答を提供します。エージェント型のチャットでは、ファイルの作成や編集も可能です。
 
-GitLab Duo Chat (エージェント型)でできること:
+「エージェント型」とは、チャットが以下のことを意味します。:
 
-- プロジェクトを検索して、キーワードに基づく検索（セマンティック検索ではありません）を使用して、関連するイシュー、マージリクエスト、その他のアーティファクトを見つけます。
-- ファイルパスを手動で指定せずに、ローカルプロジェクト内のファイルにアクセスします。
-- 複数の場所にあるファイルを作成および編集します。
-- イシュー、マージリクエスト、CI/CDパイプラインなどのリソースを取得します。
-- 複数のソースを分析して、完全な回答を提供します。[Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md)を使用して、外部データソースおよびツールに接続します。
-- カスタマイズされたルールを使用して、カスタマイズされた応答を提供します。
-- GitLab UIでチャットを使用すると、コミットを作成できます。
+- 大規模言語モデルを自律的に使用して、必要な情報を判断します。
+- 一連の操作を実行して、その情報を収集します。
+- 質問への回答を作成します。
+- ローカルファイルを作成および変更できます。
 
-<i class="fa-youtube-play" aria-hidden="true"></i>概要については、[GitLab Duo Chat（エージェント）](https://youtu.be/uG9-QLAJrrg?si=c25SR7DoRAep7jvQ)を参照してください。
+より大きな問題、たとえばコードベースの理解や実装計画の作成には、[Duo Agent Platformのソフトウェア開発フロー](../duo_agent_platform/_index.md)を使用してください。
+
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>概要については、[GitLab Duoチャット（エージェント型）](https://youtu.be/uG9-QLAJrrg?si=c25SR7DoRAep7jvQ)を参照してください。
 <!-- Video published on 2025-06-02 -->
 
-## GitLab Duo Chatを使用する {#use-gitlab-duo-chat}
+## GitLab Duoチャットを使用する {#use-gitlab-duo-chat}
 
-GitLab Duo Chatは、以下で使用できます:
+GitLab Duo Chatは、以下で使用できます: 
 
 - GitLab UI。
 - VS Code。
@@ -76,140 +71,127 @@ GitLab Duo Chatは、以下で使用できます:
 
 {{< history >}}
 
-- Chatが最新の会話を記憶する機能は、GitLab 18.4で[追加](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203653)されました。
-- GitLab 18.6でGitLab.comに新しいナビゲーションとGitLab Duoサイドバーが導入されました。名前が`paneled_view`の[フラグ](../../administration/feature_flags/_index.md)を使用します。デフォルトでは有効になっています。
-- 従来のナビゲーション手順はGitLab 18.7で削除されました。
-- GitLab 18.8で新しいナビゲーションとGitLab Duoサイドバーが[一般提供](https://gitlab.com/gitlab-org/gitlab/-/work_items/574049)になりました。機能フラグ`paneled_view`は削除されました。
+- チャットが最新の会話を記憶する機能が、GitLab 18.4で[追加](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/203653)されました。
 
 {{< /history >}}
 
-前提条件: 
+前提要件: 
 
 - [前提条件](../duo_agent_platform/_index.md#prerequisites)を満たしていることを確認してください。
 
-GitLab UIでChatを使用するには:
+GitLab UIでチャットを使用するには:
 
-1. 上部のバーで、**検索または移動先**を選択して、プロジェクトを見つけます。
-1. GitLab Duoのサイドバーで、**新しいGitLab Duo Chat**（{{< icon name="pencil-square" >}}）または**現在のGitLab Duo Chat**（{{< icon name="duo-chat" >}}）を選択します。画面右側のGitLab Duoサイドバーに、Chatの会話が表示されます。
-1. チャットテキストボックスの下で、**エージェント型**切替がオンになっていることを確認します。
-1. チャットテキストボックスに質問を入力し、<kbd>Enter</kbd>キーを押すか、**送信**を選択します。
-   - チャットに[コンテキスト](../gitlab_duo/context.md#gitlab-duo-chat)を追加できます。
-   - インタラクティブなAIチャットが回答を生成するまで、数秒かかる場合があります。
-1. オプション。次のことができます: 
-   - フォローアップの質問をします。
-   - [別の会話](#have-multiple-conversations)を開始します。
+1. 左側のサイドバーで、**検索または移動先**を選択して、プロジェクトを見つけます。
+1. 右上隅で、**GitLab Duo Chatを開く**（{{< icon name="duo-chat" >}}）を選択します。ドロワーが画面の右側に開きます。画面の右側にドロワーが開きます。
+1. チャットテキストボックスの下で、**エージェントモード(ベータ版)**切替をオンにします。
+1. チャットテキストボックスに質問を入力し、<kbd>Enter</kbd>キーを押すか、**送信**を選択します。回答を得るまでに数秒かかる場合があります。
+1. オプション。フォローアップの質問をします。
 
-Webページをリロードしたり別のWebページに移動したりしても、Chatは最新の会話を記憶し、その会話はChatドロワーでアクティブなままです。
+アクセスしているウェブページをリロードするか、別のウェブページに移動すると、チャットが最新の会話を記憶し、その会話はチャットドロワーで引き続きアクティブになります。
 
 ### VS CodeでGitLab Duo Chatを使用する {#use-gitlab-duo-chat-in-vs-code}
 
-前提条件: 
+前提要件: 
 
-- バージョン6.15.1以降の[VS Code用GitLab Workflow拡張機能をインストールして設定](../../editor_extensions/visual_studio_code/setup.md)します。
+- [VS Code用GitLab Workflow拡張機能](../../editor_extensions/visual_studio_code/setup.md)バージョン6.15.1以降をインストールして設定します。
 - [その他の前提条件](../duo_agent_platform/_index.md#prerequisites)を満たしていることを確認してください。
 
-GitLab Duo Chatをオンにする:
+GitLab Duoチャットをオンにする:
 <!-- markdownlint-disable MD044 -->
-1. VS Codeで、**Settings** > **Settings**に移動します。
+1. VS Codeで、**設定** > **設定**に移動します。
 1. `agent platform`を検索します。
-1. **GitLab** > **GitLab Duo Agent Platform: Enabled**で、**Enable GitLab Duo Agent Platform**チェックボックスを選択します。
+1. **Gitlab › Duo Agent Platformの下: 有効にすると**、**Enable GitLab Duo Agent Platform**（GitLab Duo Agent Platformを有効にする）チェックボックスを選択します。
 <!-- markdownlint-enable MD044 -->
 
-その後、GitLab Duo Chatを使用するには:
+次に、GitLab Duoチャットを使用するには:
 
-1. 左側のサイドバーで、**GitLab Duo Agent Platform**（{{< icon name="duo-agentic-chat" >}}）を選択します。
-1. **Chat**タブを選択します。
-1. プロンプトが表示されたら、**Refresh page**を選択します。
+1. 左側のサイドバーで、**GitLab Duo Agent Platform (Beta)**（GitLab Duo Agent Platform（ベータ版））（{{< icon name="duo-agentic-chat" >}}）を選択します。
+1. **チャット**タブを選択します。
+1. プロンプトが表示されたら、**Refresh page**（ページを更新）を選択します。
 1. メッセージボックスに質問を入力し、<kbd>Enter</kbd>キーを押すか、**送信**を選択します。
 
 ### JetBrains IDEでGitLab Duo Chatを使用する {#use-gitlab-duo-chat-in-jetbrains-ides}
 
-前提条件: 
+前提要件: 
 
-- バージョン3.11.1以降の[JetBrains用GitLabプラグインをインストールして設定](../../editor_extensions/jetbrains_ide/setup.md)します。
+- [JetBrains用GitLabプラグインをインストールして設定する](../../editor_extensions/jetbrains_ide/setup.md)バージョン3.11.1以降。
 - [その他の前提条件](../duo_agent_platform/_index.md#prerequisites)を満たしていることを確認してください。
 
-GitLab Duo Chatをオンにする:
+GitLab Duoチャットをオンにする:
 
-1. JetBrains IDEで、**Settings** > **Tools** > **GitLab Duo**に移動します。
-1. **GitLab Duo Agent Platform**で、**Enable GitLab Duo Agent Platform**を有効にするチェックボックスをオンにします。
+1. JetBrains IDEで、**設定** > **ツール** > **GitLab Duo**に移動します。
+1. **GitLab Duo Agent Platform (Beta)**（GitLab Duo Agent Platform（ベータ版））で、**Enable GitLab Duo Agent Platform**（GitLab Duo Agent Platformを有効にする）チェックボックスを選択します。
 1. プロンプトが表示されたら、IDEを再起動します。
 
-その後、GitLab Duo Chatを使用するには:
+次に、GitLab Duoチャットを使用するには:
 
-1. 左側のサイドバーで、**GitLab Duo Agent Platform**（{{< icon name="duo-agentic-chat" >}}）を選択します。
-1. **Chat**タブを選択します。
+1. 左側のサイドバーで、**GitLab Duo Agent Platform (Beta)**（GitLab Duo Agent Platform（ベータ版））（{{< icon name="duo-agentic-chat" >}}）を選択します。
+1. **チャット**タブを選択します。
 1. メッセージボックスに質問を入力し、<kbd>Enter</kbd>キーを押すか、**送信**を選択します。
 
-### Visual StudioでGitLab Duo Chatを使用する {#use-gitlab-duo-chat-in-visual-studio}
+### Visual Studio for WindowsでGitLab Duoチャットを使用する {#use-gitlab-duo-chat-in-visual-studio}
 
-前提条件: 
+前提要件: 
 
-- バージョン0.60.0以降の[Visual Studio用GitLab拡張機能をインストールして設定](../../editor_extensions/visual_studio/setup.md)します。
+- [Visual Studio用GitLab拡張機能をインストールして設定する](../../editor_extensions/visual_studio/setup.md)バージョン0.60.0以降。
 - [その他の前提条件](../duo_agent_platform/_index.md#prerequisites)を満たしていることを確認してください。
 
-GitLab Duo Chatをオンにする:
+GitLab Duoチャットをオンにする:
 
-1. Visual Studioで、**Tools** > **Options** > **GitLab**に移動します。
-1. **GitLab**で、**General**を選択します。
-1. **Enable Agentic Duo Chat** Duoチャットを有効にするで、**true**を選択し、**OK**を選択します。
+1. Visual Studioで、**ツール** > **オプション** > **GitLab**に移動します。
+1. **GitLab**で、**一般**を選択します。
+1. **Enable Agentic Duo Chat (experimental)**（Agentic Duoチャット（試験的）を有効にする）には、**true**を選択し、次に**OK**を選択します。
 
-その後、GitLab Duo Chatを使用するには:
+次に、GitLab Duoチャットを使用するには:
 
-1. **Extensions** > **GitLab** > **Open Agentic Chat**を選択します。
-1. メッセージボックスに質問を入力し、**Enter**キーを押します。
+1. **Extensions**（拡張機能） > **GitLab** > **Open Agentic Chat**（Agenticチャットを開く）を選択します。
+1. メッセージボックスに質問を入力し、Enterキーを押すか、**Enter**を選択します。
 
-## チャット履歴を表示する {#view-the-chat-history}
+### チャットの履歴を表示する {#view-the-chat-history}
 
 {{< history >}}
 
-- Chat履歴がGitLab 18.2のIDEに[導入](https://gitlab.com/groups/gitlab-org/-/epics/17922)されました。
-- GitLab UIにGitLab 18.3で[追加](https://gitlab.com/gitlab-org/gitlab/-/issues/556875)されました。
+- チャットの履歴がGitLab 18.2のIDEに[導入](https://gitlab.com/groups/gitlab-org/-/epics/17922)されました。
+- GitLab UI用にGitLab 18.3で[追加](https://gitlab.com/gitlab-org/gitlab/-/issues/556875)。
 
 {{< /history >}}
 
-チャット履歴を表示するには:
+チャットの履歴を表示するには:
 
-- GitLab UIのGitLab Duoサイドバーで、**GitLab Duo Chat履歴**（{{< icon name="history" >}}）を選択します。
-
-- IDEのメッセージボックスの右上隅で、**Chat history**（{{< icon name="history" >}}）を選択します。
+- GitLab UIの場合: Chatドロワーの右上隅で、**Chat history**（Chat履歴）（{{< icon name="history" >}}）を選択します。
+- IDEで: メッセージボックスの右上隅で、**Chat history**（チャット履歴）（{{< icon name="history" >}}）を選択します。
 
 GitLab UIでは、チャット履歴内のすべての会話が表示されます。
 
-IDEでは、最新の20件の会話が表示されます。[イシュー1308](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/1308)では、この仕様の変更が提案されています。
+IDEでは、最後の20件の会話が表示されます。[issue](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/1308) 1308では、この変更が提案されています。
 
-## 複数の会話を行う {#have-multiple-conversations}
+### 複数の会話をする {#have-multiple-conversations}
 
 {{< history >}}
 
-- 複数の会話機能がGitLab 18.3で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/556875)されました。
+- 複数の会話がGitLab 18.3で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/556875)されました。
 
 {{< /history >}}
 
-GitLab Duo Chatと無制限の数の同時会話を行うことができます。
+GitLab Duoチャットでは、同時に無制限の数の会話が可能です。
 
-会話は、GitLab UIのGitLab Duo ChatとIDE間で同期されます。
+会話は、GitLab UIおよびIDEのGitLab Duoチャット全体で同期されます。
 
-1. GitLab UIまたはIDEでGitLab Duo Chatを開きます。
+1. GitLab UIまたはIDEでGitLab Duoチャットを開きます。
 1. 質問を入力し、<kbd>Enter</kbd>キーを押すか、**送信**を選択します。
-1. 新しいチャットの会話を作成します:
+1. 新しい会話を作成します:
 
-   - GitLab UIでは、次のいずれかを実行できます:
+   - GitLab UIの場合: ドロワーの右上隅で、**New chat**（新規chat）（{{< icon name="duo-chat-new" >}}）を選択します。
+   - IDEで: メッセージボックスの右上隅で、**New chat**（新しいチャット）（{{< icon name="plus" >}}）を選択します。
 
-     - GitLab Duoサイドバーで、**新しいGitLab Duoチャット**（{{< icon name="pencil-square" >}}）を選択します。
-     - メッセージボックスに`/new`と入力し、<kbd>Enter</kbd>キーを押すか、**送信**を選択します。
-
-     新しいチャットの会話が前の会話を置き換えます。
-   - チャットテキストボックスの下で、**エージェント型**切替がオンになっていることを確認します。
-   - IDEのメッセージボックスの右上隅で、**New chat**（{{< icon name="plus" >}}）を選択します。
 1. 質問を入力し、<kbd>Enter</kbd>キーを押すか、**送信**を選択します。
-1. すべての会話を表示するには、[チャット履歴](#view-the-chat-history)を確認します。
-1. 会話を切り替えるには、チャット履歴で適切な会話を選択します。
-1. IDEのみ: チャット履歴内の特定の会話を検索するには、**Search chats**テキストボックスに検索語句を入力します。
+1. すべての会話を表示するには、[チャット履歴](#view-the-chat-history)をご覧ください。
+1. 会話を切り替えるには、チャットの履歴で適切な会話を選択します。
+1. IDEのみ: チャット履歴内の特定の会話を検索するには、**Search chats**（チャットを検索）テキストボックスに検索語句を入力します。
 
 LLMコンテキストウィンドウの制限により、会話はそれぞれ200,000トークン（約800,000文字）に切り詰められます。
 
-## 会話を削除する {#delete-a-conversation}
+### 会話を削除する {#delete-a-conversation}
 
 {{< history >}}
 
@@ -218,154 +200,195 @@ LLMコンテキストウィンドウの制限により、会話はそれぞれ20
 {{< /history >}}
 
 1. GitLab UIまたはIDEで、[チャット履歴](#view-the-chat-history)を選択します。
-1. 履歴で、**Delete this chat**（{{< icon name="remove" >}}）を選択します。
+1. 履歴で、**Delete this chat**（このチャットを削除）（{{< icon name="remove" >}}）を選択します。
 
-個々の会話は、30日間の非アクティブ状態後に有効期限が切れ、自動的に削除されます。
+個々の会話は期限切れとなり、30日間操作がないと自動的に削除されます。
 
-## IDEでGitLab Duo Chatをカスタマイズする {#customize-gitlab-duo-chat-in-your-ide}
+### カスタムルールを作成 {#create-custom-rules}
 
-コーディングスタイル、チームのプラクティス、プロジェクト要件を反映した指示を提供することで、IDEでのGitLab Duo Chatの動作をカスタマイズします。
+{{< history >}}
 
-GitLab Duo Chatは、次の2つのアプローチをサポートしています:
+- カスタムルールがGitLab 18.2で[追加](https://gitlab.com/gitlab-org/gitlab/-/issues/550743)されました。
 
-- `chat-rules.md`の[カスタムルール](../gitlab_duo/customize_duo/custom_rules.md): GitLabのみ。個人の好みやチームの標準に最適。
-- [`AGENTS.md`の共有ルール](../gitlab_duo/customize_duo/agents_md.md): `AGENTS.md`仕様をサポートするGitLabおよびその他のAIツール向け。プロジェクトのコンテキスト、モノレポ構成、ディレクトリ固有の規則に最適。
+{{< /history >}}
 
-両方のファイルを同時に使用できます。GitLab Duo Chatは、利用可能なすべてのルールファイルから指示を適用します。
+IDEで、すべての会話でGitLab Duoチャットに従わせたい特定の指示がある場合は、カスタムルールを作成できます。
 
-[GitLab Duoをカスタマイズ](../gitlab_duo/customize_duo/_index.md)する方法について詳細をご覧ください。
+前提要件: 
 
-## モデルを選択する {#select-a-model}
+- VS Codeの場合は、[VS Code用GitLab Workflow拡張機能](../../editor_extensions/visual_studio_code/setup.md)バージョン6.32.2以降をインストールして設定します。
+- JetBrains IDEの場合は、[JetBrains用GitLabプラグインをインストールして設定する](../../editor_extensions/jetbrains_ide/setup.md)バージョン3.12.2以降。
+- Visual Studioの場合は、[Visual Studio用GitLab拡張機能をインストールして設定する](../../editor_extensions/visual_studio/setup.md)バージョン0.60.0以降。
+
+{{< alert type="note" >}}
+
+カスタムルールを作成する前に存在していた会話は、これらのルールに従いません。
+
+{{< /alert >}}
+
+1. IDEワークスペースで、カスタムルールファイル`.gitlab/duo/chat-rules.md`を作成します。
+1. カスタムルールをファイルに入力します。次に例を示します: 
+
+   ```markdown
+   - don't put comments in the generated code
+   - be brief in your explanations
+   - always use single quotes for JavaScript strings
+   ```
+
+1. ファイルを保存します。
+1. GitLab Duoチャットに新しいカスタムルールに従わせるには、新しい会話を開始します。
+
+   カスタムルールを変更するたびに、これを行う必要があります。
+
+詳細については、[GitLab Duoエージェント型チャットブログのカスタムルール](https://about.gitlab.com/blog/custom-rules-duo-agentic-chat-deep-dive/)を参照してください。
+
+### モデルを選択 {#select-a-model}
 
 {{< details >}}
 
-- 提供形態: GitLab.com、GitLab Self-Managed
+- 提供形態: GitLab.com
+- ステータス: ベータ
 
 {{< /details >}}
 
 {{< history >}}
 
-- `ai_user_model_switching`[フラグ](../../administration/feature_flags/_index.md)とともに[ベータ版](../../policy/development_stages_support.md#beta)機能として、GitLab 18.4で[導入](https://gitlab.com/groups/gitlab-org/-/epics/19251)されました。デフォルトでは無効になっています。
-- GitLab 18.4で[有効](https://gitlab.com/gitlab-org/gitlab/-/issues/560319)。
-- GitLab 18.6で[GitLab Self-Managedで利用可能](https://gitlab.com/groups/gitlab-org/-/epics/19344)。
-- GitLab 18.6でVS CodeおよびJetBrains IDEに[追加](https://gitlab.com/groups/gitlab-org/-/epics/19345)。
-- GitLab 18.7で機能フラグ`ai_user_model_switching`が[削除](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214042)されました。
-- GitLab 18.8で[一般提供](https://gitlab.com/gitlab-org/gitlab/-/work_items/569140)になりました。
+- `ai_user_model_switching`という名前の[FF](../../administration/feature_flags/_index.md)で[ベータ](../../policy/development_stages_support.md#beta)機能としてGitLab 18.4で[導入](https://gitlab.com/groups/gitlab-org/-/epics/19251)。デフォルトでは無効になっています。
 
 {{< /history >}}
 
-GitLab UI、VS Code、またはJetBrains IDEでチャットを使用する場合、会話に使用するモデルを選択できます。
+{{< alert type="flag" >}}
 
-チャット履歴から以前のチャットを開いてその会話を続けると、チャットは以前に選択したモデルを使用します。
+この機能の利用可否は、機能フラグによって制御されます。詳細については、履歴を参照してください。
 
-既存の会話中に新しいモデルを選択すると、チャットは新しい会話を作成します。
+{{< /alert >}}
 
-前提条件: 
+GitLab UIでチャットを使用する場合、会話に使用するモデルを選択できます。チャット履歴から以前のチャットを開き、会話を続行すると、チャットは現在選択されているモデルを使用します。
 
-{{< tabs >}}
+IDEでのモデル選択はサポートされていません。
 
-{{< tab title=GitLab.com >}}
+前提要件: 
 
-- トップレベルグループのオーナーがGitLab Duo Agent Platformのモデルを選択していません。[グループのモデルが選択されている](../gitlab_duo/model_selection.md)場合、チャットのモデルを変更できません。
-- トップレベルグループでチャットを使用している必要があります。組織内でチャットにアクセスする場合、モデルを変更することはできません。
-
-{{< /tab >}}
-
-{{< tab title="セルフマネージド" >}}
-
-- 管理者がインスタンスのモデルを選択していません。インスタンスのモデルが選択されている場合、チャットのモデルを変更することはできません。
-- インスタンスがAIゲートウェイに接続されている必要があります。
-
-{{< /tab >}}
-
-{{< /tabs >}}
+- トップレベルグループのオーナーが、GitLab Duo Agent Platform機能用に選択したモデルはありません。グループ用にモデルが選択されている場合、チャットのモデルを変更することはできません。
 
 モデルを選択するには:
 
-- GitLab UIの場合: 
-  1. チャットテキストボックスの下で、**エージェント型**切替がオンになっていることを確認します。
-  1. ドロップダウンリストからモデルを選択します。
+1. チャットテキストボックスの下で、**エージェントモード(ベータ版)**切替をオンにします。
+1. ドロップダウンリストからモデルを選択します。
 
-- IDEの場合: 
-  1. 左側のサイドバーで、**GitLab Duo Agent Platform**（{{< icon name="duo-agentic-chat" >}}）を選択します。
-  1. **Chat**タブを選択します。
-  1. ドロップダウンリストからモデルを選択します。
+### エージェントを選択 {#select-an-agent}
 
-## エージェントを選択する {#select-an-agent}
+{{< details >}}
+
+- 提供形態: GitLab.com、GitLab Self-Managed、GitLab Dedicated
+- ステータス: 実験的機能
+
+{{< /details >}}
 
 {{< history >}}
 
-- GitLab 18.4で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/562708)されました。
-- GitLab 18.5でVS CodeおよびJetBrains IDEに[追加](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/merge_requests/2196)。
+- [導入](https://gitlab.com/gitlab-org/gitlab/-/issues/562708)されましたGitLab UIのGitLab 18.4用、[実験](../../policy/development_stages_support.md#experiment)として。
 
 {{< /history >}}
 
-GitLab UI、VS Code、またはJetBrains IDEのプロジェクトでチャットを使用する場合、チャットで使用する特定のエージェントを選択できます。
+GitLab UIのプロジェクトでチャットを使用する場合、使用する特定のエージェントをチャットに選択できます。
 
-前提条件: 
+前提要件: 
 
-- プロジェクトでは、[AIカタログのエージェントを有効にする](../duo_agent_platform/agents/custom.md#enable-an-agent)必要があります。
-- エージェントが有効になっているプロジェクトのメンバーである必要があります。
-- VS Codeの場合は、[VS Code用GitLab Workflow拡張機能バージョン6.49.12以降をインストールして設定します。](../../editor_extensions/visual_studio_code/setup.md)
-- JetBrains IDEの場合は、[JetBrainsのGitLabプラグインをインストールして設定](../../editor_extensions/jetbrains_ide/setup.md)バージョン3.22.0以降。
+- AIカタログから[プロジェクトにエージェントを追加](../duo_agent_platform/agents/_index.md#add-an-agent-to-a-project)する必要があります。
 
 エージェントを選択するには:
 
-1. GitLab UIまたはIDEで、GitLab Duo Chatの新しい会話を開きます。
-1. GitLab UIのチャットテキストボックスの下で、**エージェント型**切替がオンになっていることを確認します。
-1. ドロップダウンリストで、エージェントを選択します。エージェントを設定していない場合、ドロップダウンリストはなく、チャットはデフォルトのGitLab Duoエージェントを使用します。
+1. GitLab UIで、GitLab Duoチャットを開きます。
+1. ドロワーの右上隅で、**New chat**（新しいチャット）（）を選択します。
+1. ドロップダウンリストで、カスタムエージェントを選択します。カスタムエージェントを設定していない場合、ドロップダウンリストはなく、チャットはデフォルトのGitLab Duoエージェントを使用します。
 1. 質問を入力し、<kbd>Enter</kbd>キーを押すか、**送信**を選択します。
 
-エージェントとの会話を作成した後:
+カスタムエージェントとの会話を作成した後:
 
-- 会話は選択したエージェントを記憶します。その会話に別のエージェントを選択することはできません。
-- チャット履歴を使用して同じ会話に戻ると、同じエージェントが使用されます。
-- 会話に戻り、関連付けられているエージェントが利用できなくなった場合、その会話を続行することはできません。
+- 会話は、選択したカスタムエージェントを記憶します。
+- チャット履歴を使用して同じ会話に戻る場合、同じエージェントを使用します。
 
-## プロンプトのキャッシュ {#prompt-caching}
+## GitLab Duoチャットの機能 {#gitlab-duo-chat-capabilities}
 
-{{< history >}}
+GitLab Duoチャット（エージェント型）は、次の機能でGitLab Duoチャット（クラシック）の機能を拡張します。:
 
-- GitLab 18.7で[導入](https://gitlab.com/gitlab-org/gitlab/-/issues/577544)されました。
+- **Project search**（プロジェクト検索）: プロジェクトを検索して、キーワードに基づく検索を使用して、関連するイシュー、マージリクエスト、その他のアーティファクトを見つけることができます。エージェント型のチャットには、セマンティック検索機能はありません。
+- **File access**（ファイルアクセス）: ファイルパスを手動で指定しなくても、ローカルプロジェクト内のファイルを読み取って一覧表示できます。
+- **Create and edit files**（ファイルを作成および編集）: ファイルを作成し、複数の場所にある複数のファイルを編集できます。これはローカルファイルに影響します。
+- **Resource retrieval**（リソース取得）: 現在のプロジェクトのイシュー、マージリクエスト、パイプラインログに関する詳細情報を自動的に取得することができます。
+- **Multi-source analysis**（マルチソース分析）: 複数のソースからの情報を組み合わせて、複雑な質問に対するより完全な回答を提供できます。[Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md)を使用して、GitLab Duoチャットを外部データソースおよびツールに接続できます。
+- **Custom rules**（カスタムルール）: 会話は、指定したカスタマイズされたルールに従うことができます。
+- GitLab UIでのGitLab Duoチャット（エージェント型）のみ - **Commit creation**（コミットの作成）: コミットを作成してプッシュできます。
 
-{{< /history >}}
+### チャット機能の比較 {#chat-feature-comparison}
 
-GitLab Duo Chat (エージェント型)のレイテンシーを改善するために、プロンプトキャッシュがデフォルトで有効になっています。プロンプトキャッシュが有効になっている場合、チャットプロンプトデータは、モデルベンダー（AnthropicまたはVertexAI）によって一時的にメモリに保存されます。プロンプトのキャッシュは、キャッシュされたプロンプトとインプットデータの再処理を回避することで、レイテンシーを大幅に改善します。
-
-### プロンプトキャッシュをオフにする {#turn-off-prompt-caching}
-
-GitLab Duo設定で、トップレベルグループの[プロンプトキャッシュをオフにする](../project/repository/code_suggestions/_index.md#turn-off-prompt-caching)ことができます。これにより、コード提案のプロンプトキャッシュもオフになります。
-
-## Chat機能の比較 {#chat-feature-comparison}
-
-| 機能                                              | GitLab Duo Chat（クラシック） |                                                         GitLab Duo Chat（エージェント）                                                                                                          |
+| 機能                                              | GitLab Duo Chat（クラシック） |                                                         GitLab Duoチャット（エージェント型）                                                                                                          |
 | ------------                                            |------|                                                         -------------                                                                                                          |
 | 一般的なプログラミングの質問をする |                       はい  |                                                          はい                                                                                                                   |
-| エディタで開いているファイルに関する回答を得る |     はい  |                                                          はい。ただし、質問内でファイルのパスを指定する必要があります。                                                                   |
-| 指定されたファイルに関するコンテキストを提供する |                   はい。`/include`を使用して会話にファイルを追加します。 |        はい。ただし、質問内でファイルのパスを指定する必要があります。                                                                   |
-| プロジェクトコンテンツを自律的に検索する |                    いいえ |                                                            はい                                                                                                                   |
-| ファイルを自律的に作成および変更する |              いいえ |                                                            はい。ファイルを変更するように依頼する必要があります。ただし、手動で行ったまだコミットしていない変更は上書きされる可能性があります。  |
-| IDを指定せずにイシューとMRを取得する |          いいえ |                                                            はい。他の条件で検索します。たとえば、MR、イシューのタイトル、担当者などです。                                       |
-| 複数のソースからの情報を統合する |               いいえ |                                                            はい                                                                                                                   |
-| パイプラインログを分析する |                                   はい。GitLab Duo Enterpriseアドオンが必要です。 |                          はい                                                                                                                   |
+| エディタで開いているファイルに関する回答を得る |     はい  |                                                          はい。質問でファイルのパスを指定してください。                                                                   |
+| 指定されたファイルに関するコンテキストを提供する |                   はい。会話にファイルを追加するには、`/include`を使用します。 |        はい。質問でファイルのパスを指定してください。                                                                   |
+| プロジェクトコンテンツを自律的に検索 |                    いいえ |                                                            はい                                                                                                                   |
+| ファイルを自律的に作成および変更する |              いいえ |                                                            はい。ファイルを変更するように依頼してください。ただし、手動で行ったまだコミットしていない変更は上書きされる可能性があります。  |
+| IDを指定せずにイシューとマージリクエストを取得する |          いいえ |                                                            はい。他の条件で検索します。たとえば、マージリクエストまたはイシューのタイトルまたは担当者などです。                                       |
+| 複数のソースからの情報を組み合わせる |               いいえ |                                                            はい                                                                                                                   |
+| パイプラインログを分析する |                                   はい。Duo Enterpriseアドオンが必要です。 |                          はい                                                                                                                   |
 | 会話を再開する |                                  はい。`/new`または`/reset`を使用します。 |                             はい。`/new`を使用するか、UIの場合は`/reset`を使用します。                                                                                       |
-| 会話を削除する |                                   はい、チャット履歴から削除できます。|                                             はい、チャット履歴から削除できます                                                                                                            |
-| イシューとMRを作成する |                                   いいえ |                                                            はい                                                                                                                   |
-| Git読み取り専用コマンドを使用する |                                                 いいえ |                                                            はい                                                  |
-| Git書き込みコマンドを使用する |                                                 いいえ |                                                            はい、UIのみ                                                  |
+| 会話を削除する |                                   はい、チャット履歴にあります。|                                             はい、チャット履歴にあります                                                                                                            |
+| イシューとマージリクエストを作成する |                                   いいえ |                                                            はい                                                                                                                   |
+| Gitの読み取り専用コマンドを使用する |                                                 いいえ |                                                            はい                                                  |
+| Gitの書き込みコマンドを使用する |                                                 いいえ |                                                            はい、UIのみ                                                  |
 | Shellコマンドを実行する |                                      いいえ |                                                            はい、IDEのみ                                                                                                        |
 | MCPツールを実行する |                                      いいえ |                                                            はい、IDEのみ                                                                                                          |
 
+## ユースケース {#use-cases}
+
+GitLab Duoチャットが特に役立つのは、次のような場合です。:
+
+- 複数のファイルまたはGitLabリソースからの情報を必要とする回答が必要です。
+- 正確なファイルパスを指定せずに、コードベースに関する質問をしたい。
+- プロジェクト全体のイシューまたはマージリクエストのステータスを理解しようとしている。
+- ファイルを作成または編集してもらいたい。
+
+### プロンプトの例 {#example-prompts}
+
+GitLab Duoチャットは、自然言語の質問で最も効果的です。次に例を示します。:
+
+- `Read the project structure and explain it to me`、または`Explain the project`。
+- `Find the API endpoints that handle user authentication in this codebase`。
+- `Please explain the authorization flow for <application name>`。
+- `How do I add a GraphQL mutation in this repository?`
+- `Show me how error handling is implemented across our application`。
+- `Component <component name> has methods for <x> and <y>. Could you split it up into two components?`
+- `Could you add in-line documentation for all Java files in <directory>?`
+- `Do merge request <MR URL> and merge request <MR URL> fully address this issue <issue URL>?`
+
 ## トラブルシューティング {#troubleshooting}
 
-GitLab Duo Chatの操作中に、問題が発生する可能性があります。
+GitLab Duoチャットを使用する場合、次の問題が発生する可能性があります。
 
-これらの問題を解決する方法については、[トラブルシューティング](troubleshooting.md)を参照してください。
+### 接続または表示に関するトラブルシューティング {#trouble-connecting-or-viewing}
+
+正しく接続され、チャットを表示できることを確認するには、[トラブルシューティング](../duo_agent_platform/troubleshooting.md)を参照してください。
+
+### 応答時間が遅い {#slow-response-times}
+
+チャットには、リクエストの処理時に大きなレイテンシーが発生します。
+
+この問題が発生するのは、チャットが複数のAPIコールを実行して情報を収集するため、応答にはチャットよりもはるかに時間がかかることがよくあるためです。
+
+### 制限付きのアクセス許可 {#limited-permissions}
+
+チャットは、GitLabユーザーがアクセス許可を持っている同じリソースにアクセスできます。
+
+### 検索の制限 {#search-limitations}
+
+チャットは、セマンティック検索ではなく、キーワードに基づく検索を使用します。つまり、チャットは、検索で使用される正確なキーワードを含まない関連コンテンツを見逃す可能性があります。
 
 ## フィードバック {#feedback}
 
-お客様からのフィードバックは、この機能の改善に役立ちます。[イシュー542198](https://gitlab.com/gitlab-org/gitlab/-/issues/542198)で、ご意見、ご提案、または問題を共有してください。
+これはベータ機能であるため、皆様からのフィードバックは改善に役立ちます。[issue 542198](https://gitlab.com/gitlab-org/gitlab/-/issues/542198)で、ご意見、ご提案、または問題を共有してください。
 
 ## 関連トピック {#related-topics}
 
-- [ブログ: GitLab Duo Chat gets agentic AI makeover](https://about.gitlab.com/blog/2025/05/29/gitlab-duo-chat-gets-agentic-ai-makeover/)
+- [GitLab Duoチャットブログ: GitLab Duoチャットにエージェント型AIの変革が加わりました](https://about.gitlab.com/blog/2025/05/29/gitlab-duo-chat-gets-agentic-ai-makeover/)

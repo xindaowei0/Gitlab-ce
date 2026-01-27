@@ -103,9 +103,12 @@ You can use various tools to generate HAR files:
 - [Fiddler](https://www.telerik.com/fiddler): Web debugging proxy
 - [GitLab HAR Recorder](https://gitlab.com/gitlab-org/security-products/har-recorder): Command line
 
-> [!warning]
-> HAR files may contain sensitive information such as authentication tokens, API keys, and session
-> cookies. Review the HAR file contents before adding them to a repository.
+{{< alert type="warning" >}}
+
+HAR files may contain sensitive information such as authentication tokens, API keys, and session
+cookies. Review the HAR file contents before adding them to a repository.
+
+{{< /alert >}}
 
 ### API security testing scanning with a HAR file
 
@@ -176,8 +179,11 @@ For details on how to enable introspection, see your GraphQL framework documenta
 
 The GraphQL support in API security testing is able to query a GraphQL endpoint for the schema.
 
-> [!note]
-> The GraphQL endpoint must support introspection queries for this method to work correctly.
+{{< alert type="note" >}}
+
+The GraphQL endpoint must support introspection queries for this method to work correctly.
+
+{{< /alert >}}
 
 To configure API security testing to use a GraphQL endpoint URL that provides information about the target API to test:
 
@@ -283,9 +289,12 @@ When used with the GitLab API security testing scanner, Postman Collections must
 test with valid data. The API security testing scanner extracts all the API definitions and uses them to perform
 testing.
 
-> [!warning]
-> Postman Collection files may contain sensitive information such as authentication tokens, API keys,
-> and session cookies. Review the Postman Collection file contents before adding them to a repository.
+{{< alert type="warning" >}}
+
+Postman Collection files may contain sensitive information such as authentication tokens, API keys,
+and session cookies. Review the Postman Collection file contents before adding them to a repository.
+
+{{< /alert >}}
 
 ### API security testing scanning with a Postman Collection file
 
@@ -367,10 +376,13 @@ Variable scopes in Postman can be a daunting topic and not everyone is familiar 
 
 As mentioned previously, there are different variable scopes, and each of them has a purpose and can be used to provide more flexibility to your Postman document. There is an important note on how values for variables are computed, as per Postman documentation:
 
-> [!note]
-> If a variable with the same name is declared in two different scopes, the value stored in the variable
-> with narrowest scope is used. For example, if there is a global variable named `username` and
-> a local variable named `username`, the local value is used when the request runs.
+{{< alert type="note" >}}
+
+If a variable with the same name is declared in two different scopes, the value stored in the variable
+with narrowest scope is used. For example, if there is a global variable named `username` and
+a local variable named `username`, the local value is used when the request runs.
+
+{{< /alert >}}
 
 The following is a summary of the variable scopes supported by the Postman Client and API security testing:
 

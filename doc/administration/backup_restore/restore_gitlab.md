@@ -34,23 +34,8 @@ test the complete restore process before using it in production.
 You need to have a working GitLab installation before you can perform a
 restore. This is because the system user performing the restore actions (`git`)
 is usually not allowed to create or delete the SQL database needed to import
-data into (`gitlabhq_production`).
-
-### The destination GitLab instance must not have existing data
-
-The restore process handles existing data differently depending on the data type:
-
-- PostgreSQL data is automatically erased during the restore process.
-- Git repositories: If repositories with the same name already exist, the restore fails
-  with a "repository already exists" error. For more information, see
-  [issue 118459](https://gitlab.com/gitlab-org/gitlab/-/issues/118459).
-- File system data is attempted to be moved to a separate directory before restoration.
-- Object storage data is not automatically cleared. You must manually clear object storage
-  buckets before restoring to avoid retaining orphaned data.
-
-For a reliable restore process, for example when automating production-to-staging
-restores, use a fresh GitLab installation at the same version as the backup.
-
+data into (`gitlabhq_production`). All existing data is either erased
+(SQL) or moved to a separate directory (such as repositories and uploads).
 Restoring SQL data skips views owned by PostgreSQL extensions.
 
 ### The destination GitLab instance must have the exact same version
@@ -70,19 +55,6 @@ the old server. These include the database encryption key, CI/CD variables, and
 variables used for two-factor authentication. Without the keys, multiple issues
 occur, including loss of access by users with two-factor authentication
 enabled, and GitLab Runners cannot sign in.
-
-{{< alert type="warning" >}}
-
-**WebAuthn devices are disabled when restoring to a different FQDN:**
-WebAuthn registrations (such as YubiKeys) are cryptographically bound to the origin
-(domain/hostname) where they were created. If you restore a backup to a GitLab instance
-with a different FQDN than the original instance, all WebAuthn devices will be disabled.
-Users will need to re-register their WebAuthn devices after the restore is complete.
-
-For more information about WebAuthn and hostname requirements, see
-[Two-factor authentication](../../user/profile/account/two_factor_authentication.md#information-for-gitlab-administrators).
-
-{{< /alert >}}
 
 Based on your installation method, restore the following:
 
@@ -185,8 +157,11 @@ after copying over the GitLab secrets file from the original installation.
 Next, restore the backup, specifying the ID of the backup you wish to
 restore:
 
-> [!warning]
-> The following command overwrites the contents of your GitLab database!
+{{< alert type="warning" >}}
+
+The following command overwrites the contents of your GitLab database!
+
+{{< /alert >}}
 
 ```shell
 # NOTE: "_gitlab_backup.tar" is omitted from the name
@@ -206,9 +181,12 @@ GitLab version mismatch:
 
 Install the correct GitLab version, and then try again.
 
-> [!warning]
-> The restore command requires [additional parameters](backup_gitlab.md#back-up-and-restore-for-installations-using-pgbouncer) when
-> your installation is using PgBouncer, for either performance reasons or when using it with a Patroni cluster.
+{{< alert type="warning" >}}
+
+The restore command requires [additional parameters](backup_gitlab.md#back-up-and-restore-for-installations-using-pgbouncer) when
+your installation is using PgBouncer, for either performance reasons or when using it with a Patroni cluster.
+
+{{< /alert >}}
 
 Run reconfigure on the PostgreSQL node:
 
@@ -416,9 +394,7 @@ Backup files use a naming scheme [starting with a backup ID](backup_archive_proc
 
 During a restore from backup, the restore script prompts for confirmation:
 
-<!-- vale gitlab_base.Spelling = NO -->
 - If the **Write to authorized_keys** setting is enabled, before the restore script deletes and rebuilds the `authorized_keys` file.
-<!-- vale gitlab_base.Spelling = YES -->
 - When restoring the database, before the restore script removes all existing tables.
 - After restoring the database, if there were errors in restoring the schema, before continuing because further problems are likely.
 
@@ -526,10 +502,13 @@ specify a group path, all repositories in all projects in the group and
 descendant groups are included or skipped, depending on which option you used.
 Both the groups and projects must exist in the specified backup or on the target instance.
 
-> [!note]
-> The `REPOSITORIES_PATHS` and `SKIP_REPOSITORIES_PATHS` options apply only to Git repositories.
-> They do not apply to project or group database entries. If you created a repositories backup
-> with `SKIP=db`, by itself it cannot be used to restore specific repositories to a new instance.
+{{< alert type="note" >}}
+
+The `REPOSITORIES_PATHS` and `SKIP_REPOSITORIES_PATHS` options apply only to Git repositories.
+They do not apply to project or group database entries. If you created a repositories backup
+with `SKIP=db`, by itself it cannot be used to restore specific repositories to a new instance.
+
+{{< /alert >}}
 
 For example, to restore all repositories for all projects in Group A (`group-a`), the repository for
 Project C in Group B (`group-b/project-c`), and skip the Project D in Group A (`group-a/project-d`):

@@ -51,11 +51,14 @@ to store the token, like HashiCorp Vault or the Keeper Secrets Manager Terraform
 
 {{< /history >}}
 
-> [!flag]
-> The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
 
-1. In the upper-right corner, select your avatar.
+The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Personal access tokens**.
 1. Select **Add new token**.
@@ -74,21 +77,24 @@ to store the token, like HashiCorp Vault or the Keeper Secrets Manager Terraform
 
 {{< /history >}}
 
-> [!flag]
-> The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
 
-A project access token gives access to just one project, while a group access token
-gives access to all projects in the group.
+The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
+For more information, see the history.
 
-> [!warning]
-> Project access tokens are treated as [internal users](../../administration/internal_users.md).
-> If an internal user creates a project access token, that token is able to access
-> all projects that have visibility level set to [Internal](../../user/public_access.md).
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+Project access tokens are treated as [internal users](../../administration/internal_users.md).
+If an internal user creates a project access token, that token is able to access
+all projects that have visibility level set to [Internal](../../user/public_access.md).
+
+{{< /alert >}}
 
 To create a project access token:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Access tokens**.
 1. Select **Add new token**
 1. Enter a name. The token name is visible to any user with permissions to view
@@ -244,7 +250,7 @@ runners to Google Compute Engine:
 Now that you've automated your runner creation and registration, you can view
 the runners that use the same configuration in the GitLab UI.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **CI/CD** > **Runners**.
 1. In the search box, enter the runner description or search the list of runners.
 1. To view the runners that use the same configuration, in the **Details** tab,

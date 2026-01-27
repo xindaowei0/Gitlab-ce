@@ -8,6 +8,8 @@ import initTerraformNotification from '~/projects/terraform_notification';
 import { initUploadFileTrigger } from '~/projects/upload_file';
 import initReadMore from '~/read_more';
 import initAmbiguousRefModal from '~/ref/init_ambiguous_ref_modal';
+import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
+import initSourceCodeDropdowns from '~/vue_shared/components/download_dropdown/init_download_dropdowns';
 import EmptyProject from '~/pages/projects/show/empty_project';
 import initHeaderApp from '~/repository/init_header_app';
 import initWebIdeLink from '~/pages/projects/shared/web_ide_link';
@@ -87,12 +89,16 @@ const initCodeDropdown = () => {
   const { gitpodEnabled, showWebIdeButton, showGitpodButton, webIdeUrl, gitpodUrl } =
     convertObjectPropsToCamelCase(ideData ? JSON.parse(ideData) : {});
 
+  const CodeDropdownComponent = gon.features.directoryCodeDropdownUpdates
+    ? CompactCodeDropdown
+    : CodeDropdown;
+
   return new Vue({
     el: codeDropdownEl,
     provide: { newWorkspacePath, organizationId },
     apolloProvider,
     render(createElement) {
-      return createElement(CompactCodeDropdown, {
+      return createElement(CodeDropdownComponent, {
         props: {
           sshUrl,
           httpUrl,
@@ -128,6 +134,7 @@ const initWikiContent = () => {
 };
 
 initCodeDropdown();
+initSourceCodeDropdowns();
 initFindFileShortcut();
 initEmptyProjectTabs();
 initWebIdeLink({ el: document.getElementById('js-tree-web-ide-link') });

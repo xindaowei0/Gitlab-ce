@@ -1,7 +1,0 @@
----
-name: update_pipeline_schedule
-description: Grants the ability to update pipeline schedules
-permissions:
-  - update_pipeline_schedule
-boundaries:
-  - project

@@ -15,9 +15,12 @@ description: Coverage-guided fuzzing, random inputs, and unexpected behavior.
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/517841) in GitLab 18.0
-> and is planned for removal in 19.0. This is a breaking change.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/517841) in GitLab 18.0
+and is planned for removal in 19.0. This is a breaking change.
+
+{{< /alert >}}
 
 ## Getting started
 
@@ -30,14 +33,14 @@ You should use fuzz testing in addition to the other security scanners in [GitLa
 and your own test processes. If you're using [GitLab CI/CD](../../../ci/_index.md),
 you can run your coverage-guided fuzz testing as part your CI/CD workflow.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Coverage-guided Fuzzing - Advanced Security Testing](https://www.youtube.com/watch?v=bbIenVVcjW0).
 
 ### Confirm status of coverage-guided fuzz testing
 
 To confirm the status of coverage-guided fuzz testing:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Coverage Fuzzing** section the status is:
    - **Not configured**
@@ -126,7 +129,7 @@ artifacts files you can download from the CI/CD pipeline. Also, a project member
 
 To view details of the corpus registry:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Coverage Fuzzing** section, select **Manage corpus**.
 
@@ -154,7 +157,7 @@ provided by the `COVFUZZ_CORPUS_NAME` variable. The corpus is updated on every p
 
 To upload an existing corpus file:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Security configuration**.
 1. In the **Coverage Fuzzing** section, select **Manage corpus**.
 1. Select **New corpus**.
@@ -247,10 +250,13 @@ Use the following customization options to optimize coverage-guided fuzz testing
 
 Use the following variables to configure coverage-guided fuzz testing in your CI/CD pipeline.
 
-> [!warning]
-> All customization of GitLab security scanning tools should be tested in a merge request before
-> merging these changes to the default branch. Failure to do so can give unexpected results, including
-> a large number of false positives.
+{{< alert type="warning" >}}
+
+All customization of GitLab security scanning tools should be tested in a merge request before
+merging these changes to the default branch. Failure to do so can give unexpected results, including
+a large number of false positives.
+
+{{< /alert >}}
 
 | CI/CD variable            | Description                                                                     |
 |---------------------------|---------------------------------------------------------------------------------|
@@ -293,7 +299,7 @@ After you're comfortable using coverage-guided fuzz testing in a single project,
 
 You can use the following fuzzing engines to test the specified languages.
 
-| Language                                    | Fuzzing engine                                                                                       | Example                                                                                                                         |
+| Language                                    | Fuzzing Engine                                                                                       | Example                                                                                                                         |
 |---------------------------------------------|------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
 | C/C++                                       | [libFuzzer](https://llvm.org/docs/LibFuzzer.html)                                                    | [c-cpp-example](https://gitlab.com/gitlab-org/security-products/demos/coverage-fuzzing/c-cpp-fuzzing-example)                   |
 | Go                                          | [go-fuzz (libFuzzer support)](https://github.com/dvyukov/go-fuzz)                                    | [go-fuzzing-example](https://gitlab.com/gitlab-org/security-products/demos/coverage-fuzzing/go-fuzzing-example)                 |

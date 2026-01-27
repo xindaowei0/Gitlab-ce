@@ -15,11 +15,8 @@ import { __, s__ } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
-// eslint-disable-next-line no-restricted-imports
 import ImportTargetDropdown from '../../components/import_target_dropdown.vue';
-// eslint-disable-next-line no-restricted-imports
 import ImportStatus from '../../components/import_status.vue';
-// eslint-disable-next-line no-restricted-imports
 import { STATUSES } from '../../constants';
 import { isProjectImportable, isImporting, isIncompatible, getImportStatus } from '../utils';
 
@@ -243,7 +240,7 @@ export default {
       <import-status :project-id="importedProjectId" :status="importStatus" :stats="stats" />
     </td>
     <td data-testid="actions" class="gl-whitespace-nowrap">
-      <gl-tooltip :target="() => $refs.cancelButton && $refs.cancelButton.$el">
+      <gl-tooltip :target="() => $refs.cancelButton.$el">
         <div class="gl-text-left">
           <p class="gl-mb-5 gl-font-bold">{{ s__('ImportProjects|Cancel import') }}</p>
           {{
@@ -284,7 +281,10 @@ export default {
       >
         <p>
           {{ personalNamespaceWarning }}
-          <help-page-link href="/user/import/mapping">{{ __('Learn more') }}</help-page-link
+          <help-page-link
+            href="/user/project/import/_index"
+            anchor="user-contribution-and-membership-mapping"
+            >{{ __('Learn more') }}</help-page-link
           >.
         </p>
       </gl-modal>
@@ -296,7 +296,10 @@ export default {
           data-testid="memberships-warning"
         >
           {{ personalNamespaceWarning }}
-          <help-page-link href="/user/import/mapping">{{ __('Learn more') }}</help-page-link
+          <help-page-link
+            href="/user/project/import/_index"
+            anchor="user-contribution-and-membership-mapping"
+            >{{ __('Learn more') }}</help-page-link
           >.
         </help-popover>
 

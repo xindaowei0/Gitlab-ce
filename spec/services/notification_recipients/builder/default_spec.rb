@@ -14,40 +14,34 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
     let_it_be(:group_watcher)   { create(:user) }
     let_it_be(:project_watcher) { create(:user) }
 
-    let_it_be(:notification_setting_project_w) do
-      create(:notification_setting, source: project, user: project_watcher, level: 2)
-    end
+    let_it_be(:notification_setting_project_w) { create(:notification_setting, source: project, user: project_watcher, level: 2) }
+    let_it_be(:notification_setting_group_w) { create(:notification_setting, source: group, user: group_watcher, level: 2) }
 
-    let_it_be(:notification_setting_group_w) do
-      create(:notification_setting, source: group, user: group_watcher, level: 2)
-    end
+    subject { described_class.new(target, current_user, action: :new).tap { |s| s.build! } }
 
-    subject do
-      described_class.new(target, current_user, action: :new).tap(&:build!)
-        .recipients.map(&:user)
-    end
-
-    describe 'participants and project watchers' do
+    context 'participants and project watchers' do
       before do
-        allow(target).to receive(:participants).and_return([participant, current_user])
+        expect(target).to receive(:participants).and_return([participant, current_user])
       end
 
-      it { is_expected.to include(participant, project_watcher, group_watcher) }
-      it { is_expected.not_to include(other_user) }
+      it 'adds all participants and watchers' do
+        expect(subject.recipients.map(&:user)).to include(participant, project_watcher, group_watcher)
+        expect(subject.recipients.map(&:user)).not_to include(other_user)
+      end
     end
 
-    describe 'subscribers' do
+    context 'subscribers' do
       it 'adds all subscribers' do
         subscriber = create(:user)
         non_subscriber = create(:user)
         create(:subscription, project: project, user: subscriber, subscribable: target, subscribed: true)
         create(:subscription, project: project, user: non_subscriber, subscribable: target, subscribed: false)
 
-        is_expected.to include(subscriber)
+        expect(subject.recipients.map(&:user)).to include(subscriber)
       end
     end
 
-    describe 'custom notifications' do
+    context 'custom notifications' do
       let_it_be(:custom_notification_user) { create(:user) }
       let_it_be(:another_group)   { create(:group) }
       let_it_be(:another_project) { create(:project, namespace: another_group) }
@@ -57,7 +51,9 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
           create(:notification_setting, source: project, user: custom_notification_user, level: :custom)
         end
 
-        it { is_expected.to include(custom_notification_user) }
+        it 'adds the user to the recipients' do
+          expect(subject.recipients.map(&:user)).to include(custom_notification_user)
+        end
       end
 
       context 'with the project custom notification setting in another project' do
@@ -65,7 +61,9 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
           create(:notification_setting, source: another_project, user: custom_notification_user, level: :custom)
         end
 
-        it { is_expected.not_to include(custom_notification_user) }
+        it 'does not add the user to the recipients' do
+          expect(subject.recipients.map(&:user)).not_to include(custom_notification_user)
+        end
       end
 
       context 'with group custom notification setting' do
@@ -73,7 +71,9 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
           create(:notification_setting, source: group, user: custom_notification_user, level: :custom)
         end
 
-        it { is_expected.to include(custom_notification_user) }
+        it 'adds the user to the recipients' do
+          expect(subject.recipients.map(&:user)).to include(custom_notification_user)
+        end
       end
 
       context 'with the group custom notification setting in another group' do
@@ -81,7 +81,9 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
           create(:notification_setting, source: another_group, user: custom_notification_user, level: :custom)
         end
 
-        it { is_expected.not_to include(custom_notification_user) }
+        it 'does not add the user to the recipients' do
+          expect(subject.recipients.map(&:user)).not_to include(custom_notification_user)
+        end
       end
 
       context 'with project global custom notification setting' do
@@ -94,11 +96,15 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
             create(:notification_setting, source: nil, user: custom_notification_user, level: :custom)
           end
 
-          it { is_expected.to include(custom_notification_user) }
+          it 'adds the user to the recipients' do
+            expect(subject.recipients.map(&:user)).to include(custom_notification_user)
+          end
         end
 
         context 'without global custom notification setting' do
-          it { is_expected.not_to include(custom_notification_user) }
+          it 'does not add the user to the recipients' do
+            expect(subject.recipients.map(&:user)).not_to include(custom_notification_user)
+          end
         end
       end
 
@@ -112,11 +118,15 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
             create(:notification_setting, source: nil, user: custom_notification_user, level: :custom)
           end
 
-          it { is_expected.to include(custom_notification_user) }
+          it 'adds the user to the recipients' do
+            expect(subject.recipients.map(&:user)).to include(custom_notification_user)
+          end
         end
 
         context 'without global custom notification setting' do
-          it { is_expected.not_to include(custom_notification_user) }
+          it 'does not add the user to the recipients' do
+            expect(subject.recipients.map(&:user)).not_to include(custom_notification_user)
+          end
         end
       end
 
@@ -131,7 +141,9 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
           create(:notification_setting, source: grand_parent_group, user: custom_notification_user, level: :custom)
         end
 
-        it { is_expected.to include(custom_notification_user) }
+        it 'adds the user to the recipients' do
+          expect(subject.recipients.map(&:user)).to include(custom_notification_user)
+        end
       end
 
       context 'without a project or group' do
@@ -141,7 +153,9 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
           create(:notification_setting, source: nil, user: custom_notification_user, level: :custom)
         end
 
-        it { is_expected.not_to include(custom_notification_user) }
+        it 'does not add the user to the recipients' do
+          expect(subject.recipients.map(&:user)).not_to include(custom_notification_user)
+        end
       end
 
       context 'when target is a work item' do
@@ -159,11 +173,6 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
           )
         end
 
-        subject do
-          described_class.new(target, current_user, action: action).tap(&:build!)
-            .notification_recipients.map(&:user)
-        end
-
         context 'when work item is an issue' do
           let_it_be(:target) { create(:work_item, :issue, project: project) }
 
@@ -172,37 +181,29 @@ RSpec.describe NotificationRecipients::Builder::Default, feature_category: :team
           end
 
           with_them do
-            it { is_expected.to include(custom_notification_user) }
+            subject { described_class.new(target, current_user, action: action).tap { |s| s.build! } }
+
+            it "adds the user to the recipients" do
+              expect(subject.notification_recipients.map(&:user)).to include(custom_notification_user)
+            end
           end
         end
 
         context 'when work item issue is due' do
-          subject do
-            described_class.new(target, current_user, action: :due, custom_action: :issue_due).tap(&:build!)
-              .notification_recipients.map(&:user)
-          end
+          subject { described_class.new(target, current_user, action: :due, custom_action: :issue_due).tap { |s| s.build! } }
 
-          it { is_expected.to include(custom_notification_user) }
+          it "adds the user to the recipients" do
+            expect(subject.notification_recipients.map(&:user)).to include(custom_notification_user)
+          end
         end
 
-        context 'when work item is task' do
+        context 'when work item is not an issue' do
           let_it_be(:target) { create(:work_item, :task, project: project) }
 
-          where(:action) do
-            %w[new reopen close reassign]
-          end
+          subject { described_class.new(target, current_user, action: :new).tap { |s| s.build! } }
 
-          with_them do
-            it { is_expected.to include(custom_notification_user) }
-          end
-
-          context 'when work item task is due' do
-            subject do
-              described_class.new(target, current_user, action: :due, custom_action: :issue_due).tap(&:build!)
-                .notification_recipients.map(&:user)
-            end
-
-            it { is_expected.to include(custom_notification_user) }
+          it 'does not add the user to the recipients' do
+            expect(subject.notification_recipients.map(&:user)).not_to include(custom_notification_user)
           end
         end
       end

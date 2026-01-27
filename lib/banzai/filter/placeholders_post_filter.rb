@@ -146,12 +146,6 @@ module Banzai
             context[:project]&.default_branch
           end
         end,
-        'current_ref' => PlaceholderReplacer.new(ALLOWED_URI_CONTEXT_ALL_BUT_HOST) do |context|
-          if context[:project]&.repository_exists? &&
-              Ability.allowed?(context[:current_user], :read_code, context[:project])
-            context[:ref]
-          end
-        end,
         'commit_sha' => PlaceholderReplacer.new(ALLOWED_URI_CONTEXT_ALL_BUT_HOST) do |context|
           if context[:project]&.repository_exists? &&
               Ability.allowed?(context[:current_user], :read_code, context[:project])

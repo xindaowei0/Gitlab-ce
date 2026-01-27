@@ -254,8 +254,7 @@ RSpec.describe Banzai::Filter::References::MergeRequestReferenceFilter, feature_
   end
 
   context 'URL reference for a commit' do
-    let(:mr_project) { create(:project, :public, :repository) }
-    let(:mr) { create(:merge_request, source_project: mr_project) }
+    let_it_be(:mr) { create(:merge_request) }
     let(:reference) do
       urls.project_merge_request_url(mr.project, mr) + "/diffs?commit_id=#{mr.diff_head_sha}"
     end
@@ -269,7 +268,7 @@ RSpec.describe Banzai::Filter::References::MergeRequestReferenceFilter, feature_
         .to eq reference
     end
 
-    it 'commit ref tag is valid', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/6683' do
+    it 'commit ref tag is valid' do
       doc = reference_filter("See #{reference}")
       commit_ref_tag = doc.css('a').first.css('span.gfm.gfm-commit')
 

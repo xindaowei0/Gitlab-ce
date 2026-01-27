@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Upgrading deployments for newer Auto Deploy dependencies
 ---
@@ -190,9 +190,12 @@ include:
   - template: Jobs/Deploy.latest.gitlab-ci.yml
 ```
 
-> [!warning]
-> Using a [beta](../../policy/development_stages_support.md#beta) or unstable `auto-deploy-image` could cause unrecoverable damage to
-> your environments. Do not test it with important projects or environments.
+{{< alert type="warning" >}}
+
+Using a [beta](../../policy/development_stages_support.md#beta) or unstable `auto-deploy-image` could cause unrecoverable damage to
+your environments. Do not test it with important projects or environments.
+
+{{< /alert >}}
 
 ## Resource Architectures of the `auto-deploy-app` chart
 

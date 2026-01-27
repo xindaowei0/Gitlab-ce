@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Vault authentication with GitLab OpenID Connect
 ---
@@ -32,7 +32,7 @@ GitLab by using our OpenID authentication feature.
 First you must create a GitLab application to obtain an application ID and secret
 for authenticating into Vault. To do this, sign in to GitLab and follow these steps:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Applications**.
 1. Fill out the application **Name** and [**Redirect URI**](https://developer.hashicorp.com/vault/docs/auth/jwt#redirect-uris).
@@ -115,16 +115,19 @@ The `oidc_scopes` field must include `openid`.
 This configuration is saved under the name of the role you are creating. This
 example creates a `demo` role.
 
-> [!warning]
-> If you're using a public GitLab instance, such as GitLab.com, you must specify
-> the `bound_claims` to allow access only to members of your group or project.
-> Otherwise, anyone with a public account can access your Vault instance.
+{{< alert type="warning" >}}
+
+If you're using a public GitLab instance, such as GitLab.com, you must specify
+the `bound_claims` to allow access only to members of your group or project.
+Otherwise, anyone with a public account can access your Vault instance.
+
+{{< /alert >}}
 
 ## Sign in to Vault
 
 1. Go to your Vault UI. For example: [http://127.0.0.1:8200/ui/vault/auth?with=oidc](http://127.0.0.1:8200/ui/vault/auth?with=oidc).
 1. If the `OIDC` method is not selected, open the dropdown list and select it.
-1. Select **Sign in With GitLab**, which opens a dialog:
+1. Select **Sign in With GitLab**, which opens a modal window:
 
    ![Sign in to Vault with GitLab](img/sign_into_vault_with_gitlab_v12_6.png)
 

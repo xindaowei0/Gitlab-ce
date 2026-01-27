@@ -45,7 +45,7 @@ When you select a project, the **Project overview** page shows the project conte
 - Creation date
 
 For public projects, and members of internal and private projects
-with [permissions to view the project's code](../permissions.md#project-permissions),
+with [permissions to view the project's code](../permissions.md#project-members-permissions),
 the project overview page shows:
 
 - A [`README` or index file](repository/files/_index.md#readme-and-index-files).
@@ -60,8 +60,11 @@ You can access a project by using its ID instead of its name at `https://gitlab.
 For example, if in your personal namespace `alex` you have a project `my-project` with the ID `123456`,
 you can access the project either at `https://gitlab.example.com/alex/my-project` or `https://gitlab.example.com/projects/123456`.
 
-> [!note]
-> In GitLab 17.5 and later, you can also use `https://gitlab.example.com/-/p/<id>` for this endpoint.
+{{< alert type="note" >}}
+
+In GitLab 17.5 and later, you can also use `https://gitlab.example.com/-/p/<id>` for this endpoint.
+
+{{< /alert >}}
 
 ## Find the Project ID
 
@@ -69,7 +72,7 @@ You might need the project ID if you want to interact with the project using the
 
 To find the project ID:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the project overview page, in the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}).
 1. Select **Copy project ID**.
 
@@ -85,7 +88,7 @@ Use the **Projects** list to view:
 
 To view the projects on your GitLab instance:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Explore**.
 1. Optional. Select a tab to filter which projects are displayed.
 
@@ -103,7 +106,7 @@ If you are not authenticated, the list shows public projects only.
 
 To view the projects you have interacted with:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my projects**.
 1. Optional. Select a tab to filter which projects are displayed:
    - **Contributed**: Projects where you have:
@@ -120,7 +123,7 @@ To view the projects you have interacted with:
 
 You can also view your starred and personal projects from your personal profile:
 
-1. In the upper-right corner, select your avatar and then your username.
+1. On the left sidebar, select your avatar and then your username. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. On the left sidebar, select **Starred projects** or **Personal projects**.
 
 ### View inactive projects
@@ -157,7 +160,7 @@ If the project is pending deletion, the list also shows:
 
 To view only the projects you are the owner of:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select either:
    - **View all your projects**, to filter your projects.
    - **Explore**, to filter all projects you can access.
@@ -168,7 +171,7 @@ To view only the projects you are the owner of:
 
 To view the activity of a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Activity**.
 1. Optional. To filter activity by contribution type, select a tab:
 
@@ -193,7 +196,7 @@ GitLab removes project activity events older than three years from the events ta
 
 You can filter projects by the programming language they use. To do this:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select either:
    - **View all your projects**, to filter your projects.
    - **Explore**, to filter all projects you can access.
@@ -208,7 +211,7 @@ You can star projects you use frequently to make them easier to find.
 
 To star a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. In the upper-right corner of the page, select **Star**.
 
 ## Leave a project
@@ -232,7 +235,7 @@ Prerequisites:
 
 To leave a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the project overview page, in the upper-right corner, select **Actions** ({{< icon name="ellipsis_v" >}}).
 1. Select **Leave project**, then **Leave project** again.
 
@@ -244,11 +247,11 @@ Prerequisites:
 
 - You must have at least the Maintainer role for the project.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. In the **Project name** text box, enter your project name. See the [limitations on project names](../reserved_names.md).
 1. Optional. In the **Project description** text box, enter your project description. The description is limited to 2,000 characters.
-   Components published in the CI/CD catalog require a project description.
+Components published in the CI/CD catalog require a project description.
 1. Select **Save changes**.
 
 ### Rename a repository
@@ -259,14 +262,17 @@ Prerequisites:
 
 - You must be an administrator or have the Maintainer or Owner role for the project.
 
-> [!note]
-> When you change the repository path, users may experience issues if they push to, or pull from, the old URL.
-> For more information on redirect duration and its side-effects, see
-> [redirects when renaming repositories](repository/_index.md#repository-path-changes).
+{{< alert type="note" >}}
+
+When you change the repository path, users may experience issues if they push to, or pull from, the old URL.
+For more information on redirect duration and its side-effects, see
+[redirects when renaming repositories](repository/_index.md#repository-path-changes).
+
+{{< /alert >}}
 
 To rename a repository:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. In the **Change path** text box, edit the path.
@@ -293,7 +299,7 @@ Prerequisites:
 
 To add a logo file to use as your project avatar:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. In the root of your project repository, upload the logo file.
 
 #### Upload an avatar in project settings
@@ -312,7 +318,7 @@ Prerequisites:
 
 To upload an avatar in your project settings:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. In the **Project avatar** section, select **Choose file**.
 1. Select your avatar file.
@@ -337,7 +343,7 @@ Prerequisites:
 
 To delete a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. In the **Delete project** section, select **Delete**.
@@ -350,10 +356,11 @@ If the user who scheduled the project deletion loses access to the project befor
 (for example, by leaving the project, having their role downgraded, or being banned from the project),
 the deletion job instead restores the project, and the project is no longer scheduled for deletion.
 
-When a project is marked for deletion, scheduled CI/CD pipelines stop running.
+{{< alert type="warning" >}}
 
-> [!warning]
-> If the user who scheduled the project deletion regains Owner role or administrator access before the job runs, then the job removes the project permanently.
+If the user who scheduled the project deletion regains Owner role or administrator access before the job runs, then the job removes the project permanently.
+
+{{< /alert >}}
 
 You can also [delete projects using the Rails console](troubleshooting.md#delete-a-project-using-console).
 
@@ -368,6 +375,13 @@ You can also [delete projects using the Rails console](troubleshooting.md#delete
 
 {{< /history >}}
 
+{{< alert type="warning" >}}
+
+On GitLab.com and GitLab Dedicated, after a project is deleted, its data is retained for 30 days, and immediate deletion is not available.
+If you must delete a project immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
+
+{{< /alert >}}
+
 If you do not want to wait for the configured retention period to delete a project,
 you can delete the project immediately.
 
@@ -378,7 +392,7 @@ Prerequisites:
 
 To immediately delete a project scheduled for deletion:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. In the **Delete project** section, select **Delete immediately**.
@@ -401,7 +415,7 @@ Prerequisites:
 
 To restore a project pending deletion:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. In the **Restore project** section, select **Restore project**.
@@ -431,14 +445,14 @@ Prerequisites:
 
 To archive a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. In the **Archive project** section, select **Archive**.
 
 To archive a project from the **Your work** list view directly:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my projects**.
 1. In the **Member** tab, find the project you want to archive and select ({{< icon name="ellipsis_v" >}}).
 1. Select **Archive**.
@@ -457,8 +471,11 @@ When you unarchive a project:
 Projects that were archived as part of group archiving cannot be unarchived individually.
 You must [unarchive the parent group](../group/manage.md#unarchive-a-group) to unarchive all its projects and subgroups.
 
-> [!note]
-> Deployed Pages are not automatically restored. You must rerun the pipeline to restore Pages.
+{{< alert type="note" >}}
+
+Deployed Pages are not automatically restored. You must rerun the pipeline to restore Pages.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -467,7 +484,7 @@ Prerequisites:
 To unarchive a project:
 
 1. Find the archived project.
-   1. On the top bar, select **Search or go to**.
+   1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
    1. Select **View all my projects**.
    1. In the **Inactive** tab, select your project.
 1. On the left sidebar, select **Settings** > **General**.
@@ -476,7 +493,7 @@ To unarchive a project:
 
 To unarchive a project from the **Your work** list view directly:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my projects**.
 1. In the **Inactive** tab, find the project you want to unarchive and select ({{< icon name="ellipsis_v" >}}).
 1. Select **Unarchive**.
@@ -487,104 +504,79 @@ This action is also available on other list pages.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) in GitLab 17.7 [with a flag](../../administration/feature_flags/_index.md) named `transfer_project_with_tags`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) in GitLab 17.7. Feature flag removed.
+- Support for transferring projects with container images within the same top-level namespace [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) on GitLab.com in GitLab 17.7 [with a flag](../../administration/feature_flags/_index.md) named `transfer_project_with_tags`. Disabled by default.
+- Support for transferring projects with container images within the same top-level namespace [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) in GitLab 17.7. Feature flag removed.
 
 {{< /history >}}
 
-Transfer a project to move it to a different group. Project transfers
-move individual projects between any namespace in the same GitLab
-instance.
+Transfer a project to move it to a different group.
+A project transfer includes:
 
-You can transfer a project from:
+- Project components:
+  - Issues
+  - Merge requests
+  - Pipelines
+  - Dashboards
+- Project members:
+  - Direct members
+  - Membership invitations
 
-- A personal namespace to a group
-- A group to another group
-- A group to a personal namespace
+   {{< alert type="note" >}}
+
+   Members with [inherited membership](members/_index.md#membership-types)
+   in the project lose access unless they are also members of the target group.
+   The project inherits new member permissions from the group you transfer it to.
+
+   {{< /alert >}}
+
+The project's [path also changes](repository/_index.md#repository-path-changes), so make sure to update the URLs to the project components where necessary.
+
+New project-level labels are created for issues and merge requests if matching group labels don't already exist in the target namespace.
+
+If a project contains issues assigned to an epic, and that epic is not available in the target
+group, GitLab creates a copy of the epic in the target group. When you transfer multiple projects
+with issues assigned to the same epic, GitLab creates a separate copy of that epic in the target
+group for each project.
+
+{{< alert type="warning" >}}
+
+Errors during the transfer process may lead to data loss of the project's components or dependencies of end users.
+
+{{< /alert >}}
 
 Prerequisites:
 
-- The Maintainer or Owner role for the target group.
-- The Owner role of the project you want to transfer.
-- Enable project creation for the target group.
+- You must have at least the Maintainer role for the [group](../group/_index.md#create-a-group) you are transferring to.
+- You must be the Owner of the project you transfer.
+- The group must allow creation of new projects.
+- For projects where the container registry is enabled:
+  - On GitLab.com: You can only transfer projects within the same top-level namespace.
+    Projects with more than 1,000 container repositories cannot be transferred. For more information, see [Move or rename container registry repositories](../packages/container_registry/_index.md#move-or-rename-container-registry-repositories).
+  - On GitLab Self-Managed: The project must not contain [container images](../packages/container_registry/_index.md#move-or-rename-container-registry-repositories).
+- The project must not have a security policy.
+  If a security policy is assigned to the project, it is automatically unassigned during the transfer.
+- If the root namespace changes, you must remove npm packages that follow the [naming convention](../packages/npm_registry/_index.md#naming-convention) from the project.
+  After you transfer the project you can either:
 
-> [!note]
-> You cannot transfer a project if it's archived or pending deletion.
+  - Update the package scope with the new root namespace path, and publish it again to the project.
+  - Republish the package to the project without updating the root namespace path, which causes the package to no longer follow the naming convention.
+    If you republish the package without updating the root namespace path, it will not be available for the [instance endpoint](../packages/npm_registry/_index.md#install-from-an-instance).
 
 To transfer a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. Under **Transfer project**, choose the namespace to transfer the project to.
 1. Select **Transfer project**.
 1. Enter the project's name and select **Confirm**.
 
-You are directed to the new project page and the previous
-URL is redirected to the new project URL.
+You are redirected to the project's new page and GitLab applies a redirect. For more information about repository redirects, see [repository path changes](repository/_index.md#repository-path-changes).
 
-After you transfer a project, make sure you:
+{{< alert type="note" >}}
+Administrators can also transfer projects from the [Admin area](../../administration/admin_area.md#administering-projects).
 
-- Update local repository remotes to the new URLs.
-- Verify project member access and permissions.
-- Update package configurations and republish if necessary.
-- Test CI/CD pipelines and integrations.
-- Review and reassign security policies if necessary.
-
-Administrators can transfer projects from the [Admin area](../../administration/admin_area.md#administering-projects).
-
-### What data gets transferred
-
-A project transfer includes:
-
-- Project components:
-  - Issues, merge requests, and issue threads
-  - CI/CD pipelines and configurations
-  - Dashboards and wikis
-  - Repository code and Git history
-- Project members:
-  - Direct project members and their roles
-  - Pending membership invitations
-- Automated adjustments:
-  - New project labels are created if matching group labels do not exist
-  - Epic copies are created in the target group if necessary, with separate copies per project
-    - When you transfer multiple projects
-with issues assigned to the same epic, separate copies of that epic are created in the target
-group for each project.
-
-> [!warning]
-> Errors during the transfer process might cause data loss of project components or dependencies of end users.
-
-### Known issues
-
-When transferring a project, keep the
-following restrictions in mind.
-
-For projects with inherited memberships:
-
-- Members with [inherited membership](members/_index.md#membership-types)
-in the project lose access unless they are also members of the target group.
-- The project inherits new member permissions from the target group.
-
-For projects where the container registry is enabled:
-
-- On GitLab.com: You can only transfer projects within the same top-level group.
-- On GitLab Self-Managed: The project must not contain [container images](../packages/container_registry/_index.md#move-or-rename-container-registry-repositories).
-- Projects with more than 1,000 container repositories cannot be transferred. For more information, see [Move or rename container registry repositories](../packages/container_registry/_index.md#move-or-rename-container-registry-repositories).
-
-For projects that use the package registry:
-
-- If the root namespace changes, you must remove npm packages that follow the [naming convention](../packages/npm_registry/_index.md#naming-convention) from the project. After you transfer the project, you can either:
-  - Update the package scope with the new root namespace path, and publish it again to the project.
-  - Republish the package to the project without updating the root namespace path, which causes the package to no longer follow the naming convention. If you republish the package without updating the root namespace path, it is not available for the [instance endpoint](../packages/npm_registry/_index.md#install-from-an-instance).
-
-For projects with a security policy:
-
-- The project must not have a security policy. If a security policy is assigned to the project, it is automatically unassigned during the transfer.
-
-When you transfer a project:
-
-- The project [path changes](repository/_index.md#repository-path-changes). Make sure you change the URLs to the project components where necessary.
+{{< /alert >}}
 
 ### Transfer a GitLab.com project to a different subscription tier
 
@@ -605,7 +597,7 @@ Prerequisites:
 
 To manage projects with the **Actions** menu:
 
-1. On the top bar, select **Search or go to** > **View all my projects**.
+1. On the left sidebar, select **Search or go to** > **View all my projects**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the **Projects** page, find your project and select the **Actions** menu ({{< icon name="ellipsis_v" >}}).
 1. Select an action.
 
@@ -614,9 +606,9 @@ depending on the state of your project:
 
 | Project state    | Actions available |
 |----------|-------------------------|
-| Active   | **Copy project ID**, **Edit**, **Archive**, **Transfer**, **Leave project**, **Delete** |
-| Archived | **Copy project ID**, **Unarchive**, **Leave project**, **Delete** |
-| Pending deletion | **Copy project ID**, **Restore**, **Leave project**, **Delete immediately** |
+| Active   | **Edit**, **Archive**, **Transfer**, **Leave project**, **Delete** |
+| Archived | **Unarchive**, **Leave project**, **Delete** |
+| Pending deletion | **Restore**, **Leave project**, **Delete immediately** |
 
 ## Add a compliance framework to a project
 
@@ -670,7 +662,7 @@ repository. For example, if an administrator creates the alias `gitlab` for the 
 
 ## Related topics
 
-- [Import and migrate to GitLab](../import/_index.md).
+- [Import a project](import/_index.md).
 - [Connect an external repository to GitLab CI/CD](../../ci/ci_cd_for_external_repos/_index.md).
 - [Fork a project](repository/forking_workflow.md#create-a-fork).
 - Adjust [project visibility](../public_access.md#change-project-visibility) and [permissions](settings/_index.md#configure-project-features-and-permissions).

@@ -108,7 +108,7 @@ module GroupsHelper
     quantity.to_i > 0
   end
 
-  def group_project_list_sort_by
+  def project_list_sort_by
     @group_projects_sort || @sort || params[:sort] || sort_value_recently_created
   end
 
@@ -131,7 +131,7 @@ module GroupsHelper
   def groups_show_app_data(group)
     {
       subgroups_and_projects_endpoint: group_children_path(group, format: :json),
-      initial_sort: group_project_list_sort_by,
+      initial_sort: project_list_sort_by,
       full_path: group.full_path,
       new_subgroup_path: new_group_path(parent_id: group.id, anchor: 'create-group-pane'),
       new_project_path: new_project_path(namespace_id: group.id),
@@ -167,8 +167,7 @@ module GroupsHelper
     {
       resource_type: 'group',
       resource_id: group.id,
-      resource_path: group_path(group),
-      marked_for_deletion: group.scheduled_for_deletion_in_hierarchy_chain?.to_s
+      resource_path: group_path(group)
     }
   end
 
@@ -197,6 +196,11 @@ module GroupsHelper
     return unless can?(current_user, :create_custom_emoji, group)
 
     new_group_custom_emoji_path(group)
+  end
+
+  def access_level_roles_user_can_assign(group, roles)
+    max_access_level = group.max_member_access_for_user(current_user)
+    Authz::Role.roles_user_can_assign(max_access_level, roles)
   end
 
   def groups_projects_more_actions_dropdown_data(source)
@@ -235,7 +239,7 @@ module GroupsHelper
   def groups_list_with_filtered_search_app_data(endpoint)
     {
       endpoint: endpoint,
-      initial_sort: group_project_list_sort_by,
+      initial_sort: project_list_sort_by,
       base_path: dashboard_groups_path
     }.to_json
   end

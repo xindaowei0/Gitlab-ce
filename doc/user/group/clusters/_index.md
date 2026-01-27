@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Group-level Kubernetes clusters (certificate-based) (deprecated)
 ---
@@ -12,9 +12,12 @@ title: Group-level Kubernetes clusters (certificate-based) (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5. To connect clusters to GitLab,
-> use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5. To connect clusters to GitLab,
+use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+
+{{< /alert >}}
 
 Similar to [project-level](../../project/clusters/_index.md) and
 [instance-level](../../instance/clusters/_index.md) Kubernetes clusters,
@@ -23,7 +26,7 @@ your group, enabling you to use the same cluster across multiple projects.
 
 To view your group-level Kubernetes clusters:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Operate** > **Kubernetes**.
 
 ## Cluster management project
@@ -81,7 +84,7 @@ your cluster, which can cause deployment jobs to fail.
 
 To clear the cache:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Operate** > **Kubernetes**.
 1. Select your cluster.
 1. Expand **Advanced settings**.

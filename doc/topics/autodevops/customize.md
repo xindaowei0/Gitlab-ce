@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Customize Auto DevOps
 ---
@@ -99,9 +99,12 @@ For example, to build a Docker image based on based on the
 To pass complex values like spaces and newlines, use Base64 encoding.
 Complex, unencoded values can cause issues with character escaping.
 
-> [!warning]
-> Do not pass secrets as Docker build arguments. Secrets might persist in your image. For more information, see
-> [this discussion of best practices with secrets](https://github.com/moby/moby/issues/13490).
+{{< alert type="warning" >}}
+
+Do not pass secrets as Docker build arguments. Secrets might persist in your image. For more information, see
+[this discussion of best practices with secrets](https://github.com/moby/moby/issues/13490).
+
+{{< /alert >}}
 
 ## Custom container image
 
@@ -304,10 +307,13 @@ You can configure many Auto DevOps jobs to run in an [offline environment](../..
 
 ## PostgreSQL database support
 
-> [!warning]
-> Provisioning a PostgreSQL database by default was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/387766)
-> in GitLab 15.8 and will no longer be the default from 16.0. To enable database provisioning, set
-> the associated [CI/CD variable](cicd_variables.md#database-variables).
+{{< alert type="warning" >}}
+
+Provisioning a PostgreSQL database by default was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/387766)
+in GitLab 15.8 and will no longer be the default from 16.0. To enable database provisioning, set
+the associated [CI/CD variable](cicd_variables.md#database-variables).
+
+{{< /alert >}}
 
 To support applications that require a database,
 [PostgreSQL](https://www.postgresql.org/) is provisioned by default.

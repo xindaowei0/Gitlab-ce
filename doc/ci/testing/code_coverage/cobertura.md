@@ -59,8 +59,7 @@ a [blocking manual job](../../jobs/job_control.md#types-of-manual-jobs), the
 pipeline waits for the manual job before continuing and is not considered complete.
 The visualization cannot be displayed if the blocking manual job did not run.
 
-If the job generates multiple reports,
-use a [wildcard in the artifact path](../../jobs/job_artifacts.md#with-wildcards).
+If the job generates multiple reports, [use a wildcard in the artifact path](_index.md#configure-coverage-visualization).
 
 ### Automatic class path correction
 
@@ -132,10 +131,13 @@ Automatic class path correction also works for a Java project with:
   <class name="com.gitlab.security_products.tests.App" filename="com/gitlab/security_products/tests/App.java" line-rate="0.0" branch-rate="0.0" complexity="6.0">
   ```
 
-> [!note]
-> Automatic class path correction only works on `source` paths in the format `<CI_BUILDS_DIR>/<PROJECT_FULL_PATH>/...`.
-> The `source` is ignored if the path does not follow this pattern. The parser assumes that the
-> `filename` of a `class` element contains the full path relative to the project root.
+{{< alert type="note" >}}
+
+Automatic class path correction only works on `source` paths in the format `<CI_BUILDS_DIR>/<PROJECT_FULL_PATH>/...`.
+The `source` is ignored if the path does not follow this pattern. The parser assumes that the
+`filename` of a `class` element contains the full path relative to the project root.
+
+{{< /alert >}}
 
 ## Example test coverage configurations
 

@@ -23,8 +23,6 @@ query getGroupMergeRequestsCount(
   $mergedBefore: Time
   $mergedAfter: Time
   $not: MergeRequestsResolverNegatedParams
-  $or: UnionedMergeRequestFilterInput
-  $maxCount: Int
 ) {
   namespace: group(fullPath: $fullPath) {
     id
@@ -53,10 +51,9 @@ query getGroupMergeRequestsCount(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
       includeSubgroups: true
     ) {
-      count(limit: $maxCount)
+      count
     }
     mergedMergeRequests: mergeRequests(
       state: merged
@@ -83,10 +80,9 @@ query getGroupMergeRequestsCount(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
       includeSubgroups: true
     ) {
-      count(limit: $maxCount)
+      count
     }
     closedMergeRequests: mergeRequests(
       state: closed
@@ -113,10 +109,9 @@ query getGroupMergeRequestsCount(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
       includeSubgroups: true
     ) {
-      count(limit: $maxCount)
+      count
     }
     allMergeRequests: mergeRequests(
       state: all
@@ -143,10 +138,9 @@ query getGroupMergeRequestsCount(
       mergedBefore: $mergedBefore
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
       includeSubgroups: true
     ) {
-      count(limit: $maxCount)
+      count
     }
   }
 }

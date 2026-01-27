@@ -5,7 +5,8 @@ module Groups
     include UpdateVisibilityLevel
 
     SETTINGS_PARAMS = [
-      :allow_mfa_for_subgroups
+      :allow_mfa_for_subgroups,
+      :early_access_program_participant
     ].freeze
 
     def execute
@@ -53,10 +54,11 @@ module Groups
 
       # we have a path change on a root group:
       # check that we don't have any npm package with a scope set to the group path
-      projects = ::Packages::ProjectsFinder.new(current_user: current_user, group: group).execute
-      npm_packages = ::Packages::PackagesFinder.new(projects, preload_pipelines: false, package_type: :npm)
-                                               .execute
-                                               .with_npm_scope(group.path)
+      npm_packages = ::Packages::GroupPackagesFinder
+                       .new(current_user, group, preload_pipelines: false,
+                         package_type: :npm)
+                       .execute
+                       .with_npm_scope(group.path)
 
       return true unless npm_packages.exists?
 

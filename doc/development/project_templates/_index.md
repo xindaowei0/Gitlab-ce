@@ -14,9 +14,12 @@ designed, as code can change often. To understand how a specific part of the
 feature works, view the code and the specs. The details here explain how the
 major components of the templating feature work.
 
-> [!note]
-> This document should be updated when parts of the codebase referenced in this
-> document are updated, removed, or new parts are added.
+{{< alert type="note" >}}
+
+This document should be updated when parts of the codebase referenced in this
+document are updated, removed, or new parts are added.
+
+{{< /alert >}}
 
 ## Basic overview
 
@@ -160,6 +163,8 @@ steps:
   - Defined in `app/services/snippets/repository_validation_service.rb`.
 - `Snippets::UpdateStatisticsService`: Updates statistics for the snippets repository.
   - Defined in `app/services/snippets/update_statistics_service.rb`.
+- `Gitlab::BackgroundMigration::BackfillSnippetRepositories`: Backfills missing snippets in hashed storage.
+  - Defined in `lib/gitlab/background_migration/backfill_snippet_repositories.rb`.
 - `Gitlab::ImportExport::StatisticsRestorer`: Refreshes project statistics.
   - Defined in `lib/gitlab/import_export/importer.rb`.
 - `Gitlab::ImportExport::Project::CustomTemplateRestorer`: Handles additional imports for custom templates.

@@ -19,15 +19,18 @@ Prerequisites:
 
 To delete a merge request:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Merge requests** and find the merge request you want to delete.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Code** > **Merge requests** and find the merge request you want to delete.
 1. Select **Edit**.
 1. Scroll to the bottom of the page, and select **Delete merge request**.
 
-> [!note]
-> Deleting a merge request does not completely erase all data.
-> Some information persists to maintain project history and to support recovery processes.
-> For more information, see [Handle sensitive information](../../../topics/git/undo.md#handle-sensitive-information).
+{{< alert type="note" >}}
+
+Deleting a merge request does not completely erase all data.
+Some information persists to maintain project history and to support recovery processes.
+For more information, see [Handle sensitive information](../../../topics/git/undo.md#handle-sensitive-information).
+
+{{< /alert >}}
 
 ## Bulk edit merge requests in a project
 
@@ -81,4 +84,4 @@ To update multiple group merge requests at the same time:
 
 ## Related topics
 
-- [Bulk edit issues](../issues/managing_issues.md#bulk-edit-issues)
+- [Bulk edit issues](../issues/managing_issues.md#bulk-edit-issues-from-a-group)

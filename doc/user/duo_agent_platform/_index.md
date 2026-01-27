@@ -8,7 +8,9 @@ title: GitLab Duo Agent Platform
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
+- Add-on: GitLab Duo Core, Pro, or Enterprise
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -21,53 +23,49 @@ title: GitLab Duo Agent Platform
 
 {{< history >}}
 
-- Introduced as a [beta](../../policy/development_stages_support.md) in GitLab 18.2.
+- Introduced as [a beta](../../policy/development_stages_support.md) in GitLab 18.2.
 - For GitLab Duo Agent Platform on self-managed instances (both with [self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md) and cloud-connected GitLab models), [introduced](https://gitlab.com/groups/gitlab-org/-/epics/19213) in GitLab 18.4, as an [experiment](../../policy/development_stages_support.md#experiment) with a [feature flag](../../administration/feature_flags/_index.md) named `self_hosted_agent_platform`. Disabled by default.
-- Feature flag `self_hosted_agent_platform` [enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208951) in GitLab 18.7.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8.
-- Feature flag `self_hosted_agent_platform` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218589) in GitLab 18.9.
 
 {{< /history >}}
 
-The GitLab Duo Agent Platform is an AI-native solution that embeds multiple
-intelligent assistants ("agents")
-throughout the software development lifecycle.
+With the GitLab Duo Agent Platform, multiple AI agents can work in parallel, helping you create code,
+research results, and perform tasks simultaneously.
+The agents have full context across your entire software development lifecycle.
 
-- Instead of following a linear workflow, collaborate asynchronously with AI agents.
-- Delegate routine tasks, from code refactoring and security scans to research,
-  to specialized AI agents.
+The Agent Platform is made up of [GitLab Duo Chat (Agentic)](../gitlab_duo_chat/agentic_chat.md),
+[agents](agents/_index.md), and [flows](flows/_index.md), which are available in the GitLab UI and IDEs.
 
-To get started, see
-[Get started with the GitLab Duo Agent Platform](../get_started/get_started_agent_platform.md).
+{{< alert type="note" >}}
+
+The Agent Platform public beta requires GitLab 18.2 or later. For the best experience and access to the latest agents and flows, use the latest version of GitLab.
+
+{{< /alert >}}
+
+For more details, view these blog posts about:
+
+- [What's next for intelligent DevSecOps](https://about.gitlab.com/blog/gitlab-duo-agent-platform-what-is-next-for-intelligent-devsecops/)
+- [GitLab Duo Agent Platform Public Beta: Next-gen AI orchestration and more](https://about.gitlab.com/blog/gitlab-duo-agent-platform-public-beta/)
+- [GitLab 18.3: Expanding AI orchestration in software engineering](https://about.gitlab.com/blog/gitlab-18-3-expanding-ai-orchestration-in-software-engineering/)
 
 ## Prerequisites
 
 To use the Agent Platform:
 
-- Have GitLab Duo, GitLab Duo Core, and flow execution [turned on](../gitlab_duo/turn_on_off.md).
-- Depending on your GitLab version:
-  - In GitLab 18.8 and later, have the [Agent Platform turned on](../gitlab_duo/turn_on_off.md#turn-gitlab-duo-agent-platform-on-or-off).
-  - In GitLab 18.7 and earlier, have [beta and experimental features turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
-- For GitLab Self-Managed, have your instance [configured](../../administration/gitlab_duo/configure/gitlab_self_managed.md).
-- For GitLab Duo Self-Hosted, have [installed the AI Gateway](../../install/install_ai_gateway.md) with the GitLab Duo Agent Platform service.
+- [GitLab Duo, including GitLab Duo Core and flow execution, must be turned on](../gitlab_duo/turn_on_off.md).
+- [Beta and experimental features must be turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
+- For GitLab Self-Managed, you must [ensure your instance is configured](../../administration/gitlab_duo/setup.md)
+  and the composite identity turned on.
+- For [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md),
+  you must [install and run the AI gateway with GitLab Duo Agent Platform service](../../install/install_ai_gateway.md).
 
-To use the Agent Platform in your IDE:
+In addition, to use the Agent Platform in your IDE:
 
-- Install an editor extension and authenticate with GitLab.
-- Have a project in a [group namespace](../namespace/_index.md).
-- Have at least the Developer role.
+- You must install an editor extension, like the GitLab Workflow extension for VS Code, and authenticate with GitLab.
+- You must have a project in a [group namespace](../namespace/_index.md) and have at least the Developer role.
+- You must [ensure an HTTP/2 connection to the backend service is possible](troubleshooting.md#network-issues).
+- For [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md), you must use [WebSocket connection instead of gRPC](troubleshooting.md#use-websocket-connection-instead-of-grpc).
 
-## Use cases
+## Related topics
 
-Solve these use cases by using the GitLab Duo Agent Platform.
-
-| Use case | Feature |
-|-------------|---------|
-| Answer complex questions by searching multiple sources and autonomously creating and editing files. | [GitLab Duo Chat (Agentic)](../gitlab_duo_chat/agentic_chat.md) |
-| Automate repetitive tasks: Triage issues, fix bugs, generate tests, add documentation, analyze vulnerabilities. | [Agents](agents/_index.md) - Includes foundational agents (pre-built), custom agents (team-specific), and external agents (third-party integrations).|
-| Solve complex problems and automate development tasks by making one or more agents work together: Fix CI/CD pipelines, review and modernize code, fix vulnerabilities. | [Flows](flows/_index.md) |
-| Discover, create, and enable agents and flows from this central list. | [AI Catalog](ai_catalog.md) |
-| Customize the Agent Platform with custom rules for Agentic Chat, AGENTS.md files for project-specific context, and code review instructions to enforce coding standards. | [Customization](../gitlab_duo/customize_duo/_index.md) |
-| Securely connect GitLab Duo features to external data sources and tools. | [MCP clients](../gitlab_duo/model_context_protocol/mcp_clients.md) |
-| Securely connect AI tools and applications to your GitLab instance. | [MCP server](../gitlab_duo/model_context_protocol/mcp_server.md) |
-| Create structured, queryable representations of code repositories and use them to power AI features. | [Knowledge Graph](../project/repository/knowledge_graph/_index.md) |
+- [GitLab Duo Agentic Chat](../gitlab_duo_chat/agentic_chat.md)
+- [Flows](flows/_index.md)
