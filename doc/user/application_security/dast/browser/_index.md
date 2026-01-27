@@ -19,9 +19,12 @@ title: DAST browser-based analyzer
 
 {{< /history >}}
 
-> [!warning]
-> The DAST version 4 browser-based analyzer is replaced by DAST version 5 in GitLab 17.0.
-> For instructions on how to migrate to DAST version 5, see the [migration guide](../browser_based_4_to_5_migration_guide.md).
+{{< alert type="warning" >}}
+
+The DAST version 4 browser-based analyzer is replaced by DAST version 5 in GitLab 17.0.
+For instructions on how to migrate to DAST version 5, see the [migration guide](../browser_based_4_to_5_migration_guide.md).
+
+{{< /alert >}}
 
 Browser-based DAST helps you identify security weaknesses (CWEs) in your web applications. After you
 deploy your web application, it becomes exposed to new types of attacks, many of which cannot be

@@ -231,9 +231,12 @@ inclusive of transitive dependencies. To customize the number of processed inclu
 the application setting `asciidoc_max_includes` with the
 [application settings API](../api/settings.md#available-settings).
 
-> [!note]
-> The current maximum allowed value for `asciidoc_max_includes` is 64. If the value is
-> too high, it might cause performance issues in some situations.
+{{< alert type="note" >}}
+
+The current maximum allowed value for `asciidoc_max_includes` is 64. If the value is
+too high, it might cause performance issues in some situations.
+
+{{< /alert >}}
 
 To use includes from separate pages or external URLs, enable the `allow-uri-read`
 in [application settings](../administration/wikis/_index.md#allow-uri-includes-for-asciidoc).

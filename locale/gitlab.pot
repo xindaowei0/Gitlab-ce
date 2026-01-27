@@ -2503,7 +2503,7 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
-msgid "AICatalog|%{linkStart}Service accounts%{linkEnd} represent non-human entities. This is the account that you mention or assign to trigger the %{itemType}."
+msgid "AICatalog|%{linkStart}Service accounts%{linkEnd} represent non-human entities. This is the account that you mention or assign to trigger the flow."
 msgstr ""
 
 msgid "AICatalog|A new version is available"
@@ -2647,7 +2647,7 @@ msgstr ""
 msgid "AICatalog|Can't be enabled in other projects."
 msgstr ""
 
-msgid "AICatalog|Can't be made private if enabled in a project."
+msgid "AICatalog|Can't be made public if enabled in a project."
 msgstr ""
 
 msgid "AICatalog|Can't be shared, even within your organization."
@@ -3182,9 +3182,6 @@ msgid "AICatalog|Tools"
 msgstr ""
 
 msgid "AICatalog|Triage Issue, Generate Release Notes, Update Docs"
-msgstr ""
-
-msgid "AICatalog|Trigger this %{itemType} when a pipeline status changes."
 msgstr ""
 
 msgid "AICatalog|Trigger this %{itemType} when the service account user is assigned as a reviewer to a merge request."
@@ -4018,16 +4015,13 @@ msgstr ""
 msgid "AccessTokens|Add new token"
 msgstr ""
 
-msgid "AccessTokens|Add only the %{linkStart}minimum resource and permissions %{linkEnd} needed for your token. Permissions that exceed your assigned role will have no effect."
-msgstr ""
-
 msgid "AccessTokens|Adding a group includes its subgroups and projects"
 msgstr ""
 
 msgid "AccessTokens|All groups and projects that I'm a member of"
 msgstr ""
 
-msgid "AccessTokens|An administrator has set the %{linkStart}maximum expiration date%{linkEnd} to %{days} days (%{maxDate})."
+msgid "AccessTokens|An administrator has set the maximum expiration date to %{days} days (%{maxDate}). %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AccessTokens|An error occurred while creating the token."
@@ -4100,6 +4094,9 @@ msgid "AccessTokens|Copy token"
 msgstr ""
 
 msgid "AccessTokens|Create %{type}"
+msgstr ""
+
+msgid "AccessTokens|Create token"
 msgstr ""
 
 msgid "AccessTokens|Created"
@@ -4204,9 +4201,6 @@ msgstr ""
 msgid "AccessTokens|Generate fine-grained token"
 msgstr ""
 
-msgid "AccessTokens|Generate legacy token"
-msgstr ""
-
 msgid "AccessTokens|Generate token"
 msgstr ""
 
@@ -4267,9 +4261,6 @@ msgid "AccessTokens|Last used:"
 msgstr ""
 
 msgid "AccessTokens|Last used: %{date}"
-msgstr ""
-
-msgid "AccessTokens|Legacy personal access tokens are scoped to all groups and projects with broad permissions to resources."
 msgstr ""
 
 msgid "AccessTokens|Legacy token"
@@ -4363,6 +4354,9 @@ msgid "AccessTokens|Scopes set the permission levels granted to the token."
 msgstr ""
 
 msgid "AccessTokens|Scopes set the permission levels granted to the token. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "AccessTokens|Scopes set the permissions granted to your token. Add only the minimum permissions needed for your token. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AccessTokens|Search for resources to add"
@@ -8519,7 +8513,7 @@ msgstr ""
 msgid "An administrator changed the password for your GitLab account on %{link_to}."
 msgstr ""
 
-msgid "An administrator has set the %{helpLinkStart}maximum expiration date%{helpLinkEnd} to %{maxDate}."
+msgid "An administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
 msgstr ""
 
 msgid "An administrator has turned off GitLab Duo for this %{reason}."
@@ -12670,9 +12664,6 @@ msgstr ""
 msgid "BranchRules|Setting blocked by security policy"
 msgstr ""
 
-msgid "BranchRules|Setting may be blocked by security policy"
-msgstr ""
-
 msgid "BranchRules|Something went wrong while creating branch rule."
 msgstr ""
 
@@ -12709,13 +12700,7 @@ msgstr ""
 msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the %{linkStart}security policies%{linkEnd}. %{learnMoreStart}Learn more.%{learnMoreEnd}"
 msgstr ""
 
-msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the security policies."
-msgstr ""
-
-msgid "BranchRules|This setting will be blocked if the security policy becomes enforced. To make changes, go to the %{linkStart}security policies%{linkEnd}. %{learnMoreStart}Learn more.%{learnMoreEnd}"
-msgstr ""
-
-msgid "BranchRules|This setting will be blocked if the security policy becomes enforced. To make changes, go to the security policies."
+msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the security policies. Learn more."
 msgstr ""
 
 msgid "BranchRules|To create a branch rule, you first need to create a protected branch."
@@ -15295,9 +15280,6 @@ msgid "Close milestone"
 msgstr ""
 
 msgid "Close panel"
-msgstr ""
-
-msgid "Close sidebar"
 msgstr ""
 
 msgid "Close sidebar widget"
@@ -21838,6 +21820,9 @@ msgstr ""
 msgid "CycleAnalyticsStage|is not available for the selected group"
 msgstr ""
 
+msgid "CycleAnalytics|%{issuableType} time in stage"
+msgstr ""
+
 msgid "CycleAnalytics|%{selectedLabelsCount} label selected (%{maxLabels} max)"
 msgid_plural "CycleAnalytics|%{selectedLabelsCount} labels selected (%{maxLabels} max)"
 msgstr[0] ""
@@ -25847,9 +25832,6 @@ msgid "DuoAgentPlatform|User messaged agent"
 msgstr ""
 
 msgid "DuoAgenticChat|GitLab Duo"
-msgstr ""
-
-msgid "DuoAgenticChat|GitLab Duo AI assistant"
 msgstr ""
 
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
@@ -40640,9 +40622,6 @@ msgstr ""
 msgid "Loading accounts"
 msgstr ""
 
-msgid "Loading blame information"
-msgstr ""
-
 msgid "Loading custom roles"
 msgstr ""
 
@@ -47561,9 +47540,6 @@ msgstr ""
 msgid "Open raw"
 msgstr ""
 
-msgid "Open sidebar"
-msgstr ""
-
 msgid "Open threads must be resolved."
 msgstr ""
 
@@ -49506,9 +49482,6 @@ msgstr ""
 msgid "Pipeline editor"
 msgstr ""
 
-msgid "Pipeline events"
-msgstr ""
-
 msgid "Pipeline job"
 msgstr ""
 
@@ -50526,6 +50499,9 @@ msgid "Pipelines|View analytics"
 msgstr ""
 
 msgid "Pipelines|View merge train details"
+msgstr ""
+
+msgid "Pipelines|Visual CI Editor"
 msgstr ""
 
 msgid "Pipelines|Visualize"
@@ -55629,9 +55605,6 @@ msgid "Rate limits for Repository files API endpoints."
 msgstr ""
 
 msgid "Rate limits for specific Groups API endpoints."
-msgstr ""
-
-msgid "Rate limits for specific Organizations API endpoints."
 msgstr ""
 
 msgid "Rate limits for specific Projects API endpoints."
@@ -61963,9 +61936,6 @@ msgstr ""
 msgid "SecurityOrchestration|If any scanner finds a %{strongStart}vulnerability%{strongEnd} that was %{strongStart}previously detected but no longer found%{strongEnd} in a subsequent scan, then automatically %{strongStart}set the status to Resolved%{strongEnd}."
 msgstr ""
 
-msgid "SecurityOrchestration|If one or more %{securityPoliciesPathStart}security policies%{securityPoliciesPathEnd} become enforced, you can't unprotect this branch. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "SecurityOrchestration|If vulnerabilities are automatically dismissed when found under following criteria:"
 msgstr ""
 
@@ -62323,9 +62293,6 @@ msgid "SecurityOrchestration|Runs comprehensive scans for `release/*` branches a
 msgstr ""
 
 msgid "SecurityOrchestration|Runs scans on a schedule for maintenance and continuous monitoring of protected branches"
-msgstr ""
-
-msgid "SecurityOrchestration|SAST Scanning Rule"
 msgstr ""
 
 msgid "SecurityOrchestration|Save allowlist"
@@ -66844,9 +66811,6 @@ msgstr ""
 msgid "StatusCheck|Service name"
 msgstr ""
 
-msgid "StatusCheck|Shared secret cannot be longer than 255 characters."
-msgstr ""
-
 msgid "StatusCheck|Status Check ID"
 msgstr ""
 
@@ -67990,9 +67954,6 @@ msgstr ""
 msgid "TargetedMessages|Are you sure you want to delete this targeted message?"
 msgstr ""
 
-msgid "TargetedMessages|Contact us"
-msgstr ""
-
 msgid "TargetedMessages|Create a new targeted message"
 msgstr ""
 
@@ -68000,12 +67961,6 @@ msgid "TargetedMessages|Edit targeted message"
 msgstr ""
 
 msgid "TargetedMessages|Failed to assign namespaces due to error processing CSV: %{error_message}"
-msgstr ""
-
-msgid "TargetedMessages|For a limited time only, new customers can access all the benefits of Premium, plus advanced AI features for just $19. Contact our sales team today to take advantage while this offer lasts!"
-msgstr ""
-
-msgid "TargetedMessages|Get access to Premium + GitLab Duo for $19 per user/month"
 msgstr ""
 
 msgid "TargetedMessages|Must have at least one targeted namespace"
@@ -68045,6 +68000,15 @@ msgid "TargetedMessages|the following namespace ids were invalid and have been i
 msgstr ""
 
 msgid "TargetedMessage|Namespace IDs are limited to a maximum of %{limit}."
+msgstr ""
+
+msgid "TargettedMessages|Contact us"
+msgstr ""
+
+msgid "TargettedMessages|For a limited time only, new customers can access all the benefits of Premium, plus advanced AI features for just $19. Contact our sales team today to take advantage while this offer lasts!"
+msgstr ""
+
+msgid "TargettedMessages|Get access to Premium + GitLab Duo for %{strike}$29%{end_strike} $19 per user/month"
 msgstr ""
 
 msgid "Task"
@@ -77444,6 +77408,9 @@ msgstr ""
 msgid "Wiki|Add custom sidebar"
 msgstr ""
 
+msgid "Wiki|Close sidebar"
+msgstr ""
+
 msgid "Wiki|Commit message"
 msgstr ""
 
@@ -83242,15 +83209,6 @@ msgid "severity|Minor"
 msgstr ""
 
 msgid "severity|Unknown"
-msgstr ""
-
-msgid "should be a valid Maven artifact ID with optional wildcard characters."
-msgstr ""
-
-msgid "should be a valid Maven group ID with optional wildcard characters."
-msgstr ""
-
-msgid "should be a valid Maven version with optional wildcard characters."
 msgstr ""
 
 msgid "should be a valid NPM package name with optional wildcard characters."

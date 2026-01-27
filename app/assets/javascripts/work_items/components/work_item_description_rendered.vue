@@ -353,14 +353,17 @@ export default {
       if (isCheckbox(target)) {
         target.disabled = true;
 
-        const replacement = toggleCheckbox({
-          rawMarkdown: this.descriptionText,
-          checkboxChecked: target.checked,
-          target,
-        });
-        if (!replacement) return;
+        const { sourcepos } = target.parentElement.dataset;
 
-        this.$emit('descriptionUpdated', replacement.newMarkdown);
+        if (!sourcepos) return;
+
+        const newDescriptionText = toggleCheckbox({
+          rawMarkdown: this.descriptionText,
+          sourcepos,
+          checkboxChecked: target.checked,
+        });
+
+        this.$emit('descriptionUpdated', newDescriptionText);
       }
     },
     truncateLongDescription() {
