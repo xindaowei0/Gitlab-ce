@@ -13,9 +13,12 @@ title: Install the Linux package on Debian
 
 {{< /details >}}
 
-> [!note]
-> See [supported platforms](_index.md#supported-platforms) for the full list of
-> supported distributions and architectures.
+{{< alert type="note" >}}
+
+See [supported platforms](_index.md#supported-platforms) for the full list of
+supported distributions and architectures.
+
+{{< /alert >}}
 
 ## Prerequisites
 
@@ -92,10 +95,13 @@ To install GitLab, first add the GitLab package repository.
 
 Install GitLab using your system's package manager.
 
-> [!note]
-> Setting the `EXTERNAL_URL` is optional but recommended.
-> If you don't set it during the installation, you can
-> [set it afterwards](https://docs.gitlab.com/omnibus/settings/configuration/#configure-the-external-url-for-gitlab).
+{{< alert type="note" >}}
+
+Setting the `EXTERNAL_URL` is optional but recommended.
+If you don't set it during the installation, you can
+[set it afterwards](https://docs.gitlab.com/omnibus/settings/configuration/#configure-the-external-url-for-gitlab).
+
+{{< /alert >}}
 
 {{< tabs >}}
 

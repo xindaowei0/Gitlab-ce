@@ -80,9 +80,9 @@ export const statusConfig = {
   [verificationStatuses.SAME_USER_DIFFERENT_EMAIL]: {
     variant: 'neutral',
     label: __('Unverified'),
-    title: __('Signature key mismatch'),
+    title: __('GPG key mismatch'),
     description: __(
-      'This commit was signed with a verified signature, but the committer email is not verified.',
+      'This commit was signed with a verified signature, but the committer email is not associated with the GPG Key.',
     ),
   },
   [verificationStatuses.MULTIPLE_SIGNATURES]: {

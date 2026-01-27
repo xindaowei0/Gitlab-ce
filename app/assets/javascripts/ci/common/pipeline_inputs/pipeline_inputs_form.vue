@@ -197,23 +197,12 @@ export default {
 
         if (matchingRule) {
           const options = matchingRule.options || [];
-          const ruleIndex = input.rules.indexOf(matchingRule);
-          const ruleChanged = input.lastMatchedRuleIndex !== ruleIndex;
-          const hasOptions = options.length > 0;
-
-          let value = matchingRule.default ?? '';
-
-          if (hasOptions && options.includes(input.value)) {
-            value = input.value;
-          } else if (!hasOptions && !ruleChanged) {
-            value = input.value;
-          }
+          const isValueValid = Array.isArray(options) && options.includes(input.value);
 
           return {
             ...input,
             options,
-            value,
-            lastMatchedRuleIndex: ruleIndex,
+            value: isValueValid ? input.value : matchingRule.default || '',
             isSelected: true,
           };
         }
@@ -222,7 +211,6 @@ export default {
           ...input,
           options: [],
           value: '',
-          lastMatchedRuleIndex: null,
           isSelected: false,
         };
       });

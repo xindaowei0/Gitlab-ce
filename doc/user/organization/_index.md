@@ -20,15 +20,21 @@ description: Namespace hierarchy.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 {{< alert type="disclaimer" />}}
 
-> [!note]
-> Organizations is in development.
+{{< alert type="note" >}}
+
+Organizations is in development.
+
+{{< /alert >}}
 
 Organizations will be above the [top-level namespaces](../namespace/_index.md) for you to manage
 everything you do as a GitLab administrator, including:

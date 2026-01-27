@@ -38,9 +38,12 @@ To set up GitLab workspaces infrastructure:
 First, you need to create your own copy of the infrastructure setup repository so that you can
 configure it for your environment.
 
-> [!note]
-> It is not possible to create workspaces from projects in your personal namespace. Instead, fork the
-> repository to a top-level group or subgroup.
+{{< alert type="note" >}}
+
+It is not possible to create workspaces from projects in your personal namespace. Instead, fork the
+repository to a top-level group or subgroup.
+
+{{< /alert >}}
 
 To fork the repository:
 

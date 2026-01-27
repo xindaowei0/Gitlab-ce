@@ -47,10 +47,13 @@ export CI_PROJECT_TITLE="GitLab"
 
 ## Enable debug logging
 
-> [!warning]
-> Debug logging can be a serious security risk. The output contains the content of
-> all variables available to the job. The output is uploaded to the
-> GitLab server and visible in job logs.
+{{< alert type="warning" >}}
+
+Debug logging can be a serious security risk. The output contains the content of
+all variables available to the job. The output is uploaded to the
+GitLab server and visible in job logs.
+
+{{< /alert >}}
 
 You can use debug logging to help troubleshoot problems with pipeline configuration
 or job scripts. Debug logging exposes job execution details that are usually hidden
@@ -153,10 +156,13 @@ Access to debug logging is restricted to [users with at least the Developer role
 - The [`.gitlab-ci.yml` file](_index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file).
 - The CI/CD variables set in the GitLab UI.
 
-> [!warning]
-> If you add `CI_DEBUG_TRACE` as a local variable to runners, debug logs generate and are visible
-> to all users with access to job logs. The permission levels are not checked by the runner,
-> so you should only use the variable in GitLab itself.
+{{< alert type="warning" >}}
+
+If you add `CI_DEBUG_TRACE` as a local variable to runners, debug logs generate and are visible
+to all users with access to job logs. The permission levels are not checked by the runner,
+so you should only use the variable in GitLab itself.
+
+{{< /alert >}}
 
 ## `argument list too long` error
 

@@ -225,7 +225,7 @@ export default {
       displaySuccessfulInvitationAlert();
     }
 
-    eventHub.$on('open-modal', (options) => {
+    eventHub.$on('openModal', (options) => {
       this.openModal(options);
     });
   },

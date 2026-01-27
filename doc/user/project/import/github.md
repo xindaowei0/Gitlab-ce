@@ -330,8 +330,11 @@ Additionally, you can configure GitLab to send pipeline status updates back to G
 If you import your project using [CI/CD for external repository](../../../ci/ci_cd_for_external_repos/_index.md), then both
 features are automatically configured.
 
-> [!note]
-> Mirroring does not sync any new or updated pull requests from your GitHub project.
+{{< alert type="note" >}}
+
+Mirroring does not sync any new or updated pull requests from your GitHub project.
+
+{{< /alert >}}
 
 ## Improve the speed of imports on GitLab Self-Managed instances
 
@@ -527,9 +530,12 @@ git clone -c http.extraHeader="Authorization: basic <base64 encode YOUR-TOKEN>" 
 
 The following configuration is an example on how to configure Apache HTTP Server as a reverse proxy
 
-> [!warning]
-> For simplicity, the snippet does not have configuration to encrypt the connection between the client and the proxy. However, for security reasons you should include that
-> configuration. See [sample Apache TLS/SSL configuration](https://ssl-config.mozilla.org/#server=apache&version=2.4.41&config=intermediate&openssl=1.1.1k&guideline=5.6).
+{{< alert type="warning" >}}
+
+For simplicity, the snippet does not have configuration to encrypt the connection between the client and the proxy. However, for security reasons you should include that
+configuration. See [sample Apache TLS/SSL configuration](https://ssl-config.mozilla.org/#server=apache&version=2.4.41&config=intermediate&openssl=1.1.1k&guideline=5.6).
+
+{{< /alert >}}
 
 ```plaintext
 # Required modules

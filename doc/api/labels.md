@@ -22,9 +22,9 @@ Use this API to manage [project labels](../user/project/labels.md).
 
 For group labels, use the [group labels API](group_labels.md).
 
-## List all project labels
+## List labels
 
-Lists all labels for a specified project.
+Get all labels for a given project.
 
 By default, this request returns 20 results at a time because the API results [are paginated](rest/_index.md#pagination).
 
@@ -128,9 +128,9 @@ Example response:
 ]
 ```
 
-## Retrieve a project label
+## Get a single project label
 
-Retrieves a specified label for a project.
+Get a single label for a given project.
 
 ```plaintext
 GET /projects/:id/labels/:label_id
@@ -168,9 +168,9 @@ Example response:
 }
 ```
 
-## Create a project label
+## Create a new label
 
-Creates a label for a specified project with the specified name and color.
+Creates a new label for the given repository with the given name and color.
 
 ```plaintext
 POST /projects/:id/labels
@@ -212,9 +212,9 @@ Example response:
 }
 ```
 
-## Delete a project label
+## Delete a label
 
-Deletes a specified label from a project.
+Deletes a label with a given name.
 
 ```plaintext
 DELETE /projects/:id/labels/:label_id
@@ -234,9 +234,10 @@ curl --request DELETE \
 > [!note]
 > An older endpoint `DELETE /projects/:id/labels` with `name` in the parameters is still available, but deprecated.
 
-## Update a project label
+## Edit an existing label
 
-Updates a specified label for a project with a new name or color. At least one parameter is required to update the label.
+Updates an existing label with new name or new color. At least one parameter
+is required, to update the label.
 
 ```plaintext
 PUT /projects/:id/labels/:label_id
@@ -284,7 +285,7 @@ Example response:
 
 ## Promote a project label to a group label
 
-Promotes a specified project label to a group label. The label keeps its ID.
+Promotes a project label to a group label. The label keeps its ID.
 
 ```plaintext
 PUT /projects/:id/labels/:label_id/promote
@@ -321,9 +322,11 @@ Example response:
 > [!note]
 > An older endpoint `PUT /projects/:id/labels/promote` with `name` in the parameters is still available, but deprecated.
 
-## Subscribe to a project label
+## Subscribe to a label
 
-Subscribes the authenticated user to a specified project label to receive notifications. If the user is already subscribed to the label, status code `304` is returned.
+Subscribes the authenticated user to a label to receive notifications.
+If the user is already subscribed to the label, the status code `304`
+is returned.
 
 ```plaintext
 POST /projects/:id/labels/:label_id/subscribe
@@ -360,9 +363,11 @@ Example response:
 }
 ```
 
-## Unsubscribe from a project label
+## Unsubscribe from a label
 
-Unsubscribes the authenticated user from a specified project label to stop receiving notifications. If the user is not subscribed to the label, status code `304` is returned.
+Unsubscribes the authenticated user from a label to not receive notifications
+from it. If the user is not subscribed to the label, the
+status code `304` is returned.
 
 ```plaintext
 POST /projects/:id/labels/:label_id/unsubscribe

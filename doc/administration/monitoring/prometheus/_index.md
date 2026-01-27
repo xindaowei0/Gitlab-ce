@@ -63,10 +63,13 @@ To disable Prometheus and all of its exporters, and any exporters added in the f
 
 ### Changing the port and address Prometheus listens on
 
-> [!warning]
-> You can change the port Prometheus listens on, but you should not.
-> This change might affect or conflict with other services that run on the GitLab
-> server. Proceed at your own risk.
+{{< alert type="warning" >}}
+
+You can change the port Prometheus listens on, but you should not.
+This change might affect or conflict with other services that run on the GitLab
+server. Proceed at your own risk.
+
+{{< /alert >}}
 
 To access Prometheus from outside the GitLab server,
 change the address/port that Prometheus

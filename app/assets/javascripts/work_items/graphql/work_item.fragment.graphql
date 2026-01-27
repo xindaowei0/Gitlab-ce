@@ -6,7 +6,6 @@ fragment WorkItem on WorkItem {
   id
   iid
   archived
-  externalAuthor
   hidden
   imported
   title

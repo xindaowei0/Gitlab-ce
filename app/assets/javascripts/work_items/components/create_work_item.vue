@@ -135,9 +135,6 @@ export default {
     hasEpicsFeature: {
       default: false,
     },
-    getWorkItemTypeConfiguration: {
-      default: () => {},
-    },
   },
   i18n: {
     contributionGuidelinesText: s__(
@@ -360,9 +357,6 @@ export default {
     },
   },
   computed: {
-    workItemTypeConfiguration() {
-      return this.getWorkItemTypeConfiguration?.(this.selectedWorkItemTypeName);
-    },
     workItemTypes() {
       return this.namespace?.workItemTypes?.nodes ?? [];
     },
@@ -430,10 +424,7 @@ export default {
       // detail view instead. Since the legacy view doesn't support setting a parent
       // we need to hide this attribute here until the migration has been finished.
       // https://gitlab.com/gitlab-org/gitlab/-/issues/502823
-      if (
-        this.workItemTypeConfiguration?.isIncidentManagement ||
-        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_INCIDENT
-      ) {
+      if (this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_INCIDENT) {
         return false;
       }
 
@@ -619,10 +610,7 @@ export default {
       );
     },
     shouldDatesRollup() {
-      const canRollUp = this.workItemTypeConfiguration?.widgetDefinitions?.find(
-        (widget) => widget.type === WIDGET_TYPE_START_AND_DUE_DATE,
-      )?.canRollUp;
-      return canRollUp || this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC;
+      return this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC;
     },
     workItemCustomFields() {
       return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
@@ -666,7 +654,7 @@ export default {
       handler(shouldDiscardDraft) {
         // If this component is rendered in the create modal and user added data,
         // we need to track the button clicked on the confirmation modal (another modal)
-        if (shouldDiscardDraft && this.selectedWorkItemTypeId) {
+        if (shouldDiscardDraft) {
           this.handleDiscardDraft();
         }
       },

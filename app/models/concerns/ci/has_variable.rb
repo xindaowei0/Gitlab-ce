@@ -7,7 +7,10 @@ module Ci
     included do
       include Gitlab::EncryptedAttribute
 
-      enum :variable_type, Enums::Ci::Variable::TYPES
+      enum :variable_type, {
+        env_var: 1,
+        file: 2
+      }
 
       validates :key,
         presence: true,

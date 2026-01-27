@@ -1,6 +1,5 @@
 import { isArray } from 'lodash';
 import Visibility from 'visibilityjs';
-import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { QUERY_PARAM_START_CURSOR, QUERY_PARAM_END_CURSOR } from './constants';
 
 /**
@@ -29,19 +28,10 @@ export const parseGid = (gid) => {
  * from the Id path
  *
  * @param {String} gid GraphQL global ID
- * @returns {Number|String|null}
+ * @returns {Number}
  */
 export const getIdFromGraphQLId = (gid = '') => {
-  let rawId = gid;
-
-  if (isGid(gid)) {
-    rawId = parseGid(gid).id;
-
-    if (rawId && !isPositiveInteger(rawId)) {
-      return rawId;
-    }
-  }
-
+  const rawId = isGid(gid) ? parseGid(gid).id : gid;
   const id = parseInt(rawId, 10);
   return Number.isInteger(id) ? id : null;
 };

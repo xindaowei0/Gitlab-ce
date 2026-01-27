@@ -86,7 +86,7 @@ Administrators can enforce 2FA for both:
 1. In the upper-right corner, select **Admin**.
 1. On the left sidebar, select **Settings** > **General**.
 1. Expand the **Sign-in restrictions** section:
-   1. Select **Enforce two-factor authentication for administrators**.
+   1. Select **Require administrators to enable 2FA**.
    1. In **Two-factor grace period**, enter a number of hours. If you want to
      enforce 2FA on the next sign-in attempt, enter `0`.
 1. Select **Save changes**.
@@ -158,9 +158,12 @@ When 2FA is not enforced in a top-level group:
 - If **Allow more restrictive 2FA enforcement for subgroups** is disabled, subgroups
   cannot enforce a 2FA requirement independently. 2FA is not required for any members in the hierarchy.
 
-> [!note]
-> When **All users in this group must set up two-factor authentication** is enabled, it always
-> takes precedence over **Allow more restrictive 2FA enforcement for subgroups**.
+{{< alert type="note" >}}
+
+When **All users in this group must set up two-factor authentication** is enabled, it always
+takes precedence over **Allow more restrictive 2FA enforcement for subgroups**.
+
+{{< /alert >}}
 
 To prevent subgroups from setting individual 2FA requirements:
 
@@ -181,9 +184,12 @@ without using 2FA. For example:
 To ensure this does not occur, [prevent sharing of projects](../user/project/members/sharing_projects_groups.md#prevent-a-project-from-being-shared-with-groups)
 for the 2FA group.
 
-> [!warning]
-> If you add members to a project in a group or subgroup that has 2FA
-> enabled, 2FA is **not** required for those individually added members.
+{{< alert type="warning" >}}
+
+If you add members to a project in a group or subgroup that has 2FA
+enabled, 2FA is **not** required for those individually added members.
+
+{{< /alert >}}
 
 ## Disable 2FA
 

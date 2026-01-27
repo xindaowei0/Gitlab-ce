@@ -20,9 +20,12 @@ description: Create and manage virtual registries for the container registry, an
 
 {{< /history >}}
 
-> [!flag]
-> The availability of these endpoints is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of these endpoints is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Use this API to:
 
@@ -456,10 +459,13 @@ PATCH /virtual_registries/container/upstreams/:id
 | `url` | string | No | The URL of the upstream registry. |
 | `username` | string | No | The username of the upstream registry. |
 
-> [!note]
-> You must provide at least one of the optional parameters in your request.
-> 
-> The `username` and `password` must be provided together, or not at all. If not set, a public (anonymous) request is used to access the upstream.
+{{< alert type="note" >}}
+
+You must provide at least one of the optional parameters in your request.
+
+The `username` and `password` must be provided together, or not at all. If not set, a public (anonymous) request is used to access the upstream.
+
+{{< /alert >}}
 
 Example request:
 
