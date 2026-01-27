@@ -50507,9 +50507,6 @@ msgstr ""
 msgid "Pipelines|View merge train details"
 msgstr ""
 
-msgid "Pipelines|Visual CI Editor"
-msgstr ""
-
 msgid "Pipelines|Visualize"
 msgstr ""
 
@@ -62299,6 +62296,9 @@ msgid "SecurityOrchestration|Runs comprehensive scans for `release/*` branches a
 msgstr ""
 
 msgid "SecurityOrchestration|Runs scans on a schedule for maintenance and continuous monitoring of protected branches"
+msgstr ""
+
+msgid "SecurityOrchestration|SAST Scanning Rule"
 msgstr ""
 
 msgid "SecurityOrchestration|Save allowlist"
