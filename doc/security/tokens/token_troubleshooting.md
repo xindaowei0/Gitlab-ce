@@ -61,7 +61,7 @@ entry:
 
 `meta.auth_fail_token_id` indicates that an access token of ID 12 was used.
 
-To find more information about this token, use the [personal access token API](../../api/personal_access_tokens.md#retrieve-a-personal-access-token).
+To find more information about this token, use the [personal access token API](../../api/personal_access_tokens.md#get-details-on-a-personal-access-token).
 You can also use the API to [rotate the token](../../api/personal_access_tokens.md#rotate-a-personal-access-token).
 
 ### Replace expired access tokens
@@ -288,10 +288,13 @@ PersonalAccessToken.project_access_token.where(expires_at: expires_at_date).find
 end
 ```
 
-> [!note]
-> To hide and also remove tokens belonging to blocked users, add `token.destroy!` directly below
-> `if token.user.blocked?`. However, this action does not leave an audit event,
-> unlike the [API method](../../api/personal_access_tokens.md#revoke-a-personal-access-token).
+{{< alert type="note" >}}
+
+To hide and also remove tokens belonging to blocked users, add `token.destroy!` directly below
+`if token.user.blocked?`. However, this action does not leave an audit event,
+unlike the [API method](../../api/personal_access_tokens.md#revoke-a-personal-access-token).
+
+{{< /alert >}}
 
 ### Find tokens expiring in a given month
 

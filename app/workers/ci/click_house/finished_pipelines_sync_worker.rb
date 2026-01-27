@@ -7,9 +7,8 @@ module Ci
       include ClickHouseWorker
 
       idempotent!
-      data_consistency :sticky
+      data_consistency :delayed
       urgency :throttled
-      sidekiq_options retry: false
       feature_category :fleet_visibility
       tags :clickhouse
       loggable_arguments 1, 2

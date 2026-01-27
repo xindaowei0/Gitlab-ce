@@ -8,24 +8,26 @@ title: Convert to GitLab CI/CD Flow
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
-
-This feature uses [GitLab Credits](../../../../subscriptions/gitlab_credits.md).
 
 {{< /details >}}
 
 {{< history >}}
 
 - Introduced as [a beta](../../../../policy/development_stages_support.md) in GitLab 18.3 [with a flag](../../../../administration/feature_flags/_index.md) named `duo_workflow_in_ci`. Disabled by default, but can be enabled for the instance or a user.
-- Feature flag `duo_workflow_in_ci` enabled by default in 18.4. Flag removed in GitLab 18.9.
+- Feature flag `duo_workflow_in_ci` enabled by default in 18.4.
 - The `duo_workflow` flag must also be enabled, but it is enabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 The Convert to GitLab CI/CD Flow helps you migrate your Jenkins pipelines to GitLab CI/CD. This flow:
 
@@ -37,7 +39,7 @@ The Convert to GitLab CI/CD Flow helps you migrate your Jenkins pipelines to Git
 
 This flow is available in the GitLab UI only.
 
-> [!note]
+> ![note]
 > The Convert to GitLab CI/CD Flow creates merge requests by using a service account. Organizations with SOC 2, SOX, ISO 27001, or FedRAMP requirements should ensure appropriate peer review policies are in place. For more information, see [compliance considerations for merge requests](../../composite_identity.md#compliance-considerations-for-merge-requests).
 
 ## Prerequisites

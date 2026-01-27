@@ -227,7 +227,6 @@ export default {
       }
     },
   },
-  jobLogTestId: { 'data-testid': 'job-log-search-box' },
 };
 </script>
 
@@ -271,7 +270,7 @@ export default {
         v-model="searchTerm"
         class="gl-w-30 gl-grow gl-flex-nowrap"
         :placeholder="$options.i18n.searchPlaceholder"
-        :wrapper-attributes="$options.jobLogTestId"
+        data-testid="job-log-search-box"
         @clear="handleClearSearch"
         @submit="searchJobLog"
       />

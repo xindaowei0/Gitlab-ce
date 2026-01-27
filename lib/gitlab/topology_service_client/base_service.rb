@@ -30,8 +30,7 @@ module Gitlab
         interceptors = [
           Labkit::Correlation::GRPC::ClientInterceptor.instance,
           Gitlab::Cells::TopologyService::MetadataClient.new(
-            Gitlab.config.cell.topology_service_client.metadata),
-          ConcurrencyLimitInterceptor.new
+            Gitlab.config.cell.topology_service_client.metadata)
         ]
 
         # Add metrics interceptor if metrics are enabled

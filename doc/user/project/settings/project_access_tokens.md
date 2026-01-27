@@ -22,8 +22,11 @@ Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 Project access tokens are similar to passwords, except you can limit access to resources,
 select a limited role, and provide an expiry date.
 
-> [!note]
-> Access to a specific project is controlled by a combination of [roles and permissions](../../permissions.md) and token scopes.
+{{< alert type="note" >}}
+
+Access to a specific project is controlled by a combination of [roles and permissions](../../permissions.md) and token scopes.
+
+{{< /alert >}}
 
 Use a project access token to authenticate:
 
@@ -59,15 +62,24 @@ configured for personal access tokens.
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89114) in GitLab 15.1, Owners can select Owner role for project access tokens.
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348660) in GitLab 15.3, default expiration of 30 days and default role of Guest is populated in the UI.
-- Ability to create non-expiring project access tokens was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/369122) in GitLab 15.4 and [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/392855) in GitLab 16.0.
+- Ability to create non-expiring project access tokens [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/392855) in GitLab 16.0.
 - Maximum allowable lifetime limit [extended to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) in GitLab 17.6 [with a flag](../../../administration/feature_flags/_index.md) named `buffered_token_expiration_limit`. Disabled by default.
 - Project access token description [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443819) in GitLab 17.7.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+The ability to create project access tokens without an expiry date was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/369122) in GitLab 15.4 and [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/392855) in GitLab 16.0. For more information on expiry dates added to existing tokens, see the documentation on [access token expiration](#access-token-expiration).
+
+{{< /alert >}}
 
 To create a project access token:
 
@@ -87,10 +99,13 @@ To create a project access token:
 
 A project access token is displayed. Save the project access token somewhere safe. After you leave or refresh the page, you can't view it again.
 
-> [!warning]
-> Project access tokens are treated as internal users.
-> If an internal user creates a project access token, that token is able to access
-> all projects that have visibility level set to Internal.
+{{< alert type="warning" >}}
+
+Project access tokens are treated as internal users.
+If an internal user creates a project access token, that token is able to access
+all projects that have visibility level set to Internal.
+
+{{< /alert >}}
 
 ## Revoke or rotate a project access token
 
@@ -125,8 +140,11 @@ To revoke or rotate a project access token:
 
 The scope determines the actions you can perform when you authenticate with a project access token.
 
-> [!note]
-> See the warning in [create a project access token](#create-a-project-access-token) regarding internal projects.
+{{< alert type="note" >}}
+
+See the warning in [create a project access token](#create-a-project-access-token) regarding internal projects.
+
+{{< /alert >}}
 
 | Scope              | Description                                                                                                                                                                                                                                                                              |
 |:-------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -242,18 +260,17 @@ When the project access token is [revoked](#revoke-or-rotate-a-project-access-to
 - The bot user is retained as per [inactive token retention setting](#inactive-token-retention).
 - The bot user is deleted 30 days after the token expiration date. This applies even if the token is revoked before the expiration date. After deletion, all existing user records are associated to a system-wide [ghost user](../../profile/account/delete_account.md#associated-records).
 
-> [!note]
-> The original expiration date of the token always defines when the bot user is deleted. For example, if a token is revoked on April 5 but expires on April 20, the bot user will be deleted around May 20 (30 days after the expiration date).
+{{< alert type="note" >}}
+
+The original expiration date of the token always defines when the bot user is deleted. For example, if a token is revoked on April 5 but expires on April 20, the bot user will be deleted around May 20 (30 days after the expiration date).
+
+{{< /alert >}}
 
 For more information, see [bot users for groups](../../group/settings/group_access_tokens.md#bot-users-for-groups).
 
 ## Inactive token retention
 
 By default, GitLab deletes group and project access tokens and their [token family](../../../api/personal_access_tokens.md#automatic-reuse-detection) 30 days after the last active token from the token family becomes inactive. This removes all tokens in the token family and the associated bot user and migrates the bot user contributions to a system-wide "Ghost User".
-
-Prerequisites:
-
-- Administrator access.
 
 To modify the retention period for inactive tokens:
 

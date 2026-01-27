@@ -46,7 +46,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.issuable?.escalationStatus;
+        return data.workspace?.issuable?.escalationStatus;
       },
       error(error) {
         const message = this.$options.i18n.fetchError;

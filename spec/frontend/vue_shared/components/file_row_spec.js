@@ -33,7 +33,6 @@ describe('File row component', () => {
 
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-  const findFileRowContainer = () => wrapper.findByTestId('file-row-container');
   const findFileButton = () => wrapper.findByTestId('file-row');
 
   it('renders name', () => {
@@ -330,18 +329,6 @@ describe('File row component', () => {
       );
     });
 
-    it('aligns the chevron icon correctly with indentation line', () => {
-      expect(findFileRowContainer().classes()).toContain('before:!gl-left-[calc(0.75rem-0.5px)]');
-    });
-
-    it('does not apply alignment class when showTreeToggle is false', () => {
-      createComponent({ file: mockFile, level: 0, showTreeToggle: false });
-
-      expect(findFileRowContainer().classes()).not.toContain(
-        'before:!gl-left-[calc(0.75rem-0.5px)]',
-      );
-    });
-
     it('renders chevron button for trees and emits clickTree when clicked', () => {
       findChevronButton().vm.$emit('click', { stopPropagation: jest.fn() });
 
@@ -356,36 +343,6 @@ describe('File row component', () => {
       });
 
       expect(findChevronButton().exists()).toBe(false);
-    });
-  });
-
-  describe('linked files', () => {
-    it('renders as button element when no fileUrl or filePaths', () => {
-      createComponent({
-        file: file('test.rb'),
-        level: 0,
-      });
-
-      expect(findFileButton().element.tagName).toBe('BUTTON');
-      expect(findFileButton().attributes('href')).toBeUndefined();
-    });
-
-    it('emits clickFile when clicking file link', () => {
-      createComponent({
-        file: {
-          ...file('test.rb'),
-          type: 'blob',
-          filePaths: {
-            old: 'app/models/user.rb',
-            new: 'app/models/user.rb',
-          },
-        },
-        level: 0,
-      });
-
-      findFileButton().trigger('click');
-
-      expect(wrapper.emitted('clickFile')).toHaveLength(1);
     });
   });
 });

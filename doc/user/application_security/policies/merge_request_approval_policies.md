@@ -150,9 +150,12 @@ For parent-child pipelines, policy evaluation considers a maximum of 1,000 child
 
 {{< /history >}}
 
-> [!note]
-> Only project Owners have the [permissions](../../permissions.md#project-permissions)
-> to select Security Policy Project.
+{{< alert type="note" >}}
+
+Only project Owners have the [permissions](../../permissions.md#project-permissions)
+to select Security Policy Project.
+
+{{< /alert >}}
 
 Once your policy is complete, save it by selecting **Configure with a merge request** at the bottom of the
 editor. This redirects you to the merge request on the project's configured security policy project.
@@ -174,9 +177,12 @@ The [policy editor](_index.md#policy-editor) supports YAML mode and rule mode.
 The YAML file with merge request approval policies consists of an array of objects matching the merge request approval
 policy schema nested under the `approval_policy` key. You can configure a maximum of five policies under the `approval_policy` key.
 
-> [!note]
-> Merge request approval policies were defined under the `scan_result_policy` key. Until GitLab 17.0, policies can be
-> defined under both keys. Starting from GitLab 17.0, only `approval_policy` key is supported.
+{{< alert type="note" >}}
+
+Merge request approval policies were defined under the `scan_result_policy` key. Until GitLab 17.0, policies can be
+defined under both keys. Starting from GitLab 17.0, only `approval_policy` key is supported.
+
+{{< /alert >}}
 
 When you save a new policy, GitLab validates its contents against [this JSON schema](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/validators/json_schemas/security_orchestration_policy.json).
 If you're not familiar with how to read [JSON schemas](https://json-schema.org/),
@@ -592,10 +598,13 @@ approval_policy:
 
 ##### Example of `policy_tuning` with a pipeline execution policy
 
-> [!warning]
-> This feature does not work with pipeline execution policies created before GitLab 17.10.
-> To use this feature with older pipeline execution policies, copy, delete, and recreate the policies.
-> For more information, see [Recreate pipeline execution policies created before GitLab 17.10](#recreate-pipeline-execution-policies-created-before-gitlab-1710).
+{{< alert type="warning" >}}
+
+This feature does not work with pipeline execution policies created before GitLab 17.10.
+To use this feature with older pipeline execution policies, copy, delete, and recreate the policies.
+For more information, see [Recreate pipeline execution policies created before GitLab 17.10](#recreate-pipeline-execution-policies-created-before-gitlab-1710).
+
+{{< /alert >}}
 
 You can use this example in a `.gitlab/security-policies/policy.yml` file stored in a
 [security policy project](enforcement/security_policy_projects.md):
@@ -635,10 +644,10 @@ To recreate a pipeline execution policy:
 
 <!-- markdownlint-disable MD044 -->
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Secure** > **Policies**.
 1. Select the pipeline execution policy you want to recreate.
-1. In the right sidebar, select the **YAML** tab and copy the contents of the entire policy file.
+1. On the right sidebar, select the **YAML** tab and copy the contents of the entire policy file.
 1. Next to the policies table, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and select **Delete**.
 1. Merge the generated merge request.
 1. Go back to **Secure** > **Policies** and select **New policy**.
@@ -1155,40 +1164,3 @@ known vulnerabilities.
 If you want to allow merge requests that fix vulnerabilities to proceed without
 any additional approvals due to a detected vulnerability, consider removing the
 `detected` state from your policy configuration.
-
-### Inconsistent policy evaluation between merged results pipelines and branch pipelines
-
-When a project has [merged results pipelines](../../../ci/pipelines/merged_results_pipelines.md)
-enabled and also runs branch pipelines with security scans, you might experience
-inconsistencies in the way that merge request approval policies are evaluated in the different pipelines. Consider the following example:
-
-1. Both a merged results pipeline and a branch pipeline run security scans for the same merge request.
-1. The branch pipeline completes after the merged results pipeline.
-1. The policy evaluation selects the branch pipeline for comparison instead of the merged results pipeline.
-
-Merge request approval policies evaluate completed pipelines
-for the latest commit, and the pipeline that completes last is selected for
-comparison. When the branch pipeline completes after the merged results pipeline,
-the policy uses the branch pipeline for evaluation.
-
-To avoid this issue:
-
-- Run security scans only in merged results pipelines: Configure your security
-  scanning jobs to run only in merge request pipelines when merged results
-  pipelines are enabled. Use [`rules`](../../../ci/jobs/job_rules.md) to control
-  when security jobs run:
-
-  ```yaml
-  sast:
-    rules:
-      - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  ```
-
-- Avoid duplicate pipelines: Follow the guidance in
-  [avoid duplicate pipelines](../../../ci/jobs/job_rules.md#avoid-duplicate-pipelines)
-  to ensure security scans run in only one pipeline type per commit.
-- Use consistent scanner configurations: Run the same scanners with the same
-  pipeline type for both source and target branches.
-
-For more information about duplicate pipelines, see
-[two pipelines when pushing to a branch](../../../ci/pipelines/mr_pipeline_troubleshooting.md#two-pipelines-when-pushing-to-a-branch).

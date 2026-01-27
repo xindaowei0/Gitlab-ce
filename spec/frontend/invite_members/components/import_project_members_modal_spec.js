@@ -50,7 +50,7 @@ const expectTracking = (action) =>
   });
 
 const triggerOpenModal = async () => {
-  eventHub.$emit('open-project-members-modal');
+  eventHub.$emit('openProjectMembersModal');
   await nextTick();
 };
 

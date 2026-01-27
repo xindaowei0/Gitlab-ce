@@ -17,7 +17,6 @@ jest.mock('~/rapid_diffs/app/file_browser/file_browser.vue', () => ({
       attrs: {
         'data-file-browser-component': true,
         'data-group-blobs-list-items': JSON.stringify(this.groupBlobsListItems),
-        'data-linked-file-path': this.linkedFilePath,
       },
       on: {
         click: () => {
@@ -35,7 +34,6 @@ jest.mock('~/rapid_diffs/app/file_browser/file_browser_drawer.vue', () => ({
       attrs: {
         'data-file-browser-drawer-component': true,
         'data-group-blobs-list-items': JSON.stringify(this.groupBlobsListItems),
-        'data-linked-file-path': this.linkedFilePath,
       },
       on: {
         click: () => {
@@ -108,16 +106,11 @@ describe('Init file browser', () => {
   const initAppData = ({
     diffFilesEndpoint = '/diff-files-metadata',
     shouldSortMetadataFiles = true,
-    linkedFileData,
   } = {}) => {
-    const data = {
+    appData = {
       diffFilesEndpoint,
       shouldSortMetadataFiles,
     };
-    if (linkedFileData !== undefined) {
-      data.linkedFileData = linkedFileData;
-    }
-    appData = data;
   };
 
   const init = () => {
@@ -222,35 +215,5 @@ describe('Init file browser', () => {
     useApp().appVisible = false;
     await nextTick();
     expect(getFileBrowserDrawerToggle()).toBe(null);
-  });
-
-  describe('linkedFileData', () => {
-    it('passes linkedFilePath from linkedFileData old_path first', async () => {
-      initAppData({ linkedFileData: { old_path: 'old.txt', new_path: 'new.txt' } });
-      await init();
-      const fileBrowser = getFileBrowser();
-      expect(fileBrowser.dataset.linkedFilePath).toBe('old.txt');
-    });
-
-    it('uses new_path when old_path is not available', async () => {
-      initAppData({ linkedFileData: { new_path: 'new.txt' } });
-      await init();
-      const fileBrowser = getFileBrowser();
-      expect(fileBrowser.dataset.linkedFilePath).toBe('new.txt');
-    });
-
-    it('uses old_path when new_path is not available', async () => {
-      initAppData({ linkedFileData: { old_path: 'old.txt' } });
-      await init();
-      const fileBrowser = getFileBrowser();
-      expect(fileBrowser.dataset.linkedFilePath).toBe('old.txt');
-    });
-
-    it('passes null if linkedFileData is null', async () => {
-      initAppData({ linkedFileData: null });
-      await init();
-      const fileBrowser = getFileBrowser();
-      expect(fileBrowser.dataset.linkedFilePath).toBeUndefined();
-    });
   });
 });

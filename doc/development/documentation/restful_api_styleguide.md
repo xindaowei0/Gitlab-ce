@@ -12,8 +12,8 @@ resource has its own Markdown file, which is linked from
 [`api_resources.md`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/api/api_resources.md).
 
 When modifying the Markdown or API code, also update the corresponding
-[OpenAPI definition](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc/api/openapi), by running `bin/rake gitlab:openapi:v2:generate`.
-To check if the OpenAPI definition needs to be updated, you can run `bin/rake gitlab:openapi:v2:check_docs`.
+[OpenAPI definition](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc/api/openapi), by running `bin/rake gitlab:openapi:generate`.
+To check if the OpenAPI definition needs to be updated, you can run `bin/rake gitlab:openapi:check_docs`.
 This is also checked by the `openapi-doc-check` CI/CD job that runs for commits that modify API code or documentation.
 
 The Markdown topic for an API resource must include:
@@ -182,7 +182,7 @@ the operation. For example:
 
 - `List all project access tokens` -> `Lists all project access tokens.`
 - `Delete an SSH key` -> `Deletes an SSH key from your user account.`
-- `Retrieve an enterprise user` -> `Retrieves details on a specified enterprise user.`
+- `Get details on an enterprise user` -> `Gets details on a specified enterprise user.`
 
 ## Request attributes
 

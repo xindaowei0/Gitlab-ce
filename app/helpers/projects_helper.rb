@@ -700,7 +700,7 @@ module ProjectsHelper
 
   def projects_filtered_search_and_sort_app_data
     {
-      initial_sort: group_project_list_sort_by,
+      initial_sort: project_list_sort_by,
       programming_languages: programming_languages,
       paths_to_exclude_sort_on: [starred_explore_projects_path, explore_root_path]
     }.to_json
@@ -708,7 +708,7 @@ module ProjectsHelper
 
   def dashboard_projects_app_data
     {
-      initial_sort: group_project_list_sort_by,
+      initial_sort: project_list_sort_by,
       programming_languages: programming_languages,
       base_path: root_path
     }.to_json
@@ -797,12 +797,6 @@ module ProjectsHelper
     ::Gitlab::UserAccess.new(current_user, container: project).can_push_to_branch?(ref)
   end
 
-  # This function is here to solve rubocop error of line too long.
-  # Need to remove in the cleanup of the security manager feature flag.
-  def localized_security_manager_role_name
-    (::Gitlab::Security::SecurityManagerConfig.enabled? ? _('Security Manager') : nil)
-  end
-
   def localized_access_names
     {
       Gitlab::Access::NO_ACCESS => _('No access'),
@@ -810,11 +804,10 @@ module ProjectsHelper
       Gitlab::Access::GUEST => _('Guest'),
       Gitlab::Access::PLANNER => _('Planner'),
       Gitlab::Access::REPORTER => _('Reporter'),
-      Gitlab::Access::SECURITY_MANAGER => localized_security_manager_role_name,
       Gitlab::Access::DEVELOPER => _('Developer'),
       Gitlab::Access::MAINTAINER => _('Maintainer'),
       Gitlab::Access::OWNER => _('Owner')
-    }.compact
+    }
   end
 
   def configure_oauth_import_message(provider, help_url)

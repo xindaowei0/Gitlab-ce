@@ -734,7 +734,7 @@ Google Workspace SAML application.
 
 1. Set the following attributes:
    - **Unique User Identifier (Name ID)** to `user.objectID`.
-     - **Name identifier format** to `persistent`. For more information, see how to [manage user SAML identity](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+      - **Name identifier format** to `persistent`. For more information, see how to [manage user SAML identity](../user/group/saml_sso/_index.md#manage-user-saml-identity).
    - **Additional claims** to [supported attributes](#configure-assertions).
 
 For more information, see an [example configuration page](../user/group/saml_sso/example_saml_config.md#azure-active-directory).
@@ -1072,9 +1072,12 @@ SAML can automatically identify a user as an
 [external user](../administration/external_users.md), based on the `external_groups`
 setting.
 
-> [!note]
-> If the attribute specified in `groups_attribute` is incorrect or missing then the user will
-> access as a standard user.
+{{< alert type="note" >}}
+
+If the attribute specified in `groups_attribute` is incorrect or missing then the user will
+access as a standard user.
+
+{{< /alert >}}
 
 Example configuration:
 
@@ -2197,9 +2200,12 @@ the requirement to select an element before actually signing in.
 Every sign in attempt redirects to the SAML server, so you cannot sign in using
 local credentials. Make sure at least one of the SAML users has administrator access.
 
-> [!note]
-> To bypass the auto sign-in setting, append `?auto_sign_in=false` in the sign in
-> URL, for example: `https://gitlab.example.com/users/sign_in?auto_sign_in=false`.
+{{< alert type="note" >}}
+
+To bypass the auto sign-in setting, append `?auto_sign_in=false` in the sign in
+URL, for example: `https://gitlab.example.com/users/sign_in?auto_sign_in=false`.
+
+{{< /alert >}}
 
 ### Map SAML response attribute names
 
@@ -3039,9 +3045,12 @@ In the following example, the value of `uid` attribute in the SAML response is s
 Encrypting the SAML assertion is optional but recommended. This adds an additional layer of protection
 to prevent unencrypted data being logged or intercepted by malicious actors.
 
-> [!note]
-> This integration uses the `certificate` and `private_key` settings for both
-> assertion encryption and request signing.
+{{< alert type="note" >}}
+
+This integration uses the `certificate` and `private_key` settings for both
+assertion encryption and request signing.
+
+{{< /alert >}}
 
 To encrypt your SAML assertions, define the private key and the public certificate in the GitLab
 SAML settings. Your IdP encrypts the assertion with the public certificate and
@@ -3430,9 +3439,12 @@ The Ruby SAML gem is used by the
 [OmniAuth SAML gem](https://github.com/omniauth/omniauth-saml) to implement the
 client side of the SAML authentication.
 
-> [!note]
-> The SAML redirect binding is different to the SAML POST binding. In the POST binding,
-> signing is required to prevent intermediaries from tampering with the requests.
+{{< alert type="note" >}}
+
+The SAML redirect binding is different to the SAML POST binding. In the POST binding,
+signing is required to prevent intermediaries from tampering with the requests.
+
+{{< /alert >}}
 
 ## Password generation for users created through SAML
 
