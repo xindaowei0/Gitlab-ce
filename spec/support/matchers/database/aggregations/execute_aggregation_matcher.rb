@@ -11,7 +11,6 @@ RSpec::Matchers.define :execute_aggregation do |request|
   end
 
   match do |engine|
-    request = Gitlab::Database::Aggregation::Request.new(**request) if request.is_a?(Hash)
     response = engine.execute(request)
 
     @actual_data = response[:data]&.to_a&.map(&:with_indifferent_access)
@@ -26,15 +25,8 @@ RSpec::Matchers.define :execute_aggregation do |request|
 
   failure_message do |engine|
     if @expected_data
-      message = "expected #{engine.class} to execute aggregation and return #{@expected_data.inspect}, "
-      if @actual_data
-        message << "but got #{@actual_data.inspect}"
-      else
-        message << 'but got no data'
-        message << " and errors #{@actual_errors.inspect}" if @actual_errors
-      end
-
-      message
+      "expected #{engine.class} to execute aggregation and return #{@expected_data.inspect}, " \
+        "but got #{@actual_data.inspect}"
     elsif @expected_errors
       "expected #{engine.class} to execute aggregation with errors #{@expected_errors.inspect}, " \
         "but got #{@actual_errors.inspect}"

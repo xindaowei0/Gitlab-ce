@@ -19,14 +19,16 @@ title: Validity checks
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/531222) in GitLab 18.5.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206929) from experiment to beta in GitLab 18.5.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213223) in GitLab 18.7. Feature flag `validity_checks_security_finding_status` removed.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216525) in GitLab 18.7. Feature flag `validity_checks` is enabled by default.
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216100) feature flag `validity_checks` in GitLab 18.8.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216100) in GitLab 18.7. Feature flag `validity_checks` is enabled by default.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 GitLab validity checks determines whether a secret, like an access token, is active.
 A secret is active when:
@@ -62,9 +64,12 @@ for example after revoking it, re-run the `secret_detection` CI/CD job.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Validity checks support the following secret types:
 
@@ -127,7 +132,7 @@ After validity checks runs, the status of a token is not automatically updated, 
 To update a token, you can manually refresh the status:
 
 1. On the vulnerability report, select the vulnerability you want to refresh.
-1. Next to the token status, select **Retry** ({{< icon name="retry" >}}).
+1. Next to the token status, select **Retry** ({{< icon name="retry">}}).
 
 Validity checks is re-run, and the token status is updated.
 

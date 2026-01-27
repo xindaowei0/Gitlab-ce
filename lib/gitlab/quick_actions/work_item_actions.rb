@@ -93,7 +93,7 @@ module Gitlab
       private
 
       def update_type(type_name, command)
-        new_type = ::WorkItems::TypesFramework::Provider.new(work_item_parent).find_by_name(type_name.titleize)
+        new_type = ::WorkItems::Type.find_by_name(type_name.titleize)
         error_message = command == :type ? validate_type(new_type) : validate_promote_to(new_type)
         return error_message if error_message.present?
 
@@ -176,7 +176,7 @@ module Gitlab
       end
 
       def supports_children?
-        ::WorkItems::TypesFramework::SystemDefined::HierarchyRestriction
+        ::WorkItems::SystemDefined::HierarchyRestriction
           .with_parent_type_id(quick_action_target.work_item_type_id)
           .present?
       end
@@ -267,7 +267,7 @@ module Gitlab
       end
 
       def hierarchy_relationship_allowed?(parent, child_work_item)
-        ::WorkItems::TypesFramework::SystemDefined::HierarchyRestriction.hierarchy_relationship_allowed?(
+        ::WorkItems::SystemDefined::HierarchyRestriction.hierarchy_relationship_allowed?(
           parent_type_id: parent.work_item_type_id,
           child_type_id: child_work_item.work_item_type_id
         )

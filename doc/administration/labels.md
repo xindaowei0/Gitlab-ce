@@ -14,13 +14,9 @@ description: Configure labels to add to new projects.
 
 {{< /details >}}
 
-Prerequisites:
-
-- Administrator access.
-
 To manage labels for the GitLab instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md), in the upper-right corner, select **Admin**.
 1. Select **Labels**.
 
 For more details on how to manage labels, see [Labels](../user/project/labels.md).

@@ -33,12 +33,6 @@ This access can also [be restricted](#limit-job-token-scope-for-public-or-intern
 
 ## Job token access
 
-{{< history >}}
-
-- Permission to get a single tag [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216463) in GitLab 18.8.
-
-{{< /history >}}
-
 CI/CD job tokens can access the following resources:
 
 | Resource                                                                                              | Notes |
@@ -63,7 +57,7 @@ CI/CD job tokens can access the following resources:
 | [Release links API](../../api/releases/links.md)                                                      | Can access all endpoints in this API. |
 | [Releases API](../../api/releases/_index.md)                                                          | Can access all endpoints in this API. |
 | [Repositories API](../../api/repositories.md#generate-changelog-data)                                 | Can access only the `GET /projects/:id/repository/changelog` endpoint of public repositories. |
-| [Tags API](../../api/tags.md)                                                                         | Can access the `GET /projects/:id/repository/tags` and `GET /projects/:id/repository/tags/:tag_name` endpoints. |
+| [Tags API](../../api/tags.md)                                                                         | Can access the `GET /projects/:id/repository/tags` endpoint. |
 
 An open [proposal](https://gitlab.com/groups/gitlab-org/-/epics/3559) exists to make permissions
 more granular.
@@ -193,10 +187,13 @@ To set a feature to be only visible to project members:
 
 {{< /history >}}
 
-> [!warning]
-> It is a security risk to disable the token access limit and allowlist. A malicious user could try to compromise
-> a pipeline created in an unauthorized project. If the pipeline was created by one of
-> your maintainers, the job token could be used in an attempt to access your project.
+{{< alert type="warning" >}}
+
+It is a security risk to disable the token access limit and allowlist. A malicious user could try to compromise
+a pipeline created in an unauthorized project. If the pipeline was created by one of
+your maintainers, the job token could be used in an attempt to access your project.
+
+{{< /alert >}}
 
 If you disable the CI/CD job token allowlist, jobs from any project can access your project
 with a job token. The user that triggers the pipeline must have permission to access your project.
@@ -247,10 +244,13 @@ The job token has the same access permissions as the user who started the job.
 
 If you use the `semantic-release` tool, [this setting might prevent pipeline creation](#the-semantic-release-tool-and-job-tokens).
 
-> [!warning]
-> Do not enable this setting on projects configured as [pull mirrors](../../user/project/repository/mirror/pull.md),
-> especially if [pipelines are triggered for mirror updates](../../user/project/repository/mirror/pull.md#trigger-pipelines-for-mirror-updates).
-> The upstream repository owner could attempt to use the `CI_JOB_TOKEN` to push commits to the mirrored project.
+{{< alert type="warning" >}}
+
+Do not enable this setting on projects configured as [pull mirrors](../../user/project/repository/mirror/pull.md),
+especially if [pipelines are triggered for mirror updates](../../user/project/repository/mirror/pull.md#trigger-pipelines-for-mirror-updates).
+The upstream repository owner could attempt to use the `CI_JOB_TOKEN` to push commits to the mirrored project.
+
+{{< /alert >}}
 
 Prerequisites:
 

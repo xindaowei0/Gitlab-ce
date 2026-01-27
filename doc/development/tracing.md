@@ -14,8 +14,11 @@ title: Distributed tracing
 
 {{< /details >}}
 
-> [!note]
-> This feature is not under active development.
+{{< alert type="note" >}}
+
+This feature is not under active development.
+
+{{< /alert >}}
 
 {{< history >}}
 
@@ -26,10 +29,13 @@ title: Distributed tracing
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 With distributed tracing, you can troubleshoot application performance issues by inspecting how a request moves through different services and systems, the timing of each operation, and any errors or logs as they occur. Tracing is particularly useful in the context of microservice applications, which group multiple independent services collaborating to fulfill user requests.
 
@@ -55,7 +61,7 @@ Prerequisites:
 - You must have at least the Maintainer role for the project.
 
 1. Create an access token:
-   1. In the top bar, select **Search or go to** and find your project.
+   1. On the top bar, select **Search or go to** and find your project.
    1. Select **Settings** > **Access tokens**.
    1. Create an access token with the `api` scope and **Developer** role or greater.
       Save the access token value for later.
@@ -82,7 +88,7 @@ If your traces are exported successfully, you can see them in the project.
 
 To view the list of traces:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Traces**.
 1. Optional. To view the details of a trace, select it from the list.
 
@@ -100,7 +106,7 @@ To view the list of traces:
 
 You can create an issue to track any action taken to resolve or investigate a trace. To create an issue for a trace:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Traces**.
 1. From the list of traces, select a trace.
 1. Select **Create issue**.
@@ -110,7 +116,7 @@ You can edit the issue title and description.
 
 ## View issues related to a trace
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Monitor** > **Traces**.
 1. From the list of traces, select a trace.
 1. Scroll to **Related issues**.

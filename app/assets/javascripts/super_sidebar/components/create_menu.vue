@@ -17,13 +17,12 @@ import {
   CREATE_NEW_WORK_ITEM_MODAL,
   CREATION_CONTEXT_SUPER_SIDEBAR,
   WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_CREATE_SOURCES,
 } from '~/work_items/constants';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { DROPDOWN_Y_OFFSET } from '../constants';
 
-// Left offset required for the dropdown to be aligned
-const DROPDOWN_X_OFFSET_BASE = -8;
+// Left offset required for the dropdown to be aligned with the super sidebar
+const DROPDOWN_X_OFFSET_BASE = -158;
 
 export default {
   CREATION_CONTEXT_SUPER_SIDEBAR,
@@ -42,7 +41,7 @@ export default {
     createNew: __('Create new…'),
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['isGroup', 'fullPath', 'workItemPlanningViewEnabled'],
+  inject: ['isGroup', 'fullPath', 'workItemPlanningViewEnabled', 'projectStudioEnabled'],
   props: {
     groups: {
       type: Array,
@@ -60,7 +59,7 @@ export default {
     dropdownOffset() {
       return {
         mainAxis: DROPDOWN_Y_OFFSET,
-        crossAxis: DROPDOWN_X_OFFSET_BASE,
+        crossAxis: this.projectStudioEnabled ? -8 : DROPDOWN_X_OFFSET_BASE,
       };
     },
     isEpicsList() {
@@ -103,21 +102,20 @@ export default {
   toggleId: 'create-menu-toggle',
   TRIGGER_ELEMENT_DISCLOSURE_DROPDOWN,
   WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_CREATE_SOURCES,
 };
 </script>
 
 <template>
   <gl-disclosure-dropdown
     v-gl-tooltip.bottom="dropdownOpen ? '' : $options.i18n.createNew"
+    category="tertiary"
     icon="plus"
-    size="small"
     no-caret
     text-sr-only
     :toggle-text="$options.i18n.createNew"
     :toggle-id="$options.toggleId"
     :dropdown-offset="dropdownOffset"
-    class="super-sidebar-new-menu-dropdown gl-self-center"
+    class="super-sidebar-new-menu-dropdown"
     data-testid="new-menu-toggle"
     @shown="dropdownOpen = true"
     @hidden="dropdownOpen = false"
@@ -168,7 +166,6 @@ export default {
       :is-epics-list="isEpicsList"
       from-global-menu
       data-testid="new-work-item-modal"
-      :create-source="$options.WORK_ITEM_CREATE_SOURCES.GLOBAL_NAV"
       @hideModal="isCreateWorkItemModalVisible = false"
     />
   </gl-disclosure-dropdown>

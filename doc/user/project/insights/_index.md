@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Insights
@@ -393,9 +393,12 @@ The `period_field` is automatically set to:
 - `merged_at` if `query.issuable_state` is `merged`
 - `created_at` otherwise
 
-> [!note]
-> Until [this bug](https://gitlab.com/gitlab-org/gitlab/-/issues/26911), is resolved,
-> you may see `created_at` in place of `merged_at`. `created_at` is used instead.
+{{< alert type="note" >}}
+
+Until [this bug](https://gitlab.com/gitlab-org/gitlab/-/issues/26911), is resolved,
+you may see `created_at` in place of `merged_at`. `created_at` is used instead.
+
+{{< /alert >}}
 
 ##### `DORA` query parameters
 
@@ -512,9 +515,12 @@ monthlyBugsCreated:
 You can configure insights for projects and groups.
 After you create a `.gitlab/insights.yml` file in a project, you can also use it for the project's group.
 
-> [!note]
-> A custom `.gitlab/insights.yml` file overrides the default configuration.
-> To retain the original configuration, copy the content of the [default configuration file](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/fixtures/insights/default.yml) as a base.
+{{< alert type="note" >}}
+
+A custom `.gitlab/insights.yml` file overrides the default configuration.
+To retain the original configuration, copy the content of the [default configuration file](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/fixtures/insights/default.yml) as a base.
+
+{{< /alert >}}
 
 #### For projects
 

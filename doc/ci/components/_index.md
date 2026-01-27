@@ -39,7 +39,7 @@ but have several advantages:
 Instead of creating your own components, you can also search for published components
 that have the functionality you need in the [CI/CD Catalog](#cicd-catalog).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an introduction and hands-on examples, see [Efficient DevSecOps workflows with reusable CI/CD components](https://www.youtube.com/watch?v=-yvfSFKAgbA).
 <!-- Video published on 2024-01-22. DRI: Developer Relations, https://gitlab.com/groups/gitlab-com/marketing/developer-relations/-/epics/399 -->
 
@@ -101,8 +101,11 @@ The repository must contain:
     using the component. Other files in these directories are not released with the component,
     but can be used for things like tests or building container images.
 
-> [!note]
-> Optionally, each component can also have its own `README.md` file that provides more detailed information, and can be linked from the top-level `README.md` file. This helps to provide a better overview of your component project and how to use it.
+{{< alert type="note" >}}
+
+Optionally, each component can also have its own `README.md` file that provides more detailed information, and can be linked from the top-level `README.md` file. This helps to provide a better overview of your component project and how to use it.
+
+{{< /alert >}}
 
 You should also:
 
@@ -296,19 +299,6 @@ build-image:
 
 You can also use component context to [reference versioned resources](examples.md#use-component-context-to-reference-versioned-resources).
 
-### Component `spec` section
-
-The `spec` section in a component template defines the component's configuration and inputs.
-You can use the following keywords in the `spec` section:
-
-- [`inputs`](../yaml/_index.md#specinputs): Define input parameters for users to customize component configuration.
-- [`component`](../yaml/_index.md#speccomponent): Declare which component context fields to make available for interpolation (like `name`, `sha`, `version`, and `reference`).
-
-> [!note]
-> You cannot use [`spec:include`](../yaml/_index.md#specinclude) in components.
-> Components should be self-contained and not depend on external files. Define inputs
-> directly in the component instead of including them from separate files.
-
 ## Write a component
 
 This section describes some best practices for creating high quality component projects.
@@ -415,8 +405,11 @@ create-release:
 After committing and pushing changes, the pipeline tests the component, then creates
 a release if the earlier jobs pass.
 
-> [!note]
-> Authentication is necessary if the project is private.
+{{< alert type="note" >}}
+
+Authentication is necessary if the project is private.
+
+{{< /alert >}}
 
 #### Test a component against sample files
 
@@ -759,9 +752,12 @@ For example, `1.0.0`, `2.3.4`, and `1.0.0-alpha` are all valid semantic versions
 To remove a component project from the catalog, turn off the [**CI/CD Catalog resource**](#set-a-component-project-as-a-catalog-project)
 toggle in the project settings.
 
-> [!warning]
-> This action destroys the metadata about the component project and its versions published
-> in the catalog. The project and its repository still exist, but are not visible in the catalog.
+{{< alert type="warning" >}}
+
+This action destroys the metadata about the component project and its versions published
+in the catalog. The project and its repository still exist, but are not visible in the catalog.
+
+{{< /alert >}}
 
 To publish the component project in the catalog again, you need to [publish a new release](#publish-a-new-release).
 

@@ -53,7 +53,7 @@ Two connectivity options are available:
 - Public connectivity with IP allowlists: By default, your instance is publicly accessible. You can [configure an IP allowlist](../../administration/dedicated/configure_instance/network_security.md#ip-allowlist) to restrict access to specified IP addresses.
 - Private connectivity with AWS PrivateLink: You can configure [AWS PrivateLink](https://aws.amazon.com/privatelink/) for [inbound](../../administration/dedicated/configure_instance/network_security.md#inbound-private-link) and [outbound](../../administration/dedicated/configure_instance/network_security.md#outbound-private-link) connections.
 
-For private connections to internal resources using non-public certificates, you can also [specify trusted certificates](../../administration/dedicated/configure_instance/network_security.md#custom-certificate-authorities-for-external-services).
+For private connections to internal resources using non-public certificates, you can also [specify trusted certificates](../../administration/dedicated/configure_instance/network_security.md#custom-certificate-authority).
 
 ##### Private connectivity for webhooks and integrations
 
@@ -150,10 +150,13 @@ You can configure custom domains for:
 
 For more information, see [custom domains](../../administration/dedicated/configure_instance/network_security.md#custom-domains).
 
-> [!note]
-> GitLab Pages does not support custom domains. Pages sites are accessible only at
-> `tenant_name.gitlab-dedicated.site`, regardless of any custom domain configured for your
-> GitLab Dedicated instance.
+{{< alert type="note" >}}
+
+GitLab Pages does not support custom domains. Pages sites are accessible only at
+`tenant_name.gitlab-dedicated.site`, regardless of any custom domain configured for your
+GitLab Dedicated instance.
+
+{{< /alert >}}
 
 ### Object storage downloads
 
@@ -179,8 +182,11 @@ To request proxied downloads:
 1. Include information about your network security requirements.
 1. Specify which object types need proxied access.
 
-> [!note]
-> Proxied downloads impact performance compared to direct S3 access.
+{{< alert type="note" >}}
+
+Proxied downloads impact performance compared to direct S3 access.
+
+{{< /alert >}}
 
 For more information, see [proxy download](../../administration/object_storage.md#proxy-download).
 
@@ -208,9 +214,12 @@ You can use [GitLab Pages](../../user/project/pages/_index.md) on GitLab Dedicat
 
 Your website uses the domain `tenant_name.gitlab-dedicated.site`, where `tenant_name` matches your instance URL.
 
-> [!note]
-> Custom domains are not supported. If you add a custom domain like `gitlab.my-company.com`,
-> you still access your website at `tenant_name.gitlab-dedicated.site`.
+{{< alert type="note" >}}
+
+Custom domains are not supported. If you add a custom domain like `gitlab.my-company.com`,
+you still access your website at `tenant_name.gitlab-dedicated.site`.
+
+{{< /alert >}}
 
 Control access to your website with:
 
@@ -346,20 +355,23 @@ The following features require direct server access and cannot be configured:
 | [Mattermost](../../integration/mattermost/_index.md)          | Integrated team chat and collaboration platform.                   | Use external chat solutions.                                                                                              |
 | [Server-side Git hooks](../../administration/server_hooks.md) | Custom scripts that run on Git events (pre-receive, post-receive). | Use [push rules](../../user/project/repository/push_rules.md) or [webhooks](../../user/project/integrations/webhooks.md). |
 
-> [!note]
-> Server-side Git hooks are not supported for security and performance reasons.
-> Instead, use [push rules](../../user/project/repository/push_rules.md) to enforce repository policies
-> or [webhooks](../../user/project/integrations/webhooks.md) to trigger external actions on Git events.
+{{< alert type="note" >}}
+
+Server-side Git hooks are not supported for security and performance reasons.
+Instead, use [push rules](../../user/project/repository/push_rules.md) to enforce repository policies
+or [webhooks](../../user/project/integrations/webhooks.md) to trigger external actions on Git events.
+
+{{< /alert >}}
 
 ## Service level availability
 
-GitLab Dedicated maintains a monthly service level objective of 99.9% availability.
+GitLab Dedicated maintains a monthly service level objective of 99.5% availability.
 
 Service level availability measures the percentage of time that GitLab Dedicated is available for use during a calendar month. GitLab calculates availability based on the following core services:
 
 | Service area       | Included features                                                                 |
 | ------------------ | --------------------------------------------------------------------------------- |
-| Web interface      | GitLab issues, merge requests, GitLab API, Git operations over HTTPS |
+| Web interface      | GitLab issues, merge requests, CI job logs, GitLab API, Git operations over HTTPS |
 | Container Registry | Registry HTTPS requests                                                           |
 | Git operations     | Git push, pull, and clone operations over SSH                                     |
 
@@ -372,11 +384,6 @@ The following are not included in service level availability calculations:
 - Scheduled maintenance windows
 - Emergency maintenance for critical security or data issues
 - Service disruptions caused by natural disasters, widespread internet outages, datacenter failures, or other events outside of GitLab control.
-
-### Disaster recovery
-
-For more information about disaster recovery, including recovery objectives, see
-[disaster recovery for GitLab Dedicated](../../administration/dedicated/disaster_recovery.md).
 
 ## Migrate to GitLab Dedicated
 

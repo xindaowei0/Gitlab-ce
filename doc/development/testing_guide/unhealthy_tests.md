@@ -199,18 +199,161 @@ element on a page that is not yet rendered, or in unit tests by failing to wait 
 
 ### Quarantined tests
 
-When a flaky test is blocking development on `master`, it should be quarantined to prevent impacting other developers.
-The [Test Quarantine Process handbook page](https://handbook.gitlab.com/handbook/engineering/testing/quarantine-process/)
-provides comprehensive guidance on the quarantine process, including:
+When we have a flaky test in `master`:
 
-- When to use the fast or long-term quarantine process
-- Timeline expectations and ownership responsibilities
-- How to remove tests from quarantine
-- How quarantine ownership and escalation procedures work
+1. Create [a ~"failure::flaky-test" issue](https://handbook.gitlab.com/handbook/engineering/workflow/#broken-master) in the [Test Failure Issues](https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/new) project with the relevant group label.
+1. Quarantine the test after the first failure.
+   If the test cannot be fixed in a timely fashion, there is an impact on the
+   productivity of all the developers, so it should be quarantined.
 
-For immediate quarantine needs, use
-the [fast quarantine process](https://gitlab.com/gitlab-org/quality/engineering-productivity/fast-quarantine/) for rapid
-merging. For implementation details on how to quarantine tests in your codebase, refer to the handbook page.
+#### RSpec
+
+##### Fast quarantine
+
+Fast quarantine is used when a test needs immediate quarantine and you expect to either fix it quickly or actively investigate the root cause with an update expected within 3 days.
+
+**When to use fast quarantine:**
+
+- The test failure is blocking critical development work and needs to be immediately quarantined (`< 10min`)
+- The test can be quickly fixed (root cause is known or easily identifiable)
+- Active investigation is underway with clear progress expected within 3 days
+- You or your team have bandwidth to dedicate to resolving this specific test issue
+
+**When to use long-term quarantine:**
+
+- The root cause is unknown and requires extensive investigation
+- No immediate bandwidth available to dedicate to this specific test issue
+- You expect the investigation and fix to take longer than 3 days
+
+**Fast quarantine process:**
+
+1. **Immediate action**:
+   - Follow [the fast quarantining process](https://gitlab.com/gitlab-org/quality/engineering-productivity/fast-quarantine/-/blob/main/.gitlab/merge_request_templates/Default.md#fast-quarantine-process)
+   - Update related test failure issue in the [Test Failure Issues](https://gitlab.com/gitlab-org/quality/test-failure-issues/) project with correct stage and group labels
+
+1. **Re-running failed jobs with the latest fast quarantine file**:
+   - **RSpec tests (unit/integration/system)**: Re-trigger the `retrieve-tests-metadata` job, then retry the failed RSpec job. Simply restarting the job will NOT pick up new fast quarantine updates.
+   - **E2E tests**: Simply retry the failed E2E job - E2E tests automatically download the latest fast quarantine file.
+   - **Alternative**: Running a new pipeline will pick up the latest fast quarantine for all test types.
+
+1. **Within 3 days** (fast quarantine expectation):
+   - **Option A**: Implement a fix for the flaky test
+   - **Option B**: Remove the test entirely (if it's duplicating other tests or the flakiness cannot be fixed)
+   - **Option C**: If investigation reveals the issue is more complex, convert to long-term quarantine with updated timeline.
+
+1. **After merging fast quarantine**:
+   - You will receive an automated reminder comment with instructions for creating a permanent quarantine
+   - **⚠️ IMPORTANT:** To prevent a build up of fast quarantines, the file is **automatically cleared** every Sunday at 10:00 AM UTC via scheduled pipeline. You **must** merge a permanent quarantine or fix **before 10:00 AM UTC Sunday**, otherwise the test may start failing again.
+
+1. **After long-term quarantine MR is merged**:
+   - If the test was failing in the default branch only, revert the fast-quarantine MR you created earlier
+   - If the test was failing in a test environment, wait for the long-term quarantine to reach the desired environment before removing the fast-quarantine
+   - Update the test failure issue with long term quarantine MR
+
+**Important notes:**
+
+- Fast quarantine commits you to providing an update within 3 days
+- If you cannot meet the 3-day timeline, always convert to long-term quarantine
+- Fast-quarantined tests still run locally by default
+- Fast-quarantined tests apply to all branches including stable branches (e.g., `17-6-stable-ee`)
+- Fast-quarantined tests can be ignored in merge requests by applying the ~"pipeline:run-flaky-tests" label
+
+##### Long-term quarantine
+
+Once a test is fast-quarantined, you can proceed with the long-term quarantining process. This can be done by opening a merge request.
+
+First, ensure the test file has a [`feature_category` metadata](../feature_categorization/_index.md#rspec-examples), to ensure correct attribution of the test file.
+
+Then, you can use the `quarantine: '<issue url>'` metadata with the URL of the
+~"failure::flaky-test" issue you created previously.
+
+```ruby
+# Quarantine a single spec
+it 'succeeds', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/12345' do
+  expect(response).to have_gitlab_http_status(:ok)
+end
+
+# Quarantine a describe/context block
+describe '#flaky-method', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/12345' do
+  [...]
+end
+```
+
+This means it will be skipped in CI. By default, the quarantined tests will run locally.
+
+We can skip them in local development as well by running with `--tag ~quarantine`:
+
+```shell
+# Bash
+bin/rspec --tag ~quarantine
+
+# ZSH
+bin/rspec --tag \~quarantine
+```
+
+Also, ensure that:
+
+1. The ~"quarantine" label is present on the merge request.
+1. The MR description mentions the flaky test issue with [the usual terms to link a merge request to an issue](https://gitlab.com/gitlab-org/quality/triage-ops/-/blob/8b8621ba5c0db3c044a771ebf84887a0a07353b3/triage/triage/related_issue_finder.rb#L8-18).
+
+Note that we [should not quarantine a shared example/context](https://gitlab.com/gitlab-org/gitlab/-/issues/404388), and [we cannot quarantine a call to `it_behaves_like` or `include_examples`](https://github.com/rspec/rspec-core/pull/2307#issuecomment-236006902):
+
+```ruby
+# Will be flagged by Rubocop
+shared_examples 'loads all the users when opened', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/12345' do
+  [...]
+end
+
+# Does not work
+it_behaves_like 'a shared example', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/12345'
+
+# Does not work
+include_examples 'a shared example', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/12345'
+```
+
+After the long-term quarantining MR has reached production, you should revert the fast-quarantine MR you created earlier.
+
+##### Find quarantined tests by feature category
+
+To find all quarantined tests for a feature category, use `ripgrep`:
+
+```shell
+rg -l --multiline -w "(?s)feature_category:\s+:global_search.+quarantine:"
+```
+
+#### Jest
+
+For Jest specs, you can use the `.skip` method along with the `eslint-disable-next-line` comment to disable the `jest/no-disabled-tests` ESLint rule and include the issue URL. Here's an example:
+
+```javascript
+// quarantine: https://gitlab.com/gitlab-org/gitlab/-/issues/56789
+// eslint-disable-next-line jest/no-disabled-tests
+it.skip('should throw an error', () => {
+  expect(response).toThrowError(expected_error)
+});
+```
+
+This means it is skipped unless the test suit is run with `--runInBand` Jest command line option:
+
+```shell
+jest --runInBand
+```
+
+A list of files with quarantined specs in them can be found with the command:
+
+```shell
+yarn jest:quarantine
+```
+
+For both test frameworks, make sure to add the `~"quarantined test"` label to the issue.
+
+Once a test is in quarantine, there are 3 choices:
+
+- Fix the test (that is, get rid of its flakiness).
+- Move the test to a lower level of testing.
+- Remove the test entirely (for example, because there's already a
+  lower-level test, or it's duplicating another same-level test, or it's testing
+  too much etc.).
 
 ### Automatic retries and flaky tests detection
 

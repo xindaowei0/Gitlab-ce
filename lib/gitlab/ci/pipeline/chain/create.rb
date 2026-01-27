@@ -15,7 +15,12 @@ module Gitlab
               ::Gitlab::Ci::Pipeline::Create::JobDefinitionBuilder.new(pipeline, statuses).run
 
               BulkInsertableAssociations.with_bulk_insert do
-                pipeline.save!
+                ::Ci::BulkInsertableTags.with_bulk_insert_tags do
+                  pipeline.transaction do
+                    pipeline.save!
+                    Gitlab::Ci::Tags::BulkInsert.bulk_insert_tags!(taggable_statuses)
+                  end
+                end
               end
             end
           rescue ActiveRecord::RecordInvalid => e
@@ -39,6 +44,10 @@ module Gitlab
               .flat_map(&:statuses)
           end
           strong_memoize_attr :statuses
+
+          def taggable_statuses
+            statuses.select { |status| status.respond_to?(:tag_list=) }
+          end
         end
       end
     end

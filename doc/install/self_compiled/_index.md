@@ -125,9 +125,12 @@ sudo apt-get install -y build-essential zlib1g-dev libyaml-dev libssl-dev libgdb
   runit-systemd
 ```
 
-> [!note]
-> GitLab requires OpenSSL version 1.1. If your Linux distribution includes a different version of OpenSSL,
-> you might have to install 1.1 manually.
+{{< alert type="note" >}}
+
+GitLab requires OpenSSL version 1.1. If your Linux distribution includes a different version of OpenSSL,
+you might have to install 1.1 manually.
+
+{{< /alert >}}
 
 ### Git
 
@@ -288,9 +291,12 @@ sudo adduser --disabled-login --gecos 'GitLab' git
 
 ## 7. Database
 
-> [!note]
-> Only PostgreSQL is supported.
-> In GitLab 18.0 and later, we [require PostgreSQL 16+](../requirements.md#postgresql).
+{{< alert type="note" >}}
+
+Only PostgreSQL is supported.
+In GitLab 18.0 and later, we [require PostgreSQL 16+](../requirements.md#postgresql).
+
+{{< /alert >}}
 
 1. Install the database packages.
 
@@ -532,8 +538,11 @@ Make sure to replace `<X-Y-stable>` with the stable branch that matches the
 version you want to install. For example, if you want to install 11.8 you would
 use the branch name `11-8-stable`.
 
-> [!warning]
-> You can change `<X-Y-stable>` to `master` if you want the "bleeding edge" version, but never install `master` on a production server!
+{{< alert type="warning" >}}
+
+You can change `<X-Y-stable>` to `master` if you want the "bleeding edge" version, but never install `master` on a production server!
+
+{{< /alert >}}
 
 ### Configure It
 
@@ -599,9 +608,12 @@ If you want to use HTTPS, see [Using HTTPS](#using-https) for the additional ste
 
 ### Configure GitLab DB Settings
 
-> [!note]
-> From [GitLab 15.9](https://gitlab.com/gitlab-org/gitlab/-/issues/387898), `database.yml` with only a section: `main:` is deprecated.
-> In GitLab 17.0 and later, you must have the two `main:` and `ci:` sections in your `database.yml`.
+{{< alert type="note" >}}
+
+From [GitLab 15.9](https://gitlab.com/gitlab-org/gitlab/-/issues/387898), `database.yml` with only a section: `main:` is deprecated.
+In GitLab 17.0 and later, you must have the two `main:` and `ci:` sections in your `database.yml`.
+
+{{< /alert >}}
 
 ```shell
 sudo -u git cp config/database.yml.postgresql config/database.yml
@@ -642,8 +654,11 @@ connection [must be to the same database](../../administration/postgresql/_index
 
 ### Install Gems
 
-> [!note]
-> As of Bundler 1.5.2, you can invoke `bundle install -jN` (where `N` is the number of your processor cores) and enjoy parallel gems installation with measurable difference in completion time (~60% faster). Check the number of your cores with `nproc`. For more information, see this [post](https://thoughtbot.com/blog/parallel-gem-installing-using-bundler).
+{{< alert type="note" >}}
+
+As of Bundler 1.5.2, you can invoke `bundle install -jN` (where `N` is the number of your processor cores) and enjoy parallel gems installation with measurable difference in completion time (~60% faster). Check the number of your cores with `nproc`. For more information, see this [post](https://thoughtbot.com/blog/parallel-gem-installing-using-bundler).
+
+{{< /alert >}}
 
 Make sure you have `bundle` (run `bundle -v`):
 
@@ -1027,8 +1042,11 @@ sudo -u git -H bundle exec rake gitlab:check RAILS_ENV=production
 
 If all items are green, congratulations on successfully installing GitLab!
 
-> [!note]
-> Supply the `SANITIZE=true` environment variable to `gitlab:check` to omit project names from the output of the check command.
+{{< alert type="note" >}}
+
+Supply the `SANITIZE=true` environment variable to `gitlab:check` to omit project names from the output of the check command.
+
+{{< /alert >}}
 
 ### Initial Login
 

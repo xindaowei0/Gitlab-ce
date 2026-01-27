@@ -16,8 +16,7 @@ The following instructions are for community contributors.
 
 Prerequisites:
 
-- [Start your contributor onboarding](https://contributors.gitlab.com/start) to get access
-  to the community forks.
+- [Request access to the GitLab community fork](https://gitlab.com/groups/gitlab-community/community-members/-/group_members/request_access).
   The community fork is a shared copy of the main GitLab repository.
   When you make the request, you'll be asked to answer a few questions. Let them know
   that you're interested in contributing to the GitLab documentation.
@@ -108,7 +107,7 @@ The changes were added to GitLab in your forked repository, in a branch with the
 Now, create a merge request. This merge request is how the changes from your branch
 are merged into the GitLab `master` branch.
 
-1. In the left sidebar, select **Code** > **Merge requests**.
+1. On the left sidebar, select **Code** > **Merge requests**.
 1. Select **New merge request**.
 1. For the source branch, select your fork and branch.
 1. For the target branch, select the [GitLab repository](https://gitlab.com/gitlab-org/gitlab) `master` branch.

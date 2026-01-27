@@ -1,4 +1,4 @@
-import { GlLoadingIcon, GlAlert } from '@gitlab/ui';
+import { GlLoadingIcon } from '@gitlab/ui';
 import { cloneDeep } from 'lodash';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
@@ -7,17 +7,14 @@ import VueRouter from 'vue-router';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import axios from '~/lib/utils/axios_utils';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import IssueCardStatistics from 'ee_else_ce/work_items/list/components/issue_card_statistics.vue';
-import IssueCardTimeInfo from 'ee_else_ce/work_items/list/components/issue_card_time_info.vue';
-import EmptyStateWithAnyTickets from '~/issues/service_desk/components/empty_state_with_any_issues.vue';
-import EmptyStateWithoutAnyTickets from '~/issues/service_desk/components/empty_state_without_any_issues.vue';
-import InfoBanner from '~/issues/service_desk/components/info_banner.vue';
-import WorkItemBulkEditSidebar from '~/work_items/list/components/work_item_bulk_edit_sidebar.vue';
-import HealthStatus from '~/work_items/list/components/health_status.vue';
-import WorkItemListHeading from '~/work_items/list/components/work_item_list_heading.vue';
-import WorkItemsSavedViewsSelectors from '~/work_items/list/components/work_items_saved_views_selectors.vue';
-import EmptyStateWithoutAnyIssues from '~/work_items/list/components/empty_state_without_any_issues.vue';
-import EmptyStateWithAnyIssues from '~/work_items/list/components/empty_state_with_any_issues.vue';
+import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
+import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
+import WorkItemBulkEditSidebar from '~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue';
+import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
+import WorkItemListHeading from '~/work_items/components/work_item_list_heading.vue';
+import WorkItemsSavedViewsSelectors from '~/work_items/components/shared/work_items_saved_views_selectors.vue';
+import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
+import EmptyStateWithAnyIssues from '~/issues/list/components/empty_state_with_any_issues.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert, VARIANT_INFO } from '~/alert';
@@ -29,7 +26,7 @@ import {
   UPDATED_DESC,
   urlSortParams,
   RELATIVE_POSITION_ASC,
-} from '~/work_items/list/constants';
+} from '~/issues/list/constants';
 import getUserWorkItemsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
@@ -62,15 +59,14 @@ import {
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import IssuableItem from '~/vue_shared/issuable/list/components/issuable_item.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
-import WorkItemUserPreferences from '~/work_items/list/components/work_item_user_preferences.vue';
+import WorkItemUserPreferences from '~/work_items/components/shared/work_item_user_preferences.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
-import WorkItemsNewSavedViewModal from '~/work_items/list/components/work_items_new_saved_view_modal.vue';
-import WorkItemListActions from '~/work_items/list/components/work_item_list_actions.vue';
-import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/list/graphql/get_work_item_state_counts.query.graphql';
-import getWorkItemsFullQuery from 'ee_else_ce/work_items/list/graphql/get_work_items_full.query.graphql';
-import getWorkItemsSlimQuery from 'ee_else_ce/work_items/list/graphql/get_work_items_slim.query.graphql';
-import hasWorkItemsQuery from '~/work_items/list/graphql/has_work_items.query.graphql';
-import getWorkItemsCountOnlyQuery from 'ee_else_ce/work_items/list/graphql/get_work_items_count_only.query.graphql';
+import WorkItemListActions from '~/work_items/components/work_item_list_actions.vue';
+import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_work_item_state_counts.query.graphql';
+import getWorkItemsFullQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_full.query.graphql';
+import getWorkItemsSlimQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_slim.query.graphql';
+import hasWorkItemsQuery from '~/work_items/graphql/list/has_work_items.query.graphql';
+import getWorkItemsCountOnlyQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_count_only.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
@@ -80,11 +76,9 @@ import {
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TICKET,
 } from '~/work_items/constants';
 import { routes } from '~/work_items/router/routes';
 import workItemsReorderMutation from '~/work_items/graphql/work_items_reorder.mutation.graphql';
-import { isLoggedIn } from '~/lib/utils/common_utils';
 import {
   workItemsQueryResponseCombined,
   workItemsQueryResponseNoLabels,
@@ -103,7 +97,6 @@ jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 jest.mock('~/sentry/sentry_browser_wrapper');
 jest.mock('~/lib/utils/url_utility');
 jest.mock('~/alert');
-jest.mock('~/lib/utils/common_utils');
 
 const showToast = jest.fn();
 
@@ -115,17 +108,6 @@ const hasWorkItemsData = {
       id: 'namespace',
       workItems: {
         nodes: [{ id: 'thing' }],
-      },
-    },
-  },
-};
-
-const emptyHasWorkItemsResponse = {
-  data: {
-    namespace: {
-      id: 'namespace',
-      workItems: {
-        nodes: [],
       },
     },
   },
@@ -160,7 +142,7 @@ const defaultCountsOnlyHandler = jest.fn().mockResolvedValue(workItemCountsOnlyR
 const findIssuableList = () => wrapper.findComponent(IssuableList);
 const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
 const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
-const findHealthStatus = () => wrapper.findComponent(HealthStatus);
+const findWorkItemHealthStatus = () => wrapper.findComponent(WorkItemHealthStatus);
 const findDrawer = () => wrapper.findComponent(WorkItemDrawer);
 const findEmptyStateWithoutAnyIssues = () => wrapper.findComponent(EmptyStateWithoutAnyIssues);
 const findEmptyStateWithAnyIssues = () => wrapper.findComponent(EmptyStateWithAnyIssues);
@@ -175,14 +157,6 @@ const findChildItem2 = () => wrapper.findAllComponents(IssuableItem).at(1);
 const findSubChildIndicator = (item) => item.find('[data-testid="sub-child-work-item-indicator"]');
 const findNewResourceDropdown = () => wrapper.findComponent(NewResourceDropdown);
 const findWorkItemListActions = () => wrapper.findComponent(WorkItemListActions);
-const findGlAlert = () => wrapper.findComponent(GlAlert);
-const findServiceDeskEmptyStateWithAnyIssues = () =>
-  wrapper.findComponent(EmptyStateWithAnyTickets);
-const findServiceDeskEmptyStateWithoutAnyIssues = () =>
-  wrapper.findComponent(EmptyStateWithoutAnyTickets);
-const findServiceDeskInfoBanner = () => wrapper.findComponent(InfoBanner);
-const findSaveViewButton = () => wrapper.findByTestId('save-view-button');
-const findNewSavedViewModal = () => wrapper.findComponent(WorkItemsNewSavedViewModal);
 
 const mountComponent = ({
   provide = {},
@@ -202,7 +176,6 @@ const mountComponent = ({
   isIssueRepositioningDisabled = false,
   hasProjects = true,
   stubs = {},
-  isLoggedInValue = true,
 } = {}) => {
   window.gon = {
     ...window.gon,
@@ -218,8 +191,6 @@ const mountComponent = ({
       ...routes({ fullPath: '/work_item' }),
     ],
   });
-
-  isLoggedIn.mockReturnValue(isLoggedInValue);
 
   wrapper = shallowMountExtended(WorkItemsListApp, {
     router,
@@ -256,7 +227,7 @@ const mountComponent = ({
       hasCustomFieldsFeature: false,
       hasStatusFeature: false,
       isGroup: true,
-      isServiceDeskSupported: false,
+      isSignedIn: true,
       showNewWorkItem: true,
       workItemType: null,
       canCreateWorkItem: false,
@@ -298,7 +269,7 @@ const mountComponent = ({
   });
 };
 
-const mountComponentWithShowParam = async (issue, mountOptions = {}) => {
+const mountComponentWithShowParam = async (issue) => {
   const showParams = {
     id: getIdFromGraphQLId(issue.id),
     iid: issue.iid,
@@ -308,13 +279,10 @@ const mountComponentWithShowParam = async (issue, mountOptions = {}) => {
   setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
   getParameterByName.mockReturnValue(show);
 
-  const { provide = {}, ...restOptions } = mountOptions;
   mountComponent({
     provide: {
       workItemType: WORK_ITEM_TYPE_NAME_ISSUE,
-      ...provide,
     },
-    ...restOptions,
   });
   await waitForPromises();
   await nextTick();
@@ -376,7 +344,7 @@ describe('when work items are fetched', () => {
   });
 
   it('renders IssueHealthStatus component', () => {
-    expect(findHealthStatus().exists()).toBe(true);
+    expect(findWorkItemHealthStatus().exists()).toBe(true);
   });
 
   it('renders work items', () => {
@@ -393,7 +361,7 @@ describe('when work items are fetched', () => {
         sort: CREATED_DESC,
         state: STATUS_OPEN,
         firstPageSize: 20,
-        types: ['ISSUE', 'INCIDENT', 'TASK', 'TICKET'],
+        types: ['ISSUE', 'INCIDENT', 'TASK'],
         excludeGroupWorkItems: false,
       }),
     );
@@ -427,21 +395,6 @@ describe('when work items are fetched', () => {
 
     expect(findSubChildIndicator(findChildItem1()).exists()).toBe(true);
     expect(findSubChildIndicator(findChildItem2()).exists()).toBe(false);
-  });
-
-  describe('when workItemPlanningView flag is enabled', () => {
-    beforeEach(async () => {
-      mountComponent({ workItemPlanningView: true });
-      await waitForPromises();
-    });
-
-    it('passes undefined as error to IssuableList', () => {
-      expect(findIssuableList().props('error')).toBe('');
-    });
-
-    it('does not display error alert when there is no error', () => {
-      expect(findGlAlert().exists()).toBe(false);
-    });
   });
 
   describe('when isGroupIssuesList is true', () => {
@@ -479,7 +432,6 @@ describe('sort options', () => {
           hasBlockedIssuesFeature: true,
           hasIssuableHealthStatusFeature: true,
           hasIssueWeightsFeature: true,
-          hasStatusFeature: true,
         },
       });
       await waitForPromises();
@@ -497,7 +449,6 @@ describe('sort options', () => {
         expect.objectContaining({ title: 'Title' }),
         expect.objectContaining({ title: 'Start date' }),
         expect.objectContaining({ title: 'Health' }),
-        expect.objectContaining({ title: 'Status' }),
         expect.objectContaining({ title: 'Weight' }),
         expect.objectContaining({ title: 'Blocking' }),
       ]);
@@ -511,7 +462,6 @@ describe('sort options', () => {
           hasBlockedIssuesFeature: false,
           hasIssuableHealthStatusFeature: false,
           hasIssueWeightsFeature: false,
-          hasStatusFeature: false,
         },
       });
       await waitForPromises();
@@ -533,13 +483,12 @@ describe('sort options', () => {
   });
 
   describe('when epics list', () => {
-    it('does not render "Priority", "Label priority", "Manual", "Status", and "Weight" sort options', async () => {
+    it('does not render "Priority", "Label priority", "Manual" and "Weight" sort options', async () => {
       mountComponent({
         provide: {
           hasBlockedIssuesFeature: true,
           hasIssuableHealthStatusFeature: true,
           hasIssueWeightsFeature: true,
-          hasStatusFeature: true,
           workItemType: WORK_ITEM_TYPE_NAME_EPIC,
         },
       });
@@ -557,26 +506,6 @@ describe('sort options', () => {
         expect.objectContaining({ title: 'Health' }),
         expect.objectContaining({ title: 'Blocking' }),
       ]);
-    });
-  });
-
-  describe('when service desk list', () => {
-    it('does not render "Status" sort options', async () => {
-      mountComponent({
-        provide: {
-          hasBlockedIssuesFeature: true,
-          hasIssuableHealthStatusFeature: true,
-          hasIssueWeightsFeature: true,
-          hasStatusFeature: true,
-          workItemType: WORK_ITEM_TYPE_NAME_TICKET,
-        },
-      });
-      await waitForPromises();
-      const sortOptions = findIssuableList()
-        .props('sortOptions')
-        .map((sort) => sort.title);
-
-      expect(sortOptions).not.toContain('Status');
     });
   });
 
@@ -713,24 +642,6 @@ describe.each`
     await nextTick();
 
     expect(wrapper.text()).not.toContain(message);
-  });
-
-  describe('when workItemPlanningView flag is enabled', () => {
-    beforeEach(async () => {
-      mountComponent({
-        [handlerName]: jest.fn().mockRejectedValue(new Error('ERROR')),
-        workItemPlanningView: true,
-      });
-      await waitForPromises();
-    });
-
-    it('passes empty string as error to IssuableList', () => {
-      expect(findIssuableList().props('error')).toBe('');
-    });
-
-    it('displays error alert in the component', () => {
-      expect(findGlAlert().text()).toContain(message);
-    });
   });
 });
 
@@ -1247,7 +1158,7 @@ describe('events', () => {
 
     describe('when user is signed out', () => {
       it('does not call mutation to save sort preference', async () => {
-        mountComponent({ isLoggedInValue: false });
+        mountComponent({ provide: { isSignedIn: false } });
         await waitForPromises();
 
         findIssuableList().vm.$emit('sort', CREATED_DESC);
@@ -1291,6 +1202,9 @@ describe('work item drawer', () => {
 
         mountComponent({
           mockPreferencesHandler: mockHandler,
+          provide: {
+            isSignedIn: true,
+          },
         });
 
         await waitForPromises();
@@ -1565,6 +1479,16 @@ describe('empty states', () => {
     opened: 0,
   };
 
+  const emptyHasWorkItemsResponse = {
+    data: {
+      namespace: {
+        id: 'namespace',
+        workItems: {
+          nodes: [],
+        },
+      },
+    },
+  };
   const getEmptyQueryHandler = ({
     emptyWorkItems = emptyWorkItemsResponse,
     emptyWorkItemsSlim = emptyWorkItemsSlimResponse,
@@ -1995,55 +1919,11 @@ describe('when workItemPlanningView flag is enabled', () => {
 });
 
 describe('when workItemsSavedViewsEnabled flag is enabled', () => {
-  beforeEach(async () => {
+  it('renders the WorkItemsSavedViewsSelectors', async () => {
     mountComponent({ workItemPlanningView: true, workItemsSavedViewsEnabled: true });
     await waitForPromises();
-  });
 
-  it('renders the WorkItemsSavedViewsSelectors', () => {
     expect(findWorkItemsSavedViewsSelectors().exists()).toBe(true);
-  });
-
-  it('does not render save buttons if no changes to view were made', () => {
-    expect(findSaveViewButton().exists()).toBe(false);
-  });
-
-  describe('when not on a saved view', () => {
-    beforeEach(async () => {
-      mountComponent({ workItemPlanningView: true, workItemsSavedViewsEnabled: true });
-      await waitForPromises();
-    });
-
-    it('renders "Save view" button when filters change', async () => {
-      findIssuableList().vm.$emit('filter', [
-        { type: TOKEN_TYPE_AUTHOR, value: { data: 'homer', operator: OPERATOR_IS } },
-        { type: TOKEN_TYPE_SEARCH_WITHIN, value: { data: 'TITLE', operator: OPERATOR_IS } },
-      ]);
-      await nextTick();
-
-      expect(findSaveViewButton().exists()).toBe(true);
-    });
-
-    it('renders "Save view" button when sort changes', async () => {
-      findIssuableList().vm.$emit('sort', UPDATED_DESC);
-      await nextTick();
-      await waitForPromises();
-
-      expect(findSaveViewButton().exists()).toBe(true);
-    });
-
-    it('opens the new saved view modal when clicking "Save view"', async () => {
-      findIssuableList().vm.$emit('filter', [
-        { type: TOKEN_TYPE_AUTHOR, value: { data: 'homer', operator: OPERATOR_IS } },
-        { type: TOKEN_TYPE_SEARCH_WITHIN, value: { data: 'TITLE', operator: OPERATOR_IS } },
-      ]);
-      await nextTick();
-
-      await findSaveViewButton().trigger('click');
-      await nextTick();
-
-      expect(findNewSavedViewModal().exists()).toBe(true);
-    });
   });
 });
 
@@ -2163,112 +2043,15 @@ describe('iid filter search', () => {
 
   it('closes the drawer if there is no `show` param', async () => {
     const issue = workItemsQueryResponseCombined.data.namespace.workItems.nodes[0];
-    await mountComponentWithShowParam(issue, {
-      queryHandler: jest.fn().mockResolvedValue(workItemsQueryResponseCombined),
-    });
+    await mountComponentWithShowParam(issue);
     await waitForPromises();
     expect(findDrawer().props('open')).toBe(true);
-    expect(findDrawer().props('activeItem')).toMatchObject({
-      id: issue.id,
-      iid: issue.iid,
-    });
+    expect(findDrawer().props('activeItem')).toMatchObject(issue);
 
     setWindowLocation('?');
-    getParameterByName.mockReturnValue(null);
     window.dispatchEvent(new Event('popstate'));
 
     await waitForPromises();
     expect(findDrawer().props('open')).toBe(false);
-  });
-});
-
-describe('when service desk list', () => {
-  describe('service desk info banner', () => {
-    describe('when there are work items', () => {
-      it.each`
-        workItemType                  | isServiceDeskSupported | isInfoBannerVisible
-        ${WORK_ITEM_TYPE_NAME_TICKET} | ${true}                | ${true}
-        ${WORK_ITEM_TYPE_NAME_TICKET} | ${false}               | ${false}
-        ${undefined}                  | ${true}                | ${false}
-        ${undefined}                  | ${false}               | ${false}
-      `(
-        'only renders InfoBanner when service desk is supported and it is the service desk list',
-        async ({ workItemType, isServiceDeskSupported, isInfoBannerVisible }) => {
-          mountComponent({
-            provide: { isServiceDeskSupported, workItemType },
-            hasWorkItemsHandler: jest.fn().mockResolvedValue(hasWorkItemsData),
-          });
-          await waitForPromises();
-
-          expect(findServiceDeskInfoBanner().exists()).toBe(isInfoBannerVisible);
-        },
-      );
-    });
-
-    describe('when there no work items', () => {
-      it.each`
-        workItemType                  | isServiceDeskSupported
-        ${WORK_ITEM_TYPE_NAME_TICKET} | ${true}
-        ${WORK_ITEM_TYPE_NAME_TICKET} | ${false}
-        ${undefined}                  | ${true}
-        ${undefined}                  | ${false}
-      `('never renders InfoBanner', async ({ workItemType, isServiceDeskSupported }) => {
-        mountComponent({
-          provide: { isServiceDeskSupported, workItemType },
-          hasWorkItemsHandler: jest.fn().mockResolvedValue(emptyHasWorkItemsResponse),
-        });
-        await waitForPromises();
-
-        expect(findServiceDeskInfoBanner().exists()).toBe(false);
-      });
-    });
-  });
-
-  describe('nav actions', () => {
-    it('does not render the bulk edit button, create work item modal, or actions dropdown', async () => {
-      mountComponent({
-        provide: { isServiceDeskSupported: true, workItemType: WORK_ITEM_TYPE_NAME_TICKET },
-        workItemPlanningView: true,
-      });
-      await waitForPromises();
-
-      expect(findBulkEditStartButton().exists()).toBe(false);
-      expect(findCreateWorkItemModal().exists()).toBe(false);
-      expect(findWorkItemListActions().exists()).toBe(false);
-    });
-  });
-
-  describe('empty state', () => {
-    it('renders EmptyStateWithAnyTickets when there are work items', async () => {
-      mountComponent({
-        provide: { isServiceDeskSupported: true, workItemType: WORK_ITEM_TYPE_NAME_TICKET },
-        hasWorkItemsHandler: jest.fn().mockResolvedValue(hasWorkItemsData),
-      });
-      await waitForPromises();
-
-      expect(findServiceDeskEmptyStateWithAnyIssues().exists()).toBe(true);
-    });
-
-    it('renders EmptyStateWithoutAnyTickets when there are no work items', async () => {
-      mountComponent({
-        provide: { isServiceDeskSupported: true, workItemType: WORK_ITEM_TYPE_NAME_TICKET },
-        hasWorkItemsHandler: jest.fn().mockResolvedValue(emptyHasWorkItemsResponse),
-      });
-      await waitForPromises();
-
-      expect(findServiceDeskEmptyStateWithoutAnyIssues().exists()).toBe(true);
-    });
-  });
-
-  describe('document title', () => {
-    it('renders "Service Desk"', async () => {
-      mountComponent({
-        provide: { isServiceDeskSupported: true, workItemType: WORK_ITEM_TYPE_NAME_TICKET },
-        workItemPlanningView: true,
-      });
-      await waitForPromises();
-
-      expect(document.title).toBe('Service Desk · Test · GitLab');
-    });
   });
 });

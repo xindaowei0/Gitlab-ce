@@ -71,18 +71,18 @@ yourself to have the same sense of progress.
 
 GitLab plots it for you and presents it in a clear and beautiful chart.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, check the video demonstration on [Mapping work versus time with burndown charts](https://www.youtube.com/watch?v=zJU2MuRChzs).
 
 To view a project's burndown chart:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Milestones**.
 1. Select a milestone from the list.
 
 To view a group's burndown chart:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Milestones**.
 1. Select a milestone from the list.
 
@@ -90,8 +90,11 @@ To view a group's burndown chart:
 
 A burndown chart is available for every project or group milestone that has been attributed a **start date** and a **due date**.
 
-> [!note]
-> You're able to [promote project](_index.md#promote-a-project-milestone-to-a-group-milestone) to group milestones and still see the **burndown chart** for them, respecting license limitations.
+{{< alert type="note" >}}
+
+You're able to [promote project](_index.md#promote-a-project-milestone-to-a-group-milestone) to group milestones and still see the **burndown chart** for them, respecting license limitations.
+
+{{< /alert >}}
 
 The chart indicates the project's progress throughout that milestone (for issues assigned to it).
 
@@ -131,13 +134,13 @@ Burnup charts show the assigned and completed work for a milestone.
 
 To view a project's burnup chart:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Milestones**.
 1. Select a milestone from the list.
 
 To view a group's burnup chart:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Milestones**.
 1. Select a milestone from the list.
 
@@ -168,9 +171,12 @@ When an issue is closed, the **Total** line remains the same and the **Completed
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is not available. For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is not available. For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 With [tasks](../../tasks.md), a more granular planning is possible.
 If this feature is enabled, the weight of issues that have tasks is derived from the tasks in the

@@ -1,13 +1,10 @@
 <script>
 import { GlButton } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import { toggleWikiSidebar } from '../utils/sidebar_toggle';
 
 export default {
   name: 'WikiSidebarHeader',
-  components: {
-    GlButton,
-  },
+  components: { GlButton },
   inject: ['hasCustomSidebar', 'hasWikiPages', 'editSidebarUrl', 'canCreate', 'isEditingSidebar'],
   props: {
     pagesListExpanded: {
@@ -33,22 +30,19 @@ export default {
       if (!this.hasCustomSidebar) return;
       this.$emit('toggle-pages-list');
     },
-    toggleWikiSidebar,
   },
 };
 </script>
 
 <template>
-  <div class="gl-flex gl-items-center gl-pb-3 gl-pt-5" :class="headerClasses">
+  <div class="gl-flex gl-items-center gl-pb-3 gl-pr-1" :class="headerClasses">
     <gl-button
       category="tertiary"
       icon="chevron-double-lg-left"
       class="toggle-close block gutter-toggle js-sidebar-wiki-toggle-close gl-mr-3 gl-block gl-flex-none !gl-pt-0"
-      :aria-label="s__('Wiki|Close sidebar')"
-      @click="toggleWikiSidebar"
     />
     <div
-      class="gl-flex gl-items-center gl-overflow-hidden gl-p-2"
+      class="gl-flex gl-items-center gl-overflow-hidden"
       data-testid="wiki-sidebar-title"
       @click="onWikiSidebarButtonClick"
     >

@@ -83,7 +83,7 @@ For non-Code Suggestions troubleshooting for VS Code, see [Troubleshooting the G
 If you are on GitLab Self-Managed, ensure that Code Suggestions for the [GitLab Web IDE](../../web_ide/_index.md) is enabled. The same settings apply to VS Code as local IDE.
 
 1. On the left sidebar, select **Extensions** > **GitLab Workflow**.
-1. Select **Manage** ({{< icon name="settings" >}}), and then select **Settings**.
+1. Select **Settings** ({{< icon name="settings" >}}), and then select **Extension Settings**.
 1. In **GitLab** > **Duo Code Suggestions**, select the **GitLab Duo Code Suggestions**
    checkbox.
 
@@ -266,12 +266,3 @@ For non-Code Suggestions troubleshooting for Neovim, see [Neovim troubleshooting
    ```lua
    :lua =vim.cmd('view ' .. vim.lsp.get_log_path())
    ```
-
-## Latency issues with code completion
-
-If you are assigned a seat in a project that has a specific model selected for code completion:
-
-- Your IDE extension disables the [direct connection to the AI Gateway](../../../../administration/gitlab_duo/gateway.md#region-support)
-- Code completion requests go through the GitLab monolith, which then selects the specified model to respond to these requests.
-
-This might cause increased latency with code completion requests.

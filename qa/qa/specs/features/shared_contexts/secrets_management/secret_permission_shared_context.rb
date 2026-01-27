@@ -9,7 +9,8 @@ module QA
     end
 
     def project
-      @project ||= create(:project, :with_readme, name: 'secrets-manager-test-project')
+      @project ||= create(:project, :with_readme, name: 'secrets-manager-test-project',
+        api_client: Runtime::User::Store.admin_api_client)
     end
 
     before(:context) do

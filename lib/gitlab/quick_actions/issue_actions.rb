@@ -273,10 +273,7 @@ module Gitlab
             ServiceDesk.enabled?(quick_action_target.resource_parent) &&
             current_user.can?(:"admin_#{quick_action_target.to_ability_name}", quick_action_target) &&
             quick_action_target.respond_to?(:from_service_desk?) &&
-            !quick_action_target.from_service_desk? &&
-            # Replace with configuration check
-            # See https://gitlab.com/groups/gitlab-org/-/work_items/19879
-            quick_action_target&.work_item_type&.base_type != 'ticket'
+            !quick_action_target.from_service_desk?
         end
         command :convert_to_ticket do |email = ""|
           response = ::Issues::ConvertToTicketService.new(
@@ -297,8 +294,7 @@ module Gitlab
             current_user.can?(:"set_#{quick_action_target.issue_type}_metadata", quick_action_target)
         end
         command :promote_to_incident do
-          @updates[:work_item_type] =
-            ::WorkItems::TypesFramework::Provider.new(quick_action_target.namespace).find_by_base_type(:incident)
+          @updates[:work_item_type] = ::WorkItems::Type.default_by_type(:incident)
         end
 
         desc { _('Add customer relation contacts') }

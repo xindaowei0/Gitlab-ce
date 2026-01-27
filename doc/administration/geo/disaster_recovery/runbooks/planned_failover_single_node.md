@@ -16,9 +16,12 @@ title: Disaster Recovery (Geo) promotion runbooks
 
 Disaster Recovery (Geo) promotion runbooks.
 
-> [!warning]
-> This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
-> [disaster recovery documentation](../_index.md).
+{{< alert type="warning" >}}
+
+This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
+[disaster recovery documentation](../_index.md).
+
+{{< /alert >}}
 
 ## Geo planned failover for a single-node configuration
 
@@ -51,10 +54,13 @@ What is not covered:
 
 ### Preparation
 
-> [!note]
-> Before following any of those steps, make sure you have `root` access to the
-> **secondary** to promote it because there isn't an automated way to
-> promote a Geo replica and perform a failover.
+{{< alert type="note" >}}
+
+Before following any of those steps, make sure you have `root` access to the
+**secondary** to promote it because there isn't an automated way to
+promote a Geo replica and perform a failover.
+
+{{< /alert >}}
 
 On the **secondary** site, go to the **Admin area** > **Geo** dashboard to
 review its status. Replicated objects (shown in green) should be close to 100%,

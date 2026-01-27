@@ -52,7 +52,7 @@ Display name override is not enabled by default, you need to ask your administra
 After the Mattermost instance has an incoming webhook set up, you can set up GitLab
 to send the notifications:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **Mattermost notifications**.
 1. Select the GitLab events to generate notifications for. For each event you select, input the Mattermost channel
@@ -65,8 +65,6 @@ to send the notifications:
      To change the bot's username, provide a value.
    - **Notify only broken pipelines**: If you enable the **Pipeline** event, and you want
      notifications about failed pipelines only.
-   - **Notify only when status changes**: If you enable the **Pipeline** event and you want
-     notifications only when the pipeline status for the ref changes.
    - **Branches for which notifications are to be sent**: The branches to send notifications for.
    - **Labels to be notified**: Optional. Labels required for the issue or merge request
      to trigger a notification. Leave blank to notify for all issues and merge requests.

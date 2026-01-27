@@ -19,7 +19,7 @@ import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { s__, sprintf, __ } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
-import { findWidget } from '~/work_items/list/utils';
+import { findWidget } from '~/issues/list/utils';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ZenMode from '~/zen_mode';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
@@ -64,8 +64,6 @@ import {
   CUSTOM_FIELDS_TYPE_TEXT,
   WORK_ITEM_TYPE_NAME_ISSUE,
   WIDGET_TYPE_STATUS,
-  WORK_ITEM_CREATE_SOURCES,
-  WORK_ITEM_TYPE_NAME_TICKET,
 } from '../constants';
 import { TITLE_LENGTH_MAX } from '../../issues/constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
@@ -134,9 +132,6 @@ export default {
     },
     hasEpicsFeature: {
       default: false,
-    },
-    getWorkItemTypeConfiguration: {
-      default: () => {},
     },
   },
   i18n: {
@@ -227,11 +222,6 @@ export default {
       required: false,
       default: false,
     },
-    createSource: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -271,7 +261,7 @@ export default {
         return this.skipWorkItemQuery;
       },
       update(data) {
-        return data?.namespace?.workItem ?? {};
+        return data?.workspace?.workItem ?? {};
       },
       result() {
         this.initialLoadingWorkItem = false;
@@ -291,7 +281,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace;
+        return data.workspace;
       },
       async result() {
         this.initialLoadingWorkItemTypes = false;
@@ -360,9 +350,6 @@ export default {
     },
   },
   computed: {
-    workItemTypeConfiguration() {
-      return this.getWorkItemTypeConfiguration?.(this.selectedWorkItemTypeName);
-    },
     workItemTypes() {
       return this.namespace?.workItemTypes?.nodes ?? [];
     },
@@ -430,10 +417,7 @@ export default {
       // detail view instead. Since the legacy view doesn't support setting a parent
       // we need to hide this attribute here until the migration has been finished.
       // https://gitlab.com/gitlab-org/gitlab/-/issues/502823
-      if (
-        this.workItemTypeConfiguration?.isIncidentManagement ||
-        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_INCIDENT
-      ) {
+      if (this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_INCIDENT) {
         return false;
       }
 
@@ -447,12 +431,10 @@ export default {
       return findWidget(WIDGET_TYPE_CRM_CONTACTS, this.workItem);
     },
     workItemTypesForSelect() {
-      return this.workItemTypes
-        .filter((workItemType) => workItemType.name !== WORK_ITEM_TYPE_NAME_TICKET)
-        .map((workItemType) => ({
-          value: workItemType.id,
-          text: NAME_TO_TEXT_MAP[workItemType.name],
-        }));
+      return this.workItemTypes.map((workItemType) => ({
+        value: workItemType.id,
+        text: NAME_TO_TEXT_MAP[workItemType.name],
+      }));
     },
     selectedWorkItemType() {
       return this.workItemTypes?.find((item) => item.id === this.selectedWorkItemTypeId);
@@ -619,10 +601,7 @@ export default {
       );
     },
     shouldDatesRollup() {
-      const canRollUp = this.workItemTypeConfiguration?.widgetDefinitions?.find(
-        (widget) => widget.type === WIDGET_TYPE_START_AND_DUE_DATE,
-      )?.canRollUp;
-      return canRollUp || this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC;
+      return this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC;
     },
     workItemCustomFields() {
       return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
@@ -666,7 +645,7 @@ export default {
       handler(shouldDiscardDraft) {
         // If this component is rendered in the create modal and user added data,
         // we need to track the button clicked on the confirmation modal (another modal)
-        if (shouldDiscardDraft && this.selectedWorkItemTypeId) {
+        if (shouldDiscardDraft) {
           this.handleDiscardDraft();
         }
       },
@@ -810,12 +789,6 @@ export default {
           description: this.workItemDescription || '',
         },
       };
-
-      if (this.createSource) {
-        workItemCreateInput.createSource = this.createSource;
-      } else if (this.vulnerabilityId) {
-        workItemCreateInput.createSource = WORK_ITEM_CREATE_SOURCES.VULNERABILITY;
-      }
 
       if (this.discussionToResolve || this.mergeRequestToResolveDiscussionsOf) {
         workItemCreateInput.discussionsToResolve = {

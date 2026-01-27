@@ -13,9 +13,12 @@ title: Install the Linux package on Ubuntu
 
 {{< /details >}}
 
-> [!note]
-> See [supported platforms](_index.md#supported-platforms) for the full list of
-> supported distributions and architectures.
+{{< alert type="note" >}}
+
+See [supported platforms](_index.md#supported-platforms) for the full list of
+supported distributions and architectures.
+
+{{< /alert >}}
 
 ## Prerequisites
 
@@ -61,7 +64,6 @@ To install GitLab, first add the GitLab package repository.
 1. Install the needed packages:
 
    ```shell
-   sudo apt update
    sudo apt install -y curl
    ```
 
@@ -93,10 +95,13 @@ To install GitLab, first add the GitLab package repository.
 
 Install GitLab using your system's package manager.
 
-> [!note]
-> Setting the `EXTERNAL_URL` is optional but recommended.
-> If you don't set it during the installation, you can
-> [set it afterwards](https://docs.gitlab.com/omnibus/settings/configuration/#configure-the-external-url-for-gitlab).
+{{< alert type="note" >}}
+
+Setting the `EXTERNAL_URL` is optional but recommended.
+If you don't set it during the installation, you can
+[set it afterwards](https://docs.gitlab.com/omnibus/settings/configuration/#configure-the-external-url-for-gitlab).
+
+{{< /alert >}}
 
 {{< tabs >}}
 
@@ -193,8 +198,11 @@ features, integrations, documentation, and behind the scenes stories from our de
 For critical security updates related to bugs and system performance, sign up
 for our dedicated security newsletter.
 
-> [!note]
-> If you do not opt-in to the security newsletter, you will not receive security alerts.
+{{< alert type="note" >}}
+
+If you do not opt-in to the security newsletter, you will not receive security alerts.
+
+{{< /alert >}}
 
 ## Recommended next steps
 
