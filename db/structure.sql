@@ -5444,7 +5444,7 @@ CREATE TABLE background_operation_workers (
     table_name text NOT NULL,
     column_name text NOT NULL,
     gitlab_schema text NOT NULL,
-    job_arguments jsonb DEFAULT '"[]"'::jsonb,
+    job_arguments jsonb DEFAULT '[]'::jsonb,
     min_cursor jsonb,
     max_cursor jsonb,
     CONSTRAINT check_10f672741a CHECK ((char_length(column_name) <= 63)),
@@ -5479,7 +5479,7 @@ CREATE TABLE background_operation_workers_cell_local (
     table_name text NOT NULL,
     column_name text NOT NULL,
     gitlab_schema text NOT NULL,
-    job_arguments jsonb DEFAULT '"[]"'::jsonb,
+    job_arguments jsonb DEFAULT '[]'::jsonb,
     min_cursor jsonb,
     max_cursor jsonb,
     CONSTRAINT check_1da63db6a8 CHECK ((char_length(table_name) <= 63)),
@@ -54113,7 +54113,7 @@ ALTER TABLE ONLY agent_user_access_project_authorizations
     ADD CONSTRAINT fk_78034b05d8 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY system_note_metadata
-    ADD CONSTRAINT fk_7836f9b848 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE NOT VALID;
+    ADD CONSTRAINT fk_7836f9b848 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY todos
     ADD CONSTRAINT fk_78558e5d74 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
