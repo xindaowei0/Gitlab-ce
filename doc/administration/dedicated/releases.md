@@ -128,9 +128,12 @@ To request a bug fix:
 
 If approved, the fix is included in your next scheduled maintenance window.
 
-> [!note]
-> Not all fixes can be backported due to dependencies, complexity, or compatibility
-> considerations. Each request is evaluated individually.
+{{< alert type="note" >}}
+
+Not all fixes can be backported due to dependencies, complexity, or compatibility
+considerations. Each request is evaluated individually.
+
+{{< /alert >}}
 
 ## Related topics
 

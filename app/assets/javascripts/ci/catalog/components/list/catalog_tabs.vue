@@ -1,8 +1,8 @@
 <script>
 import { GlBadge, GlTab, GlTabs, GlLoadingIcon } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { SCOPE, MIN_ACCESS_LEVEL, TAB_NAME } from '~/ci/catalog/constants';
+// eslint-disable-next-line no-restricted-imports
+import { SCOPE } from '../../constants';
 
 export default {
   name: 'CatalogTabs',
@@ -12,7 +12,6 @@ export default {
     GlTabs,
     GlLoadingIcon,
   },
-  mixins: [glFeatureFlagMixin()],
   props: {
     isLoading: {
       type: Boolean,
@@ -23,48 +22,26 @@ export default {
       required: true,
     },
   },
-  emits: ['tab-change'],
+  emits: ['setScope'],
   computed: {
     tabs() {
-      const basicTabs = [
+      return [
         {
           text: s__('CiCatalog|All'),
           scope: SCOPE.all,
           testId: 'resources-all-tab',
           count: this.resourceCounts.all,
-          name: TAB_NAME.all,
         },
         {
           text: s__('CiCatalog|Your groups'),
           scope: SCOPE.namespaces,
           testId: 'resources-group-tab',
           count: this.resourceCounts.namespaces,
-          name: TAB_NAME.namespaces,
         },
       ];
-      if (this.glFeatures.showCiCdCatalogAnalytics) {
-        basicTabs.push({
-          text: s__('CiCatalog|Analytics'),
-          scope: SCOPE.namespaces,
-          testId: 'resources-analytics-tab',
-          count: this.resourceCounts.analytics,
-          minAccessLevel: MIN_ACCESS_LEVEL,
-          name: TAB_NAME.analytics,
-        });
-      }
-      return basicTabs;
     },
     showLoadingIcon() {
       return this.isLoading;
-    },
-  },
-  methods: {
-    onTabChange(tab) {
-      this.$emit('tab-change', {
-        name: tab.name,
-        scope: tab.scope,
-        minAccessLevel: tab.minAccessLevel,
-      });
     },
   },
 };
@@ -77,7 +54,7 @@ export default {
         v-for="tab in tabs"
         :key="tab.text"
         :data-testid="tab.testId"
-        @click="onTabChange(tab)"
+        @click="$emit('setScope', tab.scope)"
       >
         <template #title>
           <span>{{ tab.text }}</span>

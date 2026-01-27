@@ -22,9 +22,12 @@ title: Maven virtual registry API
 
 {{< /history >}}
 
-> [!flag]
-> The availability of these endpoints is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of these endpoints is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Use this API to:
 
@@ -525,10 +528,13 @@ PATCH /virtual_registries/packages/maven/upstreams/:id
 | `url` | string | No | The URL of the upstream registry. |
 | `username` | string | No | The username of the upstream registry. |
 
-> [!note]
-> You must provide at least one of the optional parameters in your request.
-> 
-> The `username` and `password` must be provided together, or not at all. If not set, a public (anonymous) request is used to access the upstream.
+{{< alert type="note" >}}
+
+You must provide at least one of the optional parameters in your request.
+
+The `username` and `password` must be provided together, or not at all. If not set, a public (anonymous) request is used to access the upstream.
+
+{{< /alert >}}
 
 Example request:
 
@@ -914,9 +920,13 @@ Use the following endpoints to manage package operations for a Maven virtual reg
 > [!warning]
 > These endpoints are intended for internal use by GitLab, and generally not meant for manual consumption.
 
+{{< alert type="note" >}}
+
 These endpoints do not adhere to the [REST API authentication methods](rest/authentication.md).
 For more information on which headers and token types are supported,
 see [Maven virtual registry](../user/packages/virtual_registry/maven/_index.md). Undocumented authentication methods might be removed in the future.
+
+{{< /alert >}}
 
 ### Download a package
 

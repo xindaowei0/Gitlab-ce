@@ -1,11 +1,22 @@
-import { containsEmptyParagraph, buffer, placeholder } from '../serialization_helpers';
+import {
+  preserveUnchanged,
+  containsEmptyParagraph,
+  buffer,
+  placeholder,
+  setIsInBlockquote,
+} from '../serialization_helpers';
+import { renderHTMLNode } from './html_node';
 
-function blockquote(state, node) {
+export const renderBlockquote = (state, node) => {
   if (state.options.skipEmptyNodes) {
     if (!node.childCount || containsEmptyParagraph(node)) return;
   }
 
-  const { multiline } = node.attrs;
+  const { multiline, sourceMarkdown, sourceTagName } = node.attrs;
+  if (sourceTagName && !sourceMarkdown) {
+    renderHTMLNode(sourceTagName)(state, node);
+    return;
+  }
 
   if (multiline) {
     const placeholderQuotes = placeholder(state);
@@ -25,8 +36,11 @@ function blockquote(state, node) {
 
     placeholderQuotes.replaceWith('>'.repeat(numQuotes));
   } else {
+    setIsInBlockquote(true);
     state.wrapBlock('> ', null, node, () => state.renderContent(node));
+    setIsInBlockquote(false);
   }
-}
+};
 
+const blockquote = preserveUnchanged(renderBlockquote);
 export default blockquote;

@@ -66,9 +66,12 @@ this default configuration used by:
 However, Gitaly can be deployed to its own server, which can benefit GitLab installations that span
 multiple machines.
 
-> [!note]
-> When configured to run on their own servers, Gitaly servers must be
-> [upgraded](../../update/package/_index.md) before Gitaly clients in your cluster.
+{{< alert type="note" >}}
+
+When configured to run on their own servers, Gitaly servers must be
+[upgraded](../../update/package/_index.md) before Gitaly clients in your cluster.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -113,10 +116,13 @@ the default ports for HTTP and HTTPs communication.
 
 ![Two Gitaly servers and a GitLab Rails exchanging information.](img/gitaly_network_v13_9.png)
 
-> [!warning]
-> Gitaly servers must not be exposed to the public internet as Gitaly network traffic is unencrypted
-> by default. The use of firewall is highly recommended to restrict access to the Gitaly server.
-> Another option is to [use TLS](tls_support.md).
+{{< alert type="warning" >}}
+
+Gitaly servers must not be exposed to the public internet as Gitaly network traffic is unencrypted
+by default. The use of firewall is highly recommended to restrict access to the Gitaly server.
+Another option is to [use TLS](tls_support.md).
+
+{{< /alert >}}
 
 In the following sections, we describe how to configure two Gitaly servers with secret token
 `abc123secret`:
@@ -437,9 +443,12 @@ leading to `Error creating pipeline` and `Commit not found` errors, or stale dat
 As the final step, you must update Gitaly clients to switch from using local Gitaly service to use
 the Gitaly servers you just configured.
 
-> [!note]
-> GitLab requires a `default` repository storage to be configured.
-> [Read more about this limitation](#gitlab-requires-a-default-repository-storage).
+{{< alert type="note" >}}
+
+GitLab requires a `default` repository storage to be configured.
+[Read more about this limitation](#gitlab-requires-a-default-repository-storage).
+
+{{< /alert >}}
 
 This can be risky because anything that prevents your Gitaly clients from reaching the Gitaly
 servers causes all Gitaly requests to fail. For example, any sort of network, firewall, or name
@@ -534,10 +543,13 @@ Configure Gitaly clients in one of two ways. These instructions are for unencryp
 When you tail the Gitaly logs on your Gitaly server, you should see requests coming in. One sure way
 to trigger a Gitaly request is to clone a repository from GitLab over HTTP or HTTPS.
 
-> [!warning]
-> If you have [server hooks](../server_hooks.md) configured, either per repository or globally, you
-> must move these to the Gitaly servers. If you have multiple Gitaly servers, copy your server hooks
-> to all Gitaly servers.
+{{< alert type="warning" >}}
+
+If you have [server hooks](../server_hooks.md) configured, either per repository or globally, you
+must move these to the Gitaly servers. If you have multiple Gitaly servers, copy your server hooks
+to all Gitaly servers.
+
+{{< /alert >}}
 
 #### Mixed configuration
 
@@ -692,9 +704,12 @@ For information on control groups, see [Cgroups](cgroups.md).
 The way data is stored in the object database of a Git repository can become inefficient over time, which slows down Git operations. You can schedule Gitaly to run a
 daily background task with a maximum duration to clean up these items and improve performance.
 
-> [!warning]
-> Background repository optimization can place significant load on the host while running.
-> Make sure to schedule this during off-peak hours and keep the duration short (for example, 30-60 minutes).
+{{< alert type="warning" >}}
+
+Background repository optimization can place significant load on the host while running.
+Make sure to schedule this during off-peak hours and keep the duration short (for example, 30-60 minutes).
+
+{{< /alert >}}
 
 Configure background repository optimization in one of two ways:
 
@@ -943,9 +958,12 @@ should be:
 - On a disk with enough IO bandwidth. If the cache disk runs out of IO bandwidth, all
   fetches, and probably the entire server, slows down.
 
-> [!warning]
-> All existing data in the specified directory will be removed.
-> Take care not to use a directory with existing data.
+{{< alert type="warning" >}}
+
+All existing data in the specified directory will be removed.
+Take care not to use a directory with existing data.
+
+{{< /alert >}}
 
 By default, the cache storage directory is set to a subdirectory of the first Gitaly storage
 defined in the configuration file.
@@ -1149,10 +1167,13 @@ Configure the `cat-file` cache in the Gitaly configuration file.
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is available. To hide the feature,
-> an administrator can [disable the feature flag](../feature_flags/_index.md) named `gitaly_gpg_signing`.
-> On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is available. To hide the feature,
+an administrator can [disable the feature flag](../feature_flags/_index.md) named `gitaly_gpg_signing`.
+On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
+
+{{< /alert >}}
 
 By default, Gitaly doesn't sign commits made using GitLab UI. For example, commits made using:
 

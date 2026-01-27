@@ -549,9 +549,12 @@ only. For example:
 
 {{< /details >}}
 
-> [!note]
-> GitLab Free tracks a small number of different audit events.
-> GitLab Premium tracks many more.
+{{< alert type="note" >}}
+
+GitLab Free tracks a small number of different audit events.
+GitLab Premium tracks many more.
+
+{{< /alert >}}
 
 This log is located:
 
@@ -1179,10 +1182,13 @@ The `llm.log` file logs information related to
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 To log the LLM prompt input and response output, enable the `expanded_ai_logging` feature flag. This flag is intended for use on GitLab.com only, and not on GitLab Self-Managed instances.
 
@@ -1406,10 +1412,13 @@ For example:
 
 ## Product Usage Data log
 
-> [!note]
-> We recommend against using the raw logs for analysing feature usage, as the data quality has not yet been certified for accuracy.
-> 
-> The list of events can change in each version based on new features or changes to existing features. Certified in-product adoption reports will be available after the data is ready for analysis.
+{{< alert type="note" >}}
+
+We recommend against using the raw logs for analysing feature usage, as the data quality has not yet been certified for accuracy.
+
+The list of events can change in each version based on new features or changes to existing features. Certified in-product adoption reports will be available after the data is ready for analysis.
+
+{{< /alert >}}
 
 This log is located:
 

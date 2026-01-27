@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Freeze Periods (JavaScript fixtures)', feature_category: :release_orchestration do
+RSpec.describe 'Freeze Periods (JavaScript fixtures)' do
   include JavaScriptFixturesHelpers
   include TimeZoneHelper
 

@@ -128,8 +128,11 @@ If this is the first time you have set up 2FA, you
 must [download recovery codes](#recovery-codes) so you can recover access to your
 account if you lose access.
 
-> [!warning]
-> You can lose access to your account if you clear your browser data.
+{{< alert type="warning" >}}
+
+You can lose access to your account if you clear your browser data.
+
+{{< /alert >}}
 
 ### Enable email OTP
 
@@ -140,8 +143,11 @@ account if you lose access.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 Email OTP allows you to verify your identity by sending a six-digit verification code to your email address.
 
@@ -237,10 +243,13 @@ For more information, see the [Cisco Duo API documentation](https://duo.com/docs
 
 {{< /details >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is not available. To make it available per user, an administrator can
-> [enable the feature flag](../../../administration/feature_flags/_index.md) named `forti_authenticator`.
-> On GitLab.com and GitLab Dedicated, this feature is not available.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is not available. To make it available per user, an administrator can
+[enable the feature flag](../../../administration/feature_flags/_index.md) named `forti_authenticator`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
+
+{{< /alert >}}
 
 You can use FortiAuthenticator as an OTP provider in GitLab. Users must:
 
@@ -371,10 +380,12 @@ these recovery codes to sign in to your account.
 You should copy and print the codes, or use **Download codes** to download them for storage in a safe
 place. If you choose to download them, the file is called `gitlab-recovery-codes.txt`.
 
-> [!note]
->
-> - You can use each code only once to sign in to your account.
-> - Recovery codes are not generated for WebAuthn devices.
+{{< alert type="note" >}}
+
+- You can use each code only once to sign in to your account.
+- Recovery codes are not generated for WebAuthn devices.
+
+{{< /alert >}}
 
 For information on regenerating or restoring your recovery codes, see
 [recovery options and 2FA reset](two_factor_authentication_troubleshooting.md#recovery-options-and-2fa-reset).

@@ -30,7 +30,7 @@ Use this API to interact with [GitLab Packages](../administration/packages/_inde
 
 ### For a project
 
-Lists all packages for a specified project. All package types are included in results. When
+Get a list of project packages. All package types are included in results. When
 accessed without authentication, only packages of public projects are returned.
 By default, packages with `default`, `deprecated`, and `error` status are returned. Use the `status` parameter to view other
 packages.
@@ -100,7 +100,7 @@ can result in malformed data or broken packages.
 
 ### For a group
 
-Lists all packages for a specified group.
+Get a list of project packages at the group level.
 When accessed without authentication, only packages of public projects are returned.
 By default, packages with `default`, `deprecated`, and `error` status are returned. Use the `status` parameter to view other
 packages.
@@ -195,7 +195,7 @@ The `_links` object contains the following properties:
 Although you can filter packages by status, working with packages that have a `processing` status
 can result in malformed data or broken packages.
 
-## Retrieve a project package
+## Get a project package
 
 {{< history >}}
 
@@ -203,7 +203,7 @@ can result in malformed data or broken packages.
 
 {{< /history >}}
 
-Retrieves a specified project package. Only packages with status `default` or `deprecated` are returned.
+Get a single project package. Only packages with status `default` or `deprecated` are returned.
 
 ```plaintext
 GET /projects/:id/packages/:package_id
@@ -280,7 +280,7 @@ The `_links` object contains the following properties:
 
 ## List package files
 
-Lists all package files for a specified package.
+Get a list of package files of a single package.
 
 ```plaintext
 GET /projects/:id/packages/:package_id/package_files
@@ -360,7 +360,7 @@ By default, the `GET` request returns 20 results, because the API is [paginated]
 
 {{< /history >}}
 
-Lists all pipelines for a specified package. The results are sorted by `id` in descending order.
+Get a list of pipelines for a single package. The results are sorted by `id` in descending order.
 
 The results are [paginated](rest/_index.md#keyset-based-pagination) and return up to 20 records per page.
 
@@ -427,7 +427,7 @@ Example response:
 
 ## Delete a project package
 
-Deletes a specified project package.
+Deletes a project package.
 
 ```plaintext
 DELETE /projects/:id/packages/:package_id
@@ -457,11 +457,14 @@ If a package is protected by a [protection rule](../user/packages/package_regist
 
 ## Delete a package file
 
-> [!warning]
-> Deleting a package file may corrupt your package making it unusable or unpullable from your package
-> manager client. When deleting a package file, be sure that you understand what you're doing.
+{{< alert type="warning" >}}
 
-Deletes a specified package file.
+Deleting a package file may corrupt your package making it unusable or unpullable from your package
+manager client. When deleting a package file, be sure that you understand what you're doing.
+
+{{< /alert >}}
+
+Delete a package file:
 
 ```plaintext
 DELETE /projects/:id/packages/:package_id/package_files/:package_file_id

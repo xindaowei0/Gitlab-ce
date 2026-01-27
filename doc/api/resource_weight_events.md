@@ -16,9 +16,9 @@ Use this API to access weight change events for issues.
 
 ## Issues
 
-### List all project issue weight events
+### List project issue weight events
 
-Lists all weight events for a single issue.
+Gets a list of all weight events for a single issue.
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/resource_weight_events
@@ -72,9 +72,9 @@ Example response:
 ]
 ```
 
-### Retrieve single issue weight event
+### Get single issue weight event
 
-Retrieves a single weight event for a specific project issue
+Returns a single weight event for a specific project issue
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/resource_weight_events/:resource_weight_event_id

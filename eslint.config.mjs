@@ -465,7 +465,6 @@ export default [
       'unicorn/no-array-callback-reference': 'off',
       'local-rules/require-valid-help-page-path': 'error',
       'local-rules/vue-require-valid-help-page-link-component': 'error',
-      'local-rules/vue-require-vue-constructor-name': 'error',
     },
   },
   {
@@ -485,7 +484,8 @@ export default [
             '^router-link$',
             '^router-view$',
             '^gl-emoji$',
-            'fe-island-duo-next'
+            'fe-island-duo-next',
+            'fe-island-visual-ci-editor',
           ],
         },
       ],
@@ -720,7 +720,6 @@ export default [
       '@graphql-eslint/no-unused-fragments': 'error',
       '@graphql-eslint/no-duplicate-fields': 'error',
       'local-rules/graphql-require-feature-category': 'error',
-      'local-rules/graphql-require-valid-urgency': 'error',
     },
   },
   {

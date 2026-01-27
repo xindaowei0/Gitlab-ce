@@ -9,8 +9,6 @@ import { initNewDiscussionToggle } from '~/rapid_diffs/app/init_new_discussions_
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 import { INLINE_DIFF_VIEW_TYPE } from '~/diffs/constants';
 import { initTimeline } from '~/rapid_diffs/app/init_timeline';
-import TaskList from '~/task_list';
-import { UPDATE_COMMENT_FORM } from '~/notes/i18n';
 
 class CommitRapidDiffsApp extends RapidDiffsFacade {
   adapterConfig = adapters;
@@ -42,21 +40,6 @@ class CommitRapidDiffsApp extends RapidDiffsFacade {
       useDiffDiscussions(pinia).setInitialDiscussions(discussions);
       initNewDiscussionToggle(this.root);
       initTimeline(this.appData);
-      // eslint-disable-next-line no-new
-      new TaskList({
-        dataType: 'note',
-        fieldName: 'note',
-        selector: '[data-rapid-diffs]',
-        onSuccess: ({ id, note }) => {
-          useDiffDiscussions(pinia).updateNoteTextById(id, note);
-        },
-        onError: (error) => {
-          createAlert({
-            message: UPDATE_COMMENT_FORM.defaultError,
-            error,
-          });
-        },
-      });
     } catch (error) {
       createAlert({
         message: s__('RapidDiffs|Failed to load discussions. Try to reload the page.'),

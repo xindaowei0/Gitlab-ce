@@ -97,7 +97,7 @@ If the lock option is not available or is disabled, you don't have the required 
 To view locked files:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Locked files**.
+1. Select **Code** > **Locked files**.
 
 The **Locked files** page displays all files locked with either Git LFS exclusive locks or the GitLab UI.
 
@@ -125,7 +125,7 @@ To remove a lock:
 {{< tab title="From the Locked file page" >}}
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Locked files**.
+1. Select **Code** > **Locked files**.
 1. To the right of the file you want to unlock, select **Unlock**.
 1. On the confirmation dialog, select **OK**.
 
@@ -148,10 +148,13 @@ For example:
   request can be merged.
 - If the merge request author is different from the lock owner, the merge request is blocked.
 
-> [!note]
-> Users other than the merge request author can push changes to the merge request branch that
-> update or change locked files or directories. The lock check only considers the merge request
-> author, so the merge request is not blocked.
+{{< alert type="note" >}}
+
+Users other than the merge request author can push changes to the merge request branch that
+update or change locked files or directories. The lock check only considers the merge request
+author, so the merge request is not blocked.
+
+{{< /alert >}}
 
 To prevent unauthorized changes to locked files:
 

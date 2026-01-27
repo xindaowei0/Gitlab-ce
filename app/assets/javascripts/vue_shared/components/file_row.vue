@@ -69,7 +69,7 @@ export default {
         'is-active': this.isBlob && this.file.active,
         folder: this.isTree,
         'is-open': this.file.opened,
-        '!gl-bg-feedback-info': this.file.linked,
+        'is-linked': this.file.linked,
         'pl-3': addFilePadding,
       };
     },
@@ -99,10 +99,6 @@ export default {
       } catch (error) {
         return false;
       }
-    },
-    fileRowContainerClassList() {
-      // Left position: (1.5rem button / 2) - (1px line / 2)
-      return { 'before:!gl-left-[calc(0.75rem-0.5px)]': this.showTreeToggle };
     },
   },
   watch: {
@@ -188,19 +184,14 @@ export default {
     {{ __('Show more') }}
   </gl-button>
 
-  <div
-    v-else
-    data-testid="file-row-container"
-    class="gl-flex gl-items-center"
-    :class="fileRowContainerClassList"
-  >
+  <div v-else class="gl-flex gl-items-center">
     <gl-button
       v-if="isTree && showTreeToggle"
       category="tertiary"
       size="small"
       :icon="chevronIcon"
       data-testid="tree-toggle-button"
-      class="file-row-indentation gl-z-3 gl-mr-1 gl-shrink-0 hover:!gl-bg-transparent"
+      class="file-row-indentation gl-z-3 gl-mr-1 gl-shrink-0"
       :aria-label="chevronAriaLabel"
       :tabindex="buttonTabindex"
       @click="onChevronClick"
@@ -210,7 +201,7 @@ export default {
       :class="fileClass"
       :title="textForTitle"
       :data-level="level"
-      class="file-row gl-flex-grow-1 hover:gl-text-inherit hover:gl-no-underline"
+      class="file-row gl-flex-grow-1"
       :data-file-row="file.fileHash"
       data-testid="file-row"
       :aria-expanded="file.type === 'tree' ? file.opened.toString() : undefined"
@@ -235,7 +226,7 @@ export default {
       >
         <gl-icon
           v-if="file.linked"
-          v-gl-tooltip.right="
+          v-gl-tooltip="
             __('This file was linked in the page URL and will appear as the first one in the list')
           "
           name="link"

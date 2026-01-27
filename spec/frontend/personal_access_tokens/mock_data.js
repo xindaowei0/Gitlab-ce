@@ -93,15 +93,9 @@ export const mockCreateMutationInput = {
   name: 'Test Token',
   description: 'Test description',
   expirationDate: '2025-12-31',
-  group: {
-    access: 'SELECTED_MEMBERSHIPS',
-    resourceIds: ['gid://gitlab/Project/1', 'gid://gitlab/Group/1'],
-    permissions: ['read_project', 'write_project'],
-  },
-  user: {
-    access: 'USER',
-    permissions: ['read_user', 'follow_user'],
-  },
+  access: 'SELECTED_MEMBERSHIPS',
+  resourceIds: ['gid://gitlab/Project/1', 'gid://gitlab/Group/1'],
+  permissions: ['read_project', 'write_project'],
 };
 
 export const mockCreateMutationResponse = {
@@ -109,23 +103,6 @@ export const mockCreateMutationResponse = {
     personalAccessTokenCreate: {
       errors: [],
       token: 'xx',
-    },
-  },
-};
-
-export const mockRotateMutationResponse = {
-  data: {
-    personalAccessTokenRotate: {
-      errors: [],
-      token: 'xx',
-    },
-  },
-};
-
-export const mockRevokeMutationResponse = {
-  data: {
-    personalAccessTokenRevoke: {
-      errors: [],
     },
   },
 };
@@ -200,7 +177,7 @@ export const mockGroupPermissions = [
   {
     value: 'read_repository',
     description: 'Grants the ability to read repository',
-    text: 'read_repository',
+    text: 'read',
     category: 'merge_request',
     resource: 'repository',
     boundaries: ['PROJECT'],

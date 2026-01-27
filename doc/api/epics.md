@@ -49,16 +49,19 @@ fields `start_date_is_fixed` and `due_date_is_fixed`, and four date fields `star
 - `start_date_from_milestones` has been deprecated in favor of `start_date_from_inherited_source`
 - `due_date_from_milestones` has been deprecated in favor of `due_date_from_inherited_source`
 
-## List all group epics
+## List epics for a group
 
-Lists all epics for a specified group and its subgroups.
+Gets all epics of the requested group and its subgroups.
 
 Responses are [paginated](rest/_index.md#pagination) and return 20 results by default.
 
-> [!note]
-> `references.relative` is relative to the group that the epic is being requested from. When an epic
-> is fetched from its origin group, the `relative` format is the same as the `short` format.
-> When an epic is requested across groups, the `relative` format is expected to be the same as the `full` format.
+{{< alert type="note" >}}
+
+`references.relative` is relative to the group that the epic is being requested from. When an epic
+is fetched from its origin group, the `relative` format is the same as the `short` format.
+When an epic is requested across groups, the `relative` format is expected to be the same as the `full` format.
+
+{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/epics
@@ -203,9 +206,9 @@ Example response:
 ]
 ```
 
-## Retrieve an epic
+## Single epic
 
-Retrieves a specified epic for a group.
+Gets a single epic
 
 ```plaintext
 GET /groups/:id/epics/:epic_iid
@@ -280,14 +283,17 @@ Example response:
 }
 ```
 
-## Create an epic
+## New epic
 
-Creates an epic for a specified group.
+Creates a new epic.
 
-> [!note]
-> Starting with GitLab [11.3](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/6448), `start_date` and `end_date` should no longer be assigned
-> directly, as they now represent composite values. You can configure it via the `*_is_fixed` and
-> `*_fixed` fields instead.
+{{< alert type="note" >}}
+
+Starting with GitLab [11.3](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/6448), `start_date` and `end_date` should no longer be assigned
+directly, as they now represent composite values. You can configure it via the `*_is_fixed` and
+`*_fixed` fields instead.
+
+{{< /alert >}}
 
 ```plaintext
 POST /groups/:id/epics
@@ -372,9 +378,9 @@ Example response:
 }
 ```
 
-## Update an epic
+## Update epic
 
-Updates a specified epic for a group.
+Updates an epic.
 
 ```plaintext
 PUT /groups/:id/epics/:epic_iid
@@ -457,7 +463,7 @@ Example response:
 }
 ```
 
-## Delete an epic
+## Delete epic
 
 {{< history >}}
 
@@ -465,7 +471,7 @@ Example response:
 
 {{< /history >}}
 
-Deletes a specified epic from a group.
+Deletes an epic
 
 ```plaintext
 DELETE /groups/:id/epics/:epic_iid
@@ -482,9 +488,11 @@ curl --request DELETE \
   --url "https://gitlab.example.com/api/v4/groups/1/epics/5"
 ```
 
-## Create a to-do item for an epic
+## Create a to-do item
 
-Creates a to-do item for the current user on a specified epic. If a to-do item already exists for the user on that epic, status code 304 is returned.
+Manually creates a to-do item for the current user on an epic. If
+there already exists a to-do item for the user on that epic, status code `304` is
+returned.
 
 ```plaintext
 POST /groups/:id/epics/:epic_iid/todo

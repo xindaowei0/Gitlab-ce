@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: fr\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2026-01-23 11:01\n"
+"PO-Revision-Date: 2026-01-06 11:01\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} à %{end}"
@@ -957,12 +957,6 @@ msgstr "Activité du groupe %{group_name}"
 msgid "%{group_name} is approaching the limit of available seats"
 msgstr "%{group_name} approche la limite des places disponibles"
 
-msgid "%{group_name} is being deleted."
-msgstr "%{group_name} est en cours de suppression."
-
-msgid "%{group_name} moved to pending deletion."
-msgstr "%{group_name} est en attente de suppression."
-
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr "%{group_name}&%{epic_iid} &middot; créée %{epic_created} par %{author}"
 
@@ -1150,6 +1144,9 @@ msgstr "La %{linkStart}recherche avancée%{linkEnd} est activée."
 msgid "%{linkStart}Embedded view%{linkEnd} powered by GLQL"
 msgstr ""
 
+msgid "%{link_start}Communication Preference Center%{link_end}."
+msgstr ""
+
 msgid "%{link_start}Visit your account settings%{link_end} to manage your passkeys and other authentication methods."
 msgstr "%{link_start}Accédez aux paramètres de votre compte%{link_end} pour gérer vos clés d'accès et autres méthodes d'authentification."
 
@@ -1281,12 +1278,6 @@ msgstr "%{projectLength} %{projects} :"
 msgid "%{project_name}"
 msgstr "%{project_name}"
 
-msgid "%{project_name} is being deleted."
-msgstr "%{project_name} est en cours de suppression."
-
-msgid "%{project_name} moved to pending deletion."
-msgstr "%{project_name} est en attente de suppression."
-
 msgid "%{project_name} project members"
 msgstr "Membres du projet %{project_name}"
 
@@ -1330,9 +1321,6 @@ msgstr "L'épopée %{relation_type} n'existe pas."
 
 msgid "%{relation_type} epic is not present."
 msgstr "L'épopée %{relation_type} n'est pas présente."
-
-msgid "%{relative_time} ago"
-msgstr ""
 
 msgid "%{releases} release"
 msgid_plural "%{releases} releases"
@@ -1720,9 +1708,6 @@ msgstr "« %{lock_path} » est verrouillé par @%{lock_user_name}"
 
 msgid "'%{lock_path}' is locked in Git LFS by @%{lock_user_name}"
 msgstr "« %{lock_path} » est verrouillé dans Git LFS par @%{lock_user_name}"
-
-msgid "'%{slug}' is a reserved name"
-msgstr "'%{slug}' est un nom réservé"
 
 msgid "'%{source}' is not a import source"
 msgstr "« %{source} » n'est pas une source d'importation"
@@ -2421,9 +2406,6 @@ msgstr "Un utilisateur avec un accès en écriture à la branche source a sélec
 msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt certificate for GitLab Pages domain '%{domain}'"
 msgstr "ACTION REQUISE : une erreur s'est produite lors de l'obtention du certificat Let's Encrypt pour le domaine GitLab Pages « %{domain} »"
 
-msgid "AI"
-msgstr ""
-
 msgid "AI Agent was successfully deleted"
 msgstr "L'agent d'IA a été supprimé avec succès"
 
@@ -2508,9 +2490,6 @@ msgstr "Mettez l'agent à jour"
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr "L'invite système de votre agent sera appliquée à l'entrée du chat."
 
-msgid "AICatalog|%{linkStart}Service accounts%{linkEnd} represent non-human entities. This is the account that you mention or assign to trigger the flow."
-msgstr ""
-
 msgid "AICatalog|A new version is available"
 msgstr ""
 
@@ -2580,9 +2559,6 @@ msgstr "Agent activé dans %{name}."
 msgid "AICatalog|Agent enabled in %{targetType}."
 msgstr ""
 
-msgid "AICatalog|Agent hidden."
-msgstr ""
-
 msgid "AICatalog|Agent is now at version %{newVersion}."
 msgstr "L'agent est désormais disponible dans la version %{newVersion}."
 
@@ -2634,9 +2610,6 @@ msgstr "Voulez-vous vraiment désactiver le flux %{name} ? Il sera également d�
 msgid "AICatalog|Are you sure you want to disable flow %{name}? The flow, its service account, and any associated triggers will no longer work in this project."
 msgstr "Voulez-vous vraiment désactiver le flux %{name} ? Le flux, son compte de service et tous les déclencheurs associés ne fonctionneront plus dans ce projet."
 
-msgid "AICatalog|Are you sure you want to hide %{itemType} %{name}?"
-msgstr ""
-
 msgid "AICatalog|Basic information"
 msgstr "Informations de base"
 
@@ -2682,9 +2655,6 @@ msgstr "Configuration"
 msgid "AICatalog|Configuration is required."
 msgstr "La configuration est obligatoire."
 
-msgid "AICatalog|Configure"
-msgstr "Configurer"
-
 msgid "AICatalog|Connects to an AI model provider outside GitLab."
 msgstr "Se connecte à un fournisseur de modèles d'IA externe à GitLab."
 
@@ -2715,14 +2685,20 @@ msgstr "Impossible d'activer le flux"
 msgid "AICatalog|Could not enable flow in the %{target}. Check that the %{target} meets the %{linkStart}prerequisites%{linkEnd} and try again."
 msgstr ""
 
-msgid "AICatalog|Could not update %{itemType} in the %{target}."
-msgstr ""
+msgid "AICatalog|Could not update agent in the %{target}."
+msgstr "Impossible de mettre l'agent à jour dans le %{target}."
 
-msgid "AICatalog|Could not update %{itemType}."
-msgstr ""
+msgid "AICatalog|Could not update agent."
+msgstr "Impossible de mettre à jour l'agent."
 
 msgid "AICatalog|Could not update agent. Try again."
 msgstr "Impossible de mettre l'agent à jour. Veuillez réessayer."
+
+msgid "AICatalog|Could not update flow in the %{target}."
+msgstr "Impossible de mettre le flux à jour dans le %{target}."
+
+msgid "AICatalog|Could not update flow."
+msgstr "Impossible de mettre à jour le flux."
 
 msgid "AICatalog|Could not update flow. Try again."
 msgstr "Impossible de mettre le flux à jour. Veuillez réessayer."
@@ -2760,6 +2736,9 @@ msgstr "Méthode de suppression"
 msgid "AICatalog|Describe any relevant information for your admin"
 msgstr "Indiquer à votre admin toutes les informations qui peuvent sembler pertinentes"
 
+msgid "AICatalog|Description"
+msgstr "Description"
+
 msgid "AICatalog|Description is required."
 msgstr ""
 
@@ -2771,6 +2750,9 @@ msgstr "Désactiver l'agent de ce %{namespaceType}"
 
 msgid "AICatalog|Disable flow from this %{namespaceType}"
 msgstr "Désactiver le flux de ce %{namespaceType}"
+
+msgid "AICatalog|Display name"
+msgstr "Nom d'affichage"
 
 msgid "AICatalog|Duplicate"
 msgstr ""
@@ -2889,9 +2871,6 @@ msgstr "Flux activé dans %{name}."
 msgid "AICatalog|Flow enabled in %{targetType}."
 msgstr ""
 
-msgid "AICatalog|Flow hidden."
-msgstr ""
-
 msgid "AICatalog|Flow is now at version %{newVersion}."
 msgstr "Le flux est désormais disponible dans la version %{newVersion}."
 
@@ -2913,9 +2892,6 @@ msgstr "Les flux utilisent plusieurs agents pour accomplir des tâches automatiq
 msgid "AICatalog|Foundational agent"
 msgstr "Agent de base"
 
-msgid "AICatalog|Foundational agents and flows are built, tested, and supported by GitLab, and can help accelerate your productivity. Get started by configuring them now."
-msgstr "Les agents et flux de base sont créés, testés et pris en charge par GitLab, et peuvent vous aider à accélérer votre productivité. Commencez dès maintenant en les configurant."
-
 msgid "AICatalog|Foundational flow"
 msgstr "Flux de base"
 
@@ -2935,9 +2911,6 @@ msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
 msgid "AICatalog|Group is required."
-msgstr ""
-
-msgid "AICatalog|Hide %{itemType}"
 msgstr ""
 
 msgid "AICatalog|Hide from the AI Catalog"
@@ -2986,10 +2959,7 @@ msgid "AICatalog|New agent"
 msgstr ""
 
 msgid "AICatalog|New flow"
-msgstr "Nouveau flow"
-
-msgid "AICatalog|New foundational agents and flows now available"
-msgstr "Nouveaux agents et flux de base désormais disponibles"
+msgstr ""
 
 msgid "AICatalog|No triggers configured. %{linkStart}Add a trigger%{linkEnd} to make this %{itemType} available."
 msgstr "Aucun déclencheur configuré. %{linkStart}Ajoutez un déclencheur%{linkEnd} pour déverrouiller ce·t %{itemType}."
@@ -3017,9 +2987,6 @@ msgstr "Projets open source."
 
 msgid "AICatalog|Other"
 msgstr "Autre"
-
-msgid "AICatalog|Pending approval"
-msgstr "En attente d'approbation"
 
 msgid "AICatalog|Please describe below."
 msgstr "Veuillez expliquer ci-dessous."
@@ -3050,9 +3017,6 @@ msgstr "Automatisation spécifique au projet."
 
 msgid "AICatalog|Public %{itemTypePlural} are best for:"
 msgstr "Les %{itemTypePlural} publics sont parfaits pour :"
-
-msgid "AICatalog|Ready to enable"
-msgstr "Prêt à être activé"
 
 msgid "AICatalog|Reason for reporting"
 msgstr "Motif de signalement"
@@ -3177,12 +3141,6 @@ msgstr ""
 msgid "AICatalog|To prevent versioning issues, you can edit only the latest version of this flow. To edit an earlier version, %{linkStart}duplicate the flow%{linkEnd}."
 msgstr ""
 
-msgid "AICatalog|To use this %{itemType}, a user with at least the Maintainer role must enable it in this project."
-msgstr "Pour utiliser ce·t %{itemType}, un utilisateur ou une utilisatrice ayant au moins le rôle de chargé·e de maintenance doit l'activer dans ce projet."
-
-msgid "AICatalog|To use this %{itemType}, a user with the Owner role must enable it in the top-level group."
-msgstr "Pour utiliser ce·t %{itemType}, un utilisateur ou une utilisatrice ayant le rôle de propriétaire doit l'activer dans le groupe de niveau supérieur."
-
 msgid "AICatalog|Tools"
 msgstr "Outils"
 
@@ -3276,9 +3234,6 @@ msgstr "Pourquoi signalez-vous ce %{itemType} ?"
 msgid "AICatalog|Working with sensitive data."
 msgstr "Travailler avec des données sensibles."
 
-msgid "AICatalog|YAML configuration"
-msgstr ""
-
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
 msgstr ""
 
@@ -3342,9 +3297,6 @@ msgstr "Génère un résumé de ce ticket"
 msgid "AISummary|View summary"
 msgstr "Voir le résumé"
 
-msgid "AI|AI vulnerability management"
-msgstr "Gestion des vulnérabilités identifiées par l'IA"
-
 msgid "AI|Accept & Insert"
 msgstr "Accepter et insérer"
 
@@ -3377,6 +3329,9 @@ msgstr "Activer la revue automatique"
 
 msgid "AI|Error occurred when starting the AI False Positive Detection workflow."
 msgstr "Une erreur s'est produite lors du démarrage du flux de détection des faux positifs par l'IA."
+
+msgid "AI|Explain or Resolve with AI"
+msgstr "Expliquer ou résoudre grâce à l'IA"
 
 msgid "AI|Explain this code."
 msgstr ""
@@ -3483,7 +3438,7 @@ msgstr "Pour contribuer à améliorer la qualité du contenu, envoyez vos commen
 msgid "AI|Troubleshoot this broken pipeline."
 msgstr "Dépanner le pipeline défectueux."
 
-msgid "AI|Use GitLab Duo to check whether this vulnerability might be a false positive."
+msgid "AI|Use GitLab Duo to check if this vulnerability might be false positive."
 msgstr "Utilisez GitLab Duo pour vérifier si cette vulnérabilité peut être un faux positif."
 
 msgid "AI|Use GitLab Duo to generate a merge request with a suggested solution."
@@ -3659,6 +3614,9 @@ msgstr "Clé d'accès secrète AWS (facultatif)"
 
 msgid "Abort"
 msgstr "Annuler"
+
+msgid "About"
+msgstr "Détails"
 
 msgid "About GitLab"
 msgstr "À propos de GitLab"
@@ -4014,9 +3972,6 @@ msgstr "Jetons actifs"
 msgid "AccessTokens|Add a %{type}"
 msgstr "Ajouter un(e) %{type}"
 
-msgid "AccessTokens|Add group or project"
-msgstr "Ajouter un groupe ou projet"
-
 msgid "AccessTokens|Add new token"
 msgstr "Ajouter un jeton"
 
@@ -4035,9 +3990,6 @@ msgstr "Une erreur s'est produite lors de la création du jeton."
 msgid "AccessTokens|An error occurred while fetching the tokens."
 msgstr "Une erreur s'est produite lors de la récupération des jetons."
 
-msgid "AccessTokens|An error occurred while fetching token statistics."
-msgstr "Une erreur s'est produite lors de la récupération des statistiques relatives aux jetons."
-
 msgid "AccessTokens|An error occurred while revoking the token."
 msgstr "Une erreur s'est produite lors de la révocation du jeton."
 
@@ -4050,17 +4002,11 @@ msgstr "Voulez-vous vraiment révoquer le %{accessTokenType} « %{tokenName} » 
 msgid "AccessTokens|Are you sure you want to revoke the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr "Voulez-vous vraiment révoquer le jeton %{tokenName} ? Cette action est irrévocable et tous les outils qui reposent sur ce jeton d'accès cesseront de fonctionner."
 
-msgid "AccessTokens|Are you sure you want to revoke the token %{tokenName}? This action cannot be undone. Any tools that rely on this token will no longer have access to GitLab."
-msgstr "Voulez-vous vraiment révoquer le jeton %{tokenName} ? Cette action est irrévocable et les outils qui reposent sur ce jeton n'auront plus accès à GitLab."
-
 msgid "AccessTokens|Are you sure you want to rotate the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr "Voulez-vous vraiment remplacer le %{accessTokenType} « %{tokenName} » ? Cette action est irrévocable. Tous les outils qui reposent sur ce jeton d'accès cesseront de fonctionner."
 
 msgid "AccessTokens|Are you sure you want to rotate the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr "Voulez-vous vraiment remplacer le jeton %{tokenName} ? Cette action est irrévocable et tous les outils qui reposent sur ce jeton d'accès cesseront de fonctionner."
-
-msgid "AccessTokens|Are you sure you want to rotate the token %{tokenName}? This action cannot be undone. Any tools that rely on this token will no longer have access to GitLab."
-msgstr "Voulez-vous vraiment renouveler le jeton %{tokenName} ? Cette action est irrévocable et les outils qui reposent sur ce jeton n'auront plus accès à GitLab."
 
 msgid "AccessTokens|Are you sure?"
 msgstr "Voulez-vous vraiment continuer ?"
@@ -4070,12 +4016,6 @@ msgstr "Voulez-vous vraiment continuer ? Toutes les URL de flux RSS ou de calen
 
 msgid "AccessTokens|Are you sure? Any issue email addresses currently in use will stop working."
 msgstr "Voulez-vous vraiment continuer ? Toutes les adresses de courriel de ticket actuellement utilisées cesseront de fonctionner."
-
-msgid "AccessTokens|At least one group or project is required."
-msgstr "Au moins un groupe ou projet est requis."
-
-msgid "AccessTokens|At least one permission is required."
-msgstr "Au moins une autorisation est requise."
 
 msgid "AccessTokens|At least one scope is required."
 msgstr "Au moins une portée est requise."
@@ -4128,12 +4068,6 @@ msgstr "Désactive les jetons personnels, de groupe, de projet et d'usurpation d
 msgid "AccessTokens|Enable DPoP"
 msgstr "Activer DPoP"
 
-msgid "AccessTokens|Error loading groups and projects. Please refresh page."
-msgstr "Erreur lors du chargement des groupes et des projets. Veuillez actualiser la page."
-
-msgid "AccessTokens|Error loading permissions. Please refresh page."
-msgstr "Erreur lors du chargement des autorisations. Veuillez actualiser la page."
-
 msgid "AccessTokens|Expiration date"
 msgstr "Date d'expiration"
 
@@ -4166,9 +4100,6 @@ msgstr "Échec de la révocation du jeton"
 
 msgid "AccessTokens|Feed token"
 msgstr "Jeton de flux"
-
-msgid "AccessTokens|Filter for %{status}"
-msgstr "Filtre pour %{status}"
 
 msgid "AccessTokens|Filter for active tokens"
 msgstr "Filtre pour les jetons actifs"
@@ -4209,17 +4140,11 @@ msgstr ""
 msgid "AccessTokens|Generate token"
 msgstr ""
 
-msgid "AccessTokens|Grant permissions only to specific resources in your groups or projects."
-msgstr "Accordez des autorisations uniquement à des ressources spécifiques dans vos groupes ou projets."
-
 msgid "AccessTokens|Group and project access"
 msgstr ""
 
 msgid "AccessTokens|Group and project permissions"
 msgstr ""
-
-msgid "AccessTokens|Group and project resources"
-msgstr "Ressources des groupes et projets"
 
 msgid "AccessTokens|How do I use DPoP?"
 msgstr "Comment utiliser DPoP ?"
@@ -4274,9 +4199,6 @@ msgstr "Durée de vie"
 msgid "AccessTokens|Limit scope to specific groups and projects and fine-grained permissions to resources."
 msgstr "Limitez la portée à des groupes et projets spécifiques et attribuez des autorisations affinées pour l'accès aux ressources."
 
-msgid "AccessTokens|Make sure you copy your token - you won't be able to access it again."
-msgstr "Veillez à bien copier votre jeton, car vous n'y aurez plus accès."
-
 msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
 msgstr "Veillez à bien le sauvegarder, car vous n'y aurez plus accès."
 
@@ -4292,12 +4214,6 @@ msgstr "Aucun jeton d'accès"
 msgid "AccessTokens|No description provided."
 msgstr ""
 
-msgid "AccessTokens|No groups or projects added."
-msgstr "Aucun groupe ou projet ajouté."
-
-msgid "AccessTokens|No resources selected"
-msgstr "Aucune ressource sélectionnée"
-
 msgid "AccessTokens|Not eligible to rotate tokens with permissions not held by the user"
 msgstr "Impossible de remplacer les jetons lorsque les autorisations ne sont pas détenues par l'utilisateur ou l'utilisatrice"
 
@@ -4312,12 +4228,6 @@ msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
 msgstr "Jetons d'accès personnel"
-
-msgid "AccessTokens|Remove group %{name}"
-msgstr "Supprimer le groupe %{name}"
-
-msgid "AccessTokens|Remove project %{name}"
-msgstr "Supprimer le projet %{name}"
 
 msgid "AccessTokens|Require expiration date for service accounts"
 msgstr "Exiger une date d'expiration pour les comptes de service"
@@ -4358,20 +4268,14 @@ msgstr "Les portées définissent les niveaux de permission accordés au jeton."
 msgid "AccessTokens|Scopes set the permission levels granted to the token. %{linkStart}Learn more%{linkEnd}."
 msgstr "Les portées définissent les niveaux d'autorisation accordés au jeton. %{linkStart}En savoir plus%{linkEnd}."
 
-msgid "AccessTokens|Scopes set the permissions granted to your token. Add only the minimum permissions needed for your token. %{linkStart}Learn more%{linkEnd}."
-msgstr "Les portées définissent les autorisations accordées à votre jeton. N'ajoutez que les autorisations minimales nécessaires pour votre jeton. %{linkStart}En savoir plus%{linkEnd}."
-
-msgid "AccessTokens|Search for resources to add"
-msgstr "Rechercher des ressources à ajouter"
+msgid "AccessTokens|Scopes set the permissions granted to your token. Add only the minimum permissions needed for your token. %{linkStart}Learn more here%{linkEnd}."
+msgstr ""
 
 msgid "AccessTokens|Search or filter access tokens…"
 msgstr "Rechercher ou filtrer les jetons d'accès…"
 
 msgid "AccessTokens|Select a role"
 msgstr "Sélectionner un rôle"
-
-msgid "AccessTokens|Select permissions"
-msgstr "Sélectionner des autorisations"
 
 msgid "AccessTokens|Select scopes"
 msgstr "Sélectionner les portées"
@@ -4397,9 +4301,6 @@ msgstr "La dernière fois qu'un jeton a été utilisé"
 msgid "AccessTokens|The token was revoked successfully."
 msgstr "Le jeton a été révoqué avec succès."
 
-msgid "AccessTokens|The token was rotated successfully."
-msgstr "Le jeton a bien été renouvelé."
-
 msgid "AccessTokens|This token expires soon. If still needed, generate a new token with the same settings."
 msgstr ""
 
@@ -4421,23 +4322,11 @@ msgstr ""
 msgid "AccessTokens|Token expires in less than two weeks."
 msgstr "Le jeton expire dans moins de deux semaines."
 
-msgid "AccessTokens|Token generation unsuccessful. Please try again."
-msgstr "La génération du jeton a échoué. Veuillez réessayer."
-
 msgid "AccessTokens|Token name"
 msgstr "Nom du jeton"
 
 msgid "AccessTokens|Token name is required."
 msgstr "Le nom du jeton est obligatoire."
-
-msgid "AccessTokens|Token revocation unsuccessful. Please try again."
-msgstr "La révocation du jeton a échoué. Veuillez réessayer."
-
-msgid "AccessTokens|Token rotated successfully. Make sure you copy your token - you won't be able to access it again."
-msgstr "Le jeton a bien été renouvelé. Veillez à bien le copier, car vous n'y aurez plus accès."
-
-msgid "AccessTokens|Token rotation unsuccessful. Please try again."
-msgstr "Le renouvellement du jeton a échoué. Veuillez réessayer."
 
 msgid "AccessTokens|Token scope"
 msgstr ""
@@ -4477,12 +4366,6 @@ msgstr "Votre jeton de flux vous authentifie lorsque votre lecteur RSS charge un
 
 msgid "AccessTokens|Your incoming email token authenticates you when you create a new issue by email, and is included in your personal project-specific email addresses."
 msgstr "Votre jeton de courriel entrant vous authentifie lorsque vous créez un nouveau ticket par courriel et est inclus dans les adresses de courriel spécifiques de chaque projet personnel."
-
-msgid "AccessTokens|Your new token has been created"
-msgstr "Votre nouveau jeton a été créé"
-
-msgid "AccessTokens|Your personal access token"
-msgstr "Votre jeton d'accès personnel"
 
 msgid "AccessTokens|Your static object token authenticates you when repository static objects (such as archives or blobs) are served from an external storage."
 msgstr "Votre jeton d'objet statique vous authentifie lorsque des objets statiques du dépôt (tels que des archives ou des blobs) sont servis depuis un stockage externe."
@@ -4761,9 +4644,6 @@ msgid "Add a related epic"
 msgstr "Ajouter une épopée associée"
 
 msgid "Add a related issue"
-msgstr "Ajouter un ticket associé"
-
-msgid "Add a related ticket"
 msgstr "Ajouter un ticket associé"
 
 msgid "Add a reply"
@@ -6453,9 +6333,6 @@ msgstr "Bots"
 msgid "AdminUsers|Can create top-level group"
 msgstr "Possibilité de créer un groupe de niveau supérieur"
 
-msgid "AdminUsers|Cannot be nil."
-msgstr ""
-
 msgid "AdminUsers|Cannot sign in or access instance information"
 msgstr "Ne peuvent pas se connecter ni accéder aux informations de l'instance"
 
@@ -6476,9 +6353,6 @@ msgstr "Confirmer l'utilisateur"
 
 msgid "AdminUsers|Confirm user %{username}?"
 msgstr "Confirmer l'utilisateur %{username} ?"
-
-msgid "AdminUsers|Control when a user will need to enter an OTP during sign in."
-msgstr ""
 
 msgid "AdminUsers|Could not load custom admin roles."
 msgstr "Impossible de charger les rôles d'administrateur personnalisés."
@@ -6536,9 +6410,6 @@ msgstr "Éditer"
 
 msgid "AdminUsers|Edit service account"
 msgstr "Éditer un compte de service"
-
-msgid "AdminUsers|Email OTP required after"
-msgstr ""
 
 msgid "AdminUsers|Export permissions as CSV (max 100,000 users)"
 msgstr "Exporter les permissions au format CSV (100 000 utilisateurs maximum)"
@@ -7086,6 +6957,9 @@ msgstr "Une fois l'intégration activée, les variables protégées suivantes so
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
 msgstr "Après avoir pris connaissance de ces consignes de contribution, vous serez prêt à"
 
+msgid "Agent"
+msgstr ""
+
 msgid "Agent Information"
 msgstr "Informations sur l'agent ou l'agente"
 
@@ -7122,14 +6996,14 @@ msgstr "Le magasin de données ClickHouse n'est pas disponible"
 msgid "AiCommitMessage|An unexpected error has occurred. Please try again."
 msgstr ""
 
-msgid "AiFlowTriggers|✅ %{flow_name} has started. You can view progress %{link_start}here%{link_end}."
-msgstr "✅ %{flow_name} a démarré. Vous pouvez voir sa progression %{link_start}ici%{link_end}."
+msgid "AiFlowTriggers|✅ Agent has started. You can view the progress %{link_start}here%{link_end}."
+msgstr "✅ L'agent a démarré. Vous pouvez voir sa progression %{link_start}ici%{link_end}."
 
-msgid "AiFlowTriggers|❌ Could not start processing due to this error: %{error}"
-msgstr "❌ Impossible de démarrer le traitement en raison de l'erreur suivante : %{error}"
+msgid "AiFlowTriggers|❌ Could not start the agent due to this error: %{error}"
+msgstr "❌ Impossible de démarrer l'agent en raison de l'erreur suivante : %{error}"
 
-msgid "AiFlowTriggers|🔄 Processing the request..."
-msgstr "🔄 Traitement de la demande en cours..."
+msgid "AiFlowTriggers|🔄 Processing the request and starting the agent..."
+msgstr "🔄 Traitement de la demande et démarrage de l'agent..."
 
 msgid "AiImpactAnalytics|Assigned Duo seat engagement"
 msgstr "Taux d’engagement des sièges Duo assignés"
@@ -7233,7 +7107,7 @@ msgstr "Délai d'attente de la requête de la passerelle d'IA dépassé"
 msgid "AiPowered|AI logs"
 msgstr "Journaux d'IA"
 
-msgid "AiPowered|Add group"
+msgid "AiPowered|Add Group"
 msgstr "Ajouter un groupe"
 
 msgid "AiPowered|After the conversation was created"
@@ -7241,6 +7115,9 @@ msgstr "Après la création de la conversation"
 
 msgid "AiPowered|After the conversation was last updated"
 msgstr "Après la dernière mise à jour de la conversation"
+
+msgid "AiPowered|Agent & Flow Permissions"
+msgstr "Permissions liées aux agents et aux flux"
 
 msgid "AiPowered|Allow GitLab Duo agents to execute flows for the instance. %{linkStart}What are flows%{linkEnd}?"
 msgstr "Autorisez les agents GitLab Duo à exécuter des flux pour l'instance. %{linkStart}Qu'est-ce qu'un flux%{linkEnd} ?"
@@ -7335,20 +7212,17 @@ msgstr "Maîtrisez la disponibilité des fonctionnalités optimisées par l'IA."
 msgid "AiPowered|Control whether GitLab can process your code and project data to provide context to AI-powered features."
 msgstr "Décidez si GitLab peut traiter votre code et vos données de projets pour fournir du contexte aux fonctionnalités optimisées par l'IA."
 
-msgid "AiPowered|Control who can use AI features that run using CI/CD pipelines."
-msgstr ""
-
-msgid "AiPowered|Control who can use AI features that run without using CI/CD pipelines."
-msgstr ""
-
-msgid "AiPowered|Define the minimum role for the following actions"
-msgstr ""
+msgid "AiPowered|Define the minimum role level to perform each of the following actions"
+msgstr "Définir le niveau de rôle minimal requis pour effectuer chacune des actions suivantes"
 
 msgid "AiPowered|Direct connections"
 msgstr "Connexions directes"
 
-msgid "AiPowered|Duo Agent Platform Permissions"
+msgid "AiPowered|Early Access Program banner dismissed. You will not see it again for 7 days."
 msgstr ""
+
+msgid "AiPowered|Enable"
+msgstr "Activer"
 
 msgid "AiPowered|Enable AI logs"
 msgstr "Activer les journaux d'IA"
@@ -7362,8 +7236,8 @@ msgstr "L'activation de modèles et de fonctionnalités bêta auto-hébergés va
 msgid "AiPowered|End date: %{endDate}"
 msgstr "Date de fin : %{endDate}"
 
-msgid "AiPowered|Ensure members can be added to the group that contains the project."
-msgstr "Assurez-vous que des membres peuvent être ajoutés au groupe qui contient le projet."
+msgid "AiPowered|Enroll in the Early Access Program"
+msgstr ""
 
 msgid "AiPowered|Enter the URL for your Duo Agent Platform service. This endpoint is used for GitLab Duo Agent Platform requests. %{br} The URL must not include the \"http://\" or \"https://\" protocol. For example \"example.com:50052\"."
 msgstr "Saisissez l'URL de votre service Duo Agent Platform. Ce point d'arrivée est utilisé pour les requêtes de GitLab Duo Agent Platform. %{br} L'URL ne doit pas inclure le protocole 'http://' ou 'https://'. Par exemple 'exemple.com:50052'."
@@ -7371,11 +7245,8 @@ msgstr "Saisissez l'URL de votre service Duo Agent Platform. Ce point d'arrivée
 msgid "AiPowered|Enter the URL for your local AI Gateway. This endpoint is used for GitLab Duo Self-Hosted requests.%{br}The URL must be a complete URL, including either the \"http://\" or \"https://\" protocol. For example \"http://EXAMPLE-URL\".%{br}For more information, see how to %{linkStart}install the GitLab AI Gateway.%{linkEnd}"
 msgstr "Saisissez l'URL de votre passerelle d'IA locale. Ce point d'arrivée est utilisé pour les demandes de modèles auto-hébergés GitLab Duo.%{br}L'URL doit être complète et inclure le protocole 'http://' ou 'https://'. Par exemple, 'http://EXEMPLE-URL'.%{br}Pour plus d'informations, découvrez comment %{linkStart}installer GitLab AI Gateway.%{linkEnd}"
 
-msgid "AiPowered|Execute Duo Agent Platform"
-msgstr ""
-
-msgid "AiPowered|Execute Duo Agent Platform with CI/CD pipelines"
-msgstr ""
+msgid "AiPowered|Execute"
+msgstr "Exécuter"
 
 msgid "AiPowered|Experiment and beta features"
 msgstr "Fonctions expérimentales et bêta"
@@ -7388,9 +7259,6 @@ msgstr "Impossible de désactiver l'identité composite pour Gitlab Duo Agent Pl
 
 msgid "AiPowered|Failed to enable composite identity for GitLab Duo Agent Platform."
 msgstr "Impossible d'activer l'identité composite pour Gitlab Duo Agent Platform."
-
-msgid "AiPowered|Failed to load groups"
-msgstr "Échec de chargement des groupes"
 
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
 msgstr "Des fonctionnalités sont disponibles. Cependant, n'importe quel groupe, sous-groupe ou projet peut les désactiver."
@@ -7416,6 +7284,9 @@ msgstr ""
 msgid "AiPowered|GitLab Duo Agent Platform is an AI-native coding agent."
 msgstr "GitLab Duo Agent Platform est un agent de codage natif de l'IA."
 
+msgid "AiPowered|GitLab Duo Agents"
+msgstr "Agents GitLab Duo"
+
 msgid "AiPowered|GitLab Duo Chat conversations"
 msgstr "Conversations GitLab Duo Chat"
 
@@ -7424,6 +7295,9 @@ msgstr "GitLab Duo Classic"
 
 msgid "AiPowered|GitLab Duo Core available to all users"
 msgstr ""
+
+msgid "AiPowered|GitLab Duo Flows and External Agents"
+msgstr "Flux et agents externes GitLab Duo"
 
 msgid "AiPowered|GitLab Duo Model Selection"
 msgstr ""
@@ -7443,6 +7317,9 @@ msgstr "GitLab Duo avec Amazon Q"
 msgid "AiPowered|Group"
 msgstr "Groupe"
 
+msgid "AiPowered|Help make the next releases of GitLab better. As a member of the GitLab Early Access Program, you can take part in shaping GitLab by letting us know what you think of GitLab Duo experimental and beta features. How does this program work?"
+msgstr ""
+
 msgid "AiPowered|Indirect connections through GitLab Self-Managed"
 msgstr "Connexions indirectes via GitLab Self-Managed"
 
@@ -7461,14 +7338,26 @@ msgstr "URL locale du service GitLab Duo Agent Platform"
 msgid "AiPowered|Lock tooltip icon"
 msgstr "Icône d'infobulle en forme de cadenas"
 
+msgid "AiPowered|Manage"
+msgstr "Gérer"
+
 msgid "AiPowered|Maximum time in seconds to wait for responses from the AI Gateway (up to 600 seconds).%{br}Increasing this value might result in degraded user experience."
 msgstr "Durée maximale d'attente des réponses de la passerelle d'IA, en secondes (jusqu'à 600 secondes).%{br}L'augmentation de cette valeur peut entraîner une dégradation de l'expérience utilisateur."
 
 msgid "AiPowered|Member access"
-msgstr "Accès des membres"
+msgstr ""
 
 msgid "AiPowered|Membership grants access to"
 msgstr "L'adhésion donne accès à"
+
+msgid "AiPowered|Minimum role required to create, duplicate, edit, delete, and show agents and flows."
+msgstr "Rôle minimal requis pour créer, dupliquer, modifier, supprimer et afficher les agents et les flux."
+
+msgid "AiPowered|Minimum role required to enable agents and flows on projects."
+msgstr "Rôle minimal requis pour activer les agents et les flux sur les projets."
+
+msgid "AiPowered|Minimum role required to execute agents and flows."
+msgstr "Rôle minimal requis pour exécuter les agents et les flux."
 
 msgid "AiPowered|Model Selection"
 msgstr "Sélection du modèle"
@@ -7480,10 +7369,7 @@ msgid "AiPowered|Never allow GitLab to process your code and project data for AI
 msgstr "Ne jamais autoriser GitLab à traiter votre code et vos données de projet pour les fonctionnalités optimisées par l'IA. Vos données ne seront pas envoyées à GitLab Duo dans cet espace de nommage."
 
 msgid "AiPowered|No access rules configured"
-msgstr "Aucune règle d'accès configurée"
-
-msgid "AiPowered|No groups found"
-msgstr "Aucun groupe trouvé"
+msgstr ""
 
 msgid "AiPowered|Not enabled"
 msgstr "Non activé"
@@ -7497,17 +7383,14 @@ msgstr "Activé(e) par défaut"
 msgid "AiPowered|Only members of these groups will have access to selected AI features."
 msgstr "Seuls les membres de ces groupes auront accès aux fonctionnalités d'IA sélectionnées."
 
+msgid "AiPowered|Participate in the Early Access Program and help make GitLab better"
+msgstr ""
+
 msgid "AiPowered|Purchase Duo Pro seats"
 msgstr "Acheter des sièges Duo Pro"
 
 msgid "AiPowered|Remove"
 msgstr "Supprimer"
-
-msgid "AiPowered|Select a group to continue"
-msgstr "Sélectionner un groupe pour poursuivre"
-
-msgid "AiPowered|Select group"
-msgstr "Sélectionner un groupe"
 
 msgid "AiPowered|Self-hosted beta models and features"
 msgstr "Modèles et fonctionnalités bêta auto-hébergés"
@@ -8818,9 +8701,6 @@ msgstr "Une erreur s'est produite lors de la suppression des épopées."
 msgid "An error occurred while removing issues."
 msgstr "Une erreur s'est produite lors de la suppression des tickets."
 
-msgid "An error occurred while removing tickets."
-msgstr "Une erreur s'est produite lors de la suppression des tickets."
-
 msgid "An error occurred while rendering the editor"
 msgstr "Une erreur s'est produite lors de l'affichage de l'éditeur"
 
@@ -9109,9 +8989,6 @@ msgstr "Analysez votre code source à la recherche de vulnérabilités avec l'an
 
 msgid "Analyze your source code for vulnerabilities."
 msgstr "Analysez votre code source pour révéler des vulnérabilités."
-
-msgid "Analyzer type"
-msgstr "Type d'analyseur"
 
 msgid "Analyzing file…"
 msgstr "Analyse du fichier…"
@@ -9496,9 +9373,6 @@ msgstr "Appliquer un label"
 
 msgid "Apply a template"
 msgstr "Appliquer un modèle"
-
-msgid "Apply default profile to all"
-msgstr "Appliquer le profil par défaut à tous"
 
 msgid "Apply selected attributes to projects (keeps existing attributes)"
 msgstr "Appliquer les attributs sélectionnés aux projets (conserve les attributs existants)"
@@ -10276,107 +10150,17 @@ msgstr "Tentative de destruction du jeton de déclenchement de pipeline échoué
 msgid "Attempted to update the pipeline trigger token but failed"
 msgstr "Tentative de mise à jour du jeton de déclenchement de pipeline échouée"
 
-msgid "Attestations"
-msgstr "Attestations"
-
-msgid "Attestations|Attestation"
-msgstr "Attestation"
-
 msgid "Attestations|Attestations"
 msgstr "Attestations"
-
-msgid "Attestations|Build"
-msgstr "Version"
-
-msgid "Attestations|Build Config Digest"
-msgstr "Empreinte de la configuration de compilation"
-
-msgid "Attestations|Build Config URI"
-msgstr "URI de la configuration de compilation"
-
-msgid "Attestations|Build Signer Digest"
-msgstr "Empreinte du signataire de compilation"
-
-msgid "Attestations|Build Signer URI"
-msgstr "URI du signataire de compilation"
-
-msgid "Attestations|Build Trigger"
-msgstr "Déclencheur de compilation"
-
-msgid "Attestations|Certificate"
-msgstr "Certificat"
-
-msgid "Attestations|Commit"
-msgstr "Commit"
-
-msgid "Attestations|Created"
-msgstr "Création"
-
-msgid "Attestations|Digest"
-msgstr "Empreinte"
-
-msgid "Attestations|Issuer"
-msgstr "Émetteur"
 
 msgid "Attestations|No attestations found for this project"
 msgstr "Aucune attestation trouvée pour ce projet"
 
-msgid "Attestations|Predicate"
-msgstr "Prédicat"
-
-msgid "Attestations|Runner Environment"
-msgstr "Environnement du runner"
-
-msgid "Attestations|Runner Invocation URI"
-msgstr "URI d'invocation du runner"
-
 msgid "Attestations|Sign and verify SLSA provenance with a CI/CD Component."
 msgstr "Signez et vérifiez la provenance SLSA à l'aide d'un composant CI/CD."
 
-msgid "Attestations|Source Repository Digest"
-msgstr "Empreinte du dépôt source"
-
-msgid "Attestations|Source Repository Identifier"
-msgstr "Identifiant du dépôt source"
-
-msgid "Attestations|Source Repository Owner Identifier"
-msgstr "Identifiant du/de la propriétaire du dépôt source"
-
-msgid "Attestations|Source Repository Owner URI"
-msgstr "URI du/de la propriétaire du dépôt source"
-
-msgid "Attestations|Source Repository Ref"
-msgstr "Réf. du dépôt source"
-
-msgid "Attestations|Source Repository URI"
-msgstr "URI du dépôt source"
-
-msgid "Attestations|Source Repository Visibility"
-msgstr "Visibilité du dépôt source"
-
-msgid "Attestations|Subject"
-msgstr "Sujet"
-
-msgid "Attestations|Subjects"
-msgstr "Sujets"
-
-msgid "Attestations|This attestation does not exist"
-msgstr "Cette attestation n'existe pas"
-
-msgid "Attestations|Unable to parse attestation certificate."
-msgstr "Impossible d'analyser le certificat d'attestation."
-
-msgid "Attestations|Unable to parse attestation metadata"
-msgstr "Impossible d'analyser les métadonnées de l'attestation"
-
 msgid "Attestations|View SLSA Component documentation"
 msgstr "Afficher la documentation relative aux composants SLSA"
-
-msgid "Attestations|View job for this attestation"
-msgstr "Afficher le job associé à cette attestation"
-
-msgid "Attestations|Workflow"
-msgstr "Flux de travail"
 
 msgid "Attribute 'container-overrides' is not yet supported"
 msgstr "L'attribut 'container-overrides' n'est pas encore pris en charge"
@@ -10395,9 +10179,6 @@ msgstr "Les attributs que vous créez apparaissent ici."
 
 msgid "Audit events"
 msgstr "Événements d'audit"
-
-msgid "Audit events:"
-msgstr "Événements d'audit :"
 
 msgid "AuditLogs|(removed)"
 msgstr "(supprimé)"
@@ -10884,9 +10665,6 @@ msgstr "Fermer automatiquement l'incident associé lorsqu'une notification d'ale
 msgid "Automatically resolved"
 msgstr "Résolue automatiquement"
 
-msgid "Automatically sign commits made through the web interface."
-msgstr "Signez automatiquement les commits effectués via l'interface web."
-
 msgid "Automatically update this project's branches and tags from the upstream repository."
 msgstr "Mettez automatiquement à jour les branches et les étiquettes de ce projet à partir du dépôt en amont."
 
@@ -11295,9 +11073,6 @@ msgstr ""
 msgid "BillingPlans|Add-ons"
 msgstr "Modules complémentaires"
 
-msgid "BillingPlans|Additional features"
-msgstr "Fonctionnalités supplémentaires"
-
 msgid "BillingPlans|Advanced CI/CD"
 msgstr "CI/CD avancé"
 
@@ -11397,9 +11172,6 @@ msgstr "Données statistiques de niveau CoDir"
 msgid "BillingPlans|Explore %{feature}"
 msgstr "Explorer %{feature}"
 
-msgid "BillingPlans|Explore plans"
-msgstr "Explorer les forfaits"
-
 msgid "BillingPlans|Explore these Premium features to optimize your GitLab experience."
 msgstr "Explorez ces fonctionnalités Premium pour optimiser votre expérience GitLab."
 
@@ -11420,9 +11192,6 @@ msgstr "Utilisateurs invités à titre gratuit"
 
 msgid "BillingPlans|Get the most from your trial"
 msgstr "Tirez le meilleur parti de votre période d'essai"
-
-msgid "BillingPlans|Get the most out of GitLab with Ultimate"
-msgstr "Tirez le meilleur parti de GitLab avec Ultimate"
 
 msgid "BillingPlans|Get the most out of GitLab with Ultimate and GitLab Duo Enterprise"
 msgstr "Tirer le meilleur parti de GitLab grâce à Ultimate et GitLab Duo Enterprise"
@@ -11523,9 +11292,6 @@ msgstr "Démarrez un essai de GitLab Duo Enterprise pour tester toutes les fonct
 msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
 msgstr "Démarrer un essai gratuit de GitLab Duo Enterprise"
 
-msgid "BillingPlans|Start an Ultimate trial to try the complete set of features from GitLab."
-msgstr "Démarrez un essai Ultimate pour tester l'ensemble des fonctionnalités de GitLab."
-
 msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab."
 msgstr "Démarrez un essai Ultimate avec GitLab Duo Enterprise pour tester l'ensemble des fonctionnalités de GitLab."
 
@@ -11610,8 +11376,8 @@ msgstr "Vous n'avez aucun groupe. Vous devrez %{create_group_link_start}en crée
 msgid "BillingPlans|You have successfully started an Ultimate and GitLab Duo Enterprise trial that will expire on %{exp_date}. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
 msgstr "Votre essai gratuit de GitLab Duo Enterprise et GitLab Ultimate a bien été activé et expirera le %{exp_date}. Pour que les membres puissent accéder aux nouvelles fonctionnalités de GitLab Duo Enterprise, %{assign_link_start}attribuez-leur%{assign_link_end} des sièges GitLab Duo Enterprise."
 
-msgid "BillingPlans|Your %{platform} is on %{planName}"
-msgstr "Votre %{platform} bénéficie de %{planName}"
+msgid "BillingPlans|Your group is on %{planName}"
+msgstr "Votre groupe bénéficie de %{planName}"
 
 msgid "BillingPlans|a trial of Ultimate + Duo Enterprise"
 msgstr "la version d'essai de GitLab Ultimate + Duo Enterprise"
@@ -11621,12 +11387,6 @@ msgstr "Facturation annuelle de %{price_per_year}"
 
 msgid "BillingPlans|group"
 msgstr "groupe"
-
-msgid "BillingPlans|groups"
-msgstr "groupes"
-
-msgid "BillingPlans|instance"
-msgstr "instance"
 
 msgid "BillingPlans|monthly"
 msgstr "mensuel"
@@ -11639,12 +11399,6 @@ msgstr "par utilisateur"
 
 msgid "BillingPlans|per user/month,"
 msgstr "par utilisateur/mois,"
-
-msgid "BillingPlans|projects"
-msgstr "projets"
-
-msgid "BillingPlans|users"
-msgstr "utilisateurs/utilisatrices"
 
 msgid "BillingPlan|Upgrade"
 msgstr "Mettre à niveau"
@@ -12663,6 +12417,9 @@ msgstr "Définissez le comportement par défaut de cette option dans les requêt
 msgid "BranchRules|Setting blocked by security policy"
 msgstr "Paramètre bloqué par la politique de sécurité"
 
+msgid "BranchRules|Setting inherited"
+msgstr "Paramètre hérité"
+
 msgid "BranchRules|Something went wrong while creating branch rule."
 msgstr "Une erreur s'est produite lors de la création de la règle de branche."
 
@@ -12701,6 +12458,18 @@ msgstr "Ce paramètre est bloqué par une politique de sécurité. Pour résoudr
 
 msgid "BranchRules|This setting is blocked by a security policy. To make changes, go to the security policies. Learn more."
 msgstr "Ce paramètre est bloqué par une politique de sécurité. Pour résoudre le problème, accédez aux politiques de sécurité. En savoir plus."
+
+msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required %{linkStart}permissions%{linkEnd}."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, contact a user with required permissions."
+msgstr ""
+
+msgid "BranchRules|This setting is configured for the group. To make changes, go to %{linkStart}group repository settings%{linkEnd}."
+msgstr "Ce paramètre est configuré pour le groupe. Pour le modifier, rendez-vous dans les %{linkStart}paramètres de dépôt du groupe%{linkEnd}."
+
+msgid "BranchRules|This setting is configured for the group. To make changes, go to group repository settings."
+msgstr "Ce paramètre est configuré pour le groupe. Pour le modifier, rendez-vous dans les paramètres de dépôt du groupe."
 
 msgid "BranchRules|To create a branch rule, you first need to create a protected branch."
 msgstr "Pour créer une règle de branche, vous devez d'abord créer une branche protégée."
@@ -13365,6 +13134,9 @@ msgstr "S'abonner"
 msgid "By default, all projects and groups use the global notifications setting."
 msgstr "Par défaut, tous les projets et groupes utilisent le paramètre de notifications générales."
 
+msgid "By enrolling in the Early access program, you agree that GitLab may contact you by email and telephone about products, services, and events related to the Early Access Program. You may opt-out at any time by unsubscribing in emails or visiting our "
+msgstr "En vous inscrivant au programme d'accès anticipé, vous acceptez que GitLab vous contacte par courriel et téléphone au sujet des produits, services et événements liés à ce programme. Vous pouvez vous désinscrire à tout moment en vous désabonnant dans les e-mails reçus ou en visitant notre "
+
 msgid "By month"
 msgstr "Par mois"
 
@@ -13464,9 +13236,6 @@ msgstr "Durée en minutes des pipelines sur les runners d'instance par mois"
 msgid "CICDAnalytics|Median duration"
 msgstr "Durée médiane"
 
-msgid "CICDAnalytics|Other pipelines rate"
-msgstr ""
-
 msgid "CICDAnalytics|Projects with releases"
 msgstr "Projets contenant des releases"
 
@@ -13495,9 +13264,6 @@ msgstr "Pourcentage de pipelines qui se sont achevés avec succès."
 
 msgid "CICDAnalytics|The percentage of pipelines that failed."
 msgstr "Pourcentage de pipelines qui ont échoué."
-
-msgid "CICDAnalytics|The percentage of pipelines that were skipped or canceled."
-msgstr ""
 
 msgid "CICDAnalytics|The total number of pipelines that have run in the selected time period."
 msgstr "Nombre total de pipelines qui ont été exécutés au cours de la période sélectionnée."
@@ -13957,9 +13723,6 @@ msgstr "Impossible d'assigner ce type d'enfant à un type de parent."
 
 msgid "Cannot be merged automatically"
 msgstr "Ne peut être fusionnée automatiquement"
-
-msgid "Cannot create an immutable tag rule from a protection rule"
-msgstr ""
 
 msgid "Cannot create organization. The `o` namespace is a reserved path. Please rename the group or user before creating an organization."
 msgstr "Impossible de créer l'organisation. L'espace de nommage 'o' est un chemin d'accès réservé. Veuillez renommer le groupe ou l'utilisateur/utilisatrice avant de créer une organisation."
@@ -14504,7 +14267,7 @@ msgstr "Obligatoire"
 msgid "CiCatalogComponent|Name"
 msgstr "Nom"
 
-msgid "CiCatalogComponent|The number of projects that used this version of the component in the last 30 days."
+msgid "CiCatalogComponent|The number of projects that used the component in the last 30 days."
 msgstr ""
 
 msgid "CiCatalogComponent|There was an error fetching this resource's components"
@@ -14516,19 +14279,8 @@ msgstr "Cet onglet affiche des informations collectées automatiquement sur les 
 msgid "CiCatalogComponent|Type"
 msgstr "Type"
 
-msgid "CiCatalog|%d project"
-msgid_plural "CiCatalog|%d projects"
-msgstr[0] "%d projet"
-msgstr[1] "%d projets"
-
 msgid "CiCatalog|All"
 msgstr "Tout"
-
-msgid "CiCatalog|Analytics"
-msgstr "Analyse"
-
-msgid "CiCatalog|Analytics unavailable"
-msgstr "Analyse indisponible"
 
 msgid "CiCatalog|Back to the CI/CD Catalog"
 msgstr "Retour au catalogue CI/CD"
@@ -14602,9 +14354,6 @@ msgstr "Partenaire"
 msgid "CiCatalog|Private - This component project can only be viewed by project members."
 msgstr "Privé - Ce projet de composant ne peut être consulté que par les membres du projet."
 
-msgid "CiCatalog|Projects"
-msgstr "Projets"
-
 msgid "CiCatalog|Publish the CI/CD components in this project to the CI/CD Catalog"
 msgstr "Publier les composants CI/CD de ce projet dans le catalogue CI/CD"
 
@@ -14634,9 +14383,6 @@ msgstr "Définir le projet de composant comme un projet du catalogue CI/CD. %{li
 
 msgid "CiCatalog|The number of projects that used a component from this catalog resource in their pipelines in the last 30 days."
 msgstr "Nombre de projets qui ont utilisé un composant de cette ressource du catalogue dans leurs pipelines au cours des 30 derniers jours."
-
-msgid "CiCatalog|The number of unique projects that used a component from this catalog in a pipeline in the last 30 days."
-msgstr "Nombre de projets uniques qui ont utilisé un composant de ce catalogue dans un pipeline au cours des 30 derniers jours."
 
 msgid "CiCatalog|The project and any released versions will be removed from the CI/CD Catalog. If you re-enable this toggle, the project's existing releases are not re-added to the catalog. You must %{linkStart}create a new release%{linkEnd}."
 msgstr "Le projet et toutes les versions publiées seront supprimés du catalogue CI/CD. Si vous réactivez cette option, les versions existantes du projet ne seront pas ajoutées au catalogue. Vous devez %{linkStart}créer une nouvelle version%{linkEnd}."
@@ -14683,9 +14429,6 @@ msgstr "Impossible de définir le projet en tant que projet du catalogue CI/CD."
 msgid "CiCatalog|Unreleased"
 msgstr "Non publié"
 
-msgid "CiCatalog|Usage statistics"
-msgstr "Statistiques d'utilisation"
-
 msgid "CiCatalog|Use the 'release' keyword in a CI/CD job to publish to the CI/CD Catalog."
 msgstr "Utilisez le mot-clé « release » dans un job CI/CD pour publier dans le catalogue CI/CD."
 
@@ -14697,9 +14440,6 @@ msgstr "Nous souhaitons vous aider à créer et gérer des dépôts de composant
 
 msgid "CiCatalog|What are verified component creators?"
 msgstr "Que sont les créateurs de composants vérifiés ?"
-
-msgid "CiCatalog|You need maintainer access to at least one CI/CD catalog project to view usage analytics."
-msgstr "Vous devez disposer d'un accès Chargé·e de maintenance pour au moins un projet de catalogue CI/CD pour afficher les données d'analyse d'utilisation."
 
 msgid "CiCatalog|Your groups"
 msgstr "Vos groupes"
@@ -16505,15 +16245,6 @@ msgstr "Afficher tout"
 
 msgid "CodeOwner|Pattern"
 msgstr "Motif"
-
-msgid "CodeReviewCommentsSentimentChart|Users that reacted positively or negatively to GitLab Duo Code review comments. Expect negativity bias. %{linkStart}Learn more%{linkEnd}."
-msgstr "Utilisateurs et utilisatrices ayant réagi positivement ou négativement à des commentaires de revue de code GitLab Duo. Attendez-vous à un biais négatif. %{linkStart}En savoir plus%{linkEnd}."
-
-msgid "CodeReviewCommentsSentimentChart|👍 Approval rate"
-msgstr "👍 Taux d'approbation"
-
-msgid "CodeReviewCommentsSentimentChart|👎 Disapproval rate"
-msgstr "👎 Taux de désapprobation"
 
 msgid "CodeReviewRequestsByRoleChart|Requests by authors"
 msgstr "Demandes des auteur·es"
@@ -19308,9 +19039,6 @@ msgstr "Configurez les paramètres de recherche avancée."
 msgid "Configure settings for exact code search."
 msgstr "Configurez les paramètres pour la recherche de code spécifique."
 
-msgid "Configure settings for semantic search."
-msgstr "Configurez les paramètres de recherche sémantique."
-
 msgid "Configure specific limits for Files API requests that supersede the general user and IP rate limits."
 msgstr "Configurer des limitations spécifiques pour les requêtes à l'API des fichiers pour remplacer celles générales aux IP et utilisateurs."
 
@@ -19359,11 +19087,17 @@ msgstr "Configurez vos environnements à déployer dans des régions géographiq
 msgid "Confirm"
 msgstr "Confirmer"
 
+msgid "Confirm Enrollment"
+msgstr "Confirmer l'inscription"
+
 msgid "Confirm approval"
 msgstr "Confirmer l'approbation"
 
 msgid "Confirm destroy application"
 msgstr "Confirmer la destruction de l'application"
+
+msgid "Confirm enrollment in the Early Access Program"
+msgstr "Confirmer l'inscription au programme d'accès anticipé"
 
 msgid "Confirm new password"
 msgstr "Confirmer le nouveau mot de passe"
@@ -19511,9 +19245,6 @@ msgstr "Le registre de conteneurs n'est pas activé sur cette instance GitLab. D
 
 msgid "Container scanning"
 msgstr "Analyse de conteneurs"
-
-msgid "Container virtual registry not available"
-msgstr ""
 
 msgid "ContainerRegistry| Please visit the %{linkStart}administration settings%{linkEnd} to enable this feature."
 msgstr "Rendez-vous dans les %{linkStart}paramètres d'administration%{linkEnd} pour activer cette fonctionnalité."
@@ -20529,8 +20260,8 @@ msgstr "Copier %{name}"
 msgid "Copy %{protocol} clone URL"
 msgstr "Copier l'URL de clonage %{protocol}"
 
-msgid "Copy Chat Session ID: %{id}"
-msgstr ""
+msgid "Copy Chat Session ID (%{id})"
+msgstr "Copier l'ID de session de chat (%{id})"
 
 msgid "Copy ID"
 msgstr "Copier l'ID"
@@ -21558,6 +21289,9 @@ msgstr "Afficher les données brutes"
 msgid "Current"
 msgstr "Actuelle"
 
+msgid "Current Chat"
+msgstr ""
+
 msgid "Current GitLab Duo Chat"
 msgstr "GitLab Duo Chat actuel"
 
@@ -21975,6 +21709,9 @@ msgstr "Vulnérabilités critiques au fil du temps"
 msgid "DORA4Metrics|Cycle time"
 msgstr "Durée de cycle"
 
+msgid "DORA4Metrics|DORA metrics have moved to %{dashboardsLinkStart}Analytics dashboards%{dashboardsLinkEnd} &gt; %{doraMetricsLinkStart}DORA metrics%{doraMetricsLinkEnd}."
+msgstr "Les métriques DORA ont été déplacées dans %{dashboardsLinkStart}Tableaux de bord de données d'analyse%{dashboardsLinkEnd} &gt; %{doraMetricsLinkStart}Métriques DORA%{doraMetricsLinkEnd}."
+
 msgid "DORA4Metrics|Deployment frequency"
 msgstr "Fréquence de déploiement"
 
@@ -22036,6 +21773,9 @@ msgstr "Délai de mise à disposition des modifications (jours médians)"
 
 msgid "DORA4Metrics|Learn more"
 msgstr "En savoir plus"
+
+msgid "DORA4Metrics|Looking for DORA metrics?"
+msgstr "Vous recherchez les métriques DORA ?"
 
 msgid "DORA4Metrics|Low"
 msgstr "Niveau faible"
@@ -25303,9 +25043,6 @@ msgstr "Nom du répertoire"
 msgid "Disable"
 msgstr "Désactiver"
 
-msgid "Disable %{name}"
-msgstr ""
-
 msgid "Disable 2FA"
 msgstr ""
 
@@ -25324,17 +25061,11 @@ msgstr "Désactiver les nouveautés"
 msgid "Disable fetching cloud alerts if this GitLab instance is isolated from the public internet, or does not use observe.gitlab.com for Observability features."
 msgstr "Désactive la récupération des alertes cloud si cette instance GitLab est isolée de l'internet public ou n'utilise pas observe.gitlab.com pour les fonctionnalités d'observabilité."
 
-msgid "Disable for all"
-msgstr "Désactiver pour tous"
-
 msgid "Disable inviting new members to group or project by group/project owners or project maintainers"
 msgstr "Désactiver la possibilité pour les propriétaires d'un groupe/projet donné ou pour les chargé(e)s de maintenance d'un projet donné d'inviter de nouveaux membres dans ce groupe ou projet"
 
 msgid "Disable password authentication for users with an SSO identity"
 msgstr "Désactiver l'authentification par mot de passe pour les utilisateurs et utilisatrices disposant d'une identité SSO"
-
-msgid "Disable semantic search"
-msgstr "Désactiver la recherche sémantique"
 
 msgid "Disabled"
 msgstr "Désactivé"
@@ -25486,7 +25217,7 @@ msgid "Display view"
 msgstr "Afficher la vue"
 
 msgid "Displaying frequently visited projects"
-msgstr "Affichage des projets fréquemment consultés"
+msgstr ""
 
 msgid "Do not display content for customer experience improvement and offers from third parties"
 msgstr "Ne pas afficher le contenu pour l'amélioration de l'expérience client ni les offres tierces"
@@ -25499,9 +25230,6 @@ msgstr "N'incluez pas le nom d'utilisateur dans l'URL, utilisez le champ nom d'u
 
 msgid "Do not show again"
 msgstr ""
-
-msgid "Do you still want to merge?"
-msgstr "Voulez-vous toujours procéder à la fusion ?"
 
 msgid "Do you want to remove this deploy key?"
 msgstr "Voulez-vous supprimer cette clé de déploiement ?"
@@ -25716,6 +25444,12 @@ msgstr "Déposez vos fichiers pour commencer le téléversement."
 msgid "DropdownWidget|An error occurred while fetching the assigned %{issuableAttribute} of the selected %{issuableType}."
 msgstr "Une erreur s'est produite lors de la récupération de l'attribut assigné « %{issuableAttribute} » de l'élément « %{issuableType} » sélectionné."
 
+msgid "DropdownWidget|Cancel"
+msgstr "Annuler"
+
+msgid "DropdownWidget|Edit %{issuableAttribute}"
+msgstr "Modifier %{issuableAttribute}"
+
 msgid "DropdownWidget|Failed to fetch the %{issuableAttribute} for this %{issuableType}. Please try again."
 msgstr "Échec de la récupération de %{issuableAttribute} pour ce(tte) %{issuableType}. Veuillez réessayer."
 
@@ -25733,6 +25467,12 @@ msgstr "Aucun(e) %{issuableAttribute} ouvert(e) trouvé(e)"
 
 msgid "DropdownWidget|Select %{issuableAttribute}"
 msgstr "Sélectionner %{issuableAttribute}"
+
+msgid "DropdownWidget|You do not have permission to view the currently assigned %{issuableAttribute} and will not be able to choose it again if you reassign it."
+msgstr "Vous n'avez pas la permission d'afficher le %{issuableAttribute} actuellement assigné et ne pourrez pas le choisir à nouveau si vous le réassignez."
+
+msgid "DropdownWidget|You don't have permission to view this %{issuableAttribute}."
+msgstr "Vous n'avez pas la permission de voir ce(tte) %{issuableAttribute}."
 
 msgid "Due Date"
 msgstr "Date d'échéance"
@@ -25833,9 +25573,6 @@ msgstr "GitLab Duo"
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
-msgid "DuoAgenticChat|GitLab Duo Agentic Chat is unavailable"
-msgstr "GitLab Duo Agentic Chat est indisponible"
-
 msgid "DuoAgenticChat|GitLab Duo is already responding to this chat in another tab or location. Start a new chat, or wait for GitLab Duo to finish before sending a new message."
 msgstr "GitLab Duo répond déjà à cette conversation dans un autre onglet ou à un autre emplacement. Lancez une nouvelle conversation ou attendez que GitLab Duo ait terminé avant d'envoyer un nouveau message."
 
@@ -25857,23 +25594,11 @@ msgstr "Il ne reste plus de crédits GitLab pour cette période de facturation. 
 msgid "DuoAgenticChat|No credits remain for this billing period. To continue collaborating with GitLab Duo, turn off the Agentic mode toggle. You can still get AI assistance, just without the advanced agentic features. %{linkStart}Learn more%{linkEnd}."
 msgstr "Il ne reste plus de crédits pour cette période de facturation. Pour continuer à collaborer avec GitLab Duo, désactivez le mode agentique. Vous pouvez toujours bénéficier de l'assistance IA, mais sans les fonctionnalités avancées du mode agentique. %{linkStart}En savoir plus%{linkEnd}."
 
-msgid "DuoAgenticChat|Return to Classic Chat"
-msgstr "Retourner au chat classique"
-
-msgid "DuoAgenticChat|Select default namespace"
-msgstr "Sélectionner un espace de nommage par défaut"
-
 msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
 msgstr "L'agent associé à cette conversation n'est plus disponible. Vous pouvez consulter l'historique de la conversation mais vous ne pouvez pas envoyer de nouveaux messages."
 
 msgid "DuoAgenticChat|This chat was deleted."
 msgstr "Cette discussion a été supprimée."
-
-msgid "DuoAgenticChat|To use Agentic Chat, select a default namespace in your %{preferencesLinkStart}user profile preferences%{preferencesLinkEnd}. Alternatively, turn off the  %{agenticModeStart}Agentic toggle%{agenticModeEnd} to return to Classic Chat."
-msgstr "Pour utiliser le chat agentique, sélectionnez un espace de nommage par défaut dans vos %{preferencesLinkStart}préférences de profil utilisateur%{preferencesLinkEnd}. Vous pouvez également désactiver le  %{agenticModeStart}mode agentique%{agenticModeEnd} pour revenir au chat classique."
-
-msgid "DuoAgenticChat|To use Agentic Chat, select a default namespace in your user profile preferences. Alternatively, turn off the Agentic toggle to return to Classic Chat."
-msgstr "Pour utiliser le chat agentique, sélectionnez un espace de nommage par défaut dans vos préférences de profil utilisateur. Vous pouvez également désactiver le mode agentique pour revenir au chat classique."
 
 msgid "DuoAgenticChat|Turn off Agentic mode"
 msgstr "Désactiver le mode agentique"
@@ -26046,6 +25771,9 @@ msgstr "Propriétaire"
 msgid "DuoAgentsPlatform|Path to configuration file"
 msgstr "Chemin d'accès au fichier de configuration"
 
+msgid "DuoAgentsPlatform|Prompt"
+msgstr "Prompt"
+
 msgid "DuoAgentsPlatform|Read file"
 msgstr ""
 
@@ -26062,6 +25790,9 @@ msgid "DuoAgentsPlatform|Search for a session"
 msgstr "Rechercher une session"
 
 msgid "DuoAgentsPlatform|Search issues"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Select a flow"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Select a service account user"
@@ -26087,6 +25818,9 @@ msgstr ""
 
 msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
 msgstr "Une erreur s'est produite lors de la récupération des flux d'agent"
+
+msgid "DuoAgentsPlatform|Start agent session"
+msgstr ""
 
 msgid "DuoAgentsPlatform|The trigger could not be created. Try again."
 msgstr "Le déclencheur n'a pas pu être créé. Réessayez."
@@ -26139,6 +25873,9 @@ msgstr "Agentique"
 msgid "DuoChat|Agentic mode (Beta)"
 msgstr "Mode agentique (bêta)"
 
+msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
+msgstr "Un administrateur a désactivé GitLab Duo pour cette %{reason}"
+
 msgid "DuoChat|Ask a question about GitLab"
 msgstr "Posez une question à propos de GitLab"
 
@@ -26150,6 +25887,9 @@ msgstr "Par exemple, %{linkStart}qu'est-ce qu'une bifurcation%{linkEnd} ?"
 
 msgid "DuoChat|GitLab Duo Chat"
 msgstr "GitLab Duo Chat"
+
+msgid "DuoChat|GitLab Duo with Amazon Q"
+msgstr "GitLab Duo avec Amazon Q"
 
 msgid "DuoChat|Give feedback"
 msgstr "Donner votre avis"
@@ -26178,11 +25918,11 @@ msgstr "Une erreur s'est produite lors de la communication avec GitLab Duo Chat.
 msgid "DuoChat|What is a fork?"
 msgstr "Qu'est-ce qu'une bifurcation ?"
 
-msgid "DuoCodeReview|:warning: Code Review Flow is enabled but the service account needs to be verified. Contact your administrator."
-msgstr ""
+msgid "DuoChat|group"
+msgstr "groupe"
 
-msgid "DuoCodeReview|:warning: Code Review Flow is not enabled. Contact your group administrator to enable the Code Review foundational flow in the top-level group."
-msgstr ":warning: Le flux de revue de code n'est pas activé. Contactez l'admin de votre groupe pour activer le flux de base de revue de code dans le groupe de niveau supérieur."
+msgid "DuoChat|project"
+msgstr "projet"
 
 msgid "DuoCodeReview|:warning: Something went wrong and the review request was stopped. Please request a new review."
 msgstr ":warning: Une erreur s'est produite et la demande de revue a été interrompue. Veuillez procéder à une nouvelle demande."
@@ -26217,7 +25957,7 @@ msgstr ""
 msgid "DuoCodeReview|GitLab Duo Code Review"
 msgstr "Revue de code GitLab Duo"
 
-msgid "DuoCodeReview|GitLab Duo Code Review was not automatically added. Contact your administrator to verify your account has access to this feature."
+msgid "DuoCodeReview|GitLab Duo Code Review was not automatically added because your account requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
 msgstr ""
 
 msgid "DuoCodeReview|I encountered some problems while responding to your query. Please try again later."
@@ -26235,7 +25975,7 @@ msgstr "Lorsqu'il y est autorisé, GitLab Duo analysera automatiquement les nouv
 msgid "DuoCodeReview|When enabled, GitLab Duo will automatically review new merge requests. Draft merge requests and merge requests without changes are skipped."
 msgstr ""
 
-msgid "DuoCodeReview|You don't have access to GitLab Duo Code Review. Contact your administrator to verify your account has access to this feature."
+msgid "DuoCodeReview|You don't have access to GitLab Duo Code Review. This feature requires GitLab Duo Enterprise. Contact your administrator to upgrade your account."
 msgstr ""
 
 msgid "DuoCodeReview|is reviewing your merge request and will let you know when it's finished"
@@ -26243,9 +25983,6 @@ msgstr "examine actuellement votre requête de fusion et vous informera lorsque 
 
 msgid "DuoCodeReview|is working on a reply"
 msgstr "élabore une réponse"
-
-msgid "DuoCodeReview|started %{session_link} and will let you know when it's finished"
-msgstr ""
 
 msgid "DuoCoreTrialDiscover|Accelerate learning and collaboration through AI interaction"
 msgstr "Accélérer l'apprentissage et la collaboration en interagissant avec l'IA"
@@ -26616,23 +26353,17 @@ msgstr "Utilisez la détection de faux positifs pour les vulnérabilités sur la
 msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
 msgstr "Posez des questions, explorez des concepts, testez des idées et recevez des commentaires instantanés, directement dans votre flux de travail."
 
-msgid "DuoWorkflowSettings|Allow external MCP tools"
-msgstr "Autoriser les outils MCP externes"
-
-msgid "DuoWorkflowSettings|Allow the IDE to access external MCP tools."
-msgstr "Autorisez l'EDI à accéder aux outils MCP externes."
-
 msgid "DuoWorkflowSettings|Control how GitLab Duo handles potential prompt injection attempts."
 msgstr "Contrôlez la manière dont GitLab Duo gère les tentatives potentielles d'injection d'invites."
-
-msgid "DuoWorkflowSettings|External MCP tools"
-msgstr "Outils MCP externes"
 
 msgid "DuoWorkflowSettings|Interrupt"
 msgstr "Interrompre"
 
 msgid "DuoWorkflowSettings|Log only"
 msgstr "Consigner uniquement"
+
+msgid "DuoWorkflowSettings|Model Context Protocol"
+msgstr "Protocole de définition du contexte des modèles"
 
 msgid "DuoWorkflowSettings|No checks"
 msgstr "Aucune vérification"
@@ -26648,6 +26379,12 @@ msgstr "Analysez et consignez les résultats, mais ne bloquez pas les requêtes.
 
 msgid "DuoWorkflowSettings|Turn off scanning entirely. No prompt data is sent to third-party services."
 msgstr "Désactivez complètement l'analyse. Aucune donnée d'invite n'est envoyée à des services tiers."
+
+msgid "DuoWorkflowSettings|Turn on MCP support for GitLab Duo Chat (Agentic) and GitLab Duo Agent Platform."
+msgstr "Activez la prise en charge du MCP pour GitLab Duo Chat (Agentic) et GitLab Duo Agent Platform."
+
+msgid "DuoWorkflowSettings|Turn on support for Model Context Protocol (MCP)"
+msgstr "Activer la prise en charge du protocole de définition du contexte des modèles (MCP)"
 
 msgid "Duplicate entries found for compliance controls for the requirement."
 msgstr "Des doublons ont été trouvés dans les contrôles de conformité pour cette exigence."
@@ -26918,9 +26655,6 @@ msgstr "Barre d'outils éditeur"
 msgid "Editor|Code Editor. Press %{keyCombo} to toggle tab key behavior between indentation and navigation. Editing %{blobPath}."
 msgstr "Éditeur de code. Appuyez sur %{keyCombo} pour alterner le comportement de la touche de tabulation entre le retrait de ligne et la navigation. Modification de %{blobPath}."
 
-msgid "Editor|Editor accessibility guide"
-msgstr "Guide d'accessibilité de l'éditeur"
-
 msgid "Edits"
 msgstr "Modifications"
 
@@ -26954,14 +26688,8 @@ msgstr "Courriel %{number}"
 msgid "Email Notification"
 msgstr "Notification par courriel"
 
-msgid "Email OTP:"
-msgstr "OTP par email :"
-
 msgid "Email address copied"
 msgstr "Adresse de courriel copiée"
-
-msgid "Email address is required."
-msgstr ""
 
 msgid "Email address suffix"
 msgstr "Suffixe de l'adresse de courriel"
@@ -27467,9 +27195,6 @@ msgstr "Saisir l'URL de l'epic confidentiel"
 msgid "Enter confidential issue URL"
 msgstr "Saisir l'URL du ticket confidentiel"
 
-msgid "Enter confidential ticket URL"
-msgstr "Saisir l'URL du ticket confidentiel"
-
 msgid "Enter duration"
 msgstr "Entrer la durée"
 
@@ -27625,12 +27350,6 @@ msgstr "Le tableau de bord des environnements fournit un résumé de l'état des
 
 msgid "EnvironmentsDashboard|This dashboard displays 3 environments per project, and is linked to the Operations Dashboard. When you add or remove a project from one dashboard, GitLab adds or removes the project from the other. %{linkStart}More information%{linkEnd}"
 msgstr "Ce tableau de bord affiche 3 environnements par projet, et est lié au Tableau de bord des Opérations. Lorsque vous ajoutez ou supprimez un projet d'un tableau de bord, GitLab l'ajoute ou le supprime de l'autre tableau de bord. %{linkStart}Plus d'informations%{linkEnd}"
-
-msgid "Environments|%{requestLinkStart}Request version support%{requestLinkEnd} or %{apiLinkStart}use API%{apiLinkEnd} to set resource path."
-msgstr "%{requestLinkStart}Demandez la prise en charge de la version%{requestLinkEnd} ou %{apiLinkStart}utilisez l'API%{apiLinkEnd} pour définir le chemin d'accès à cette ressource."
-
-msgid "Environments|(available version - %{version})"
-msgstr "(version disponible - %{version})"
 
 msgid "Environments|A freeze period is in effect from %{startTime} to %{endTime}. Deployments might fail during this time. For more information, see the %{docsLinkStart}deploy freeze documentation%{docsLinkEnd}."
 msgstr "Une période de gel est en vigueur du %{startTime} au %{endTime}. Les déploiements pourraient échouer au cours de celle-ci. Pour plus d'informations, reportez-vous à la %{docsLinkStart}documentation sur le gel des déploiements%{docsLinkEnd}."
@@ -27839,9 +27558,6 @@ msgstr "Synchronisé"
 msgid "Environments|The description is displayed to anyone who can see this environment."
 msgstr "La description est visible par quiconque ayant accès à cet environnement."
 
-msgid "Environments|The preferred version of your resource is not supported:"
-msgstr "La version préférée de votre ressource n'est pas prise en charge :"
-
 msgid "Environments|There are no deployments for this environment yet. %{linkStart}Learn more about setting up deployments.%{linkEnd}"
 msgstr "Il n'y a pas encore de déploiement pour cet environnement. %{linkStart}En savoir plus sur la mise en place de déploiements.%{linkEnd}"
 
@@ -27853,9 +27569,6 @@ msgstr "Cette action va %{docsStart}restaurer cet environnement%{docsEnd} en rev
 
 msgid "Environments|Unable to access the following resources from this environment. Check your authorization on the following and try again:"
 msgstr "Impossible d'accéder aux ressources suivantes à partir de cet environnement. Vérifiez votre autorisation en lien avec l'élément suivant et réessayez :"
-
-msgid "Environments|Unable to discover supported Flux resource versions."
-msgstr "Impossible de trouver les versions des ressources Flux prises en charge."
 
 msgid "Environments|Updating"
 msgstr "Mise à jour"
@@ -29289,9 +29002,6 @@ msgstr "Échec du chargement des projets"
 msgid "Failed to load related branches"
 msgstr "Échec du chargement des branches associées"
 
-msgid "Failed to load security configuration"
-msgstr ""
-
 msgid "Failed to load stack trace."
 msgstr "Échec du chargement de la trace de pile."
 
@@ -29468,12 +29178,6 @@ msgstr "Détail des échecs"
 
 msgid "False"
 msgstr "Faux"
-
-msgid "Fast forward merge is not possible. Please rebase or use merge train."
-msgstr "La fusion en avance rapide n'est pas possible. Veuillez procéder à une rebase ou utiliser un train de fusion."
-
-msgid "Fast forward merge is not possible. Please rebase."
-msgstr "La fusion en avance rapide n'est pas possible. Veuillez procéder à une rebase."
 
 msgid "Fast timeout"
 msgstr "Délai d'expiration rapide"
@@ -29974,8 +29678,8 @@ msgstr "Rechercher par chemin d'accès"
 msgid "Find file"
 msgstr "Rechercher un fichier"
 
-msgid "Find the activation code for a purchased or renewed subscription in the %{linkStart}Customers Portal%{linkEnd} or purchase confirmation email."
-msgstr "Vous retrouverez le code d'activation d'un abonnement acheté ou renouvelé dans le %{linkStart}portail clients%{linkEnd} ou dans le courriel de confirmation d'achat."
+msgid "Find the activation code for a purchased or renewed subscription in the Customers Portal or purchase confirmation email."
+msgstr "Trouvez le code d'activation d'un abonnement acheté ou renouvelé dans le portail clients ou dans le courriel de confirmation d'achat."
 
 msgid "FindFile|Switch branch/tag"
 msgstr "Changer de branche/d'étiquette"
@@ -30331,11 +30035,11 @@ msgstr "Disponibilité"
 msgid "FoundationalAgents|Availability settings"
 msgstr "Paramètres de disponibilité"
 
-msgid "FoundationalAgents|Control the availability of each foundational agent individually."
-msgstr "Contrôlez individuellement la disponibilité de chaque agent de base."
+msgid "FoundationalAgents|Control whether %{linkStart}GitLab Duo foundational agents%{linkEnd} are available."
+msgstr "Contrôlez si les %{linkStart}agents de base GitLab Duo%{linkEnd} sont disponibles."
 
-msgid "FoundationalAgents|Control whether foundational agents are available by default."
-msgstr "Contrôlez si les agents de base sont disponibles par défaut."
+msgid "FoundationalAgents|Control whether foundational agents are available."
+msgstr "Contrôlez si les agents de base sont disponibles."
 
 msgid "FoundationalAgents|Default availability"
 msgstr "Disponibilité par défaut"
@@ -30352,14 +30056,20 @@ msgstr "Les agents de base ne sont pas disponibles."
 msgid "FoundationalAgents|Off"
 msgstr "Désactivés"
 
+msgid "FoundationalAgents|Off (default)"
+msgstr "Désactivé (par défaut)"
+
+msgid "FoundationalAgents|Off by default"
+msgstr "Désactivée par défaut"
+
 msgid "FoundationalAgents|On"
 msgstr "Activés"
 
-msgid "FoundationalAgents|Use default (Off)"
-msgstr "Utiliser par défaut (Désactivé)"
+msgid "FoundationalAgents|On (default)"
+msgstr "Activé (par défaut)"
 
-msgid "FoundationalAgents|Use default (On)"
-msgstr "Utiliser par défaut (Activé)"
+msgid "FoundationalAgents|On by default"
+msgstr "Activée par défaut"
 
 msgid "FoundationalAgents|When turned on, foundational agents are available for projects in this group. %{linkStart}What are foundational agents%{linkEnd}?"
 msgstr "Lorsqu'ils sont activés, les agents de base sont disponibles pour les projets de ce groupe. %{linkStart}Qu'est-ce qu'un agent de base%{linkEnd} ?"
@@ -31493,9 +31203,6 @@ msgstr "Limitations de débit Git LFS"
 msgid "Git LFS status:"
 msgstr "État de Git LFS :"
 
-msgid "Git SSH operations"
-msgstr ""
-
 msgid "Git global setup"
 msgstr "Configuration globale de Git"
 
@@ -31678,6 +31385,9 @@ msgstr "Importation depuis GitLab"
 
 msgid "GitLab KAS"
 msgstr "GitLab KAS"
+
+msgid "GitLab Next|Next"
+msgstr "Suivant"
 
 msgid "GitLab Observability Backend requests"
 msgstr "Requêtes GitLab Observability Backend"
@@ -32263,9 +31973,6 @@ msgstr "Commits"
 
 msgid "GlobalSearch|Could not load search results. Refresh the page to try again."
 msgstr "Impossible de charger les résultats de la recherche. Veuillez actualiser la page pour réessayer."
-
-msgid "GlobalSearch|Dead queue length"
-msgstr "Taille de la file d'attente inactive"
 
 msgid "GlobalSearch|Epics"
 msgstr "Épopées"
@@ -33191,6 +32898,9 @@ msgstr "Le groupe « %{group_name} » est en cours de suppression."
 msgid "Group '%{group_name}' was successfully updated."
 msgstr "Le groupe « %{group_name} » a été mis à jour avec succès."
 
+msgid "Group '%{group_name}' will be deleted on %{date}."
+msgstr "Le groupe '%{group_name}' sera supprimé le %{date}."
+
 msgid "Group Git LFS status:"
 msgstr "État du stockage Git LFS du groupe :"
 
@@ -33305,9 +33015,6 @@ msgstr ""
 msgid "Group overview content"
 msgstr "Contenu de la vue d'ensemble du groupe"
 
-msgid "Group path"
-msgstr "Chemin d'accès au groupe"
-
 msgid "Group project URLs are prefixed with the group namespace"
 msgstr "Les URL du projet de groupe contiennent un préfixe correspondant à l'espace de nommage du groupe"
 
@@ -33415,12 +33122,6 @@ msgstr ""
 
 msgid "GroupProjectArchiveSettings|Make your project read-only. You can still access its data, work items, and merge requests."
 msgstr ""
-
-msgid "GroupProjectArchiveSettings|To archive this group, you must restore it from deletion."
-msgstr "Pour archiver ce groupe, vous devez le restaurer après suppression."
-
-msgid "GroupProjectArchiveSettings|To archive this project, you must restore it from deletion."
-msgstr "Pour archiver ce projet, vous devez le restaurer après suppression."
 
 msgid "GroupProjectUnarchiveSettings|An error occurred while unarchiving the group. Please refresh the page and try again."
 msgstr "Une erreur s'est produite lors du désarchivage du groupe. Veuillez actualiser la page pour réessayer."
@@ -34804,7 +34505,7 @@ msgid "HomePageMergeRequestsWidget|Waiting for your review"
 msgstr ""
 
 msgid "HomePageProjectsWidget|Your projects are not available. Please refresh the page to try again."
-msgstr "Vos projets ne sont pas disponibles. Veuillez actualiser la page pour réessayer."
+msgstr ""
 
 msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
 msgstr "Vos derniers éléments consultés ne sont pas disponibles. Veuillez actualiser la page pour réessayer."
@@ -36854,9 +36555,6 @@ msgstr "L’intégration ne peut pas être réinitialisée."
 msgid "Integrations|Integration details"
 msgstr "Détails de l'intégration"
 
-msgid "Integrations|Integration properties exceed maximum size of %{max_size}"
-msgstr "Les propriétés d'intégration dépassent la taille maximale de %{max_size}"
-
 msgid "Integrations|Issues created in Jira are shown here once you have created the issues in project setup in Jira."
 msgstr "Les tickets créés dans Jira sont affichés ici une fois que vous avez créé les tickets dans la configuration du projet sur Jira."
 
@@ -36934,12 +36632,6 @@ msgstr "Il n'y a aucune exclusion"
 
 msgid "Integrations|There are no projects using custom settings"
 msgstr "Aucun projet n'utilise de paramètres personnalisés"
-
-msgid "Integrations|This integration is deprecated and replaced with the %{linkStart}GitLab for Slack app%{linkEnd}. Contact your GitLab administrator for help."
-msgstr "Cette intégration est obsolète et remplacée par %{linkStart}l'appli GitLab pour Slack%{linkEnd}. Contactez votre admin GitLab pour obtenir de l'aide."
-
-msgid "Integrations|This integration is deprecated. Install the %{linkStart}GitLab for Slack app%{linkEnd} instead."
-msgstr "Cette intégration est obsolète. Installez plutôt %{linkStart}l'appli GitLab pour Slack%{linkEnd}."
 
 msgid "Integrations|This integration, and inheriting projects were reset."
 msgstr "Cette intégration et les projets qui en héritent ont été réinitialisés."
@@ -37078,9 +36770,6 @@ msgstr "Identifiant ou mot de passe non valide"
 
 msgid "Invalid name %{input} was given for this default stage, allowed names: %{names}"
 msgstr "Un nom invalide (%{input}) a été donné pour cette phase de staging par défaut, noms autorisés : %{names}"
-
-msgid "Invalid name for the compliance control %{name}"
-msgstr "Nom invalide pour le contrôle de conformité %{name}"
 
 msgid "Invalid passkey data received. Try creating a new passkey."
 msgstr "Des données de clé d'accès invalides ont été reçues. Essayez de créer une nouvelle clé d'accès."
@@ -39055,12 +38744,6 @@ msgstr "Faire défiler vers le bas"
 msgid "Job|Scroll to next failure"
 msgstr "Aller à l'échec suivant"
 
-msgid "Job|Scroll to next result"
-msgstr "Passer au résultat suivant"
-
-msgid "Job|Scroll to previous result"
-msgstr "Passer au résultat précédent"
-
 msgid "Job|Scroll to top"
 msgstr "Faire défiler vers le haut"
 
@@ -39971,9 +39654,6 @@ msgstr "En savoir plus sur la liaison de tickets"
 msgid "Learn more about linking issues and incidents"
 msgstr "En savoir plus sur la liaison de tickets et d'incidents"
 
-msgid "Learn more about linking tickets"
-msgstr "En savoir plus sur la liaison des tickets"
-
 msgid "Learn more about max seats used"
 msgstr "En savoir plus sur le nombre max. de sièges utilisés"
 
@@ -40222,6 +39902,9 @@ msgstr "Let's Encrypt n'accepte pas les courriels sur example.com"
 
 msgid "Let's Encrypt is a free, automated, and open certificate authority (CA) that gives digital certificates in order to enable HTTPS (SSL/TLS) for websites. Learn more about Let's Encrypt configuration by following the %{docs_link_start}documentation on GitLab Pages%{docs_link_end}."
 msgstr "Let's Encrypt est une autorité de certification (CA) gratuite, automatisée et ouverte, qui fournit des certificats numériques afin d'activer HTTPS (SSL/TLS) pour les sites Web. Pour en savoir plus sur la configuration de Let's Encrypt, consultez la %{docs_link_start}documentation de GitLab Pages%{docs_link_end}."
+
+msgid "Let's create your first group and project"
+msgstr "Créons votre premier groupe et votre premier projet"
 
 msgid "License"
 msgstr "Licence"
@@ -40711,6 +40394,9 @@ msgstr "Verrouille la discussion."
 msgid "LoggedOutMarketingHeader|Contact Sales"
 msgstr "Contacter le service commercial"
 
+msgid "LoggedOutMarketingHeader|Explore GitLab"
+msgstr "Explorer GitLab"
+
 msgid "LoggedOutMarketingHeader|Pricing"
 msgstr "Tarification"
 
@@ -41121,9 +40807,6 @@ msgstr "Remplacer"
 
 msgid "MarkdownEditor|Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr "Proposez des modifications de code qui peuvent être appliquées immédiatement et en un clic. Lancez-vous !"
-
-msgid "MarkdownEditor|Toggle section"
-msgstr "Section Réduire/Agrandir"
 
 msgid "MarkdownEditor|header"
 msgstr "en-tête"
@@ -41572,9 +41255,6 @@ msgstr "Durée maximale pendant laquelle les utilisateurs sont autorisés à ign
 msgid "Maximum time, in seconds, for a web terminal websocket connection. 0 for unlimited."
 msgstr "Durée maximale, en secondes, pour une connexion websocket du terminal Web. Définir sur 0 pour une durée illimitée."
 
-msgid "Maximum trigrams per file"
-msgstr "Nombre maximal de trigrammes par fichier"
-
 msgid "Maximum unauthenticated API requests per rate limit period per IP"
 msgstr "Nombre maximum de requêtes d'API non authentifiées par période de la limite de fréquence et par IP"
 
@@ -41646,9 +41326,6 @@ msgstr "%{count} des %{total} autorisations sélectionnées"
 
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
 msgstr "%{requirement} doit être activé pour pouvoir activer %{permission}"
-
-msgid "MemberRole|A sharding key (namespace_id or organization_id) is required"
-msgstr "Une clé de fragmentation (namespace_id ou organization_id) est requise"
 
 msgid "MemberRole|Access level"
 msgstr "Niveau d'accès"
@@ -41959,8 +41636,8 @@ msgstr "Le rôle de Planificateur convient aux membres de l'équipe qui doivent 
 msgid "MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code."
 msgstr "Le rôle Rapporteur convient aux membres de l'équipe qui doivent rester informés sur un projet ou un groupe, mais ne contribuent pas activement au code."
 
-msgid "MemberRole|The Security Manager role is for security team members who need to view and manage security features for the group or project."
-msgstr "Le rôle de responsable de la sécurité est destiné aux membres de l'équipe de sécurité qui ont besoin de consulter et de gérer les fonctionnalités de sécurité pour le groupe ou le projet."
+msgid "MemberRole|The Security Manager role provides comprehensive visibility and management over security aspects of the group or project."
+msgstr "Le rôle de responsable de la sécurité offre une visibilité et une gestion complètes des aspects liés à la sécurité du groupe ou du projet."
 
 msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
 msgstr "Ce membre est un utilisateur ou une utilisatrice LDAP. La modification de son rôle outrepassera les paramètres de synchronisation du groupe LDAP."
@@ -42374,6 +42051,9 @@ msgstr "Page d'accueil des requêtes de fusion"
 
 msgid "Merge request must be open."
 msgstr "La demande de fusion doit être ouverte."
+
+msgid "Merge request must be rebased, because a fast-forward merge is not possible."
+msgstr "La requête de fusion doit être rebasée car une fusion en avance rapide n'est pas possible."
 
 msgid "Merge request must not be draft."
 msgstr "La demande de fusion ne doit pas être un brouillon."
@@ -43135,9 +42815,6 @@ msgstr "Vous ne pouvez ni pousser ni récupérer de dépôt tant que vous n'avez
 
 msgid "MissingSSHKeyWarningLink|You won't be able to pull or push repositories via SSH until you add an SSH key to your profile"
 msgstr "Vous ne pourrez ni tirer ni pousser vers des dépôts via SSH tant que vous n'aurez pas ajouté une clé SSH à votre profil"
-
-msgid "Mixed"
-msgstr "Mixte"
 
 msgid "MlExperimentTracking|%d experiment"
 msgid_plural "MlExperimentTracking|%d experiments"
@@ -43919,9 +43596,6 @@ msgstr "Déplacer le scénario de test"
 msgid "Move this item to another group or project"
 msgstr "Déplacer cet élément vers un autre groupe ou projet"
 
-msgid "Move ticket"
-msgstr "Déplacer le ticket"
-
 msgid "Move up"
 msgstr "Déplacer vers le haut"
 
@@ -44663,8 +44337,8 @@ msgstr "Nouveau projet/dépôt"
 msgid "New public deploy key"
 msgstr "Nouvelle clé de déploiement publique"
 
-msgid "New related item"
-msgstr "Nouvel élément associé"
+msgid "New related %{issueType}"
+msgstr "Nouveau %{issueType} lié"
 
 msgid "New release"
 msgstr "Nouvelle release"
@@ -45095,9 +44769,6 @@ msgstr "Aucun label prioritaire correspondant à ce nom ou à cette description"
 msgid "No prioritized labels yet!"
 msgstr "Pas encore d'étiquettes prioritaires !"
 
-msgid "No profile applied"
-msgstr "Aucun profil appliqué"
-
 msgid "No project found"
 msgstr "Aucun projet trouvé"
 
@@ -45130,9 +44801,6 @@ msgstr "Aucune étiquette associée trouvée"
 
 msgid "No repository"
 msgstr "Aucun dépôt"
-
-msgid "No resources found"
-msgstr "Aucune ressource trouvée"
 
 msgid "No results"
 msgstr "Aucun résultat"
@@ -47441,9 +47109,6 @@ msgstr "Seul reCAPTCHA v2 est supporté :"
 msgid "Only required if not using role instance credentials."
 msgstr "Requis uniquement si vous n'utilisez pas les identifiants de l'instance de rôle."
 
-msgid "Only the author can change visibility settings"
-msgstr ""
-
 msgid "Only track method calls that take longer to complete than the given duration."
 msgstr "Ne suivre que les appels de méthode qui prennent plus de temps que prévu."
 
@@ -49239,9 +48904,6 @@ msgstr "First Contentful Paint"
 msgid "PerformanceBar|Frontend resources"
 msgstr "Ressources du frontend"
 
-msgid "PerformanceBar|GitLab running in SaaS mode"
-msgstr ""
-
 msgid "PerformanceBar|Gitaly calls"
 msgstr "Appels Gitaly"
 
@@ -49268,9 +48930,6 @@ msgstr "Requête effectuée depuis Canary"
 
 msgid "PerformanceBar|SQL queries"
 msgstr "Requêtes SQL"
-
-msgid "PerformanceBar|SaaS"
-msgstr ""
 
 msgid "PerformanceBar|Show stats"
 msgstr "Afficher les stats"
@@ -50275,9 +49934,6 @@ msgstr "Sélectionnées"
 
 msgid "Pipelines|Something went wrong while cleaning runners cache."
 msgstr "Une erreur s'est produite lors du nettoyage du cache des exécuteurs."
-
-msgid "Pipelines|Something went wrong while updating pipeline information"
-msgstr "Une erreur s'est produite lors de la mise à jour des informations relatives au pipeline"
 
 msgid "Pipelines|Start using inputs"
 msgstr "Commencer à utiliser les entrées"
@@ -51496,9 +51152,6 @@ msgstr "Aperçu du Markdown"
 msgid "Preview changes"
 msgstr "Aperçu des modifications"
 
-msgid "Preview default profile"
-msgstr "Aperçu du profil par défaut"
-
 msgid "Preview diagram"
 msgstr "Aperçu du diagramme"
 
@@ -51940,8 +51593,8 @@ msgstr "Clé d'accès"
 msgid "ProfilesAuthentication|Passkeys"
 msgstr "Clés d'accès"
 
-msgid "ProfilesAuthentication|Passkeys allow you to sign in securely with your device instead of a password. %{link_start}Learn more about passkeys%{link_end}."
-msgstr "Les clés d'accès vous permettent de vous connecter en toute sécurité avec votre appareil sans utiliser de mot de passe. %{link_start}En savoir plus sur les clés d'accès%{link_end}."
+msgid "ProfilesAuthentication|Passkeys allow you to sign in securely with your device instead of a password. Learn more about passkeys."
+msgstr "Les clés d'accès vous permettent de vous connecter en toute sécurité avec votre appareil sans utiliser de mot de passe. En savoir plus sur les clés d'accès."
 
 msgid "ProfilesAuthentication|Passkeys sign-in"
 msgstr "Connexion par clé d'accès"
@@ -52692,6 +52345,9 @@ msgstr "Création du projet « %{project_name} » effectuée."
 
 msgid "Project '%{project_name}' was successfully updated."
 msgstr "Mise à jour du projet « %{project_name} » effectuée."
+
+msgid "Project '%{project_name}' will be deleted on %{date}."
+msgstr "Le projet %{project_name} sera supprimé le %{date}."
 
 msgid "Project Badges"
 msgstr "Badges de projet"
@@ -53698,9 +53354,6 @@ msgstr "Publique"
 msgid "ProjectSettings|Publish, store, and view packages in a project."
 msgstr "Publiez, stockez et visualisez les paquets dans un projet."
 
-msgid "ProjectSettings|Regex explanation"
-msgstr ""
-
 msgid "ProjectSettings|Regex that all merge request titles must match"
 msgstr "Expression rationnelle à laquelle tous les titres de requêtes de fusion doivent correspondre"
 
@@ -53814,9 +53467,6 @@ msgstr "Le modèle par défaut s'appliquera à l'enregistrement."
 
 msgid "ProjectSettings|The host of your data collector instance."
 msgstr "L'hôte de l'instance de votre collecteur de données."
-
-msgid "ProjectSettings|The plain language explanation of what this expression enforces. Consider including examples that will pass."
-msgstr ""
 
 msgid "ProjectSettings|These checks must pass before merge requests can be merged."
 msgstr "Ces vérifications doivent être faites avant de pouvoir effectuer la fusion des requêtes de fusion."
@@ -54043,9 +53693,6 @@ msgstr ""
 msgid "Projects contributed to"
 msgstr "Projets auxquels vous avez contribué"
 
-msgid "Projects could not be loaded. Refresh the page to try again."
-msgstr ""
-
 msgid "Projects help you organize your work. They contain your file repository, issues, merge requests, and so much more."
 msgstr "Les projets vous aident à organiser votre travail. Ils contiennent votre dépôt de fichiers, vos tickets, vos requêtes de fusion et bien plus encore."
 
@@ -54080,7 +53727,7 @@ msgid "Projects with write access"
 msgstr "Projets avec un accès en écriture"
 
 msgid "Projects you visit will appear here."
-msgstr "Les projets que vous visitez apparaîtront ici."
+msgstr ""
 
 msgid "ProjectsEdit|An error occurred updating this project. Please try again."
 msgstr "Une erreur s'est produite lors de la mise à jour de ce projet. Veuillez réessayer."
@@ -54113,6 +53760,9 @@ msgstr[1] "%d groupes ou espaces de nommage trouvés"
 
 msgid "ProjectsNew|(optional)"
 msgstr "(facultatif)"
+
+msgid "ProjectsNew|Add a Getting Started README"
+msgstr "Ajouter un README de premiers pas"
 
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr "Vous permet de cloner immédiatement le dépôt de ce projet. Si vous prévoyez de pousser un dépôt existant, vous pouvez ignorer cette option."
@@ -54204,6 +53854,9 @@ msgstr "URL de l'hôte Gitea"
 msgid "ProjectsNew|Group name"
 msgstr "Nom du groupe"
 
+msgid "ProjectsNew|Groups organize your team members and projects."
+msgstr "Les groupes permettent d'organiser les membres de votre équipe ainsi que vos projets."
+
 msgid "ProjectsNew|Import"
 msgstr "Importer"
 
@@ -54234,6 +53887,9 @@ msgstr "Inclure un README prérempli pour débuter"
 msgid "ProjectsNew|Initialize repository with a README"
 msgstr "Initialiser le dépôt avec un README"
 
+msgid "ProjectsNew|Learn more about %{groups_and_projects_link_start}setting up your organization%{groups_and_projects_link_end} with groups and projects."
+msgstr "En savoir plus sur la %{groups_and_projects_link_start}configuration de votre organisation%{groups_and_projects_link_end} avec des groupes et des projets."
+
 msgid "ProjectsNew|Might break existing functionality with other repositories or APIs. It's not possible to change SHA-256 repositories back to the default SHA-1 hashing algorithm."
 msgstr "Peut casser les fonctionnalités existantes avec d'autres dépôts ou API. Il n'est pas possible de revenir à l'algorithme de hachage par défaut SHA-1 pour les dépôts SHA-256."
 
@@ -54242,6 +53898,9 @@ msgstr "Migrez vos données depuis une source externe comme GitHub, Bitbucket ou
 
 msgid "ProjectsNew|Migrate your data from another GitLab instance."
 msgstr "Migrez vos données depuis une autre instance GitLab."
+
+msgid "ProjectsNew|Mobile apps - "
+msgstr "Applis mobiles - "
 
 msgid "ProjectsNew|More templates are available after sign-up."
 msgstr "D'autres modèles sont disponibles après l'inscription."
@@ -54257,6 +53916,9 @@ msgstr "Nouveau projet"
 
 msgid "ProjectsNew|No import options available"
 msgstr "Aucune option d'importation n'est disponible"
+
+msgid "ProjectsNew|One group can contain multiple projects, for example:"
+msgstr "Un groupe peut contenir plusieurs projets, par exemple :"
 
 msgid "ProjectsNew|Password/Personal access token"
 msgstr "Mot de passe/Jeton d'accès personnel"
@@ -54321,6 +53983,9 @@ msgstr "Projets"
 msgid "ProjectsNew|Projects are organized into groups"
 msgstr "Les projets sont organisés en groupes"
 
+msgid "ProjectsNew|Projects contain your repository and management tools."
+msgstr "Les projets contiennent votre dépôt et vos outils de gestion."
+
 msgid "ProjectsNew|Recommended if you're new to GitLab"
 msgstr "Recommandé si vous êtes nouveau sur GitLab"
 
@@ -54341,6 +54006,9 @@ msgstr "Pour déplacer ou copier un projet GitLab entier, d'une autre installati
 
 msgid "ProjectsNew|Unable to suggest a path. Please refresh and try again."
 msgstr "Impossible de suggérer un chemin d'accès. Veuillez actualiser et réessayer."
+
+msgid "ProjectsNew|Understanding groups and projects"
+msgstr "Comprendre les groupes et les projets"
 
 msgid "ProjectsNew|Use SHA-256 for repository hashing algorithm"
 msgstr "Utiliser SHA-256 pour l'algorithme de hachage du dépôt"
@@ -54363,11 +54031,20 @@ msgstr "Vous avez atteint votre limite de %{limit} projets créés. Contactez vo
 msgid "ProjectsNew|Your project will be created at:"
 msgstr "Votre projet sera créé sur :"
 
+msgid "ProjectsNew|api-backend - "
+msgstr "api-backend - "
+
 msgid "ProjectsNew|https://mycompany.fogbugz.com"
 msgstr "https://monentreprise.fogbugz.com"
 
+msgid "ProjectsNew|mobile-ios - "
+msgstr "mobile-ios - "
+
 msgid "ProjectsNew|my-awesome-project"
 msgstr "mon-super-projet"
+
+msgid "ProjectsNew|ui-frontend - "
+msgstr "ui-frontend - "
 
 msgid "Projects|An error occurred archiving the project. Please refresh the page to try again."
 msgstr ""
@@ -54384,22 +54061,10 @@ msgstr ""
 msgid "Projects|Are you sure you want to withdraw your access request for the %{nameWithNamespace} project?"
 msgstr "Voulez-vous vraiment retirer votre demande d'accès pour le projet %{nameWithNamespace} ?"
 
-msgid "Projects|Browse projects to learn from and contribute to."
-msgstr ""
-
 msgid "Projects|Copy project ID: %{id}"
 msgstr "Copier l'ID du projet : %{id}"
 
-msgid "Projects|Explore and collaborate on open-source projects"
-msgstr ""
-
-msgid "Projects|No inactive projects found"
-msgstr ""
-
 msgid "Projects|No projects found."
-msgstr ""
-
-msgid "Projects|No trending projects found"
 msgstr ""
 
 msgid "Projects|Project ID copied to clipboard."
@@ -54410,12 +54075,6 @@ msgstr "Les projets archivés ou en cours de suppression apparaissent ici."
 
 msgid "Projects|Projects where you contribute code, create issues or epics, or participate in discussions will appear here."
 msgstr "Les projets pour lesquels vous contribuez au code, créez des tickets ou des épopées, ou participez à des discussions apparaissent ici."
-
-msgid "Projects|View projects that are archived or pending deletion."
-msgstr ""
-
-msgid "Projects|View projects that are trending."
-msgstr ""
 
 msgid "Projects|Visit a project and select the star icon to save projects you want to find later."
 msgstr "Parcourez un projet et sélectionnez l'icône en forme d'étoile pour sauvegarder les projets que vous souhaitez retrouver plus tard."
@@ -55430,7 +55089,7 @@ msgid "Queued"
 msgstr "En file d'attente"
 
 msgid "Quick access"
-msgstr "Accès rapide"
+msgstr ""
 
 msgid "Quick actions can be used in description and comment boxes."
 msgstr "Les actions rapides peuvent être utilisées dans les zones de saisie de description et de commentaire."
@@ -55559,14 +55218,11 @@ msgstr "Période de limite de débit (en secondes)"
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
 msgstr "Les limitations de fréquence contribuent à réduire le volume de requêtes (p. ex. celles de robots d'indexation ou de bots abusifs)."
 
-msgid "Rate limits for Repository files API endpoints."
+msgid "Rate limits for specific Groups API endpoints."
 msgstr ""
 
-msgid "Rate limits for specific Groups API endpoints."
-msgstr "Limites de requêtes pour des points d'arrivée spécifiques de l'API Groups."
-
 msgid "Rate limits for specific Projects API endpoints."
-msgstr "Limites de requêtes pour des points d'arrivée spécifiques de l'API Projects."
+msgstr ""
 
 msgid "Rate limits for specific Users API endpoints."
 msgstr "Limites de requêtes pour des points d'arrivée spécifiques de l'API Users."
@@ -55618,9 +55274,6 @@ msgstr ""
 
 msgid "Read documentation"
 msgstr "Lire la documentation"
-
-msgid "Read less"
-msgstr ""
 
 msgid "Read more"
 msgstr "En savoir plus"
@@ -56777,12 +56430,6 @@ msgstr "Le nettoyage du dépôt a commencé. Vous recevrez un courriel une fois 
 
 msgid "Repository clone URL"
 msgstr "URL de clonage du dépôt"
-
-msgid "Repository files API (Authenticated)"
-msgstr ""
-
-msgid "Repository files API (Unauthenticated)"
-msgstr ""
 
 msgid "Repository files count over the limit"
 msgstr "Le nombre de fichiers du dépôt dépasse la limite"
@@ -58895,12 +58542,6 @@ msgstr "Enregistrer la note interne"
 msgid "Save password"
 msgstr "Enregistrer le mot de passe"
 
-msgid "Saved view limit exceeded."
-msgstr "Limite de vues enregistrées dépassée."
-
-msgid "Saved views are not enabled for this namespace."
-msgstr "Les vues enregistrées ne sont pas activées pour cet espace de nommage."
-
 msgid "Saving"
 msgstr "Sauvegarde"
 
@@ -59126,48 +58767,6 @@ msgstr "sur le pod de l'agent Kubernetes"
 msgid "ScanExecutionPolicy|selected automatically"
 msgstr "est sélectionné automatiquement"
 
-msgid "ScanProfiles|Apply profile"
-msgstr "Appliquer le profil"
-
-msgid "ScanProfiles|Block secrets such as keys and API tokens from being pushed to your repositories. Secret detection is triggered when commits are pushed to a repository. If any secrets are detected, the push is blocked."
-msgstr "Empêchez les secrets tels que les clés et les jetons d'API d'être poussés vers vos dépôts. La détection des secrets est déclenchée lorsque des commits sont poussés vers un dépôt. Si des secrets sont détectés, la poussée est bloquée."
-
-msgid "ScanProfiles|Configuration profiles are reusable settings templates for security tools. Create and manage profiles once, then apply them to multiple projects to ensure consistent security coverage."
-msgstr "Les profils de configuration sont des modèles de paramètres réutilisables pour les outils de sécurité. Créez et gérez les profils une seule fois, puis appliquez-les à plusieurs projets pour garantir une couverture de sécurité cohérente."
-
-msgid "ScanProfiles|Currently active"
-msgstr "Actuellement actif"
-
-msgid "ScanProfiles|General Details"
-msgstr "Détails généraux"
-
-msgid "ScanProfiles|Git Push Events"
-msgstr "Événements de poussées Git"
-
-msgid "ScanProfiles|Information about this configuration profile."
-msgstr "Informations sur ce profil de configuration."
-
-msgid "ScanProfiles|Scan all Git push events and block pushes with detected secrets."
-msgstr "Analysez tous les événements de poussée Git et bloquez les poussées contenant des secrets détectés."
-
-msgid "ScanProfiles|Scan triggers"
-msgstr "Déclencheurs d'analyse"
-
-msgid "ScanProfiles|Secret push protection profile"
-msgstr "Profil de protection push de détection des secrets"
-
-msgid "ScanProfiles|View documentation"
-msgstr "Voir la documentation"
-
-msgid "ScanProfiles|View profile settings and associated projects."
-msgstr "Voir les paramètres du profil et les projets associés."
-
-msgid "ScanProfiles|What are configuration profiles?"
-msgstr "Qu'est-ce qu'un profil de configuration ?"
-
-msgid "ScanProfiles|When and how scans are run."
-msgstr "Quand et comment les analyses sont effectuées."
-
 msgid "ScanResultPolicy|%{count} licenses"
 msgstr "%{count} licences"
 
@@ -59356,9 +58955,6 @@ msgstr "Le correctif disponible ne s'applique qu'à l'analyse des conteneurs et 
 
 msgid "ScanResultPolicy|For scanners that require builds, when a project does not have a build pipeline."
 msgstr "Pour les scanners qui nécessitent des compilations, lorsqu'un projet n'a pas de pipeline de compilation."
-
-msgid "ScanResultPolicy|Global Settings"
-msgstr "Paramètres généraux"
 
 msgid "ScanResultPolicy|Grant bypass permissions to users based on their organizational role or custom role assignments."
 msgstr "Accordez des autorisations de contournement aux utilisateurs et utilisatrices en fonction de leur rôle organisationnel ou de l'attribution de rôles personnalisés."
@@ -59597,9 +59193,6 @@ msgstr "Sélectionnez les exceptions d'utilisateurs et utilisatrices. Choisissez
 msgid "ScanResultPolicy|Service accounts"
 msgstr ""
 
-msgid "ScanResultPolicy|Severity and status settings will apply to all scan rules"
-msgstr "Les paramètres de gravité et d'état s'appliqueront à toutes les règles d'analyse"
-
 msgid "ScanResultPolicy|Severity is:"
 msgstr "La gravité est :"
 
@@ -59638,9 +59231,6 @@ msgstr "Lorsqu'un·e %{scanners} détecte des conditions spécifiques au scanner
 
 msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} %{boldDescription} all the following criteria:"
 msgstr "Lorsqu'un·e %{scanType} avec %{scanners} s'exécute sur %{branches} %{branchExceptions} et détecte %{vulnerabilitiesNumber} %{boldDescription} à tous les critères suivants :"
-
-msgid "ScanResultPolicy|When a %{scanType} with %{scanners} runs against %{branches} %{branchExceptions} and finds %{vulnerabilitiesNumber} vulnerability type that matches all the following criteria:"
-msgstr "Lorsqu'un·e %{scanType} avec %{scanners} s'exécute sur %{branches} %{branchExceptions} et détecte %{vulnerabilitiesNumber} type de vulnérabilité qui satisfait à tous les critères suivants :"
 
 msgid "ScanResultPolicy|When a security policy fails for an unspecified reason."
 msgstr "Lorsqu'une stratégie de sécurité échoue pour une raison non spécifiée."
@@ -59897,8 +59487,8 @@ msgstr "Rechercher des bifurcations"
 msgid "Search groups"
 msgstr "Rechercher des groupes"
 
-msgid "Search groups or projects"
-msgstr "Rechercher des groupes ou projets"
+msgid "Search groups..."
+msgstr ""
 
 msgid "Search iterations"
 msgstr "Rechercher des itérations"
@@ -60242,17 +59832,20 @@ msgstr "Une erreur s'est produite lors de la récupération de l'état du gestio
 msgid "SecretsManagerPermissions|Are you sure you want to remove permissions for %{principalName}?"
 msgstr "Voulez-vous vraiment retirer les autorisations pour %{principalName} ?"
 
+msgid "SecretsManagerPermissions|Can add new secrets"
+msgstr "Peut ajouter de nouveaux secrets"
+
 msgid "SecretsManagerPermissions|Can authenticate with the secrets manager and related API endpoints."
 msgstr "Peut s'authentifier auprès du gestionnaire de secrets et des points d'arrivée d'API associés."
-
-msgid "SecretsManagerPermissions|Can create and update secrets."
-msgstr "Peut créer et mettre à jour des secrets."
 
 msgid "SecretsManagerPermissions|Can permanently delete secrets."
 msgstr "Peut supprimer des secrets définitivement."
 
 msgid "SecretsManagerPermissions|Can read secret metadata but not the secret value."
 msgstr "Peut lire les métadonnées des secrets, mais pas leur valeur."
+
+msgid "SecretsManagerPermissions|Can update details of existing secrets."
+msgstr "Peut mettre à jour les détails des secrets existants."
 
 msgid "SecretsManagerPermissions|Enable the secrets manager to securely store and manage sensitive information for this group."
 msgstr "Activez le gestionnaire de secrets pour stocker et gérer en toute sécurité les informations sensibles de ce groupe."
@@ -60268,9 +59861,6 @@ msgstr "Échec de suppression des autorisations pour le gestionnaire de secrets.
 
 msgid "SecretsManagerPermissions|Failed to fetch secrets manager permissions. Please try again later."
 msgstr "Échec de récupération des autorisations pour le gestionnaire de secrets. Veuillez réessayer plus tard."
-
-msgid "SecretsManagerPermissions|For example, my-group or my-group/sub-group"
-msgstr "Par exemple, mon-groupe ou mon-groupe/sous-groupe"
 
 msgid "SecretsManagerPermissions|Permissions for secrets manager removed."
 msgstr "Les autorisations pour le gestionnaire de secrets ont été supprimées."
@@ -60454,9 +60044,6 @@ msgstr "Tableau de bord de sécurité"
 
 msgid "Security Finding not found"
 msgstr "Découverte de sécurité introuvable"
-
-msgid "Security Manager"
-msgstr "Responsable de la sécurité"
 
 msgid "Security Policy project already exists, but is not linked."
 msgstr "Le projet de stratégie de sécurité existe déjà, mais n'est pas lié."
@@ -60792,9 +60379,6 @@ msgstr "Créer une requête de fusion"
 msgid "SecurityConfiguration|Customize common SAST settings to suit your requirements. Configuration changes made here override those provided by GitLab and are excluded from updates. For details of more advanced configuration options, see the %{linkStart}GitLab SAST documentation%{linkEnd}."
 msgstr "Personnalisez les paramètres communs de SAST en fonction de vos besoins. Les paramètres qui sont modifiés ici prennent le dessus sur ceux fournis par GitLab et sont exclus des mises à jour. Pour obtenir des informations détaillées sur les options avancées de configuration, consultez la %{linkStart}documentation SAST de GitLab%{linkEnd}."
 
-msgid "SecurityConfiguration|Define security settings once, reuse them everywhere. Update a profile and changes automatically apply to every project using it, ensuring consistent, predictable security coverage with minimal effort."
-msgstr "Définissez les paramètres de sécurité une seule fois, puis réutilisez-les partout. Mettez à jour un profil pour que les modifications s'appliquent automatiquement à tous les projets qui l'utilisent, garantissant ainsi une couverture de sécurité cohérente et prévisible avec un minimum d'efforts."
-
 msgid "SecurityConfiguration|Enable %{feature}"
 msgstr "Activer %{feature}"
 
@@ -60839,9 +60423,6 @@ msgstr "Non activé"
 
 msgid "SecurityConfiguration|Once you've enabled a scan for the default branch, any subsequent feature branch you create will include the scan. An enabled scanner will not be reflected as such until the pipeline has been successfully executed and it has generated valid artifacts."
 msgstr "Une fois que vous avez activé une analyse de la branche par défaut, elle sera incluse dans toute branche de fonctionnalité ultérieure que vous créerez. Un scanner activé n'apparaîtra pas en tant que tel tant que le pipeline n'aura pas été exécuté avec succès et qu'il n'aura pas généré d'artéfacts valides."
-
-msgid "SecurityConfiguration|Profile-based scanner configuration"
-msgstr "Configuration de scanner basée sur le profil"
 
 msgid "SecurityConfiguration|Quickly enable all continuous testing and compliance tools by enabling %{linkStart}Auto DevOps%{linkEnd}"
 msgstr "Activer rapidement tous les outils de test continu et de conformité en activant %{linkStart}Auto DevOps%{linkEnd}"
@@ -61046,12 +60627,6 @@ msgstr "Rechercher un nom de projet"
 msgid "SecurityInventoryFilter|Search projects…"
 msgstr ""
 
-msgid "SecurityInventory|%{name} applied"
-msgstr ""
-
-msgid "SecurityInventory|%{name} disabled"
-msgstr ""
-
 msgid "SecurityInventory|Add projects to this group to start tracking their security posture."
 msgstr "Ajoutez des projets à ce groupe pour commencer à suivre leur niveau de sécurité."
 
@@ -61060,12 +60635,6 @@ msgstr "SAST avancé"
 
 msgid "SecurityInventory|Advanced SAST (SAST)"
 msgstr "SAST avancé (SAST)"
-
-msgid "SecurityInventory|An error has occurred while applying the scan profile."
-msgstr ""
-
-msgid "SecurityInventory|An error has occurred while disabling the scan profile."
-msgstr ""
 
 msgid "SecurityInventory|An error occurred while fetching subgroups and projects. Please try again."
 msgstr "Une erreur s'est produite lors de la récupération des sous-groupes et des projets. Veuillez réessayer."
@@ -61118,11 +60687,6 @@ msgstr "Test de sécurité dynamique d’application (TDSA)"
 msgid "SecurityInventory|Edit security attributes"
 msgstr "Éditer les attributs de sécurité"
 
-msgid "SecurityInventory|Edit security scanners for %d item"
-msgid_plural "SecurityInventory|Edit security scanners for %d items"
-msgstr[0] "Modifier les scanners de sécurité pour %d élément"
-msgstr[1] "Modifier les scanners de sécurité pour %d éléments"
-
 msgid "SecurityInventory|GitLab Advanced SAST"
 msgstr "SAST avancé GitLab"
 
@@ -61141,14 +60705,8 @@ msgstr "Analyse d'Infrastructure en tant que Code (IaC)"
 msgid "SecurityInventory|Load more"
 msgstr ""
 
-msgid "SecurityInventory|Manage security configuration"
+msgid "SecurityInventory|Manage tool coverage"
 msgstr ""
-
-msgid "SecurityInventory|Manage security scanners"
-msgstr "Gérer les scanners de sécurité"
-
-msgid "SecurityInventory|Manage security scanners for subgroup projects"
-msgstr "Gérer les scanners de sécurité pour les projets de sous-groupes"
 
 msgid "SecurityInventory|No projects found"
 msgstr "Aucun projet trouvé"
@@ -61183,17 +60741,8 @@ msgstr "Protection push de détection des secrets"
 msgid "SecurityInventory|Secret push protection (SD)"
 msgstr "Protection push de détection des secrets (SD)"
 
-msgid "SecurityInventory|Security configuration"
-msgstr ""
-
-msgid "SecurityInventory|Security configuration: %{projectName}"
-msgstr ""
-
 msgid "SecurityInventory|Security inventory"
 msgstr "Inventaire de sécurité"
-
-msgid "SecurityInventory|Select bulk action"
-msgstr "Sélectionner une action en bloc"
 
 msgid "SecurityInventory|Severity critical"
 msgstr "Gravité critique"
@@ -61257,11 +60806,6 @@ msgstr "Nombre de vulnérabilités moyennes"
 
 msgid "SecurityInventory|Vulnerability count unknown"
 msgstr "Nombre de vulnérabilités inconnues"
-
-msgid "SecurityInventory|You are about to disable %{name} for %{count} item. Are you sure you want to proceed?"
-msgid_plural "SecurityInventory|You are about to disable %{name} for %{count} items. Are you sure you want to proceed?"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "SecurityInventory|You're already viewing this subgroup"
 msgstr "Ce sous-groupe est déjà affiché"
@@ -61660,14 +61204,14 @@ msgstr "Configurez vos conditions dans le fichier d'exécution du pipeline. %{li
 msgid "SecurityOrchestration|Create custom variable"
 msgstr "Créer une variable personnalisée"
 
+msgid "SecurityOrchestration|Create more robust vulnerability rules and apply them to all your projects."
+msgstr "Créez des règles de vulnérabilité plus robustes et appliquez-les à tous vos projets."
+
 msgid "SecurityOrchestration|Create new framework label"
 msgstr "Créer un nouveau label de cadre"
 
 msgid "SecurityOrchestration|Create new project with the new policy"
 msgstr "Créer un projet en utilisant la nouvelle politique"
-
-msgid "SecurityOrchestration|Create security policies to enforce security and compliance controls that help keep your project secure."
-msgstr "Créez des politiques de sécurité pour imposer des contrôles de sécurité et de conformité qui contribuent à la sécurité de votre projet."
 
 msgid "SecurityOrchestration|Create security policy"
 msgstr "Créer une politique de sécurité"
@@ -61852,14 +61396,11 @@ msgstr "Récupération des informations de portée."
 msgid "SecurityOrchestration|Filter and search projects"
 msgstr "Filtrer et rechercher des projets"
 
+msgid "SecurityOrchestration|For any MR that matches this policy's rules, only the override project approval settings apply and bot message enabled. No additional approvals are required."
+msgstr "Pour toute MR correspondant aux règles de cette stratégie, seuls les paramètres d'approbation du projet de remplacement s'appliquent et le message du bot est activé. Aucune approbation supplémentaire n'est nécessaire."
+
 msgid "SecurityOrchestration|For any merge request on %{branches}%{commitType}%{branchExceptionsString}"
 msgstr "Pour toutes les requêtes de fusion sur %{branches}%{commitType}%{branchExceptionsString}"
-
-msgid "SecurityOrchestration|For any merge request that matches this policy's rules, no action is applied. This policy overrides the project approval settings and notifies users with a bot message, which means that no approvals are required."
-msgstr "Pour toute requête de fusion qui correspond aux règles de cette politique, aucune action n'est appliquée. Cette politique outrepasse les paramètres d'approbation des projets et informe les utilisateurs et utilisatrices par un message de bot, ce qui signifie qu'aucune approbation n'est requise."
-
-msgid "SecurityOrchestration|For any merge request that matches this policy's rules, no action is applied. Users are warned about project approval settings that could have been overridden, if the policy were enforced rather than in warn mode, through a bot message. No additional approvals are required."
-msgstr "Pour toute requête de fusion qui correspond aux règles de cette politique, aucune action n'est appliquée. Les utilisateurs et utilisatrices sont avertis, par un message de bot, des paramètres d'approbation du projet qui auraient pu être outrepassés, si la politique avait été appliquée (et non simplement en mode Avertissement). Aucune approbation supplémentaire n'est requise."
 
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr "Pour les groupes nombreux, l'application des modifications de la stratégie aux requêtes de fusion préexistantes peut connaître un délai important. Les modifications de stratégie s'appliquent en général presque immédiatement pour les requêtes de fusion nouvellement créées."
@@ -61920,9 +61461,6 @@ msgstr "Héritée de %{namespace}"
 
 msgid "SecurityOrchestration|Inherited policy"
 msgstr "Politique héritée"
-
-msgid "SecurityOrchestration|Input only one value. Wildcards are supported."
-msgstr ""
 
 msgid "SecurityOrchestration|Invalid Compliance Framework ID(s)"
 msgstr "ID(s) de cadre de conformité non valide(s)"
@@ -62373,9 +61911,6 @@ msgstr "Sélectionner des cadres"
 msgid "SecurityOrchestration|Select list type"
 msgstr "Sélectionner un type de liste"
 
-msgid "SecurityOrchestration|Select one of the criteria"
-msgstr ""
-
 msgid "SecurityOrchestration|Select policies"
 msgstr "Sélectionner des politiques"
 
@@ -62504,9 +62039,6 @@ msgstr "La programmation est suspendue jusqu'au %{until} pour la raison suivante
 
 msgid "SecurityOrchestration|The schedule is snoozed until %{until}."
 msgstr "La programmation est suspendue jusqu'au %{until}."
-
-msgid "SecurityOrchestration|The security findings remain in their current status and are still visible, but will no longer block the merge request."
-msgstr "Les découvertes de vulnérabilité de sécurité restent inchangées et sont toujours visibles, mais elles ne bloqueront plus la requête de fusion."
 
 msgid "SecurityOrchestration|Then automatically %{boldStart}dismiss%{boldEnd} these vulnerabilities with the %{reason} reason."
 msgstr "Alors, %{boldStart}rejeter%{boldEnd} automatiquement ces vulnérabilités pour le motif suivant : %{reason}."
@@ -63024,57 +62556,6 @@ msgstr "sans exception"
 msgid "SecurityPolicies|Invalid or empty policy"
 msgstr "Stratégie vide ou non valide"
 
-msgid "SecurityProfiles|Active"
-msgstr "Actif"
-
-msgid "SecurityProfiles|Apply default profile"
-msgstr "Appliquer le profil par défaut"
-
-msgid "SecurityProfiles|Apply profile to enable"
-msgstr "Appliquer le profil à activer"
-
-msgid "SecurityProfiles|Disable"
-msgstr "Désactiver"
-
-msgid "SecurityProfiles|Disable %{scannerName}"
-msgstr "Désactiver %{scannerName}"
-
-msgid "SecurityProfiles|Error applying profile. Please try again."
-msgstr "Erreur lors de l'application du profil. Veuillez réessayer."
-
-msgid "SecurityProfiles|Error detaching profile. Please try again."
-msgstr "Erreur lors du détachement du profil. Veuillez réessayer."
-
-msgid "SecurityProfiles|Error loading profiles. Please try again."
-msgstr "Erreur lors du chargement des profils. Veuillez réessayer."
-
-msgid "SecurityProfiles|No profile applied"
-msgstr "Aucun profil appliqué"
-
-msgid "SecurityProfiles|Not configured"
-msgstr "Non configuré"
-
-msgid "SecurityProfiles|Prevents secrets from being pushed to your repository"
-msgstr "Empêche les secrets d'être poussés vers votre dépôt"
-
-msgid "SecurityProfiles|Preview default profile"
-msgstr "Aperçu du profil par défaut"
-
-msgid "SecurityProfiles|Profile applied successfully."
-msgstr "Profil appliqué avec succès."
-
-msgid "SecurityProfiles|Profile disabled successfully."
-msgstr "Profil désactivé avec succès."
-
-msgid "SecurityProfiles|Profiles define scanner configuration and can be applied to multiple projects"
-msgstr "Les profils définissent la configuration du scanner et peuvent être appliqués à plusieurs projets"
-
-msgid "SecurityProfiles|Secret Push Protection"
-msgstr "Protection push de détection des secrets"
-
-msgid "SecurityProfiles|You are about to disable %{scannerName} for this project. Are you sure you want to proceed?"
-msgstr "Vous êtes sur le point de désactiver %{scannerName} pour ce projet. Voulez-vous vraiment continuer ?"
-
 msgid "SecurityReports|%{count} Selected"
 msgstr "%{count} sélectionnés"
 
@@ -63293,9 +62774,6 @@ msgstr "Rejeté (toutes raisons)"
 msgid "SecurityReports|Dismissed as…"
 msgstr "Rejeté en tant que…"
 
-msgid "SecurityReports|Dismissed by vulnerability policy"
-msgstr ""
-
 msgid "SecurityReports|Dismissed in MR"
 msgstr "Rejetée dans la requête de fusion"
 
@@ -63359,9 +62837,6 @@ msgstr "Exporter sous forme de fichier PDF"
 msgid "SecurityReports|Failed to get security report information. Please reload the page or try again later."
 msgstr "Échec de l'obtention des informations de rapport de sécurité. Veuillez recharger la page ou réessayer plus tard."
 
-msgid "SecurityReports|Failed to load tracked refs."
-msgstr ""
-
 msgid "SecurityReports|Failed to retrieve the vulnerability data. Please refresh the page."
 msgstr "Échec de la récupération des données de vulnérabilité. Veuillez actualiser la page."
 
@@ -63377,14 +62852,8 @@ msgstr "GitLab Duo (IA)"
 msgid "SecurityReports|GitLab Duo SAST false positive detection - available for a limited time in free Beta"
 msgstr "Détection des faux positifs GitLab Duo SAST - disponible pour une durée limitée en version bêta gratuite"
 
-msgid "SecurityReports|GitLab Duo can automatically review new critical and high severity SAST vulnerabilities on the default branch to %{linkStart}identify potential false positives%{linkEnd}. GitLab Duo can assign each false positive a confidence score and %{dismissLinkStart}you can bulk dismiss the identified false positives%{dismissLinkEnd} in the vulnerability report. The feature is available as a free beta for a limited time and is disabled by default. You can turn on this feature in the GitLab Duo settings."
-msgstr ""
-
-msgid "SecurityReports|GitLab Duo can automatically scan security findings to %{fpLinkStart}identify false positives%{fpLinkEnd} and %{vrLinkStart}generate fixes for vulnerabilities%{vrLinkEnd}. GitLab Duo can assign each finding a GitLab Duo confidence score. You can adjust or disable these features in the GitLab Duo Settings."
-msgstr ""
-
-msgid "SecurityReports|GitLab Duo security features are here!"
-msgstr ""
+msgid "SecurityReports|GitLab Duo will automatically review new critical and high severity %{linkStart}SAST vulnerabilities on the default branch to identify potential false positives%{linkEnd}. GitLab Duo assigns each false positive a confidence score and %{dismissLinkStart}you can bulk dismiss the identified false positives%{dismissLinkEnd} in the vulnerability report. The service is a free beta for a limited time and is disabled by default. You can turn on this feature in the GitLab Duo settings."
+msgstr "GitLab Duo examinera automatiquement les nouvelles %{linkStart}vulnérabilités SAST critiques et de gravité élevée sur la branche par défaut afin d'identifier les faux positifs potentiels%{linkEnd}. GitLab Duo attribue à chaque faux positif un score de confiance et %{dismissLinkStart}vous pouvez rejeter en bloc les faux positifs identifiés%{dismissLinkEnd} dans le rapport de vulnérabilités. Le service est disponible gratuitement en version bêta pour une durée limitée, mais il est désactivé par défaut. Vous pouvez l'activer dans les paramètres GitLab Duo."
 
 msgid "SecurityReports|Go to policies"
 msgstr "Voir les politiques"
@@ -63517,9 +62986,6 @@ msgstr "Aucun regroupement"
 msgid "SecurityReports|Not available"
 msgstr "Non disponible"
 
-msgid "SecurityReports|Not dismissed by vulnerability policy"
-msgstr ""
-
 msgid "SecurityReports|Not found"
 msgstr ""
 
@@ -63534,9 +63000,6 @@ msgstr "Seuls les %{count} premiers projets présentant les scores de risque les
 
 msgid "SecurityReports|Oops, something doesn't seem right."
 msgstr "Oups, une erreur s'est produite."
-
-msgid "SecurityReports|Open vulnerabilities by the amount of time since they were opened."
-msgstr ""
 
 msgid "SecurityReports|Open vulnerability trends over time. To interact with a link in a chart popover, click to pin the popover first."
 msgstr "Tendances des vulnérabilités ouvertes au fil du temps. Pour interagir avec un lien dans un popover de graphique, cliquez d'abord sur le popover pour l'épingler."
@@ -63555,9 +63018,6 @@ msgstr "Analyse des erreurs du pipeline"
 
 msgid "SecurityReports|Parsing warnings in pipeline"
 msgstr "Analyse des avertissements du pipeline"
-
-msgid "SecurityReports|Policy actions"
-msgstr ""
 
 msgid "SecurityReports|Policy violations"
 msgstr "Violations de politiques"
@@ -63612,6 +63072,9 @@ msgstr "Score de risque"
 
 msgid "SecurityReports|Risk score formula"
 msgstr "Formule de score de risque"
+
+msgid "SecurityReports|Risk scores are being calculated. Please try again later."
+msgstr "Les scores de risque sont en cours de calcul. Veuillez réessayer plus tard."
 
 msgid "SecurityReports|Scan details"
 msgstr "Détails de l'analyse"
@@ -63669,8 +63132,8 @@ msgstr "Désolé, aucun résultat ne correspond à vos critères de recherche"
 msgid "SecurityReports|Starting 2025-05-15, we will gradually migrate vulnerabilities that have not been updated in the last 12 months to the vulnerability archive. Archived vulnerabilities are stored for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
 msgstr "À partir du 15 mai 2025, nous migrerons progressivement les vulnérabilités qui n'ont pas été mises à jour au cours des 12 derniers mois dans l'archive de vulnérabilités. Une fois archivées, ces vulnérabilités seront conservées pendant 3 ans avant d'être supprimées. Pour accéder à l'archive, dans la barre latérale gauche, sélectionnez Sécurisation &gt; Configuration de la sécurité &gt; Gestion des vulnérabilités."
 
-msgid "SecurityReports|Starting in GitLab 18.8 (available January 2026) on GitLab.com and in GitLab 18.9 (available February 2026) on GitLab Self-Managed and GitLab Dedicated, the Vulnerabilities over time chart excludes no longer detected vulnerabilities. This change might result in a drop in the total number of vulnerabilities shown in the chart. %{linkStart}Learn more%{linkEnd}"
-msgstr "À partir des versions GitLab 18.8 (disponible en janvier 2026) sur GitLab.com et GitLab 18.9 (disponible en février 2026) sur GitLab Self-Managed et GitLab Dedicated, le graphique de vulnérabilités au fil du temps exclut les vulnérabilités qui ne sont plus détectées. Cette modification peut entraîner une baisse du nombre total de vulnérabilités affichées dans le graphique. %{linkStart}En savoir plus%{linkEnd}"
+msgid "SecurityReports|Starting in GitLab 18.8, the Vulnerabilities over time chart excludes no longer detected vulnerabilities, which might result in a drop in the total number of vulnerabilities shown in the chart. %{linkStart}Learn more%{linkEnd}"
+msgstr "Dans la version 18.8 de GitLab, le graphique des vulnérabilités au fil du temps ne tient pas compte des vulnérabilités qui ne sont plus détectées. Cela peut entraîner une baisse du nombre total de vulnérabilités affichées dans le graphique. %{linkStart}En savoir plus%{linkEnd}"
 
 msgid "SecurityReports|Status"
 msgstr "État"
@@ -63773,9 +63236,6 @@ msgstr "Vérification de validité"
 
 msgid "SecurityReports|Validity check couldn't confirm whether the secret is active or inactive."
 msgstr "La vérification de validité n'a pas permis de confirmer si le secret est actif ou non."
-
-msgid "SecurityReports|Vulnerabilities by age"
-msgstr "Vulnérabilités par âge"
 
 msgid "SecurityReports|Vulnerabilities over time"
 msgstr ""
@@ -64231,9 +63691,6 @@ msgstr "L'URL de la passerelle d'IA auto-hébergée est définie sur %{url}. Ell
 msgid "Semantic search"
 msgstr "Recherche sémantique"
 
-msgid "Semantic search will be disabled soon."
-msgstr "La recherche sémantique sera bientôt désactivée."
-
 msgid "Send"
 msgstr "Envoyer"
 
@@ -64531,6 +63988,9 @@ msgstr "Jeton de vérification incorrect"
 msgid "ServiceDesk|Invalid credentials"
 msgstr "Identifiants non valides"
 
+msgid "ServiceDesk|Issues created from Service Desk emails will appear here. Each comment becomes part of the email conversation."
+msgstr "Les tickets créés à partir des courriels du Service d'Assistance apparaîtront ici. Chaque commentaire devient un élément de la discussion par courriel."
+
 msgid "ServiceDesk|Keep custom email"
 msgstr "Conserver l'adresse de courriel personnalisée"
 
@@ -64653,9 +64113,6 @@ msgstr "Ce ticket a été rouvert parce qu’il a reçu un nouveau commentaire e
 
 msgid "ServiceDesk|Ticket visibility"
 msgstr "Visibilité des tickets"
-
-msgid "ServiceDesk|Tickets created from Service Desk emails will appear here. Each comment becomes part of the email conversation."
-msgstr "Les tickets créés à partir des courriels du Service d'assistance apparaîtront ici. Chaque commentaire devient un élément de la discussion par courriel."
 
 msgid "ServiceDesk|To use a custom email address for this Service Desk, you'll need to configure and verify an email address again."
 msgstr "Afin d'utiliser une adresse de courriel personnalisée pour ce module Service Desk, vous devez à nouveau configurer et vérifier une adresse de courriel."
@@ -64989,9 +64446,6 @@ msgstr "Paramètre imposé"
 
 msgid "Setting high package limits can impact database performance. Consider the size of your instance when configuring these values."
 msgstr "La définition de limites élevées pour les paquets peut avoir un impact sur les performances de la base de données. Tenez compte de la taille de votre instance lorsque vous configurez ces valeurs."
-
-msgid "Setting inherited"
-msgstr "Configuration héritée"
 
 msgid "Settings"
 msgstr "Paramètres"
@@ -65362,9 +64816,6 @@ msgstr "Se déconnecter"
 
 msgid "Sign up"
 msgstr "Inscription"
-
-msgid "Sign web-based commits"
-msgstr "Signer les commits basés sur le web"
 
 msgid "Sign-in count:"
 msgstr "Nombre de connexions :"
@@ -67228,8 +66679,8 @@ msgstr "Bloqué avec succès"
 msgid "Successfully confirmed"
 msgstr "Confirmé avec succès"
 
-msgid "Successfully created connection for semantic search. Indexing will start soon."
-msgstr "Connexion créée avec succès pour la recherche sémantique. L'indexation va bientôt commencer."
+msgid "Successfully created connection for semantic search."
+msgstr "Connexion bien établie pour la recherche sémantique."
 
 msgid "Successfully deactivated"
 msgstr "Désactivé avec succès"
@@ -67470,9 +66921,6 @@ msgstr "Licence en ligne"
 
 msgid "SuperSonics|Ready to get started? A GitLab plan is ideal for scaling organizations and for multi team usage."
 msgstr "Prêt à commencer ? Un forfait GitLab est parfait pour des entreprises qui se développent et pour une utilisation entre plusieurs équipes."
-
-msgid "SuperSonics|Received a license key? %{linkStart}Go to license settings%{linkEnd} to add it to your GitLab instance."
-msgstr "Vous avez reçu une clé de licence ? %{linkStart}Accédez aux paramètres de licence%{linkEnd} pour l'ajouter à votre instance GitLab."
 
 msgid "SuperSonics|Select that you agree before activating the subscription."
 msgstr "Indiquez votre accord avant d'activer l'abonnement."
@@ -68585,9 +68033,6 @@ msgstr "L'incident actuel"
 msgid "The current issue"
 msgstr "Le ticket actuel"
 
-msgid "The current ticket"
-msgstr "Le ticket actuel"
-
 msgid "The current user is not authorized to access the job log."
 msgstr "L'utilisateur actuel n'est pas autorisé à accéder au journal des jobs."
 
@@ -68805,8 +68250,8 @@ msgstr "Le dernier propriétaire ne peut pas être mis en attente"
 msgid "The latest artifacts created by jobs in the most recent successful pipeline will be stored."
 msgstr "Les derniers artéfacts créés par les jobs du pipeline réussi le plus récemment seront enregistrés."
 
-msgid "The latest pipeline failed for this merge request."
-msgstr "Le dernier pipeline a échoué pour cette requête de fusion."
+msgid "The latest pipeline for this merge request has failed."
+msgstr "Le dernier pipeline de cette requête de fusion a échoué."
 
 msgid "The license key is invalid."
 msgstr "La clé de licence n'est pas valide."
@@ -68903,9 +68348,6 @@ msgstr "Nombre de documents en attente d'indexation complète. Cela inclut les n
 
 msgid "The number of documents waiting for updates to existing indexed content. These represent changes to previously indexed files, commits, or metadata."
 msgstr "Nombre de documents en attente de mises à jour du contenu déjà indexé. Il s'agit des modifications apportées aux fichiers, commits ou métadonnées déjà indexés."
-
-msgid "The number of items that failed after being retried once. Items in the dead queue are not automatically retried. %{help_link_start}Reindex these items manually%{help_link_end} or contact GitLab Support with relevant logs for help."
-msgstr "Nombre d'éléments ayant échoué après une seconde tentative. Les éléments dans la file d'attente inactive ne sont pas automatiquement relancés. %{help_link_start}Réindexez ces éléments manuellement%{help_link_end} ou contactez l'assistance GitLab avec les journaux correspondants pour obtenir de l'aide."
 
 msgid "The number of projects that have no repository data indexed. A value of 0 means all projects have had repository data indexed at least once, though some may need updates. This metric tracks only projects completely missing repository data from the index, not those needing incremental updates."
 msgstr "Nombre de projets dont aucune donnée de dépôt n'est indexée. Une valeur de 0 signifie que les données de dépôt de tous les projets ont été indexées au moins une fois, bien que certaines puissent avoir besoin de mises à jour. Cette métrique ne suit que les projets dont les données de dépôt sont totalement absentes de l'index, et non ceux qui ont besoin de mises à jour incrémentales."
@@ -69025,9 +68467,6 @@ msgstr "L'image sélectionnée est trop volumineuse."
 
 msgid "The selected project is not available"
 msgstr "Le projet sélectionné n'est pas disponible"
-
-msgid "The selected projects use different configuration profiles. Choosing a new profile will replace their existing ones."
-msgstr "Les projets sélectionnés utilisent différents profils de configuration. Le choix d'un nouveau profil remplacera ceux existants."
 
 msgid "The snippet can be accessed without any authentication."
 msgstr "L'extrait de code peut être consulté sans aucune authentification."
@@ -69541,9 +68980,6 @@ msgstr "Cette action ne pourra pas être annulée et supprimera définitivement 
 
 msgid "This action cannot be undone, and will permanently delete the %{key} SSH key. All commits signed using this SSH key will be marked as unverified."
 msgstr "Cette action est irréversible et supprimera définitivement la clé SSH %{key}. Toutes les vérifications signées avec cette clé SSH seront marquées comme non vérifiées."
-
-msgid "This action is destructive. Disabling semantic search will remove all indexed data. If you reconnect in the future, a full index will be performed."
-msgstr "Cette action est irréversible. La désactivation de la recherche sémantique supprimera toutes les données indexées. Si vous vous reconnectez ultérieurement, une indexation complète sera effectuée."
 
 msgid "This action will permanently delete this group, including its subgroups and projects, on %{date}. Scheduled pipelines will not run during deletion."
 msgstr "Cette action supprimera définitivement ce groupe, y compris ses sous-groupes et ses projets, le %{date}. Les pipelines planifiés ne s'exécuteront pas pendant la suppression."
@@ -70168,18 +69604,6 @@ msgstr "Ce paramètre a été configuré au niveau de l'instance et ne peut pas 
 msgid "This setting is allowed for forked projects only"
 msgstr "Ce paramètre n'est autorisé que pour les projets ayant bifurqué"
 
-msgid "This setting is configured for the group. To make changes, contact a user with required %{linkStart}permissions%{linkEnd}."
-msgstr "Ce paramètre est configuré pour le groupe. Pour apporter des modifications, contactez un utilisateur ou une utilisatrice disposant des %{linkStart}autorisations%{linkEnd} requises."
-
-msgid "This setting is configured for the group. To make changes, contact a user with required permissions."
-msgstr "Ce paramètre est configuré pour le groupe. Pour apporter des modifications, contactez un utilisateur ou une utilisatrice disposant des autorisations requises."
-
-msgid "This setting is configured for the group. To make changes, go to %{linkStart}group repository settings%{linkEnd}."
-msgstr "Ce paramètre est configuré pour le groupe. Pour le modifier, rendez-vous dans les %{linkStart}paramètres de dépôt du groupe%{linkEnd}."
-
-msgid "This setting is configured for the group. To make changes, go to group repository settings."
-msgstr "Ce paramètre est configuré pour le groupe. Pour le modifier, rendez-vous dans les paramètres de dépôt du groupe."
-
 msgid "This stage has one or more manual jobs that require confirmation before retrying. Do you want to proceed?"
 msgstr "Cette étape comporte un ou plusieurs jobs manuels qui nécessitent une confirmation avant toute nouvelle tentative. Voulez-vous continuer ?"
 
@@ -70269,9 +69693,6 @@ msgstr "Jeu"
 
 msgid "Thursday"
 msgstr "Jeudi"
-
-msgid "Ticket cannot be found."
-msgstr "Le ticket est introuvable."
 
 msgid "TierBadgePopover|Enhance team productivity"
 msgstr "Améliorer la productivité de l'équipe"
@@ -71879,12 +71300,6 @@ msgstr "Caractères autorisés : +, 0-9, - et espaces."
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
 msgstr "En cliquant sur \"%{buttonText}\", vous acceptez le %{gitlabSubscriptionAgreement} et reconnaissez avoir pris connaissance de la %{privacyStatement} et de la %{cookiePolicy}"
 
-msgid "Trial|By clicking %{buttonText} or registering through a third party, you accept the %{subscriptionAgreement} and acknowledge the %{privacyStatement}."
-msgstr ""
-
-msgid "Trial|Company name"
-msgstr ""
-
 msgid "Trial|Continue"
 msgstr "Continuer"
 
@@ -71897,38 +71312,14 @@ msgstr "Démarrer l'essai"
 msgid "Trial|Cookie Policy."
 msgstr "Politique relative aux cookies."
 
-msgid "Trial|Country or region"
-msgstr ""
-
-msgid "Trial|First name"
-msgstr ""
-
-msgid "Trial|Get started"
-msgstr ""
-
 msgid "Trial|GitLab Subscription Agreement"
 msgstr "Contrat d'abonnement GitLab"
-
-msgid "Trial|Having trouble with this form? You can also request a trial on %{link}."
-msgstr ""
 
 msgid "Trial|Help us personalize your GitLab experience by answering a few questions"
 msgstr "Aidez-nous à personnaliser votre expérience GitLab en répondant à quelques questions"
 
-msgid "Trial|I agree that GitLab can contact me by email about its product, services, or events."
-msgstr ""
-
-msgid "Trial|Last name"
-msgstr ""
-
-msgid "Trial|Note: You must have an internet connection."
-msgstr ""
-
 msgid "Trial|Privacy Statement"
 msgstr "Politique de confidentialité"
-
-msgid "Trial|Select a country or region"
-msgstr ""
 
 msgid "Trial|Select state or province"
 msgstr "Sélectionnez un état ou une province"
@@ -71936,17 +71327,11 @@ msgstr "Sélectionnez un état ou une province"
 msgid "Trial|Start your free Ultimate and GitLab Duo Enterprise trial"
 msgstr "Commencer votre essai gratuit de GitLab Ultimate et GitLab Duo Enterprise"
 
-msgid "Trial|Start your free Ultimate trial!"
-msgstr ""
-
 msgid "Trial|Start your free trial"
 msgstr "Commencer votre essai gratuit"
 
 msgid "Trial|State or province"
 msgstr "État ou province"
-
-msgid "Trial|We need a few more details from you to activate your trial for your GitLab instance."
-msgstr ""
 
 msgid "Trial|We need a few more details from you to activate your trial."
 msgstr "Nous avons besoin de quelques informations supplémentaires pour activer votre essai."
@@ -71956,9 +71341,6 @@ msgstr "Bienvenue sur GitLab"
 
 msgid "Trial|What's your reason for joining GitLab?"
 msgstr "Pourquoi avez-vous rejoint GitLab ?"
-
-msgid "Trial|Work email address"
-msgstr ""
 
 msgid "Trial|Your free Ultimate & GitLab Duo Enterprise Trial lasts for %{duration} days. After this period, you can maintain a GitLab Free account forever, or upgrade to a paid plan."
 msgstr "Votre essai gratuit de GitLab Ultimate et GitLab Duo Enterprise dure %{duration} jours. Après cette période, vous pourrez conserver un compte GitLab Gratuit sans limite de durée ou passer à un forfait payant."
@@ -72751,12 +72133,6 @@ msgstr "En savoir plus."
 msgid "UpdateProject|New visibility level not allowed!"
 msgstr "Nouveau niveau de visibilité non autorisé !"
 
-msgid "UpdateProject|Pages access level cannot be public when public access is disabled"
-msgstr "Le niveau d'accès aux pages ne peut pas être public lorsque l'accès public est désactivé"
-
-msgid "UpdateProject|Pages access level is not allowed for the project visibility level"
-msgstr "Le niveau d'accès aux pages n'est pas autorisé pour le niveau de visibilité du projet"
-
 msgid "UpdateProject|Project could not be updated!"
 msgstr "Impossible de mettre à jour le projet !"
 
@@ -73113,10 +72489,10 @@ msgid "UsageQuota|Excess storage usage"
 msgstr "Utilisation excédentaire du stockage"
 
 msgid "UsageQuota|Failed to fetch repository health, try again later."
-msgstr "Échec de récupération de l'état du dépôt. Réessayez plus tard."
+msgstr ""
 
 msgid "UsageQuota|Failed to parse Project ID from Repository."
-msgstr "Échec d'analyse de l'ID du projet à partir du dépôt."
+msgstr ""
 
 msgid "UsageQuota|Filter charts by year"
 msgstr "Filtrer les graphiques par année"
@@ -73125,7 +72501,7 @@ msgid "UsageQuota|Filter projects data by month"
 msgstr "Filtrer les données des projets par mois"
 
 msgid "UsageQuota|Generate Report"
-msgstr "Générer un rapport"
+msgstr ""
 
 msgid "UsageQuota|Git repository."
 msgstr "Dépôt Git."
@@ -73227,7 +72603,7 @@ msgid "UsageQuota|Registry"
 msgstr "Registre"
 
 msgid "UsageQuota|Repository Health report was not found"
-msgstr "Le rapport d'état du dépôt est introuvable"
+msgstr ""
 
 msgid "UsageQuota|Seat utilization"
 msgstr "Utilisation des sièges"
@@ -73344,7 +72720,7 @@ msgid "UsageQuota|Wiki content."
 msgstr "Contenu Wiki."
 
 msgid "UsageQuota|You can generate a new report at any time by clicking the button below."
-msgstr "Vous pouvez générer un nouveau rapport à tout moment en cliquant sur le bouton ci-dessous."
+msgstr ""
 
 msgid "UsageQuota|You have used %{percentageUsed}%% of your total storage."
 msgstr "Vous avez utilisé %{percentageUsed} %% de votre stockage total."
@@ -73522,6 +72898,9 @@ msgstr "Utiliser ce modèle"
 
 msgid "Use the %{strongStart}Test%{strongEnd} option above to create an event."
 msgstr "Utiliser l'option %{strongStart}Test%{strongEnd} ci-dessus pour créer un événement."
+
+msgid "Use the advanced search cluster for semantic search."
+msgstr "Utilisez le cluster de recherche avancée pour la recherche sémantique."
 
 msgid "Use the link below to confirm your email address (%{email})"
 msgstr "Utilisez le lien ci-dessous pour confirmer votre adresse de courriel (%{email})"
@@ -74150,14 +73529,14 @@ msgstr "%{count} %{file}"
 msgid "UserProfile|%{id} · created %{created} by %{author}"
 msgstr "%{id} · créé il y a %{created} par %{author}"
 
-msgid "UserProfile|AI"
-msgstr "IA"
-
 msgid "UserProfile|About"
 msgstr "À propos"
 
 msgid "UserProfile|Activity"
 msgstr "Activité"
+
+msgid "UserProfile|Agent"
+msgstr "Agent"
 
 msgid "UserProfile|An error occurred loading the activity. Please refresh the page to try again."
 msgstr "Une erreur s'est produite lors du chargement de l'activité. Veuillez actualiser la page pour réessayer."
@@ -74893,9 +74272,6 @@ msgstr "Voir le job qui utilise actuellement la ressource"
 msgid "View labels"
 msgstr "Afficher les labels"
 
-msgid "View logs"
-msgstr "Voir les journaux"
-
 msgid "View merge requests you're involved with from start to finish by highlighting those that Needs Attention and those you are Following."
 msgstr "Visualisez les requêtes de fusion auxquelles vous participez du début à la fin en mettant en évidence celles qui requièrent une attention particulière et celles que vous suivez."
 
@@ -74994,115 +74370,31 @@ msgstr "Limite de requêtes aux points d'arrivée de l'API"
 msgid "VirtualRegistries|Configure Virtual Registries settings."
 msgstr "Configurez les paramètres des registres virtuels."
 
-msgid "VirtualRegistries|Container registries"
-msgstr "Registres de conteneurs"
-
-msgid "VirtualRegistries|Container upstreams"
-msgstr "Upstreams de conteneurs"
-
-msgid "VirtualRegistries|Edit registry"
-msgstr ""
-
 msgid "VirtualRegistries|Virtual Registries"
 msgstr "Registres virtuels"
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} %{date}."
-msgstr "%{labelStart}Dernier vidage du cache :%{labelEnd} %{date}."
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} %{iconPlaceholder}Cleanup failed on %{date}."
-msgstr "%{labelStart}Dernier vidage :%{labelEnd} %{iconPlaceholder}le vidage a échoué le %{date}."
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Last cleanup:%{labelEnd} Never run."
-msgstr "%{labelStart}Dernier vidage du cache :%{labelEnd} aucun vidage effectué à ce jour."
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} %{date}."
-msgstr "%{labelStart}Prochain vidage du cache :%{labelEnd} %{date}."
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} Not scheduled."
-msgstr "%{labelStart}Prochain vidage du cache :%{labelEnd} non programmé."
-
-msgid "VirtualRegistryCleanupPolicy|%{labelStart}Next cleanup:%{labelEnd} Running."
-msgstr "%{labelStart}Prochain vidage du cache :%{labelEnd} en cours."
-
-msgid "VirtualRegistryCleanupPolicy|%{size} saved."
-msgstr "%{size} libéré·s."
-
-msgid "VirtualRegistryCleanupPolicy|Automatically delete unused caches from the virtual registry to save storage space. %{linkStart}How do cleanup policies work?%{linkEnd}"
-msgstr "Supprimez automatiquement du registre virtuel les éléments du cache inutilisés afin de libérer de l'espace de stockage. %{linkStart}Comment fonctionnent les stratégies de vidage du cache ?%{linkEnd}"
-
-msgid "VirtualRegistryCleanupPolicy|Cache cleanup failed. No cache entries were removed."
-msgstr "Le vidage du cache a échoué. Aucune entrée n'a été supprimée."
-
-msgid "VirtualRegistryCleanupPolicy|Create policy"
-msgstr "Créer une politique"
-
-msgid "VirtualRegistryCleanupPolicy|Delete caches not accessed in last %{strongStart}%{days} day%{strongEnd}"
-msgid_plural "VirtualRegistryCleanupPolicy|Delete caches not accessed in last %{strongStart}%{days} days%{strongEnd}"
-msgstr[0] "Supprimer les éléments du cache non consultés depuis %{strongStart}%{days} jour%{strongEnd}"
-msgstr[1] "Supprimer les éléments du cache non consultés ces %{strongStart}%{days} derniers jours%{strongEnd}"
-
-msgid "VirtualRegistryCleanupPolicy|Disabled"
-msgstr "Désactivée"
-
-msgid "VirtualRegistryCleanupPolicy|Edit policy"
-msgstr "Modifier la politique"
-
-msgid "VirtualRegistryCleanupPolicy|Enabled"
-msgstr "Activée"
-
-msgid "VirtualRegistryCleanupPolicy|No cleanup policy yet. Create a policy to delete caches and save space."
-msgstr "Pas encore de politique de vidage du cache. Créez une politique pour supprimer les éléments du cache et libérer de l'espace."
-
-msgid "VirtualRegistryCleanupPolicy|Running"
-msgstr "En cours"
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every day%{strongEnd}:"
-msgstr "Exécution %{strongStart}tous les jours%{strongEnd} :"
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every month%{strongEnd}:"
-msgstr "Exécution %{strongStart}une fois par mois%{strongEnd} :"
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every three months%{strongEnd}:"
-msgstr "Exécution %{strongStart}tous les trois mois%{strongEnd} :"
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every two weeks%{strongEnd}:"
-msgstr "Exécution %{strongStart}toutes les deux semaines%{strongEnd} :"
-
-msgid "VirtualRegistryCleanupPolicy|Runs %{strongStart}every week%{strongEnd}:"
-msgstr "Exécution %{strongStart}une fois par semaine%{strongEnd} :"
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}if cleanup fails%{strongEnd}"
-msgstr "Envoyer des notifications par e-mail %{strongStart}si le vidage du cache échoue%{strongEnd}"
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}when cleanup runs%{strongEnd}"
-msgstr "Envoyer des notifications par e-mail %{strongStart}lorsque le vidage du cache est en cours d'exécution%{strongEnd}"
-
-msgid "VirtualRegistryCleanupPolicy|Send email notifications %{strongStart}when cleanup runs%{strongEnd} and %{strongStart}if cleanup fails%{strongEnd}"
-msgstr "Envoyer des notifications par e-mail %{strongStart}lorsque le vidage du cache est en cours d'exécution%{strongEnd} et %{strongStart}si le vidage du cache échoue%{strongEnd}"
-
-msgid "VirtualRegistryCleanupPolicy|Something went wrong while fetching the cleanup policy."
-msgstr "Une erreur s'est produite lors de la récupération de la politique de vidage du cache."
-
-msgid "VirtualRegistryCleanupPolicy|Virtual registry cache cleanup policy"
-msgstr "Politique de vidage du cache du registre virtuel"
 
 msgid "VirtualRegistry|%d artifact"
 msgid_plural "VirtualRegistry|%d artifacts"
 msgstr[0] "%d artéfact"
 msgstr[1] "%d artéfacts"
 
-msgid "VirtualRegistry|%d registry"
-msgid_plural "VirtualRegistry|%d registries"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "VirtualRegistry|%d upstream"
-msgid_plural "VirtualRegistry|%d upstreams"
-msgstr[0] ""
-msgstr[1] ""
+msgid "VirtualRegistry|%{count} artifact"
+msgid_plural "VirtualRegistry|%{count} artifacts"
+msgstr[0] "%{count} artéfact"
+msgstr[1] "%{count} artéfacts"
 
 msgid "VirtualRegistry|%{count} of %{max}"
 msgstr "%{count} sur %{max}"
+
+msgid "VirtualRegistry|%{count} registry"
+msgid_plural "VirtualRegistry|%{count} registries"
+msgstr[0] "%{count} registre"
+msgstr[1] "%{count} registres"
+
+msgid "VirtualRegistry|%{count} upstream"
+msgid_plural "VirtualRegistry|%{count} upstreams"
+msgstr[0] "%{count} upstream"
+msgstr[1] "%{count} upstreams"
 
 msgid "VirtualRegistry|%{hours} hour"
 msgid_plural "VirtualRegistry|%{hours} hours"
@@ -75147,6 +74439,9 @@ msgstr "Le vidage du cache a échoué pour %{group_name}"
 msgid "VirtualRegistry|Cache revalidation is disabled. Upstream URL is known to have immutable responses."
 msgstr "La revalidation du cache est désactivée. L'URL d'upstream est connue pour avoir des réponses immuables."
 
+msgid "VirtualRegistry|Cache: %{size}"
+msgstr "Cache : %{size}"
+
 msgid "VirtualRegistry|Changing the URL will clear the username and password."
 msgstr "La modification de l'URL effacera le nom d'utilisateur et le mot de passe."
 
@@ -75165,23 +74460,14 @@ msgstr "Vider le cache pour %{upstreamName} ?"
 msgid "VirtualRegistry|Clearing the cache deletes all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs might fail. Are you sure you want to continue?"
 msgstr "Le vidage du cache supprimera tous les paquets mis en cache pour cet upstream et les récupérera à nouveau depuis la source. Si l'upstream est indisponible ou mal configuré, les jobs risquent de ne plus fonctionner. Voulez-vous vraiment continuer ?"
 
-msgid "VirtualRegistry|Configure an upstream registry to manage Container artifacts and cache entries."
-msgstr ""
-
 msgid "VirtualRegistry|Configure an upstream registry to manage Maven artifacts and cache entries."
 msgstr "Configurez un registre d'upstream pour gérer les artéfacts Maven et les entrées de cache."
-
-msgid "VirtualRegistry|Connect Container virtual registry to an upstream"
-msgstr ""
 
 msgid "VirtualRegistry|Connect Maven virtual registry to an upstream"
 msgstr "Connecter un registre Maven à un upstream"
 
 msgid "VirtualRegistry|Connection successful."
 msgstr ""
-
-msgid "VirtualRegistry|Container virtual registries"
-msgstr "Registres virtuels de conteneurs"
 
 msgid "VirtualRegistry|Copy virtual registry ID: %{id}"
 msgstr ""
@@ -75264,23 +74550,23 @@ msgstr ""
 msgid "VirtualRegistry|Failed to delete cache entry."
 msgstr "La suppression de l'entrée du cache a échoué."
 
-msgid "VirtualRegistry|Failed to fetch cache entries count."
-msgstr "La récupération du nombre d'entrées du cache a échoué."
-
 msgid "VirtualRegistry|Failed to fetch cache entries."
 msgstr "La récupération des entrées du cache a échoué."
 
-msgid "VirtualRegistry|Failed to fetch list of upstreams."
-msgstr ""
+msgid "VirtualRegistry|Failed to fetch list of maven upstream registries."
+msgstr "Échec de récupération de la liste des registres d'upstream Maven."
 
-msgid "VirtualRegistry|Failed to fetch list of virtual registries."
-msgstr ""
+msgid "VirtualRegistry|Failed to fetch list of maven virtual registries."
+msgstr "Échec de la récupération de la liste des registres virtuels Maven."
 
 msgid "VirtualRegistry|Failed to fetch upstream summary."
 msgstr "La récupération du résumé de l'upstream a échoué."
 
 msgid "VirtualRegistry|Failed to remove upstream. Try again."
 msgstr "L'upstream n'a pas été supprimé. Réessayez."
+
+msgid "VirtualRegistry|Failed to search cache entries."
+msgstr "La recherche des entrées du cache a échoué."
 
 msgid "VirtualRegistry|Failed to update position of the upstream. Try again."
 msgstr "Échec de la mise à jour de la position de l'upstream. Réessayez."
@@ -75359,15 +74645,6 @@ msgstr "Déplacer l'upstream vers le haut"
 msgid "VirtualRegistry|Name"
 msgstr "Nom"
 
-msgid "VirtualRegistry|Name cannot be longer than %{length} characters."
-msgstr ""
-
-msgid "VirtualRegistry|Name is required."
-msgstr ""
-
-msgid "VirtualRegistry|New container virtual registry"
-msgstr ""
-
 msgid "VirtualRegistry|New maven virtual registry"
 msgstr "Nouveau registre virtuel Maven"
 
@@ -75440,11 +74717,11 @@ msgstr "La politique de vidage du cache a correctement été appliquée à %{gro
 msgid "VirtualRegistry|The scheduled cache cleanup for %{group_link} could not be completed."
 msgstr "Le vidage de cache prévu pour %{group_link} n'a pas pu être effectué."
 
-msgid "VirtualRegistry|There are no container virtual registries yet"
-msgstr ""
-
 msgid "VirtualRegistry|There are no maven virtual registries yet"
 msgstr "Il n'y a pas encore de registres virtuels Maven"
+
+msgid "VirtualRegistry|There is a problem with this cached upstream"
+msgstr "Il y a un problème avec la mise en cache de cet upstream"
 
 msgid "VirtualRegistry|This action cannot be undone. Deleting this upstream might impact registries associated with it."
 msgstr "Cette action est irréversible. La suppression de cet upstream peut avoir un impact sur les registres associés."
@@ -75478,9 +74755,6 @@ msgstr "Le cache de l'upstream a bien été vidé."
 
 msgid "VirtualRegistry|Upstream created successfully."
 msgstr "Création de l'upstream réussie."
-
-msgid "VirtualRegistry|Upstream has been deleted."
-msgstr ""
 
 msgid "VirtualRegistry|Upstream summary"
 msgstr "Résumé de l'upstream"
@@ -76021,14 +75295,17 @@ msgstr "Une « source » fait référence à des entrées non fiables telles que
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr "Une solution est disponible pour cette vulnérabilité"
 
-msgid "Vulnerability|AI false positive confidence score"
-msgstr "Score de confiance des faux positifs détectés par l'IA"
+msgid "Vulnerability|AI Confidence Score"
+msgstr "Indice de confiance généré par l'IA"
 
-msgid "Vulnerability|AI false positive reasoning:"
+msgid "Vulnerability|AI detected false positive"
+msgstr "L'IA a détecté un faux positif"
+
+msgid "Vulnerability|AI false positive assessment details"
 msgstr ""
 
-msgid "Vulnerability|AI false positive scan complete"
-msgstr "Analyse des faux positifs détectés par l'IA terminée"
+msgid "Vulnerability|AI false positive confidence score"
+msgstr ""
 
 msgid "Vulnerability|AI has created a merge request to resolve this vulnerability"
 msgstr "L'IA a créé une requête de fusion pour résoudre cette vulnérabilité"
@@ -76144,26 +75421,23 @@ msgstr "Preuve :"
 msgid "Vulnerability|External Security Report"
 msgstr "Rapport de Sécurité Externe"
 
-msgid "Vulnerability|FP scanning found that this vulnerability is "
-msgstr "L'analyse des faux positifs a révélé que cette vulnérabilité "
-
 msgid "Vulnerability|False positive detected"
 msgstr "Faux positif détecté"
 
+msgid "Vulnerability|False positive flag dismissed successfully."
+msgstr "Le drapeau de faux positif a bien été supprimé."
+
 msgid "Vulnerability|File:"
 msgstr "Fichier :"
-
-msgid "Vulnerability|For more information, view vulnerability details."
-msgstr "Pour plus d'informations, affichez les détails des vulnérabilités."
-
-msgid "Vulnerability|GitLab Duo scanned this vulnerability to identify the likelihood that it is a false positive (FP) and found that this vulnerability is %{falsePositiveResult}."
-msgstr ""
 
 msgid "Vulnerability|GitLab Security Report"
 msgstr "Rapport de Sécurité de GitLab"
 
 msgid "Vulnerability|GitLab checks if detected secrets are active. You should revoke and replace active secrets immediately, because they can be used to impersonate legitimate activity."
 msgstr "GitLab vérifie si les secrets détectés sont actifs. Nous vous recommandons vivement de révoquer et remplacer immédiatement les secrets actifs, car ils peuvent être utilisés pour usurper une activité légitime."
+
+msgid "Vulnerability|Gitlab Duo has identified this vulnerability as a false positive"
+msgstr "Gitlab Duo a identifié cette vulnérabilité comme un faux positif"
 
 msgid "Vulnerability|Identifier"
 msgstr "Identifiant"
@@ -76201,14 +75475,8 @@ msgstr "Liens"
 msgid "Vulnerability|Location"
 msgstr "Emplacement"
 
-msgid "Vulnerability|NOT a false positive"
-msgstr "n'est PAS un faux positif"
-
 msgid "Vulnerability|Namespace:"
 msgstr "Espace de nommage :"
-
-msgid "Vulnerability|Not an FP"
-msgstr "n'est pas un FP"
 
 msgid "Vulnerability|Policy violation detected"
 msgstr "Violation de politique détectée"
@@ -76222,14 +75490,11 @@ msgstr "Secret possiblement actif"
 msgid "Vulnerability|Project:"
 msgstr "Projet :"
 
-msgid "Vulnerability|Remove false positive flag"
-msgstr ""
+msgid "Vulnerability|Remove False Positive Flag"
+msgstr "Supprimer le drapeau de faux positif"
 
 msgid "Vulnerability|Remove identifier row"
 msgstr "Supprimer la ligne d'identifiant"
-
-msgid "Vulnerability|Remove the false positive flag from this vulnerability"
-msgstr ""
 
 msgid "Vulnerability|Removing this flag will not change the vulnerability's status. The vulnerability will remain in its current state but will no longer be marked as a false positive."
 msgstr "La suppression de cet indicateur ne modifiera pas l'état de la vulnérabilité. Cette dernière conservera son état actuel, mais ne sera plus marquée comme faux positif."
@@ -76372,20 +75637,14 @@ msgstr "Qu'est-ce qu'une vérification de validité ?"
 msgid "Vulnerability|What is code flow?"
 msgstr "Qu'est-ce qu'un flux de code ?"
 
+msgid "Vulnerability|Why it is likely a false positive"
+msgstr "Pourquoi s'agit-il probablement d'un faux positif ?"
+
 msgid "Vulnerability|circular dependency"
 msgstr "dépendance circulaire"
 
 msgid "Vulnerability|code_flow"
 msgstr "code_flow"
-
-msgid "Vulnerability|likely a false positive"
-msgstr ""
-
-msgid "Vulnerability|not a false positive"
-msgstr ""
-
-msgid "Vulnerability|possibly a false positive"
-msgstr ""
 
 msgid "WARNING:"
 msgstr "AVERTISSEMENT :"
@@ -76434,9 +75693,6 @@ msgstr "Nous n'avons pas pu déterminer le chemin pour supprimer l'épopée"
 
 msgid "We could not determine the path to remove the issue"
 msgstr "Nous n'avons pas pu déterminer le chemin pour supprimer le ticket"
-
-msgid "We could not determine the path to remove the ticket"
-msgstr "Nous n'avons pas pu déterminer le chemin d'accès pour supprimer le ticket"
 
 msgid "We couldn't find any %{scope} matching %{term}"
 msgstr "Nous n'avons pas trouvé de %{scope} correspondant à %{term}"
@@ -77240,9 +76496,6 @@ msgstr "Supprimer le modèle « %{pageTitle} » ?"
 msgid "WikiPageConflictMessage|Someone edited the page the same time you did. Please check out %{wikiLinkStart}the page%{wikiLinkEnd} and make sure your changes will not unintentionally remove theirs."
 msgstr "Une personne a modifié la page en même temps que vous. Veuillez vérifier %{wikiLinkStart}la page%{wikiLinkEnd} et vous assurer que vos modifications n'ont pas supprimé accidentellement les siennes."
 
-msgid "WikiPage|Add a commit message"
-msgstr ""
-
 msgid "WikiPage|Cancel"
 msgstr "Annuler"
 
@@ -77282,17 +76535,8 @@ msgstr "Titre de la page"
 msgid "WikiPage|Path"
 msgstr "Chemin d'accès"
 
-msgid "WikiPage|Review and write a commit message"
-msgstr ""
-
 msgid "WikiPage|Save changes"
 msgstr "Enregistrer les modifications"
-
-msgid "WikiPage|Save changes directly"
-msgstr ""
-
-msgid "WikiPage|Save changes with message"
-msgstr ""
 
 msgid "WikiPage|Template title"
 msgstr "Titre du modèle"
@@ -77315,9 +76559,6 @@ msgstr "Mise à jour de %{pageTitle}"
 msgid "WikiPage|Update template %{pageTitle}"
 msgstr "Mettre à jour le modèle %{pageTitle}"
 
-msgid "WikiPage|Uses the default commit message"
-msgstr ""
-
 msgid "WikiPage|Write your content or drag files here…"
 msgstr "Écrivez du contenu ou faites glisser des fichiers ici…"
 
@@ -77326,9 +76567,6 @@ msgstr ""
 
 msgid "Wiki|Add custom sidebar"
 msgstr "Ajouter une barre latérale personnalisée"
-
-msgid "Wiki|Close sidebar"
-msgstr ""
 
 msgid "Wiki|Commit message"
 msgstr "Message de commit"
@@ -77350,9 +76588,6 @@ msgstr "Modifier la barre latérale personnalisée"
 
 msgid "Wiki|Edit page"
 msgstr "Modifier la page"
-
-msgid "Wiki|Edit page options"
-msgstr ""
 
 msgid "Wiki|Edit template"
 msgstr "Modifier le modèle"
@@ -77608,11 +76843,6 @@ msgid_plural "WorkItem|%d items"
 msgstr[0] "%d élément"
 msgstr[1] "%d éléments"
 
-msgid "WorkItem|%d more..."
-msgid_plural "WorkItem|%d more..."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "WorkItem|%{count} epics closed"
 msgstr "%{count} épopées fermées"
 
@@ -77728,9 +76958,6 @@ msgstr "Ajoutez jusqu'à 10 éléments à la fois."
 
 msgid "WorkItem|Add view"
 msgstr "Ajouter une vue"
-
-msgid "WorkItem|Added"
-msgstr "Ajoutée"
 
 msgid "WorkItem|All activity"
 msgstr "Toute activité"
@@ -77849,12 +77076,6 @@ msgstr "Blocage"
 msgid "WorkItem|Blue"
 msgstr "Bleu"
 
-msgid "WorkItem|Browse views"
-msgstr "Parcourir les vues"
-
-msgid "WorkItem|Bug"
-msgstr "Bug"
-
 msgid "WorkItem|Cancel"
 msgstr "Annuler"
 
@@ -77954,9 +77175,6 @@ msgstr "Copier l'adresse de courriel %{workItemType}"
 msgid "WorkItem|Copy from existing lifecycle"
 msgstr "Utiliser un cycle de vie existant"
 
-msgid "WorkItem|Copy link to view"
-msgstr ""
-
 msgid "WorkItem|Create %{workItemType}"
 msgstr "Créer %{workItemType}"
 
@@ -78014,9 +77232,6 @@ msgstr "Confirmation de suppression du cycle de vie"
 msgid "WorkItem|Delete this %{workItemType} and release all child items? This action cannot be reversed."
 msgstr "Supprimer ce %{workItemType} et publier la release de tous les éléments enfants ? Cette action est irréversible."
 
-msgid "WorkItem|Delete view"
-msgstr ""
-
 msgid "WorkItem|Description"
 msgstr "Description"
 
@@ -78041,9 +77256,6 @@ msgstr "Doublon"
 msgid "WorkItem|Duplicate default"
 msgstr "Dupliquer par défaut"
 
-msgid "WorkItem|Edit"
-msgstr ""
-
 msgid "WorkItem|Edit %{fieldName}"
 msgstr "Éditer %{fieldName}"
 
@@ -78059,14 +77271,8 @@ msgstr "Modifier les états"
 msgid "WorkItem|Edit statuses"
 msgstr "Modifier les états"
 
-msgid "WorkItem|Edit type name and icon"
-msgstr "Modifier le nom de type et l'icône"
-
 msgid "WorkItem|Edit work item"
 msgstr "Éditer un élément de travail"
-
-msgid "WorkItem|Edit your search and try again."
-msgstr "Modifiez votre recherche et réessayez."
 
 msgid "WorkItem|Email participants"
 msgstr "Contacter les participants"
@@ -78097,6 +77303,9 @@ msgstr "%{workItemName} existant"
 
 msgid "WorkItem|Existing task"
 msgstr "Tâche existante"
+
+msgid "WorkItem|Existing view"
+msgstr "Vue existante"
 
 msgid "WorkItem|Export as CSV"
 msgstr ""
@@ -78164,14 +77373,11 @@ msgstr "Masquer la barre latérale"
 msgid "WorkItem|History only"
 msgstr "Historique uniquement"
 
+msgid "WorkItem|How do I use configure work item types?"
+msgstr "Comment utiliser les types d'éléments de travail configurés ?"
+
 msgid "WorkItem|How do I use custom fields?"
 msgstr "Comment utiliser les champs personnalisés ?"
-
-msgid "WorkItem|How do I use or configure work item types?"
-msgstr "Comment utiliser ou configurer les types d'éléments de travail ?"
-
-msgid "WorkItem|Icon"
-msgstr "Icône"
 
 msgid "WorkItem|Import CSV"
 msgstr "Importer un fichier CSV"
@@ -78191,9 +77397,6 @@ msgstr "Incident"
 msgid "WorkItem|Inherited"
 msgstr "Hérité"
 
-msgid "WorkItem|Introducing Tickets"
-msgstr "Présentation des tickets"
-
 msgid "WorkItem|Issue"
 msgstr "Ticket"
 
@@ -78201,9 +77404,6 @@ msgid "WorkItem|Issue has 1 related vulnerability"
 msgid_plural "WorkItem|Issue has %{itemCount} related vulnerabilities"
 msgstr[0] "Le ticket est associé à 1 vulnérabilité"
 msgstr[1] "Le ticket est associé à %{itemCount} vulnérabilités"
-
-msgid "WorkItem|Issues created from Service Desk are now Tickets. Filter by type \"Ticket\" to see only these items."
-msgstr "Les tickets créés à partir du Service d'assistance apparaissent ici. Pour afficher uniquement ces éléments, utilisez le filtre 'Ticket'."
 
 msgid "WorkItem|Issues settings"
 msgstr "Paramètres des tickets"
@@ -78324,14 +77524,8 @@ msgstr "Doit être un code hexadécimal valide"
 msgid "WorkItem|Must be a valid hex color."
 msgstr "Doit être un code couleur hexadécimal valide."
 
-msgid "WorkItem|Name"
-msgstr "Nom"
-
 msgid "WorkItem|Name is already taken."
 msgstr "Ce nom est déjà pris."
-
-msgid "WorkItem|Name is required"
-msgstr "Le nom est obligatoire"
 
 msgid "WorkItem|Name is required."
 msgstr ""
@@ -78347,9 +77541,6 @@ msgstr "Nouveau %{workItemName}"
 
 msgid "WorkItem|New %{workItemType}"
 msgstr "Nouveau type de %{workItemType}"
-
-msgid "WorkItem|New View"
-msgstr "Nouvelle vue"
 
 msgid "WorkItem|New custom field"
 msgstr "Nouveau champ personnalisé"
@@ -78429,14 +77620,8 @@ msgstr "Aucun autre cycle de vie n'existe. Créez un nouveau cycle de vie à uti
 msgid "WorkItem|No parent"
 msgstr "Aucun parent"
 
-msgid "WorkItem|No results found"
-msgstr "Aucun résultat trouvé"
-
 msgid "WorkItem|No template"
 msgstr "Aucun modèle"
-
-msgid "WorkItem|No views currently exist"
-msgstr "Il n'y a actuellement aucune vue"
 
 msgid "WorkItem|None"
 msgstr "Aucun"
@@ -78510,9 +77695,6 @@ msgstr ""
 msgid "WorkItem|Private"
 msgstr "Privée"
 
-msgid "WorkItem|Private: only you can see and edit this view."
-msgstr "Privée : vous seul pouvez voir et modifier cette vue."
-
 msgid "WorkItem|Progress"
 msgstr "Progression"
 
@@ -78530,9 +77712,6 @@ msgstr "Vulnérabilités associées"
 
 msgid "WorkItem|Remove"
 msgstr "Supprimer"
-
-msgid "WorkItem|Remove from list"
-msgstr ""
 
 msgid "WorkItem|Remove lifecycle"
 msgstr "Supprimer le cycle de vie"
@@ -78561,17 +77740,8 @@ msgstr ""
 msgid "WorkItem|Rose"
 msgstr "Rose poudré"
 
-msgid "WorkItem|Save"
-msgstr "Sauvegarder"
-
 msgid "WorkItem|Save and overwrite"
 msgstr "Enregistrer et écraser"
-
-msgid "WorkItem|Save view"
-msgstr ""
-
-msgid "WorkItem|Search by view name or description"
-msgstr "Rechercher par nom ou description de vue"
 
 msgid "WorkItem|Search existing items or enter an item's URL or reference ID"
 msgstr "Chercher des éléments existants ou entrer l'URL d'un élément ou son ID de référence"
@@ -78858,9 +78028,6 @@ msgstr "Ce groupe ne contient pas de champs personnalisés actifs. Créez un cha
 msgid "WorkItem|This is a %{emailsHelpLinkStart}private email address%{emailsHelpLinkEnd} generated just for you. Anyone who has it can create work items as if they were you. If that happens, %{resetLinkStart}reset this token%{resetLinkEnd}."
 msgstr "Il s'agit d'une %{emailsHelpLinkStart}adresse de courriel privée%{emailsHelpLinkEnd} générée uniquement pour vous. Quiconque la connaît peut créer des éléments de travail comme s'il s'agissait de vous. Si cela arrive, %{resetLinkStart}réinitialisez ce jeton%{resetLinkEnd}."
 
-msgid "WorkItem|This is a system type that cannot be renamed, disabled, or deleted."
-msgstr ""
-
 msgid "WorkItem|This item is hidden because its author has been banned."
 msgstr ""
 
@@ -78942,12 +78109,6 @@ msgstr "Mettre à jour les éléments de travail"
 msgid "WorkItem|Usage"
 msgstr ""
 
-msgid "WorkItem|Usage is controlled by the Service Desk feature."
-msgstr ""
-
-msgid "WorkItem|Usage is limited to groups."
-msgstr ""
-
 msgid "WorkItem|Usage:"
 msgstr ""
 
@@ -78978,12 +78139,6 @@ msgstr "Voir la version actuelle"
 msgid "WorkItem|View on a roadmap"
 msgstr "Afficher sur une feuille de route"
 
-msgid "WorkItem|Views"
-msgstr "Vues"
-
-msgid "WorkItem|Views created by you or shared by others will show up here."
-msgstr "Les vues que vous avez créées ou qui ont été partagées par d'autres personnes s'afficheront ici."
-
 msgid "WorkItem|Weight"
 msgstr "Poids"
 
@@ -78992,9 +78147,6 @@ msgstr "Élément de travail"
 
 msgid "WorkItem|Work item not found"
 msgstr "Élément de travail introuvable"
-
-msgid "WorkItem|Work item settings"
-msgstr "Paramètres de l'élément de travail"
 
 msgid "WorkItem|Work item types"
 msgstr "Types d'éléments de travail"
@@ -79201,24 +78353,24 @@ msgid "Workspaces|Devfile"
 msgstr "Devfile"
 
 msgid "Workspaces|Devfile Validation Rules."
-msgstr "Règles de validation des fichiers devfile."
+msgstr ""
 
 msgid "Workspaces|Devfile is invalid."
-msgstr "Fichier devfile non valide."
+msgstr ""
 
 msgid "Workspaces|Each workspace is a secure cloud environment for your GitLab project. Quickly switch between projects, live preview, and compile code on any device."
 msgstr "Chaque espace de travail est un environnement cloud sécurisé pour votre projet GitLab. Basculez rapidement entre les projets, bénéficiez d'aperçus en direct et compilez du code sur n'importe quel appareil."
 
 msgid "Workspaces|Encountered error while attempting to validate the Devfile."
-msgstr "Une erreur s'est produite lors de la tentative de validation du fichier devfile."
+msgstr ""
 
 msgid "Workspaces|Error"
 msgstr "Erreur"
 
 msgid "Workspaces|Error processing the Devfile."
 msgid_plural "Workspaces|%{count} errors processing the Devfile."
-msgstr[0] "Erreur lors du traitement du fichier devfile."
-msgstr[1] "%{count} erreurs lors du traitement du fichier devfile."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Workspaces|Failed"
 msgstr "Échec"
@@ -79266,7 +78418,7 @@ msgid "Workspaces|Learn more."
 msgstr "En savoir plus."
 
 msgid "Workspaces|More Information."
-msgstr "Plus d’informations."
+msgstr ""
 
 msgid "Workspaces|Name"
 msgstr "Nom"
@@ -79891,9 +79043,6 @@ msgstr "Vous n'avez pas la permission d'accéder aux métriques dora."
 msgid "You do not have permission to approve a member"
 msgstr "Vous n'avez pas la permission d'approuver un membre"
 
-msgid "You do not have permission to create saved views in this namespace."
-msgstr ""
-
 msgid "You do not have permission to leave this %{namespaceType}."
 msgstr "Vous n'avez pas la permission de quitter ce %{namespaceType}."
 
@@ -79911,9 +79060,6 @@ msgstr "Vous n'êtes pas autorisé à le déverrouiller"
 
 msgid "You do not have permission to update the environment."
 msgstr "Vous n'avez pas l'autorisation de mettre à jour l'environnement."
-
-msgid "You do not have permission to update this saved view."
-msgstr ""
 
 msgid "You do not have permission to view this embedded view."
 msgstr "Vous n'avez pas la permission de voir cette vue intégrée."
@@ -79941,9 +79087,6 @@ msgstr "Vous n'avez pas l'autorisation de gérer les participants par courriel."
 
 msgid "You don't have permission to manage this issue."
 msgstr "Vous n'avez pas l'autorisation de gérer ce ticket."
-
-msgid "You don't have permission to modify this file."
-msgstr "Vous n'avez pas l'autorisation de modifier ce fichier."
 
 msgid "You don't have permission to update the setting %{attribute}."
 msgstr "Vous n'avez pas les autorisations suffisantes pour mettre à jour le paramètre %{attribute}."
@@ -79977,6 +79120,9 @@ msgstr "Vous avez déjà demandé l'accès."
 
 msgid "You have been added to ticket #%{issue_iid}."
 msgstr "Vous avez été ajouté au ticket #%{issue_iid}."
+
+msgid "You have been enrolled in the Early Access Program. Thank you for helping make GitLab better. You will receive an email with more details about the program."
+msgstr "Vous êtes inscrit au programme d'accès anticipé. Merci de nous aider à améliorer GitLab. Vous allez recevoir un courriel contenant plus de détails sur le programme."
 
 msgid "You have been granted access to the %{source_name} %{source_type} with the following role: %{role_name}."
 msgstr "Vous êtes autorisé à accéder au %{source_name} %{source_type} avec le rôle suivant : %{role_name}."
@@ -81050,6 +80196,9 @@ msgstr "ne peut pas être vide"
 
 msgid "can't be nil"
 msgstr "ne peut pas être nul"
+
+msgid "can't be solely blank"
+msgstr "ne peut pas être uniquement vide"
 
 msgid "can't be specified if a merge request was already provided"
 msgstr "impossible à spécifier si une requête de fusion a déjà été fournie"
@@ -82283,7 +81432,7 @@ msgid_plural "mrWidget|%{count} invalid rules have been approved automatically"
 msgstr[0] "1 règle non valide a été approuvée automatiquement"
 msgstr[1] "%{count} règles non valides ont été approuvées automatiquement"
 
-msgid "mrWidget|A new merge train has started and this merge request is first in the queue."
+msgid "mrWidget|A new merge train has started and this merge request is the first of the queue."
 msgstr "Un nouveau train de fusion a démarré et cette requête de fusion est la première de la file d'attente."
 
 msgid "mrWidget|Added to the merge train by %{merge_author}"
@@ -82410,6 +81559,9 @@ msgstr "Fusion bloquée : toutes les approbations requises doivent être donné
 msgid "mrWidget|Merge failed."
 msgstr "La fusion a échoué."
 
+msgid "mrWidget|Merge request was removed from the merge train."
+msgstr "La requête de fusion a été supprimée du train de fusion."
+
 msgid "mrWidget|Merged by"
 msgstr "Fusionnée par"
 
@@ -82488,9 +81640,6 @@ msgstr "Cette requête de fusion n'a pas pu être fusionnée automatiquement"
 msgid "mrWidget|This merge request is #%{mergeTrainPosition} of %{total} in queue."
 msgstr "Cette requête de fusion est #%{mergeTrainPosition} sur %{total} dans la file d'attente."
 
-msgid "mrWidget|This merge request was removed from the merge train."
-msgstr "Cette requête de fusion a été supprimée du train de fusion."
-
 msgid "mrWidget|To approve this merge request, please enter your password. This project requires all approvals to be authenticated."
 msgstr "Pour approuver cette requête de fusion, veuillez saisir votre mot de passe. Ce projet nécessite que toutes les approbations soient authentifiées."
 
@@ -82506,8 +81655,8 @@ msgstr "Pour apporter des modifications à ce message par défaut, modifiez le m
 msgid "mrWidget|To continue, %{docLinkStart}manage your storage usage%{docLinkEnd}."
 msgstr "Pour continuer, %{docLinkStart}gérez l’utilisation de votre stockage%{docLinkEnd}."
 
-msgid "mrWidget|View merge train."
-msgstr "Affichez le train de fusion."
+msgid "mrWidget|View merge train details."
+msgstr "Affichez les détails du train de fusion."
 
 msgid "mrWidget|Your merge request is almost ready!"
 msgstr "Votre requête de fusion est presque prête !"
@@ -82640,9 +81789,6 @@ msgstr "doit être défini pour un espace de nommage de projet"
 
 msgid "must be specified"
 msgstr "doit être renseigné"
-
-msgid "must be specified when channel is provided"
-msgstr "doit être spécifié lorsque le canal est indiqué"
 
 msgid "must be unique by status and elapsed time within a policy"
 msgstr "doit être unique au niveau état et temps écoulé dans une politique"

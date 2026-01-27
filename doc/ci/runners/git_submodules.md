@@ -58,9 +58,12 @@ You do not need to configure additional variables in this case, but you need to 
 
 ### Using relative URLs
 
-> [!warning]
-> If you use relative URLs, submodules may resolve incorrectly in forking workflows.
-> Use absolute URLs instead if you expect your project to have forks.
+{{< alert type="warning" >}}
+
+If you use relative URLs, submodules may resolve incorrectly in forking workflows.
+Use absolute URLs instead if you expect your project to have forks.
+
+{{< /alert >}}
 
 When your submodule is on the same GitLab server, you can also use relative URLs in
 your `.gitmodules` file:
@@ -195,10 +198,13 @@ The authentication method you choose depends on your GitLab Runner executor type
   configuration changes persist between jobs. This can cause authentication conflicts
   if different jobs use different credentials.
 
-> [!warning]
-> When using shell executors, avoid `git config --global` commands that persist authentication
-> credentials. These settings remain active between jobs and can cause authentication failures
-> or security issues if different jobs use different credentials.
+{{< alert type="warning" >}}
+
+When using shell executors, avoid `git config --global` commands that persist authentication
+credentials. These settings remain active between jobs and can cause authentication failures
+or security issues if different jobs use different credentials.
+
+{{< /alert >}}
 
 You can use one of the following token types:
 

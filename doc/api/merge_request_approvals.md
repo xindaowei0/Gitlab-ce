@@ -1280,10 +1280,13 @@ Supported attributes:
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags/_index.md) named `approval_group_rules`.
-> On GitLab.com and GitLab Dedicated, this feature is not available.
-> This feature is not ready for production use.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags/_index.md) named `approval_group_rules`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
+This feature is not ready for production use.
+
+{{< /alert >}}
 
 Group approval rules apply to all protected branches of projects belonging to the group.
 

@@ -12,9 +12,12 @@ title: PostgreSQL versions shipped with the Linux package
 
 {{< /details >}}
 
-> [!note]
-> This table lists only GitLab versions where a significant change happened in the
-> package regarding PostgreSQL versions, not all.
+{{< alert type="note" >}}
+
+This table lists only GitLab versions where a significant change happened in the
+package regarding PostgreSQL versions, not all.
+
+{{< /alert >}}
 
 Usually, PostgreSQL versions change with major or minor GitLab releases. However, patch versions
 of the Linux package sometimes update the patch level of PostgreSQL. We've established a

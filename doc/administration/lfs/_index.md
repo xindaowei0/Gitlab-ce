@@ -121,10 +121,13 @@ LFS is enabled by default. To disable it:
 Git LFS objects can be large in size. By default, they are stored on the server
 GitLab is installed on.
 
-> [!note]
-> For Docker installations, you can change the path where your data is mounted.
-> For the Helm chart, use
-> [object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+{{< alert type="note" >}}
+
+For Docker installations, you can change the path where your data is mounted.
+For the Helm chart, use
+[object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+
+{{< /alert >}}
 
 To change the default local storage path location:
 
@@ -294,9 +297,12 @@ processing is done in the background and requires no downtime.
 
 ### Migrating back to local storage
 
-> [!note]
-> For the Helm chart, you should use
-> [object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+{{< alert type="note" >}}
+
+For the Helm chart, you should use
+[object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+
+{{< /alert >}}
 
 To migrate back to local storage:
 

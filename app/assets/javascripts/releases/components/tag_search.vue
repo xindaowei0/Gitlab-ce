@@ -24,11 +24,6 @@ export default {
       default: '',
     },
   },
-  data() {
-    return {
-      localQuery: this.query,
-    };
-  },
   computed: {
     ...mapState('ref', ['matches']),
     ...mapState('editNew', ['projectId', 'release']),
@@ -36,15 +31,10 @@ export default {
       return this.matches?.tags?.list || [];
     },
     createText() {
-      return this.localQuery ? this.$options.i18n.createTag : this.$options.i18n.typeNew;
+      return this.query ? this.$options.i18n.createTag : this.$options.i18n.typeNew;
     },
     selectedNotShown() {
       return this.release.tagName && !this.tags.some((tag) => tag.name === this.release.tagName);
-    },
-  },
-  watch: {
-    query(newVal) {
-      this.localQuery = newVal;
     },
   },
   created() {
@@ -53,14 +43,14 @@ export default {
   mounted() {
     this.setProjectId(this.projectId);
     this.setEnabledRefTypes([REF_TYPE_TAGS]);
-    this.search(this.localQuery);
+    this.search(this.query);
   },
   methods: {
     ...mapActions('ref', ['setEnabledRefTypes', 'setProjectId', 'search']),
     onSearchBoxInput(searchQuery = '') {
-      this.localQuery = searchQuery.trim();
-      this.$emit('change', this.localQuery);
-      this.debouncedSearch(this.localQuery);
+      const query = searchQuery.trim();
+      this.$emit('change', query);
+      this.debouncedSearch(query);
     },
     selected(tagName) {
       return (this.release?.tagName ?? '') === tagName;
@@ -76,7 +66,7 @@ export default {
 <template>
   <div data-testid="tag-name-search">
     <gl-search-box-by-type
-      :value="localQuery"
+      :value="query"
       class="gl-border-b-1 gl-border-dropdown gl-border-b-solid"
       borderless
       autofocus
@@ -107,12 +97,12 @@ export default {
         category="tertiary"
         class="!gl-justify-start !gl-rounded-none"
         block
-        :disabled="!localQuery"
-        @click="$emit('create', localQuery)"
+        :disabled="!query"
+        @click="$emit('create', query)"
       >
         <gl-sprintf :message="createText">
           <template #tag>
-            <span class="gl-font-bold">{{ localQuery }}</span>
+            <span class="gl-font-bold">{{ query }}</span>
           </template>
         </gl-sprintf>
       </gl-button>
