@@ -18,13 +18,17 @@ Use this API to interact with the [Maven package manager client](../../user/pack
 > This API is used by the [Maven package manager client](https://maven.apache.org/)
 > and is generally not meant for manual consumption.
 
+{{< alert type="note" >}}
+
 These endpoints do not adhere to the standard API authentication methods.
 See [Maven package registry documentation](../../user/packages/maven_repository/_index.md)
 for details on which headers and token types are supported. Undocumented authentication methods might be removed in the future.
 
-## Download a package file for an instance
+{{< /alert >}}
 
-Downloads a specified Maven package file for the instance.
+## Download a package file at the instance-level
+
+Download a Maven package file:
 
 ```plaintext
 GET packages/maven/*path/:file_name
@@ -49,9 +53,9 @@ curl --header "PRIVATE-TOKEN: <personal_access_token>" \
 
 This writes the downloaded file to `mypkg-1.0-SNAPSHOT.jar` in the current directory.
 
-## Download a package file for a group-level
+## Download a package file at the group-level
 
-Downloads a specified Maven package file for a group.
+Download a Maven package file:
 
 ```plaintext
 GET groups/:id/-/packages/maven/*path/:file_name
@@ -76,9 +80,9 @@ curl --header "PRIVATE-TOKEN: <personal_access_token>" \
 
 This writes the downloaded file to `mypkg-1.0-SNAPSHOT.jar` in the current directory.
 
-## Download a package file for a project
+## Download a package file at the project-level
 
-Downloads a specified Maven package file for a project.
+Download a Maven package file:
 
 ```plaintext
 GET projects/:id/packages/maven/*path/:file_name
@@ -105,7 +109,7 @@ This writes the downloaded file to `mypkg-1.0-SNAPSHOT.jar` in the current direc
 
 ## Upload a package file
 
-Uploads a specified Maven package file for a project.
+Upload a Maven package file:
 
 ```plaintext
 PUT projects/:id/packages/maven/*path/:file_name

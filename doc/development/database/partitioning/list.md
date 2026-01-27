@@ -209,10 +209,13 @@ class PrepareTableConstraintsForListPartitioning < Gitlab::Database::Migration[2
 end
 ```
 
-> [!note]
-> `initial_partitioning_value` could be an array of values. It must contain all of the
-> values for the existing partitions. See [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/465859)
-> for more details.
+{{< alert type="note" >}}
+
+`initial_partitioning_value` could be an array of values. It must contain all of the
+values for the existing partitions. See [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/465859)
+for more details.
+
+{{< /alert >}}
 
 ```ruby
 class ConvertTableToListPartitioning < Gitlab::Database::Migration[2.1]
@@ -245,10 +248,13 @@ class ConvertTableToListPartitioning < Gitlab::Database::Migration[2.1]
 end
 ```
 
-> [!note]
-> Do not forget to set the sequence name explicitly in your model because it will
-> be owned by the routing table and `ActiveRecord` can't determine it. This can
-> be cleaned up after the `table_name` is changed to the routing table.
+{{< alert type="note" >}}
+
+Do not forget to set the sequence name explicitly in your model because it will
+be owned by the routing table and `ActiveRecord` can't determine it. This can
+be cleaned up after the `table_name` is changed to the routing table.
+
+{{< /alert >}}
 
 ```ruby
 class Model < ApplicationRecord

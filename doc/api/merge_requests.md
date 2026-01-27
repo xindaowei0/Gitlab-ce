@@ -406,7 +406,7 @@ Supported attributes:
 | `order_by`                      | string         | No       | Returns requests ordered by `created_at`, `title` or `updated_at` fields. Default is `created_at`. |
 | `reviewer_id`                   | integer        | No       | Returns merge requests which have the user as a [reviewer](../user/project/merge_requests/reviews/_index.md) with the given user `id`. `None` returns merge requests with no reviewers. `Any` returns merge requests with any reviewer. Mutually exclusive with `reviewer_username`.  |
 | `reviewer_username`             | string         | No       | Returns merge requests which have the user as a [reviewer](../user/project/merge_requests/reviews/_index.md) with the given `username`. `None` returns merge requests with no reviewers. `Any` returns merge requests with any reviewer. Mutually exclusive with `reviewer_id`. |
-| `scope`                         | string         | No       | Returns merge requests for the given scope: `created_by_me`, `assigned_to_me`, `reviews_for_me`, or `all`. `reviews_for_me` returns merge requests where the current user is assigned as a reviewer. |
+| `scope`                         | string         | No       | Returns merge requests for the given scope: `created_by_me`, `assigned_to_me`, or `all`. |
 | `search`                        | string         | No       | Search merge requests against their `title` and `description`. |
 | `sort`                          | string         | No       | Returns requests sorted in `asc` or `desc` order. Default is `desc`. |
 | `source_branch`                 | string         | No       | Returns merge requests with the given source branch. |
@@ -1807,36 +1807,17 @@ POST /projects/:id/merge_requests/:merge_request_iid/blocks
 
 Supported attributes:
 
-| Attribute                    | Type              | Required    | Description |
-|------------------------------|-------------------|-------------|-------------|
-| `id`                         | integer or string | Yes         | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) owned by the authenticated user. |
-| `merge_request_iid`          | integer           | Yes         | The internal ID of the merge request to be blocked. |
-| `blocking_merge_request_id`  | integer           | Conditional | The global ID of the blocking merge request. Required if `blocking_merge_request_iid` is not provided. |
-| `blocking_merge_request_iid` | integer           | Conditional | The IID of the blocking merge request. Required if `blocking_merge_request_id` is not provided. |
-| `blocking_project_id`        | integer or string | No          | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) that contains the blocking merge request. Required when `blocking_merge_request_iid` refers to a merge request in a different project. Defaults to the current project. |
+| Attribute                   | Type              | Required | Description |
+|-----------------------------|-------------------|----------|-------------|
+| `id`                        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) owned by the authenticated user. |
+| `merge_request_iid`         | integer           | Yes      | The internal ID of the merge request. |
+| `blocking_merge_request_id` | integer           | Yes      | The internal ID of the blocking merge request. |
 
-Example request using IID (same project):
+Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_iid=2"
-```
-
-Example request using IID (cross-project):
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_iid=5&blocking_project_id=2"
-```
-
-Example request using global ID (legacy method):
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_id=12345"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_id=2"
 ```
 
 Returns:

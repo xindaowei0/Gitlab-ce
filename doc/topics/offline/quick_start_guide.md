@@ -17,10 +17,13 @@ instance entirely offline.
 
 ## Installation
 
-> [!note]
-> This guide assumes the server is Ubuntu 20.04 using the [Linux package installation method](https://docs.gitlab.com/omnibus/) and is running GitLab [Enterprise Edition](https://about.gitlab.com/install/ce-or-ee/). Instructions for other servers may vary.
-> This guide also assumes the server host resolves as `my-host.internal`, which you should replace with your
-> server's FQDN, and that you have access to a different server with Internet access to download the required package files.
+{{< alert type="note" >}}
+
+This guide assumes the server is Ubuntu 20.04 using the [Linux package installation method](https://docs.gitlab.com/omnibus/) and is running GitLab [Enterprise Edition](https://about.gitlab.com/install/ce-or-ee/). Instructions for other servers may vary.
+This guide also assumes the server host resolves as `my-host.internal`, which you should replace with your
+server's FQDN, and that you have access to a different server with Internet access to download the required package files.
+
+{{< /alert >}}
 
 <i class="fa-youtube-play" aria-hidden="true"></i>
 For a video walkthrough of this process, see [Offline GitLab Installation: Downloading & Installing](https://www.youtube.com/watch?v=TJaq4ua2Prw).

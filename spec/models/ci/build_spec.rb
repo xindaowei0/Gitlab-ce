@@ -6526,6 +6526,22 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         expect(recorder.log.first).to match(/"p_ci_builds"."token_encrypted" IN/)
         expect(recorder.log.first).to match(/"p_ci_builds"."partition_id" =/)
       end
+
+      context 'when ci_build_find_token_authenticatable feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_build_find_token_authenticatable: false)
+        end
+
+        it 'does not use partition_id filter in query' do
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(described_class.find_by_token(token)).to eq(job)
+          end
+
+          expect(recorder.count).to eq(1)
+          expect(recorder.log.first).to match(/"p_ci_builds"."token_encrypted" IN/)
+          expect(recorder.log.first).not_to match(/"p_ci_builds"."partition_id" =/)
+        end
+      end
     end
 
     describe 'for persisting record' do
@@ -6540,28 +6556,20 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
         expect(recorder.log).to include(/"p_ci_builds"."partition_id" =/)
       end
-    end
-  end
 
-  describe '.by_ref' do
-    subject(:with_ref) { described_class.with_ref(ref) }
+      context 'when ci_build_find_token_authenticatable feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_build_find_token_authenticatable: false)
+        end
 
-    let_it_be(:build2) do
-      create(:ci_build, pipeline: pipeline, yaml_variables: [])
-    end
+        it 'does not use partition_id filter in query' do
+          recorder = ActiveRecord::QueryRecorder.new do
+            job.save!
+          end
 
-    context 'when matching ref exists' do
-      let(:ref) { project.default_branch }
-
-      it 'returns the matching build' do
-        is_expected.to contain_exactly(build, build2)
+          expect(recorder.log).not_to include(/"p_ci_builds"."partition_id" =/)
+        end
       end
-    end
-
-    context 'when matching ref does not exist' do
-      let(:ref) { 'nonexistent_ref' }
-
-      it { is_expected.to be_empty }
     end
   end
 end

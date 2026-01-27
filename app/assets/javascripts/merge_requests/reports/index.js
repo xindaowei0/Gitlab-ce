@@ -11,7 +11,16 @@ export default () => {
   Vue.use(VueApollo);
 
   const el = document.getElementById('js-reports-tab');
-  const { projectPath, iid, basePath, hasPolicies } = el.dataset;
+  const {
+    projectPath,
+    iid,
+    basePath,
+    hasPolicies,
+    codequalityReportsPath,
+    sourceBranch,
+    pipelinePath,
+    securityConfigurationPath,
+  } = el.dataset;
   const apolloProvider = new VueApollo({
     defaultClient: createDefaultClient(),
   });
@@ -30,6 +39,10 @@ export default () => {
       projectPath,
       iid,
       hasPolicies: parseBoolean(hasPolicies),
+      codequalityReportsPath,
+      sourceBranch,
+      pipelinePath,
+      securityConfigurationPath,
     },
     render(createElement) {
       return createElement(MergeRequestReportsApp);

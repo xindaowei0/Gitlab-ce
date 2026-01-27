@@ -67,10 +67,13 @@ release_job:
     ref: '$CI_COMMIT_SHA'                          # The tag is created from the pipeline SHA.
 ```
 
-> [!note]
-> Environment variables set in `before_script` or `script` are not available for expanding
-> in the same job. Read more about
-> [potentially making variables available for expanding](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/6400).
+{{< alert type="note" >}}
+
+Environment variables set in `before_script` or `script` are not available for expanding
+in the same job. Read more about
+[potentially making variables available for expanding](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/6400).
+
+{{< /alert >}}
 
 ## Create release metadata in a custom script
 

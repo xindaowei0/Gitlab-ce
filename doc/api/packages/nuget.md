@@ -18,13 +18,17 @@ Use this API to interact with the [NuGet package manager client](../../user/pack
 > This API is used by the [NuGet package manager client](https://www.nuget.org/)
 > and is generally not meant for manual consumption.
 
+{{< alert type="note" >}}
+
 These endpoints do not adhere to the standard API authentication methods.
 See the [NuGet package registry documentation](../../user/packages/nuget_repository/_index.md)
 for details on which headers and token types are supported. Undocumented authentication methods might be removed in the future.
 
-## Retrieve a package index
+{{< /alert >}}
 
-Retrieves the index for a specified package, which includes a list of available versions.
+## Package index
+
+Returns the index for a given package, which includes a list of available versions:
 
 ```plaintext
 GET projects/:id/packages/nuget/download/:package_name/index
@@ -52,7 +56,7 @@ Example response:
 
 ## Download a package file
 
-Downloads a specified NuGet package file for a project. The [metadata service](#retrieve-package-metadata) provides this URL.
+Download a NuGet package file. The [metadata service](#metadata-service) provides this URL.
 
 ```plaintext
 GET projects/:id/packages/nuget/download/:package_name/:package_version/:package_filename
@@ -91,7 +95,7 @@ This writes the downloaded file to `MyNuGetPkg.1.3.0.17.nupkg` in the current di
 
 {{< /history >}}
 
-Uploads a NuGet package file for a specified project.
+Upload a NuGet package file:
 
 - For NuGet v3 feed:
 
@@ -132,7 +136,7 @@ Uploads a NuGet package file for a specified project.
 
 ## Upload a symbol package file
 
-Uploads a specified NuGet symbol package file (`.snupkg`) for a project.
+Upload a NuGet symbol package file (`.snupkg`):
 
 ```plaintext
 PUT projects/:id/packages/nuget/symbolpackage
@@ -186,8 +190,8 @@ The examples in this document all use the project-level prefix.
 
 ### V2 source feed/protocol
 
-Retrieves an XML document that represents the service index of the v2 NuGet source feed.
-Authentication is not required.
+Returns an XML document that represents the service index of the v2 NuGet source feed.
+Authentication is not required:
 
 ```plaintext
 GET <route-prefix>/v2
@@ -221,8 +225,8 @@ Example response:
 
 {{< /history >}}
 
-Retrieves a list of available API resources.
-Authentication is not required.
+Returns a list of available API resources.
+Authentication is not required:
 
 ```plaintext
 GET <route-prefix>/index
@@ -292,9 +296,9 @@ Example response:
 The URLs in the response have the same route prefix used to request them. If you request them with
 the group-level route, the returned URLs contain `/groups/:id/-`.
 
-## Retrieve package metadata
+## Metadata Service
 
-Retrieves metadata for a specified package.
+Returns metadata for a package:
 
 ```plaintext
 GET <route-prefix>/metadata/:package_name/index
@@ -343,9 +347,9 @@ Example response:
 }
 ```
 
-## Retrieve version metadata
+## Version Metadata Service
 
-Retrieves metadata for a specified package version.
+Returns metadata for a specific package version:
 
 ```plaintext
 GET <route-prefix>/metadata/:package_name/:package_version
@@ -382,9 +386,9 @@ Example response:
 }
 ```
 
-## Search for packages
+## Search Service
 
-Searches for NuGet packages in the repository based on a specified query.
+Given a query, search for NuGet packages in the repository:
 
 ```plaintext
 GET <route-prefix>/query
@@ -431,7 +435,7 @@ Example response:
 }
 ```
 
-## Delete a package
+## Delete service
 
 {{< history >}}
 
@@ -439,7 +443,7 @@ Example response:
 
 {{< /history >}}
 
-Deletes a specified NuGet package.
+Delete a NuGet package:
 
 ```plaintext
 DELETE projects/:id/packages/nuget/:package_name/:package_version
@@ -474,7 +478,7 @@ Possible request responses:
 
 {{< /history >}}
 
-Downloads a specified debugging symbol file (`.pdb`).
+Download a debugging symbol file (`.pdb`):
 
 ```plaintext
 GET <route-prefix>/symbolfiles/:file_name/:signature/:file_name

@@ -91,11 +91,11 @@ By default, GitLab fetches the release using `released_at` time. The use of the 
 GitLab provides an RSS feed of a project's releases, in Atom format. To view the feed:
 
 1. For projects you are a member of:
-   1. In the top bar, select **Search or go to** and find your project.
+   1. On the top bar, select **Search or go to** and find your project.
    1. Select **Deploy** > **Releases**.
 1. For all projects:
    1. Go to the **Project overview** page.
-   1. In the right sidebar, select **Releases** ({{< icon name="rocket-launch" >}}).
+   1. On the right sidebar, select **Releases** ({{< icon name="rocket-launch" >}}).
 1. In the upper-right corner, select the feed symbol ({{< icon name="rss" >}}).
 
 ## Create a release
@@ -319,10 +319,13 @@ Here is an example of milestones with no releases, one release, and two releases
 
 ![Milestones with and without Release associations](img/milestone_list_with_releases_v12_5.png)
 
-> [!note]
-> A subgroup's project releases cannot be associated with a parent group's milestone. To learn
-> more, read issue #328054,
-> [Releases cannot be associated with a supergroup milestone](https://gitlab.com/gitlab-org/gitlab/-/issues/328054).
+{{< alert type="note" >}}
+
+A subgroup's project releases cannot be associated with a parent group's milestone. To learn
+more, read issue #328054,
+[Releases cannot be associated with a supergroup milestone](https://gitlab.com/gitlab-org/gitlab/-/issues/328054).
+
+{{< /alert >}}
 
 ## Get notified when a release is created
 
@@ -334,7 +337,7 @@ To subscribe to notifications for releases:
 1. Select **Notification setting** (the bell icon).
 1. In the list, select **Custom**.
 1. Select the **New release** checkbox.
-1. Close the dialog to save.
+1. Close the dialog box to save.
 
 ## Prevent unintentional releases by setting a deploy freeze
 

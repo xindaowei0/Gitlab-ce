@@ -163,9 +163,12 @@ the following sections and tables provide an alternative.
 
 {{< /history >}}
 
-> [!flag]
-> This feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+This feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 | Field          | Type                                         | Required | Description |
 |----------------|----------------------------------------------|----------|-------------|
@@ -210,9 +213,12 @@ from bypassing the pipeline execution policies.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 This rule enforces the defined actions whenever the pipeline runs for a selected branch.
 
@@ -458,9 +464,12 @@ The following settings are supported by the `scan_settings` parameter:
 
 ## CI/CD variables
 
-> [!warning]
-> Don't store sensitive information or credentials in variables because they are stored as part of the plaintext policy configuration
-> in a Git repository.
+{{< alert type="warning" >}}
+
+Don't store sensitive information or credentials in variables because they are stored as part of the plaintext policy configuration
+in a Git repository.
+
+{{< /alert >}}
 
 Variables defined in a scan execution policy follow the standard [CI/CD variable precedence](../../../ci/variables/_index.md#cicd-variable-precedence).
 

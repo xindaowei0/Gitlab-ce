@@ -14,10 +14,13 @@ title: Project release API
 
 Use this API to interact with [releases](../../user/project/releases/_index.md) for projects.
 
-> [!note]
-> To interact with releases for a group, see the [group release API](../group_releases.md).
-> 
-> To interact with links as a release asset, see [release links API](links.md).
+{{< alert type="note" >}}
+
+To interact with releases for a group, see the [group release API](../group_releases.md).
+
+To interact with links as a release asset, see [release links API](links.md).
+
+{{< /alert >}}
 
 ## Authentication
 

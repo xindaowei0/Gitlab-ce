@@ -87,10 +87,13 @@ To create a project access token:
 
 A project access token is displayed. Save the project access token somewhere safe. After you leave or refresh the page, you can't view it again.
 
-> [!warning]
-> Project access tokens are treated as internal users.
-> If an internal user creates a project access token, that token is able to access
-> all projects that have visibility level set to Internal.
+{{< alert type="warning" >}}
+
+Project access tokens are treated as internal users.
+If an internal user creates a project access token, that token is able to access
+all projects that have visibility level set to Internal.
+
+{{< /alert >}}
 
 ## Revoke or rotate a project access token
 

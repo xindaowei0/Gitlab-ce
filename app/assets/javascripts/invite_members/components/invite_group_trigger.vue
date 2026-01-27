@@ -25,7 +25,7 @@ export default {
   },
   methods: {
     openModal() {
-      eventHub.$emit('open-group-modal', { source: this.triggerSource });
+      eventHub.$emit('openGroupModal', { source: this.triggerSource });
     },
   },
 };

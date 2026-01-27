@@ -39,10 +39,13 @@ You can use GitLab Flavored Markdown in:
 You can also use other rich text files in GitLab. You might have to install a dependency
 to do so. For more information, see the [`gitlab-markup` gem project](https://gitlab.com/gitlab-org/gitlab-markup).
 
-> [!note]
-> This Markdown specification is valid for GitLab only. We do our best to render the Markdown faithfully here,
-> however the [GitLab documentation website](https://docs.gitlab.com) and the [GitLab handbook](https://handbook.gitlab.com)
-> use a different Markdown renderer.
+{{< alert type="note" >}}
+
+This Markdown specification is valid for GitLab only. We do our best to render the Markdown faithfully here,
+however the [GitLab documentation website](https://docs.gitlab.com) and the [GitLab handbook](https://handbook.gitlab.com)
+use a different Markdown renderer.
+
+{{< /alert >}}
 
 To see exact examples of how GitLab renders any of these examples:
 
@@ -618,9 +621,12 @@ Fruits
 : orange
 ```
 
-> [!note]
-> The rich text editor does not support inserting new description lists. To insert a new description list, use the
-> plain text editor. For more information, see [issue 535956](https://gitlab.com/gitlab-org/gitlab/-/issues/535956).
+{{< alert type="note" >}}
+
+The rich text editor does not support inserting new description lists. To insert a new description list, use the
+plain text editor. For more information, see [issue 535956](https://gitlab.com/gitlab-org/gitlab/-/issues/535956).
+
+{{< /alert >}}
 
 ### Task lists
 
@@ -1620,9 +1626,12 @@ When rendered, the example looks like:
 
 ![Example of math in GitLab](img/markdown_math_v17_2.png)
 
-> [!note]
-> The rich text editor does not support inserting new math blocks. To insert a new math block, use the
-> plain text editor. For more information, see [issue 366527](https://gitlab.com/gitlab-org/gitlab/-/issues/366527).
+{{< alert type="note" >}}
+
+The rich text editor does not support inserting new math blocks. To insert a new math block, use the
+plain text editor. For more information, see [issue 366527](https://gitlab.com/gitlab-org/gitlab/-/issues/366527).
+
+{{< /alert >}}
 
 ## Table of contents
 
@@ -1651,10 +1660,13 @@ or
 - Merge requests.
 - Epics.
 
-> [!note]
-> A table of contents renders also when you use the TOC code in single square brackets, regardless of
-> being on its own line or not. This behavior is unintended.
-> For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/issues/359077).
+{{< alert type="note" >}}
+
+A table of contents renders also when you use the TOC code in single square brackets, regardless of
+being on its own line or not. This behavior is unintended.
+For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/issues/359077).
+
+{{< /alert >}}
 
 <!--
 Translation note: DO NOT TRANSLATE this example. The example must stay untranslated
@@ -2036,10 +2048,13 @@ When rendered, the example looks similar to:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Placeholders can be used to display certain types of changeable data, such as a project's title
 or latest tag. They are filled in each time the Markdown is rendered.
@@ -2172,10 +2187,6 @@ numbering.
 
 Regardless where you put the note, it's always shown at the bottom of the rendered file.
 
-> [!note]
-> The rich text editor does not support inserting new footnotes. To insert a new footnote, use the
-> plain text editor. For more information, see [issue 365265](https://gitlab.com/gitlab-org/gitlab/-/issues/365265).
-
 For example:
 
 - Referencing footnotes:
@@ -2202,6 +2213,13 @@ When rendered, footnotes look similar to:
 > [^1]: This text is inside a footnote.
 >
 > [^footnote-42]: This text is another footnote.
+
+{{< alert type="note" >}}
+
+The rich text editor does not support inserting new footnotes. To insert a new footnote, use the
+plain text editor. For more information, see [issue 365265](https://gitlab.com/gitlab-org/gitlab/-/issues/365265).
+
+{{< /alert >}}
 
 ## Inline HTML
 

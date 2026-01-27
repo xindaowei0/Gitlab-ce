@@ -73,10 +73,13 @@ the number of times you must manually authenticate, making HTTPS a seamless expe
    cd <new directory>
    ```
 
-> [!note]
-> On Windows, if you enter your password incorrectly multiple times and an `Access denied` message appears,
-> add your namespace (username or group) to the path:
-> `git clone https://namespace@gitlab.com/gitlab-org/gitlab.git`.
+{{< alert type="note" >}}
+
+On Windows, if you enter your password incorrectly multiple times and an `Access denied` message appears,
+add your namespace (username or group) to the path:
+`git clone https://namespace@gitlab.com/gitlab-org/gitlab.git`.
+
+{{< /alert >}}
 
 ### Clone using a token
 

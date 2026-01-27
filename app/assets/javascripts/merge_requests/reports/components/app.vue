@@ -10,7 +10,43 @@ export default {
     BlockersListItem: () =>
       import('ee_component/merge_requests/reports/components/blockers_list_item.vue'),
   },
-  inject: ['hasPolicies'],
+  inject: ['hasPolicies', 'codequalityReportsPath', 'sourceBranch', 'pipelinePath', 'securityConfigurationPath'],
+  provide() {
+    // TODO: For production, consider adding these values to Rails view data attributes
+    // (ee/app/views/projects/merge_requests/_reports_tab_pane.html.haml)
+    // to decouple from window.gl.mrWidgetData, similar to how codequalityReportsPath was added.
+    const mrWidgetData = window.gl?.mrWidgetData || {};
+
+    return {
+      codeQualityPaths: {
+        report: this.codequalityReportsPath,
+      },
+      // Security Findings data
+      // TODO: pipelineIid and pipelinePath are static values that won't update if a new pipeline
+      // runs while user is on the page. Consider switching to mr prop (mr.pipelineIid, mr.pipeline.path)
+      // which updates via polling. This would require passing mr prop through to SecurityFindingsPage.
+      pipelineIid: mrWidgetData.pipeline_iid,
+      pipelinePath: this.pipelinePath,
+      securityConfigurationPath: this.securityConfigurationPath,
+      targetProjectFullPath: mrWidgetData.target_project_full_path,
+      sourceProjectFullPath: mrWidgetData.source_project_full_path,
+      mergeRequestId: mrWidgetData.id,
+      sourceBranch: this.sourceBranch,
+      // Dismissal descriptions for vulnerability modal
+      dismissalDescriptions: JSON.parse(mrWidgetData.dismissal_descriptions || '{}'),
+      // TODO: For production, consider generating these paths directly using helpPagePath()
+      // instead of reading from mrWidgetData, to fully decouple from the widget.
+      securityHelpPaths: {
+        sastHelp: mrWidgetData.sast_help_path,
+        dastHelp: mrWidgetData.dast_help_path,
+        containerScanningHelp: mrWidgetData.container_scanning_help_path,
+        dependencyScanningHelp: mrWidgetData.dependency_scanning_help_path,
+        secretDetectionHelp: mrWidgetData.secret_detection_help_path,
+        apiFuzzingHelp: mrWidgetData.api_fuzzing_help_path,
+        coverageFuzzingHelp: mrWidgetData.coverage_fuzzing_help_path,
+      },
+    };
+  },
   data() {
     return {
       mr: null,

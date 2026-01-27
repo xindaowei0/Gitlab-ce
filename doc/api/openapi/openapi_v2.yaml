@@ -11445,12 +11445,6 @@ paths:
         - pending
         - running
       - in: query
-        name: ref
-        description: The branch name (ref) to filter jobs by
-        type: string
-        required: false
-        example: feature-branch
-      - in: query
         name: page
         description: Current page number
         type: integer
@@ -51114,9 +51108,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -51172,10 +51163,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -51285,9 +51272,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -51422,9 +51406,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -51440,10 +51421,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -51711,9 +51688,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -51848,9 +51822,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       notify_only_default_branch:
         type: boolean
         description: Send notifications for the default branch.
@@ -51898,9 +51869,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -51916,10 +51884,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -52078,9 +52042,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52193,9 +52154,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52211,10 +52169,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -52255,9 +52209,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52412,9 +52363,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52474,9 +52422,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52492,10 +52437,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -52530,9 +52471,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -52548,10 +52486,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -57885,9 +57819,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -57943,10 +57874,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -58056,9 +57983,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58193,9 +58117,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58211,10 +58132,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -58482,9 +58399,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58619,9 +58533,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       notify_only_default_branch:
         type: boolean
         description: Send notifications for the default branch.
@@ -58669,9 +58580,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58687,10 +58595,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -58849,9 +58753,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58964,9 +58865,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -58982,10 +58880,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -59026,9 +58920,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59183,9 +59074,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59245,9 +59133,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59263,10 +59148,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -59301,9 +59182,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59319,10 +59197,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -59829,9 +59703,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -59887,10 +59758,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -60000,9 +59867,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60137,9 +60001,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60155,10 +60016,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -60426,9 +60283,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60563,9 +60417,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       notify_only_default_branch:
         type: boolean
         description: Send notifications for the default branch.
@@ -60613,9 +60464,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60631,10 +60479,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -60793,9 +60637,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60908,9 +60749,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -60926,10 +60764,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -60970,9 +60804,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -61127,9 +60958,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -61189,9 +61017,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -61207,10 +61032,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -61245,9 +61066,6 @@ definitions:
       notify_only_broken_pipelines:
         type: boolean
         description: Send notifications for broken pipelines.
-      notify_only_when_pipeline_status_changes:
-        type: boolean
-        description: Send notifications only when the pipeline status changes.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -61263,10 +61081,6 @@ definitions:
         type: boolean
         description: Trigger event when a confidential issue is created, updated,
           or closed.
-      work_item_events:
-        type: boolean
-      confidential_work_item_events:
-        type: boolean
       merge_requests_events:
         type: boolean
         description: Trigger event when a merge request is created, updated, or merged.
@@ -70481,10 +70295,6 @@ definitions:
       glql_yaml:
         type: string
         description: The full GLQL code block containing YAML configuration and query
-      after:
-        type: string
-        description: Cursor for forward pagination. Use the `endCursor` from previous
-          response to fetch the next page
     required:
     - glql_yaml
     description: Execute GLQL query

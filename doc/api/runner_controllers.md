@@ -9,18 +9,12 @@ title: Runner controllers API
 
 - Tier: Ultimate
 - Offering: GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
 
 {{< /details >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
-
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218229) in GitLab 18.9 [with a flag](../administration/feature_flags/_index.md) named `FF_USE_JOB_ROUTER`. This feature is an [experiment](../policy/development_stages_support.md) and subject to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218229) in GitLab 18.9.
 
 {{< /history >}}
 
@@ -32,9 +26,9 @@ Prerequisites:
 
 - You must have administrator access to the GitLab instance.
 
-## List all runner controllers
+## List runner controllers
 
-Lists all runner controllers.
+List all runner controllers.
 
 ```plaintext
 GET /runner_controllers
@@ -48,7 +42,7 @@ If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) with the
 |--------------------|--------------|-------------|
 | `id`               | integer      | The unique identifier of the runner controller. |
 | `description`      | string       | A description for the runner controller. |
-| `state`            | string       | The state of the runner controller. Valid values are `disabled` (default), `enabled`, or `dry_run`. |
+| `enabled`          | boolean      | Indicates whether the runner controller is enabled. |
 | `created_at`       | datetime     | The date and time when the runner controller was created. |
 | `updated_at`       | datetime     | The date and time when the runner controller was last updated. |
 
@@ -67,23 +61,23 @@ Example response:
     {
         "id": 1,
         "description": "Runner controller",
-        "state": "enabled",
+        "enabled": true,
         "created_at": "2026-01-01T00:00:00Z",
         "updated_at": "2026-01-02T00:00:00Z"
     },
     {
         "id": 2,
         "description": "Another runner controller",
-        "state": "disabled",
+        "enabled": false,
         "created_at": "2026-01-03T00:00:00Z",
         "updated_at": "2026-01-04T00:00:00Z"
     }
 ]
 ```
 
-## Retrieve a single runner controller
+## Get a single runner controller
 
-Retrieves details of a specific runner controller by its ID.
+Retrieve details of a specific runner controller by its ID.
 
 ```plaintext
 GET /runner_controllers/:id
@@ -97,7 +91,7 @@ If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) with the
 |--------------------|--------------|-------------|
 | `id`               | integer      | The unique identifier of the runner controller. |
 | `description`      | string       | A description for the runner controller. |
-| `state`            | string       | The state of the runner controller. Valid values are `disabled` (default), `enabled`, or `dry_run`. |
+| `enabled`          | boolean      | Indicates whether the runner controller is enabled. |
 | `created_at`       | datetime     | The date and time when the runner controller was created. |
 | `updated_at`       | datetime     | The date and time when the runner controller was last updated. |
 
@@ -115,7 +109,7 @@ Example response:
 {
     "id": 1,
     "description": "Runner controller",
-    "state": "enabled",
+    "enabled": true,
     "created_at": "2026-01-01T00:00:00Z",
     "updated_at": "2026-01-02T00:00:00Z"
 }
@@ -123,7 +117,7 @@ Example response:
 
 ## Register a runner controller
 
-Registers a new runner controller.
+Register a new runner controller.
 
 ```plaintext
 POST /runner_controllers
@@ -134,7 +128,7 @@ Supported attributes:
 | Attribute          | Type         | Required | Description |
 |--------------------|--------------|----------|-------------|
 | `description`      | string       | No       | A description for the runner controller. |
-| `state`            | string       | No       | The state of the runner controller. Valid values are `disabled` (default), `enabled`, or `dry_run`. |
+| `enabled`          | boolean      | No       | Indicates whether the runner controller is enabled. |
 
 Response:
 
@@ -144,7 +138,7 @@ If successful, returns [`201 Created`](rest/troubleshooting.md#status-codes) wit
 |--------------------|--------------|-------------|
 | `id`               | integer      | The unique identifier of the runner controller. |
 | `description`      | string       | A description for the runner controller. |
-| `state`            | string       | The state of the runner controller. Valid values are `disabled` (default), `enabled`, or `dry_run`. |
+| `enabled`          | boolean      | Indicates whether the runner controller is enabled. |
 | `created_at`       | datetime     | The date and time when the runner controller was created. |
 | `updated_at`       | datetime     | The date and time when the runner controller was last updated. |
 
@@ -154,7 +148,7 @@ Example request:
 curl --request POST \
      --header "PRIVATE-TOKEN: <your_access_token>" \
      --header "Content-Type: application/json" \
-     --data '{"description": "New runner controller", "state": "dry_run"}' \
+     --data '{"description": "New runner controller"}' \
      --url "https://gitlab.example.com/api/v4/runner_controllers"
 ```
 
@@ -164,7 +158,7 @@ Example response:
 {
     "id": 3,
     "description": "New runner controller",
-    "state": "dry_run",
+    "enabled": false,
     "created_at": "2026-01-05T00:00:00Z",
     "updated_at": "2026-01-05T00:00:00Z"
 }
@@ -172,7 +166,7 @@ Example response:
 
 ## Update a runner controller
 
-Updates the details of an existing runner controller by its ID.
+Update the details of an existing runner controller by its ID.
 
 ```plaintext
 PUT /runner_controllers/:id
@@ -183,7 +177,7 @@ Supported attributes:
 | Attribute          | Type         | Required | Description |
 |--------------------|--------------|----------|-------------|
 | `description`      | string       | No       | A description for the runner controller. |
-| `state`            | string       | No       | The state of the runner controller. Valid values are `disabled` (default), `enabled`, or `dry_run`. |
+| `enabled`          | boolean      | No       | Indicates whether the runner controller is enabled. |
 
 If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) with the following response attributes:
 
@@ -191,7 +185,7 @@ If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) with the
 |--------------------|--------------|-------------|
 | `id`               | integer      | The unique identifier of the runner controller. |
 | `description`      | string       | A description for the runner controller. |
-| `state`            | string       | The state of the runner controller. Valid values are `disabled` (default), `enabled`, or `dry_run`. |
+| `enabled`          | boolean      | Indicates whether the runner controller is enabled. |
 | `created_at`       | datetime     | The date and time when the runner controller was created. |
 | `updated_at`       | datetime     | The date and time when the runner controller was last updated. |
 
@@ -201,7 +195,7 @@ Example request:
 curl --request PUT \
      --header "PRIVATE-TOKEN: <your_access_token>" \
      --header "Content-Type: application/json" \
-     --data '{"description": "Updated runner controller", "state": "enabled"}' \
+     --data '{"description": "Updated runner controller", "enabled": true}' \
      --url "https://gitlab.example.com/api/v4/runner_controllers/3"
 ```
 
@@ -211,7 +205,7 @@ Example response:
 {
     "id": 3,
     "description": "Updated runner controller",
-    "state": "enabled",
+    "enabled": true,
     "created_at": "2026-01-05T00:00:00Z",
     "updated_at": "2026-01-06T00:00:00Z"
 }

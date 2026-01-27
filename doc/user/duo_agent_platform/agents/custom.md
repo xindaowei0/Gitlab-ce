@@ -26,13 +26,15 @@ This feature uses [GitLab Credits](../../../subscriptions/gitlab_credits.md).
 - Enabling in groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/580307) in GitLab 18.7 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_agents`. Enabled on GitLab.com.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/568176) to beta in GitLab 18.7.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8.
-- Feature flag `ai_catalog_agents` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217802) in GitLab 18.9.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Agents use AI to perform tasks and answer complex questions. Create
 custom agents to accomplish specific tasks, like creating merge
@@ -55,7 +57,7 @@ Private agents:
 - Can be viewed only by members of the managing project who have at least the Developer role.
 - Cannot be enabled in projects other than the managing project.
 
-You cannot make a public agent private if the agent is currently enabled.
+You cannot make a private agent public if the agent is currently enabled.
 
 ## View the agents for your project
 
