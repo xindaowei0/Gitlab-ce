@@ -83,7 +83,6 @@ module API
 
         variables = get_variables(compiled_glql['variables'])
         variables['limit'] = get_limit(config['limit'])
-        variables['after'] = params[:after] if params[:after].present?
 
         query_service.execute(query: compiled_glql['output'], variables: variables)
       end
@@ -132,9 +131,6 @@ module API
       params do
         requires :glql_yaml, type: String, desc: 'The full GLQL code block containing YAML configuration and query',
           allow_blank: false
-
-        optional :after, type: String,
-          desc: 'Cursor for forward pagination. Use the `endCursor` from previous response to fetch the next page'
       end
       post do
         parsed_glql = parse_glql_yaml(params[:glql_yaml])
@@ -145,7 +141,6 @@ module API
         glql_result = execute_glql_query(compiled_glql, parsed_glql[:config])
         log_glql_execution(params[:glql_yaml], compiled_glql, parsed_glql[:config], glql_result)
         error!(glql_result[:errors].first[:message], 429) if glql_result[:rate_limited]
-        error!(glql_result[:errors].first[:message], 400) if glql_result[:errors]
 
         transformed_result = transform_glql_result(glql_result, parsed_glql[:config]['fields'])
         bad_request!(transformed_result['error']) unless transformed_result['success']

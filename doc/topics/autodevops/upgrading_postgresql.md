@@ -41,10 +41,13 @@ involves:
    any existing channel 1 database. For more information, see
    [Detected an existing PostgreSQL database](troubleshooting.md#detected-an-existing-postgresql-database).
 
-> [!note]
-> If you have configured Auto DevOps to have staging,
-> consider trying out the backup and restore steps on staging first, or
-> trying this out on a review app.
+{{< alert type="note" >}}
+
+If you have configured Auto DevOps to have staging,
+consider trying out the backup and restore steps on staging first, or
+trying this out on a review app.
+
+{{< /alert >}}
 
 ## Take your application offline
 
@@ -171,10 +174,13 @@ pvc-9085e3d3-5239-11ea-9c8d-42010a8e0096   8Gi        RWO            Retain     
 
 ## Install new PostgreSQL
 
-> [!warning]
-> Using the newer version of PostgreSQL deletes
-> the older 0.7.1 PostgreSQL. To prevent the underlying data from being
-> deleted, you can choose to retain the [persistent volume](#retain-persistent-volumes).
+{{< alert type="warning" >}}
+
+Using the newer version of PostgreSQL deletes
+the older 0.7.1 PostgreSQL. To prevent the underlying data from being
+deleted, you can choose to retain the [persistent volume](#retain-persistent-volumes).
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 

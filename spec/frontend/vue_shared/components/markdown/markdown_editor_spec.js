@@ -710,24 +710,11 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
     expect(findContentEditor().props().immersive).toBe(false);
   });
 
-  describe('immersive mode', () => {
-    beforeEach(() => {
-      buildWrapper({ propsData: { immersive: true } });
-    });
+  it('passes on immersive mode to content editor', async () => {
+    buildWrapper({ propsData: { immersive: true } });
+    await enableContentEditor();
+    await nextTick();
 
-    it('passes on immersive mode to content editor', async () => {
-      await enableContentEditor();
-      await nextTick();
-
-      expect(findContentEditor().props().immersive).toBe(true);
-    });
-
-    it('passes on immersive mode to plain text editor', () => {
-      expect(findMarkdownField().props().immersive).toBe(true);
-    });
-
-    it('removes the focus outline on the textarea', () => {
-      expect(findTextarea().classes()).toContain('focus:gl-outline-none');
-    });
+    expect(findContentEditor().props().immersive).toBe(true);
   });
 });

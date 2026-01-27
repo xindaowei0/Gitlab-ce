@@ -15,10 +15,6 @@ title: CI/CD settings
 
 Configure CI/CD settings for your GitLab instance in the Admin area.
 
-Prerequisites:
-
-- You must have administrator access.
-
 The following settings are available:
 
 - Variables: Configure CI/CD variables available to all projects in your instance.
@@ -74,7 +70,7 @@ To add instance runner details:
 
 To view the rendered details:
 
-1. In the top bar, select **Search or go to** and find your project or group.
+1. On the top bar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Runners**.
 
@@ -110,8 +106,11 @@ Each artifact file in a job has a default maximum size of 100 MB.
 Job artifacts defined with `artifacts:reports` can have [different limits](../../administration/instance_limits.md#maximum-file-size-per-type-of-artifact).
 When different limits apply, the smaller value is used.
 
-> [!note]
-> This setting applies to the size of the final archive file, not individual files in a job.
+{{< alert type="note" >}}
+
+This setting applies to the size of the final archive file, not individual files in a job.
+
+{{< /alert >}}
 
 You can configure artifact size limits for:
 
@@ -128,7 +127,7 @@ To change the maximum artifact size for an instance:
 
 To change the maximum artifact size for a group or project:
 
-1. In the top bar, select **Search or go to** and find your project or group.
+1. On the top bar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 1. Change the value of **Maximum artifacts size** (in MB).
@@ -164,9 +163,12 @@ If turned off for an instance, it cannot be turned on for individual projects.
 When this feature is turned off, existing preserved artifacts don't immediately expire.
 A new successful pipeline must run on a branch before its artifacts can expire.
 
-> [!note]
-> All application settings have a [customizable cache expiry interval](../application_settings_cache.md),
-> which can delay the effect of settings changes.
+{{< alert type="note" >}}
+
+All application settings have a [customizable cache expiry interval](../application_settings_cache.md),
+which can delay the effect of settings changes.
+
+{{< /alert >}}
 
 To keep artifacts from the latest successful pipelines:
 
@@ -221,9 +223,12 @@ When disabled, the [default role to use pipeline variables](../../user/group/acc
 setting is set to **No one allowed** for new groups, which cascades to new projects in the new groups.
 When enabled, the setting defaults to **Developer** instead.
 
-> [!warning]
-> To keep the most secure defaults for new groups and projects, the recommendation is
-> to set this setting to disabled.
+{{< alert type="warning" >}}
+
+To keep the most secure defaults for new groups and projects, the recommendation is
+to set this setting to disabled.
+
+{{< /alert >}}
 
 To allow pipeline variables by default in all new projects in new groups:
 
@@ -510,10 +515,13 @@ To restrict runner registration:
    - **Members of the group can create runners**
 1. Select **Save changes**.
 
-> [!note]
-> When you disable runner registration for project members, the registration
-> token automatically rotates. The previous token becomes invalid and you must
-> use the new registration token for the project.
+{{< alert type="note" >}}
+
+When you disable runner registration for project members, the registration
+token automatically rotates. The previous token becomes invalid and you must
+use the new registration token for the project.
+
+{{< /alert >}}
 
 ### Restrict runner registration for a specific group
 
@@ -668,10 +676,13 @@ Projects not in the allowlist receive a `not authorized to publish` error when a
 
 {{< /history >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 15.9
-> and was removed in 17.0. From 17.4, it is available only behind the feature flag `required_pipelines`, disabled by default.
-> Use [compliance pipelines](../../user/compliance/compliance_pipelines.md) instead. This change is a breaking change.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 15.9
+and was removed in 17.0. From 17.4, it is available only behind the feature flag `required_pipelines`, disabled by default.
+Use [compliance pipelines](../../user/compliance/compliance_pipelines.md) instead. This change is a breaking change.
+
+{{< /alert >}}
 
 You can set a [CI/CD template](../../ci/examples/_index.md#cicd-templates)
 as a required pipeline configuration for all projects on a GitLab instance. You can
@@ -697,7 +708,7 @@ in the pipeline editor.
 
 To select a CI/CD template for the required pipeline configuration:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings** > **CI/CD**.
 1. Expand the **Required pipeline configuration** section.
 1. Select a CI/CD template from the dropdown list.

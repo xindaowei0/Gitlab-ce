@@ -2,7 +2,6 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: REST API to create, manage, and monitor CI/CD pipelines.
 title: Pipelines API
 ---
 
@@ -540,9 +539,12 @@ Response:
 POST /projects/:id/pipelines/:pipeline_id/cancel
 ```
 
-> [!note]
-> This endpoint returns a success response `200` regardless of the pipeline's state.
-> For more information, see [issue 414963](https://gitlab.com/gitlab-org/gitlab/-/issues/414963).
+{{< alert type="note" >}}
+
+This endpoint returns a success response `200` regardless of the pipeline's state.
+For more information, see [issue 414963](https://gitlab.com/gitlab-org/gitlab/-/issues/414963).
+
+{{< /alert >}}
 
 | Attribute     | Type           | Required | Description |
 |---------------|----------------|----------|-------------|

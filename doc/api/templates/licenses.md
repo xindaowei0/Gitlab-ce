@@ -19,9 +19,9 @@ resources available online.
 
 Users with the Guest role can't access the license templates. For more information, see [Project and group visibility](../../user/public_access.md).
 
-## List all license templates
+## List license templates
 
-Lists all license templates.
+Get all license templates.
 
 ```plaintext
 GET /templates/licenses
@@ -117,9 +117,9 @@ Example response:
 ]
 ```
 
-## Retrieve a single license template
+## Single license template
 
-Retrieves a single license template. You can pass parameters to replace the license
+Get a single license template. You can pass parameters to replace the license
 placeholder.
 
 ```plaintext
@@ -132,9 +132,12 @@ GET /templates/licenses/:key
 | `project`  | string | no       | The copyrighted project name |
 | `fullname` | string | no       | The full-name of the copyright holder |
 
-> [!note]
-> If you omit the `fullname` parameter but authenticate your request, the name of
-> the authenticated user replaces the copyright holder placeholder.
+{{< alert type="note" >}}
+
+If you omit the `fullname` parameter but authenticate your request, the name of
+the authenticated user replaces the copyright holder placeholder.
+
+{{< /alert >}}
 
 Example request:
 

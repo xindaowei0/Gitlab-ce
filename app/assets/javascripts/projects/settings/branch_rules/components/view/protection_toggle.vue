@@ -57,11 +57,6 @@ export default {
       required: false,
       default: false,
     },
-    isProtectedByWarnPolicy: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     isLoading: {
       type: Boolean,
       required: true,
@@ -73,9 +68,6 @@ export default {
     },
   },
   computed: {
-    isProtectedByAnyPolicyType() {
-      return this.isProtectedByPolicy || this.isProtectedByWarnPolicy;
-    },
     toggleDisabled() {
       return this.isGroupLevel || this.isProtectedByPolicy;
     },
@@ -117,10 +109,7 @@ export default {
       <template #label>
         <div class="gl-flex gl-items-center">
           {{ label }}
-          <disabled-by-policy-popover
-            v-if="isProtectedByAnyPolicyType"
-            :is-protected-by-policy="isProtectedByPolicy"
-          />
+          <disabled-by-policy-popover v-if="isProtectedByPolicy" />
           <group-inheritance-popover
             v-else-if="isGroupLevel"
             :has-group-permissions="canAdminGroupProtectedBranches"

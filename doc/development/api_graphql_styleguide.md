@@ -666,8 +666,11 @@ This can be overridden by passing a `description:` argument.
 
 ### Connection types
 
-> [!note]
-> For specifics on implementation, see [Pagination implementation](#pagination-implementation).
+{{< alert type="note" >}}
+
+For specifics on implementation, see [Pagination implementation](#pagination-implementation).
+
+{{< /alert >}}
 
 GraphQL uses [cursor based pagination](https://graphql.org/learn/pagination/#pagination-and-edges)
 to expose collections of items. This provides the clients with a lot
@@ -799,10 +802,13 @@ returned per page if no limiting arguments (`first:` or `last:`) are provided by
 The `max_page_size` argument can be used to specify a different page size limit
 for a connection.
 
-> [!warning]
-> It's better to change the frontend client, or product requirements, to not need large amounts of
-> records per page than it is to raise the `max_page_size`, as the default is set to ensure
-> the GraphQL API remains performant.
+{{< alert type="warning" >}}
+
+It's better to change the frontend client, or product requirements, to not need large amounts of
+records per page than it is to raise the `max_page_size`, as the default is set to ensure
+the GraphQL API remains performant.
+
+{{< /alert >}}
 
 For example:
 
@@ -1190,9 +1196,12 @@ An item marked as an experiment is
 removed at any time without notice. Mark an item as an experiment when it is subject to
 change and not ready for public use.
 
-> [!note]
-> Only mark new items as an experiment. Never mark existing items
-> as an experiment because they're already public.
+{{< alert type="note" >}}
+
+Only mark new items as an experiment. Never mark existing items
+as an experiment because they're already public.
+
+{{< /alert >}}
 
 To mark a schema item as an experiment, use the `experiment:` keyword.
 You must provide the `milestone:` that introduced the experimental item.
@@ -2249,8 +2258,11 @@ to deliver the messages over websockets.
 When a client subscribes to a subscription, we store their query in-memory in Puma workers. Then when the subscription is triggered,
 the Puma workers execute the stored GraphQL queries and push the results to the clients.
 
-> [!note]
-> We cannot test subscriptions using GraphiQL, because they require an Action Cable client, which GraphiQL does not support at the moment.
+{{< alert type="note" >}}
+
+We cannot test subscriptions using GraphiQL, because they require an Action Cable client, which GraphiQL does not support at the moment.
+
+{{< /alert >}}
 
 ### Building subscriptions
 
