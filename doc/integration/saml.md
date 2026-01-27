@@ -13,8 +13,11 @@ description: Configure enterprise authentication with SAML integration for singl
 
 {{< /details >}}
 
-> [!note]
-> For GitLab.com, see [SAML SSO for GitLab.com groups](../user/group/saml_sso/_index.md).
+{{< alert type="note" >}}
+
+For GitLab.com, see [SAML SSO for GitLab.com groups](../user/group/saml_sso/_index.md).
+
+{{< /alert >}}
 
 This page describes how to set up instance-wide SAML single sign on (SSO) for
 GitLab Self-Managed.
@@ -408,8 +411,11 @@ You can configure GitLab to use multiple SAML IdPs if:
 - The `strategy_class` is explicitly set because it cannot be inferred from provider
   name.
 
-> [!note]
-> When you configure multiple SAML IdPs, to ensure that SAML Group Links work, you must configure all SAML IdPs to contain group attributes in the SAML response. For more information, see [SAML Group Links](../user/group/saml_sso/group_sync.md).
+{{< alert type="note" >}}
+
+When you configure multiple SAML IdPs, to ensure that SAML Group Links work, you must configure all SAML IdPs to contain group attributes in the SAML response. For more information, see [SAML Group Links](../user/group/saml_sso/group_sync.md).
+
+{{< /alert >}}
 
 To set up multiple SAML IdPs:
 
@@ -734,7 +740,7 @@ Google Workspace SAML application.
 
 1. Set the following attributes:
    - **Unique User Identifier (Name ID)** to `user.objectID`.
-     - **Name identifier format** to `persistent`. For more information, see how to [manage user SAML identity](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+      - **Name identifier format** to `persistent`. For more information, see how to [manage user SAML identity](../user/group/saml_sso/_index.md#manage-user-saml-identity).
    - **Additional claims** to [supported attributes](#configure-assertions).
 
 For more information, see an [example configuration page](../user/group/saml_sso/example_saml_config.md#azure-active-directory).
@@ -764,8 +770,11 @@ your provider's support.
 
 {{< /history >}}
 
-> [!note]
-> These attributes are case-sensitive.
+{{< alert type="note" >}}
+
+These attributes are case-sensitive.
+
+{{< /alert >}}
 
 | Field           | Supported default keys                                                                                                                                                         |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -1072,9 +1081,12 @@ SAML can automatically identify a user as an
 [external user](../administration/external_users.md), based on the `external_groups`
 setting.
 
-> [!note]
-> If the attribute specified in `groups_attribute` is incorrect or missing then the user will
-> access as a standard user.
+{{< alert type="note" >}}
+
+If the attribute specified in `groups_attribute` is incorrect or missing then the user will
+access as a standard user.
+
+{{< /alert >}}
 
 Example configuration:
 
@@ -2197,9 +2209,12 @@ the requirement to select an element before actually signing in.
 Every sign in attempt redirects to the SAML server, so you cannot sign in using
 local credentials. Make sure at least one of the SAML users has administrator access.
 
-> [!note]
-> To bypass the auto sign-in setting, append `?auto_sign_in=false` in the sign in
-> URL, for example: `https://gitlab.example.com/users/sign_in?auto_sign_in=false`.
+{{< alert type="note" >}}
+
+To bypass the auto sign-in setting, append `?auto_sign_in=false` in the sign in
+URL, for example: `https://gitlab.example.com/users/sign_in?auto_sign_in=false`.
+
+{{< /alert >}}
 
 ### Map SAML response attribute names
 
@@ -2213,8 +2228,11 @@ local credentials. Make sure at least one of the SAML users has administrator ac
 You can use `attribute_statements` to map attribute names in a SAML response to entries
 in the OmniAuth [`info` hash](https://github.com/omniauth/omniauth/wiki/Auth-Hash-Schema#schema-10-and-later).
 
-> [!note]
-> Only use this setting to map attributes that are part of the OmniAuth `info` hash schema.
+{{< alert type="note" >}}
+
+Only use this setting to map attributes that are part of the OmniAuth `info` hash schema.
+
+{{< /alert >}}
 
 For example, if your `SAMLResponse` contains an Attribute called `EmailAddress`,
 specify `{ email: ['EmailAddress'] }` to map the Attribute to the
@@ -3039,9 +3057,12 @@ In the following example, the value of `uid` attribute in the SAML response is s
 Encrypting the SAML assertion is optional but recommended. This adds an additional layer of protection
 to prevent unencrypted data being logged or intercepted by malicious actors.
 
-> [!note]
-> This integration uses the `certificate` and `private_key` settings for both
-> assertion encryption and request signing.
+{{< alert type="note" >}}
+
+This integration uses the `certificate` and `private_key` settings for both
+assertion encryption and request signing.
+
+{{< /alert >}}
 
 To encrypt your SAML assertions, define the private key and the public certificate in the GitLab
 SAML settings. Your IdP encrypts the assertion with the public certificate and
@@ -3430,9 +3451,12 @@ The Ruby SAML gem is used by the
 [OmniAuth SAML gem](https://github.com/omniauth/omniauth-saml) to implement the
 client side of the SAML authentication.
 
-> [!note]
-> The SAML redirect binding is different to the SAML POST binding. In the POST binding,
-> signing is required to prevent intermediaries from tampering with the requests.
+{{< alert type="note" >}}
+
+The SAML redirect binding is different to the SAML POST binding. In the POST binding,
+signing is required to prevent intermediaries from tampering with the requests.
+
+{{< /alert >}}
 
 ## Password generation for users created through SAML
 

@@ -453,9 +453,12 @@ ensure that your proxy server does not alter or remove signed HTTP headers.
 
 ### OpenSSL 3 upgrade
 
-> [!note]
-> Before upgrading to GitLab 17.7, use the [OpenSSL 3 guide](https://docs.gitlab.com/omnibus/settings/ssl/openssl_3.html)
-> to identify and assess the compatibility of your external integrations.
+{{< alert type="note" >}}
+
+Before upgrading to GitLab 17.7, use the [OpenSSL 3 guide](https://docs.gitlab.com/omnibus/settings/ssl/openssl_3.html)
+to identify and assess the compatibility of your external integrations.
+
+{{< /alert >}}
 
 - The Linux package upgrades OpenSSL from v1.1.1w to v3.0.0.
 - Cloud Native GitLab (CNG) already upgraded to OpenSSL 3 in GitLab 16.7.0. If you are using Cloud Native GitLab, no
@@ -497,8 +500,11 @@ for more details.
 
 ## Upgrades to 17.5.0
 
-> [!note]
-> The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
+{{< alert type="note" >}}
+
+The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
+
+{{< /alert >}}
 
 - S3 object storage access for the GitLab Runner distributed cache is now handled by the
   [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/4987) instead of the MinIO client.

@@ -8,9 +8,12 @@ title: GitLab CycloneDX property taxonomy
 This document defines the namespaces and properties used by the `gitlab` namespace
 in the [CycloneDX Property Taxonomy](https://github.com/CycloneDX/cyclonedx-property-taxonomy).
 
-> [!note]
-> Before making changes to this file, reach out to the threat insights engineering team,
-> `@gitlab-org/govern/threat-insights`.
+{{< alert type="note" >}}
+
+Before making changes to this file, reach out to the threat insights engineering team,
+`@gitlab-org/govern/threat-insights`.
+
+{{< /alert >}}
 
 ## Where properties should be located
 

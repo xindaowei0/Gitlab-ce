@@ -20,8 +20,7 @@ with Git.
 
 ## Debugging
 
-When debugging Git problems on a GitLab server, use `/opt/gitlab/embedded/bin/git`
-instead of the system-provided `git` binary, which might be older.
+When troubleshooting problems with Git, try these debugging techniques.
 
 ### Use a custom SSH key for a Git command
 
@@ -29,25 +28,19 @@ instead of the system-provided `git` binary, which might be older.
 GIT_SSH_COMMAND="ssh -i ~/.ssh/gitlabadmin" git <command>
 ```
 
-Replace `<command>` with the Git command you want to run.
+### Debug problems with cloning
 
-### Debug Git over SSH
-
-```shell
-GIT_SSH_COMMAND="ssh -vvv" git clone <git@url> 2>&1 \
-| tee /tmp/gitlab-clone-test.log
-```
-
-Replace `<git@url>` with your repository's SSH URL. The output is saved to `/tmp/gitlab-clone-test.log`.
-
-### Debug Git over HTTPS
+For Git over SSH:
 
 ```shell
-GIT_TRACE_PACKET=1 GIT_TRACE=2 GIT_CURL_VERBOSE=1 git clone <url> 2>&1 \
-| tee /tmp/gitlab-clone-test.log
+GIT_SSH_COMMAND="ssh -vvv" git clone <git@url>
 ```
 
-Replace `<url>` with your repository's HTTPS URL. The output is saved to `/tmp/gitlab-clone-test.log`.
+For Git over HTTPS:
+
+```shell
+GIT_TRACE_PACKET=1 GIT_TRACE=2 GIT_CURL_VERBOSE=1 git clone <url>
+```
 
 ### Debug Git with traces
 
@@ -146,8 +139,11 @@ instructions in the [SSH troubleshooting](../../user/ssh_troubleshooting.md#pass
 If you're a GitLab administrator with server access, you can also prevent
 session timeouts by configuring SSH `keep-alive` on the client or the server.
 
-> [!note]
-> Configuring both the client and the server is unnecessary.
+{{< alert type="note" >}}
+
+Configuring both the client and the server is unnecessary.
+
+{{< /alert >}}
 
 To configure SSH on the client side:
 

@@ -14,9 +14,12 @@ title: CI/CD job token scope API
 
 Use this API to interact with [CI/CD job token](../ci/jobs/ci_job_token.md) scopes.
 
-> [!note]
-> All requests to the CI/CD job token scope API endpoint must be [authenticated](rest/authentication.md).
-> The authenticated user must have at least the Maintainer role for the project.
+{{< alert type="note" >}}
+
+All requests to the CI/CD job token scope API endpoint must be [authenticated](rest/authentication.md).
+The authenticated user must have at least the Maintainer role for the project.
+
+{{< /alert >}}
 
 ## Get a project's CI/CD job token access settings
 
@@ -36,15 +39,13 @@ If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the fol
 
 | Attribute          | Type    | Description |
 |--------------------|---------|-------------|
-| `inbound_enabled`  | boolean | Indicates if the [**Authorized groups and projects**](../ci/jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist) setting is enabled for the allowlist. If disabled, then [all projects have access](../ci/jobs/ci_job_token.md#allow-any-project-to-access-your-project). This value shows whether the allowlist is currently active, which can be `true` due to the [**Enforce job token allowlist**](../administration/settings/continuous_integration.md#enforce-job-token-allowlist) instance setting. |
+| `inbound_enabled`  | boolean | Indicates if the [**Limit access to this project** setting](../ci/jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist) is enabled. If disabled, then [all projects have access](../ci/jobs/ci_job_token.md#allow-any-project-to-access-your-project). |
 | `outbound_enabled` | boolean | Indicates if the CI/CD job token generated in this project has access to other projects. [Deprecated and planned for removal in GitLab 18.0](../update/deprecations.md#cicd-job-token---limit-access-from-your-project-setting-removal). |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/job_token_scope"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/job_token_scope"
 ```
 
 Example response:
@@ -73,15 +74,12 @@ PATCH /projects/:id/job_token_scope
 
 Supported attributes:
 
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
+| Attribute | Type           | Required | Description |
+|-----------|----------------|----------|-------------|
 | `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `enabled` | boolean           | Yes      | Restricts job token access to allowlisted projects only. Set to `false` to allow access from all projects. This parameter can be overridden by the [**Enforce job token allowlist**](../administration/settings/continuous_integration.md#enforce-job-token-allowlist) instance setting. |
+| `enabled` | boolean        | Yes      | The state of the [**Authorized groups and projects** setting](../ci/jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist) to select. Set to `true` to select the **This project and any groups and projects in the allowlist** option, and set to `false` to select **All groups and projects**. |
 
 If successful, returns [`204`](rest/troubleshooting.md#status-codes) and no response body.
-
-If the **Enforce job token allowlist** instance setting is enabled and you attempt to set `enabled` to `false`,
-returns [`400`](rest/troubleshooting.md#status-codes) with an error message.
 
 Example request:
 
@@ -114,9 +112,7 @@ If successful, returns [`200`](rest/troubleshooting.md#status-codes) and a list 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/job_token_scope/allowlist"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/job_token_scope/allowlist"
 ```
 
 Example response:
@@ -250,9 +246,7 @@ If successful, returns [`200`](rest/troubleshooting.md#status-codes) and a list 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/job_token_scope/groups_allowlist"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/job_token_scope/groups_allowlist"
 ```
 
 Example response:

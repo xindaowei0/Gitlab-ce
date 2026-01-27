@@ -25,7 +25,11 @@ description: "Import projects from Bitbucket Cloud to GitLab."
 
 Import your projects from Bitbucket Cloud to GitLab.
 
-The Bitbucket Cloud importer imports a subset of items from Bitbucket Cloud.
+When Bitbucket Cloud items are imported:
+
+- References to pull requests and issues are preserved.
+- Repository public access is retained. If a repository is private in Bitbucket Cloud, it's created as private in GitLab.
+- Imported issues, merge requests, and comments have an **Imported** badge in GitLab.
 
 | Bitbucket Cloud item              | Imported |
 |:----------------------------------|:---------|
@@ -41,13 +45,7 @@ The Bitbucket Cloud importer imports a subset of items from Bitbucket Cloud.
 | Pull request approvals            | {{< no >}} |
 | Approval rules                    | {{< no >}} |
 
-## Importer workflow
-
-When Bitbucket Cloud items are imported:
-
-- References to pull requests and issues are preserved.
-- Repository public access is retained. If a repository is private in Bitbucket Cloud, it's created as private in GitLab.
-- Imported issues, merge requests, and comments have an **Imported** badge in GitLab.
+## The importer workflow
 
 When importing issues, pull requests, and comments, the Bitbucket Cloud importer:
 
@@ -112,7 +110,7 @@ To generate a Bitbucket Cloud app password:
 
 1. Select **Create**.
 
-## Import your Bitbucket Cloud repositories
+## Import your Bitbucket repositories
 
 1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
 1. Select **Import project**.
@@ -135,8 +133,8 @@ Be sure to sign in to the correct account. If you've accidentally started the im
 follow these steps:
 
 1. Revoke GitLab access to your Bitbucket account, essentially reversing the process when you
-   [imported your Bitbucket Cloud repositories](#import-your-bitbucket-cloud-repositories).
-1. Sign out of the Bitbucket account and [import your Bitbucket Cloud repositories](#import-your-bitbucket-cloud-repositories) again.
+   [imported your Bitbucket repositories](#import-your-bitbucket-repositories).
+1. Sign out of the Bitbucket account and [import your Bitbucket repositories](#import-your-bitbucket-repositories) again.
 
 ### User mapping fails despite matching names
 
@@ -149,7 +147,7 @@ their Bitbucket account in the [GitLab profile service sign-in](https://gitlab.c
 To fix this issue, the user must verify that their Bitbucket external UID in the GitLab database matches their
 current Bitbucket public name, and reconnect if there's a mismatch:
 
-1. [Use the API to get the authenticated user](../../api/users.md#retrieve-the-current-user).
+1. [Use the API to get the authenticated user](../../api/users.md#as-a-regular-user-2).
 1. In the API response, the `identities` attribute contains the Bitbucket account that exists in the GitLab database.
    If the `extern_uid` doesn't match the current Bitbucket public name, the user should reconnect their Bitbucket account
    in the [GitLab profile service sign-in](https://gitlab.com/-/profile/account).
@@ -161,7 +159,7 @@ and import again.
 
 ## Related topics
 
-- [Migrate from Bitbucket Server](bitbucket_server.md)
+- [Migrate from Bitbucket Server](../project/import/bitbucket_server.md)
 - [Import API](../../api/import.md)
 - [Import and export settings](../../administration/settings/import_and_export_settings.md).
 - [Sidekiq configuration for imports](../../administration/sidekiq/configuration_for_imports.md).

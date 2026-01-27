@@ -416,14 +416,14 @@ module MergeRequestsHelper
       title: copy_button_title,
       aria_keyshortcuts: copy_action_shortcut,
       aria_label: copy_action_description,
-      class: 'gl-inline-block gl-mx-1 js-source-branch-copy'
+      class: '!gl-hidden @md/panel:!gl-inline-block gl-mx-1 js-source-branch-copy'
     )
 
     target_copy_button = clipboard_button(
       text: merge_request.target_branch,
       title: copy_action_description,
       aria_label: copy_action_description,
-      class: 'gl-inline-block gl-mx-1'
+      class: '!gl-hidden @md/panel:!gl-inline-block gl-mx-1'
     )
 
     target_branch = link_to merge_request.target_branch,
@@ -519,7 +519,7 @@ module MergeRequestsHelper
               {
                 id: 'merged_recently_reviews',
                 title: _('Reviews'),
-                helpContent: _('Your review requests merged in the last 2 weeks.'),
+                helpContent: _('Your review requests that have been merged.'),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   state: 'merged',
@@ -530,7 +530,7 @@ module MergeRequestsHelper
               {
                 id: 'merged_recently_assigned',
                 title: _('Assigned'),
-                helpContent: _('Your merge requests merged in the last 2 weeks.'),
+                helpContent: _('Your merge requests that have been merged.'),
                 query: 'authorOrAssigneeMergeRequests',
                 variables: {
                   state: 'merged',
@@ -647,30 +647,19 @@ module MergeRequestsHelper
           title: s_('MergeRequestsTab|Merged'),
           key: 'merged',
           lists: [
-            [
-              {
-                id: 'merged_recently_reviews',
-                title: _('Reviews'),
-                helpContent: _('Your review requests merged in the last 2 weeks.'),
-                query: 'reviewRequestedMergeRequests',
-                variables: {
-                  state: 'merged',
-                  mergedAfter: 2.weeks.ago.to_time.iso8601,
-                  sort: 'MERGED_AT_DESC'
-                }
+            [{
+              id: 'merged_recently',
+              title: _('Merged recently'),
+              helpContent: _('These merge requests merged after %{date}. You were an assignee or a reviewer.') % {
+                date: l(2.weeks.ago.to_date, format: :long)
               },
-              {
-                id: 'merged_recently_assigned',
-                title: _('Your merge requests'),
-                helpContent: _('Your merge requests merged in the last 2 weeks.'),
-                query: 'authorOrAssigneeMergeRequests',
-                variables: {
-                  state: 'merged',
-                  mergedAfter: 2.weeks.ago.to_time.iso8601,
-                  sort: 'MERGED_AT_DESC'
-                }
+              query: 'assigneeOrReviewerMergeRequests',
+              variables: {
+                state: 'merged',
+                mergedAfter: 2.weeks.ago.to_time.iso8601,
+                sort: 'MERGED_AT_DESC'
               }
-            ]
+            }]
           ]
         }
       ]

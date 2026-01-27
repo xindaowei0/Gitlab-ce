@@ -14,9 +14,6 @@ class GroupsController < Groups::ApplicationController
   respond_to :html
 
   prepend_before_action(only: [:show, :issues]) { authenticate_sessionless_user!(:rss) }
-  prepend_before_action(only: [:merge_requests], if: -> {
-    request.format.atom?
-  }) { authenticate_sessionless_user!(:rss) }
   prepend_before_action(only: [:issues_calendar]) { authenticate_sessionless_user!(:ics) }
 
   before_action :authenticate_user!, only: [:new, :create]
@@ -41,9 +38,7 @@ class GroupsController < Groups::ApplicationController
   # admin intervention for every affected group. Non-admin users still require step-up auth.
   skip_before_action :enforce_step_up_auth_for_namespace, if: :skip_step_up_auth_for_owner_on_edit_and_update?
 
-  before_action :set_group_markdown_flags
-
-  before_action :group_projects, only: [:activity, :merge_requests] # rubocop:disable Rails/LexicallyScopedActionFilter -- merge_requests defined in IssuableCollectionsAction concern
+  before_action :group_projects, only: [:activity, :merge_requests]
   before_action :event_filter, only: [:activity]
 
   before_action :user_actions, only: [:show]
@@ -153,6 +148,8 @@ class GroupsController < Groups::ApplicationController
   def edit
     @badge_api_endpoint = expose_path(api_v4_groups_badges_path(id: @group.id))
   end
+
+  def merge_requests; end
 
   def update
     if Groups::UpdateService.new(@group, current_user, group_params).execute
@@ -399,7 +396,7 @@ class GroupsController < Groups::ApplicationController
 
   def destroy_immediately
     Groups::DestroyService.new(@group, current_user).async_execute
-    message = format(_("%{group_name} is being deleted."), group_name: @group.name)
+    message = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
 
     respond_to do |format|
       format.html do

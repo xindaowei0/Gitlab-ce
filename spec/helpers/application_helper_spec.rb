@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ApplicationHelper, feature_category: :shared do
+RSpec.describe ApplicationHelper do
   include Devise::Test::ControllerHelpers
 
   # This spec targets CI environment with precompiled assets to trigger
@@ -512,6 +512,22 @@ RSpec.describe ApplicationHelper, feature_category: :shared do
     end
   end
 
+  describe '#project_studio_enabled?' do
+    let(:user) { build(:user) }
+
+    before do
+      allow(helper).to receive_messages(current_user: user, cookies: { studio: 'true' })
+    end
+
+    it 'calls ProjectStudio#enabled?' do
+      expect_next_instance_of(Users::ProjectStudio, user) do |studio|
+        expect(studio).to receive(:enabled?)
+      end
+
+      helper.project_studio_enabled?
+    end
+  end
+
   describe '#body_data' do
     context 'when @project is not set' do
       it 'does not include project data in the body data elements' do
@@ -655,11 +671,19 @@ RSpec.describe ApplicationHelper, feature_category: :shared do
       end
     end
 
-    describe '#mastodon_url' do
+    context 'when mastodon is set' do
       let(:user) { build(:user) }
       let(:mastodon) { mastodon_url(user) }
 
-      context 'when a valid handle is set' do
+      it 'returns an empty string if mastodon username is not set' do
+        expect(mastodon).to eq('')
+      end
+
+      context 'when verify_mastodon_user FF is enabled' do
+        before do
+          stub_feature_flags(verify_mastodon_user: true)
+        end
+
         it 'returns mastodon url with relme when user handle is set' do
           user.mastodon = '@robin@example.com'
 
@@ -667,15 +691,14 @@ RSpec.describe ApplicationHelper, feature_category: :shared do
         end
       end
 
-      context 'when an invalid handle is set' do
-        it 'returns an empty string when the mastodon handle is blank' do
-          expect(mastodon).to eq('')
+      context 'when verify_mastodon_user FF is disabled' do
+        before do
+          stub_feature_flags(verify_mastodon_user: false)
         end
 
-        it 'returns an empty string when mastodon handle doesn`t match the validation regex' do
-          user.mastodon = 'invalid-mastodon_handle-format'
-
-          expect(mastodon).to eq('')
+        it 'returns mastodon url when user handle is set' do
+          user.mastodon = '@robin@example.com'
+          expect(mastodon).to eq(external_redirect_path(url: 'https://example.com/@robin'))
         end
       end
     end
@@ -824,6 +847,29 @@ RSpec.describe ApplicationHelper, feature_category: :shared do
         end
 
         it { is_expected.to include('application-chrome') }
+      end
+    end
+  end
+
+  describe '#disable_fixed_body_scroll' do
+    it 'disables body scroll' do
+      helper.disable_fixed_body_scroll
+      expect(helper.body_scroll_classes).to eq('')
+    end
+  end
+
+  describe '#body_scroll_classes' do
+    it 'does not fix body scroll' do
+      expect(helper.body_scroll_classes).to eq('')
+    end
+
+    context 'when `project studio` feature is disabled' do
+      before do
+        allow(helper).to receive(:project_studio_enabled?).and_return(false)
+      end
+
+      it 'fixes body scroll by default' do
+        expect(helper.body_scroll_classes).to eq('body-fixed-scrollbar')
       end
     end
   end

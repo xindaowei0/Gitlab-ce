@@ -28,13 +28,8 @@ To create multiple similar jobs, but with different variable values, use [`paral
 YAML has a feature called 'anchors' that you can use to duplicate
 content across your document.
 
-You can use anchors to duplicate or inherit properties. Use anchors with [hidden jobs](../jobs/_index.md#hide-a-job)
-to provide templates for your jobs.
-
-The `&` character marks the anchor name, and the `*` character is the alias that references
-the anchor. You must define the anchor higher in the YAML file than any aliases that reference it.
-
-When there are duplicate keys, the latest included key wins and overrides the other keys.
+Use anchors to duplicate or inherit properties. Use anchors with [hidden jobs](../jobs/_index.md#hide-a-job)
+to provide templates for your jobs. When there are duplicate keys, the latest included key wins, overriding the other keys.
 
 In certain cases (see [YAML anchors for scripts](#yaml-anchors-for-scripts)), you can use YAML anchors to build arrays with multiple components defined elsewhere. For example:
 
@@ -400,10 +395,6 @@ sections and reuse it in the current section. Unlike [YAML anchors](#anchors), y
 use `!reference` tags to reuse configuration from [included](_index.md#include) configuration
 files as well.
 
-If you are using `!reference` tags to override configuration from included files, consider using
-[CI/CD inputs](../inputs/_index.md) instead. You cannot use CI/CD inputs in `!reference` tags,
-because `!reference` tags are evaluated before input interpolation.
-
 In the following example, a `script` and an `after_script` from two different locations are
 reused in the `test` job:
 
@@ -454,26 +445,9 @@ test-vars-2:
     - printenv
 ```
 
-You can use multiple `!reference` tags to build up an array with `rules`, `script`, or stages.
-For example:
+There's a [known issue](../debugging.md#config-should-be-an-array-of-hashes-error-message) when using `!reference` tags with the [`parallel:matrix` keyword](_index.md#parallelmatrix).
 
-```yaml
-.rules_prod:
-  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  - if: $CI_PIPELINE_SOURCE == "schedule"
-
-.rules_staging:
-  - if: $CI_COMMIT_BRANCH =~ /^wip-.*/
-  - if: $CI_PIPELINE_SOURCE == "push"
-
-deploy_job:
-  script: echo test
-  rules:
-    - !reference [.rules_prod]
-    - !reference [.rules_staging]
-```
-
-With all other keywords, you get a [`config should be an array of` validation error](../debugging.md#config-should-be-an-array-of-hashes-error-message).
+You cannot use [CI/CD inputs](../inputs/_index.md) in `!reference` tags, because `!reference` tags are evaluated before input interpolation.
 
 ### Nest `!reference` tags in `script`, `before_script`, and `after_script`
 

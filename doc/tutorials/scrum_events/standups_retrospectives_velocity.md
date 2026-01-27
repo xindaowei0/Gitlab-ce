@@ -74,7 +74,7 @@ during retrospectives.
 
 To review an iteration report for a completed iteration:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Iterations**.
 1. At the top, select **Done** and select your iteration cadence.
 1. Select the most recently completed iteration.
@@ -123,9 +123,12 @@ For example, if you set the goal to deliver four to ten user stories per iterati
 with a point value greater than three into two or more smaller stories.
 Ideally, your team should work toward splitting or combining stories until they weigh one or two.
 
-> [!note]
-> Stakeholders should never use story points to measure the team's performance or
-> [compare one team to another](https://towardsdatascience.com/why-story-points-are-a-horrible-metric-for-software-engineers-421bc8971f11).
+{{< alert type="note" >}}
+
+Stakeholders should never use story points to measure the team's performance or
+[compare one team to another](https://towardsdatascience.com/why-story-points-are-a-horrible-metric-for-software-engineers-421bc8971f11).
+
+{{< /alert >}}
 
 ## Velocity and volatility
 

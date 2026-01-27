@@ -288,10 +288,13 @@ After the initial replication process is complete, follow the steps to
 
 Fast lookup is [required for Geo](../../operations/fast_ssh_key_lookup.md#fast-lookup-is-required-for-geo).
 
-> [!note]
-> Authentication is handled by the primary site. Don't set up custom authentication for the secondary site.
-> Any change that requires access to the **Admin** area should be made in the primary site, because the
-> secondary site is a read-only copy.
+{{< alert type="note" >}}
+
+Authentication is handled by the primary site. Don't set up custom authentication for the secondary site.
+Any change that requires access to the **Admin** area should be made in the primary site, because the
+secondary site is a read-only copy.
+
+{{< /alert >}}
 
 #### Add the secondary site
 
@@ -403,8 +406,11 @@ site **Geo Sites** dashboard in your browser.
 
 ## Configure the tracking database
 
-> [!note]
-> This step is optional in case you also want to have your tracking database set up externally on another server.
+{{< alert type="note" >}}
+
+This step is optional in case you also want to have your tracking database set up externally on another server.
+
+{{< /alert >}}
 
 **Secondary** sites use a separate PostgreSQL installation as a tracking
 database to keep track of replication status and automatically recover from

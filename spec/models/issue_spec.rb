@@ -400,46 +400,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
-  describe '.within_namespace_hierarchy' do
-    let_it_be(:root_group) { create(:group) }
-    let_it_be(:subgroup) { create(:group, parent: root_group) }
-    let_it_be(:other_group) { create(:group) }
-
-    let_it_be(:root_group_project) { create(:project, group: root_group) }
-    let_it_be(:subgroup_project) { create(:project, group: subgroup) }
-    let_it_be(:other_group_project) { create(:project, group: other_group) }
-
-    let_it_be(:root_group_issue) { create(:issue, project: root_group_project) }
-    let_it_be(:subgroup_issue) { create(:issue, project: subgroup_project) }
-    let_it_be(:other_group_issue) { create(:issue, project: other_group_project) }
-
-    context 'when filtering by root group' do
-      it 'returns issues within the hierarchy' do
-        result = described_class.within_namespace_hierarchy(root_group)
-
-        expect(result).to contain_exactly(root_group_issue, subgroup_issue)
-        expect(result).not_to include(other_group_issue)
-      end
-    end
-
-    context 'when filtering by subgroup' do
-      it 'returns issues within the subgroup hierarchy only' do
-        result = described_class.within_namespace_hierarchy(subgroup)
-
-        expect(result).to contain_exactly(subgroup_issue)
-        expect(result).not_to include(root_group_issue, other_group_issue)
-      end
-    end
-
-    context 'when namespace is nil' do
-      it 'returns no issues' do
-        result = described_class.within_namespace_hierarchy(nil)
-
-        expect(result).to be_empty
-      end
-    end
-  end
-
   context 'order by upvotes' do
     let!(:issue) { create(:issue) }
     let!(:issue2) { create(:issue) }
@@ -551,46 +511,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
-  describe '.non_archived' do
-    let_it_be(:archived_project) { create(:project, :archived) }
-    let_it_be(:active_project) { create(:project) }
-    let_it_be(:group) { create(:group) }
-
-    let_it_be(:issue_in_archived_project) { create(:issue, project: archived_project) }
-    let_it_be(:issue_in_active_project) { create(:issue, project: active_project) }
-    let_it_be(:group_level_issue) { create(:issue, :group_level, namespace: group) }
-
-    context 'when use_existing_join is false' do
-      it 'returns issues from non-archived projects and group-level issues' do
-        expect(described_class.non_archived).to contain_exactly(
-          issue_in_active_project,
-          group_level_issue
-        )
-      end
-
-      it 'excludes issues from archived projects' do
-        expect(described_class.non_archived).not_to include(issue_in_archived_project)
-      end
-    end
-
-    context 'when use_existing_join is true' do
-      it 'returns issues from non-archived projects and group-level issues' do
-        result = described_class.left_joins(:project).non_archived(use_existing_join: true)
-
-        expect(result).to contain_exactly(
-          issue_in_active_project,
-          group_level_issue
-        )
-      end
-
-      it 'excludes issues from archived projects' do
-        result = described_class.left_joins(:project).non_archived(use_existing_join: true)
-
-        expect(result).not_to include(issue_in_archived_project)
-      end
-    end
-  end
-
   describe '.order_severity' do
     let_it_be(:issue_high_severity) { create(:issuable_severity, severity: :high).issue }
     let_it_be(:issue_low_severity) { create(:issuable_severity, severity: :low).issue }
@@ -656,6 +576,90 @@ RSpec.describe Issue, feature_category: :team_planning do
       subject { described_class.order_escalation_status_desc }
 
       it { is_expected.to eq([resolved_incident, triggered_incident, issue_no_status]) }
+    end
+  end
+
+  describe '.non_archived' do
+    let_it_be(:group) { create(:group) }
+    let_it_be(:archived_group) { create(:group, :archived) }
+    let_it_be(:subgroup) { create(:group, parent: archived_group) }
+
+    let_it_be(:non_archived_project) { create(:project, group: group) }
+    let_it_be(:archived_project) { create(:project, :archived, group: group) }
+    let_it_be(:project_in_archived_group) { create(:project, group: archived_group) }
+    let_it_be(:project_in_subgroup_of_archived_group) { create(:project, group: subgroup) }
+
+    let_it_be(:issue_in_non_archived_project) { create(:issue, project: non_archived_project) }
+    let_it_be(:issue_in_archived_project) { create(:issue, project: archived_project) }
+    let_it_be(:issue_in_archived_group) { create(:issue, project: project_in_archived_group) }
+    let_it_be(:issue_in_subgroup_of_archived_group) { create(:issue, project: project_in_subgroup_of_archived_group) }
+    let_it_be(:group_level_issue) { create(:issue, :group_level, namespace: group) }
+    let_it_be(:group_level_issue_in_archived_group) { create(:issue, :group_level, namespace: archived_group) }
+
+    subject { described_class.non_archived }
+
+    it 'returns issues from non-archived projects' do
+      is_expected.to include(issue_in_non_archived_project)
+    end
+
+    it 'returns group-level issues from non-archived groups' do
+      is_expected.to include(group_level_issue)
+    end
+
+    it 'does not return issues from archived projects' do
+      is_expected.not_to include(issue_in_archived_project)
+    end
+
+    it 'does not return issues from projects in archived groups' do
+      is_expected.not_to include(issue_in_archived_group)
+    end
+
+    it 'does not return issues from projects in subgroups of archived groups' do
+      is_expected.not_to include(issue_in_subgroup_of_archived_group)
+    end
+
+    it 'does not return group-level issues from archived groups' do
+      is_expected.not_to include(group_level_issue_in_archived_group)
+    end
+
+    context 'when optimize_issuable_non_archived_scope feature flag is disabled' do
+      before do
+        stub_feature_flags(optimize_issuable_non_archived_scope: false)
+      end
+
+      it 'returns issues from non-archived projects' do
+        is_expected.to include(issue_in_non_archived_project)
+      end
+
+      it 'does not return issues from archived projects' do
+        is_expected.not_to include(issue_in_archived_project)
+      end
+
+      it 'returns issues from projects in archived groups' do
+        is_expected.to include(issue_in_archived_group)
+      end
+
+      it 'returns issues from projects in subgroups of archived groups' do
+        is_expected.to include(issue_in_subgroup_of_archived_group)
+      end
+
+      it 'returns group-level issues from non-archived groups' do
+        is_expected.to include(group_level_issue)
+      end
+
+      it 'returns group-level issues from archived groups' do
+        is_expected.to include(group_level_issue_in_archived_group)
+      end
+
+      context 'with use_existing_join parameter' do
+        it 'reuses the existing join when use_existing_join is true' do
+          relation = described_class.joins(:project)
+          result = relation.non_archived(use_existing_join: true)
+
+          expect(result).to include(issue_in_non_archived_project)
+          expect(result).not_to include(issue_in_archived_project)
+        end
+      end
     end
   end
 
@@ -1976,10 +1980,6 @@ RSpec.describe Issue, feature_category: :team_planning do
 
     subject { issue.has_widget?(widget_type) }
 
-    before do
-      stub_feature_flags(work_item_system_defined_type: false)
-    end
-
     context 'when the work item does not have the widget' do
       it { is_expected.to be_falsey }
     end
@@ -2156,94 +2156,34 @@ RSpec.describe Issue, feature_category: :team_planning do
   describe '#show_as_work_item?' do
     subject(:issue_as_work_item) { issue.show_as_work_item? }
 
-    where(:factory, :work_item_planning_view, :result) do
-      :issue                  | false | false
-      [:issue, :task]         | false | true
-      [:issue, :group_level]  | false | true
-      [:issue, :incident]     | false | false
-      [:issue, :service_desk] | false | false
-      :issue                  | true | true
-      [:issue, :task]         | true | true
-      [:issue, :group_level]  | true | true
-      [:issue, :incident]     | true | false
-      [:issue, :service_desk] | true | false
+    context 'with a service desk issue' do
+      let(:issue) { build_stubbed(:issue, project: reusable_project, author: support_bot) }
+
+      it { is_expected.to be false }
     end
 
-    with_them do
-      let(:issue) { build_stubbed(*Array(factory)) }
+    context 'with an incident' do
+      let(:issue) { build_stubbed(:incident, project: reusable_project) }
 
-      before do
-        stub_feature_flags(work_item_planning_view: work_item_planning_view)
-      end
-
-      it { is_expected.to be result }
+      it { is_expected.to be false }
     end
 
-    context 'when work_item_type is nil' do
-      let(:issue) { build_stubbed(:issue, work_item_type: nil, project: reusable_project) }
+    context 'when work_item_type is not set' do
+      let(:issue) { build_stubbed(:issue, work_item_type: nil) }
 
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      it 'returns true when planning view is enabled' do
-        expect(issue_as_work_item).to be true
-      end
-    end
-  end
-
-  describe '#use_work_item_url?' do
-    subject(:use_work_item_url) { issue.use_work_item_url? }
-
-    where(:factory, :work_item_planning_view, :result) do
-      :issue                  | false | false
-      [:issue, :task]         | false | true
-      [:issue, :incident]     | false | false
-      [:issue, :service_desk] | false | false
-      :issue                  | true  | true
-      [:issue, :task]         | true  | true
-      [:issue, :incident]     | true  | false
-      [:issue, :service_desk] | true  | false
+      it { is_expected.to be true }
     end
 
-    with_them do
-      let(:issue) { build_stubbed(*Array(factory)) }
+    context 'with a regular issue' do
+      let(:issue) { build_stubbed(:issue, project: reusable_project) }
 
-      before do
-        stub_feature_flags(work_item_planning_view: work_item_planning_view)
-      end
-
-      it { is_expected.to be result }
+      it { is_expected.to be true }
     end
 
-    context 'when work_item_type is nil' do
-      let(:issue) { build_stubbed(:issue, work_item_type: nil, project: reusable_project) }
+    context 'with a task' do
+      let(:issue) { build_stubbed(:issue, :task, project: reusable_project) }
 
-      before do
-        stub_feature_flags(work_item_planning_view: true)
-      end
-
-      it 'returns true when planning view is enabled' do
-        expect(use_work_item_url).to be true
-      end
-    end
-  end
-
-  describe '#require_legacy_views?' do
-    subject(:require_legacy_views) { issue.require_legacy_views? }
-
-    where(:factory, :result) do
-      :issue                  | false
-      [:issue, :task]         | false
-      [:issue, :group_level]  | false
-      [:issue, :incident]     | true
-      [:issue, :service_desk] | true
-    end
-
-    with_them do
-      let(:issue) { build_stubbed(*Array(factory)) }
-
-      it { is_expected.to be result }
+      it { is_expected.to be true }
     end
   end
 

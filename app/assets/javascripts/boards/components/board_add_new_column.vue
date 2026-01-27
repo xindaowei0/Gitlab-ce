@@ -205,10 +205,9 @@ export default {
         @search="onSearch"
         @hidden="onHide"
       >
-        <template #toggle="{ accessibilityAttributes: { id, ...accessibilityAttributes } }">
+        <template #toggle>
           <gl-button
             id="board-value-dropdown"
-            v-bind="accessibilityAttributes"
             class="gl-flex gl-max-w-full gl-items-center gl-truncate"
             :class="{ '!gl-shadow-inner-1-red-400': !selectedIdValid }"
             button-text-classes="gl-flex"
@@ -220,12 +219,10 @@ export default {
                   backgroundColor: selectedLabel.color,
                 }"
               ></span>
-              <div :id="id" class="gl-truncate">{{ selectedLabel.title }}</div>
+              <div class="gl-truncate">{{ selectedLabel.title }}</div>
             </template>
 
-            <template v-else
-              ><span :id="id">{{ __('Select a label') }}</span></template
-            >
+            <template v-else>{{ __('Select a label') }}</template>
             <gl-icon class="dropdown-chevron gl-ml-2" name="chevron-down" />
           </gl-button>
         </template>

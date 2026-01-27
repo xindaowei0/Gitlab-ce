@@ -20,10 +20,13 @@ description: Goal setting, performance tracking, child objectives, and health st
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 [Objectives and key results](https://en.wikipedia.org/wiki/OKR) (OKRs) are a framework for setting
 and tracking goals that are aligned with your organization's overall strategy and vision.
@@ -65,7 +68,7 @@ To learn how to create better OKRs and how we use them at GitLab, see the
 
 To create an objective:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**.
 1. In the upper-right corner, next to **New issue**, select the down arrow {{< icon name="chevron-lg-down" >}} and then select **New objective**.
 1. Select **New objective** again.
@@ -78,7 +81,7 @@ To create a key result, [add it as a child](#add-a-child-key-result) to an exist
 
 To view an objective:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**.
 1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
    for `Type = objective`.
@@ -88,7 +91,7 @@ To view an objective:
 
 To view a key result:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**.
 1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
    for `Type = key_result`.
@@ -273,7 +276,7 @@ Prerequisites:
 
 To set progress of an objective or key result:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**.
 1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
    for `Type = objective` or `Type = key result` and select your item.
@@ -341,8 +344,11 @@ Convert an objective or key result into another item type, such as:
 - Objective
 - Key result
 
-> [!warning]
-> Changing the type might result in data loss if the target type does not support all fields from the original type.
+{{< alert type="warning" >}}
+
+Changing the type might result in data loss if the target type does not support all fields from the original type.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -351,7 +357,7 @@ Prerequisites:
 
 To convert an OKR into another item type:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**, then select your issue to view it.
 1. In the issue list, find your objective or key result and select it.
 1. In the upper-right corner, select **More actions** ({{< icon name="ellipsis_v" >}}), then select **Change type**.
@@ -374,7 +380,7 @@ To refer to an objective or key result elsewhere in GitLab, you can use its full
 
 To copy the objective or key result reference to your clipboard:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**, then select your objective or key result to view it.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy reference**.
 
@@ -398,7 +404,7 @@ For more information about creating comments by sending an email and the necessa
 
 To copy the objective's or key result's email address:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](interface_redesign.md), this field is on the top bar.
 1. Select **Plan** > **Issues**, then select your issue to view it.
 1. In the upper-right corner, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then select **Copy objective email address** or **Copy key result email address**.
 
@@ -520,10 +526,13 @@ To reorder them, drag them around.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Schedule check-in reminders to remind your team to provide status updates on the key results you care
 about.
@@ -665,10 +674,13 @@ system note in the OKR's comments, for example:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 You can prevent public comments in an OKR.
 When you do, only project members can add and edit comments.

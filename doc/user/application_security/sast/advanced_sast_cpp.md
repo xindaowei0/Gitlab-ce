@@ -9,15 +9,9 @@ title: Advanced SAST C/C++ configuration
 
 - Tier: Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/work_items/18368) as a [beta](../../../policy/development_stages_support.md#beta) in GitLab 18.6.
-- [Generally available](https://gitlab.com/groups/gitlab-org/-/work_items/18369) in GitLab 18.8.
-
-{{< /history >}}
 
 ## Getting started
 
@@ -66,32 +60,15 @@ The way you generate a CDB depends on your build system. Below are common exampl
 
 #### Example: CMake
 
-[CMake](https://cmake.org/) can generate a CDB directly with the `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` parameter added to a `cmake` call:
+[CMake](https://cmake.org/) can generate a CDB directly with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`:
 
 ```shell
 cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 ```
 
-This option configures the project and produces a `compile_commands.json` file in the `build` folder, which records the compiler commands for each source file.
-
+This option does not build the project.
+It produces a `compile_commands.json` file in the `build` folder, which records the compiler commands for each source file.
 The GitLab Advanced SAST CPP analyzer relies on this file to reproduce the build environment accurately.
-
-Export the generated `compile_commands.json` file as a [job artifact](../../../ci/jobs/job_artifacts.md)
-in the following build job example:
-
-```yaml
-<YOUR-BUILD-JOB-NAME>:
-  image: ubuntu:24.04
-  before_script:
-    - apt update -qq && apt install -y -qq cmake build-essential
-  script:
-    - mkdir -p build
-    - cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-    - make -j$(nproc)
-  artifacts:
-    paths:
-      - build/compile_commands.json # Pass the CDB file to the gitlab-advanced-sast-cpp job
-```
 
 #### Examples for various build systems
 
@@ -114,41 +91,18 @@ variables:
   SAST_COMPILATION_DATABASE: YOUR_COMPILATION_DATABASE.json
 ```
 
-If `SAST_COMPILATION_DATABASE` is not specified, the GitLab Advanced SAST CPP analyzer defaults to using a file named `compile_commands.json` located in the project root directory.
-
-The build job which generates the `compile_commands.json` file must export
-it as [job artifact](../../../ci/jobs/job_artifacts.md) for the `gitlab-advanced-sast-cpp`
-job to consume:
-
-```yaml
-variables:
-  SAST_COMPILATION_DATABASE: build/compile_commands.json
-
-<YOUR-BUILD-JOB-NAME>:
-  image: ubuntu:24.04
-  before_script:
-    - apt update -qq && apt install -y -qq cmake build-essential
-  script:
-    - mkdir -p build
-    - cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-    - make -j$(nproc)
-  artifacts:
-    paths:
-      - build/compile_commands.json # Pass the CDB file to the gitlab-advanced-sast-cpp job
-```
-
-Alternatively, review [caching the CDB](#caching-a-cdb).
+If SAST_COMPILATION_DATABASE is not specified, the GitLab Advanced SAST CPP analyzer defaults to using a file named `compile_commands.json located` in the project root.
 
 ### Optimization: Parallel execution for efficiency
 
 You can run the analyzer in parallel by splitting the CDB into multiple fragments.
-The [`GitLab Advanced SAST CPP` repository](https://gitlab.com/gitlab-org/security-products/demos/sast/gitlab-advanced-sast-cpp-templates/-/blob/main/templates/scripts.yml) provides helper scripts for this.
+The [`GitLab Advanced SAST CPP` repository](https://gitlab.com/gitlab-org/security-products/analyzers/clangsa/-/blob/main/templates/scripts.yml) provides helper scripts for this.
 
 1. Include the scripts:
 
    ```yaml
    include:
-     - project: "gitlab-org/security-products/demos/sast/gitlab-advanced-sast-cpp-templates"
+     - project: "gitlab-org/security-products/analyzers/clangsa"
        file: "templates/scripts.yml"
    ```
 
@@ -158,7 +112,7 @@ The [`GitLab Advanced SAST CPP` repository](https://gitlab.com/gitlab-org/securi
    <YOUR-BUILD-JOB-NAME>:
      script:
        - <your-script to generate the CDB>
-       - !reference [.gitlab-advanced-sast-cpp-scripts]
+       - !reference [.clangsa-scripts]
        - split_cdb "${BUILD_DIR}" 1 4 # Split into 4 fragments
      artifacts:
        paths:
@@ -182,9 +136,9 @@ The [`GitLab Advanced SAST CPP` repository](https://gitlab.com/gitlab-org/securi
          artifacts: true
    ```
 
-   - `parallel: 4` shards execution across 4 jobs.
-   - `${CI_NODE_INDEX}` (1, 2, 3, 4) selects the correct CDB fragment.
-   - `needs` ensures the analyzer jobs receive the artifacts produced by your build job.
+    - `parallel: 4` shards execution across 4 jobs.
+    - `${CI_NODE_INDEX}` (1, 2, 3, 4) selects the correct CDB fragment.
+    - `needs` ensures the analyzer jobs receive the artifacts produced by your build job.
 
 With this setup, your build job produces a single `compile_commands.json`.
 The `split_cdb` script creates multiple partitions, and the analyzer jobs run in parallel, with each job processing one partition.
@@ -249,7 +203,7 @@ analyzer:
 
 ### Rebasing paths with `cdb-rebase`
 
-If the paths inside the CDB do not match the container paths in your CI/CD job, adjust them with [cdb-rebase](https://gitlab.com/gitlab-org/security-products/analyzers/clangsa/-/tree/main/cmd/cdb-rebase).
+If the paths inside the CDB do not match the container paths in your CI job, adjust them with [cdb-rebase](https://gitlab.com/gitlab-org/security-products/analyzers/clangsa/-/tree/main/cmd/cdb-rebase).
 
 Install:
 
@@ -269,7 +223,7 @@ cdb-rebase compile_commands.json /host/path /container/path > rebased_compile_co
 
 If the build environment differs from the scan environment, the generated CDB might require adjustments.
 You can modify it with [jq](https://jqlang.org),
-or use `cdb_append`, a shell function from the [predefined helper script](https://gitlab.com/gitlab-org/security-products/demos/sast/gitlab-advanced-sast-cpp-templates/-/blob/main/templates/scripts.yml).
+or use `cdb_append`, a shell function from the [predefined helper script](https://gitlab.com/gitlab-org/security-products/analyzers/clangsa/-/blob/main/templates/scripts.yml).
 
 `cdb_append` appends compiler options to an existing CDB.
 It accepts:
@@ -277,16 +231,16 @@ It accepts:
 - First argument: the folder containing `compile_commands.json`
 - Subsequent arguments: additional compiler options to append
 
-Example in CI/CD:
+Example in CI:
 
 ```yaml
 include:
-  - project: "gitlab-org/security-products/demos/sast/gitlab-advanced-sast-cpp-templates"
+  - project: "gitlab-org/security-products/analyzers/clangsa"
     file: "templates/scripts.yml"
 
 <YOUR-BUILD-JOB-NAME>:
   script:
-    - !reference [.gitlab-advanced-sast-cpp-scripts]
+    - !reference [.clangsa-scripts]
     - <your-script to generate the CDB>
     - cdb_append "${BUILD_DIR}" "-I'$PWD/include-cache'" "-Wno-error=register"
 ```
@@ -374,24 +328,3 @@ cdb-rebase -i compile_commands_abs.json -o compile_commands.json -s "$PWD" -d .
 ```
 
 Note: the `go install` command above installs `cdb-rebase` to the `GOBIN` path, which can be found with `go env GOBIN`.
-
-### Partial scan coverage due to missing header files
-
-Partial scan coverage can occur when required system or third-party header files are not available in the scan job.
-Headers installed during the build job must be explicitly forwarded to the scan job and made resolvable through
-the include paths recorded in the compilation database.
-
-One common approach is to cache the required headers and update the compilation database to reference them:
-
-```shell
-# Create and populate an include cache
-mkdir -p include-cache
-dpkg -L <build-dependency-packages> | sed -n 's:^/usr/include/::p' > headers.txt
-rsync -a --files-from=headers.txt /usr/include/ include-cache/
-
-# Add cached headers to compile flags
-cdb_append . "-I'$PWD/include-cache'"
-```
-
-For a full demonstration, see the
-[example](https://gitlab.com/gitlab-org/security-products/demos/experiments/advanced-sast-cpp/OpenSceneGraph/-/merge_requests/4).

@@ -30,13 +30,16 @@ Use this API to access the [GitLab Duo Code Suggestions](../user/project/reposit
 POST /code_suggestions/completions
 ```
 
-> [!note]
-> This endpoint rate-limits each user to 60 requests per 1-minute window.
+{{< alert type="note" >}}
+
+This endpoint rate-limits each user to 60 requests per 1-minute window.
+
+{{< /alert >}}
 
 Use the AI abstraction layer to generate code completions.
 
 Requests to this endpoint are proxied to the
-[AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/api.md).
+[AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/api.md).
 
 Parameters:
 
@@ -145,7 +148,7 @@ curl --request POST \
     }'
 ```
 
-## Fetch direct connection details for the AI Gateway
+## Fetch direct connection details for the AI gateway
 
 {{< history >}}
 
@@ -158,11 +161,14 @@ curl --request POST \
 POST /code_suggestions/direct_access
 ```
 
-> [!note]
-> This endpoint rate-limits each user to 10 requests per 5-minute window.
+{{< alert type="note" >}}
+
+This endpoint rate-limits each user to 10 requests per 5-minute window.
+
+{{< /alert >}}
 
 Returns user-specific connection details which can be used by IDEs/clients to send `completion` requests directly to
-AI Gateway, including headers that must be proxied to the AI Gateway as well as the required authentication token.
+AI gateway, including headers that must be proxied to the AI gateway as well as the required authentication token.
 
 Example request:
 
@@ -200,8 +206,11 @@ Example response:
 POST /code_suggestions/connection_details
 ```
 
-> [!note]
-> This endpoint rate-limits each user to 10 requests per 1-minute window.
+{{< alert type="note" >}}
+
+This endpoint rate-limits each user to 10 requests per 1-minute window.
+
+{{< /alert >}}
 
 Returns user-specific connection details which can be used by IDEs/clients for telemetry, including metadata about
 the GitLab instance the user is connected to.

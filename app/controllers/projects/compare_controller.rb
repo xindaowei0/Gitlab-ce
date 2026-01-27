@@ -14,8 +14,8 @@ class Projects::CompareController < Projects::ApplicationController
   before_action :require_non_empty_project
   before_action :authorize_read_code!
   # Defining ivars
+  before_action :define_diffs, only: [:show, :diff_for_path]
   before_action :define_environment, only: [:show]
-  before_action :define_diffs, only: [:diff_for_path]
   before_action :define_diff_notes_disabled, only: [:show, :diff_for_path]
   before_action :define_commits, only: [:show, :diff_for_path, :signatures]
   before_action :merge_request, only: [:index, :show]
@@ -25,25 +25,38 @@ class Projects::CompareController < Projects::ApplicationController
   feature_category :source_code_management
   urgency :low, [:show, :create, :signatures]
 
-  helper_method :rapid_diffs_presenter
+  # Diffs may be pretty chunky, the less is better in this endpoint.
+  # Pagination design guides: https://design.gitlab.com/components/pagination/#behavior
+  COMMIT_DIFFS_PER_PAGE = 20
 
   def index
     compare_params
   end
 
   def show
+    apply_diff_view_cookie!
+
+    if rapid_diffs_enabled?
+      @js_action_name = 'rapid_diffs'
+      @rapid_diffs_presenter = ::RapidDiffs::ComparePresenter.new(
+        compare,
+        diff_view,
+        diff_options,
+        compare_params
+      )
+      return render action: :rapid_diffs
+    end
+
     respond_to do |format|
       format.html do
-        apply_diff_view_cookie!
+        render locals: { pagination_params: params.permit(:page) }
       end
 
       format.patch do
-        define_diffs
         compare ? send_git_patch(source_project.repository, compare.diff_refs) : render_404
       end
 
       format.diff do
-        define_diffs
         compare ? send_git_diff(source_project.repository, compare.diff_refs) : render_404
       end
     end
@@ -89,15 +102,6 @@ class Projects::CompareController < Projects::ApplicationController
   end
 
   private
-
-  def rapid_diffs_presenter
-    @rapid_diffs_presenter ||= ::RapidDiffs::ComparePresenter.new(
-      compare,
-      diff_view: diff_view,
-      diff_options: diff_options,
-      request_params: compare_params
-    )
-  end
 
   def build_from_to_vars
     {
@@ -167,14 +171,24 @@ class Projects::CompareController < Projects::ApplicationController
   def define_commits
     strong_memoize(:commits) do
       if compare.present?
-        commits = compare.commits
+        if Feature.enabled?(:limit_commit_markdown_preload, project)
+          commits = compare.commits
 
-        # Only fetch pipeline information when we have fewer than the display limit
-        commits = commits.with_latest_pipeline(head_ref) if commits.count < MergeRequestDiff::COMMITS_SAFE_SIZE
+          # Only fetch pipeline information when we have fewer than the display limit
+          commits = commits.with_latest_pipeline(head_ref) if commits.count < MergeRequestDiff::COMMITS_SAFE_SIZE
 
-        limited, _ = limited_commits(commits, commits.count)
+          limited, _ = limited_commits(commits, commits.count)
 
-        set_commits_for_rendering(Commit.preload_markdown_cache!(limited), commits_count: commits.count)
+          set_commits_for_rendering(Commit.preload_markdown_cache!(limited), commits_count: commits.count)
+
+        else
+          commits = compare.commits.with_markdown_cache
+
+          # Only fetch pipeline information when we have fewer than the display limit
+          commits = commits.with_latest_pipeline(head_ref) if commits.count < MergeRequestDiff::COMMITS_SAFE_SIZE
+
+          set_commits_for_rendering(commits)
+        end
       else
         []
       end
@@ -182,6 +196,8 @@ class Projects::CompareController < Projects::ApplicationController
   end
 
   def define_diffs
+    return if rapid_diffs_enabled?
+
     @diffs = compare.present? ? compare.diffs(diff_options) : []
   end
 
@@ -214,20 +230,22 @@ class Projects::CompareController < Projects::ApplicationController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def compare_params
-    @compare_params ||= params.permit(
-      :from,
-      :to,
-      :from_project_id,
-      :straight,
-      :to_project_id,
-      :old_path,
-      :new_path,
-      :file_path
-    )
+    @compare_params ||= params.permit(:from, :to, :from_project_id, :straight, :to_project_id)
   end
 
   def diffs_resource(options = {})
     compare&.diffs(diff_options.merge(options))
+  end
+
+  def rapid_diffs_force_disabled?
+    ::Feature.enabled?(:rapid_diffs_debug, current_user, type: :ops) &&
+      params.permit(:rapid_diffs_disabled)[:rapid_diffs_disabled] == 'true'
+  end
+
+  def rapid_diffs_enabled?
+    ::Feature.enabled?(:rapid_diffs_on_compare_show, current_user, type: :beta) &&
+      !rapid_diffs_force_disabled? &&
+      params.permit(:format)[:format].blank?
   end
 end
 

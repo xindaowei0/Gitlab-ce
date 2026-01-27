@@ -3,6 +3,7 @@ import { merge } from 'lodash';
 import MockAdapter from 'axios-mock-adapter';
 import { shallowMount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
+import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_action';
 import { clearDraft } from '~/lib/utils/autosave';
@@ -71,7 +72,6 @@ describe('NewLineDiscussionForm', () => {
       autofocus: useDiffDiscussions().discussions[0].shouldFocus,
       noteBody: useDiffDiscussions().discussions[0].noteBody,
       saveNote: expect.any(Function),
-      saveButtonTitle: 'Comment',
       restoreFromAutosave: true,
     });
   });
@@ -107,36 +107,41 @@ describe('NewLineDiscussionForm', () => {
 
   describe('saving note', () => {
     const noteBody = 'Test note body';
-    const newDiscussion = { id: 'new-discussion', notes: [] };
+    const newDiscussion = { id: 'new-discussion' };
 
     it('submits discussion and replaces form', async () => {
       const oldDiscussion = createDiscussion();
       mockAdapter
         .onPost(defaultProvisions.endpoints.discussions, {
-          note: {
-            note: noteBody,
-            position: oldDiscussion.position,
-          },
+          note_text: noteBody,
+          position: oldDiscussion.position,
         })
         .reply(HTTP_STATUS_OK, { discussion: newDiscussion });
       createComponent({ props: { discussion: oldDiscussion } });
 
       await findNoteForm().props('saveNote')(noteBody);
 
+      expect(clearDraft).toHaveBeenCalled();
       expect(useDiffDiscussions().replaceDiscussion).toHaveBeenCalledWith(
         oldDiscussion,
         newDiscussion,
       );
     });
 
-    it('throws error on submission failure', async () => {
+    it('shows alert on submission failure', async () => {
       mockAdapter
         .onPost(defaultProvisions.endpoints.discussions)
         .reply(HTTP_STATUS_INTERNAL_SERVER_ERROR);
       createComponent();
 
-      await expect(findNoteForm().props('saveNote')(noteBody)).rejects.toThrow();
+      await findNoteForm().props('saveNote')(noteBody);
 
+      expect(createAlert).toHaveBeenCalledWith({
+        message: 'Failed to submit your comment. Please try again.',
+        parent: expect.any(Object),
+        error: expect.any(Object),
+      });
+      expect(clearDraft).not.toHaveBeenCalled();
       expect(useDiffDiscussions().replaceDiscussion).not.toHaveBeenCalled();
     });
   });

@@ -35,6 +35,20 @@ class WorkItem < Issue
     )
   }
 
+  scope :within_namespace_hierarchy, ->(namespace) do
+    return none if namespace.nil? || namespace.traversal_ids.blank?
+
+    if namespace.traversal_ids.length == 1
+      # For root groups
+      where("namespace_traversal_ids[1] = ?", namespace.id)
+    else
+      # For subgroups
+      ids = namespace.traversal_ids
+      next_ids = ids[0..-2] + [ids[-1] + 1]
+      where(namespace_traversal_ids: ids...next_ids)
+    end
+  end
+
   scope :within_timeframe, ->(start_date, due_date, with_namespace_cte: false) do
     date_filtered_issue_ids = ::WorkItems::DatesSource
                                 .select('issue_id')
@@ -276,9 +290,9 @@ class WorkItem < Issue
   end
 
   def custom_notification_target_name
-    # Also use `work_item` for issues.
-    # Custom work_item notifications are mapped back to the issue category
-    # until we properly transitioned the categories to work items.
+    # This is needed so we match the issue events NotificationSetting::EMAIL_EVENTS
+    return 'issue' if work_item_type.issue?
+
     'work_item'
   end
 
@@ -404,7 +418,7 @@ class WorkItem < Issue
   end
 
   def max_depth_reached?(child_type)
-    restriction = ::WorkItems::TypesFramework::SystemDefined::HierarchyRestriction.find_by(
+    restriction = ::WorkItems::SystemDefined::HierarchyRestriction.find_by(
       parent_type_id: work_item_type_id,
       child_type_id: child_type.id
     )
@@ -484,7 +498,7 @@ class WorkItem < Issue
     return if child_links.empty?
 
     child_type_ids = child_links.joins(:work_item).distinct.pluck('issues.work_item_type_id') # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- Limited number of work item types
-    restrictions = ::WorkItems::TypesFramework::SystemDefined::HierarchyRestriction.where(
+    restrictions = ::WorkItems::SystemDefined::HierarchyRestriction.where(
       parent_type_id: work_item_type_id,
       child_type_id: child_type_ids
     )
@@ -499,7 +513,7 @@ class WorkItem < Issue
   end
 
   def validate_depth(parent_link, child_links)
-    restriction = ::WorkItems::TypesFramework::SystemDefined::HierarchyRestriction.find_by(
+    restriction = ::WorkItems::SystemDefined::HierarchyRestriction.find_by(
       parent_type_id: work_item_type_id,
       child_type_id: work_item_type_id
     )
@@ -522,7 +536,7 @@ class WorkItem < Issue
   end
 
   def hierarchy_supports_parent?
-    ::WorkItems::TypesFramework::SystemDefined::HierarchyRestriction.find_by(child_type_id: work_item_type_id).present?
+    ::WorkItems::SystemDefined::HierarchyRestriction.find_by(child_type_id: work_item_type_id).present?
   end
 end
 

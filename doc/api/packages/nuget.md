@@ -14,13 +14,20 @@ title: NuGet API
 
 Use this API to interact with the [NuGet package manager client](../../user/packages/nuget_repository/_index.md).
 
-> [!warning]
-> This API is used by the [NuGet package manager client](https://www.nuget.org/)
-> and is generally not meant for manual consumption.
+{{< alert type="warning" >}}
+
+This API is used by the [NuGet package manager client](https://www.nuget.org/)
+and is generally not meant for manual consumption.
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
 
 These endpoints do not adhere to the standard API authentication methods.
 See the [NuGet package registry documentation](../../user/packages/nuget_repository/_index.md)
 for details on which headers and token types are supported. Undocumented authentication methods might be removed in the future.
+
+{{< /alert >}}
 
 ## Package index
 
@@ -79,9 +86,12 @@ curl --user <username>:<personal_access_token> \
 
 This writes the downloaded file to `MyNuGetPkg.1.3.0.17.nupkg` in the current directory.
 
-> [!note]
-> This API returns a `404` status when you use [group endpoints](#group-level). Use the NuGet package manager CLI to
-> [install packages](../../user/packages/nuget_repository/_index.md#install-a-package) with group endpoints to avoid this error.
+{{< alert type="note" >}}
+
+This API returns a `404` status when you use [group endpoints](#group-level). Use the NuGet package manager CLI to
+[install packages](../../user/packages/nuget_repository/_index.md#install-a-package) with group endpoints to avoid this error.
+
+{{< /alert >}}
 
 ## Upload a package file
 

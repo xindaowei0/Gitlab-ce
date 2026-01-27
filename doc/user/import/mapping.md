@@ -2,7 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Post-migration contribution and membership mapping
+title: Contribution and membership mapping
 ---
 
 {{< details >}}
@@ -25,101 +25,113 @@ title: Post-migration contribution and membership mapping
 - Reassigning contributions to service accounts, project bots, and group bots [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/573124) in GitLab 18.5 [with a flag](../../administration/feature_flags/_index.md) named `user_mapping_service_account_and_bots`. Enabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512211) in GitLab 18.6 for Gitea. Feature flag `gitea_user_mapping` removed.
 - Reassigning contributions to a personal namespace owner when importing to a personal namespace [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211626) in GitLab 18.6. Feature flag `user_mapping_to_personal_namespace_owner` removed.
-- `github_user_mapping` feature flag [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/216778) in GitLab 18.8.
 
 {{< /history >}}
 
-With post-migration mapping, user contributions and memberships from source instances are initially assigned to
-placeholder users rather than real users on the destination instance.
+{{< alert type="flag" >}}
 
-Because you can defer assigning to real users, you have time to review the import and reassign contributions to the
-correct users. This process ensures accurate attribution while maintaining control over the mapping process.
+The availability of this feature is controlled by feature flags.
+For more information, see the history.
 
-Post-migration user contribution and membership mapping is available by default for migrations from:
+{{< /alert >}}
 
-- [GitLab when using direct transfer](../group/import/_index.md)
-- [GitHub](../project/import/github.md)
-- [Bitbucket Server](bitbucket_server.md)
-- [Gitea](gitea.md)
+{{< alert type="note" >}}
 
-When you import projects to a [personal namespace](../namespace/_index.md#types-of-namespaces), user contribution mapping
-and membership mapping is not supported and all contributions are assigned to the personal namespace owner. These
-contributions cannot be reassigned.
+To leave feedback about this feature, add a comment to [issue 502565](https://gitlab.com/gitlab-org/gitlab/-/issues/502565).
 
-## Prerequisites
+{{< /alert >}}
 
-- Plan for the number of users, according to the [user limits](#placeholder-user-limits).
-- If you import to GitLab.com, set up your paid namespace.
+When you import groups or projects into GitLab, user contributions and memberships from the source instance are initially assigned to placeholder users rather than real users on the destination instance. This gives you time to review the import and reassign contributions to the correct users, ensuring accurate attribution while maintaining control over the mapping process.
+
+The mapping process allows you to reassign placeholders to existing users, create new users for reassignment, or choose to keep certain contributions assigned to placeholders to preserve historical context.
+
+This method of user contribution and membership mapping is available by default for
+[direct transfer](../group/import/_index.md), [GitHub importer](../project/import/github.md),
+[Bitbucket Server importer](../project/import/bitbucket_server.md), and [Gitea importer](../project/import/gitea.md) on
+GitLab.com and GitLab Self-Managed.
+For information on the other method available for GitLab Self-Managed with disabled feature flags,
+see the documentation for each importer.
+
+Any memberships and contributions you import are first mapped to [placeholder users](#placeholder-users).
+These placeholders are created on the destination instance even if
+users with the same email addresses exist on the source instance.
+Until you reassign contributions on the destination instance,
+all contributions display as associated with placeholders.
+
+{{< alert type="note" >}}
+
+Contributions from a deleted user on the source instance are
+mapped automatically to that user on the destination instance.
+
+{{< /alert >}}
+
+After the import has completed, you can:
+
+- Reassign memberships and contributions to existing users on the destination instance
+  after you review the results.
+  You can map memberships and contributions for users with different email addresses
+  on source and destination instances.
+- Create new users on the destination instance to reassign memberships and contributions to.
+
+When you reassign contributions to a user on the destination instance, the user can
+[accept](#accept-contribution-reassignment) or [reject](#reject-contribution-reassignment) the reassignment.
+When the user accepts the reassignment:
+
+- Contributions are reassigned. This process might take a few minutes.
+- In subsequent imports from the same source instance to the same top-level group or subgroup
+  on the destination instance, contributions are mapped automatically to the user.
+
+[In GitLab 18.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/510673), if your top-level group
+has at least one [enterprise user](../enterprise_user/_index.md), you can reassign contributions
+only to enterprise users in your organization in the UI or by using a CSV file.
+This feature is meant to prevent accidental reassignment to users outside your organization.
+
+{{< alert type="note" >}}
+
+When you use a supported method to import projects to a
+[personal namespace](../namespace/_index.md#types-of-namespaces),
+user contribution mapping is not supported.
+When you import to a personal namespace, all contributions are assigned to the
+personal namespace owner and they cannot be reassigned.
+
+{{< /alert >}}
+
+## Requirements
+
+- You must be able to create enough users, subject to [user limits](#placeholder-user-limits).
+- If you import to GitLab.com, you must set up your paid namespace before the import.
 - If you import to GitLab.com and use [SAML SSO for GitLab.com groups](../group/saml_sso/_index.md),
-  ensure all users link their SAML identity to their GitLab.com account.
+  all users must link their SAML identity to their GitLab.com account before you can
+  [reassign contributions and memberships](#reassign-contributions-and-memberships).
 
-## Post-migration mapping workflow
+## Placeholder users
 
-When using post-migration mapping, GitLab maps any memberships and contributions you import to
-[placeholder users](#placeholder-users). Placeholder users are created on the destination instance even if users with
-the same email addresses exist on the source instance. Until you reassign contributions on the destination instance, all
-contributions are associated with placeholder users.
+Instead of immediately assigning contributions and memberships to users on the destination instance, a
+placeholder user is created for any active, inactive, or bot user with imported contributions or memberships.
+For deleted users on the source instance, placeholders are created
+without all [placeholder user attributes](#placeholder-user-attributes).
+You should [keep these users as placeholders](#keep-as-placeholder).
+For more information, see [issue 506432](https://gitlab.com/gitlab-org/gitlab/-/issues/506432).
 
-After the import is complete and you've reviewed the results, you can update the mappings as follows:
-
-- Reassign memberships and contributions to existing users on the destination instance.
-  You can map memberships and contributions for users with different email addresses on source and destination instances.
-- Create new users on the destination instance and reassign memberships and contributions to them.
-
-You can also keep certain contributions assigned to placeholder users to preserve historical context.
-
-When you reassign contributions to a user on the destination instance, the user can either:
-
-- Accept the reassignment. The reassignment process might take a few minutes. In subsequent imports from the same source
-  instance to the same top-level group or subgroup on the destination instance, contributions are mapped automatically
-  to the user.
-- Reject the reassignment.
-
-### Enterprise users
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/510673) in GitLab 18.0.
-
-{{< /history >}}
-
-If your top-level group has at least one [enterprise user](../enterprise_user/_index.md), you can reassign contributions
-only to enterprise users in your organization.
-
-This means you cannot accidentally reassign to users outside your organization.
-
-### Deleted users
-
-Contributions on the source instance that were made by a now deleted user are mapped on the destination instance to
-the ["Ghost User"](../../administration/internal_users.md), except when:
-
-- The contribution was never properly detached from the deleted user on the source instance.
-- Migrating from Bitbucket Server.
-
-### Placeholder users
-
-With contribution and membership mapping, you don't immediately assign contributions and memberships to users on the
-destination instance. Instead, a placeholder user is created for any active, inactive, or bot user with imported
-contributions or memberships.
-
-Both contributions and memberships are initially assigned to these placeholder users and can be reassigned after import
+Both contributions and memberships are first assigned to these placeholder users and can be reassigned after import
 to existing users on the destination instance.
-
-Until they are reassigned, contributions are associated with the placeholder. Placeholder memberships do not display in
-member lists.
+Until they are reassigned, contributions display as associated with the placeholder. Placeholder memberships
+do not display in member lists.
 
 Placeholder users do not count towards license limits.
 
-#### Exceptions
+### Exceptions
 
-A placeholder user is not created in these scenarios:
+A placeholder user is created for each user on the source instance, except in the following scenarios:
 
-- You're importing a project from [Gitea](gitea.md) with contributions from deleted users.
-  Contributions from these users are mapped to the user who imported the project.
-- You have exceeded your [placeholder user limit](#placeholder-user-limits). Contributions from any new users are
-  mapped to an import user.
+- You're importing a project from [Gitea](../project/import/gitea.md), and the user was deleted on Gitea before the import.
+  Contributions from these users are mapped to the user who imported the project, not to a placeholder user.
+- You have exceeded your [placeholder user limit](#placeholder-user-limits). Contributions from any new users after exceeding your limit are
+  mapped to a single non-functional user called `Import User`.
+- You're importing to a [personal namespace](../namespace/_index.md#types-of-namespaces)
+  Contributions are assigned to the personal namespace owner.
 
-#### Placeholder user attributes
+### Placeholder user attributes
 
 Placeholder users are different to regular users and cannot:
 
@@ -143,7 +155,7 @@ To preserve historical context, the placeholder user name and username are deriv
 - Placeholder user's name is `Placeholder <source user name>`.
 - Placeholder user's username is `%{source_username}_placeholder_user_%{incremental_number}`.
 
-#### View placeholder users
+### View placeholder users
 
 Prerequisites:
 
@@ -157,7 +169,7 @@ To view placeholder users created during imports to a top-level group and its su
 1. Select **Manage** > **Members**.
 1. Select the **Placeholders** tab.
 
-#### Filter for placeholder users
+### Filter for placeholder users
 
 {{< details >}}
 
@@ -182,7 +194,7 @@ To filter for placeholder users created during imports for an entire instance:
 1. Select **Overview** > **Users**.
 1. In the search box, filter users by **type**.
 
-#### Creating placeholder users
+### Creating placeholder users
 
 Placeholder users are created per import source and per top-level group:
 
@@ -207,7 +219,7 @@ subsequent imports from the same source instance to the same top-level group or
 subgroup on the destination instance do not create placeholder users.
 Instead, contributions are mapped automatically to the user.
 
-#### Placeholder user deletion
+### Placeholder user deletion
 
 {{< history >}}
 
@@ -221,12 +233,15 @@ This process might take some time to complete.
 However, placeholder users remain in the system if
 they're also associated with other projects or groups.
 
-> [!note]
-> There is no other way to delete placeholder users, but support for improvements is proposed in
-> [issue 519391](https://gitlab.com/gitlab-org/gitlab/-/issues/519391) and
-> [issue 537340](https://gitlab.com/gitlab-org/gitlab/-/issues/537340).
+{{< alert type="note" >}}
 
-#### Placeholder user limits
+There is no other way to delete placeholder users, but support for improvements is proposed in
+[issue 519391](https://gitlab.com/gitlab-org/gitlab/-/issues/519391) and
+[issue 537340](https://gitlab.com/gitlab-org/gitlab/-/issues/537340).
+
+{{< /alert >}}
+
+### Placeholder user limits
 
 If importing to GitLab.com, placeholder users are limited per top-level group on the destination instance. The limits differ depending on your plan and seat count. Placeholder users do not count towards license limits.
 
@@ -301,9 +316,8 @@ To reassign contributions and memberships to administrators, see
 
 {{< history >}}
 
-- [Introduced on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/544024) in GitLab 18.1 with a feature flag named `group_owner_placeholder_confirmation_bypass`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/548946) in GitLab 18.4.
-- [Generally available on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/569771) in GitLab 18.7. Feature flag `group_owner_placeholder_confirmation_bypass` removed.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17871) in GitLab 18.3 [with a flag](../../administration/feature_flags/list.md) named `group_owner_placeholder_confirmation_bypass`. Disabled by default.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/548946) in GitLab 18.4. Feature flag `group_owner_placeholder_confirmation_bypass` removed.
 
 {{< /history >}}
 
@@ -644,19 +658,3 @@ be undone. Accepting the reassignment might cause contributions to be incorrectl
 
 The contribution reassignment process starts only after you accept the reassignment request by selecting
 **Approve reassignment** in GitLab. The process doesn't start by selecting links in the email.
-
-## Alternative mapping method
-
-An alternative to post-migration mapping is a method that maps during a migration.
-This method is not recommended, and any problems found are unlikely to be fixed.
-
-The alternative method of mapping:
-
-- Requires some preparation before migration, including disabling feature flags.
-- Is available for migrations from:
-  - GitHub.
-  - Bitbucket Server.
-  - Gitea (for GitLab 18.5 and earlier).
-- Is available for migrations to GitLab Self-Managed and GitLab Dedicated.
-
-For more information, see the alternative method of mapping documentation for each importer.

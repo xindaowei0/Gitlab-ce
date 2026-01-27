@@ -303,7 +303,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
           expect(json_response.dig('project', 'groups')).to match_array([{ 'id' => group.id }])
           expect(json_response.dig('user', 'id')).to eq(api_user.id)
           expect(json_response.dig('user', 'username')).to eq(api_user.username)
-          expect(json_response.dig('user', 'roles_in_project')).to match_array %w[guest planner reporter developer security_manager]
+          expect(json_response.dig('user', 'roles_in_project')).to match_array %w[guest planner reporter developer]
           expect(json_response).not_to include('environment')
         end
 
@@ -585,56 +585,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       let(:user) { maintainer }
       let(:boundary_object) { project }
       let(:request) { get api("/projects/#{project.id}/jobs", personal_access_token: pat) }
-    end
-  end
-
-  describe 'filtering jobs by ref' do
-    subject(:perform_request) do
-      get api("/projects/#{project.id}/jobs", user), params: query
-    end
-
-    let_it_be(:pipeline_first) { create(:ci_pipeline, project: project, ref: 'add_images_and_changes') }
-    let_it_be(:pipeline_second) { create(:ci_pipeline, project: project, ref: 'main') }
-    let_it_be(:job_matching_ref) do
-      create(:ci_build, :success, project: project, pipeline: pipeline_first, ref: 'add_images_and_changes')
-    end
-
-    let_it_be(:job_other_ref) do
-      create(:ci_build, :success, project: project, pipeline: pipeline_second, ref: 'main')
-    end
-
-    context 'when ref exists' do
-      let(:query) { { ref: 'add_images_and_changes' } }
-
-      it 'returns only jobs matching the given ref' do
-        perform_request
-        expect(response).to have_gitlab_http_status(:ok)
-
-        refs = json_response.pluck('ref')
-        expect(refs).to contain_exactly('add_images_and_changes')
-      end
-    end
-
-    context 'when ref does not exist' do
-      let(:query) { { ref: 'non-existent-ref' } }
-
-      it 'returns no jobs' do
-        perform_request
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to be_empty
-      end
-    end
-
-    context 'when ref is blank' do
-      let(:query) { { ref: ' ' } }
-
-      it 'returns all jobs' do
-        perform_request
-        expect(response).to have_gitlab_http_status(:ok)
-
-        refs = json_response.pluck('ref')
-        expect(refs).to contain_exactly('main', 'add_images_and_changes', 'master', 'master', 'master')
-      end
     end
   end
 

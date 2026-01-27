@@ -21,7 +21,7 @@ export default {
   },
   methods: {
     openModal() {
-      eventHub.$emit('open-project-members-modal');
+      eventHub.$emit('openProjectMembersModal');
     },
   },
 };

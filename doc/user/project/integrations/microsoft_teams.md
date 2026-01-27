@@ -23,10 +23,13 @@ in Microsoft Teams. To integrate the services, you must:
 
 ## Configure Microsoft Teams
 
-> [!warning]
-> New Microsoft Teams integrations using Microsoft Connectors can no longer be created and
-> existing integrations must be transitioned to workflow apps by December 2025.
-> Microsoft [announced](https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/) the retirement of Microsoft Teams integrations using Microsoft Connectors.
+{{< alert type="warning" >}}
+
+New Microsoft Teams integrations using Microsoft Connectors can no longer be created and
+existing integrations must be transitioned to workflow apps by December 2025.
+Microsoft [announced](https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/) the retirement of Microsoft Teams integrations using Microsoft Connectors.
+
+{{< /alert >}}
 
 To configure Microsoft Teams to listen for notifications from GitLab:
 
@@ -45,7 +48,7 @@ After you configure Microsoft Teams to receive notifications, you must configure
 GitLab to send the notifications:
 
 1. Sign in to GitLab as an administrator.
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **Microsoft Teams notifications**.
 1. To enable the integration, select **Active**.
@@ -63,8 +66,6 @@ GitLab to send the notifications:
    [configured Microsoft Teams](#configure-microsoft-teams).
 1. Optional. If you enable the pipeline trigger, select the
    **Notify only broken pipelines** checkbox to push notifications only when pipelines break.
-1. Optional. If you enable the pipeline trigger, select the
-   **Notify only when status changes** checkbox to send notifications only when the pipeline status for the ref changes.
 1. Select the branches you want to send notifications for.
 1. Select **Save changes**.
 

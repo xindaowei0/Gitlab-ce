@@ -9,19 +9,13 @@ title: Troubleshooting the GitLab MCP server
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
 {{< /details >}}
 
 When working with GitLab MCP server, you might encounter the following issues.
-
-## `404 Not Found` when starting the GitLab MCP server
-
-You might get a `404 Not Found` error when you try to start the GitLab MCP server.
-This error occurs when GitLab Duo Core or beta and experimental features are turned off.
-
-To resolve this issue, ensure you meet all [prerequisites for the GitLab MCP server](mcp_server.md#prerequisites).
 
 ## Error: `Server's protocol version is not supported: 2025-06-18`
 

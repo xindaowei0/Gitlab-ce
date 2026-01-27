@@ -97,8 +97,6 @@ RSpec.describe Gitlab::Metrics::GlobalSearchSlis, feature_category: :global_sear
       'advanced' | false | 2.452
       'advanced' | true  | 15.52
       'zoekt'    | true  | 15.52
-      'unknown'  | false | 5
-      nil        | false | 5
     end
 
     with_them do
@@ -210,6 +208,17 @@ RSpec.describe Gitlab::Metrics::GlobalSearchSlis, feature_category: :global_sear
     it 'includes expected scopes' do
       result = described_class.send(:search_scopes)
       expect(result).to include('blobs', 'issues', 'merge_requests', 'projects')
+    end
+
+    context 'when search_scope_registry feature flag is disabled' do
+      before do
+        stub_feature_flags(search_scope_registry: false)
+      end
+
+      it 'returns legacy allowed scopes' do
+        result = described_class.send(:search_scopes)
+        expect(result).to eq(::Gitlab::Search::AbuseDetection::LEGACY_ALLOWED_SCOPES)
+      end
     end
   end
 end

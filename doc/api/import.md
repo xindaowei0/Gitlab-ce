@@ -20,15 +20,21 @@ description: "Import repositories from GitHub or Bitbucket Server with the REST 
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Use this API to [import repositories from external sources](../user/import/_index.md).
 
-> [!note]
-> User contribution mapping is not supported when you import projects to a [personal namespace](../user/namespace/_index.md#types-of-namespaces).
-> When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned.
+{{< alert type="note" >}}
+
+User contribution mapping is not supported when you import projects to a [personal namespace](../user/namespace/_index.md#types-of-namespaces).
+When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned.
+
+{{< /alert >}}
 
 ## Import repository from GitHub
 
@@ -205,7 +211,7 @@ If you do not specify `target_namespace`, the project imports to your personal u
 
 Prerequisites:
 
-- For more information, see [prerequisites for Bitbucket Server importer](../user/import/bitbucket_server.md).
+- For more information, see [prerequisites for Bitbucket Server importer](../user/project/import/bitbucket_server.md).
 
 ```plaintext
 POST /import/bitbucket_server
@@ -242,7 +248,6 @@ curl --request POST \
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/215036) in GitLab 17.0.
-- Support for Bitbucket Cloud API tokens [added](https://gitlab.com/gitlab-org/gitlab/-/work_items/575583) in GitLab 18.9.
 
 {{< /history >}}
 
@@ -251,10 +256,7 @@ Import your projects from Bitbucket Cloud to GitLab using by the API.
 Prerequisites:
 
 - The [prerequisites for Bitbucket Cloud importer](../user/import/bitbucket_cloud.md).
-- One of the following:
-  - A [Bitbucket Cloud app password](../user/import/bitbucket_cloud.md#generate-a-bitbucket-cloud-app-password). Bitbucket Cloud app passwords
-    [are deprecated](https://www.atlassian.com/blog/bitbucket/bitbucket-cloud-transitions-to-api-tokens-enhancing-security-with-app-password-deprecation).
-  - A [Bitbucket Cloud API token](#bitbucket-cloud-api-token-scopes) with the required scopes.
+- A [Bitbucket Cloud app password](../user/import/bitbucket_cloud.md#generate-a-bitbucket-cloud-app-password).
 
 ```plaintext
 POST /import/bitbucket
@@ -262,15 +264,11 @@ POST /import/bitbucket
 
 | Attribute                | Type   | Required | Description |
 |:-------------------------|:-------|:---------|:------------|
-| `bitbucket_username`     | string | No       | Bitbucket Cloud username. Required when using app password authentication. |
-| `bitbucket_app_password` | string | No       | Bitbucket Cloud app password. Required when using app password authentication. |
-| `bitbucket_email`        | string | No       | Bitbucket Cloud email. Required when using API token authentication. |
-| `bitbucket_api_token`    | string | No       | Bitbucket Cloud API token. Required when using API token authentication. |
+| `bitbucket_username`     | string | Yes      | Bitbucket Cloud username. |
+| `bitbucket_app_password` | string | Yes      | Bitbucket Cloud app password. |
 | `repo_path`              | string | Yes      | Path to repository. |
 | `target_namespace`       | string | Yes      | Namespace to import repository into. Supports subgroups like `/namespace/subgroup`. |
 | `new_name`               | string | No       | Name of the new project. Also used as the new path so must not start or end with a special character and must not contain consecutive special characters. |
-
-Example using app password:
 
 ```shell
 curl --request POST \
@@ -285,31 +283,6 @@ curl --request POST \
     "new_name": "new_project_name"
 }'
 ```
-
-Example using API token:
-
-```shell
-curl --request POST \
-  --url "https://gitlab.example.com/api/v4/import/bitbucket" \
-  --header "content-type: application/json" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data '{
-    "bitbucket_email": "email@example.com",
-    "bitbucket_api_token": "your_bitbucket_api_token",
-    "repo_path": "username/my_project",
-    "target_namespace": "my_group/my_subgroup",
-    "new_name": "new_project_name"
-}'
-```
-
-### Bitbucket Cloud API token scopes
-
-If you're using a Bitbucket Cloud API token for authentication, the token must have the following scopes:
-
-- `read:repository:bitbucket`
-- `read:pullrequest:bitbucket`
-- `read:issue:bitbucket`
-- `read:wiki:bitbucket`
 
 ## Related topics
 

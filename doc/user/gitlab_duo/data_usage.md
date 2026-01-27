@@ -42,8 +42,11 @@ Code Suggestions and GitLab Duo Chat (Agentic).
 For more information on how to turn off prompt caching, see
 [prompt caching](../project/repository/code_suggestions/_index.md#prompt-caching).
 
-> [!note]
-> For OpenAI models, you cannot turn off prompt caching. If you have turned off prompt caching and you use an OpenAI model, GitLab attempts to invalidate the cache by adding the current timestamp to the prompt. Ensure that you use a model that is suitable for your data retention requirements.
+{{< alert type="note" >}}
+
+For OpenAI models, you cannot turn off prompt caching. Ensure that you use a model that is suitable for your data retention requirements.
+
+{{< /alert >}}
 
 All GitLab AI model Sub-Processors are restricted from using model input and
 output to train models and are under data protection agreements with GitLab that
@@ -118,7 +121,7 @@ Your code goes through a pre-scan security workflow when using GitLab Duo:
 ## GitLab Duo Self-Hosted
 
 When you are using [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md)
-and the self-hosted AI Gateway, you do not share any data with GitLab.
+and the self-hosted AI gateway, you do not share any data with GitLab.
 
 GitLab Self-Managed administrators can use [Service Ping](../../administration/settings/usage_statistics.md#service-ping)
 to send usage statistics to GitLab. This is separate to the [telemetry data](#telemetry).

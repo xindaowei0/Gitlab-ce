@@ -16,9 +16,9 @@ description: The GitLab Users API can create, modify, search and delete user acc
 Use this API to interact with user accounts on GitLab. These endpoints can help manage [your account](../user/profile/_index.md)
 or [accounts for other users](../administration/administer_users.md).
 
-## List all users
+## List users
 
-Lists all users.
+Get a list of users.
 
 Takes [pagination parameters](rest/_index.md#offset-based-pagination) `page` and `per_page` to restrict the list of users.
 
@@ -99,8 +99,11 @@ For example:
 GET /users?username=jack_smith
 ```
 
-> [!note]
-> Username search is case-insensitive.
+{{< alert type="note" >}}
+
+Username search is case-insensitive.
+
+{{< /alert >}}
 
 In addition, you can filter users based on the states `blocked` and `active`.
 It does not support `active=false` or `blocked=false`.
@@ -365,13 +368,13 @@ You can use the `created_by` parameter to see if a user account was created:
 
 If the returned value is `null`, the account was created by a user who registered an account themselves.
 
-## Retrieve a single user
+## Get a single user
 
-Retrieves a single user.
+Get a single user.
 
-### Retrieve a single user as a regular user
+### As a regular user
 
-Retrieves a single user as a regular user.
+Get a single user as a regular user.
 
 Prerequisites:
 
@@ -436,7 +439,7 @@ Example response:
 
 {{< /history >}}
 
-Retrieves a single user as an administrator.
+Get a single user as an administrator.
 
 ```plaintext
 GET /users/:id
@@ -506,8 +509,11 @@ Example response:
 }
 ```
 
-> [!note]
-> The `plan` and `trial` parameters are only available on GitLab Enterprise Edition.
+{{< alert type="note" >}}
+
+The `plan` and `trial` parameters are only available on GitLab Enterprise Edition.
+
+{{< /alert >}}
 
 Users on [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see
 the `shared_runners_minutes_limit`, `is_auditor`, and `extra_shared_runners_minutes_limit` parameters.
@@ -571,13 +577,13 @@ You can include the user's [custom attributes](custom_attributes.md) in the resp
 GET /users/:id?with_custom_attributes=true
 ```
 
-## Retrieve the current user
+## Get the current user
 
-Retrieves the current user.
+Get the current user.
 
 ### As a regular user
 
-Retrieves your user details.
+Get your user details.
 
 ```plaintext
 GET /user
@@ -653,7 +659,7 @@ Users on [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also se
 
 {{< /history >}}
 
-Retrieves your user details, or the details of another user.
+Get your user details, or the details of another user.
 
 ```plaintext
 GET /user
@@ -737,16 +743,19 @@ parameters:
 
 {{< /history >}}
 
-Creates a user.
+Create a user.
 
 Prerequisites:
 
 - You must be an administrator.
 
-> [!note]
-> `private_profile` defaults to the value of the
-> [Set profiles of new users to private by default](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default)
-> setting. `bio` defaults to `""` instead of `null`.
+{{< alert type="note" >}}
+
+`private_profile` defaults to the value of the
+[Set profiles of new users to private by default](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default)
+setting. `bio` defaults to `""` instead of `null`.
+
+{{< /alert >}}
 
 ```plaintext
 POST /users
@@ -871,7 +880,7 @@ For example, when renaming the email address to an existing one.
 
 {{< /details >}}
 
-Deletes a user.
+Delete a user.
 
 Prerequisites:
 
@@ -894,9 +903,9 @@ Supported attributes:
 | `id`          | integer | yes      | ID of a user |
 | `hard_delete` | boolean | no       | If true, contributions that would usually be [moved to Ghost User](../user/profile/account/delete_account.md#associated-records) are deleted instead, and also groups owned solely by this user. |
 
-## Retrieve your user status
+## Get your user status
 
-Retrieves your user status.
+Get your user status.
 
 Prerequisites:
 
@@ -925,9 +934,9 @@ Example response:
 }
 ```
 
-## Retrieve the status of a user
+## Get the status of a user
 
-Retrieves the status of a user. You can access this endpoint without authentication.
+Get the status of a user. You can access this endpoint without authentication.
 
 ```plaintext
 GET /users/:id_or_username/status
@@ -959,7 +968,7 @@ Example response:
 
 ## Set your user status
 
-Sets your user status.
+Set your user status.
 
 Prerequisites:
 
@@ -1007,9 +1016,9 @@ Example response:
 }
 ```
 
-## Retrieve your user preferences
+## Get your user preferences
 
-Retrieves your user preferences.
+Get your user preferences.
 
 Prerequisites:
 
@@ -1033,7 +1042,7 @@ Example response:
 
 ## Update your user preferences
 
-Updates your user preferences.
+Update your user preferences.
 
 Prerequisites:
 
@@ -1069,19 +1078,11 @@ Supported attributes:
 
 {{< /history >}}
 
-Uploads an avatar for yourself.
+Upload an avatar for yourself.
 
 Prerequisites:
 
 - You must be authenticated.
-- Your file must be 200 KB or smaller. The ideal image size is 192 x 192 pixels.
-- The image must be one of the following file types:
-  - `.bmp`
-  - `.gif`
-  - `.ico`
-  - `.jpeg`
-  - `.png`
-  - `.tiff`
 
 ```plaintext
 PUT /user/avatar
@@ -1091,11 +1092,11 @@ Supported attributes:
 
 | Attribute | Type   | Required | Description |
 |:----------|:-------|:---------|:------------|
-| `avatar`  | string | Yes      | The file to be uploaded. |
+| `avatar`  | string | Yes      | The file to be uploaded. The ideal image size is 192 x 192 pixels. The maximum file size allowed is 200 KiB. |
 
 To upload an avatar from your file system, use the `--form` argument. This causes
 cURL to post data using the header `Content-Type: multipart/form-data`. The
-`avatar=` parameter must point to an image file on your file system and be
+`file=` parameter must point to an image file on your file system and be
 preceded by `@`.
 
 Example request:
@@ -1103,7 +1104,7 @@ Example request:
 ```shell
 curl --request PUT \
   --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form "avatar=@/path/to/your/avatar.png" \
+  --form "avatar=@avatar.png" \
   --url "https://gitlab.example.com/api/v4/user/avatar"
 ```
 
@@ -1111,7 +1112,7 @@ Example response:
 
 ```json
 {
-  "avatar_url": "http://gitlab.example.com/uploads/-/system/user/avatar/76/avatar.png",
+  "avatar_url": "http://gdk.test:3000/uploads/-/system/user/avatar/76/avatar.png",
 }
 ```
 
@@ -1120,9 +1121,9 @@ Returns:
 - `200` if successful.
 - `400 Bad Request` for file sizes greater than 200 KiB.
 
-## Retrieve a count of your assigned issues, merge requests, and reviews
+## Get a count of your assigned issues, merge requests, and reviews
 
-Retrieves a count of your assigned issues, merge requests, and reviews.
+Get a count of your assigned issues, merge requests, and reviews.
 
 Prerequisites:
 
@@ -1161,9 +1162,9 @@ Example response:
 }
 ```
 
-## Retrieve a count of a user's projects, groups, issues, and merge requests
+## Get a count of a user's projects, groups, issues, and merge requests
 
-Retrieves a list of a user's count of:
+Get a list of a user's count of:
 
 - Projects.
 - Groups.
@@ -1389,9 +1390,7 @@ Returns:
 
 {{< /details >}}
 
-Creates a runner linked to the current user. The user is listed as the owner for audit
-purposes, but runner availability is based on `runner_type`. For more information,
-see [Manage runners](../ci/runners/runners_scope.md).
+Create a runner linked to the current user.
 
 Prerequisites:
 
@@ -1450,7 +1449,7 @@ Example response:
 
 {{< /details >}}
 
-Deletes a user's authentication identity using the provider name associated with that identity.
+Delete a user's authentication identity using the provider name associated with that identity.
 
 Prerequisites:
 

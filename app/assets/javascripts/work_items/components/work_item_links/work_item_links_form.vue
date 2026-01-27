@@ -2,10 +2,11 @@
 import { GlFormGroup, GlForm, GlButton, GlFormInput, GlFormCheckbox, GlTooltip } from '@gitlab/ui';
 import { __, s__, sprintf } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { fetchPolicies } from '~/lib/graphql';
 import WorkItemTokenInput from '../shared/work_item_token_input.vue';
 import { addHierarchyChild, addHierarchyChildren } from '../../graphql/cache_utils';
 import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
-import workItemHierarchyAddChildrenMutation from '../../graphql/work_item_hierarchy_add_children.mutation.graphql';
+import updateWorkItemHierarchyMutation from '../../graphql/update_work_item_hierarchy.mutation.graphql';
 import createWorkItemMutation from '../../graphql/create_work_item.mutation.graphql';
 import {
   FORM_TYPES,
@@ -15,7 +16,6 @@ import {
   WIDGET_TYPE_ITERATION,
   WORK_ITEM_TYPE_NAME_TASK,
   NAME_TO_TEXT_LOWERCASE_MAP,
-  WORK_ITEM_CREATE_SOURCES,
 } from '../../constants';
 import WorkItemProjectsListbox from './work_item_projects_listbox.vue';
 import WorkItemGroupsListbox from './work_item_groups_listbox.vue';
@@ -107,7 +107,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItemTypes?.nodes;
+        return data.workspace?.workItemTypes?.nodes;
       },
     },
   },
@@ -137,7 +137,6 @@ export default {
           parentId: this.issuableGid,
         },
         confidential: this.parentConfidential || this.confidential,
-        createSource: WORK_ITEM_CREATE_SOURCES.CHILD_ITEMS_WIDGET,
       };
 
       if (this.selectedProjectFullPath && !this.workItemChildIsEpic) {
@@ -309,25 +308,29 @@ export default {
       this.markFormSubmitInProgress(true);
       this.$apollo
         .mutate({
-          mutation: workItemHierarchyAddChildrenMutation,
+          mutation: updateWorkItemHierarchyMutation,
+          fetchPolicy: fetchPolicies.NO_CACHE,
           variables: {
             input: {
               id: this.issuableGid,
-              childrenIds: this.workItemsToAdd.map((wi) => wi.id),
+              hierarchyWidget: {
+                childrenIds: this.workItemsToAdd.map((wi) => wi.id),
+              },
             },
           },
           update: (
             cache,
             {
               data: {
-                workItemHierarchyAddChildrenItems: { addedChildren },
+                workItemUpdate: { workItem },
               },
             },
           ) =>
             addHierarchyChildren({
               cache,
               id: this.issuableGid,
-              newChildren: addedChildren || [],
+              workItem,
+              childrenIds: this.workItemsToAdd.map((wi) => wi.id),
             }),
         })
         .then(({ data }) => {

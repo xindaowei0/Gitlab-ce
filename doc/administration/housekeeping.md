@@ -21,10 +21,13 @@ that they can be served as efficiently as possible. Housekeeping tasks include:
 - Maintaining data structures that improve performance.
 - Updating object pools to improve object deduplication across forks.
 
-> [!warning]
-> Do not manually execute Git commands to perform housekeeping in Git
-> repositories that are controlled by GitLab. Doing so may lead to corrupt
-> repositories and data loss.
+{{< alert type="warning" >}}
+
+Do not manually execute Git commands to perform housekeeping in Git
+repositories that are controlled by GitLab. Doing so may lead to corrupt
+repositories and data loss.
+
+{{< /alert >}}
 
 ## Housekeeping strategy
 
@@ -118,7 +121,7 @@ housekeeping tasks. The manual trigger can be useful when either:
 
 To trigger housekeeping tasks manually:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. Select **Run housekeeping**.
@@ -156,7 +159,7 @@ connection. Consider the project usage profile when using this option and select
 
 To trigger a manual prune of unreachable objects:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. Select **Run housekeeping**.

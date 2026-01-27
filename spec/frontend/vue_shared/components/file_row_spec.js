@@ -1,6 +1,5 @@
-import Vue, { nextTick } from 'vue';
-import VueRouter from 'vue-router';
 import { GlIcon, GlButton } from '@gitlab/ui';
+import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { file } from 'jest/ide/helpers';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
@@ -8,32 +7,24 @@ import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import FileRow from '~/vue_shared/components/file_row.vue';
 import FileHeader from '~/vue_shared/components/file_row_header.vue';
-import createRepositoryRouter from '~/repository/router';
-import { refMock } from 'jest/repository/mock_data';
-import { escapeFileUrl } from '~/lib/utils/url_utility';
 
 const scrollIntoViewMock = jest.fn();
 HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;
 
-Vue.use(VueRouter);
-
 describe('File row component', () => {
   let wrapper;
 
-  const createRouter = () => {
-    return createRepositoryRouter('some/project', refMock);
-  };
-
-  function createComponent(propsData, router) {
+  function createComponent(propsData, $router = undefined) {
     wrapper = shallowMountExtended(FileRow, {
       propsData,
-      router,
+      mocks: {
+        $router,
+      },
     });
   }
 
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-  const findFileRowContainer = () => wrapper.findByTestId('file-row-container');
   const findFileButton = () => wrapper.findByTestId('file-row');
 
   it('renders name', () => {
@@ -101,11 +92,11 @@ describe('File row component', () => {
   });
 
   it('emits clickTree on tree click with correct options', () => {
+    const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+
     const fileName = 'folder';
     const filePath = 'path/to/folder';
     createComponent({ file: { ...file(fileName), type: 'tree', path: filePath }, level: 0 });
-
-    const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
 
     findFileButton().trigger('click');
 
@@ -118,6 +109,8 @@ describe('File row component', () => {
   });
 
   it('emits clickFile on blob click', () => {
+    const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+
     const fileName = 't3';
     const fileProp = {
       ...file(fileName),
@@ -127,8 +120,6 @@ describe('File row component', () => {
       file: fileProp,
       level: 1,
     });
-
-    const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
 
     findFileButton().trigger('click');
 
@@ -159,10 +150,9 @@ describe('File row component', () => {
     });
   });
 
-  it('does not call scrollIntoView for Show more button', async () => {
-    const router = createRouter();
-    const path = `/-/blob/${refMock}/.rubocop/internal_affairs.yml`;
-    await router.push(path);
+  it('does not call scrollIntoView for Show more button', () => {
+    const path = '/project/test.js';
+    const router = { currentRoute: { path } };
     createComponent({ file: { path, isShowMore: true }, level: 0 }, router);
 
     expect(scrollIntoViewMock).not.toHaveBeenCalled();
@@ -181,18 +171,18 @@ describe('File row component', () => {
     expect(wrapper.findComponent(FileHeader).exists()).toBe(true);
   });
 
-  it('matches the current route against encoded file URL', async () => {
+  it('matches the current route against encoded file URL', () => {
     const fileName = 'with space';
-    const url = `/-/blob/${refMock}/${escapeFileUrl(fileName)}`;
-    const router = createRouter();
-    await router.push(url);
     createComponent(
       {
-        file: file(fileName),
-        fileUrl: url,
+        file: { ...file(fileName), url: `/${fileName}` },
         level: 0,
       },
-      router,
+      {
+        currentRoute: {
+          path: `/project/${fileName}`,
+        },
+      },
     );
 
     expect(wrapper.vm.hasUrlAtCurrentRoute()).toBe(true);
@@ -285,19 +275,16 @@ describe('File row component', () => {
     });
   });
 
-  it('emits clickSubmodule with webUrl and does not call router.push for submodules', async () => {
-    const router = createRouter();
-    await router.push(`/-/blob/${refMock}/different`);
+  it('emits clickSubmodule with webUrl and does not call router.push for submodules', () => {
+    const push = jest.fn();
     createComponent(
       { file: { ...file('sub'), submodule: true, webUrl: 'https://ext.com' }, level: 0 },
-      router,
+      { push, currentRoute: { path: '/different' } },
     );
-
-    const pushSpy = jest.spyOn(router, 'push');
     findFileButton().trigger('click');
 
     expect(wrapper.emitted('clickSubmodule')[0][0]).toBe('https://ext.com');
-    expect(pushSpy).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
   });
 
   describe('Tree toggle chevron button', () => {
@@ -330,18 +317,6 @@ describe('File row component', () => {
       );
     });
 
-    it('aligns the chevron icon correctly with indentation line', () => {
-      expect(findFileRowContainer().classes()).toContain('before:!gl-left-[calc(0.75rem-0.5px)]');
-    });
-
-    it('does not apply alignment class when showTreeToggle is false', () => {
-      createComponent({ file: mockFile, level: 0, showTreeToggle: false });
-
-      expect(findFileRowContainer().classes()).not.toContain(
-        'before:!gl-left-[calc(0.75rem-0.5px)]',
-      );
-    });
-
     it('renders chevron button for trees and emits clickTree when clicked', () => {
       findChevronButton().vm.$emit('click', { stopPropagation: jest.fn() });
 
@@ -356,36 +331,6 @@ describe('File row component', () => {
       });
 
       expect(findChevronButton().exists()).toBe(false);
-    });
-  });
-
-  describe('linked files', () => {
-    it('renders as button element when no fileUrl or filePaths', () => {
-      createComponent({
-        file: file('test.rb'),
-        level: 0,
-      });
-
-      expect(findFileButton().element.tagName).toBe('BUTTON');
-      expect(findFileButton().attributes('href')).toBeUndefined();
-    });
-
-    it('emits clickFile when clicking file link', () => {
-      createComponent({
-        file: {
-          ...file('test.rb'),
-          type: 'blob',
-          filePaths: {
-            old: 'app/models/user.rb',
-            new: 'app/models/user.rb',
-          },
-        },
-        level: 0,
-      });
-
-      findFileButton().trigger('click');
-
-      expect(wrapper.emitted('clickFile')).toHaveLength(1);
     });
   });
 });

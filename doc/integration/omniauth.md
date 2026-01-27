@@ -281,8 +281,11 @@ You can now use your chosen OmniAuth provider to sign in to GitLab.
 
 Administrators can enable or disable sign-in for some OmniAuth providers.
 
-> [!note]
-> By default, sign-in is enabled for all the OAuth providers configured in `config/gitlab.yml`.
+{{< alert type="note" >}}
+
+By default, sign-in is enabled for all the OAuth providers configured in `config/gitlab.yml`.
+
+{{< /alert >}}
 
 To enable or disable an OmniAuth provider:
 
@@ -361,10 +364,13 @@ To define the external providers list, use the full name of the provider,
 for example, `google_oauth2` for Google. For provider names, see the
 **OmniAuth provider name** column in the [supported providers table](#supported-providers).
 
-> [!note]
-> If you remove an OmniAuth provider from the external providers list,
-> you must manually update the users that use this sign-in method so their
-> accounts are upgraded to full internal accounts.
+{{< alert type="note" >}}
+
+If you remove an OmniAuth provider from the external providers list,
+you must manually update the users that use this sign-in method so their
+accounts are upgraded to full internal accounts.
+
+{{< /alert >}}
 
 {{< tabs >}}
 
@@ -395,8 +401,11 @@ omniauth:
 
 {{< /history >}}
 
-> [!note]
-> Some providers require additional configuration to synchronize these attributes. For example, SAML providers require [mapping profile attributes](saml.md#map-profile-attributes).
+{{< alert type="note" >}}
+
+Some providers require additional configuration to synchronize these attributes. For example, SAML providers require [mapping profile attributes](saml.md#map-profile-attributes).
+
+{{< /alert >}}
 
 You can enable profile syncing from selected OmniAuth providers.
 You can sync any combination of the following user attributes:
