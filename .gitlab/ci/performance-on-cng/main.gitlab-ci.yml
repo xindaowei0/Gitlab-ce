@@ -71,7 +71,7 @@ run-performance-tests:
     - dotenv-vars
   trigger:
     project: gitlab-org/quality/component-performance-testing
-    branch: main
+    branch: np-add-metrics
     strategy: depend
     forward:
       pipeline_variables: true

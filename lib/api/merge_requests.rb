@@ -241,7 +241,8 @@ module API
           # NOTE: skipping individual mergeability checks in the presenter
           options[:skip_merge_status_recheck] = true
         end
-
+        
+        sleep 2
         present merge_requests, options
       end
     end
