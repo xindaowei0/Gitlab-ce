@@ -5,8 +5,6 @@ require_relative 'reviewer_roulette'
 module Keeps
   module Helpers
     class Groups
-      include Singleton
-
       GROUPS_JSON_URL = "https://about.gitlab.com/groups.json"
       Error = Class.new(StandardError)
 
@@ -64,7 +62,7 @@ module Keeps
       end
 
       def roulette
-        Keeps::Helpers::ReviewerRoulette.instance
+        @roulette ||= Keeps::Helpers::ReviewerRoulette.new
       end
 
       def groups

@@ -90,6 +90,8 @@ class WorkItem < Issue
     )
   }
 
+  after_initialize :ensure_namespace_id
+
   class << self
     def find_by_namespace_and_iid!(namespace, iid)
       find_by!(namespace: namespace, iid: iid)
