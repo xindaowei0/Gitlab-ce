@@ -26,9 +26,9 @@ for details on which headers and token types are supported. Undocumented authent
 > [Twine 3.4.2](https://twine.readthedocs.io/en/stable/changelog.html?highlight=FIPS#id28) or greater
 > is recommended when FIPS mode is enabled.
 
-## Download a package file for a group
+## Download a package file from a group
 
-Downloads a specified PyPI package file for a group. The [simple API](#retrieve-package-descriptor-for-a-group)
+Download a PyPI package file. The [simple API](#group-level-simple-api-entry-point)
 usually supplies this URL.
 
 ```plaintext
@@ -56,9 +56,9 @@ curl --user <username>:<personal_access_token> \
 This writes the downloaded file to `my.pypi.package-0.0.1.tar.gz` in the current
 directory.
 
-## List all packages for a group
+## Group-level simple API index
 
-Lists all packages for the specified group in an HTML file.
+Returns a list of packages in the group as an HTML file:
 
 ```plaintext
 GET groups/:id/-/packages/pypi/simple
@@ -97,9 +97,9 @@ curl --user <username>:<personal_access_token> \
 
 This writes the downloaded file to `simple_index.html` in the current directory.
 
-## Retrieve package descriptor for a group
+## Group level simple API entry point
 
-Retrieves the package descriptor as an HTML file for a specified package in a group.
+Returns the package descriptor as an HTML file:
 
 ```plaintext
 GET groups/:id/-/packages/pypi/simple/:package_name
@@ -139,9 +139,9 @@ curl --user <username>:<personal_access_token> \
 
 This writes the downloaded file to `simple.html` in the current directory.
 
-## Download a package file for a project
+## Download a package file from a project
 
-Downloads a specified PyPI package file for a project. The [simple API](#retrieve-package-descriptor-for-a-project)
+Download a PyPI package file. The [simple API](#project-level-simple-api-entry-point)
 usually supplies this URL.
 
 ```plaintext
@@ -169,9 +169,9 @@ curl --user <username>:<personal_access_token> \
 This writes the downloaded file to `my.pypi.package-0.0.1.tar.gz` in the current
 directory.
 
-## List all packages for a project
+## Project-level simple API index
 
-Lists all packages for the specified project in an HTML file.
+Returns a list of packages in the project as an HTML file:
 
 ```plaintext
 GET projects/:id/packages/pypi/simple
@@ -210,9 +210,9 @@ curl --user <username>:<personal_access_token> \
 
 This writes the downloaded file to `simple_index.html` in the current directory.
 
-## Retrieve package descriptor for a project
+## Project-level simple API entry point
 
-Retrieves the package descriptor as an HTML file for a specified package in a project.
+Returns the package descriptor as an HTML file:
 
 ```plaintext
 GET projects/:id/packages/pypi/simple/:package_name
@@ -254,7 +254,7 @@ This writes the downloaded file to `simple.html` in the current directory.
 
 ## Upload a package
 
-Uploads a PyPI package for a specified project.
+Upload a PyPI package:
 
 ```plaintext
 POST projects/:id/packages/pypi

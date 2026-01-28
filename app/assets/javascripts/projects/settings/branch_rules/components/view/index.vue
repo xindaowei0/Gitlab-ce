@@ -38,13 +38,9 @@ import {
   UNPROTECTED_BRANCH,
   CHANGED_REQUIRE_CODEOWNER_APPROVAL,
 } from 'ee_else_ce/projects/settings/branch_rules/tracking/constants';
-// eslint-disable-next-line no-restricted-imports
 import deleteBranchRuleMutation from '../../mutations/branch_rule_delete.mutation.graphql';
-// eslint-disable-next-line no-restricted-imports
 import editSquashOptionMutation from '../../mutations/edit_squash_option.mutation.graphql';
-// eslint-disable-next-line no-restricted-imports
 import deleteSquashOptionMutation from '../../mutations/delete_squash_option.mutation.graphql';
-// eslint-disable-next-line no-restricted-imports
 import BranchRuleModal from '../../../components/branch_rule_modal.vue';
 import Protection from './protection.vue';
 import AccessLevelsDrawer from './access_levels_drawer.vue';
@@ -188,15 +184,6 @@ export default {
     allowForcePush() {
       return this.branchProtection?.allowForcePush;
     },
-    deleteBranchRuleTooltip() {
-      return this.modificationBlockedByPolicy
-        ? s__(
-            "SecurityOrchestration|You can't unprotect this branch because its protection is enforced by one or more %{securityPoliciesPathStart}security policies%{securityPoliciesPathEnd}. %{linkStart}Learn more%{linkEnd}.",
-          )
-        : s__(
-            "SecurityOrchestration|If one or more %{securityPoliciesPathStart}security policies%{securityPoliciesPathEnd} become enforced, you can't unprotect this branch. %{linkStart}Learn more%{linkEnd}.",
-          );
-    },
     forcePushAttributes() {
       const title = this.allowForcePush
         ? this.$options.i18n.allowForcePushTitle
@@ -274,9 +261,6 @@ export default {
     isDeleteButtonDisabled() {
       return this.$apollo.loading || this.modificationBlockedByPolicy;
     },
-    isModificationAffectedByPolicy() {
-      return this.modificationBlockedByPolicy || this.warnModificationBlockedByPolicy;
-    },
     isPredefinedRule() {
       return this.isAllBranchesRule || this.isAllProtectedBranchesRule;
     },
@@ -313,14 +297,6 @@ export default {
         !this.isAllBranchesRule &&
         !this.branchProtection?.isGroupLevel
       );
-    },
-    // needed to override EE component
-    warnModificationBlockedByPolicy() {
-      return false;
-    },
-    // needed to override EE component
-    warnProtectedFromPushBySecurityPolicy() {
-      return false;
     },
   },
   methods: {
@@ -543,7 +519,7 @@ export default {
   <div>
     <page-heading :heading="$options.i18n.pageTitle">
       <template #actions>
-        <div :id="$options.deleteButtonId">
+        <span :id="$options.deleteButtonId">
           <gl-button
             v-if="showDeleteRuleBtn"
             v-gl-modal="$options.deleteModalId"
@@ -553,10 +529,10 @@ export default {
             :disabled="isDeleteButtonDisabled"
             >{{ $options.i18n.deleteRule }}
           </gl-button>
-        </div>
+        </span>
         <!-- EE only-->
-        <gl-popover v-if="isModificationAffectedByPolicy" :target="$options.deleteButtonId">
-          <gl-sprintf :message="deleteBranchRuleTooltip">
+        <gl-popover v-if="modificationBlockedByPolicy" :target="$options.deleteButtonId">
+          <gl-sprintf :message="$options.i18n.disabledDeleteTooltip">
             <template #securityPoliciesPath="{ content }">
               <gl-link :href="securityPoliciesPath">{{ content }}</gl-link>
             </template>
@@ -648,7 +624,6 @@ export default {
           :header-link-title="$options.i18n.manageProtectionsLinkTitle"
           :header-link-href="protectedBranchesPath"
           :is-protected-by-policy="protectedFromPushBySecurityPolicy"
-          :is-protected-by-warn-policy="warnProtectedFromPushBySecurityPolicy"
           :roles="pushAccessLevels.roles"
           :users="pushAccessLevels.users"
           :groups="pushAccessLevels.groups"
@@ -669,7 +644,6 @@ export default {
           data-test-id-prefix="force-push"
           :is-protected="allowForcePush"
           :is-protected-by-policy="protectedFromPushBySecurityPolicy"
-          :is-protected-by-warn-policy="warnProtectedFromPushBySecurityPolicy"
           :label="$options.i18n.allowForcePushLabel"
           :icon-title="forcePushAttributes.title"
           :description="forcePushAttributes.description"
