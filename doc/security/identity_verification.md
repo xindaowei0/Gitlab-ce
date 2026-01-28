@@ -28,13 +28,7 @@ three stages of verification to register an account:
 - **Medium-risk users** - Phone number verification.
 - **High-risk users** - Credit card verification.
 
-By default, users provisioned with SAML or SCIM must complete email verification. You
-can [bypass email verification](../user/group/saml_sso/_index.md#bypass-user-email-confirmation-with-verified-domains)
-by adding a custom domain. GitLab automatically confirms user accounts when their email
-domain matches.
-
-If you encounter identity verification errors when running CI/CD pipelines,
-see [debugging pipeline errors](../ci/debugging.md#error-identity-verification-is-required-in-order-to-run-ci-jobs).
+Users created after signing in with [SAML SSO for GitLab.com groups](../user/group/saml_sso/_index.md) are exempt from identity verification.
 
 ## Email verification
 
@@ -46,8 +40,11 @@ See [Make new users confirm email](user_email_confirmation.md).
 In addition to email verification, you might also be asked to provide a valid phone number and
 verify a one-time password (OTP) code.
 
-> [!note]
-> You cannot verify an account with a phone number associated with a banned user.
+{{< alert type="note" >}}
+
+You cannot verify an account with a phone number associated with a banned user.
+
+{{< /alert >}}
 
 ### Country support
 

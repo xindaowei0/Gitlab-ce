@@ -187,9 +187,12 @@ Before starting the flow, generate the `STATE`, the `CODE_VERIFIER` and the `COD
    }
    ```
 
-> [!note]
-> The `redirect_uri` must match the `redirect_uri` used in the original
-> authorization request.
+{{< alert type="note" >}}
+
+The `redirect_uri` must match the `redirect_uri` used in the original
+authorization request.
+
+{{< /alert >}}
 
 You can now make requests to the API with the access token.
 
@@ -203,9 +206,12 @@ You can now make requests to the API with the access token.
 
 {{< /history >}}
 
-> [!note]
-> Check the [RFC spec](https://www.rfc-editor.org/rfc/rfc6749#section-4.1) for a
-> detailed flow description.
+{{< alert type="note" >}}
+
+Check the [RFC spec](https://www.rfc-editor.org/rfc/rfc6749#section-4.1) for a
+detailed flow description.
+
+{{< /alert >}}
 
 The authorization code flow is essentially the same as
 [authorization code flow with PKCE](#authorization-code-with-proof-key-for-code-exchange-pkce),
@@ -277,9 +283,12 @@ be used as a CSRF token.
    }
    ```
 
-> [!note]
-> The `redirect_uri` must match the `redirect_uri` used in the original
-> authorization request.
+{{< alert type="note" >}}
+
+The `redirect_uri` must match the `redirect_uri` used in the original
+authorization request.
+
+{{< /alert >}}
 
 You can now make requests to the API with the access token returned.
 
@@ -293,9 +302,12 @@ You can now make requests to the API with the access token returned.
 
 {{< /history >}}
 
-> [!note]
-> Check the [RFC spec](https://datatracker.ietf.org/doc/html/rfc8628#section-3.1) for a detailed
-> description of the device authorization grant flow, from device authorization request to token response from the browser login.
+{{< alert type="note" >}}
+
+Check the [RFC spec](https://datatracker.ietf.org/doc/html/rfc8628#section-3.1) for a detailed
+description of the device authorization grant flow, from device authorization request to token response from the browser login.
+
+{{< /alert >}}
 
 The device authorization grant flow makes it possible to securely authenticate your GitLab identity from input constrained devices where browser interactions are not an option.
 
@@ -341,10 +353,8 @@ This makes the device authorization grant flow ideal for users attempting to use
 1. The device client receives a response from the token endpoint. If the authorization was successful,
    a success response is returned, otherwise, an error response is returned.
    Potential error responses are categorized by either of the following:
-
    - Those defined by the OAuth Authorization Framework access token error responses.
    - Those specific to the device authorization grant flow described here.
-
    Those error responses specific to the device flow are described in the following content.
    For more information on each potential response, see the relevant [RFC spec for device authorization grant](https://datatracker.ietf.org/doc/html/rfc8628#section-3.5) and the
    [RFC spec for authorization tokens](https://datatracker.ietf.org/doc/html/rfc6749#section-5.2).
@@ -412,9 +422,12 @@ A sample application that implements the client side device flow can be found at
 
 ### Resource owner password credentials flow
 
-> [!note]
-> Check the [RFC spec](https://www.rfc-editor.org/rfc/rfc6749#section-4.3) for a
-> detailed flow description.
+{{< alert type="note" >}}
+
+Check the [RFC spec](https://www.rfc-editor.org/rfc/rfc6749#section-4.3) for a
+detailed flow description.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 

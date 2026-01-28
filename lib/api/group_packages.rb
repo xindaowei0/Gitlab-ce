@@ -66,15 +66,25 @@ module API
           values: Packages::Package.statuses.keys,
           desc: 'Return packages with specified status'
       end
-      route_setting :authorization, permissions: :read_package, boundary_type: :group
       get ':id/packages' do
-        packages = ::Packages::PackagesFinder.new(
-          projects,
-          declared(params).slice(
-            :exclude_subgroups, :order_by, :sort, :package_type, :package_name,
-            :package_version, :include_versionless, :status
-          )
-        ).execute
+        packages = if Feature.enabled?(:packages_projects_finder, user_group)
+                     ::Packages::PackagesFinder.new(
+                       projects,
+                       declared(params).slice(
+                         :exclude_subgroups, :order_by, :sort, :package_type, :package_name,
+                         :package_version, :include_versionless, :status
+                       )
+                     ).execute
+                   else
+                     Packages::GroupPackagesFinder.new(
+                       current_user,
+                       user_group,
+                       declared(params).slice(
+                         :exclude_subgroups, :order_by, :sort, :package_type, :package_name,
+                         :package_version, :include_versionless, :status
+                       )
+                     ).execute
+                   end
 
         present paginate(packages), with: ::API::Entities::Package, user: current_user, group: true,
           namespace: user_group

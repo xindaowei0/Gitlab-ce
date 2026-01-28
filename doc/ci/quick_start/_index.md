@@ -80,7 +80,7 @@ In this file, you define:
 To create a `.gitlab-ci.yml` file in your project:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Repository**.
+1. Select **Code** > **Repository**.
 1. Above the file list, select the branch you want to commit to.
    If you're not sure, leave `master` or `main`.
    Then select the plus icon ({{< icon name="plus" >}}) and **New file**:
@@ -181,10 +181,10 @@ Migrate from:
 
 Watch:
 
-- <i class="fa-youtube-play" aria-hidden="true"></i>&nbsp;[First time GitLab & CI/CD](https://www.youtube.com/watch?v=kTNfi5z6Uvk&t=553s).
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>&nbsp;[First time GitLab & CI/CD](https://www.youtube.com/watch?v=kTNfi5z6Uvk&t=553s).
   This includes a quick introduction to GitLab, the first steps with CI/CD, building a Go project,
   running tests, using the CI/CD pipeline editor, detecting secrets and security vulnerabilities
   and offers more exercises for asynchronous practice.
-- <i class="fa-youtube-play" aria-hidden="true"></i>&nbsp;[Intro to GitLab CI](https://www.youtube.com/watch?v=l5705U8s_nQ&t=358s).
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>&nbsp;[Intro to GitLab CI](https://www.youtube.com/watch?v=l5705U8s_nQ&t=358s).
   This workshop uses the Web IDE to quickly get going with building source code using CI/CD,
   and run unit tests.

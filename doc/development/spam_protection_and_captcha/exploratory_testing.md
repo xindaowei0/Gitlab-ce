@@ -251,10 +251,13 @@ REST response:
 
 GraphQL request:
 
-> [!note]
-> The GitLab GraphiQL implementation doesn't allow passing of headers, so we must write
-> this as a `curl` query. Here, `--data-binary` is used to properly handle escaped double quotes
-> in the JSON-embedded query.
+{{< alert type="note" >}}
+
+The GitLab GraphiQL implementation doesn't allow passing of headers, so we must write
+this as a `curl` query. Here, `--data-binary` is used to properly handle escaped double quotes
+in the JSON-embedded query.
+
+{{< /alert >}}
 
 ```shell
 export CAPTCHA_RESPONSE="<CAPTCHA response obtained from HTML page to render CAPTCHA>"

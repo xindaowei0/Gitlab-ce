@@ -2,22 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Explore::ProjectsController, feature_category: :groups_and_projects do
-  shared_examples 'pushes feature flag' do |action|
-    render_views
-
-    it 'pushes expected feature flag to the frontend' do
-      stub_feature_flags(explore_projects_vue: false, retire_trending_projects: false)
-
-      get action
-
-      expect(response.body).to have_pushed_frontend_feature_flags(
-        exploreProjectsVue: false,
-        retireTrendingProjects: false
-      ), response.body
-    end
-  end
-
+RSpec.describe Explore::ProjectsController, :with_current_organization, feature_category: :groups_and_projects do
   shared_examples 'explore projects' do
     let(:expected_default_sort) { 'latest_activity_desc' }
 
@@ -39,118 +24,72 @@ RSpec.describe Explore::ProjectsController, feature_category: :groups_and_projec
     describe 'GET #trending.json' do
       render_views
 
-      it 'redirects to most starred projects with json format', :aggregate_failures do
+      before do
         get :trending, format: :json
-
-        expect(response).to redirect_to(starred_explore_projects_path(format: :json))
-        expect(response).to have_gitlab_http_status(:found)
       end
 
-      context 'when `retire_trending_projects` flag is disabled' do
-        before do
-          stub_feature_flags(retire_trending_projects: false)
-          get :trending, format: :json
-        end
+      it { is_expected.to respond_with(:success) }
 
-        it { is_expected.to respond_with(:success) }
-
-        it 'sets a default sort parameter' do
-          expect(controller.params[:sort]).to eq(expected_default_sort)
-          expect(assigns[:sort]).to eq(expected_default_sort)
-        end
+      it 'sets a default sort parameter' do
+        expect(controller.params[:sort]).to eq(expected_default_sort)
+        expect(assigns[:sort]).to eq(expected_default_sort)
       end
     end
 
     describe 'GET #starred.json' do
       render_views
 
-      it 'redirects to active projects with stars_desc sort and json format', :aggregate_failures do
+      before do
         get :starred, format: :json
-
-        expect(response).to redirect_to(active_explore_projects_path(sort: 'stars_desc', format: :json))
-        expect(response).to have_gitlab_http_status(:found)
       end
 
-      context 'when `explore_projects_vue` flag is disabled' do
-        before do
-          stub_feature_flags(explore_projects_vue: false)
-          get :starred, format: :json
-        end
+      it { is_expected.to respond_with(:success) }
 
-        it { is_expected.to respond_with(:success) }
-
-        it 'sets a default sort parameter' do
-          expect(controller.params[:sort]).to eq(expected_default_sort)
-          expect(assigns[:sort]).to eq(expected_default_sort)
-        end
+      it 'sets a default sort parameter' do
+        expect(controller.params[:sort]).to eq(expected_default_sort)
+        expect(assigns[:sort]).to eq(expected_default_sort)
       end
-    end
-
-    describe 'GET #index' do
-      it_behaves_like 'pushes feature flag', :index
     end
 
     describe 'GET #trending' do
-      it 'redirects to most starred projects' do
-        get :trending
+      context 'sorting by update date' do
+        let(:project1) { create(:project, :public, updated_at: 3.days.ago) }
+        let(:project2) { create(:project, :public, updated_at: 1.day.ago) }
 
-        expect(response).to redirect_to(starred_explore_projects_path)
-      end
-
-      context 'when `retire_trending_projects` flag is disabled' do
         before do
-          stub_feature_flags(retire_trending_projects: false)
+          create(:trending_project, project: project1)
+          create(:trending_project, project: project2)
         end
 
-        it_behaves_like 'pushes feature flag', :trending
+        it 'sorts by last updated' do
+          get :trending, params: { sort: 'updated_desc' }
 
-        context 'sorting by update date' do
-          let(:project1) { create(:project, :public, updated_at: 3.days.ago) }
-          let(:project2) { create(:project, :public, updated_at: 1.day.ago) }
-
-          before do
-            create(:trending_project, project: project1)
-            create(:trending_project, project: project2)
-          end
-
-          it 'sorts by last updated' do
-            get :trending, params: { sort: 'updated_desc' }
-
-            expect(assigns(:projects)).to eq [project2, project1]
-          end
-
-          it 'sorts by oldest updated' do
-            get :trending, params: { sort: 'updated_asc' }
-
-            expect(assigns(:projects)).to eq [project1, project2]
-          end
+          expect(assigns(:projects)).to eq [project2, project1]
         end
 
-        context 'projects aimed for deletion' do
-          let_it_be(:project1) { create(:project, :public, path: 'project-1') }
-          let_it_be(:project2) { create(:project, :public, path: 'project-2') }
-          let_it_be(:aimed_for_deletion_project) { create(:project, :public, :archived, marked_for_deletion_at: 2.days.ago) }
+        it 'sorts by oldest updated' do
+          get :trending, params: { sort: 'updated_asc' }
 
-          before do
-            create(:trending_project, project: project1)
-            create(:trending_project, project: project2)
-            create(:trending_project, project: aimed_for_deletion_project)
-          end
-
-          it 'does not list projects aimed for deletion' do
-            get :trending
-
-            expect(assigns(:projects)).to eq [project2, project1]
-          end
+          expect(assigns(:projects)).to eq [project1, project2]
         end
       end
-    end
 
-    describe 'GET #starred' do
-      it 'redirects to active projects with stars_desc sort' do
-        get :starred
+      context 'projects aimed for deletion' do
+        let_it_be(:project1) { create(:project, :public, path: 'project-1') }
+        let_it_be(:project2) { create(:project, :public, path: 'project-2') }
+        let_it_be(:aimed_for_deletion_project) { create(:project, :public, :archived, marked_for_deletion_at: 2.days.ago) }
 
-        expect(response).to redirect_to(active_explore_projects_path(sort: 'stars_desc'))
+        before do
+          create(:trending_project, project: project1)
+          create(:trending_project, project: project2)
+          create(:trending_project, project: aimed_for_deletion_project)
+        end
+
+        it 'does not list projects aimed for deletion' do
+          get :trending
+
+          expect(assigns(:projects)).to eq [project2, project1]
+        end
       end
     end
 
@@ -306,21 +245,17 @@ RSpec.describe Explore::ProjectsController, feature_category: :groups_and_projec
           render_views
 
           before do
-            stub_feature_flags(retire_trending_projects: false) if endpoint == :trending
-            stub_feature_flags(explore_projects_vue: false) if endpoint == :starred
             get endpoint, params: { page: page_limit }
           end
 
           it { is_expected.to respond_with(:success) }
-          it { is_expected.to render_template('explore/projects/index') }
+          it { is_expected.to render_template("explore/projects/#{endpoint}") }
         end
 
         describe "GET #{endpoint}.json" do
           render_views
 
           before do
-            stub_feature_flags(retire_trending_projects: false) if endpoint == :trending
-            stub_feature_flags(explore_projects_vue: false) if endpoint == :starred
             get endpoint, params: { page: page_limit }, format: :json
           end
 

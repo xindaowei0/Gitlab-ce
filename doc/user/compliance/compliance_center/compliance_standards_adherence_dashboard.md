@@ -15,9 +15,12 @@ title: Compliance standards adherence dashboard (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/470834) in GitLab 17.11
-> and is planned for removal in 18.6. Use the [compliance status report](compliance_status_report.md) instead.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/470834) in GitLab 17.11
+and is planned for removal in 18.6. Use the [compliance status report](compliance_status_report.md) instead.
+
+{{< /alert >}}
 
 {{< history >}}
 
@@ -70,7 +73,7 @@ The GitLab standard consists of the following rules:
 - Prevent committers as approvers.
 - At least two approvals.
 - Static application security testing (SAST) scanner artifact.
-- Dynamic application security testing (DAST) scanner artifact.
+- Dynamic Application Security Testing (DAST) scanner artifact.
 
 ### Prevent authors as approvers
 

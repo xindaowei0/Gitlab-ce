@@ -1,4 +1,4 @@
-#import "./issue_node.fragment.graphql"
+#import "~/graphql_shared/fragments/issue.fragment.graphql"
 
 fragment Issue on Issue {
   id

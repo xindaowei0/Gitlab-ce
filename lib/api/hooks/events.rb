@@ -14,7 +14,6 @@ module API
           { code: 404, message: 'Not found' },
           { code: 403, message: 'Forbidden' }
         ]
-        tags ['webhooks']
       end
       params do
         optional :status,
@@ -27,7 +26,6 @@ module API
           values: 1..20
         use :pagination
       end
-      route_setting :authorization, permissions: :read_webhook_event, boundary_type: configuration[:boundary_type]
       get "events" do
         search_params = declared_params(include_missing: false)
         hook = find_hook

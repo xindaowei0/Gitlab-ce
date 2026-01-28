@@ -34,9 +34,6 @@ module Types
     field :description, GraphQL::Types::String, null: true,
       scopes: [:api, :read_api, :ai_workflows],
       description: 'Description of the work item.'
-    field :external_author, GraphQL::Types::String, null: true,
-      description: 'Email address of non-GitLab user reporting the issue. For guests, the email address is obfuscated.',
-      experiment: { milestone: '18.8' }
     field :id, Types::GlobalIDType[::WorkItem], null: false,
       scopes: [:api, :read_api, :ai_workflows],
       description: 'Global ID of the work item.'
@@ -102,14 +99,6 @@ module Types
 
       validates mutually_exclusive: %i[except_types only_types]
     end
-
-    field :features,
-      Types::WorkItems::FeaturesType,
-      null: false,
-      scopes: [:api, :read_api, :ai_workflows],
-      description: 'Features of the work item.',
-      method: :itself,
-      experiment: { milestone: '18.9' }
 
     field :work_item_type, Types::WorkItems::TypeType, null: false,
       scopes: [:api, :read_api, :ai_workflows],

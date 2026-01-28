@@ -37,7 +37,22 @@ Vulnerability
 : - Vulnerability records persist until they are [archived](../vulnerability_archival/_index.md),
     even if the vulnerability is no longer detected in the default branch.
 
+The presentation of security scanning results differs depending on the
+[pipeline type](../../../ci/pipelines/pipeline_types.md) - branch pipeline or merge request
+pipeline.
+
 Vulnerabilities identified in the default branch are listed in the [vulnerability report](../vulnerability_report/_index.md).
+
+| Vulnerability information                          | Branch pipeline         | Merge request pipeline |
+|----------------------------------------------------|-------------------------|------------------------|
+| Security reports                                   | {{< yes >}}             | {{< yes >}}            |
+| Pipeline security report<br />(Ultimate only)      | {{< yes >}}             | {{< yes >}}            |
+| Merge request security widget<br />(Ultimate only) | {{< no >}}              | {{< yes >}}            |
+| Vulnerability report                               | {{< yes >}}<sup>1</sup> | {{< no >}}             |
+
+**Footnotes**:
+
+1. Vulnerability report is only available for the default branch.
 
 ## Security report artifacts
 
@@ -206,8 +221,11 @@ No solution is yet available for this issue. For details, see
 
 ### Report parsing and scan ingestion errors
 
-> [!note]
-> These steps are to be used by GitLab Support to reproduce such errors.
+{{< alert type="note" >}}
+
+These steps are to be used by GitLab Support to reproduce such errors.
+
+{{< /alert >}}
 
 Some security scans may result in errors in the **Security** tab of the pipeline related to report parsing or scan ingestion. If it is not possible to get a copy of the project from the user, you can reproduce the error using the report generated from the scan.
 

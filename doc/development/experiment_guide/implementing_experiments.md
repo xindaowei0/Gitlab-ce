@@ -62,16 +62,6 @@ include Gitlab::Experiment::Dsl
 Feature.enable(:pill_color, experiment(:pill_color, actor: User.first))
 ```
 
-GitLab implements a [custom rollout mechanism](https://gitlab.com/gitlab-org/gitlab/-/blob/13be37aa2cf7123950ac5d9f51e442e19856eaf3/config/initializers/gitlab_experiment.rb#L16-16)
-by extending the `gitlab-experiment` gem's [percent rollout strategy](https://gitlab.com/gitlab-org/ruby/gems/gitlab-experiment/-/blob/master/lib/gitlab/experiment/rollout/percent.rb).
-
-If the feature flag is disabled, the experiment isn't running at all. Users follow
-the default code path without any variant assignment or tracking.
-
-If the feature flag is enabled, the configured percentage is distributed among non-control
-variants, with control receiving the remaining percentage. Users are actively
-assigned to variants and tracked as experiment participants.
-
 To roll out your experiment feature flag on an environment, run
 the following command using ChatOps (which is covered in more depth in the
 [Feature flags in development of GitLab](../feature_flags/_index.md) documentation).
@@ -86,13 +76,20 @@ variant, and 25% would be assigned the _blue_ variant:
 For an even distribution in this example, change the command to set it to 66% instead
 of 50.
 
+{{< alert type="note" >}}
+
 To immediately stop running an experiment, use the
 `/chatops run feature set pill_color false` command.
 
-> [!warning]
-> We strongly recommend using the `--actors` flag when using the ChatOps commands,
-> as anything else may give odd behaviors due to how the caching of variant assignment is
-> handled.
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+We strongly recommend using the `--actors` flag when using the ChatOps commands,
+as anything else may give odd behaviors due to how the caching of variant assignment is
+handled.
+
+{{< /alert >}}
 
 We can also implement this experiment in a HAML file with HTML wrappings:
 
@@ -151,10 +148,13 @@ results of the experience we've rendered to that context key. These concepts are
 somewhat abstract and hard to understand initially, but this approach enables us to
 communicate about experiments as something that's wider than just user behavior.
 
-> [!note]
-> Using `actor:` uses cookies if the `current_user` is nil. If you don't need
-> cookies though - meaning that the exposed functionality would only be visible to
-> authenticated users - `{ user: current_user }` would be just as effective.
+{{< alert type="note" >}}
+
+Using `actor:` uses cookies if the `current_user` is nil. If you don't need
+cookies though - meaning that the exposed functionality would only be visible to
+authenticated users - `{ user: current_user }` would be just as effective.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -212,9 +212,12 @@ experiment(:pill_color, actor: current_user) do |e|
 end
 ```
 
-> [!note]
-> When passing a block to the `experiment` method, it is implicitly invoked as
-> if `run` has been called.
+{{< alert type="note" >}}
+
+When passing a block to the `experiment` method, it is implicitly invoked as
+if `run` has been called.
+
+{{< /alert >}}
 
 #### Segmentation rules
 
@@ -246,9 +249,12 @@ defined. The first segmentation rule to produce a truthy result assigns the vari
 In our example, any user named `'Richard'`, regardless of account age, is always
 assigned the _red_ variant. If you want the opposite logic, flip the order.
 
-> [!note]
-> Keep in mind when defining segmentation rules: after a truthy result, the remaining
-> segmentation rules are skipped to achieve optimal performance.
+{{< alert type="note" >}}
+
+Keep in mind when defining segmentation rules: after a truthy result, the remaining
+segmentation rules are skipped to achieve optimal performance.
+
+{{< /alert >}}
 
 #### Exclusion rules
 
@@ -387,5 +393,8 @@ export default {
 </template>
 ```
 
-> [!note]
-> When there is no experiment data in the `window.gl.experiments` object for the given experiment name, the `control` slot is used, if it exists.
+{{< alert type="note" >}}
+
+When there is no experiment data in the `window.gl.experiments` object for the given experiment name, the `control` slot is used, if it exists.
+
+{{< /alert >}}

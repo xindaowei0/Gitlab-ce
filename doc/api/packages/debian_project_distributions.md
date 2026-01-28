@@ -21,8 +21,11 @@ title: Debian project distributions API
 Use this API to manage [Debian project distributions](../../user/packages/debian_repository/_index.md). This API is behind a
 feature flag that is disabled by default. To use this API, you must [enable the Debian API](#enable-the-debian-api).
 
-> [!warning]
-> This API is under development and is not meant for production use.
+{{< alert type="warning" >}}
+
+This API is under development and is not meant for production use.
+
+{{< /alert >}}
 
 ## Enable the Debian API
 
@@ -37,7 +40,7 @@ See [Authenticate to the Debian distributions APIs](../../user/packages/debian_r
 
 ## List all Debian distributions in a project
 
-Lists all Debian distributions for a specified project.
+Lists Debian distributions in the given project.
 
 ```plaintext
 GET /projects/:id/debian_distributions
@@ -78,9 +81,9 @@ Example response:
 ]
 ```
 
-## Retrieve a Debian project distribution
+## Single Debian project distribution
 
-Retrieves a specified Debian project distribution for a project.
+Gets a single Debian project distribution.
 
 ```plaintext
 GET /projects/:id/debian_distributions/:codename
@@ -118,9 +121,9 @@ Example response:
 }
 ```
 
-## Retrieve a Debian project distribution key
+## Single Debian project distribution key
 
-Retrieves a specified Debian project distribution key for a project.
+Gets a single Debian project distribution key.
 
 ```plaintext
 GET /projects/:id/debian_distributions/:codename/key.asc
@@ -158,7 +161,7 @@ DAAKCRDyMVUMT0fjjlnQAQDFHUs6TIcxrNTtEZFjUFm1M0PJ1Dng/cDW4xN80fsn
 
 ## Create a Debian project distribution
 
-Creates a Debian project distribution for a specified project.
+Creates a Debian project distribution.
 
 ```plaintext
 POST /projects/:id/debian_distributions
@@ -207,7 +210,7 @@ Example response:
 
 ## Update a Debian project distribution
 
-Updates a specified Debian project distribution for a project.
+Updates a Debian project distribution.
 
 ```plaintext
 PUT /projects/:id/debian_distributions/:codename
@@ -256,7 +259,7 @@ Example response:
 
 ## Delete a Debian project distribution
 
-Deletes a specified Debian project distribution for a project.
+Deletes a Debian project distribution.
 
 ```plaintext
 DELETE /projects/:id/debian_distributions/:codename

@@ -23,9 +23,12 @@ storage and retrieval. Gitaly can be:
 - Separated onto its own instance and configured in a full cluster configuration,
   depending on scaling and availability requirements.
 
-> [!note]
-> Gitaly manages only Git repository access for GitLab. Other types of GitLab data aren't accessed
-> using Gitaly.
+{{< alert type="note" >}}
+
+Gitaly manages only Git repository access for GitLab. Other types of GitLab data aren't accessed
+using Gitaly.
+
+{{< /alert >}}
 
 GitLab accesses [repositories](../../user/project/repository/_index.md) through the configured
 [repository storages](../repository_storage_paths.md). Each new repository is stored on one of the
@@ -199,5 +202,8 @@ your assumptions, resulting in performance degradation, instability, and even da
   [distributed reads](praefect/_index.md#distributed-reads), that depend on the gRPC interface and database
   to determine repository state.
 
-> [!warning]
-> Accessing Git repositories directly is done at your own risk and is not supported.
+{{< alert type="warning" >}}
+
+Accessing Git repositories directly is done at your own risk and is not supported.
+
+{{< /alert >}}

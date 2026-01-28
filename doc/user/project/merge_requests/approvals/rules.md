@@ -47,11 +47,11 @@ Prerequisites:
 
 To add a merge request approval rule:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, in the **Approval rules** section, select
    **Add approval rule**.
-1. In the right sidebar, complete the fields:
+1. On the right sidebar, complete the fields:
    - In **Approvals required**, a value of `0` makes
      [the rule optional](#configure-optional-approval-rules), and any number greater than `0`
      creates a required rule.
@@ -82,10 +82,10 @@ Prerequisites:
 
 To edit a merge request approval rule:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, in the **Approval rules** section, next to the rule you want to edit, select **Edit**.
-1. In the right sidebar, edit the fields:
+1. On the right sidebar, edit the fields:
    - In **Approvals required**, a value of `0` makes
      [the rule optional](#configure-optional-approval-rules), and any number greater than `0`
      creates a required rule.
@@ -116,7 +116,7 @@ reduces the number of approvals left (the **Approvals** column) for all rules th
 
 ![Merge request approvals widget](img/mr_approvals_widget_v16_0.png)
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Multiple Approvers](https://www.youtube.com/watch?v=8JQJ5821FrA).
 
 ## Get notified about all merge requests you can approve
@@ -148,7 +148,7 @@ To override approvers of a merge request:
    and add or remove your desired approval rules before selecting **Create merge request**.
 1. When viewing an existing merge request:
    1. On the top bar, select **Search or go to** and find your project.
-   1. In the left sidebar, select **Code** > **Merge requests** and find your merge request.
+   1. Select **Code** > **Merge requests** and find your merge request.
    1. Select **Edit**.
    1. Scroll to the **Approval Rules** section.
    1. Add or remove your desired approval rules.
@@ -337,9 +337,12 @@ like `@group-name`, only direct members of eligible groups can provide approvals
 | The project's group                                                                              | {{< yes >}}    | {{< yes >}} |
 | A parent of the project's group                                                                  | {{< yes >}}    | {{< yes >}} |
 
-> [!note]
-> For group-based approvals, only direct members of the group can approve merge requests.
-> Inherited members of the eligible groups cannot provide approvals.
+{{< alert type="note" >}}
+
+For group-based approvals, only direct members of the group can approve merge requests.
+Inherited members of the eligible groups cannot provide approvals.
+
+{{< /alert >}}
 
 ### Group approvers
 

@@ -41,7 +41,7 @@ RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
 
       expect(tool_names).to include(
         'get_pipeline_jobs',
-        'search',
+        'gitlab_search',
         'get_issue',
         'create_issue',
         'create_merge_request',
@@ -79,23 +79,6 @@ RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
       end
     end
 
-    it 'includes icon for all tools' do
-      post_list_tools
-
-      tools = json_response['result']['tools']
-
-      expect(tools).not_to be_empty, 'No tools returned'
-
-      expected_icon = Mcp::Tools::IconConfig.gitlab_icons.first.stringify_keys
-
-      tools.each do |tool|
-        expect(tool).to have_key('icons')
-        expect(tool['icons']).to be_an(Array)
-        expect(tool['icons'].length).to eq(1)
-        expect(tool['icons'].first).to eq(expected_icon)
-      end
-    end
-
     context 'when a service tool is not available' do
       before do
         # We have to use `allow_any_instance_of` since tools are initialized
@@ -111,29 +94,14 @@ RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
       end
     end
 
-    context 'when a tool has no icons' do
-      before do
-        allow_any_instance_of(::Mcp::Tools::GetServerVersionService).to receive(:icons).and_return([]) # rubocop: disable RSpec/AnyInstanceOf -- tools are initialized on class definition time
-      end
-
-      it 'does not include icons key for that tool' do
-        post_list_tools
-
-        tools = json_response['result']['tools']
-        version_tool = tools.find { |tool| tool['name'] == 'get_mcp_server_version' }
-
-        expect(version_tool).not_to have_key('icons')
-      end
-    end
-
     context 'when running with EE features', if: Gitlab.ee? do
       it 'validates that fields parameter is available' do
         post_list_tools
 
         tools = json_response['result']['tools']
-        search_tool = tools.find { |tool| tool['name'] == 'search' }
+        gitlab_search_tool = tools.find { |tool| tool['name'] == 'gitlab_search' }
 
-        fields_property = search_tool['inputSchema']['properties']['fields']
+        fields_property = gitlab_search_tool['inputSchema']['properties']['fields']
 
         expect(fields_property).to be_present
         expect(fields_property['type']).to eq('array')
@@ -219,53 +187,6 @@ RSpec.describe API::Mcp, 'List tools request', feature_category: :mcp_server do
         expect(create_issue_tool['inputSchema']['properties']).to include(
           'id' => { 'type' => 'string', 'description' => 'The ID or URL-encoded path of the project' },
           'title' => { 'type' => 'string', 'description' => 'The title of an issue' }
-        )
-      end
-
-      it 'returns create_merge_request tool with correct structure' do
-        tools = json_response['result']['tools']
-        create_mr_tool = tools.find { |tool| tool['name'] == 'create_merge_request' }
-
-        expect(create_mr_tool).to include(
-          'name' => 'create_merge_request',
-          'description' => 'Create merge request'
-        )
-        expect(create_mr_tool['inputSchema']).to include(
-          'type' => 'object',
-          'required' => %w[id title source_branch target_branch],
-          'additionalProperties' => false
-        )
-        expect(create_mr_tool['inputSchema']['properties']).to include(
-          'id' => { 'type' => 'string', 'description' => 'The ID or URL-encoded path of the project.' },
-          'title' => { 'type' => 'string', 'description' => 'The title of the merge request.' },
-          'source_branch' => { 'type' => 'string', 'description' => 'The source branch.' },
-          'target_branch' => { 'type' => 'string', 'description' => 'The target branch.' }
-        )
-        properties = create_mr_tool['inputSchema']['properties']
-        expect(properties['assignee_ids']).to include(
-          'type' => 'array',
-          'description' => 'The IDs of the users to assign the merge request to, as a comma-separated list. ' \
-            'Set to 0 or provide an empty value to unassign all assignees.'
-        )
-        expect(properties['assignee_ids']['items']).to include('type' => 'integer')
-        expect(properties['reviewer_ids']).to include(
-          'type' => 'array',
-          'description' => 'The IDs of the users to review the merge request, as a comma-separated list. ' \
-            'Set to 0 or provide an empty value to unassign all reviewers.'
-        )
-        expect(properties['reviewer_ids']['items']).to include('type' => 'integer')
-        expect(properties['description']).to include(
-          'type' => 'string',
-          'description' => 'Description of the merge request. Limited to 1,048,576 characters.'
-        )
-        expect(properties['labels']).to include({
-          'description' => 'Comma-separated label names for a merge request. ' \
-            'Set to an empty string to unassign all labels.',
-          'type' => 'string'
-        })
-        expect(properties['milestone_id']).to include(
-          'type' => 'integer',
-          'description' => 'The global ID of a milestone to assign the merge request to.'
         )
       end
 

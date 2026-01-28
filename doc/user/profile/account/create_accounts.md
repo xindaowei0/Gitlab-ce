@@ -76,9 +76,12 @@ Users are created when they:
 
 {{< /details >}}
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions.
-> Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions.
+Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 To create a user through the Rails console:
 
@@ -122,11 +125,6 @@ To create a user through the Rails console:
     skip_confirmation: true
   ).execute
   ```
-
-> [!note]
-> If you have [disabled new sign-ups](../../../administration/settings/sign_up_restrictions.md#disable-new-sign-ups),
-> you must run this command as an administrator. In the previous command, replace `Users::CreateService.new(nil,`
-> with `Users::CreateService.new(User.find_by(admin: true),`
 
   {{< /tab >}}
 

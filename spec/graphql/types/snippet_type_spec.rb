@@ -2,23 +2,18 @@
 
 require 'spec_helper'
 
-RSpec.describe GitlabSchema.types['Snippet'], :with_current_organization do
+RSpec.describe GitlabSchema.types['Snippet'] do
   include GraphqlHelpers
 
   let_it_be(:user) { create(:user) }
 
-  before do
-    # Since this doesn't go through a request flow, we need to manually set Current.organization
-    Current.organization = current_organization
-  end
-
   it 'has the correct fields' do
     expected_fields = [:id, :title, :project, :author, :hidden,
-      :file_name, :description,
-      :visibility_level, :created_at, :updated_at,
-      :web_url, :raw_url, :ssh_url_to_repo, :http_url_to_repo,
-      :notes, :discussions, :user_permissions,
-      :description_html, :blobs, :commenters, :imported, :imported_from]
+                       :file_name, :description,
+                       :visibility_level, :created_at, :updated_at,
+                       :web_url, :raw_url, :ssh_url_to_repo, :http_url_to_repo,
+                       :notes, :discussions, :user_permissions,
+                       :description_html, :blobs, :commenters, :imported, :imported_from]
 
     expect(described_class).to have_graphql_fields(*expected_fields)
   end

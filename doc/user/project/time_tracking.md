@@ -260,7 +260,7 @@ To delete all the time spent at once, use the [`/remove_time_spent` quick action
 
 To view a time tracking report of time spent on an item:
 
-- In the right sidebar, next to **Spent**, select the time.
+- On the right sidebar, next to **Spent**, select the time.
 
 ![Time tracking report](img/time_tracking_report_v18_3.png)
 
@@ -281,10 +281,13 @@ The breakdown of spent time displayed is limited to a maximum of 100 entries.
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags/_index.md) named `global_time_tracking_report`.
-> On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
-> This feature is not ready for production use.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags/_index.md) named `global_time_tracking_report`.
+On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
+This feature is not ready for production use.
+
+{{< /alert >}}
 
 View a report of time spent in issues, tasks, and merge requests across all of GitLab.
 
@@ -326,7 +329,7 @@ The following time units are available:
 On GitLab Self-Managed, you can limit the display of time units to hours.
 To do so:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **Preferences**.
 1. Expand **Localization**.
 1. Under **Time tracking**, select the **Limit display of time tracking units to hours** checkbox.

@@ -17,8 +17,11 @@ Use this API to manage instance-wide OAuth applications that:
 - [Use GitLab as an authentication provider](../integration/oauth_provider.md).
 - [Allow access to GitLab resources on a user's behalf](oauth2.md).
 
-> [!note]
-> You cannot use this API to manage group applications or individual user applications.
+{{< alert type="note" >}}
+
+You cannot use this API to manage group applications or individual user applications.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -26,7 +29,7 @@ Prerequisites:
 
 ## Create an application
 
-Creates an application.
+Creates an application by posting a JSON payload.
 
 Returns `200` if the request succeeds.
 
@@ -67,7 +70,7 @@ Example response:
 
 ## List all applications
 
-Lists all applications.
+Lists all registered applications.
 
 ```plaintext
 GET /applications
@@ -95,12 +98,15 @@ Example response:
 ]
 ```
 
-> [!note]
-> The `secret` value is not exposed by this API.
+{{< alert type="note" >}}
+
+The `secret` value is not exposed by this API.
+
+{{< /alert >}}
 
 ## Delete an application
 
-Deletes a specified application.
+Deletes a registered application.
 
 Returns `204` if the request succeeds.
 
@@ -130,7 +136,7 @@ curl --request DELETE \
 
 {{< /history >}}
 
-Renews the secret for a specified application. Returns `200` if the request succeeds.
+Renews an application secret. Returns `200` if the request succeeds.
 
 ```plaintext
 POST /applications/:id/renew-secret

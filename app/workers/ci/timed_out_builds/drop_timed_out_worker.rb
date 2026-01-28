@@ -16,12 +16,7 @@ module Ci
       queue_namespace :cronjob
 
       def perform
-        sub_workers = [
-          DropRunningWorker,
-          DropCancelingWorker
-        ]
-
-        sub_workers.each(&:perform_async)
+        DropTimedOutService.new.execute
       end
     end
   end

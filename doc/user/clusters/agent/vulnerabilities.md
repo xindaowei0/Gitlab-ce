@@ -31,8 +31,11 @@ Before GitLab 16.9, OCS directly used the [Trivy](https://github.com/aquasecurit
 
 OCS can be configured to run on a cadence by using `agent config` or a project's scan execution policy.
 
-> [!note]
-> If both `agent config` and `scan execution policies` are configured, the configuration from `scan execution policy` takes precedence.
+{{< alert type="note" >}}
+
+If both `agent config` and `scan execution policies` are configured, the configuration from `scan execution policy` takes precedence.
+
+{{< /alert >}}
 
 ### Enable via agent configuration
 
@@ -49,10 +52,16 @@ The `cadence` field is required. GitLab supports the following types of CRON syn
 - A daily cadence of once per hour at a specified hour, for example: `0 18 * * *`
 - A weekly cadence of once per week on a specified day and at a specified hour, for example: `0 13 * * 0`
 
-> [!note]
-> Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) used in your implementation. However, GitLab does not officially test or support them.
->
-> The CRON expression is evaluated in [UTC](https://www.timeanddate.com/worldclock/timezone/utc) using the system-time of the Kubernetes-agent pod.
+{{< alert type="note" >}}
+
+Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) used in your implementation. However, GitLab does not officially test or support them.
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+The CRON expression is evaluated in [UTC](https://www.timeanddate.com/worldclock/timezone/utc) using the system-time of the Kubernetes-agent pod.
+{{< /alert >}}
 
 By default, operational container scanning does not scan any workloads for vulnerabilities.
 You can set the `vulnerability_report` block with the `namespaces`
@@ -86,8 +95,11 @@ To enable scanning of images in your Kubernetes cluster by using scan execution 
 [scan execution policy editor](../../application_security/policies/scan_execution_policies.md#scan-execution-policy-editor)
 to create a new schedule rule.
 
-> [!note]
-> The Kubernetes agent must be running in your cluster to scan running container images
+{{< alert type="note" >}}
+
+The Kubernetes agent must be running in your cluster to scan running container images
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -117,10 +129,16 @@ The keys for a schedule rule are:
 - `agents:<agent-name>` (required): The name of the agent to use for scanning
 - `agents:<agent-name>:namespaces` (required): The Kubernetes namespaces to scan.
 
-> [!note]
-> Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) used in your implementation. However, GitLab does not officially test or support them.
-> 
-> The CRON expression is evaluated in [UTC](https://www.timeanddate.com/worldclock/timezone/utc) using the system-time of the Kubernetes-agent pod.
+{{< alert type="note" >}}
+
+Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) used in your implementation. However, GitLab does not officially test or support them.
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+The CRON expression is evaluated in [UTC](https://www.timeanddate.com/worldclock/timezone/utc) using the system-time of the Kubernetes-agent pod.
+{{< /alert >}}
 
 You can view the complete schema within the [scan execution policy documentation](../../application_security/policies/scan_execution_policies.md#scan-execution-policies-schema).
 
@@ -164,10 +182,12 @@ container_scanning:
 
 When using a fractional value for CPU, format the value as a string.
 
-> [!note]
->
-> - Resource requirements must be set using the agent configuration file, even when operational container scanning is enabled through scan execution policies.
-> - When using Google Kubernetes Engine (GKE) for Kubernetes orchestration, [ephemeral storage limits are automatically set to equal requests](https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests#resource-limits).
+{{< alert type="note" >}}
+
+- Resource requirements must be set using the agent configuration file, even when operational container scanning is enabled through scan execution policies.
+- When using Google Kubernetes Engine (GKE) for Kubernetes orchestration, [ephemeral storage limits are automatically set to equal requests](https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests#resource-limits).
+
+{{< /alert >}}
 
 ## Custom repository for Trivy K8s Wrapper
 
@@ -315,8 +335,11 @@ To view vulnerability information in GitLab:
 
 This information can also be found under [operational vulnerabilities](../../application_security/vulnerability_report/_index.md#operational-vulnerabilities).
 
-> [!note]
-> You must have at least the Developer role.
+{{< alert type="note" >}}
+
+You must have at least the Developer role.
+
+{{< /alert >}}
 
 ## Scanning private images
 

@@ -21,9 +21,11 @@ title: Issue links API
 
 Use this API to manage [issue links](../user/project/issues/related_issues.md).
 
-## List all issue links
+## List issue relations
 
-Lists all [linked issues](../user/project/issues/related_issues.md) for a specified issue, sorted by the relationship creation datetime (ascending). Issues are filtered according to the user authorizations.
+Get a list of a given issue's [linked issues](../user/project/issues/related_issues.md),
+sorted by the relationship creation datetime (ascending).
+Issues are filtered according to the user authorizations.
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/links
@@ -74,16 +76,15 @@ Parameters:
 ]
 ```
 
-## Retrieve an issue link
+## Get an issue link
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88228) in GitLab 15.1.
-- `id` response attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/work_items/585093) in GitLab 18.9.
 
 {{< /history >}}
 
-Retrieves details about a specified issue link.
+Gets details about an issue link.
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/links/:issue_link_id
@@ -101,7 +102,6 @@ Response body attributes:
 
 | Attribute      | Type   | Description                                                                               |
 |:---------------|:-------|:------------------------------------------------------------------------------------------|
-| `id`           | integer | ID of the issue link.                                                                     |
 | `source_issue` | object | Details of the source issue of the relationship.                                          |
 | `target_issue` | object | Details of the target issue of the relationship.                                          |
 | `link_type`    | string | Type of the relationship. Possible values are `relates_to`, `blocks` and `is_blocked_by`. |
@@ -118,7 +118,6 @@ Example response:
 
 ```json
 {
-  "id": 1,
   "source_issue" : {
     "id" : 83,
     "iid" : 11,
@@ -185,13 +184,8 @@ Example response:
 
 ## Create an issue link
 
-{{< history >}}
-
-- `id` response attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/work_items/585093) in GitLab 18.9.
-
-{{< /history >}}
-
-Creates a two-way relationship between two issues. The user must be allowed to update both issues to succeed.
+Creates a two-way relation between two issues. The user must be allowed to
+update both issues to succeed.
 
 ```plaintext
 POST /projects/:id/issues/:issue_iid/links
@@ -215,7 +209,6 @@ Example response:
 
 ```json
 {
-  "id": 1,
   "source_issue" : {
     "id" : 83,
     "iid" : 11,
@@ -282,13 +275,7 @@ Example response:
 
 ## Delete an issue link
 
-{{< history >}}
-
-- `id` response attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/work_items/585093) in GitLab 18.9.
-
-{{< /history >}}
-
-Deletes a specified issue link, removing the two-way relationship.
+Deletes an issue link, thus removes the two-way relationship.
 
 ```plaintext
 DELETE /projects/:id/issues/:issue_iid/links/:issue_link_id
@@ -303,7 +290,6 @@ DELETE /projects/:id/issues/:issue_iid/links/:issue_link_id
 
 ```json
 {
-  "id": 1,
   "source_issue" : {
     "id" : 83,
     "iid" : 11,

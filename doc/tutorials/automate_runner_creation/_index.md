@@ -51,9 +51,12 @@ to store the token, like HashiCorp Vault or the Keeper Secrets Manager Terraform
 
 {{< /history >}}
 
-> [!flag]
-> The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 1. In the upper-right corner, select your avatar.
 1. Select **Edit profile**.
@@ -74,17 +77,20 @@ to store the token, like HashiCorp Vault or the Keeper Secrets Manager Terraform
 
 {{< /history >}}
 
-> [!flag]
-> The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
 
-A project access token gives access to just one project, while a group access token
-gives access to all projects in the group.
+The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
+For more information, see the history.
 
-> [!warning]
-> Project access tokens are treated as [internal users](../../administration/internal_users.md).
-> If an internal user creates a project access token, that token is able to access
-> all projects that have visibility level set to [Internal](../../user/public_access.md).
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+Project access tokens are treated as [internal users](../../administration/internal_users.md).
+If an internal user creates a project access token, that token is able to access
+all projects that have visibility level set to [Internal](../../user/public_access.md).
+
+{{< /alert >}}
 
 To create a project access token:
 

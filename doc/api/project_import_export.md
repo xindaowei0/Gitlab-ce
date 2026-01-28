@@ -226,9 +226,12 @@ requests.post(url, headers=headers, data=data, files=files)
 }
 ```
 
-> [!note]
-> The maximum import file size can be set by the Administrator. It defaults to `0` (unlimited).
-> As an administrator, you can modify the maximum import file size. To do so, use the `max_import_size` option in the [Application settings API](settings.md#update-application-settings) or the [**Admin** area](../administration/settings/account_and_limit_settings.md).
+{{< alert type="note" >}}
+
+The maximum import file size can be set by the Administrator. It defaults to `0` (unlimited).
+As an administrator, you can modify the maximum import file size. To do so, use the `max_import_size` option in the [Application settings API](settings.md#update-application-settings) or the [**Admin** area](../administration/settings/account_and_limit_settings.md).
+
+{{< /alert >}}
 
 ## Import a file from a remote object storage
 
@@ -244,9 +247,12 @@ requests.post(url, headers=headers, data=data, files=files)
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is available. To hide the feature, an administrator can [disable the feature flag](../administration/feature_flags/_index.md) named `import_project_from_remote_file`.
-> On GitLab.com and GitLab Dedicated, this feature is available.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is available. To hide the feature, an administrator can [disable the feature flag](../administration/feature_flags/_index.md) named `import_project_from_remote_file`.
+On GitLab.com and GitLab Dedicated, this feature is available.
+
+{{< /alert >}}
 
 ```plaintext
 POST /projects/remote-import
@@ -504,8 +510,11 @@ be populated with any occurrences of relations that failed to import due to eith
 - Unrecoverable errors.
 - Retries were exhausted. A typical example: query timeouts.
 
-> [!note]
-> An element's `id` field in `failed_relations` references the failure record, not the relation.
+{{< alert type="note" >}}
+
+An element's `id` field in `failed_relations` references the failure record, not the relation.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 

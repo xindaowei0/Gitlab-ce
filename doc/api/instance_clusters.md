@@ -12,8 +12,11 @@ title: Instance clusters API (certificate-based) (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+
+{{< /alert >}}
 
 With [instance-level Kubernetes clusters](../user/instance/clusters/_index.md),
 you can connect a Kubernetes cluster to the GitLab instance and use the same cluster across all of
@@ -32,8 +35,7 @@ GET /admin/clusters
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/admin/clusters"
 ```
 
@@ -120,8 +122,7 @@ GET /admin/clusters/:cluster_id
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/admin/clusters/9"
 ```
 
@@ -250,10 +251,13 @@ Parameters:
 | `platform_kubernetes_attributes[ca_cert]`   | string  | no       | TLS certificate. Required if API is using a self-signed TLS certificate.                   |
 | `platform_kubernetes_attributes[namespace]` | string  | no       | The unique namespace related to the project                                                |
 
-> [!note]
-> `name`, `api_url`, `ca_cert` and `token` can only be updated if the cluster was added
-> through the [Add existing Kubernetes cluster](../user/project/clusters/add_existing_cluster.md) option or
-> through the [Add existing instance cluster](#add-existing-instance-cluster) endpoint.
+{{< alert type="note" >}}
+
+`name`, `api_url`, `ca_cert` and `token` can only be updated if the cluster was added
+through the [Add existing Kubernetes cluster](../user/project/clusters/add_existing_cluster.md) option or
+through the [Add existing instance cluster](#add-existing-instance-cluster) endpoint.
+
+{{< /alert >}}
 
 Example request:
 
