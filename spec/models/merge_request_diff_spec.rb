@@ -1488,6 +1488,53 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
     end
   end
 
+  describe '#head_commit_sha' do
+    let_it_be(:project) { create(:project, :repository) }
+    let_it_be_with_refind(:diff) do
+      create(:merge_request, source_project: project, target_project: project).merge_request_diff
+    end
+
+    context 'when MR is persisted' do
+      before do
+        allow(diff).to receive(:persisted?).and_return(true)
+      end
+
+      context 'when there are no commits' do
+        before do
+          allow(diff).to receive(:commits_count).and_return(0)
+        end
+
+        it 'returns nil' do
+          expect(diff.head_commit_sha).to be_nil
+        end
+      end
+
+      context 'when diff existed prior to v8.4' do
+        before do
+          diff.update!(head_commit_sha: nil)
+          allow(diff).to receive(:commits_count).and_return(1)
+        end
+
+        it 'calls last_commit_sha to determine the head_commit_sha' do
+          expect(diff).to receive(:last_commit_sha)
+          diff.head_commit_sha
+        end
+      end
+    end
+
+    context 'when MR is not persisted' do
+      before do
+        diff.update!(head_commit_sha: 'b83d6e391c22777fca1ed3012fce84f633d7fed0')
+        allow(diff).to receive(:persisted?).and_return(false)
+      end
+
+      it 'fetches the head_commit_sha from the database column' do
+        expect(diff).not_to receive(:last_commit_sha)
+        expect(diff.head_commit_sha).to eq('b83d6e391c22777fca1ed3012fce84f633d7fed0')
+      end
+    end
+  end
+
   describe '#files_count' do
     let_it_be(:merge_request) { create(:merge_request) }
 

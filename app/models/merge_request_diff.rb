@@ -333,7 +333,9 @@ class MergeRequestDiff < ApplicationRecord
   # Override head_commit_sha to keep compatibility with merge request diff
   # created before version 8.4 that does not store head_commit_sha in separate db field.
   def head_commit_sha
-    if persisted? && super.nil?
+    if persisted? && commits_count == 0
+      nil
+    elsif persisted? && super.nil?
       last_commit_sha
     else
       super
