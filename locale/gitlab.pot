@@ -5620,6 +5620,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|Configure and assign self-hosted models or GitLab managed models to AI-native features."
 msgstr ""
 
+msgid "AdminSelfHostedModels|Create self-hosted model"
+msgstr ""
+
 msgid "AdminSelfHostedModels|Delete self-hosted model"
 msgstr ""
 
@@ -5642,9 +5645,6 @@ msgid "AdminSelfHostedModels|If required, provide the API token that grants acce
 msgstr ""
 
 msgid "AdminSelfHostedModels|Manage GitLab Duo by configuring and assigning self-hosted models to AI-native features."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Model added. Select it for a feature to start using it."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model configuration"
@@ -5672,9 +5672,6 @@ msgid "AdminSelfHostedModels|More models are available in beta. You can %{linkSt
 msgstr ""
 
 msgid "AdminSelfHostedModels|Name"
-msgstr ""
-
-msgid "AdminSelfHostedModels|No self-hosted models yet. %{newModelLinkStart}Add a self-hosted model%{newModelLinkEnd} and select it for a feature to start using it."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Once the model is no longer in use, you can return here to delete it."
@@ -5716,9 +5713,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|Self-hosted models"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Self-hosted models are available only with the GitLab Duo Enterprise add-on. Contact your administrator."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Specify the URL endpoint where your self-hosted model is accessible"
 msgstr ""
 
@@ -5734,7 +5728,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Test connection"
 msgstr ""
 
-msgid "AdminSelfHostedModels|The self-hosted model was successfully saved."
+msgid "AdminSelfHostedModels|The self-hosted model was successfully %{action}."
 msgstr ""
 
 msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Please try again."
@@ -5759,6 +5753,12 @@ msgid "AdminSelfHostedModels|View self-hosted models and configure AI-native fea
 msgstr ""
 
 msgid "AdminSelfHostedModels|You are about to delete the %{boldStart}%{modelName}%{boldEnd} self-hosted model. This action cannot be undone."
+msgstr ""
+
+msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. %{linkStart}Add a self-hosted model%{linkEnd} to get started."
+msgstr ""
+
+msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. A GitLab Duo Enterprise add-on is required to manage self-hosted models."
 msgstr ""
 
 msgid "AdminSelfHostedModels|You have not configured your local AI gateway URL. Configure the URL in the GitLab Duo configuration settings."
@@ -5801,9 +5801,6 @@ msgid "AdminSettings|Affects all new and existing groups."
 msgstr ""
 
 msgid "AdminSettings|All new projects can use instance runners by default."
-msgstr ""
-
-msgid "AdminSettings|Allow S3 compatible object storage for offline transfer"
 msgstr ""
 
 msgid "AdminSettings|Allow all integrations"
@@ -17849,9 +17846,6 @@ msgstr ""
 msgid "ComplianceReport|%{percent}%% coverage for %{framework}"
 msgstr ""
 
-msgid "ComplianceReport|%{title} (CSP)"
-msgstr ""
-
 msgid "ComplianceReport|Action"
 msgstr ""
 
@@ -23096,7 +23090,13 @@ msgstr ""
 msgid "DataExplorer|Copy query"
 msgstr ""
 
+msgid "DataExplorer|Data explorer"
+msgstr ""
+
 msgid "DataExplorer|Data query"
+msgstr ""
+
+msgid "DataExplorer|Explore GitLab data in a single place. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "DataExplorer|Preview not available"
@@ -26315,9 +26315,6 @@ msgid "DuoCoreTrialDiscover|Native AI Benefits in Premium"
 msgstr ""
 
 msgid "DuoCoreTrialDiscover|Now featuring GitLab Duo"
-msgstr ""
-
-msgid "DuoCoreTrialDiscover|Now featuring GitLab Duo Agent Platform"
 msgstr ""
 
 msgid "DuoCoreTrialDiscover|Prevent pipeline conflicts with merge trains and push rules, store build outputs with Artifact Registry, and reuse working templates across teams."
@@ -39080,9 +39077,6 @@ msgstr ""
 msgid "Job|Retry"
 msgstr ""
 
-msgid "Job|Retry job with modified value"
-msgstr ""
-
 msgid "Job|Run again"
 msgstr ""
 
@@ -39168,6 +39162,9 @@ msgid "Job|This job is stuck because you don't have any active runners that can 
 msgstr ""
 
 msgid "Job|Trigger"
+msgstr ""
+
+msgid "Job|Update CI/CD variables"
 msgstr ""
 
 msgid "Job|View raw"
@@ -61978,6 +61975,9 @@ msgstr ""
 msgid "SecurityOrchestration|In warn mode, project approval settings are not overridden by policy and violations are reported, but fixes for the violations are not mandatory. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
+msgid "SecurityOrchestration|In warn mode, project approval settings are not overridden by policy and violations are reported, but fixes for the violations are not mandatory. License scanning is not supported in warn mode. %{linkStart}Learn more%{linkEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|Individual users"
 msgstr ""
 
@@ -62383,9 +62383,6 @@ msgid "SecurityOrchestration|Scheduled pipeline execution"
 msgstr ""
 
 msgid "SecurityOrchestration|Scope"
-msgstr ""
-
-msgid "SecurityOrchestration|Secret Detection Scanning Rule"
 msgstr ""
 
 msgid "SecurityOrchestration|Security Approvals"
@@ -63458,13 +63455,10 @@ msgstr ""
 msgid "SecurityReports|Failed updating vulnerabilities with the following IDs: %{ids}"
 msgstr ""
 
-msgid "SecurityReports|False positive"
-msgstr ""
-
 msgid "SecurityReports|Filter results..."
 msgstr ""
 
-msgid "SecurityReports|GitLab Duo FP detection"
+msgid "SecurityReports|GitLab Duo (AI)"
 msgstr ""
 
 msgid "SecurityReports|GitLab Duo SAST false positive detection - available for a limited time in free Beta"
@@ -63474,9 +63468,6 @@ msgid "SecurityReports|GitLab Duo can automatically review new critical and high
 msgstr ""
 
 msgid "SecurityReports|GitLab Duo can automatically scan security findings to %{fpLinkStart}identify false positives%{fpLinkEnd} and %{vrLinkStart}generate fixes for vulnerabilities%{vrLinkEnd}. GitLab Duo can assign each finding a GitLab Duo confidence score. You can adjust or disable these features in the GitLab Duo Settings."
-msgstr ""
-
-msgid "SecurityReports|GitLab Duo resolution"
 msgstr ""
 
 msgid "SecurityReports|GitLab Duo security features are here!"
@@ -63617,9 +63608,6 @@ msgid "SecurityReports|Not dismissed by vulnerability policy"
 msgstr ""
 
 msgid "SecurityReports|Not found"
-msgstr ""
-
-msgid "SecurityReports|Not identified as false positive"
 msgstr ""
 
 msgid "SecurityReports|OWASP Top 10 2017"
@@ -68194,22 +68182,19 @@ msgstr ""
 msgid "TerraformBanner|Using Terraform? Try the GitLab Managed Terraform State"
 msgstr ""
 
+msgid "TerraformLimits|Learn more about Terraform limits."
+msgstr ""
+
+msgid "TerraformLimits|Limits for Terraform features"
+msgstr ""
+
 msgid "TerraformLimits|Maximum file size (in bytes) of Terraform state files. Set to 0 for no limit."
 msgstr ""
 
+msgid "TerraformLimits|Terraform limits"
+msgstr ""
+
 msgid "TerraformLimits|Terraform state size limit (bytes)"
-msgstr ""
-
-msgid "TerraformSettings|Configure Terraform state settings and limits."
-msgstr ""
-
-msgid "TerraformSettings|Encrypt Terraform state files before storing them. When turned off, state files are stored unencrypted."
-msgstr ""
-
-msgid "TerraformSettings|Terraform state"
-msgstr ""
-
-msgid "TerraformSettings|Turn on Terraform state encryption"
 msgstr ""
 
 msgid "Terraform|%{name} successfully removed"
@@ -73184,7 +73169,13 @@ msgstr ""
 msgid "UsageQuota|%{percentageRemaining}%% namespace storage remaining."
 msgstr ""
 
+msgid "UsageQuota|%{percent} of total"
+msgstr ""
+
 msgid "UsageQuota|%{storage_limit_link_start}A namespace storage limit%{link_end} of %{limit} will soon be enforced for the %{strong_start}%{namespace_name}%{strong_end} namespace. %{extra_message}"
+msgstr ""
+
+msgid "UsageQuota|%{value} loose refs"
 msgstr ""
 
 msgid "UsageQuota|An error occured while loading the storage usage details. Please refresh the page to try again."
@@ -73196,6 +73187,9 @@ msgstr ""
 msgid "UsageQuota|Audio samples, videos, datasets, and graphics."
 msgstr ""
 
+msgid "UsageQuota|Bloom filters"
+msgstr ""
+
 msgid "UsageQuota|Buy additional compute minutes"
 msgstr ""
 
@@ -73205,7 +73199,13 @@ msgstr ""
 msgid "UsageQuota|Cache for frequently-accessed Docker images and virtual registries."
 msgstr ""
 
+msgid "UsageQuota|Chain length: %{value}"
+msgstr ""
+
 msgid "UsageQuota|Code packages and container images."
+msgstr ""
+
+msgid "UsageQuota|Commit graph"
 msgstr ""
 
 msgid "UsageQuota|Compute minutes usage displays the hosted runner usage against the total available compute minutes."
@@ -73224,6 +73224,9 @@ msgid "UsageQuota|Compute usage since %{usageSince}"
 msgstr ""
 
 msgid "UsageQuota|Container registry"
+msgstr ""
+
+msgid "UsageQuota|Cruft packs"
 msgstr ""
 
 msgid "UsageQuota|Deleted Namespace #%{id}"
@@ -73250,6 +73253,12 @@ msgstr ""
 msgid "UsageQuota|Generate Report"
 msgstr ""
 
+msgid "UsageQuota|Generation data"
+msgstr ""
+
+msgid "UsageQuota|Generation data overflow"
+msgstr ""
+
 msgid "UsageQuota|Git repository."
 msgstr ""
 
@@ -73257,6 +73266,9 @@ msgid "UsageQuota|Gitlab-integrated Docker container registry for storing Docker
 msgstr ""
 
 msgid "UsageQuota|Group settings %{gt} Usage quotas"
+msgstr ""
+
+msgid "UsageQuota|Hash cache"
 msgstr ""
 
 msgid "UsageQuota|Hosted runner duration"
@@ -73286,6 +73298,9 @@ msgstr ""
 msgid "UsageQuota|Job artifacts created by CI/CD."
 msgstr ""
 
+msgid "UsageQuota|Last update: %{date}"
+msgstr ""
+
 msgid "UsageQuota|Learn more about usage quotas."
 msgstr ""
 
@@ -73298,7 +73313,19 @@ msgstr ""
 msgid "UsageQuota|Local proxy used for frequently-accessed upstream Docker images."
 msgstr ""
 
+msgid "UsageQuota|Lookup table"
+msgstr ""
+
+msgid "UsageQuota|Loose objects"
+msgstr ""
+
+msgid "UsageQuota|Maintenance status"
+msgstr ""
+
 msgid "UsageQuota|Month"
+msgstr ""
+
+msgid "UsageQuota|Multi-pack index bitmap"
 msgstr ""
 
 msgid "UsageQuota|Namespace"
@@ -73316,19 +73343,43 @@ msgstr ""
 msgid "UsageQuota|Namespace total storage represents the sum of storage consumed by all projects, container registry, and Dependency Proxy."
 msgstr ""
 
+msgid "UsageQuota|No commit graph detected. A commit graph file can significantly speed up Git operations like log, merge-base, and push by pre-computing and caching commit metadata."
+msgstr ""
+
 msgid "UsageQuota|No compute usage data available."
 msgstr ""
 
 msgid "UsageQuota|No compute usage data because %{linkStart}Instance runners%{linkEnd} are disabled, or there are no projects in this group."
 msgstr ""
 
+msgid "UsageQuota|No multi-pack index bitmap detected. A multi-pack index bitmap can improve object lookup performance across multiple pack files, particularly benefiting fetch and clone operations."
+msgstr ""
+
 msgid "UsageQuota|No projects to display."
+msgstr ""
+
+msgid "UsageQuota|No reachability bitmap detected. A reachability bitmap can accelerate Git operations that need to determine object reachability, improving performance for clones, fetches, and pushes."
+msgstr ""
+
+msgid "UsageQuota|Object packing"
+msgstr ""
+
+msgid "UsageQuota|Objects storage"
 msgstr ""
 
 msgid "UsageQuota|Observability"
 msgstr ""
 
+msgid "UsageQuota|Packfile count: %{value}"
+msgstr ""
+
+msgid "UsageQuota|Packfiles"
+msgstr ""
+
 msgid "UsageQuota|Pending Members"
+msgstr ""
+
+msgid "UsageQuota|Performance optimizations"
 msgstr ""
 
 msgid "UsageQuota|Pipeline artifacts and job artifacts, created with CI/CD."
@@ -73343,13 +73394,28 @@ msgstr ""
 msgid "UsageQuota|Purchased storage"
 msgstr ""
 
+msgid "UsageQuota|Reachability bitmap"
+msgstr ""
+
 msgid "UsageQuota|Recalculate repository usage"
+msgstr ""
+
+msgid "UsageQuota|Recent objects"
+msgstr ""
+
+msgid "UsageQuota|References"
+msgstr ""
+
+msgid "UsageQuota|Regenerate report"
 msgstr ""
 
 msgid "UsageQuota|Registry"
 msgstr ""
 
 msgid "UsageQuota|Repository Health report was not found"
+msgstr ""
+
+msgid "UsageQuota|Repository health"
 msgstr ""
 
 msgid "UsageQuota|Seat utilization"
@@ -73371,6 +73437,12 @@ msgid "UsageQuota|Something went wrong while fetching runner filters"
 msgstr ""
 
 msgid "UsageQuota|Something went wrong while loading Usage quotas Tabs."
+msgstr ""
+
+msgid "UsageQuota|Stale objects"
+msgstr ""
+
+msgid "UsageQuota|Storage breakdown"
 msgstr ""
 
 msgid "UsageQuota|Storage per project included in %{planName} subscription"
@@ -78008,9 +78080,6 @@ msgstr ""
 msgid "WorkItem|Change type"
 msgstr ""
 
-msgid "WorkItem|Changes will be applied for anyone else who has access to the view."
-msgstr ""
-
 msgid "WorkItem|Child items"
 msgstr ""
 
@@ -78158,6 +78227,9 @@ msgstr ""
 msgid "WorkItem|Development"
 msgstr ""
 
+msgid "WorkItem|Disable list item"
+msgstr ""
+
 msgid "WorkItem|Discard changes"
 msgstr ""
 
@@ -78207,6 +78279,9 @@ msgid "WorkItem|Email work item to this project"
 msgstr ""
 
 msgid "WorkItem|Emoji reactions"
+msgstr ""
+
+msgid "WorkItem|Enable list item"
 msgstr ""
 
 msgid "WorkItem|Enter the work item description"
@@ -78687,9 +78762,6 @@ msgstr ""
 msgid "WorkItem|Reset template"
 msgstr ""
 
-msgid "WorkItem|Reset to defaults"
-msgstr ""
-
 msgid "WorkItem|Resources"
 msgstr ""
 
@@ -78700,12 +78772,6 @@ msgid "WorkItem|Save"
 msgstr ""
 
 msgid "WorkItem|Save and overwrite"
-msgstr ""
-
-msgid "WorkItem|Save changes"
-msgstr ""
-
-msgid "WorkItem|Save changes to %{viewName}?"
 msgstr ""
 
 msgid "WorkItem|Save view"
@@ -80248,9 +80314,6 @@ msgstr ""
 msgid "You may close the milestone now."
 msgstr ""
 
-msgid "You must %{docs_link} before using Security features."
-msgstr ""
-
 msgid "You must be authenticated to access this path."
 msgstr ""
 
@@ -80428,7 +80491,7 @@ msgstr ""
 msgid "You're receiving this email because you have been mentioned on %{host}. %{unsubscribe_link_start}Unsubscribe%{unsubscribe_link_end} from this thread &middot; %{manage_notifications_link_start}Manage all notifications%{manage_notifications_link_end} &middot; %{help_link_start}Help%{help_link_end}"
 msgstr ""
 
-msgid "You're viewing members of %{open}%{group_name}%{close}."
+msgid "You're viewing members of %{strong_start}%{group_name}%{strong_end}."
 msgstr ""
 
 msgid "You've already registered an OTP authenticator. To register a new OTP authenticator, delete the current one."

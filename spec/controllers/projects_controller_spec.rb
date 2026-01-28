@@ -403,10 +403,9 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       end
     end
 
-    context 'when the project is in deletion_in_progress state' do
+    context 'when the project is pending deletions' do
       it 'renders a 404 error' do
-        project = create(:project)
-        project.project_namespace.start_deletion!(transition_user: user)
+        project = create(:project, pending_delete: true)
         sign_in(user)
 
         get :show, params: { namespace_id: project.namespace, id: project }
@@ -1302,7 +1301,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
           delete :destroy, params: { namespace_id: project.namespace, id: project, permanently_delete: true }
 
-          expect(project.reload.deletion_in_progress?).to eq(true)
+          expect(project.reload.pending_delete).to eq(true)
           expect(response).to have_gitlab_http_status(:found)
           expect(response).to redirect_to(dashboard_projects_path)
         end
@@ -1314,7 +1313,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
           delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-          expect(project.reload.deletion_in_progress?).to eq(false)
+          expect(project.reload.pending_delete).to eq(false)
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to render_template(:edit)
           expect(flash[:alert]).to include('Project has already been marked for deletion')

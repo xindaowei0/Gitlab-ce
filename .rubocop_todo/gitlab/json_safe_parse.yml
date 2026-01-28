@@ -3,10 +3,13 @@
 Gitlab/JsonSafeParse:
   Details: grace period
   Exclude:
+    - 'app/finders/projects/branch_rules_finder.rb'
     - 'app/models/blob_viewer/dependency_manager.rb'
+    - 'app/models/bulk_imports/export_status.rb'
     - 'app/models/clusters/platforms/kubernetes.rb'
     - 'app/models/concerns/diff_positionable_note.rb'
     - 'app/models/concerns/redis_cacheable.rb'
+    - 'app/models/import/source_user_placeholder_reference.rb'
     - 'app/presenters/ci/pipeline_artifacts/code_coverage_presenter.rb'
     - 'app/presenters/ci/pipeline_artifacts/code_quality_mr_diff_presenter.rb'
     - 'app/services/activity_pub/inbox_resolver_service.rb'
@@ -25,6 +28,7 @@ Gitlab/JsonSafeParse:
     - 'app/services/web_hook_service.rb'
     - 'app/validators/json_schema_validator.rb'
     - 'app/workers/gitlab/version/version_check_cron_worker.rb'
+    - 'db/post_migrate/20251202015055_sanitize_ai_catalog_item_definitions.rb'
     - 'ee/app/graphql/resolvers/sbom/dependency_paths_resolver.rb'
     - 'ee/app/graphql/resolvers/vulnerabilities_resolver.rb'
     - 'ee/app/graphql/types/compliance_management/compliance_requirement_control_type.rb'
@@ -55,6 +59,7 @@ Gitlab/JsonSafeParse:
     - 'ee/app/services/security/ingestion/finding_map.rb'
     - 'ee/app/services/security/process_scan_events_service.rb'
     - 'ee/app/services/security/token_revocation_service.rb'
+    - 'ee/app/workers/analytics/value_stream_dashboard/count_worker.rb'
     - 'ee/app/workers/click_house/rebuild_materialized_view_cron_worker.rb'
     - 'ee/app/workers/observability/alert_query_worker.rb'
     - 'ee/app/workers/product_analytics/initialize_snowplow_product_analytics_worker.rb'
@@ -322,6 +327,7 @@ Gitlab/JsonSafeParse:
     - 'spec/features/frequently_visited_projects_and_groups_spec.rb'
     - 'spec/features/projects/import_export/export_file_spec.rb'
     - 'spec/features/projects/settings/monitor_settings_spec.rb'
+    - 'spec/finders/projects/branch_rules_finder_spec.rb'
     - 'spec/frontend/fixtures/search_navigation.rb'
     - 'spec/helpers/admin/abuse_reports_helper_spec.rb'
     - 'spec/helpers/admin/broadcast_messages_helper_spec.rb'

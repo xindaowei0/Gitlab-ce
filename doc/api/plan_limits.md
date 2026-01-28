@@ -22,9 +22,9 @@ Prerequisites:
 
 - You must have administrator access to the instance.
 
-## Retrieve current plan limits
+## Get current plan limits
 
-Retrieves the current limits of a plan on the GitLab instance.
+List the current limits of a plan on the GitLab instance.
 
 ```plaintext
 GET /application/plan_limits
@@ -69,9 +69,9 @@ Example response:
 }
 ```
 
-## Update plan limits
+## Change plan limits
 
-Updates the limits of a plan on the GitLab instance.
+Modify the limits of a plan on the GitLab instance.
 
 ```plaintext
 PUT /application/plan_limits

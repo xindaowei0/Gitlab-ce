@@ -115,9 +115,9 @@ Example response:
 }
 ```
 
-### Retrieve a virtual registry
+### Get a virtual registry
 
-Retrieves a specified container virtual registry.
+Gets a specific container virtual registry.
 
 ```plaintext
 GET /virtual_registries/container/registries/:id
@@ -159,7 +159,7 @@ Example response:
 
 ### Update a virtual registry
 
-Updates a specified container virtual registry.
+Updates a specific container virtual registry.
 
 ```plaintext
 PATCH /virtual_registries/container/registries/:id
@@ -191,7 +191,7 @@ If successful, returns a [`200 OK`](rest/troubleshooting.md#status-codes) status
 > [!warning]
 > When you delete a virtual registry, you also delete all associated upstream registries that are not shared with other virtual registries, along with their cached container images and manifests.
 
-Deletes a specified container virtual registry.
+Deletes a specific container virtual registry.
 
 ```plaintext
 DELETE /virtual_registries/container/registries/:id
@@ -333,7 +333,7 @@ Example response:
 
 ### Create an upstream registry
 
-Creates an upstream container registry for a specified container virtual registry.
+Adds an upstream container registry to a container virtual registry.
 
 ```plaintext
 POST /virtual_registries/container/registries/:id/upstreams
@@ -349,13 +349,16 @@ POST /virtual_registries/container/registries/:id/upstreams
 | `password` | string | No | The password of the upstream registry. |
 | `username` | string | No | The username of the upstream registry. |
 
-> [!note]
-> You must include both the `username` and `password` in the request, or not at all. If not set, a public (anonymous) request is used to access the upstream.
+{{< alert type="note" >}}
+
+You must include both the `username` and `password` in the request, or not at all. If not set, a public (anonymous) request is used to access the upstream.
 
 You cannot add two upstreams with the same URL and credentials (`username` and `password`) to the same top-level group. Instead, you can either:
 
 - Set different credentials for each upstream with the same URL.
 - Associate an upstream with multiple virtual registries.
+
+{{< /alert >}}
 
 > [!note]
 > You can add a maximum of 5 upstream registries to each virtual registry.
@@ -390,9 +393,9 @@ Example response:
 }
 ```
 
-### Retrieve an upstream registry
+### Get an upstream registry
 
-Retrieves a specified upstream container registry.
+Gets a specific upstream container registry for a container virtual registry.
 
 ```plaintext
 GET /virtual_registries/container/upstreams/:id
@@ -437,7 +440,7 @@ Example response:
 
 ### Update an upstream registry
 
-Updates a specified upstream container registry.
+Updates a specific upstream container registry for a container virtual registry.
 
 ```plaintext
 PATCH /virtual_registries/container/upstreams/:id
@@ -495,7 +498,7 @@ If successful, returns a [`200 OK`](rest/troubleshooting.md#status-codes) status
 
 ### Delete an upstream registry
 
-Deletes a specified upstream container registry.
+Deletes a specific upstream container registry for a container virtual registry.
 
 ```plaintext
 DELETE /virtual_registries/container/upstreams/:id
@@ -517,7 +520,7 @@ If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes
 
 ### Associate an upstream with a registry
 
-Associates a specified upstream container registry with a specified container virtual registry.
+Associates an existing upstream container registry with a container virtual registry.
 
 ```plaintext
 POST /virtual_registries/container/registry_upstreams
@@ -555,7 +558,7 @@ Example response:
 
 ### Disassociate an upstream from a registry
 
-Removes the association between a specified upstream container registry and a specified container virtual registry.
+Removes the association between an upstream container registry and a container virtual registry.
 
 ```plaintext
 DELETE /virtual_registries/container/registry_upstreams/:id
@@ -585,7 +588,7 @@ If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes
 
 {{< /history >}}
 
-Schedules all cache entries for deletion for a specified upstream registry.
+Schedules all cache entries for deletion for a specific upstream registry in a container virtual registry.
 
 ```plaintext
 DELETE /virtual_registries/container/upstreams/:id/cache
@@ -659,7 +662,7 @@ Example response:
 
 ### Delete an upstream registry cache entry
 
-Deletes a specified cached container image or manifest for an upstream registry.
+Deletes a specific cached container image or manifest for a container upstream registry.
 
 ```plaintext
 DELETE /virtual_registries/container/cache_entries/*id
