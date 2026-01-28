@@ -5803,9 +5803,6 @@ msgstr ""
 msgid "AdminSettings|All new projects can use instance runners by default."
 msgstr ""
 
-msgid "AdminSettings|Allow S3 compatible object storage for offline transfer"
-msgstr ""
-
 msgid "AdminSettings|Allow all integrations"
 msgstr ""
 
@@ -17849,9 +17846,6 @@ msgstr ""
 msgid "ComplianceReport|%{percent}%% coverage for %{framework}"
 msgstr ""
 
-msgid "ComplianceReport|%{title} (CSP)"
-msgstr ""
-
 msgid "ComplianceReport|Action"
 msgstr ""
 
@@ -23096,7 +23090,13 @@ msgstr ""
 msgid "DataExplorer|Copy query"
 msgstr ""
 
+msgid "DataExplorer|Data explorer"
+msgstr ""
+
 msgid "DataExplorer|Data query"
+msgstr ""
+
+msgid "DataExplorer|Explore GitLab data in a single place. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "DataExplorer|Preview not available"
@@ -39077,9 +39077,6 @@ msgstr ""
 msgid "Job|Retry"
 msgstr ""
 
-msgid "Job|Retry job with modified value"
-msgstr ""
-
 msgid "Job|Run again"
 msgstr ""
 
@@ -39165,6 +39162,9 @@ msgid "Job|This job is stuck because you don't have any active runners that can 
 msgstr ""
 
 msgid "Job|Trigger"
+msgstr ""
+
+msgid "Job|Update CI/CD variables"
 msgstr ""
 
 msgid "Job|View raw"
@@ -61975,6 +61975,9 @@ msgstr ""
 msgid "SecurityOrchestration|In warn mode, project approval settings are not overridden by policy and violations are reported, but fixes for the violations are not mandatory. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
+msgid "SecurityOrchestration|In warn mode, project approval settings are not overridden by policy and violations are reported, but fixes for the violations are not mandatory. License scanning is not supported in warn mode. %{linkStart}Learn more%{linkEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|Individual users"
 msgstr ""
 
@@ -62380,9 +62383,6 @@ msgid "SecurityOrchestration|Scheduled pipeline execution"
 msgstr ""
 
 msgid "SecurityOrchestration|Scope"
-msgstr ""
-
-msgid "SecurityOrchestration|Secret Detection Scanning Rule"
 msgstr ""
 
 msgid "SecurityOrchestration|Security Approvals"
@@ -78140,6 +78140,9 @@ msgstr ""
 msgid "WorkItem|Development"
 msgstr ""
 
+msgid "WorkItem|Disable list item"
+msgstr ""
+
 msgid "WorkItem|Discard changes"
 msgstr ""
 
@@ -78189,6 +78192,9 @@ msgid "WorkItem|Email work item to this project"
 msgstr ""
 
 msgid "WorkItem|Emoji reactions"
+msgstr ""
+
+msgid "WorkItem|Enable list item"
 msgstr ""
 
 msgid "WorkItem|Enter the work item description"
