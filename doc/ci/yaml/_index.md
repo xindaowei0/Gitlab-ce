@@ -1277,6 +1277,8 @@ spec:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/206931) in GitLab 18.6 [with a flag](../../administration/feature_flags/_index.md) named `ci_file_inputs`. Disabled by default.
+- Feature flag `ci_file_inputs` removed in GitLab 18.9.
+- Generally available in GitLab 18.9.
 
 {{< /history >}}
 
