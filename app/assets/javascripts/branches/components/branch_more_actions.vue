@@ -92,7 +92,7 @@ export default {
   },
   methods: {
     openModal() {
-      eventHub.$emit('open-modal', {
+      eventHub.$emit('openModal', {
         branchName: this.branchName,
         defaultBranchName: this.defaultBranchName,
         deletePath: this.deletePath,

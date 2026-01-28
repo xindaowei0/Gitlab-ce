@@ -22,11 +22,14 @@ the [Linux package ships with](../../package_information/postgresql_versions.md)
 to [avoid version mismatches](../_index.md#requirements-for-running-geo)
 in case a Geo site has to be rebuilt.
 
-> [!note]
-> If you're using GitLab Geo, we strongly recommend running instances installed by using the Linux package or using
-> [validated cloud-managed instances](../../reference_architectures/_index.md#recommended-cloud-providers-and-services),
-> as we actively develop and test based on those.
-> We cannot guarantee compatibility with other external databases.
+{{< alert type="note" >}}
+
+If you're using GitLab Geo, we strongly recommend running instances installed by using the Linux package or using
+[validated cloud-managed instances](../../reference_architectures/_index.md#recommended-cloud-providers-and-services),
+as we actively develop and test based on those.
+We cannot guarantee compatibility with other external databases.
+
+{{< /alert >}}
 
 ## **Primary** site
 
@@ -88,10 +91,13 @@ cloud providers:
 
 When your read-only replica is set up, you can skip to [configure your secondary site](#configure-secondary-site-to-use-the-external-read-replica)
 
-> [!warning]
-> The use of logical replication methods such as [AWS Database Migration Service](https://aws.amazon.com/dms/)
-> or [Google Cloud Database Migration Service](https://cloud.google.com/database-migration) to, for instance,
-> replicate from an on-premise primary database to an RDS secondary are not supported.
+{{< alert type="warning" >}}
+
+The use of logical replication methods such as [AWS Database Migration Service](https://aws.amazon.com/dms/)
+or [Google Cloud Database Migration Service](https://cloud.google.com/database-migration) to, for instance,
+replicate from an on-premise primary database to an RDS secondary are not supported.
+
+{{< /alert >}}
 
 #### Manually configure the primary database for replication
 

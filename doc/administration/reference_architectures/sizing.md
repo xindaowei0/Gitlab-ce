@@ -29,10 +29,13 @@ You can use this information if you have a complex environment to select an appr
 You might not require this level of detail, and you can assess the size of your environment by using the
 [information for less complex environments](_index.md).
 
-> [!note]
-> Need expert guidance? Sizing your architecture correctly is critical for optimal performance. Our
-> [Professional Services](https://about.gitlab.com/professional-services/) team can evaluate your specific architecture
-> and provide tailored recommendations for performance, stability, and availability optimization.
+{{< alert type="note" >}}
+
+Need expert guidance? Sizing your architecture correctly is critical for optimal performance. Our
+[Professional Services](https://about.gitlab.com/professional-services/) team can evaluate your specific architecture
+and provide tailored recommendations for performance, stability, and availability optimization.
+
+{{< /alert >}}
 
 To follow this documentation, you must have Prometheus monitoring deployed with the GitLab instance. Prometheus
 provides the accurate metrics required for proper sizing assessment.
@@ -271,11 +274,14 @@ Different workloads stress different parts of GitLab architecture:
 
 Using the peak timestamp from the earlier section, identify which endpoints received the most traffic during maximum load.
 
-> [!note]
-> If your RPS metrics show consistently high traffic during off-hours (>50% of peak), this suggests heavy automation
-> beyond typical patterns. For example, peak traffic that reaches 100 RPS during business hours but maintains 50+ RPS during
-> nights and weekends indicates significant automated workload. Consider this when
-> [evaluating component adjustments](#determine-component-adjustments).
+{{< alert type="note" >}}
+
+If your RPS metrics show consistently high traffic during off-hours (>50% of peak), this suggests heavy automation
+beyond typical patterns. For example, peak traffic that reaches 100 RPS during business hours but maintains 50+ RPS during
+nights and weekends indicates significant automated workload. Consider this when
+[evaluating component adjustments](#determine-component-adjustments).
+
+{{< /alert >}}
 
 1. Run this query with visualization enabled (bar chart for distribution over time, or pie chart for general distribution):
 

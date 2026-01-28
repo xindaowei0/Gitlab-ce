@@ -11,9 +11,12 @@ title: Sidekiq execution SLIs (service level indicators)
 
 {{< /history >}}
 
-> [!note]
-> This SLI is used for service monitoring. But not for [error budgets for stage groups](../stage_group_observability/_index.md#error-budget)
-> by default.
+{{< alert type="note" >}}
+
+This SLI is used for service monitoring. But not for [error budgets for stage groups](../stage_group_observability/_index.md#error-budget)
+by default.
+
+{{< /alert >}}
 
 The Sidekiq execution Apdex measures the duration of successful jobs completion as an indicator for
 application performance.

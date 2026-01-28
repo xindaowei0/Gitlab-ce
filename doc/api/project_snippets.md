@@ -16,9 +16,9 @@ Use this API to manage [project snippets](../user/snippets.md). Related APIs exi
 [personal snippets](snippets.md) and
 [moving snippets between storages](snippet_repository_storage_moves.md).
 
-## List all snippets for a project
+## List snippets
 
-Lists all snippets for a specified project.
+Get a list of project snippets.
 
 ```plaintext
 GET /projects/:id/snippets
@@ -109,9 +109,9 @@ Example response:
 ]
 ```
 
-## Retrieve a snippet
+## Get single snippet
 
-Retrieves a specified project snippet.
+Get a single project snippet.
 
 ```plaintext
 GET /projects/:id/snippets/:snippet_id
@@ -180,9 +180,9 @@ Example response:
 }
 ```
 
-## Create a snippet
+## Create new snippet
 
-Creates a project snippet. The user must have permission to create snippets.
+Creates a new project snippet. The user must have permission to create new snippets.
 
 ```plaintext
 POST /projects/:id/snippets
@@ -261,9 +261,9 @@ Example response:
 }
 ```
 
-## Update a snippet
+## Update snippet
 
-Updates a specified project snippet. The user must have permission to change existing snippets.
+Updates an existing project snippet. The user must have permission to change an existing snippet.
 
 Updates to snippets with multiple files must use the `files` attribute.
 
@@ -347,9 +347,9 @@ Example response:
 }
 ```
 
-## Delete a snippet
+## Delete snippet
 
-Deletes a specified project snippet. This returns a `204 No Content` status code if the operation was successfully or `404` if the resource was not found.
+Deletes an existing project snippet. This returns a `204 No Content` status code if the operation was successfully or `404` if the resource was not found.
 
 ```plaintext
 DELETE /projects/:id/snippets/:snippet_id
@@ -416,9 +416,9 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/1/snippets/2/files/master/snippet%2Erb/raw"
 ```
 
-## Retrieve user agent details
+## Get user agent details
 
-Retrieves user agent details for a specified snippet. Available only for users with administrator access.
+Available only for users with administrator access.
 
 ```plaintext
 GET /projects/:id/snippets/:snippet_id/user_agent_detail

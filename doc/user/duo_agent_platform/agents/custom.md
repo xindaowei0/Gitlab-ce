@@ -8,9 +8,8 @@ title: Custom agents
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
-
-This feature uses [GitLab Credits](../../../subscriptions/gitlab_credits.md).
 
 {{< /details >}}
 
@@ -26,13 +25,15 @@ This feature uses [GitLab Credits](../../../subscriptions/gitlab_credits.md).
 - Enabling in groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/580307) in GitLab 18.7 [with a flag](../../../administration/feature_flags/_index.md) named `ai_catalog_agents`. Enabled on GitLab.com.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/568176) to beta in GitLab 18.7.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/585273) in GitLab 18.8.
-- Feature flag `ai_catalog_agents` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217802) in GitLab 18.9.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Agents use AI to perform tasks and answer complex questions. Create
 custom agents to accomplish specific tasks, like creating merge
@@ -55,7 +56,7 @@ Private agents:
 - Can be viewed only by members of the managing project who have at least the Developer role.
 - Cannot be enabled in projects other than the managing project.
 
-You cannot make a public agent private if the agent is currently enabled.
+You cannot make a private agent public if the agent is currently enabled.
 
 ## View the agents for your project
 
@@ -99,7 +100,7 @@ To create an agent:
    select which tools the agent can access.
    For example, for the agent to create issues automatically, select **Create issue**.
 
-   For more information, see the list of [agent tools](tools.md).
+   For a list of available tools, see the [built-in tool definitions](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb).
 1. Select **Create agent**.
 
 {{< /tab >}}

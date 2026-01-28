@@ -28,12 +28,15 @@ Make your changes in your fork, then submit them through a merge request to the 
 To create a [confidential merge request](../merge_requests/confidential.md),
 use a personal fork of a public repository.
 
-> [!note]
-> If the upstream project is archived, the fork relationship is automatically removed.
-> Merge requests that were closed due to a broken fork relationship are not reopened
-> if the fork relationship is later restored.
-> 
-> For more information, see [Archive a project](../working_with_projects.md#archive-a-project).
+{{< alert type="note" >}}
+
+If the upstream project is archived, the fork relationship is automatically removed.
+Merge requests that were closed due to a broken fork relationship are not reopened
+if the fork relationship is later restored.
+
+For more information, see [Archive a project](../working_with_projects.md#archive-a-project).
+
+{{< /alert >}}
 
 ## Create a fork
 
@@ -159,8 +162,11 @@ A fork can be configured as a mirror of the upstream if all these conditions are
 This method updates your fork once per hour, with no manual `git pull` required.
 For instructions, read [Configure pull mirroring](mirror/pull.md#configure-pull-mirroring).
 
-> [!warning]
-> With mirroring, before approving a merge request, you are asked to sync. You should automate it.
+{{< alert type="warning" >}}
+
+With mirroring, before approving a merge request, you are asked to sync. You should automate it.
+
+{{< /alert >}}
 
 ## Merge changes back upstream
 

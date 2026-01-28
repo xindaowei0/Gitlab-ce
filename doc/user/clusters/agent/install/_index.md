@@ -278,9 +278,12 @@ helm upgrade --install gitlab-agent gitlab/gitlab-agent \
   ...
 ```
 
-> [!note]
-> DNS rebind protection is disabled when either the `HTTP_PROXY` or the `HTTPS_PROXY` environment variable is set,
-> and the domain DNS can't be resolved.
+{{< alert type="note" >}}
+
+DNS rebind protection is disabled when either the `HTTP_PROXY` or the `HTTPS_PROXY` environment variable is set,
+and the domain DNS can't be resolved.
+
+{{< /alert >}}
 
 ## Install multiple agents in your cluster
 
@@ -328,12 +331,15 @@ For the best experience, the version of the agent installed in your cluster shou
 
 ### Update the agent version
 
-> [!note]
-> Instead of using `--reuse-values`, you should specify all needed values.
-> If you use `--reuse-values`, you might miss new defaults or use deprecated values.
-> To retrieve previous `--set` arguments, use `helm get values <release name>`.
-> You can save the values to a file with `helm get values gitlab-agent > agent.yaml`, and pass the file to Helm with `-f`:
-> `helm upgrade gitlab-agent gitlab/gitlab-agent -f agent.yaml`. This safely replaces the behavior of `--reuse-values`.
+{{< alert type="note" >}}
+
+Instead of using `--reuse-values`, you should specify all needed values.
+If you use `--reuse-values`, you might miss new defaults or use deprecated values.
+To retrieve previous `--set` arguments, use `helm get values <release name>`.
+You can save the values to a file with `helm get values gitlab-agent > agent.yaml`, and pass the file to Helm with `-f`:
+`helm upgrade gitlab-agent gitlab/gitlab-agent -f agent.yaml`. This safely replaces the behavior of `--reuse-values`.
+
+{{< /alert >}}
 
 To update the agent to the latest version, you can run:
 

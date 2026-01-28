@@ -16,9 +16,10 @@ title: Sidekiq Metrics API
 This API endpoint allows you to retrieve some information about the current state
 of Sidekiq, its jobs, queues, and processes.
 
-## List all job queue metrics
+## Get the current Queue Metrics
 
-Lists details about all Sidekiq job queues, including backlog size and latency.
+List information about all the registered queues, their backlog and their
+latency.
 
 ```plaintext
 GET /sidekiq/queue_metrics
@@ -43,9 +44,9 @@ Example response:
 }
 ```
 
-## List all Sidekiq processes
+## Get the current Process Metrics
 
-Lists details about all registered Sidekiq worker processes, including hostname, process ID, queues, and concurrency settings.
+List information about all the Sidekiq workers registered to process your queues.
 
 ```plaintext
 GET /sidekiq/process_metrics
@@ -87,9 +88,9 @@ Example response:
 }
 ```
 
-## Retrieve job completion metrics
+## Get the current Job Statistics
 
-Retrieves statistics on the completion status of all Sidekiq jobs.
+List information about the jobs that Sidekiq has performed.
 
 ```plaintext
 GET /sidekiq/job_stats
@@ -114,9 +115,9 @@ Example response:
 }
 ```
 
-## List all Sidekiq metrics
+## Get a compound response of all the previously mentioned metrics
 
-Lists all Sidekiq metrics in a single response, including queue, process, and job completion metrics.
+List all the currently available information about Sidekiq.
 
 ```plaintext
 GET /sidekiq/compound_metrics

@@ -61,7 +61,7 @@ After you sign in to Switchboard, follow these steps to create your instance:
    | **Secondary region** | Infrastructure/DR requirements | AWS region for Geo-based disaster recovery. Some regions have limited support. Can't be changed after creation. If you are using a Geo migration method, this field is not required. |
    | **Backup region** | Compliance/redundancy requirements | AWS region for backup replication. Can be the same as primary/secondary or different for increased redundancy. Can't be changed after creation because backup vaults and replication are configured during provisioning. |
    | **Maintenance window** | Operational preferences | Weekly 4-hour window for updates and [maintenance](../maintenance.md). Options align with time zones (APAC, EU, US). See the [Dedicated Info Portal](https://gitlab-com.gitlab.io/cs-tools/gitlab-cs-tools/dedicated-info-portal/) for more information.|
-
+   
    For more information, see [data residency and high availability](data_residency_high_availability.md).
 
 1. Optional. On the **Security** page, add your [AWS KMS keys](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html) for encrypted AWS services. If you don't add keys, GitLab generates encryption keys for your instance.
@@ -123,10 +123,13 @@ Also plan ahead if you need the following GitLab Dedicated features:
 
 To view all available infrastructure configuration options, see [Configure your GitLab Dedicated instance](../configure_instance/_index.md).
 
-> [!note]
-> New GitLab Dedicated instances use the same default settings as GitLab Self-Managed. A GitLab administrator can change these settings from the [Admin Area](../../admin_area.md).
-> 
-> For instances created in GitLab 18.0 and later, [GitLab Duo Core](../../../subscriptions/subscription-add-ons.md#gitlab-duo-core) features are turned on by default for all users.
-> 
-> If your organization requires data to remain within your specified regions or has restrictions on AI feature usage,
-> you can [turn off GitLab Duo Core](../../../user/gitlab_duo/turn_on_off.md#for-an-instance).
+{{< alert type="note" >}}
+
+New GitLab Dedicated instances use the same default settings as GitLab Self-Managed. A GitLab administrator can change these settings from the [Admin Area](../../admin_area.md).
+
+For instances created in GitLab 18.0 and later, [GitLab Duo Core](../../../subscriptions/subscription-add-ons.md#gitlab-duo-core) features are turned on by default for all users.
+
+If your organization requires data to remain within your specified regions or has restrictions on AI feature usage,
+you can [turn off GitLab Duo Core](../../../user/gitlab_duo/turn_on_off.md#for-an-instance).
+
+{{< /alert >}}

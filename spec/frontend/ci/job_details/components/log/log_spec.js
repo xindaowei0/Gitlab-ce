@@ -108,10 +108,10 @@ describe('Job Log', () => {
         expect(toggleCollapsibleLineMock).toHaveBeenCalled();
       });
 
-      it('emits toggle-collapsible-line event', () => {
+      it('emits toggleCollapsibleLine event', () => {
         findLineHeader().trigger('click');
 
-        expect(wrapper.emitted('toggle-collapsible-line')).toStrictEqual([[]]);
+        expect(wrapper.emitted('toggleCollapsibleLine')).toStrictEqual([[]]);
       });
     });
 

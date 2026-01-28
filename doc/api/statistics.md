@@ -18,9 +18,9 @@ Prerequisites:
 
 - You must have administrator access to the instance.
 
-## Retrieve application statistics
+## Get details on current application statistics
 
-Retrieves statistics from your GitLab instance.
+Gets details on the current application statistics.
 
 {{< alert type="note" >}}
 

@@ -18,9 +18,9 @@ Prerequisites:
 
 - You must be an administrator for the instance.
 
-## List all custom attributes
+## List custom attributes
 
-Lists all custom attributes for a specified resource.
+Get all custom attributes on a resource.
 
 ```plaintext
 GET /users/:id/custom_attributes
@@ -53,9 +53,9 @@ Example response:
 ]
 ```
 
-## Retrieve a custom attribute
+## Single custom attribute
 
-Retrieves a specified custom attribute for a resource.
+Get a single custom attribute on a resource.
 
 ```plaintext
 GET /users/:id/custom_attributes/:key
@@ -83,9 +83,10 @@ Example response:
 }
 ```
 
-## Update a custom attribute
+## Set custom attribute
 
-Updates or creates a custom attribute for a specified resource. The attribute is updated if it already exists, or newly created otherwise.
+Set a custom attribute on a resource. The attribute is updated if it already exists,
+or newly created otherwise.
 
 ```plaintext
 PUT /users/:id/custom_attributes/:key
@@ -117,7 +118,7 @@ Example response:
 
 ## Delete custom attribute
 
-Deletes a specified custom attribute for a resource.
+Delete a custom attribute on a resource.
 
 ```plaintext
 DELETE /users/:id/custom_attributes/:key

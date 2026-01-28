@@ -67,9 +67,12 @@ To manage workspaces from a project:
    - Restart, stop, or terminate an existing workspace.
    - Create a new workspace.
 
-> [!warning]
-> When you terminate a workspace, GitLab deletes any unsaved or uncommitted data
-> in that workspace. The data cannot be recovered.
+{{< alert type="warning" >}}
+
+When you terminate a workspace, GitLab deletes any unsaved or uncommitted data
+in that workspace. The data cannot be recovered.
+
+{{< /alert >}}
 
 ### Deleting resources associated with a workspace
 
@@ -99,9 +102,12 @@ To manage all workspaces associated with `agentk`:
 1. Select the **Workspaces** tab.
 1. From the list, you can restart, stop, or terminate an existing workspace.
 
-> [!warning]
-> When you terminate a workspace, GitLab deletes any unsaved or uncommitted data
-> in that workspace. The data cannot be recovered.
+{{< alert type="warning" >}}
+
+When you terminate a workspace, GitLab deletes any unsaved or uncommitted data
+in that workspace. The data cannot be recovered.
+
+{{< /alert >}}
 
 ### Identify an agent from a running workspace
 
@@ -146,9 +152,12 @@ components:
       image: "registry.gitlab.com/gitlab-org/gitlab-build-images/workspaces/ubuntu-24.04:[VERSION_TAG]"
 ```
 
-> [!note]
-> This container `image` is updated regularly. `[VERSION_TAG]` is a placeholder only. For the latest version, see the
-> [default `default_devfile.yaml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/remote_development/settings/default_devfile.yaml).
+{{< alert type="note" >}}
+
+This container `image` is updated regularly. `[VERSION_TAG]` is a placeholder only. For the latest version, see the
+[default `default_devfile.yaml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/remote_development/settings/default_devfile.yaml).
+
+{{< /alert >}}
 
 The workspace default image includes development tools such as Ruby, Node.js, Rust, Go, Python,
 Java, PHP, GCC, and their corresponding package managers. These tools are updated regularly.
@@ -168,9 +177,12 @@ You can define a devfile in the following locations, relative to your project's 
 - /.devfile/{devfile_name}.yml
 ```
 
-> [!note]
-> Devfiles must be placed directly in the `.devfile` folder. Nested subfolders are not supported.
-> For example, `.devfile/subfolder/devfile.yaml` is not recognized.
+{{< alert type="note" >}}
+
+Devfiles must be placed directly in the `.devfile` folder. Nested subfolders are not supported.
+For example, `.devfile/subfolder/devfile.yaml` is not recognized.
+
+{{< /alert >}}
 
 ### Validation rules
 
@@ -389,8 +401,11 @@ events:
     - setup-database
 ```
 
-> [!note]
-> This container `image` is for demonstration purposes only.
+{{< alert type="note" >}}
+
+This container `image` is for demonstration purposes only.
+
+{{< /alert >}}
 
 For other examples, see the [`examples` projects](https://gitlab.com/gitlab-org/remote-development/examples).
 
@@ -408,13 +423,16 @@ must meet the following system requirements:
 
 These requirements have been tested on Debian 10.13 and Ubuntu 20.04.
 
-> [!note]
-> GitLab always pulls the workspace tools injector image from the GitLab registry (`registry.gitlab.com`).
-> This image cannot be overridden.
-> 
-> If you use a private container registry for your other images, GitLab fetches these
-> specific images from the GitLab registry. This requirement may impact environments with strict network
-> controls, such as offline environments.
+{{< alert type="note" >}}
+
+GitLab always pulls the workspace tools injector image from the GitLab registry (`registry.gitlab.com`).
+This image cannot be overridden.
+
+If you use a private container registry for your other images, GitLab fetches these
+specific images from the GitLab registry. This requirement may impact environments with strict network
+controls, such as offline environments.
+
+{{< /alert >}}
 
 ## Workspace base image
 
@@ -583,9 +601,12 @@ The logs directory contains the following log files:
 | `start-sshd.log`       | SSH daemon startup         | Output from SSH daemon initialization, including server startup and configuration details. |
 | `clone-unshallow.log`  | Git repository conversion  | Logs from the background process that converts the shallow clone to a full clone and retrieves the complete Git history for the project. |
 
-> [!note]
-> Log files are recreated each time you restart a workspace. Previous log files are not preserved
-> when you stop and restart a workspace.
+{{< alert type="note" >}}
+
+Log files are recreated each time you restart a workspace. Previous log files are not preserved
+when you stop and restart a workspace.
+
+{{< /alert >}}
 
 ## Shallow cloning
 

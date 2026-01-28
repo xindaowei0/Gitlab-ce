@@ -87,10 +87,13 @@ export default {
 To fetch data when the widget is mounted, pass the `:fetch-collapsed-data` property a function
 that performs an API call.
 
-> [!warning]
-> The function must return a `Promise` that resolves to the `response` object.
-> The implementation relies on the `POLL-INTERVAL` header to keep polling, therefore it is
-> important not to alter the status code and headers.
+{{< alert type="warning" >}}
+
+The function must return a `Promise` that resolves to the `response` object.
+The implementation relies on the `POLL-INTERVAL` header to keep polling, therefore it is
+important not to alter the status code and headers.
+
+{{< /alert >}}
 
 ```vue
 <script>
@@ -187,8 +190,11 @@ Each widget reports:
 When adding new widgets, the above events must be marked as `known`, and have metrics
 created, to be reportable.
 
-> [!note]
-> Events that are only for EE should include `--ee` at the end of both shell commands below.
+{{< alert type="note" >}}
+
+Events that are only for EE should include `--ee` at the end of both shell commands below.
+
+{{< /alert >}}
 
 To generate these known events for a single widget:
 

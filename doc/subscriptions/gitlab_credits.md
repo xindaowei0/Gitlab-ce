@@ -30,9 +30,6 @@ GitLab provides three ways to obtain credits:
 - Monthly Commitment Pool
 - On-Demand credits
 
-For a click-through demo, see [GitLab Credits](https://gitlab.navattic.com/credits-dashboard).
-<!-- Demo published on 2026-01-28 -->
-
 For information about credit pricing, see [GitLab pricing](https://about.gitlab.com/pricing/).
 
 ## Included credits
@@ -65,7 +62,7 @@ The commitment is billed up front at the start of the contract term.
 Credits become available immediately after purchase, and reset on the first of every month.
 Unused credits do not roll over to the next month.
 
-## On-Demand credits
+## On-Demand Credits
 
 On-Demand credits cover usage incurred after you have used all included credits
 and the credits in the Monthly Committed Pool.
@@ -132,7 +129,6 @@ For premium models with optimized integration:
 | claude-sonnet-4 >200k tokens | 1.1 |
 | claude-sonnet-4.5 <=200k tokens | 2.0 |
 | claude-sonnet-4.5 >200k tokens | 1.1 |
-| claude-opus-4.5 | 1.2 |
 
 ### Features
 
@@ -170,18 +166,21 @@ On the dashboard, used credits represent deductions from available credits.
 For overages (On-Demand credits), used credits represent on-demand usage that will be paid later,
 if you have agreed to the usage billing terms.
 
-To help you manage credit consumption, GitLab emails the following information to
+To help you manage credit consumption, GitLab emails the following information to 
 administrators and subscription owners:
 
 - Monthly credit usage summaries
-- Notifications when credit usage thresholds are at 50%, 80%, and 100%
+- Notifications when credit usage thresholds are at 50%, 80%, and 100% 
 
 You can access the dashboard in the Customers Portal and in GitLab.
 
-> [!note]
-> Usage data is not displayed in real time.
-> Data is synchronized to the dashboards periodically, so usage data should appear within a few hours of actual consumption.
-> This means your dashboard shows recent usage, but might not reflect actions taken in the last few hours.
+{{< alert type="note" >}}
+
+Usage data is not displayed in real time.
+Data is synchronized to the dashboards periodically, so usage data should appear within a few hours of actual consumption.
+This means your dashboard shows recent usage, but might not reflect actions taken in the last few hours.
+
+{{< /alert >}}
 
 ### In Customers Portal
 
@@ -229,7 +228,7 @@ Prerequisites:
 - You must have the Owner role for the group.
 
 1. On the left sidebar, select **Search or go to** and find your top-level group.
-1. Select **Settings** > **GitLab Credits**.
+1. Select **Settings** > **Usage**.
 
 {{< /tab >}}
 
@@ -241,11 +240,8 @@ Prerequisites:
 - Your instance must be able to synchronize your subscription data with GitLab.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Credits**.
+1. Select **Monitoring** > **Usage**.
 
 {{< /tab >}}
 
 {{< /tabs >}}
-
-By default, individual user data is not displayed in the GitLab Credits dashboard.
-To display it, you must enable this setting for your [group](../user/group/manage.md#display-gitlab-credits-user-data) or [instance](../administration/settings/visibility_and_access_controls.md#display-gitlab-credits-user-data).

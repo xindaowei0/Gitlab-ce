@@ -85,11 +85,6 @@ encounter a ClickHouse database migration error during the upgrade process due t
 permission (`DB::Exception: gitlab: Not enough privileges`). To resolve this error, see the
 [database dictionary read support troubleshooting documentation](../../integration/clickhouse.md#database-dictionary-read-support).
 
-### Batched background migration for CI data
-
-The [batched background migrations](../background_migrations.md) introduced in [18.7.0](#1870) had
-to be reintroduced to handle an edge case in the data structure and ensure that they would complete.
-
 ## 18.7.0
 
 - A [post deployment migration](../../development/database/post_deployment_migrations.md)
@@ -432,7 +427,7 @@ This migration only copies existing data that has not been created or touched af
 
 No data is deleted from the `merge_requests` table during this migration.
 
-The migration is planned to be finalized in GitLab 18.9. For more information, see
+The migration is planned to be finalized in GitLab 18.9. For more information, see 
 [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/584459).
 
 ### Estimating migration duration
