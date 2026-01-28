@@ -90,8 +90,11 @@ The high-level workflow for enforcing policies globally across all subgroups and
 
 {{< /details >}}
 
-> [!note]
-> In GitLab Self-Managed, you can also use [compliance and security policy groups](compliance_and_security_policy_groups.md) to enforce security policies across your instance.
+{{< alert type="note" >}}
+
+In GitLab Self-Managed, you can also use [compliance and security policy groups](compliance_and_security_policy_groups.md) to enforce security policies across your instance.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -187,8 +190,11 @@ You can link a security policy project to more than one group or project. Anyone
 
 For performance reasons, GitLab limits the number of policies that can be configured in a security policy project.
 
-> [!warning]
-> If you reduce the limit below the number of policies currently stored in a security policy project, GitLab does not enforce any policies after the limit. To re-enable the policies, increase the limit to match the number of policies in the largest security policy project.
+{{< alert type="warning" >}}
+
+If you reduce the limit below the number of policies currently stored in a security policy project, GitLab does not enforce any policies after the limit. To re-enable the policies, increase the limit to match the number of policies in the largest security policy project.
+
+{{< /alert >}}
 
 The default limits are:
 
@@ -204,10 +210,6 @@ Administrator can also change the limits for a specific top-level group.
 
 ### Change the policy limits for an instance
 
-Prerequisites:
-
-- Administrator access.
-
 To change the maximum number of policies your organization can store in a security policy project:
 
 1. In the upper-right corner, select **Admin**.
@@ -220,12 +222,11 @@ To change the maximum number of policies your organization can store in a securi
 
 Group limits can exceed the configured or default instance limits. To change the maximum number of policies your organization can store in a security policy project for a top-level group:
 
-> [!note]
-> Increasing these limits can affect system performance, especially if you apply a large number of complex policies.
+{{< alert type="note" >}}
 
-Prerequisites:
+Increasing these limits can affect system performance, especially if you apply a large number of complex policies.
 
-- Administrator access.
+{{< /alert >}}
 
 To adjust the limit for a top-level group:
 

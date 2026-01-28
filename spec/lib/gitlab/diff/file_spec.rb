@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Diff::File, feature_category: :source_code_management do
+RSpec.describe Gitlab::Diff::File, feature_category: :shared do
   include RepoHelpers
 
   let_it_be(:project) { create(:project, :repository) }
@@ -51,22 +51,6 @@ RSpec.describe Gitlab::Diff::File, feature_category: :source_code_management do
     ).execute
 
     project.commit(branch_name).diffs.diff_files.first
-  end
-
-  describe 'linked attribute' do
-    it 'defaults to false' do
-      expect(diff_file.linked).to be(false)
-    end
-
-    it 'can be set to true' do
-      diff_file.linked = true
-      expect(diff_file.linked).to be(true)
-    end
-
-    it 'can be set to false' do
-      diff_file.linked = false
-      expect(diff_file.linked).to be(false)
-    end
   end
 
   describe 'delegated methods' do
@@ -1275,10 +1259,6 @@ RSpec.describe Gitlab::Diff::File, feature_category: :source_code_management do
     it { expect(diff_file.viewer_hunks).to all(be_instance_of(Gitlab::Diff::ViewerHunk)) }
   end
 
-  describe '#rendered?' do
-    it { expect(diff_file.rendered?).to be_falsy }
-  end
-
   describe '#no_preview?' do
     subject(:no_preview?) { diff_file.no_preview? }
 
@@ -1290,23 +1270,6 @@ RSpec.describe Gitlab::Diff::File, feature_category: :source_code_management do
     it 'returns true for unmodified file' do
       allow(diff_file).to receive(:modified_file?).and_return(false)
       expect(no_preview?).to eq(true)
-    end
-
-    it 'returns false for submodule' do
-      allow(diff_file).to receive(:submodule?).and_return(true)
-      expect(no_preview?).to eq(false)
-    end
-
-    context 'with empty files' do
-      it 'returns true for empty file without content change' do
-        allow(diff_file).to receive_messages(empty?: true, content_changed?: false)
-        expect(no_preview?).to eq(true)
-      end
-
-      it 'returns false for empty file with content change' do
-        allow(diff_file).to receive_messages(empty?: true, content_changed?: true)
-        expect(no_preview?).to eq(false)
-      end
     end
   end
 

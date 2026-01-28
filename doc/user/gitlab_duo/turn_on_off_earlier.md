@@ -22,8 +22,11 @@ title: GitLab Duo availability - earlier versions
 
 For GitLab Duo Pro or Enterprise, you can turn GitLab Duo on or off for a group, project, or instance.
 
-> [!note]
-> This information applies to GitLab 18.1 and earlier. For GitLab 18.2 and later, view [the latest documentation](turn_on_off.md).
+{{< alert type="note" >}}
+
+This information applies to GitLab 18.1 and earlier. For GitLab 18.2 and later, view [the latest documentation](turn_on_off.md).
+
+{{< /alert >}}
 
 When GitLab Duo is turned off for a group, project, or instance:
 
@@ -46,7 +49,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for a group or subgroup:
 
-1. On the top bar, select **Search or go to** and find your group or subgroup.
+1. On the left sidebar, select **Search or go to** and find your group or subgroup.
 1. Go to the settings, based on your deployment type and group level:
    - For GitLab.com top-level groups: Select **Settings** > **GitLab Duo** and select **Change configuration**.
    - For GitLab.com subgroups: Select **Settings** > **General** and expand **GitLab Duo features**.
@@ -61,12 +64,15 @@ To turn GitLab Duo on or off for a group or subgroup:
 In GitLab 17.7, follow these instructions to turn GitLab Duo on or off
 for a group, including its subgroups and projects.
 
-> [!note]
-> In GitLab 17.7:
-> 
-> - For GitLab.com, the GitLab Duo settings page is only available for top-level groups, not for subgroups.
-> 
-> - For GitLab Self-Managed, the GitLab Duo settings page is not available for groups or subgroups.
+{{< alert type="note" >}}
+
+In GitLab 17.7:
+
+- For GitLab.com, the GitLab Duo settings page is only available for top-level groups, not for subgroups.
+
+- For GitLab Self-Managed, the GitLab Duo settings page is not available for groups or subgroups.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -74,7 +80,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for a top-level group:
 
-1. On the top bar, select **Search or go to** and find your top-level group.
+1. On the left sidebar, select **Search or go to** and find your top-level group.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Choose an option.
@@ -87,12 +93,15 @@ To turn GitLab Duo on or off for a top-level group:
 In GitLab 17.4 to 17.6, follow these instructions to turn GitLab Duo on or off
 for a group and its subgroups and projects.
 
-> [!note]
-> In GitLab 17.4 to 17.6:
-> 
-> - For GitLab.com, the GitLab Duo settings page is only available for top-level groups, not for subgroups.
-> 
-> - For GitLab Self-Managed, the GitLab Duo settings page is not available for groups or subgroups.
+{{< alert type="note" >}}
+
+In GitLab 17.4 to 17.6:
+
+- For GitLab.com, the GitLab Duo settings page is only available for top-level groups, not for subgroups.
+
+- For GitLab Self-Managed, the GitLab Duo settings page is not available for groups or subgroups.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -100,7 +109,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for a top-level group:
 
-1. On the top bar, select **Search or go to** and find your top-level group.
+1. On the left sidebar, select **Search or go to** and find your top-level group.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Choose an option.
@@ -119,7 +128,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for a group or subgroup:
 
-1. On the top bar, select **Search or go to** and find your group or subgroup.
+1. On the left sidebar, select **Search or go to** and find your group or subgroup.
 1. Select **Settings** > **General**.
 1. Expand **Permissions and group features**.
 1. Select or clear the **Use GitLab Duo features** checkbox.
@@ -146,7 +155,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings** > **General**.
 1. Expand **Visibility, project features, permissions**.
 1. Under **GitLab Duo**, turn the toggle on or off.
@@ -189,7 +198,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for an instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **GitLab Duo**.
 1. Select **Change configuration**.
 1. Choose an option.
@@ -207,7 +216,7 @@ Prerequisites:
 
 To turn GitLab Duo on or off for an instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Choose an option.

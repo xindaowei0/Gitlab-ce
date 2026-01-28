@@ -91,13 +91,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
 
           it_behaves_like 'project commits'
 
-          it_behaves_like 'authorizing granular token permissions', :read_commit do
-            let(:boundary_object) { project }
-            let(:request) do
-              get api(route, personal_access_token: pat)
-            end
-          end
-
           context 'when repository does not have commits' do
             let_it_be(:project) { create(:project, :empty_repo) }
 
@@ -252,36 +245,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
           end
 
           context "path optional parameter" do
-            it "returns current directory commits when provided path parameter is '.'" do
-              path = '.'
-
-              get api("/projects/#{project_id}/repository/commits?path=#{path}", user)
-
-              expect(json_response.size).to eq(20)
-              expect(json_response.first["id"]).to eq("498214de67004b1da3d820901307bed2a68a8ef6")
-              expect(response).to include_limited_pagination_headers
-            end
-
-            it "returns default project commits when provided path parameter is '/'" do
-              path = '/'
-
-              get api("/projects/#{project_id}/repository/commits?path=#{path}", user)
-
-              expect(json_response.size).to eq(20)
-              expect(json_response.first["id"]).to eq("b83d6e391c22777fca1ed3012fce84f633d7fed0")
-              expect(response).to include_limited_pagination_headers
-            end
-
-            it "returns project commits matching provided path parameter that starts with '/'" do
-              path = '/files/ruby/popen.rb'
-
-              get api("/projects/#{project_id}/repository/commits?path=#{path}", user)
-
-              expect(json_response.size).to eq(3)
-              expect(json_response.first["id"]).to eq("570e7b2abdd848b95f2f578043fc23bd6f6fd24d")
-              expect(response).to include_limited_pagination_headers
-            end
-
             it "returns project commits matching provided path parameter" do
               path = 'files/ruby/popen.rb'
 
@@ -616,13 +579,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
 
     subject(:request) { post api(url, user), headers: workhorse_headers }
 
-    it_behaves_like 'authorizing granular token permissions', :authorize_commit do
-      let(:boundary_object) { project }
-      let(:request) do
-        post api(url, personal_access_token: pat), headers: workhorse_headers
-      end
-    end
-
     context 'with workhorse headers' do
       it 'authorizes the upload' do
         request
@@ -734,13 +690,7 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
       context 'missing actions' do
         let(:params) { super().except(:actions) }
 
-        it_behaves_like 'returns bad request - validation error', "Provide at least one action, or set allow_empty to true"
-      end
-
-      context 'when actions is not an array' do
-        let(:params) { super().merge(actions: 'not an array') }
-
-        it_behaves_like 'returns bad request - validation error', "actions must be an array"
+        it_behaves_like 'returns bad request - validation error', "actions is required"
       end
 
       context 'actions validation' do
@@ -959,122 +909,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         end
       end
 
-      context 'when actions does not touch files' do
-        let(:base_params) do
-          {
-            branch: 'master',
-            commit_message: 'message'
-          }
-        end
-
-        shared_examples 'warns the user' do
-          it 'returns a 400 with the proper message' do
-            expect(response).to have_gitlab_http_status(:bad_request)
-
-            msg = "400 Bad request - Provide at least one action, or set allow_empty to true"
-            expect(json_response['message']).to eq(msg)
-          end
-        end
-
-        shared_examples 'creates an empty commit' do
-          it 'returns 200 and creates the empty commit' do
-            expect(response).to have_gitlab_http_status(:created)
-            expect(json_response['title']).to eq('message')
-            expect(json_response['stats']['additions']).to eq(0)
-            expect(json_response['stats']['deletions']).to eq(0)
-            expect(json_response['stats']['total']).to eq(0)
-          end
-        end
-
-        context 'when actions is empty' do
-          let(:params) { base_params.merge(actions: [], allow_empty: allow_empty) }
-
-          context 'when allow_empty is true' do
-            let(:allow_empty) { true }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'creates an empty commit'
-          end
-
-          context 'when allow_empty is false' do
-            let(:allow_empty) { false }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'warns the user'
-          end
-
-          context 'when allow_empty is nil' do
-            let(:allow_empty) { nil }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'warns the user'
-          end
-
-          context 'when allow_empty is not passed' do
-            let(:params) { base_params.merge(actions: []) }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'warns the user'
-          end
-        end
-
-        context 'when actions is not passed' do
-          let(:params) { base_params.merge(allow_empty: allow_empty) }
-
-          context 'when allow_empty is true' do
-            let(:allow_empty) { true }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'creates an empty commit'
-          end
-
-          context 'when allow_empty is false' do
-            let(:allow_empty) { false }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'warns the user'
-          end
-
-          context 'when allow_empty is nil' do
-            let(:allow_empty) { nil }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'warns the user'
-          end
-
-          context 'when allow_empty is not passed' do
-            let(:params) { base_params }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'warns the user'
-          end
-        end
-      end
-
       context 'a new file in project repo' do
         context 'when user is a direct project member' do
           let(:params) { valid_c_params }
@@ -1101,72 +935,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
               let(:request) { workhorse_body_upload(url, valid_c_params) }
               let(:message) { '403 Forbidden' }
             end
-          end
-        end
-
-        context 'when creating a commit with file actions' do
-          let(:base_params) do
-            {
-              branch: 'master',
-              commit_message: message,
-              actions: [
-                {
-                  action: 'create',
-                  file_path: new_file_path,
-                  content: 'puts 8'
-                }
-              ]
-            }
-          end
-
-          shared_examples 'creates a commit' do
-            it 'creates the commit' do
-              expect(response).to have_gitlab_http_status(:created)
-              expect(json_response['title']).to eq(message)
-              expect(json_response['stats']['additions']).to eq(1)
-              expect(json_response['stats']['deletions']).to eq(0)
-              expect(json_response['stats']['total']).to eq(1)
-            end
-          end
-
-          context 'when allow_empty is true' do
-            let(:params) { base_params.merge(allow_empty: true) }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'creates a commit'
-          end
-
-          context 'when allow_empty is false' do
-            let(:params) { base_params.merge(allow_empty: false) }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'creates a commit'
-          end
-
-          context 'when allow_empty is nil' do
-            let(:params) { base_params.merge(allow_empty: nil) }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'creates a commit'
-          end
-
-          context 'when allow_empty is missing' do
-            let(:params) { base_params }
-
-            before do
-              workhorse_body_upload(url, params)
-            end
-
-            include_examples 'creates a commit'
           end
         end
       end
@@ -1838,37 +1606,12 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
       end
     end
 
-    shared_examples 'does not filter content type in logs' do |content_type|
-      let(:params) do
-        {
-          branch: 'master',
-          commit_message: 'hello world',
-          actions: [
-            {
-              action: 'create',
-              file_path: 'foo/bar/baz.txt',
-              content: 'puts 8'
-            }
-          ]
-        }
-      end
-
-      it 'does not filter content-type in logs' do
-        expect(::API::API::LOGGER).to receive(:info).with(
-          hash_including(params: hash_including("Content-Type" => content_type))
-        )
-
-        workhorse_body_upload(url, params)
-      end
-    end
-
     context 'with json encoding' do
       it_behaves_like 'param validations'
       it_behaves_like 'update actions'
       it_behaves_like 'multiple operations'
       it_behaves_like 'chmod actions'
       it_behaves_like 'committing into a fork as a maintainer'
-      it_behaves_like 'does not filter content type in logs', 'application/json'
 
       it 'returns a 400 bad request with invalid json' do
         perform_workhorse_json_body_upload(url, 'not valid json {')
@@ -1922,7 +1665,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
       it_behaves_like 'multiple operations'
       it_behaves_like 'chmod actions'
       it_behaves_like 'committing into a fork as a maintainer'
-      it_behaves_like 'does not filter content type in logs', 'multipart/form-data; boundary=XXX'
 
       context 'for create actions' do
         let(:new_branch_name) { 'multipart-form-patch' }
@@ -2037,36 +1779,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         expect(json_response['message']).to include('Unsupported Content-Type: application/octet-stream')
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :create_commit do
-      let(:url) { "/projects/#{project_id}/repository/commits" }
-      let(:boundary_object) { project }
-
-      let(:granular_commit_params) do
-        {
-          branch: 'master',
-          commit_message: 'Created via granular PAT',
-          actions: [
-            {
-              action: 'create',
-              file_path: "files/test/granular-#{SecureRandom.hex(4)}.rb",
-              content: 'puts 8'
-            }
-          ]
-        }
-      end
-
-      let(:request) do
-        workhorse_body_upload(
-          api("/projects/#{project_id}/repository/commits", personal_access_token: pat),
-          granular_commit_params
-        )
-      end
-
-      before do
-        project.add_developer(user)
-      end
-    end
   end
 
   describe 'GET /projects/:id/repository/commits/:sha/refs' do
@@ -2174,13 +1886,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
           expect(response.headers['x-next-page']).to eq('')
           expect(response.headers['x-prev-page']).to include('1')
         end
-      end
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_commit_ref do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
       end
     end
   end
@@ -2455,13 +2160,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         expect(json_response['id']).to eq(commit.id)
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_commit do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
-      end
-    end
   end
 
   describe 'GET /projects/:id/repository/commits/:sha/diff' do
@@ -2579,13 +2277,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         end
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :read_commit_diff do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
-      end
-    end
   end
 
   describe 'GET /projects/:id/repository/commits/:sha/comments' do
@@ -2628,13 +2319,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         it_behaves_like '404 response' do
           let(:request) { get api(route, current_user) }
         end
-      end
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_commit_comment do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
       end
     end
 
@@ -2742,13 +2426,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
     let(:commit) { project.repository.commit }
     let(:commit_id) { commit.id }
     let(:route) { "/projects/#{project_id}/repository/commits/#{commit_id}/sequence" }
-
-    it_behaves_like 'authorizing granular token permissions', :read_commit_sequence do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api(route, personal_access_token: pat)
-      end
-    end
 
     context 'when commit does not exist' do
       let(:commit_id) { 'unknown' }
@@ -2972,13 +2649,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :cherry_pick_commit do
-      let(:boundary_object) { project }
-      let(:request) do
-        post api(route, personal_access_token: pat), params: { branch: branch }
-      end
-    end
   end
 
   describe 'POST :id/repository/commits/:sha/revert' do
@@ -2987,13 +2657,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
     let(:commit)    { project.commit(commit_id) }
     let(:branch)    { 'master' }
     let(:route)     { "/projects/#{project_id}/repository/commits/#{commit_id}/revert" }
-
-    it_behaves_like 'authorizing granular token permissions', :revert_commit do
-      let(:boundary_object) { project }
-      let(:request) do
-        post api(route, personal_access_token: pat), params: { branch: branch }
-      end
-    end
 
     shared_examples_for 'ref revert' do
       context 'when ref exists' do
@@ -3278,13 +2941,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         end
       end
     end
-
-    it_behaves_like 'authorizing granular token permissions', :create_commit_comment do
-      let(:boundary_object) { project }
-      let(:request) do
-        post api(route, personal_access_token: pat), params: { note: note }
-      end
-    end
   end
 
   describe 'GET /projects/:id/repository/commits/:sha/merge_requests' do
@@ -3372,13 +3028,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to include_limited_pagination_headers
         expect(json_response.length).to eq(0)
-      end
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :read_commit_merge_request do
-      let(:boundary_object) { project }
-      let(:request) do
-        get api("/projects/#{project.id}/repository/commits/#{commit.id}/merge_requests", personal_access_token: pat)
       end
     end
   end
@@ -3485,14 +3134,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
           expect(Time.parse(json_response['key']['created_at'])).to be_like_time(key.created_at)
           expect(Time.parse(json_response['key']['expires_at'])).to be_like_time(key.expires_at)
           expect(json_response['commit_source']).to eq('gitaly')
-        end
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :read_commit_signature do
-        let(:boundary_object) { project }
-        let(:user) { create(:user, email: commit.committer_email) }
-        let(:request) do
-          get api(route, personal_access_token: pat)
         end
       end
     end

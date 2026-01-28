@@ -18,10 +18,13 @@ title: Deploy to a Kubernetes cluster with cluster certificates (deprecated)
 
 {{< /history >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-> To connect your cluster to GitLab, use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
-> To deploy with the agent, use the [CI/CD workflow](../../clusters/agent/ci_cd_workflow.md).
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+To connect your cluster to GitLab, use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+To deploy with the agent, use the [CI/CD workflow](../../clusters/agent/ci_cd_workflow.md).
+
+{{< /alert >}}
 
 A Kubernetes cluster can be the destination for a deployment job. If
 

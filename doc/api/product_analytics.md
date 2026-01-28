@@ -2,7 +2,6 @@
 stage: Analytics
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use Cube to query the GitLab Product analytics API. Send queries, generate access tokens, and retrieve analytics metadata.
 title: Product analytics API
 ---
 
@@ -25,15 +24,21 @@ title: Product analytics API
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is not ready for production use.
+
+{{< /alert >}}
 
 Use this API to track user behavior and application usage.
 
-> [!note]
-> Make sure to define the `cube_api_base_url` and `cube_api_key` application settings first using [the API](settings.md).
+{{< alert type="note" >}}
+
+Make sure to define the `cube_api_base_url` and `cube_api_key` application settings first using [the API](settings.md).
+
+{{< /alert >}}
 
 ## Send query request to Cube
 
@@ -53,8 +58,11 @@ POST /projects/:id/product_analytics/request/dry-run
 
 The body of the load request must be a valid Cube query.
 
-> [!note]
-> When measuring `TrackedEvents`, you must use `TrackedEvents.*` for `dimensions` and `timeDimensions`. The same rule applies when measuring `Sessions`.
+{{< alert type="note" >}}
+
+When measuring `TrackedEvents`, you must use `TrackedEvents.*` for `dimensions` and `timeDimensions`. The same rule applies when measuring `Sessions`.
+
+{{< /alert >}}
 
 #### Tracked events example
 

@@ -869,7 +869,7 @@ Specific information applies to installations using Geo:
 
   - [Container registry](../../administration/packages/container_registry.md)
   - [Gitaly](../../administration/gitaly/tls_support.md)
-  - [GitLab Pages](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manually-add-ssltls-certificates)
+  - [GitLab Pages](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manual-addition-of-ssltls-certificates)
   - Workhorse
 
   You should check the size of your RSA keys (`openssl rsa -in <your-key-file> -text -noout | grep "Key:"`)
@@ -1307,12 +1307,15 @@ Migrate by moving your existing configuration under the new structure. `git_data
 
 **Migrate to the new structure**
 
-> [!warning]
-> If you are running Gitaly Cluster (Praefect), [migrate Praefect to the new configuration structure **first**](#praefect-configuration-structure-change).
-> Once this change is tested, proceed with your Gitaly nodes.
-> If Gitaly is misconfigured as part of the configuration structure change, [repository verification](../../administration/gitaly/praefect/configure.md#repository-verification)
-> will [delete metadata required for Gitaly Cluster (Praefect) to work](https://gitlab.com/gitlab-org/gitaly/-/issues/5529).
-> To protect against configuration mistakes, temporarily disable repository verification in Praefect.
+{{< alert type="warning" >}}
+
+If you are running Gitaly Cluster (Praefect), [migrate Praefect to the new configuration structure **first**](#praefect-configuration-structure-change).
+Once this change is tested, proceed with your Gitaly nodes.
+If Gitaly is misconfigured as part of the configuration structure change, [repository verification](../../administration/gitaly/praefect/configure.md#repository-verification)
+will [delete metadata required for Gitaly Cluster (Praefect) to work](https://gitlab.com/gitlab-org/gitaly/-/issues/5529).
+To protect against configuration mistakes, temporarily disable repository verification in Praefect.
+
+{{< /alert >}}
 
 1. If you're running Gitaly Cluster (Praefect), ensure repository verification is disabled on all Praefect nodes.
    Configure `verification_interval: 0`, and apply with `gitlab-ctl reconfigure`.
@@ -1331,8 +1334,11 @@ Migrate by moving your existing configuration under the new structure. `git_data
 
 The new structure is documented in the following script with the old keys described in a comment above the new keys.
 
-> [!warning]
-> Double check your update to `storage`. You must append `/repositories` to the value of `path`.
+{{< alert type="warning" >}}
+
+Double check your update to `storage`. You must append `/repositories` to the value of `path`.
+
+{{< /alert >}}
 
 ```ruby
 gitaly['configuration'] = {
@@ -1493,12 +1499,15 @@ Migrate by moving your existing configuration under the new structure. The new s
 
 **Migrate to the new structure**
 
-> [!warning]
-> Migrate Praefect to the new configuration structure **first**.
-> Once this change is tested, [proceed with your Gitaly nodes](#gitaly-configuration-structure-change).
-> If Gitaly is misconfigured as part of the configuration structure change, [repository verification](../../administration/gitaly/praefect/configure.md#repository-verification)
-> will [delete metadata required for Gitaly Cluster (Praefect) to work](https://gitlab.com/gitlab-org/gitaly/-/issues/5529).
-> To protect against configuration mistakes, temporarily disable repository verification in Praefect.
+{{< alert type="warning" >}}
+
+Migrate Praefect to the new configuration structure **first**.
+Once this change is tested, [proceed with your Gitaly nodes](#gitaly-configuration-structure-change).
+If Gitaly is misconfigured as part of the configuration structure change, [repository verification](../../administration/gitaly/praefect/configure.md#repository-verification)
+will [delete metadata required for Gitaly Cluster (Praefect) to work](https://gitlab.com/gitlab-org/gitaly/-/issues/5529).
+To protect against configuration mistakes, temporarily disable repository verification in Praefect.
+
+{{< /alert >}}
 
 1. When applying the new structure to your configuration:
    - Replace the `...` with the value from the old key.

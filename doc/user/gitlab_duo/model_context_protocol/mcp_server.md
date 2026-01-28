@@ -9,6 +9,7 @@ title: GitLab MCP server
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
@@ -22,8 +23,11 @@ title: GitLab MCP server
 
 {{< /history >}}
 
-> [!warning]
-> To provide feedback on this feature, leave a comment on [issue 561564](https://gitlab.com/gitlab-org/gitlab/-/issues/561564).
+{{< alert type="warning" >}}
+
+To provide feedback on this feature, leave a comment on [issue 561564](https://gitlab.com/gitlab-org/gitlab/-/issues/561564).
+
+{{< /alert >}}
 
 With the GitLab [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) server,
 you can securely connect AI tools and applications to your GitLab instance.
@@ -145,9 +149,12 @@ To configure the GitLab MCP server in Cursor:
 
 You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
 
-> [!warning]
-> You're responsible for guarding against prompt injection when you use these tools.
-> Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+{{< alert type="warning" >}}
+
+You're responsible for guarding against prompt injection when you use these tools.
+Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+
+{{< /alert >}}
 
 ## Connect Claude Code to the GitLab MCP server
 
@@ -179,9 +186,12 @@ To configure the GitLab MCP server in Claude Code:
 
 You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
 
-> [!warning]
-> You're responsible for guarding against prompt injection when you use these tools.
-> Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+{{< alert type="warning" >}}
+
+You're responsible for guarding against prompt injection when you use these tools.
+Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+
+{{< /alert >}}
 
 ## Connect Claude Desktop to the GitLab MCP server
 
@@ -224,9 +234,12 @@ To configure the GitLab MCP server in Claude Desktop:
 
 You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
 
-> [!warning]
-> You're responsible for guarding against prompt injection when you use these tools.
-> Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+{{< alert type="warning" >}}
+
+You're responsible for guarding against prompt injection when you use these tools.
+Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+
+{{< /alert >}}
 
 ## Connect Gemini Code Assist and Gemini CLI to the GitLab MCP server
 
@@ -258,9 +271,12 @@ To configure the GitLab MCP server in Gemini Code Assist or Gemini CLI:
 
 You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
 
-> [!warning]
-> You're responsible for guarding against prompt injection when you use these tools.
-> Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+{{< alert type="warning" >}}
+
+You're responsible for guarding against prompt injection when you use these tools.
+Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+
+{{< /alert >}}
 
 ## Connect GitHub Copilot in VS Code to the GitLab MCP server
 
@@ -287,9 +303,12 @@ To configure the GitLab MCP server in GitHub Copilot in VS Code:
 
 You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
 
-> [!warning]
-> You're responsible for guarding against prompt injection when you use these tools.
-> Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+{{< alert type="warning" >}}
+
+You're responsible for guarding against prompt injection when you use these tools.
+Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+
+{{< /alert >}}
 
 ## Connect Continue in VS Code to the GitLab MCP server
 
@@ -329,9 +348,12 @@ To configure the GitLab MCP server in Continue in VS Code:
 
 You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
 
-> [!warning]
-> You're responsible for guarding against prompt injection when you use these tools.
-> Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+{{< alert type="warning" >}}
+
+You're responsible for guarding against prompt injection when you use these tools.
+Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+
+{{< /alert >}}
 
 ## Connect OpenAI Codex to the GitLab MCP server
 
@@ -368,9 +390,12 @@ To configure the GitLab MCP server in OpenAI Codex:
 
 You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
 
-> [!warning]
-> You're responsible for guarding against prompt injection when you use these tools.
-> Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+{{< alert type="warning" >}}
+
+You're responsible for guarding against prompt injection when you use these tools.
+Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+
+{{< /alert >}}
 
 ## Connect Zed to the GitLab MCP server
 
@@ -414,6 +439,9 @@ To configure the GitLab MCP server in Zed:
 
 You can now start a new chat and ask a question depending on the [available tools](mcp_server_tools.md).
 
-> [!warning]
-> You're responsible for guarding against prompt injection when you use these tools.
-> Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+{{< alert type="warning" >}}
+
+You're responsible for guarding against prompt injection when you use these tools.
+Exercise extreme caution or use MCP tools only on GitLab objects you trust.
+
+{{< /alert >}}

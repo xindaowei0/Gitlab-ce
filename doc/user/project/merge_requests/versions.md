@@ -18,9 +18,12 @@ between the two branches are shown as a diff in the merge request. Each time
 you push commits to a branch connected to a merge request, GitLab updates the
 merge request diff to a new diff version.
 
-> [!note]
-> Diff versions are updated on each push, not each commit. If a push contains multiple
-> commits, only one new diff version is created.
+{{< alert type="note" >}}
+
+Diff versions are updated on each push, not each commit. If a push contains multiple
+commits, only one new diff version is created.
+
+{{< /alert >}}
 
 By default, GitLab compares the latest push in your source branch (`feature`)
 against the most recent commit in the target branch, often `main`.
@@ -39,7 +42,7 @@ Prerequisites:
 To compare diff versions:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Merge requests**.
+1. Select **Code** > **Merge requests**.
 1. Select a merge request.
 1. To view the current diff version for this merge request, select **Changes**.
 1. Next to **Compare** ({{< icon name="file-tree" >}}), select the pushes to compare. This example

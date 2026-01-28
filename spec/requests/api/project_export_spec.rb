@@ -134,11 +134,6 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
         end
 
         it_behaves_like 'get project export status ok'
-
-        it_behaves_like 'authorizing granular token permissions', :read_project_export do
-          let(:boundary_object) { project }
-          let(:request) { get api(path, personal_access_token: pat) }
-        end
       end
 
       context 'when user is a developer' do
@@ -293,11 +288,6 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
         end
 
         it_behaves_like 'get project download by strategy'
-
-        it_behaves_like 'authorizing granular token permissions', :download_project_export do
-          let(:boundary_object) { project_finished }
-          let(:request) { get api(download_path_finished, personal_access_token: pat) }
-        end
       end
 
       context 'when user is a developer' do
@@ -446,32 +436,6 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
           end
         end
 
-        context 'when export is already in progress' do
-          before do
-            allow_next_instance_of(Gitlab::ApplicationRateLimiter::BaseStrategy) do |strategy|
-              allow(strategy).to receive(:increment).and_return(0)
-            end
-          end
-
-          it '400 response if export already queued' do
-            create(:project_export_job, :queued, project: project, user: user)
-
-            request
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(json_response["message"]).to include('An export is already running or queued for this project.')
-          end
-
-          it '400 response if export already started' do
-            create(:project_export_job, :started, project: project, user: user)
-
-            request
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(json_response["message"]).to include('An export is already running or queued for this project.')
-          end
-        end
-
         context 'when rate limit is exceeded across projects' do
           before do
             allow_next_instance_of(Gitlab::ApplicationRateLimiter::BaseStrategy) do |strategy|
@@ -499,11 +463,6 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
         end
 
         it_behaves_like 'post project export start'
-
-        it_behaves_like 'authorizing granular token permissions', :create_project_export do
-          let(:boundary_object) { project }
-          let(:request) { post api(path, personal_access_token: pat) }
-        end
       end
 
       context 'when user is a developer' do
@@ -620,26 +579,12 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
             expect(response).to have_gitlab_http_status(:accepted)
           end
         end
-
-        it_behaves_like 'authorizing granular token permissions', :create_project_relation_export do
-          let(:boundary_object) { project }
-          let(:request) { post api(path, personal_access_token: pat) }
-        end
       end
 
       describe 'GET /projects/:id/export_relations/download' do
         context 'when export request is not batched' do
           let_it_be(:export) { create(:bulk_import_export, project: project, relation: 'labels', user: user) }
           let_it_be(:upload) { create(:bulk_import_export_upload, export: export) }
-
-          it_behaves_like 'authorizing granular token permissions', :download_project_relation_export do
-            before do
-              upload.update!(export_file: fixture_file_upload('spec/fixtures/bulk_imports/gz/labels.ndjson.gz'))
-            end
-
-            let(:boundary_object) { project }
-            let(:request) { get api(download_path, personal_access_token: pat) }
-          end
 
           context 'when export file exists' do
             it 'downloads exported project relation archive' do
@@ -759,16 +704,6 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
             end
           end
         end
-
-        context 'when export is from an offline transfer export' do
-          let_it_be(:export) { create(:bulk_import_export, :offline, project: project, relation: 'labels', user: user) }
-
-          it 'returns 404' do
-            get api(download_path, user)
-
-            expect(response).to have_gitlab_http_status(:not_found)
-          end
-        end
       end
 
       describe 'GET /projects/:id/export_relations/status' do
@@ -845,31 +780,6 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
             expect(response).to have_gitlab_http_status(:ok)
             expect(json_response).to be_empty
           end
-        end
-
-        context 'when exports exist from offline transfer exports' do
-          let_it_be(:offline_self_export) do
-            create(:bulk_import_export, :pending, :offline, project: project, relation: 'self', user: user)
-          end
-
-          it 'returns not_found when a relation not yet exported by direct transfer was specified' do
-            get api(status_path, user), params: { relation: 'self' }
-
-            expect(response).to have_gitlab_http_status(:not_found)
-          end
-
-          it 'does not return offline transfer relation ExportService in the list of all statuses' do
-            get api(status_path, user)
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response.pluck('relation')).not_to include('self')
-            expect(json_response.pluck('status')).not_to include(-2)
-          end
-        end
-
-        it_behaves_like 'authorizing granular token permissions', :read_project_relation_export do
-          let(:boundary_object) { project }
-          let(:request) { get api(status_path, personal_access_token: pat) }
         end
       end
 

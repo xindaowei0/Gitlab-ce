@@ -21,8 +21,11 @@ title: Group release API
 
 Use this API to interact with [projects releases](../user/project/releases/_index.md) in groups.
 
-> [!note]
-> To interact with project releases directly, see the [project release API](releases/_index.md).
+{{< alert type="note" >}}
+
+To interact with project releases directly, see the [project release API](releases/_index.md).
+
+{{< /alert >}}
 
 ## List all releases in a group
 

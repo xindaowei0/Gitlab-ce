@@ -101,7 +101,11 @@ The following regions are available only as secondary regions and don't support 
 | ------------------------ | ---- |
 | Asia Pacific (Hong Kong) | `ap-east-1` |
 | Asia Pacific (Melbourne) | `ap-southeast-4` |
+| Asia Pacific (Malaysia)  | `ap-southeast-5` |
+| Asia Pacific (Thailand)  | `ap-southeast-7` |
+| Canada West (Calgary)    | `ca-west-1` |
 | Europe (Spain)           | `eu-south-2` |
+| Mexico (Central)         | `mx-central-1` |
 
 Without SES support, you cannot send email notifications using the default configuration.
 To maintain email functionality in these regions,
@@ -118,10 +122,13 @@ with high availability configurations.
 
 GitLab matches your instance to the closest reference architecture size based on your number of users.
 
-> [!note]
-> GitLab Dedicated environments use additional cloud provider services beyond
-> the standard reference architectures to enhance security and stability.
-> As a result, GitLab Dedicated costs differ from standard reference architecture costs.
+{{< alert type="note" >}}
+
+GitLab Dedicated environments use additional cloud provider services beyond
+the standard reference architectures to enhance security and stability.
+As a result, GitLab Dedicated costs differ from standard reference architecture costs.
+
+{{< /alert >}}
 
 ## Related topics
 

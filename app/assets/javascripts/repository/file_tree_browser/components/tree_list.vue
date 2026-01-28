@@ -18,8 +18,6 @@ import Shortcut from '~/behaviors/shortcuts/shortcut.vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
 import { EVENT_OPEN_GLOBAL_SEARCH } from '~/vue_shared/global_search/constants';
 import getRefMixin from '~/repository/mixins/get_ref';
-import FileTreeBrowserPopover from '~/repository/file_tree_browser/components/file_tree_browser_popover.vue';
-import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
 import {
   normalizePath,
   dedupeByFlatPathAndId,
@@ -39,8 +37,6 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   components: {
-    UserCalloutDismisser,
-    FileTreeBrowserPopover,
     GlButton,
     FileRow,
     GlLoadingIcon,
@@ -62,11 +58,6 @@ export default {
       type: String,
       required: false,
       default: '',
-    },
-    isAnimating: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -113,9 +104,6 @@ export default {
         backgroundColor: 'var(--gl-highlight-target-background-color)',
       };
     },
-    targetElement() {
-      return this.$refs.toggle?.$el;
-    },
     ...mapState(useFileTreeBrowserVisibility, ['fileTreeBrowserIsPeekOn']),
   },
   watch: {
@@ -128,15 +116,13 @@ export default {
     fileTreeBrowserIsPeekOn() {
       this.$nextTick(() => this.observeItemVisibility());
     },
-    async currentRouterPath(newPath, oldPath) {
+    currentRouterPath(newPath, oldPath) {
       if (newPath && newPath !== oldPath) this.expandPathAncestors(newPath);
-      await this.$nextTick();
-      this.scrollFileRowIntoView(this.currentRouterPath);
     },
   },
   mounted() {
     this.observeItemVisibility();
-    this.loadInitialPath();
+    this.expandPathAncestors(this.currentRouterPath || '/');
     this.mousetrap = new Mousetrap();
 
     if (!this.shortcutsDisabled) {
@@ -148,11 +134,6 @@ export default {
     this.mousetrap.unbind(keysFor(FOCUS_FILE_TREE_BROWSER_FILTER_BAR));
   },
   methods: {
-    async loadInitialPath() {
-      await this.expandPathAncestors(this.currentRouterPath || '/');
-      await this.$nextTick();
-      this.scrollFileRowIntoView(this.currentRouterPath, 'center');
-    },
     observeItemVisibility() {
       this.itemObserver?.disconnect();
       const rootElement = this.fileTreeBrowserIsPeekOn
@@ -216,7 +197,6 @@ export default {
         const blobPath = normalizePath(blob.path);
         filesList.push({
           id: `${blobPath}-${blob.id}-${index}`,
-          type: 'blob',
           fileHash: blob.sha,
           path: blobPath,
           parentPath: path,
@@ -530,27 +510,6 @@ export default {
       this.activeItemId = nextItem.dataset?.itemId;
       nextItem.focus(); // Ensures the next available item is focussed after loading more items
     },
-    handleNavigate(itemPath, routerPath) {
-      if (!routerPath || this.isCurrentPath(itemPath)) return;
-      this.$router.push(routerPath);
-    },
-    scrollFileRowIntoView(path, block = 'nearest') {
-      const item = this.flatFilesList.find((i) => i.path === path);
-      if (!item) return;
-      const element = this.$el.querySelector(`[data-item-id="${item.id}"]`);
-      if (!element) return;
-      element.scrollIntoView({
-        behavior: 'instant',
-        block,
-      });
-    },
-    onFileClick() {
-      this.trackEvent('click_file_tree_browser_on_repository_page');
-    },
-    onTreeClick(item) {
-      this.toggleDirectory(item.path, { toggleClose: false });
-      this.handleNavigate(item.path, item.routerPath);
-    },
   },
   searchLabel: s__('Repository|Search files (*.vue, *.rb...)'),
 };
@@ -559,26 +518,13 @@ export default {
 <template>
   <section aria-labelledby="tree-list-heading" class="gl-flex gl-h-full gl-flex-col">
     <div class="gl-mb-3 gl-flex gl-items-center gl-gap-3">
-      <file-tree-browser-toggle
-        id="file-tree-browser-toggle"
-        ref="toggle"
-        :is-animating="isAnimating"
-      />
-      <user-callout-dismisser feature-name="file_tree_browser_popover">
-        <template #default="{ dismiss, shouldShowCallout }">
-          <file-tree-browser-popover
-            v-if="shouldShowCallout"
-            :target-element="targetElement"
-            @dismiss="dismiss"
-          />
-        </template>
-      </user-callout-dismisser>
+      <file-tree-browser-toggle />
       <h3 id="tree-list-heading" class="gl-heading-3 gl-mb-0">
         {{ __('Files') }}
       </h3>
     </div>
 
-    <div class="gl-relative gl-flex gl-pr-3">
+    <div class="gl-relative gl-flex">
       <gl-button
         ref="filterInput"
         icon="search"
@@ -612,7 +558,7 @@ export default {
       <ul
         v-if="flatFilesList.length"
         ref="fileTreeList"
-        class="gl-h-full gl-min-h-0 gl-flex-grow gl-list-none gl-overflow-y-auto !gl-pl-2 gl-pr-3"
+        class="gl-h-full gl-min-h-0 gl-flex-grow gl-list-none gl-overflow-y-auto !gl-pl-2"
         role="tree"
         @keydown="onTreeKeydown"
       >
@@ -629,28 +575,28 @@ export default {
           :aria-posinset="siblingInfo(item)[1]"
           :aria-label="item.name"
           :tabindex="item.id === activeItemId ? 0 : -1"
-          class="gl-action-neutral-colors gl-w-fit gl-min-w-full gl-rounded-lg focus-visible:gl-focus-inset"
+          class="gl-action-neutral-colors gl-rounded-lg focus-visible:gl-focus-inset"
           :style="isCurrentPath(item.path) ? activeStyles : {}"
           @click="activeItemId = item.id"
         >
           <file-row
             v-if="appearedItems[item.id]"
             :file="item"
+            :file-url="item.routerPath"
             :level="item.level"
             :opened="item.opened"
             :loading="item.loading"
             show-tree-toggle
             roving-tabindex
+            :style="{ '--level': item.level }"
             :class="{
               'tree-list-parent': item.level > 0,
             }"
-            :bold-text="isCurrentPath(item.path)"
-            class="gl-relative !gl-mx-0"
-            @clickTree="onTreeClick(item)"
-            @toggleTree.stop="toggleDirectory(item.path)"
-            @clickSubmodule="handleClickSubmodule(item.webUrl)"
-            @clickFile="handleNavigate(item.path, item.routerPath)"
-            @clickRow="onFileClick"
+            :file-classes="isCurrentPath(item.path) ? 'gl-font-bold' : 'gl-text-subtle'"
+            class="gl-relative !gl-mx-0 gl-w-fit gl-min-w-full"
+            truncate-middle
+            @clickTree="(options) => toggleDirectory(item.path, options)"
+            @clickSubmodule="handleClickSubmodule"
             @showMore="handleShowMore(item.parentPath, $event)"
           />
           <div v-else data-placeholder-item class="gl-h-7" tabindex="-1"></div>

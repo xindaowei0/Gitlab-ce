@@ -1,7 +1,0 @@
----
-name: create_release
-description: Grants the ability to create releases
-permissions:
-  - create_release
-boundaries:
-  - project

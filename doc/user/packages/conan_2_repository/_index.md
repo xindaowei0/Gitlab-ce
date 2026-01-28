@@ -20,25 +20,34 @@ title: Conan 2 packages in the package registry
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+The Conan 2 package registry for GitLab is under development and isn't ready for production use due to
+limited functionality. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/8258) details the remaining
+work and timelines to make it production ready.
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+The Conan 2 registry is not FIPS compliant and is disabled when FIPS mode is enabled.
+
+{{< /alert >}}
 
 Publish Conan 2 packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.
-
-> [!warning]
-> The Conan 2 package registry for GitLab is under development and isn't ready for production use due to
-> limited functionality. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/8258) details the remaining
-> work and timelines to make it production ready.
 
 To publish Conan 2 packages to the package registry, add the package registry as a
 remote and authenticate with it.
 
 Then you can run `conan` commands and publish your package to the
 package registry.
-
-> [!note]
-> The Conan registry is not FIPS compliant and is disabled when FIPS mode is enabled.
 
 For documentation of the specific API endpoints that the Conan 2 package manager client uses, see [Conan v2 API](../../../api/packages/conan_v2.md)
 
@@ -118,9 +127,12 @@ conan remote login -p <personal_access_token or deploy_token> gitlab <gitlab_use
 Now when you run commands with `--remote=gitlab`, your username and password are
 included in the requests.
 
-> [!note]
-> Because your authentication with GitLab expires on a regular basis, you may
-> occasionally need to re-enter your personal access token.
+{{< alert type="note" >}}
+
+Because your authentication with GitLab expires on a regular basis, you may
+occasionally need to re-enter your personal access token.
+
+{{< /alert >}}
 
 ## Publish a Conan 2 package
 
@@ -209,14 +221,17 @@ Prerequisites:
    conan install ../conanfile.txt
    ```
 
-> [!note]
-> If you try installing the package you created in this tutorial, the install command
-> has no effect because the package already exists.
-> Use this command to remove an existing package locally and then try again:
-> 
-> ```shell
-> conan remove hello/0.1@mycompany/beta
-> ```
+{{< alert type="note" >}}
+
+If you try installing the package you created in this tutorial, the install command
+has no effect because the package already exists.
+Use this command to remove an existing package locally and then try again:
+
+```shell
+conan remove hello/0.1@mycompany/beta
+```
+
+{{< /alert >}}
 
 ## Remove a Conan 2 package
 
@@ -263,14 +278,9 @@ To search by full or partial package name, or by exact recipe, run the
 The scope of your search depends on your Conan remote configuration. Your search includes all
 packages in the target project, as long as you have permission to access it.
 
-The limit of the search results is 500 packages, and the results are sorted by the most recently published packages.
-
 {{< alert type="note" >}}
 
-When searching for packages, the Conan v2 CLI displays only package details
-for packages uploaded with Conan v2. Packages uploaded with Conan v1 appear in search results,
-but their details are not shown. This is because Conan v2 expects package references without the
-`recipe_hash` field, which is present in packages uploaded with Conan v1.
+The limit of the search results is 500 packages, and the results are sorted by the most recently published packages.
 
 {{< /alert >}}
 

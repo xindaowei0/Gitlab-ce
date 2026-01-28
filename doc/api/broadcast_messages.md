@@ -28,7 +28,7 @@ GET requests do not require authentication. All other broadcast message API endp
 - Guests result in `401 Unauthorized`.
 - Regular users result in `403 Forbidden`.
 
-## List all broadcast messages
+## Get all broadcast messages
 
 {{< details >}}
 
@@ -37,7 +37,7 @@ GET requests do not require authentication. All other broadcast message API endp
 
 {{< /details >}}
 
-Lists all broadcast messages.
+List all broadcast messages.
 
 ```plaintext
 GET /broadcast_messages
@@ -69,7 +69,7 @@ Example response:
 ]
 ```
 
-## Retrieve a broadcast message
+## Get a specific broadcast message
 
 {{< details >}}
 
@@ -78,7 +78,7 @@ Example response:
 
 {{< /details >}}
 
-Retrieves a specified broadcast message.
+Get a specific broadcast message.
 
 ```plaintext
 GET /broadcast_messages/:id
@@ -116,10 +116,13 @@ Example response:
 
 ## Create a broadcast message
 
-> [!warning]
-> Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
+{{< alert type="warning" >}}
 
-Creates a broadcast message.
+Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
+
+{{< /alert >}}
+
+Create a new broadcast message.
 
 ```plaintext
 POST /broadcast_messages
@@ -190,10 +193,13 @@ Example response:
 
 ## Update a broadcast message
 
-> [!warning]
-> Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
+{{< alert type="warning" >}}
 
-Updates a specified broadcast message.
+Broadcast messages are publicly accessible through the API regardless of targeting settings. Do not include sensitive or confidential information, and do not use broadcast messages to communicate private information to specific groups or projects.
+
+{{< /alert >}}
+
+Update an existing broadcast message.
 
 ```plaintext
 PUT /broadcast_messages/:id
@@ -266,7 +272,7 @@ Example response:
 
 ## Delete a broadcast message
 
-Deletes a specified broadcast message.
+Delete a broadcast message.
 
 ```plaintext
 DELETE /broadcast_messages/:id

@@ -54,20 +54,14 @@ To configure the bot in Telegram:
 
 {{< /history >}}
 
-Prerequisites:
-
-- Administrator access for instance enablement.
-- The Owner role for group enablement.
-- The Maintainer or Owner role for project enablement.
-
 After you invite the bot to a Telegram channel, you can configure GitLab to send notifications:
 
 1. To enable the integration:
    - **For your group or project**:
-     1. On the top bar, select **Search or go to** and find your project or group.
+     1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md), this field is on the top bar.
      1. Select **Settings** > **Integrations**.
    - **For your instance**:
-     1. In the upper-right corner, select **Admin**.
+     1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md), in the upper-right corner, select **Admin**.
      1. Select **Settings** > **Integrations**.
 1. Select **Telegram**.
 1. Under **Enable integration**, select the **Active** checkbox.
@@ -79,8 +73,6 @@ After you invite the bot to a Telegram channel, you can configure GitLab to send
    - Optional. In **Message thread ID**, paste the unique identifier for the target message thread (topic in a forum supergroup).
    - Optional. Select the **Notify only broken pipelines** checkbox
      to receive notifications for failed pipelines only.
-   - Optional. Select the **Notify only when status changes** checkbox
-     to receive notifications only when the pipeline status for the ref changes.
    - Optional. From the **Branches for which notifications are to be sent** dropdown list,
      select the branches you want to receive notifications for.
 1. Optional. Select **Test settings**.

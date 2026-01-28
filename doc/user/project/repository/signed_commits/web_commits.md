@@ -20,10 +20,13 @@ title: Signed commits from the GitLab UI
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 When you create a commit using the GitLab user interface, the commit is not pushed directly by you.
 Instead, the commit is created on your behalf.
@@ -63,7 +66,7 @@ When a commit is signed by the instance, GitLab relies on the `Author` field for
 
 ## Commits created using REST API
 
-[Commits created using the REST API](../../../../api/commits.md#create-a-commit).
+[Commits created using the REST API](../../../../api/commits.md#create-a-commit-with-multiple-files-and-actions).
 are also considered as web-based commits.
 Using the REST API endpoint, you can set `author_name` and `author_email` fields of the commit,
 which makes it possible to create commits on behalf of other users.

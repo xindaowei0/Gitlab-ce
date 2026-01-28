@@ -115,14 +115,14 @@ To approve or reject a deployment:
 1. Optional. Add a comment which describes your reason for approving or rejecting the deployment.
 1. Select **Approve** or **Reject**.
 
-You can also [use the API](../../api/deployments.md#approve-or-reject-a-deployment).
+You can also [use the API](../../api/deployments.md#approve-or-reject-a-blocked-deployment).
 
 You can give only one approval per deployment, even if you are a member of multiple
 approver groups. [Issue 457541](https://gitlab.com/gitlab-org/gitlab/-/issues/457541)
 proposes to change this behavior so that the same user can give multiple
 approvals per deployment from different approver groups.
 
-Deployment approval doesn't automatically trigger the corresponding deployment job. You must [manually run the job](../jobs/job_control.md#run-a-manual-job).
+The corresponding deployment job does not run automatically after a deployment is approved.
 
 ### View the approval details of a deployment
 
@@ -159,7 +159,7 @@ To view your deployments:
 
 A deployment with the **blocked** label is blocked.
 
-To get the approval status of a deployment, you can also [use the API](../../api/deployments.md#retrieve-a-deployment).
+To view your deployments, you can also [use the API](../../api/deployments.md#get-a-specific-deployment).
 The `status` field indicates whether a deployment is blocked.
 
 ## Related topics

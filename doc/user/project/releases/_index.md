@@ -26,8 +26,11 @@ Your users benefit from:
 - Ability to download specific versions with their corresponding assets
 - Simple way to track your project's evolution over time
 
-> [!warning]
-> Deleting a Git tag associated with a release also deletes the release.
+{{< alert type="warning" >}}
+
+Deleting a Git tag associated with a release also deletes the release.
+
+{{< /alert >}}
 
 When you create a release, or after, you can:
 
@@ -91,11 +94,11 @@ By default, GitLab fetches the release using `released_at` time. The use of the 
 GitLab provides an RSS feed of a project's releases, in Atom format. To view the feed:
 
 1. For projects you are a member of:
-   1. In the top bar, select **Search or go to** and find your project.
+   1. On the top bar, select **Search or go to** and find your project.
    1. Select **Deploy** > **Releases**.
 1. For all projects:
    1. Go to the **Project overview** page.
-   1. In the right sidebar, select **Releases** ({{< icon name="rocket-launch" >}}).
+   1. On the right sidebar, select **Releases** ({{< icon name="rocket-launch" >}}).
 1. In the upper-right corner, select the feed symbol ({{< icon name="rss" >}}).
 
 ## Create a release
@@ -319,10 +322,13 @@ Here is an example of milestones with no releases, one release, and two releases
 
 ![Milestones with and without Release associations](img/milestone_list_with_releases_v12_5.png)
 
-> [!note]
-> A subgroup's project releases cannot be associated with a parent group's milestone. To learn
-> more, read issue #328054,
-> [Releases cannot be associated with a supergroup milestone](https://gitlab.com/gitlab-org/gitlab/-/issues/328054).
+{{< alert type="note" >}}
+
+A subgroup's project releases cannot be associated with a parent group's milestone. To learn
+more, read issue #328054,
+[Releases cannot be associated with a supergroup milestone](https://gitlab.com/gitlab-org/gitlab/-/issues/328054).
+
+{{< /alert >}}
 
 ## Get notified when a release is created
 
@@ -334,7 +340,7 @@ To subscribe to notifications for releases:
 1. Select **Notification setting** (the bell icon).
 1. In the list, select **Custom**.
 1. Select the **New release** checkbox.
-1. Close the dialog to save.
+1. Close the dialog box to save.
 
 ## Prevent unintentional releases by setting a deploy freeze
 
@@ -430,7 +436,7 @@ To make releases available publicly, set the following [project settings](../set
 - Users with at least the Developer role
   have write access to the project releases and assets.
 - If a release is associated with a [protected tag](../protected_tags.md),
-  the user must be [allowed to create the protected tag](../protected_tags.md#configure-protected-tags) too.
+  the user must be [allowed to create the protected tag](../protected_tags.md#configuring-protected-tags) too.
 
 As an example of release permission control, you can allow only
 users with at least the Maintainer role
@@ -481,7 +487,7 @@ the UI/API request might result in an authorization failures, such as:
 - `Something went wrong while creating a new release`
 
 Make sure that the user or a service/bot account is allowed to
-[create the protected tag](../protected_tags.md#configure-protected-tags) too.
+[create the protected tag](../protected_tags.md#configuring-protected-tags) too.
 
 See [the release permissions](#release-permissions) for more information.
 

@@ -26,9 +26,12 @@ The GitLab Pages daemon runs as a separate process and can be configured either 
 as GitLab or on its own dedicated infrastructure.
 For user documentation, see [GitLab Pages](../../user/project/pages/_index.md).
 
-> [!note]
-> This guide is for Linux package installations. If you have a self-compiled GitLab installation, see
-> [GitLab Pages administration for self-compiled installations](source.md).
+{{< alert type="note" >}}
+
+This guide is for Linux package installations. If you have a self-compiled GitLab installation, see
+[GitLab Pages administration for self-compiled installations](source.md).
+
+{{< /alert >}}
 
 ## The GitLab Pages daemon
 
@@ -63,10 +66,6 @@ supporting custom domains, a secondary IP is not needed.
 
 This section describes the prerequisites for configuring GitLab Pages.
 
-> [!note]
-> If your GitLab instance and the Pages daemon are deployed in a private network or behind a firewall,
-> your GitLab Pages websites are only accessible to devices and users with access to the private network.
-
 ### Wildcard domains
 
 Before configuring Pages for wildcard domains, you must:
@@ -76,13 +75,8 @@ Before configuring Pages for wildcard domains, you must:
    | GitLab domain        | Pages domain        | Does it work? |
    | -------------------- | ------------------- | ------------- |
    | `example.com`        | `example.io`        | {{< icon name="check-circle" >}} Yes |
-   | `example.com`        | `pages.example.com` | {{< icon name="dotted-circle" >}} No <sup>1</sup> |
+   | `example.com`        | `pages.example.com` | {{< icon name="dotted-circle" >}} No |
    | `gitlab.example.com` | `pages.example.com` | {{< icon name="check-circle" >}} Yes |
-
-   **Footnotes**:
-
-   1. If the Pages domain is a subdomain of your GitLab instance domain,
-      all deployed Pages sites can access GitLab session cookies.
 
 1. Configure a **wildcard DNS record**.
 1. Optional. Have a **wildcard certificate** for that domain if you decide to
@@ -100,19 +94,20 @@ Before configuring Pages for single-domain sites, you must:
    | GitLab domain        | Pages domain        | Supported |
    | -------------------- | ------------------- | ------------- |
    | `example.com`        | `example.io`        | {{< icon name="check-circle" >}} Yes |
-   | `example.com`        | `pages.example.com` | {{< icon name="dotted-circle" >}} No <sup>1</sup> |
+   | `example.com`        | `pages.example.com` | {{< icon name="dotted-circle" >}} No |
    | `gitlab.example.com` | `pages.example.com` | {{< icon name="check-circle" >}} Yes |
-
-   **Footnotes**:
-
-   1. If the Pages domain is a subdomain of your GitLab instance domain,
-      all deployed Pages sites can access GitLab session cookies.
 
 1. Configure a **DNS record**.
 1. Optional. If you decide to serve Pages under HTTPS, have a **TLS certificate** for that domain.
 1. Optional but recommended. Enable [instance runners](../../ci/runners/_index.md)
    so that your users don't have to bring their own.
 1. For custom domains, have a **secondary IP**.
+
+{{< alert type="note" >}}
+
+If your GitLab instance and the Pages daemon are deployed in a private network or behind a firewall, your GitLab Pages websites are only accessible to devices/users that have access to the private network.
+
+{{< /alert >}}
 
 ### Add the domain to the Public Suffix List
 
@@ -199,8 +194,11 @@ This example contains the following:
 - `192.0.2.1`: The primary IP of your GitLab instance.
 - `192.0.2.2`: The secondary IP, which is dedicated to GitLab Pages. It must be different than the primary IP.
 
-> [!note]
-> You should not use the GitLab domain to serve user pages. For more information, see [Security](#security).
+{{< alert type="note" >}}
+
+You should not use the GitLab domain to serve user pages. For more information see the [security section](#security).
+
+{{< /alert >}}
 
 ## Configuration
 
@@ -235,7 +233,7 @@ To configure GitLab Pages to use wildcard domains:
 
 The resulting URL scheme is `http://<namespace>.example.io/<project_slug>`.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [How to Enable GitLab Pages for GitLab CE and EE](https://youtu.be/dD8c7WNcc6s).
 <!-- Video published on 2017-02-22 -->
 
@@ -278,11 +276,14 @@ To configure GitLab Pages to use single-domain sites:
 
 The resulting URL scheme is `http://example.io/<namespace>/<project_slug>`.
 
-> [!warning]
-> GitLab Pages supports only one URL scheme at a time:
-> wildcard domains or single-domain sites.
-> If you enable `namespace_in_path`, existing GitLab Pages websites
-> are accessible only on single-domain.
+{{< alert type="warning" >}}
+
+GitLab Pages supports only one URL scheme at a time:
+wildcard domains or single-domain sites.
+If you enable `namespace_in_path`, existing GitLab Pages websites
+are accessible only on single-domain.
+
+{{< /alert >}}
 
 ### Wildcard domains with TLS support
 
@@ -292,7 +293,7 @@ public internet.
 Prerequisites:
 
 - You've configured [wildcard DNS](#dns-configuration).
-- You have a TLS certificate. It can be either wildcard or any other type meeting the [requirements](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manually-add-ssltls-certificates).
+- You have a TLS certificate. It can be either wildcard or any other type meeting the [requirements](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manual-addition-of-ssltls-certificates).
 
 1. Place the wildcard TLS certificate for `*.example.io` and the key inside `/etc/gitlab/ssl`.
 1. In `/etc/gitlab/gitlab.rb` specify the following configuration:
@@ -319,8 +320,11 @@ Prerequisites:
 
 The resulting URL scheme is `https://<namespace>.example.io/<project_slug>`.
 
-> [!warning]
-> Only one wildcard can be assigned to an instance.
+{{< alert type="warning" >}}
+
+Multiple wildcards for one instance is not supported. Only one wildcard per instance can be assigned.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -390,11 +394,14 @@ Prerequisites:
 
 The resulting URL scheme is `https://example.io/<namespace>/<project_slug>`.
 
-> [!warning]
-> GitLab Pages supports only one URL scheme at a time:
-> wildcard domains or single-domain sites.
-> If you enable `namespace_in_path`, existing GitLab Pages websites
-> are accessible only as single-domain sites.
+{{< alert type="warning" >}}
+
+GitLab Pages supports only one URL scheme at a time:
+wildcard domains or single-domain sites.
+If you enable `namespace_in_path`, existing GitLab Pages websites
+are accessible only as single-domain sites.
+
+{{< /alert >}}
 
 ### Wildcard domains with TLS-terminating Load Balancer
 
@@ -567,7 +574,7 @@ Prerequisites:
 
 - You've configured wildcard DNS.
 - You have a TLS certificate. It can be either wildcard or any other type meeting the
-  [requirements](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manually-add-ssltls-certificates).
+  [requirements](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#manual-addition-of-ssltls-certificates).
 - Secondary IP.
 
 1. Place the wildcard TLS certificate for `*.example.io` and the key inside `/etc/gitlab/ssl`.
@@ -602,15 +609,18 @@ Prerequisites:
 ### Custom domain verification
 
 To prevent malicious users from hijacking domains that don't belong to them,
-GitLab supports [custom domain verification](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md).
+GitLab supports [custom domain verification](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md#steps).
 When adding a custom domain, users are required to prove they own it by
 adding a GitLab-controlled verification code to the DNS records for that domain.
 
-> [!warning]
-> Disabling domain verification is unsafe and can lead to various vulnerabilities.
-> If you do disable it, either ensure that the Pages root domain itself does not point to the
-> secondary IP or add the root domain as custom domain to a project; otherwise, any user can add this
-> domain as a custom domain to their project.
+{{< alert type="warning" >}}
+
+Disabling domain verification is unsafe and can lead to various vulnerabilities.
+If you do disable it, either ensure that the Pages root domain itself does not point to the
+secondary IP or add the root domain as custom domain to a project; otherwise, any user can add this
+domain as a custom domain to their project.
+
+{{< /alert >}}
 
 If your user base is private or otherwise trusted, you can disable the
 verification requirement:
@@ -663,9 +673,12 @@ Pages access control is disabled by default. To enable it:
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 1. Users can now configure it in their [projects' settings](../../user/project/pages/pages_access_control.md).
 
-> [!note]
-> For this setting to be effective with multi-node setups, it has to be applied to
-> all the App nodes and Sidekiq nodes.
+{{< alert type="note" >}}
+
+For this setting to be effective with multi-node setups, it has to be applied to
+all the App nodes and Sidekiq nodes.
+
+{{< /alert >}}
 
 #### Using Pages with reduced authentication scope
 
@@ -837,9 +850,12 @@ To configure the certificates in your GitLab Pages server:
 
 ### ZIP serving and cache configuration
 
-> [!warning]
-> These instructions deal with some advanced settings of your GitLab instance. The recommended default values are set inside GitLab Pages. You should
-> change these settings only if absolutely necessary. Use extreme caution.
+{{< alert type="warning" >}}
+
+These instructions deal with some advanced settings of your GitLab instance. The recommended default values are set inside GitLab Pages. You should
+change these settings only if absolutely necessary. Use extreme caution.
+
+{{< /alert >}}
 
 GitLab Pages can serve content from ZIP archives through object storage.
 It uses an in-memory cache to increase the performance when serving content from a ZIP
@@ -1011,7 +1027,7 @@ Prerequisites:
 
 To set the maximum size of each GitLab Pages site in a group, overriding the inherited setting:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand **Pages**.
 1. Enter a value under **Maximum size** in MB.
@@ -1032,7 +1048,7 @@ Prerequisites:
 
 To set the maximum size of GitLab Pages site in a project, overriding the inherited setting:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Deploy** > **Pages**.
 1. In **Maximum size of pages**, enter the size in MB.
 1. Select **Save changes**.
@@ -1090,10 +1106,13 @@ your main application server.
 
 To configure GitLab Pages on a separate server:
 
-> [!warning]
-> The following procedure includes steps to back up and edit the
-> `gitlab-secrets.json` file. This file contains secrets that control
-> database encryption. Proceed with caution.
+{{< alert type="warning" >}}
+
+The following procedure includes steps to back up and edit the
+`gitlab-secrets.json` file. This file contains secrets that control
+database encryption. Proceed with caution.
+
+{{< /alert >}}
 
 1. Optional. To enable access control, add the following to `/etc/gitlab/gitlab.rb` and [reconfigure the **GitLab server**](../restart_gitlab.md#reconfigure-a-linux-package-installation):
 
@@ -1223,11 +1242,14 @@ However, the recommended values are set for you and should only be modified if n
 Incorrect configuration of these values may result in intermittent
 or persistent errors, or the Pages Daemon serving old content.
 
-> [!note]
-> Expiry, interval and timeout flags use [Go duration formatting](https://pkg.go.dev/time#ParseDuration).
-> A duration string is a possibly signed sequence of decimal numbers,
-> each with optional fraction and a unit suffix, such as `300ms`, `1.5h` or `2h45m`.
-> Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`.
+{{< alert type="note" >}}
+
+Expiry, interval and timeout flags use [Go duration formatting](https://pkg.go.dev/time#ParseDuration).
+A duration string is a possibly signed sequence of decimal numbers,
+each with optional fraction and a unit suffix, such as `300ms`, `1.5h` or `2h45m`.
+Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`.
+
+{{< /alert >}}
 
 Examples:
 
@@ -1260,9 +1282,12 @@ The following [object storage](../object_storage.md) settings are:
 | `remote_directory` | The name of the bucket where Pages site content is stored. | |
 | `connection` | Various connection options described below. | |
 
-> [!note]
-> If you want to stop using and disconnect the NFS server, you need to
-> [explicitly disable local storage](#disable-pages-local-storage).
+{{< alert type="note" >}}
+
+If you want to stop using and disconnect the NFS server, you need to
+[explicitly disable local storage](#disable-pages-local-storage).
+
+{{< /alert >}}
 
 ### S3-compatible connection settings
 

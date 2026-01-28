@@ -368,7 +368,7 @@ module Types
     end
 
     def security_auto_fix
-      object.author == ::Users::Internal.in_organization(object.project.organization).security_bot
+      object.author == ::Users::Internal.for_organization(object.project.organization).security_bot
     end
 
     def merge_user
@@ -407,7 +407,7 @@ module Types
     end
 
     def notes_count_for_collection(key)
-      BatchLoader::GraphQL.for(object.id).batch(key: key) do |ids, loader, _args|
+      BatchLoader::GraphQL.for(object.id).batch(key: key) do |ids, loader, args|
         counts = Note.count_for_collection(
           ids,
           'MergeRequest',

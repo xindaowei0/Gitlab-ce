@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe RateLimitedService, feature_category: :rate_limiting do
   let(:key) { :issues_create }
   let(:scope) { [:container, :current_user] }
-  let(:opts) { { scope: scope, users_allowlist: -> { [build_stubbed(:support_bot).username] } } }
+  let(:opts) { { scope: scope, users_allowlist: -> { [Users::Internal.support_bot.username] } } }
   let(:rate_limiter) { ::Gitlab::ApplicationRateLimiter }
 
   describe 'RateLimitedError' do
@@ -25,7 +25,7 @@ RSpec.describe RateLimitedService, feature_category: :rate_limiting do
         request = instance_double(Grape::Request)
         user = instance_double(User)
 
-        expect(rate_limiter).to receive(:log_request).with(request, :"#{key}_request_limit", user)
+        expect(rate_limiter).to receive(:log_request).with(request, "#{key}_request_limit".to_sym, user)
 
         subject.log_request(request, user)
       end

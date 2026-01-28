@@ -33,9 +33,12 @@ The `ROOT_PATH` varies per environment:
 
 ## Changing the job logs local location
 
-> [!note]
-> For Docker installations, you can change the path where your data is mounted.
-> For the Helm chart, use object storage.
+{{< alert type="note" >}}
+
+For Docker installations, you can change the path where your data is mounted.
+For the Helm chart, use object storage.
+
+{{< /alert >}}
 
 To change the location where the job logs are stored:
 
@@ -177,15 +180,21 @@ job output in the UI is empty.
 For details on how to delete job logs by using GitLab CLI,
 see [Delete job logs](../../user/storage_management_automation.md#delete-job-logs).
 
+Alternatively, you can delete job logs with shell commands. For example, to delete all job logs older than 60 days, run the following
+command from a shell in your GitLab instance.
+
+{{< alert type="note" >}}
+
 For the Helm chart, use the storage management tools provided with your object
 storage.
 
-Alternatively, you can delete job logs with shell commands.
-For example, to delete all job logs older than 60 days, run the following
-command from a shell in your GitLab instance.
+{{< /alert >}}
 
-> [!warning]
-> The following command permanently deletes the log files and is irreversible.
+{{< alert type="warning" >}}
+
+The following command permanently deletes the log files and is irreversible.
+
+{{< /alert >}}
 
 {{< tabs >}}
 

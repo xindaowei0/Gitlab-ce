@@ -31,10 +31,13 @@ title: Product analytics
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is not ready for production use.
+
+{{< /alert >}}
 
 The product analytics feature empowers you to track user behavior and gain insights into how your
 applications are used and how users interact with your product.
@@ -42,7 +45,7 @@ By using the data collected with product analytics in GitLab, you can better und
 identify friction points in funnels, make data-driven product decisions, and ultimately build better
 products that drive user engagement and business growth.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview of the product analytics setup and functionality,
 watch the [Product Analytics walkthrough videos](https://www.youtube.com/playlist?list=PL05JrBw4t0Kqfb4oLOFKkXxNrBJzDQ3sL&feature=shared).
 
@@ -151,9 +154,12 @@ Prerequisites:
 
 - You must have administrator access for the instance.
 
-> [!note]
-> These instance-level settings are required to enable product analytics on GitLab Self-Managed,
-> and cascade to all projects by default.
+{{< alert type="note" >}}
+
+These instance-level settings are required to enable product analytics on GitLab Self-Managed,
+and cascade to all projects by default.
+
+{{< /alert >}}
 
 To enable product analytics on your instance:
 

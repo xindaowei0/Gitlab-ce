@@ -2,14 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: Plan limits API
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -22,9 +21,9 @@ Prerequisites:
 
 - You must have administrator access to the instance.
 
-## Retrieve current plan limits
+## Get current plan limits
 
-Retrieves the current limits of a plan on the GitLab instance.
+List the current limits of a plan on the GitLab instance.
 
 ```plaintext
 GET /application/plan_limits
@@ -35,9 +34,7 @@ GET /application/plan_limits
 | `plan_name`                       | string  | no       | Name of the plan to get the limits from. Default: `default`. |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/application/plan_limits"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/application/plan_limits"
 ```
 
 Example response:
@@ -69,9 +66,9 @@ Example response:
 }
 ```
 
-## Update plan limits
+## Change plan limits
 
-Updates the limits of a plan on the GitLab instance.
+Modify the limits of a plan on the GitLab instance.
 
 ```plaintext
 PUT /application/plan_limits
@@ -105,9 +102,7 @@ PUT /application/plan_limits
 | `web_hook_calls`                  | integer | no       | Maximum number of times a webhook can be called per minute per top-level namespace. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/571738) in GitLab 18.5. |
 
 ```shell
-curl --request PUT \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/application/plan_limits?plan_name=default&conan_max_file_size=3221225472"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/application/plan_limits?plan_name=default&conan_max_file_size=3221225472"
 ```
 
 Example response:

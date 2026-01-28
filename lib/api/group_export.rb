@@ -27,7 +27,6 @@ module API
           { code: 503, message: 'Service unavailable' }
         ]
       end
-      route_setting :authorization, permissions: :download_group_export, boundary_type: :group
       get ':id/export/download' do
         check_rate_limit! :group_download_export, scope: [current_user, user_group]
 
@@ -54,7 +53,6 @@ module API
           { code: 503, message: 'Service unavailable' }
         ]
       end
-      route_setting :authorization, permissions: :start_group_export, boundary_type: :group
       post ':id/export' do
         check_rate_limit! :group_export, scope: current_user
 
@@ -130,8 +128,7 @@ module API
           all_or_none_of :batched, :batch_number
         end
         get ':id/export_relations/download' do
-          export = user_group.bulk_import_exports.for_user_and_relation(current_user, params[:relation])
-            .for_offline_export(nil).first
+          export = user_group.bulk_import_exports.for_user_and_relation(current_user, params[:relation]).first
 
           break render_api_error!('Export not found', 404) unless export
 
@@ -185,15 +182,13 @@ module API
         end
         get ':id/export_relations/status' do
           if params[:relation]
-            export = user_group.bulk_import_exports.for_user_and_relation(current_user, params[:relation])
-              .for_offline_export(nil).first
+            export = user_group.bulk_import_exports.for_user_and_relation(current_user, params[:relation]).first
 
             break render_api_error!('Export not found', 404) unless export
 
             present export, with: Entities::BulkImports::ExportStatus
           else
-            present user_group.bulk_import_exports.for_user(current_user).for_offline_export(nil),
-              with: Entities::BulkImports::ExportStatus
+            present user_group.bulk_import_exports.for_user(current_user), with: Entities::BulkImports::ExportStatus
           end
         end
       end

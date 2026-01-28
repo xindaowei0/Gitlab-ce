@@ -18,9 +18,6 @@ import { Mousetrap } from '~/lib/mousetrap';
 import { waitForElement } from '~/lib/utils/dom_utils';
 import refQuery from '~/repository/queries/ref.query.graphql';
 import FileTreeBrowserToggle from '~/repository/file_tree_browser/components/file_tree_browser_toggle.vue';
-import FileTreeBrowserPopover from '~/repository/file_tree_browser/components/file_tree_browser_popover.vue';
-import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
-import { makeMockUserCalloutDismisser } from 'helpers/mock_user_callout_dismisser';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { mockResponse } from '../mock_data';
 
@@ -43,7 +40,6 @@ describe('Tree List', () => {
   let apolloProvider;
   let pinia;
   let getQueryHandlerSuccess;
-  let userCalloutDismissSpy;
 
   const { trigger: triggerIntersection } = useMockIntersectionObserver();
   const triggerIntersectionForAll = () => {
@@ -56,7 +52,6 @@ describe('Tree List', () => {
   const createComponent = async (apiResponse = mockResponse, options = {}) => {
     const currentRef = 'main';
     getQueryHandlerSuccess = jest.fn().mockResolvedValue(apiResponse);
-    userCalloutDismissSpy = jest.fn();
 
     apolloProvider = createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]);
     apolloProvider.defaultClient.cache.writeQuery({
@@ -75,12 +70,6 @@ describe('Tree List', () => {
       mocks: {
         $router: { push: jest.fn() },
         $route: { params: {}, $apollo: { query: jest.fn() }, ...options.mocks?.$route },
-      },
-      stubs: {
-        UserCalloutDismisser: makeMockUserCalloutDismisser({
-          dismiss: userCalloutDismissSpy,
-          shouldShowCallout: options.shouldShowCallout ?? false,
-        }),
       },
     });
 
@@ -101,8 +90,6 @@ describe('Tree List', () => {
   const findFileRowPlaceholders = () => wrapper.findAll('[data-placeholder-item]');
   const findSearchButton = () => wrapper.findByTestId('search-trigger');
   const findTooltip = () => wrapper.findComponent(GlTooltip);
-  const findUserCalloutDismisser = () => wrapper.findComponent(UserCalloutDismisser);
-  const findFileTreeBrowserPopover = () => wrapper.findComponent(FileTreeBrowserPopover);
 
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
@@ -125,12 +112,6 @@ describe('Tree List', () => {
     expect(findFileTreeToggle().exists()).toBe(true);
   });
 
-  it('passes isAnimating prop to file tree browser toggle', async () => {
-    await createComponent(mockResponse, { propsData: { isAnimating: true } });
-
-    expect(findFileTreeToggle().props('isAnimating')).toBe(true);
-  });
-
   it('renders file rows with correct props', () => {
     const fileRows = findFileRows();
 
@@ -143,6 +124,7 @@ describe('Tree List', () => {
         routerPath: '/-/tree/main/dir_1/dir_2?ref_type=heads',
         type: 'tree',
       },
+      fileUrl: '/-/tree/main/dir_1/dir_2?ref_type=heads',
       level: 0,
     });
 
@@ -157,6 +139,7 @@ describe('Tree List', () => {
         path: '/dir_1/file.txt',
         routerPath: '/-/blob/main/dir_1/file.txt?ref_type=heads',
       },
+      fileUrl: '/-/blob/main/dir_1/file.txt?ref_type=heads',
       level: 0,
     });
   });
@@ -176,9 +159,10 @@ describe('Tree List', () => {
   });
 
   it.each`
-    toggleClose | expectedOpened | description
-    ${true}     | ${false}       | ${'collapses'}
-    ${false}    | ${true}        | ${'stays expanded'}
+    toggleClose  | expectedOpened | description
+    ${true}      | ${false}       | ${'collapses'}
+    ${false}     | ${true}        | ${'stays expanded'}
+    ${undefined} | ${false}       | ${'collapses (default behavior)'}
   `(
     '$description when clicked with toggleClose: $toggleClose',
     async ({ toggleClose, expectedOpened }) => {
@@ -193,11 +177,8 @@ describe('Tree List', () => {
 
       expect(findFileRows().at(0).props('file').opened).toBe(true);
 
-      if (toggleClose) {
-        findFileRows().at(0).vm.$emit('toggleTree', { stopPropagation: jest.fn() });
-      } else {
-        findFileRows().at(0).vm.$emit('clickTree');
-      }
+      const options = toggleClose === undefined ? undefined : { toggleClose };
+      findFileRows().at(0).vm.$emit('clickTree', options);
       await nextTick();
 
       expect(findFileRows().at(0).props('file').opened).toBe(expectedOpened);
@@ -468,11 +449,6 @@ describe('Tree List', () => {
         apolloProvider: createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]),
         propsData: { projectPath: 'group/project', currentRef: 'main' },
         mocks: { $route: { params: { path: 'dir_100/file.txt' } } },
-        stubs: {
-          UserCalloutDismisser: makeMockUserCalloutDismisser({
-            shouldShowCallout: true,
-          }),
-        },
       });
 
       await waitForPromises();
@@ -500,11 +476,6 @@ describe('Tree List', () => {
         apolloProvider: createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]),
         propsData: { projectPath: 'group/project', currentRef: 'main' },
         mocks: { $route: { params: { path: 'dir_99/file.txt' } } },
-        stubs: {
-          UserCalloutDismisser: makeMockUserCalloutDismisser({
-            shouldShowCallout: true,
-          }),
-        },
       });
 
       await waitForPromises();
@@ -518,9 +489,6 @@ describe('Tree List', () => {
         apolloProvider: createMockApollo([[paginatedTreeQuery, getQueryHandlerSuccess]]),
         propsData: { projectPath: 'group/project', currentRef: 'main' },
         mocks: { $route: { params: { path: deepPath } } },
-        UserCalloutDismisser: makeMockUserCalloutDismisser({
-          shouldShowCallout: true,
-        }),
       });
 
       await waitForPromises();
@@ -542,11 +510,6 @@ describe('Tree List', () => {
         pinia,
         propsData: { projectPath: 'group/project', currentRef: 'main' },
         mocks: { $router: { push: jest.fn() }, $route: route },
-        stubs: {
-          UserCalloutDismisser: makeMockUserCalloutDismisser({
-            shouldShowCallout: true,
-          }),
-        },
       });
       await waitForPromises();
 
@@ -863,11 +826,6 @@ describe('Tree List', () => {
         pinia,
         propsData: { projectPath: 'group/project', currentRef: 'main', refType: 'branch' },
         mocks: { $route: { params: {} } },
-        stubs: {
-          UserCalloutDismisser: makeMockUserCalloutDismisser({
-            shouldShowCallout: true,
-          }),
-        },
       });
 
       await waitForPromises();
@@ -1003,101 +961,6 @@ describe('Tree List', () => {
       expect(fileRows.at(0).props('file').path).toBe('/dir_1/dir_2');
       expect(fileRows.at(1).props('file').path).toBe('/submodule-project');
       expect(fileRows.at(2).props('file').path).toBe('/dir_1/file.txt');
-    });
-  });
-
-  describe('file tree browser popover and user callout', () => {
-    describe('when `shouldShowCallout` is true', () => {
-      beforeEach(async () => {
-        await createComponent(mockResponse, { shouldShowCallout: true });
-        await waitForPromises();
-        await nextTick();
-      });
-
-      it('renders UserCalloutDismisser with correct feature-name', () => {
-        expect(findUserCalloutDismisser().props('featureName')).toBe('file_tree_browser_popover');
-      });
-
-      it('passes targetElement prop to FileTreeBrowserPopover', () => {
-        expect(findFileTreeBrowserPopover().props('targetElement')).not.toBeNull();
-      });
-
-      it('calls dismiss when popover emits dismiss event', async () => {
-        findFileTreeBrowserPopover().vm.$emit('dismiss');
-        await nextTick();
-
-        expect(userCalloutDismissSpy).toHaveBeenCalled();
-      });
-    });
-  });
-
-  it('does not render UserCalloutDismisser when it has been dismissed', async () => {
-    await createComponent(mockResponse, { shouldShowCallout: false });
-    await waitForPromises();
-    expect(findFileTreeBrowserPopover().exists()).toBe(false);
-  });
-
-  it('navigates when clicking on file', () => {
-    findFileRows().at(1).vm.$emit('clickFile');
-
-    expect(wrapper.vm.$router.push).toHaveBeenCalledWith(
-      '/-/blob/main/dir_1/file.txt?ref_type=heads',
-    );
-  });
-
-  it('tracks event when row is clicked', async () => {
-    const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-    findFileRows().at(1).vm.$emit('clickRow');
-    await nextTick();
-
-    expect(trackEventSpy).toHaveBeenCalledWith(
-      'click_file_tree_browser_on_repository_page',
-      {},
-      undefined,
-    );
-  });
-
-  it('scrolls element into view on initial load', async () => {
-    const scrollIntoViewSpy = jest.fn();
-    jest.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(scrollIntoViewSpy);
-
-    const response = cloneDeep(mockResponse);
-    response.data.project.repository.paginatedTree.nodes[0].blobs.nodes = [
-      {
-        __typename: 'Blob',
-        id: 'gid://gitlab/Blob/root1',
-        sha: 'abc123',
-        name: 'file.txt',
-        path: 'file.txt',
-        mode: '100644',
-        webPath: '/file.txt',
-        flatPath: 'file.txt',
-        type: 'text',
-        lfsOid: null,
-      },
-    ];
-
-    wrapper = shallowMountExtended(TreeList, {
-      apolloProvider: createMockApollo([
-        [paginatedTreeQuery, jest.fn().mockResolvedValueOnce(response)],
-      ]),
-      pinia,
-      propsData: { projectPath: 'group/project', currentRef: 'main', refType: 'heads' },
-      mocks: {
-        $router: { push: jest.fn() },
-        $route: { params: { path: 'file.txt' } },
-      },
-      stubs: {
-        UserCalloutDismisser: makeMockUserCalloutDismisser({ shouldShowCallout: false }),
-      },
-    });
-
-    await waitForPromises();
-
-    expect(scrollIntoViewSpy).toHaveBeenCalledWith({
-      behavior: 'instant',
-      block: 'center',
     });
   });
 });

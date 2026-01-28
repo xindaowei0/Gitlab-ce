@@ -159,20 +159,18 @@ module NavbarStructureHelper
   end
 
   def insert_contribution_analytics_nav
-    insert_after_nav_item(
-      _('Operate'),
-      new_nav_item: {
-        nav_item: _("Analyze"),
-        nav_sub_items: [_("Contribution analytics")]
-      }
+    insert_before_sub_nav_item(
+      _('Data explorer'),
+      within: _('Analyze'),
+      new_sub_nav_item_name: _('Contribution analytics')
     )
   end
 
-  def insert_slsa_provenance_statement_nav
+  def insert_visual_ci_editor_nav
     insert_after_sub_nav_item(
       _('Artifacts'),
       within: _('Build'),
-      new_sub_nav_item_name: s_('Attestations')
+      new_sub_nav_item_name: s_('Pipelines|Visual CI Editor')
     )
   end
 
@@ -183,7 +181,8 @@ module NavbarStructureHelper
       _('CI/CD analytics'),
       _('Repository analytics'),
       (_('Code review analytics') if Gitlab.ee?),
-      _('Model experiments')
+      _('Model experiments'),
+      (_('Data explorer') if Gitlab.ee?)
     ]
   end
 end

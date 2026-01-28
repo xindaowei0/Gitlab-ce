@@ -1,6 +1,4 @@
 ---
 name: read_service_account
-description: Grants the ability to read service accounts
-boundaries:
-  - group
-  - instance
+description: Ability to read service accounts
+feature_category: user_management

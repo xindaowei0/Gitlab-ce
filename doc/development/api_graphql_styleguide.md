@@ -271,7 +271,7 @@ which is an accessible but shortened version of information in the [GraphQL spec
 In March 2019, Nick Thomas hosted a Deep Dive (GitLab team members only: `https://gitlab.com/gitlab-org/create-stage/issues/1`)
 on the GitLab [GraphQL API](../api/graphql/_index.md) to share domain-specific knowledge
 with anyone who may work in this part of the codebase in the future. You can find the
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [recording on YouTube](https://www.youtube.com/watch?v=-9L_1MWrjkg), and the slides on
 [Google Slides](https://docs.google.com/presentation/d/1qOTxpkTdHIp1CRjuTvO-aXg0_rUtzE3ETfLUdnBB5uQ/edit)
 and in [PDF](https://gitlab.com/gitlab-org/create-stage/uploads/8e78ea7f326b2ef649e7d7d569c26d56/GraphQL_Deep_Dive__Create_.pdf).
@@ -666,8 +666,11 @@ This can be overridden by passing a `description:` argument.
 
 ### Connection types
 
-> [!note]
-> For specifics on implementation, see [Pagination implementation](#pagination-implementation).
+{{< alert type="note" >}}
+
+For specifics on implementation, see [Pagination implementation](#pagination-implementation).
+
+{{< /alert >}}
 
 GraphQL uses [cursor based pagination](https://graphql.org/learn/pagination/#pagination-and-edges)
 to expose collections of items. This provides the clients with a lot
@@ -799,10 +802,13 @@ returned per page if no limiting arguments (`first:` or `last:`) are provided by
 The `max_page_size` argument can be used to specify a different page size limit
 for a connection.
 
-> [!warning]
-> It's better to change the frontend client, or product requirements, to not need large amounts of
-> records per page than it is to raise the `max_page_size`, as the default is set to ensure
-> the GraphQL API remains performant.
+{{< alert type="warning" >}}
+
+It's better to change the frontend client, or product requirements, to not need large amounts of
+records per page than it is to raise the `max_page_size`, as the default is set to ensure
+the GraphQL API remains performant.
+
+{{< /alert >}}
 
 For example:
 
@@ -922,13 +928,16 @@ This can be done in a resolver, in the
 type, or even in a model method, depending on your preference and
 situation.
 
-> [!note]
-> It's recommended that you also [mark the item as an experiment](#mark-schema-items-as-experiments) while it is behind a feature flag.
-> This signals to consumers of the public GraphQL API that the field is not
-> meant to be used yet.
-> You can also
-> [change or remove experimental items at any time](#breaking-change-exemptions) without needing to deprecate them. When the flag is removed, "release"
-> the schema item by removing its `experiment` property to make it public.
+{{< alert type="note" >}}
+
+It's recommended that you also [mark the item as an experiment](#mark-schema-items-as-experiments) while it is behind a feature flag.
+This signals to consumers of the public GraphQL API that the field is not
+meant to be used yet.
+You can also
+[change or remove experimental items at any time](#breaking-change-exemptions) without needing to deprecate them. When the flag is removed, "release"
+the schema item by removing its `experiment` property to make it public.
+
+{{< /alert >}}
 
 ### Descriptions for feature-flagged items
 
@@ -1165,12 +1174,15 @@ The API also accepts these types in the query signature for the argument:
 - `PrometheusServiceID`
 - `IntegrationsPrometheusID`
 
-> [!note]
-> Although queries that use the old type (`PrometheusServiceID` in this example) are
-> considered valid and executable by the API, validator tools consider them to be invalid.
-> They are considered invalid because we are deprecating using a bespoke method outside of the
-> [`@deprecated` directive](https://spec.graphql.org/June2018/#sec--deprecated), so validators are not
-> aware of the support.
+{{< alert type="note" >}}
+
+Although queries that use the old type (`PrometheusServiceID` in this example) are
+considered valid and executable by the API, validator tools consider them to be invalid.
+They are considered invalid because we are deprecating using a bespoke method outside of the
+[`@deprecated` directive](https://spec.graphql.org/June2018/#sec--deprecated), so validators are not
+aware of the support.
+
+{{< /alert >}}
 
 The documentation mentions that the old Global ID style is now deprecated.
 
@@ -1184,9 +1196,12 @@ An item marked as an experiment is
 removed at any time without notice. Mark an item as an experiment when it is subject to
 change and not ready for public use.
 
-> [!note]
-> Only mark new items as an experiment. Never mark existing items
-> as an experiment because they're already public.
+{{< alert type="note" >}}
+
+Only mark new items as an experiment. Never mark existing items
+as an experiment because they're already public.
+
+{{< /alert >}}
 
 To mark a schema item as an experiment, use the `experiment:` keyword.
 You must provide the `milestone:` that introduced the experimental item.
@@ -2243,8 +2258,11 @@ to deliver the messages over websockets.
 When a client subscribes to a subscription, we store their query in-memory in Puma workers. Then when the subscription is triggered,
 the Puma workers execute the stored GraphQL queries and push the results to the clients.
 
-> [!note]
-> We cannot test subscriptions using GraphiQL, because they require an Action Cable client, which GraphiQL does not support at the moment.
+{{< alert type="note" >}}
+
+We cannot test subscriptions using GraphiQL, because they require an Action Cable client, which GraphiQL does not support at the moment.
+
+{{< /alert >}}
 
 ### Building subscriptions
 

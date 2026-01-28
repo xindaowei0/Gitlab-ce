@@ -111,12 +111,12 @@ export default {
       skip() {
         return !this.workItem.iid;
       },
-      update({ namespace }) {
-        if (!namespace?.workItem) return {};
+      update({ workspace }) {
+        if (!workspace?.workItem) return {};
 
         const workItemParticipantData = this.isWidgetPresent(
           WIDGET_TYPE_PARTICIPANTS,
-          namespace.workItem,
+          workspace.workItem,
         );
 
         return workItemParticipantData?.participants || {};

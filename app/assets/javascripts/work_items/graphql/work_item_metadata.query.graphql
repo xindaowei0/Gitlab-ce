@@ -5,6 +5,7 @@ query workItemMetadata($fullPath: ID!) {
     id
     availableFeatures {
       ...WorkItemAvailableFeatures
+      hasDesignManagementFeature @gl_introduced(version: "18.6.0")
     }
     linkPaths {
       ...WorkItemLinkPaths
@@ -16,11 +17,6 @@ query workItemMetadata($fullPath: ID!) {
       adminIssue
       adminProject
       importWorkItems
-      readCrmContact
-      readCrmOrganization
-    }
-    metadata {
-      ...WorkItemMetadata
     }
   }
 }

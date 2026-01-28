@@ -78,9 +78,12 @@ sequenceDiagram
 
 ## Getting started
 
-> [!note]
-> You should periodically confirming that the analyzer's authentication is still working, as this tends to break over
-> time due to changes to the application.
+{{< alert type="note" >}}
+
+You should periodically confirming that the analyzer's authentication is still working, as this tends to break over
+time due to changes to the application.
+
+{{< /alert >}}
 
 To run a DAST authenticated scan:
 
@@ -643,8 +646,11 @@ Authentication failed because a home page should be displayed after login. Inste
 
 ### Configure the authentication report
 
-> [!warning]
-> The authentication report can contain sensitive information such as the credentials used to perform the login.
+{{< alert type="warning" >}}
+
+The authentication report can contain sensitive information such as the credentials used to perform the login.
+
+{{< /alert >}}
 
 An authentication report can be saved as a CI/CD job artifact to assist with understanding the cause of an authentication failure.
 
