@@ -46,6 +46,20 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   it { is_expected.to have_many(:triggered_pipelines) }
   it { is_expected.to have_many(:pipeline_artifacts) }
 
+  Ci::PipelineArtifact.file_types.each_key do |file_type|
+    it { is_expected.to have_one(:"pipeline_artifacts_#{file_type}").class_name('Ci::PipelineArtifact').inverse_of(:pipeline) }
+  end
+
+  describe 'partition query' do
+    let_it_be(:pipeline) { create(:ci_pipeline) }
+
+    subject { pipeline.reload }
+
+    Ci::PipelineArtifact.file_types.each_key do |file_type|
+      it_behaves_like 'including partition key for relation', :"pipeline_artifacts_#{file_type}"
+    end
+  end
+
   it { is_expected.to have_many(:job_environments).class_name('Environments::Job').inverse_of(:pipeline) }
 
   it do
