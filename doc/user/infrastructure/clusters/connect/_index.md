@@ -24,9 +24,12 @@ in GitLab 14.5. To connect your clusters, use the [GitLab agent for Kubernetes](
 
 {{< /history >}}
 
-> [!warning]
-> The [concept of cluster levels was deprecated](../_index.md#cluster-levels)
-> in GitLab 14.5.
+{{< alert type="warning" >}}
+
+The [concept of cluster levels was deprecated](../_index.md#cluster-levels)
+in GitLab 14.5.
+
+{{< /alert >}}
 
 Choose your cluster's level according to its purpose:
 
@@ -69,9 +72,12 @@ Prerequisites:
 
 {{< /history >}}
 
-> [!warning]
-> The whole cluster security is based on a model where [developers](../../../permissions.md)
-> are trusted, so **only trusted users should be allowed to control your clusters**.
+{{< alert type="warning" >}}
+
+The whole cluster security is based on a model where [developers](../../../permissions.md)
+are trusted, so **only trusted users should be allowed to control your clusters**.
+
+{{< /alert >}}
 
 The use of cluster certificates to connect your cluster grants
 access to a wide set of functionalities needed to successfully

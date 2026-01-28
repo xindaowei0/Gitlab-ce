@@ -215,10 +215,13 @@ To generate certificates manually:
      --work-dir ~/.certbot/work
    ```
 
-> [!note]
-> You must renew your certificates when they expire.
-> For example, Let's Encrypt certificates expire after three months.
-> To automatically renew certificates, see [`cert-manager`](https://cert-manager.io/docs/).
+{{< alert type="note" >}}
+
+You must renew your certificates when they expire.
+For example, Let's Encrypt certificates expire after three months.
+To automatically renew certificates, see [`cert-manager`](https://cert-manager.io/docs/).
+
+{{< /alert >}}
 
 ## Register a GitLab OAuth application
 

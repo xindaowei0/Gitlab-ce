@@ -154,6 +154,44 @@ describe('PipelineInputsForm', () => {
     });
   });
 
+  describe('when initialInputs prop is provided', () => {
+    beforeEach(async () => {
+      pipelineInputsHandler = jest.fn();
+      const initialInputs = [
+        {
+          name: 'deploy_environment',
+          type: 'STRING',
+          description: 'Specify deployment environment',
+          required: false,
+          default: 'staging',
+          options: ['staging', 'production'],
+          regex: '^(staging|production)$',
+        },
+        {
+          name: 'api_token',
+          type: 'STRING',
+          description: 'API token for deployment',
+          required: true,
+          default: '',
+          options: [],
+          regex: null,
+        },
+      ];
+      await createComponent({ props: { initialInputs, queryRef: '' } });
+    });
+
+    it('uses initialInputs instead of GraphQL query', () => {
+      expect(pipelineInputsHandler).not.toHaveBeenCalled();
+    });
+
+    it('renders inputs from initialInputs', () => {
+      expect(findInputsSelector().props('items')).toEqual([
+        { text: 'deploy_environment', value: 'deploy_environment' },
+        { text: 'api_token', value: 'api_token' },
+      ]);
+    });
+  });
+
   describe('GraphQL query', () => {
     describe('with inputs', () => {
       beforeEach(async () => {
@@ -415,6 +453,18 @@ describe('PipelineInputsForm', () => {
       });
 
       it('does not execute the query', () => {
+        expect(pipelineInputsHandler).not.toHaveBeenCalled();
+        expect(findEmptyState().exists()).toBe(true);
+      });
+    });
+
+    describe('when queryRef is empty', () => {
+      beforeEach(async () => {
+        pipelineInputsHandler = jest.fn();
+        await createComponent({ props: { queryRef: '' } });
+      });
+
+      it('does not execute the GraphQL query', () => {
         expect(pipelineInputsHandler).not.toHaveBeenCalled();
         expect(findEmptyState().exists()).toBe(true);
       });
@@ -696,68 +746,6 @@ describe('PipelineInputsForm', () => {
       expect(getInputByName('instance_type').isSelected).toBe(false);
       expect(getInputByName('instance_type').options).toEqual([]);
       expect(getInputByName('instance_type').value).toBe('');
-    });
-  });
-
-  describe('dynamic rules with free-form text input', () => {
-    beforeEach(async () => {
-      pipelineInputsHandler = jest.fn().mockResolvedValue(mockPipelineInputsWithRules);
-      await createComponent();
-    });
-
-    it('preserves user input for rules with no options', async () => {
-      await selectInputs(['cloud_provider', 'environment']);
-
-      findInputsTable().vm.$emit('update', {
-        name: 'cloud_provider',
-        value: 'custom',
-        isSelected: true,
-        hasRules: false,
-      });
-      await nextTick();
-
-      expect(getInputByName('instance_type').isSelected).toBe(true);
-      expect(getInputByName('instance_type').options).toEqual([]);
-
-      findInputsTable().vm.$emit('update', {
-        ...getInputByName('instance_type'),
-        value: 'custom-instance-type',
-      });
-      await nextTick();
-
-      expect(getInputByName('instance_type').value).toBe('custom-instance-type');
-      expect(getInputByName('instance_type').isSelected).toBe(true);
-    });
-
-    it('resets value to default when rule changes', async () => {
-      await selectInputs(['cloud_provider', 'environment']);
-
-      findInputsTable().vm.$emit('update', {
-        name: 'cloud_provider',
-        value: 'custom',
-        isSelected: true,
-        hasRules: false,
-      });
-      await nextTick();
-
-      findInputsTable().vm.$emit('update', {
-        ...getInputByName('instance_type'),
-        value: 'my-custom-value',
-      });
-      await nextTick();
-
-      expect(getInputByName('instance_type').value).toBe('my-custom-value');
-
-      findInputsTable().vm.$emit('update', {
-        name: 'cloud_provider',
-        value: 'gcp',
-        isSelected: true,
-        hasRules: false,
-      });
-      await nextTick();
-
-      expect(getInputByName('instance_type').value).toBe('e2-small');
-      expect(getInputByName('instance_type').options).toEqual(['e2-small', 'e2-medium']);
     });
   });
 

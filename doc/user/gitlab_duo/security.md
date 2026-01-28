@@ -13,9 +13,12 @@ title: GitLab Duo authentication and authorization
 
 GitLab Duo with Amazon Q uses a composite identity to authenticate requests.
 
-> [!note]
-> Support for a composite identity in other areas of the product
-> is proposed in [issue 511373](https://gitlab.com/gitlab-org/gitlab/-/issues/511373).
+{{< alert type="note" >}}
+
+Support for a composite identity in other areas of the product
+is proposed in [issue 511373](https://gitlab.com/gitlab-org/gitlab/-/issues/511373).
+
+{{< /alert >}}
 
 The token that authenticates requests is a composite of two identities:
 

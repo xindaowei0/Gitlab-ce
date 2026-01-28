@@ -25,6 +25,8 @@ RSpec.describe Types::Ci::JobType, feature_category: :continuous_integration do
       erasedAt
       finished_at
       id
+      jobCreationInputs
+      jobInputValues
       kind
       manual_job
       manual_variables
@@ -150,6 +152,88 @@ RSpec.describe Types::Ci::JobType, feature_category: :continuous_integration do
       it 'returns true' do
         expect(build.pipeline).to receive(:trigger_id).and_call_original
         is_expected.to be(true)
+      end
+    end
+  end
+
+  describe '#job_creation_inputs' do
+    let(:job_creation_inputs) do
+      resolve_field(:job_creation_inputs, job, current_user: user, object_type: described_class)
+    end
+
+    let_it_be(:project) { create(:project) }
+    let_it_be(:user) { create(:user) }
+
+    context 'when job is not a Build' do
+      let(:job) { create(:ci_bridge, project: project) }
+
+      it 'returns nil' do
+        expect(job_creation_inputs).to be_nil
+      end
+    end
+
+    context 'when job has no inputs' do
+      let(:job) { create(:ci_build, project: project) }
+
+      it 'returns an empty array' do
+        expect(job_creation_inputs).to eq([])
+      end
+    end
+
+    context 'when job has inputs configuration' do
+      let(:inputs_spec) do
+        {
+          environment: { type: 'string', default: 'staging' },
+          version: { type: 'string' }
+        }
+      end
+
+      let(:job) { create(:ci_build, project: project, options: { inputs: inputs_spec }) }
+
+      it 'returns input specifications as hashes' do
+        expect(job_creation_inputs).to be_an(Array)
+        expect(job_creation_inputs.size).to eq(2)
+        expect(job_creation_inputs).to all(be_a(Hash))
+        expect(job_creation_inputs.pluck(:name)).to contain_exactly(:environment, :version)
+      end
+    end
+  end
+
+  describe '#job_input_values' do
+    let(:job_input_values) { resolve_field(:job_input_values, job, current_user: user, object_type: described_class) }
+
+    let_it_be(:project) { create(:project) }
+    let_it_be(:user) { create(:user) }
+
+    context 'when job is not a Build' do
+      let(:job) { create(:ci_bridge, project: project) }
+
+      it 'returns nil' do
+        expect(job_input_values).to be_nil
+      end
+    end
+
+    context 'when job has no persisted input values' do
+      let(:job) { create(:ci_build, project: project) }
+
+      it 'returns an empty array' do
+        expect(job_input_values).to be_empty
+      end
+    end
+
+    context 'when job has persisted input values' do
+      let(:job) { create(:ci_build, project: project) }
+
+      before do
+        create(:ci_job_input, job: job, project: project, name: 'environment', value: 'production')
+        create(:ci_job_input, job: job, project: project, name: 'debug', value: true)
+      end
+
+      it 'returns the persisted input values' do
+        expect(job_input_values).to be_an(Array)
+        expect(job_input_values.size).to eq(2)
+        expect(job_input_values.pluck(:name)).to contain_exactly('environment', 'debug')
+        expect(job_input_values.pluck(:value)).to contain_exactly('production', true)
       end
     end
   end

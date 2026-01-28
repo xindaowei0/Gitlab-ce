@@ -31,18 +31,16 @@ export default {
         class="gl-heading-3 !gl-mb-3"
         data-testid="settings-sub-section-heading"
       >
-        <slot name="heading">
-          {{ heading }}
-        </slot>
+        <slot v-if="$scopedSlots.heading" name="heading"></slot>
+        <template v-else>{{ heading }}</template>
       </h3>
       <p
         v-if="hasDescription"
         class="gl-max-w-88 gl-text-subtle"
         data-testid="settings-sub-section-description"
       >
-        <slot name="description">
-          {{ description }}
-        </slot>
+        <slot v-if="$scopedSlots.description" name="description"></slot>
+        <template v-else>{{ description }}</template>
       </p>
     </div>
     <div class="gl-mt-3">

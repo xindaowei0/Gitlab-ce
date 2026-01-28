@@ -17,13 +17,13 @@ deploy key fingerprints also retrieve information about the projects using that 
 
 If you use a SHA256 fingerprint in an API call, you should URL-encode the fingerprint.
 
-## Retrieve user by SSH key ID
+## Get SSH key with user by ID
 
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-Retrieves information about a user that owns a specified SSH key.
+You can get an SSH key and information about the user who owns the key.
 
 ```plaintext
 GET /keys/:id
@@ -114,13 +114,13 @@ Example response:
 }
 ```
 
-## Retrieve user by SSH key fingerprint
+## Get user by SSH key fingerprint
 
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-Retrieves information about a user that owns a specified SSH key.
+You can search for a user that owns a specific SSH key.
 
 ```plaintext
 GET /keys
@@ -227,9 +227,9 @@ Example response:
 }
 ```
 
-## Retrieve user by deploy key fingerprint
+## Get user by deploy key fingerprint
 
-Retrieves information about a user and projects using a specified deploy key fingerprint. Deploy keys are bound to the creating user.
+Deploy keys are bound to the creating user. When you query with a deploy key fingerprint, you get additional information about the projects using that key.
 
 ```plaintext
 GET /keys

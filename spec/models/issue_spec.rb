@@ -140,17 +140,21 @@ RSpec.describe Issue, feature_category: :team_planning do
       where(:old_type, :new_type, :is_valid) do
         :issue     | :incident  | true
         :incident  | :issue     | true
+        :test_case | :issue     | true
+        :issue     | :test_case | true
         :issue     | :task      | false
+        :test_case | :task      | false
         :incident  | :task      | false
         :task      | :issue     | false
         :task      | :incident  | false
+        :task      | :test_case | false
       end
 
       with_them do
         it 'is possible to change type only between selected types' do
           issue = create(:issue, old_type, project: reusable_project)
 
-          issue.assign_attributes(work_item_type_id: build(:work_item_system_defined_type, new_type).id)
+          issue.assign_attributes(work_item_type: WorkItems::Type.default_by_type(new_type))
 
           expect(issue.valid?).to eq(is_valid)
         end
@@ -393,46 +397,6 @@ RSpec.describe Issue, feature_category: :team_planning do
 
     it 'can be used with other scopes' do
       expect(in_namespaces_with_cte.with_work_item_type).to match_array(issue)
-    end
-  end
-
-  describe '.within_namespace_hierarchy' do
-    let_it_be(:root_group) { create(:group) }
-    let_it_be(:subgroup) { create(:group, parent: root_group) }
-    let_it_be(:other_group) { create(:group) }
-
-    let_it_be(:root_group_project) { create(:project, group: root_group) }
-    let_it_be(:subgroup_project) { create(:project, group: subgroup) }
-    let_it_be(:other_group_project) { create(:project, group: other_group) }
-
-    let_it_be(:root_group_issue) { create(:issue, project: root_group_project) }
-    let_it_be(:subgroup_issue) { create(:issue, project: subgroup_project) }
-    let_it_be(:other_group_issue) { create(:issue, project: other_group_project) }
-
-    context 'when filtering by root group' do
-      it 'returns issues within the hierarchy' do
-        result = described_class.within_namespace_hierarchy(root_group)
-
-        expect(result).to contain_exactly(root_group_issue, subgroup_issue)
-        expect(result).not_to include(other_group_issue)
-      end
-    end
-
-    context 'when filtering by subgroup' do
-      it 'returns issues within the subgroup hierarchy only' do
-        result = described_class.within_namespace_hierarchy(subgroup)
-
-        expect(result).to contain_exactly(subgroup_issue)
-        expect(result).not_to include(root_group_issue, other_group_issue)
-      end
-    end
-
-    context 'when namespace is nil' do
-      it 'returns no issues' do
-        result = described_class.within_namespace_hierarchy(nil)
-
-        expect(result).to be_empty
-      end
     end
   end
 
@@ -1739,7 +1703,7 @@ RSpec.describe Issue, feature_category: :team_planning do
 
     with_them do
       before do
-        issue.update!(work_item_type_id: build(:work_item_system_defined_type, issue_type).id)
+        issue.update!(work_item_type: WorkItems::Type.default_by_type(issue_type))
       end
 
       specify do
@@ -1778,7 +1742,7 @@ RSpec.describe Issue, feature_category: :team_planning do
 
     with_them do
       before do
-        issue.update!(work_item_type_id: build(:work_item_system_defined_type, issue_type).id)
+        issue.update!(work_item_type: WorkItems::Type.default_by_type(issue_type))
       end
 
       specify do

@@ -327,10 +327,13 @@ To do this:
 1. Select **Delete merged branches**.
 1. In the dialog, enter the word `delete` to confirm, then select **Delete merged branches**.
 
-> [!note]
-> Deleting a branch does not completely erase all related data.
-> Some information persists to maintain project history and to support recovery processes.
-> For more information, see [Handle sensitive information](../../../../topics/git/undo.md#handle-sensitive-information).
+{{< alert type="note" >}}
+
+Deleting a branch does not completely erase all related data.
+Some information persists to maintain project history and to support recovery processes.
+For more information, see [Handle sensitive information](../../../../topics/git/undo.md#handle-sensitive-information).
+
+{{< /alert >}}
 
 ## Configure workflows for target branches
 

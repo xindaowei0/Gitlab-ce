@@ -23,9 +23,12 @@ The following limits are disabled by default:
 - [Authenticated API requests (per user)](#enable-authenticated-api-request-rate-limit).
 - [Authenticated web requests (per user)](#enable-authenticated-web-request-rate-limit).
 
-> [!note]
-> By default, all Git operations are first tried unauthenticated. Because of this, HTTP Git operations
-> may trigger the rate limits configured for unauthenticated requests.
+{{< alert type="note" >}}
+
+By default, all Git operations are first tried unauthenticated. Because of this, HTTP Git operations
+may trigger the rate limits configured for unauthenticated requests.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -138,8 +141,11 @@ Rate limits are enforced through two independent systems:
 A single request can count toward both types of rate limits simultaneously.
 Response headers only show the most restrictive `Rack::Attack` rate limit status.
 
-> [!note]
-> Application rate limits are not included in response headers.
+{{< alert type="note" >}}
+
+Application rate limits are not included in response headers.
+
+{{< /alert >}}
 
 #### Example
 

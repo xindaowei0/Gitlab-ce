@@ -18,9 +18,12 @@ Configure Gitaly Cluster (Praefect) using either:
 
 Smaller GitLab installations may need only [Gitaly itself](../_index.md).
 
-> [!note]
-> Gitaly Cluster (Praefect) is not yet supported in Kubernetes, Amazon ECS, or similar container environments. For more information, see
-> [epic 6127](https://gitlab.com/groups/gitlab-org/-/epics/6127).
+{{< alert type="note" >}}
+
+Gitaly Cluster (Praefect) is not yet supported in Kubernetes, Amazon ECS, or similar container environments. For more information, see
+[epic 6127](https://gitlab.com/groups/gitlab-org/-/epics/6127).
+
+{{< /alert >}}
 
 ## Requirements
 
@@ -40,9 +43,12 @@ Gitaly nodes fails in a mutating RPC call.
 See the [design document](https://gitlab.com/gitlab-org/gitaly/-/blob/master/doc/design_ha.md)
 for implementation details.
 
-> [!note]
-> If not set in GitLab, feature flags are read as false from the console and Praefect uses their
-> default value. The default value depends on the GitLab version.
+{{< alert type="note" >}}
+
+If not set in GitLab, feature flags are read as false from the console and Praefect uses their
+default value. The default value depends on the GitLab version.
+
+{{< /alert >}}
 
 ### Network latency and connectivity
 
@@ -76,10 +82,13 @@ allow the following for Gitaly Cluster (Praefect) to function properly:
 | Gitaly                 | Praefect               | `2305`       | `3305`   |
 | Gitaly                 | Gitaly                 | `8075`       | `9999`   |
 
-> [!note]
-> Gitaly does not directly connect to Praefect. However, requests from Gitaly to the Praefect
-> load balancer may still be blocked unless firewalls on the Praefect nodes allow traffic from
-> the Gitaly nodes.
+{{< alert type="note" >}}
+
+Gitaly does not directly connect to Praefect. However, requests from Gitaly to the Praefect
+load balancer may still be blocked unless firewalls on the Praefect nodes allow traffic from
+the Gitaly nodes.
+
+{{< /alert >}}
 
 ### Praefect database storage
 
@@ -521,9 +530,12 @@ If there are multiple Praefect nodes:
 
 To complete this section you need a [configured PostgreSQL server](#postgresql), including:
 
-> [!warning]
-> Praefect should be run on a dedicated node. Do not run Praefect on the
-> application server, or a Gitaly node.
+{{< alert type="warning" >}}
+
+Praefect should be run on a dedicated node. Do not run Praefect on the
+application server, or a Gitaly node.
+
+{{< /alert >}}
 
 On the Praefect node:
 
@@ -1232,9 +1244,12 @@ internal traffic from the GitLab application to the Praefect nodes. The
 specifics on which load balancer to use or the exact configuration is beyond the
 scope of the GitLab documentation.
 
-> [!note]
-> The load balancer must be configured to accept traffic from the Gitaly nodes in
-> addition to the GitLab nodes.
+{{< alert type="note" >}}
+
+The load balancer must be configured to accept traffic from the Gitaly nodes in
+addition to the GitLab nodes.
+
+{{< /alert >}}
 
 We hope that if you're managing fault-tolerant systems like GitLab, you have a load balancer
 of choice already. Some examples include [HAProxy](https://www.haproxy.org/)
@@ -1728,9 +1743,12 @@ You can configure either:
 
 ### Configure default replication factor
 
-> [!warning]
-> Reducing the default replication when there are object pools can cause some linked repositories to break.
-> Object pools have relative paths that begin with `@pools/`.
+{{< alert type="warning" >}}
+
+Reducing the default replication when there are object pools can cause some linked repositories to break.
+Object pools have relative paths that begin with `@pools/`.
+
+{{< /alert >}}
 
 If `default_replication_factor` is unset, the repositories are always replicated on every storage node defined in
 `virtual_storages`. If a new storage node is introduced to the virtual storage, both new and existing repositories are
@@ -1762,11 +1780,11 @@ necessary to reach the desired replication factor. The repository's primary node
 always assigned first and is never unassigned.
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage <virtual-storage> -relative-path <relative-path> -replication-factor <replication-factor>
+sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage <virtual-storage> -repository <relative-path> -replication-factor <replication-factor>
 ```
 
 - `-virtual-storage` is the virtual storage the repository is located in.
-- `-relative-path` is the repository's relative path in the storage.
+- `-repository` is the repository's relative path in the storage.
 - `-replication-factor` is the desired replication factor of the repository. The minimum value is
   `1` because the primary needs a copy of the repository. The maximum replication factor is the number of
   storages in the virtual storage.
@@ -1774,7 +1792,7 @@ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefec
 On success, the assigned host storages are printed. For example:
 
 ```shell
-$ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage default -relative-path @hashed/3f/db/3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278.git -replication-factor 2
+$ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage default -repository @hashed/3f/db/3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278.git -replication-factor 2
 
 current assignments: gitaly-1, gitaly-2
 ```

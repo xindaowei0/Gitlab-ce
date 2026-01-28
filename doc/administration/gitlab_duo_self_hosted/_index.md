@@ -59,10 +59,13 @@ The following table lists:
 - The GitLab version required to use the feature on GitLab Duo Self-Hosted.
 - The feature status. A feature status for GitLab Duo Self-Hosted might be different to the status listed in the [Feature summary](../../user/gitlab_duo/feature_summary.md).
 
-> [!note]
-> You must have the GitLab Duo Enterprise add-on to use these features with GitLab Duo Self-Hosted.
-> This applies even if you can use these features with GitLab Duo Core or GitLab Duo Pro
-> when GitLab hosts and connects to those models through the cloud-based [AI Gateway](../../administration/gitlab_duo/gateway.md).
+{{< alert type="note" >}}
+
+You must have the GitLab Duo Enterprise add-on to use these features with GitLab Duo Self-Hosted.
+This applies even if you can use these features with GitLab Duo Core or GitLab Duo Pro
+when GitLab hosts and connects to those models through the cloud-based [AI Gateway](../../administration/gitlab_duo/gateway.md).
+
+{{< /alert >}}
 
 | Feature                                                                                                                                | GitLab version          | Status              |
 |----------------------------------------------------------------------------------------------------------------------------------------|-------------------------|---------------------|
@@ -127,13 +130,15 @@ For more information, see:
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17192) in GitLab 18.3 as a [beta](../../policy/development_stages_support.md#beta) with a [feature flag](../feature_flags/_index.md) named `ai_self_hosted_vendored_features`. Disabled by default.
 - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214030) in GitLab 18.7
-- Feature flag `ai_self_hosted_vendored_features` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218595) in GitLab 18.9.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 In this hybrid configuration, you deploy your own AI Gateway and self-hosted models for most features, but configure specific features to use GitLab AI vendor models. When a feature is configured to use a GitLab AI vendor model, requests for that feature are sent to the GitLab-hosted AI Gateway instead of your self-hosted AI Gateway.
 

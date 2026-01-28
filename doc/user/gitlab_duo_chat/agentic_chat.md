@@ -41,9 +41,12 @@ This feature uses [GitLab Credits](../../subscriptions/gitlab_credits.md).
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by feature flags.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by feature flags.
+For more information, see the history.
+
+{{< /alert >}}
 
 GitLab Duo Chat (Agentic) is an enhanced version of GitLab Duo Chat (Classic). This new Chat can autonomously
 perform actions on your behalf, to help you answer complex questions more comprehensively.
@@ -300,7 +303,7 @@ Prerequisites:
 
 - The administrator has not selected a model for the instance. If a model has been selected for the instance,
   you cannot change the model for Chat.
-- Your instance must be connected to the GitLab AI Gateway.
+- Your instance must be connected to the GitLab AI gateway.
 
 {{< /tab >}}
 

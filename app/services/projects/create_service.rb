@@ -318,9 +318,7 @@ module Projects
     private
 
     def default_branch
-      return @project.default_branch_or_main if @default_branch.blank?
-
-      Gitlab::Git.ref_name(@default_branch)
+      @default_branch.presence || @project.default_branch_or_main
     end
 
     def validate_import_source_enabled!

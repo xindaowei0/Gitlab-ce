@@ -138,6 +138,12 @@ module Types
       field :exit_code, GraphQL::Types::Int, null: true,
         description: 'Exit code of the job. Available for jobs that started after upgrading to GitLab 16.10 and failed with an exit code.'
 
+      field :job_creation_inputs, [Types::Ci::Inputs::SpecType], null: true,
+        description: 'Input specification for the job. Defines the inputs that can be provided when creating or retrying the job.'
+
+      field :job_input_values, [Types::Ci::Inputs::FieldType], null: true,
+        description: 'Input values that were used when the job was created or retried.'
+
       def can_play_job?
         object.playable? && Ability.allowed?(current_user, :play_job, object)
       end
@@ -280,6 +286,35 @@ module Types
 
       def exit_code
         object.exit_code if object.build.respond_to?(:exit_code)
+      end
+
+      def job_creation_inputs
+        return unless object.is_a?(::Ci::Build)
+
+        inputs_spec = object.options&.dig(:inputs)
+        return [] unless inputs_spec.present?
+
+        ::Ci::Inputs::Builder.new(inputs_spec).all_inputs.map { |input| format_input(input) }
+      end
+
+      def job_input_values
+        return unless object.is_a?(::Ci::Build)
+
+        object.inputs
+      end
+
+      private
+
+      def format_input(input)
+        {
+          name: input.name,
+          type: input.type,
+          default: input.default,
+          description: input.description,
+          regex: input.regex,
+          required?: input.required?,
+          options: input.options
+        }
       end
     end
   end

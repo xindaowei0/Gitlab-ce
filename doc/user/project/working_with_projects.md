@@ -259,10 +259,13 @@ Prerequisites:
 
 - You must be an administrator or have the Maintainer or Owner role for the project.
 
-> [!note]
-> When you change the repository path, users may experience issues if they push to, or pull from, the old URL.
-> For more information on redirect duration and its side-effects, see
-> [redirects when renaming repositories](repository/_index.md#repository-path-changes).
+{{< alert type="note" >}}
+
+When you change the repository path, users may experience issues if they push to, or pull from, the old URL.
+For more information on redirect duration and its side-effects, see
+[redirects when renaming repositories](repository/_index.md#repository-path-changes).
+
+{{< /alert >}}
 
 To rename a repository:
 
@@ -367,6 +370,13 @@ You can also [delete projects using the Rails console](troubleshooting.md#delete
 - [Replaced](https://gitlab.com/gitlab-org/gitlab/-/issues/569453) in GitLab 18.5 by an instance setting to allow immediate deletion of groups and projects scheduled for deletion. [Controlled by a flag](../../administration/feature_flags/_index.md) named `allow_immediate_namespaces_deletion`. Feature flag is disabled by default.
 
 {{< /history >}}
+
+{{< alert type="warning" >}}
+
+On GitLab.com and GitLab Dedicated, after a project is deleted, its data is retained for 30 days, and immediate deletion is not available.
+If you must delete a project immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
+
+{{< /alert >}}
 
 If you do not want to wait for the configured retention period to delete a project,
 you can delete the project immediately.

@@ -58,7 +58,7 @@ Prerequisites:
 
 To give a user access to specific features:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **Member Access**, select **Add group**. 
@@ -68,7 +68,7 @@ To give a user access to specific features:
 
 These settings apply to:
 
-- Users who have the top-level group as the [default GitLab Duo namespace](../../../user/profile/preferences.md#set-a-default-gitlab-duo-namespace).
+- Users who have the top-level group as the [default GitLab Duo namespace](../../gitlab_duo/model_selection.md).
 - Users that don't have access through their default namespace, but the current top-level group gives them ability to use the feature.
 
 {{< /tab >}}

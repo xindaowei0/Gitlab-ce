@@ -20,10 +20,13 @@ storage is either:
 - Physical storage configured with a `gitaly_address` that points to a [Gitaly node](gitaly/_index.md).
 - [Virtual storage](gitaly/praefect/_index.md#virtual-storage) that stores repositories on a Gitaly Cluster (Praefect).
 
-> [!warning]
-> Repository storage could be configured as a `path` that points directly to the directory where the repositories are
-> stored. GitLab directly accessing a directory containing repositories is deprecated. You should configure GitLab to
-> access repositories through a physical or virtual storage.
+{{< alert type="warning" >}}
+
+Repository storage could be configured as a `path` that points directly to the directory where the repositories are
+stored. GitLab directly accessing a directory containing repositories is deprecated. You should configure GitLab to
+access repositories through a physical or virtual storage.
+
+{{< /alert >}}
 
 For more information on:
 
@@ -159,9 +162,12 @@ project. Object pool repositories are stored similarly to regular repositories i
 "@pools/#{hash[0..1]}/#{hash[2..3]}/#{hash}.git"
 ```
 
-> [!warning]
-> Do not run `git prune` or `git gc` in object pool repositories, which are stored in the `@pools` directory.
-> This can cause data loss in the regular repositories that depend on the object pool.
+{{< alert type="warning" >}}
+
+Do not run `git prune` or `git gc` in object pool repositories, which are stored in the `@pools` directory.
+This can cause data loss in the regular repositories that depend on the object pool.
+
+{{< /alert >}}
 
 ### Translate hashed object pool storage paths
 
@@ -332,10 +338,13 @@ By default, if repository weights have not been configured earlier:
 - `default` is weighted `100`.
 - All other storages are weighted `0`.
 
-> [!note]
-> If all storage weights are `0` (for example, when `default` does not exist), GitLab attempts to
-> create new repositories on `default`, regardless of the configuration or if `default` exists.
-> See [the tracking issue](https://gitlab.com/gitlab-org/gitlab/-/issues/36175) for more information.
+{{< alert type="note" >}}
+
+If all storage weights are `0` (for example, when `default` does not exist), GitLab attempts to
+create new repositories on `default`, regardless of the configuration or if `default` exists.
+See [the tracking issue](https://gitlab.com/gitlab-org/gitlab/-/issues/36175) for more information.
+
+{{< /alert >}}
 
 ## Move repositories
 

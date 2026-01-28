@@ -28,9 +28,12 @@ title: Custom flows
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Custom flows are AI-powered workflows you create and configure to
 automate complex, multi-step tasks across your GitLab projects.
@@ -48,7 +51,7 @@ Private flows:
 - Can be viewed only by members of the managing project who have at least the Developer role, and by users with the Owner role for the top-level group.
 - Cannot be enabled in projects other than the managing project, or in groups other than the top-level group.
 
-You cannot change a public flow to private if the flow is enabled.
+You cannot change a private flow to public if the flow is currently enabled.
 
 ## View the flows for your project
 
@@ -234,6 +237,9 @@ When you enable a flow in a group, a related service account is automatically cr
 - Is added as a member to any project under the top-level group that enables the flow, so the flow can't access resources outside that group.
 - Is granted access to any additional groups that are shared with the top-level group. The service account is treated like any other group member for group sharing.
 
-> [!note]
-> Sharing flow service accounts across multiple top-level groups can create unintended access
-> permissions and security risks.
+{{< alert type="note" >}}
+
+Sharing flow service accounts across multiple top-level groups can create unintended access
+permissions and security risks.
+
+{{< /alert >}}

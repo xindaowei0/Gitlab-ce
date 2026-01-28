@@ -24,9 +24,12 @@ If users add or remove keys frequently, the operating system may not cache the
 Instead of using the `authorized_keys` file, you can configure GitLab Shell to look up
 SSH keys. It is faster because the lookup is indexed in the GitLab database.
 
-> [!note]
-> For standard (non-deploy key) users, consider using [SSH certificates](ssh_certificates.md).
-> They are faster than database lookups, but are not a drop-in replacement for the `authorized_keys` file.
+{{< alert type="note" >}}
+
+For standard (non-deploy key) users, consider using [SSH certificates](ssh_certificates.md).
+They are faster than database lookups, but are not a drop-in replacement for the `authorized_keys` file.
+
+{{< /alert >}}
 
 ## Fast lookup is required for Geo
 

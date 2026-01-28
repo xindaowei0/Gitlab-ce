@@ -500,10 +500,10 @@ describe('issue_comment_form component', () => {
     });
 
     describe('actions', () => {
-      it('should be possible to close the ticket', () => {
+      it('should be possible to close the issue', () => {
         mountComponent();
 
-        expect(findCloseReopenButton().text()).toBe('Close ticket');
+        expect(findCloseReopenButton().text()).toBe('Close issue');
       });
 
       it.each`
@@ -538,7 +538,7 @@ describe('issue_comment_form component', () => {
       it('should update buttons texts when it has note', () => {
         mountComponent({ initialData: { note: 'Foo' } });
 
-        expect(findCloseReopenButton().text()).toBe('Comment & close ticket');
+        expect(findCloseReopenButton().text()).toBe('Comment & close issue');
       });
 
       it('updates button text with noteable type', () => {

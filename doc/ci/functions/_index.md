@@ -433,9 +433,12 @@ exec:
     - "echo ${PWD}"
 ```
 
-> [!note]
-> Any dependency required by the executing function should also be installed by the function.
-> For example, if a function calls `go`, it should first install it.
+{{< alert type="note" >}}
+
+Any dependency required by the executing function should also be installed by the function.
+For example, if a function calls `go`, it should first install it.
+
+{{< /alert >}}
 
 ##### Return an output
 

@@ -455,8 +455,11 @@ calculated based on the Sidekiq shard's capacity (`threads * maxReplicas * maxPe
 - `maxReplicas`: Number of max replicas configured for the shard. [Example for `catchall` shard](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com/-/blob/d322295ee8c4aa1681d92695678af232c4135cfb/releases/gitlab/values/gprd.yaml.gotmpl#L709-710).
 - `maxPercentage`: A percentage based on the worker's urgency. The [configuration](https://gitlab.com/gitlab-org/gitlab/blob/69deb38d99685f72d7e8494fe503d80b93b650ed/app/workers/concerns/worker_attributes.rb#L44-48).
 
-> [!note]
-> This only applies if the static `concurrency_limit` attribute has not been set.
+{{< alert type="note" >}}
+
+This only applies if the static `concurrency_limit` attribute has not been set.
+
+{{< /alert >}}
 
 To override the default `maxPercentage`, you can define the `max_concurrency_limit_percentage` attribute:
 
@@ -470,10 +473,13 @@ class LimitedWorker
 end
 ```
 
-> [!warning]
-> Setting `max_concurrency_limit_percentage` only sets the concurrency limit for GitLab.com.
-> The default concurrency limit on Dedicated and self-managed instances is currently not supported.
-> This work is tracked in [this issue](https://gitlab.com/gitlab-com/gl-infra/tenant-scale/tenant-services/team/-/issues/237).
+{{< alert type="warning" >}}
+
+Setting `max_concurrency_limit_percentage` only sets the concurrency limit for GitLab.com.
+The default concurrency limit on Dedicated and self-managed instances is currently not supported.
+This work is tracked in [this issue](https://gitlab.com/gitlab-com/gl-infra/tenant-scale/tenant-services/team/-/issues/237).
+
+{{< /alert >}}
 
 ## Skip execution of workers in Geo secondary
 

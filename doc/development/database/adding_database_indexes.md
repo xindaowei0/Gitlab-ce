@@ -157,8 +157,11 @@ GitLab enforces a limit of **15 indexes** per table. This limitation:
 - Reduces maintenance overhead
 - Prevents excessive disk space usage
 
-> [!note]
-> If you need to add an index to a table that already has 15 indexes, consider:
+{{< alert type="note" >}}
+
+If you need to add an index to a table that already has 15 indexes, consider:
+
+{{< /alert >}}
 
 - Removing unused indexes
 - Combining existing indexes
@@ -226,10 +229,13 @@ Use two MRs to create the index in a post-deployment migration and make the appl
 - The second MR makes application code changes. It should merge only after the first MR's
   post-deployment migrations are executed on GitLab.com.
 
-> [!note]
-> If you can use a feature flag, you might be able to use a single MR
-> to make the code changes behind the feature flag. Include the post-deployment migration at the same time.
-> After the post-deployment migration executes, you can enable the feature flag.
+{{< alert type="note" >}}
+
+If you can use a feature flag, you might be able to use a single MR
+to make the code changes behind the feature flag. Include the post-deployment migration at the same time.
+After the post-deployment migration executes, you can enable the feature flag.
+
+{{< /alert >}}
 
 For GitLab.com, we execute post-deployment migrations throughout a single release through continuous integration:
 
@@ -330,9 +336,12 @@ them by index size in descending order. More information on the meaning of the v
 For GitLab.com, you can check the latest generated [production reports](https://console.postgres.ai/gitlab/reports/)
 on postgres.ai and inspect the `H002 Unused Indexes` file.
 
-> [!warning]
-> These reports only show indexes that have no recorded usage **since the last statistics reset.**
-> They do not guarantee that the indexes are never used.
+{{< alert type="warning" >}}
+
+These reports only show indexes that have no recorded usage **since the last statistics reset.**
+They do not guarantee that the indexes are never used.
+
+{{< /alert >}}
 
 ### Verifying that an index is unused
 
@@ -502,7 +511,7 @@ Check our [Constraints naming conventions](constraint_naming_convention.md) page
 
 ### Why explicit names are required
 
-As Rails is database-independent, it generates an index name only
+As Rails is database agnostic, it generates an index name only
 from the required options of all indexes: table name and column names.
 For example, imagine the following two indexes are created in a migration:
 
@@ -740,12 +749,19 @@ def down
 end
 ```
 
+{{< alert type="note" >}}
+
 Async indexes are only supported for GitLab.com environments,
 so `prepare_async_index` and `prepare_partitioned_async_index` are no-ops for other environments.
 
-> [!note]
-> `prepare_partitioned_async_index` only creates the indexes for partitions asynchronously. It doesn't attach the partition indexes to the partitioned table.
-> In the [next step for the partitioned table](#create-the-index-synchronously-for-partitioned-table), `add_concurrent_partitioned_index` will not only add the index synchronously but also attach the partition indexes to the partitioned table.
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+`prepare_partitioned_async_index` only creates the indexes for partitions asynchronously. It doesn't attach the partition indexes to the partitioned table.
+In the [next step for the partitioned table](#create-the-index-synchronously-for-partitioned-table), `add_concurrent_partitioned_index` will not only add the index synchronously but also attach the partition indexes to the partitioned table.
+
+{{< /alert >}}
 
 ### Verify the MR was deployed and the index exists in production
 
@@ -768,10 +784,13 @@ migration as expected for other installations. The below block
 demonstrates how to create the second migration for the previous
 asynchronous example.
 
-> [!warning]
-> Verify that the index exists in production before merging a second migration with `add_concurrent_index`.
-> If the second migration is deployed before the index has been created,
-> the index is created synchronously when the second migration executes.
+{{< alert type="warning" >}}
+
+Verify that the index exists in production before merging a second migration with `add_concurrent_index`.
+If the second migration is deployed before the index has been created,
+the index is created synchronously when the second migration executes.
+
+{{< /alert >}}
 
 ```ruby
 # in db/post_migrate/
@@ -894,10 +913,13 @@ The synchronous migration results in a no-op on GitLab.com, but you should still
 migration as expected for other installations. For example, to
 create the second migration for the previous asynchronous example:
 
-> [!warning]
-> Verify that the index no longer exists in production before merging a second migration with `remove_concurrent_index_by_name`.
-> If the second migration is deployed before the index has been destroyed,
-> the index is destroyed synchronously when the second migration executes.
+{{< alert type="warning" >}}
+
+Verify that the index no longer exists in production before merging a second migration with `remove_concurrent_index_by_name`.
+If the second migration is deployed before the index has been destroyed,
+the index is destroyed synchronously when the second migration executes.
+
+{{< /alert >}}
 
 ```ruby
 # in db/post_migrate/

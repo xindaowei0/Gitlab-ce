@@ -71,9 +71,9 @@ Example Response:
 ]
 ```
 
-## Retrieve a milestone
+## Get single milestone
 
-Retrieves a specified project milestone.
+Gets a single project milestone.
 
 ```plaintext
 GET /projects/:id/milestones/:milestone_id
@@ -86,9 +86,9 @@ Parameters:
 | `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `milestone_id` | integer        | yes      | The ID of the project's milestone                                                                               |
 
-## Create a milestone
+## Create new milestone
 
-Creates a project milestone.
+Creates a new project milestone.
 
 ```plaintext
 POST /projects/:id/milestones

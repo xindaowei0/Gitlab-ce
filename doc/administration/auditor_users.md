@@ -34,8 +34,11 @@ Auditor users are sometimes used in situations where:
   manually adding the user to every project, you can create an auditor user that can access
   every project automatically.
 
-> [!note]
-> An auditor user counts as a billable user and consumes a license seat.
+{{< alert type="note" >}}
+
+An auditor user counts as a billable user and consumes a license seat.
+
+{{< /alert >}}
 
 ## Create an auditor user
 
