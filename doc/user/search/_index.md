@@ -92,8 +92,6 @@ To restrict `/search` to authenticated users only, do one of the following:
 
 - [Restrict visibility levels](../../administration/settings/visibility_and_access_controls.md#restrict-visibility-levels)
   for the project or group.
-  If public projects are restricted, anonymous global search
-  is redirected to the GitLab sign-in page.
 - Restrict access in the **Admin** area:
 
   1. In the upper-right corner, select **Admin**.
@@ -203,9 +201,12 @@ However, the query matches all possible variations of the string (for example, `
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by feature flags.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by feature flags.
+For more information, see the history.
+
+{{< /alert >}}
 
 As you type in the search box, autocomplete suggestions are displayed for:
 

@@ -69,17 +69,8 @@ module Gitlab
         end
 
         def search_pattern
-          # When search contains wildcards, use restrictive pattern to match exact query
-          if wildcard_search?
-            [[prefix, search].compact.join]
-          else
-            # **/* allows to match any level of nesting
-            [[prefix, "**/*", search, "*"].compact.join]
-          end
-        end
-
-        def wildcard_search?
-          search.present? && search.include?('*')
+          # **/* allows to match any level of nesting
+          [[prefix, "**/*", search, "*"].compact.join]
         end
 
         def pagination_params

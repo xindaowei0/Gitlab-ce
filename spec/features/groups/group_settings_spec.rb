@@ -402,7 +402,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
   end
 
   describe 'group deletion', :js, :freeze_time do
-    def remove_with_confirm(button_text, confirm_with, confirm_button_text = 'Yes, delete group')
+    def remove_with_confirm(button_text, confirm_with, confirm_button_text = 'Confirm')
       click_button button_text
       fill_in 'confirm_name_input', with: confirm_with
       click_button confirm_button_text
@@ -438,7 +438,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
         it 'allows immediate deletion', :sidekiq_inline do
           expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
 
-          expect(page).to have_content "#{group.name} is being deleted."
+          expect(page).to have_content "Group '#{group.name}' is being deleted"
         end
       end
 
@@ -475,7 +475,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
           it 'allows immediate deletion', :sidekiq_inline do
             expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
 
-            expect(page).to have_content "#{group.name} is being deleted."
+            expect(page).to have_content "Group '#{group.name}' is being deleted"
           end
         end
 
@@ -485,7 +485,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
 
           expect { remove_with_confirm('Delete immediately', group.path) }.to change { Group.count }.by(-1)
 
-          expect(page).to have_content "#{group.name} is being deleted."
+          expect(page).to have_content "Group '#{group.name}' is being deleted"
         end
 
         it 'does not allow immediate deletion' do

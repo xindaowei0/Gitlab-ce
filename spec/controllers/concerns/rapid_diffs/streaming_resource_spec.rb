@@ -193,7 +193,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
     end
   end
 
-  describe '#diffs_stream' do
+  describe '#diffs' do
     let(:controller_instance) { controller.new }
     let(:mock_resource) { instance_double(::Commit) }
     let(:mock_diffs) { instance_double(Gitlab::Diff::FileCollection::Commit, diff_files: diff_files) }
@@ -224,7 +224,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
     end
 
     it 'renders diffs' do
-      controller_instance.send(:diffs_stream)
+      controller_instance.send(:diffs)
       expect(response.stream).to have_received(:write).with(diff_html)
       # ensure we're not doing double work when checking for empty state
       expect(mock_resource).to have_received(:diffs_for_streaming).once
@@ -240,7 +240,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       end
 
       it 'renders diffs' do
-        controller_instance.send(:diffs_stream)
+        controller_instance.send(:diffs)
         expect(response.stream).to have_received(:write).with(diff_html).exactly(diff_files.count).times
         # ensure we're not doing double work when checking for empty state
         expect(mock_resource).to have_received(:diffs_for_streaming).once
@@ -257,7 +257,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       end
 
       it 'renders empty state' do
-        controller_instance.send(:diffs_stream)
+        controller_instance.send(:diffs)
         expect(response.stream).to have_received(:write).with(empty_state_html)
       end
     end
@@ -268,35 +268,8 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       end
 
       it 'renders diffs' do
-        controller_instance.send(:diffs_stream)
+        controller_instance.send(:diffs)
         expect(response.stream).to have_received(:write).with(diff_html)
-      end
-    end
-
-    context 'when skip parameters are provided' do
-      let(:skipped_file) do
-        build(:diff_file).tap do |file|
-          allow(file).to receive_messages(old_path: 'skip.txt', new_path: 'skip.txt')
-        end
-      end
-
-      let(:other_file) do
-        build(:diff_file).tap do |file|
-          allow(file).to receive_messages(old_path: 'other.txt', new_path: 'other.txt')
-        end
-      end
-
-      let(:diff_files) { [skipped_file, other_file] }
-
-      before do
-        allow(controller_instance).to receive(:params).and_return(
-          ActionController::Parameters.new(skip_old_path: 'skip.txt', skip_new_path: 'skip.txt', offset: '1')
-        )
-      end
-
-      it 'skips the file matching skip parameters' do
-        controller_instance.send(:diffs_stream)
-        expect(response.stream).to have_received(:write).with(diff_html).once
       end
     end
 
@@ -309,7 +282,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       end
 
       it 'does not raise an IOError when closing the stream' do
-        expect { controller_instance.send(:diffs_stream) }.not_to raise_error
+        expect { controller_instance.send(:diffs) }.not_to raise_error
         expect(stream).not_to have_received(:close)
       end
     end
@@ -328,7 +301,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
         end
 
         it 'silently handles the disconnection' do
-          expect { controller_instance.send(:diffs_stream) }.not_to raise_error
+          expect { controller_instance.send(:diffs) }.not_to raise_error
           expect(Gitlab::AppLogger).not_to receive(:error)
         end
       end

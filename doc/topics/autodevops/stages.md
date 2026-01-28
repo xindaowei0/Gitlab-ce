@@ -63,10 +63,13 @@ language:
 For the requirements of other languages and frameworks, read the
 [Heroku buildpacks documentation](https://devcenter.heroku.com/articles/buildpacks#officially-supported-buildpacks).
 
-> [!note]
-> Auto Test still uses Herokuish, as test suite detection is not
-> yet part of the Cloud Native Buildpack specification. For more information, see
-> [issue 212689](https://gitlab.com/gitlab-org/gitlab/-/issues/212689).
+{{< alert type="note" >}}
+
+Auto Test still uses Herokuish, as test suite detection is not
+yet part of the Cloud Native Buildpack specification. For more information, see
+[issue 212689](https://gitlab.com/gitlab-org/gitlab/-/issues/212689).
+
+{{< /alert >}}
 
 #### Mount volumes into the build container
 
@@ -434,9 +437,12 @@ as it attempts to fetch the image using `CI_REGISTRY_PASSWORD`.
 
 ### Kubernetes 1.16+
 
-> [!warning]
-> The default value for the `deploymentApiVersion` setting was changed from
-> `extensions/v1beta` to `apps/v1`.
+{{< alert type="warning" >}}
+
+The default value for the `deploymentApiVersion` setting was changed from
+`extensions/v1beta` to `apps/v1`.
+
+{{< /alert >}}
 
 In Kubernetes 1.16 and later, a number of
 [APIs were removed](https://kubernetes.io/blog/2019/07/18/api-deprecations-in-1-16/),
@@ -451,9 +457,12 @@ To use Auto Deploy on a Kubernetes 1.16+ cluster:
    `AUTO_DEVOPS_POSTGRES_CHANNEL` set to `1`, follow the
    [guide to upgrade PostgreSQL](upgrading_postgresql.md).
 
-> [!warning]
-> Follow the [guide to upgrading PostgreSQL](upgrading_postgresql.md)
-> to back up and restore your database before opting into version `2`.
+{{< alert type="warning" >}}
+
+Follow the [guide to upgrading PostgreSQL](upgrading_postgresql.md)
+to back up and restore your database before opting into version `2`.
+
+{{< /alert >}}
 
 ### Migrations
 

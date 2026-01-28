@@ -62,11 +62,7 @@ const getApolloProvider = (apolloProviderOption) => {
  * This will mount MyApp as root on '#mount-here'. It will receive {'some': 'object'} as it's
  * provide values.
  */
-export const initSimpleApp = (
-  selector,
-  component,
-  { withApolloProvider, name, additionalProvide = {} } = {},
-) => {
+export const initSimpleApp = (selector, component, { withApolloProvider, name } = {}) => {
   const element = document.querySelector(selector);
 
   if (!element) {
@@ -74,10 +70,7 @@ export const initSimpleApp = (
   }
 
   const props = element.dataset.viewModel ? JSON.parse(element.dataset.viewModel) : {};
-  const provide = {
-    ...(element.dataset.provide ? JSON.parse(element.dataset.provide) : {}),
-    ...additionalProvide,
-  };
+  const provide = element.dataset.provide ? JSON.parse(element.dataset.provide) : {};
 
   return new Vue({
     el: element,

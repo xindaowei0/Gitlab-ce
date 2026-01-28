@@ -162,7 +162,7 @@ export default {
           :groups="sidebarData.create_new_menu_groups"
         />
         <div
-          class="gl-border-r gl-mx-2 gl-my-3 gl-block gl-h-5 gl-w-1 gl-border-r-strong md:gl-ml-3 md:gl-mr-0"
+          class="gl-border-r gl-mx-2 gl-my-3 gl-hidden gl-h-5 gl-w-1 gl-border-r-strong lg:gl-block"
         ></div>
 
         <user-counts
@@ -187,11 +187,7 @@ export default {
       <template v-else>
         <gl-button
           v-if="allowSignUp"
-          :href="
-            isSaas && sidebarData.trial_registration_path
-              ? sidebarData.trial_registration_path
-              : sidebarData.new_user_registration_path
-          "
+          :href="sidebarData.new_user_registration_path"
           variant="confirm"
           class="topbar-signup-button gl-hidden lg:gl-flex"
           data-testid="topbar-signup-button"
