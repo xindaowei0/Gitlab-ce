@@ -2,7 +2,7 @@ const IS_EE = require('./config/helpers/is_ee_env');
 const isESLint = require('./config/helpers/is_eslint');
 const IS_JH = require('./config/helpers/is_jh_env');
 
-const { VUE_VERSION: EXPLICIT_VUE_VERSION } = process.env;
+const { VUE_VERSION: EXPLICIT_VUE_VERSION, VUE_COMPILER_VERSION = 2 } = process.env;
 if (![undefined, '2', '3'].includes(EXPLICIT_VUE_VERSION)) {
   throw new Error(
     `Invalid VUE_VERSION value: ${EXPLICIT_VUE_VERSION}. Only '2' and '3' are supported`,
@@ -25,7 +25,10 @@ module.exports = (path, options = {}) => {
   } = options;
 
   const reporters = ['default'];
-  const VUE_JEST_TRANSFORMER = USE_VUE_3 ? '@vue/vue3-jest' : '@vue/vue2-jest';
+  const VUE_JEST_TRANSFORMER =
+    VUE_COMPILER_VERSION === '3'
+      ? '@vue/vue3-jest'
+      : '<rootDir>/spec/frontend/__helpers__/vue2_jest_transformer.js';
   const setupFilesAfterEnv = [`<rootDir>/${path}/test_setup.js`, 'jest-canvas-mock'];
   const vueModuleNameMappers = {
     // consume @gitlab-ui from source to allow us to compile in either Vue 2 or Vue 3
@@ -36,6 +39,12 @@ module.exports = (path, options = {}) => {
 
   const customElements = ['fe-island-duo-next'];
   const isCE = (tag) => customElements.includes(tag);
+
+  Object.assign(globals, {
+    'vue-jest': {
+      experimentalCSSCompile: false,
+    },
+  });
 
   if (USE_VUE_3) {
     setupFilesAfterEnv.unshift('<rootDir>/spec/frontend/vue_compat_test_setup.js');
@@ -51,19 +60,21 @@ module.exports = (path, options = {}) => {
       '^vendor/vue-virtual-scroller$':
         '<rootDir>/vendor/assets/javascripts/vue-virtual-scroller-vue3/src/index.js',
     });
-    Object.assign(globals, {
-      'vue-jest': {
-        experimentalCSSCompile: false,
-        compiler: require.resolve('./config/vue3migration/compiler'),
-        compilerOptions: {
-          whitespace: 'preserve',
-          compatConfig: {
-            MODE: 2,
+    if (VUE_COMPILER_VERSION === '3') {
+      Object.assign(globals, {
+        'vue-jest': {
+          experimentalCSSCompile: false,
+          compiler: require.resolve('./config/vue3migration/compiler'),
+          compilerOptions: {
+            whitespace: 'preserve',
+            compatConfig: {
+              MODE: 2,
+            },
+            isCustomElement: isCE,
           },
-          isCustomElement: isCE,
         },
-      },
-    });
+      });
+    }
   }
 
   // To have consistent date time parsing both in local and CI environments we set

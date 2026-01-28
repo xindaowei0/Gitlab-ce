@@ -13,7 +13,7 @@ describe('Vue.js compat behavior', () => {
 
   As for now it is manual task to ensure patches in these two files provided via patch-package are in sync
   */
-  it('respects provide/inject passed via parent option', () => {
+  it('respects provide/inject passed via parent option (parent-context-inheritance.patch)', () => {
     const PROVIDED_VALUE = 'DEMO';
     const vueApp = new Vue({
       provide: {
@@ -41,7 +41,7 @@ describe('Vue.js compat behavior', () => {
     expect(injectedValue).toBe(PROVIDED_VALUE);
   });
 
-  describe('__GITLAB_VUE3_MIGRATION_MUTABLE_PROPS__', () => {
+  describe('__GITLAB_VUE3_MIGRATION_MUTABLE_PROPS__ (mutable-props.patch)', () => {
     // Vue 3: "Set operation on key X failed: target is readonly"
     // Vue 2: "Avoid mutating a prop directly"
     ignoreConsoleMessages([
