@@ -74,7 +74,7 @@ To add instance runner details:
 
 To view the rendered details:
 
-1. In the top bar, select **Search or go to** and find your project or group.
+1. On the top bar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Runners**.
 
@@ -128,7 +128,7 @@ To change the maximum artifact size for an instance:
 
 To change the maximum artifact size for a group or project:
 
-1. In the top bar, select **Search or go to** and find your project or group.
+1. On the top bar, select **Search or go to** and find your project or group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 1. Change the value of **Maximum artifacts size** (in MB).
@@ -510,10 +510,13 @@ To restrict runner registration:
    - **Members of the group can create runners**
 1. Select **Save changes**.
 
-> [!note]
-> When you disable runner registration for project members, the registration
-> token automatically rotates. The previous token becomes invalid and you must
-> use the new registration token for the project.
+{{< alert type="note" >}}
+
+When you disable runner registration for project members, the registration
+token automatically rotates. The previous token becomes invalid and you must
+use the new registration token for the project.
+
+{{< /alert >}}
 
 ### Restrict runner registration for a specific group
 
@@ -668,10 +671,13 @@ Projects not in the allowlist receive a `not authorized to publish` error when a
 
 {{< /history >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 15.9
-> and was removed in 17.0. From 17.4, it is available only behind the feature flag `required_pipelines`, disabled by default.
-> Use [compliance pipelines](../../user/compliance/compliance_pipelines.md) instead. This change is a breaking change.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 15.9
+and was removed in 17.0. From 17.4, it is available only behind the feature flag `required_pipelines`, disabled by default.
+Use [compliance pipelines](../../user/compliance/compliance_pipelines.md) instead. This change is a breaking change.
+
+{{< /alert >}}
 
 You can set a [CI/CD template](../../ci/examples/_index.md#cicd-templates)
 as a required pipeline configuration for all projects on a GitLab instance. You can
@@ -697,7 +703,7 @@ in the pipeline editor.
 
 To select a CI/CD template for the required pipeline configuration:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings** > **CI/CD**.
 1. Expand the **Required pipeline configuration** section.
 1. Select a CI/CD template from the dropdown list.

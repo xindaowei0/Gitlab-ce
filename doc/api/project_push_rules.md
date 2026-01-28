@@ -57,9 +57,12 @@ response attributes:
 If push rules were never configured for the project, returns HTTP `200 OK` with the literal string
 `"null"` as the response body.
 
-> [!note]
-> This differs from the [group push rules API](group_push_rules.md#get-the-push-rules-of-a-group),
-> which returns `404 Not Found` error.
+{{< alert type="note" >}}
+
+This differs from the [group push rules API](group_push_rules.md#get-the-push-rules-of-a-group),
+which returns `404 Not Found` error.
+
+{{< /alert >}}
 
 Example request:
 

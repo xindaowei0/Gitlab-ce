@@ -12,9 +12,12 @@ title: Composite identity
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Composite identity is an authentication and authorization mechanism that combines two identities into a single token:
 
@@ -95,7 +98,7 @@ The composite identity is part of the workflow.
 AI Catalog flows use different token types with different permission scopes:
 
 - OAuth tokens used for composite identity in AI workflows have access restricted to the `ai_workflows` and `mcp` scopes.
-  This OAuth token is passed to the AI Gateway to run the flow.
+  This OAuth token is passed to the AI gateway to run the flow.
 - CI job tokens that are triggered as part of the flow have permissions further restricted by the
   [available job token permissions](../../ci/jobs/ci_job_token.md#job-token-access).
 

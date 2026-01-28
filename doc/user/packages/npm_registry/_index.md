@@ -48,9 +48,12 @@ Create or edit the `.npmrc` file in the same directory as your `package.json`. I
   //<domain_name>/api/v4/projects/<project_id>/packages/npm/:_authToken="${NPM_TOKEN}"
 ```
 
-> [!warning]
-> Never hardcode GitLab tokens (or any tokens) directly in `.npmrc` files or any other files that can
-> be committed to a repository.
+{{< alert type="warning" >}}
+
+Never hardcode GitLab tokens (or any tokens) directly in `.npmrc` files or any other files that can
+be committed to a repository.
+
+{{< /alert >}}
 
 For example:
 
@@ -164,10 +167,13 @@ Before configuring the registry URL, it's important to understand the scope of d
 - `npm config set` command: This modifies the global npm configuration and affects all npm commands run on your system.
 - `publishConfig` in `package.json`: This configuration is specific to the package and only applies when publishing that package.
 
-> [!warning]
-> Running `npm config set` changes the global npm configuration. The change affects all npm commands
-> run on your system, regardless of the current working directory. Be cautious when using this method,
-> especially on shared systems.
+{{< alert type="warning" >}}
+
+Running `npm config set` changes the global npm configuration. The change affects all npm commands
+run on your system, regardless of the current working directory. Be cautious when using this method,
+especially on shared systems.
+
+{{< /alert >}}
 
 ### For publishing packages
 
@@ -344,9 +350,12 @@ When publishing by using a CI/CD pipeline, you can use the
 to authenticate with your project's package registry. You can use these variables to create a `.npmrc` file
 for authentication during execution of your CI/CD job.
 
-> [!note]
-> When you generate the `.npmrc` file, do not specify the port after `${CI_SERVER_HOST}` if it is a default port.
-> `http` URLs default to `80`, and `https` URLs default to `443`.
+{{< alert type="note" >}}
+
+When you generate the `.npmrc` file, do not specify the port after `${CI_SERVER_HOST}` if it is a default port.
+`http` URLs default to `80`, and `https` URLs default to `443`.
+
+{{< /alert >}}
 
 In the GitLab project containing your `package.json`, edit or create a `.gitlab-ci.yml` file. For example:
 
@@ -453,9 +462,12 @@ predefined variables `${CI_PROJECT_ID}` and `${CI_JOB_TOKEN}`
 to authenticate with your project's package registry. You can use these variables to create a `.npmrc` file
 for authentication during execution of your CI/CD job.
 
-> [!note]
-> When you generate the `.npmrc` file, do not specify the port after `${CI_SERVER_HOST}` if it is a default port.
-> `http` URLs default to `80`, and `https` URLs default to `443`.
+{{< alert type="note" >}}
+
+When you generate the `.npmrc` file, do not specify the port after `${CI_SERVER_HOST}` if it is a default port.
+`http` URLs default to `80`, and `https` URLs default to `443`.
+
+{{< /alert >}}
 
 In the GitLab project containing your `package.json`, edit or create a `.gitlab-ci.yml` file. For example:
 
@@ -737,9 +749,12 @@ from a user that has access to all the groups or individual projects:
 @group-2:registry=https://gitlab.example.com/api/v4/packages/npm/
 ```
 
-> [!warning]
-> Personal access tokens must be treated carefully. Read our [token security considerations](../../../security/tokens/_index.md#security-considerations)
-> for guidance on managing personal access tokens (for example, setting a short expiry and using minimal scopes).
+{{< alert type="warning" >}}
+
+Personal access tokens must be treated carefully. Read our [token security considerations](../../../security/tokens/_index.md#security-considerations)
+for guidance on managing personal access tokens (for example, setting a short expiry and using minimal scopes).
+
+{{< /alert >}}
 
 ### `npm publish` targets default npm registry (`registry.npmjs.org`)
 

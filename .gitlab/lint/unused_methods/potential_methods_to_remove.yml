@@ -19,6 +19,8 @@ ee/app/models/cloud_connector/keys.rb:
 - create_new_key!
 - trim!
 - truncated_pem
+ee/app/models/concerns/ai/customizable_permission.rb:
+- ai_minimum_access_level_to_execute
 ee/app/models/concerns/approval_rule_like.rb:
 - vulnerability_attribute_known_exploited
 - vulnerability_attribute_epss_score
@@ -253,6 +255,8 @@ app/models/concerns/runner_token_expiration_interval.rb:
 - effective_runner_token_expiration_interval_human_readable
 app/models/concerns/sha_attribute.rb:
 - load_schema!
+app/models/concerns/suppress_composite_primary_key_warning.rb:
+- suppress_composite_primary_key
 app/models/concerns/use_sql_function_for_primary_key_lookups.rb:
 - _query_by_sql
 app/models/concerns/user_mention_behaviour.rb:
@@ -268,6 +272,7 @@ app/models/group.rb:
 - get_ids_by_ids_or_paths
 - blocked_owners
 - has_maintainer?
+- members_from_self_and_ancestors_with_effective_access_level
 - hierarchy_members_with_inactive
 app/models/import/source_user_placeholder_reference.rb:
 - aliased_composite_key
@@ -275,6 +280,7 @@ app/models/issue.rb:
 - previous_updated_at
 - email_participants_emails
 app/models/jira_import_state.rb:
+- owner_class_attribute_default
 - non_initial?
 app/models/merge_request.rb:
 - head_pipeline_active?
@@ -308,6 +314,8 @@ app/models/project_statistics.rb:
 - update_lfs_objects_size
 - update_uploads_size
 - update_container_registry_size
+app/models/project_team.rb:
+- members_with_access_levels
 app/models/todo.rb:
 - unmergeable?
 - merge_train_removed?
@@ -318,5 +326,6 @@ app/models/todo.rb:
 - for_ssh_key?
 - self_assigned?
 app/models/user.rb:
+- owner_class_attribute_default
 - inactive_message
 - will_save_change_to_login?

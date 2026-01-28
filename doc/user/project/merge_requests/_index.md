@@ -167,9 +167,12 @@ you can type (or select from the dropdown list) the following:
 - Deployed before
 - Deployed after
 
-> [!note]
-> Projects using a [fast-forward merge method](methods/_index.md#fast-forward-merge)
-> do not return results, as this method does not create a merge commit.
+{{< alert type="note" >}}
+
+Projects using a [fast-forward merge method](methods/_index.md#fast-forward-merge)
+do not return results, as this method does not create a merge commit.
+
+{{< /alert >}}
 
 When filtering by an environment, a dropdown list presents all environments that
 you can choose from.
@@ -479,9 +482,12 @@ Threads on lines that don't change and top-level resolvable threads are not reso
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Enabling this feature flag moves the notifications and to-do item buttons to the upper-right corner of the page.
 

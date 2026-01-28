@@ -7,7 +7,6 @@ import NO_PIPELINES_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-
 import ERROR_STATE_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-job-failed-md.svg?url';
 import { GlCollapsibleListbox, GlEmptyState, GlKeysetPagination, GlLoadingIcon } from '@gitlab/ui';
 import { debounce } from 'lodash';
-import Visibility from 'visibilityjs';
 import { createAlert, VARIANT_INFO, VARIANT_WARNING } from '~/alert';
 import { s__, __ } from '~/locale';
 import Tracking from '~/tracking';
@@ -26,14 +25,12 @@ import {
   RAW_TEXT_WARNING,
   TRACKING_CATEGORIES,
 } from '~/ci/constants';
-import { etagQueryHeaders, toggleQueryPollingByVisibility } from '~/graphql_shared/utils';
 import setSortPreferenceMutation from '~/issues/dashboard/queries/set_sort_preference.mutation.graphql';
 import ExternalConfigEmptyState from '~/ci/common/empty_state/external_config_empty_state.vue';
 import PipelinesFilteredSearch from './components/pipelines_filtered_search.vue';
 import NoCiEmptyState from './components/empty_state/no_ci_empty_state.vue';
 import NavigationControls from './components/nav_controls.vue';
 import getPipelinesQuery from './graphql/queries/get_pipelines.query.graphql';
-import getSinglePipelineQuery from './graphql/queries/get_single_pipeline.query.graphql';
 import getAllPipelinesCountQuery from './graphql/queries/get_all_pipelines_count.query.graphql';
 import clearRunnerCacheMutation from './graphql/mutations/clear_runner_cache.mutation.graphql';
 import retryPipelineMutation from './graphql/mutations/retry_pipeline.mutation.graphql';
@@ -49,7 +46,6 @@ const DEFAULT_PAGINATION = {
 };
 
 const BATCH_DEBOUNCE = 3000;
-const POLL_INTERVAL = 60000;
 
 export default {
   name: 'PipelinesList',
@@ -104,9 +100,6 @@ export default {
     hasGitlabCi: {
       default: false,
     },
-    projectPipelinesEtagPath: {
-      default: '',
-    },
   },
   props: {
     params: {
@@ -121,14 +114,11 @@ export default {
   },
   apollo: {
     pipelines: {
-      context() {
-        const headers = etagQueryHeaders('ci/pipelines-page', this.projectPipelinesEtagPath);
-
-        return headers;
-      },
       query: getPipelinesQuery,
-      // we poll with eTag caching as a safety net every 60 seconds
-      pollInterval: POLL_INTERVAL,
+      // we poll only for new pipeline creation
+      // and rely on the subscription for real-time
+      // existing status updates via batched ID fetches
+      pollInterval: 15000,
       variables() {
         // Map frontend scope to GraphQL scope
         const scopeMap = {
@@ -140,10 +130,10 @@ export default {
 
         const variables = {
           fullPath: this.fullPath,
-          first: this.pagination.first || null,
-          last: this.pagination.last || null,
-          after: this.pagination.after || null,
-          before: this.pagination.before || null,
+          first: this.pagination.first,
+          last: this.pagination.last,
+          after: this.pagination.after,
+          before: this.pagination.before,
           scope: scopeMap[this.scope],
           ...this.transformFilterParams(this.filterParams),
         };
@@ -193,26 +183,14 @@ export default {
           },
         ) {
           if (ciPipelineStatusesUpdated) {
-            if (Visibility.hidden()) {
-              return previousData;
-            }
-
             const { id: updatedId } = ciPipelineStatusesUpdated;
 
-            const { list } = this.pipelines;
+            const isVisible = this.pipelines.list.some((p) => p.id === updatedId);
 
-            const isVisible = list.some((p) => p.id === updatedId);
-            const topPipelineId = list[0]?.id;
-
-            const isNewPipeline = this.isIdNewer(updatedId, topPipelineId);
-
+            // only fetch pipelines that are visible in the list
             if (isVisible) {
-              // SCENARIO A: Status update for existing pipeline on view
               this.pendingIds.add(updatedId);
               this.fetchUpdatedPipelines();
-            } else if (isNewPipeline && !this.pagination.after) {
-              // SCENARIO B: Brand new pipeline detected while on Page 1
-              this.fetchNewPipeline(updatedId);
             }
           }
           return previousData;
@@ -349,19 +327,9 @@ export default {
   },
   created() {
     this.fetchUpdatedPipelines = debounce(this.updatePipelines, BATCH_DEBOUNCE);
-    toggleQueryPollingByVisibility(this.$apollo.queries.pipelines, POLL_INTERVAL);
-
-    this.visibilityChangeHandler = Visibility.change(() => {
-      if (!Visibility.hidden()) {
-        this.$apollo.queries.pipelines.refetch();
-      }
-    });
   },
   beforeDestroy() {
     this.cancelBatch();
-    if (this.visibilityChangeHandler) {
-      Visibility.unbind(this.visibilityChangeHandler);
-    }
   },
   methods: {
     onChangeTab(scope) {
@@ -571,30 +539,9 @@ export default {
         Sentry.captureException(error);
       }
     },
-    async fetchNewPipeline(newPipelineId) {
-      try {
-        const { data } = await this.$apollo.query({
-          query: getSinglePipelineQuery,
-          variables: { fullPath: this.fullPath, id: newPipelineId },
-        });
-
-        const newPipeline = data?.project?.pipeline;
-        const isNotAlreadyInList = this.pipelines.list.every((p) => p.id !== newPipelineId);
-
-        if (newPipeline && isNotAlreadyInList) {
-          this.pipelines.list = [newPipeline, ...this.pipelines.list].slice(0, 15);
-        }
-      } catch (error) {
-        Sentry.captureException(error);
-      }
-    },
     cancelBatch() {
       this.fetchUpdatedPipelines?.cancel();
       this.pendingIds.clear();
-    },
-    isIdNewer(idA, idB) {
-      if (!idA || !idB) return false;
-      return idA.length > idB.length || (idA.length === idB.length && idA > idB);
     },
   },
 };

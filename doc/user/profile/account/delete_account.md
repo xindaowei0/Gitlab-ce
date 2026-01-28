@@ -34,10 +34,13 @@ Users can be deleted from a GitLab instance, either by:
 
 {{< /history >}}
 
-> [!note]
-> On GitLab Self-Managed, this feature is disabled by default. Use the
-> [application settings API](../../../api/settings.md) to enable the
-> `delay_user_account_self_deletion` setting for the instance.
+{{< alert type="note" >}}
+
+On GitLab Self-Managed, this feature is disabled by default. Use the
+[application settings API](../../../api/settings.md) to enable the
+`delay_user_account_self_deletion` setting for the instance.
+
+{{< /alert >}}
 
 You can schedule your account for deletion. When you delete your account, it enters a pending
 deletion state. Generally, deletions complete in one or two hours but can take up to seven days for
@@ -50,9 +53,12 @@ While your account is pending deletion:
 - You cannot create a new account with the same primary email address unless you change the
   email address first.
 
-> [!note]
-> After the account is deleted, any user can create a user account with the same username. If
-> another user takes the username, you cannot reclaim it.
+{{< alert type="note" >}}
+
+After the account is deleted, any user can create a user account with the same username. If
+another user takes the username, you cannot reclaim it.
+
+{{< /alert >}}
 
 To delete your own account:
 
@@ -88,18 +94,20 @@ To delete a user:
    - **Delete user and contributions** to delete the user and their associated records. This option also removes all groups (and
      projects within these groups) where the user is the sole direct Owner of a group. Inherited ownership doesn't apply.
 
-> [!warning]
-> Using the **Delete user and contributions** option may result in removing more data than intended. See
-> [associated records](#associated-records) for additional details.
+{{< alert type="warning" >}}
+
+Using the **Delete user and contributions** option may result in removing more data than intended. See
+[associated records](#associated-records) for additional details.
+
+{{< /alert >}}
 
 ### Associated records
 
 When deleting users, you can either:
 
-- Delete just the user, but move contributions to a ghost user:
-  - This internal user acts as a container for all deleted users' contributions.
-  - On GitLab.com, this user is called Ghost User (`@ghost1`).
-  - The user's profile and personal projects are deleted, instead of moved to Ghost User.
+- Delete just the user, but move contributions to a system-wide "Ghost User":
+  - The `@ghost` acts as a container for all deleted users' contributions.
+  - The user's profile and personal projects are deleted, instead of moved to the Ghost User.
 - Delete the user and their contributions, including:
   - Abuse reports.
   - Emoji reactions.
@@ -128,11 +136,7 @@ The deleting associated records option can be requested in the [API](../../../ap
 the **Admin** area.
 
 > [!warning]
-> User approvals are associated with a user ID. Other user contributions do not have an associated user ID. When you
-> delete a user and their contributions are moved to a ghost user, the approval contributions refer to a missing or
-> invalid user ID. Instead of deleting users, consider [blocking](../../../administration/moderate_users.md#block-a-user),
-> [banning](../../../administration/moderate_users.md#ban-a-user), or [deactivating](../../../administration/moderate_users.md#deactivate-a-user)
-> them.
+> User approvals are associated with a user ID. Other user contributions do not have an associated user ID. When you delete a user and their contributions are moved to a "Ghost User", the approval contributions refer to a missing or invalid user ID. Instead of deleting users, consider [blocking](../../../administration/moderate_users.md#block-a-user), [banning](../../../administration/moderate_users.md#ban-a-user), or [deactivating](../../../administration/moderate_users.md#deactivate-a-user) them.
 
 ## Delete the root account on a GitLab Self-Managed instance
 

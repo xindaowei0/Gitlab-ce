@@ -49,7 +49,7 @@ describe('WorkItemActions component', () => {
   Vue.use(VueApollo);
 
   let wrapper;
-
+  const getTypeMock = jest.fn();
   const mockWorkItemReference = 'gitlab-org/gitlab-test#1';
   const mockWorkItemCreateNoteEmail =
     'gitlab-incoming+gitlab-org-gitlab-test-2-ddpzuq0zd2wefzofcpcdr3dg7-issue-1@gmail.com';
@@ -132,7 +132,6 @@ describe('WorkItemActions component', () => {
     .mockResolvedValue(updateWorkItemMutationResponse);
 
   const createComponent = ({
-    provide = {},
     canUpdate = true,
     canUpdateMetadata = true,
     canDelete = true,
@@ -207,8 +206,7 @@ describe('WorkItemActions component', () => {
           okrsMvc,
         },
         hasOkrsFeature,
-        getWorkItemTypeConfiguration: jest.fn(),
-        ...provide,
+        getWorkItemTypeConfiguration: getTypeMock,
       },
       stubs: {
         GlModal: stubComponent(GlModal, {
@@ -527,13 +525,8 @@ describe('WorkItemActions component', () => {
         ${true}           | ${{ canPromoteToObjective: true }} | ${true}     | ${'has permissions'}
         ${false}          | ${{ canPromoteToObjective: true }} | ${false}    | ${'does not have permissions'}
       `('when user $expectationText', ({ canUpdateMetadata, mockConfig, shouldExist }) => {
-        createComponent({
-          canUpdateMetadata,
-          workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT,
-          provide: {
-            getWorkItemTypeConfiguration: jest.fn().mockReturnValue(mockConfig),
-          },
-        });
+        getTypeMock.mockReturnValue(mockConfig);
+        createComponent({ canUpdateMetadata, workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT });
 
         expect(findChangeTypeButton().exists()).toBe(shouldExist);
       });
@@ -546,12 +539,8 @@ describe('WorkItemActions component', () => {
         ${'when config has canPromote `true` and type is OKR'}  | ${WORK_ITEM_TYPE_NAME_KEY_RESULT} | ${{ canPromoteToObjective: true }}  | ${true}
       `('$description', ({ workItemType, mockConfig, shouldShowButton }) => {
         it('shows promote button correctly', async () => {
-          createComponent({
-            workItemType,
-            provide: {
-              getWorkItemTypeConfiguration: jest.fn().mockReturnValue(mockConfig),
-            },
-          });
+          getTypeMock.mockReturnValue(mockConfig);
+          createComponent({ workItemType });
           await waitForPromises();
 
           expect(findPromoteButton().exists()).toBe(shouldShowButton);
@@ -561,14 +550,7 @@ describe('WorkItemActions component', () => {
 
     describe('when button is clicked', () => {
       beforeEach(async () => {
-        createComponent({
-          workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT,
-          provide: {
-            getWorkItemTypeConfiguration: jest
-              .fn()
-              .mockReturnValue({ canPromoteToObjective: true }),
-          },
-        });
+        createComponent({ workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT });
         await waitForPromises();
 
         findPromoteButton().vm.$emit('action');
@@ -586,11 +568,6 @@ describe('WorkItemActions component', () => {
       beforeEach(async () => {
         createComponent({
           workItemType: WORK_ITEM_TYPE_NAME_KEY_RESULT,
-          provide: {
-            getWorkItemTypeConfiguration: jest
-              .fn()
-              .mockReturnValue({ canPromoteToObjective: true }),
-          },
           convertWorkItemMutationHandler: convertWorkItemMutationErrorHandler,
         });
 
@@ -742,21 +719,6 @@ describe('WorkItemActions component', () => {
       },
     );
 
-    describe('with showProjectSelector=true', () => {
-      beforeEach(async () => {
-        createComponent({
-          provide: {
-            getWorkItemTypeConfiguration: jest.fn().mockReturnValue({ showProjectSelector: true }),
-          },
-        });
-        await waitForPromises();
-      });
-
-      it('renders create modal with project selector', () => {
-        expect(findCreateWorkItemModal().props('showProjectSelector')).toBe(true);
-      });
-    });
-
     it('emits `workItemCreated` when `CreateWorkItemModal` emits `workItemCreated`', () => {
       createComponent();
 
@@ -812,21 +774,6 @@ describe('WorkItemActions component', () => {
       await waitForPromises();
 
       expect(findMoveButton().text()).toBe('Move');
-    });
-
-    describe('with supportsMoveAction=true', () => {
-      beforeEach(async () => {
-        createComponent({
-          provide: {
-            getWorkItemTypeConfiguration: jest.fn().mockReturnValue({ supportsMoveAction: true }),
-          },
-        });
-        await waitForPromises();
-      });
-
-      it('renders the move button', () => {
-        expect(findMoveButton().exists()).toBe(true);
-      });
     });
 
     it('hides move button when `canMove` is false', async () => {

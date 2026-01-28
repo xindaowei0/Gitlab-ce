@@ -13,10 +13,16 @@ title: Conan 1 packages in the package registry
 
 {{< /details >}}
 
-> [!warning]
-> The Conan package registry for GitLab is under development and isn't ready for production use due to
-> limited functionality. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/6816) details the remaining
-> work and timelines to make it production ready.
+{{< alert type="warning" >}}
+
+The Conan package registry for GitLab is under development and isn't ready for production use due to
+limited functionality. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/6816) details the remaining
+work and timelines to make it production ready.
+
+{{< /alert >}}
+
+> [!note]
+> The Conan registry is not FIPS compliant and is disabled when FIPS mode is enabled.
 
 Publish Conan packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.
@@ -26,9 +32,6 @@ remote and authenticate with it.
 
 Then you can run `conan` commands and publish your package to the
 package registry.
-
-> [!note]
-> The Conan registry is not FIPS compliant and is disabled when FIPS mode is enabled.
 
 For documentation of the specific API endpoints that the Conan package manager client uses, see [Conan v1 API](../../../api/packages/conan_v1.md) or [Conan v2 API](../../../api/packages/conan_v2.md).
 
@@ -149,9 +152,12 @@ conan user <gitlab_username or deploy_token_username> -r gitlab -p <personal_acc
 Now when you run commands with `--remote=gitlab`, your username and password are
 included in the requests.
 
-> [!note]
-> Because your authentication with GitLab expires on a regular basis, you may
-> occasionally need to re-enter your personal access token.
+{{< alert type="note" >}}
+
+Because your authentication with GitLab expires on a regular basis, you may
+occasionally need to re-enter your personal access token.
+
+{{< /alert >}}
 
 ### Set a default remote for your project (optional)
 
@@ -165,9 +171,12 @@ In a terminal, run this command:
 conan remote add_ref Hello/0.1@mycompany/beta gitlab
 ```
 
-> [!note]
-> The package recipe includes the version, so the default remote for
-> `Hello/0.1@user/channel` doesn't work for `Hello/0.2@user/channel`.
+{{< alert type="note" >}}
+
+The package recipe includes the version, so the default remote for
+`Hello/0.1@user/channel` doesn't work for `Hello/0.2@user/channel`.
+
+{{< /alert >}}
 
 If you don't set a default user or remote, you can still include the user and
 remote in your commands:
@@ -271,10 +280,13 @@ Prerequisites:
    conan install .. <options>
    ```
 
-> [!note]
-> If you try installing the package you created in this tutorial, the install command
-> has no effect because the package already exists.
-> Delete `~/.conan/data` to clean up the packages stored in the cache.
+{{< alert type="note" >}}
+
+If you try installing the package you created in this tutorial, the install command
+has no effect because the package already exists.
+Delete `~/.conan/data` to clean up the packages stored in the cache.
+
+{{< /alert >}}
 
 ## Remove a Conan package
 
@@ -431,11 +443,14 @@ When you upload a Conan package, GitLab automatically extracts metadata from the
 > [!flag]
 > The availability of this feature is controlled by a feature flag. For more information, see the history.
 
-Conan 1 revisions provide package immutability in the package registry. When you make changes to a recipe or a package without changing its version, Conan calculates a unique identifier (revision) to track these changes.
+{{< alert type="note" >}}
 
-> [!note]
-> Conan 1 revisions are supported only when the remote is setup on a [project](#add-a-remote-for-your-project),
-> not for the entire [instance](#add-a-remote-for-your-instance).
+Conan 1 revisions are supported only when the remote is setup on a [project](#add-a-remote-for-your-project),
+not for the entire [instance](#add-a-remote-for-your-instance).
+
+{{< /alert >}}
+
+Conan 1 revisions provide package immutability in the package registry. When you make changes to a recipe or a package without changing its version, Conan calculates a unique identifier (revision) to track these changes.
 
 ### Types of revisions
 
