@@ -312,7 +312,7 @@ query workItemDevelopment($id: WorkItemID!) {
 #import "~/graphql_shared/fragments/user.fragment.graphql"
 
 query workItemParticipants($fullPath: ID!, $iid: String!) {
-  namespace(fullPath: $fullPath) {
+  workspace: namespace(fullPath: $fullPath) {
     id
     workItem(iid: $iid) {
       id
@@ -345,7 +345,7 @@ query projectWorkItems(
   $searchByIid: Boolean = false
   $searchByText: Boolean = true
 ) {
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     workItems(search: $searchTerm, types: $types, in: $in) @include(if: $searchByText) {
       nodes {
@@ -376,7 +376,7 @@ query workspaceAutocompleteUsersSearch(
       ...
     }
   }
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     users: autocompleteUsers(search: $search) {
       ...
