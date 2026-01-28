@@ -1,0 +1,1 @@
+export const AUTOCOMPLETE_USERS_QUERY_VARIABLES = {};

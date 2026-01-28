@@ -59,7 +59,6 @@ export default {
       default: __('Retry'),
     },
   },
-  emits: ['update-variables-clicked'],
   data() {
     return {
       isLoading: false,
@@ -140,7 +139,7 @@ export default {
     >
       <gl-disclosure-dropdown-item
         data-testid="manual-run-edit-btn"
-        @action="$emit('update-variables-clicked')"
+        @action="$emit('updateVariablesClicked')"
       >
         <template #list-item> {{ $options.i18n.retryWithModifiedValue }}</template>
       </gl-disclosure-dropdown-item>

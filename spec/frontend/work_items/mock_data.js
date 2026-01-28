@@ -3894,7 +3894,7 @@ export const projectMembersAutocompleteResponseWithCurrentUser = {
 
 export const projectMembersAutocompleteResponseWithNoMatchingUsers = {
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Project',
       users: [],

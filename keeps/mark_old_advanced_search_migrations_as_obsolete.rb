@@ -193,7 +193,7 @@ module Keeps
     end
 
     def groups_helper
-      ::Keeps::Helpers::Groups.instance
+      @groups_helper ||= ::Keeps::Helpers::Groups.new
     end
 
     def cutoff_milestone
