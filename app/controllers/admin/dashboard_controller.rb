@@ -13,7 +13,7 @@ class Admin::DashboardController < Admin::ApplicationController
 
   def index
     @counts = Gitlab::Database::Count.approximate_counts(COUNTED_ITEMS)
-    @projects = Project.order_id_desc.without_deleted.with_route.limit(10)
+    @projects = projects_without_deleted.order_id_desc.with_route.limit(10)
     @users = User.order_id_desc.limit(10)
     @groups = Group.order_id_desc.with_route.limit(10)
     @notices = Gitlab::ConfigChecker::ExternalDatabaseChecker.check
@@ -23,6 +23,16 @@ class Admin::DashboardController < Admin::ApplicationController
 
   def stats
     @users_statistics = UsersStatistics.latest
+  end
+
+  private
+
+  def projects_without_deleted
+    if Feature.enabled?(:use_deletion_in_progress_state, Feature.current_request)
+      Project.not_deletion_in_progress
+    else
+      Project.without_deleted
+    end
   end
 end
 

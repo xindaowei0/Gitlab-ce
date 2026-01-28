@@ -97,7 +97,13 @@ class Todo < ApplicationRecord
   scope :for_user, ->(user) { where(user: user) }
   scope :for_project, ->(projects) { where(project: projects) }
   scope :for_note, ->(notes) { where(note: notes) }
-  scope :for_undeleted_projects, -> { joins(:project).merge(Project.without_deleted) }
+  scope :for_undeleted_projects, -> {
+    if Feature.enabled?(:use_deletion_in_progress_state, Feature.current_request)
+      joins(:project).merge(Project.not_deletion_in_progress)
+    else
+      joins(:project).merge(Project.without_deleted)
+    end
+  }
   scope :for_group, ->(group) { where(group: group) }
   scope :for_type, ->(type) { where(target_type: type) }
   scope :for_target, ->(id) { where(target_id: id) }

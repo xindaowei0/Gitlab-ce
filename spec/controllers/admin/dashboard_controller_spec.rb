@@ -28,14 +28,39 @@ RSpec.describe Admin::DashboardController do
     context 'with pending_delete projects' do
       render_views
 
-      it 'does not retrieve projects that are pending deletion' do
-        project = create(:project)
-        pending_delete_project = create(:project, pending_delete: true)
+      context 'with use_deletion_in_progress_state feature flag disabled' do
+        before do
+          stub_feature_flags(use_deletion_in_progress_state: false)
+        end
 
-        get :index
+        it 'does not retrieve projects that are pending deletion' do
+          project = create(:project)
+          pending_delete_project = create(:project, pending_delete: true)
 
-        expect(response.body).to match(project.name)
-        expect(response.body).not_to match(pending_delete_project.name)
+          get :index
+
+          expect(response.body).to match(project.name)
+          expect(response.body).not_to match(pending_delete_project.name)
+        end
+      end
+
+      context 'with use_deletion_in_progress_state feature flag enabled' do
+        before do
+          stub_feature_flags(use_deletion_in_progress_state: true)
+        end
+
+        it 'does not retrieve projects with deletion_in_progress state' do
+          project = create(:project)
+          deletion_in_progress_project = create(:project)
+          deletion_in_progress_project.project_namespace.start_deletion!(
+            transition_user: deletion_in_progress_project.creator
+          )
+
+          get :index
+
+          expect(response.body).to match(project.name)
+          expect(response.body).not_to match(deletion_in_progress_project.name)
+        end
       end
     end
 

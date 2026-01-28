@@ -680,6 +680,18 @@ class Project < ApplicationRecord
   validate :path_availability, if: :path_changed?
 
   # Scopes
+  scope :deletion_in_progress, -> {
+    joins(:project_namespace).where(namespaces: { state: Namespaces::Stateful::STATES[:deletion_in_progress] })
+  }
+
+  scope :not_deletion_in_progress, -> {
+    deletion_in_progress_state = Namespaces::Stateful::STATES[:deletion_in_progress]
+    left_joins(:project_namespace).where(
+      Namespace.arel_table[:state].not_eq(deletion_in_progress_state)
+        .or(Namespace.arel_table[:state].eq(nil))
+    )
+  }
+
   scope :pending_delete, -> { where(pending_delete: true) }
   scope :without_deleted, -> { where(pending_delete: false) }
   scope :not_hidden, -> { where(hidden: false) }
@@ -864,8 +876,10 @@ class Project < ApplicationRecord
   scope :archived, -> { self_or_ancestors_archived }
   scope :self_or_ancestors_archived, -> do
     left_joins(:group)
-      .where(archived: true)
-      .or(where(Group.self_or_ancestors_archived_setting_subquery.exists))
+      .where(
+        arel_table[:archived].eq(true)
+          .or(Group.self_or_ancestors_archived_setting_subquery.exists)
+      )
   end
 
   scope :non_archived, -> { self_and_ancestors_non_archived }

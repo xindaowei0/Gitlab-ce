@@ -697,10 +697,33 @@ RSpec.describe Todo, feature_category: :notifications do
     end
 
     context 'when todo belongs to deleted project' do
-      let(:project2) { create(:project, pending_delete: true) }
+      context 'with use_deletion_in_progress_state feature flag disabled' do
+        let(:project2) { create(:project, pending_delete: true) }
 
-      it 'excludes todos of deleted projects' do
-        expect(described_class.for_undeleted_projects).to contain_exactly(todo1, todo3)
+        before do
+          stub_feature_flags(use_deletion_in_progress_state: false)
+        end
+
+        it 'excludes todos of deleted projects' do
+          expect(described_class.for_undeleted_projects).to contain_exactly(todo1, todo3)
+        end
+      end
+
+      context 'with use_deletion_in_progress_state feature flag enabled' do
+        let!(:project2) do
+          proj = create(:project)
+          create(:todo, project: proj)
+          proj.project_namespace.start_deletion!(transition_user: proj.creator)
+          proj
+        end
+
+        before do
+          stub_feature_flags(use_deletion_in_progress_state: true)
+        end
+
+        it 'excludes todos of projects with deletion_in_progress state' do
+          expect(described_class.for_undeleted_projects).to contain_exactly(todo1, todo3)
+        end
       end
     end
   end

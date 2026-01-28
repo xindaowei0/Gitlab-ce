@@ -70,16 +70,18 @@ module Projects
     private
 
     def mark_deletion_in_progress
-      Project.transaction do
+      if Feature.enabled?(:use_deletion_in_progress_state, Feature.current_request)
         project.start_deletion!(transition_user: current_user) unless project.deletion_in_progress?
+      else
         project.update_attribute(:pending_delete, true)
       end
     end
 
     def cancel_deletion
-      Project.transaction do
+      if Feature.enabled?(:use_deletion_in_progress_state, Feature.current_request)
         project.cancel_deletion!(transition_user: current_user)
-        project.update_attribute(:pending_delete, false) if project.pending_delete?
+      elsif project.pending_delete?
+        project.update_attribute(:pending_delete, false)
       end
     end
 
@@ -169,7 +171,13 @@ module Projects
       unless project.destroyed?
         # Restrict project visibility if the parent namespace visibility was made more restrictive while the project was scheduled for deletion.
         visibility_level = project.visibility_level_allowed_by_namespace? ? project.visibility_level : project.namespace.visibility_level
-        project.update(delete_error: message, pending_delete: false, visibility_level: visibility_level)
+        update_attrs = { delete_error: message, visibility_level: visibility_level }
+
+        unless Feature.enabled?(:use_deletion_in_progress_state, Feature.current_request)
+          update_attrs[:pending_delete] = false
+        end
+
+        project.update(update_attrs)
         reschedule_deletion
       end
 

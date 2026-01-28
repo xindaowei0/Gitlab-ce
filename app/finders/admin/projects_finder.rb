@@ -10,7 +10,7 @@ class Admin::ProjectsFinder
 
   # rubocop: disable CodeReuse/ActiveRecord
   def execute
-    items = Project.without_deleted.with_statistics.with_route
+    items = projects_without_deleted.with_statistics.with_route
     items = by_namespace_id(items)
     items = by_visibility_level(items)
     items = by_with_push(items)
@@ -69,5 +69,13 @@ class Admin::ProjectsFinder
   def sort(items)
     sort = params.fetch(:sort, 'latest_activity_desc')
     items.sort_by_attribute(sort)
+  end
+
+  def projects_without_deleted
+    if Feature.enabled?(:use_deletion_in_progress_state, Feature.current_request)
+      Project.not_deletion_in_progress
+    else
+      Project.without_deleted
+    end
   end
 end

@@ -28,7 +28,7 @@ RSpec.describe Admin::ProjectsFinder do
     let(:project_ids_relation) { nil }
     let(:finder) { described_class.new(params: params, current_user: current_user) }
 
-    subject { finder.execute.to_a }
+    subject(:found_projects) { finder.execute.to_a }
 
     context 'without a user' do
       let(:current_user) { nil }
@@ -41,9 +41,31 @@ RSpec.describe Admin::ProjectsFinder do
     end
 
     context 'with pending delete project' do
-      let!(:pending_delete_project) { create(:project, pending_delete: true) }
+      context 'with use_deletion_in_progress_state feature flag disabled' do
+        let!(:pending_delete_project) { create(:project, pending_delete: true) }
 
-      it { is_expected.not_to include(pending_delete_project) }
+        before do
+          stub_feature_flags(use_deletion_in_progress_state: false)
+        end
+
+        it { is_expected.not_to include(pending_delete_project) }
+      end
+
+      context 'with use_deletion_in_progress_state feature flag enabled' do
+        let!(:deletion_in_progress_project) do
+          project = create(:project)
+          project.project_namespace.start_deletion!(transition_user: project.creator)
+          project
+        end
+
+        before do
+          stub_feature_flags(use_deletion_in_progress_state: true)
+        end
+
+        it 'excludes projects with deletion_in_progress state' do
+          expect(found_projects).not_to include(deletion_in_progress_project)
+        end
+      end
     end
 
     context 'filter by namespace_id' do
@@ -124,7 +146,7 @@ RSpec.describe Admin::ProjectsFinder do
       context 'archived=only' do
         let(:params) { { archived: 'only' } }
 
-        it { is_expected.to eq([archived_project]) }
+        it { is_expected.to match_array([archived_project]) }
       end
     end
 

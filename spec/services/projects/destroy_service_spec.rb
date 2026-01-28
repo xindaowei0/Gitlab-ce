@@ -186,21 +186,42 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
   context 'when the deleting user does not have access' do
     let_it_be(:unauthorized_user) { create(:user) }
 
-    before do
-      project.update!(pending_delete: true)
-      set_state(project.project_namespace, :deletion_scheduled)
+    context 'with use_deletion_in_progress_state feature flag enabled' do
+      before do
+        stub_feature_flags(use_deletion_in_progress_state: true)
+        set_state(project.project_namespace, :deletion_scheduled)
+      end
+
+      it 'cancels the deletion state' do
+        expect(destroy_project(project, unauthorized_user)).to be(false)
+
+        project.reload
+
+        expect(project.project_namespace.state).to eq(Namespaces::Stateful::STATES[:ancestor_inherited])
+      end
     end
 
-    it 'unsets the pending_delete on project' do
-      expect(destroy_project(project, unauthorized_user)).to be(false)
+    context 'with use_deletion_in_progress_state feature flag disabled' do
+      before do
+        stub_feature_flags(use_deletion_in_progress_state: false)
+        project.update!(pending_delete: true)
+      end
 
-      project.reload
+      it 'unsets the pending_delete on project' do
+        expect(destroy_project(project, unauthorized_user)).to be(false)
 
-      expect(project.pending_delete).to be_falsey
+        project.reload
+
+        expect(project.pending_delete).to be_falsey
+      end
     end
 
     context 'when project state is deletion_scheduled' do
-      it 'transitions state to deletion_in_progress' do
+      before do
+        set_state(project.project_namespace, :deletion_scheduled)
+      end
+
+      it 'transitions state to ancestor_inherited' do
         expect(project).to receive(:cancel_deletion!).with(transition_user: unauthorized_user).and_call_original
 
         expect { destroy_project(project, unauthorized_user) }.to change { project.reload.state }
@@ -243,6 +264,42 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
         it 'does not call start_deletion!' do
           expect(project).not_to receive(:start_deletion!)
+
+          destroy_project(project, user, {})
+        end
+      end
+    end
+
+    context 'with use_deletion_in_progress_state feature flag' do
+      context 'when feature flag is enabled' do
+        before do
+          stub_feature_flags(use_deletion_in_progress_state: true)
+        end
+
+        it 'uses namespace state machine only' do
+          expect(project).to receive(:start_deletion!).with(transition_user: user)
+          expect(project).not_to receive(:update_attribute).with(:pending_delete, true)
+
+          destroy_project(project, user, {})
+        end
+
+        it 'does not set pending_delete column' do
+          allow(project).to receive(:destroy!).and_return(true)
+
+          destroy_project(project, user, {})
+
+          expect(project.pending_delete).to be_falsey
+        end
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(use_deletion_in_progress_state: false)
+        end
+
+        it 'uses pending_delete column only' do
+          expect(project).not_to receive(:start_deletion!)
+          expect(project).to receive(:update_attribute).with(:pending_delete, true).and_call_original
 
           destroy_project(project, user, {})
         end
