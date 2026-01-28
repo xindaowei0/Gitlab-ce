@@ -107,24 +107,11 @@ RSpec.describe Projects::ImportsController, feature_category: :importers do
             import_state.update!(status: :finished)
           end
 
-          context 'when project is a fork' do
-            it 'redirects to namespace_project_path' do
-              allow_any_instance_of(Project).to receive(:forked?).and_return(true)
+          it 'redirects to namespace_project_path' do
+            get :show, params: { namespace_id: project.namespace.to_param, project_id: project }
 
-              get :show, params: { namespace_id: project.namespace.to_param, project_id: project }
-
-              expect(flash[:notice]).to eq 'The project was successfully forked.'
-              expect(response).to redirect_to project_path(project)
-            end
-          end
-
-          context 'when project is external' do
-            it 'redirects to namespace_project_path' do
-              get :show, params: { namespace_id: project.namespace.to_param, project_id: project }
-
-              expect(flash[:notice]).to eq 'The project was successfully imported.'
-              expect(response).to redirect_to project_path(project)
-            end
+            expect(flash[:notice]).to be_nil
+            expect(response).to redirect_to project_path(project)
           end
 
           context 'when continue params is present' do

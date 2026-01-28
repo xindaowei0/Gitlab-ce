@@ -27,7 +27,7 @@ class Projects::ImportsController < Projects::ApplicationController
       if continue_params[:to]
         redirect_to continue_params[:to], notice: continue_params[:notice]
       else
-        redirect_to project_path(@project), notice: finished_notice
+        redirect_to project_path(@project)
       end
     elsif @project.import_failed?
       redirect_to new_project_import_path(@project)
@@ -37,14 +37,6 @@ class Projects::ImportsController < Projects::ApplicationController
   end
 
   private
-
-  def finished_notice
-    if @project.forked?
-      _('The project was successfully forked.')
-    else
-      _('The project was successfully imported.')
-    end
-  end
 
   def require_no_repo
     redirect_to project_path(@project) if @project.repository_exists?
