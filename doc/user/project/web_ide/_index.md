@@ -310,10 +310,13 @@ To view any notification you might have missed:
 The VS Code Extension Marketplace provides access to extensions that enhance the functionality of the
 Web IDE. By default, the GitLab Web IDE connects to the [Open VSX Registry](https://open-vsx.org/).
 
-> [!note]
-> To access the VS Code Extension Marketplace, your browser must be able to access the `.cdn.web-ide.gitlab-static.net` assets host.
-> This security requirement ensures that third-party extensions run in isolation and cannot access your account.
-> This applies to both GitLab.com and GitLab Self-Managed.
+{{< alert type="note" >}}
+
+To access the VS Code Extension Marketplace, your browser must be able to access the `.cdn.web-ide.gitlab-static.net` assets host.
+This security requirement ensures that third-party extensions run in isolation and cannot access your account.
+This applies to both GitLab.com and GitLab Self-Managed.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -397,10 +400,6 @@ The URL you're using to access the Web IDE and the configured OAuth callback URL
 ```
 
 To resolve this issue, you must update the OAuth callback URL to match the URL used to access the GitLab instance.
-
-Prerequisites:
-
-- Administrator access.
 
 To update the OAuth callback URL:
 

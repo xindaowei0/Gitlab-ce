@@ -21,9 +21,12 @@ description: Security attributes allows security teams to apply custom metadata 
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by feature flags.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by feature flags.
+For more information, see the history.
+
+{{< /alert >}}
 
 Security teams can now apply metadata specific to their own organization and business needs to projects using security attributes.
 

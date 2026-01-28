@@ -33,10 +33,6 @@ Configure the rate limit for each IP address and user for requests to the follow
 | [`GET /groups/:id/projects`](../../api/groups.md#list-projects) | 600     | 1 minute |
 | [`POST /groups/:id/archive`](../../api/groups.md#archive-a-group) | 60    | 1 minute |
 
-Prerequisites:
-
-- Administrator access.
-
 To change the rate limit:
 
 1. In the upper-right corner, select **Admin**.
@@ -63,30 +59,12 @@ exceed a rate of 400 per minute are blocked. Access to the endpoint is restored 
 
 {{< /history >}}
 
-A rate limit is set on the [list all group members API endpoint](../../api/group_members.md#list-all-members-of-a-group-including-inherited-and-invited-members).
-
-Both the `GET /projects/:id/members/all` and `GET /groups/:id/members/all` API endpoints
-share the same rate limit configuration. If you set a rate limit on the projects endpoint,
-the rate limit applies also to the groups endpoint.
-
-Prerequisites:
-
-- Administrator access.
-
-To modify this rate limit for both endpoints:
-
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **Network**.
-1. Expand **Projects API rate limits**.
-1. In the **Maximum requests to the GET /projects/:id/members/all API per minute per user or IP address** text box, enter a value.
-1. Select **Save changes**.
+A non-configurable rate limit is set on the [list all group members API endpoint](../../api/group_members.md#list-all-members-of-a-group-including-inherited-and-invited-members).
 
 The rate limit:
 
 - Defaults to 200 requests every minute.
 - Applies for each group and user.
-- Is configured through the Projects API rate limits settings. For more information, see [Configure rate limits on listing project members](rate_limit_on_projects_api.md#configure-rate-limits-on-listing-project-members).
-- Can be set to `0` to disable the rate limit for both endpoints.
 
 Requests over the rate limit are logged into the `auth.log` file.
 
@@ -108,10 +86,13 @@ are blocked. Access to the endpoint resumes after one minute.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Configure a rate limit on requests to the following
 group archiving endpoints:
@@ -120,10 +101,6 @@ group archiving endpoints:
 POST /groups/:id/archive
 POST /groups/:id/unarchive
 ```
-
-Prerequisites:
-
-- Administrator access.
 
 To change the rate limit:
 
@@ -137,7 +114,7 @@ The rate limit:
 
 - Defaults to 60 requests every minute
 - Apply to each authenticated user. If requests are not authenticated, rate limits apply to the IP address.
-- Can be set to `0` to disable rate limits for both endpoints
+- Can be set to 0 to disable rate limits
 
 Requests over the rate limit are logged into the `auth.log` file.
 
@@ -159,10 +136,6 @@ see [Archive a group](../../api/groups.md#archive-a-group).
 Configure the rate limit for each group and user for requests to the
 [delete members endpoint](../../api/group_members.md#remove-a-member-from-a-group).
 
-Prerequisites:
-
-- Administrator access.
-
 To change the rate limit:
 
 1. In the upper-right corner, select **Admin**.
@@ -175,7 +148,7 @@ The rate limit:
 
 - Defaults to 60 requests every minute.
 - Applies for each group and user.
-- Can be set to `0` to disable the rate limit.
+- Can be set to 0 to disable the rate limit.
 
 Requests over the rate limit are logged into the `auth.log` file.
 

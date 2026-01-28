@@ -734,10 +734,6 @@ module Ci
       stages.order(:position).pluck(:name)
     end
 
-    def ref_status_name
-      ci_ref&.status_name&.to_s
-    end
-
     def ref_exists?
       project.repository.ref_exists?(git_ref)
     rescue Gitlab::Git::Repository::NoRepository
@@ -1642,6 +1638,12 @@ module Ci
       end
     end
 
+    private
+
+    def add_message(severity, content)
+      messages.build(severity: severity, content: content, project_id: project_id)
+    end
+
     def merge_request_diff_sha
       return unless merge_request?
 
@@ -1650,12 +1652,6 @@ module Ci
       else
         sha
       end
-    end
-
-    private
-
-    def add_message(severity, content)
-      messages.build(severity: severity, content: content, project_id: project_id)
     end
 
     def push_details

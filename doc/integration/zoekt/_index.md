@@ -25,10 +25,13 @@ title: Zoekt
 
 {{< /history >}}
 
-> [!warning]
-> This feature is in [limited availability](../../policy/development_stages_support.md#limited-availability).
-> For more information, see [epic 9404](https://gitlab.com/groups/gitlab-org/-/epics/9404).
-> Provide feedback in [issue 420920](https://gitlab.com/gitlab-org/gitlab/-/issues/420920).
+{{< alert type="warning" >}}
+
+This feature is in [limited availability](../../policy/development_stages_support.md#limited-availability).
+For more information, see [epic 9404](https://gitlab.com/groups/gitlab-org/-/epics/9404).
+Provide feedback in [issue 420920](https://gitlab.com/gitlab-org/gitlab/-/issues/420920).
+
+{{< /alert >}}
 
 Zoekt is an open-source search engine designed specifically to search for code.
 
@@ -125,7 +128,7 @@ The `gitlab:zoekt:info` Rake task returns an output similar to the following:
 
 ```console
 Exact Code Search
-GitLab version:                                    18.9.0
+GitLab version:                                    18.8.0
 Enable indexing:                                   yes
 Enable searching:                                  yes
 Pause indexing:                                    no
@@ -168,6 +171,9 @@ Repositories count:               10
 Tasks count:                      10
   - done: 10
 Tasks pending/processing by type: (none)
+
+Feature Flags (Non-Default Values)
+- zoekt_search_meta_project_ids:   disabled
 
 Feature Flags (Default Values)
 - zoekt_too_many_replicas_event: disabled

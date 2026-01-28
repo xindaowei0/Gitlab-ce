@@ -18,8 +18,6 @@ Additional endpoints are available with the [GraphQL API](graphql/reference/_ind
 
 ## Upload metric image
 
-Uploads a metric image for a specified alert.
-
 ```plaintext
 POST /projects/:id/alert_management_alerts/:alert_iid/metric_images
 ```
@@ -52,9 +50,7 @@ Example response:
 }
 ```
 
-## List all metric images
-
-Lists all metric images for a specified alert.
+## List metric images
 
 ```plaintext
 GET /projects/:id/alert_management_alerts/:alert_iid/metric_images
@@ -95,9 +91,7 @@ Example response:
 ]
 ```
 
-## Update a metric image
-
-Updates a specified metric image for an alert.
+## Update metric image
 
 ```plaintext
 PUT /projects/:id/alert_management_alerts/:alert_iid/metric_images/:image_id
@@ -133,9 +127,7 @@ Example response:
 }
 ```
 
-## Delete a metric image
-
-Deletes a specified metric image for an alert.
+## Delete metric image
 
 ```plaintext
 DELETE /projects/:id/alert_management_alerts/:alert_iid/metric_images/:image_id

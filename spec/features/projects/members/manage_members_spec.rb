@@ -103,7 +103,7 @@ RSpec.describe 'Projects > Members > Manage members', :js, feature_category: :gr
           page.within role_dropdown_selector do
             wait_for_requests
             toggle_listbox
-            expect_listbox_items(Gitlab::Access.all_keys)
+            expect_listbox_items(%w[Guest Planner Reporter Developer Maintainer Owner])
           end
         end
       end

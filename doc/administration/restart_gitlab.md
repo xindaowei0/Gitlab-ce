@@ -15,8 +15,11 @@ title: How to restart GitLab
 Depending on how you installed GitLab, there are different methods to restart
 its services.
 
-> [!note]
-> A short downtime is expected for all methods.
+{{< alert type="note" >}}
+
+A short downtime is expected for all methods.
+
+{{< /alert >}}
 
 ## Linux package installations
 
