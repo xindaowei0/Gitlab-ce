@@ -1,7 +1,6 @@
 <script>
 import { GlButton, GlIcon, GlCollapse, GlFormCheckboxGroup, GlFormCheckbox } from '@gitlab/ui';
 import { uniq, groupBy, map, mapValues, xor } from 'lodash';
-import { __ } from '~/locale';
 
 export default {
   name: 'PersonalAccessTokenResourcesList',
@@ -52,18 +51,9 @@ export default {
     isExpanded(category) {
       return this.expanded.includes(category);
     },
-    formatCategoryName(category) {
-      // special case
-      if (category === 'ci_cd') return this.$options.i18n.cicd;
-
-      return this.removeUnderscore(category);
-    },
     removeUnderscore(string) {
       return string.replace(/_/g, ' ');
     },
-  },
-  i18n: {
-    cicd: __('CI/CD'),
   },
 };
 </script>
@@ -72,7 +62,7 @@ export default {
     <div v-for="(resources, category) in groupedItems" :key="category" class="gl-mb-4">
       <gl-button category="tertiary" class="gl-font-bold" @click="toggle(category)">
         <gl-icon :name="isExpanded(category) ? 'chevron-down' : 'chevron-right'" />
-        <span class="gl-capitalize">{{ formatCategoryName(category) }}</span>
+        <span class="gl-capitalize">{{ removeUnderscore(category) }}</span>
       </gl-button>
 
       <gl-collapse :visible="isExpanded(category)">

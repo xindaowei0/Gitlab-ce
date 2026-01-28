@@ -30,10 +30,20 @@ module Authz
       end
 
       def category
+        category_definition&.name || category_identifier
+      end
+
+      def category_identifier
         source_file                     # path/to/<base_path>/**/resource/action.yml'
           .split(self.class::BASE_PATH) # [..., '**/resource/action.yml']
           .last                         # '**/resource/action.yml'
           .split('/').reverse[2]        # ['action.yml', 'resource', ...]
+      end
+
+      private
+
+      def category_definition
+        ::Authz::PermissionGroups::Category.get(category_identifier)
       end
     end
   end
