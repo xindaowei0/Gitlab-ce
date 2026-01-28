@@ -1,7 +1,6 @@
 package git
 
 import (
-	"context"
 	"fmt"
 	"net/http"
 
@@ -23,18 +22,12 @@ func handleReceivePack(w *HTTPResponseWriter, r *http.Request, a *api.Response) 
 
 	gitProtocol := r.Header.Get("Git-Protocol")
 
-	// Extract correlation ID from X-Gitaly-Correlation-Id header and store in context
-	ctx := r.Context()
-	if correlationID := r.Header.Get(XGitalyCorrelationID); correlationID != "" {
-		ctx = context.WithValue(ctx, gitaly.GitalyCorrelationIDKey, correlationID)
-	}
-
-	ctx, smarthttp, err := gitaly.NewSmartHTTPClient(ctx, a.GitalyServer)
+	ctx, smarthttp, err := gitaly.NewSmartHTTPClient(r.Context(), a.GitalyServer)
 	if err != nil {
 		return nil, fmt.Errorf("smarthttp.ReceivePack: %v", err)
 	}
 
-	if err := smarthttp.ReceivePack(ctx, &a.Repository, a.GL_ID, a.GL_USERNAME, a.GL_REPOSITORY, a.GitConfigOptions, a.GlScopedUserID, a.GLBuildID, cr, cw, gitProtocol); err != nil {
+	if err := smarthttp.ReceivePack(ctx, &a.Repository, a.GL_ID, a.GL_USERNAME, a.GL_REPOSITORY, a.GitConfigOptions, a.GLBuildID, cr, cw, gitProtocol); err != nil {
 		return nil, fmt.Errorf("smarthttp.ReceivePack: %w", err)
 	}
 

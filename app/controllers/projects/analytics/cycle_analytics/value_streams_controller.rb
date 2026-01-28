@@ -6,7 +6,7 @@ class Projects::Analytics::CycleAnalytics::ValueStreamsController < Projects::Ap
 
   respond_to :json
 
-  feature_category :value_stream_management
+  feature_category :team_planning
   urgency :low
 
   private

@@ -112,13 +112,6 @@ module Types
         resolver_method: :work_item_status_enabled?,
         experiment: { milestone: '18.3' }
 
-      field :has_duo_remote_flows_feature,
-        GraphQL::Types::Boolean,
-        null: false,
-        description: 'Whether Duo remote flows are enabled for the namespace.',
-        resolver_method: :has_duo_remote_flows_feature_enabled?,
-        experiment: { milestone: '18.6' }
-
       def blocked_issues_enabled?
         object.licensed_feature_available?(:blocked_issues)
       end
@@ -179,10 +172,6 @@ module Types
 
       def work_item_status_enabled?
         object.licensed_feature_available?(:work_item_status)
-      end
-
-      def has_duo_remote_flows_feature_enabled?
-        object.owner_entity.try(:duo_remote_flows_enabled) || false
       end
     end
   end

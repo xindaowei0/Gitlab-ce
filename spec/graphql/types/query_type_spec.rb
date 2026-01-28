@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GitlabSchema.types['Query'], feature_category: :api do
+RSpec.describe GitlabSchema.types['Query'], feature_category: :shared do
   include GraphqlHelpers
 
   include_context 'with FOSS query type fields'
@@ -16,14 +16,10 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :api do
   end
 
   describe 'current_user field' do
-    subject(:field) { described_class.fields['currentUser'] }
+    subject { described_class.fields['currentUser'] }
 
     it 'returns current user' do
       is_expected.to have_graphql_type(Types::CurrentUserType)
-    end
-
-    it 'includes :ai_workflows scope' do
-      expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)
     end
   end
 
@@ -266,7 +262,7 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :api do
   end
 
   describe 'fields with :ai_workflows scope' do
-    %w[namespace note project].each do |field_name|
+    %w[namespace project].each do |field_name|
       it "includes :ai_workflows scope for the #{field_name} field" do
         field = described_class.fields[field_name]
         expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)

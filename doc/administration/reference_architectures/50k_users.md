@@ -17,9 +17,12 @@ This page describes the GitLab reference architecture designed to target a peak 
 For a full list of reference architectures, see
 [Available reference architectures](_index.md#available-reference-architectures).
 
-> [!note]
-> Before deploying this architecture it's recommended to read through the [main documentation](_index.md) first,
-> specifically the [Before you start](_index.md#before-you-start) and [Deciding which architecture to use](_index.md#deciding-which-architecture-to-start-with) sections.
+{{< alert type="note" >}}
+
+Before deploying this architecture it's recommended to read through the [main documentation](_index.md) first,
+specifically the [Before you start](_index.md#before-you-start) and [Deciding which architecture to use](_index.md#deciding-which-architecture-to-start-with) sections.
+
+{{< /alert >}}
 
 - **Target load**: API: 1000 RPS, Web: 100 RPS, Git (Pull): 100 RPS, Git (Push): 20 RPS
 - **High Availability**: Yes ([Praefect](#configure-praefect-postgresql) needs a third-party PostgreSQL solution for HA)
@@ -50,7 +53,7 @@ For a full list of reference architectures, see
 1. Machine type examples are given for illustration purposes. These types are used in [validation and testing](_index.md#validation-and-test-results) but are not intended as prescriptive defaults. Switching to other machine types that meet the requirements as listed is supported, including ARM variants if available. See [Supported machine types](_index.md#supported-machine-types) for more information.
 2. Can be optionally run on reputable third-party external PaaS PostgreSQL solutions. See [Provide your own PostgreSQL instance](#provide-your-own-postgresql-instance) for more information.
 3. Can be optionally run on reputable third-party external PaaS Redis solutions. See [Provide your own Redis instances](#provide-your-own-redis-instances) for more information.
-   - Redis is primarily single threaded and doesn't significantly benefit from an increase in CPU cores. For this size of architecture it's strongly recommended having separate Cache and Persistent instances as specified to achieve optimum performance.
+    - Redis is primarily single threaded and doesn't significantly benefit from an increase in CPU cores. For this size of architecture it's strongly recommended having separate Cache and Persistent instances as specified to achieve optimum performance.
 4. Can be optionally run on reputable third-party load balancing services (LB PaaS). See [Recommended cloud providers and services](_index.md#recommended-cloud-providers-and-services) for more information.
 5. Should be run on reputable Cloud Provider or Self Managed solutions. See [Configure the object storage](#configure-the-object-storage) for more information.
 6. Gitaly Cluster (Praefect) provides the benefits of fault tolerance, but comes with additional complexity of setup and management.
@@ -62,8 +65,11 @@ For a full list of reference architectures, see
    such as like [migrations](#gitlab-rails-post-configuration) and [Mailroom](../incoming_email.md) can only be run on one node, which is handled better in Kubernetes.
 <!-- markdownlint-enable MD029 -->
 
-> [!note]
-> For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+{{< alert type="note" >}}
+
+For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+
+{{< /alert >}}
 
 ```plantuml
 @startuml 50k
@@ -199,7 +205,7 @@ To set up GitLab and its components to accommodate up to 1000 RPS or 50,000 user
 1. [Configure PostgreSQL](#configure-postgresql), the database for GitLab.
 1. [Configure PgBouncer](#configure-pgbouncer) for database connection pooling and management.
 1. [Configure Redis](#configure-redis), which stores session data, temporary
-   cache information, and background job queues.
+cache information, and background job queues.
 1. [Configure Gitaly Cluster (Praefect)](#configure-gitaly-cluster-praefect),
    provides access to the Git repositories.
 1. [Configure Sidekiq](#configure-sidekiq) for background job processing.
@@ -452,8 +458,11 @@ Refer to your preferred Load Balancer's documentation for further guidance.
 
 Next, we set up the Consul servers.
 
-> [!note]
-> Consul must be deployed in an odd number of 3 nodes or more. This is to ensure the nodes can take votes as part of a quorum.
+{{< alert type="note" >}}
+
+Consul must be deployed in an odd number of 3 nodes or more. This is to ensure the nodes can take votes as part of a quorum.
+
+{{< /alert >}}
 
 The following IPs will be used as an example:
 
@@ -736,9 +745,12 @@ before proceeding.
 Now that the PostgreSQL servers are all set up, let's configure PgBouncer
 for tracking and handling reads/writes to the primary database.
 
-> [!note]
-> PgBouncer is single threaded and doesn't significantly benefit from an increase in CPU cores.
-> Refer to the [scaling documentation](_index.md#scaling-an-environment) for more information.
+{{< alert type="note" >}}
+
+PgBouncer is single threaded and doesn't significantly benefit from an increase in CPU cores.
+Refer to the [scaling documentation](_index.md#scaling-an-environment) for more information.
+
+{{< /alert >}}
 
 The following IPs will be used as an example:
 
@@ -835,8 +847,11 @@ Using [Redis](https://redis.io/) in scalable environment is possible using a **P
 topology with a [Redis Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/) service to watch and automatically
 start the failover procedure.
 
-> [!note]
-> Redis clusters must each be deployed in an odd number of 3 nodes or more. This is to ensure Redis Sentinel can take votes as part of a quorum. This does not apply when configuring Redis externally, such as a cloud provider service.
+{{< alert type="note" >}}
+
+Redis clusters must each be deployed in an odd number of 3 nodes or more. This is to ensure Redis Sentinel can take votes as part of a quorum. This does not apply when configuring Redis externally, such as a cloud provider service.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -1195,10 +1210,13 @@ Advanced [configuration options](https://docs.gitlab.com/omnibus/settings/redis.
 repositories. In this configuration, every Git repository is stored on every Gitaly node in the cluster, with one being
 designated the primary, and failover occurs automatically if the primary node goes down.
 
-> [!warning]
-> Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.
-> However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required.
-> If you believe this applies to you, contact us for additional guidance as required.
+{{< alert type="warning" >}}
+
+Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.
+However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required.
+If you believe this applies to you, contact us for additional guidance as required.
+
+{{< /alert >}}
 
 Gitaly Cluster (Praefect) provides the benefits of fault tolerance, but comes with additional complexity of setup and management.
 Review the existing [technical limitations and considerations before deploying Gitaly Cluster (Praefect)](../gitaly/praefect/_index.md#before-deploying-gitaly-cluster-praefect).
@@ -1375,8 +1393,11 @@ This is how this would work with a Linux package PostgreSQL setup:
 Praefect is the router and transaction manager for Gitaly Cluster (Praefect) and all connections to Gitaly go through
 it. This section details how to configure it.
 
-> [!note]
-> Praefect must be deployed in an odd number of 3 nodes or later. This is to ensure the nodes can take votes as part of a quorum.
+{{< alert type="note" >}}
+
+Praefect must be deployed in an odd number of 3 nodes or later. This is to ensure the nodes can take votes as part of a quorum.
+
+{{< /alert >}}
 
 Praefect requires several secret tokens to secure communications across the cluster:
 
@@ -1534,10 +1555,13 @@ To configure the Praefect nodes, on each one:
 The [Gitaly](../gitaly/_index.md) server nodes that make up the cluster have
 requirements that are dependent on data and load.
 
-> [!warning]
-> Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.
-> However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required.
-> If you believe this applies to you, contact us for additional guidance as required.
+{{< alert type="warning" >}}
+
+Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.
+However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required.
+If you believe this applies to you, contact us for additional guidance as required.
+
+{{< /alert >}}
 
 Gitaly has certain [disk requirements](../gitaly/_index.md#disk-requirements) for Gitaly storages.
 
@@ -1696,9 +1720,9 @@ Note the following:
   `listen_addr` and an encrypted listening address `tls_listen_addr` at the same time.
   This allows you to do a gradual transition from unencrypted to encrypted traffic, if
   necessary. To disable the unencrypted listener, set `praefect['configuration'][:listen_addr] = nil`.
-- The Internal Load Balancer must be configured to handle TLS connections. Configure the load balancer to support TLS passthrough, which is where the load balancer
-  forwards encrypted traffic to the backend without terminating it. Do not use a passthrough/direct server return (DSR) load balancer. The load balancer must actively proxy
-  the connections to maintain proper load balancing and health checking.
+- The Internal Load Balancer will also access to the certificates and must be configured
+  to allow for TLS passthrough.
+  Refer to the load balancers documentation on how to configure this.
 
 To configure Praefect with TLS:
 
@@ -1763,9 +1787,12 @@ Sidekiq requires connection to the [Redis](#configure-redis),
 [PostgreSQL](#configure-postgresql) and [Gitaly](#configure-gitaly) instances.
 It also requires a connection to [Object Storage](#configure-the-object-storage) as recommended.
 
-> [!note]
-> [Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
-> examples include the Object storage configuration.
+{{< alert type="note" >}}
+
+[Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
+examples include the Object storage configuration.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -1936,9 +1963,12 @@ Rails requires connections to the [Redis](#configure-redis),
 [PostgreSQL](#configure-postgresql) and [Gitaly](#configure-gitaly) instances.
 It also requires a connection to [Object Storage](#configure-the-object-storage) as recommended.
 
-> [!note]
-> [Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
-> examples include the Object storage configuration.
+{{< alert type="note" >}}
+
+[Because it's recommended to use Object storage](../object_storage.md) instead of NFS for data objects, the following
+examples include the Object storage configuration.
+
+{{< /alert >}}
 
 The following IPs will be used as an example:
 
@@ -2330,7 +2360,7 @@ services where applicable):
 1. Machine type examples are given for illustration purposes. These types are used in [validation and testing](_index.md#validation-and-test-results) but are not intended as prescriptive defaults. Switching to other machine types that meet the requirements as listed is supported, including ARM variants if available. See [Supported Machine Types](_index.md#supported-machine-types) for more information.
 2. Can be optionally run on reputable third-party external PaaS PostgreSQL solutions. See [Provide your own PostgreSQL instance](#provide-your-own-postgresql-instance) for more information.
 3. Can be optionally run on reputable third-party external PaaS Redis solutions. See [Provide your own Redis instances](#provide-your-own-redis-instances) for more information.
-   - Redis is primarily single threaded and doesn't significantly benefit from an increase in CPU cores. For this size of architecture it's strongly recommended having separate Cache and Persistent instances as specified to achieve optimum performance.
+    - Redis is primarily single threaded and doesn't significantly benefit from an increase in CPU cores. For this size of architecture it's strongly recommended having separate Cache and Persistent instances as specified to achieve optimum performance.
 4. Can be optionally run on reputable third-party load balancing services (LB PaaS). See [Recommended cloud providers and services](_index.md#recommended-cloud-providers-and-services) for more information.
 5. Should be run on reputable Cloud Provider or Self Managed solutions. See [Configure the object storage](#configure-the-object-storage) for more information.
 6. Gitaly Cluster (Praefect) provides the benefits of fault tolerance, but comes with additional complexity of setup and management.
@@ -2339,8 +2369,11 @@ services where applicable):
    However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact Git and Gitaly performance and further adjustments will likely be required.
 <!-- markdownlint-enable MD029 -->
 
-> [!note]
-> For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+{{< alert type="note" >}}
+
+For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+
+{{< /alert >}}
 
 ```plantuml
 @startuml 50k
@@ -2477,5 +2510,8 @@ After following this guide you should now have a fresh GitLab environment with c
 
 You may want to configure additional optional features of GitLab depending on your requirements. See [Steps after installing GitLab](../../install/next_steps.md) for more information.
 
-> [!note]
-> Depending on your environment and requirements, additional hardware requirements or adjustments may be required to set up additional features as desired. Refer to the individual pages for more information.
+{{< alert type="note" >}}
+
+Depending on your environment and requirements, additional hardware requirements or adjustments may be required to set up additional features as desired. Refer to the individual pages for more information.
+
+{{< /alert >}}

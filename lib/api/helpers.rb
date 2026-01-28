@@ -114,7 +114,7 @@ module API
       ::Current.organization = Gitlab::Current::Organization.new(
         params: {},
         user: user,
-        rack_env: request.env
+        headers: request.headers
       ).organization
     end
 
@@ -1040,9 +1040,8 @@ module API
       path_values = params.merge(id: project.id).transform_values { |v| v.is_a?(String) ? CGI.escape(v) : v }
       path = GrapePathHelpers::DecoratedRoute.new(route).path_segments_with_values(path_values).join('/')
       extension = File.extname(request.path_info)
-      query_string = "?#{request.query_string}" if request.query_string.present?
 
-      Gitlab::Utils.append_path(Gitlab.config.gitlab.url, "#{path}#{extension}#{query_string}")
+      Rack::Request.new(env).tap { |r| r.path_info = "/#{path}#{extension}" }.url
     end
 
     def handle_job_token_failure!(project)
@@ -1121,17 +1120,14 @@ module API
     def boundary_for_endpoint
       return unless access_token.try(:granular?)
 
-      access = authorization_settings[:boundary_type]
-      boundary_param = authorization_settings[:boundary_param]
-
-      case access
-      when :user, :instance
-        ::Authz::Boundary.for(access)
+      case authorization_settings[:boundary_type]
+      when :standalone
+        ::Authz::Boundary.for(nil)
       when :group
-        group = find_group(boundary_param ? params[boundary_param] : (params[:group_id] || params[:id]))
+        group = find_group(params[:group_id] || params[:id])
         ::Authz::Boundary.for(group) if group
       when :project
-        project = find_project(boundary_param ? params[boundary_param] : (params[:project_id] || params[:id]))
+        project = find_project(params[:project_id] || params[:id])
         ::Authz::Boundary.for(project) if project
       end
     end

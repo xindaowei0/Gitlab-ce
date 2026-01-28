@@ -53,60 +53,12 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
   describe '#tabs' do
     using RSpec::Parameterized::TableSyntax
 
-    let(:project) { nil }
-
     before do
       allow(search_navigation).to receive_messages(can?: true, tab_enabled_for_project?: false)
       allow(search_navigation).to receive(:tab_enabled_for_project?).and_call_original
     end
 
     subject(:tabs) { search_navigation.tabs }
-
-    it 'includes all scope definitions with correct structure' do
-      expect(tabs[:projects]).to include(
-        sort: 1,
-        label: 'Projects',
-        condition: true,
-        data: { testid: 'projects-tab' }
-      )
-
-      expect(tabs[:blobs]).to include(
-        sort: 2,
-        label: 'Code',
-        condition: false,
-        data: { testid: 'code-tab' }
-      )
-    end
-
-    it 'adds search attribute for snippet_titles scope' do
-      expect(tabs[:snippet_titles][:search]).to eq({ snippets: true, group_id: nil, project_id: nil })
-    end
-
-    it 'calls label when it is a proc' do
-      # All labels in SCOPE_DEFINITIONS are procs that return strings
-      expect(tabs[:issues][:label]).to be_a(String)
-      expect(tabs[:merge_requests][:label]).to be_a(String)
-    end
-
-    it 'uses label as-is when it is not a proc' do
-      # Test the branch where label.respond_to?(:call) is false
-      string_label_definition = {
-        label: 'Static Label',
-        sort: 99,
-        availability: { global: [:basic] }
-      }
-      allow(Search::Scopes).to receive(:scope_definitions).and_return({
-        test_scope: string_label_definition
-      })
-
-      expect(tabs[:test_scope][:label]).to eq('Static Label')
-    end
-
-    it 'evaluates condition for each scope' do
-      # Verify structure includes condition from scope_visible?
-      expect(tabs[:projects][:condition]).to be(true) # project is nil, so projects scope is visible
-      expect(tabs[:blobs][:condition]).to be(false) # no project, blobs not visible
-    end
 
     context 'for projects tab' do
       where(:project, :condition) do

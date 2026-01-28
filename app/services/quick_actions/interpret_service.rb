@@ -45,7 +45,6 @@ module QuickActions
       @quick_action_target = quick_action_target
       @updates = {}
       @execution_message = {}
-      @additional_properties = {}
 
       content, commands = extractor.extract_commands(content, only: only)
       extract_updates(commands)
@@ -144,13 +143,9 @@ module QuickActions
     end
 
     def find_labels(labels_params = nil)
-      extracted_references = extract_references(labels_params, :label) | find_labels_by_name_no_tilde(labels_params)
-
-      if Feature.enabled?(:labels_archive, group || project_group)
-        extracted_references = extracted_references.reject(&:archived)
-      end
-
-      extracted_references
+      extracted_references = extract_references(labels_params, :label)
+      extracted_references = extracted_references.reject(&:archived?) if Feature.enabled?(:labels_archive, :instance)
+      extracted_references | find_labels_by_name_no_tilde(labels_params)
     end
 
     def find_labels_by_name_no_tilde(labels_params)
@@ -160,6 +155,7 @@ module QuickActions
       finder_params[:project_id] = project.id if project
       finder_params[:group_id] = group.id if group
       finder_params[:name] = extract_label_names(labels_params) if labels_params
+      finder_params[:archived] = false if Feature.enabled?(:labels_archive, :instance)
 
       LabelsFinder.new(current_user, finder_params).execute
     end
@@ -249,8 +245,7 @@ module QuickActions
         quick_action_name.to_s,
         args: arg&.strip,
         user: current_user,
-        project: project,
-        additional_properties: @additional_properties[quick_action_name]
+        project: project
       )
     end
 

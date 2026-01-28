@@ -453,9 +453,12 @@ ensure that your proxy server does not alter or remove signed HTTP headers.
 
 ### OpenSSL 3 upgrade
 
-> [!note]
-> Before upgrading to GitLab 17.7, use the [OpenSSL 3 guide](https://docs.gitlab.com/omnibus/settings/ssl/openssl_3.html)
-> to identify and assess the compatibility of your external integrations.
+{{< alert type="note" >}}
+
+Before upgrading to GitLab 17.7, use the [OpenSSL 3 guide](https://docs.gitlab.com/omnibus/settings/ssl/openssl_3.html)
+to identify and assess the compatibility of your external integrations.
+
+{{< /alert >}}
 
 - The Linux package upgrades OpenSSL from v1.1.1w to v3.0.0.
 - Cloud Native GitLab (CNG) already upgraded to OpenSSL 3 in GitLab 16.7.0. If you are using Cloud Native GitLab, no
@@ -469,8 +472,8 @@ With the upgrade to OpenSSL 3:
 - GitLab requires TLS 1.2 or higher for all outgoing and incoming TLS connections.
 - TLS/SSL certificates must have at least 112 bits of security. RSA, DSA, and DH keys shorter than 2048 bits, and ECC keys shorter than 224 bits are prohibited.
 
-Older services, such as LDAP and Webhook servers, may still use TLS 1.1.
-However, TLS 1.0 and 1.1 have reached end-of-life and are no longer
+Older services, such as LDAP and Webhook servers, may still use TLS
+1.1. However, TLS 1.0 and 1.1 have reached end-of-life and are no longer
 considered secure. GitLab will fail to connect to services using TLS
 1.0 or 1.1 with a `no protocols available` error message.
 
@@ -497,8 +500,11 @@ for more details.
 
 ## Upgrades to 17.5.0
 
-> [!note]
-> The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
+{{< alert type="note" >}}
+
+The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
+
+{{< /alert >}}
 
 - S3 object storage access for the GitLab Runner distributed cache is now handled by the
   [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/4987) instead of the MinIO client.
@@ -533,9 +539,9 @@ for more details.
   if ALPN is not used. You can disable this enforcement by setting `GRPC_ENFORCE_ALPN_ENABLED=false` in the
   Praefect environment. With the Linux package, edit `/etc/gitlab/gitlab.rb`:
 
-  ```ruby
-  praefect['env'] = { 'GRPC_ENFORCE_ALPN_ENABLED' => 'false' }
-  ```
+    ```ruby
+    praefect['env'] = { 'GRPC_ENFORCE_ALPN_ENABLED' => 'false' }
+    ```
 
   Then run `gitlab-ctl reconfigure`.
 

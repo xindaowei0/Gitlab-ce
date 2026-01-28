@@ -61,23 +61,12 @@ RSpec.describe MergeRequests::AfterCreateService, feature_category: :code_review
       execute_service
     end
 
-    it 'creates a pipeline asynchronously' do
+    it 'creates a pipeline and updates the HEAD pipeline' do
       expect(after_create_service)
-        .to receive(:create_pipeline_for).with(merge_request, merge_request.author, async: true)
+        .to receive(:create_pipeline_for).with(merge_request, merge_request.author)
+      expect(merge_request).to receive(:update_head_pipeline)
 
       execute_service
-    end
-
-    context 'when async_mr_pipeline_creation feature flag is disabled' do
-      it 'creates a pipeline synchronously and updates the HEAD pipeline' do
-        stub_feature_flags(async_mr_pipeline_creation: false)
-
-        expect(after_create_service)
-          .to receive(:create_pipeline_for).with(merge_request, merge_request.author, async: false)
-        expect(merge_request).to receive(:update_head_pipeline)
-
-        execute_service
-      end
     end
 
     it 'executes hooks and integrations' do
@@ -139,8 +128,8 @@ RSpec.describe MergeRequests::AfterCreateService, feature_category: :code_review
         before do
           # This is only one of the possible cases that can fail. This is to
           # simulate a failure that happens during the service call.
-          allow(after_create_service)
-            .to receive(:create_pipeline_for)
+          allow(merge_request)
+            .to receive(:update_head_pipeline)
             .and_raise(StandardError)
         end
 
@@ -274,8 +263,8 @@ RSpec.describe MergeRequests::AfterCreateService, feature_category: :code_review
         [
           'Executing hooks',
           'Executed hooks',
-          'Creating pipeline async',
-          'Pipeline creating async'
+          'Creating pipeline',
+          'Pipeline created'
         ].each do |message|
           expect(Gitlab::AppLogger).to receive(:info).with(
             hash_including(
@@ -288,31 +277,64 @@ RSpec.describe MergeRequests::AfterCreateService, feature_category: :code_review
 
         execute_service
       end
+    end
 
-      context 'when async_mr_pipeline_creation feature flag is disabled' do
+    describe 'duration logging' do
+      before do
+        # Mock all the other calls
+        allow(Gitlab::AppJsonLogger).to receive(:info)
+      end
+
+      it 'logs duration statistics with proper format' do
+        expect(Gitlab::AppJsonLogger).to receive(:info).with(
+          hash_including(
+            event: 'merge_requests_after_create_service',
+            ensure_merge_request_diff_duration_s: be_a(Float),
+            prepare_for_mergeability_duration_s: be_a(Float),
+            prepare_merge_request_duration_s: be_a(Float),
+            create_pipeline_duration_s: be_a(Float),
+            update_head_pipeline_duration_s: be_a(Float),
+            check_mergeability_duration_s: be_a(Float),
+            event_service_open_mr_duration_s: be_a(Float),
+            track_mr_actions_duration_s: be_a(Float),
+            notification_service_duration_s: be_a(Float),
+            write_diffs_cache_duration_s: be_a(Float),
+            create_cross_references_duration_s: be_a(Float),
+            todo_service_duration_s: be_a(Float),
+            cache_closes_issues_duration_s: be_a(Float),
+            track_internal_event_duration_s: be_a(Float),
+            link_lfs_objects_duration_s: be_a(Float),
+            after_create_service_total_duration_s: be_a(Float)
+          )
+        ).and_call_original
+
+        execute_service
+      end
+
+      it 'calculates total duration correctly' do
+        # Mock monotonic time to return predictable values
+        time_sequence = (0..20).map { |i| i * 0.1 }
+        allow(Gitlab::Metrics::System).to receive(:monotonic_time).and_return(*time_sequence)
+
+        expect(Gitlab::AppJsonLogger).to receive(:info) do |log_data|
+          expect(log_data[:after_create_service_total_duration_s]).to be > 0
+          expect(log_data[:after_create_service_total_duration_s]).to eq(
+            log_data.except(:event, :after_create_service_total_duration_s).values.sum
+          )
+        end.and_call_original
+
+        execute_service
+      end
+
+      context 'when log_merge_request_after_create_duration feature flag is disabled' do
         before do
-          stub_feature_flags(async_mr_pipeline_creation: false)
+          stub_feature_flags(log_merge_request_after_create_duration: false)
         end
 
-        it 'logs specific events' do
-          ::Gitlab::ApplicationContext.push(caller_id: 'NewMergeRequestWorker')
-
-          allow(Gitlab::AppLogger).to receive(:info).and_call_original
-
-          [
-            'Executing hooks',
-            'Executed hooks',
-            'Creating pipeline',
-            'Pipeline created'
-          ].each do |message|
-            expect(Gitlab::AppLogger).to receive(:info).with(
-              hash_including(
-                'meta.caller_id' => 'NewMergeRequestWorker',
-                message: message,
-                merge_request_id: merge_request.id
-              )
-            ).and_call_original
-          end
+        it 'does not measure durations' do
+          expect(Gitlab::AppJsonLogger)
+            .not_to receive(:info)
+            .with(hash_including(event: 'merge_requests_after_create_service'))
 
           execute_service
         end

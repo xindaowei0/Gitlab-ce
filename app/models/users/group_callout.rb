@@ -41,13 +41,10 @@ module Users
       namespace_user_cap_reached_alert: 29, # EE-only,
       # 30 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202983
       # 31 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202983
-      # 32 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214108
+      duo_agent_platform_requested: 32, # EE-only,
       project_premium_message_callout: 33, # EE-only
       repository_premium_message_callout: 34, # EE-only
-      mrs_premium_message_callout: 35, # EE-only
-      # 36 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/219097
-      end_of_trial_modal: 37, # EE-only
-      foundational_items_available: 38 # EE-only
+      mrs_premium_message_callout: 35 # EE-only
     }
 
     validates :group, presence: true

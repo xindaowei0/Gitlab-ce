@@ -13,8 +13,7 @@ RSpec.describe SearchController, type: :request, feature_category: :global_searc
   end
 
   shared_examples 'an efficient database result' do
-    it 'avoids N+1 database queries',
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/25421' do
+    it 'avoids N+1 database queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/446130' do
       create(object, *creation_traits, creation_args)
 
       control = ActiveRecord::QueryRecorder.new(skip_cached: false) { send_search_request(params) }
@@ -122,8 +121,7 @@ RSpec.describe SearchController, type: :request, feature_category: :global_searc
       let(:params_for_one) { { search: 'test', project_id: project.id, scope: 'commits', per_page: 1 } }
       let(:params_for_many) { { search: 'test', project_id: project.id, scope: 'commits', per_page: 5 } }
 
-      it 'avoids N+1 database queries',
-        quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/25420' do
+      it 'avoids N+1 database queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444710' do
         control = ActiveRecord::QueryRecorder.new { send_search_request(params_for_one) }
         expect(response.body).to include('search-results') # Confirm search results to prevent false positives
 
@@ -135,26 +133,9 @@ RSpec.describe SearchController, type: :request, feature_category: :global_searc
     context 'for code search' do
       let(:params_for_code_search) { { search: 'blob: hello' } }
 
-      it 'does not auto-redirect to blobs scope for code search literals' do
+      it 'sets scope to blobs if code search literals are used' do
         send_search_request(params_for_code_search)
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).not_to redirect_to(anything)
-        # Should render search results in default scope (projects)
-        expect(response.body).to include('any projects matching')
-      end
-
-      it 'falls back to projects scope when blobs scope is selected without project context' do
-        send_search_request(params_for_code_search.merge({ scope: 'blobs' }))
-        expect(response).to have_gitlab_http_status(:ok)
-        # Blobs scope requires project context; without project_id it falls back to projects scope
-        expect(response.body).to include('any projects matching')
-      end
-
-      it 'respects explicit blobs scope selection with code search literals in project context' do
-        send_search_request(params_for_code_search.merge({ scope: 'blobs', project_id: project.id }))
-        expect(response).to have_gitlab_http_status(:ok)
-        # Should render blobs scope results when project_id is provided
-        expect(response.body).to include('any code results matching')
+        expect(response).to redirect_to(search_path(params_for_code_search.merge({ scope: 'blobs' })))
       end
     end
 

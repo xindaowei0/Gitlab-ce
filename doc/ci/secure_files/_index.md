@@ -36,7 +36,7 @@ by using the [`glab securefile`](https://gitlab.com/gitlab-org/cli/-/tree/main/d
 
 To add a secure file to a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand the **Secure Files** section.
 1. Select **Upload File**.
@@ -45,10 +45,13 @@ To add a secure file to a project:
 
 ## Use secure files in CI/CD jobs
 
-> [!warning]
-> The content of secure files are not [masked](../variables/_index.md#mask-a-cicd-variable)
-> in the job log output. Make sure to avoid outputting secure file contents in the job log,
-> especially when logging output that could contain sensitive information.
+{{< alert type="warning" >}}
+
+The content of secure files are not [masked](../variables/_index.md#mask-a-cicd-variable)
+in the job log output. Make sure to avoid outputting secure file contents in the job log,
+especially when logging output that could contain sensitive information.
+
+{{< /alert >}}
 
 ### With the `glab` tool
 
@@ -97,8 +100,11 @@ and use it in your CI/CD job.
 
 {{< /history >}}
 
-> [!warning]
-> This method is deprecated.
+{{< alert type="warning" >}}
+
+This method is deprecated.
+
+{{< /alert >}}
 
 To use your secure files in a CI/CD job, you can use the [`download-secure-files`](https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files)
 tool to download the files in the job. After they are downloaded, you can use them

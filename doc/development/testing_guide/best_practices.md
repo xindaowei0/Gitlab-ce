@@ -387,13 +387,19 @@ Instead, you can use `stub_method` to stub the method:
   end
 ```
 
-> [!note]
-> `stub_method` does not work when used in conjunction with `let_it_be_with_refind`. This is because `stub_method` will stub a method on an instance and `let_it_be_with_refind` will create a new instance of the object for each run.
+{{< alert type="note" >}}
+
+`stub_method` does not work when used in conjunction with `let_it_be_with_refind`. This is because `stub_method` will stub a method on an instance and `let_it_be_with_refind` will create a new instance of the object for each run.
+
+{{< /alert >}}
 
 `stub_method` does not support method existence and method arity checks.
 
-> [!warning]
-> `stub_method` is supposed to be used in factories only. It's strongly discouraged to be used elsewhere. Consider using [RSpec mocks](https://rspec.info/features/3-12/rspec-mocks/) if available.
+{{< alert type="warning" >}}
+
+`stub_method` is supposed to be used in factories only. It's strongly discouraged to be used elsewhere. Consider using [RSpec mocks](https://rspec.info/features/3-12/rspec-mocks/) if available.
+
+{{< /alert >}}
 
 #### Stubbing member access level
 
@@ -412,9 +418,12 @@ it 'allows admin_project ability' do
 end
 ```
 
-> [!note]
-> Refrain from using this stub helper if the test code relies on persisting
-> `project_authorizations` or `Member` records. Use `Project#add_member` or `Group#add_member` instead.
+{{< alert type="note" >}}
+
+Refrain from using this stub helper if the test code relies on persisting
+`project_authorizations` or `Member` records. Use `Project#add_member` or `Group#add_member` instead.
+
+{{< /alert >}}
 
 #### Additional profiling metrics
 
@@ -548,8 +557,7 @@ You can use `if: Gitlab.ee?` or `unless: Gitlab.ee?` on context/spec blocks to e
 
 ### Tests depending on SaaS
 
-For comprehensive guidance on testing SaaS-only features, see
-the [SaaS-only features testing guide](../ee_features.md#saas-only-features-in-tests).
+You can use the `:saas` RSpec metadata tag helper on context/spec blocks to test code that only runs on GitLab.com. This helper sets `Gitlab.config.gitlab['url']` to `Gitlab.com_url`.
 
 ### Coverage
 
@@ -571,9 +579,12 @@ Use the coverage reports to ensure your tests cover 100% of your code.
 
 ### System / Feature tests
 
-> [!note]
-> Before writing a new system test,
-> [consider this guide around their use](testing_levels.md#white-box-tests-at-the-system-level-formerly-known-as-system--feature-tests)
+{{< alert type="note" >}}
+
+Before writing a new system test,
+[consider this guide around their use](testing_levels.md#white-box-tests-at-the-system-level-formerly-known-as-system--feature-tests)
+
+{{< /alert >}}
 
 - Feature specs should be named `ROLE_ACTION_spec.rb`, such as
   `user_changes_password_spec.rb`.
@@ -876,10 +887,13 @@ you can follow.
 
 Use `rubocop_spec_helper` for RuboCop related specs.
 
-> [!warning]
-> To verify that code and its specs are well-isolated from Rails, run the spec
-> individually via `bin/rspec`. Don't use `bin/spring rspec` as it loads
-> `spec_helper` automatically.
+{{< alert type="warning" >}}
+
+To verify that code and its specs are well-isolated from Rails, run the spec
+individually via `bin/rspec`. Don't use `bin/spring rspec` as it loads
+`spec_helper` automatically.
+
+{{< /alert >}}
 
 #### Maintaining fast_spec_helper specs
 
@@ -915,9 +929,12 @@ so we need to set some guidelines for their use going forward:
 
 ### Common test setup
 
-> [!note]
-> `let_it_be` and `before_all` do not work with DatabaseCleaner's deletion strategy. This includes migration specs, Rake task specs, and specs that have the `:delete` RSpec metadata tag.
-> For more information, see [issue 420379](https://gitlab.com/gitlab-org/gitlab/-/issues/420379).
+{{< alert type="note" >}}
+
+`let_it_be` and `before_all` do not work with DatabaseCleaner's deletion strategy. This includes migration specs, Rake task specs, and specs that have the `:delete` RSpec metadata tag.
+For more information, see [issue 420379](https://gitlab.com/gitlab-org/gitlab/-/issues/420379).
+
+{{< /alert >}}
 
 In some cases, there is no need to recreate the same object for tests
 again for each example. For example, a project and a guest of that project
@@ -1346,10 +1363,13 @@ Most tests for Elasticsearch logic relate to:
 
 There are some exceptions, such as checking for structural changes rather than individual records in an index.
 
-> [!note]
-> Indexing for advanced search uses [`Gitlab::Redis::SharedState`](../redis.md#gitlabrediscachesharedstatequeues).
-> Therefore, the Elasticsearch metadata dynamically uses `:clean_gitlab_redis_shared_state`.
-> You do not need to add `:clean_gitlab_redis_shared_state` manually.
+{{< alert type="note" >}}
+
+Indexing for advanced search uses [`Gitlab::Redis::SharedState`](../redis.md#gitlabrediscachesharedstatequeues).
+Therefore, the Elasticsearch metadata dynamically uses `:clean_gitlab_redis_shared_state`.
+You do not need to add `:clean_gitlab_redis_shared_state` manually.
+
+{{< /alert >}}
 
 Specs using Elasticsearch require that you:
 
@@ -1385,10 +1405,13 @@ This section describes how to test with events that have yet to convert to
 
 ##### Backend
 
-> [!warning]
-> Snowplow performs **runtime type checks** by using the [contracts gem](https://rubygems.org/gems/contracts).
-> Because Snowplow is **by default disabled in tests and development**, it can be hard to
-> **catch exceptions** when mocking `Gitlab::Tracking`.
+{{< alert type="warning" >}}
+
+Snowplow performs **runtime type checks** by using the [contracts gem](https://rubygems.org/gems/contracts).
+Because Snowplow is **by default disabled in tests and development**, it can be hard to
+**catch exceptions** when mocking `Gitlab::Tracking`.
+
+{{< /alert >}}
 
 To catch runtime errors due to type checks you can use `expect_snowplow_event`, which checks for
 calls to `Gitlab::Tracking#event`.
@@ -1540,10 +1563,13 @@ That indicates that you need to include the line `using RSpec::Parameterized::Ta
 
 <!-- vale gitlab_base.Spelling = NO -->
 
-> [!warning]
-> Only use simple values as input in the `where` block. Using procs, stateful
-> objects, FactoryBot-created objects, and similar items can lead to
-> [unexpected results](https://github.com/tomykaira/rspec-parameterized/issues/8).
+{{< alert type="warning" >}}
+
+Only use simple values as input in the `where` block. Using procs, stateful
+objects, FactoryBot-created objects, and similar items can lead to
+[unexpected results](https://github.com/tomykaira/rspec-parameterized/issues/8).
+
+{{< /alert >}}
 
 <!-- vale gitlab_base.Spelling = YES -->
 
@@ -1683,28 +1709,29 @@ made by a given block of code:
 
 See the [`Gitaly Request Counts`](../gitaly.md#request-counts) section for more details.
 
-### Shared contexts and shared examples
+### Shared contexts
 
-Shared contexts or shared examples only used in one spec file can be declared inline.
+Shared contexts only used in one spec file can be declared inline.
+Any shared contexts used by more than one spec file:
 
-For shared examples used by more than one spec file, placement depends on their scope:
+- Should be placed under `spec/support/shared_contexts/`.
+- Can be placed in subfolder if they apply to a certain type of specs only
+  (such as features or requests) but shouldn't be if they apply to multiple type of specs.
 
-**Shared examples in a single bounded context:**
+Each file should include only one context and have a descriptive name, such as
+`spec/support/shared_contexts/controllers/githubish_import_controller_shared_context.rb`.
 
-- Can be placed in the bounded context's directory structure (for example, `ee/spec/requests/api/graphql/remote_development/shared_examples.rb`)
-- This approach maintains cohesion in the bounded context and aligns with our [modular monolith architecture](../software_design.md#bounded-contexts)
+### Shared examples
 
-**Shared examples used across multiple bounded contexts:**
+Shared examples only used in one spec file can be declared inline.
+Any shared examples used by more than one spec file:
 
-- Should be placed under `spec/support/shared_*`
-- Can be placed in a subfolder if they apply to a certain type of specs only (such as features or requests) but shouldn't be if they apply to multiple types of specs
+- Should be placed under `spec/support/shared_examples/`.
+- Can be placed in subfolder if they apply to a certain type of specs only
+  (such as features or requests) but shouldn't be if they apply to multiple type of specs.
 
-**General guidelines:**
-
-- Prefer keeping shared examples in their bounded context when they are only used in that context
-- Only move shared examples to the global `spec/support/shared_*` directory when they are actually shared across different bounded contexts
-- Shared examples and shared contexts files typically use naming patterns like `*_contexts.rb`, `*_examples.rb`, `*_shared.rb`, or `*_shared_context_and_examples.rb`
-- The goal is to maintain high cohesion in bounded contexts while keeping coupling between contexts loose
+Each file should include only one context and have a descriptive name, such as
+`spec/support/shared_examples/controllers/githubish_import_controller_shared_example.rb`.
 
 ### Helpers
 

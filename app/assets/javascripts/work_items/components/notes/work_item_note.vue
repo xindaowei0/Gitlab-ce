@@ -5,7 +5,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import toast from '~/vue_shared/plugins/global_toast';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
-import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
+import { updateDraft, clearDraft } from '~/lib/utils/autosave';
 import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -55,11 +55,6 @@ export default {
       required: true,
     },
     isFirstNote: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isOnlyCommentOfAThread: {
       type: Boolean,
       required: false,
       default: false,
@@ -249,7 +244,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.workItem ?? {};
+        return data.workspace?.workItem ?? {};
       },
       skip() {
         return !this.workItemIid;
@@ -267,12 +262,7 @@ export default {
     startEditing() {
       this.$emit('startEditing');
       this.isEditing = true;
-      const currentDraft = getDraft(this.autosaveKey);
-      // Prevent accidental overwriting of
-      // draft in case it is already present.
-      if (!currentDraft) {
-        updateDraft(this.autosaveKey, this.note.body);
-      }
+      updateDraft(this.autosaveKey, this.note.body);
     },
     handleEditNote({ note }) {
       if (this.hasAdminPermission && note.id === this.note.id) {
@@ -402,7 +392,7 @@ export default {
         />
       </gl-avatar-link>
     </div>
-    <div class="timeline-content" :class="{ 'gl-rounded-b-lg': isOnlyCommentOfAThread }">
+    <div class="timeline-content">
       <div data-testid="note-wrapper">
         <div :class="noteHeaderClass">
           <note-header

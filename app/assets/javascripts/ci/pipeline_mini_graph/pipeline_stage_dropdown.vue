@@ -147,10 +147,9 @@ export default {
     @hidden="onHideDropdown"
     @shown="onShowDropdown"
   >
-    <template #toggle="{ accessibilityAttributes }">
+    <template #toggle>
       <gl-button
         v-gl-tooltip.hover="dropdownTooltipTitle"
-        v-bind="accessibilityAttributes"
         data-testid="pipeline-mini-graph-dropdown-toggle"
         :title="dropdownTooltipTitle"
         class="!gl-rounded-full"

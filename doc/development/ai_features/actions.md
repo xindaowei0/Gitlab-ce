@@ -20,9 +20,9 @@ If there's no entry for your feature, [add the feature as a Cloud Connector unit
 
 For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
-### 2. Create a prompt definition in the AI Gateway
+### 2. Create a prompt definition in the AI gateway
 
-In [the AI Gateway project](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), create a
+In [the AI gateway project](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), create a
 new prompt definition under `ai_gateway/prompts/definitions` with the route `[ai-action]/base/[prompt-version].yml`
 (see [Prompt versioning conventions](#appendix-a-prompt-versioning-conventions)).
 Specify the model and provider you wish to use, and the prompts that
@@ -75,7 +75,7 @@ model:
 ### 3. Create a Completion class
 
 1. Create a new completion under `ee/lib/gitlab/llm/ai_gateway/completions/` and inherit it from the `Base`
-   AI Gateway Completion.
+AI gateway Completion.
 
 ```ruby
 # ee/lib/gitlab/llm/ai_gateway/completions/rewrite_description.rb
@@ -185,7 +185,8 @@ prompt_template:
 
 Once a stable prompt version is added to the AI Gateway it should not be altered. You can create a mutable version of a
 prompt by adding a pre-release suffix to the file name (for example, `1.0.1-dev.yml`). This will also prevent it from being
-automatically served to clients. Then you can use a feature flag to control the rollout this new version. For GitLab Duo Self-Hosted, forced versions are ignored, and only versions defined in `PromptVersions` are used. This avoids
+automatically served to clients. Then you can use a feature flag to control the rollout this new version. For GitLab
+Duo Self-hosted, forced versions are ignored, and only versions defined in `PromptVersions` are used. This avoids
 mistakenly enabling versions for models that don't have that specified version.
 
 If your AI action is implemented as a subclass of `AiGateway::Completions::Base`, you can achieve this by overriding the prompt
@@ -212,11 +213,11 @@ module Gitlab
 Once you are ready to make this version stable and start auto-serving it to compatible clients, simply rename the YAML
 definition file to remove the pre-release suffix, and remove the `prompt_version` override.
 
-## How to migrate an existing action to the AI Gateway
+## How to migrate an existing action to the AI gateway
 
 AI actions were initially implemented inside the GitLab monolith. As part of our
-[AI Gateway as the Sole Access Point for Monolith to Access Models Epic](https://gitlab.com/groups/gitlab-org/-/epics/13024)
-we're migrating prompts, model selection and model parameters into the AI Gateway. This will increase the speed at which
+[AI gateway as the Sole Access Point for Monolith to Access Models Epic](https://gitlab.com/groups/gitlab-org/-/epics/13024)
+we're migrating prompts, model selection and model parameters into the AI gateway. This will increase the speed at which
 we can deliver improvements to users on GitLab Self-Managed, by decoupling prompt and model changes from monolith releases. To
 migrate an existing action:
 
@@ -250,7 +251,7 @@ the `service_class` with the new `AiGateway::Completions` class to make it the p
 For a complete example of the changes needed to migrate an AI action, see the following MRs:
 
 - [Changes to the GitLab Rails monolith](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152429)
-- [Changes to the AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/merge_requests/921)
+- [Changes to the AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/merge_requests/921)
 
 ### Authorization in GitLab-Rails
 
@@ -267,10 +268,13 @@ What needs to be included in the code:
    - [Example](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/policies/ee/global_policy.rb#L222-222) of policy not connected to the particular resource.
    - [Example](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/policies/ee/issue_policy.rb#L25-25) of policy connected to the particular resource.
 
-> [!note]
-> For more information, see [the GitLab AI Gateway documentation](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/gitlab_ai_gateway/#optional-enable-authentication-and-authorization-in-ai-gateway) about authentication and authorization in AI Gateway.
+{{< alert type="note" >}}
 
-If your GitLab Duo feature involves an autonomous agent, you should use
+For more information, see [the GitLab AI gateway documentation](https://gitlab-org.gitlab.io/gitlab-development-kit/howto/gitlab_ai_gateway/#optional-enable-authentication-and-authorization-in-ai-gateway) about authentication and authorization in AI gateway.
+
+{{< /alert >}}
+
+If your Duo feature involves an autonomous agent, you should use
 [composite identity](composite_identity.md) authorization.
 
 ### Pairing requests with responses
@@ -410,11 +414,11 @@ Gitlab::Llm::Anthropic::Client.new(user, unit_primitive: 'your_feature')
 Prompt versions should adjust to [Semantic Versioning](https://semver.org/) standards: `MAJOR.MINOR.PATCH[-PRERELEASE]`.
 
 - A change in the MAJOR component reflects changes will break with older versions of GitLab. For example, when the new
-  prompt must receive a new property that doesn't have a default, since if this change were applied to all GitLab versions,
-  requests made from older versions will throw an error since that property is not present.
+prompt must receive a new property that doesn't have a default, since if this change were applied to all GitLab versions,
+requests made from older versions will throw an error since that property is not present.
 
 - A change in the MINOR component reflects feature additions, but that are still backwards compatible. For example,
-  suppose we want to use a new more powerful model: requests of older versions of GitLab will still work.
+suppose we want to use a new more powerful model: requests of older versions of GitLab will still work.
 
 - A change in the PATCH component reflects small bug fixes to prompts, like a typo.
 

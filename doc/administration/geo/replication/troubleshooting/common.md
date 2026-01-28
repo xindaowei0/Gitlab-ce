@@ -24,7 +24,7 @@ Before attempting more advanced troubleshooting:
 
 On the **primary** site:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Geo** > **Sites**.
 
 We perform the following health checks on each **secondary** site
@@ -100,8 +100,6 @@ OpenSSH configured to use AuthorizedKeysCommand ... yes
 GitLab configured to disable writing to authorized_keys file ... yes
 GitLab configured to store new projects in hashed storage? ... yes
 All projects are in hashed storage? ... yes
-Container Registry replication enabled ... yes
-Container Registry Geo events ... last event at 2024-01-15 10:30:00 UTC
 
 Checking Geo ... Finished
 ```
@@ -117,7 +115,7 @@ The following environment variables are supported.
 | Variable      | Description | Default value |
 | ------------- | ----------- | ------------- |
 | `NTP_HOST`    | The NTP host. | `pool.ntp.org` |
-| `NTP_PORT`    | The NTP port the host listens on. | `123` |
+| `NTP_PORT`    | The NTP port the host listens on. | `ntp` |
 | `NTP_TIMEOUT` | The NTP timeout in seconds. | The value defined in the `net-ntp` Ruby library ([60 seconds](https://github.com/zencoder/net-ntp/blob/3d0990214f439a5127782e0f50faeaf2c8ca7023/lib/net/ntp/ntp.rb#L6)). |
 
 If the Rake task skips the `OpenSSH configured to use AuthorizedKeysCommand` check, the
@@ -355,11 +353,6 @@ sudo gitlab-rake gitlab:geo:check
   - If you are running the secondary site's tracking database in a Patroni cluster, then follow [Geo database replication - Configuring Patroni cluster for the tracking PostgreSQL database](../../setup/database.md#configuring-patroni-cluster-for-the-tracking-postgresql-database)
   - If you are running the secondary site's tracking database in an external database, then follow [Geo with external PostgreSQL instances](../../setup/external_database.md#configure-the-tracking-database)
   - If the Geo check task was run on a node which is not running a service which runs the GitLab Rails app (Puma, Sidekiq, or Geo Log Cursor), then this error can be ignored. The node does not need Rails to be configured.
-
-##### Message: Container Registry Geo events ... none found
-
-If `Container Registry Geo events ... none found` is displayed and you expect Container Registry
-replication events to be present, verify the registry notification configuration on the **primary** site is as per the [Container Registry replication configuration guide](../container_registry.md#configure-primary-site).
 
 ##### Message: Machine clock is synchronized ... Exception
 
@@ -628,7 +621,7 @@ If you have updated the value of `external_url` in `/etc/gitlab/gitlab.rb` for t
 
 In this case, make sure to update the changed URL on all your sites:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Geo** > **Sites**.
 1. Change the URL and save the change.
 

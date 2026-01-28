@@ -5,7 +5,7 @@ require "spec_helper"
 RSpec.describe Types::Namespaces::AvailableFeaturesType, feature_category: :shared do
   include GraphqlHelpers
 
-  let_it_be(:user) { create(:user) }
+  let_it_be(:user) { build_stubbed(:user) }
 
   shared_examples "a type that resolves available features" do
     context 'when the issue_date_filter feature flag is enabled' do

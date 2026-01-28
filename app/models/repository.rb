@@ -14,7 +14,6 @@ class Repository
   REF_ENVIRONMENTS = 'environments'
   REF_PIPELINES = 'pipelines'
   REF_TMP = 'tmp'
-  REF_WORKLOADS = 'workloads'
 
   ARCHIVE_CACHE_TIME = 60 # Cache archives referred to by a (mutable) ref for 1 minute
   ARCHIVE_CACHE_TIME_IMMUTABLE = 3600 # Cache archives referred to by an immutable reference for 1 hour
@@ -37,7 +36,6 @@ class Repository
   attr_accessor :full_path, :shard, :disk_path, :container, :repo_type
 
   delegate :lfs_enabled?, to: :container
-  delegate :run_after_commit_or_now, to: :container
 
   delegate_missing_to :raw_repository
 
@@ -204,11 +202,11 @@ class Repository
     committed_after: nil,
     pagination_params: { page_token: nil, limit: 1000 }
   )
-    return empty_commit_collection_with_next_cursor unless exists? && has_visible_content? && ref.present?
+    return [] unless exists? && has_visible_content? && ref.present?
 
     pagination_params[:limit] ||= 1000
 
-    response = raw_repository.list_commits(
+    raw_commits = raw_repository.list_commits(
       ref: ref,
       query: query,
       author: author,
@@ -216,13 +214,8 @@ class Repository
       committed_after: committed_after,
       pagination_params: pagination_params
     )
-
-    Repositories::CommitCollectionWithNextCursor.new(
-      container,
-      response.map { |c| commit(c) },
-      ref,
-      next_cursor: response.next_cursor
-    )
+    commits = raw_commits.map { |c| commit(c) }
+    CommitCollection.new(container, commits, ref)
   end
 
   def find_branch(name)
@@ -508,8 +501,6 @@ class Repository
     expire_status_cache
 
     repository_event(:create_repository)
-
-    container.after_create_repository
   end
 
   # Runs code just before a repository is deleted.
@@ -780,9 +771,11 @@ class Repository
   end
 
   def list_last_commits_for_tree(sha, path, offset: 0, limit: 25, literal_pathspec: false)
-    raw_repository
-      .list_last_commits_for_tree(sha, path, offset: offset, limit: limit, literal_pathspec: literal_pathspec)
-      .transform_values { |commit| ::Commit.new(commit, container) }
+    commits = raw_repository.list_last_commits_for_tree(sha, path, offset: offset, limit: limit, literal_pathspec: literal_pathspec)
+
+    commits.each do |path, commit|
+      commits[path] = ::Commit.new(commit, container)
+    end
   end
 
   def last_commit_for_path(sha, path, literal_pathspec: false)
@@ -977,8 +970,7 @@ class Repository
         source_sha: source_sha,
         target_branch: target_branch,
         message: message,
-        target_sha: target_sha,
-        sign: sign_commits?
+        target_sha: target_sha
       ) do |commit_id|
         yield commit_id if block_given?
       end
@@ -987,17 +979,6 @@ class Repository
 
   def delete_refs(...)
     raw.delete_refs(...)
-  end
-
-  def merge_to_ref(user, source_sha:, branch:, target_ref:, message:, first_parent_ref:, expected_old_oid: '')
-    raw.merge_to_ref(user,
-      source_sha: source_sha,
-      branch: branch,
-      target_ref: target_ref,
-      message: message,
-      first_parent_ref: first_parent_ref,
-      expected_old_oid: expected_old_oid,
-      sign: sign_commits?)
   end
 
   def ff_merge(user, source, target_branch, target_sha: nil, merge_request: nil)
@@ -1030,8 +1011,7 @@ class Repository
         start_branch_name: start_branch_name,
         start_repository: start_project.repository.raw_repository,
         dry_run: dry_run,
-        target_sha: target_sha,
-        sign: sign_commits?
+        target_sha: target_sha
       )
     end
   end
@@ -1054,8 +1034,7 @@ class Repository
         author_name: author_name,
         author_email: author_email,
         dry_run: dry_run,
-        target_sha: target_sha,
-        sign: sign_commits?
+        target_sha: target_sha
       )
     end
   end
@@ -1239,8 +1218,7 @@ class Repository
       start_sha: merge_request.diff_start_sha,
       end_sha: merge_request.diff_head_sha,
       author: merge_request.author,
-      message: message,
-      sign: sign_commits?
+      message: message
     )
   end
 
@@ -1419,11 +1397,25 @@ class Repository
       end
   end
 
-  private
+  def granular_ref_name_update(ref)
+    if Gitlab::Git.tag_ref?(ref)
+      cache_key = 'tag_names'
+    elsif Gitlab::Git.branch_ref?(ref)
+      cache_key = 'branch_names'
+    else
+      return
+    end
 
-  def empty_commit_collection_with_next_cursor
-    Repositories::CommitCollectionWithNextCursor.new(container, [], nil)
+    cache_value = Gitlab::Git.ref_name(ref)
+
+    exists = ref_exists?(ref)
+    operation = exists ? :add : :remove
+
+    redis_set_cache.granular_update(cache_key, cache_value, operation)
+    clear_memoization(memoizable_name(cache_key))
   end
+
+  private
 
   # Increase the limit by number of excluded refs
   # to prevent a situation when we return less refs than requested
@@ -1484,7 +1476,7 @@ class Repository
   end
 
   def sign_commits?
-    ::Repositories::WebBasedCommitSigningSetting.new(self).sign_commits?
+    true
   end
 end
 

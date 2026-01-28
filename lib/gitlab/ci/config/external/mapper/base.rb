@@ -26,7 +26,7 @@ module Gitlab
             end
 
             def mapper_instrumentation_key
-              :"config_mapper_#{self.class.name.demodulize.downcase}"
+              "config_mapper_#{self.class.name.demodulize.downcase}".to_sym
             end
           end
         end

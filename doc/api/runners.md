@@ -12,10 +12,7 @@ title: Runners API
 
 {{< /details >}}
 
-Use this API to manage [runners](../ci/runners/_index.md) registered to an instance.
-
-To create new instance, group, or project runners, use the [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) endpoint.
-Use this API to manage existing runners.
+Use this API to manage [runners](../ci/runners/_index.md) registered to an instance. To create a runner linked to the current user, see [create a runner](users.md#create-a-runner-linked-to-a-user).
 
 [Pagination](rest/_index.md#pagination) is available on the following API endpoints (they return 20 items by default):
 
@@ -48,9 +45,9 @@ Here's an example of how you can use the tokens for runner registration:
 
 GitLab and the runner are then connected.
 
-## List all available runners
+## List available runners
 
-Lists all runners available to the user.
+Get a list of runners available to the user.
 
 Prerequisites:
 
@@ -79,15 +76,21 @@ GET /runners?tag_list=tag1,tag2
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners"
 ```
 
-> [!warning]
-> Deprecations:
->
-> - The `active` and `paused` values in the `status` query parameter are deprecated
->   and scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` query parameter instead.
-> - The `active` attribute in the response is deprecated
->   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` attribute instead.
+{{< alert type="warning" >}}
+
+The `active` and `paused` values in the `status` query parameter are deprecated
+and scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` query parameter instead.
+
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+The `active` attribute in the response is deprecated
+and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` attribute instead.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -141,7 +144,7 @@ Example response:
 
 {{< /details >}}
 
-Lists all runners in the GitLab instance (project and shared).
+Get a list of all runners in the GitLab instance (project and shared).
 
 Prerequisites:
 
@@ -169,15 +172,21 @@ GET /runners/all?tag_list=tag1,tag2
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/all"
 ```
 
-> [!warning]
-> Deprecations:
->
-> - The `active` and `paused` values in the `status` query parameter are deprecated
->   and scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` query parameter instead.
-> - The `active` attribute in the response is deprecated
->   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` attribute instead.
+{{< alert type="warning" >}}
+
+The `active` and `paused` values in the `status` query parameter are deprecated
+and are scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` query parameter instead.
+
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+The `active` attribute in the response is deprecated
+and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` attribute instead.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -248,9 +257,9 @@ Example response:
 
 To view more than the first 20 runners, use [pagination](rest/_index.md#pagination).
 
-## Retrieve runner's details
+## Get runner's details
 
-Retrieves details of a runner.
+Get details of a runner.
 
 Instance runner details are available to all authenticated users through this endpoint.
 
@@ -276,10 +285,13 @@ GET /runners/:id
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/6"
 ```
 
-> [!warning]
-> The `active` attribute in the response is deprecated
-> and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-> Use the `paused` attribute instead.
+{{< alert type="warning" >}}
+
+The `active` attribute in the response is deprecated
+and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` attribute instead.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -344,7 +356,7 @@ Example response:
 
 ## Update runner's details
 
-Updates details of a runner.
+Update details of a runner.
 
 ```plaintext
 PUT /runners/:id
@@ -379,10 +391,13 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab
      --form "description=test-1-20150125-test" --form "tag_list=ruby,mysql,tag1,tag2"
 ```
 
-> [!warning]
-> The `active` query parameter is deprecated
-> and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-> Use the `paused` attribute instead.
+{{< alert type="warning" >}}
+
+The `active` query parameter is deprecated
+and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` attribute instead.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -474,14 +489,17 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
      --form "active=false"  "https://gitlab.example.com/api/v4/runners/6"
 ```
 
-> [!warning]
-> The `active` form attribute is deprecated
-> and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-> Use the `paused` attribute instead.
+{{< alert type="warning" >}}
 
-## List all jobs processed by a runner
+The `active` form attribute is deprecated
+and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` attribute instead.
 
-Lists all jobs that are being processed or were processed by the specified runner. The list of jobs is limited
+{{< /alert >}}
+
+## List jobs processed by a runner
+
+List jobs that are being processed or were processed by the specified runner. The list of jobs is limited
 to projects where the user has at least the Reporter role.
 
 ```plaintext
@@ -569,9 +587,9 @@ Example response:
 ]
 ```
 
-## List all runner's managers
+## List runner's managers
 
-Lists all the managers of a runner.
+List all the managers of a runner.
 
 ```plaintext
 GET /runners/:id/managers
@@ -616,9 +634,9 @@ Example response:
 ]
 ```
 
-## List all of a project's runners
+## List project's runners
 
-Lists all runners available in the project, including from ancestor groups and [any allowed instance runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-project).
+List all runners available in the project, including from ancestor groups and [any allowed instance runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-project).
 
 Prerequisites:
 
@@ -647,15 +665,21 @@ GET /projects/:id/runners?tag_list=tag1,tag2
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/9/runners"
 ```
 
-> [!warning]
-> Deprecations:
->
-> - The `active` and `paused` values in the `status` query parameter are deprecated
->   and scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` query parameter instead.
-> - The `active` attribute in the response is deprecated
->   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` attribute instead.
+{{< alert type="warning" >}}
+
+The `active` and `paused` values in the `status` query parameter are deprecated
+and are scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` query parameter instead.
+
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+The `active` attribute in the response is deprecated
+and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` attribute instead.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -781,9 +805,9 @@ DELETE /projects/:id/runners/:runner_id
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/9/runners/9"
 ```
 
-## List all of a group's runners
+## List group's runners
 
-Lists all runners available in the group and its ancestor groups, including [any allowed instance runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-group).
+List all runners available in the group and its ancestor groups, including [any allowed instance runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-group).
 
 Prerequisites:
 
@@ -816,15 +840,21 @@ GET /groups/:id/runners?tag_list=tag1,tag2
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/9/runners"
 ```
 
-> [!warning]
-> Deprecations:
->
-> - The `active` and `paused` values in the `status` query parameter are deprecated
->   and scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` query parameter instead.
-> - The `active` attribute in the response is deprecated
->   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` attribute instead.
+{{< alert type="warning" >}}
+
+The `active` and `paused` values in the `status` query parameter are deprecated
+and are scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` query parameter instead.
+
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+The `active` attribute in the response is deprecated
+and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+Use the `paused` attribute instead.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -881,11 +911,6 @@ Example response:
 ```
 
 ## Create a runner
-
-> [!warning]
-> The endpoint uses registration tokens ([deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872)),
-> which are disabled by default in GitLab 17.0 and later.
-> Use [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) instead to create runners with the recommended workflow.
 
 {{< alert type="warning" >}}
 
@@ -1169,52 +1194,5 @@ Example response:
 {
     "token": "6337ff461c94fd3fa32ba3b1ff4125",
     "token_expires_at": "2021-09-27T21:05:03.203Z"
-}
-```
-
-## Discover Job Router information
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/19607) in GitLab 18.7 [with feature flags](../administration/feature_flags/_index.md) named `job_router` and `job_router_instance_runners`. Disabled by default.
-
-{{< /history >}}
-
-Get Job Router discovery information for a runner.
-
-Prerequisites:
-
-- You must provide a valid runner authentication token.
-
-```plaintext
-GET /runners/router/discovery
-```
-
-```shell
-curl --header "Runner-Token: <runner_authentication_token>" \
-     "https://gitlab.example.com/api/v4/runners/router/discovery"
-```
-
-Response:
-
-The response contains the following fields:
-
-| Attribute    | Type     | Description           |
-|--------------|----------|-----------------------|
-| `server_url` | string   | URL to the Job Router |
-
-The response returns with one of the following status codes:
-
-| Status | Description                                   |
-|--------|-----------------------------------------------|
-| `200`  | Job Router information retrieved successfully |
-| `403`  | Forbidden                                     |
-| `501`  | Job Router is not available                   |
-
-Example response:
-
-```json
-{
-    "server_url": "wss://kas.example.com"
 }
 ```

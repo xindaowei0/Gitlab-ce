@@ -21,9 +21,9 @@ module Cells
     end
 
     class_methods do
-      def cells_claims_metadata(subject_type:, subject_key:, source_type: nil)
+      def cells_claims_metadata(subject_type:, subject_key: nil, source_type: nil)
         self.cells_claims_subject_type = subject_type
-        self.cells_claims_subject_key = subject_key
+        self.cells_claims_subject_key = subject_key || :organization_id
         self.cells_claims_source_type = source_type ||
           Gitlab::Cells::TopologyService::Claims::V1::Source::Type
             .const_get("RAILS_TABLE_#{table_name.upcase}", false)
@@ -33,19 +33,6 @@ module Cells
         self.cells_claims_attributes = cells_claims_attributes
           .merge(name => { type: type })
           .freeze
-      end
-    end
-
-    def handle_grpc_error(error, value)
-      case error.code
-      when GRPC::Core::StatusCodes::ALREADY_EXISTS
-        errors.add(unique_attribute, :taken, value: value)
-      when GRPC::Core::StatusCodes::DEADLINE_EXCEEDED
-        errors.add(:base, "Request timed out. Please try again.")
-      when GRPC::Core::StatusCodes::NOT_FOUND
-        errors.add(:base, "The requested resource does not exist.")
-      else
-        errors.add(:base, "An error occurred while processing your request")
       end
     end
 
@@ -86,7 +73,7 @@ module Cells
       cells_claims_default_metadata.merge({
         bucket: {
           type: type,
-          value: value.to_s
+          value: value
         }
       })
     end
@@ -100,27 +87,13 @@ module Cells
         {
           subject: {
             type: self.class.cells_claims_subject_type,
-            id: cells_claims_subject_key
+            id: read_attribute(self.class.cells_claims_subject_key)
           },
           source: {
             type: self.class.cells_claims_source_type,
             rails_primary_key_id: rails_primary_key_id
-          },
-          record: self
+          }
         }
-      end
-    end
-
-    def cells_claims_subject_key
-      subject_key = self.class.cells_claims_subject_key
-
-      case subject_key
-      when Symbol
-        read_attribute(subject_key)
-      when Proc
-        instance_exec(&subject_key)
-      else
-        raise ArgumentError, "subject_key must be a Symbol or a Proc, but got: #{subject_key.class}"
       end
     end
   end

@@ -32,13 +32,9 @@ By default, GitLab overrides the email address in notification emails with the e
 of the issue, merge request, or comment author. Enable this setting to include the author's email
 address in the body of the email instead.
 
-Prerequisites:
-
-- Administrator access.
-
 To include the author's email address in the email body:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Email**.
 1. Select the **Include author name in email notification email body** checkbox.
@@ -57,7 +53,7 @@ GitLab can send email in multipart format (HTML and plain text) or plain text on
 
 To enable multipart email:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Email**.
 1. Select **Enable multipart email**.
@@ -77,16 +73,19 @@ This configuration option sets the email hostname for [private commit emails](..
 
 To change the hostname used in private commit emails:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Email**.
 1. Enter the desired hostname in the **Custom hostname (for private commit emails)** field.
 1. Select **Save changes**.
 
-> [!note]
-> After the hostname is configured, every private commit email using the previous hostname is not
-> recognized by GitLab. This can directly conflict with certain [Push rules](../../user/project/repository/push_rules.md) such as
-> `Check whether author is a GitLab user` and `Check whether committer is the current authenticated user`.
+{{< alert type="note" >}}
+
+After the hostname is configured, every private commit email using the previous hostname is not
+recognized by GitLab. This can directly conflict with certain [Push rules](../../user/project/repository/push_rules.md) such as
+`Check whether author is a GitLab user` and `Check whether committer is the current authenticated user`.
+
+{{< /alert >}}
 
 ## Custom additional text
 
@@ -102,7 +101,7 @@ can be used for legal, auditing, or compliance reasons, for example.
 
 To add additional text to emails:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Email**.
 1. Enter your text in the **Additional text** field.
@@ -114,7 +113,7 @@ GitLab sends email notifications to users when their account has been deactivate
 
 To disable these notifications:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Email**.
 1. Clear the **Enable user deactivation emails** checkbox.
@@ -136,7 +135,7 @@ setting.
 
 To add additional text to deactivation emails:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Email**.
 1. Enter your text in the **Additional text for deactivation email** field.
@@ -159,7 +158,7 @@ In GitLab 17.7 and later, the following inherited group and project members can 
 
 To enable token expiration emails to inherited group and project members:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Email**.
 1. Under **Expiry notification emails about group and project access tokens should be sent to:**, select **All direct and inherited members of the group or project**.

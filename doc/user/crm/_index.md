@@ -23,10 +23,13 @@ description: Customer management, organizations, contacts, and permissions.
 
 {{< /history >}}
 
-> [!note]
-> This feature is not under active development, but
-> [community contributions](https://about.gitlab.com/community/contribute/) are welcome.
-> To determine if the feature meets your needs, see the open issues in the [Managing and billing Clients Epic](https://gitlab.com/groups/gitlab-org/-/epics/5323).
+{{< alert type="note" >}}
+
+This feature is not under active development, but
+[community contributions](https://about.gitlab.com/community/contribute/) are welcome.
+To determine if the feature meets your needs, see the open issues in the [Managing and billing Clients Epic](https://gitlab.com/groups/gitlab-org/-/epics/5323).
+
+{{< /alert >}}
 
 With customer relations management (CRM) you can create a record of contacts
 (individuals) and organizations (companies) and relate them to issues.
@@ -60,7 +63,7 @@ CRM features must also be enabled for the subgroup.
 
 To enable customer relations management in a group or subgroup:
 
-1. On the top bar, select **Search or go to** and find your group or subgroup.
+1. On the left sidebar, select **Search or go to** and find your group or subgroup. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Select **Customer relations is enabled**.
@@ -81,7 +84,7 @@ unless they have a contact source configured.
 
 To configure the contact source for a group or subgroup:
 
-1. On the top bar, select **Search or go to** and find your group or subgroup.
+1. On the left sidebar, select **Search or go to** and find your group or subgroup. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Select **Contact source** > **Search for a group**.
@@ -98,7 +101,7 @@ Prerequisites:
 
 To view a group's contacts:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Customer relations**.
 
 ![Contacts list](crm_contacts_v14_10.png)
@@ -111,7 +114,7 @@ Prerequisites:
 
 To create a contact:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Customer relations**.
 1. Select **New contact**.
 1. Complete all required fields.
@@ -128,7 +131,7 @@ Prerequisites:
 
 To edit an existing contact:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Customer relations**.
 1. Next to the contact you wish to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Edit the required fields.
@@ -146,7 +149,7 @@ Each contact can be in one of two states:
 
 To change the state of a contact:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Customer relations**.
 1. Next to the contact you wish to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Select or clear the **Active** checkbox.
@@ -162,7 +165,7 @@ Prerequisites:
 
 To view a group's organizations:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Customer relations**.
 1. In the upper right, select **Organizations**.
 
@@ -176,7 +179,7 @@ Prerequisites:
 
 To create an organization:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Customer relations**.
 1. In the upper right, select **Organizations**.
 1. Select **New organization**.
@@ -194,7 +197,7 @@ Prerequisites:
 
 To edit an existing organization:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Customer relations**.
 1. In the upper right, select **Organizations**.
 1. Next to the organization you wish to edit, select **Edit** ({{< icon name="pencil" >}}).
@@ -217,7 +220,7 @@ Prerequisites:
 
 To view a contact's issues, select a contact from the issue sidebar, or:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Customer relations**.
 1. Next to the contact whose issues you wish to view, select **View issues** ({{< icon name="issues" >}}).
 
@@ -229,7 +232,7 @@ Prerequisites:
 
 To view an organization's issues:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Customer relations**.
 1. In the upper right, select **Organizations**.
 1. Next to the organization whose issues you wish to view, select **View issues** ({{< icon name="issues" >}}).
@@ -256,7 +259,8 @@ Prerequisites:
 
 - You must have at least the Planner role for the group.
 
-To add [active](#change-the-state-of-a-contact) contacts to an issue use the [`/add_contacts` quick action](../project/quick_actions.md#add_contacts) with `[contact:address@example.com]`.
+To add [active](#change-the-state-of-a-contact) contacts to an issue use the `/add_contacts [contact:address@example.com]`
+[quick action](../project/quick_actions.md).
 
 You can also add, remove, or replace issue contacts using the
 [GraphQL](../../api/graphql/reference/_index.md#mutationissuesetcrmcontacts)
@@ -268,7 +272,8 @@ Prerequisites:
 
 - You must have at least the Planner role for the group.
 
-To remove contacts from an issue use the [`/remove_contacts` quick action](../project/quick_actions.md#remove_contacts) with `[contact:address@example.com]`.
+To remove contacts from an issue use the `/remove_contacts [contact:address@example.com]`
+[quick action](../project/quick_actions.md).
 
 You can also add, remove, or replace issue contacts using the
 [GraphQL](../../api/graphql/reference/_index.md#mutationissuesetcrmcontacts)

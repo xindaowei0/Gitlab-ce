@@ -16,9 +16,12 @@ description: Recover from a disaster, using a Geo instance.
 Geo replicates your database, your Git repositories, and other assets.
 Some [known issues](../_index.md#known-issues) exist.
 
-> [!warning]
-> Multi-secondary configurations require the complete re-synchronization and re-configuration of all non-promoted secondaries and
-> causes downtime.
+{{< alert type="warning" >}}
+
+Multi-secondary configurations require the complete re-synchronization and re-configuration of all non-promoted secondaries and
+causes downtime.
+
+{{< /alert >}}
 
 ## Promoting a **secondary** Geo site in single-secondary configurations
 
@@ -37,10 +40,13 @@ order to avoid unnecessary data loss.
 
 ### Step 2. Permanently disable the **primary** site
 
-> [!warning]
-> If the **primary** site goes offline, there may be data saved on the **primary** site
-> that have not been replicated to the **secondary** site. This data should be treated
-> as lost if you proceed.
+{{< alert type="warning" >}}
+
+If the **primary** site goes offline, there may be data saved on the **primary** site
+that have not been replicated to the **secondary** site. This data should be treated
+as lost if you proceed.
+
+{{< /alert >}}
 
 If an outage on the **primary** site happens, you should do everything possible to
 avoid a split-brain situation where writes can occur in two different GitLab
@@ -99,7 +105,7 @@ Note the following when promoting a secondary:
 - If you are using [location-aware DNS](../secondary_proxy/_index.md#configure-location-aware-dns), the runners should automatically connect to the new primary after the old primary is removed from the DNS entry.
 - If you don't expect the runners connected to the previous primary to come back, you should remove them:
   - Through the UI:
-    1. In the upper-right corner, select **Admin**.
+    1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
     1. Select **CI/CD** > **Runners** and remove them.
   - Using the [Runners API](../../../api/runners.md).
 
@@ -421,8 +427,11 @@ Found data inside the gitlabhq_production database! If you are sure you are in t
 
 After you have confirmed that you are on the appropriate secondary site, initiate the replication with `--force`.
 
-> [!warning]
-> Using `--force` causes **all existing data in the database on that secondary server to be deleted**.
+{{< alert type="warning" >}}
+
+Using `--force` causes **all existing data in the database on that secondary server to be deleted**.
+
+{{< /alert >}}
 
 ## Promoting a secondary Geo cluster in the GitLab Helm chart
 
@@ -432,10 +441,13 @@ The following sections assume you are using the `gitlab` namespace. If you used 
 
 ### Step 1. Permanently disable the **primary** cluster
 
-> [!warning]
-> If the **primary** site goes offline, there may be data saved on the **primary** site
-> that has not been replicated to the **secondary** site. This data should be treated
-> as lost if you proceed.
+{{< alert type="warning" >}}
+
+If the **primary** site goes offline, there may be data saved on the **primary** site
+that has not been replicated to the **secondary** site. This data should be treated
+as lost if you proceed.
+
+{{< /alert >}}
 
 If an outage on the **primary** site happens, you should do everything possible to
 avoid a split-brain situation where writes can occur in two different GitLab
@@ -463,10 +475,13 @@ must disable the **primary** site:
 
 ### Step 2. Promote all **secondary** site nodes external to the cluster
 
-> [!warning]
-> If the secondary site [has been paused](../_index.md#pausing-and-resuming-replication), this performs
-> a point-in-time recovery to the last known state.
-> Data that was created on the primary while the secondary was paused is lost.
+{{< alert type="warning" >}}
+
+If the secondary site [has been paused](../_index.md#pausing-and-resuming-replication), this performs
+a point-in-time recovery to the last known state.
+Data that was created on the primary while the secondary was paused is lost.
+
+{{< /alert >}}
 
 1. For each node (such as PostgreSQL or Gitaly) outside of the **secondary** Kubernetes cluster using the Linux
    package, SSH into the node and run one of the following commands:

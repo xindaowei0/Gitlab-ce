@@ -18,16 +18,19 @@ You can use the integrated container registry to store container images for each
 An administrator must enable the container registry for your GitLab instance. For more information,
 see [GitLab container registry administration](../../../administration/packages/container_registry.md).
 
-> [!note]
-> If you pull container images from Docker Hub, you can use the
-> [GitLab Dependency Proxy](../dependency_proxy/_index.md#use-the-dependency-proxy-for-docker-images) to avoid
-> rate limits and speed up your pipelines.
+{{< alert type="note" >}}
+
+If you pull container images from Docker Hub, you can use the
+[GitLab Dependency Proxy](../dependency_proxy/_index.md#use-the-dependency-proxy-for-docker-images) to avoid
+rate limits and speed up your pipelines.
+
+{{< /alert >}}
 
 ## View the container registry
 
 You can view the container registry for a project or group.
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Deploy** > **Container Registry**.
 
 You can search, sort, filter, and [delete](delete_container_registry_images.md#use-the-gitlab-ui)
@@ -37,7 +40,7 @@ your container images. You can share a filtered view by copying the URL from you
 
 You can use the container registry **Tag Details** page to view a list of tags associated with a given container image:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Deploy** > **Container Registry**.
 1. Select your container image.
 
@@ -57,7 +60,7 @@ For more information, see [View container registry usage](reduce_container_regis
 
 To download and run a container image hosted in the container registry:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Deploy** > **Container Registry**.
 1. Find the container image you want to work with and select **Copy image path** （{{< icon name="copy-to-clipboard" >}}）.
 
@@ -67,10 +70,13 @@ To download and run a container image hosted in the container registry:
    docker run [options] registry.example.com/group/project/image [arguments]
    ```
 
-> [!note]
-> You must authenticate with the container registry to download
-> container images from a private repository.
-> For more information, see [authenticate with the container registry](authenticate_with_container_registry.md).
+{{< alert type="note" >}}
+
+You must authenticate with the container registry to download
+container images from a private repository.
+For more information, see [authenticate with the container registry](authenticate_with_container_registry.md).
+
+{{< /alert >}}
 
 ## Naming convention for your container images
 
@@ -126,7 +132,7 @@ The container registry is enabled by default.
 
 You can, however, remove the container registry for a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the **Visibility, project features, permissions** section
    and disable **Container registry**.
@@ -142,7 +148,7 @@ You can, however, change the visibility of the container registry for a project.
 For more information about the permissions that this setting grants to users,
 see [Container registry visibility permissions](#container-registry-visibility-permissions).
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand the section **Visibility, project features, permissions**.
 1. Under **Container registry**, select an option from the dropdown list:
@@ -210,7 +216,8 @@ next to each tag that has an associated signature. To see the details of the sig
 Prerequisites:
 
 - To sign container images, Cosign v2.0 or later.
-- For GitLab Self-Managed, you need a GitLab container registry configured with a metadata database
+- For GitLab Self-Managed, you need a GitLab container
+registry configured with a metadata database
   to display signatures. For more information, see [container registry metadata database](../../../administration/packages/container_registry_metadata_database.md).
 
 ### Sign container images with OCI referrer data
@@ -226,6 +233,9 @@ For example:
 COSIGN_EXPERIMENTAL=1 cosign sign --registry-referrers-mode oci-1-1 <container image>
 ```
 
-> [!note]
-> While the GitLab container registry supports the OCI 1.1 manifest `subject` field, it does not fully
-> implement the [OCI 1.1 Referrers API](https://github.com/opencontainers/distribution-spec/blob/v1.1.0/spec.md#listing-referrers).
+{{< alert type="note" >}}
+
+While the GitLab container registry supports the OCI 1.1 manifest `subject` field, it does not fully
+implement the [OCI 1.1 Referrers API](https://github.com/opencontainers/distribution-spec/blob/v1.1.0/spec.md#listing-referrers).
+
+{{< /alert >}}

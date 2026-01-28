@@ -12,9 +12,12 @@ title: GitLab Pages administration for self-compiled installations
 
 {{< /details >}}
 
-> [!note]
-> Before attempting to enable GitLab Pages, first make sure you have
-> [installed GitLab](../../install/self_compiled/_index.md) successfully.
+{{< alert type="note" >}}
+
+Before attempting to enable GitLab Pages, first make sure you have
+[installed GitLab](../../install/self_compiled/_index.md) successfully.
+
+{{< /alert >}}
 
 This document explains how to configure GitLab Pages for self-compiled GitLab installations.
 
@@ -32,7 +35,7 @@ to fully understand how it works.
 
 In the case of [custom domains](#custom-domains) (but not
 [wildcard domains](#wildcard-domains)), the Pages daemon needs to listen on
-ports `80` or `443`. For that reason, there is some flexibility in the way
+ports `80` and/or `443`. For that reason, there is some flexibility in the way
 which you can set it up:
 
 - Run the Pages daemon in the same server as GitLab, listening on a secondary
@@ -43,8 +46,8 @@ which you can set it up:
 - Run the Pages daemon in the same server as GitLab, listening on the same IP
   but on different ports. In that case, you must proxy the traffic with a load
   balancer. If you choose that route, you should use TCP load balancing for
-  HTTPS. If you use TLS-termination (HTTPS-load balancing), the pages can't
-  be served with user-provided certificates. For HTTP, you can use HTTP
+  HTTPS. If you use TLS-termination (HTTPS-load balancing), the pages aren't
+  able to be served with user-provided certificates. For HTTP, you can use HTTP
   or TCP load balancing.
 
 In this document, we proceed assuming the first option. If you aren't
@@ -78,9 +81,12 @@ host that GitLab runs. For example, an entry would look like this:
 Where `example.io` is the domain to serve GitLab Pages from,
 and `192.0.2.1` is the IP address of your GitLab instance.
 
-> [!note]
-> You should not use the GitLab domain to serve user pages. For more information
-> see the [security section](#security).
+{{< alert type="note" >}}
+
+You should not use the GitLab domain to serve user pages. For more information
+see the [security section](#security).
+
+{{< /alert >}}
 
 ## Configuration
 
@@ -266,7 +272,7 @@ Prerequisites:
 URL scheme: `http://<namespace>.example.io/<project_slug>` and `http://custom-domain.com`
 
 In that case, the pages daemon is running. NGINX still proxies requests to
-the daemon, but the daemon can also receive requests from the outside
+the daemon, but the daemon is also able to receive requests from the outside
 world. Custom domains are supported, but no TLS.
 
 1. Install the Pages daemon:
@@ -330,7 +336,7 @@ Prerequisites:
 URL scheme: `https://<namespace>.example.io/<project_slug>` and `https://custom-domain.com`
 
 In that case, the pages daemon is running. NGINX still proxies requests to
-the daemon, but the daemon can also receive requests from the outside
+the daemon, but the daemon is also able to receive requests from the outside
 world. Custom domains and TLS are supported.
 
 1. Install the Pages daemon:
@@ -389,8 +395,11 @@ world. Custom domains and TLS are supported.
 
 ## NGINX caveats
 
-> [!note]
-> The following information applies only to self-compiled installations.
+{{< alert type="note" >}}
+
+The following information applies only to self-compiled installations.
+
+{{< /alert >}}
 
 Be extra careful when setting up the domain name in the NGINX configuration. You must
 not remove the backslashes.
@@ -482,13 +491,9 @@ are stored.
 
 The default for the maximum size of unpacked archives per project is 100 MB.
 
-Prerequisites:
-
-- Administrator access.
-
 To change this value:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Preferences**.
 1. Expand **Pages**.
 1. Update the value for **Maximum size of pages (MB)**.

@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Feature flag API
 ---
@@ -129,9 +129,9 @@ Example response:
 ]
 ```
 
-## Retrieve a feature flag
+## Get a single feature flag
 
-Retrieves a specified feature flag.
+Gets a single feature flag.
 
 ```plaintext
 GET /projects/:id/feature_flags/:feature_flag_name
@@ -180,7 +180,7 @@ Example response:
 
 ## Create a feature flag
 
-Creates a feature flag for a specified project.
+Creates a new feature flag.
 
 ```plaintext
 POST /projects/:id/feature_flags
@@ -242,7 +242,7 @@ Example response:
 
 ## Update a feature flag
 
-Updates a specified feature flag.
+Updates a feature flag.
 
 ```plaintext
 PUT /projects/:id/feature_flags/:feature_flag_name
@@ -320,7 +320,7 @@ Example response:
 
 ## Delete a feature flag
 
-Deletes a specified feature flag.
+Deletes a feature flag.
 
 ```plaintext
 DELETE /projects/:id/feature_flags/:feature_flag_name

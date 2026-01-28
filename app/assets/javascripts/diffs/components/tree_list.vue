@@ -11,9 +11,8 @@ import micromatch from 'micromatch';
 import { s__, sprintf } from '~/locale';
 import { RecycleScroller } from 'vendor/vue-virtual-scroller';
 import { isElementClipped } from '~/lib/utils/common_utils';
+import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { MR_FOCUS_FILE_BROWSER } from '~/behaviors/shortcuts/keybindings';
-import { useCodeReview } from '~/diffs/stores/code_review';
-import { useFileBrowser } from '~/diffs/stores/file_browser';
 import DiffFileRow from './diff_file_row.vue';
 
 export default {
@@ -52,16 +51,6 @@ export default {
       required: false,
       default: true,
     },
-    currentDiffFileId: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    linkedFilePath: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -69,8 +58,15 @@ export default {
     };
   },
   computed: {
-    ...mapState(useFileBrowser, ['renderTreeList', 'tree', 'allBlobs', 'flatBlobsList']),
-    ...mapState(useCodeReview, ['reviewedIds']),
+    ...mapState(useLegacyDiffs, [
+      'renderTreeList',
+      'currentDiffFileId',
+      'viewedDiffFileIds',
+      'fileTree',
+      'allBlobs',
+      'linkedFile',
+      'flatBlobsList',
+    ]),
     flatUngroupedList() {
       return this.flatBlobsList.reduce((acc, blob, index) => {
         const loading = this.isLoading(blob.fileHash);
@@ -93,7 +89,7 @@ export default {
       let search = this.search.toLowerCase().trim();
 
       if (search === '') {
-        return this.renderTreeList ? this.tree : this.allBlobs;
+        return this.renderTreeList ? this.fileTree : this.allBlobs;
       }
 
       const searchSplit = search.split(',').filter((t) => t);
@@ -145,7 +141,7 @@ export default {
     },
     flatListWithLinkedFile() {
       const result = [...this.flatFilteredTreeList];
-      const linkedFileIndex = result.findIndex((item) => item.path === this.linkedFilePath);
+      const linkedFileIndex = result.findIndex((item) => item.path === this.linkedFile.file_path);
       const [linkedFileItem] = result.splice(linkedFileIndex, 1);
 
       if (linkedFileItem.parentPath === '/')
@@ -179,7 +175,7 @@ export default {
     treeList() {
       if (!this.renderTreeList && !this.groupBlobsListItems && !this.search)
         return this.flatUngroupedList;
-      const list = this.linkedFilePath ? this.flatListWithLinkedFile : this.flatFilteredTreeList;
+      const list = this.linkedFile ? this.flatListWithLinkedFile : this.flatFilteredTreeList;
       if (this.search) return list;
       return list.filter((item) => !item.hidden);
     },
@@ -193,7 +189,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useFileBrowser, ['setRenderTreeList', 'setTreeOpen']),
+    ...mapActions(useLegacyDiffs, ['setRenderTreeList', 'setTreeOpen']),
     preventClippingSelectedFile(hash) {
       // let the layout stabilize, we need to wait for:
       // scroll to file, sticky elements update, file browser height update
@@ -218,7 +214,7 @@ export default {
           .split('/')
           .slice(0, -1)
           .reduce((acc, part) => [...acc, acc.length ? `${acc.at(-1)}/${part}` : part], [])
-          .forEach((path) => this.setTreeOpen(path, true));
+          .forEach((path) => this.setTreeOpen({ path, opened: true }));
       }
     },
     isLoading(fileHash) {
@@ -260,7 +256,7 @@ export default {
           :title="__('List view')"
           :aria-label="__('List view')"
           data-testid="list-view-toggle"
-          @click="setRenderTreeList(false)"
+          @click="setRenderTreeList({ renderTreeList: false })"
         />
         <gl-button
           v-gl-tooltip.hover
@@ -269,7 +265,7 @@ export default {
           :title="__('Tree view')"
           :aria-label="__('Tree view')"
           data-testid="tree-view-toggle"
-          @click="setRenderTreeList(true)"
+          @click="setRenderTreeList({ renderTreeList: true })"
         />
       </gl-button-group>
     </div>
@@ -300,7 +296,7 @@ export default {
           <diff-file-row
             :file="item"
             :level="item.level"
-            :viewed-files="reviewedIds"
+            :viewed-files="viewedDiffFileIds"
             :hide-file-stats="hideFileStats"
             :current-diff-file-id="currentDiffFileId"
             :style="{ '--level': item.level }"

@@ -45,10 +45,6 @@ The app host returned HTTP response code 401 when we tried to contact it during 
 
 To resolve this issue, disable the **Jira Connect Proxy URL** setting.
 
-Prerequisites:
-
-- Administrator access.
-
 - In GitLab 15.7:
 
   1. Open a [Rails console](../operations/rails_console.md#starting-a-rails-console-session).
@@ -56,7 +52,7 @@ Prerequisites:
 
 - In GitLab 15.8 and later:
 
-  1. In the upper-right corner, select **Admin**.
+  1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
   1. On the left sidebar, select **Settings** > **General**.
   1. Expand **GitLab for Jira App**.
   1. Clear the **Jira Connect Proxy URL** text box.
@@ -215,8 +211,11 @@ GitLab Support can then investigate the issue in the GitLab.com server logs.
 
 #### GitLab Support
 
-> [!note]
-> These steps can only be completed by GitLab Support.
+{{< alert type="note" >}}
+
+These steps can only be completed by GitLab Support.
+
+{{< /alert >}}
 
 Each `GET` request made to the Jira Connect Proxy URL `https://gitlab.com/-/jira_connect/installations` generates two log entries.
 

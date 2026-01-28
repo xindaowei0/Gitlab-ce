@@ -10,10 +10,10 @@ When working with GitLab Duo Chat, you might encounter the following issues.
 ## The **GitLab Duo Chat** button is not displayed
 
 If the button is not visible in the upper right of the UI,
-ensure GitLab Duo Chat [is enabled](../gitlab_duo/turn_on_off.md).
+ensure GitLab Duo Chat [is enabled](turn_on_off.md).
 
 The **GitLab Duo Chat** button is not displayed on
-[groups and projects with GitLab Duo features disabled](../gitlab_duo/turn_on_off.md).
+[groups and projects with GitLab Duo features disabled](turn_on_off.md).
 
 After you enable GitLab Duo Chat, it might take a few minutes for the
 button to appear.
@@ -44,7 +44,7 @@ You might get an error that states
 `I am sorry, I cannot access the information you are asking about. A group or project owner has turned off Duo features in this group or project. Error code: M3002`.
 
 This error occurs when you ask about items that belong to projects or groups with
-GitLab Duo [turned off](../gitlab_duo/turn_on_off.md).
+GitLab Duo [turned off](turn_on_off.md).
 
 If GitLab Duo is not turned on, information about items
 (like issues, epics, and merge requests) in the group or project cannot be processed by GitLab Duo Chat.
@@ -163,7 +163,7 @@ Some possible reasons:
 
 - A client-side error caused by a bug in the GitLab code.
 - A server-side error caused by a bug in the Anthropic code.
-- An HTTP request that did not reach the AI Gateway.
+- An HTTP request that did not reach the AI gateway.
 
 [An issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/479465) to more clearly specify the reason for the error.
 
@@ -175,9 +175,9 @@ If the problem continues, report the issue to the GitLab Support team.
 ### GitLab Duo Self-Hosted
 
 If you encounter this error when using Chat with GitLab Duo Self-Hosted, there was a
-problem connecting to the AI Gateway.
+problem connecting to the AI gateway.
 
-To resolve this, use the [self-hosted debugging script](../../administration/gitlab_duo_self_hosted/troubleshooting.md#use-debugging-scripts) to check that the AI Gateway is accessible from the
+To resolve this, use the [self-hosted debugging script](../../administration/gitlab_duo_self_hosted/troubleshooting.md#use-debugging-scripts) to check that the AI gateway is accessible from the
 GitLab instance and working as expected.
 
 If the problem persists, report the issue to the GitLab support team.
@@ -187,7 +187,7 @@ If the problem persists, report the issue to the GitLab support team.
 You might get an error that states
 `I'm sorry, I couldn't respond in time. Please try again. Error code: A1002`.
 
-This error occurs when no events are returned from the AI Gateway or GitLab
+This error occurs when no events are returned from the AI gateway or GitLab
 failed to parse the events.
 
 Try your request again, or check the [AI Gateway logs](../../administration/gitlab_duo_self_hosted/logging.md)
@@ -198,14 +198,14 @@ for any errors.
 You might get an error that states
 `I'm sorry, I couldn't respond in time. Please try again. Error code: A1003`.
 
-This error occurs when streaming response from AI Gateway failed. Try your request again.
+This error occurs when streaming response from AI gateway failed. Try your request again.
 
 ### GitLab Duo Self-Hosted
 
 If you encounter this issue when using Chat with GitLab Duo Self-Hosted, check
 if streaming is working:
 
-1. In the AI Gateway container, run the following command:
+1. In the AI gateway container, run the following command:
 
    ```shell
    curl --request 'POST' \
@@ -244,11 +244,11 @@ if streaming is working:
    the response will be empty.
 
 1. To check if this is a model deployment issue, check the
-   [AI Gateway logs](../../administration/gitlab_duo_self_hosted/logging.md)
+   [AI gateway logs](../../administration/gitlab_duo_self_hosted/logging.md)
    for specific error messages.
 
 1. To validate the connection, disable streaming by setting the
-   `AIGW_CUSTOM_MODELS__DISABLE_STREAMING` environment variable in your AI Gateway
+   `AIGW_CUSTOM_MODELS__DISABLE_STREAMING` environment variable in your AI gateway
    container:
 
    ```shell
@@ -260,7 +260,7 @@ if streaming is working:
 You might get an error that states
 `I'm sorry, I couldn't respond in time. Please try again. Error code: A1004`.
 
-This error occurs when an error occurred in the AI Gateway process. Try your request again.
+This error occurs when an error occurred in the AI gateway process. Try your request again.
 
 ## `Error A1005`
 
@@ -320,19 +320,9 @@ You might get an error that states
 
 This error occurs when you belong to multiple GitLab Duo namespaces, and have not selected a default namespace.
 
-To resolve this, [set a default GitLab Duo namespace](../../user/profile/preferences.md#set-a-default-gitlab-duo-namespace).
+To resolve this, [assign a default GitLab Duo namespace](../gitlab_duo/model_selection.md#assign-a-default-gitlab-duo-namespace).
 
 ## Agentic Chat-specific issues
-
-### Not enough GitLab Credits
-
-You might lose access to Agentic Chat because you have run out of GitLab Credits.
-
-To resolve this issue, you can do either of the following:
-
-- [Buy more GitLab Credits](../../subscriptions/gitlab_credits.md#buy-gitlab-credits).
-- Switch to Classic Chat. When you switch, a new conversation starts.
-  You can still view your previous Agentic Chat conversation, but it is read-only.
 
 ### Slow response times
 

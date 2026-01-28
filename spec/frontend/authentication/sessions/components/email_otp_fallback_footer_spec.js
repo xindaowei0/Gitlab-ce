@@ -1,7 +1,5 @@
-import MockAdapter from 'axios-mock-adapter';
 import { GlLink, GlButton } from '@gitlab/ui';
 import { nextTick } from 'vue';
-import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import EmailOtpFallbackFooter from '~/sessions/new/components/email_otp_fallback_footer.vue';
@@ -27,11 +25,12 @@ describe('EmailOtpFallbackFooter', () => {
   };
 
   beforeEach(() => {
-    setHTMLFixture('<div class="js-2fa-form"></div>');
+    // Set up DOM element for 2FA form
+    document.body.innerHTML = '<div class="js-2fa-form"></div>';
   });
 
   afterEach(() => {
-    resetHTMLFixture();
+    document.body.innerHTML = '';
   });
 
   const findRecoveryCodeLink = () => wrapper.findComponent(GlLink);
@@ -73,15 +72,11 @@ describe('EmailOtpFallbackFooter', () => {
   });
 
   describe('loading state', () => {
-    let axiosMock;
-
     beforeEach(() => {
-      axiosMock = new MockAdapter(axios);
       createComponent();
-    });
-
-    afterEach(() => {
-      axiosMock.restore();
+      axios.post = jest.fn().mockImplementation(
+        () => new Promise(() => {}), // Never resolves, keeps loading
+      );
     });
 
     it('sets button to loading state while request is in progress', async () => {

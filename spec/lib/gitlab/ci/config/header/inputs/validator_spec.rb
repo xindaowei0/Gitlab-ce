@@ -16,9 +16,7 @@ RSpec.describe Gitlab::Ci::Config::Header::Inputs::Validator, feature_category: 
 
   describe '#validate!' do
     before do
-      Gitlab::Ci::Config::FeatureFlags.with_actor(nil) do
-        inputs.compose!
-      end
+      inputs.compose!
     end
 
     context 'when inputs are valid' do
@@ -128,8 +126,7 @@ RSpec.describe Gitlab::Ci::Config::Header::Inputs::Validator, feature_category: 
             rules: [
               {
                 if: '$[[ inputs.environment ]] == "production" && $CI_COMMIT_BRANCH == "main"',
-                options: %w[us eu],
-                default: 'us'
+                options: %w[us eu]
               }
             ]
           }
@@ -146,15 +143,17 @@ RSpec.describe Gitlab::Ci::Config::Header::Inputs::Validator, feature_category: 
       let(:inputs_hash) do
         {
           region: {
-            rules: [{ if: '&&&&', options: %w[us], default: 'us' }]
+            rules: [{ if: '&&&&', options: %w[us] }]
           }
         }
       end
 
-      it 'does not add validator-specific errors for invalid syntax' do
+      it 'handles StatementError gracefully and does not fail validation' do
+        allow(Gitlab::Ci::Pipeline::Expression::Statement).to receive(:new)
+          .and_raise(Gitlab::Ci::Pipeline::Expression::Statement::StatementError.new('Invalid'))
+
         validator.validate!
-        expect(inputs).not_to be_valid
-        expect(inputs.errors).to include(match(/invalid expression syntax/))
+        expect(inputs).to be_valid
       end
     end
 
@@ -162,7 +161,7 @@ RSpec.describe Gitlab::Ci::Config::Header::Inputs::Validator, feature_category: 
       let(:inputs_hash) do
         {
           region: {
-            rules: [{ options: %w[local], default: 'local' }]
+            rules: [{ options: %w[local] }]
           }
         }
       end
@@ -177,10 +176,10 @@ RSpec.describe Gitlab::Ci::Config::Header::Inputs::Validator, feature_category: 
       let(:inputs_hash) do
         {
           region: {
-            rules: [{ if: '$[[ inputs.size ]] == "large"', options: %w[us], default: 'us' }]
+            rules: [{ if: '$[[ inputs.size ]] == "large"', options: %w[us] }]
           },
           size: {
-            rules: [{ if: '$[[ inputs.region ]] == "us"', options: %w[large], default: 'large' }]
+            rules: [{ if: '$[[ inputs.region ]] == "us"', options: %w[large] }]
           }
         }
       end
@@ -196,7 +195,7 @@ RSpec.describe Gitlab::Ci::Config::Header::Inputs::Validator, feature_category: 
       let(:inputs_hash) do
         {
           region: {
-            rules: [{ if: '$[[ inputs.region ]] == "us"', options: %w[us eu], default: 'us' }]
+            rules: [{ if: '$[[ inputs.region ]] == "us"', options: %w[us eu] }]
           }
         }
       end
@@ -212,13 +211,13 @@ RSpec.describe Gitlab::Ci::Config::Header::Inputs::Validator, feature_category: 
       let(:inputs_hash) do
         {
           input_a: {
-            rules: [{ if: '$[[ inputs.input_b ]] == "value"', options: %w[a], default: 'a' }]
+            rules: [{ if: '$[[ inputs.input_b ]] == "value"', options: %w[a] }]
           },
           input_b: {
-            rules: [{ if: '$[[ inputs.input_c ]] == "value"', options: %w[b], default: 'b' }]
+            rules: [{ if: '$[[ inputs.input_c ]] == "value"', options: %w[b] }]
           },
           input_c: {
-            rules: [{ if: '$[[ inputs.input_a ]] == "value"', options: %w[c], default: 'c' }]
+            rules: [{ if: '$[[ inputs.input_a ]] == "value"', options: %w[c] }]
           }
         }
       end
@@ -237,10 +236,10 @@ RSpec.describe Gitlab::Ci::Config::Header::Inputs::Validator, feature_category: 
         {
           environment: { options: %w[dev staging prod] },
           region: {
-            rules: [{ if: '$[[ inputs.environment ]] == "prod"', options: %w[us eu], default: 'us' }]
+            rules: [{ if: '$[[ inputs.environment ]] == "prod"', options: %w[us eu] }]
           },
           size: {
-            rules: [{ if: '$[[ inputs.region ]] == "us"', options: %w[large xlarge], default: 'large' }]
+            rules: [{ if: '$[[ inputs.region ]] == "us"', options: %w[large xlarge] }]
           }
         }
       end
@@ -255,11 +254,10 @@ RSpec.describe Gitlab::Ci::Config::Header::Inputs::Validator, feature_category: 
       let(:inputs_hash) do
         {
           input_a: {
-            rules: [{ if: '$[[ inputs.input_b ]] == "value"', options: %w[a], default: 'a' }]
+            rules: [{ if: '$[[ inputs.input_b ]] == "value"', options: %w[a] }]
           },
           input_b: {
-            rules: [{ if: '$[[ inputs.input_a ]] == "value" && $[[ inputs.undefined ]] == "x"', options: %w[b],
-                      default: 'b' }]
+            rules: [{ if: '$[[ inputs.input_a ]] == "value" && $[[ inputs.undefined ]] == "x"', options: %w[b] }]
           }
         }
       end

@@ -5,7 +5,7 @@ module API
     module Ci
       class PipelineWithMetadata < Pipeline
         expose :name,
-          documentation: { type: 'String', example: 'Build pipeline' }
+          documentation: { type: 'string', example: 'Build pipeline' }
       end
     end
   end

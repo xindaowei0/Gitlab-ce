@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable Gitlab/BoundedContexts -- This is the best place for this module
+# rubocop:disable Gitlab/BoundedContexts -- Doesn't make sense to put this elsewhere
 # rubocop:disable Scalability/CronWorkerContext -- No metadata needed as it's called from cronjobs
 # rubocop:disable Sidekiq/EnforceDatabaseHealthSignalDeferral -- Not applicable here
 module Database
@@ -22,7 +22,7 @@ module Database
           args['job_class_name'],
           args['table_name'],
           args['column_name'],
-          job_arguments: args['job_arguments'] || [],
+          job_arguments: args['job_arguments'],
           **options
         )
       end

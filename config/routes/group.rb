@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-constraints(Namespaces::GroupUrlConstraint.new) do
+constraints(::Constraints::GroupUrlConstrainer.new) do
   scope(
     path: 'groups/*id',
     controller: :groups,
@@ -38,9 +38,6 @@ constraints(Namespaces::GroupUrlConstraint.new) do
   ) do
     get :work_items, to: 'work_items#rss', constraints: ->(req) { req.format == :atom }
     get :work_items, to: 'work_items#calendar', constraints: ->(req) { req.format == :ics }
-
-    resources :saved_views, only: [:show], path: 'work_items/views'
-
     namespace :settings do
       resource :ci_cd, only: [:show, :update], controller: 'ci_cd' do
         put :reset_registration_token

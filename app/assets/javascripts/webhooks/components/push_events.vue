@@ -9,7 +9,6 @@ import {
 } from '~/webhooks/constants';
 
 export default {
-  name: 'PushEvents',
   components: {
     GlFormCheckbox,
     GlFormRadio,
@@ -17,28 +16,7 @@ export default {
     GlFormInput,
     GlSprintf,
   },
-  props: {
-    pushEvents: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    strategy: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    isNewHook: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    pushEventsBranchFilter: {
-      type: String,
-      required: false,
-      default: '',
-    },
-  },
+  inject: ['pushEvents', 'strategy', 'isNewHook', 'pushEventsBranchFilter'],
   data() {
     return {
       pushEventsData: !this.isNewHook && this.pushEvents,

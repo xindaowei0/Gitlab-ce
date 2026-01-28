@@ -5,7 +5,10 @@ import { InternalEvents } from '~/tracking';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
 import FileBrowserHeight from '~/diffs/components/file_browser_height.vue';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
-import { useMainContainer } from '~/pinia/global_stores/main_container';
+import {
+  EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
+  EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
+} from '~/repository/constants';
 import TreeList from './components/tree_list.vue';
 
 export const TREE_WIDTH = 320;
@@ -39,34 +42,25 @@ export default {
   data() {
     return {
       treeWidth: TREE_WIDTH,
-      isAnimating: false,
     };
   },
   computed: {
     ...mapState(useFileTreeBrowserVisibility, [
       'fileTreeBrowserIsExpanded',
       'fileTreeBrowserIsPeekOn',
-      'fileTreeBrowserIsVisible',
     ]),
-    ...mapState(useMainContainer, ['isCompact']),
     visibilityClasses() {
       return {
-        'file-tree-browser-expanded gl-sticky gl-pb-5': this.fileTreeBrowserIsExpanded,
-        'file-tree-browser-peek gl-left-0 gl-pb-9': this.fileTreeBrowserIsPeekOn,
+        'file-tree-browser-expanded gl-sticky': this.fileTreeBrowserIsExpanded,
+        'file-tree-browser-peek gl-left-0': this.fileTreeBrowserIsPeekOn,
       };
     },
   },
   created() {
     this.restoreTreeWidthUserPreference();
   },
-  mounted() {
-    document.addEventListener('keydown', this.handleEscapeKey);
-  },
-  beforeDestroy() {
-    document.removeEventListener('keydown', this.handleEscapeKey);
-  },
   methods: {
-    ...mapActions(useFileTreeBrowserVisibility, ['resetFileTreeBrowserAllStates']),
+    ...mapActions(useFileTreeBrowserVisibility, ['handleFileTreeBrowserToggleClick']),
     restoreTreeWidthUserPreference() {
       const userPreference = localStorage.getItem(FILE_TREE_BROWSER_STORAGE_KEY);
       if (!userPreference) return;
@@ -79,19 +73,22 @@ export default {
       localStorage.setItem(FILE_TREE_BROWSER_STORAGE_KEY, size);
       this.treeWidth = size;
     },
-    onOverlayClick() {
-      this.resetFileTreeBrowserAllStates();
-    },
-    handleEscapeKey(event) {
-      if (event.key === 'Escape' && this.fileTreeBrowserIsPeekOn) {
-        this.resetFileTreeBrowserAllStates();
-      }
+    handleClose() {
+      this.handleFileTreeBrowserToggleClick();
+
+      this.trackEvent(
+        this.fileTreeBrowserIsExpanded || this.fileTreeBrowserIsPeekOn
+          ? EVENT_COLLAPSE_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE
+          : EVENT_EXPAND_FILE_TREE_BROWSER_ON_REPOSITORY_PAGE,
+        {
+          label: 'close_button',
+        },
+      );
     },
   },
   fileTreeBrowserStorageKey: FILE_TREE_BROWSER_STORAGE_KEY,
   minTreeWidth: MIN_TREE_WIDTH,
   maxTreeWidth: 500,
-  feedbackIssue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/581271',
 };
 </script>
 
@@ -99,45 +96,33 @@ export default {
   <div class="gl-relative">
     <div
       v-if="fileTreeBrowserIsPeekOn"
-      class="file-tree-browser-overlay gl-fixed gl-bottom-0 gl-left-0 gl-right-0 gl-top-0"
+      class="gl-fixed gl-bottom-0 gl-left-0 gl-right-0 gl-top-0"
       data-testid="overlay"
-      @click="onOverlayClick"
     ></div>
-    <transition
-      name="file-tree-browser-slide"
-      @before-leave="isAnimating = true"
-      @after-leave="isAnimating = false"
+    <file-browser-height
+      :style="{ '--tree-width': `${treeWidth}px` }"
+      class="file-tree-browser file-tree-browser-responsive gl-fixed gl-left-0 gl-flex-none gl-p-4"
+      :class="visibilityClasses"
     >
-      <file-browser-height
-        v-show="fileTreeBrowserIsVisible"
-        :enable-sticky-height="!isCompact"
-        :style="{ '--tree-width': `${treeWidth}px` }"
-        class="file-tree-browser file-tree-browser-responsive gl-fixed gl-left-0 gl-flex-none gl-p-4"
-        :class="visibilityClasses"
-      >
-        <panel-resizer
-          class="max-@md/panel:gl-hidden"
-          :start-size="treeWidth"
-          :min-size="$options.minTreeWidth"
-          :max-size="$options.maxTreeWidth"
-          side="right"
-          @update:size="onSizeUpdate"
-          @resize-end="saveTreeWidthPreference"
-        />
-        <tree-list
-          :project-path="projectPath"
-          :current-ref="currentRef"
-          :ref-type="refType"
-          :is-animating="isAnimating"
-        />
-        <gl-button
-          target="_blank"
-          icon="comment-dots"
-          rel="noopener noreferrer"
-          :href="$options.feedbackIssue"
-          >{{ __('Provide feedback') }}</gl-button
-        >
-      </file-browser-height>
-    </transition>
+      <gl-button
+        icon="close"
+        category="tertiary"
+        size="small"
+        class="gl-z-index-1 gl-absolute gl-right-2 gl-top-2"
+        data-testid="close-file-tree-browser"
+        :aria-label="__('Close file tree browser')"
+        @click="handleClose"
+      />
+      <panel-resizer
+        class="max-@lg/panel:gl-hidden"
+        :start-size="treeWidth"
+        :min-size="$options.minTreeWidth"
+        :max-size="$options.maxTreeWidth"
+        side="right"
+        @update:size="onSizeUpdate"
+        @resize-end="saveTreeWidthPreference"
+      />
+      <tree-list :project-path="projectPath" :current-ref="currentRef" :ref-type="refType" />
+    </file-browser-height>
   </div>
 </template>

@@ -23,9 +23,11 @@ RSpec.describe 'User comments on a diff', :js, feature_category: :code_review_wo
 
   before do
     project.add_maintainer(user)
+    enable_project_studio!(user)
     sign_in(user)
 
     visit(diffs_project_merge_request_path(project, merge_request))
+    dismiss_welcome_banner_if_present(page)
     wait_for_requests
   end
 
@@ -262,6 +264,7 @@ RSpec.describe 'User comments on a diff', :js, feature_category: :code_review_wo
 
       # Making sure it's not a Front-end cache.
       visit(diffs_project_merge_request_path(project, merge_request))
+      dismiss_welcome_banner_if_present(page)
       wait_for_requests
 
       expect(page).to have_button('Apply suggestion').twice
@@ -432,6 +435,7 @@ RSpec.describe 'User comments on a diff', :js, feature_category: :code_review_wo
       wait_for_requests
 
       visit(project_merge_request_path(project, merge_request))
+      dismiss_welcome_banner_if_present(page)
 
       wait_for_requests
     end
@@ -448,6 +452,10 @@ RSpec.describe 'User comments on a diff', :js, feature_category: :code_review_wo
   end
 
   def find_in_page_or_panel_by_scrolling(selector, **options)
-    find_in_panel_by_scrolling(selector, **options)
+    if Users::ProjectStudio.enabled_for_user?(user)
+      find_in_panel_by_scrolling(selector, **options)
+    else
+      find_by_scrolling(selector, **options)
+    end
   end
 end

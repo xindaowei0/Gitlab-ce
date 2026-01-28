@@ -15,9 +15,12 @@ title: Compliance standards adherence dashboard (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/470834) in GitLab 17.11
-> and is planned for removal in 18.6. Use the [compliance status report](compliance_status_report.md) instead.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/470834) in GitLab 17.11
+and is planned for removal in 18.6. Use the [compliance status report](compliance_status_report.md) instead.
+
+{{< /alert >}}
 
 {{< history >}}
 
@@ -47,7 +50,7 @@ Prerequisites:
 
 To view the compliance standards adherence dashboard:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Compliance center**.
 
 You can filter the compliance standards adherence dashboard on:
@@ -70,7 +73,7 @@ The GitLab standard consists of the following rules:
 - Prevent committers as approvers.
 - At least two approvals.
 - Static application security testing (SAST) scanner artifact.
-- Dynamic application security testing (DAST) scanner artifact.
+- Dynamic Application Security Testing (DAST) scanner artifact.
 
 ### Prevent authors as approvers
 
@@ -151,7 +154,7 @@ Prerequisites:
 
 To export the compliance standards adherence report for projects in a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Compliance center**.
 1. In the upper-right corner, select **Export**.
 1. Select **Export standards adherence report**.

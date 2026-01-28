@@ -16,38 +16,24 @@ title: Compliance violations report
 
 - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112111) to compliance violations report in GitLab 15.9.
 - Ability to create and edit compliance frameworks [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/394950) in GitLab 16.0.
-- Dynamic compliance violations report
-  - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12774) in GitLab 18.2 [with feature flags](../../../administration/feature_flags/_index.md) named `compliance_violations_report` and `enable_project_compliance_violations`. Disabled by default.
-  - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201027) in GitLab 18.3.
-  - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201027) in GitLab 18.5. Feature flags `compliance_violations_report` and `enable_project_compliance_violations` removed.
+- New dynamic compliance violations report [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12774) in GitLab 18.2 [with a flag](../../../administration/feature_flags/_index.md) named `compliance_violations_report` and `enable_project_compliance_violations`. Disabled by default.
+- Feature flags `compliance_violations_report` and `enable_project_compliance_violations` [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201027) in GitLab 18.3.
+- Feature flags `compliance_violations_report` and `enable_project_compliance_violations` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201027) in GitLab 18.5.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use. For production use, continue to use the
+[static compliance violations report](#static-compliance-violations-report).
+
+{{< /alert >}}
 
 Use the compliance violations report to see a comprehensive view of compliance violations across all projects in
 your group. The report provides detailed information about violated controls, associated audit events, and allows you
 to manage violation statuses.
-
-## Enable compliance violations report
-
-Before violations appear in the compliance violations report, you must:
-
-1. [Create a compliance framework with controls](../compliance_frameworks/_index.md).
-1. [Apply the framework to your projects](../compliance_frameworks/_index.md#apply-a-compliance-framework-to-a-project).
-
-When you've completed these steps, violations appear in the compliance violations report as they are detected.
-
-Violations are automatically detected when audit events violate the controls defined in your framework. The system continuously monitors audit events and compares them against your framework's control definitions to identify non-compliance.
-
-### Supported controls
-
-The following compliance controls are supported for violation detection:
-
-- `minimum_approvals_required_1`
-- `minimum_approvals_required_2`
-- `merge_request_prevent_author_approval`
-- `merge_request_prevent_committers_approval`
-
-For more information about compliance controls, see [Compliance frameworks](../compliance_frameworks/_index.md).
 
 ## View the compliance violations report
 
@@ -57,7 +43,7 @@ Prerequisites:
 
 To view the compliance violations report:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Compliance center**.
 
 The compliance violations report displays:
@@ -77,26 +63,6 @@ In the report, you can:
 - View detailed information about each violation.
 - Export the report as a CSV file.
 
-### Filter compliance violations
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/work_items/555541) in GitLab 18.7.
-
-{{< /history >}}
-
-You can filter the compliance violations report to focus on specific violations:
-
-1. In the compliance violations report, use the filter options at the top of the page.
-1. Select one or more filters:
-   - **Status**: Filter by violation status (Detected, Dismissed, In Review, or Resolved).
-   - **Project**: Filter by specific projects in your group.
-   - **Control**: Filter by compliance control.
-
-The report updates automatically to show only violations matching your selected filters.
-
-To clear filters, clear the filter options or select **Clear**.
-
 ## Violation details
 
 When you select **Details** for a specific violation, you can view:
@@ -114,23 +80,6 @@ When you select **Details** for a specific violation, you can view:
   - Associated compliance framework.
   - Requirements.
 - Fix suggestions with links to resolve the violation.
-- Comments and discussion threads related to the violation.
-
-### Add comments to violations
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/work_items/541095) in GitLab 18.7.
-
-{{< /history >}}
-
-You can add comments to violations to collaborate with your team on remediation efforts:
-
-1. In the violation details view, scroll to the comments section.
-1. Enter your comment in the text field.
-1. Select **Comment** to post your comment.
-
-Your comment is added to the violation and visible to all users with access to the compliance violations report.
 
 ## Manage violation statuses
 
@@ -182,7 +131,7 @@ Prerequisites:
 
 To export a compliance violations report:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Compliance center**.
 1. In the upper-right corner, select **Export**.
 1. Select **Export violations report**.
@@ -191,9 +140,12 @@ A report is compiled and delivered to your email inbox as an attachment.
 
 ## Static compliance violations report
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/551236) in GitLab 18.2
-> and is planned for removal in 18.8.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/551236) in GitLab 18.2
+and is planned for removal in 18.8.
+
+{{< /alert >}}
 
 The static compliance violations report provides a high-level view of merge request activity for all projects in the group.
 
@@ -222,7 +174,7 @@ Prerequisites:
 
 To view the static compliance violations report:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Compliance center**.
 
 You can sort the compliance report on:
@@ -293,7 +245,7 @@ Prerequisites:
 
 To export a report of merge request compliance violations for projects in a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Compliance center**.
 1. In the upper-right corner, select **Export**.
 1. Select **Export violations report**.

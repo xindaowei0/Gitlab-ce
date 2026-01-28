@@ -22,9 +22,12 @@ title: 'Tutorial: Understand your merge requests on the Merge requests homepage'
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 This tutorial introduces you to the new user interface for managing merge requests.
 
@@ -42,7 +45,7 @@ helps you track your work. It sorts your work into clear categories to help you:
 To see your merge request homepage on GitLab.com, either:
 
 - Use the <kbd>Shift</kbd>+<kbd>m</kbd> [keyboard shortcut](../../user/shortcuts.md).
-- In the left sidebar, select **Merge requests**.
+- On the left sidebar, select **Merge requests**.
 
 It's organized into three tabs, to help you focus on what needs your attention right now, while
 still giving you access to other recent work:
@@ -53,14 +56,13 @@ still giving you access to other recent work:
 - **Merged**: These merge requests merged in the last 14 days, and you were an assignee or a reviewer.
 - **Search**: Search all merge requests, and filter them as needed.
 
-GitLab shows the total number of **Active** merge requests in the upper-right corner on all pages.
-For example, this user has:
+GitLab shows the total number of **Active** merge requests in the left sidebar on all pages. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this information is in the upper-right corner. For example, this user has:
 
-![The upper-right corner showing the number of active merge requests.](img/homepage_totals_v18_7.png)
+![The upper-right corner showing the number of active merge requests.](img/homepage_totals_v18_6.png)
 
-- 8 open issues ({{< icon name="work-item-issue" >}})
-- 3 active merge requests ({{< icon name="merge-request-open" >}})
-- 6 to-do items ({{< icon name="todo-done" >}})
+- 15 open issues ({{< icon name="issue-type-issue" >}})
+- 5 active merge requests ({{< icon name="merge-request-open" >}})
+- 3 to-do items ({{< icon name="todo-done" >}})
 
 Each table row groups related information about a merge request together into columns:
 
@@ -82,7 +84,7 @@ Each table row groups related information about a merge request together into co
 
 ## Set your display preferences
 
-In the upper right, select **Display preferences** ({{< icon name="preferences" >}}) to sort your merge requests by:
+In the upper right, select **Display preferences** ({{< icon name="preferences">}}) to sort your merge requests by:
 
 - **Workflow**. This view groups merge requests by their status. Merge requests needing your attention are shown first, regardless of whether
   you are the author or the reviewer.
@@ -138,11 +140,7 @@ The **Workflow** view groups merge requests by where they are in the
 what action to take next:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 flowchart LR
-    accTitle: Understand the Workflow view
-    accDescr: Diagram showing how workflow view groups merge requests and where they are in the review process
-
     A[Create a<br>merge request] --> B{Reviewers<br>added?}
     B-->|Yes| D[<strong>Review<br>requested</strong>]
     B -.->|No| C[<strong>Assigned<br>to you</strong>]
@@ -152,6 +150,15 @@ flowchart LR
     E -->G{All<br>approvals?}
     G -->|Yes| K[Ready to merge!]
     G -.->|No| J[Remains in<br><strong>Waiting for approvals</strong>]
+
+    linkStyle default stroke:red
+    linkStyle 0 stroke:green
+    linkStyle 1 stroke:green
+    linkStyle 3 stroke:green
+    linkStyle 5 stroke:green
+    linkStyle 6 stroke:green
+    linkStyle 7 stroke:green
+    style K stroke:black,fill:#28a745,color:#fff
 ```
 
 This review flow assumes:

@@ -11,12 +11,8 @@ RSpec.describe ::RapidDiffs::CommitPresenter, feature_category: :source_code_man
   let(:diff_options) { { ignore_whitespace_changes: true } }
   let(:diffs_count) { 20 }
   let(:base_path) { "/#{namespace.to_param}/#{project.to_param}/-/commit/#{commit.sha}" }
-  let(:request_params) { {} }
 
-  subject(:presenter) do
-    described_class.new(commit, diff_view: diff_view, diff_options: diff_options,
-      request_params: request_params, current_user: current_user)
-  end
+  subject(:presenter) { described_class.new(commit, diff_view, diff_options, nil, current_user) }
 
   before do
     allow(commit).to receive_message_chain(:diffs_for_streaming, :diff_files, :count).and_return(diffs_count)
@@ -61,44 +57,12 @@ RSpec.describe ::RapidDiffs::CommitPresenter, feature_category: :source_code_man
 
         it { is_expected.to be_nil }
       end
-
-      context 'when linked file is present and page has more diffs to stream' do
-        let(:diffs_count) { 2 }
-        let(:diff_file) { build(:diff_file, old_path: 'old.txt', new_path: 'new.txt') }
-        let(:diff_files) { instance_double(Gitlab::Diff::FileCollection::Base, diff_files: [diff_file]) }
-        let(:request_params) { { old_path: 'old.txt', new_path: 'new.txt' } }
-
-        before do
-          allow(commit).to receive(:diffs).and_return(diff_files)
-        end
-
-        it { is_expected.to eq("#{base_path}/diffs_stream?skip_new_path=new.txt&skip_old_path=old.txt&view=inline") }
-      end
-
-      context 'when linked file is the only file' do
-        let(:diffs_count) { 1 }
-        let(:diff_file) { build(:diff_file, old_path: 'old.txt', new_path: 'new.txt') }
-        let(:diff_files) { instance_double(Gitlab::Diff::FileCollection::Base, diff_files: [diff_file]) }
-        let(:request_params) { { old_path: 'old.txt', new_path: 'new.txt' } }
-
-        before do
-          allow(commit).to receive(:diffs).and_return(diff_files)
-        end
-
-        it { is_expected.to be_nil }
-      end
     end
 
     describe '#reload_stream_url' do
       subject(:url) { presenter.reload_stream_url }
 
       it { is_expected.to eq("#{base_path}/diffs_stream") }
-
-      context 'with skip parameters' do
-        subject(:url) { presenter.reload_stream_url(skip_old_path: 'old.txt', skip_new_path: 'new.txt') }
-
-        it { is_expected.to eq("#{base_path}/diffs_stream?skip_new_path=new.txt&skip_old_path=old.txt") }
-      end
     end
   end
 
@@ -106,12 +70,6 @@ RSpec.describe ::RapidDiffs::CommitPresenter, feature_category: :source_code_man
     subject(:url) { presenter.discussions_endpoint }
 
     it { is_expected.to eq("#{base_path}/discussions") }
-  end
-
-  describe '#report_abuse_path' do
-    subject(:url) { presenter.report_abuse_path }
-
-    it { is_expected.to eq("/-/abuse_reports/add_category") }
   end
 
   describe '#lazy?' do
@@ -160,56 +118,5 @@ RSpec.describe ::RapidDiffs::CommitPresenter, feature_category: :source_code_man
     subject(:method) { presenter.markdown_docs_path }
 
     it { is_expected.to eq('/help/user/markdown.md') }
-  end
-
-  describe '#register_path' do
-    subject(:method) { presenter.register_path }
-
-    it { is_expected.to eq('/users/sign_up?redirect_to_referer=yes') }
-  end
-
-  describe '#sign_in_path' do
-    subject(:method) { presenter.sign_in_path }
-
-    it { is_expected.to eq('/users/sign_in?redirect_to_referer=yes') }
-  end
-
-  describe '#linked_file' do
-    let(:diff_file) { build(:diff_file, old_path: 'old.txt', new_path: 'new.txt') }
-    let(:diff_files) { instance_double(Gitlab::Diff::FileCollection::Base, diff_files: [diff_file]) }
-
-    context 'when file_path is provided' do
-      let(:request_params) { { file_path: 'new.txt' } }
-
-      before do
-        allow(commit).to receive(:diffs).and_return(diff_files)
-      end
-
-      it 'returns the linked file' do
-        result = presenter.linked_file
-        expect(result).to eq(diff_file)
-        expect(result.linked).to be(true)
-      end
-    end
-
-    context 'when old_path and new_path are provided' do
-      let(:request_params) { { old_path: 'old.txt', new_path: 'new.txt' } }
-
-      before do
-        allow(commit).to receive(:diffs).and_return(diff_files)
-      end
-
-      it 'returns the linked file' do
-        result = presenter.linked_file
-        expect(result).to eq(diff_file)
-        expect(result.linked).to be(true)
-      end
-    end
-
-    context 'when no path parameters are provided' do
-      it 'returns nil' do
-        expect(presenter.linked_file).to be_nil
-      end
-    end
   end
 end

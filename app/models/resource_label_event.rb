@@ -5,13 +5,13 @@ class ResourceLabelEvent < ResourceEvent
   include Import::HasImportSource
   include FromUnion
 
-  belongs_to :label, inverse_of: :resource_label_events
+  belongs_to :label
   belongs_to :namespace
 
   scope :inc_relations, -> { includes(:label, :user) }
 
   validates :label, presence: { unless: :importing? }, on: :create
-  validates_with ExactlyOnePresentValidator, fields: :issuable_id_attrs, unless: :importing?
+  validate :exactly_one_issuable, unless: :importing?
   validates :namespace, presence: true
 
   before_validation :ensure_namespace_id

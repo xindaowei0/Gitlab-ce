@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Tenant Services
+stage: Data access
+group: Durability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Run multiple Sidekiq processes
 ---
@@ -16,8 +16,11 @@ GitLab allows you to start multiple Sidekiq processes to process background jobs
 at a higher rate on a single instance. By default, Sidekiq starts one worker
 process and only uses a single core.
 
-> [!note]
-> The information in this page applies only to Linux package installations.
+{{< alert type="note" >}}
+
+The information in this page applies only to Linux package installations.
+
+{{< /alert >}}
 
 ## Start multiple processes
 
@@ -50,7 +53,7 @@ to all available queues:
 
 To view the Sidekiq processes in GitLab:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Monitoring** > **Background jobs**.
 
 ## Concurrency
@@ -135,10 +138,13 @@ processes:
 
 ## Troubleshoot using the CLI
 
-> [!warning]
-> It's recommended to use `/etc/gitlab/gitlab.rb` to configure the Sidekiq processes.
-> If you experience a problem, you should contact GitLab support. Use the command
-> line at your own risk.
+{{< alert type="warning" >}}
+
+It's recommended to use `/etc/gitlab/gitlab.rb` to configure the Sidekiq processes.
+If you experience a problem, you should contact GitLab support. Use the command
+line at your own risk.
+
+{{< /alert >}}
 
 For debugging purposes, you can start extra Sidekiq processes by using the command
 `/opt/gitlab/embedded/service/gitlab-rails/bin/sidekiq-cluster`. This command

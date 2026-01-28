@@ -36,17 +36,16 @@ Read more about the [built-in limits for merge requests and diffs](instance_limi
 
 ## Configure diff limits
 
-> [!warning]
-> These settings are experimental. An increased maximum increases resource
-> consumption of your instance. Keep this in mind when adjusting the maximum.
+{{< alert type="warning" >}}
 
-Prerequisites:
+These settings are experimental. An increased maximum increases resource
+consumption of your instance. Keep this in mind when adjusting the maximum.
 
-- Administrator access.
+{{< /alert >}}
 
 To set maximum values for diff display in merge requests:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Diff limits**.
 1. Enter a value for the diff limit.

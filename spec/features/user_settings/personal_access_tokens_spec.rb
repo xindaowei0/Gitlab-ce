@@ -14,7 +14,7 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
 
   before do
     sign_in(user)
-    stub_feature_flags(granular_personal_access_tokens: false)
+    stub_feature_flags(fine_grained_personal_access_tokens: false)
   end
 
   describe "token creation" do
@@ -40,7 +40,7 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
       check "read_api"
       check "read_user"
 
-      click_on "Generate token"
+      click_on "Create token"
       wait_for_all_requests
 
       expect(access_token_table).to have_text(name)
@@ -60,7 +60,7 @@ RSpec.describe 'User Settings > Personal access tokens', :with_current_organizat
         click_button 'Add new token'
         fill_in "Token name", with: 'My PAT'
 
-        click_on "Generate token"
+        click_on "Create token"
         wait_for_all_requests
 
         expect(number_tokens_before).to equal(PersonalAccessToken.count)

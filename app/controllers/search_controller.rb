@@ -9,6 +9,7 @@ class SearchController < ApplicationController
   include SearchRateLimitable
 
   RESCUE_FROM_TIMEOUT_ACTIONS = [:count, :show, :autocomplete, :aggregations].freeze
+  CODE_SEARCH_LITERALS = %w[blob: extension: path: filename:].freeze
 
   track_event :show,
     name: 'i_search_total',
@@ -37,6 +38,14 @@ class SearchController < ApplicationController
     search_term_present && !params[:project_id].present?
   end
   before_action :check_search_rate_limit!, only: search_rate_limited_endpoints
+
+  before_action only: :show do
+    update_scope_for_code_search
+  end
+
+  before_action only: :show do
+    push_frontend_feature_flag(:work_item_scope_frontend, current_user)
+  end
 
   rescue_from ActiveRecord::QueryCanceled, with: :render_timeout
 
@@ -71,7 +80,8 @@ class SearchController < ApplicationController
   def count
     params.require([:search, :scope])
 
-    @scope = search_service.scope
+    scope = search_service.scope
+
     @search_level = search_service.level
     @search_type = search_type
 
@@ -79,24 +89,20 @@ class SearchController < ApplicationController
     @global_search_duration_s = Benchmark.realtime do
       count = if @search_type == 'basic'
                 ApplicationRecord.with_fast_read_statement_timeout do
-                  search_service.search_results.formatted_count(@scope)
+                  search_service.search_results.formatted_count(scope)
                 end
               else
-                search_service.search_results.formatted_count(@scope)
+                search_service.search_results.formatted_count(scope)
               end
+
+      # Users switching tabs will keep fetching the same tab counts so it's a
+      # good idea to cache in their browser just for a short time. They can still
+      # clear cache if they are seeing an incorrect count but inaccurate count is
+      # not such a bad thing.
+      expires_in 1.minute
+
+      render json: { count: count }
     end
-
-    # Users switching tabs will keep fetching the same tab counts so it's a
-    # good idea to cache in their browser just for a short time. They can still
-    # clear cache if they are seeing an incorrect count but inaccurate count is
-    # not such a bad thing.
-    expires_in 1.minute
-
-    render json: { count: count }
-
-    record_search_apdex
-  ensure
-    record_search_error
   end
 
   def settings
@@ -124,47 +130,16 @@ class SearchController < ApplicationController
     @ref = params[:project_ref] if params[:project_ref].present?
     @filter = params[:filter]
     @scope = params[:scope]
-    @search_type = search_type
-    @search_level = search_service.level
 
     # Cache the response on the frontend
     expires_in 1.minute
 
-    results = nil
-    @global_search_duration_s = Benchmark.realtime do
-      results = search_autocomplete_opts(term, filter: @filter, scope: @scope)
-    end
-
-    render json: Gitlab::Json.dump(results)
-
-    record_search_apdex
-  ensure
-    record_search_error
+    render json: Gitlab::Json.dump(search_autocomplete_opts(term, filter: @filter, scope: @scope))
   end
 
   def opensearch; end
 
   private
-
-  def record_search_apdex
-    Gitlab::Metrics::GlobalSearchSlis.record_apdex(
-      elapsed: @global_search_duration_s,
-      search_type: @search_type,
-      search_level: @search_level,
-      search_scope: @scope
-    )
-  end
-
-  def record_search_error
-    # If we raise an error somewhere in the @global_search_duration_s benchmark block, we will end up here
-    # with a 200 status code, but an empty @global_search_duration_s.
-    Gitlab::Metrics::GlobalSearchSlis.record_error_rate(
-      error: @global_search_duration_s.nil? || (status < 200 || status >= 400),
-      search_type: @search_type,
-      search_level: @search_level,
-      search_scope: @scope
-    )
-  end
 
   def authenticate?
     return false if action_name == 'opensearch'
@@ -192,11 +167,34 @@ class SearchController < ApplicationController
 
     return if @search_results.respond_to?(:failed?) && @search_results.failed?(@scope)
 
-    record_search_apdex
+    Gitlab::Metrics::GlobalSearchSlis.record_apdex(
+      elapsed: @global_search_duration_s,
+      search_type: @search_type,
+      search_level: @search_level,
+      search_scope: @scope
+    )
 
     increment_search_counters
   ensure
-    record_search_error
+    if @search_type
+      # If we raise an error somewhere in the @global_search_duration_s benchmark block, we will end up here
+      # with a 200 status code, but an empty @global_search_duration_s.
+      Gitlab::Metrics::GlobalSearchSlis.record_error_rate(
+        error: @global_search_duration_s.nil? || (status < 200 || status >= 400),
+        search_type: @search_type,
+        search_level: @search_level,
+        search_scope: @scope
+      )
+    end
+  end
+
+  def update_scope_for_code_search
+    return if params[:scope] == 'blobs'
+    return unless params[:search].present?
+
+    return unless CODE_SEARCH_LITERALS.any? { |literal| literal.in? params[:search] }
+
+    redirect_to search_path(safe_params.except(:controller, :action).merge(scope: 'blobs'))
   end
 
   # overridden in EE

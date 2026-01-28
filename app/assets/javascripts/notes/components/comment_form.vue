@@ -12,7 +12,7 @@ import {
   convertToCamelCase,
   slugifyWithUnderscore,
 } from '~/lib/utils/text_utility';
-import { __, sprintf } from '~/locale';
+import { sprintf } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
@@ -94,7 +94,7 @@ export default {
     },
     noteableDisplayName() {
       const displayNameMap = {
-        [constants.ISSUE_NOTEABLE_TYPE]: __('ticket'),
+        [constants.ISSUE_NOTEABLE_TYPE]: this.$options.i18n.issue,
         [constants.EPIC_NOTEABLE_TYPE]: this.$options.i18n.epic,
         [constants.MERGE_REQUEST_NOTEABLE_TYPE]: this.$options.i18n.mergeRequest,
         [constants.INCIDENT_NOTEABLE_TYPE]: this.$options.i18n.incident,
@@ -421,7 +421,6 @@ export default {
                 :autocomplete-data-sources="autocompleteDataSources"
                 :noteable-type="noteableType"
                 supports-quick-actions
-                :supports-table-of-contents="false"
                 @keydown.up="editCurrentUserLastNote()"
                 @keydown.shift.meta.enter="handleSave()"
                 @keydown.shift.ctrl.enter="handleSave()"

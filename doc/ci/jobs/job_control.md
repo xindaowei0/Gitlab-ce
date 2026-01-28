@@ -109,7 +109,7 @@ To retry a manual job with previously-specified variables:
 - With the same variables:
   - From the job details page, select **Retry** ({{< icon name="retry" >}}).
 - With updated variables:
-  - From the job details page, select **Retry job with modified value** in dropdown.
+  - From the job details page, select **Update CI/CD variables** ({{< icon name="pencil-square" >}}).
   - The variables that were specified in the previous run are prefilled in the form.
     You can add, modify, or delete CI/CD variables from this form.
   - Select **Run job again**.
@@ -234,8 +234,11 @@ test:
 You can then go to the **Jobs** tab of a new pipeline build and see your RSpec
 job split into three separate jobs.
 
-> [!warning]
-> Test Boosters reports usage statistics to the author.
+{{< alert type="warning" >}}
+
+Test Boosters reports usage statistics to the author.
+
+{{< /alert >}}
 
 ### Run a one-dimensional matrix of parallel jobs
 

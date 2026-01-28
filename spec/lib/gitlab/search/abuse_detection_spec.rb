@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 RSpec.describe Gitlab::Search::AbuseDetection, feature_category: :global_search do
   subject { described_class.new(params) }
@@ -9,7 +9,7 @@ RSpec.describe Gitlab::Search::AbuseDetection, feature_category: :global_search 
 
   describe 'abusive scopes validation' do
     it 'allows only approved scopes' do
-      Search::Scopes.all_scope_names.each do |scope|
+      described_class::ALLOWED_SCOPES.each do |scope|
         expect(described_class.new({ scope: scope })).to be_valid
       end
     end

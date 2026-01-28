@@ -1,5 +1,0 @@
----
-name: archive_project
-description: Grants the ability to archive and unarchive projects
-boundaries:
-  - project

@@ -22,8 +22,11 @@ title: Set up GitLab Duo with Amazon Q
 
 {{< /history >}}
 
-> [!note]
-> GitLab Duo with Amazon Q cannot be combined with other GitLab Duo add-ons.
+{{< alert type="note" >}}
+
+GitLab Duo with Amazon Q cannot be combined with other GitLab Duo add-ons.
+
+{{< /alert >}}
 
 To get a subscription for GitLab Duo with Amazon Q, contact your Account Executive.
 
@@ -78,7 +81,7 @@ Prerequisites:
 - You must be an administrator.
 
 1. Sign in to GitLab.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo with Amazon Q**.
 1. Select **View configuration setup**.
@@ -99,8 +102,11 @@ Now, create an AWS identity provider:
 Next, you must create an IAM role that trusts the IAM identity provider and can
 access Amazon Q.
 
-> [!note]
-> After you set up the IAM role, you cannot change the AWS account that's associated with the role.
+{{< alert type="note" >}}
+
+After you set up the IAM role, you cannot change the AWS account that's associated with the role.
+
+{{< /alert >}}
 
 1. In the AWS IAM console, select **Access Management** > **Roles** > **Create role**.
 1. Select **Web identity**.
@@ -221,7 +227,7 @@ Prerequisites:
 To finish setting up GitLab Duo with Amazon Q:
 
 1. Sign in to GitLab.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo with Amazon Q**.
 1. Select **View configuration setup**.
@@ -289,9 +295,9 @@ With the condition key, you can limit who can use CMK for encrypting or decrypti
 For more information, see
 [`kms:ViaService` in the AWS KMS Developer Guide](https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html#conditions-kms-via-service).
 
-## Configure GitLab to use AWS hosted AI Gateway
+## Configure GitLab to use AWS hosted AI gateway
 
-You can configure GitLab to use the hosted AI Gateway on AWS.
+You can configure GitLab to use the hosted AI gateway on AWS.
 
 1. Start a [Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session). For example, for installations that use the Linux package, run:
 
@@ -324,7 +330,7 @@ Prerequisites:
 To turn off GitLab Duo with Amazon Q for the instance:
 
 1. Sign in to GitLab.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo with Amazon Q**.
 1. Select **View configuration setup**.
@@ -339,7 +345,7 @@ Prerequisites:
 
 To turn off GitLab Duo with Amazon Q for a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Amazon Q**.
 1. Choose an option:
@@ -355,7 +361,7 @@ Prerequisites:
 
 To turn off GitLab Duo with Amazon Q for a project:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Visibility, project features, permissions**.
 1. Under **Amazon Q**, turn the toggle off.

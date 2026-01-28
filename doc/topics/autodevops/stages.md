@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Stages of Auto DevOps
 ---
@@ -17,8 +17,11 @@ Read them carefully to understand how each one works.
 
 ## Auto Build
 
-> [!note]
-> Auto Build is not supported if Docker in Docker is not available for your GitLab Runners, like in OpenShift clusters. The OpenShift support in GitLab is tracked [in a dedicated epic](https://gitlab.com/groups/gitlab-org/-/epics/2068).
+{{< alert type="note" >}}
+
+Auto Build is not supported if Docker in Docker is not available for your GitLab Runners, like in OpenShift clusters. The OpenShift support in GitLab is tracked [in a dedicated epic](https://gitlab.com/groups/gitlab-org/-/epics/2068).
+
+{{< /alert >}}
 
 Auto Build creates a build of the application using an existing `Dockerfile` or
 Heroku buildpacks. The resulting Docker image is pushed to the
@@ -63,10 +66,13 @@ language:
 For the requirements of other languages and frameworks, read the
 [Heroku buildpacks documentation](https://devcenter.heroku.com/articles/buildpacks#officially-supported-buildpacks).
 
-> [!note]
-> Auto Test still uses Herokuish, as test suite detection is not
-> yet part of the Cloud Native Buildpack specification. For more information, see
-> [issue 212689](https://gitlab.com/gitlab-org/gitlab/-/issues/212689).
+{{< alert type="note" >}}
+
+Auto Test still uses Herokuish, as test suite detection is not
+yet part of the Cloud Native Buildpack specification. For more information, see
+[issue 212689](https://gitlab.com/gitlab-org/gitlab/-/issues/212689).
+
+{{< /alert >}}
 
 #### Mount volumes into the build container
 
@@ -192,18 +198,18 @@ warnings on [Ultimate](https://about.gitlab.com/pricing/) licenses.
 
 For more information, see [SAST](../../user/application_security/sast/_index.md).
 
-## Auto secret detection
+## Auto Secret Detection
 
-Secret detection uses the
-[secret detection Docker image](https://gitlab.com/gitlab-org/security-products/analyzers/secrets) to scan the current code and check for leaked secrets.
+Secret Detection uses the
+[Secret Detection Docker image](https://gitlab.com/gitlab-org/security-products/analyzers/secrets) to run Secret Detection on the current code, and checks for leaked secrets.
 
 After creating the report, it's uploaded as an artifact which you can later
 download and evaluate. The merge request widget also displays any security
 warnings on [Ultimate](https://about.gitlab.com/pricing/) licenses.
 
-For more information, see [secret detection](../../user/application_security/secret_detection/_index.md).
+For more information, see [Secret Detection](../../user/application_security/secret_detection/_index.md).
 
-## Auto dependency scanning
+## Auto Dependency Scanning
 
 {{< details >}}
 
@@ -212,15 +218,15 @@ For more information, see [secret detection](../../user/application_security/sec
 
 {{< /details >}}
 
-Dependency scanning analyzes the project's dependencies and checks for potential security issues.
-The Auto dependency scanning stage is skipped on licenses other than
+Dependency Scanning runs analysis on the project's dependencies and checks for potential security issues.
+The Auto Dependency Scanning stage is skipped on licenses other than
 [Ultimate](https://about.gitlab.com/pricing/).
 
 After creating the report, it's uploaded as an artifact which you can later download and
 check out. The merge request widget displays any security warnings detected,
 
 For more information, see
-[dependency scanning](../../user/application_security/dependency_scanning/_index.md).
+[Dependency Scanning](../../user/application_security/dependency_scanning/_index.md).
 
 ## Auto container scanning
 
@@ -283,7 +289,7 @@ in the first place, and thus not realize that it needs to re-apply the old confi
 
 {{< /details >}}
 
-Dynamic application security testing (DAST) uses the popular open source tool
+Dynamic Application Security Testing (DAST) uses the popular open source tool
 [OWASP ZAProxy](https://github.com/zaproxy/zaproxy) to analyze the current code
 and check for potential security issues. The Auto DAST stage is skipped on
 licenses other than [Ultimate](https://about.gitlab.com/pricing/).
@@ -298,7 +304,7 @@ on the [Security Dashboard](../../user/application_security/security_dashboard/_
 and the merge request widget.
 
 For more information, see
-[DAST](../../user/application_security/dast/_index.md).
+[Dynamic Application Security Testing (DAST)](../../user/application_security/dast/_index.md).
 
 ### Overriding the DAST target
 
@@ -434,9 +440,12 @@ as it attempts to fetch the image using `CI_REGISTRY_PASSWORD`.
 
 ### Kubernetes 1.16+
 
-> [!warning]
-> The default value for the `deploymentApiVersion` setting was changed from
-> `extensions/v1beta` to `apps/v1`.
+{{< alert type="warning" >}}
+
+The default value for the `deploymentApiVersion` setting was changed from
+`extensions/v1beta` to `apps/v1`.
+
+{{< /alert >}}
 
 In Kubernetes 1.16 and later, a number of
 [APIs were removed](https://kubernetes.io/blog/2019/07/18/api-deprecations-in-1-16/),
@@ -451,9 +460,12 @@ To use Auto Deploy on a Kubernetes 1.16+ cluster:
    `AUTO_DEVOPS_POSTGRES_CHANNEL` set to `1`, follow the
    [guide to upgrade PostgreSQL](upgrading_postgresql.md).
 
-> [!warning]
-> Follow the [guide to upgrading PostgreSQL](upgrading_postgresql.md)
-> to back up and restore your database before opting into version `2`.
+{{< alert type="warning" >}}
+
+Follow the [guide to upgrading PostgreSQL](upgrading_postgresql.md)
+to back up and restore your database before opting into version `2`.
+
+{{< /alert >}}
 
 ### Migrations
 

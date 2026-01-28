@@ -26,7 +26,7 @@ title: Code Suggestions
 
 - [Introduced support for Google Vertex AI Codey APIs](https://gitlab.com/groups/gitlab-org/-/epics/10562) in GitLab 16.1.
 - [Removed support for GitLab native model](https://gitlab.com/groups/gitlab-org/-/epics/10752) in GitLab 16.2.
-- [Introduced support for code generation](https://gitlab.com/gitlab-org/gitlab/-/issues/415583) in GitLab 16.3.
+- [Introduced support for Code Generation](https://gitlab.com/gitlab-org/gitlab/-/issues/415583) in GitLab 16.3.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435271) in GitLab 16.7.
 - [Changed](https://gitlab.com/gitlab-org/fulfillment/meta/-/issues/2031) to require the GitLab Duo Pro add-on on February 15, 2024. Previously, this feature was included with Premium and Ultimate subscriptions.
 - [Changed](https://gitlab.com/gitlab-org/fulfillment/meta/-/issues/2031) to require the GitLab Duo Pro or GitLab Duo Enterprise add-on for all supported GitLab versions starting October 17, 2024.
@@ -36,17 +36,17 @@ title: Code Suggestions
 - Changed to include GitLab Duo Core in GitLab 18.0.
 - Enabled Fireworks hosted `Codestral` as the default model in GitLab 18.1.
 - To opt out of Fireworks for a group, the feature flag `code_completion_opt_out_fireworks` is available.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/545489) the default model for code generation to Claude Sonnet 4 in GitLab 18.2.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/545489) the default model for Code Generation to Claude Sonnet 4 in GitLab 18.2.
 - [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) feature flag `code_suggestions_context` in GitLab 18.6.
 
 {{< /history >}}
 
 Use GitLab Duo Code Suggestions to write code more efficiently by using generative AI to suggest code while you're developing.
 
-- <i class="fa-youtube-play" aria-hidden="true"></i>
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
   [View a click-through demo](https://gitlab.navattic.com/code-suggestions).
   <!-- Video published on 2023-12-09 --> <!-- Demo published on 2024-02-01 -->
-- <i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://youtu.be/ds7SG1wgcVM)
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://youtu.be/ds7SG1wgcVM)
 
 ## Prerequisites
 
@@ -55,9 +55,12 @@ To use Code Suggestions:
 - If you have the GitLab Duo Core add-on, [turn on IDE features](../../../gitlab_duo/turn_on_off.md#turn-gitlab-duo-core-on-or-off).
 - [Set up Code Suggestions](set_up.md).
 
-> [!note]
-> GitLab Duo requires GitLab 17.2 or later. For GitLab Duo Core access, and for the best user experience and results,
-> [upgrade to GitLab 18.0 or later](../../../../update/_index.md). Earlier versions might continue to work, however the experience might be degraded.
+{{< alert type="note" >}}
+
+GitLab Duo requires GitLab 17.2 or later. For GitLab Duo Core access, and for the best user experience and results,
+[upgrade to GitLab 18.0 or later](../../../../update/_index.md). Earlier versions might continue to work, however the experience might be degraded.
+
+{{< /alert >}}
 
 ## Use Code Suggestions
 
@@ -117,7 +120,7 @@ Code Suggestions uses code completion and code generation:
 Code Suggestions always uses both of these features. You cannot use only code
 generation or only code completion.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [View a code completion vs. code generation comparison demo](https://www.youtube.com/watch?v=9dsyqMt9yg4).
 <!-- Video published on 2024-09-26 -->
 
@@ -131,7 +134,10 @@ To get the best results from code generation:
 - Add additional information, like the framework or library you want to use.
 - Add a space or new line after each comment.
   This space tells the code generator that you have completed your instructions.
-- Review and adjust the [context available to Code Suggestions](../../../gitlab_duo/context.md#code-suggestions).
+- In GitLab 17.2 and later, when the `advanced_context_resolver` and `code_suggestions_context`
+  feature flags are enabled, open related files in other tabs to expand the
+  [context that Code Suggestions is aware of](../../../gitlab_duo/context.md#code-suggestions).
+- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) feature flag `code_suggestions_context` in GitLab 18.6.
 
 For example, to create a Python web service with some specific requirements,
 you might write something like:
@@ -153,14 +159,12 @@ Because of LLM limits and performance reasons, the content of the currently
 opened file is truncated:
 
 - For code completion: to 32,000 tokens (roughly 128,000 characters).
-- For code generation: to 80,000 tokens (roughly 320,000 characters).
+- For code generation: to 200,000 tokens (roughly 800,000 characters).
 
 Content above the cursor is prioritized over content below the cursor. The content
 above the cursor is truncated from the left side, and content below the cursor
 is truncated from the right side. These numbers represent the maximum input context
 size for Code Suggestions.
-
-Support for increasing the code generation limit is proposed in [issue 585841](https://gitlab.com/gitlab-org/gitlab/-/issues/585841).
 
 ## Output length
 
@@ -177,7 +181,7 @@ However, Code Suggestions might generate suggestions that are:
 
 - Irrelevant.
 - Incomplete.
-- Likely to result in failed pipelines.
+- Results in failed pipelines.
 - Potentially insecure.
 - Offensive or insensitive.
 
@@ -187,11 +191,11 @@ When using Code Suggestions, code review best practices still apply.
 
 Different language models can be the source for Code Suggestions.
 
-- On GitLab.com: GitLab hosts the models and connects to them through the cloud-based AI Gateway.
+- On GitLab.com: GitLab hosts the models and connects to them through the cloud-based AI gateway.
 - On GitLab Self-Managed, two options exist:
-  - GitLab can [host the models and connects to them through the cloud-based AI Gateway](set_up.md).
+  - GitLab can [host the models and connects to them through the cloud-based AI gateway](set_up.md).
   - Your organization can [use GitLab Duo Self-Hosted](../../../../administration/gitlab_duo_self_hosted/_index.md),
-    which means you host the AI Gateway and language models. You can use GitLab AI vendor models,
+    which means you host the AI gateway and language models. You can use GitLab AI vendor models,
     other supported language models, or to bring your own compatible model.
 
 ## How the prompt is built
@@ -215,18 +219,13 @@ To learn about the code that builds the prompt, see these files:
 
 Prompt caching is enabled by default to improve Code Suggestions latency. When prompt caching is enabled, code completion prompt data is temporarily stored in memory by the model vendor. Prompt caching significantly improves latency by avoiding the re-processing of cached prompt and input data. The cached data is never logged to any persistent storage.
 
-### Turn off prompt caching
+### Disable prompt caching
 
-You can turn off prompt caching for top-level groups in the GitLab Duo settings.
-This also turns off prompt caching for [GitLab Duo Chat (Agentic)](../../../gitlab_duo_chat/agentic_chat.md#prompt-caching).
-
-Prerequisites:
-
-- Administrator access for GitLab Self-Managed.
+You can disable prompt caching for top-level groups in the GitLab Duo settings.
 
 On GitLab.com:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **GitLab Duo**.
 1. Select **Change configuration**.
 1. Disable the **Prompt caching** toggle.
@@ -234,10 +233,10 @@ On GitLab.com:
 
 On GitLab Self-Managed:
 
-1. In the upper-right corner, select **Admin**.
-1. On the left sidebar, select **GitLab Duo**.
-1. Select **Change configuration**.
-1. Under **Prompt cache**, clear the **Turn on prompt caching** checkbox.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. Select **GitLab Duo**.
+1. Select **Change Configuration**.
+1. Under **Prompt Cache**, clear the **Turn on prompt caching** checkbox.
 1. Select **Save changes**.
 
 ## Response time
@@ -248,11 +247,11 @@ Code Suggestions is powered by a generative AI model.
 - For code generation, algorithms or large code blocks might take more than five seconds to generate.
 
 Your personal access token enables a secure API connection to GitLab.com or to your GitLab instance.
-This API connection securely transmits a context window from your IDE/editor to the [GitLab AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), a GitLab hosted service. The gateway calls the large language model APIs, and then the generated suggestion is transmitted back to your IDE/editor.
+This API connection securely transmits a context window from your IDE/editor to the [GitLab AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), a GitLab hosted service. The gateway calls the large language model APIs, and then the generated suggestion is transmitted back to your IDE/editor.
 
 ### Streaming
 
-Streaming of code generation responses is supported in JetBrains and Visual Studio, leading to
+Streaming of Code Generation responses is supported in JetBrains and Visual Studio, leading to
 perceived faster response times.
 Other supported IDEs will return the generated code in a single block.
 
@@ -266,11 +265,11 @@ Streaming is not enabled for code completion.
 
 {{< /history >}}
 
-By default, code completion requests are sent from the IDE directly to the AI Gateway to minimize the latency.
+By default, code completion requests are sent from the IDE directly to the AI gateway to minimize the latency.
 For this direct connection to work, the IDE must be able to connect to `https://cloud.gitlab.com:443`. If this is not
 possible (for example, because of network restrictions), you can disable direct connections for all users. If you do this,
 code completion requests are sent indirectly through the GitLab Self-Managed instance, which in turn sends the requests
-to the AI Gateway. This might result in your requests having higher latency.
+to the AI gateway. This might result in your requests having higher latency.
 
 #### Configure direct or indirect connections
 
@@ -282,19 +281,19 @@ Prerequisites:
 
 {{< tab title="In 17.4 and later" >}}
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **GitLab Duo features**.
 1. Under **Connection method**, choose an option:
    - To minimize latency for code completion requests, select **Direct connections**.
-   - To disable direct connections for all users, select **Indirect connections through GitLab Self-Managed**.
+   - To disable direct connections for all users, select **Indirect connections through the GitLab Self-Managed instance**.
 1. Select **Save changes**.
 
 {{< /tab >}}
 
 {{< tab title="In 17.3 and earlier" >}}
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **AI-native features**.
 1. Choose an option:

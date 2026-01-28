@@ -49,12 +49,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
   it_behaves_like 'having unique enum values'
 
-  it_behaves_like 'cells claimable model',
-    subject_type: Cells::Claimable::CLAIMS_SUBJECT_TYPE::USER,
-    subject_key: :id,
-    source_type: Cells::Claimable::CLAIMS_SOURCE_TYPE::RAILS_TABLE_USERS,
-    claiming_attributes: [:id, :username]
-
   describe 'modules' do
     subject { described_class }
 
@@ -70,7 +64,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { expect(described_class::COUNT_CACHE_VALIDITY_PERIOD).to be_a(Integer) }
     it { expect(described_class::MAX_USERNAME_LENGTH).to be_a(Integer) }
     it { expect(described_class::MIN_USERNAME_LENGTH).to be_a(Integer) }
-    it { expect(described_class::MAX_NAME_LENGTH).to eq(127) }
   end
 
   describe 'delegations' do
@@ -165,6 +158,8 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
     it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts).to(:user_preference) }
     it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts=).to(:user_preference).with_arguments(:args) }
+
+    it { is_expected.to delegate_method(:new_ui_enabled).to(:user_preference) }
 
     it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
     it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
@@ -288,11 +283,9 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:audit_events).with_foreign_key(:author_id).inverse_of(:user) }
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
+    it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
     it { is_expected.to have_many(:protected_tag_create_access_levels).class_name('ProtectedTag::CreateAccessLevel').dependent(:delete_all) }
     it { is_expected.to have_many(:lfs_file_locks).dependent(:delete_all) }
-    it { is_expected.to have_many(:ml_candidates).class_name('Ml::Candidate').with_foreign_key(:user_id).inverse_of(:user).dependent(:nullify) }
-    it { is_expected.to have_many(:ml_experiments).class_name('Ml::Experiment').with_foreign_key(:user_id).inverse_of(:user).dependent(:nullify) }
-    it { is_expected.to have_many(:ml_models).class_name('Ml::Model').with_foreign_key(:user_id).inverse_of(:user).dependent(:nullify) }
 
     describe '#triggers' do
       let_it_be_with_refind(:user) { create(:user) }
@@ -784,183 +777,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
           expect(user).not_to be_valid
           expect(user.errors.full_messages).to contain_exactly('Username has already been taken')
-        end
-      end
-
-      describe 'username reserved AI prefix validation' do
-        using RSpec::Parameterized::TableSyntax
-
-        where(:username, :valid, :error_message) do
-          'duo-test'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'dUo-Agent'     | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'DUO-Test'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'duo_test'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'ai-assistant'  | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'Ai-Bot'        | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'aI-Helper'     | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'ai_helper'     | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'duotest'       | true  | nil
-          'aiassistant'   | true  | nil
-          'duo'           | true  | nil
-          'ai'            | true  | nil
-          'myduo-test'    | true  | nil
-          'myai-bot'      | true  | nil
-          'testduo'       | true  | nil
-          'validuser'     | true  | nil
-          'test-user'     | true  | nil
-        end
-
-        with_them do
-          context 'when creating a new user' do
-            let(:user) { build(:user, username: username) }
-
-            it 'validates correctly' do
-              expect(user.valid?).to eq(valid)
-
-              if valid
-                expect(user.errors[:username]).to be_empty
-              else
-                expect(user.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
-
-          context 'when creating a project bot (user-created)' do
-            let(:project_bot) { build(:user, username: username, user_type: :project_bot) }
-
-            it 'blocks reserved prefixes for user-created bots' do
-              expect(project_bot.valid?).to eq(valid)
-
-              if valid
-                expect(project_bot.errors[:username]).to be_empty
-              else
-                expect(project_bot.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
-
-          context 'when creating an internal user' do
-            let(:internal_user) { build(:user, username: username, user_type: :alert_bot) }
-
-            it 'allows reserved prefixes for internal GitLab users' do
-              expect(internal_user).to be_valid
-              expect(internal_user.errors[:username]).to be_empty
-            end
-          end
-        end
-      end
-
-      describe 'username reserved AI prefix validation on rename' do
-        using RSpec::Parameterized::TableSyntax
-
-        where(:new_username, :valid, :error_message) do
-          'duo-newname'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'ai-newname'    | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'DUO-NewName'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'Ai-NewName'    | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'duo_newname'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'ai_newname'    | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-          'duonewname'    | true  | nil
-          'ainewname'     | true  | nil
-          'validnewname'  | true  | nil
-          'new-username'  | true  | nil
-        end
-
-        with_them do
-          context 'when renaming a regular user' do
-            let(:user) { create(:user, username: 'validuser') }
-
-            it 'validates correctly when renaming' do
-              user.username = new_username
-
-              expect(user.valid?).to eq(valid)
-
-              if valid
-                expect(user.errors[:username]).to be_empty
-              else
-                expect(user.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
-
-          context 'when renaming a project bot (user-created)' do
-            let(:project_bot) { create(:user, username: 'validuser', user_type: :project_bot) }
-
-            it 'blocks reserved prefixes for user-created bots' do
-              project_bot.username = new_username
-
-              expect(project_bot.valid?).to eq(valid)
-
-              if valid
-                expect(project_bot.errors[:username]).to be_empty
-              else
-                expect(project_bot.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
-
-          context 'when renaming an internal user (GitLab-created)' do
-            let(:internal_user) { create(:user, username: 'validuser', user_type: :alert_bot) }
-
-            it 'allows reserved prefixes for internal GitLab users' do
-              internal_user.username = new_username
-
-              expect(internal_user).to be_valid
-              expect(internal_user.errors[:username]).to be_empty
-            end
-          end
-        end
-      end
-
-      describe 'grandfathered users with reserved AI prefix' do
-        using RSpec::Parameterized::TableSyntax
-
-        let(:user) { create(:user, username: 'testuser') }
-
-        before do
-          user.update_column(:username, 'duo-existing')
-        end
-
-        where(:attribute, :value, :valid) do
-          :email | 'newemail@example.com' | true
-          :name  | 'New Name'             | true
-          :bio   | 'New bio'              | true
-        end
-
-        with_them do
-          it 'allows updating other attributes without changing username' do
-            user.send(:"#{attribute}=", value)
-
-            expect(user).to be_valid
-            expect { user.save! }.not_to raise_error
-            expect(user.reload.username).to eq('duo-existing')
-          end
-        end
-
-        context 'when changing username' do
-          where(:new_username, :valid, :error_message) do
-            'ai-changed'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-            'duo-different'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-            'ai_changed'      | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-            'duo_different'   | false | "Username starting with 'duo-', 'duo_', 'ai-' or 'ai_' is reserved for GitLab AI entities. Please choose a different name."
-            'validnewname'    | true  | nil
-            'duonewname'      | true  | nil
-          end
-
-          with_them do
-            it 'validates correctly when changing username' do
-              user.username = new_username
-
-              expect(user.valid?).to eq(valid)
-
-              if valid
-                expect(user.errors[:username]).to be_empty
-                expect { user.save! }.not_to raise_error
-              else
-                expect(user.errors.full_messages).to contain_exactly(error_message)
-              end
-            end
-          end
         end
       end
 
@@ -1907,56 +1723,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       end
     end
 
-    describe '.reset_password_by_token' do
-      let_it_be(:user) { create(:user) }
-
-      let(:reset_password_token) { user.send_reset_password_instructions }
-      let(:new_password) { Devise.friendly_token(25) }
-      let(:organization) { user.organization }
-      let(:attributes) do
-        {
-          reset_password_token: reset_password_token,
-          password: new_password,
-          password_confirmation: new_password
-        }
-      end
-
-      subject(:reset_password_by_token) { described_class.reset_password_by_token(attributes) }
-
-      before do
-        stub_current_organization(organization)
-      end
-
-      it 'changes the password using the token' do
-        expect { reset_password_by_token }.to change { user.reload.encrypted_password }
-      end
-
-      context 'when incorrect organization specified' do
-        let(:organization) { create(:organization) }
-
-        it 'returns new model with errors' do
-          expect { reset_password_by_token }.not_to change { user.reload.encrypted_password }
-
-          expect(reset_password_by_token).not_to be_persisted
-          expect(reset_password_by_token.errors).not_to be_empty
-        end
-      end
-
-      context 'when reset period is expired' do
-        before do
-          travel_to 100.days.ago do
-            reset_password_token
-          end
-        end
-
-        it 'returns model with errors' do
-          expect { reset_password_by_token }.not_to change { user.reload.encrypted_password }
-
-          expect(reset_password_by_token.errors[:reset_password_token]).not_to be_empty
-        end
-      end
-    end
-
     describe '.limit_to_todo_authors' do
       let_it_be_with_reload(:user1) { create(:user) }
       let_it_be_with_reload(:user2) { create(:user) }
@@ -2277,24 +2043,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       it 'returns empty relation when no match found' do
         expect(described_class.with_feed_token('nonexistent')).to be_empty
       end
-    end
-
-    describe '.member_of_organization' do
-      let_it_be(:other_organization) { create(:organization) }
-      let_it_be(:user) { create(:user, organization: other_organization) }
-
-      it 'includes the user' do
-        expect(described_class.member_of_organization(other_organization)).to contain_exactly(user)
-      end
-    end
-  end
-
-  describe '.member_of_organization?' do
-    let_it_be(:other_organization) { create(:organization) }
-    let_it_be(:user) { create(:user, organization: other_organization) }
-
-    it 'includes the user' do
-      expect(user.member_of_organization?(other_organization)).to eq(true)
     end
   end
 
@@ -3264,58 +3012,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#passkey_via_2fa_enabled?' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:two_factor_enabled?, :passkeys_enabled?, :passkeys_ff_enabled?, :expected) do
-      false | false | true  | false
-      true  | false | true  | false
-      true  | false | false | false
-      true  | true  | true  | true
-      true  | true  | false | false
-    end
-
-    with_them do
-      let(:user) do
-        two_factor_enabled? ? create(:user, :two_factor_via_otp) : create(:user)
-      end
-
-      before do
-        create(:webauthn_registration, :passkey, user: user) if passkeys_enabled?
-        stub_feature_flags(passkeys: passkeys_ff_enabled?)
-      end
-
-      it 'returns the expected value' do
-        expect(user.passkey_via_2fa_enabled?).to eq(expected)
-      end
-    end
-  end
-
-  describe '#can_use_existing_webauthn_authenticator_for_2fa?' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:two_factor_webauthn_enabled?, :passkey_via_2fa_enabled?, :expected) do
-      false | false | false
-      false | true  | true
-      true  | false | true
-      true  | true  | true
-    end
-
-    with_them do
-      let(:user) do
-        two_factor_webauthn_enabled? ? create(:user, :two_factor_via_webauthn) : create(:user)
-      end
-
-      before do
-        allow(user).to receive(:passkey_via_2fa_enabled?).and_return(passkey_via_2fa_enabled?)
-      end
-
-      it 'returns the expected value' do
-        expect(user.can_use_existing_webauthn_authenticator_for_2fa?).to eq(expected)
-      end
-    end
-  end
-
   describe '#recently_sent_password_reset?' do
     it 'is false when reset_password_sent_at is nil' do
       user = build_stubbed(:user, reset_password_sent_at: nil)
@@ -4160,61 +3856,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         key = create(:personal_key)
 
         expect(key.user.require_ssh_key?).to eq(false)
-      end
-    end
-  end
-
-  describe '.confirm_by_token' do
-    let!(:user) do
-      create(:user, :unconfirmed).tap do |user|
-        user.send_confirmation_instructions
-      end
-    end
-
-    let(:confirmation_token) { user.confirmation_token }
-
-    subject(:confirm_by_token) { described_class.confirm_by_token(confirmation_token) }
-
-    it 'finds user by organization and confirmation token' do
-      expect { confirm_by_token }.to change { user.reload.confirmed? }.from(false).to(true)
-
-      expect(confirm_by_token).to be_a(described_class)
-    end
-
-    context 'with blank confirmation_token' do
-      let(:confirmation_token) { '' }
-
-      it 'returns empty model with errors' do
-        expect { confirm_by_token }.not_to change { user.reload.confirmed? }
-
-        expect(confirm_by_token).to be_a(described_class)
-        expect(confirm_by_token.errors[:confirmation_token]).to include("can't be blank")
-      end
-    end
-
-    context 'with invalid confirmation token' do
-      let(:confirmation_token) { Devise.friendly_token(10) }
-
-      it 'returns empty model with errors' do
-        expect { confirm_by_token }.not_to change { user.reload.confirmed? }
-
-        expect(confirm_by_token).to be_a(described_class)
-        expect(confirm_by_token.errors[:confirmation_token]).to include('is invalid')
-      end
-    end
-
-    context 'with incorrect organization' do
-      let(:another_organization) { create(:organization) }
-
-      before do
-        stub_current_organization(another_organization)
-      end
-
-      it 'returns empty model with errors' do
-        expect { confirm_by_token }.not_to change { user.reload.confirmed? }
-
-        expect(confirm_by_token).to be_a(described_class)
-        expect(confirm_by_token.errors[:confirmation_token]).to include('is invalid')
       end
     end
   end
@@ -5386,52 +5027,99 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#full_website_url and #short_website_url' do
+  describe '#full_website_url' do
     let_it_be_with_reload(:user) { create(:user) }
 
-    subject do
-      user.assign_attributes(website_url: website_url)
-      user
+    it 'begins with http if website url omits it' do
+      user.website_url = 'test.com'
+
+      expect(user.full_website_url).to eq 'http://test.com'
     end
 
-    where(:website_url, :full_website_url, :short_website_url) do
-      'test.com'             | 'http://test.com'      | 'test.com'
-      'http://test.com'      | 'http://test.com'      | 'test.com'
-      'https://test.com'     | 'https://test.com'     | 'test.com'
-      'http://www.test.com'  | 'http://www.test.com'  | 'www.test.com'
-      'https://www.test.com' | 'https://www.test.com' | 'www.test.com'
-      ''                     | 'http://'              | ''
+    it 'begins with http if website url begins with http' do
+      user.website_url = 'http://test.com'
+
+      expect(user.full_website_url).to eq 'http://test.com'
     end
 
-    with_them do
-      it do
-        expect(subject).to have_attributes(
-          website_url: website_url,
-          full_website_url: full_website_url,
-          short_website_url: short_website_url
-        )
-      end
+    it 'begins with https if website url begins with https' do
+      user.website_url = 'https://test.com'
+
+      expect(user.full_website_url).to eq 'https://test.com'
+    end
+  end
+
+  describe '#short_website_url' do
+    let_it_be_with_reload(:user) { create(:user) }
+
+    it 'does not begin with http if website url omits it' do
+      user.website_url = 'test.com'
+
+      expect(user.short_website_url).to eq 'test.com'
+    end
+
+    it 'does not begin with http if website url begins with http' do
+      user.website_url = 'http://test.com'
+
+      expect(user.short_website_url).to eq 'test.com'
+    end
+
+    it 'does not begin with https if website url begins with https' do
+      user.website_url = 'https://test.com'
+
+      expect(user.short_website_url).to eq 'test.com'
     end
   end
 
   describe '#sanitize_attrs' do
+    let(:user) { build(:user, name: 'test & user', linkedin: 'test&user') }
+
+    it 'does not encode HTML entities in the name attribute' do
+      expect { user.sanitize_attrs }.not_to change { user.name }
+    end
+
     context 'for name attribute' do
-      subject { build(:user, name: input).tap(&:validate) }
+      subject { user.name }
 
-      where(:input, :expected) do
-        '<a href="//example.com">Test<a>'               | '-Test-'
-        'a<a class="js-evil" href=/api/v4'              | 'a-a class="js-evil" href=/api/v4'
-        'alice some> tag'                               | 'alice some- tag'
-        '</link>alice'                                  | '-alice'
-        '<script>alert("Test")</script>'                | '-alert("Test")-'
-        'User"><iframe src=javascript:alert()><iframe>' | 'User"---'
-
-        # Does not encode HTML entities
-        'test & user'                                   | 'test & user'
+      before do
+        user.name = input_name
+        user.sanitize_attrs
       end
 
-      with_them do
-        it { is_expected.to have_attributes(name: expected) }
+      context 'from html tags' do
+        let(:input_name) { '<a href="//example.com">Test<a>' }
+
+        it { is_expected.to eq('-Test-') }
+      end
+
+      context 'from unclosed html tags' do
+        let(:input_name) { 'a<a class="js-evil" href=/api/v4' }
+
+        it { is_expected.to eq('a-a class="js-evil" href=/api/v4') }
+      end
+
+      context 'from closing html brackets' do
+        let(:input_name) { 'alice some> tag' }
+
+        it { is_expected.to eq('alice some- tag') }
+      end
+
+      context 'from self-closing tags' do
+        let(:input_name) { '</link>alice' }
+
+        it { is_expected.to eq('-alice') }
+      end
+
+      context 'from js scripts' do
+        let(:input_name) { '<script>alert("Test")</script>' }
+
+        it { is_expected.to eq('-alert("Test")-') }
+      end
+
+      context 'from iframe scripts' do
+        let(:input_name) { 'User"><iframe src=javascript:alert()><iframe>' }
+
+        it { is_expected.to eq('User"---') }
       end
     end
   end
@@ -5655,6 +5343,24 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         expect(subject.notification_email).to be_nil
         expect(subject.notification_email_or_default).to eq(email)
       end
+    end
+  end
+
+  describe '.find_by_private_commit_email' do
+    context 'with email' do
+      let_it_be(:user) { create(:user) }
+
+      it 'returns user through private commit email' do
+        expect(described_class.find_by_private_commit_email(user.private_commit_email)).to eq(user)
+      end
+
+      it 'returns nil when email other than private_commit_email is used' do
+        expect(described_class.find_by_private_commit_email(user.email)).to be_nil
+      end
+    end
+
+    it 'returns nil when email is nil' do
+      expect(described_class.find_by_private_commit_email(nil)).to be_nil
     end
   end
 
@@ -6031,12 +5737,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
     it { is_expected.to contain_exactly private_group, child_group, project_group, project_group_parent }
 
-    context 'when include_project_authorizations is false' do
-      subject { user.authorized_groups(include_project_authorizations: false) }
-
-      it { is_expected.to contain_exactly(private_group, child_group) }
-    end
-
     context 'with shared memberships' do
       let_it_be(:shared_group) { create(:group) }
       let_it_be(:shared_group_descendant) { create(:group, parent: shared_group) }
@@ -6060,7 +5760,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
       # We sanity check that we don't get:
       #   ActiveRecord::StatementInvalid: PG::SyntaxError: ERROR:  each UNION query must have the same number of columns
-      it 'does not raise errors' do
+      it 'will not raise errors' do
         expect { subject.count }.not_to raise_error
       end
     end
@@ -8455,7 +8155,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         let(:group) { create(:group) }
 
         context 'when group has no ancestors' do
-          it 'is a default Global notification setting' do
+          it 'will be a default Global notification setting' do
             expect(subject.notification_email).to eq(nil)
             expect(subject.level).to eq('global')
           end
@@ -10058,42 +9758,18 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     let_it_be(:user_namespace_project) { create(:project, namespace: user.namespace) }
     let_it_be(:user_member_project) { create(:project, :in_group, developers: [user]) }
 
-    subject(:can_leave_project) { user.can_leave_project?(member_or_project) }
+    subject(:can_leave_project) { user.can_leave_project?(project) }
 
-    context 'when passing a Project' do
-      context "when the project is in the user's namespace" do
-        let(:member_or_project) { user_namespace_project }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when the user is a member of the project' do
-        let(:member_or_project) { user_member_project }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'when passing a ProjectMember' do
-      context "when member is for a user namespace project" do
-        let(:member_or_project) { user_namespace_project.member(user) }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when member is for a group namespace project' do
-        let(:member_or_project) { user_member_project.member(user) }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'when passing a type other than Project or ProjectMember' do
-      let_it_be(:group) { create(:group) }
-
-      let(:member_or_project) { group }
+    context "when the project is in the user's namespace" do
+      let(:project) { user_namespace_project }
 
       it { is_expected.to be_falsey }
+    end
+
+    context 'when the user is a member of the project' do
+      let(:project) { user_member_project }
+
+      it { is_expected.to be_truthy }
     end
   end
 
@@ -10266,7 +9942,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
     subject(:uploads_sharding_key) { user.uploads_sharding_key }
 
-    it { is_expected.to eq({ organization_id: user.organization_id }) }
+    it { is_expected.to eq({}) }
   end
 
   describe 'support pin methods', :freeze_time do
@@ -10300,7 +9976,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
 
     describe '#support_pin_expires_at' do
-      it 'returns the expiration time when it exists', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16830' do
+      it 'returns the expiration time when it exists', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/546655' do
         allow(retrieve_service).to receive(:execute).and_return(pin_data)
 
         expect(user_with_pin.support_pin_expires_at).to eq(pin_data[:expires_at])
@@ -10413,33 +10089,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       end
 
       it { is_expected.to be_allow_user_to_create_group_and_project }
-    end
-  end
-
-  describe '.unlock_access_by_token' do
-    let_it_be(:user) { create(:user) }
-
-    let!(:unlock_token) { user.lock_access! }
-
-    subject(:unlock_access_by_token) { described_class.unlock_access_by_token(unlock_token) }
-
-    it 'finds user by organization and unlock token' do
-      expect { unlock_access_by_token }.to change { user.reload.access_locked? }.from(true).to(false)
-    end
-
-    context 'with incorrect organization' do
-      let(:another_organization) { create(:organization) }
-
-      before do
-        stub_current_organization(another_organization)
-      end
-
-      it 'initializes model with errors' do
-        expect { unlock_access_by_token }.not_to change { user.reload.access_locked? }
-
-        expect(unlock_access_by_token).to be_a(described_class)
-        expect(unlock_access_by_token.errors[:organization_id]).not_to be_empty
-      end
     end
   end
 end

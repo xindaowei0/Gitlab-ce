@@ -72,15 +72,6 @@ RSpec.describe Network::Graph, feature_category: :source_code_management do
       graph
     end
 
-    it 'requests the position of the commit' do
-      expect(project.repository).to receive(:count_commits)
-                                      .with(revisions: ['--branches', '--tags'], after: project.repository.commit.date)
-                                      .once
-                                      .and_call_original
-
-      graph
-    end
-
     it_behaves_like 'a collection of commits'
   end
 end

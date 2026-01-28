@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Projects::DeployKeysController, '(JavaScript fixtures)', type: :controller, feature_category: :continuous_delivery do
+RSpec.describe Projects::DeployKeysController, '(JavaScript fixtures)', type: :controller do
   include JavaScriptFixturesHelpers
   include AdminModeHelper
 

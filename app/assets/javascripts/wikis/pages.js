@@ -1,5 +1,8 @@
-import { mountWikiSidebar } from './mount_sidebar';
+import Wikis from './wikis';
+import { mountWikiSidebarEntries } from './show';
 
 export const mountApplications = () => {
-  mountWikiSidebar();
+  mountWikiSidebarEntries();
+
+  new Wikis(); // eslint-disable-line no-new
 };

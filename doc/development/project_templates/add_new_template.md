@@ -57,8 +57,11 @@ follow the vendoring process to create a working template.
 
 #### Standard template
 
-> [!note]
-> See merge request [25318](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/25318) for an example.
+{{< alert type="note" >}}
+
+See merge request [25318](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/25318) for an example.
+
+{{< /alert >}}
 
 To contribute a standard template:
 
@@ -73,8 +76,11 @@ To contribute a standard template:
 
 #### Enterprise template
 
-> [!note]
-> See merge request [28187](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/28187) for an example.
+{{< alert type="note" >}}
+
+See merge request [28187](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/28187) for an example.
+
+{{< /alert >}}
 
 To contribute an Enterprise template:
 

@@ -8,11 +8,6 @@ class Key < ApplicationRecord
   include FromUnion
   include Todoable
   include CreatedAtFilterable
-  include Cells::Claimable
-
-  cells_claims_attribute :key, type: CLAIMS_BUCKET_TYPE::SSH_KEYS
-
-  cells_claims_metadata subject_type: CLAIMS_SUBJECT_TYPE::ORGANIZATION, subject_key: :organization_id
 
   sha256_attribute :fingerprint_sha256
 
@@ -75,11 +70,7 @@ class Key < ApplicationRecord
   scope :expires_after, ->(date) { where(arel_table[:expires_at].gteq(date)) }
 
   def self.regular_keys
-    where(type: regular_key_types)
-  end
-
-  def self.regular_key_types
-    [nil, 'Key']
+    where(type: ['Key', nil])
   end
 
   def key=(value)
@@ -168,10 +159,6 @@ class Key < ApplicationRecord
     fingerprint
   end
 
-  def regular_key?
-    type.in?(self.class.regular_key_types)
-  end
-
   private
 
   def generate_fingerprint
@@ -201,10 +188,6 @@ class Key < ApplicationRecord
 
   def expiration
     errors.add(:key, message: 'has expired') if expired?
-  end
-
-  def unique_attribute
-    :key
   end
 end
 

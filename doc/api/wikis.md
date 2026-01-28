@@ -15,11 +15,9 @@ title: Project wikis API
 Use this API to manage [project wikis](../user/project/wiki/_index.md).
 An API for [group wikis](group_wikis.md) is also available.
 
-Comments on a wiki page are called `notes`. To interact with them, use the [notes API](notes.md#project-wikis).
+## List wiki pages
 
-## List all wiki pages
-
-Lists all wiki pages for a specified project.
+Get all wiki pages for a given project.
 
 ```plaintext
 GET /projects/:id/wikis
@@ -62,9 +60,9 @@ Example response:
 ]
 ```
 
-## Retrieve a wiki page
+## Get a wiki page
 
-Retrieves a specified wiki page for a project.
+Get a wiki page for a given project.
 
 ```plaintext
 GET /projects/:id/wikis/:slug
@@ -94,9 +92,9 @@ Example response:
 }
 ```
 
-## Create a wiki page
+## Create a new wiki page
 
-Creates a wiki page for a specified project with the given title, slug, and content.
+Creates a new wiki page for the given repository with the given title, slug, and content.
 
 ```plaintext
 POST /projects/:id/wikis
@@ -127,39 +125,9 @@ Example response:
 }
 ```
 
-For Markdown content with special characters and diagrams,
-use `--data-urlencode` with a file reference to handle encoding automatically.
+## Edit an existing wiki page
 
-For example, create a file named `content.md` with your wiki content, then run:
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data-urlencode "title=Page with Complex Content" \
-  --data-urlencode "content@content.md" \
-  --url "https://gitlab.example.com/api/v4/projects/1/wikis"
-```
-
-The `--data-urlencode "content@content.md"` option URL-encodes the contents of the Markdown file
-and assigns it to the `content` attribute.
-This encoding handles special characters, line breaks, and complex Markdown syntax that might
-otherwise cause errors.
-
-Example response:
-
-```json
-{
-"content": "<contents of content.md>",
-"format": "markdown",
-"slug": "Page-with-Complex-Content",
-"title": "Page with Complex Content",
-"encoding": "UTF-8"
-}
-```
-
-## Update a wiki page
-
-Updates a specified wiki page. At least one parameter is required to update the wiki page.
+Updates an existing wiki page. At least one parameter is required to update the wiki page.
 
 ```plaintext
 PUT /projects/:id/wikis/:slug
@@ -194,7 +162,7 @@ Example response:
 
 ## Delete a wiki page
 
-Deletes a specified wiki page.
+Deletes a wiki page with a given slug.
 
 ```plaintext
 DELETE /projects/:id/wikis/:slug
@@ -253,3 +221,7 @@ Example response:
   }
 }
 ```
+
+## Comments on wiki pages
+
+Wiki comments are called `notes`. You can interact with them using the [Notes API](notes.md#project-wikis).

@@ -14,7 +14,6 @@ module API
       desc 'Create a new application' do
         detail 'This feature was introduced in GitLab 10.5'
         success code: 200, model: Entities::ApplicationWithSecret
-        tags ['applications']
       end
       params do
         requires :name, type: String, desc: 'Name of the application.', documentation: { example: 'MyApplication' }
@@ -30,7 +29,6 @@ module API
           desc: 'The application is used where the client secret can be kept confidential. Native mobile apps \
                         and Single Page Apps are considered non-confidential. Defaults to true if not supplied'
       end
-      route_setting :authorization, permissions: :create_oauth_application, boundary_type: :instance
       post do
         application = Authn::OauthApplication.new(declared_params)
         application.organization = Current.organization
@@ -46,9 +44,7 @@ module API
         detail 'List all registered applications'
         success Entities::Application
         is_array true
-        tags ['applications']
       end
-      route_setting :authorization, permissions: :read_oauth_application, boundary_type: :instance
       get do
         applications = ApplicationsFinder.new.execute
         present applications, with: Entities::Application
@@ -57,12 +53,10 @@ module API
       desc 'Delete an application' do
         detail 'Delete a specific application'
         success code: 204
-        tags ['applications']
       end
       params do
         requires :id, type: Integer, desc: 'The ID of the application (not the application_id)'
       end
-      route_setting :authorization, permissions: :delete_oauth_application, boundary_type: :instance
       delete ':id' do
         application = ApplicationsFinder.new(params).execute
         break not_found!('Application') unless application
@@ -75,12 +69,10 @@ module API
       desc 'Renew an application secret' do
         detail 'Renew the secret of a specific application'
         success code: 200, model: Entities::ApplicationWithSecret
-        tags ['applications']
       end
       params do
         requires :id, type: Integer, desc: 'The ID of the application (not the application_id)'
       end
-      route_setting :authorization, permissions: :renew_secret_oauth_application, boundary_type: :instance
       post ':id/renew-secret' do
         application = ApplicationsFinder.new(params).execute
         break not_found!('Application') unless application

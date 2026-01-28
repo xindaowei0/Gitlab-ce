@@ -9,7 +9,7 @@ RSpec.describe Gitlab::Usage::EventSelectionRule, feature_category: :service_pin
 
   describe '.key_overrides' do
     it 'returns the content of the YAML file as a Hash',
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/5925' do
+      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/572900' do
       stub_file_read(Gitlab::UsageDataCounters::HLLRedisCounter::KEY_OVERRIDES_PATH,
         content: 'an_event-filter:[label:foo]: a_legacy_key')
       expect(YAML).to receive(:safe_load).once.and_call_original
@@ -86,24 +86,6 @@ RSpec.describe Gitlab::Usage::EventSelectionRule, feature_category: :service_pin
         it 'returns the correct key with filter' do
           expect(event_selection_rule.redis_key_for_date)
             .to eq('{hll_counters}_example_event-filter:[label:npm,property:deploy_token]-user')
-
-          expect(event_selection_rule.redis_key_for_date).to match(Gitlab::Redis::HLL::KEY_REGEX)
-        end
-      end
-
-      context 'with custom additional property as unique identifier' do
-        let(:event_selection_rule) do
-          described_class.new(
-            name: 'example_event',
-            time_framed: false,
-            filter: filter,
-            unique_identifier_name: :merge_request_iid
-          )
-        end
-
-        it 'returns the correct key with custom property name' do
-          expect(event_selection_rule.redis_key_for_date)
-            .to eq('{hll_counters}_example_event-filter:[label:npm,property:deploy_token]-merge_request_iid')
 
           expect(event_selection_rule.redis_key_for_date).to match(Gitlab::Redis::HLL::KEY_REGEX)
         end

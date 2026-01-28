@@ -53,8 +53,6 @@ RSpec.describe 'Query.note(id)', feature_category: :team_planning do
       post_graphql(query, current_user: current_user)
 
       expect(note_data['id']).to eq(global_id_of(note).to_s)
-      expect(note_data['noteableType']).to eq(note.noteable_type)
-      expect(note_data['noteableId']).to eq(note.noteable_id)
     end
 
     context 'when it is a system note' do
@@ -70,7 +68,8 @@ RSpec.describe 'Query.note(id)', feature_category: :team_planning do
         let_it_be(:email) { 'user@example.com' }
         let_it_be(:note_text) { "added #{email}" }
         let_it_be(:issue_email_participants_system_note) do
-          create(:note, :system, project: project, noteable: issue, author: create(:support_bot), note: note_text)
+          create(:note, :system,
+            project: project, noteable: issue, author: Users::Internal.support_bot, note: note_text)
         end
 
         let_it_be(:system_note_metadata) do

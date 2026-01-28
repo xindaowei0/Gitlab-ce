@@ -99,9 +99,15 @@ module Mutations
       def resolve(project_path: nil, namespace_path: nil, **attributes)
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/578961')
 
+        # temporary change to make this optional param a no-op until https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210502
+        # which introduces handling of this param at the service layer.
+        # adding the param in advance for multi version compatibility purposes
+        # implemented to prevent an unknown attribute error
+        attributes.delete(:create_source)
+
         container_path = project_path || namespace_path
         container = authorized_find!(container_path)
-        params = params_with_work_item_type(attributes, container).merge(author_id: current_user.id,
+        params = params_with_work_item_type(attributes).merge(author_id: current_user.id,
           scope_validator: context[:scope_validator])
         params = params_with_resolve_discussion_params(params)
         type = params[:work_item_type]
@@ -136,7 +142,7 @@ module Mutations
             _('Only project level work items can be created to resolve noteable discussions')
         end
 
-        return if container.allowed_work_item_type?(type.base_type)
+        return if ::WorkItems::TypesFilter.allowed?(container: container, type: type.base_type)
 
         raise_resource_not_available_error!
       end
@@ -151,21 +157,16 @@ module Mutations
             _('Only Merge Requests are allowed as a noteable to resolve discussions of at the moment.')
         end
 
-        if discussion_attributes[:discussion_id].present?
-          discussion = noteable.find_discussion(discussion_attributes[:discussion_id])
-          raise_resource_not_available_error! unless discussion&.can_resolve?(current_user)
-        else
-          raise_resource_not_available_error! unless noteable.discussions_can_be_resolved_by?(current_user)
-        end
+        raise_resource_not_available_error! unless current_user.can?(:resolve_note, noteable)
 
         attributes[:discussion_to_resolve] = discussion_attributes[:discussion_id]
         attributes[:merge_request_to_resolve_discussions_object] = noteable
         attributes
       end
 
-      def params_with_work_item_type(attributes, container)
-        work_item_type_gid = attributes.delete(:work_item_type_id)
-        work_item_type = ::WorkItems::TypesFramework::Provider.new(container).find_by_gid(work_item_type_gid)
+      def params_with_work_item_type(attributes)
+        work_item_type_id = attributes.delete(:work_item_type_id)&.model_id
+        work_item_type = ::WorkItems::Type.find_by_id(work_item_type_id)
 
         attributes[:work_item_type] = work_item_type
 

@@ -462,7 +462,7 @@ module ProjectsHelper
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
       pagesAccessControlForced: project.pages_access_control_forced_by_ancestor?,
       pagesHelpPath: help_page_path('user/project/pages/pages_access_control.md'),
-      issuesHelpPath: issues_help_page_path(project),
+      issuesHelpPath: help_page_path('user/project/issues/_index.md'),
       membersPagePath: project_project_members_path(project),
       environmentsHelpPath: help_page_path('ci/environments/_index.md'),
       featureFlagsHelpPath: help_page_path('operations/feature_flags.md'),
@@ -557,6 +557,7 @@ module ProjectsHelper
       admin_path: admin_path,
       can_read_project: can?(current_user, :read_project, project).to_s,
       cicd_catalog_path: cicd_catalog_path,
+      is_project_archived: project.archived.to_s,
       is_project_empty: project.empty_repo?.to_s,
       is_project_marked_for_deletion: project.self_deletion_scheduled?.to_s,
       project_avatar: project.avatar_url,
@@ -578,17 +579,17 @@ module ProjectsHelper
   def archiving_available?(project)
     return false unless project
 
-    project.persisted? && can?(current_user, :archive_project, project)
+    project.persisted? && !project.self_deletion_scheduled? && can?(current_user, :archive_project, project)
   end
 
-  def show_dormant_project_deletion_banner?(project)
+  def show_inactive_project_deletion_banner?(project)
     return false unless project
-    return false unless delete_dormant_projects?
+    return false unless delete_inactive_projects?
 
-    project.persisted? && project.dormant?
+    project.persisted? && project.inactive?
   end
 
-  def dormant_project_deletion_date(project)
+  def inactive_project_deletion_date(project)
     Gitlab::DormantProjectsDeletionWarningTracker.new(project.id).scheduled_deletion_date
   end
 
@@ -700,7 +701,7 @@ module ProjectsHelper
 
   def projects_filtered_search_and_sort_app_data
     {
-      initial_sort: group_project_list_sort_by,
+      initial_sort: project_list_sort_by,
       programming_languages: programming_languages,
       paths_to_exclude_sort_on: [starred_explore_projects_path, explore_root_path]
     }.to_json
@@ -708,7 +709,7 @@ module ProjectsHelper
 
   def dashboard_projects_app_data
     {
-      initial_sort: group_project_list_sort_by,
+      initial_sort: project_list_sort_by,
       programming_languages: programming_languages,
       base_path: root_path
     }.to_json
@@ -742,7 +743,6 @@ module ProjectsHelper
       resource_type: 'project',
       resource_id: project.id,
       resource_path: project_path(project),
-      marked_for_deletion: project.scheduled_for_deletion_in_hierarchy_chain?.to_s,
       help_path: help_page_path('user/project/working_with_projects.md', anchor: 'archive-a-project')
     }
   end
@@ -762,14 +762,6 @@ module ProjectsHelper
   end
 
   private
-
-  def issues_help_page_path(project)
-    if project.work_items_consolidated_list_enabled?(current_user)
-      help_page_path('user/work_items/_index.md')
-    else
-      help_page_path('user/project/issues/_index.md')
-    end
-  end
 
   def can_admin_project_clusters?(project)
     project.clusters.any? && can?(current_user, :admin_cluster, project)
@@ -797,12 +789,6 @@ module ProjectsHelper
     ::Gitlab::UserAccess.new(current_user, container: project).can_push_to_branch?(ref)
   end
 
-  # This function is here to solve rubocop error of line too long.
-  # Need to remove in the cleanup of the security manager feature flag.
-  def localized_security_manager_role_name
-    (::Gitlab::Security::SecurityManagerConfig.enabled? ? _('Security Manager') : nil)
-  end
-
   def localized_access_names
     {
       Gitlab::Access::NO_ACCESS => _('No access'),
@@ -810,11 +796,10 @@ module ProjectsHelper
       Gitlab::Access::GUEST => _('Guest'),
       Gitlab::Access::PLANNER => _('Planner'),
       Gitlab::Access::REPORTER => _('Reporter'),
-      Gitlab::Access::SECURITY_MANAGER => localized_security_manager_role_name,
       Gitlab::Access::DEVELOPER => _('Developer'),
       Gitlab::Access::MAINTAINER => _('Maintainer'),
       Gitlab::Access::OWNER => _('Owner')
-    }.compact
+    }
   end
 
   def configure_oauth_import_message(provider, help_url)
@@ -1050,22 +1035,12 @@ module ProjectsHelper
         :duo_remote_flows_enabled,
         project,
         method(:edit_group_path)
-      ),
-      duo_foundational_flows_cascading_settings: project_cascading_namespace_settings_tooltip_data(
-        :duo_foundational_flows_enabled,
-        project,
-        method(:edit_group_path)
-      ),
-      duo_sast_fp_detection_cascading_settings: project_cascading_namespace_settings_tooltip_data(
-        :duo_sast_fp_detection_enabled,
-        project,
-        method(:edit_group_path)
       )
     }
   end
 
-  def delete_dormant_projects?
-    strong_memoize(:delete_dormant_projects_setting) do
+  def delete_inactive_projects?
+    strong_memoize(:delete_inactive_projects_setting) do
       ::Gitlab::CurrentSettings.delete_inactive_projects?
     end
   end

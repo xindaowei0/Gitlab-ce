@@ -32,9 +32,12 @@ pipeline features from each job.
 
 To browse the report output files, ensure you include the [`artifacts:paths`](_index.md#artifactspaths) keyword in your job definition.
 
-> [!note]
-> Combined reports in parent pipelines using [artifacts from child pipelines](_index.md#needspipelinejob) is
-> not supported. Support for this feature is proposed in [epic 8205](https://gitlab.com/groups/gitlab-org/-/epics/8205).
+{{< alert type="note" >}}
+
+Combined reports in parent pipelines using [artifacts from child pipelines](_index.md#needspipelinejob) is
+not supported. Support for this feature is proposed in [epic 8205](https://gitlab.com/groups/gitlab-org/-/epics/8205).
+
+{{< /alert >}}
 
 ## `artifacts:reports:accessibility`
 
@@ -107,7 +110,7 @@ The following is an example of what a job annotations report might look like:
 
 {{< /details >}}
 
-The `api_fuzzing` report collects [API fuzzing bugs](../../user/application_security/api_fuzzing/_index.md)
+The `api_fuzzing` report collects [API Fuzzing bugs](../../user/application_security/api_fuzzing/_index.md)
 as artifacts.
 
 GitLab can display the results of one or more reports in:
@@ -159,9 +162,12 @@ The results of the reports are aggregated in the final coverage report.
 
 The results of coverage reports appear in merge request [diff annotations](../testing/code_coverage/_index.md#coverage-visualization).
 
-> [!note]
-> Coverage reports from child pipelines appear in merge request diff annotations,
-> but the artifacts themselves are not shared with parent pipelines.
+{{< alert type="note" >}}
+
+Coverage reports from child pipelines appear in merge request diff annotations,
+but the artifacts themselves are not shared with parent pipelines.
+
+{{< /alert >}}
 
 ## `artifacts:reports:codequality`
 
@@ -266,8 +272,8 @@ GitLab can display the results of one or more reports in:
 
 {{< /details >}}
 
-The `dependency_scanning` report collects [dependency scanning vulnerabilities](../../user/application_security/dependency_scanning/_index.md).
-The collected dependency scanning report uploads to GitLab as an artifact.
+The `dependency_scanning` report collects [Dependency Scanning vulnerabilities](../../user/application_security/dependency_scanning/_index.md).
+The collected Dependency Scanning report uploads to GitLab as an artifact.
 
 GitLab can display the results of one or more reports in:
 
@@ -401,7 +407,7 @@ For more information, see:
 ## `artifacts:reports:secret_detection`
 
 The `secret-detection` report collects [detected secrets](../../user/application_security/secret_detection/pipeline/_index.md).
-The collected secret detection report is uploaded to GitLab.
+The collected Secret Detection report is uploaded to GitLab.
 
 GitLab can display the results of one or more reports in:
 

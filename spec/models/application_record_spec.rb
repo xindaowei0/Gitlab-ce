@@ -2,12 +2,11 @@
 
 require 'spec_helper'
 
-RSpec.describe ApplicationRecord, feature_category: :database do
+RSpec.describe ApplicationRecord do
   describe '#id_in' do
     let(:records) { create_list(:user, 3) }
 
-    it 'returns records of the ids',
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16825' do
+    it 'returns records of the ids', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448906' do
       expect(User.id_in(records.last(2).map(&:id))).to eq(records.last(2))
     end
   end
@@ -297,6 +296,24 @@ RSpec.describe ApplicationRecord, feature_category: :database do
 
           it { is_expected.to be_falsey }
         end
+      end
+    end
+  end
+
+  describe '.sharding_keys' do
+    it 'returns sharding keys for the model' do
+      expect(Group.sharding_keys).to eq({ 'organization_id' => 'organizations' })
+    end
+
+    context 'when no sharding key is defined' do
+      let(:entry) { instance_double(Gitlab::Database::Dictionary::Entry, sharding_key: nil) }
+
+      before do
+        allow(Gitlab::Database::Dictionary).to receive(:entry).with('namespaces').and_return(entry)
+      end
+
+      it 'returns empty hash' do
+        expect(Namespace.sharding_keys).to eq({})
       end
     end
   end

@@ -1,5 +1,5 @@
 @mixin btn-default {
-  border-radius: var(--gl-button-border-radius);
+  border-radius: $gl-border-radius-base;
   font-size: $gl-font-size;
   font-weight: $gl-font-weight-normal;
   padding: $gl-vert-padding $gl-btn-padding;

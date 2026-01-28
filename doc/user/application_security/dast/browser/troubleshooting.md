@@ -126,7 +126,7 @@ This usually happens when the server exists, but:
 
 #### Target responded with HTTP 5xx error
 
-You might see the target application respond with an `HTTP 5xx` error. This happens when the application is reachable, but is responding with server errors like `500 Internal Server Error`, `502 Bad Gateway`, `503 Service Unavailable`, or `504 Gateway Timeout`.
+You might see the target application respond with an `HTTP 5xx` error. This happens when the application is reachable, but is responding with server errors like  `500 Internal Server Error`, `502 Bad Gateway`, `503 Service Unavailable`, or `504 Gateway Timeout`.
 
 You might see server errors when:
 
@@ -172,7 +172,7 @@ DAST cannot scan correctly when:
 Understanding how your application works is vital to figuring out why a DAST scan isn't working. For example, the following situations
 may require additional configuration settings.
 
-- Is there a popup dialog that hides elements?
+- Is there a popup modal that hides elements?
 - Does a loaded page change dramatically after a certain period of time?
 - Is the application especially slow or fast to load?
 - Is the target application jerky while loading?
@@ -310,7 +310,7 @@ Settings from `DAST_LOG_FILE_CONFIG`, `DAST_LOG_DEVTOOLS_CONFIG`, `DAST_AUTH_REP
 
 ### Example - log crawled paths
 
-Set the log file module `CRAWL` to `DEBUG` to log navigation paths found during the crawl phase of the scan to the log file. This is useful for understanding
+Set the log module `CRAWL` to `DEBUG` to log navigation paths found during the crawl phase of the scan. This is useful for understanding
 if DAST is crawling your target application correctly.
 
 ```yaml
@@ -319,7 +319,7 @@ include:
 
 dast:
   variables:
-    DAST_LOG_FILE_CONFIG: "crawl:debug"
+    DAST_LOG_CONFIG: "crawl:debug"
 ```
 
 For example, the following output shows that four anchor links discovered during the crawl of the page at `https://example.com`.
@@ -336,9 +336,12 @@ For example, the following output shows that four anchor links discovered during
 
 ## Chromium DevTools logging
 
-> [!warning]
-> Logging DevTools messages is a security risk. The output contains secrets such as usernames, passwords and authentication tokens.
-> The output is uploaded to the GitLab server and may be visible in job logs.
+{{< alert type="warning" >}}
+
+Logging DevTools messages is a security risk. The output contains secrets such as usernames, passwords and authentication tokens.
+The output is uploaded to the GitLab server and may be visible in job logs.
+
+{{< /alert >}}
 
 The DAST Browser-based scanner orchestrates a Chromium browser using the [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/).
 Logging DevTools messages helps provide transparency into what the browser is doing. For example, if selecting a button does not work, a DevTools message might show that the cause is a CORS error in a browser console log.
@@ -470,28 +473,4 @@ The crawler typically begins at the defined target URL and attempts to find furt
 
 #### Make sure requests are not getting blocked
 
-By default DAST only allows requests to the target URL domain. If your website makes requests to domains other than the target's, use `DAST_SCOPE_ALLOW_HOSTS` to specify such hosts. Example: "example.com" makes an authentication request to "auth.example.com" to renew the authentication token. Because the domain is not allowed, the request gets blocked and the crawler fails to find new pages.
-
-#### Maximum actions and crawler timeout
-
-The crawler has default limits on its activity and time spent on the target site:
-
-1. By default, the crawler processes 10,000 actions. An action can be selecting a link or filling out a form. If
-   the crawler breaches this limit, you see the debug level log `not adding navigation as it exceeds max actions`.
-1. By default, the crawler runs for a maximum of 24 hours. If it exceeds this time limit, you see the trace
-   level log `crawl complete, timed out`.
-
-When the crawler reached either of these limits, the scanner stops and cannot cover the target website completely.
-Therefore, a breach of these limits might indicate a problem during the scan and a potential opportunity for optimization.
-
-If your application has template-based pages with similar structure but different data across pages or
-you notice URL patterns (for example, `/products/item-123`, `/products/item-456`, `/products/item-789`),
-configure [grouped URLs](configuration/customize_settings.md#grouped-urls) to reduce scan time while
-maintaining security coverage.
-
-Grouped URLs work well for e-commerce sites with many product pages, content-based sites, or search interfaces
-(for example, `/search?q=term&page=1`, `/search?q=term&page=2`).
-
-For more information about managing scan time, see [manage scan time](configuration/customize_settings.md#managing-scan-time).
-If no other strategy is suitable and your target site is extensive, increase the crawler timeout (`DAST_CRAWL_TIMEOUT`)
-or max actions (`DAST_CRAWL_MAX_ACTIONS`).
+By default DAST only allows requests to the target URL's domain. If your website makes requests to domains other than the target's, use `DAST_SCOPE_ALLOW_HOSTS` to specify such hosts. Example: "example.com" makes an authentication request to "auth.example.com" to renew the authentication token. Because the domain is not allowed, the request gets blocked and the crawler fails to find new pages.

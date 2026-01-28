@@ -6,7 +6,7 @@ module RapidDiffs
     include ActionController::Live
     include DiffHelper
 
-    def diffs_stream
+    def diffs
       streaming_start_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
       stream_headers
@@ -20,7 +20,7 @@ module RapidDiffs
 
       streaming_time = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - streaming_start_time).round(2)
       response.stream.write "<server-timings streaming=\"#{streaming_time}\"></server-timings>"
-    rescue ActionController::Live::ClientDisconnected, IOError
+    rescue ActionController::Live::ClientDisconnected
       # Ignored
     rescue StandardError => e
       Gitlab::AppLogger.error("Error streaming diffs: #{e.message}")
@@ -56,8 +56,7 @@ module RapidDiffs
       return unless resource
 
       # NOTE: This is a temporary flag to test out the new diff_blobs
-      use_new_gitaly_rpc = ActiveModel::Type::Boolean.new.cast(params.permit(:diff_blobs)[:diff_blobs])
-      if use_new_gitaly_rpc && Feature.enabled?(:rapid_diffs_debug, current_user)
+      if !!ActiveModel::Type::Boolean.new.cast(params.permit(:diff_blobs)[:diff_blobs])
         stream_diff_blobs(options, view_context)
       else
         stream_diff_collection(options, view_context)
@@ -69,13 +68,8 @@ module RapidDiffs
 
       return render_empty_state if diff_files.empty?
 
-      old_path = params.permit(:skip_old_path)[:skip_old_path]
-      new_path = params.permit(:skip_new_path)[:skip_new_path]
-
       skipped = []
       diff_files.each do |diff_file|
-        next if old_path && new_path && diff_file.old_path == old_path && diff_file.new_path == new_path
-
         if diff_file.no_preview?
           skipped << diff_file
         else
@@ -91,20 +85,12 @@ module RapidDiffs
       response.stream.write(diff_files_collection(skipped).render_in(view_context)) unless skipped.empty?
     end
 
-    attr_reader :environment
-
     def diff_file_component(diff_file)
-      ::RapidDiffs::DiffFileComponent.new(
-        diff_file: diff_file,
-        parallel_view: view == :parallel,
-        environment: environment)
+      ::RapidDiffs::DiffFileComponent.new(diff_file: diff_file, parallel_view: view == :parallel)
     end
 
     def diff_files_collection(diff_files)
-      ::RapidDiffs::DiffFileComponent.with_collection(
-        diff_files,
-        parallel_view: view == :parallel,
-        environment: environment)
+      ::RapidDiffs::DiffFileComponent.with_collection(diff_files, parallel_view: view == :parallel)
     end
 
     def stream_diff_blobs(options, view_context)

@@ -73,9 +73,12 @@ To disable Arkose Protect, run the following command in the Rails console.
    ApplicationSetting.current.update(arkose_labs_enabled: false)
    ```
 
-> [!note]
-> Disabling Arkose also disables phone number and credit card verification.
-> New users are only required to verify their email address.
+{{< alert type="note" >}}
+
+Disabling Arkose also disables phone number and credit card verification.
+New users are only required to verify their email address.
+
+{{< /alert >}}
 
 It is important to note that disabling Arkose also disables phone number and credit card verification. All new users will only be required to verify their email address.
 
@@ -83,7 +86,9 @@ It is important to note that disabling Arkose also disables phone number and cre
 
 You can triage and debug issues raised by ArkoseLabs with:
 
-- ArkoseLabs and GitLab collaboration channel on Slack: [`#ext-gitlab-arkose`](https://gitlab.slack.com/archives/C02SGF6RLPQ)
+<!-- markdownlint-disable MD044 -->
+- ArkoseLabs and GitLab collaboration channel on Slack: [#ext-gitlab-arkose](https://gitlab.slack.com/archives/C02SGF6RLPQ)
+<!-- markdownlint-enable MD044 -->
 
 - The [GitLab production logs](https://log.gprd.gitlab.net).
 - The [Arkose logging service](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/arkose/logger.rb)
@@ -95,9 +100,11 @@ You can triage and debug issues raised by ArkoseLabs with:
   telltales to prevent malicious users from signing up.
 - When functioning normally, less than 10% of users should be classified as `high` risk
   and over 90% of sessions should be verified.
+<!-- markdownlint-disable MD044 -->
 - If the percentage of `high` risk users or verified sessions is significantly different
-  from the expected percentages, contact the [`#ext-gitlab-arkose`](https://gitlab.slack.com/archives/C02SGF6RLPQ)
-  Slack channel.
+  from the expected percentages, contact the [#ext-gitlab-arkose](https://gitlab.slack.com/archives/C02SGF6RLPQ)
+ Slack channel.
+<!-- markdownlint-enable MD044 -->
 
 ### View ArkoseLabs Verify API response for a user session
 

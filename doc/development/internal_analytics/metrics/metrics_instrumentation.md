@@ -7,7 +7,7 @@ title: Metrics instrumentation guide
 
 This guide describes how to develop Service Ping metrics using metrics instrumentation.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a video tutorial, see the [Adding Service Ping metric via instrumentation class](https://youtu.be/p2ivXhNxUoY).
 
 ## Nomenclature
@@ -35,9 +35,12 @@ Using an instrumentation class ensures that metrics can fail safe individually, 
 
 ## Database metrics
 
-> [!note]
-> Whenever possible we recommend using [internal event tracking](../internal_event_instrumentation/quick_start.md) instead of database metrics.
-> Database metrics can create unnecessary load on the database of bigger GitLab instances and potential optimisations can affect instance performance.
+{{< alert type="note" >}}
+
+Whenever possible we recommend using [internal event tracking](../internal_event_instrumentation/quick_start.md) instead of database metrics.
+Database metrics can create unnecessary load on the database of bigger GitLab instances and potential optimisations can affect instance performance.
+
+{{< /alert >}}
 
 You can use database metrics to track data kept in the database, for example, a count of issues that exist on a given instance.
 

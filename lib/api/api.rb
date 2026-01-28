@@ -14,7 +14,6 @@ module API
     COMMIT_ENDPOINT_REQUIREMENTS = NAMESPACE_OR_PROJECT_REQUIREMENTS.merge(sha: NO_SLASH_URL_PART_REGEX).freeze
     USER_REQUIREMENTS = { user_id: NO_SLASH_URL_PART_REGEX }.freeze
     LOG_FILTERS = ::Rails.application.config.filter_parameters + [/^output$/]
-    LOG_FILTER_EXCEPTIONS = %w[controller action format Content-Type].freeze
     LOG_FORMATTER = Gitlab::GrapeLogging::Formatters::LogrageWithTimestamp.new
     LOGGER = Logger.new(LOG_FILENAME, level: ::Gitlab::Utils.to_rails_log_level(ENV["GITLAB_LOG_LEVEL"], :info))
 
@@ -35,7 +34,7 @@ module API
       logger: LOGGER,
       formatter: LOG_FORMATTER,
       include: [
-        Gitlab::GrapeLogging::Loggers::FilterParameters.new(LOG_FILTERS, nil, LOG_FILTER_EXCEPTIONS),
+        Gitlab::GrapeLogging::Loggers::FilterParameters.new(LOG_FILTERS),
         Gitlab::GrapeLogging::Loggers::ClientEnvLogger.new,
         Gitlab::GrapeLogging::Loggers::JsonMetadataLogger.new,
         Gitlab::GrapeLogging::Loggers::RouteLogger.new,
@@ -279,7 +278,6 @@ module API
         mount ::API::GroupPackages
         mount ::API::GroupPlaceholderReassignments
         mount ::API::GroupVariables
-        mount ::API::Glql
         mount ::API::HelmPackages
         mount ::API::ImportBitbucket
         mount ::API::ImportBitbucketServer
@@ -309,7 +307,6 @@ module API
         mount ::API::NpmProjectPackages
         mount ::API::NugetGroupPackages
         mount ::API::NugetProjectPackages
-        mount ::API::OfflineTransfers
         mount ::API::Organizations
         mount ::API::PackageFiles
         mount ::API::Pages
@@ -321,7 +318,6 @@ module API
         mount ::API::ProjectClusters
         mount ::API::ProjectContainerRepositories
         mount ::API::ProjectContainerRegistryProtectionRules
-        mount ::API::ProjectContainerRegistryProtectionTagRules
         mount ::API::ProjectDebianDistributions
         mount ::API::ProjectEvents
         mount ::API::ProjectExport
@@ -414,7 +410,6 @@ module API
     mount ::API::Internal::AutoFlow
     mount ::API::Internal::Base
     mount ::API::Internal::Coverage if Gitlab::Utils.to_boolean(ENV['COVERBAND_ENABLED'], default: false)
-    mount ::API::Internal::Ci::JobRouter
     mount ::API::Internal::Lfs
     mount ::API::Internal::Pages
     mount ::API::Internal::Kubernetes

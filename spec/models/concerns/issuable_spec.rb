@@ -86,7 +86,7 @@ RSpec.describe Issuable, feature_category: :team_planning do
         stub_const("Issuable::MAX_NUMBER_OF_ASSIGNEES_OR_REVIEWERS", 2)
       end
 
-      it 'does not exceed the assignee limit' do
+      it 'will not exceed the assignee limit' do
         expect do
           subject.update!(assignees: [assignee_1, assignee_2, assignee_3])
         end.to raise_error(ActiveRecord::RecordInvalid)
@@ -98,18 +98,6 @@ RSpec.describe Issuable, feature_category: :team_planning do
     it { expect(issuable_class).to respond_to(:opened) }
     it { expect(issuable_class).to respond_to(:closed) }
     it { expect(issuable_class).to respond_to(:assigned) }
-
-    describe '.non_archived' do
-      let_it_be(:archived_project) { create(:project, :archived) }
-      let_it_be(:non_archived_project) { create(:project) }
-      let_it_be(:mr_in_archived_project) { create(:merge_request, source_project: archived_project, target_project: archived_project) }
-      let_it_be(:mr_in_non_archived_project) { create(:merge_request, source_project: non_archived_project, target_project: non_archived_project) }
-
-      it 'excludes merge requests from archived projects' do
-        expect(MergeRequest.non_archived).to include(mr_in_non_archived_project)
-        expect(MergeRequest.non_archived).not_to include(mr_in_archived_project)
-      end
-    end
 
     describe '.includes_for_bulk_update' do
       before do
@@ -185,22 +173,6 @@ RSpec.describe Issuable, feature_category: :team_planning do
     context 'for custom sorting' do
       it 'returns an issuable with at least one label' do
         expect(issuable_class.any_label('created_at')).to eq([issue_with_label, issue_with_multiple_labels])
-      end
-    end
-  end
-
-  describe '.participant_includes' do
-    it 'returns participant associations' do
-      expect(issuable_class.participant_includes).to contain_exactly(:assignees, :author, :award_emoji, { notes: [:author, :award_emoji] })
-    end
-
-    context 'with remove_per_source_permission_from_participants disabled' do
-      before do
-        stub_feature_flags(remove_per_source_permission_from_participants: false)
-      end
-
-      it 'includes system_note_metadata association' do
-        expect(issuable_class.participant_includes).to contain_exactly(:assignees, :author, :award_emoji, { notes: [:author, :award_emoji, :system_note_metadata] })
       end
     end
   end
@@ -582,7 +554,7 @@ RSpec.describe Issuable, feature_category: :team_planning do
           .to receive(:new).with(issue).and_return(builder)
       end
 
-      it 'delegates to Gitlab::DataBuilder::Issuable#build', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16826' do
+      it 'delegates to Gitlab::DataBuilder::Issuable#build', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/450843' do
         expect(builder).to receive(:build).with(
           user: user,
           action: 'update',
@@ -1026,44 +998,6 @@ RSpec.describe Issuable, feature_category: :team_planning do
     end
   end
 
-  describe '#notes_with_associations' do
-    let!(:note) { create(:note, noteable: issue, project: issue.project) }
-
-    it 'returns notes with associations' do
-      expect(issue.notes_with_associations.includes_values).to contain_exactly(:author, :award_emoji)
-    end
-
-    context 'with remove_per_source_permission_from_participants disabled' do
-      before do
-        stub_feature_flags(remove_per_source_permission_from_participants: false)
-      end
-
-      it 'includes project and system_note_metadata associations' do
-        expect(issue.notes_with_associations.includes_values).to contain_exactly(:author, :award_emoji, :project, :system_note_metadata)
-      end
-
-      context 'when notes already have projects loaded' do
-        before do
-          allow(issue.notes).to receive(:projects_loaded?).and_return(true)
-        end
-
-        it 'does not include project in includes' do
-          expect(issue.notes_with_associations.includes_values).to contain_exactly(:author, :award_emoji, :system_note_metadata)
-        end
-      end
-
-      context 'when notes already have system_note_metadata loaded' do
-        before do
-          allow(issue.notes).to receive(:system_note_metadata_loaded?).and_return(true)
-        end
-
-        it 'does not include system_note_metadata in includes' do
-          expect(issue.notes_with_associations.includes_values).to contain_exactly(:author, :award_emoji, :project)
-        end
-      end
-    end
-  end
-
   describe '#first_contribution?', feature_category: :code_review_workflow do
     let(:group) { create(:group) }
     let(:project) { create(:project, namespace: group) }
@@ -1193,6 +1127,21 @@ RSpec.describe Issuable, feature_category: :team_planning do
       subject { issuable.incident_type_issue? }
 
       it { is_expected.to eq(incident) }
+    end
+  end
+
+  describe '#supports_issue_type?' do
+    where(:issuable_type, :supports_issue_type) do
+      :issue         | true
+      :merge_request | false
+    end
+
+    with_them do
+      let(:issuable) { build_stubbed(issuable_type) }
+
+      subject { issuable.supports_issue_type? }
+
+      it { is_expected.to eq(supports_issue_type) }
     end
   end
 

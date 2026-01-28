@@ -183,29 +183,12 @@ export const formatTime = (milliseconds) => {
  */
 export const timeIntervalInWords = (intervalInSeconds) => {
   const secondsInteger = parseInt(intervalInSeconds, 10);
-  const absSeconds = Math.abs(secondsInteger);
-
-  const days = Math.floor(absSeconds / 86400);
-  const hours = Math.floor((absSeconds % 86400) / 3600);
-  const minutes = Math.floor((absSeconds % 3600) / 60);
-  const seconds = absSeconds % 60;
-
-  const parts = [];
-
-  if (days > 0) {
-    parts.push(n__('%d day', '%d days', days));
-  }
-  if (hours > 0) {
-    parts.push(n__('%d hour', '%d hours', hours));
-  }
-  if (minutes > 0) {
-    parts.push(n__('%d minute', '%d minutes', minutes));
-  }
-  if (seconds > 0 || parts.length === 0) {
-    parts.push(n__('%d second', '%d seconds', seconds));
-  }
-
-  return parts.join(' ');
+  const minutes = Math.floor(secondsInteger / 60);
+  const seconds = secondsInteger - minutes * 60;
+  const secondsText = n__('%d second', '%d seconds', seconds);
+  return minutes >= 1
+    ? [n__('%d minute', '%d minutes', minutes), secondsText].join(' ')
+    : secondsText;
 };
 
 /**
@@ -356,14 +339,13 @@ export const timeToHoursMinutes = (time = '') => {
  * Converts a Date object to a date-only string in the ISO format `yyyy-mm-dd`
  *
  * @param {Date} date A Date object
- * @param {boolean} utc convert local time to UTC
  * @returns {string} A string in the format `yyyy-mm-dd`
  */
-export const toISODateFormat = (date, utc = false) => {
-  const day = utc ? date.getUTCDate() : date.getDate();
-  const month = (utc ? date.getUTCMonth() : date.getMonth()) + 1;
-  const year = utc ? date.getUTCFullYear() : date.getFullYear();
-  return `${year}-${padWithZeros(month)}-${padWithZeros(day)}`;
+export const toISODateFormat = (date) => {
+  const day = padWithZeros(date.getDate());
+  const month = padWithZeros(date.getMonth() + 1);
+  const year = date.getFullYear();
+  return `${year}-${month}-${day}`;
 };
 
 /**

@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: AI-powered
 group: Optimize
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: AI Usage Tracking
@@ -8,7 +8,7 @@ title: AI Usage Tracking
 GitLab stores AI usage data to provide usage analytics for our customers. AI usage tracking have been generalized to
 make it easy for developers to add new usage events and metrics.
 
-## Usage event record structure
+### Usage event record structure
 
 Usage records have mandatory and optional fields as described below:
 
@@ -23,11 +23,14 @@ Usage records have mandatory and optional fields as described below:
 Events are stored in the `ai_usage_events` table in Postgres and in the `ai_usage_events` table in ClickHouse, if it is available and
 enabled for analytics.
 
-## Adding new event for tracking
+### Adding new event for tracking
 
-> [!note]
-> If you prefer to follow along an example, see [MR 197139](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197139) which contains all the required steps to add a new
-> event to the AI tracking system.
+{{< alert type="note" >}}
+
+If you prefer to follow along an example, see [MR 197139](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197139) which contains all the required steps to add a new
+event to the AI tracking system.
+
+{{< /alert >}}
 
 To add a new event you must first declare the corresponding event in the `InternalEvents` subsystem.
 See [Internal Event Quick Start guide](../internal_analytics/internal_event_instrumentation/quick_start.md#defining-event-and-metrics)
@@ -63,10 +66,13 @@ After you have defined the event, you must register it for AI tracking:
 
 1. Invoke `InternalEvents.track_event` with your new event in appropriate codebase places to trigger the event.
 
-## Removing an event from AI usage tracking
+### Removing an event from AI usage tracking
 
-> [!note]
-> If you like to be guided by example you can check [MR 199111](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199111) which contains all required steps to remove an event from AI tracking system.
+{{< alert type="note" >}}
+
+If you like to be guided by example you can check [MR 199111](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199111) which contains all required steps to remove an event from AI tracking system.
+
+{{< /alert >}}
 
 To remove your event from the AI usage tracking system:
 
@@ -76,7 +82,7 @@ To remove your event from the AI usage tracking system:
 
 You can completely remove definition in `AiTracking` only if you are sure no data with such ID exists anymore in databases or buffers.
 
-## GraphQL exposure
+### GraphQL exposure
 
 All events declared for AI tracking can be automatically exposed
 in the [`AiUsageData.all`](../../api/graphql/reference/_index.md#aiusagedata) GraphQL field.
@@ -90,15 +96,18 @@ editing or removing events.
 If you want to completely remove an event type from GraphQL, you should follow the
 [GraphQL field deprecation process](../../api/graphql/_index.md#deprecation-and-removal-process).
 
-## External calls exposure
+### External calls exposure
 
 All events declared for AI tracking are automatically exposed for external event tracking. That can be useful
 when tracking for events outside of Rails app. For example in IDE extension. External events can be tracked by calling
-`/api/v4/usage_data/track_event` endpoint with corresponding payload in `additional_properties` field. For example:
+`/api/v4/usage_data/track_event` endpoint with corresponding payload in "addition_properties" field. For example:
 
 ```shell
 curl "https://gitlab.com/api/v4/usage_data/track_event" --request POST --header "Authorization: Bearer glpat-XXX" --header 'Content-Type: application/json' --data '{"event": "code_suggestion_accepted_in_ide", "additional_properties": {"language": "javascript", "suggestion_size": 9, "timestamp": "2025-07-02 12:55:11 UTC", "branch_name": "my-new-feature"}, "project_id": 4}'
 ```
 
-> [!note]
-> Since external events can pass any data in `additional_properties` hash, it's recommended to allowlist related attributes in your event transformation block.
+{{< alert type="note" >}}
+
+Since external events can pass any data in additional_properties hash, it's recommended to whitelist related attributes in your event transformation block.
+
+{{< /alert >}}

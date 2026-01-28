@@ -19,17 +19,16 @@ specified limit is reached, any requests made by the user from a new IP address 
 
 IP addresses are cleared from the list when no further requests have been made by the user from the IP address in the specified time period.
 
-> [!note]
-> When a runner runs a CI/CD job as a particular user, the runner IP address is also stored against the user's list of
-> unique IP addresses. Therefore, the IP addresses per user limit should take into account the number of configured active runners.
+{{< alert type="note" >}}
+
+When a runner runs a CI/CD job as a particular user, the runner IP address is also stored against the user's list of
+unique IP addresses. Therefore, the IP addresses per user limit should take into account the number of configured active runners.
+
+{{< /alert >}}
 
 ## Configure IP address restrictions
 
-Prerequisites:
-
-- Administrator access.
-
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Reporting**.
 1. Expand **Spam and Anti-bot Protection**.
 1. Update the IP address restrictions settings:

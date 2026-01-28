@@ -47,7 +47,7 @@ Prerequisites:
 
 To view storage usage for a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Do one of the following:
    - To view total storage usage, select **Settings** > **Usage quotas**.
     Under **Namespace entities**, select **Container Registry** to view individual repositories.
@@ -67,7 +67,7 @@ Prerequisites:
 
 To view storage usage for a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Usage quotas**.
 1. Select the **Storage** tab.
 
@@ -89,9 +89,12 @@ Storage data updates occur:
 - When you push or delete tags in a project's container repository.
 - Every 5 minutes for groups.
 
-> [!note]
-> For GitLab Self-Managed instances, storage data becomes available after an administrator enables the metadata database.
-> On GitLab.com, the metadata database is enabled by default.
+{{< alert type="note" >}}
+
+For GitLab Self-Managed instances, storage data becomes available after an administrator enables the metadata database.
+On GitLab.com, the metadata database is enabled by default.
+
+{{< /alert >}}
 
 ## How container registry usage is calculated
 
@@ -158,9 +161,12 @@ To delete the underlying layers and images that aren't associated with any tags,
 
 ### Enable the cleanup policy
 
-> [!warning]
-> For performance reasons, enabled cleanup policies are automatically disabled for projects on
-> GitLab.com that don't have a container image.
+{{< alert type="warning" >}}
+
+For performance reasons, enabled cleanup policies are automatically disabled for projects on
+GitLab.com that don't have a container image.
+
+{{< /alert >}}
 
 ### How the cleanup policy works
 
@@ -183,10 +189,13 @@ The cleanup policy:
 1. Excludes [immutable tags](immutable_container_tags.md).
 1. Deletes the remaining tags in the list from the container registry.
 
-> [!warning]
-> On GitLab.com, the execution time for the cleanup policy is limited. Some tags may remain in
-> the container registry after the policy runs. The next time the policy runs, the remaining tags are included.
-> It may take multiple runs to delete all tags.
+{{< alert type="warning" >}}
+
+On GitLab.com, the execution time for the cleanup policy is limited. Some tags may remain in
+the container registry after the policy runs. The next time the policy runs, the remaining tags are included.
+It may take multiple runs to delete all tags.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -244,7 +253,7 @@ You can create a cleanup policy in [the API](#use-the-cleanup-policy-api) or the
 
 To create a cleanup policy in the UI:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Packages and registries**.
 1. Expand **Container registry**.
 1. Under **Container registry cleanup policies**, select **Set cleanup rules**.
@@ -269,8 +278,11 @@ To create a cleanup policy in the UI:
 
 The policy runs on the scheduled interval you selected.
 
-> [!note]
-> If you edit the policy and select **Save** again, the interval is reset.
+{{< alert type="note" >}}
+
+If you edit the policy and select **Save** again, the interval is reset.
+
+{{< /alert >}}
 
 ### Regex pattern examples
 
@@ -347,7 +359,7 @@ ApplicationSetting.last.update(container_registry_expiration_policies_worker_cap
 
 They are also available in the [**Admin** area](../../../administration/admin_area.md):
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**
 1. Expand **Container Registry**.
 

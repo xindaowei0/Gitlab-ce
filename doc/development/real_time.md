@@ -18,10 +18,13 @@ to receive state updates in real-time over a WebSocket.
 The following documentation tells you how to build and deploy view components that
 receive updates in real-time from the GitLab Ruby on Rails server.
 
-> [!note]
-> Action Cable and GraphQL subscriptions are a work-in-progress and under active development.
-> Developers must evaluate their use case to check if these are the right tools to use.
-> If you are not sure, ask for help in the [`#f_real-time` internal Slack channel](https://gitlab.slack.com/archives/CUX9Z2N66).
+{{< alert type="note" >}}
+
+Action Cable and GraphQL subscriptions are a work-in-progress and under active development.
+Developers must evaluate their use case to check if these are the right tools to use.
+If you are not sure, ask for help in the [`#f_real-time` internal Slack channel](https://gitlab.slack.com/archives/CUX9Z2N66).
+
+{{< /alert >}}
 
 ## Working Safely with WebSockets
 
@@ -65,10 +68,13 @@ To build a real-time view component on GitLab, you must:
 
 ### Integrate a Vue component with Apollo subscriptions
 
-> [!note]
-> Our current real-time stack assumes that client code is built using Vue as the rendering layer and
-> Apollo as the state and networking layer. If you are working with a part of
-> the GitLab frontend that has not been migrated to Vue + Apollo yet, complete that task first.
+{{< alert type="note" >}}
+
+Our current real-time stack assumes that client code is built using Vue as the rendering layer and
+Apollo as the state and networking layer. If you are working with a part of
+the GitLab frontend that has not been migrated to Vue + Apollo yet, complete that task first.
+
+{{< /alert >}}
 
 Consider a hypothetical `IssueView` Vue component that observes and renders GitLab `Issue` data.
 For simplicity, we assume here that all it does is render an issue's title and description:
@@ -304,8 +310,11 @@ module Types
 end
 ```
 
-> [!note]
-> If you are connecting an EE subscription, update `EE::Types::SubscriptionType` instead.
+{{< alert type="note" >}}
+
+If you are connecting an EE subscription, update `EE::Types::SubscriptionType` instead.
+
+{{< /alert >}}
 
 Make sure the `:issue_updated` argument matches the name used in the `subscription` request sent by the frontend in camel-case (`issueUpdated`), or `graphql-ruby` does not know which subscribers to inform. The event can now trigger.
 
@@ -327,8 +336,11 @@ module GraphqlTriggers
 end
 ```
 
-> [!note]
-> If the trigger is for an EE subscription, update `EE::GraphqlTriggers` instead.
+{{< alert type="note" >}}
+
+If the trigger is for an EE subscription, update `EE::GraphqlTriggers` instead.
+
+{{< /alert >}}
 
 - The first argument, `:issue_updated`, must match the `field` name used in the previous
   step.
@@ -414,10 +426,13 @@ Because a push initiated by the server needs to propagate over the network and t
 in the client without any user interaction whatsoever, real-time features can only be understood
 by looking at the entire stack including frontend and backend.
 
-> [!note]
-> For historic reasons, the controller routes that service updates in response to clients polling
-> for changes are called `realtime_changes`. They use conditional GET requests and are unrelated
-> to the real-time behavior covered in this guide.
+{{< alert type="note" >}}
+
+For historic reasons, the controller routes that service updates in response to clients polling
+for changes are called `realtime_changes`. They use conditional GET requests and are unrelated
+to the real-time behavior covered in this guide.
+
+{{< /alert >}}
 
 Any real-time update pushed into a client originates from the GitLab Rails application. We use the following
 technologies to initiate and service these updates:
@@ -578,9 +593,12 @@ It simplifies:
 - Client-side state management and response caching.
 - Integrating GraphQL with view components using a bridge module.
 
-> [!note]
-> When reading the Apollo Client documentation, it assumes that React.js is used for view rendering. We do not use React.js
-> at GitLab. We use Vue.js, which integrates with Apollo using the [Vue.js adapter](https://apollo.vuejs.org/).
+{{< alert type="note" >}}
+
+When reading the Apollo Client documentation, it assumes that React.js is used for view rendering. We do not use React.js
+at GitLab. We use Vue.js, which integrates with Apollo using the [Vue.js adapter](https://apollo.vuejs.org/).
+
+{{< /alert >}}
 
 Apollo provides functions and hooks with which you define how:
 

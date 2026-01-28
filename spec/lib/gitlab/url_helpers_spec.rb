@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
-RSpec.describe Gitlab::UrlHelpers, feature_category: :navigation do
+RSpec.describe Gitlab::UrlHelpers, feature_category: :shared do
   using RSpec::Parameterized::TableSyntax
 
   describe '.normalized_base_url' do

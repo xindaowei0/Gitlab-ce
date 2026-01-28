@@ -46,7 +46,7 @@ Prerequisites:
 
 To update the default branch for an individual [project](../../_index.md):
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch defaults**. For **Default branch**, select a new default branch.
 1. Optional. Select the **Auto-close referenced issues on default branch** checkbox to close
@@ -54,14 +54,8 @@ To update the default branch for an individual [project](../../_index.md):
    [uses a closing pattern](../../issues/managing_issues.md#closing-issues-automatically).
 1. Select **Save changes**.
 
-You can also use the `default_branch` attribute of the [Projects API](../../../../api/projects.md).
-When you create a project with the API and set `initialize_with_readme` to `true`,
-you can specify the `default_branch` parameter as either:
-
-- A branch name. For example, `main`.
-- A fully qualified reference. For example, `refs/heads/main`.
-
-The API strips the `refs/heads/` prefix if you provide a fully qualified reference.
+API users can also use the `default_branch` attribute of the
+[Projects API](../../../../api/projects.md) when creating or editing a project.
 
 ## Change the default branch name for new projects in an instance
 
@@ -76,7 +70,7 @@ The API strips the `refs/heads/` prefix if you provide a fully qualified referen
 customize the initial branch for projects hosted on that instance. Individual
 groups and subgroups can override the instance default for their projects.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Repository**.
 1. Expand **Default branch**.
 1. For **Initial default branch name**, select a new default branch.
@@ -94,7 +88,7 @@ Prerequisites:
 
 To change the default branch name for new projects in a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Default branch**.
 1. For **Initial default branch name**, select a new default branch.
@@ -132,8 +126,11 @@ to apply to every repository's default branch for the instance, or for individua
 - **Not protected** - Both developers and maintainers can push new commits
   and force push.
 
-> [!warning]
-> Unless **Fully protected** is chosen, a malicious developer could attempt to steal your sensitive data. For example, a malicious `.gitlab-ci.yml` file could be committed to a protected branch and later, if a pipeline is run against that branch, result in exfiltration of group CI/CD variables.
+{{< alert type="warning" >}}
+
+Unless **Fully protected** is chosen, a malicious developer could attempt to steal your sensitive data. For example, a malicious `.gitlab-ci.yml` file could be committed to a protected branch and later, if a pipeline is run against that branch, result in exfiltration of group CI/CD variables.
+
+{{< /alert >}}
 
 ### For all projects in an instance
 
@@ -153,7 +150,7 @@ you must either:
 Administrators of GitLab Self-Managed instances can customize the initial default branch protection for projects hosted on that instance. Individual
 groups and subgroups can override the instance default setting for their projects.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Repository**.
 1. Expand **Default branch**.
 1. Select [**Initial default branch protection**](#protect-initial-default-branches).
@@ -175,14 +172,17 @@ on a per-group basis. In
 [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/), GitLab administrators can
 disable this privilege for group owners, enforcing the protection rule set for the instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Repository**.
 1. Expand the **Default branch** section.
 1. Clear the **Allow owners to manage default branch protection per group** checkbox.
 1. Select **Save changes**.
 
-> [!note]
-> GitLab administrators can still update the default branch protection of a group.
+{{< alert type="note" >}}
+
+GitLab administrators can still update the default branch protection of a group.
+
+{{< /alert >}}
 
 ### For all projects in a group
 
@@ -199,7 +199,7 @@ on a per-group basis. In
 [enforce protection of initial default branches](#prevent-overrides-of-default-branch-protection)
 which locks this setting for group owners.
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Default branch**.
 1. Select [**Initial default branch protection**](#protect-initial-default-branches).

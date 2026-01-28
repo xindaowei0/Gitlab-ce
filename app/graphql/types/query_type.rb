@@ -69,7 +69,6 @@ module Types
     end
     field :current_user, Types::CurrentUserType,
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       description: "Get information about current user."
     field :design_management, Types::DesignManagementType,
       null: false,
@@ -133,7 +132,6 @@ module Types
       ::Types::Notes::NoteType,
       null: true,
       description: 'Find a note.',
-      scopes: [:api, :read_api, :ai_workflows],
       experiment: { milestone: '15.9' } do
       argument :id, ::Types::GlobalIDType[::Note],
         required: true,
@@ -280,12 +278,6 @@ module Types
       experiment: { milestone: '18.6' },
       description: 'List of permissions for fine-grained access tokens',
       resolver: Resolvers::Authz::AccessTokens::PermissionsResolver
-
-    field :security_configuration, ::Types::Security::ConfigurationType,
-      null: true,
-      calls_gitaly: true,
-      description: 'Security configuration for the project',
-      resolver: ::Resolvers::Security::ConfigurationResolver
 
     def design_management
       DesignManagementObject.new(nil)

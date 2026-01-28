@@ -19,9 +19,12 @@ title: Debian packages in the package registry
 
 {{< /history >}}
 
-> [!warning]
-> The Debian package registry for GitLab is under development and isn't ready for production use. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/6057) details the remaining
-> work and timelines to make it production ready. Support for [Debian packages is an experiment](../package_registry/supported_functionality.md), and has known security vulnerabilities.
+{{< alert type="warning" >}}
+
+The Debian package registry for GitLab is under development and isn't ready for production use. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/6057) details the remaining
+work and timelines to make it production ready. Support for [Debian packages is an experiment](../package_registry/supported_functionality.md), and has known security vulnerabilities.
+
+{{< /alert >}}
 
 Publish Debian packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.
@@ -51,8 +54,11 @@ disabled by default.
 [GitLab administrators with access to the GitLab Rails console](../../../administration/feature_flags/_index.md)
 can opt to enable it.
 
-> [!warning]
-> Understand the [stability and security risks of enabling features still in development](../../../administration/feature_flags/_index.md#risks-when-enabling-features-still-in-development).
+{{< alert type="warning" >}}
+
+Understand the [stability and security risks of enabling features still in development](../../../administration/feature_flags/_index.md#risks-when-enabling-features-still-in-development).
+
+{{< /alert >}}
 
 To enable it:
 
@@ -70,8 +76,11 @@ Feature.disable(:debian_packages)
 
 The Debian group repository is also behind a second feature flag that is disabled by default.
 
-> [!warning]
-> Understand the [stability and security risks of enabling features still in development](../../../administration/feature_flags/_index.md#risks-when-enabling-features-still-in-development).
+{{< alert type="warning" >}}
+
+Understand the [stability and security risks of enabling features still in development](../../../administration/feature_flags/_index.md#risks-when-enabling-features-still-in-development).
+
+{{< /alert >}}
 
 To enable it:
 
@@ -276,17 +285,3 @@ To download a source package:
    ```shell
    sudo apt-get source -t <codename> <package-name>
    ```
-
-## Delete a Debian package
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).
