@@ -245,3 +245,19 @@ label {
 .issue-token-remove-button:focus {
   @apply gl-focus;
 }
+
+/* Prevent zoom on input focus for mobile devices */
+@media (max-width: 768px) and (hover: none) and (pointer: coarse) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  select,
+  textarea,
+  .ProseMirror {
+    font-size: 1rem !important;
+  }
+}
