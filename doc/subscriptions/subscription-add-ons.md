@@ -47,12 +47,12 @@ To view which roles can access GitLab Duo Core, see [GitLab Duo group permission
 
 ### GitLab Duo Self-Hosted
 
-If you have an offline license, GitLab Duo Core is not available on
-GitLab Duo Self-Hosted because GitLab Duo Core requires connection to the GitLab AI Gateway.
+If you are a customer with an offline license, GitLab Duo Core is not available on
+GitLab Duo Self-Hosted because GitLab Duo Core requires connection to the GitLab AI gateway.
 
-If you have an online license, you can use GitLab Duo Core in combination with
-GitLab Duo Self-Hosted. To use GitLab Duo Core, you must select the GitLab AI vendor model
-for GitLab Duo Chat (Classic) and Code Suggestions for the instance.
+If you are a customer with an online license, you can use GitLab Duo Core in combination with
+GitLab Duo Self-Hosted, but to enable GitLab Duo Core you must select the GitLab AI vendor model
+for GitLab Duo Chat and Code Suggestions for the entire instance.
 
 ### GitLab Duo Core limits
 
@@ -75,31 +75,6 @@ Limits do not apply to GitLab Duo Pro or Enterprise.
 GitLab Duo Pro and Enterprise require you to purchase seats and assign them to team members.
 The seat-based model gives you control over feature access and cost management
 based on your specific team needs.
-
-## GitLab Duo Agent Platform Self-Hosted
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- Introduced in GitLab 18.8
-
-{{< /history >}}
-
-> [!note]
-> GitLab Duo Agent Platform Self-Hosted is available only to customers with an offline license.
-
-GitLab Duo Agent Platform Self-Hosted provides access to the GitLab Duo Agent Platform for
-customers who use their own models on their self-deployed AI Gateway.
-
-Customers with this add-on are billed based on seat usage instead of [usage-based billing](gitlab_credits.md).
-
-To purchase GitLab Duo Agent Platform Self-Hosted, contact the
-[GitLab Sales team](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/).
 
 ## Purchase GitLab Duo
 

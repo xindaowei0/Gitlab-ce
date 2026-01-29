@@ -105,13 +105,16 @@ if the merge request affects files they own.
 
 For more information, see the [official Git documentation](https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History).
 
-> [!warning]
-> If a merge request is rebased by someone other than the user who originally committed the changes,
-> the commit history is rewritten with a new committer. This might enable users who
-> previously committed changes in a merge request to now approve changes in it, as they are
-> no longer a committer.
-> 
-> See also [approving after rebase](../../../../topics/git/git_rebase.md#approving-after-rebase)
+{{< alert type="warning" >}}
+
+If a merge request is rebased by someone other than the user who originally committed the changes,
+the commit history is rewritten with a new committer. This might enable users who
+previously committed changes in a merge request to now approve changes in it, as they are
+no longer a committer.
+
+See also [approving after rebase](../../../../topics/git/git_rebase.md#approving-after-rebase)
+
+{{< /alert >}}
 
 ## Prevent editing approval rules in merge requests
 
@@ -146,9 +149,12 @@ When you change this field, it can affect all open merge requests depending on t
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default requiring re-authentication by using SAML authentication is available. To hide the feature, an administrator can
-> [disable the feature flag](../../../../administration/feature_flags/_index.md) named `ff_require_saml_auth_to_approve`. On GitLab.com and GitLab Dedicated, this feature is available.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default requiring re-authentication by using SAML authentication is available. To hide the feature, an administrator can
+[disable the feature flag](../../../../administration/feature_flags/_index.md) named `ff_require_saml_auth_to_approve`. On GitLab.com and GitLab Dedicated, this feature is available.
+
+{{< /alert >}}
 
 You can force potential approvers to first authenticate with SAML or a password.
 This permission enables an electronic signature for approvals, such as the one defined by

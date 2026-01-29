@@ -1,6 +1,6 @@
 import { Blockquote } from '@tiptap/extension-blockquote';
 import { wrappingInputRule } from '@tiptap/core';
-import { getMarkdownSource } from '../services/markdown_source';
+import { getMarkdownSource } from '../services/markdown_sourcemap';
 
 export default Blockquote.extend({
   addOptions() {

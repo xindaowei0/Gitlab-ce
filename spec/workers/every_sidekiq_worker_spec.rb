@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Every Sidekiq worker', feature_category: :sidekiq do
+RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
   include EverySidekiqWorkerTestHelper
 
   let(:workers_without_defaults) do
@@ -160,7 +160,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :sidekiq do
         'Ci::BuildPrepareWorker' => 3,
         'Ci::BuildScheduleWorker' => 3,
         'Ci::BuildTraceChunkFlushWorker' => 3,
-        'Ci::BulkDeleteExpiredJobArtifactsWorker' => 0,
         'Ci::CreateDownstreamPipelineWorker' => 3,
         'Ci::DailyBuildGroupReportResultsWorker' => 3,
         'Ci::DeleteObjectsWorker' => 0,
@@ -171,7 +170,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :sidekiq do
         'Ci::Minutes::UpdateProjectAndNamespaceUsageWorker' => 3,
         'Ci::Minutes::UpdateGitlabHostedRunnerMonthlyUsageWorker' => 3,
         'Ci::Observability::ExportWorker' => 3,
-        'Ci::Observability::GroupExportWorker' => 3,
         'Ci::PipelineArtifacts::CoverageReportWorker' => 3,
         'Ci::PipelineArtifacts::CreateQualityReportWorker' => 3,
         'Ci::PipelineCleanupRefWorker' => 3,
@@ -180,7 +178,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :sidekiq do
         'Ci::Refs::UnlockPreviousPipelinesWorker' => 3,
         'Ci::ResourceGroups::AssignResourceFromResourceGroupWorker' => 3,
         'Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2' => 3,
-        'Ci::ScheduleBulkDeleteJobArtifactCronWorker' => false,
         'Ci::TestFailureHistoryWorker' => 3,
         'Ci::TriggerDownstreamSubscriptionsWorker' => 3,
         'Ci::UnlockPipelinesInQueueWorker' => 0,

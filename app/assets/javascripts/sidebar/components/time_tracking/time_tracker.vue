@@ -138,7 +138,7 @@ export default {
       },
       update(data) {
         this.timeTracking = {
-          ...data.namespace?.issuable,
+          ...data.workspace?.issuable,
         };
       },
     },

@@ -17,9 +17,9 @@ An API for [group wikis](group_wikis.md) is also available.
 
 Comments on a wiki page are called `notes`. To interact with them, use the [notes API](notes.md#project-wikis).
 
-## List all wiki pages
+## List wiki pages
 
-Lists all wiki pages for a specified project.
+Get all wiki pages for a given project.
 
 ```plaintext
 GET /projects/:id/wikis
@@ -62,9 +62,9 @@ Example response:
 ]
 ```
 
-## Retrieve a wiki page
+## Get a wiki page
 
-Retrieves a specified wiki page for a project.
+Get a wiki page for a given project.
 
 ```plaintext
 GET /projects/:id/wikis/:slug
@@ -94,9 +94,9 @@ Example response:
 }
 ```
 
-## Create a wiki page
+## Create a new wiki page
 
-Creates a wiki page for a specified project with the given title, slug, and content.
+Creates a new wiki page for the given repository with the given title, slug, and content.
 
 ```plaintext
 POST /projects/:id/wikis
@@ -157,9 +157,9 @@ Example response:
 }
 ```
 
-## Update a wiki page
+## Edit an existing wiki page
 
-Updates a specified wiki page. At least one parameter is required to update the wiki page.
+Updates an existing wiki page. At least one parameter is required to update the wiki page.
 
 ```plaintext
 PUT /projects/:id/wikis/:slug
@@ -194,7 +194,7 @@ Example response:
 
 ## Delete a wiki page
 
-Deletes a specified wiki page.
+Deletes a wiki page with a given slug.
 
 ```plaintext
 DELETE /projects/:id/wikis/:slug

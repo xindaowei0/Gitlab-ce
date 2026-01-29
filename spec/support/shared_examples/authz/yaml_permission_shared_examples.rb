@@ -139,14 +139,11 @@ RSpec.shared_examples 'yaml backed permission' do
     end
 
     context 'when resource is defined' do
-      let(:resource) do
-        ::Authz::Resource.new({
+      before do
+        resource = ::Authz::Resource.new({
           name: 'The Resource', description: 'A resource', feature_category: 'a_resource_feature_category'
         }, 'source_file')
-      end
-
-      before do
-        allow(instance).to receive(:resource_definition).and_return(resource)
+        allow(::Authz::Resource).to receive(:all).and_return({ resource_name.to_sym => resource })
       end
 
       it 'returns the resource\'s name' do

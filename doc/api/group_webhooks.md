@@ -21,9 +21,9 @@ Prerequisites:
 
 - You must be an Administrator or have the Owner role for the group.
 
-## List all group hooks
+## List group hooks
 
-Lists all group hooks for a specified group.
+Get a list of group hooks
 
 ```plaintext
 GET /groups/:id/hooks
@@ -90,9 +90,9 @@ Example response:
 ]
 ```
 
-## Retrieve a group hook
+## Get a group hook
 
-Retrieves a specified group hook.
+Get a specific hook for a group.
 
 ```plaintext
 GET /groups/:id/hooks/:hook_id
@@ -157,7 +157,7 @@ Example response:
 }
 ```
 
-## List all group hook events
+## Get group hook events
 
 {{< history >}}
 
@@ -165,7 +165,7 @@ Example response:
 
 {{< /history >}}
 
-Lists all events for a specified group hook in the past seven days from the start date.
+Get a list of events for a specific group hook in the past seven days from start date.
 
 ```plaintext
 GET /groups/:id/hooks/:hook_id/events
@@ -481,9 +481,9 @@ Example response:
 }
 ```
 
-## Create a group hook
+## Add a group hook
 
-Creates a group hook for a specified group.
+Adds a hook to a specified group.
 
 ```plaintext
 POST /groups/:id/hooks
@@ -571,9 +571,9 @@ Example response:
 }
 ```
 
-## Update a group hook
+## Edit group hook
 
-Updates a group hook for a specified group.
+Edits a hook for a specified group.
 
 ```plaintext
 PUT /groups/:id/hooks/:hook_id
@@ -670,7 +670,7 @@ Example response:
 
 ## Delete a group hook
 
-Deletes a specified group hook. This is an idempotent method and can be called multiple times.
+Deletes a hook from a group. This is an idempotent method and can be called multiple times.
 Either the hook is available or not.
 
 ```plaintext
@@ -733,7 +733,7 @@ Example response:
 {"message":"201 Created"}
 ```
 
-## Update a custom header
+## Set a custom header
 
 {{< history >}}
 
@@ -741,7 +741,7 @@ Example response:
 
 {{< /history >}}
 
-Updates a custom header for a specified group hook.
+Sets a custom header.
 
 ```plaintext
 PUT /groups/:id/hooks/:hook_id/custom_headers/:key
@@ -798,15 +798,13 @@ curl --request DELETE \
 
 On success, no message is returned.
 
-## Update a URL variable
+## Set a URL variable
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
 
 {{< /history >}}
-
-Updates a URL variable for a specified group hook.
 
 ```plaintext
 PUT /groups/:id/hooks/:hook_id/url_variables/:key
@@ -832,8 +830,6 @@ curl --request PUT \
 On success, no message is returned.
 
 ## Delete a URL variable
-
-Deletes a URL variable for a specified group hook.
 
 ```plaintext
 DELETE /groups/:id/hooks/:hook_id/url_variables/:key

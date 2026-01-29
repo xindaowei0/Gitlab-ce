@@ -88,7 +88,7 @@ To set up ClickHouse Cloud:
    - Password
 
 {{< alert type="note" >}}
-ClickHouse Cloud automatically handles version upgrades and security patches. Enterprise Edition (EE) customers can schedule upgrades to control when they occur, and avoid unexpected service interruptions during business hours. For more information, see [upgrade ClickHouse](#upgrade-clickhouse).
+ClickHouse Cloud automatically handles version upgrades and security patches. Enterprise Edition (EE) customers can schedule upgrades to control when they occur, and avoid unexpected service interruptions during business hours. For more information, see [upgrade ClickHouse](#upgrade-clickhouse). 
 {{< /alert >}}
 
 After you create your ClickHouse Cloud service, you then [create the GitLab database and user](#create-database-and-user).
@@ -367,7 +367,7 @@ Prerequisites:
 
 To enable ClickHouse for Analytics:
 
-1. In the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **ClickHouse**.
 1. Select **Enable ClickHouse for Analytics**.
@@ -383,7 +383,7 @@ Prerequisites:
 
 To disable:
 
-1. In the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **ClickHouse**.
 1. Clear the **Enable ClickHouse for Analytics** checkbox.
@@ -445,7 +445,7 @@ Prerequisites:
 
 To check the status of ClickHouse migrations:
 
-1. In the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **ClickHouse**.
 1. Review the **Migration status** section if available.

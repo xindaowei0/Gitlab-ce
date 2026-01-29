@@ -37,7 +37,8 @@ describe('MergeRequest', () => {
 
     it('modifies the Markdown field', async () => {
       jest.spyOn($, 'ajax').mockImplementation();
-      const changeEvent = new Event('change', { bubbles: true, cancelable: true });
+      const changeEvent = document.createEvent('HTMLEvents');
+      changeEvent.initEvent('change', true, true);
       $('input[type=checkbox]').first().attr('checked', true)[0].dispatchEvent(changeEvent);
 
       await waitForPromises();
@@ -49,7 +50,8 @@ describe('MergeRequest', () => {
 
     it('ensure that task with only spaces does not get checked incorrectly', async () => {
       jest.spyOn($, 'ajax').mockImplementation();
-      const changeEvent = new Event('change', { bubbles: true, cancelable: true });
+      const changeEvent = document.createEvent('HTMLEvents');
+      changeEvent.initEvent('change', true, true);
       $('input[type=checkbox]').last().attr('checked', true)[0].dispatchEvent(changeEvent);
 
       await waitForPromises();
@@ -60,12 +62,16 @@ describe('MergeRequest', () => {
     });
 
     describe('tasklist', () => {
-      const lineSourcepos = '1:4-1:4';
+      const lineNumber = 8;
+      const lineSource = '- [ ] item 8';
+      const index = 3;
       const checked = true;
 
-      it('submits an ajax request on task item change', async () => {
-        const changeEvent = new Event('change', { bubbles: true, cancelable: true });
-        $('input[type=checkbox]').first().attr('checked', true)[0].dispatchEvent(changeEvent);
+      it('submits an ajax request on tasklist:changed', async () => {
+        $('.js-task-list-field').trigger({
+          type: 'tasklist:changed',
+          detail: { lineNumber, lineSource, index, checked },
+        });
 
         await waitForPromises();
 
@@ -73,13 +79,9 @@ describe('MergeRequest', () => {
           `${TEST_HOST}/frontend-fixtures/merge-requests-project/-/merge_requests/1.json`,
           {
             merge_request: {
-              description: '- [x] Task List Item\n- [ ]\n- [ ] Task List Item 2\n',
+              description: '- [ ] Task List Item\n- [ ]\n- [ ] Task List Item 2\n',
               lock_version: 0,
-              update_task: {
-                line_source: '- [x] Task List Item',
-                line_sourcepos: lineSourcepos,
-                checked,
-              },
+              update_task: { line_number: lineNumber, line_source: lineSource, index, checked },
             },
           },
         );
@@ -90,8 +92,10 @@ describe('MergeRequest', () => {
           .onPatch(`${TEST_HOST}/frontend-fixtures/merge-requests-project/-/merge_requests/1.json`)
           .reply(HTTP_STATUS_CONFLICT, {});
 
-        const changeEvent = new Event('change', { bubbles: true, cancelable: true });
-        $('input[type=checkbox]').first().attr('checked', true)[0].dispatchEvent(changeEvent);
+        $('.js-task-list-field').trigger({
+          type: 'tasklist:changed',
+          detail: { lineNumber, lineSource, index, checked },
+        });
 
         await waitForPromises();
 

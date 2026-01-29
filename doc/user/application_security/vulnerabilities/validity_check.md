@@ -24,9 +24,12 @@ title: Validity checks
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 GitLab validity checks determines whether a secret, like an access token, is active.
 A secret is active when:
@@ -62,9 +65,12 @@ for example after revoking it, re-run the `secret_detection` CI/CD job.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Validity checks support the following secret types:
 

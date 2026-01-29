@@ -5,9 +5,9 @@ import PageSizeSelector, { PAGE_SIZES } from '~/vue_shared/components/page_size_
 describe('Page size selector component', () => {
   let wrapper;
 
-  const createWrapper = ({ pageSize = 20, excludePageSizes = [] } = {}) => {
+  const createWrapper = ({ pageSize = 20, excludeLargePageSize } = {}) => {
     wrapper = shallowMount(PageSizeSelector, {
-      propsData: { value: pageSize, excludePageSizes },
+      propsData: { value: pageSize, excludeLargePageSize },
     });
   };
 
@@ -38,19 +38,17 @@ describe('Page size selector component', () => {
     });
   });
 
-  describe('when excludePageSizes is set', () => {
-    it.each([
-      [100, 20],
-      [50, 20],
-      [20, 100],
-    ])('does not show page size %s item', (excludedPageSize, selectedPageSize) => {
-      createWrapper({ excludePageSizes: [excludedPageSize], pageSize: selectedPageSize });
+  describe('when excludeLargePageSize is true', () => {
+    beforeEach(() => {
+      createWrapper({ excludeLargePageSize: true });
+    });
 
+    it('does not show page size 100 item', () => {
       expect(
         findListbox()
           .props('items')
           .map((option) => option.value),
-      ).not.toContain(excludedPageSize);
+      ).toMatchObject([20, 50]);
     });
   });
 });

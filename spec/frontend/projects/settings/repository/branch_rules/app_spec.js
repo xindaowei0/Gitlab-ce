@@ -110,14 +110,14 @@ describe('Branch rules app', () => {
     expect(findAllBranchRules().at(0).props()).toEqual(
       expect.objectContaining({
         name: nodes[0].name,
-        branchProtection: expect.objectContaining({ allowForcePush: true }),
+        branchProtection: nodes[0].branchProtection,
       }),
     );
 
     expect(findAllBranchRules().at(1).props()).toEqual(
       expect.objectContaining({
         name: nodes[1].name,
-        branchProtection: expect.objectContaining({ allowForcePush: false }),
+        branchProtection: nodes[1].branchProtection,
       }),
     );
   });

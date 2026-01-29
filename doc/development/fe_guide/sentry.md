@@ -12,9 +12,12 @@ GitLab.com is configured to report to our Sentry instance at **Admin** > **Metri
 
 We monitor two kinds of data: **Errors** and **Performance**.
 
-> [!note]
-> The [Frontend Observability Working Group](https://handbook.gitlab.com/handbook/company/working-groups/frontend-observability/) is looking to improve how we use Sentry. GitLab team members can provide feedback at
-> [issue #427402](https://gitlab.com/gitlab-org/gitlab/-/issues/427402).
+{{< alert type="note" >}}
+
+The [Frontend Observability Working Group](https://handbook.gitlab.com/handbook/company/working-groups/frontend-observability/) is looking to improve how we use Sentry. GitLab team members can provide feedback at
+[issue #427402](https://gitlab.com/gitlab-org/gitlab/-/issues/427402).
+
+{{< /alert >}}
 
 ## Start using Sentry
 
@@ -66,9 +69,12 @@ Once errors are captured, they appear in Sentry. For example you can see the
 
 In the list, select any error to see more details... and ideally propose a solution for it!
 
-> [!note]
-> We suggest filtering errors by the environments `gprd` and `gprd-cny`, as there is some spam in our
-> environment data.
+{{< alert type="note" >}}
+
+We suggest filtering errors by the environments `gprd` and `gprd-cny`, as there is some spam in our
+environment data.
+
+{{< /alert >}}
 
 ### Exploring error data
 

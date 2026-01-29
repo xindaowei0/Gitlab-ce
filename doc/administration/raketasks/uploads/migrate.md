@@ -91,10 +91,13 @@ The Rake task uses three parameters to find uploads to migrate:
 | `model_class`    | string        | Type of the model to migrate from.                     |
 | `mount_point`    | string/symbol | Name of the model's column the uploader is mounted on. |
 
-> [!note]
-> These parameters are mainly internal to the structure of GitLab, you may want to refer to the task list
-> instead below. After running these individual tasks, we recommend that you run the [all-in-one Rake task](#all-in-one-rake-task)
-> to migrate any uploads not included in the listed types.
+{{< alert type="note" >}}
+
+These parameters are mainly internal to the structure of GitLab, you may want to refer to the task list
+instead below. After running these individual tasks, we recommend that you run the [all-in-one Rake task](#all-in-one-rake-task)
+to migrate any uploads not included in the listed types.
+
+{{< /alert >}}
 
 This task also accepts an environment variable which you can use to override
 the default batch size:
@@ -174,13 +177,16 @@ sudo -u git -H bundle exec rake "gitlab:uploads:migrate[DesignManagement::Design
 If you need to disable [object storage](../../object_storage.md) for any reason, you must first
 migrate your data out of object storage and back into your local storage.
 
-> [!warning]
-> **Extended downtime is required** so no new files are created in object storage during
-> the migration. A configuration setting to allow migrating
-> from object storage to local files with only a brief moment of downtime for configuration changes
-> is tracked [in this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/30979).
-> 
-> **Additionally,** in Cloud Native GitLab, it is generally unsafe to migrate data to local storage because it is ephemeral and not shared with all GitLab Rails application containers.
+{{< alert type="warning" >}}
+
+**Extended downtime is required** so no new files are created in object storage during
+the migration. A configuration setting to allow migrating
+from object storage to local files with only a brief moment of downtime for configuration changes
+is tracked [in this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/30979).
+
+**Additionally,** in Cloud Native GitLab, it is generally unsafe to migrate data to local storage because it is ephemeral and not shared with all GitLab Rails application containers.
+
+{{< /alert >}}
 
 ### All-in-one Rake task
 

@@ -19,14 +19,10 @@ new UsernameValidator(); // eslint-disable-line no-new
 new LengthValidator(); // eslint-disable-line no-new
 new NoEmojiValidator(); // eslint-disable-line no-new
 
-// This is implemented directly in app/assets/javascripts/authentication/sign_in/components/sign_in_form.vue
-if (!gon.features.signInFormVue) {
-  appendUrlFragment();
-  toggleRememberMePasskey();
-}
-
+appendUrlFragment();
 appendRedirectQuery();
 toggleRememberMeQuery();
+toggleRememberMePasskey();
 initVueAlerts();
 initLanguageSwitcher();
 initEmailVerification();

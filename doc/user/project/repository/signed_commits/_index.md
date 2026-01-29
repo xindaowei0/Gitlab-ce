@@ -27,9 +27,12 @@ It's important to understand the difference between signed and verified commits:
 If GitLab can verify the committer's identity with a public key, the commit is
 marked **Verified** in the GitLab UI.
 
-> [!note]
-> The committer and author fields are distinct in Git. The author writes the commit, and the committer
-> applies it. Commit signing verifies only the committer's identity.
+{{< alert type="note" >}}
+
+The committer and author fields are distinct in Git. The author writes the commit, and the committer
+applies it. Commit signing verifies only the committer's identity.
+
+{{< /alert >}}
 
 GitLab supports the following commit signing methods:
 
@@ -45,7 +48,7 @@ To review commits for a merge request, or for an entire project, and verify they
 1. To review commits:
    - For a project, select **Code** > **Commits**.
    - For a merge request:
-     1. In the left sidebar, select **Code** > **Merge requests**, then select your merge request.
+     1. Select **Code** > **Merge requests**, then select your merge request.
      1. Select **Commits**.
 1. Identify the commit you want to review. Depending on the verification status of the signature,
    signed commits display either a **Verified** or **Unverified** badge.
@@ -68,9 +71,9 @@ to check a commit's signature.
 
 GitLab uses SSH to sign commits created through the web UI.
 To verify these commits locally, obtain the GitLab public key for signing web commits
-using the [Web Commits API](../../../../api/web_commits.md#retrieve-public-signing-key).
+using the [Web Commits API](../../../../api/web_commits.md#get-public-signing-key).
 
-### Mailmap email detection for signed commits
+### Use `gitmailmap` with verified commits
 
 {{< history >}}
 
@@ -78,18 +81,18 @@ using the [Web Commits API](../../../../api/web_commits.md#retrieve-public-signi
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This flag enables the infrastructure for `mailmap` detection. Full `mailmap` support requires
-> additional configuration and is not yet enabled by default.
+{{< alert type="flag" >}}
 
-GitLab stores the original committer email address for signed commits (SSH, GPG, and X.509).
-This prepares GitLab to detect when [`gitmailmap`](https://git-scm.com/docs/gitmailmap)
-modifies a commit's email. A `mailmap` maps author and committer names and email addresses
-to different values.
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
-For verified signatures with `mailmapped` committer emails, GitLab displays an orange verified label with a warning sign.
+{{< /alert >}}
+
+The [`gitmailmap`](https://git-scm.com/docs/gitmailmap) feature allows users to map author names and email addresses.
+GitLab uses these email addresses to provide links to the commit author.
+When using a `mailmap` author mapping, it's possible to have a verified commit with an unverified author email.
+
+For SSH and UI signatures with `mailmap` author mappings, GitLab displays an orange verified label with a warning sign.
 To restore the green verified label, verify the mapped email address, or remove the `mailmap` entry.
 
 ## Enforce signed commits with push rules

@@ -100,7 +100,7 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data.namespace?.issuable;
+        return data.workspace?.issuable;
       },
       skip() {
         return !this.iid;
@@ -109,7 +109,7 @@ export default {
         if (!data) {
           return;
         }
-        const issuable = data.namespace?.issuable;
+        const issuable = data.workspace?.issuable;
         if (issuable) {
           this.selected = issuable.assignees.nodes
             .filter((node) => node.type !== userTypes.placeholder)

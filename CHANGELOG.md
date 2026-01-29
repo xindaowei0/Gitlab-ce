@@ -488,27 +488,6 @@ entry.
 - [Fix 20 rubocop violations for Layout/ArrayAlignment](https://gitlab.com/gitlab-org/gitlab/-/commit/d7277a5392e541ddbfd436e762c6abd6411d2d77) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200147))
 - [Quarantine a flaky test](https://gitlab.com/gitlab-org/gitlab/-/commit/ac7c5c8ba97b3dd4fe6cda9c3deea0be0dfeea5e) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/214950))
 
-## 18.7.2 (2026-01-20)
-
-### Fixed (8 changes)
-
-- [Disable async_insert in build and pipeline sync operations](https://gitlab.com/gitlab-org/security/gitlab/-/commit/8e5a7028c64d134fcca7b2a6ba89cbff0320bf64)
-- [Disable Sidekiq retries for ClickHouse pipeline/build sync workers](https://gitlab.com/gitlab-org/security/gitlab/-/commit/3469cf61ffc33a5186c5c0dc108d90b521737c61)
-- [Allow user namespaces to be indexed in Zoekt for self-managed](https://gitlab.com/gitlab-org/security/gitlab/-/commit/80d1ce678b06a2d599481a90084e9fa31088eee8) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218904)) **GitLab Enterprise Edition**
-- [Exclude Git LFS paths from Git HTTP throttling](https://gitlab.com/gitlab-org/security/gitlab/-/commit/e96f86cc5bcdbe0a22468dfc07ef39ef8a903fc2)
-- [Fix migration health check endpoint](https://gitlab.com/gitlab-org/security/gitlab/-/commit/35813c8895bc080d7d72d7c69716a374c084da6f)
-- [Recreate p_sent_notifications.reply_key index](https://gitlab.com/gitlab-org/security/gitlab/-/commit/02c0a479af12c482f0237c967981614d800a0ac7)
-- [Fix git push error for remote flows](https://gitlab.com/gitlab-org/security/gitlab/-/commit/0be85e3a2c0fdcc4113185be9a32f6ef52f8460b) **GitLab Enterprise Edition**
-- [Fix container_repositories index repair to handle 1-to-1 relationship](https://gitlab.com/gitlab-org/security/gitlab/-/commit/9aa8d96cd9245a97828d65162251ce194958b7da)
-
-### Security (5 changes)
-
-- [Reject expired keys and blocked users](https://gitlab.com/gitlab-org/security/gitlab/-/commit/0504a0a8a3e437a535d2664e2f5819a7bf9a9c3d) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5615))
-- [Limit JWT token size in Jira Connect to prevent DoS](https://gitlab.com/gitlab-org/security/gitlab/-/commit/ef78fca8bb6823bedd59cd8d2ebc7158335dfb3f) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5661))
-- [Fix endless redirection loop in wikis for prepared redirect file](https://gitlab.com/gitlab-org/security/gitlab/-/commit/b7005dd1d9df8f429e4c633048ce6d53f0aec8e2) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5611))
-- [Adds size validation to job token before decoding](https://gitlab.com/gitlab-org/security/gitlab/-/commit/f74981ae0e3abd03584ed4a2acf3dcb25461a694) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5623))
-- [Prevent bypass 2FA with WebAuthn & passkey authentication](https://gitlab.com/gitlab-org/security/gitlab/-/commit/a0e071e78f995a6aa0253c69ee9f224fdc0c3ddc) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5643))
-
 ## 18.7.1 (2026-01-07)
 
 ### Fixed (1 change)
@@ -1242,25 +1221,6 @@ entry.
 - [Change the urgency of Ci::CreateDownstreamPipelineWorker](https://gitlab.com/gitlab-org/gitlab/-/commit/3c9c6c78e20c58b0543652be65eb3d9c675f7c4b) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/212782))
 - [Remove destroy_fork_network_on_archive feature flag](https://gitlab.com/gitlab-org/gitlab/-/commit/9ce139e5d9330c2bf3da3dcb2275df64ac672602) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/212714))
 - [Loose Foreign Keys Cleanup Workers should use sticky connections](https://gitlab.com/gitlab-org/gitlab/-/commit/99ae4f5fca9bbcd8e156002c3dca8c6e259cd7e0) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/212600))
-
-## 18.6.4 (2026-01-20)
-
-### Fixed (6 changes)
-
-- [Disable async_insert in build and pipeline sync operations](https://gitlab.com/gitlab-org/security/gitlab/-/commit/8c1063719f74226c2dc20557d6f94af462f887b9)
-- [Disable Sidekiq retries for ClickHouse pipeline/build sync workers](https://gitlab.com/gitlab-org/security/gitlab/-/commit/cf0adfcad4d9dcdac7a0c7c2dac4afaffab8ab9f)
-- [Allow user namespaces to be indexed in Zoekt for self-managed](https://gitlab.com/gitlab-org/security/gitlab/-/commit/88620e5775fc678fcaffb7bd62b2ad8199cd0e3b) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218907)) **GitLab Enterprise Edition**
-- [Exclude Git LFS paths from Git HTTP throttling](https://gitlab.com/gitlab-org/security/gitlab/-/commit/9adc444888b9086176a38e2fa60445efa6033810)
-- [Fix git push error for remote flows](https://gitlab.com/gitlab-org/security/gitlab/-/commit/62721d5ccfc9ff207fd92c5b5c6d5ece1f0b0a9d) **GitLab Enterprise Edition**
-- [Fix container_repositories index repair to handle 1-to-1 relationship](https://gitlab.com/gitlab-org/security/gitlab/-/commit/696fe2cd2aee758f489a7f660e706e163e7fb948)
-
-### Security (5 changes)
-
-- [Reject expired keys and blocked users](https://gitlab.com/gitlab-org/security/gitlab/-/commit/275f77cf73d1bac7ddfd7e8e3d6e7fccf0987a00) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5610))
-- [Limit JWT token size in Jira Connect to prevent DoS](https://gitlab.com/gitlab-org/security/gitlab/-/commit/cbc91bf7e7a09f21e568702f2dab4da512ec50b0) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5660))
-- [Fix endless redirection loop in wikis for prepared redirect file](https://gitlab.com/gitlab-org/security/gitlab/-/commit/6c5588edda66d6a9a43435cda0d77c21e102a14c) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5612))
-- [Adds size validation to job token before decoding](https://gitlab.com/gitlab-org/security/gitlab/-/commit/b5eaaedff99e39f8ea44279e9a24acb08fc6e3ca) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5624))
-- [Prevent bypass 2FA with WebAuthn & passkey authentication](https://gitlab.com/gitlab-org/security/gitlab/-/commit/a92850035467b57e2b499415f0feaa097ae4620c) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5644))
 
 ## 18.6.3 (2026-01-07)
 
@@ -5699,7 +5659,7 @@ entry.
 - [Remove store_arkose_session feature flag](https://gitlab.com/gitlab-org/gitlab/-/commit/87270f6fb2b1cb00167f2967ef5731387c0aec9f) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196772))
 - [Remove explore_pipeline_status feature flag](https://gitlab.com/gitlab-org/gitlab/-/commit/05628250ee8c0395f5365e6b292ad69d0bf22669) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196165))
 - [Add node_modules to default dependency scanning excluded paths](https://gitlab.com/gitlab-org/gitlab/-/commit/5d5f3620c9353673b108257fee606197f24b8ed4) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/195988)) **GitLab Enterprise Edition**
-- [Api#buildUrl skipped if input is an absolute URL](https://gitlab.com/gitlab-org/gitlab/-/commit/56305277fdc7a90a527fa79d26ea31c11df909e0) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196109))
+- [Api#buidlUrl skipped if input is an absolute URL](https://gitlab.com/gitlab-org/gitlab/-/commit/56305277fdc7a90a527fa79d26ea31c11df909e0) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196109))
 - [Cleanup use_approval_policy_rules_for_approval_rules feature](https://gitlab.com/gitlab-org/gitlab/-/commit/9835720270ec3814d226ced0539a958025b0ea38) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/191927)) **GitLab Enterprise Edition**
 - [Add PG index to support code suggestions filtering](https://gitlab.com/gitlab-org/gitlab/-/commit/e7c65dde45b8a80d2fc84d8401088a107f7eefa6) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194935))
 - [Finalize BBM MigrateScimIdentities](https://gitlab.com/gitlab-org/gitlab/-/commit/1a269e6a40de976fe10815ae72c475571b44a669) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/193954))

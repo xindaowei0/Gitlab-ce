@@ -107,8 +107,7 @@ class Projects::JobsController < Projects::ApplicationController
     return access_denied! unless can?(current_user, :play_job, @build)
     return respond_422 unless @build.playable?
 
-    result = @build.play(current_user, play_params[:job_variables_attributes])
-    job = result.payload[:job]
+    job = @build.play(current_user, play_params[:job_variables_attributes])
 
     if job.is_a?(Ci::Bridge)
       redirect_to pipeline_path(job.pipeline)
