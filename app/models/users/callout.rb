@@ -100,20 +100,20 @@ module Users
       # 97 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196130
       # EE-only
       pipl_compliance_alert: 98,
-      # 99 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221009
+      new_merge_request_dashboard_welcome: 99,
       pipeline_inputs_announcement_banner: 100,
       pipeline_new_inputs_adoption_banner: 101,
       pipeline_schedules_inputs_adoption_banner: 102,
       product_usage_data_collection_changes: 103,
-      # 104 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218816
-      # 105 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218816
+      dora_dashboard_migration_group: 104,
+      dora_dashboard_migration_project: 105,
       # 106 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202983
       # 107 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/202983
       explore_duo_core_banner: 108, # EE-only
       merge_request_dashboard_display_preferences_popover: 109,
       vulnerability_archival: 110, # EE-only
       duo_amazon_q_alert: 111, # EE-only
-      # 112 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221009
+      personal_homepage_preferences_banner: 112,
       # 113 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210564
       email_otp_enrollment_callout: 114,
       merge_request_dashboard_show_drafts: 115,
@@ -122,8 +122,7 @@ module Users
       work_item_consolidated_list_feedback: 118,
       ai_experiment_sast_fp_detection: 119, # EE-only
       vulnerability_report_limited_experience: 120, # EE-only
-      file_tree_browser_popover: 121,
-      virtual_registry_permission_change_alert: 122 # EE-only
+      file_tree_browser_popover: 121
     }
 
     validates :feature_name,

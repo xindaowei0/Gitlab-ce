@@ -1,4 +1,6 @@
-function frontmatter(state, node) {
+import { preserveUnchanged } from '../serialization_helpers';
+
+const frontmatter = preserveUnchanged((state, node) => {
   const { language } = node.attrs;
   const syntax = {
     toml: '+++',
@@ -11,6 +13,6 @@ function frontmatter(state, node) {
   state.ensureNewLine();
   state.write(syntax);
   state.closeBlock(node);
-}
+});
 
 export default frontmatter;

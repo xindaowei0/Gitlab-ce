@@ -150,10 +150,13 @@ You can configure custom domains for:
 
 For more information, see [custom domains](../../administration/dedicated/configure_instance/network_security.md#custom-domains).
 
-> [!note]
-> GitLab Pages does not support custom domains. Pages sites are accessible only at
-> `tenant_name.gitlab-dedicated.site`, regardless of any custom domain configured for your
-> GitLab Dedicated instance.
+{{< alert type="note" >}}
+
+GitLab Pages does not support custom domains. Pages sites are accessible only at
+`tenant_name.gitlab-dedicated.site`, regardless of any custom domain configured for your
+GitLab Dedicated instance.
+
+{{< /alert >}}
 
 ### Object storage downloads
 
@@ -208,9 +211,12 @@ You can use [GitLab Pages](../../user/project/pages/_index.md) on GitLab Dedicat
 
 Your website uses the domain `tenant_name.gitlab-dedicated.site`, where `tenant_name` matches your instance URL.
 
-> [!note]
-> Custom domains are not supported. If you add a custom domain like `gitlab.my-company.com`,
-> you still access your website at `tenant_name.gitlab-dedicated.site`.
+{{< alert type="note" >}}
+
+Custom domains are not supported. If you add a custom domain like `gitlab.my-company.com`,
+you still access your website at `tenant_name.gitlab-dedicated.site`.
+
+{{< /alert >}}
 
 Control access to your website with:
 
@@ -346,10 +352,13 @@ The following features require direct server access and cannot be configured:
 | [Mattermost](../../integration/mattermost/_index.md)          | Integrated team chat and collaboration platform.                   | Use external chat solutions.                                                                                              |
 | [Server-side Git hooks](../../administration/server_hooks.md) | Custom scripts that run on Git events (pre-receive, post-receive). | Use [push rules](../../user/project/repository/push_rules.md) or [webhooks](../../user/project/integrations/webhooks.md). |
 
-> [!note]
-> Server-side Git hooks are not supported for security and performance reasons.
-> Instead, use [push rules](../../user/project/repository/push_rules.md) to enforce repository policies
-> or [webhooks](../../user/project/integrations/webhooks.md) to trigger external actions on Git events.
+{{< alert type="note" >}}
+
+Server-side Git hooks are not supported for security and performance reasons.
+Instead, use [push rules](../../user/project/repository/push_rules.md) to enforce repository policies
+or [webhooks](../../user/project/integrations/webhooks.md) to trigger external actions on Git events.
+
+{{< /alert >}}
 
 ## Service level availability
 

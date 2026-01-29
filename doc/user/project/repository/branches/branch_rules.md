@@ -75,9 +75,12 @@ To view branch rules and protections for a single branch:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -102,8 +105,11 @@ To create a branch rule:
 
 ### Add a branch rule protection
 
-> [!note]
-> Not available for `all branches`.
+{{< alert type="note" >}}
+
+Not available for `all branches`.
+
+{{< /alert >}}
 
 To add protections to a new branch:
 
@@ -123,8 +129,11 @@ To add protections to a new branch:
 
 {{< /details >}}
 
-> [!note]
-> Not available for `all branches`.
+{{< alert type="note" >}}
+
+Not available for `all branches`.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -134,7 +143,7 @@ To add a merge request approval rule:
 
 1. From the [branch rule details](#view-branch-rule-details) page, go to the **Merge request approvals** section.
 1. In the **Approval rules** section, select **Add approval rule**.
-1. In the right sidebar, complete the fields:
+1. On the right sidebar, complete the fields:
    - Enter a **Rule name**.
    - In **Required number of approvals**, enter a value (`0`-`100`).
 
@@ -203,8 +212,11 @@ To edit a squash option:
 
 {{< /history >}}
 
-> [!note]
-> Not available for `all protected branches`.
+{{< alert type="note" >}}
+
+Not available for `all protected branches`.
+
+{{< /alert >}}
 
 To add a status check service:
 
@@ -230,9 +242,12 @@ For more information, see [External status checks](../../merge_requests/status_c
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -252,8 +267,11 @@ To edit a branch rule target:
 
 For information about branch protection controls, see [Protected branches](protected.md).
 
-> [!note]
-> Not available for `all branches`.
+{{< alert type="note" >}}
+
+Not available for `all branches`.
+
+{{< /alert >}}
 
 ## Delete a branch rule
 
@@ -266,9 +284,18 @@ For information about branch protection controls, see [Protected branches](prote
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+Deleting a branch rule is not available for rules targeting `all branches`.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -282,9 +309,6 @@ To delete a branch rule:
 1. Next to a rule you want to delete, select **View details**.
 1. In the upper-right corner, select **Delete rule**.
 1. On the confirmation dialog, select **Delete branch rule**.
-
-> [!note]
-> Deleting a branch rule is not available for rules targeting `all branches`.
 
 ## Related topics
 

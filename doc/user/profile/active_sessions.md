@@ -39,10 +39,13 @@ To revoke an active session:
 1. On the left sidebar, select **Active sessions**.
 1. Select **Revoke** next to a session. The current session cannot be revoked, as this would sign you out of GitLab.
 
-> [!note]
-> When any session is revoked all **Remember me** tokens for all
-> devices are revoked. For details about **Remember me**, see
-> [cookies used for sign-in](_index.md#cookies-used-for-sign-in).
+{{< alert type="note" >}}
+
+When any session is revoked all **Remember me** tokens for all
+devices are revoked. For details about **Remember me**, see
+[cookies used for sign-in](_index.md#cookies-used-for-sign-in).
+
+{{< /alert >}}
 
 ## Revoke sessions through the Rails console
 

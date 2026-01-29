@@ -14,9 +14,7 @@ title: Group activity analytics API
 
 Use this API to retrieve information about group activities. For more information, see [group activity analytics](../user/group/manage.md#group-activity-analytics).
 
-## Retrieve count of recently created issues for a group
-
-Retrieves the count of recently created issues for a specified group.
+## Get count of recently created issues for group
 
 ```plaintext
 GET /analytics/group_activity/issues_count
@@ -40,9 +38,7 @@ Example response:
 { "issues_count": 10 }
 ```
 
-## Retrieve count of recently created merge requests for a group
-
-Retrieves the count of recently created merge requests for a specified group.
+## Get count of recently created merge requests for group
 
 ```plaintext
 GET /analytics/group_activity/merge_requests_count
@@ -66,9 +62,7 @@ Example response:
 { "merge_requests_count": 10 }
 ```
 
-## Retrieve count of members recently added to a group
-
-Retrieves the count of members recently added to a specified group.
+## Get count of members recently added to group
 
 ```plaintext
 GET /analytics/group_activity/new_members_count

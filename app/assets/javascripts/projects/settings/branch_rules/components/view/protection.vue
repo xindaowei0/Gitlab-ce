@@ -60,11 +60,6 @@ export default {
       required: false,
       default: false,
     },
-    isProtectedByWarnPolicy: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     roles: {
       type: Array,
       required: false,
@@ -130,9 +125,6 @@ export default {
     isEditDisabled() {
       return this.isGroupLevel || this.isProtectedByPolicy;
     },
-    isProtectedByAnyPolicy() {
-      return this.isProtectedByPolicy || this.isProtectedByWarnPolicy;
-    },
     showDivider() {
       return this.hasRoles || this.hasUsers;
     },
@@ -155,9 +147,8 @@ export default {
 <template>
   <crud-component :title="header" :icon="icon" :count="count" data-testid="status-checks">
     <template v-if="showDescriptionSlot" #description>
-      <slot name="description">
-        {{ helpText }}
-      </slot>
+      <slot v-if="$scopedSlots.description" name="description"></slot>
+      <template v-else>{{ helpText }}</template>
     </template>
     <template #actions>
       <div v-if="glFeatures.editBranchRules && isEditAvailable" class="gl-flex">
@@ -168,10 +159,7 @@ export default {
           @click="$emit('edit')"
           >{{ __('Edit') }}
         </gl-button>
-        <disabled-by-policy-popover
-          v-if="isProtectedByAnyPolicy"
-          :is-protected-by-policy="isProtectedByPolicy"
-        />
+        <disabled-by-policy-popover v-if="isProtectedByPolicy" />
         <group-inheritance-popover
           v-else-if="isGroupLevel"
           :has-group-permissions="canAdminGroupProtectedBranches"

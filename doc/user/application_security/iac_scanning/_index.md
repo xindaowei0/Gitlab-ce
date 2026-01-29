@@ -138,9 +138,12 @@ Supported configuration formats:
 - OpenAPI
 - Terraform
 
-  > [!note]
-  > Terraform modules in a custom registry are not scanned for vulnerabilities.
-  > For more information about the proposed feature, see [issue 357004](https://gitlab.com/gitlab-org/gitlab/-/issues/357004).
+  {{< alert type="note" >}}
+
+  Terraform modules in a custom registry are not scanned for vulnerabilities.
+  For more information about the proposed feature, see [issue 357004](https://gitlab.com/gitlab-org/gitlab/-/issues/357004).
+
+  {{< /alert >}}
 
 ## Optimization
 
@@ -325,9 +328,12 @@ To use a specific analyzer version:
 1. Add the `SAST_ANALYZER_IMAGE_TAG` CI/CD variable, after the line that includes the
    `SAST-IaC.gitlab-ci.yml` template.
 
-   > [!note]
-   > Only set this variable in a specific job. If you set it at the top level, the version you set is
-   > used for other SAST analyzers.
+   {{< alert type="note" >}}
+
+   Only set this variable in a specific job. If you set it at the top level, the version you set is
+   used for other SAST analyzers.
+
+   {{< /alert >}}
 
    Set the tag to:
 
@@ -405,7 +411,7 @@ For more information see [Downloading artifacts](../../../ci/jobs/job_artifacts.
 After validating the IaC scanning results for one project, you can implement the same approach across additional projects.
 
 - Use [enforced scan execution](../detect/security_configuration.md#create-a-shared-configuration) to apply IaC scanning settings across groups.
-- Share and reuse a central ruleset by [specifying a remote configuration file](../sast/customize_rulesets.md#remote-ruleset-file).
+- Share and reuse a central ruleset by [specifying a remote configuration file](../sast/customize_rulesets.md#specify-a-remote-configuration-file).
 
 ## Troubleshooting
 

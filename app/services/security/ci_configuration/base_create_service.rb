@@ -27,9 +27,7 @@ module Security
           )
 
           return ServiceResponse.error(
-            message: ApplicationController.helpers.safe_format(
-              _('You must %{docs_link} before using Security features.'),
-              docs_link: docs_link)
+            message: _(format('You must %s before using Security features.', docs_link)).html_safe
           )
         end
 

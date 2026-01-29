@@ -116,7 +116,7 @@ export const workspaceLabelsQueryEmptyResponse = {
 
 export const issuableLabelsQueryResponse = {
   data: {
-    namespace: {
+    workspace: {
       id: 'workspace-1',
       issuable: {
         __typename: 'Issue',

@@ -22,9 +22,12 @@ ignore_in_report: true
 
 {{< /history >}}
 
-> [!warning]
-> This feature is an [experiment](../../../policy/development_stages_support.md#experiment) and subject to change without
-> notice. This feature is not ready for public testing or production use.
+{{< alert type="warning" >}}
+
+This feature is an [experiment](../../../policy/development_stages_support.md#experiment) and subject to change without
+notice. This feature is not ready for public testing or production use.
+
+{{< /alert >}}
 
 Secrets represent sensitive information your CI/CD jobs need to function. Secrets could be access tokens,
 database credentials, private keys, or similar.

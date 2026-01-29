@@ -34,20 +34,26 @@ This workflow uses an agent to connect to your cluster. The agent:
 - Is not exposed to the internet.
 - Does not require full [`cluster-admin`](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles) access to GitLab.
 
-> [!note]
-> The certificate-based integration was used for popular GitLab features like
-> GitLab-managed Apps, GitLab-managed clusters, and Auto DevOps.
+{{< alert type="note" >}}
+
+The certificate-based integration was used for popular GitLab features like
+GitLab-managed Apps, GitLab-managed clusters, and Auto DevOps.
+
+{{< /alert >}}
 
 ## Find certificate-based clusters
 
-You can find all the certificate-based clusters within a GitLab instance or group, including subgroups and projects, using [a dedicated API](../../../api/cluster_discovery.md#retrieve-certificate-based-clusters). Querying the API with a group ID returns all the certificate-based clusters defined at or below the provided group.
+You can find all the certificate-based clusters within a GitLab instance or group, including subgroups and projects, using [a dedicated API](../../../api/cluster_discovery.md#discover-certificate-based-clusters). Querying the API with a group ID returns all the certificate-based clusters defined at or below the provided group.
 
 Clusters defined in parent groups are not returned in this case. This behavior helps group Owners find all the clusters they need to migrate.
 
 Disabled clusters are returned as well to avoid accidentally leaving clusters behind.
 
-> [!note]
-> The cluster discovery API does not work for personal namespaces.
+{{< alert type="note" >}}
+
+The cluster discovery API does not work for personal namespaces.
+
+{{< /alert >}}
 
 ## Migrate generic deployments
 
