@@ -3,6 +3,17 @@
 module Observability
   class ObservabilityPresenter
     include Gitlab::Utils::StrongMemoize
+    include ReactiveCaching
+
+    self.reactive_cache_key = ->(presenter) { ['observability_presenter', presenter.id] }
+    self.reactive_cache_refresh_interval = 30.seconds
+    self.reactive_cache_lifetime = 10.minutes
+    self.reactive_cache_work_type = :external_dependency
+    self.reactive_cache_worker_finder = ->(id, *_args) do
+      # Since ObservabilityPresenter is not an ActiveRecord model, we need to reconstruct it
+      group = Group.id_in([id]).first
+      new(group, nil) if group
+    end
 
     PATHS = {
       'services' => 'Observability|Services',
@@ -19,9 +30,29 @@ module Observability
       'settings/channels' => 'Observability|Notification channels'
     }.freeze
 
+    # Required by ReactiveCaching for model name
+    def self.model_name
+      ActiveModel::Name.new(self, nil, 'ObservabilityPresenter')
+    end
+
     def initialize(group, path)
       @group = group
       @path = path
+    end
+
+    # Required by ReactiveCaching to generate cache keys
+    def id
+      @group.id
+    end
+
+    def calculate_reactive_cache
+      return {} unless observability_setting
+
+      tokens = Observability::O11yToken.generate_tokens(observability_setting)
+      tokens.transform_keys { |key| key.to_s.underscore }
+    rescue StandardError => e
+      Gitlab::ErrorTracking.log_exception(e)
+      {}
     end
 
     def title
@@ -31,14 +62,10 @@ module Observability
     def auth_tokens
       return {} unless observability_setting
 
-      tokens = Observability::O11yToken.generate_tokens(observability_setting)
-      tokens.transform_keys { |key| key.to_s.underscore }
-    rescue StandardError => e
-      Gitlab::ErrorTracking.log_exception(e)
-
-      {}
+      with_reactive_cache do |data|
+        data
+      end || {}
     end
-    strong_memoize_attr :auth_tokens
 
     def url_with_path
       return unless observability_setting&.o11y_service_url

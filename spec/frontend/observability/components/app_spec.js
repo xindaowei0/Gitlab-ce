@@ -2,6 +2,11 @@ import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import App from '~/observability/components/app.vue';
 import * as cryptoModule from '~/observability/utils/nonce';
+import axios from '~/lib/utils/axios_utils';
+
+jest.mock('~/lib/utils/axios_utils', () => ({
+  get: jest.fn(),
+}));
 
 const mockAuthManager = {
   setCallbacks: jest.fn(),
@@ -31,11 +36,22 @@ const DEFAULTS = {
   PATH: 'traces-explorer',
   TOKENS: { accessJwt: 'access-token-123', refreshJwt: 'refresh-token-456' },
   TITLE: 'Observability',
+  POLLING_ENDPOINT: '/-/observability/traces-explorer.json',
 };
 
 describe('Observability App Component', () => {
   let wrapper;
   let authCallbacks;
+
+  const expectSingleAlert = ({ variant, text }) => {
+    const alerts = wrapper.findAllComponents({ name: 'GlAlert' });
+    expect(alerts).toHaveLength(1);
+
+    const alert = alerts.at(0);
+    expect(alert.props('variant')).toBe(variant);
+    expect(alert.props('dismissible')).toBe(false);
+    expect(alert.text()).toContain(text);
+  };
 
   const createComponent = (props = {}) => {
     return shallowMountExtended(App, {
@@ -44,6 +60,7 @@ describe('Observability App Component', () => {
         path: DEFAULTS.PATH,
         authTokens: DEFAULTS.TOKENS,
         title: DEFAULTS.TITLE,
+        pollingEndpoint: DEFAULTS.POLLING_ENDPOINT,
         ...props,
       },
     });
@@ -58,9 +75,15 @@ describe('Observability App Component', () => {
       onAuthError: mockAuthManager.setCallbacks.mock.calls[0]?.[1],
     };
 
-    const iframe = wrapper.find('iframe').element;
-    const contentWindow = { postMessage: jest.fn() };
-    Object.defineProperty(iframe, 'contentWindow', { value: contentWindow });
+    const iframeWrapper = wrapper.find('iframe');
+    let iframe = null;
+    let contentWindow = null;
+
+    if (iframeWrapper.exists()) {
+      iframe = iframeWrapper.element;
+      contentWindow = { postMessage: jest.fn() };
+      Object.defineProperty(iframe, 'contentWindow', { value: contentWindow });
+    }
 
     return { iframe, contentWindow };
   };
@@ -196,6 +219,26 @@ describe('Observability App Component', () => {
 
       expect(wrapper.findByTestId('o11y-loading-status').exists()).toBe(false);
       expect(wrapper.findByTestId('o11y-error-status').exists()).toBe(true);
+
+      expectSingleAlert({
+        variant: 'danger',
+        text: 'Authentication failed. Please refresh the page.',
+      });
+    });
+
+    it('renders a non-dismissible warning alert when still provisioning', async () => {
+      await setupComponent();
+
+      wrapper.vm.isLoading = false;
+      wrapper.vm.isAuthenticated = false;
+      wrapper.vm.maxPollingAttemptsReached = true;
+      wrapper.vm.authTokensStatus = 'provisioning';
+      await nextTick();
+
+      expectSingleAlert({
+        variant: 'warning',
+        text: 'The observability service is still initializing. Please try again in a few minutes.',
+      });
     });
 
     it('can recover from error state with successful authentication', async () => {
@@ -209,6 +252,77 @@ describe('Observability App Component', () => {
       await nextTick();
 
       expect(wrapper.findByTestId('o11y-error-status').exists()).toBe(false);
+    });
+  });
+
+  describe('Polling error handling', () => {
+    const mountWithPollingError = async (status) => {
+      axios.get.mockRejectedValueOnce({ response: { status } });
+
+      await setupComponent({ authTokens: {} });
+      await Promise.resolve();
+      await nextTick();
+
+      expect(axios.get).toHaveBeenCalledWith(DEFAULTS.POLLING_ENDPOINT);
+    };
+
+    it.each([401, 404])('stops polling and shows error on terminal 4xx (%s)', async (status) => {
+      await mountWithPollingError(status);
+
+      expect(wrapper.vm.isLoading).toBe(false);
+      expect(wrapper.vm.isAuthenticated).toBe(false);
+      expect(wrapper.findByTestId('o11y-error-status').exists()).toBe(true);
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    it('keeps polling on 500 (server error)', async () => {
+      await mountWithPollingError(500);
+
+      expect(wrapper.vm.isLoading).toBe(true);
+      expect(wrapper.findByTestId('o11y-loading-status').exists()).toBe(true);
+      expect(jest.getTimerCount()).toBe(1);
+    });
+  });
+
+  describe('Polling attempts limit', () => {
+    const MAX_POLLING_ATTEMPTS = 60;
+
+    it('stops polling when MAX_POLLING_ATTEMPTS is reached via conditional check', async () => {
+      axios.get.mockResolvedValue({ data: { auth_tokens: {} } });
+
+      await setupComponent({ authTokens: {} });
+      await Promise.resolve();
+      await nextTick();
+
+      wrapper.vm.pollingAttempts = MAX_POLLING_ATTEMPTS - 1;
+      const callCountBefore = axios.get.mock.calls.length;
+
+      jest.runOnlyPendingTimers();
+      await Promise.resolve();
+      await nextTick();
+
+      expect(wrapper.vm.pollingAttempts).toBe(MAX_POLLING_ATTEMPTS);
+      expect(jest.getTimerCount()).toBe(0);
+      expect(axios.get).toHaveBeenCalledTimes(callCountBefore + 1);
+    });
+
+    it('stops polling when MAX_POLLING_ATTEMPTS is reached via early return', async () => {
+      axios.get.mockResolvedValue({ data: { auth_tokens: {} } });
+
+      await setupComponent({ authTokens: {} });
+      await Promise.resolve();
+      await nextTick();
+
+      wrapper.vm.pollingAttempts = MAX_POLLING_ATTEMPTS;
+
+      jest.runOnlyPendingTimers();
+      await Promise.resolve();
+      await nextTick();
+
+      expect(wrapper.vm.maxPollingAttemptsReached).toBe(true);
+      expect(wrapper.vm.isLoading).toBe(false);
+      expect(wrapper.vm.isAuthenticated).toBe(false);
+      expect(jest.getTimerCount()).toBe(0);
     });
   });
 
