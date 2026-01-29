@@ -32,6 +32,7 @@ import { preserveDetailsState } from '~/work_items/utils';
 export const linkedItems = makeVar({});
 export const currentAssignees = makeVar({});
 export const availableStatuses = makeVar({});
+export const savedViewsVar = makeVar([...allSavedViews]);
 
 export const config = {
   typeDefs,
@@ -80,9 +81,8 @@ export const config = {
           savedViews: {
             read(_, { args }) {
               const { subscribedOnly } = args;
-
-              const nodes = subscribedOnly ? allSubscribedSavedViews : allSavedViews;
-
+              const views = savedViewsVar();
+              const nodes = subscribedOnly ? allSubscribedSavedViews : views;
               return { nodes };
             },
           },
@@ -502,6 +502,19 @@ export const resolvers = {
       };
 
       cache.writeQuery({ query: activeDiscussionQuery, data });
+    },
+    unsubscribeFromSavedView: (_, { id }) => {
+      const currentViews = savedViewsVar();
+      savedViewsVar(currentViews.filter((view) => view.id !== id));
+
+      return {
+        errors: [],
+        savedView: {
+          id,
+          __typename: 'WorkItemsSavedView',
+        },
+        __typename: 'UnsubscribeFromSavedViewPayload',
+      };
     },
   },
 };

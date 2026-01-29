@@ -24,6 +24,7 @@ export default {
       required: true,
     },
   },
+  emits: ['remove-saved-view'],
   computed: {
     isViewActive() {
       const id = getIdFromGraphQLId(this.savedView.id).toString();
@@ -49,7 +50,7 @@ export default {
       return '';
     },
     removeView() {
-      // TODO: to replace with logic to unsubsribe from a view. The view is not deleted.
+      this.$emit('remove-saved-view', this.savedView);
       return '';
     },
     deleteView() {

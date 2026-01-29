@@ -1,0 +1,8 @@
+mutation unsubscribeFromSavedView($id: WorkItemsSavedViewID!) {
+  unsubscribeFromSavedView(id: $id) @client {
+    errors
+    savedView {
+      id
+    }
+  }
+}

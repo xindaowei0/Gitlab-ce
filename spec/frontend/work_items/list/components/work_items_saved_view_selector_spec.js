@@ -4,9 +4,10 @@ import WorkItemsSavedViewSelector from '~/work_items/list/components/work_items_
 
 const mockSavedView = {
   __typename: 'SavedView',
-  id: '1',
+  id: 'gid://gitlab/WorkItems::SavedViews::SavedView/1',
   name: 'My View',
 };
+
 describe('WorkItemsSavedViewSelector', () => {
   let wrapper;
 
@@ -50,6 +51,15 @@ describe('WorkItemsSavedViewSelector', () => {
     it('shows the caret when active and applies appropriate styles', () => {
       expect(findSelector().classes()).toContain('saved-view-selector-active');
       expect(findSelector().props('noCaret')).toBe(false);
+    });
+
+    describe('unsubscribe action', () => {
+      it('emits remove-saved-view event with saved view when clicked', async () => {
+        await findUnsubscribeAction().vm.$emit('action');
+
+        expect(wrapper.emitted('remove-saved-view')).toHaveLength(1);
+        expect(wrapper.emitted('remove-saved-view')[0]).toEqual([mockSavedView]);
+      });
     });
   });
 

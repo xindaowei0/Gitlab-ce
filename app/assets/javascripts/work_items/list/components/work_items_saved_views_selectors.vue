@@ -2,6 +2,9 @@
 import { GlDisclosureDropdown } from '@gitlab/ui';
 import { s__, n__ } from '~/locale';
 import { ROUTES } from '~/work_items/constants';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import unsubscribeFromSavedView from '../graphql/unsubscribe_from_saved_view.mutation.graphql';
 import WorkItemsCreateSavedViewDropdown from './work_items_create_saved_view_dropdown.vue';
 import WorkItemsSavedViewSelector from './work_items_saved_view_selector.vue';
 
@@ -103,7 +106,62 @@ export default {
       this.visibleViews.push(selectedOverflowView);
       this.overflowedViews.unshift(removedVisibleView);
 
-      this.$router.push({ name: ROUTES.savedView, params: { view_id: view.id } });
+      this.$router.push({
+        name: ROUTES.savedView,
+        params: { view_id: getIdFromGraphQLId(view.id).toString() },
+      });
+    },
+    async handleRemoveViewFromList(view) {
+      if (!view) return;
+
+      const viewIndex = this.savedViews.findIndex((v) => v.id === view.id);
+      if (viewIndex === -1) return;
+
+      // Determine next view: prefer right, fall back to left
+      let nextNearestView = null;
+      if (this.savedViews.length > 1) {
+        nextNearestView =
+          viewIndex < this.savedViews.length - 1
+            ? this.savedViews[viewIndex + 1]
+            : this.savedViews[viewIndex - 1];
+      }
+
+      try {
+        await this.$apollo.mutate({
+          mutation: unsubscribeFromSavedView,
+          variables: {
+            id: view.id,
+          },
+        });
+
+        await this.$nextTick();
+        await this.detectViewsOverflow();
+
+        if (nextNearestView) {
+          // After recalculation, check if next view ended up in overflow
+          const isInOverflow = this.overflowedViews.some((v) => v.id === nextNearestView.id);
+
+          if (isInOverflow) {
+            // Manually move it to visible
+            this.overflowedViews = this.overflowedViews.filter((v) => v.id !== nextNearestView.id);
+            this.visibleViews = [...this.visibleViews, nextNearestView];
+          }
+
+          this.$router.push({
+            name: ROUTES.savedView,
+            params: { view_id: getIdFromGraphQLId(nextNearestView.id).toString() },
+          });
+        } else {
+          this.$emit('reset-to-default-view');
+        }
+
+        this.$toast.show(s__('WorkItem|View removed from your list'));
+      } catch (e) {
+        Sentry.captureException(e);
+        this.$toast.show(
+          s__('WorkItem|An error occurred while removing the view. Please try again.'),
+        );
+      }
     },
   },
 };
@@ -134,7 +192,10 @@ export default {
           class="gl-flex gl-shrink-0 gl-whitespace-nowrap"
           data-testid="visible-view-selector"
         >
-          <work-items-saved-view-selector :saved-view="view" />
+          <work-items-saved-view-selector
+            :saved-view="view"
+            @remove-saved-view="handleRemoveViewFromList"
+          />
         </li>
       </ul>
 
@@ -147,7 +208,10 @@ export default {
           :key="view.id"
           class="gl-flex gl-shrink-0 gl-whitespace-nowrap"
         >
-          <work-items-saved-view-selector :saved-view="view" />
+          <work-items-saved-view-selector
+            :saved-view="view"
+            @remove-saved-view="handleRemoveViewFromList"
+          />
         </li>
       </ul>
 
