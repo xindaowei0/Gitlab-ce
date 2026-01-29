@@ -223,7 +223,6 @@ RSpec.describe 'Database schema',
       vulnerability_merge_request_links: %w[vulnerability_occurrence_id], # foreign key will be added at a later date
       vulnerability_severity_overrides: %w[vulnerability_occurrence_id], # foreign key will be added at a later date
       sbom_occurrences_vulnerabilities: %w[vulnerability_occurrence_id], # foreign key will be added at a later date
-      vulnerability_representation_information: %w[vulnerability_occurrence_id], # foreign key will be added at a later date
       vulnerability_user_mentions: %w[vulnerability_occurrence_id], # foreign key will be added at a later date
       vulnerability_state_transitions: %w[vulnerability_occurrence_id], # foreign key will be added at a later date
       security_scans: %w[pipeline_id project_id], # foreign key is not added as ci_pipeline table will be moved into different db soon

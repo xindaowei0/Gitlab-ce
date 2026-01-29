@@ -36997,6 +36997,9 @@ ALTER TABLE bulk_import_batch_trackers
 ALTER TABLE user_agent_details
     ADD CONSTRAINT check_17a3a18e31 CHECK ((organization_id IS NOT NULL)) NOT VALID;
 
+ALTER TABLE vulnerability_representation_information
+    ADD CONSTRAINT check_1eda3ef8fe CHECK ((vulnerability_occurrence_id IS NOT NULL)) NOT VALID;
+
 ALTER TABLE workspaces
     ADD CONSTRAINT check_2a89035b04 CHECK ((personal_access_token_id IS NOT NULL)) NOT VALID;
 
@@ -47487,6 +47490,8 @@ CREATE INDEX index_vuln_reads_on_project_id_state_severity_and_vuln_id ON vulner
 
 CREATE INDEX index_vuln_rep_info_on_project_id ON vulnerability_representation_information USING btree (project_id);
 
+CREATE UNIQUE INDEX index_vuln_rep_info_on_vulnerability_occurrence_id ON vulnerability_representation_information USING btree (vulnerability_occurrence_id);
+
 CREATE INDEX index_vulnerabilities_common_finder_query_on_default_branch ON vulnerabilities USING btree (project_id, state, report_type, present_on_default_branch, severity, id);
 
 CREATE INDEX index_vulnerabilities_on_author_id ON vulnerabilities USING btree (author_id);
@@ -53245,6 +53250,9 @@ ALTER TABLE ONLY cluster_providers_aws
 
 ALTER TABLE ONLY users_star_projects
     ADD CONSTRAINT fk_22cd27ddfc FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY vulnerability_representation_information
+    ADD CONSTRAINT fk_23051d8007 FOREIGN KEY (vulnerability_occurrence_id) REFERENCES vulnerability_occurrences(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY alert_management_alerts
     ADD CONSTRAINT fk_2358b75436 FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE SET NULL;
