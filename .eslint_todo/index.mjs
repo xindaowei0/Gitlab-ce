@@ -19,5 +19,3 @@ export { default as gitlabNoHardcodedUrls } from './gitlab-no-hardcoded-urls.mjs
 export { default as gitlabVueNoHardcodedUrls } from './gitlab-vue-no-hardcoded-urls.mjs';
 
 export { default as localRulesGraphqlRequireFeatureCategory } from './local-rules-graphql-require-feature-category.mjs';
-
-export { default as localRulesVueRequireVueConstructorName } from './local-rules-vue-require-vue-constructor-name.mjs';

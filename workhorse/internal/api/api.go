@@ -150,19 +150,13 @@ type McpServerConfig struct {
 	PreApprovedTools *[]string
 }
 
-// DuoWorkflowServiceConfig holds configuration for a Duo Workflow service endpoint.
-type DuoWorkflowServiceConfig struct {
-	URI     string
-	Headers map[string]string
-	Secure  bool
-}
-
 // DuoWorkflow holds configuration for the Duo Workflow service.
 type DuoWorkflow struct {
-	Service                   *DuoWorkflowServiceConfig
-	CloudServiceForSelfHosted *DuoWorkflowServiceConfig
-	McpServers                map[string]McpServerConfig
-	LockConcurrentFlow        bool
+	Headers            map[string]string
+	ServiceURI         string
+	Secure             bool
+	McpServers         map[string]McpServerConfig
+	LockConcurrentFlow bool
 }
 
 // Response represents a structure containing various GitLab-related environment variables.

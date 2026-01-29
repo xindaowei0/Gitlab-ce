@@ -46,8 +46,11 @@ To sort the To-Do List:
 
 1. Optional. Select the sort direction.
 
-> [!note]
-> On the **Snoozed** and **Done** tabs, **Recommended** sorts items by their creation date only.
+{{< alert type="note" >}}
+
+On the **Snoozed** and **Done** tabs, **Recommended** sorts items by their creation date only.
+
+{{< /alert >}}
 
 ## Actions that create to-do items
 
@@ -60,9 +63,12 @@ To sort the To-Do List:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Many to-do items are created automatically.
 Some of the actions that add a to-do item to your To-Do List:

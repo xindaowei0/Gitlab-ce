@@ -27,15 +27,21 @@ GitLab provides syntax highlighting for files through two complementary systems:
 
 The paths here use the [`.gitattributes` interface](https://git-scm.com/docs/gitattributes) in Git.
 
-> [!note]
-> The [Web IDE](../../web_ide/_index.md) and [Snippets](../../../snippets.md) use [Monaco Editor](https://microsoft.github.io/monaco-editor/)
-> for text editing, which internally uses the [Monarch](https://microsoft.github.io/monaco-editor/monarch.html)
-> library for syntax highlighting.
+{{< alert type="note" >}}
+
+The [Web IDE](../../web_ide/_index.md) and [Snippets](../../../snippets.md) use [Monaco Editor](https://microsoft.github.io/monaco-editor/)
+for text editing, which internally uses the [Monarch](https://microsoft.github.io/monaco-editor/monarch.html)
+library for syntax highlighting.
+
+{{< /alert >}}
 
 ## Override syntax highlighting for a file type
 
-> [!note]
-> The Web IDE [does not support `.gitattribute` files](https://gitlab.com/gitlab-org/gitlab/-/issues/22014).
+{{< alert type="note" >}}
+
+The Web IDE [does not support `.gitattribute` files](https://gitlab.com/gitlab-org/gitlab/-/issues/22014).
+
+{{< /alert >}}
 
 To override syntax highlighting for a file type:
 

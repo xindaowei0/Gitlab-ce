@@ -100,13 +100,16 @@ After making these changes, [reconfigure GitLab](../../restart_gitlab.md#reconfi
    sudo gitlab-ctl set-geo-primary-node
    ```
 
-> [!note]
-> PostgreSQL and Redis should have already been disabled on the
-> application nodes during typical GitLab multi-node setup. Connections
-> from the application nodes to services on the backend nodes should
-> have also been configured. See multi-node configuration documentation for
-> [PostgreSQL](../../postgresql/replication_and_failover.md#configuring-the-application-nodes)
-> and [Redis](../../redis/replication_and_failover.md#example-configuration-for-the-gitlab-application).
+{{< alert type="note" >}}
+
+PostgreSQL and Redis should have already been disabled on the
+application nodes during typical GitLab multi-node setup. Connections
+from the application nodes to services on the backend nodes should
+have also been configured. See multi-node configuration documentation for
+[PostgreSQL](../../postgresql/replication_and_failover.md#configuring-the-application-nodes)
+and [Redis](../../redis/replication_and_failover.md#example-configuration-for-the-gitlab-application).
+
+{{< /alert >}}
 
 ## Configure the other GitLab site to be a Geo **secondary** site
 
@@ -136,9 +139,12 @@ documentation:
 - [Gitaly](../../gitaly/_index.md), which stores data that is
   synchronized from the Geo **primary** site.
 
-> [!note]
-> [NFS](../../nfs.md) can be used in place of Gitaly but is not
-> recommended.
+{{< alert type="note" >}}
+
+[NFS](../../nfs.md) can be used in place of Gitaly but is not
+recommended.
+
+{{< /alert >}}
 
 ### Step 2: Configure the Geo tracking database on the Geo **secondary** site
 

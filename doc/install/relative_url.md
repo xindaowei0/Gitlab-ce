@@ -13,9 +13,12 @@ title: Install GitLab under a relative URL
 
 {{< /details >}}
 
-> [!warning]
-> Configuring a relative URL for GitLab has [known issues with Geo](https://gitlab.com/gitlab-org/gitlab/-/issues/456427) and
-> [testing limitations](https://gitlab.com/gitlab-org/gitlab/-/issues/439943).
+{{< alert type="warning" >}}
+
+Configuring a relative URL for GitLab has [known issues with Geo](https://gitlab.com/gitlab-org/gitlab/-/issues/456427) and
+[testing limitations](https://gitlab.com/gitlab-org/gitlab/-/issues/439943).
+
+{{< /alert >}}
 
 While you should install GitLab on its own (sub)domain, sometimes
 this is not possible due to a variety of reasons. In that case, GitLab can also
@@ -58,9 +61,12 @@ See the [requirements](requirements.md) document for more information.
 
 ## Enable relative URL in GitLab
 
-> [!note]
-> Do not make any changes to your web server configuration file regarding
-> relative URL. The relative URL support is implemented by GitLab Workhorse.
+{{< alert type="note" >}}
+
+Do not make any changes to your web server configuration file regarding
+relative URL. The relative URL support is implemented by GitLab Workhorse.
+
+{{< /alert >}}
 
 ---
 
@@ -122,9 +128,12 @@ To enable relative URLs in GitLab:
    -authBackend http://127.0.0.1:8080/gitlab
    ```
 
-   > [!note]
-   > If you are using a custom init script, make sure to edit the previous
-   > GitLab Workhorse setting as needed.
+   {{< alert type="note" >}}
+
+   If you are using a custom init script, make sure to edit the previous
+   GitLab Workhorse setting as needed.
+
+   {{< /alert >}}
 
 1. [Restart GitLab](../administration/restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 

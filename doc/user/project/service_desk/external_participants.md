@@ -132,8 +132,11 @@ To see a list of all external participants:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 Add an external participant using the [`/add_email` quick action](../quick_actions.md#add_email) when you want
 to include them in the conversation at any time.
@@ -166,8 +169,11 @@ You should see a success message and a new system note with the email address.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
 
 Remove an external participant from an issue or Service Desk ticket using the
 [`/remove_email` quick action](../quick_actions.md#remove_email)

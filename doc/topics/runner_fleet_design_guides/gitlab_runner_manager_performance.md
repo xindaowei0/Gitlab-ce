@@ -190,9 +190,12 @@ To set resource limits:
 kubectl patch deployment gitlab-runner -p '{"spec":{"template":{"spec":{"containers":[{"name":"gitlab-runner","resources":{"requests":{"cpu":"500m","memory":"256Mi"},"limits":{"cpu":"1000m","memory":"512Mi"}}}]}}}}'
 ```
 
-> [!note]
-> The feature to allow deployment patching from the Operator configuration is under development.
-> For more information, see [merge request 197](https://gitlab.com/gitlab-org/gl-openshift/gitlab-runner-operator/-/merge_requests/197).
+{{< alert type="note" >}}
+
+The feature to allow deployment patching from the Operator configuration is under development.
+For more information, see [merge request 197](https://gitlab.com/gitlab-org/gl-openshift/gitlab-runner-operator/-/merge_requests/197).
+
+{{< /alert >}}
 
 **High CPU usage patterns:**
 
@@ -369,9 +372,12 @@ resources:
     memory: "600Mi" # 100% headroom
 ```
 
-> [!note]
-> Memory usage varies significantly based on log volume. Jobs producing more than
-> 4 MB of logs require proportionally more memory.
+{{< alert type="note" >}}
+
+Memory usage varies significantly based on log volume. Jobs producing more than
+4 MB of logs require proportionally more memory.
+
+{{< /alert >}}
 
 ### Configuration examples
 

@@ -34,12 +34,15 @@ Prerequisites:
 
 ### Configure the primary site
 
-> [!note]
-> For Docker-based installations:
-> 
-> Either apply the settings mentioned below directly to the GitLab container's `/etc/gitlab/gitlab.rb` file, or add them to the `GITLAB_OMNIBUS_CONFIG` environment variable in its [Docker Compose](../../../install/docker/installation.md#install-gitlab-by-using-docker-compose) file.
-> 
-> When using [Docker Compose](../../../install/docker/installation.md#install-gitlab-by-using-docker-compose), use `docker-compose -f <docker-compose-file-name>.yml up` instead of `gitlab-ctl reconfigure` to apply configuration changes.
+{{< alert type="note" >}}
+
+For Docker-based installations:
+
+Either apply the settings mentioned below directly to the GitLab container's `/etc/gitlab/gitlab.rb` file, or add them to the `GITLAB_OMNIBUS_CONFIG` environment variable in its [Docker Compose](../../../install/docker/installation.md#install-gitlab-by-using-docker-compose) file.
+
+When using [Docker Compose](../../../install/docker/installation.md#install-gitlab-by-using-docker-compose), use `docker-compose -f <docker-compose-file-name>.yml up` instead of `gitlab-ctl reconfigure` to apply configuration changes.
+
+{{< /alert >}}
 
 1. SSH into your GitLab primary site and sign in as root:
 
@@ -77,10 +80,13 @@ Prerequisites:
 
 1. Create a password for the `gitlab` database user and update Rail to use the new password.
 
-   > [!note]
-   > The values configured for the `gitlab_rails['db_password']` and `postgresql['sql_user_password']` settings need to match.
-   > However, only the `postgresql['sql_user_password']` value should be the MD5 encrypted password.
-   > Changes to this are being discussed in [Rethink how we handle PostgreSQL passwords in cookbooks](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5713).
+   {{< alert type="note" >}}
+
+   The values configured for the `gitlab_rails['db_password']` and `postgresql['sql_user_password']` settings need to match.
+   However, only the `postgresql['sql_user_password']` value should be the MD5 encrypted password.
+   Changes to this are being discussed in [Rethink how we handle PostgreSQL passwords in cookbooks](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5713).
+
+   {{< /alert >}}
 
    1. Generate a MD5 hash of the desired password:
 
@@ -397,10 +403,13 @@ The script uses the default Linux package directories.
 If you changed the defaults, replace the directory and path
 names in the script below with your own names.
 
-> [!warning]
-> Run the replication script on only the secondary site.
-> The script removes all PostgreSQL data before it runs `pg_basebackup`,
-> which can lead to data loss.
+{{< alert type="warning" >}}
+
+Run the replication script on only the secondary site.
+The script removes all PostgreSQL data before it runs `pg_basebackup`,
+which can lead to data loss.
+
+{{< /alert >}}
 
 To replicate the database:
 
@@ -410,7 +419,7 @@ To replicate the database:
    sudo -i
    ```
 
-1. Choose a [database-friendly name](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION-SLOTS-MANIPULATION) for your secondary site to
+1. Choose a [database-friendly name](https://www.postgresql.org/docs/16/warm-standby.html#STREAMING-REPLICATION-SLOTS-MANIPULATION)  for your secondary site to
    use as the replication slot name. For example, if your domain is
    `secondary.geo.example.com`, use `secondary_example` as the slot
    name.
@@ -423,9 +432,12 @@ To replicate the database:
 
 1. Execute the following command to back up and restore the database, and begin the replication.
 
-   > [!warning]
-   > Each Geo secondary site must have its own unique replication slot name.
-   > Using the same slot name between two secondaries breaks PostgreSQL replication.
+   {{< alert type="warning" >}}
+
+   Each Geo secondary site must have its own unique replication slot name.
+   Using the same slot name between two secondaries breaks PostgreSQL replication.
+
+   {{< /alert >}}
 
    ```shell
    gitlab-ctl replicate-geo-database \
@@ -448,10 +460,13 @@ Follow the documentation to [configure fast lookup of authorized SSH keys](../..
 
 Fast lookup is [required for Geo](../../operations/fast_ssh_key_lookup.md#fast-lookup-is-required-for-geo).
 
-> [!note]
-> Authentication is handled by the primary site. Don't set up custom authentication for the secondary site.
-> Any change that requires access to the **Admin** area should be made in the primary site, because the
-> secondary site is a read-only copy.
+{{< alert type="note" >}}
+
+Authentication is handled by the primary site. Don't set up custom authentication for the secondary site.
+Any change that requires access to the **Admin** area should be made in the primary site, because the
+secondary site is a read-only copy.
+
+{{< /alert >}}
 
 ### Manually replicate secret GitLab values
 

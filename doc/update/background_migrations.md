@@ -125,9 +125,12 @@ For example:
 sudo gitlab-rake gitlab:background_migrations:pause[main_85]
 ```
 
-> [!note]
-> You can only pause migrations with an `active` status. Attempting to pause a migration in any other
-> state results in an error.
+{{< alert type="note" >}}
+
+You can only pause migrations with an `active` status. Attempting to pause a migration in any other
+state results in an error.
+
+{{< /alert >}}
 
 ### Resume a migration
 
@@ -143,9 +146,12 @@ For example:
 sudo gitlab-rake gitlab:background_migrations:resume[main_85]
 ```
 
-> [!note]
-> You can only resume migrations with a `paused` status. Attempting to resume a migration in any other
-> state results in an error.
+{{< alert type="note" >}}
+
+You can only resume migrations with a `paused` status. Attempting to resume a migration in any other
+state results in an error.
+
+{{< /alert >}}
 
 ### Execute a migration
 
@@ -175,10 +181,13 @@ Executing background migration `ci_10`...
 Done.
 ```
 
-> [!warning]
-> This task executes the migration synchronously in the foreground. The migration runs until completion
-> or failure. This can take a significant amount of time for large migrations and may impact database
-> performance. Use this task during maintenance windows when possible.
+{{< alert type="warning" >}}
+
+This task executes the migration synchronously in the foreground. The migration runs until completion
+or failure. This can take a significant amount of time for large migrations and may impact database
+performance. Use this task during maintenance windows when possible.
+
+{{< /alert >}}
 
 The task prompts for confirmation before executing. If the migration fails to complete, check the
 migration status with `gitlab:background_migrations:show[<migration_id>]` for more details.
@@ -228,10 +237,13 @@ Do not remove the two-space nesting.
   [ci_10]: Done.
   ```
 
-> [!warning]
-> This task executes all unfinished migrations synchronously in the foreground. This can take a very
-> long time and significantly impact database performance. Only use this task during planned maintenance
-> windows. The task continues even if individual migrations fail, but reports failures in the output.
+{{< alert type="warning" >}}
+
+This task executes all unfinished migrations synchronously in the foreground. This can take a very
+long time and significantly impact database performance. Only use this task during planned maintenance
+windows. The task continues even if individual migrations fail, but reports failures in the output.
+
+{{< /alert >}}
 
 The task:
 
@@ -337,9 +349,12 @@ advanced users who understand the risks of doing so.
 
 #### Pause batched background migrations
 
-> [!warning]
-> There can be [risks when disabling released features](../administration/feature_flags/_index.md#risks-when-disabling-released-features).
-> Refer to each feature's history for more details.
+{{< alert type="warning" >}}
+
+There can be [risks when disabling released features](../administration/feature_flags/_index.md#risks-when-disabling-released-features).
+Refer to each feature's history for more details.
+
+{{< /alert >}}
 
 To pause an ongoing batched background migration,
 disable the batched background migrations feature.
@@ -399,9 +414,12 @@ Use the following database queries to see the state of the current batched backg
 
 {{< /history >}}
 
-> [!warning]
-> There can be [risks when disabling released features](../administration/feature_flags/_index.md#risks-when-disabling-released-features).
-> Refer to this feature's history for more details.
+{{< alert type="warning" >}}
+
+There can be [risks when disabling released features](../administration/feature_flags/_index.md#risks-when-disabling-released-features).
+Refer to this feature's history for more details.
+
+{{< /alert >}}
 
 To maximize throughput of batched background migrations (in terms of the number of tuples updated per time unit), batch sizes are automatically adjusted based on how long the previous batches took to complete.
 
@@ -415,9 +433,12 @@ To maximize throughput of batched background migrations (in terms of the number 
 
 {{< /history >}}
 
-> [!warning]
-> There can be [risks when disabling released features](../administration/feature_flags/_index.md#risks-when-disabling-released-features).
-> Refer to this feature's history for more details.
+{{< alert type="warning" >}}
+
+There can be [risks when disabling released features](../administration/feature_flags/_index.md#risks-when-disabling-released-features).
+Refer to this feature's history for more details.
+
+{{< /alert >}}
 
 To speed up the execution of batched background migrations, two migrations are executed at the same time.
 
@@ -552,10 +573,13 @@ use the information in the failure error logs or the database:
 
 #### Mark a failed migration finished
 
-> [!warning]
-> [Contact GitLab Support](https://about.gitlab.com/support/#contact-support) before using
-> these instructions. This action can cause data loss, and make your instance fail
-> in ways that are difficult to recover from.
+{{< alert type="warning" >}}
+
+[Contact GitLab Support](https://about.gitlab.com/support/#contact-support) before using
+these instructions. This action can cause data loss, and make your instance fail
+in ways that are difficult to recover from.
+
+{{< /alert >}}
 
 There can be cases where the background migration fails: when jumping too many version upgrades,
 or backward-incompatible database schema changes. (For an example, see [issue 393216](https://gitlab.com/gitlab-org/gitlab/-/issues/393216)).
@@ -708,6 +732,9 @@ If you're on a long upgrade path and have many pending migrations, you might wan
 Another option is to ignore the pending migrations and [reindex the instance](../integration/advanced_search/elasticsearch.md#index-the-instance) after you upgrade GitLab to the target version.
 You can also disable advanced search during this process with the [**Search with advanced search**](../integration/advanced_search/elasticsearch.md#advanced-search-configuration) setting.
 
-> [!warning]
-> Indexing large instances comes with risks.
-> For more information, see [index large instances efficiently](../integration/advanced_search/elasticsearch.md#index-large-instances-efficiently).
+{{< alert type="warning" >}}
+
+Indexing large instances comes with risks.
+For more information, see [index large instances efficiently](../integration/advanced_search/elasticsearch.md#index-large-instances-efficiently).
+
+{{< /alert >}}

@@ -14,13 +14,16 @@ title: Design management (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](../../../update/deprecations.md#design-management-deprecated) in GitLab 18.6
-> and is planned for removal in 19.0.
-> This change is a breaking change.
-> In GitLab 19.0 and later, users are no longer able to upload new designs.
-> Existing designs remain available in read-only mode until GitLab 20.0, giving users time to save their designs as needed.
-> GitLab is exploring alternatives that better integrate with the tools designers already use.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](../../../update/deprecations.md#design-management-deprecated) in GitLab 18.6
+and is planned for removal in 19.0.
+This change is a breaking change.
+In GitLab 19.0 and later, users are no longer able to upload new designs.
+Existing designs remain available in read-only mode until GitLab 20.0, giving users time to save their designs as needed.
+GitLab is exploring alternatives that better integrate with the tools designers already use.
+
+{{< /alert >}}
 
 <!--- end_remove -->
 
@@ -56,7 +59,7 @@ For a video overview, see [Design Management](https://www.youtube.com/watch?v=CC
   Image thumbnails are stored as other uploads, and are not associated with a project but rather
   with a specific design model.
 
-  A GitLab administrator can verify the relative path of a hashed-stored project by going to **Admin** > **Projects**
+  A GitLab administrator can verify the relative path of a hashed-stored project by going to **Admin area** > **Projects**
   and then selecting the project in question. The **Relative path** field contains `@hashed` in its value.
 
 If the requirements are not met, you are notified in the **Designs** section.

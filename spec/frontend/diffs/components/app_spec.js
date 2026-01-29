@@ -39,6 +39,7 @@ import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { globalAccessorPlugin } from '~/pinia/plugins';
 import { DynamicScroller } from 'vendor/vue-virtual-scroller';
+import * as mergeRequestUtils from '~/diffs/utils/merge_request';
 import {
   ISSUABLE_COMMENT_OR_REPLY,
   keysFor,
@@ -157,24 +158,18 @@ describe('diffs/components/app', () => {
     });
 
     it('updates diff counter', async () => {
-      const counter = document.createElement('div');
-      counter.classList.add('js-changes-tab-count');
-      document.body.appendChild(counter);
+      const spy = jest.spyOn(mergeRequestUtils, 'updateChangesTabCount');
       createComponent();
       await waitForPromises();
-      expect(counter.textContent).toBe('20');
-      counter.remove();
+      expect(spy).toHaveBeenCalledWith({ count: 20 });
     });
 
     it('sets diff counter to 0 without changes', async () => {
-      const counter = document.createElement('div');
-      counter.classList.add('js-changes-tab-count');
-      document.body.appendChild(counter);
+      const spy = jest.spyOn(mergeRequestUtils, 'updateChangesTabCount');
       store.fetchDiffFilesMeta.mockResolvedValue();
       createComponent();
       await waitForPromises();
-      expect(counter.textContent).toBe('0');
-      counter.remove();
+      expect(spy).toHaveBeenCalledWith({ count: 0 });
     });
   });
 

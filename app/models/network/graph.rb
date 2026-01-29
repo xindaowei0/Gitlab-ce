@@ -78,9 +78,8 @@ module Network
     end
 
     def calculate_offset
-      unless @filter_ref
-        return @project.repository.count_commits(revisions: ['--branches', '--tags'],
-          after: @commit.date)
+      if Feature.enabled?(:optimize_network_graph_calculations, @project) && !@filter_ref
+        return @project.repository.count_commits(all: true, after: @commit.date)
       end
 
       offset = -1

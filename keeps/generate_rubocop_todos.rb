@@ -92,7 +92,7 @@ module Keeps
     end
 
     def roulette
-      Keeps::Helpers::ReviewerRoulette.instance
+      @roulette ||= Keeps::Helpers::ReviewerRoulette.new
     end
 
     def rubocop_todo_files_unchanged?
