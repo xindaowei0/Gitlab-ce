@@ -37,10 +37,13 @@ required upgrade stops occur at versions:
   Upgrade PostgreSQL to at least version 16.5 before upgrading to GitLab 18.0 or later. For more information, see
   [installation requirements](../../install/requirements.md#postgresql).
 
-  > [!warning]
-  > Automatic database version upgrades only apply to single node instances when using the Linux package.
-  > In all other cases, like Geo instances, PostgreSQL with high availability using the
-  > Linux package, or using an external PostgreSQL database (like Amazon RDS), you must upgrade PostgreSQL manually. See [upgrading a Geo instance](https://docs.gitlab.com/omnibus/settings/database.html#upgrading-a-geo-instance) for detailed steps.
+  {{< alert type="warning" >}}
+
+  Automatic database version upgrades only apply to single node instances when using the Linux package.
+  In all other cases, like Geo instances, PostgreSQL with high availability using the
+  Linux package, or using an external PostgreSQL database (like Amazon RDS), you must upgrade PostgreSQL manually. See [upgrading a Geo instance](https://docs.gitlab.com/omnibus/settings/database.html#upgrading-a-geo-instance) for detailed steps.
+
+  {{< /alert >}}
 
 - From September 29th, 2025 Bitnami will stop providing tagged PostgreSQL and Redis images. If you deploy GitLab 17.11 or earlier using the
   GitLab chart with bundled Redis or Postgres, you must manually update your values to use the legacy repository to prevent unexpected
@@ -429,7 +432,7 @@ This migration only copies existing data that has not been created or touched af
 
 No data is deleted from the `merge_requests` table during this migration.
 
-The migration is planned to be finalized in GitLab 18.9. For more information, see
+The migration is planned to be finalized in GitLab 18.9. For more information, see 
 [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/584459).
 
 ### Estimating migration duration

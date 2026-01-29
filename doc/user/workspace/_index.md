@@ -31,11 +31,14 @@ A workspace can exist for a maximum of approximately one calendar year, `8760` h
 
 For a click-through demo, see [GitLab workspaces](https://tech-marketing.gitlab.io/static-demos/workspaces/ws_html.html).
 
-> [!note]
-> A workspace runs on any `linux/amd64` Kubernetes cluster that supports the GitLab agent for Kubernetes (`agentk`). If you need to run `sudo` commands, or
-> build and run containers in your workspace, there might be platform-specific requirements.
->
-> For more information, see [Platform compatibility](configuration.md#platform-compatibility).
+{{< alert type="note" >}}
+
+A workspace runs on any `linux/amd64` Kubernetes cluster that supports the GitLab agent for Kubernetes (`agentk`). If you need to run `sudo` commands, or
+build and run containers in your workspace, there might be platform-specific requirements.
+
+For more information, see [Platform compatibility](configuration.md#platform-compatibility).
+
+{{< /alert >}}
 
 ## Workspaces and projects
 
@@ -405,13 +408,16 @@ must meet the following system requirements:
 
 These requirements have been tested on Debian 10.13 and Ubuntu 20.04.
 
-> [!note]
-> GitLab always pulls the workspace tools injector image from the GitLab registry (`registry.gitlab.com`).
-> This image cannot be overridden.
-> 
-> If you use a private container registry for your other images, GitLab fetches these
-> specific images from the GitLab registry. This requirement may impact environments with strict network
-> controls, such as offline environments.
+{{< alert type="note" >}}
+
+GitLab always pulls the workspace tools injector image from the GitLab registry (`registry.gitlab.com`).
+This image cannot be overridden.
+
+If you use a private container registry for your other images, GitLab fetches these
+specific images from the GitLab registry. This requirement may impact environments with strict network
+controls, such as offline environments.
+
+{{< /alert >}}
 
 ## Workspace base image
 

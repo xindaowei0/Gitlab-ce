@@ -122,7 +122,6 @@ attribute. As a prerequisite, you must use an LDAP server that:
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/328074) in GitLab 16.9.
 - [Added](https://gitlab.com/gitlab-org/gitlab/-/issues/514025) `reverse_issuer_and_subject` and `reverse_issuer_and_serial_number` formats in GitLab 17.11.
 - `issuer_and_subject`, `reverse_issuer_and_subject`, and `subject` formats [updated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208209) in GitLab 18.6 [with a flag](../feature_flags/_index.md) named `smartcard_ad_formats_v2`. Enabled by default. Disable this flag to revert these formats to the previous versions.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/577375) in GitLab 18.9. Feature flag `smartcard_ad_formats_v2` removed.
 
 {{< /history >}}
 
@@ -194,10 +193,13 @@ For Linux package installations:
    gitlab_rails['smartcard_client_certificate_required_port'] = 3444
    ```
 
-   > [!note]
-   > Assign a value to at least one of the following variables:
-   > `gitlab_rails['smartcard_client_certificate_required_host']` or
-   > `gitlab_rails['smartcard_client_certificate_required_port']`.
+   {{< alert type="note" >}}
+
+   Assign a value to at least one of the following variables:
+   `gitlab_rails['smartcard_client_certificate_required_host']` or
+   `gitlab_rails['smartcard_client_certificate_required_port']`.
+
+   {{< /alert >}}
 
 1. Save the file and [reconfigure](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    GitLab for the changes to take effect.
@@ -288,9 +290,12 @@ For self-compiled installations:
      client_certificate_required_port: 3443
    ```
 
-   > [!note]
-   > Assign a value to at least one of the following variables:
-   > `client_certificate_required_host` or `client_certificate_required_port`.
+   {{< alert type="note" >}}
+
+   Assign a value to at least one of the following variables:
+   `client_certificate_required_host` or `client_certificate_required_port`.
+
+   {{< /alert >}}
 
 1. Save the file and [restart](../restart_gitlab.md#self-compiled-installations)
    GitLab for the changes to take effect.

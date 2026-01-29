@@ -26,7 +26,6 @@ import {
   workItemBulkEdit,
   allSavedViews,
   allSubscribedSavedViews,
-  singleSavedView,
 } from '~/work_items/graphql/resolvers';
 import { preserveDetailsState } from '~/work_items/utils';
 
@@ -80,11 +79,7 @@ export const config = {
           },
           savedViews: {
             read(_, { args }) {
-              const { subscribedOnly, id } = args;
-
-              if (id) {
-                return { nodes: singleSavedView };
-              }
+              const { subscribedOnly } = args;
 
               const nodes = subscribedOnly ? allSubscribedSavedViews : allSavedViews;
 

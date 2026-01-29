@@ -39,10 +39,10 @@ module Gitlab
           Gitlab::SlashCommands::Presenters::Deploy
             .new(action).action_not_found
         else
-          result = action.play(current_user)
+          deployment = action.play(current_user)
 
           Gitlab::SlashCommands::Presenters::Deploy
-            .new(result.payload[:job]).present(from, to)
+            .new(deployment).present(from, to)
         end
       end
 

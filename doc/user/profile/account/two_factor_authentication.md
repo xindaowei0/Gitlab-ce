@@ -33,14 +33,17 @@ or email OTP.
 
 ### Register an OTP authenticator
 
-> [!warning]
-> If you lose access to your OTP authenticator, you might be locked out of your account.
-> 
-> To minimize this risk:
-> 
-> - Enable cloud backup in your authenticator app.
-> - Save your backup passwords, secret keys, or recovery credentials in a secure location.
-> - Review the documentation for your specific OTP authenticator.
+{{< alert type="warning" >}}
+
+If you lose access to your OTP authenticator, you might be locked out of your account.
+
+To minimize this risk:
+
+- Enable cloud backup in your authenticator app.
+- Save your backup passwords, secret keys, or recovery credentials in a secure location.
+- Review the documentation for your specific OTP authenticator.
+
+{{< /alert >}}
 
 To register an OTP authenticator:
 
@@ -142,12 +145,15 @@ account if you lose access.
 
 Email OTP allows you to verify your identity by sending a six-digit verification code to your email address.
 
-> [!note]
-> You might be unable to use email OTP if:
-> 
-> - Your group policy requires the use of other two-factor authentication methods.
-> - Your account uses an external identity provider.
-> - Your account is scheduled for automatic enablement at a future date.
+{{< alert type="note" >}}
+
+You might be unable to use email OTP if:
+
+- Your group policy requires the use of other two-factor authentication methods.
+- Your account uses an external identity provider.
+- Your account is scheduled for automatic enablement at a future date.
+
+{{< /alert >}}
 
 To enable email OTP for your account:
 
@@ -299,11 +305,14 @@ Configure FortiAuthenticator in GitLab. On your GitLab server:
 
 {{< /details >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is not available. To make it available per user, an administrator can
-> [enable the feature flag](../../../administration/feature_flags/_index.md) named `forti_token_cloud`.
-> On GitLab.com and GitLab Dedicated, this feature is not available.
-> This feature is not ready for production use.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is not available. To make it available per user, an administrator can
+[enable the feature flag](../../../administration/feature_flags/_index.md) named `forti_token_cloud`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
+This feature is not ready for production use.
+
+{{< /alert >}}
 
 You can use FortiToken Cloud as an OTP provider in GitLab. Users must:
 

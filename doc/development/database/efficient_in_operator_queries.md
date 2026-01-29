@@ -171,11 +171,14 @@ the efficient `IN` query technique described in the previous section.
 To build optimized, ordered `IN` queries that meet [the requirements](#requirements),
 use the utility class `QueryBuilder` from the module.
 
-> [!note]
-> The generic keyset pagination module introduced in the merge request
-> [51481](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/51481)
-> plays a fundamental role in the generalized implementation of the technique
-> in `Gitlab::Pagination::Keyset::InOperatorOptimization`.
+{{< alert type="note" >}}
+
+The generic keyset pagination module introduced in the merge request
+[51481](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/51481)
+plays a fundamental role in the generalized implementation of the technique
+in `Gitlab::Pagination::Keyset::InOperatorOptimization`.
+
+{{< /alert >}}
 
 ### Basic usage of `QueryBuilder`
 
@@ -742,12 +745,15 @@ Gitlab::Pagination::Keyset::Iterator.new(scope: scope, **opts).each_batch(of: 10
 end
 ```
 
-> [!note]
-> The query loads complete database rows from the disk. This may cause increased I/O and slower
-> database queries. Depending on the use case, the primary key is often only
-> needed for the batch query to invoke additional statements. For example, `UPDATE` or `DELETE`. The
-> `id` column is included in the `ORDER BY` columns (`created_at` and `id`) and is already
-> loaded. In this case, you can omit the `finder_query` parameter.
+{{< alert type="note" >}}
+
+The query loads complete database rows from the disk. This may cause increased I/O and slower
+database queries. Depending on the use case, the primary key is often only
+needed for the batch query to invoke additional statements. For example, `UPDATE` or `DELETE`. The
+`id` column is included in the `ORDER BY` columns (`created_at` and `id`) and is already
+loaded. In this case, you can omit the `finder_query` parameter.
+
+{{< /alert >}}
 
 Example for loading the `ORDER BY` columns only:
 

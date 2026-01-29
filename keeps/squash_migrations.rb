@@ -102,7 +102,7 @@ module Keeps
     end
 
     def roulette
-      Keeps::Helpers::ReviewerRoulette.instance
+      @roulette ||= Keeps::Helpers::ReviewerRoulette.new
     end
   end
 end
