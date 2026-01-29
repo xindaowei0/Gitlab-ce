@@ -8102,6 +8102,9 @@ msgstr ""
 msgid "All users with matching phone numbers"
 msgstr ""
 
+msgid "All work items in one place"
+msgstr ""
+
 msgid "All your to-do items are done."
 msgstr ""
 
@@ -28053,6 +28056,9 @@ msgstr ""
 msgid "Epics, issues, and merge requests"
 msgstr ""
 
+msgid "Epics, issues, and tasks are now work items. We’ve improved how your team finds and organizes work with customizable views."
+msgstr ""
+
 msgid "Erased"
 msgstr ""
 
@@ -31474,6 +31480,9 @@ msgid "Geo|primary"
 msgstr ""
 
 msgid "Geo|secondary"
+msgstr ""
+
+msgid "Get Started"
 msgstr ""
 
 msgid "Get a support subscription"
@@ -34912,6 +34921,9 @@ msgstr ""
 msgid "HomepageActivityWidget|Your projects"
 msgstr ""
 
+msgid "Hone in on what’s important"
+msgstr ""
+
 msgid "Hook execution failed. %{error}"
 msgstr ""
 
@@ -36015,6 +36027,9 @@ msgstr ""
 msgid "In GitLab"
 msgstr ""
 
+msgid "In a group, epics and issues are all together under Work items. To view them separately, filter the list by type and save the view."
+msgstr ""
+
 msgid "In case of pull mirroring, your user will be the author of all events in the activity feed that are the result of an update, like new branches being created or new commits being pushed to existing branches."
 msgstr ""
 
@@ -37066,6 +37081,9 @@ msgid "Internal users cannot be deactivated"
 msgstr ""
 
 msgid "Interval"
+msgstr ""
+
+msgid "Introducing the work items list"
 msgstr ""
 
 msgid "Introducing your DevOps adoption analytics"
@@ -58967,6 +58985,9 @@ msgstr ""
 msgid "Save password"
 msgstr ""
 
+msgid "Save views with your preferred filters and display options to plan and track work easier. Add views shared by your team or create your own."
+msgstr ""
+
 msgid "Saved view limit exceeded."
 msgstr ""
 
@@ -61720,6 +61741,9 @@ msgstr ""
 msgid "SecurityOrchestration|Configure your conditions in the pipeline execution file. %{linkStart}What can pipeline execution do?%{linkEnd}"
 msgstr ""
 
+msgid "SecurityOrchestration|Container Scanning Rule"
+msgstr ""
+
 msgid "SecurityOrchestration|Create custom variable"
 msgstr ""
 
@@ -61933,9 +61957,6 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
-msgid "SecurityOrchestration|Gather violation data and developer feedback"
-msgstr ""
-
 msgid "SecurityOrchestration|Global Settings"
 msgstr ""
 
@@ -62030,9 +62051,6 @@ msgid "SecurityOrchestration|List branches in the format %{boldStart}branch-name
 msgstr ""
 
 msgid "SecurityOrchestration|Logic error"
-msgstr ""
-
-msgid "SecurityOrchestration|Make informed decisions before full enforcement"
 msgstr ""
 
 msgid "SecurityOrchestration|Manual pipeline run"
@@ -62141,9 +62159,6 @@ msgid "SecurityOrchestration|Not Applicable"
 msgstr ""
 
 msgid "SecurityOrchestration|Not enabled"
-msgstr ""
-
-msgid "SecurityOrchestration|Now when you create/edit policies, %{strongStart}Warn Mode%{strongEnd} lets you evaluate policy impact without blocking development teams, reducing friction during policy rollouts:"
 msgstr ""
 
 msgid "SecurityOrchestration|On conflict"
@@ -64504,7 +64519,13 @@ msgstr ""
 msgid "ServiceAccount|No more seats are available to create Service Account User"
 msgstr ""
 
-msgid "ServiceAccount|User does not have permission to create a service account in this namespace."
+msgid "ServiceAccount|Project ID provided does not match the service account's project ID."
+msgstr ""
+
+msgid "ServiceAccount|Project with the provided ID not found."
+msgstr ""
+
+msgid "ServiceAccount|User does not have permission to create a service account in this %{resource_type}."
 msgstr ""
 
 msgid "ServiceAccount|User does not have permission to create a service account."
@@ -67951,6 +67972,9 @@ msgstr ""
 msgid "TagsPage|protected"
 msgstr ""
 
+msgid "Tailor your views list"
+msgstr ""
+
 msgid "Take a look at the documentation to discover all of GitLab’s capabilities."
 msgstr ""
 
@@ -69222,6 +69246,9 @@ msgid "The value must match the defined regular expression."
 msgstr ""
 
 msgid "The value of the provided variable exceeds the %{count} character limit"
+msgstr ""
+
+msgid "The views that appear in your tabs at the top are specific to you. Add, reorder, and remove views to create the best setup for your needs."
 msgstr ""
 
 msgid "The vulnerability is known, and has not been remediated or mitigated, but is considered to be an acceptable business risk."
@@ -76639,9 +76666,6 @@ msgstr ""
 msgid "We're sorry, your trial could not be created. Please resubmit below to complete your registration."
 msgstr ""
 
-msgid "We've added something new!"
-msgstr ""
-
 msgid "We've detected some unusual activity"
 msgstr ""
 
@@ -78513,6 +78537,9 @@ msgstr ""
 msgid "WorkItem|New view"
 msgstr ""
 
+msgid "WorkItem|New view created."
+msgstr ""
+
 msgid "WorkItem|No assignees"
 msgstr ""
 
@@ -78910,6 +78937,9 @@ msgid "WorkItem|Something went wrong while promoting the %{workItemType}. Please
 msgstr ""
 
 msgid "WorkItem|Something went wrong while removing child."
+msgstr ""
+
+msgid "WorkItem|Something went wrong while saving the view"
 msgstr ""
 
 msgid "WorkItem|Something went wrong while undoing child removal."
