@@ -176,7 +176,7 @@ export const setQuery = async ({ state, commit, getters, dispatch }, { key, valu
     }
 
     await nextTick();
-    dispatch('fetchSidebarCount');
+    dispatch('fetchSidebarCount', state.zoektAvailable);
   }
 
   if (isZoektSearch && key === 'page') {

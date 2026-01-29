@@ -402,6 +402,42 @@ describe('Global Search Store Actions', () => {
           );
         });
       });
+
+      describe('when zoektAvailable is true', () => {
+        it('should pass zoektAvailable to fetchSidebarCount to skip blob counts', async () => {
+          const getters = { currentScope: 'blobs' };
+          const payload = { key: 'search', value: 'new-search' };
+
+          state.zoektAvailable = true;
+          state.query = { ...state.query };
+          delete state.query.page;
+
+          await actions.setQuery(
+            { state, commit, getters, dispatch: fetchSidebarCountSpy },
+            payload,
+          );
+
+          expect(fetchSidebarCountSpy).toHaveBeenCalledWith('fetchSidebarCount', true);
+        });
+      });
+
+      describe('when zoektAvailable is false', () => {
+        it('should pass false to fetchSidebarCount to include blob counts', async () => {
+          const getters = { currentScope: 'blobs' };
+          const payload = { key: 'search', value: 'new-search' };
+
+          state.zoektAvailable = false;
+          state.query = { ...state.query };
+          delete state.query.page;
+
+          await actions.setQuery(
+            { state, commit, getters, dispatch: fetchSidebarCountSpy },
+            payload,
+          );
+
+          expect(fetchSidebarCountSpy).toHaveBeenCalledWith('fetchSidebarCount', false);
+        });
+      });
     });
   });
 
