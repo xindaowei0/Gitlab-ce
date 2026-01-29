@@ -17,19 +17,14 @@ and provide the [required information for Support](#required-information-for-sup
 If GitLab Duo Chat or GitLab Duo Code Suggestions are not available in your IDE:
 
 - Ensure you meet the [prerequisites](setup.md#configure-gitlab-duo).
-- Review diagnostics output:
-  - In your JetBrains IDE, go to **Tools** > **GitLab** > **Diagnostics** and review the output for any failed checks.
-- If the diagnostics indicate that the feature is not enabled:
+- Confirm that the feature is enabled:
+
   1. In your JetBrains IDE, go to **Settings** > **Tools** > **GitLab Duo**.
-  1. Find and select the checkbox to enable the missing feature.
+  1. Ensure that **Enable Code Suggestions**, **Enable GitLab Duo Chat**, or **GitLab Duo Agent Platform** are selected.
   1. Select **OK** or **Save**.
   1. Restart your IDE if prompted.
-- If the diagnostics indicate that Agentic Chat is not supported for the current project, [set a default GitLab Duo namespace](setup.md#set-the-default-namespace) in the extension.
 
-For additional support:
-
-- [Troubleshooting the GitLab Duo Agent Platform in your IDE](../../user/duo_agent_platform/troubleshooting_ide.md)
-- [Troubleshooting Code Suggestions for JetBrains IDEs](../../user/project/repository/code_suggestions/troubleshooting.md#jetbrains-ides-troubleshooting)
+For other GitLab Duo Code Suggestions errors, see [troubleshooting Code Suggestions for JetBrains IDEs](../../user/project/repository/code_suggestions/troubleshooting.md#jetbrains-ides-troubleshooting).
 
 ## Enable debug mode
 
@@ -152,7 +147,7 @@ on the **Versions** tab.
 Gather this information from affected users, and provide it in your bug report:
 
 1. The error message shown to the user.
-1. Diagnostics and logs. Choose one of the following methods:
+1. Diagnostics and logs. Choose one of the following methods:  
    - Automatic (recommended):
      - Run the `GitLab: Export Diagnostics Bundle` quick action. Available with GitLab Duo plugin 3.27.0 or later.
      - This downloads a zip file containing IDE logs and diagnostics to a location you specify.

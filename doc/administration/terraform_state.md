@@ -125,10 +125,13 @@ The following settings are:
 
 ### Migrate to object storage
 
-> [!warning]
-> It's not possible to migrate Terraform state files from object storage back to local storage,
-> so proceed with caution. [An issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/350187)
-> to change this behavior.
+{{< alert type="warning" >}}
+
+It's not possible to migrate Terraform state files from object storage back to local storage,
+so proceed with caution. [An issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/350187)
+to change this behavior.
+
+{{< /alert >}}
 
 To migrate Terraform state files to object storage:
 
@@ -192,8 +195,11 @@ See [the available connection settings for different providers](object_storage.m
    }
    ```
 
-   > [!note]
-   > If you are using AWS IAM profiles, be sure to omit the AWS access key and secret access key/value pairs.
+  {{< alert type="note" >}}
+
+  If you are using AWS IAM profiles, be sure to omit the AWS access key and secret access key/value pairs.
+
+  {{< /alert >}}
 
    ```ruby
    gitlab_rails['terraform_state_object_store_connection'] = {

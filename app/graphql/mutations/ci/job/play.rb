@@ -27,11 +27,11 @@ module Mutations
           job = authorized_find!(id: id)
           variables = variables.map(&:to_h)
 
-          result = job.play(current_user, variables)
+          job.play(current_user, variables)
 
           {
-            job: result.payload[:job],
-            errors: errors_on_object(result.payload[:job])
+            job: job,
+            errors: errors_on_object(job)
           }
         end
       end

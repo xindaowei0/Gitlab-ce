@@ -297,9 +297,12 @@ pages:
   pages: false
 ```
 
-> [!warning]
-> If you have multiple Pages jobs in your pipeline with the same value for
-> `path_prefix`, the last one to be completed is deployed with Pages.
+{{< alert type="warning" >}}
+
+If you have multiple Pages jobs in your pipeline with the same value for
+`path_prefix`, the last one to be completed is deployed with Pages.
+
+{{< /alert >}}
 
 ## Parallel deployments
 

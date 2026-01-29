@@ -68,7 +68,6 @@ export default {
       default: () => ({}),
     },
   },
-  emits: ['update-variables'],
   data() {
     return {
       job: {},
@@ -159,7 +158,7 @@ export default {
             :modal-id="$options.forwardDeploymentFailureModalId"
             variant="confirm"
             data-testid="retry-button"
-            @update-variables-clicked="$emit('update-variables')"
+            @updateVariablesClicked="$emit('updateVariables')"
           />
           <gl-button
             v-if="restJob.cancel_path"

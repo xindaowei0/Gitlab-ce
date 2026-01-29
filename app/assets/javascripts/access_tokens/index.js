@@ -97,7 +97,6 @@ export const initExpiresAtField = () => {
 
   return new Vue({
     el,
-    name: 'ExpiresAtFieldRoot',
     render(h) {
       return h(ExpiresAtField, {
         props: {
@@ -152,13 +151,9 @@ export const initSharedAccessTokenApp = () => {
     accessTokenRevoke,
     accessTokenRotate,
     accessTokenShow,
-    accessTokenTableUrl,
   } = el.dataset;
 
-  const router = new VueRouter({
-    mode: 'history',
-    routes: [{ path: '*', component: { render: () => null } }],
-  });
+  const router = new VueRouter({ mode: 'history' });
 
   return new Vue({
     el,
@@ -174,7 +169,6 @@ export const initSharedAccessTokenApp = () => {
       accessTokenRevoke,
       accessTokenRotate,
       accessTokenShow,
-      accessTokenTableUrl,
     },
     render(createElement) {
       return createElement(AccessTokens, {
@@ -207,7 +201,6 @@ export const initTokensApp = () => {
 
   return new Vue({
     el,
-    name: 'TokensAppRoot',
     provide: {
       tokenTypes,
     },
@@ -224,7 +217,6 @@ export const initGenerateFineGrainedTokenApp = () => {
 
   return new Vue({
     el,
-    name: 'GenerateFineGrainedTokenAppRoot',
     render(createElement) {
       return createElement(GenerateFineGrainedTokenApp);
     },

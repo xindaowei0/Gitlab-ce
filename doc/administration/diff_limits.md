@@ -36,13 +36,12 @@ Read more about the [built-in limits for merge requests and diffs](instance_limi
 
 ## Configure diff limits
 
-> [!warning]
-> These settings are experimental. An increased maximum increases resource
-> consumption of your instance. Keep this in mind when adjusting the maximum.
+{{< alert type="warning" >}}
 
-Prerequisites:
+These settings are experimental. An increased maximum increases resource
+consumption of your instance. Keep this in mind when adjusting the maximum.
 
-- Administrator access.
+{{< /alert >}}
 
 To set maximum values for diff display in merge requests:
 

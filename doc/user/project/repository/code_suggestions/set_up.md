@@ -116,8 +116,11 @@ To review certificates you've already accepted:
 
 ### Eclipse
 
-> [!note]
-> To enable GitLab Duo Code Suggestions, open an Eclipse project. If you open a single file, Code Suggestions is disabled for all file types.
+{{< alert type="note" >}}
+
+To enable GitLab Duo Code Suggestions, open an Eclipse project. If you open a single file, Code Suggestions is disabled for all file types.
+
+{{< /alert >}}
 
 To verify that Code Suggestions is turned on in Eclipse:
 
@@ -154,8 +157,11 @@ For example, in Visual Studio:
 
 The process for turning off Code Suggestions is different for each IDE.
 
-> [!note]
-> You cannot turn off code generation and code completion separately.
+{{< alert type="note" >}}
+
+You cannot turn off code generation and code completion separately.
+
+{{< /alert >}}
 
 ### VS Code
 

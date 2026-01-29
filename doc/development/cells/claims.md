@@ -5,10 +5,13 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 title: Claiming an attribute for a cell
 ---
 
-> [!flag]
-> Both [cells](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/cells.md#setting-up-cells-locally)
-> and feature flag `Feature.enabled?(:cells_unique_claims)` have to be enabled
-> for this to take effect.
+{{< alert type="flag" >}}
+
+Both [cells](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/cells.md#setting-up-cells-locally)
+and feature flag `Feature.enabled?(:cells_unique_claims)` have to be enabled
+for this to take effect.
+
+{{< /alert >}}
 
 ## Why we need to claim attributes
 
@@ -70,9 +73,12 @@ The `subject_type` and `subject_key` identify which record owns the claimed
 attribute. This often matches the sharding key, but not always. Use your
 judgment when the sharding key doesn't apply.
 
-> [!note]
-> Changes to associations are also claimed automatically in the same
-> transaction when saving.
+{{< alert type="note" >}}
+
+Changes to associations are also claimed automatically in the same
+transaction when saving.
+
+{{< /alert >}}
 
 #### Tests
 

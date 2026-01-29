@@ -121,10 +121,13 @@ LFS is enabled by default. To disable it:
 Git LFS objects can be large in size. By default, they are stored on the server
 GitLab is installed on.
 
-> [!note]
-> For Docker installations, you can change the path where your data is mounted.
-> For the Helm chart, use
-> [object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+{{< alert type="note" >}}
+
+For Docker installations, you can change the path where your data is mounted.
+For the Helm chart, use
+[object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+
+{{< /alert >}}
 
 To change the default local storage path location:
 
@@ -294,9 +297,12 @@ processing is done in the background and requires no downtime.
 
 ### Migrating back to local storage
 
-> [!note]
-> For the Helm chart, you should use
-> [object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+{{< alert type="note" >}}
+
+For the Helm chart, you should use
+[object storage](https://docs.gitlab.com/charts/advanced/external-object-storage/).
+
+{{< /alert >}}
 
 To migrate back to local storage:
 
@@ -394,11 +400,14 @@ To migrate back to local storage:
 
 {{< /history >}}
 
-> [!warning]
-> This feature is affected by [a known issue](https://github.com/git-lfs/git-lfs/issues/5880)
-> (resolved in [Git LFS 3.6.0](https://github.com/git-lfs/git-lfs/blob/main/CHANGELOG.md#360-20-november-2024)).
-> If you clone a repository with multiple Git LFS objects using the pure SSH protocol,
-> the client might crash due to a `nil` pointer reference.
+{{< alert type="warning" >}}
+
+This feature is affected by [a known issue](https://github.com/git-lfs/git-lfs/issues/5880)
+(resolved in [Git LFS 3.6.0](https://github.com/git-lfs/git-lfs/blob/main/CHANGELOG.md#360-20-november-2024)).
+If you clone a repository with multiple Git LFS objects using the pure SSH protocol,
+the client might crash due to a `nil` pointer reference.
+
+{{< /alert >}}
 
 [`git-lfs` 3.0.0](https://github.com/git-lfs/git-lfs/blob/main/CHANGELOG.md#300-24-sep-2021)
 released support for using SSH as the transfer protocol instead of HTTP.
