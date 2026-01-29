@@ -88,13 +88,18 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 > - The `active` attribute in the response is deprecated
 >   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 >   Use the `paused` attribute instead.
-> - The `ip_address` attribute in the response is deprecated
->   [in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
->   [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   In GitLab 17.0, this attribute returns an empty string.
->   The `ipAddress` attribute can be found inside the respective runner manager.
->   It is only available through the GraphQL
->   [`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< alert type="warning" >}}
+
+The `ip_address` attribute in the response is deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+[a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+In GitLab 17.0, this attribute returns an empty string.
+The `ipAddress` attribute can be found inside the respective runner manager.
+It is only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< /alert >}}
 
 Example response:
 
@@ -173,13 +178,18 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 > - The `active` attribute in the response is deprecated
 >   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 >   Use the `paused` attribute instead.
-> - The `ip_address` attribute in the response is deprecated
->   [in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
->   [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   In GitLab 17.0, this attribute returns an empty string.
->   The `ipAddress` attribute can be found inside the respective runner manager.
->   It is only available through the GraphQL
->   [`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< alert type="warning" >}}
+
+The `ip_address` attribute in the response is deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+[a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+In GitLab 17.0, this attribute returns an empty string.
+The `ipAddress` attribute can be found inside the respective runner manager.
+It is only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< /alert >}}
 
 Example response:
 
@@ -267,24 +277,32 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ```
 
 > [!warning]
-> Deprecations:
->
-> - The `active` attribute in the response is deprecated
->   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` attribute instead.
-> - The `ip_address` attribute in the response is deprecated
->   [in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
->   [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   In GitLab 17.0, this attribute returns an empty string.
->   The `ipAddress` attribute can be found inside the respective runner manager.
->   It is only available through the GraphQL
->   [`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
-> - The `version`, `revision`, `platform`, and `architecture` attributes in the response are deprecated
->   [in GitLab 17.0](https://gitlab.com/gitlab-org/gitlab/-/issues/457128) and are scheduled for removal in
->   [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   The same attributes can be found inside the respective runner manager.
->   It is only available through the GraphQL
->   [`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+> The `active` attribute in the response is deprecated
+> and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+> Use the `paused` attribute instead.
+
+{{< alert type="warning" >}}
+
+The `ip_address` attribute in the response is deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+[a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+In GitLab 17.0, this attribute returns an empty string.
+The `ipAddress` attribute can be found inside the respective runner manager.
+It is only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+The `version`, `revision`, `platform`, and `architecture` attributes in the response are deprecated
+[in GitLab 17.0](https://gitlab.com/gitlab-org/gitlab/-/issues/457128) and are scheduled for removal in
+[a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+The same attributes can be found inside the respective runner manager.
+It is only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< /alert >}}
 
 Example response:
 
@@ -362,18 +380,21 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab
 ```
 
 > [!warning]
-> Deprecations:
->
-> - The `active` query parameter is deprecated
->   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   Use the `paused` attribute instead.
-> - The `ip_address` attribute in the response is deprecated
->   [in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
->   [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   In GitLab 17.0, this attribute returns an empty string.
->   The `ipAddress` attribute can be found inside the respective runner manager.
->   It is only available through the GraphQL
->   [`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+> The `active` query parameter is deprecated
+> and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+> Use the `paused` attribute instead.
+
+{{< alert type="warning" >}}
+
+The `ip_address` attribute in the response is deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+[a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+In GitLab 17.0, this attribute returns an empty string.
+The `ipAddress` attribute can be found inside the respective runner manager.
+It is only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< /alert >}}
 
 Example response:
 
@@ -635,13 +656,18 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 > - The `active` attribute in the response is deprecated
 >   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 >   Use the `paused` attribute instead.
-> - The `ip_address` attribute in the response is deprecated
->   [in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
->   [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
->   In GitLab 17.0, this attribute returns an empty string in GitLab 17.0.
->   The `ipAddress` attribute can be found inside the respective runner manager.
->   It is only available through the GraphQL
->   [`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< alert type="warning" >}}
+
+The `ip_address` attribute in the response is deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+[a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+In GitLab 17.0, this attribute returns an empty string in GitLab 17.0.
+The `ipAddress` attribute can be found inside the respective runner manager.
+It is only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< /alert >}}
 
 Example response:
 
@@ -699,13 +725,16 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitla
      --form "runner_id=9"
 ```
 
-> [!warning]
-> The `ip_address` attribute in the response is deprecated
-> [in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
-> [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-> In GitLab 17.0, this attribute returns an empty string.
-> The `ipAddress` attribute can be found inside the respective runner manager. It is only available through the GraphQL
-> [`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+{{< alert type="warning" >}}
+
+The `ip_address` attribute in the response is deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+[a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+In GitLab 17.0, this attribute returns an empty string.
+The `ipAddress` attribute can be found inside the respective runner manager. It is only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< /alert >}}
 
 Example response:
 
@@ -783,6 +812,10 @@ GET /groups/:id/runners?tag_list=tag1,tag2
 | `tag_list`       | string array | no       | A list of runner tags |
 | `version_prefix` | string       | no       | The prefix of the version of the runners to return. For example, `15.0`, `14`, `16.1.241` |
 
+```shell
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/9/runners"
+```
+
 > [!warning]
 > Deprecations:
 >
@@ -793,17 +826,16 @@ GET /groups/:id/runners?tag_list=tag1,tag2
 >   and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 >   Use the `paused` attribute instead.
 
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/9/runners"
-```
+{{< alert type="warning" >}}
 
-> [!warning]
-> The `ip_address` attribute in the response is deprecated
-> [in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
-> [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-> In GitLab, the attribute returns an empty string.
-> The `ipAddress` attribute can be found inside the respective runner manager. It is only available through the GraphQL
-> [`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+The `ip_address` attribute in the response is deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+[a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
+In GitLab, t attribute returns an empty string.
+The `ipAddress` attribute can be found inside the respective runner manager. It is only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+
+{{< /alert >}}
 
 Example response:
 
@@ -855,12 +887,16 @@ Example response:
 > which are disabled by default in GitLab 17.0 and later.
 > Use [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) instead to create runners with the recommended workflow.
 
-Create a runner with a runner registration token.
+{{< alert type="warning" >}}
 
 This endpoint returns an `HTTP 410 Gone` status code if registration with runner registration tokens
 is disabled in the project or group settings. If registration with runner registration tokens
 is disabled, use the [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) endpoint
 to create and register runners instead.
+
+{{< /alert >}}
+
+Create a runner with a runner registration token.
 
 ```plaintext
 POST /runners
@@ -999,15 +1035,18 @@ Example response:
 
 ## Reset instance's runner registration token
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> 
-> For more information, see
-> [Migrating to the new runner registration workflow](../ci/runners/new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+
+For more information, see
+[Migrating to the new runner registration workflow](../ci/runners/new_creation_workflow.md).
+
+{{< /alert >}}
 
 Reset the runner registration token for the GitLab instance.
 
@@ -1022,14 +1061,17 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
 
 ## Reset project's runner registration token
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](../ci/runners/new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](../ci/runners/new_creation_workflow.md).
+
+{{< /alert >}}
 
 Reset the runner registration token for a project.
 
@@ -1044,14 +1086,17 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
 
 ## Reset group's runner registration token
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](../ci/runners/new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](../ci/runners/new_creation_workflow.md).
+
+{{< /alert >}}
 
 Reset the runner registration token for a group.
 

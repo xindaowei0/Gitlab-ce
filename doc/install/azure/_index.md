@@ -43,13 +43,16 @@ create a new VM:
 For the sake of this guide, let's create the VM from scratch, so
 select **Create**.
 
-> [!note]
-> Be aware that Azure incurs compute charges whenever your VM is
-> active (known as "allocated"), even if you're using free trial
-> credits.
-> [how to properly shutdown an Azure VM to save money](https://build5nines.com/properly-shutdown-azure-vm-to-save-money/).
-> See the [Azure pricing calculator](https://azure.microsoft.com/en-us/pricing/calculator/)
-> to learn how much resources can cost.
+{{< alert type="note" >}}
+
+Be aware that Azure incurs compute charges whenever your VM is
+active (known as "allocated"), even if you're using free trial
+credits.
+[how to properly shutdown an Azure VM to save money](https://build5nines.com/properly-shutdown-azure-vm-to-save-money/).
+See the [Azure pricing calculator](https://azure.microsoft.com/en-us/pricing/calculator/)
+to learn how much resources can cost.
+
+{{< /alert >}}
 
 After you create the virtual machine, use the information in the following
 sections to configure it.
@@ -185,9 +188,12 @@ To set up the GitLab external URL:
    ssh -i <private key path> gitlab-azure@gitlab-prod.eastus.cloudapp.azure.com
    ```
 
-   > [!note]
-   > If you need to reset your credentials, read
-   > [how to reset SSH credentials for a user on an Azure VM](https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-machines/linux/troubleshoot-ssh-connection#reset-ssh-credentials-for-a-user).
+   {{< alert type="note" >}}
+
+   If you need to reset your credentials, read
+   [how to reset SSH credentials for a user on an Azure VM](https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-machines/linux/troubleshoot-ssh-connection#reset-ssh-credentials-for-a-user).
+
+   {{< /alert >}}
 
 1. Open `/etc/gitlab/gitlab.rb` with your editor.
 1. Find `external_url` and replace it with your own domain name. For the sake
@@ -274,10 +280,13 @@ To update GitLab to the latest version:
    and can take time to complete. During this time, the terminal shows various update tasks being
    completed in your terminal.
 
-   > [!note]
-   > If you get an error like
-   > `E: The repository 'https://packages.gitlab.com/gitlab/gitlab-ee/debian buster InRelease' is not signed.`,
-   > see the [troubleshooting section](#update-the-gpg-key-for-the-gitlab-repositories).
+   {{< alert type="note" >}}
+
+   If you get an error like
+   `E: The repository 'https://packages.gitlab.com/gitlab/gitlab-ee/debian buster InRelease' is not signed.`,
+   see the [troubleshooting section](#update-the-gpg-key-for-the-gitlab-repositories).
+
+   {{< /alert >}}
 
 1. After the update process is complete, a message like the
    following appears:

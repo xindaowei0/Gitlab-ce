@@ -277,9 +277,12 @@ changing Git remotes and API URLs.
    external_url 'https://<new_external_url>'
    ```
 
-   > [!note]
-   > Changing `external_url` does not prevent access through the old secondary URL, as
-   > long as the secondary DNS records are still intact.
+   {{< alert type="note" >}}
+
+   Changing `external_url` does not prevent access through the old secondary URL, as
+   long as the secondary DNS records are still intact.
+
+   {{< /alert >}}
 
 1. Update the **secondary**'s SSL certificate:
 

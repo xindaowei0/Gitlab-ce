@@ -349,13 +349,16 @@ POST /virtual_registries/container/registries/:id/upstreams
 | `password` | string | No | The password of the upstream registry. |
 | `username` | string | No | The username of the upstream registry. |
 
-> [!note]
-> You must include both the `username` and `password` in the request, or not at all. If not set, a public (anonymous) request is used to access the upstream.
+{{< alert type="note" >}}
+
+You must include both the `username` and `password` in the request, or not at all. If not set, a public (anonymous) request is used to access the upstream.
 
 You cannot add two upstreams with the same URL and credentials (`username` and `password`) to the same top-level group. Instead, you can either:
 
 - Set different credentials for each upstream with the same URL.
 - Associate an upstream with multiple virtual registries.
+
+{{< /alert >}}
 
 > [!note]
 > You can add a maximum of 5 upstream registries to each virtual registry.
@@ -455,7 +458,7 @@ PATCH /virtual_registries/container/upstreams/:id
 
 > [!note]
 > You must provide at least one of the optional parameters in your request.
->
+> 
 > The `username` and `password` must be provided together, or not at all. If not set, a public (anonymous) request is used to access the upstream.
 
 Example request:

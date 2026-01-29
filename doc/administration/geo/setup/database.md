@@ -191,8 +191,11 @@ The following guide assumes that:
    connect to the **primary** site's database. For this reason, you need the IP address of
    each site.
 
-   > [!note]
-   > For external PostgreSQL instances, see [additional instructions](external_database.md).
+   {{< alert type="note" >}}
+
+   For external PostgreSQL instances, see [additional instructions](external_database.md).
+
+   {{< /alert >}}
 
    If you are using a cloud provider, you can look up the addresses for each
    Geo site through your cloud provider's management console.
@@ -228,10 +231,13 @@ The following guide assumes that:
    corresponding to the given address. See [the PostgreSQL documentation](https://www.postgresql.org/docs/16/runtime-config-connection.html)
    for more details.
 
-   > [!note]
-   > If you need to use `0.0.0.0` or `*` as the `listen_address`, you also must add
-   > `127.0.0.1/32` to the `postgresql['md5_auth_cidr_addresses']` setting, to allow Rails to connect through
-   > `127.0.0.1`. For more information, see [issue 5258](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5258).
+   {{< alert type="note" >}}
+
+   If you need to use `0.0.0.0` or `*` as the `listen_address`, you also must add
+   `127.0.0.1/32` to the `postgresql['md5_auth_cidr_addresses']` setting, to allow Rails to connect through
+   `127.0.0.1`. For more information, see [issue 5258](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5258).
+
+   {{< /alert >}}
 
    Depending on your network configuration, the suggested addresses may
    be incorrect. If your **primary** and **secondary** sites connect over a local
@@ -365,8 +371,11 @@ The following guide assumes that:
    gitlab-ctl stop sidekiq
    ```
 
-   > [!note]
-   > This step is important so you don't try to execute anything before the site is fully configured.
+   {{< alert type="note" >}}
+
+   This step is important so you don't try to execute anything before the site is fully configured.
+
+   {{< /alert >}}
 
 1. [Check TCP connectivity](../../raketasks/maintenance.md) to the **primary** site's PostgreSQL server:
 
@@ -518,11 +527,18 @@ changed any defaults, configure the script accordingly (replacing any directorie
 
 1. Execute the command below to start a backup/restore and begin the replication
 
-   > [!warning]
-   > Each Geo **secondary** site must have its own unique replication slot name.
-   > Using the same slot name between two secondaries breaks PostgreSQL replication.
+   {{< alert type="warning" >}}
+
+   Each Geo **secondary** site must have its own unique replication slot name.
+   Using the same slot name between two secondaries breaks PostgreSQL replication.
+
+   {{< /alert >}}
+
+   {{< alert type="note" >}}
 
    Replication slot names must only contain lowercase letters, numbers, and the underscore character.
+
+   {{< /alert >}}
 
    When prompted, enter the plaintext password you set up for the `gitlab_replicator`
    user in the first step.

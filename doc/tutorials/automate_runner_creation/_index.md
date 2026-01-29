@@ -14,11 +14,14 @@ To automate runner creation and registration:
 1. [Automate GitLab Runner installation and registration](#automate-runner-installation-and-registration).
 1. [View runners with the same configuration](#view-runners-with-the-same-configuration).
 
-> [!note]
-> The instructions in this tutorial describe runner creation and registration
-> with runner authentication tokens, which have replaced the deprecated registration
-> method that uses registration tokens. For more information, see
-> [The new runner registration workflow](../../ci/runners/new_creation_workflow.md#the-new-runner-registration-workflow).
+{{< alert type="note" >}}
+
+The instructions in this tutorial describe runner creation and registration
+with runner authentication tokens, which have replaced the deprecated registration
+method that uses registration tokens. For more information, see
+[The new runner registration workflow](../../ci/runners/new_creation_workflow.md#the-new-runner-registration-workflow).
+
+{{< /alert >}}
 
 ## Before you begin
 

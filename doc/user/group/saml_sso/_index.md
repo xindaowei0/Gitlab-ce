@@ -630,13 +630,16 @@ SSO is enforced as follows:
 | Public                   | Off                 | Enforced             | Not enforced            | Not enforced                |
 | Public                   | On                  | Enforced             | Enforced                | Not enforced                |
 
-> [!note]
-> SSO enforcement does not apply to API requests. However, you can
-> [disable password authentication for enterprise users](#disable-password-authentication-for-enterprise-users)
-> to prevent password-based API access.
-> 
-> An [issue proposes](https://gitlab.com/gitlab-org/gitlab/-/issues/297389) to add
-> SSO enforcement for API activity.
+{{< alert type="note" >}}
+
+SSO enforcement does not apply to API requests. However, you can
+[disable password authentication for enterprise users](#disable-password-authentication-for-enterprise-users)
+to prevent password-based API access.
+
+An [issue proposes](https://gitlab.com/gitlab-org/gitlab/-/issues/297389) to add
+SSO enforcement for API activity.
+
+{{< /alert >}}
 
 ### SSO-only for web activity enforcement
 
@@ -690,12 +693,6 @@ immediately. If the user:
   hours until the identity provider session times out.
 - Is signed out, they cannot access the group after being removed from the
   identity provider.
-
-### Repository mirroring with SSO enforcement
-
-When you enable **Enforce SSO-only authentication for Git and Dependency Proxy activity for this group**,
-repository mirroring is subject to SSO session requirements. For more information, see
-[Pull mirroring with SSO enforcement](../../project/repository/mirror/pull.md#pull-mirroring-with-sso-enforcement).
 
 ## Migrate to a new identity provider
 

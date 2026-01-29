@@ -35,7 +35,7 @@ describe('WorkItemsListActions component', () => {
         rssPath: null,
         calendarPath: null,
         canImportWorkItems: false,
-        canAdminProject: false,
+        canEdit: false,
         isGroupIssuesList: false,
         isEpicsList: false,
         ...injectedProperties,
@@ -61,9 +61,9 @@ describe('WorkItemsListActions component', () => {
 
   describe('import/export options', () => {
     describe('when projectImportJiraPath is provided', () => {
-      describe('and canAdminProject is true', () => {
+      describe('and canEdit is true', () => {
         beforeEach(() => {
-          wrapper = createComponent({ projectImportJiraPath, canAdminProject: true });
+          wrapper = createComponent({ projectImportJiraPath, canEdit: true });
         });
 
         it('renders the dropdown', () => {
@@ -76,9 +76,9 @@ describe('WorkItemsListActions component', () => {
         });
       });
 
-      describe('and canAdminProject is false', () => {
+      describe('and canEdit is false', () => {
         beforeEach(() => {
-          wrapper = createComponent({ projectImportJiraPath, canAdminProject: false });
+          wrapper = createComponent({ projectImportJiraPath, canEdit: false });
         });
 
         it('does not render the import from Jira dropdown item', () => {

@@ -35,7 +35,7 @@ Personal access tokens are:
 > There is an [issue for tracking](https://gitlab.com/gitlab-org/gitlab/-/issues/212953) to make GitLab
 > use the username.
 
-For examples of how you can use a personal access token to authenticate with the API, see [REST API authentication](../../api/rest/authentication.md#personal-project-and-group-access-tokens).
+For examples of how you can use a personal access token to authenticate with the API, see the API documentation.
 
 Alternately, GitLab administrators can use the API to create impersonation tokens.
 Use impersonation tokens to automate authentication as a specific user.
@@ -130,8 +130,11 @@ To revoke a personal access token:
 1. Select **Revoke** ({{< icon name="remove" >}}).
 1. On the confirmation dialog, select **Revoke**.
 
-   > [!warning]
-   > These actions cannot be undone. Any tools that rely on a revoked or rotated access token will stop working.
+   {{< alert type="warning" >}}
+
+   These actions cannot be undone. Any tools that rely on a revoked or rotated access token will stop working.
+
+   {{< /alert >}}
 
 ## Disable personal access tokens
 
@@ -409,7 +412,7 @@ signed DPoP header requires your corresponding private SSH key.
 
 > [!note]
 > If you enable this feature, all API requests without a valid DPoP header return a `DpopValidationError` error.
->
+> 
 > DPoP header is not required for Git operations over HTTPS that include an access token.
 
 Prerequisites:

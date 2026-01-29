@@ -248,8 +248,7 @@ module API
 
           bad_request!("Unplayable Job") unless job.playable?
 
-          result = job.play(current_user, params[:job_variables_attributes])
-          job = result.payload[:job]
+          job.play(current_user, params[:job_variables_attributes])
 
           status 200
 

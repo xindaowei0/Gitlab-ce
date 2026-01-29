@@ -31,7 +31,6 @@ export default {
       required: true,
     },
   },
-  emits: ['request-sidebar-stage-dropdown'],
   computed: {
     dropdownItems() {
       return this.stages.map((stage) => ({
@@ -75,7 +74,7 @@ export default {
   },
   methods: {
     onStageClick(stage) {
-      this.$emit('request-sidebar-stage-dropdown', stage);
+      this.$emit('requestSidebarStageDropdown', stage);
     },
     handleKeyboardCopy() {
       let button;

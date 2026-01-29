@@ -312,7 +312,7 @@ query workItemDevelopment($id: WorkItemID!) {
 #import "~/graphql_shared/fragments/user.fragment.graphql"
 
 query workItemParticipants($fullPath: ID!, $iid: String!) {
-  namespace(fullPath: $fullPath) {
+  workspace: namespace(fullPath: $fullPath) {
     id
     workItem(iid: $iid) {
       id
@@ -345,7 +345,7 @@ query projectWorkItems(
   $searchByIid: Boolean = false
   $searchByText: Boolean = true
 ) {
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     workItems(search: $searchTerm, types: $types, in: $in) @include(if: $searchByText) {
       nodes {
@@ -376,7 +376,7 @@ query workspaceAutocompleteUsersSearch(
       ...
     }
   }
-  namespace: project(fullPath: $fullPath) {
+  workspace: project(fullPath: $fullPath) {
     id
     users: autocompleteUsers(search: $search) {
       ...
@@ -1346,11 +1346,14 @@ bundle exec rake gitlab:graphql:schema:dump
 You should run this task after pulling from upstream, or when rebasing your
 branch. This is run automatically as part of `gdk update`.
 
-> [!note]
-> If you use the RubyMine IDE, and have marked the `tmp` directory as
-> "Excluded", you should "Mark Directory As -> Not Excluded" for
-> `gitlab/tmp/tests/graphql`. This will allow the **JS GraphQL** plugin to
-> automatically find and index the schema.
+{{< alert type="note" >}}
+
+If you use the RubyMine IDE, and have marked the `tmp` directory as
+"Excluded", you should "Mark Directory As -> Not Excluded" for
+`gitlab/tmp/tests/graphql`. This will allow the **JS GraphQL** plugin to
+automatically find and index the schema.
+
+{{< /alert >}}
 
 #### Mocking Apollo Client
 

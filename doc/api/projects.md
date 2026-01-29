@@ -218,7 +218,6 @@ Example response:
   "mirror_overwrites_diverged_branches": false,
   "external_authorization_classification_label": null,
   "packages_enabled": true,
-  "empty_repo": false,
   "service_desk_enabled": false,
   "service_desk_address": null,
   "autoclose_referenced_issues": true,
@@ -616,12 +615,15 @@ When the user is authenticated and `simple` is not set, this endpoint returns so
 ]
 ```
 
-> [!note]
-> `last_activity_at` is updated based on [project activity](../user/project/working_with_projects.md#view-project-activity)
-> and [project events](events.md). To optimize database performance, this field updates at most once per hour.
-> Events occurring within one hour of the last update do not modify the timestamp.
-> As a result, `last_activity_at` can be out of date by up to one hour.
-> `updated_at` is updated whenever the project record is changed in the database.
+{{< alert type="note" >}}
+
+`last_activity_at` is updated based on [project activity](../user/project/working_with_projects.md#view-project-activity)
+and [project events](events.md). To optimize database performance, this field updates at most once per hour.
+Events occurring within one hour of the last update do not modify the timestamp.
+As a result, `last_activity_at` can be out of date by up to one hour.
+`updated_at` is updated whenever the project record is changed in the database.
+
+{{< /alert >}}
 
 You can filter by [custom attributes](custom_attributes.md) with:
 
@@ -909,7 +911,6 @@ Example response:
     "mirror_overwrites_diverged_branches": false,
     "external_authorization_classification_label": null,
     "packages_enabled": true, // deprecated, use package_registry_access_level instead
-    "empty_repo": false,
     "package_registry_access_level": "enabled",
     "service_desk_enabled": false,
     "service_desk_address": null,
@@ -1165,7 +1166,6 @@ Example response:
     "mirror_overwrites_diverged_branches": false,
     "external_authorization_classification_label": null,
     "packages_enabled": true, // deprecated, use package_registry_access_level instead
-    "empty_repo": false,
     "package_registry_access_level": "enabled",
     "service_desk_enabled": false,
     "service_desk_address": null,

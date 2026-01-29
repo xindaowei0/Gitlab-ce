@@ -91,9 +91,12 @@ Prerequisites:
   merge request contains a single commit.
   You can always [cherry-pick individual commits](#cherry-pick-a-single-commit).
 
-  > [!note]
-  > [System notes](#view-system-notes-for-cherry-picked-commits) are not created when using the fast-forward
-  > merge method.
+  {{< alert type="note" >}}
+
+  [System notes](#view-system-notes-for-cherry-picked-commits) are not created when using the fast-forward
+  merge method.
+
+  {{< /alert >}}
 
 To do this:
 

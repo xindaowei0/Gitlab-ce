@@ -22,11 +22,14 @@ description: Use the Maven virtual registry to configure and manage multiple pri
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available in [beta](../../../../policy/development_stages_support.md#beta).
-> Review the documentation carefully before you use this feature.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available in [beta](../../../../policy/development_stages_support.md#beta).
+Review the documentation carefully before you use this feature.
+
+{{< /alert >}}
 
 The Maven virtual registry uses a single, well-known URL to manage and distribute
 packages from multiple external registries in GitLab.
@@ -104,7 +107,7 @@ To create a Maven upstream registry:
    - **Link existing upstream** > **Select existing upstream**.
      1. From the dropdown list, select an upstream.
      1. Optional. Select **Test upstream** to test the upstream connection before you create it.
-     1. Select **Add upstream**.
+     1. Select **Add upstream**. 
 1. Complete the fields.
    - Include both a **username** and **password**, or neither. If not set, a public (anonymous) request is used to access the upstream.
    - If you want to connect the upstream to Maven Central, use the following as the **Upstream URL**:
@@ -112,7 +115,7 @@ To create a Maven upstream registry:
       ```plaintext
       https://repo1.maven.org/maven2
       ```
-
+   
    - **Artifact caching period** and **Metadata caching period** default to 24 hours. Set to `0` to disable cache entry checks, or if you're using Maven Central.
    - If you want to test the upstream connection before you create it, select **Test upstream**.
 

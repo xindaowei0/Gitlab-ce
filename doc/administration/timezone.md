@@ -13,11 +13,14 @@ description: Change the time zone for an instance.
 
 {{< /details >}}
 
-> [!note]
-> Users can set their [time zone in their profile](../user/profile/_index.md#set-your-time-zone).
-> New users do not have a default time zone and must
-> explicitly set it before it displays on their profile.
-> On GitLab.com, the default time zone is UTC.
+{{< alert type="note" >}}
+
+Users can set their [time zone in their profile](../user/profile/_index.md#set-your-time-zone).
+New users do not have a default time zone and must
+explicitly set it before it displays on their profile.
+On GitLab.com, the default time zone is UTC.
+
+{{< /alert >}}
 
 The default time zone in GitLab is UTC, but you can change it to your liking.
 

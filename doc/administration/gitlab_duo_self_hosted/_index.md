@@ -74,7 +74,7 @@ The following table lists:
 | [Fix Code](../../user/gitlab_duo_chat/examples.md#fix-code-in-the-ide)                                                                 | GitLab 17.9 and later   | Generally available |
 | [Code Review](../../user/project/merge_requests/duo_in_merge_requests.md#use-gitlab-duo-to-review-your-code)                             | GitLab 18.3 and later   | Generally available |
 | [Root Cause Analysis](../../user/gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis)                   | GitLab 17.10 and later  | Beta                |
-| [Vulnerability Explanation](../../user/application_security/analyze/duo.md)                                                            | GitLab 18.1.2 and later | Beta                |
+| [Vulnerability Explanation](../../user/application_security/vulnerabilities/_index.md#vulnerability-explanation)                       | GitLab 18.1.2 and later | Beta                |
 | [Merge Commit Message Generation](../../user/project/merge_requests/duo_in_merge_requests.md#generate-a-merge-commit-message)          | GitLab 18.1.2 and later | Beta                |
 | [Merge Request Summary](../../user/project/merge_requests/duo_in_merge_requests.md#generate-a-description-by-summarizing-code-changes) | GitLab 18.1.2 and later | Beta                |
 | [Discussion Summary](../../user/discussions/_index.md#summarize-issue-discussions-with-gitlab-duo-chat)                                | GitLab 18.1.2 and later | Beta                |
@@ -142,12 +142,15 @@ This option provides flexibility by allowing you to:
 - Use your own self-hosted models for features where you want full control.
 - Use GitLab-managed vendor models for specific features where you prefer the models GitLab has curated.
 
-> [!warning]
-> When features are configured to use GitLab AI vendor models:
-> 
-> - All calls to those features use the GitLab-hosted AI Gateway, not the self-hosted AI Gateway.
-> - Internet connectivity is required for these features.
-> - This is not a fully self-hosted or isolated configuration.
+{{< alert type="warning" >}}
+
+When features are configured to use GitLab AI vendor models:
+
+- All calls to those features use the GitLab-hosted AI Gateway, not the self-hosted AI Gateway.
+- Internet connectivity is required for these features.
+- This is not a fully self-hosted or isolated configuration.
+
+{{< /alert >}}
 
 For more information, see:
 
@@ -161,12 +164,15 @@ You can select the default GitLab model to use with an AI-native feature. For th
 
 When you select a specific GitLab managed model, all requests for that feature use that model exclusively. If the model becomes unavailable, requests to the AI Gateway fail and users cannot use that feature until another model is selected.
 
-> [!note]
-> When you configure a feature to use GitLab managed models:
-> 
-> - Calls to those features use the GitLab-hosted AI Gateway, not the self-hosted AI Gateway.
-> - Internet connectivity is required for these features.
-> - The configuration is not fully self-hosted or isolated.
+{{< alert type="note" >}}
+
+When you configure a feature to use GitLab managed models:
+
+- Calls to those features use the GitLab-hosted AI Gateway, not the self-hosted AI Gateway.
+- Internet connectivity is required for these features.
+- The configuration is not fully self-hosted or isolated.
+
+{{< /alert >}}
 
 ### GitLab.com AI Gateway with default GitLab external vendor LLMs
 
