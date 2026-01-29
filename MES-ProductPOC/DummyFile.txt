@@ -1,0 +1,32 @@
+git@gitlab.com:healthinteractive/acknowledgement.git
+
+
+git@gitlab.com: Permission denied (publickey).
+fatal: Could not read from remote repository.
+
+
+ssh-keygen -t rsa -b 2048 -C "<comment>"
+
+
+ssh -T https://gitlab.com/healthinteractive
+
+ssh -T git@gitlab.com
+
+
+ssh -Tvvv git@gitlab.com
+
+
+Select Preferences.
+
+On the left sidebar, select SSH Keys.
+
+git clone git@gitlab.com:healthinteractive/MES-Product.git
+
+
+git@gitlab.com:healthinteractive/MES-Product.git
+
+git switch Branch_Int_Release_1.14
+
+Branch_Int_Release_1.14
+
+git switch Branch_Dev_Release_1.14
