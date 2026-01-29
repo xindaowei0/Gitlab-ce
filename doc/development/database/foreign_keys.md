@@ -79,12 +79,15 @@ Adding a FK constraint to an existing column is a multi-milestone process:
    3. If it was a background migration, then the FK can be validated only after the BBM is finalized.
       This is required so that the FK validation won't happen while the data migration is still running in background.
 
-> [!note]
-> Adding a foreign-key constraint to either an existing or a new column
-> needs an index on the column.
-> 
-> If the index was added [asynchronously](adding_database_indexes.md#create-indexes-asynchronously), we should wait till
-> the index gets added in the `structure.sql`.
+{{< alert type="note" >}}
+
+Adding a foreign-key constraint to either an existing or a new column
+needs an index on the column.
+
+If the index was added [asynchronously](adding_database_indexes.md#create-indexes-asynchronously), we should wait till
+the index gets added in the `structure.sql`.
+
+{{< /alert >}}
 
 This is **required** for all foreign-keys, for example, to support efficient cascading
 deleting: when a lot of rows in a table get deleted, the referenced records need
@@ -304,11 +307,14 @@ add the migration as expected for other installations. The below block
 demonstrates how to create the second migration for the previous
 asynchronous example.
 
-> [!warning]
-> Verify that the foreign key is valid in production before merging a second
-> migration with `validate_foreign_key`. If the second migration is deployed
-> before the validation has been executed, the foreign key is validated
-> synchronously when the second migration executes.
+{{< alert type="warning" >}}
+
+Verify that the foreign key is valid in production before merging a second
+migration with `validate_foreign_key`. If the second migration is deployed
+before the validation has been executed, the foreign key is validated
+synchronously when the second migration executes.
+
+{{< /alert >}}
 
 ```ruby
 # in db/post_migrate/

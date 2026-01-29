@@ -10,13 +10,12 @@ RSpec.describe Gitlab::GithubImport::Importer::Attachments::NotesImporter, featu
   let(:client) { instance_double(Gitlab::GithubImport::Client, web_endpoint: "https://github.com") }
 
   describe '#sequential_import', :clean_gitlab_redis_shared_state do
-    let_it_be(:note) { create(:note, project: project, importing: true) }
+    let_it_be(:note) { create(:note, project: project) }
 
     let_it_be(:note_with_attachment) do
       create(:note,
         project: project,
-        note: "![image](https://user-images.githubusercontent.com/1/uuid-1.png)",
-        importing: true
+        note: "![image](https://user-images.githubusercontent.com/1/uuid-1.png)"
       )
     end
 
@@ -24,8 +23,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Attachments::NotesImporter, featu
       create(:note,
         :system,
         project: project,
-        note: "![image](https://user-images.githubusercontent.com/1/uuid-1.png)",
-        importing: true
+        note: "![image](https://user-images.githubusercontent.com/1/uuid-1.png)"
       )
     end
 
@@ -66,12 +64,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Attachments::NotesImporter, featu
       end
 
       it 'does not execute importer for the note with an attachment' do
-        expect(Gitlab::GithubImport::Importer::NoteAttachmentsImporter).not_to receive(:new).with(
-          anything,
-          project.id,
-          hash_including("id" => note_with_attachment.id),
-          anything
-        )
+        expect(Gitlab::GithubImport::Importer::NoteAttachmentsImporter).not_to receive(:new)
 
         importer.sequential_import
       end

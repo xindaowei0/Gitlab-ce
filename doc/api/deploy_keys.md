@@ -289,9 +289,9 @@ Example response:
 ]
 ```
 
-## Retrieve a deploy key
+## Get a single deploy key
 
-Retrieves a specified deploy key.
+Get a single key.
 
 ```plaintext
 GET /projects/:id/deploy_keys/:key_id
@@ -325,9 +325,9 @@ Example response:
 }
 ```
 
-## Add a deploy key for a project
+## Add deploy key for a project
 
-Adds a deploy key for a specified project.
+Creates a new deploy key for a project.
 
 If the deploy key already exists in another project, it's joined to the current
 project only if the original one is accessible by the same user.
@@ -364,7 +364,7 @@ Example response:
 }
 ```
 
-## Update a deploy key
+## Update deploy key
 
 Updates a deploy key for a project.
 
@@ -398,7 +398,7 @@ Example response:
 }
 ```
 
-## Delete a deploy key
+## Delete deploy key
 
 Removes a deploy key from the project. If the deploy key is used only for this project, it's deleted from the system.
 

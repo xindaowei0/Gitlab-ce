@@ -517,7 +517,7 @@ In this example, if the `INCLUDE_BUILDS` variable is:
 
 {{< /history >}}
 
-Use `integrity` with `include:remote` to specify a SHA256 hash of the included remote file.
+Use `integrity` with `include:remote` to specifiy a SHA256 hash of the included remote file.
 If `integrity` does not match the actual content, the remote file is not processed
 and the pipeline fails.
 
@@ -1885,11 +1885,14 @@ job:
 Use `artifacts:public` to control whether job artifacts in public pipelines are available for download
 with the GitLab UI and API by anonymous users, or Guest and Reporter roles.
 
-> [!warning]
-> This option only affects GitLab UI and API access. CI/CD jobs using job tokens
-> could still access artifacts with the runner API, regardless of this setting. To restrict
-> job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
-> to **Only project members**.
+{{< alert type="warning" >}}
+
+This option only affects GitLab UI and API access. CI/CD jobs using job tokens
+could still access artifacts with the runner API, regardless of this setting. To restrict
+job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
+to **Only project members**.
+
+{{< /alert >}}
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -1924,11 +1927,14 @@ or API. This option does not prevent you from forwarding artifacts to downstream
 
 You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in the same job.
 
-> [!warning]
-> This option only affects GitLab UI and API access. CI/CD jobs using job tokens
-> could still access artifacts with the runner API, regardless of this setting. To restrict
-> job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
-> to **Only project members**.
+{{< alert type="warning" >}}
+
+This option only affects GitLab UI and API access. CI/CD jobs using job tokens
+could still access artifacts with the runner API, regardless of this setting. To restrict
+job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
+to **Only project members**.
+
+{{< /alert >}}
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -5634,7 +5640,7 @@ You can also provide optional environment variables and inputs.
 
 - An array of hashes, where each hash represents a step with the following possible keys:
   - `name`: A string representing the name of the step.
-  - `script`: A string containing shell commands to execute.
+  - `script`: A string or array of strings containing shell commands to execute.
   - `step`: A string identifying a predefined step to run.
   - `env`: Optional. A hash of environment variables specific to this step.
   - `inputs`: Optional. A hash of input parameters for predefined steps.

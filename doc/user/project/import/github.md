@@ -381,8 +381,11 @@ The following items of a project are imported:
 
 - All fork branches of the project related to open pull requests
 
-  > [!note]
-  > Fork branches are imported with a naming scheme similar to `GH-SHA-username/pull-request-number/fork-name/branch`.
+  {{< alert type="note" >}}
+
+  Fork branches are imported with a naming scheme similar to `GH-SHA-username/pull-request-number/fork-name/branch`.
+
+  {{< /alert >}}
 
 - All project branches
 - Attachments for:

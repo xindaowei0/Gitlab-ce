@@ -111,11 +111,14 @@ To change the worker timeout to 600 seconds:
 
 ## Disable Puma clustered mode in memory-constrained environments
 
-> [!warning]
-> This feature is an [experiment](../../policy/development_stages_support.md#experiment) and subject to change without notice. This feature
-> is not ready for production use. If you want to use this feature, you should test
-> outside of production first. See the [known issues](#puma-single-mode-known-issues)
-> for additional details.
+{{< alert type="warning" >}}
+
+This feature is an [experiment](../../policy/development_stages_support.md#experiment) and subject to change without notice. This feature
+is not ready for production use. If you want to use this feature, you should test
+outside of production first. See the [known issues](#puma-single-mode-known-issues)
+for additional details.
+
+{{< /alert >}}
 
 In a memory-constrained environment with less than 4 GB of RAM available, consider disabling Puma
 [clustered mode](https://github.com/puma/puma#clustered-mode).
@@ -162,10 +165,13 @@ steps below:
 1. Generate an SSL certificate key-pair for the address where Puma will
    listen. For the example below, this is `127.0.0.1`.
 
-   > [!note]
-   > If using a self-signed certificate from a custom Certificate Authority (CA),
-   > follow [the documentation](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates)
-   > to make them trusted by other GitLab components.
+   {{< alert type="note" >}}
+
+   If using a self-signed certificate from a custom Certificate Authority (CA),
+   follow [the documentation](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates)
+   to make them trusted by other GitLab components.
+
+   {{< /alert >}}
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -185,13 +191,16 @@ steps below:
    sudo gitlab-ctl reconfigure
    ```
 
-> [!note]
-> In addition to the Unix socket, Puma also listens over HTTP on port 8080 for
-> providing metrics to be scraped by Prometheus. It is not possible to
-> make Prometheus scrape them over HTTPS, and support for it is being discussed
-> [in this issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/6811).
-> Hence, it is not technically possible to turn off this HTTP listener without
-> losing Prometheus metrics.
+{{< alert type="note" >}}
+
+In addition to the Unix socket, Puma also listens over HTTP on port 8080 for
+providing metrics to be scraped by Prometheus. It is not possible to
+make Prometheus scrape them over HTTPS, and support for it is being discussed
+[in this issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/6811).
+Hence, it is not technically possible to turn off this HTTP listener without
+losing Prometheus metrics.
+
+{{< /alert >}}
 
 ### Using an encrypted SSL key
 

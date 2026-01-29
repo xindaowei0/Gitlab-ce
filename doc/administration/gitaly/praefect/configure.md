@@ -175,11 +175,14 @@ following to `gitlab.rb` on each node:
 
 ### PostgreSQL
 
-> [!note]
-> Praefect manages the Gitaly repository replication state using a database that is separate from the GitLab application database. When using [Geo](../../geo/_index.md) and Gitaly Cluster (Praefect), Praefect replication state is unique to each site. Each Geo site must have a separate, read-write PostgreSQL database instance to house the Praefect database.
-> 
-> - Do not store the GitLab application database and the Praefect database on the same PostgreSQL server.
-> - Do not configure the Praefect Postgres database on the Geo primary site to replicate to the Geo secondary sites.
+{{< alert type="note" >}}
+
+Praefect manages the Gitaly repository replication state using a database that is separate from the GitLab application database. When using [Geo](../../geo/_index.md) and Gitaly Cluster (Praefect), Praefect replication state is unique to each site. Each Geo site must have a separate, read-write PostgreSQL database instance to house the Praefect database.
+
+- Do not store the GitLab application database and the Praefect database on the same PostgreSQL server.
+- Do not configure the Praefect Postgres database on the Geo primary site to replicate to the Geo secondary sites.
+
+{{< /alert >}}
 
 These instructions help set up a single PostgreSQL database, which creates a single point of failure. To avoid this, you can configure your own clustered
 PostgreSQL.
@@ -463,11 +466,14 @@ praefect['configuration'] = {
 
 With this configuration, Praefect uses PgBouncer for both connection types.
 
-> [!note]
-> Linux package installations handle the authentication requirements (using `auth_query`), but if you are preparing
-> your databases manually and configuring an external PgBouncer, you must include `praefect` user and
-> its password in the file used by PgBouncer. For example, `userlist.txt` if the [`auth_file`](https://www.pgbouncer.org/config.html#auth_file)
-> configuration option is set. For more details, consult the PgBouncer documentation.
+{{< alert type="note" >}}
+
+Linux package installations handle the authentication requirements (using `auth_query`), but if you are preparing
+your databases manually and configuring an external PgBouncer, you must include `praefect` user and
+its password in the file used by PgBouncer. For example, `userlist.txt` if the [`auth_file`](https://www.pgbouncer.org/config.html#auth_file)
+configuration option is set. For more details, consult the PgBouncer documentation.
+
+{{< /alert >}}
 
 ##### Configure Praefect to connect directly to PostgreSQL
 
@@ -653,10 +659,13 @@ Updates to example must be made at:
    More Gitaly nodes can be added to the cluster to increase the number of
    replicas. More clusters can also be added for very large GitLab instances.
 
-   > [!note]
-   > When adding additional Gitaly nodes to a virtual storage, all storage names
-   > in that virtual storage must be unique. Additionally, all Gitaly node
-   > addresses referenced in the Praefect configuration must be unique.
+   {{< alert type="note" >}}
+
+   When adding additional Gitaly nodes to a virtual storage, all storage names
+   in that virtual storage must be unique. Additionally, all Gitaly node
+   addresses referenced in the Praefect configuration must be unique.
+
+   {{< /alert >}}
 
    ```ruby
    # Name of storage hash must match storage name in gitlab_rails['repositories_storages'] on GitLab
@@ -1335,10 +1344,13 @@ Particular attention should be shown to:
 1. Disable the default Gitaly service running on the GitLab host. It isn't needed
    because GitLab connects to the configured cluster.
 
-   > [!warning]
-   > If you have existing data stored on the default Gitaly storage,
-   > you should [migrate the data to your Gitaly Cluster (Praefect) storage](_index.md#migrate-to-gitaly-cluster-praefect)
-   > first.
+   {{< alert type="warning" >}}
+
+   If you have existing data stored on the default Gitaly storage,
+   you should [migrate the data to your Gitaly Cluster (Praefect) storage](_index.md#migrate-to-gitaly-cluster-praefect)
+   first.
+
+   {{< /alert >}}
 
    ```ruby
    gitaly['enable'] = false
@@ -1696,11 +1708,14 @@ cluster.
 Praefect supports configuring a replication factor on a per-repository basis, by assigning
 specific storage nodes to host a repository.
 
-> [!warning]
-> Configurable replication factors requires [repository-specific primary nodes](#repository-specific-primary-nodes).
-> 
-> Do not reduce the replication factor of object pools. This can cause linked repositories to break.
-> Object pools have relative paths that begin with `@pools/`.
+{{< alert type="warning" >}}
+
+Configurable replication factors requires [repository-specific primary nodes](#repository-specific-primary-nodes).
+
+Do not reduce the replication factor of object pools. This can cause linked repositories to break.
+Object pools have relative paths that begin with `@pools/`.
+
+{{< /alert >}}
 
 Praefect does not store the actual replication factor, but assigns enough storages to host the repository
 so the desired replication factor is met. If a storage node is later removed from the virtual storage,
@@ -1747,11 +1762,11 @@ necessary to reach the desired replication factor. The repository's primary node
 always assigned first and is never unassigned.
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage <virtual-storage> -relative-path <relative-path> -replication-factor <replication-factor>
+sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage <virtual-storage> -repository <relative-path> -replication-factor <replication-factor>
 ```
 
 - `-virtual-storage` is the virtual storage the repository is located in.
-- `-relative-path` is the repository's relative path in the storage.
+- `-repository` is the repository's relative path in the storage.
 - `-replication-factor` is the desired replication factor of the repository. The minimum value is
   `1` because the primary needs a copy of the repository. The maximum replication factor is the number of
   storages in the virtual storage.
@@ -1759,7 +1774,7 @@ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefec
 On success, the assigned host storages are printed. For example:
 
 ```shell
-$ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage default -relative-path @hashed/3f/db/3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278.git -replication-factor 2
+$ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage default -repository @hashed/3f/db/3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278.git -replication-factor 2
 
 current assignments: gitaly-1, gitaly-2
 ```
@@ -1855,11 +1870,14 @@ praefect['configuration'] = {
 
 {{< /history >}}
 
-> [!warning]
-> Deletions were disabled by default prior to GitLab 15.9 due to a race condition with repository renames
-> that can cause incorrect deletions, which is especially prominent in Geo instances as Geo performs more renames
-> than instances without Geo. In GitLab 15.0 to 15.5, you should enable deletions only if the
-> [`gitaly_praefect_generated_replica_paths` feature flag](_index.md#praefect-generated-replica-paths) is enabled. The feature flag was removed in GitLab 15.6 making deletions always safe to enable.
+{{< alert type="warning" >}}
+
+Deletions were disabled by default prior to GitLab 15.9 due to a race condition with repository renames
+that can cause incorrect deletions, which is especially prominent in Geo instances as Geo performs more renames
+than instances without Geo. In GitLab 15.0 to 15.5, you should enable deletions only if the
+[`gitaly_praefect_generated_replica_paths` feature flag](_index.md#praefect-generated-replica-paths) is enabled. The feature flag was removed in GitLab 15.6 making deletions always safe to enable.
+
+{{< /alert >}}
 
 By default, the worker deletes invalid metadata records. It also logs the deleted records and outputs Prometheus
 metrics.

@@ -3,12 +3,12 @@ import { GlDisclosureDropdown, GlBadge } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 
 export default {
-  name: 'CreatePersonalAccessTokenDropdown',
+  name: 'PersonalAccessTokenCreateDropdown',
   components: {
     GlDisclosureDropdown,
     GlBadge,
   },
-  inject: ['accessTokenGranularNewUrl', 'accessTokenLegacyNewUrl'],
+  inject: ['accessTokenGranularNewUrl'],
   props: {},
   computed: {
     dropdownItems() {
@@ -21,7 +21,7 @@ export default {
         },
         {
           text: this.$options.i18n.legacyToken,
-          href: this.accessTokenLegacyNewUrl,
+          href: '',
           description: this.$options.i18n.legacyTokenDescription,
         },
       ];
@@ -33,7 +33,7 @@ export default {
     fineGrainedTokenDescription: s__(
       'AccessTokens|Limit scope to specific groups and projects and fine-grained permissions to resources.',
     ),
-    legacyToken: s__('AccessTokens|Legacy token'),
+    legacyToken: s__('AccessTokens|Broad-access token'),
     legacyTokenDescription: s__(
       'AccessTokens|Scoped to all groups and projects with broad permissions to resources.',
     ),

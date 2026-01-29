@@ -385,7 +385,7 @@ module Keeps
         return
       end
 
-      Gitlab::Json.safe_parse(response.body, symbolize_names: true)
+      Gitlab::Json.parse(response.body, symbolize_names: true)
     end
 
     def has_ready_for_removal_label?(rollout_issue)
@@ -442,7 +442,7 @@ module Keeps
     end
 
     def groups_helper
-      ::Keeps::Helpers::Groups.instance
+      @groups_helper ||= ::Keeps::Helpers::Groups.new
     end
 
     def milestones_helper

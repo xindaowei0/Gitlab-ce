@@ -193,14 +193,17 @@ To work around this issue, ensure that the instance runner settings are consiste
 
 ## Reset the runner registration token for a project (deprecated)
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](new_creation_workflow.md).
+
+{{< /alert >}}
 
 If you think that a registration token for a project was revealed, you should
 reset it. A registration token can be used to register another runner for the project.
@@ -741,11 +744,14 @@ The path syntax is the same as [`git submodule`](https://git-scm.com/docs/git-su
      GIT_SUBMODULE_PATHS: ":(exclude)submoduleA :(exclude)submoduleB"
   ```
 
-> [!warning]
-> Git ignores nested paths. To ignore a nested submodule, exclude
-> the parent submodule and then manually clone it in the job's scripts. For example,
-> `git clone <repo> --recurse-submodules=':(exclude)nested-submodule'`. Make sure
-> to wrap the string in single quotes so the YAML can be parsed successfully.
+{{< alert type="warning" >}}
+
+Git ignores nested paths. To ignore a nested submodule, exclude
+the parent submodule and then manually clone it in the job's scripts. For example,
+ `git clone <repo> --recurse-submodules=':(exclude)nested-submodule'`. Make sure
+to wrap the string in single quotes so the YAML can be parsed successfully.
+
+{{< /alert >}}
 
 ### Git submodule update flags
 
@@ -786,15 +792,18 @@ The previous configuration results in `git submodule update` being called this w
 git submodule update --init --depth 20 --recursive --remote --jobs 4
 ```
 
-> [!warning]
-> You should be aware of the implications for the security, stability, and
-> reproducibility of your builds when using the `--remote` flag. In most cases,
-> it is better to explicitly track submodule commits as designed, and update them
-> using an auto-remediation/dependency bot.
-> 
-> The `--remote` flag is not required to check out submodules at their committed
-> revisions. Use this flag only when you want to automatically update submodules
-> to their latest remote versions.
+{{< alert type="warning" >}}
+
+You should be aware of the implications for the security, stability, and
+reproducibility of your builds when using the `--remote` flag. In most cases,
+it is better to explicitly track submodule commits as designed, and update them
+using an auto-remediation/dependency bot.
+
+The `--remote` flag is not required to check out submodules at their committed
+revisions. Use this flag only when you want to automatically update submodules
+to their latest remote versions.
+
+{{< /alert >}}
 
 The behavior of `--remote` depends on your Git version.
 If the branch specified in your superproject's `.gitmodules` file is different from the

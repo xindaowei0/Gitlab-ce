@@ -1656,15 +1656,21 @@ to start again from scratch, there are a few steps that can help you:
 
    {{< /tabs >}}
 
-   > [!note]
-   > You may want to remove the `/var/opt/gitlab/git-data/repositories.old` in the future
-   > as soon as you confirmed that you don't need it anymore, to save disk space.
+   {{< alert type="note" >}}
+
+   You may want to remove the `/var/opt/gitlab/git-data/repositories.old` in the future
+   as soon as you confirmed that you don't need it anymore, to save disk space.
+
+   {{< /alert >}}
 
 1. Optional. Rename other data folders and create new ones.
 
-   > [!warning]
-   > You may still have files on the **secondary** site that have been removed from the **primary** site, but this
-   > removal has not been reflected. If you skip this step, these files are not removed from the Geo **secondary** site.
+   {{< alert type="warning" >}}
+
+   You may still have files on the **secondary** site that have been removed from the **primary** site, but this
+   removal has not been reflected. If you skip this step, these files are not removed from the Geo **secondary** site.
+
+   {{< /alert >}}
 
    Any uploaded content (like file attachments, avatars, or LFS objects) is stored in a
    subfolder in one of these paths:
@@ -1696,8 +1702,11 @@ to start again from scratch, there are a few steps that can help you:
 
 1. Reset the Tracking Database.
 
-   > [!warning]
-   > If you skipped the optional step 3, be sure both `geo-postgresql` and `postgresql` services are running.
+   {{< alert type="warning" >}}
+
+   If you skipped the optional step 3, be sure both `geo-postgresql` and `postgresql` services are running.
+
+   {{< /alert >}}
 
    ```shell
    gitlab-rake db:drop:geo DISABLE_DATABASE_ENVIRONMENT_CHECK=1   # on a secondary app node

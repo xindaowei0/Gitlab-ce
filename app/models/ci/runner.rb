@@ -102,6 +102,7 @@ module Ci
     has_many :groups, through: :runner_namespaces, disable_joins: true
     has_many :taggings, class_name: 'Ci::RunnerTagging', inverse_of: :runner
     has_many :tags, class_name: 'Ci::Tag', through: :taggings, source: :tag
+    has_many :runner_controller_runner_level_scopings, class_name: 'Ci::RunnerControllerRunnerLevelScoping', inverse_of: :runner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- Foreign key cannot be added due to composite primary key
 
     # currently we have only 1 namespace assigned, but order is here for consistency
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'

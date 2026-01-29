@@ -32,12 +32,15 @@ Use a project access token to authenticate:
   - Any non-blank value as a username.
   - The project access token as the password.
 
-> [!note]
-> On GitLab SaaS, you can use project access tokens with a Premium or Ultimate subscription. With a
-> [trial license](https://about.gitlab.com/free-trial/) you can also create one project access token.
-> 
-> On GitLab Self-Managed instances, you can use project access tokens with any subscription. If
-> you have the Free tier, you can [restrict the creation of project access tokens](#restrict-the-creation-of-project-access-tokens) to limit potential abuse.
+{{< alert type="note" >}}
+
+On GitLab SaaS, you can use project access tokens with a Premium or Ultimate subscription. With a
+[trial license](https://about.gitlab.com/free-trial/) you can also create one project access token.
+
+On GitLab Self-Managed instances, you can use project access tokens with any subscription. If
+you have the Free tier, you can [restrict the creation of project access tokens](#restrict-the-creation-of-project-access-tokens) to limit potential abuse.
+
+{{< /alert >}}
 
 Project access tokens are similar to group access tokens and personal access tokens, but are
 scoped only to the associated project. You cannot use project access tokens to access resources
@@ -237,8 +240,7 @@ Bot users for projects:
 When the project access token is [revoked](#revoke-or-rotate-a-project-access-token):
 
 - The bot user is retained as per [inactive token retention setting](#inactive-token-retention).
-- The bot user is deleted 30 days after the token expiration date. This applies even if the token is revoked before the
-  expiration date. After deletion, all existing user records are associated to [a ghost user](../../profile/account/delete_account.md#associated-records).
+- The bot user is deleted 30 days after the token expiration date. This applies even if the token is revoked before the expiration date. After deletion, all existing user records are associated to a system-wide [ghost user](../../profile/account/delete_account.md#associated-records).
 
 > [!note]
 > The original expiration date of the token always defines when the bot user is deleted. For example, if a token is revoked on April 5 but expires on April 20, the bot user will be deleted around May 20 (30 days after the expiration date).

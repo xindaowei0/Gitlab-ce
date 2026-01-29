@@ -15,11 +15,14 @@ This tutorial shows you how to:
 - Set up the GitLab workspaces proxy to authenticate and authorize [workspaces](_index.md)
   in your cluster.
 
-> [!note]
-> You must complete the setup steps in this tutorial before you can configure a GitLab agent for Kubernetes
-> to support workspaces.
-> After completing the tutorial, use the [GitLab agent for Kubernetes configuration](gitlab_agent_configuration.md)
-> to configure your agent.
+{{< alert type="note" >}}
+
+You must complete the setup steps in this tutorial before you can configure a GitLab agent for Kubernetes
+to support workspaces.
+After completing the tutorial, use the [GitLab agent for Kubernetes configuration](gitlab_agent_configuration.md)
+to configure your agent.
+
+{{< /alert >}}
 
 ## Before you begin
 
@@ -109,12 +112,15 @@ To configure the `remote_development` module in the agent project:
 
 For a full list of configuration options, see the workspace [configuration reference](settings.md#configuration-reference).
 
-> [!note]
-> The GitLab agent for Kubernetes is configured in one project, but you can use it in other project workspaces.
-> A separate agent is not required for each project.
-> 
-> The configured agent is not visible until you
-> [allow the agent in your group](#allow-the-gitlab-agent-for-kubernetes-in-your-group).
+{{< alert type="note" >}}
+
+The GitLab agent for Kubernetes is configured in one project, but you can use it in other project workspaces.
+A separate agent is not required for each project.
+
+The configured agent is not visible until you
+[allow the agent in your group](#allow-the-gitlab-agent-for-kubernetes-in-your-group).
+
+{{< /alert >}}
 
 ## Allow the GitLab agent for Kubernetes in your group
 
@@ -310,10 +316,13 @@ To install the Helm chart for the GitLab workspaces proxy:
 
    {{< /alert >}}
 
-   > [!note]
-   > Before chart version 0.1.16, the Helm chart installation created secrets automatically.
-   > If you're upgrading from a version earlier than 0.1.16,
-   > [create the required Kubernetes secrets](#create-kubernetes-secrets) before running the upgrade command.
+   {{< alert type="note" >}}
+
+   Before chart version 0.1.16, the Helm chart installation created secrets automatically.
+   If you're upgrading from a version earlier than 0.1.16,
+   [create the required Kubernetes secrets](#create-kubernetes-secrets) before running the upgrade command.
+
+   {{< /alert >}}
 
    ```shell
    helm repo update

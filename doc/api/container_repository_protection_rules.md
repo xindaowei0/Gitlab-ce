@@ -23,9 +23,9 @@ title: Container repository protection rules API
 
 Use this API to manage [container repository protection rules](../user/packages/container_registry/protected_container_tags.md).
 
-## List all container repository protection rules
+## List container repository protection rules
 
-Lists all container repository protection rules for a specified project.
+Gets a list of container repository protection rules from a project's container registry.
 
 ```plaintext
 GET /api/v4/projects/:id/registry/protection/repository/rules
@@ -82,7 +82,7 @@ Example response:
 
 {{< /history >}}
 
-Creates a container repository protection rule for a specified project.
+Create a container repository protection rule for a project's container registry.
 
 ```plaintext
 POST /api/v4/projects/:id/registry/protection/repository/rules
@@ -130,7 +130,7 @@ curl --request POST \
 
 {{< /history >}}
 
-Updates a container repository protection rule for a specified project.
+Update a container repository protection rule for a project's container registry.
 
 ```plaintext
 PATCH /api/v4/projects/:id/registry/protection/repository/rules/:protection_rule_id
@@ -177,7 +177,7 @@ curl --request PATCH \
 
 {{< /history >}}
 
-Deletes a specified container repository protection rule.
+Deletes a container repository protection rule from a project's container registry.
 
 ```plaintext
 DELETE /api/v4/projects/:id/registry/protection/repository/rules/:protection_rule_id

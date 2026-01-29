@@ -38,9 +38,12 @@ Include the following information:
   - In AWS OIDC integrations, this typically matches the audience value configured in your IAM OIDC identity provider (often `sts.amazonaws.com` or your GitLab instance URL).
   - This value is validated by AWS to ensure the token was intended for your specific identity provider.
 
-  > [!note]
-  > Using `https://gitlab.com` or your GitLab instance URL might work if the AWS identity provider reference matches it, but this is semantically misleading.
-  > The audience should represent the service that validates and accepts the token.
+  {{< alert type="note" >}}
+
+  Using `https://gitlab.com` or your GitLab instance URL might work if the AWS identity provider reference matches it, but this is semantically misleading.
+  The audience should represent the service that validates and accepts the token.
+
+  {{< /alert >}}
 
 ## Configure a role and trust
 
@@ -120,13 +123,16 @@ assume role:
 
 {{< /history >}}
 
-> [!warning]
-> This workaround is an advanced configuration option with security considerations to understand.
-> You must be careful to correctly sync the OpenID configuration and the public keys from your private
-> GitLab Self-Managed instance to a publicly available location such as an S3 bucket.
-> You must also ensure that the S3 bucket and files inside are properly secured.
-> Failing to properly secure the S3 bucket could lead to the takeover of any cloud accounts
-> associated with this OpenID Connect identity.
+{{< alert type="warning" >}}
+
+This workaround is an advanced configuration option with security considerations to understand.
+You must be careful to correctly sync the OpenID configuration and the public keys from your private
+GitLab Self-Managed instance to a publicly available location such as an S3 bucket.
+You must also ensure that the S3 bucket and files inside are properly secured.
+Failing to properly secure the S3 bucket could lead to the takeover of any cloud accounts
+associated with this OpenID Connect identity.
+
+{{< /alert >}}
 
 If your GitLab instance is not publicly accessible, configuring OpenID Connect in AWS
 is not possible by default. You can use a workaround to make some specific configuration publicly

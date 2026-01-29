@@ -161,8 +161,11 @@ To ensure agent for Kubernetes is properly installed:
     make test
    ```
 
-   > [!note]
-   > You might also need to do this in the `<GDK_ROOT>/gitlab-k8s-agent`, which is used by the GDK.
+   {{< alert type="note" >}}
+
+   You might also need to do this in the `<GDK_ROOT>/gitlab-k8s-agent`, which is used by the GDK.
+
+   {{< /alert >}}
 
 When `make test` passes, agent for Kubernetes is ready to use.
 
@@ -174,8 +177,11 @@ When `make test` passes, agent for Kubernetes is ready to use.
    1. Create a private project named `gitlab-agent-configurations` with a README.
    1. In the project, create a file at `.gitlab/agents/remotedev/config.yaml` with your `agentk` configuration.
 
-   > [!note]
-   > When you create or change this file, you must start or restart `agentk` described in step 4.
+   {{< alert type="note" >}}
+
+   When you create or change this file, you must start or restart `agentk` described in step 4.
+
+   {{< /alert >}}
 
 1. Register `agentk` with GitLab:
 
@@ -348,10 +354,13 @@ If you chose the GitLab Workspaces Proxy mode, complete these additional steps:
 
 1. To enable Extensions Marketplace for Web IDE in a workspace, see [manage extensions](../../user/project/web_ide/_index.md#manage-extensions).
 
-   > [!note]
-   > By default, the GitLab VS Code fork for Workspaces server uses [Open VSX](https://open-vsx.org/)
-   > Extensions Marketplace. These settings are configured during a workspace startup in the `product.json`
-   > file. This file is located in the `${GL_EDITOR_VOLUME_DIR}/code-server` directory.
+   {{< alert type="note" >}}
+
+   By default, the GitLab VS Code fork for Workspaces server uses [Open VSX](https://open-vsx.org/)
+   Extensions Marketplace. These settings are configured during a workspace startup in the `product.json`
+   file. This file is located in the `${GL_EDITOR_VOLUME_DIR}/code-server` directory.
+
+   {{< /alert >}}
 
    To customize the Extensions Marketplace configuration, these are the relevant properties in the
    `product.json` file:
@@ -436,11 +445,14 @@ scripts/remote_development/run-smoke-test-suite.sh
 - There is an end to end test that verifies the creation of a new running workspace.
 - The test works by running UI actions on a running installation of a test GitLab instance, using GDK, KAS, and `agentk`.
 
-> [!note]
-> The test does not set up or teardown any of these components as a part of its execution.
-> 
-> At present, the test is tagged with a `quarantine` label so it does not run as a part of CI/CD, because
-> of complexities in spinning up KAS and `agentk` in the CI/CD environment. It must be run manually.
+{{< alert type="note" >}}
+
+The test does not set up or teardown any of these components as a part of its execution.
+
+At present, the test is tagged with a `quarantine` label so it does not run as a part of CI/CD, because
+of complexities in spinning up KAS and `agentk` in the CI/CD environment. It must be run manually.
+
+{{< /alert >}}
 
 To run the test:
 
