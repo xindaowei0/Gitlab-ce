@@ -11,6 +11,7 @@ import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import WorkItemRelationshipIcons from '~/work_items/components/shared/work_item_relationship_icons.vue';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
+import * as utils from '~/work_items/utils';
 import {
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
@@ -19,6 +20,8 @@ import {
 } from '~/work_items/constants';
 import { mockBlockedByLinkedItem as mockLinkedItems } from 'jest/work_items/mock_data';
 import { mockIssuable, mockDraftIssuable, mockRegularLabel } from '../mock_data';
+
+const mockWorkItemConfigGetter = jest.fn();
 
 const createComponent = ({
   hasScopedLabelsFeature = false,
@@ -56,7 +59,10 @@ const createComponent = ({
         queries: { childItemLinkedItems: { loading: false } },
       },
     },
-    provide,
+    provide: {
+      ...provide,
+      getWorkItemTypeConfiguration: mockWorkItemConfigGetter,
+    },
   });
 
 const MOCK_GITLAB_URL = TEST_HOST;
@@ -982,6 +988,44 @@ describe('IssuableItem', () => {
       state: 'opened',
       isDraft: true,
       issuableType: 'merge_request',
+    });
+  });
+
+  describe('Navigation guards for issues and work items SPA', () => {
+    describe.each`
+      useIssuableView | isGroup      | workItemType                     | expectedIssueAsWorkItem | description
+      ${true}         | ${undefined} | ${WORK_ITEM_TYPE_NAME_TEST_CASE} | ${true}                 | ${'when useIssuableView returns true'}
+      ${false}        | ${true}      | ${WORK_ITEM_TYPE_NAME_TEST_CASE} | ${false}                | ${'when useIssuableView is false and isGroup is true'}
+      ${false}        | ${false}     | ${WORK_ITEM_TYPE_NAME_TEST_CASE} | ${true}                 | ${'when useIssuableView is false and isGroup is false'}
+      ${false}        | ${undefined} | ${WORK_ITEM_TYPE_NAME_INCIDENT}  | ${true}                 | ${'when useIssuableView is false and work item type is unsupported'}
+    `('$description', ({ useIssuableView, isGroup, workItemType, expectedIssueAsWorkItem }) => {
+      beforeEach(async () => {
+        jest.spyOn(utils, 'canRouterNav');
+
+        mockWorkItemConfigGetter.mockImplementation(() => {
+          return { useIssuableView };
+        });
+
+        const provide = isGroup !== undefined ? { isGroup } : {};
+
+        wrapper = createComponent({
+          preventRedirect: true,
+          showCheckbox: false,
+          provide,
+          issuable: {
+            ...mockIssuable,
+            workItemType: { name: workItemType },
+          },
+        });
+
+        await findIssuableItemWrapper().trigger('click');
+      });
+
+      it('passes correct issueAsWorkItem value to canRouterNav', () => {
+        expect(utils.canRouterNav).toHaveBeenCalledWith(
+          expect.objectContaining({ issueAsWorkItem: expectedIssueAsWorkItem }),
+        );
+      });
     });
   });
 });

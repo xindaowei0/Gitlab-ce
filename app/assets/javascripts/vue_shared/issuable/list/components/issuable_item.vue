@@ -68,6 +68,9 @@ export default {
     isGroup: {
       default: false,
     },
+    getWorkItemTypeConfiguration: {
+      default: null,
+    },
   },
   props: {
     hasScopedLabelsFeature: {
@@ -138,6 +141,9 @@ export default {
     issuableIid() {
       return this.issuable.iid;
     },
+    workItemType() {
+      return this.issuable.workItemType?.name;
+    },
     workItemFullPath() {
       return (
         this.issuable.namespace?.fullPath || this.issuable.reference?.split(this.issuableSymbol)[0]
@@ -145,25 +151,31 @@ export default {
     },
     isIncident() {
       return (
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||
+        this.workItemType === WORK_ITEM_TYPE_NAME_INCIDENT ||
         this.issuable?.type === WORK_ITEM_TYPE_ENUM_INCIDENT
       );
     },
     isServiceDeskIssue() {
       const isServiceDeskIssue =
         (this.issuable?.type === WORK_ITEM_TYPE_ENUM_ISSUE ||
-          this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_ISSUE) &&
+          this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE) &&
         this.issuable?.author?.username === SUPPORT_BOT_USERNAME;
       const isTicket =
         this.issuable?.type === WORK_ITEM_TYPE_ENUM_TICKET ||
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_TICKET;
+        this.workItemType === WORK_ITEM_TYPE_NAME_TICKET;
       return isServiceDeskIssue || isTicket;
     },
     isTestCase() {
       return (
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_TEST_CASE ||
+        this.workItemType === WORK_ITEM_TYPE_NAME_TEST_CASE ||
         this.issuable?.type === WORK_ITEM_TYPE_ENUM_TEST_CASE
       );
+    },
+    workItemConfig() {
+      return this.getWorkItemTypeConfiguration(this.workItemType);
+    },
+    useIssueView() {
+      return this.workItemConfig?.useIssueView;
     },
     author() {
       return this.issuable.author || {};
@@ -184,7 +196,7 @@ export default {
       return this.issuable.reference || `${this.issuableSymbol}${this.issuable.iid}`;
     },
     type() {
-      return this.issuable.type || this.issuable.workItemType?.name.toUpperCase();
+      return this.issuable.type || this.workItemType.toUpperCase();
     },
     labels() {
       return (
@@ -303,15 +315,13 @@ export default {
       // eslint-disable-next-line no-underscore-dangle
       return this.issuable.__typename === 'MergeRequest';
     },
-    issueAsWorkItem() {
-      return (
-        !this.isGroup &&
-        // Use legacy view for unsupported work item types
-        // incidents and Service Desk issues
-        !this.isIncident &&
-        !this.isServiceDeskIssue &&
-        !this.isTestCase
-      );
+    isAllowedType() {
+      return !this.isIncident && !this.isServiceDeskIssue && !this.isTestCase;
+    },
+    useWorkItemTemplate() {
+      if (this.isGroup) return false;
+
+      return !this.useIssueView || this.isAllowedType;
     },
     hiddenIssuableTitle() {
       if (this.isMergeRequest) {
@@ -352,10 +362,11 @@ export default {
       e.preventDefault();
       // Unsupported types incidents and Service Desk issues
       // should not open in drawer
-      if (this.isIncident || this.isServiceDeskIssue || this.isTestCase || !this.preventRedirect) {
+      if (!this.isAllowedType || !this.preventRedirect) {
         this.navigateToIssuable();
         return;
       }
+
       this.$emit('select-issuable', {
         id: this.issuable.id,
         iid: this.issuableIid,
@@ -372,7 +383,7 @@ export default {
         fullPath: this.fullPath,
         webUrl: this.issuableLinkHref,
         isGroup: this.isGroup,
-        issueAsWorkItem: this.issueAsWorkItem,
+        issueAsWorkItem: this.useWorkItemTemplate,
       });
 
       if (shouldRouterNav) {
