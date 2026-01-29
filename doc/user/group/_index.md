@@ -483,9 +483,12 @@ Prerequisites:
    If you enter an access expiration date, the group member gets an email notification
    seven days before their access expires.
 
-   > [!warning]
-   > Maintainers have full permissions until their role expires, including the ability to
-   > extend their own access expiration date.
+   {{< alert type="warning" >}}
+
+   Maintainers have full permissions until their role expires, including the ability to
+   extend their own access expiration date.
+
+   {{< /alert >}}
 
 1. Select **Invite**.
    If you invite the user by their:

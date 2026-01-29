@@ -993,8 +993,11 @@ Considering these, you should carefully plan your PostgreSQL upgrade:
    gitlab-ctl patroni members
    ```
 
-   > [!note]
-   > On a Geo secondary site, the Patroni leader node is called `standby leader`.
+   {{< alert type="note" >}}
+
+   On a Geo secondary site, the Patroni leader node is called `standby leader`.
+
+   {{< /alert >}}
 
 1. Stop Patroni only on replicas.
 
@@ -1015,10 +1018,13 @@ Considering these, you should carefully plan your PostgreSQL upgrade:
    sudo gitlab-ctl pg-upgrade
    ```
 
-   > [!note]
-   > `gitlab-ctl pg-upgrade` tries to detect the role of the node. If for any reason the auto-detection
-   > does not work or you believe it did not detect the role correctly, you can use the `--leader` or
-   > `--replica` arguments to manually override it. Use `gitlab-ctl pg-upgrade --help` for more details on available options.
+   {{< alert type="note" >}}
+
+   `gitlab-ctl pg-upgrade` tries to detect the role of the node. If for any reason the auto-detection
+   does not work or you believe it did not detect the role correctly, you can use the `--leader` or
+   `--replica` arguments to manually override it. Use `gitlab-ctl pg-upgrade --help` for more details on available options.
+
+   {{< /alert >}}
 
 1. Check the status of the leader and cluster. You can proceed only if you have a healthy leader:
 

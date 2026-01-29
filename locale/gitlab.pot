@@ -3088,6 +3088,9 @@ msgstr ""
 msgid "AICatalog|Select at least one trigger."
 msgstr ""
 
+msgid "AICatalog|Select which tools this agent can use."
+msgstr ""
+
 msgid "AICatalog|Selected %{itemType}"
 msgstr ""
 
@@ -3178,12 +3181,6 @@ msgstr ""
 msgid "AICatalog|Tools"
 msgstr ""
 
-msgid "AICatalog|Tools are built and maintained by GitLab."
-msgstr ""
-
-msgid "AICatalog|Tools are built and maintained by GitLab. %{linkStart}What are tools?%{linkEnd}"
-msgstr ""
-
 msgid "AICatalog|Triage Issue, Generate Release Notes, Update Docs"
 msgstr ""
 
@@ -3251,9 +3248,6 @@ msgid "AICatalog|Visibility & access"
 msgstr ""
 
 msgid "AICatalog|Wasting compute or causing performance issues."
-msgstr ""
-
-msgid "AICatalog|What are tools?"
 msgstr ""
 
 msgid "AICatalog|When this agent runs, it will have access to the projects the user who runs it has access to."
@@ -6364,6 +6358,9 @@ msgstr ""
 msgid "AdminStatistics|Snippets"
 msgstr ""
 
+msgid "AdminUsers|A user can validate themselves by inputting a credit/debit card, or an admin can manually validate a user. Validated users can use free compute minutes on instance runners."
+msgstr ""
+
 msgid "AdminUsers|Access"
 msgstr ""
 
@@ -6806,6 +6803,9 @@ msgid "AdminUsers|Users"
 msgstr ""
 
 msgid "AdminUsers|Users can still be invited to your instance and/or add themselves if permitted based on your settings. They will not have access to your instance, nor count towards your subscribed seat count until you %{approve_link}."
+msgstr ""
+
+msgid "AdminUsers|Validate user account"
 msgstr ""
 
 msgid "AdminUsers|View"
@@ -7573,13 +7573,7 @@ msgstr ""
 msgid "AiPowered|Unlock advanced AI-native capabilities with the Premium or Ultimate tier designed for your development needs."
 msgstr ""
 
-msgid "AiPowered|Unlock more credits with Premium"
-msgstr ""
-
 msgid "AiPowered|Upgrade to"
-msgstr ""
-
-msgid "AiPowered|Upgrade to keep using GitLab Duo Agent Platform and access a broad credit allocation. Learn more about %{linkStart}GitLab Credit pricing%{linkEnd}."
 msgstr ""
 
 msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
@@ -27318,9 +27312,6 @@ msgstr ""
 msgid "Enable searching"
 msgstr ""
 
-msgid "Enable security training"
-msgstr ""
-
 msgid "Enable two-factor authentication"
 msgstr ""
 
@@ -34912,6 +34903,12 @@ msgstr ""
 msgid "HomepageActivityWidget|Your projects"
 msgstr ""
 
+msgid "Homepage|We're introducing a new way for you to get an overview of your work, so you can plan what to work on next. The homepage is now the default for you. If you prefer to change your default homepage, you can %{linkStart}update your user preferences%{linkEnd}."
+msgstr ""
+
+msgid "Homepage|Welcome to the new homepage"
+msgstr ""
+
 msgid "Hook execution failed. %{error}"
 msgstr ""
 
@@ -35971,6 +35968,9 @@ msgid "Import|The repository could not be imported."
 msgstr ""
 
 msgid "Import|There is not a valid Git repository at this URL. If your HTTP repository is not publicly accessible, verify your credentials."
+msgstr ""
+
+msgid "Import|This project is being imported. Do not make any changes to the project until the import is complete."
 msgstr ""
 
 msgid "Import|Timeout for decompressing archived files (seconds)"
@@ -44758,6 +44758,9 @@ msgid "New unified work items list"
 msgstr ""
 
 msgid "New work item"
+msgstr ""
+
+msgid "New, streamlined merge request homepage!"
 msgstr ""
 
 msgid "NewFramework|All todos done."
@@ -55808,9 +55811,6 @@ msgstr ""
 msgid "Reduce project visibility"
 msgstr ""
 
-msgid "Reduce risk and triage fewer vulnerabilities with security training"
-msgstr ""
-
 msgid "Reference"
 msgstr ""
 
@@ -61720,9 +61720,6 @@ msgstr ""
 msgid "SecurityOrchestration|Configure your conditions in the pipeline execution file. %{linkStart}What can pipeline execution do?%{linkEnd}"
 msgstr ""
 
-msgid "SecurityOrchestration|Container Scanning Rule"
-msgstr ""
-
 msgid "SecurityOrchestration|Create custom variable"
 msgstr ""
 
@@ -61936,6 +61933,9 @@ msgstr ""
 msgid "SecurityOrchestration|For large groups, there may be a significant delay in applying policy changes to pre-existing merge requests. Policy changes typically apply almost immediately for newly created merge requests."
 msgstr ""
 
+msgid "SecurityOrchestration|Gather violation data and developer feedback"
+msgstr ""
+
 msgid "SecurityOrchestration|Global Settings"
 msgstr ""
 
@@ -62030,6 +62030,9 @@ msgid "SecurityOrchestration|List branches in the format %{boldStart}branch-name
 msgstr ""
 
 msgid "SecurityOrchestration|Logic error"
+msgstr ""
+
+msgid "SecurityOrchestration|Make informed decisions before full enforcement"
 msgstr ""
 
 msgid "SecurityOrchestration|Manual pipeline run"
@@ -62138,6 +62141,9 @@ msgid "SecurityOrchestration|Not Applicable"
 msgstr ""
 
 msgid "SecurityOrchestration|Not enabled"
+msgstr ""
+
+msgid "SecurityOrchestration|Now when you create/edit policies, %{strongStart}Warn Mode%{strongEnd} lets you evaluate policy impact without blocking development teams, reducing friction during policy rollouts:"
 msgstr ""
 
 msgid "SecurityOrchestration|On conflict"
@@ -63994,13 +64000,7 @@ msgstr[1] ""
 msgid "SecurityTrackedRefs|tag"
 msgstr ""
 
-msgid "SecurityTraining|Enable security training to learn how to fix vulnerabilities. View security training from selected educational providers relevant to the detected vulnerability."
-msgstr ""
-
 msgid "SecurityTraining|Primary Training"
-msgstr ""
-
-msgid "SecurityTraining|Resolve with security training"
 msgstr ""
 
 msgid "SecurityTraining|Training from this partner takes precedence when more than one training partner is enabled."
@@ -64022,6 +64022,9 @@ msgid "See example DevOps Score page in our documentation."
 msgstr ""
 
 msgid "See examples."
+msgstr ""
+
+msgid "See how it works"
 msgstr ""
 
 msgid "See our website for help"
@@ -64498,13 +64501,7 @@ msgstr ""
 msgid "ServiceAccount|No more seats are available to create Service Account User"
 msgstr ""
 
-msgid "ServiceAccount|Project ID provided does not match the service account's project ID."
-msgstr ""
-
-msgid "ServiceAccount|Project with the provided ID not found."
-msgstr ""
-
-msgid "ServiceAccount|User does not have permission to create a service account in this %{resource_type}."
+msgid "ServiceAccount|User does not have permission to create a service account in this namespace."
 msgstr ""
 
 msgid "ServiceAccount|User does not have permission to create a service account."
@@ -73032,9 +73029,6 @@ msgstr ""
 msgid "UsageBilling|An error occurred while fetching data"
 msgstr ""
 
-msgid "UsageBilling|Contact sales"
-msgstr ""
-
 msgid "UsageBilling|Credit amount"
 msgstr ""
 
@@ -73074,9 +73068,6 @@ msgstr ""
 msgid "UsageBilling|GitLab Credits usage"
 msgstr ""
 
-msgid "UsageBilling|Have questions?"
-msgstr ""
-
 msgid "UsageBilling|Included credits"
 msgstr ""
 
@@ -73093,9 +73084,6 @@ msgid "UsageBilling|Last event transaction at:"
 msgstr ""
 
 msgid "UsageBilling|Learn more about %{helpLinkStart}GitLab Credit pricing%{helpLinkEnd}."
-msgstr ""
-
-msgid "UsageBilling|Learn more about the upgrade process and Credits pricing options by talking to sales."
 msgstr ""
 
 msgid "UsageBilling|Location"
@@ -76639,6 +76627,9 @@ msgstr ""
 msgid "We're sorry, your trial could not be created. Please resubmit below to complete your registration."
 msgstr ""
 
+msgid "We've added something new!"
+msgstr ""
+
 msgid "We've detected some unusual activity"
 msgstr ""
 
@@ -77113,6 +77104,9 @@ msgstr ""
 msgid "Welcome to GitLab,%{br_tag}%{name}!"
 msgstr ""
 
+msgid "Welcome to the new merge request homepage! This page gives you a centralized view of all the merge requests you're working on. Know at a glance what merge requests need your attention first so you can spend less time checking in, and more time reviewing and responding to feedback."
+msgstr ""
+
 msgid "Welcome, %{name}!"
 msgstr ""
 
@@ -77475,9 +77469,6 @@ msgid "Wiki|Create a new wiki page using this template"
 msgstr ""
 
 msgid "Wiki|Create from template"
-msgstr ""
-
-msgid "Wiki|Edit Sidebar"
 msgstr ""
 
 msgid "Wiki|Edit custom sidebar"
@@ -78510,9 +78501,6 @@ msgstr ""
 msgid "WorkItem|New view"
 msgstr ""
 
-msgid "WorkItem|New view created."
-msgstr ""
-
 msgid "WorkItem|No assignees"
 msgstr ""
 
@@ -78910,9 +78898,6 @@ msgid "WorkItem|Something went wrong while promoting the %{workItemType}. Please
 msgstr ""
 
 msgid "WorkItem|Something went wrong while removing child."
-msgstr ""
-
-msgid "WorkItem|Something went wrong while saving the view"
 msgstr ""
 
 msgid "WorkItem|Something went wrong while undoing child removal."

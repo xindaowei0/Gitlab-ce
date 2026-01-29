@@ -43,7 +43,7 @@ module Users
       security_newsletter_callout: 39,
       verification_reminder: 40, # EE-only
       ci_deprecation_warning_for_types_keyword: 41,
-      security_training_feature_promotion: 42, # EE-only
+      # 42 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221211
       namespace_storage_pre_enforcement_banner: 43, # EE-only
       ci_minutes_limit_alert_warning_stage: 44,  # EE-only
       ci_minutes_limit_alert_danger_stage: 45,   # EE-only
@@ -100,7 +100,7 @@ module Users
       # 97 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196130
       # EE-only
       pipl_compliance_alert: 98,
-      # 99 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221009
+      new_merge_request_dashboard_welcome: 99,
       pipeline_inputs_announcement_banner: 100,
       pipeline_new_inputs_adoption_banner: 101,
       pipeline_schedules_inputs_adoption_banner: 102,
@@ -113,7 +113,7 @@ module Users
       merge_request_dashboard_display_preferences_popover: 109,
       vulnerability_archival: 110, # EE-only
       duo_amazon_q_alert: 111, # EE-only
-      # 112 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221009
+      personal_homepage_preferences_banner: 112,
       # 113 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210564
       email_otp_enrollment_callout: 114,
       merge_request_dashboard_show_drafts: 115,

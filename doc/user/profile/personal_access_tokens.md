@@ -130,8 +130,11 @@ To revoke a personal access token:
 1. Select **Revoke** ({{< icon name="remove" >}}).
 1. On the confirmation dialog, select **Revoke**.
 
-   > [!warning]
-   > These actions cannot be undone. Any tools that rely on a revoked or rotated access token will stop working.
+   {{< alert type="warning" >}}
+
+   These actions cannot be undone. Any tools that rely on a revoked or rotated access token will stop working.
+
+   {{< /alert >}}
 
 ## Disable personal access tokens
 

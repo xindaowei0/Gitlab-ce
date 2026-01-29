@@ -170,13 +170,19 @@ You can change how long users can remain signed in without activity.
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Fill in the **Session duration (minutes)** field.
-   > [!warning]
-   > Setting **Session duration (minutes)** to `0` breaks your GitLab instance.
-   > For more information, see [issue 19469](https://gitlab.com/gitlab-org/gitlab/-/issues/19469).
+   {{< alert type="warning" >}}
+
+   Setting **Session duration (minutes)** to `0` breaks your GitLab instance.
+   For more information, see [issue 19469](https://gitlab.com/gitlab-org/gitlab/-/issues/19469).
+
+   {{< /alert >}}
 1. Select **Save changes**.
 1. Restart GitLab to apply the changes.
-   > [!note]
-   > For GitLab Dedicated, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650) to request a restart of your instance.
+   {{< alert type="note" >}}
+
+   For GitLab Dedicated, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650) to request a restart of your instance.
+
+   {{< /alert >}}
 
 If [Remember me](#configure-the-remember-me-option) is enabled, users' sessions can remain active for an indefinite period of time.
 
@@ -340,12 +346,15 @@ The default prefix for personal access tokens is `glpat-` but administrators can
 [Project access tokens](../../user/project/settings/project_access_tokens.md) and
 [group access tokens](../../user/group/settings/group_access_tokens.md) also inherit this prefix.
 
-> [!warning]
-> By default, client-side secret detection, secret push protection, and pipeline secret detection do
-> not detect tokens that have a custom prefix. This might result in an increase in false negatives.
-> However, you can
-> [customize pipeline secret detection](../../user/application_security/secret_detection/pipeline/configure.md#customize-analyzer-rulesets)
-> to detect these tokens.
+{{< alert type="warning" >}}
+
+By default, client-side secret detection, secret push protection, and pipeline secret detection do
+not detect tokens that have a custom prefix. This might result in an increase in false negatives.
+However, you can
+[customize pipeline secret detection](../../user/application_security/secret_detection/pipeline/configure.md#customize-analyzer-rulesets)
+to detect these tokens.
+
+{{< /alert >}}
 
 ### Set a prefix
 
@@ -380,12 +389,15 @@ using a custom prefix include:
 - Leaked tokens are more easily identifiable during security scans.
 - Reduces the risk of token confusion between different instances.
 
-> [!warning]
-> By default, client-side secret detection, secret push protection, and pipeline secret detection do
-> not detect tokens that have a custom prefix. This might result in an increase in false negatives.
-> However, you can
-> [customize pipeline secret detection](../../user/application_security/secret_detection/pipeline/configure.md#customize-analyzer-rulesets)
-> to detect these tokens.
+{{< alert type="warning" >}}
+
+By default, client-side secret detection, secret push protection, and pipeline secret detection do
+not detect tokens that have a custom prefix. This might result in an increase in false negatives.
+However, you can
+[customize pipeline secret detection](../../user/application_security/secret_detection/pipeline/configure.md#customize-analyzer-rulesets)
+to detect these tokens.
+
+{{< /alert >}}
 
 Custom token prefixes apply only to the following tokens:
 

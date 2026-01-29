@@ -1,7 +1,6 @@
 <script>
 import { GlDisclosureDropdown } from '@gitlab/ui';
 import { s__, n__ } from '~/locale';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { ROUTES } from '~/work_items/constants';
 import WorkItemsCreateSavedViewDropdown from './work_items_create_saved_view_dropdown.vue';
 import WorkItemsSavedViewSelector from './work_items_saved_view_selector.vue';
@@ -18,10 +17,6 @@ export default {
   },
   props: {
     fullPath: {
-      type: String,
-      required: true,
-    },
-    sortKey: {
       type: String,
       required: true,
     },
@@ -108,8 +103,7 @@ export default {
       this.visibleViews.push(selectedOverflowView);
       this.overflowedViews.unshift(removedVisibleView);
 
-      const id = getIdFromGraphQLId(view.id).toString();
-      this.$router.push({ name: ROUTES.savedView, params: { view_id: id }, query: undefined });
+      this.$router.push({ name: ROUTES.savedView, params: { view_id: view.id } });
     },
   },
 };
@@ -140,7 +134,7 @@ export default {
           class="gl-flex gl-shrink-0 gl-whitespace-nowrap"
           data-testid="visible-view-selector"
         >
-          <work-items-saved-view-selector :saved-view="view" :full-path="fullPath" />
+          <work-items-saved-view-selector :saved-view="view" />
         </li>
       </ul>
 
@@ -153,7 +147,7 @@ export default {
           :key="view.id"
           class="gl-flex gl-shrink-0 gl-whitespace-nowrap"
         >
-          <work-items-saved-view-selector :saved-view="view" :full-path="fullPath" />
+          <work-items-saved-view-selector :saved-view="view" />
         </li>
       </ul>
 
@@ -168,11 +162,7 @@ export default {
         data-testid="saved-views-more-toggle"
       />
 
-      <work-items-create-saved-view-dropdown
-        :full-path="fullPath"
-        :sort-key="sortKey"
-        class="gl-ml-2"
-      />
+      <work-items-create-saved-view-dropdown :full-path="fullPath" class="gl-ml-2" />
     </div>
 
     <div

@@ -229,10 +229,13 @@ Prerequisites:
    git commit -m "Resolve merge conflicts"
    ```
 
-   > [!warning]
-   > You can run `git rebase --abort` to stop the process before this point.
-   > Git aborts the rebase and rolls back the branch to the state
-   > before running `git rebase`. After you run `git rebase --continue`, you cannot abort the rebase.
+   {{< alert type="warning" >}}
+
+   You can run `git rebase --abort` to stop the process before this point.
+   Git aborts the rebase and rolls back the branch to the state
+   before running `git rebase`. After you run `git rebase --continue`, you cannot abort the rebase.
+
+   {{< /alert >}}
 
 1. Continue the rebase:
 

@@ -130,8 +130,11 @@ You must register an agent before you can install the agent in your cluster. To 
 1. GitLab generates an access token for the agent. You need this token to install the agent
    in your cluster.
 
-   > [!warning]
-   > Securely store the agent access token. A bad actor can use this token to access source code in the agent's configuration project, access source code in any public project on the GitLab instance, or even, under very specific conditions, obtain a Kubernetes manifest.
+   {{< alert type="warning" >}}
+
+   Securely store the agent access token. A bad actor can use this token to access source code in the agent's configuration project, access source code in any public project on the GitLab instance, or even, under very specific conditions, obtain a Kubernetes manifest.
+
+   {{< /alert >}}
 
 1. Copy the command under **Recommended installation method**. You need it when you use
    the one-liner installation method to install the agent in your cluster.
@@ -151,11 +154,14 @@ You must register an agent before you can install the agent in your cluster. To 
 
 {{< /history >}}
 
-> [!note]
-> The GitLab Agent Helm Chart release does not fully support mTLS authentication.
-> You should authenticate with the JWT method instead.
-> Support for mTLS is tracked in
-> [issue 64](https://gitlab.com/gitlab-org/charts/gitlab-agent/-/issues/64).
+{{< alert type="note" >}}
+
+The GitLab Agent Helm Chart release does not fully support mTLS authentication.
+You should authenticate with the JWT method instead.
+Support for mTLS is tracked in
+[issue 64](https://gitlab.com/gitlab-org/charts/gitlab-agent/-/issues/64).
+
+{{< /alert >}}
 
 [Receptive agents](../_index.md#receptive-agents) allow GitLab to integrate with Kubernetes clusters that
 cannot establish a network connection to the GitLab instance, but can be connected to by GitLab.

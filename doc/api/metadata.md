@@ -20,7 +20,7 @@ title: Metadata API
 
 {{< /history >}}
 
-Retrieves metadata information for a specified GitLab instance.
+Retrieve metadata information for this GitLab instance.
 
 ```plaintext
 GET /metadata

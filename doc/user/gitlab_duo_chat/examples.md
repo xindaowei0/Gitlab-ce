@@ -144,7 +144,7 @@ You can ask about a specific GitLab epic. For example:
 
 {{< details >}}
 
-- Add-on: GitLab Duo Core, Pro, or Enterprise
+- Add-on: GitLab Duo Enterprise
 
 {{< /details >}}
 
@@ -731,7 +731,7 @@ To troubleshoot a failed CI/CD job from the job log:
 
 You can ask GitLab Duo Chat to explain a vulnerability when you are viewing a SAST vulnerability report.
 
-For more information, see [Explaining a vulnerability](../application_security/analyze/duo.md).
+For more information, see [Explaining a vulnerability](../application_security/vulnerabilities/_index.md#vulnerability-explanation).
 
 ## GitLab Duo Chat slash commands
 
@@ -790,7 +790,7 @@ These commands are dynamic and are available only in the GitLab UI when using Gi
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ---- |
 | /summarize_comments    | Generate a summary of all comments on the current issue                                                            | Issues |
 | /troubleshoot          | [Troubleshoot failed CI/CD jobs with Root Cause Analysis](#troubleshoot-failed-cicd-jobs-with-root-cause-analysis) | Jobs |
-| /vulnerability_explain | [Explain current vulnerability](../application_security/analyze/duo.md)                                            | Vulnerabilities |
+| /vulnerability_explain | [Explain current vulnerability](../application_security/vulnerabilities/_index.md#vulnerability-explanation)      | Vulnerabilities |
 
 ### IDE
 

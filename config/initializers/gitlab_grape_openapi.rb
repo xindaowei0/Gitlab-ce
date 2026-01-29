@@ -17,7 +17,7 @@ Gitlab::GrapeOpenapi.configure do |config|
 
   config.servers = [
     Gitlab::GrapeOpenapi::Models::Server.new(
-      url: 'https://gitlab.com/api',
+      url: Gitlab.config.gitlab.url,
       description: "GitLab REST API"
     )
   ]
@@ -33,9 +33,9 @@ Gitlab::GrapeOpenapi.configure do |config|
       type: "oauth2",
       flows: {
         authorizationCode: {
-          authorizationUrl: Gitlab::Utils.append_path('https://gitlab.com/api', "/oauth/authorize"),
-          tokenUrl: Gitlab::Utils.append_path('https://gitlab.com/api', "/oauth/token"),
-          refreshUrl: Gitlab::Utils.append_path('https://gitlab.com/api', "/oauth/refresh"),
+          authorizationUrl: Gitlab::Utils.append_path(Gitlab.config.gitlab.url, "/oauth/authorize"),
+          tokenUrl: Gitlab::Utils.append_path(Gitlab.config.gitlab.url, "/oauth/token"),
+          refreshUrl: Gitlab::Utils.append_path(Gitlab.config.gitlab.url, "/oauth/refresh"),
           scopes: Gitlab::Auth::API_SCOPES.reject { |k, _| k == :granular }
                                           .index_with { |s| I18n.t(s, scope: [:doorkeeper, :scope_desc]) }
         }

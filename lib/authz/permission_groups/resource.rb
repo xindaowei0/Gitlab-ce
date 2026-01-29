@@ -14,18 +14,17 @@ module Authz
 
         private
 
-        def resource_identifier(_, file_path)
-          relative_path = file_path.split(BASE_PATH).last
-          File.dirname(relative_path).delete_prefix('/').to_sym
+        def load_all
+          load_files_to_hash(config_path) do |file, content|
+            resource_identifier = extract_resource_identifier(file)
+            [resource_identifier.to_sym, new(content, file)]
+          end
         end
-      end
 
-      def name
-        File.basename(File.dirname(source_file))
-      end
-
-      def resource_name
-        definition[:name] || name.titlecase
+        def extract_resource_identifier(file)
+          relative_path = file.split(BASE_PATH).last
+          File.dirname(relative_path).delete_prefix('/')
+        end
       end
     end
   end

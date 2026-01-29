@@ -51,12 +51,15 @@ Gmail, Google Apps, Yahoo! Mail, Outlook.com, and iCloud, as well as the
 Microsoft Exchange Server [does not support sub-addressing](#microsoft-exchange-server),
 and Microsoft Office 365 [does not support sub-addressing by default](#microsoft-office-365).
 
-> [!note]
-> If your provider or server supports email sub-addressing, we recommend using it.
-> A dedicated email address only supports Reply by Email functionality.
-> A catch-all mailbox supports the same features as sub-addressing,
-> but sub-addressing is still preferred because only one email address is used,
-> leaving a catch-all available for other purposes beyond GitLab.
+{{< alert type="note" >}}
+
+If your provider or server supports email sub-addressing, we recommend using it.
+A dedicated email address only supports Reply by Email functionality.
+A catch-all mailbox supports the same features as sub-addressing,
+but sub-addressing is still preferred because only one email address is used,
+leaving a catch-all available for other purposes beyond GitLab.
+
+{{< /alert >}}
 
 ### Catch-all mailbox
 
@@ -216,8 +219,11 @@ Reply by email should now be working.
    gem install gitlab-mail_room
    ```
 
-   > [!note]
-   > This step is necessary to avoid thread deadlocks and to support the latest MailRoom features.
+   {{< alert type="note" >}}
+
+   This step is necessary to avoid thread deadlocks and to support the latest MailRoom features.
+
+   {{< /alert >}}
 
 1. Find the `incoming_email` section in `config/gitlab.yml`, enable the feature
    and fill in the details for your specific IMAP server and email account (see [examples](#configuration-examples) below).
