@@ -33,9 +33,12 @@ The `ROOT_PATH` varies per environment:
 
 ## Changing the job logs local location
 
-> [!note]
-> For Docker installations, you can change the path where your data is mounted.
-> For the Helm chart, use object storage.
+{{< alert type="note" >}}
+
+For Docker installations, you can change the path where your data is mounted.
+For the Helm chart, use object storage.
+
+{{< /alert >}}
 
 To change the location where the job logs are stored:
 

@@ -26,13 +26,12 @@ Rails application:
 1. Add a new Git tag with the tag version.
 1. Update `GITLAB_SHELL_VERSION` in the Rails application to the raw version.
 
-   > [!note]
-   > This can be done as a separate merge request, or in a merge request
-   > that uses the latest GitLab Shell changes.
+   {{< alert type="note" >}}
 
-> [!warning]
-> When developing new features in GitLab Shell that involves Gitaly, you must follow the guidelines regarding
-> [Gitaly version compatibility requirement](../gitaly.md#gitaly-version-compatibility-requirement).
+   This can be done as a separate merge request, or in a merge request
+   that uses the latest GitLab Shell changes.
+
+   {{< /alert >}}
 
 ## Security releases
 

@@ -34,15 +34,18 @@ With GitLab-managed OpenTofu state, you:
 - Integrate seamlessly with your existing GitLab CI/CD pipelines
 - Access state remotely from both CI/CD jobs and local development environments
 
-> [!warning]
-> **Disaster recovery planning**:
-> OpenTofu state files are encrypted with the Lockbox Ruby gem when they are at rest on disk and in object storage with a key derived from the `db_key_base` application setting.
-> [To decrypt a state file, GitLab must be available](https://gitlab.com/gitlab-org/gitlab/-/issues/335739).
-> If it is offline, and you use GitLab to deploy infrastructure that GitLab requires (like virtual machines,
-> Kubernetes clusters, or network components), you cannot access the state file or decrypt it.
-> Additionally, if GitLab serves up OpenTofu modules or other dependencies that are required to bootstrap GitLab,
-> these will be inaccessible. To work around this issue, make other arrangements to host or back up these dependencies,
-> or consider using a separate GitLab instance with no shared points of failure.
+{{< alert type="warning" >}}
+
+**Disaster recovery planning**
+OpenTofu state files are encrypted with the Lockbox Ruby gem when they are at rest on disk and in object storage with a key derived from the `db_key_base` application setting.
+[To decrypt a state file, GitLab must be available](https://gitlab.com/gitlab-org/gitlab/-/issues/335739).
+If it is offline, and you use GitLab to deploy infrastructure that GitLab requires (like virtual machines,
+Kubernetes clusters, or network components), you cannot access the state file easily or decrypt it.
+Additionally, if GitLab serves up OpenTofu modules or other dependencies that are required to bootstrap GitLab,
+these will be inaccessible. To work around this issue, make other arrangements to host or back up these dependencies,
+or consider using a separate GitLab instance with no shared points of failure.
+
+{{< /alert >}}
 
 ## Prerequisites
 
@@ -61,14 +64,17 @@ Prerequisites:
 - To lock, unlock, and write to the state by using `tofu apply`, you must have at least the Maintainer role.
 - To read the state by using `tofu plan -lock=false`, you must have at least the Developer role.
 
-> [!warning]
-> Like any other job artifact, OpenTofu plan data is viewable by anyone with the Guest role on the repository.
-> Neither OpenTofu nor GitLab encrypts the plan file by default. If your OpenTofu `plan.json` or `plan.cache`
-> files include sensitive data like passwords, access tokens, or certificates, you should
-> encrypt the plan output or modify the project visibility settings. You should also **disable**
-> [public pipelines](../../../ci/pipelines/settings.md#change-pipeline-visibility-for-non-project-members-in-public-projects)
-> and set the [artifact's access flag to 'developer'](../../../ci/yaml/_index.md#artifactsaccess) (`access: 'developer'`).
-> This setting ensures artifacts are accessible only to GitLab administrators and project members with at least the Developer role.
+{{< alert type="warning" >}}
+
+Like any other job artifact, OpenTofu plan data is viewable by anyone with the Guest role on the repository.
+Neither OpenTofu nor GitLab encrypts the plan file by default. If your OpenTofu `plan.json` or `plan.cache`
+files include sensitive data like passwords, access tokens, or certificates, you should
+encrypt the plan output or modify the project visibility settings. You should also **disable**
+[public pipelines](../../../ci/pipelines/settings.md#change-pipeline-visibility-for-non-project-members-in-public-projects)
+and set the [artifact's access flag to 'developer'](../../../ci/yaml/_index.md#artifactsaccess) (`access: 'developer'`).
+This setting ensures artifacts are accessible only to GitLab administrators and project members with at least the Developer role.
+
+{{< /alert >}}
 
 To configure GitLab CI/CD as a backend:
 
@@ -118,17 +124,23 @@ variables:
   TF_PLAN_CACHE: "my-plan.tfplan"
 ```
 
-> [!note]
-> Do not set the output filename by passing the `-out=<filename>` option. GitLab commands override this option.
+{{< alert type="note" >}}
+
+Do not set the output filename by passing the `-out=<filename>` option. GitLab commands override this option.
+
+{{< /alert >}}
 
 ## Access the state from your local machine
 
 You can access the GitLab-managed OpenTofu state from your local machine.
 
-> [!warning]
-> On clustered deployments of GitLab, you should not use local storage.
-> A split state can occur across nodes, making subsequent OpenTofu executions
-> inconsistent. Instead, use a remote storage resource.
+{{< alert type="warning" >}}
+
+On clustered deployments of GitLab, you should not use local storage.
+A split state can occur across nodes, making subsequent OpenTofu executions
+inconsistent. Instead, use a remote storage resource.
+
+{{< /alert >}}
 
 1. Ensure the OpenTofu state has been
    [initialized for CI/CD](#initialize-an-opentofu-state-as-a-backend-by-using-gitlab-cicd).
@@ -558,8 +570,11 @@ To reduce exposure of sensitive data:
 
 - GitLab Ultimate customers: Create a custom role that replicates the Developer role but excludes the `admin_terraform_state` permission. This action allows team members to contribute to the Infrastructure as Code (IaC) projects without accessing the Terraform state files that contain sensitive data.
 
-  > [!note]
-  > Custom roles are only available on GitLab Ultimate. Customers on Premium or lower tiers do not have access to this mitigation option and should focus on other strategies described previously.
+  {{< alert type="note" >}}
+
+  Custom roles are only available on GitLab Ultimate. Customers on Premium or lower tiers do not have access to this mitigation option and should focus on other strategies described previously.
+
+  {{< /alert >}}
 
 - OpenTofu users: Turn on state and plan encryption to protect sensitive data at rest. GitLab supports this natively through the [OpenTofu CI/CD component](https://gitlab.com/components/opentofu), which provides encryption configuration. Even if unauthorized users access the state file, encrypted content remains protected.
 

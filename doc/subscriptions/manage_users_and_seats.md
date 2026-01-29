@@ -116,10 +116,13 @@ The user must not be assigned any other role, anywhere in the instance for GitLa
   The project is under the user's personal namespace and does not relate to the group with the Ultimate subscription.
 - On GitLab Self-Managed, a user's highest assigned role is updated asynchronously and may take some time to update.
 
-> [!note]
-> On GitLab Self-Managed, if a user creates a project, they are assigned the Maintainer or Owner role.
-> To prevent a user from creating projects, as an administrator, you can mark the user
-> as [external](../administration/external_users.md).
+{{< alert type="note" >}}
+
+On GitLab Self-Managed, if a user creates a project, they are assigned the Maintainer or Owner role.
+To prevent a user from creating projects, as an administrator, you can mark the user
+as [external](../administration/external_users.md).
+
+{{< /alert >}}
 
 ## Buy more seats
 
@@ -189,10 +192,6 @@ The number of maximum users reflects the highest number of billable users on you
 You can view and export your [license usage](../administration/license_usage.md).
 
 ### View users
-
-Prerequisites:
-
-- Administrator access.
 
 View the lists of users in your instance:
 

@@ -72,7 +72,7 @@ export default {
         :user="user"
         :report="report"
         class="gl-mt-3 @sm/panel:gl-ml-3 @sm/panel:gl-mt-0"
-        @close-report="closeReport"
+        @closeReport="closeReport"
         v-on="$listeners"
       />
     </nav>

@@ -37,10 +37,7 @@ module QA
             result = ''
 
             wait_until(reload: false, max_duration: wait, sleep_interval: 1) do
-              next false unless has_job_log?
-
-              text = job_log
-              result = text.include?('Job') ? text : ''
+              result = job_log.include?('Job') ? job_log : ''
               result.present?
             end
 
@@ -86,13 +83,13 @@ module QA
             click_element('pipeline-path')
           end
 
+          private
+
           def loaded?(wait: 180)
             wait_until(reload: true, max_duration: wait, sleep_interval: 1) do
               has_job_log?
             end
           end
-
-          private
 
           def job_log
             find_element('job-log-content').text

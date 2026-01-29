@@ -70,8 +70,11 @@ See the section above for situations that might require adjustment to the comman
     gitlab/gitlab-ee:nightly
    ```
 
-   > [!note]
-   > If you are on a Mac with [Apple Silicon](https://support.apple.com/en-us/HT211814), you will also need to add: `--platform=linux/amd64`
+   {{< alert type="note" >}}
+
+   If you are on a Mac with [Apple Silicon](https://support.apple.com/en-us/HT211814), you will also need to add: `--platform=linux/amd64`
+
+   {{< /alert >}}
 
 1. Once GitLab is up and accessible on `http://127.0.0.1`, in another shell tab, navigate to the `qa` directory of the checkout of the GitLab repository on your computer and run the following commands.
 
@@ -97,8 +100,11 @@ See the section above for situations that might require adjustment to the comman
    - [Ruby](https://rubyinstaller.org/downloads/). Refer to the [`.ruby-version` file](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.ruby-version)
      for the exact version of Ruby to install.
 
-   > [!note]
-   > Be aware that [Docker Desktop must be set to use Linux containers](https://learn.microsoft.com/en-us/virtualization/windowscontainers/quick-start/quick-start-windows-10-linux#run-your-first-linux-container).
+   {{< alert type="note" >}}
+
+   Be aware that [Docker Desktop must be set to use Linux containers](https://learn.microsoft.com/en-us/virtualization/windowscontainers/quick-start/quick-start-windows-10-linux#run-your-first-linux-container).
+
+   {{< /alert >}}
 
 1. Use the following command to start an instance that you can visit at `http://127.0.0.1`. You might need to grant admin rights if asked:
 
@@ -147,10 +153,10 @@ Tests can be put in quarantine by assigning `:quarantine` metadata. This means t
 bundle exec rspec --tag quarantine
 ```
 
-Alternatively, the `GLCI_DISABLE_QUARANTINE` variable can be used
+Alternatively, the `DISABLE_QUARATINE` variable can be used
 
 ```shell
-GLCI_DISABLE_QUARANTINE=true bundle exec bin/qa Test::Instance::All http://localhost:3000
+DISABLE_QUARANTINE=true bundle exec bin/qa Test::Instance::All http://localhost:3000
 ```
 
 ### Custom `bin/qa` test runner
@@ -183,8 +189,11 @@ bundle exec bin/qa Test::Instance::All http://localhost:3000 --disable-feature g
 
 This will instruct the QA framework to disable the `gitaly_enforce_requests_limits` feature flag ([via the API](../../../../api/features.md)) if not already disabled, run all the tests in the `Test::Instance::All` scenario, and then enable the feature flag again if it was enabled earlier.
 
-> [!note]
-> You can also [toggle feature flags in the tests themselves](../best_practices/feature_flags.md).
+{{< alert type="note" >}}
+
+You can also [toggle feature flags in the tests themselves](../best_practices/feature_flags.md).
+
+{{< /alert >}}
 
 Note also that the `--` separator isn't used because `--enable-feature` and `--disable-feature` are QA framework options, not `rspec` options.
 

@@ -14,9 +14,12 @@ title: CI/CD maintenance console commands
 
 The following commands are run in the [Rails console](../operations/rails_console.md#starting-a-rails-console-session).
 
-> [!warning]
-> Any command that changes data directly could be damaging if not run correctly, or under the right conditions.
-> We highly recommend running them in a test environment with a backup of the instance ready to be restored, just in case.
+{{< alert type="warning" >}}
+
+Any command that changes data directly could be damaging if not run correctly, or under the right conditions.
+We highly recommend running them in a test environment with a backup of the instance ready to be restored, just in case.
+
+{{< /alert >}}
 
 ## Cancel all running pipelines and their jobs
 
@@ -85,14 +88,17 @@ ps = Ci::CreatePipelineService.new(schedule.project, user, ref: schedule.ref).ex
 
 ## Obtain runners registration token (deprecated)
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](../../ci/runners/new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](../../ci/runners/new_creation_workflow.md).
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -104,14 +110,17 @@ Gitlab::CurrentSettings.current_application_settings.runners_registration_token
 
 ## Seed runners registration token (deprecated)
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](../../ci/runners/new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](../../ci/runners/new_creation_workflow.md).
+
+{{< /alert >}}
 
 ```ruby
 appSetting = Gitlab::CurrentSettings.current_application_settings

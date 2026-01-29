@@ -20,16 +20,8 @@ module JSONWebToken
       JWT.encode(payload, key, ALGORITHM, headers)
     end
 
-    def self.decode(token, key, verify_expiration: true)
-      JWT.decode(
-        token,
-        key,
-        true,
-        {
-          algorithm: ALGORITHM,
-          verify_expiration: verify_expiration
-        }
-      )
+    def self.decode(token, key)
+      JWT.decode(token, key, true, { algorithm: ALGORITHM })
     end
 
     private

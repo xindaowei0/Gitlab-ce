@@ -163,8 +163,11 @@ Read more about [Gems development guidelines](gems.md).
 
    You should also update the `@rails/actioncable` NPM package that follows the current version of Rails.
 
-> [!note]
-> When upgrading to the next patch release, you can skip to step 5 and upgrade the Gemfiles and NPM packages directly.
+{{< alert type="note" >}}
+
+When upgrading to the next patch release, you can skip to step 5 and upgrade the Gemfiles and NPM packages directly.
+
+{{< /alert >}}
 
 ## Upgrading dependencies because of vulnerabilities
 

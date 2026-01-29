@@ -111,18 +111,16 @@ describe('HeaderArea', () => {
   describe('File tree browser toggle', () => {
     describe('when repositoryFileTreeBrowser is enabled', () => {
       it.each`
-        isProjectOverview | isExpanded | isPeekOn | expectedToggleVisible
-        ${false}          | ${false}   | ${false} | ${true}
-        ${false}          | ${true}    | ${false} | ${false}
-        ${false}          | ${false}   | ${true}  | ${true}
-        ${true}           | ${false}   | ${false} | ${false}
+        fileTreeVisible | isProjectOverview | expectedToggleVisible
+        ${false}        | ${false}          | ${true}
+        ${true}         | ${false}          | ${false}
+        ${false}        | ${true}           | ${false}
       `(
         'toggles file tree visibility',
-        ({ isExpanded, isPeekOn, isProjectOverview, expectedToggleVisible }) => {
+        ({ fileTreeVisible, isProjectOverview, expectedToggleVisible }) => {
           pinia = createTestingPinia({ stubActions: false });
           fileTreeBrowserStore = useFileTreeBrowserVisibility();
-          fileTreeBrowserStore.setFileTreeBrowserIsExpanded(isExpanded);
-          fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(isPeekOn);
+          fileTreeBrowserStore.setFileTreeBrowserIsExpanded(fileTreeVisible);
 
           const route = isProjectOverview ? { name: 'projectRoot' } : { name: 'blobPathDecoded' };
           wrapper = createComponent({
@@ -134,7 +132,7 @@ describe('HeaderArea', () => {
             },
           });
 
-          expect(findFileTreeToggle().isVisible()).toBe(expectedToggleVisible);
+          expect(findFileTreeToggle().exists()).toBe(expectedToggleVisible);
         },
       );
     });
@@ -223,7 +221,7 @@ describe('HeaderArea', () => {
         },
       });
 
-      expect(findFileTreeToggle().isVisible()).toBe(false);
+      expect(findFileTreeToggle().exists()).toBe(false);
     });
   });
 

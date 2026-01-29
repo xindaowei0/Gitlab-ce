@@ -55,7 +55,7 @@ export const DEFAULT_FIELDS = [
   {
     key: 'coverage',
     label: __('Coverage'),
-    tdClass: '@max-md/panel:!gl-hidden',
+    tdClass: '!gl-hidden @lg/panel:!gl-table-cell',
     columnClass: 'gl-w-2/20',
   },
   {

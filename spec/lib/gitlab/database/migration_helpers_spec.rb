@@ -1418,6 +1418,16 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     end
   end
 
+  describe '#convert_to_type_column' do
+    it 'returns the name of the temporary column used to convert to bigint' do
+      expect(model.convert_to_type_column(:id, :int, :bigint)).to eq('id_convert_int_to_bigint')
+    end
+
+    it 'returns the name of the temporary column used to convert to uuid' do
+      expect(model.convert_to_type_column(:uuid, :string, :uuid)).to eq('uuid_convert_string_to_uuid')
+    end
+  end
+
   describe '#index_exists_by_name?' do
     it 'returns true if an index exists' do
       ActiveRecord::Migration.connection.execute(
@@ -1531,8 +1541,6 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     let_it_be(:issue_type) { table(:work_item_types).find_by(base_type: issue_base_type_enum) }
 
     let(:issue_class) do
-      type_id = build(:work_item_system_defined_type, :issue).id
-
       Class.new(ActiveRecord::Base) do
         include AtomicInternalId
 
@@ -1546,7 +1554,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
           init: ->(s, _scope) { s&.project&.issues&.maximum(:iid) },
           presence: false
 
-        before_validation -> { self.work_item_type_id = type_id }
+        before_validation -> { self.work_item_type_id = ::WorkItems::Type.default_issue_type.id }
 
         def self.name
           'Issue'

@@ -12,10 +12,7 @@ RSpec.describe ::RapidDiffs::MergeRequestCreationPresenter, feature_category: :c
   let(:base_path) { "/#{namespace.to_param}/#{project.to_param}/-/merge_requests/new" }
   let(:url_params) { '?source_branch=a&target_branch=b' }
 
-  subject(:presenter) do
-    described_class.new(merge_request, project: project, diff_view: diff_view, diff_options: diff_options,
-      request_params: request_params)
-  end
+  subject(:presenter) { described_class.new(merge_request, project, diff_view, diff_options, request_params) }
 
   describe '#diffs_slice' do
     subject(:diffs_slice) { presenter.diffs_slice }
@@ -72,13 +69,5 @@ RSpec.describe ::RapidDiffs::MergeRequestCreationPresenter, feature_category: :c
     subject(:method) { presenter.send(:offset) }
 
     it { is_expected.to be_nil }
-  end
-
-  describe '#linked_file' do
-    let(:request_params) { { source_branch: 'a', target_branch: 'b', old_path: 'test.txt', new_path: 'test.txt' } }
-
-    it 'returns nil because presenter is lazy' do
-      expect(presenter.linked_file).to be_nil
-    end
   end
 end

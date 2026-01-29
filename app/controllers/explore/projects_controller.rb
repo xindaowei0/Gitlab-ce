@@ -17,7 +17,6 @@ class Explore::ProjectsController < Explore::ApplicationController
 
   before_action only: [:index, :trending, :starred] do
     push_frontend_feature_flag(:explore_projects_vue, current_user)
-    push_frontend_feature_flag(:retire_trending_projects, current_user)
 
     # For background information on the limit, see:
     #   https://gitlab.com/gitlab-org/gitlab/-/issues/38357
@@ -70,14 +69,6 @@ class Explore::ProjectsController < Explore::ApplicationController
 
   # rubocop: disable CodeReuse/ActiveRecord
   def starred
-    if Feature.enabled?(:explore_projects_vue, current_user)
-      respond_to do |format|
-        format.html { redirect_to active_explore_projects_path(sort: 'stars_desc') }
-        format.json { redirect_to active_explore_projects_path(sort: 'stars_desc', format: :json), status: :found }
-      end
-      return
-    end
-
     @projects = load_projects.reorder('star_count DESC')
 
     respond_to do |format|

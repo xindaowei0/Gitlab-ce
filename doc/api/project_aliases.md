@@ -59,9 +59,9 @@ Example response:
 ]
 ```
 
-## Retrieve a project alias
+## Get project alias details
 
-Retrieves details of a project alias:
+Get details of a project alias:
 
 ```plaintext
 GET /project_aliases/:name
