@@ -1502,6 +1502,7 @@ class MergeRequest < ApplicationRecord
 
     {
       skip_ci_check: merge_when_checks_pass_strat,
+      skip_rebase_check: merge_when_checks_pass_strat,
       skip_approved_check: merge_when_checks_pass_strat,
       skip_draft_check: merge_when_checks_pass_strat,
       skip_blocked_check: merge_when_checks_pass_strat,
