@@ -9,18 +9,12 @@ title: Runner controller tokens API
 
 - Tier: Ultimate
 - Offering: GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
 
 {{< /details >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
-
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218229) in GitLab 18.9 [with a flag](../administration/feature_flags/_index.md) named `FF_USE_JOB_ROUTER`. This feature is an [experiment](../policy/development_stages_support.md) and subject to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218229) in GitLab 18.9.
 
 {{< /history >}}
 
@@ -32,9 +26,9 @@ Prerequisites:
 
 - You must have administrator access to the GitLab instance.
 
-## List all runner controller tokens
+## List runner controller tokens
 
-Lists all runner controller tokens.
+List all runner controller tokens.
 
 ```plaintext
 GET /runner_controllers/:id/tokens
@@ -87,9 +81,9 @@ Example response:
 ]
 ```
 
-## Retrieve a single runner controller token
+## Get a single runner controller token
 
-Retrieves details of a specific runner controller token by its ID.
+Retrieve details of a specific runner controller token by its ID.
 
 ```plaintext
 GET /runner_controllers/:id/tokens/:token_id
@@ -136,7 +130,7 @@ Example response:
 
 ## Create a runner controller token
 
-Creates a new runner controller token.
+Create a new runner controller token.
 
 ```plaintext
 POST /runner_controllers/:id/tokens
@@ -192,7 +186,7 @@ Example response:
 
 ## Revoke a runner controller token
 
-Revokes an existing runner controller token.
+Revoke an existing runner controller token.
 
 ```plaintext
 DELETE /runner_controllers/:id/tokens/:token_id
@@ -215,7 +209,7 @@ curl --request DELETE \
 
 ## Rotate a runner controller token
 
-Rotates an existing runner controller token.
+Rotate an existing runner controller token.
 
 ```plaintext
 POST /runner_controllers/:id/tokens/:token_id/rotate

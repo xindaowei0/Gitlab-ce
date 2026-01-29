@@ -155,11 +155,14 @@ If your GitLab instance is behind a proxy, set the appropriate
 
 ## Enable or disable Service Ping
 
-> [!note]
-> Whether you can disable Service Ping completely depends on the instance's tier and the specific license.
-> Service Ping settings only control whether the data is being shared with GitLab, or limited to only internal use by the instance.
-> Even if you disable Service Ping, the `gitlab_service_ping_worker` background job still periodically generates a Service Ping payload for your instance.
-> The payload is available in the [Metrics and profiling](#manually-upload-service-ping-payload) admin section.
+{{< alert type="note" >}}
+
+Whether you can disable Service Ping completely depends on the instance's tier and the specific license.
+Service Ping settings only control whether the data is being shared with GitLab, or limited to only internal use by the instance.
+Even if you disable Service Ping, the `gitlab_service_ping_worker` background job still periodically generates a Service Ping payload for your instance.
+The payload is available in the [Metrics and profiling](#manually-upload-service-ping-payload) admin section.
+
+{{< /alert >}}
 
 ### Through the UI
 
@@ -290,8 +293,11 @@ To control Service Ping Generation through configuration:
 
 GitLab differentiates between operational and optional collected data.
 
-> [!note]
-> The **Include optional data in Service Ping** option is available only if either **Enable Service Ping** or **Enable Service Ping Generation** is enabled. If both settings are disabled, this option is disabled automatically.
+{{< alert type="note" >}}
+
+The **Include optional data in Service Ping** option is available only if either **Enable Service Ping** or **Enable Service Ping Generation** is enabled. If both settings are disabled, this option is disabled automatically.
+
+{{< /alert >}}
 
 ### Through the UI
 

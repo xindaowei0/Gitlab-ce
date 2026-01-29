@@ -23,7 +23,6 @@ module API
         optional :include_descendants, type: Grape::API::Boolean,
           desc: 'Include milestones from all subgroups and subprojects'
       end
-      route_setting :authorization, permissions: :read_milestone, boundary_type: :group
       get ":id/milestones" do
         list_milestones_for(user_group)
       end
@@ -35,7 +34,6 @@ module API
       params do
         requires :milestone_id, type: Integer, desc: 'The ID of a group milestone'
       end
-      route_setting :authorization, permissions: :read_milestone, boundary_type: :group
       get ":id/milestones/:milestone_id" do
         authorize! :read_group, user_group
 
@@ -50,7 +48,6 @@ module API
         requires :title, type: String, desc: 'The title of the milestone'
         use :optional_params
       end
-      route_setting :authorization, permissions: :create_milestone, boundary_type: :group
       post ":id/milestones" do
         authorize! :admin_milestone, user_group
 
@@ -64,7 +61,6 @@ module API
       params do
         use :update_params
       end
-      route_setting :authorization, permissions: :update_milestone, boundary_type: :group
       put ":id/milestones/:milestone_id" do
         authorize! :admin_milestone, user_group
 
@@ -75,7 +71,6 @@ module API
         success code: 204, message: '204 No Content'
         tags ['group_milestones']
       end
-      route_setting :authorization, permissions: :delete_milestone, boundary_type: :group
       delete ":id/milestones/:milestone_id" do
         authorize! :admin_milestone, user_group
 
@@ -93,7 +88,6 @@ module API
         requires :milestone_id, type: Integer, desc: 'The ID of a group milestone'
         use :pagination
       end
-      route_setting :authorization, permissions: :read_milestone_issue, boundary_type: :group
       get ":id/milestones/:milestone_id/issues" do
         milestone_issuables_for(user_group, :issue)
       end
@@ -107,7 +101,6 @@ module API
         requires :milestone_id, type: Integer, desc: 'The ID of a group milestone'
         use :pagination
       end
-      route_setting :authorization, permissions: :read_milestone_merge_request, boundary_type: :group
       get ':id/milestones/:milestone_id/merge_requests' do
         milestone_issuables_for(user_group, :merge_request)
       end

@@ -122,15 +122,21 @@ To regenerate recovery codes with the UI:
 1. In the **Disable two-factor authentication** section, select **Regenerate recovery codes**.
 1. In the dialog, enter your current password and select **Regenerate recovery codes**.
 
-> [!note]
-> Every time you regenerate 2FA recovery codes, save them. You can't use any previously created 2FA codes.
+{{< alert type="note" >}}
+
+Every time you regenerate 2FA recovery codes, save them. You can't use any previously created 2FA codes.
+
+{{< /alert >}}
 
 ### Regenerate recovery codes with SSH
 
 If you added an SSH key to your GitLab account, you can regenerate your recovery codes with SSH:
 
-> [!note]
-> You cannot use `gitlab-sshd` to regenerate recovery codes.
+{{< alert type="note" >}}
+
+- You cannot use `gitlab-sshd` to regenerate recovery codes.
+
+{{< /alert >}}
 
 To regenerate recovery codes with SSH:
 
@@ -156,15 +162,14 @@ recovery methods. If you lose your device, you may be able to restore your 2FA c
 logging into your authenticator app on a new device, provided you enabled backup features
 beforehand.
 
-Prerequisites:
+{{< alert type="note" >}}
 
 - You must enable your authenticator backup features before you lose access to your device.
+- GitLab Support cannot assist with recovery issues related to third-party authenticator apps.
+- GitLab recommends using recovery codes as your primary recovery method. Make sure you save
+  your recovery codes when you enable 2FA.
 
-> [!note]
-> GitLab recommends using recovery codes as your primary recovery method. Make sure you save
-> your recovery codes when you enable 2FA.
-
-GitLab Support cannot assist with recovery issues related to third-party authenticator apps.
+{{< /alert >}}
 
 For more information, see the documentation for your specific authenticator app.
 Documentation for common authenticators is available through the following locations:

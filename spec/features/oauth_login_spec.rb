@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'OAuth Login', :with_current_organization, :allow_forgery_protection, feature_category: :system_access do
+RSpec.describe 'OAuth Login', :allow_forgery_protection, feature_category: :system_access do
   include DeviseHelpers
 
   def enter_code(code)
@@ -16,7 +16,7 @@ RSpec.describe 'OAuth Login', :with_current_organization, :allow_forgery_protect
   end
 
   providers = [:github, :bitbucket, :gitlab, :google_oauth2,
-    :auth0, :salesforce, :alicloud]
+               :auth0, :salesforce, :alicloud]
 
   around do |example|
     with_omniauth_full_host { example.run }

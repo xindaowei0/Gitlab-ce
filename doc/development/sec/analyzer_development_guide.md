@@ -293,9 +293,12 @@ After the above steps have been completed, the automatic release process execute
 | Scope of the associated `GITLAB_TOKEN` | `api`                                                                                                                             |
 | Expiry date of `GITLAB_TOKEN`          | `December 3, 2025`                                                                                                              |
 
-> [!warning]
-> Any changes to the service account's access token scopes or the `GITLAB_TOKEN`
-> variable permissions should be announced in the section's Slack channel.
+{{< alert type="warning" >}}
+
+Any changes to the service account's access token scopes or the `GITLAB_TOKEN`
+variable permissions should be announced in the section's Slack channel.
+
+{{< /alert >}}
 
 ### Token rotation for service account
 
@@ -312,8 +315,11 @@ The `GITLAB_TOKEN` for the [@gl-service-dev-secure-analyzers-automation](https:/
 1. Update the expiry date of the `GITLAB_TOKEN` field in the [Service account used in the automatic release process](#service-account-used-in-the-automatic-release-process) table.
 1. Set the following variables to the new Personal Access Token created in step 2 above:
 
-   > [!note]
-   > It's crucial to [mask and hide](../../ci/variables/_index.md#hide-a-cicd-variable) the following variables.
+   {{< alert type="note" >}}
+
+   It's crucial to [mask and hide](../../ci/variables/_index.md#hide-a-cicd-variable) the following variables.
+
+   {{< /alert >}}
 
    1. `GITLAB_TOKEN` CI/CD variable for the [`gitlab-org/security-products/analyzers`](https://gitlab.com/groups/gitlab-org/security-products/analyzers/-/settings/ci_cd#js-cicd-variables-settings) group.
 

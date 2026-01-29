@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Group', :with_current_organization, feature_category: :groups_and_projects do
+RSpec.describe 'Group', feature_category: :groups_and_projects do
   let_it_be(:user) { create(:user, organizations: [current_organization]) }
 
   before do
@@ -564,6 +564,6 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
   def remove_with_confirm(button_text, confirm_with)
     click_button button_text
     fill_in 'confirm_name_input', with: confirm_with
-    click_button 'Yes, delete group'
+    click_button 'Confirm'
   end
 end

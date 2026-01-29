@@ -20,9 +20,9 @@ title: Web Commits API
 
 Use this API to retrieve information about [web commits](../user/project/repository/web_editor.md).
 
-## Retrieve public signing key
+## Get public signing key
 
-Retrieves the GitLab public key for signing web commits.
+Get the GitLab public key for signing web commits.
 
 ```plaintext
 GET /web_commits/public_key

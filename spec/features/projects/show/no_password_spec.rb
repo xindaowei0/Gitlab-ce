@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'No Password Alert', :with_current_organization, feature_category: :groups_and_projects do
+RSpec.describe 'No Password Alert', feature_category: :groups_and_projects do
   let_it_be(:message_password_auth_enabled) { 'Your account is authenticated with SSO or SAML. To push and pull over HTTP with Git using this account, you must set a password or set up a personal access token to use instead of a password.' }
   let_it_be(:message_password_auth_disabled) { 'Your account is authenticated with SSO or SAML. To push and pull over HTTP with Git using this account, you must set up a personal access token to use instead of a password.' }
 
@@ -40,25 +40,21 @@ RSpec.describe 'No Password Alert', :with_current_organization, feature_category
     end
 
     context 'when user has no personal access tokens' do
-      with_and_without_sign_in_form_vue do
-        it 'has a personal access token alert' do
-          gitlab_sign_in_via('saml', user, 'my-uid')
-          visit project_path(project)
+      it 'has a personal access token alert' do
+        gitlab_sign_in_via('saml', user, 'my-uid')
+        visit project_path(project)
 
-          expect(page).to have_content message_password_auth_disabled
-        end
+        expect(page).to have_content message_password_auth_disabled
       end
     end
 
     context 'when user has a personal access token' do
-      with_and_without_sign_in_form_vue do
-        it 'shows no alert' do
-          create(:personal_access_token, user: user)
-          gitlab_sign_in_via('saml', user, 'my-uid')
-          visit project_path(project)
+      it 'shows no alert' do
+        create(:personal_access_token, user: user)
+        gitlab_sign_in_via('saml', user, 'my-uid')
+        visit project_path(project)
 
-          expect(page).not_to have_content message_password_auth_disabled
-        end
+        expect(page).not_to have_content message_password_auth_disabled
       end
     end
   end

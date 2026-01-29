@@ -262,7 +262,6 @@ export const rawIssue = {
   title: 'Issue 1',
   id: 'gid://gitlab/Issue/436',
   iid: '27',
-  author: { id: '1', username: 'root' },
   closedAt: null,
   dueDate: null,
   timeEstimate: 0,
@@ -319,7 +318,6 @@ export const rawIssue = {
 export const mockIssue = {
   id: 'gid://gitlab/Issue/436',
   iid: '27',
-  author: { id: '1', username: 'root' },
   title: 'Issue 1',
   closedAt: null,
   dueDate: null,
@@ -923,7 +921,6 @@ export const mockTokens = (fetchLabels, isSignedIn) => [
     options: [
       { icon: 'work-item-issue', value: 'ISSUE', title: 'Issue' },
       { icon: 'work-item-incident', value: 'INCIDENT', title: 'Incident' },
-      { icon: 'work-item-ticket', value: 'TICKET', title: 'Ticket' },
     ],
   },
   {
@@ -1133,41 +1130,3 @@ export const mockGroupIssuesResponse = (
 });
 
 export const DEFAULT_COLOR = '#1068bf';
-
-export const mockMilestoneQueryResponse = {
-  data: {
-    milestone: {
-      id: 'gid://gitlab/Milestone/1',
-      title: 'v1.0',
-      expired: false,
-      upcoming: false,
-      startDate: '2023-01-01',
-      dueDate: '2023-12-31',
-      groupMilestone: true,
-      group: {
-        id: 'gid://gitlab/Group/1',
-        fullPath: 'test-group',
-        __typename: 'Group',
-      },
-      projectMilestone: false,
-      project: null,
-      state: 'active',
-      stats: {
-        closedIssuesCount: 5,
-        totalIssuesCount: 10,
-        __typename: 'MilestoneStats',
-      },
-      __typename: 'Milestone',
-    },
-  },
-};
-
-export const mockMilestoneQueryList = {
-  ...mockLabelList,
-  listType: 'milestone',
-  title: 'v1.0',
-  milestone: {
-    id: 'gid://gitlab/Milestone/1',
-    title: 'v1.0',
-  },
-};

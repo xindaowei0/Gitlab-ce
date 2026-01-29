@@ -68,9 +68,9 @@ the guidance of GitLab Support. The metric reports the same database schema inco
 
 For more information, see [issue 467544](https://gitlab.com/gitlab-org/gitlab/-/issues/467544).
 
-## Export metric definitions
+## Export metric definitions as a single YAML file
 
-Exports all metric definitions as a single YAML file, similar to the [Metrics Dictionary](https://metrics.gitlab.com/), for easier importing.
+Export all metric definitions as a single YAML file, similar to the [Metrics Dictionary](https://metrics.gitlab.com/), for easier importing.
 
 ```plaintext
 GET /usage_data/metric_definitions
@@ -101,7 +101,7 @@ Example response:
 ...
 ```
 
-## List all Service Ping SQL queries
+## Export Service Ping SQL queries
 
 {{< history >}}
 
@@ -110,7 +110,7 @@ Example response:
 
 {{< /history >}}
 
-Lists all raw SQL queries used to compute Service Ping. This action is behind the
+Return all of the raw SQL queries used to compute Service Ping. This action is behind the
 `usage_data_queries_api` feature flag and is available only for the GitLab instance
 [Administrator](../user/permissions.md) users.
 

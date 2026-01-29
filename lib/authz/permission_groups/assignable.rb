@@ -17,7 +17,7 @@ module Authz
         end
 
         def config_path
-          Rails.root.join(BASE_PATH, '**/[a-z]?*.yml')
+          Rails.root.join(BASE_PATH, '**/*.yml')
         end
 
         def definitions
@@ -34,16 +34,6 @@ module Authz
           .split(self.class::BASE_PATH) # [..., '**/resource/action.yml']
           .last                         # '**/resource/action.yml'
           .split('/').reverse[2]        # ['action.yml', 'resource', ...]
-      end
-
-      def category_name
-        category_definition&.name || category.titlecase
-      end
-
-      private
-
-      def category_definition
-        ::Authz::PermissionGroups::Category.get(category)
       end
     end
   end

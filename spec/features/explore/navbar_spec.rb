@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe '"Explore" navbar', :js, :with_current_organization, feature_category: :navigation do
+RSpec.describe '"Explore" navbar', :js, feature_category: :navigation do
   include_context '"Explore" navbar structure'
 
   let_it_be(:user) { create(:user, organizations: [current_organization]) }

@@ -54,14 +54,8 @@ To update the default branch for an individual [project](../../_index.md):
    [uses a closing pattern](../../issues/managing_issues.md#closing-issues-automatically).
 1. Select **Save changes**.
 
-You can also use the `default_branch` attribute of the [Projects API](../../../../api/projects.md).
-When you create a project with the API and set `initialize_with_readme` to `true`,
-you can specify the `default_branch` parameter as either:
-
-- A branch name. For example, `main`.
-- A fully qualified reference. For example, `refs/heads/main`.
-
-The API strips the `refs/heads/` prefix if you provide a fully qualified reference.
+API users can also use the `default_branch` attribute of the
+[Projects API](../../../../api/projects.md) when creating or editing a project.
 
 ## Change the default branch name for new projects in an instance
 
@@ -207,12 +201,15 @@ which locks this setting for group owners.
 
 ## Update the default branch name in your repository
 
-> [!warning]
-> Changing the name of your default branch can potentially break tests,
-> CI/CD configuration, services, helper utilities, and any integrations your repository
-> uses. Before you change this branch name, consult with your project owners and maintainers.
-> Ensure they understand the scope of this change includes references to the old
-> branch name in related code and scripts.
+{{< alert type="warning" >}}
+
+Changing the name of your default branch can potentially break tests,
+CI/CD configuration, services, helper utilities, and any integrations your repository
+uses. Before you change this branch name, consult with your project owners and maintainers.
+Ensure they understand the scope of this change includes references to the old
+branch name in related code and scripts.
+
+{{< /alert >}}
 
 When you change the default branch name for an existing repository, don't create a new branch.
 Preserve the history of your default branch by renaming it. This example renames a Git repository's

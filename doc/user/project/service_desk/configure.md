@@ -688,9 +688,12 @@ a [`service_desk_email`](#configure-service-desk-alias-email) in the instance co
 
 ### Configure Service Desk alias email
 
-> [!note]
-> On GitLab.com a custom mailbox is already configured with `contact-project+%{key}@incoming.gitlab.com` as the email address. You can still configure the
-> [custom suffix](#configure-a-suffix-for-service-desk-alias-email) in project settings.
+{{< alert type="note" >}}
+
+On GitLab.com a custom mailbox is already configured with `contact-project+%{key}@incoming.gitlab.com` as the email address. You can still configure the
+[custom suffix](#configure-a-suffix-for-service-desk-alias-email) in project settings.
+
+{{< /alert >}}
 
 Service Desk uses the [incoming email](../../../administration/incoming_email.md)
 configuration by default. However, to have a separate email address for Service Desk,
@@ -710,13 +713,16 @@ To configure a custom mailbox for Service Desk with IMAP, add the following snip
 
 {{< tab title="Linux package (Omnibus)" >}}
 
-> [!note]
-> In GitLab 15.3 and later, Service Desk uses `webhook` (internal API call) by default instead of enqueuing a Sidekiq job.
-> To use `webhook` on a Linux package installation running GitLab 15.3, you must generate a secret file.
-> For more information, see [merge request 5927](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/5927).
-> In GitLab 15.4, reconfiguring a Linux package installation generates this secret file automatically, so no
-> secret file configuration setting is needed.
-> For more information, see [issue 1462](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/1462).
+{{< alert type="note" >}}
+
+In GitLab 15.3 and later, Service Desk uses `webhook` (internal API call) by default instead of enqueuing a Sidekiq job.
+To use `webhook` on a Linux package installation running GitLab 15.3, you must generate a secret file.
+For more information, see [merge request 5927](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/5927).
+In GitLab 15.4, reconfiguring a Linux package installation generates this secret file automatically, so no
+secret file configuration setting is needed.
+For more information, see [issue 1462](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/1462).
+
+{{< /alert >}}
 
 ```ruby
 gitlab_rails['service_desk_email_enabled'] = true

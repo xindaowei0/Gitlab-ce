@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'User password', :with_current_organization, feature_category: :system_access do
+RSpec.describe 'User password', feature_category: :system_access do
   include EmailHelpers
 
   # Recaptcha must be stubbed for all request flows, as it uses singleton configuration

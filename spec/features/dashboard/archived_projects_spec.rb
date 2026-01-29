@@ -2,8 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Dashboard Archived Project', :js, :with_current_organization, feature_category: :groups_and_projects do
-  include GlFilteredSearchHelpers
+RSpec.describe 'Dashboard Archived Project', :js, feature_category: :groups_and_projects do
   let_it_be(:user) { create(:user, organization: current_organization) }
   let_it_be(:project) { create :project }
   let_it_be(:archived_project) { create(:project, :archived) }
@@ -47,6 +46,10 @@ RSpec.describe 'Dashboard Archived Project', :js, :with_current_organization, fe
   end
 
   def search(term)
-    gl_filtered_search_set_input(term, submit: true)
+    filter_input = find_by_testid('filtered-search-term-input')
+    filter_input.click
+    filter_input.set(term)
+    click_button 'Search'
+    wait_for_requests
   end
 end

@@ -1,5 +1,3 @@
-# @feature_category: package_registry
-
 query getPackageVersions(
   $id: PackagesPackageID!
   $first: Int

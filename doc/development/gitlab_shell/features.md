@@ -187,6 +187,9 @@ To configure PAT settings in GitLab Shell:
 
 {{< /tabs >}}
 
-> [!note]
-> These settings only affect PAT generation with SSH and do not
-> impact PATs created through the web interface.
+{{< alert type="note" >}}
+
+These settings only affect PAT generation with SSH and do not
+impact PATs created through the web interface.
+
+{{< /alert >}}

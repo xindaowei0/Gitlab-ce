@@ -183,7 +183,7 @@ To fork a project using a service account:
 ### Delete a service account
 
 When you delete a service account, any contributions made by the account are retained and ownership
-is transferred to a ghost user. These contributions can include activity such as
+is transferred to a system-wide ghost user account. These contributions can include activity such as
 merge requests, issues, projects, and groups.
 
 To delete a service account:
@@ -250,8 +250,11 @@ To create a personal access token for a service account:
 
 You can rotate a personal access token to invalidate the current token and generate a new value.
 
-> [!warning]
-> This cannot be undone. Services that rely on the rotated token stop working.
+{{< alert type="warning" >}}
+
+This cannot be undone. Any services that rely on the rotated token will stop working.
+
+{{< /alert >}}
 
 To rotate a personal access token for a service account:
 
@@ -266,8 +269,11 @@ To rotate a personal access token for a service account:
 
 You can rotate a personal access token to invalidate the current token.
 
-> [!warning]
-> This cannot be undone. Services that rely on the revoked token stop working.
+{{< alert type="warning" >}}
+
+This cannot be undone. Any services that rely on the revoked token will stop working.
+
+{{< /alert >}}
 
 To revoke a personal access token for a service account:
 

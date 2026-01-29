@@ -59,6 +59,10 @@ class Projects::IssuesController < Projects::ApplicationController
     push_frontend_feature_flag(:hide_incident_management_features, project)
   end
 
+  before_action only: :show do
+    push_frontend_feature_flag(:epic_widget_edit_confirmation, project)
+  end
+
   after_action :log_issue_show, only: :show
 
   around_action :allow_gitaly_ref_name_caching, only: [:discussions]
@@ -375,7 +379,7 @@ class Projects::IssuesController < Projects::ApplicationController
       lock_version
       discussion_locked
       issue_type
-    ] + [{ label_ids: [], assignee_ids: [], update_task: [:checked, :line_source, :line_sourcepos] }]
+    ] + [{ label_ids: [], assignee_ids: [], update_task: [:index, :checked, :line_number, :line_source] }]
   end
 
   def reorder_params

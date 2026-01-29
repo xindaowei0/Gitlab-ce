@@ -897,6 +897,11 @@ class Group < Namespace
       .members(active_users: only_active_users)
   end
 
+  def members_from_self_and_ancestors_with_effective_access_level
+    members_with_parents.select([:user_id, 'MAX(access_level) AS access_level'])
+                        .group(:user_id)
+  end
+
   def members_with_descendants
     GroupMember
       .active_without_invites_and_requests
@@ -1171,9 +1176,8 @@ class Group < Namespace
   end
 
   def use_work_item_url?
-    return false if feature_flag_enabled_for_self_or_ancestor?(:work_item_legacy_url, type: :gitlab_com_derisk)
-
-    work_items_consolidated_list_enabled?
+    work_items_consolidated_list_enabled? &&
+      !feature_flag_enabled_for_self_or_ancestor?(:work_item_legacy_url, type: :gitlab_com_derisk)
   end
 
   # overriden in EE
@@ -1203,7 +1207,7 @@ class Group < Namespace
   override :feature_available?
   def feature_available?(feature, user = nil)
     # when we check the :issues feature at group level we need to check the `epics` license feature instead
-    feature = :epics if feature == :issues
+    feature = feature == :issues ? :epics : feature
 
     if ::Groups::FeatureSetting.available_features.include?(feature)
       group_feature.feature_available?(feature, user) # rubocop:disable Gitlab/FeatureAvailableUsage

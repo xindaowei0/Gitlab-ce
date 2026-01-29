@@ -151,13 +151,9 @@ export const initSharedAccessTokenApp = () => {
     accessTokenRevoke,
     accessTokenRotate,
     accessTokenShow,
-    accessTokenTableUrl,
   } = el.dataset;
 
-  const router = new VueRouter({
-    mode: 'history',
-    routes: [{ path: '*', component: { render: () => null } }],
-  });
+  const router = new VueRouter({ mode: 'history' });
 
   return new Vue({
     el,
@@ -173,7 +169,6 @@ export const initSharedAccessTokenApp = () => {
       accessTokenRevoke,
       accessTokenRotate,
       accessTokenShow,
-      accessTokenTableUrl,
     },
     render(createElement) {
       return createElement(AccessTokens, {

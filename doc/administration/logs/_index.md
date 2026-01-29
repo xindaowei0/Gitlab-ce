@@ -273,11 +273,14 @@ The ActionCable connection or channel class is used as the `controller`.
 }
 ```
 
-> [!note]
-> If an error occurs, an
-> `exception` field is included with `class`, `message`, and
-> `backtrace`. Previous versions included an `error` field instead of
-> `exception.class` and `exception.message`. For example:
+{{< alert type="note" >}}
+
+If an error occurs, an
+`exception` field is included with `class`, `message`, and
+`backtrace`. Previous versions included an `error` field instead of
+`exception.class` and `exception.message`. For example:
+
+{{< /alert >}}
 
 ```json
 {
@@ -405,11 +408,14 @@ associated SSH key can download the project in question by using a `git fetch` o
 - `params`: Key-value pairs passed in a query string or HTTP body (sensitive parameters, such as passwords and tokens, are filtered out)
 - `ua`: The User-Agent of the requester
 
-> [!note]
-> As of [`Grape Logging`](https://github.com/aserafin/grape_logging) v1.8.4,
-> the `view_duration_s` is calculated by [`duration_s - db_duration_s`](https://github.com/aserafin/grape_logging/blob/v1.8.4/lib/grape_logging/middleware/request_logger.rb#L117-L119).
-> Therefore, `view_duration_s` can be affected by multiple different factors, like read-write
-> process on Redis or external HTTP, not only the serialization process.
+{{< alert type="note" >}}
+
+As of [`Grape Logging`](https://github.com/aserafin/grape_logging) v1.8.4,
+the `view_duration_s` is calculated by [`duration_s - db_duration_s`](https://github.com/aserafin/grape_logging/blob/v1.8.4/lib/grape_logging/middleware/request_logger.rb#L117-L119).
+Therefore, `view_duration_s` can be affected by multiple different factors, like read-write
+process on Redis or external HTTP, not only the serialization process.
+
+{{< /alert >}}
 
 ## `application.log` (deprecated)
 
@@ -543,9 +549,12 @@ only. For example:
 
 {{< /details >}}
 
-> [!note]
-> GitLab Free tracks a small number of different audit events.
-> GitLab Premium tracks many more.
+{{< alert type="note" >}}
+
+GitLab Free tracks a small number of different audit events.
+GitLab Premium tracks many more.
+
+{{< /alert >}}
 
 This log is located:
 
@@ -1173,10 +1182,13 @@ The `llm.log` file logs information related to
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 To log the LLM prompt input and response output, enable the `expanded_ai_logging` feature flag. This flag is intended for use on GitLab.com only, and not on GitLab Self-Managed instances.
 
@@ -1400,10 +1412,13 @@ For example:
 
 ## Product Usage Data log
 
-> [!note]
-> We recommend against using the raw logs for analysing feature usage, as the data quality has not yet been certified for accuracy.
->
-> The list of events can change in each version based on new features or changes to existing features. Certified in-product adoption reports will be available after the data is ready for analysis.
+{{< alert type="note" >}}
+
+We recommend against using the raw logs for analysing feature usage, as the data quality has not yet been certified for accuracy.
+
+The list of events can change in each version based on new features or changes to existing features. Certified in-product adoption reports will be available after the data is ready for analysis.
+
+{{< /alert >}}
 
 This log is located:
 

@@ -94,7 +94,7 @@ class ProjectsController < Projects::ApplicationController
     @namespace = Namespace.find_by(id: params[:namespace_id]) if params[:namespace_id]
     return access_denied! if @namespace && !can?(current_user, :create_projects, @namespace)
 
-    @parent_group = @namespace if @namespace&.group_namespace?
+    @parent_group = Group.find_by(id: params[:namespace_id])
 
     manageable_groups = ::Groups::AcceptingProjectCreationsFinder.new(current_user).execute.limit(2)
 
@@ -178,7 +178,7 @@ class ProjectsController < Projects::ApplicationController
       return
     end
 
-    if @project.deletion_in_progress?
+    if @project.pending_delete?
       flash.now[:alert] = safe_format(_("Project '%{project_name}' queued for deletion."), project_name: @project.name)
     end
 

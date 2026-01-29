@@ -1,8 +1,0 @@
----
-name: delete_debian_distribution
-description: Grants the ability to delete Debian distributions
-permissions:
-  - delete_debian_distribution
-boundaries:
-  - project
-  - group

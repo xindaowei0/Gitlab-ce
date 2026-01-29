@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Group step-up authentication', :with_current_organization, :js, feature_category: :system_access do
+RSpec.describe 'Group step-up authentication', :js, feature_category: :system_access do
   let_it_be(:provider_oidc_extern_uid) { 'oidc_user_uid' }
   let_it_be(:provider_oidc) { 'openid_connect' }
   let_it_be_with_reload(:group) { create(:group) }
@@ -128,14 +128,12 @@ RSpec.describe 'Group step-up authentication', :with_current_organization, :js, 
           it_behaves_like 'user can access group page successfully'
         end
 
-        with_and_without_sign_in_form_vue do
-          context 'when user signed in initially with username and password' do
-            before do
-              gitlab_sign_in(user)
-            end
-
-            it_behaves_like 'successful group step-up auth process'
+        context 'when user signed in initially with username and password' do
+          before do
+            gitlab_sign_in(user)
           end
+
+          it_behaves_like 'successful group step-up auth process'
         end
 
         context 'when user signed in initially with same omniauth provider (openid_connect)' do

@@ -2959,9 +2959,9 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         it "enforces the expected permissions" do
           if result
-            is_expected.to be_allowed(:"#{user_role}_access")
+            is_expected.to be_allowed("#{user_role}_access".to_sym)
           else
-            is_expected.to be_disallowed(:"#{user_role}_access")
+            is_expected.to be_disallowed("#{user_role}_access".to_sym)
           end
         end
       end
@@ -3041,12 +3041,12 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         def update_access_level(project, feature, state)
           # builds require repository access level to the same level:
-          project.project_feature.update!(repository_access_level: state) if feature == :builds
+          project.project_feature.update!('repository_access_level': state) if feature == :builds
 
           # environments require repository and builds to be set to the same state if enabled:
           if feature == :environments
-            project.project_feature.update!(repository_access_level: state)
-            project.project_feature.update!(builds_access_level: state)
+            project.project_feature.update!('repository_access_level': state)
+            project.project_feature.update!('builds_access_level': state)
           end
 
           project.project_feature.update!("#{feature}_access_level": state)
@@ -4353,46 +4353,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           expect_disallowed :set_new_issue_metadata, :set_new_work_item_metadata
         end
       end
-    end
-  end
-
-  describe ':delete_custom_attribute' do
-    context 'when user is admin' do
-      let(:current_user) { admin }
-
-      context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:delete_custom_attribute) }
-      end
-
-      context 'when admin mode is disabled' do
-        it { is_expected.not_to be_allowed(:delete_custom_attribute) }
-      end
-    end
-
-    context 'when user is not an admin' do
-      let(:current_user) { guest }
-
-      it { is_expected.not_to be_allowed(:delete_custom_attribute) }
-    end
-  end
-
-  describe ':update_custom_attribute' do
-    context 'when user is admin' do
-      let(:current_user) { admin }
-
-      context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:update_custom_attribute) }
-      end
-
-      context 'when admin mode is disabled' do
-        it { is_expected.not_to be_allowed(:update_custom_attribute) }
-      end
-    end
-
-    context 'when user is not an admin' do
-      let(:current_user) { guest }
-
-      it { is_expected.not_to be_allowed(:update_custom_attribute) }
     end
   end
 

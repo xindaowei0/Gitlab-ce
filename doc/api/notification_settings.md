@@ -55,9 +55,9 @@ These events are recognized:
 | `reopen_merge_request`         | When a merge request is reopened |
 | `success_pipeline`             | When a pipeline completes successfully |
 
-## Retrieve global notification settings
+## Get global notification settings
 
-Retrieves the global notification level and email address.
+Get current notification settings and email address.
 
 ```plaintext
 GET /notification_settings
@@ -88,7 +88,7 @@ Example response:
 
 ## Update global notification settings
 
-Updates notification settings and email address.
+Update notification settings and email address.
 
 ```plaintext
 PUT /notification_settings
@@ -145,9 +145,9 @@ Example response:
 }
 ```
 
-## Retrieve notification settings
+## Get group or project notification settings
 
-Retrieves the notification level for a specified group or project.
+Get notification settings for a group or project.
 
 ```plaintext
 GET /groups/:id/notification_settings

@@ -45,6 +45,8 @@
   - 1
 - - ai_active_context_code_repository_index
   - 1
+- - ai_active_context_code_saas_initial_indexing_event
+  - 1
 - - ai_active_context_connection_cleanup
   - 1
 - - ai_active_context_disable
@@ -244,8 +246,6 @@
 - - ci_low_urgency_cancel_redundant_pipelines
   - 1
 - - ci_parse_secure_file_metadata
-  - 1
-- - ci_pipeline_schedules_deactivate_schedules
   - 1
 - - ci_runners_export_usage_csv
   - 1
@@ -899,8 +899,6 @@
   - 1
 - - sbom_graphs
   - 1
-- - sbom_process_group_archived_events
-  - 1
 - - sbom_process_transfer_events
   - 1
 - - sbom_process_vulnerabilities
@@ -1068,6 +1066,8 @@
 - - security_policies_scheduled_scans_not_enforced_audit
   - 1
 - - security_policies_skip_pipelines_audit
+  - 1
+- - security_process_scan_result_policy
   - 1
 - - security_project_tracked_contexts_update_default_context
   - 1

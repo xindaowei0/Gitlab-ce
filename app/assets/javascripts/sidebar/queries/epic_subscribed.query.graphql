@@ -1,5 +1,5 @@
 query epicSubscribed($fullPath: ID!, $iid: ID) {
-  namespace: group(fullPath: $fullPath) {
+  workspace: group(fullPath: $fullPath) {
     id
     emailsDisabled
     issuable: epic(iid: $iid) {

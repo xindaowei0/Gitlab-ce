@@ -517,11 +517,10 @@ export default {
         </span>
       </div>
       <div class="issuable-info gl-flex gl-flex-wrap gl-items-center gl-gap-3 gl-gap-y-1">
-        <slot name="reference">
-          <span data-testid="issuable-reference" class="issuable-reference">
-            {{ reference }}
-          </span>
-        </slot>
+        <slot v-if="hasSlotContents('reference')" name="reference"></slot>
+        <span v-else data-testid="issuable-reference" class="issuable-reference">
+          {{ reference }}
+        </span>
         <span class="-gl-ml-2 gl-hidden @sm/panel:gl-block" aria-hidden="true">&middot;</span>
         <span class="issuable-authored -gl-ml-2 gl-hidden @sm/panel:gl-block">
           <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
@@ -541,20 +540,20 @@ export default {
               <span v-if="externalAuthor" data-testid="external-author"
                 >{{ externalAuthor }} {{ __('via') }}</span
               >
-              <slot name="author">
-                <gl-link
-                  :data-user-id="authorId"
-                  :data-username="author.username"
-                  :data-name="author.name"
-                  :data-avatar-url="author.avatarUrl"
-                  :href="author.webPath"
-                  data-testid="issuable-author"
-                  class="author-link js-user-link gl-text-sm !gl-text-subtle"
-                  @click.stop
-                >
-                  <span class="author">{{ author.name }}</span>
-                </gl-link>
-              </slot>
+              <slot v-if="hasSlotContents('author')" name="author"></slot>
+              <gl-link
+                v-else
+                :data-user-id="authorId"
+                :data-username="author.username"
+                :data-name="author.name"
+                :data-avatar-url="author.avatarUrl"
+                :href="author.webPath"
+                data-testid="issuable-author"
+                class="author-link js-user-link gl-text-sm !gl-text-subtle"
+                @click.stop
+              >
+                <span class="author">{{ author.name }}</span>
+              </gl-link>
             </template>
           </gl-sprintf>
           <gl-sprintf v-else :message="__('created %{timeAgo}')">

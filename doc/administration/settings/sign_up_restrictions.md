@@ -20,10 +20,6 @@ You can enforce the following restrictions on sign ups:
 - Require user email confirmation.
 - Allow or deny sign ups using specific email domains.
 
-## Prerequisites
-
-You must have administrator access.
-
 ## Disable new sign ups
 
 By default, any user visiting your GitLab domain can sign up for an account. For customers running
@@ -61,12 +57,15 @@ To require administrator approval for new sign ups:
 If an administrator disables this setting, the users in pending approval state are
 automatically approved in a background job.
 
-> [!note]
-> This setting doesn't apply to LDAP or OmniAuth users. To enforce approvals for new users
-> signing up using OmniAuth or LDAP, set `block_auto_created_users` to `true` in the
-> [OmniAuth configuration](../../integration/omniauth.md#configure-common-settings) or
-> [LDAP configuration](../auth/ldap/_index.md#basic-configuration-settings).
-> A [user cap](#user-cap) can also be used to enforce approvals for new users.
+{{< alert type="note" >}}
+
+This setting doesn't apply to LDAP or OmniAuth users. To enforce approvals for new users
+signing up using OmniAuth or LDAP, set `block_auto_created_users` to `true` in the
+[OmniAuth configuration](../../integration/omniauth.md#configure-common-settings) or
+[LDAP configuration](../auth/ldap/_index.md#basic-configuration-settings).
+A [user cap](#user-cap) can also be used to enforce approvals for new users.
+
+{{< /alert >}}
 
 ## Confirm user email
 
@@ -175,10 +174,13 @@ You can still independently configure [project sharing for the group and its sub
 
 You can also set up [user caps for individual groups](../../user/group/manage.md#user-cap-for-groups).
 
-> [!note]
-> For instances that use LDAP or OmniAuth, when [administrator approval for new sign-ups](#require-administrator-approval-for-new-sign-ups)
-> is enabled or disabled, downtime might occur due to changes in the Rails configuration.
-> You can set a user cap to enforce approvals for new users.
+{{< alert type="note" >}}
+
+For instances that use LDAP or OmniAuth, when [administrator approval for new sign-ups](#require-administrator-approval-for-new-sign-ups)
+is enabled or disabled, downtime might occur due to changes in the Rails configuration.
+You can set a user cap to enforce approvals for new users.
+
+{{< /alert >}}
 
 ### Set a user cap
 

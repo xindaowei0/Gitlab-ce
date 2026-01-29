@@ -23,10 +23,7 @@ module Ci
     end
 
     def perform_work
-      return unless Feature.enabled?(:bulk_delete_job_artifacts, :instance)
-
       @mod_bucket = Gitlab::Ci::Artifacts::BucketManager.claim_bucket
-      log_extra_metadata_on_done(:mod_bucket, @mod_bucket)
       return unless @mod_bucket
 
       @bucket_claimed = true
@@ -34,33 +31,25 @@ module Ci
 
       loop_until(timeout: LOOP_TIMEOUT, limit: LOOP_LIMIT) do
         artifacts = get_artifacts
-        if artifacts.empty?
-          log_extra_metadata_on_done(:artifacts_empty, true)
-          break
-        end
+        break if artifacts.empty?
 
         service_response = destroy_batch(artifacts)
         removed_artifacts_count += service_response[:destroyed_artifacts_count]
       end
 
       log_extra_metadata_on_done(:destroyed_job_artifacts_count, removed_artifacts_count)
+      log_extra_metadata_on_done(:mod_bucket, @mod_bucket)
 
       Gitlab::Ci::Artifacts::BucketManager.release_bucket(@mod_bucket, max_buckets: max_running_jobs)
-      log_extra_metadata_on_done(:mod_bucket_released, @mod_bucket)
     end
 
     def remaining_work_count
       # Don't re-enqueue if we couldn't claim a bucket - let the cron job handle it
       return 0 unless @bucket_claimed
 
-      # rubocop:disable CodeReuse/ActiveRecord -- specific to cron worker
-      if Ci::JobArtifact.expired_before(Time.current).non_trace.artifact_unlocked
-          .where('MOD(project_id + job_id, ?) = ?', max_running_jobs, @mod_bucket).exists?
-        999
-      else
-        0
-      end
-      # rubocop:enable CodeReuse/ActiveRecord
+      # Fix when FF clean-up, as this query times-out without the exists?
+      # https://console.postgres.ai/gitlab/gitlab-production-ci/sessions/46187/commands/141080
+      Ci::JobArtifact.expired_before(Time.current).non_trace.artifact_unlocked.exists? ? 999 : 0
     end
 
     def max_running_jobs

@@ -15,6 +15,10 @@ module ActiveContext
         end
       end
 
+      def initialize
+        @operations = {}
+      end
+
       def migrate!
         raise NotImplementedError, "#{self.class.name} must implement #migrate!"
       end
@@ -23,26 +27,49 @@ module ActiveContext
         false
       end
 
-      def completed?
-        raise NotImplementedError, "#{self.class.name} must implement #completed?"
-      end
-
       def create_collection(name, **options, &block)
-        ActiveContext.adapter.executor.create_collection(name, **options, &block)
+        operation = initialize_operation("create_#{name}")
+
+        unless operation.completed?
+          ActiveContext.adapter.executor.create_collection(name, **options, &block)
+          operation.complete!
+        end
+
+        operation.completed?
       end
 
       def update_collection_metadata(collection:, metadata:)
         raise MigrationError, 'Metadata should be a hash' unless metadata.is_a?(::Hash)
 
-        collection.collection_record.update_metadata!(metadata.merge(collection_class: collection.name))
+        operation = initialize_operation("update_collection_metadata_#{metadata.to_json}")
+
+        unless operation.completed?
+          collection.collection_record.update_metadata!(metadata.merge(collection_class: collection.name))
+          operation.complete!
+        end
+
+        operation.completed?
       end
 
       def drop_collection(name)
-        ActiveContext.adapter.executor.drop_collection(name)
+        operation = initialize_operation("drop_#{name}")
+
+        unless operation.completed?
+          ActiveContext.adapter.executor.drop_collection(name)
+          operation.complete!
+        end
+
+        operation.completed?
       end
 
-      def add_field(name, &block)
-        ActiveContext.adapter.executor.add_field(name, &block)
+      def all_operations_completed?
+        @operations.values.all?(&:completed?)
+      end
+
+      private
+
+      def initialize_operation(key)
+        @operations[key] ||= OperationResult.new(key)
       end
     end
 

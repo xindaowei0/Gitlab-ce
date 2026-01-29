@@ -272,7 +272,7 @@ RSpec.describe 'Project', feature_category: :source_code_management do
     end
   end
 
-  describe 'project deletion', :with_current_organization, :js, :freeze_time do
+  describe 'project deletion', :js, :freeze_time do
     let_it_be(:user) { create(:user, organization: current_organization) }
     let_it_be(:admin) { create(:user, :admin, organization: current_organization) }
     let_it_be(:group) { create(:group, :public, owners: user) }

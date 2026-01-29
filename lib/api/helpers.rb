@@ -866,8 +866,7 @@ module API
 
     def validate_search_rate_limit!
       if current_user
-        check_rate_limit!(:search_rate_limit, scope: [current_user],
-          users_allowlist: Gitlab::CurrentSettings.current_application_settings.search_rate_limit_allowlist)
+        check_rate_limit!(:search_rate_limit, scope: [current_user])
       else
         check_rate_limit!(:search_rate_limit_unauthenticated, scope: [ip_address])
       end
@@ -1040,9 +1039,8 @@ module API
       path_values = params.merge(id: project.id).transform_values { |v| v.is_a?(String) ? CGI.escape(v) : v }
       path = GrapePathHelpers::DecoratedRoute.new(route).path_segments_with_values(path_values).join('/')
       extension = File.extname(request.path_info)
-      query_string = "?#{request.query_string}" if request.query_string.present?
 
-      Gitlab::Utils.append_path(Gitlab.config.gitlab.url, "#{path}#{extension}#{query_string}")
+      Rack::Request.new(env).tap { |r| r.path_info = "/#{path}#{extension}" }.url
     end
 
     def handle_job_token_failure!(project)
@@ -1121,28 +1119,15 @@ module API
     def boundary_for_endpoint
       return unless access_token.try(:granular?)
 
-      if authorization_settings[:boundaries]
-        boundary_type_order = { project: 0, group: 1, user: 2, instance: 3 }
-
-        authorization_settings[:boundaries]
-          .sort_by { |b| boundary_type_order[b[:boundary_type]] }
-          .lazy
-          .filter_map { |b| build_boundary(b[:boundary_type], b[:boundary_param]) }
-          .first
-      else
-        build_boundary(authorization_settings[:boundary_type], authorization_settings[:boundary_param])
-      end
-    end
-
-    def build_boundary(boundary_type, boundary_param = nil)
-      case boundary_type
+      access = authorization_settings[:boundary_type]
+      case access
       when :user, :instance
-        ::Authz::Boundary.for(boundary_type)
+        ::Authz::Boundary.for(access)
       when :group
-        group = find_group(boundary_param ? params[boundary_param] : (params[:group_id] || params[:id]))
+        group = find_group(params[:group_id] || params[:id])
         ::Authz::Boundary.for(group) if group
       when :project
-        project = find_project(boundary_param ? params[boundary_param] : (params[:project_id] || params[:id]))
+        project = find_project(params[:project_id] || params[:id])
         ::Authz::Boundary.for(project) if project
       end
     end

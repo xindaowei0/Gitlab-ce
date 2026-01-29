@@ -69,15 +69,18 @@ The following table describes the most common models of structuring groups.
 
 <!-- vale gitlab_base.Simplicity = YES -->
 
-> [!note]
-> On GitLab Self-Managed, if you want to see an overview of your entire organization, you should create one top-level group.
-> For more information about efforts to create an organization view of all groups,
-> [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
-> A top-level group offers insights in your entire organization through a complete
-> [Security Dashboard and Center](../application_security/security_dashboard/_index.md),
-> [Vulnerability report](../application_security/vulnerability_report/_index.md),
-> [compliance center](../compliance/compliance_center/_index.md), and
-> [value stream analytics](value_stream_analytics/_index.md).
+{{< alert type="note" >}}
+
+On GitLab Self-Managed, if you want to see an overview of your entire organization, you should create one top-level group.
+For more information about efforts to create an organization view of all groups,
+[see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
+A top-level group offers insights in your entire organization through a complete
+[Security Dashboard and Center](../application_security/security_dashboard/_index.md),
+[Vulnerability report](../application_security/vulnerability_report/_index.md),
+[compliance center](../compliance/compliance_center/_index.md), and
+[value stream analytics](value_stream_analytics/_index.md).
+
+{{< /alert >}}
 
 ## Group visibility
 
@@ -287,14 +290,14 @@ To delete a group and its contents:
 1. Select **Settings** > **General**.
 1. Expand the **Advanced** section.
 1. In the **Delete group** section, select **Delete**.
-1. On the confirmation dialog, enter the group path and select **Yes, delete group**.
+1. On the confirmation dialog, enter the group name and select **Confirm**.
 
 You can also delete a group from the groups dashboard:
 
 1. On the top bar, select **Search or go to** > **View all my groups**.
 1. Select ({{< icon name="ellipsis_v" >}}) for the group you want to delete.
 1. Select **Delete**.
-1. On the confirmation dialog, enter the group path and select **Yes, delete group**.
+1. On the confirmation dialog, enter the group name and select **Confirm**.
 
 This action adds a background job to schedule a group for deletion. On GitLab.com, the group is deleted after 30 days. On GitLab Self-Managed,
 you can modify the retention period through the [instance settings](../../administration/settings/visibility_and_access_controls.md#deletion-protection).
@@ -317,6 +320,13 @@ the deletion job instead restores the group, and the group is no longer schedule
 
 {{< /history >}}
 
+{{< alert type="warning" >}}
+
+On GitLab.com and GitLab Dedicated, after a group is deleted, its data is retained for 30 days, and immediate deletion is not available.
+If you must delete a group immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
+
+{{< /alert >}}
+
 If you don't want to wait, you can delete a group immediately.
 
 Prerequisites:
@@ -330,7 +340,7 @@ To immediately delete a group scheduled for deletion:
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. In the **Delete group** section, select **Delete immediately**.
-1. On the confirmation dialog, enter the group path and select **Yes, delete group**.
+1. Confirm the action when asked to.
 
 This action deletes the group, its subgroups, projects, and all related resources, including issues and merge requests.
 
@@ -402,9 +412,12 @@ A table displays the member's:
 - **Expiration** date of their group membership.
 - **Activity** related to their account.
 
-> [!note]
-> The display of group members' **Source** might be inconsistent.
-> For more information, see [issue 23020](https://gitlab.com/gitlab-org/gitlab/-/issues/23020).
+{{< alert type="note" >}}
+
+The display of group members' **Source** might be inconsistent.
+For more information, see [issue 23020](https://gitlab.com/gitlab-org/gitlab/-/issues/23020).
+
+{{< /alert >}}
 
 To view all namespace members (and their respective occupied seats), in the top-level namespace, [view the **Usage quotas** page](../../subscriptions/manage_users_and_seats.md#view-seat-usage).
 
@@ -483,9 +496,12 @@ Prerequisites:
    If you enter an access expiration date, the group member gets an email notification
    seven days before their access expires.
 
-   > [!warning]
-   > Maintainers have full permissions until their role expires, including the ability to
-   > extend their own access expiration date.
+   {{< alert type="warning" >}}
+
+   Maintainers have full permissions until their role expires, including the ability to
+   extend their own access expiration date.
+
+   {{< /alert >}}
 
 1. Select **Invite**.
    If you invite the user by their:

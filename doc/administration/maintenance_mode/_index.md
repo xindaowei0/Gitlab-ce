@@ -141,9 +141,12 @@ After Maintenance Mode is disabled, new jobs are picked up again. Jobs that were
 in the `running` state before enabling Maintenance Mode resume and their logs start
 updating again.
 
-> [!note]
-> You should restart previously `running` pipelines after Maintenance Mode
-> is turned off.
+{{< alert type="note" >}}
+
+You should restart previously `running` pipelines after Maintenance Mode
+is turned off.
+
+{{< /alert >}}
 
 ### Deployments
 

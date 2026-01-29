@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'OAuth Provider', :with_current_organization, feature_category: :system_access do
+RSpec.describe 'OAuth Provider', feature_category: :system_access do
   let_it_be(:user) { create(:admin, organizations: [current_organization]) }
 
   def visit_oauth_authorization_path

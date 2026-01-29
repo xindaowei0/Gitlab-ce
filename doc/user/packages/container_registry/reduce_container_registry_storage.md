@@ -89,9 +89,12 @@ Storage data updates occur:
 - When you push or delete tags in a project's container repository.
 - Every 5 minutes for groups.
 
-> [!note]
-> For GitLab Self-Managed instances, storage data becomes available after an administrator enables the metadata database.
-> On GitLab.com, the metadata database is enabled by default.
+{{< alert type="note" >}}
+
+For GitLab Self-Managed instances, storage data becomes available after an administrator enables the metadata database.
+On GitLab.com, the metadata database is enabled by default.
+
+{{< /alert >}}
 
 ## How container registry usage is calculated
 
@@ -158,9 +161,12 @@ To delete the underlying layers and images that aren't associated with any tags,
 
 ### Enable the cleanup policy
 
-> [!warning]
-> For performance reasons, enabled cleanup policies are automatically disabled for projects on
-> GitLab.com that don't have a container image.
+{{< alert type="warning" >}}
+
+For performance reasons, enabled cleanup policies are automatically disabled for projects on
+GitLab.com that don't have a container image.
+
+{{< /alert >}}
 
 ### How the cleanup policy works
 
@@ -183,10 +189,13 @@ The cleanup policy:
 1. Excludes [immutable tags](immutable_container_tags.md).
 1. Deletes the remaining tags in the list from the container registry.
 
-> [!warning]
-> On GitLab.com, the execution time for the cleanup policy is limited. Some tags may remain in
-> the container registry after the policy runs. The next time the policy runs, the remaining tags are included.
-> It may take multiple runs to delete all tags.
+{{< alert type="warning" >}}
+
+On GitLab.com, the execution time for the cleanup policy is limited. Some tags may remain in
+the container registry after the policy runs. The next time the policy runs, the remaining tags are included.
+It may take multiple runs to delete all tags.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -259,8 +268,11 @@ To create a cleanup policy in the UI:
    | **Remove tags older than** | Remove only tags older than X days. |
    | **Remove tags matching**   | A regex pattern that determines which tags to remove. This value cannot be blank. For all tags, use `.*`. See other [regex pattern examples](#regex-pattern-examples). |
 
-   > [!note]
-   > Both keep and remove regex patterns are automatically surrounded with `\A` and `\Z` anchors, so you do not need to include them. However, make sure to take this into account when choosing and testing your regex patterns.
+   {{< alert type="note" >}}
+
+   Both keep and remove regex patterns are automatically surrounded with `\A` and `\Z` anchors, so you do not need to include them. However, make sure to take this into account when choosing and testing your regex patterns.
+
+   {{< /alert >}}
 
 1. Select **Save**.
 

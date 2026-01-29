@@ -5,6 +5,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting the GitLab Duo Agent Platform
 ---
 
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
 If you are working with the GitLab Duo Agent Platform,
 you might encounter the following issues.
 
@@ -37,8 +45,8 @@ If a session for your flow does not start:
 
 ### Allow members to be added to projects
 
-Flows that execute on runners use [composite identity](composite_identity.md). Every flow adds its own service account to the project.
-If your group is restricted, you cannot add users directly to projects,
+Flows that use a [composite identity](composite_identity.md) must add the `@duo-developer`
+service account to your project. If your group is restricted, you cannot add users directly to projects,
 and your flows will not run.
 
 Prior to running a flow in your project, turn off the setting that

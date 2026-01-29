@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'IDE', :js, :with_current_organization, feature_category: :web_ide,
+RSpec.describe 'IDE', :js, feature_category: :web_ide,
   quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/9500' do
   include Features::WebIdeSpecHelpers
 

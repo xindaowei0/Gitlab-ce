@@ -90,9 +90,12 @@ To render an OpenAPI file:
 1. Select **Display rendered file**.
 1. To display the `operationId` in the operations list, add `displayOperationId=true` to the query string.
 
-> [!note]
-> When `displayOperationId` is present in the query string and has any value, it
-> evaluates to `true`. This behavior matches the default behavior of Swagger.
+{{< alert type="note" >}}
+
+When `displayOperationId` is present in the query string and has any value, it
+evaluates to `true`. This behavior matches the default behavior of Swagger.
+
+{{< /alert >}}
 
 ## View Git records for a file
 
@@ -159,7 +162,7 @@ The file finder uses fuzzy search and highlights results as you type.
 To search for a file, press <kbd>t</kbd> anywhere in your project, or:
 
 1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Repository**.
+1. Select **Code** > **Repository**.
 1. In the upper right, select **Find file**.
 1. On the dialog, start entering the filename:
 

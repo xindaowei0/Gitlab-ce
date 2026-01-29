@@ -38,7 +38,7 @@ query workItem($workItemId: WorkItemID!) {
 
 ### GraphQL queries and mutations
 
-GraphQL queries and mutations are work item-independent. Work item queries and mutations
+GraphQL queries and mutations are work item agnostic. Work item queries and mutations
 should happen at the widget level, so widgets are standalone reusable components.
 The work item query and mutation should support any work item type and be dynamic.
 They should allow you to query and mutate any work item attribute by specifying a widget identifier.
@@ -48,7 +48,7 @@ display and update the description of any work item:
 
 ```plaintext
 query workItem($fullPath: ID!, $iid: String!) {
-  namespace(fullPath: $fullPath) {
+  workspace: namespace(fullPath: $fullPath) {
     id
     workItem(iid: $iid) {
       id
@@ -155,9 +155,12 @@ Now you can update tests for existing files and write tests for the new files:
 1. `spec/frontend/work_items/graphql/resolvers_spec.js` or `ee/spec/frontend/work_items/graphql/resolvers_spec.js`.
 1. `spec/features/work_items/detail/work_item_detail_spec.rb` or `ee/spec/features/work_items/detail/work_item_detail_spec.rb`.
 
-> [!note]
-> You may find some feature specs failing because of excessive SQL queries.
-> To resolve this, update the mocked `Gitlab::QueryLimiting::Transaction.threshold` in `spec/support/shared_examples/features/work_items/rolledup_dates_shared_examples.rb`.
+{{< alert type="note" >}}
+
+You may find some feature specs failing because of excessive SQL queries.
+To resolve this, update the mocked `Gitlab::QueryLimiting::Transaction.threshold` in `spec/support/shared_examples/features/work_items/rolledup_dates_shared_examples.rb`.
+
+{{< /alert >}}
 
 ## Steps to implement a new work item widget on frontend in the create view
 
@@ -244,13 +247,13 @@ this.$apollo.mutate({
   const { parent } = input;
 
   if (parent) {
-      const parentWidget = findWidget(WIDGET_TYPE_PARENT, draftData?.namespace?.workItem);
+      const parentWidget = findWidget(WIDGET_TYPE_PARENT, draftData?.workspace?.workItem);
       parentWidget.parent = parent;
 
-      const parentWidgetIndex = draftData.namespace.workItem.widgets.findIndex(
+      const parentWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
         (widget) => widget.type === WIDGET_TYPE_PARENT,
       );
-      draftData.namespace.workItem.widgets[parentWidgetIndex] = parentWidget;
+      draftData.workspace.workItem.widgets[parentWidgetIndex] = parentWidget;
   }
 
 ```
