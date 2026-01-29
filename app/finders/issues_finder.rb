@@ -54,6 +54,10 @@ class IssuesFinder < IssuableFinder
   end
 
   def use_cte_for_search?
+    # When full-text search is disabled (e.g., due to namespace_traversal_ids filtering),
+    # we should use CTE for search to ensure proper filtering
+    return true if !use_full_text_search? && search.present?
+
     # It's more performant to directly filter on the `issues` table without a CTE
     use_namespace_traversal_ids_filtering? ? false : super
   end
