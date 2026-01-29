@@ -18,7 +18,6 @@ RSpec/RedundantMetatagType:
     - 'ee/spec/components/namespaces/free_user_cap/enforcement_alert_component_spec.rb'
     - 'ee/spec/components/namespaces/free_user_cap/enforcement_at_limit_alert_component_spec.rb'
     - 'ee/spec/components/namespaces/free_user_cap/non_owner_enforcement_alert_component_spec.rb'
-    - 'ee/spec/components/namespaces/free_user_cap/unlimited_members_during_trial_alert_component_spec.rb'
     - 'ee/spec/components/namespaces/free_user_cap/usage_quota_alert_component_spec.rb'
     - 'ee/spec/components/namespaces/free_user_cap/usage_quota_trial_alert_component_spec.rb'
     - 'ee/spec/components/namespaces/pipelines/alerts/shared_runners_minutes_limit_alert_component_spec.rb'
