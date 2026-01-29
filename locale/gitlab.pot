@@ -29759,34 +29759,13 @@ msgstr ""
 msgid "FeatureFlag|User List"
 msgstr ""
 
-msgid "FeaturedCard|Learn more about %{title}, opens in a new tab"
-msgstr ""
-
-msgid "FeaturedUpdate|%{current} / %{total}"
-msgstr ""
-
 msgid "FeaturedUpdate|%{releaseNumber} Release"
 msgstr ""
 
 msgid "FeaturedUpdate|Close article"
 msgstr ""
 
-msgid "FeaturedUpdate|Discover AI-native features including Code Suggestions and Chat in your IDE in GitLab Premium and Ultimate."
-msgstr ""
-
-msgid "FeaturedUpdate|Explore GitLab Duo Core"
-msgstr ""
-
-msgid "FeaturedUpdate|Featured updates"
-msgstr ""
-
-msgid "FeaturedUpdate|Granular access controls for GitLab Duo Core"
-msgstr ""
-
 msgid "FeaturedUpdate|Open article"
-msgstr ""
-
-msgid "FeaturedUpdate|Set detailed permissions for GitLab Duo Core across projects and groups to fit your workflow."
 msgstr ""
 
 msgid "Feb"
@@ -44820,9 +44799,6 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-msgid "Next card"
-msgstr ""
-
 msgid "Next commit"
 msgstr ""
 
@@ -51578,9 +51554,6 @@ msgid "Preview suppressed by a .gitattributes entry or the file's encoding is un
 msgstr ""
 
 msgid "Previous"
-msgstr ""
-
-msgid "Previous card"
 msgstr ""
 
 msgid "Previous commit"
@@ -67537,16 +67510,10 @@ msgstr ""
 msgid "SuperSonics|An error occurred during activation"
 msgstr ""
 
-msgid "SuperSonics|Buy subscription"
-msgstr ""
-
 msgid "SuperSonics|Cannot activate instance due to a connectivity issue"
 msgstr ""
 
 msgid "SuperSonics|Could not activate subscription"
-msgstr ""
-
-msgid "SuperSonics|Customers Portal"
 msgstr ""
 
 msgid "SuperSonics|Enter activation code"
@@ -67555,13 +67522,7 @@ msgstr ""
 msgid "SuperSonics|Export license usage file"
 msgstr ""
 
-msgid "SuperSonics|Free trial"
-msgstr ""
-
 msgid "SuperSonics|I agree that my use of the GitLab Software is subject to the Subscription Agreement located at the %{linkStart}Terms of Service%{linkEnd}, unless otherwise agreed to in writing with GitLab."
-msgstr ""
-
-msgid "SuperSonics|Instance subscription"
 msgstr ""
 
 msgid "SuperSonics|Learn how to %{linkStart}activate your subscription%{linkEnd}."
@@ -67579,16 +67540,13 @@ msgstr ""
 msgid "SuperSonics|Online license"
 msgstr ""
 
-msgid "SuperSonics|Ready to get started? A GitLab plan is ideal for scaling organizations and for multi team usage."
-msgstr ""
-
 msgid "SuperSonics|Received a license key? %{linkStart}Go to license settings%{linkEnd} to add it to your GitLab instance."
 msgstr ""
 
 msgid "SuperSonics|Select that you agree before activating the subscription."
 msgstr ""
 
-msgid "SuperSonics|Start free trial"
+msgid "SuperSonics|Subscription"
 msgstr ""
 
 msgid "SuperSonics|Subscription cannot be activated if %{silentModeDocsLinkStart}Silent Mode%{silentModeDocsLinkEnd} is enabled. Disable Silent Mode and try again."
@@ -67627,13 +67585,7 @@ msgstr ""
 msgid "SuperSonics|You can %{purchaseSubscriptionLinkStart}purchase a new subscription%{purchaseSubscriptionLinkEnd} and try again. If you need further assistance, please %{supportLinkStart}contact GitLab Support%{supportLinkEnd}."
 msgstr ""
 
-msgid "SuperSonics|You can start a free trial of GitLab Ultimate without any obligation or payment details."
-msgstr ""
-
 msgid "SuperSonics|You can sync your subscription data to ensure your details are up to date."
-msgstr ""
-
-msgid "SuperSonics|You do not have an active subscription"
 msgstr ""
 
 msgid "SuperSonics|You have a future dated license"
@@ -82699,6 +82651,9 @@ msgid "must be a hash containing 'limits' attribute of type hash"
 msgstr ""
 
 msgid "must be a hash containing 'requests' attribute of type hash"
+msgstr ""
+
+msgid "must be a pipeline execution schedule policy"
 msgstr ""
 
 msgid "must be a root group."
