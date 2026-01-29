@@ -21,9 +21,11 @@ title: Issue links API
 
 Use this API to manage [issue links](../user/project/issues/related_issues.md).
 
-## List all issue links
+## List issue relations
 
-Lists all [linked issues](../user/project/issues/related_issues.md) for a specified issue, sorted by the relationship creation datetime (ascending). Issues are filtered according to the user authorizations.
+Get a list of a given issue's [linked issues](../user/project/issues/related_issues.md),
+sorted by the relationship creation datetime (ascending).
+Issues are filtered according to the user authorizations.
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/links
@@ -74,7 +76,7 @@ Parameters:
 ]
 ```
 
-## Retrieve an issue link
+## Get an issue link
 
 {{< history >}}
 
@@ -83,7 +85,7 @@ Parameters:
 
 {{< /history >}}
 
-Retrieves details about a specified issue link.
+Gets details about an issue link.
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/links/:issue_link_id
@@ -191,7 +193,8 @@ Example response:
 
 {{< /history >}}
 
-Creates a two-way relationship between two issues. The user must be allowed to update both issues to succeed.
+Creates a two-way relation between two issues. The user must be allowed to
+update both issues to succeed.
 
 ```plaintext
 POST /projects/:id/issues/:issue_iid/links
@@ -288,7 +291,7 @@ Example response:
 
 {{< /history >}}
 
-Deletes a specified issue link, removing the two-way relationship.
+Deletes an issue link, thus removes the two-way relationship.
 
 ```plaintext
 DELETE /projects/:id/issues/:issue_iid/links/:issue_link_id

@@ -38,9 +38,12 @@ To set up GitLab workspaces infrastructure:
 First, you need to create your own copy of the infrastructure setup repository so that you can
 configure it for your environment.
 
-> [!note]
-> It is not possible to create workspaces from projects in your personal namespace. Instead, fork the
-> repository to a top-level group or subgroup.
+{{< alert type="note" >}}
+
+It is not possible to create workspaces from projects in your personal namespace. Instead, fork the
+repository to a top-level group or subgroup.
+
+{{< /alert >}}
 
 To fork the repository:
 
@@ -241,9 +244,12 @@ To update the agent configuration:
 
 1. In your forked repository, open the `.gitlab/agents/gitlab-workspaces-agentk-eks/config.yaml` file.
 
-   > [!note]
-   > The directory that contains the `config.yaml` file must match the agent name you created in the
-   > [Create a GitLab agent for Kubernetes token](#create-a-gitlab-agent-for-kubernetes-token) step.
+   {{< alert type="note" >}}
+
+   The directory that contains the `config.yaml` file must match the agent name you created in the
+   [Create a GitLab agent for Kubernetes token](#create-a-gitlab-agent-for-kubernetes-token) step.
+
+   {{< /alert >}}
 
 1. Update the file with the following required fields:
 

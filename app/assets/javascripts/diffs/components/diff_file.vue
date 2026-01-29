@@ -14,6 +14,7 @@ import { isElementStuck } from '~/lib/utils/common_utils';
 import { scrollToElement } from '~/lib/utils/scroll_utils';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { sprintf } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import notesEventHub from '~/notes/event_hub';
 import DiffFileDrafts from '~/batch_comments/components/diff_file_drafts.vue';
 import NoteForm from '~/notes/components/note_form.vue';
@@ -54,7 +55,11 @@ export default {
   directives: {
     SafeHtml,
   },
-  mixins: [IdState({ idProp: (vm) => vm.file.file_hash }), diffLineNoteFormMixin],
+  mixins: [
+    glFeatureFlagsMixin(),
+    IdState({ idProp: (vm) => vm.file.file_hash }),
+    diffLineNoteFormMixin,
+  ],
   props: {
     file: {
       type: Object,
@@ -178,15 +183,16 @@ export default {
     },
     hasBodyClasses() {
       const domParts = {
-        header: '!gl-rounded-lg',
+        header: '!gl-rounded-base',
         contentByHash: '',
         content: '',
       };
 
       if (this.showBody) {
         domParts.header = 'gl-rounded-bl-none gl-rounded-br-none';
-        domParts.contentByHash = 'gl-rounded-none gl-rounded-bl-lg gl-rounded-br-lg gl-border-0';
-        domParts.content = 'gl-rounded-bl-lg gl-rounded-br-lg';
+        domParts.contentByHash =
+          'gl-rounded-none gl-rounded-bl-base gl-rounded-br-base gl-border-0';
+        domParts.content = 'gl-rounded-bl-base gl-rounded-br-base';
       }
 
       return domParts;
@@ -268,6 +274,7 @@ export default {
         if (
           this.viewDiffsFileByFile &&
           !this.isCollapsed &&
+          !this.glFeatures.singleFileFileByFile &&
           newHash &&
           oldHash &&
           !this.hasDiff &&
@@ -443,7 +450,7 @@ export default {
   },
   warningClasses: [
     'collapsed-file-warning',
-    'gl-rounded-b-lg',
+    'gl-rounded-b-base',
     'gl-px-5',
     'gl-py-4',
     'gl-flex',
@@ -478,7 +485,7 @@ export default {
       variant="danger"
       :dismissible="false"
       data-testid="conflictsAlert"
-      class="gl-rounded-b-none gl-rounded-t-lg"
+      class="gl-rounded-b-none gl-rounded-t-base"
     >
       {{ $options.CONFLICT_TEXT[file.conflict_type] }}
       <template v-if="!canMerge">

@@ -83,9 +83,12 @@ Prerequisites:
 
 - You must have at least the Developer role for the project.
 
-> [!warning]
-> Internal notes added to incident timelines in public and internal
-> incidents are visible to anyone with access to the incident.
+{{< alert type="warning" >}}
+
+Internal notes added to incident timelines in public and internal
+incidents are visible to anyone with access to the incident.
+
+{{< /alert >}}
 
 To create a timeline event from a comment on the incident:
 
@@ -124,10 +127,13 @@ of an incident.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 A new timeline event is created when someone adds or removes [labels](../../user/project/labels.md) on an incident.
 

@@ -12,6 +12,7 @@ describe('EmptyStateWithoutAnyIssues component', () => {
   let wrapper;
 
   const defaultProvide = {
+    isSignedIn: true,
     signInPath: 'sign/in/path',
     canAdminIssue: true,
     isServiceDeskEnabled: true,
@@ -34,7 +35,6 @@ describe('EmptyStateWithoutAnyIssues component', () => {
 
   describe('when signed in', () => {
     beforeEach(() => {
-      window.gon = { current_user_id: 1 };
       mountComponent();
     });
 
@@ -68,8 +68,7 @@ describe('EmptyStateWithoutAnyIssues component', () => {
 
   describe('when signed out', () => {
     beforeEach(() => {
-      window.gon = { current_user_id: undefined };
-      mountComponent();
+      mountComponent({ provide: { isSignedIn: false } });
     });
 
     it('renders empty state', () => {

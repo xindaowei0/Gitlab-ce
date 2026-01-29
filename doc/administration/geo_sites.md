@@ -17,10 +17,6 @@ description: Configure Geo sites.
 You can configure various settings for GitLab Geo sites. For more information, see
 [Geo documentation](geo/_index.md).
 
-Prerequisites:
-
-- Administrator access.
-
 On either the primary or secondary site:
 
 1. In the upper-right corner, select **Admin**.
@@ -103,8 +99,11 @@ The internal URL defaults to external URL. To change it:
 When enabled, the **Admin** area for Geo shows replication details for each site directly
 from the primary site's UI, and through the Geo secondary proxy, if enabled.
 
-> [!warning]
-> We recommend using an HTTPS connection while configuring the Geo sites. To avoid
-> breaking communication between **primary** and **secondary** sites when using
-> HTTPS, customize your Internal URL to point to a load balancer with TLS
-> terminated at the load balancer.
+{{< alert type="warning" >}}
+
+We recommend using an HTTPS connection while configuring the Geo sites. To avoid
+breaking communication between **primary** and **secondary** sites when using
+HTTPS, customize your Internal URL to point to a load balancer with TLS
+terminated at the load balancer.
+
+{{< /alert >}}

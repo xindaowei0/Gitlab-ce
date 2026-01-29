@@ -12,12 +12,15 @@ title: Rate limits
 
 {{< /details >}}
 
-> [!note]
-> For GitLab.com, see
-> [GitLab.com-specific rate limits](../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
-> 
-> For GitLab Dedicated, see
-> [Authenticated user rate limits](../administration/dedicated/user_rate_limits.md).
+{{< alert type="note" >}}
+
+For GitLab.com, see
+[GitLab.com-specific rate limits](../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
+
+For GitLab Dedicated, see
+[Authenticated user rate limits](../administration/dedicated/user_rate_limits.md).
+
+{{< /alert >}}
 
 Rate limiting is a common technique used to improve the security and durability
 of a web application.

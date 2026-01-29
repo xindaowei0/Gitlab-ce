@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'GlTabsBehavior', '(JavaScript fixtures)', type: :helper, feature_category: :design_system do
+RSpec.describe 'GlTabsBehavior', '(JavaScript fixtures)', type: :helper do
   include JavaScriptFixturesHelpers
   include TabHelper
 

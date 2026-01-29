@@ -10,7 +10,7 @@ RSpec.describe Ci::JobArtifacts::ExpireProjectBuildArtifactsService, feature_cat
 
   RSpec::Matchers.define :have_locked_status do |expected_status|
     match do |job_artifacts|
-      predicate = :"#{expected_status}?"
+      predicate = "#{expected_status}?".to_sym
       job_artifacts.all? { |artifact| artifact.__send__(predicate) }
     end
   end

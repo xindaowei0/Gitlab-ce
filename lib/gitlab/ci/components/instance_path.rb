@@ -7,7 +7,7 @@ module Gitlab
         include Gitlab::Utils::StrongMemoize
         include ::Gitlab::LoopHelpers
 
-        attr_reader :reference
+        attr_reader :component_name, :reference
 
         SHORTHAND_SEMVER_PATTERN = /^\d+(\.\d+)?$/
         LATEST = '~latest'
@@ -30,28 +30,19 @@ module Gitlab
 
           raise Gitlab::Access::AccessDeniedError unless Ability.allowed?(current_user, :download_code, project)
 
-          return fetch_component_content if ::Feature.disabled?(:ci_optimize_component_fetching, project)
-
-          Rails.cache.fetch("ci_component_content:#{project_full_path}:#{sha}:#{component_name}", expires_in: 1.day) do
-            fetch_component_content
-          end
+          component_project = ::Ci::Catalog::ComponentsProject.new(project, sha)
+          component_project.fetch_component(component_name)
         end
 
         def project
-          Project.find_by_full_path(project_full_path, follow_redirects: true)
+          find_project_by_component_path(instance_path)
         end
         strong_memoize_attr :project
 
         def sha
           return unless project
 
-          if ::Feature.enabled?(:ci_optimize_component_fetching, project)
-            # First, we try finding the sha from the catalog.
-            # Otherwise, from the repository.
-            find_catalog_version&.sha || sha_by_released_tag || sha_by_ref
-          else
-            legacy_find_version_sha
-          end
+          find_version_sha
         end
         strong_memoize_attr :sha
 
@@ -59,11 +50,6 @@ module Gitlab
           find_catalog_version&.semver&.to_s
         end
         strong_memoize_attr :matched_version
-
-        def component_name
-          instance_path.delete_prefix(project_full_path).delete_prefix('/')
-        end
-        strong_memoize_attr :component_name
 
         def invalid_usage_for_latest?
           reference == LATEST && project && project.catalog_resource.nil?
@@ -75,15 +61,10 @@ module Gitlab
 
         private
 
-        def fetch_component_content
-          component_project = ::Ci::Catalog::ComponentsProject.new(project, sha)
-          component_project.fetch_component(component_name)
-        end
+        def find_version_sha
+          return find_latest_sha if reference == LATEST
 
-        def legacy_find_version_sha
-          return legacy_find_latest_sha if reference == LATEST
-
-          legacy_sha_by_shorthand_semver || sha_by_released_tag || sha_by_ref
+          sha_by_shorthand_semver || sha_by_released_tag || sha_by_ref
         end
 
         def find_catalog_version
@@ -97,15 +78,14 @@ module Gitlab
             project.catalog_resource.versions.by_name(reference).first
           end
         end
-        strong_memoize_attr :find_catalog_version
 
-        def legacy_find_latest_sha
+        def find_latest_sha
           return unless project.catalog_resource
 
           catalog_resource_version_latest&.sha
         end
 
-        def legacy_sha_by_shorthand_semver
+        def sha_by_shorthand_semver
           return unless reference.match?(SHORTHAND_SEMVER_PATTERN)
           return unless project.catalog_resource
 
@@ -131,15 +111,15 @@ module Gitlab
           project.commit(reference)&.id
         end
 
-        def instance_path
-          @full_path.delete_prefix(self.class.fqdn_prefix)
-        end
-        strong_memoize_attr :instance_path
+        def find_project_by_component_path(path)
+          project_full_path = extract_project_path(path)
 
-        def project_full_path
-          extract_project_path(instance_path)
+          Project.find_by_full_path(project_full_path, follow_redirects: true).tap do |project|
+            next unless project
+
+            @component_name = extract_component_name(project_full_path)
+          end
         end
-        strong_memoize_attr :project_full_path
 
         # Given a path like "my-org/sub-group/the-project/the-component"
         # we expect that the last `/` is the separator between the project full path and the
@@ -151,6 +131,14 @@ module Gitlab
           return unless index
 
           path[0..index - 1]
+        end
+
+        def instance_path
+          @full_path.delete_prefix(self.class.fqdn_prefix)
+        end
+
+        def extract_component_name(project_path)
+          instance_path.delete_prefix(project_path).delete_prefix('/')
         end
       end
     end

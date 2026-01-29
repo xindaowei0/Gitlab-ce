@@ -130,8 +130,11 @@ You must register an agent before you can install the agent in your cluster. To 
 1. GitLab generates an access token for the agent. You need this token to install the agent
    in your cluster.
 
-   > [!warning]
-   > Securely store the agent access token. A bad actor can use this token to access source code in the agent's configuration project, access source code in any public project on the GitLab instance, or even, under very specific conditions, obtain a Kubernetes manifest.
+   {{< alert type="warning" >}}
+
+   Securely store the agent access token. A bad actor can use this token to access source code in the agent's configuration project, access source code in any public project on the GitLab instance, or even, under very specific conditions, obtain a Kubernetes manifest.
+
+   {{< /alert >}}
 
 1. Copy the command under **Recommended installation method**. You need it when you use
    the one-liner installation method to install the agent in your cluster.
@@ -151,11 +154,14 @@ You must register an agent before you can install the agent in your cluster. To 
 
 {{< /history >}}
 
-> [!note]
-> The GitLab Agent Helm Chart release does not fully support mTLS authentication.
-> You should authenticate with the JWT method instead.
-> Support for mTLS is tracked in
-> [issue 64](https://gitlab.com/gitlab-org/charts/gitlab-agent/-/issues/64).
+{{< alert type="note" >}}
+
+The GitLab Agent Helm Chart release does not fully support mTLS authentication.
+You should authenticate with the JWT method instead.
+Support for mTLS is tracked in
+[issue 64](https://gitlab.com/gitlab-org/charts/gitlab-agent/-/issues/64).
+
+{{< /alert >}}
 
 [Receptive agents](../_index.md#receptive-agents) allow GitLab to integrate with Kubernetes clusters that
 cannot establish a network connection to the GitLab instance, but can be connected to by GitLab.
@@ -272,9 +278,12 @@ helm upgrade --install gitlab-agent gitlab/gitlab-agent \
   ...
 ```
 
-> [!note]
-> DNS rebind protection is disabled when either the `HTTP_PROXY` or the `HTTPS_PROXY` environment variable is set,
-> and the domain DNS can't be resolved.
+{{< alert type="note" >}}
+
+DNS rebind protection is disabled when either the `HTTP_PROXY` or the `HTTPS_PROXY` environment variable is set,
+and the domain DNS can't be resolved.
+
+{{< /alert >}}
 
 ## Install multiple agents in your cluster
 
@@ -322,12 +331,15 @@ For the best experience, the version of the agent installed in your cluster shou
 
 ### Update the agent version
 
-> [!note]
-> Instead of using `--reuse-values`, you should specify all needed values.
-> If you use `--reuse-values`, you might miss new defaults or use deprecated values.
-> To retrieve previous `--set` arguments, use `helm get values <release name>`.
-> You can save the values to a file with `helm get values gitlab-agent > agent.yaml`, and pass the file to Helm with `-f`:
-> `helm upgrade gitlab-agent gitlab/gitlab-agent -f agent.yaml`. This safely replaces the behavior of `--reuse-values`.
+{{< alert type="note" >}}
+
+Instead of using `--reuse-values`, you should specify all needed values.
+If you use `--reuse-values`, you might miss new defaults or use deprecated values.
+To retrieve previous `--set` arguments, use `helm get values <release name>`.
+You can save the values to a file with `helm get values gitlab-agent > agent.yaml`, and pass the file to Helm with `-f`:
+`helm upgrade gitlab-agent gitlab/gitlab-agent -f agent.yaml`. This safely replaces the behavior of `--reuse-values`.
+
+{{< /alert >}}
 
 To update the agent to the latest version, you can run:
 
