@@ -8,8 +8,8 @@ title: GitLab Duo Chat (Agentic)
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-This feature uses [GitLab Credits](../../subscriptions/gitlab_credits.md).
 
 {{< /details >}}
 
@@ -37,13 +37,15 @@ This feature uses [GitLab Credits](../../subscriptions/gitlab_credits.md).
 - Feature flag `self_hosted_agent_platform` [enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/208951) in GitLab 18.7.
 - [Updated default LLM](https://gitlab.com/groups/gitlab-org/-/epics/19998) to Claude Haiku 4.5 in GitLab 18.7.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/581872) in GitLab 18.8 with [flags](../../administration/feature_flags/_index.md) named `agentic_chat_ga` and `ai_duo_agent_platform_ga_rollout_self_managed`. Both flags are enabled by default. Feature flag `duo_agentic_chat` removed.
-- Feature flag `self_hosted_agent_platform` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218589) in GitLab 18.9.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by feature flags.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by feature flags.
+For more information, see the history.
+
+{{< /alert >}}
 
 GitLab Duo Chat (Agentic) is an enhanced version of GitLab Duo Chat (Classic). This new Chat can autonomously
 perform actions on your behalf, to help you answer complex questions more comprehensively.
@@ -207,13 +209,11 @@ Your conversations synchronize across GitLab Duo Chat in the GitLab UI and your 
 1. Create a new Chat conversation:
 
    - In the GitLab UI, you can do either of the following:
-
      - On the GitLab Duo sidebar, select **New GitLab Duo Chat**
        ({{< icon name="pencil-square" >}}).
      - In the message box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
-
-     A new Chat conversation replaces the previous one.
-   - Under the Chat text box, ensure the **Agentic** toggle is turned on.
+       A new Chat conversation replaces the previous one.
+       Under the Chat text box, ensure the **Agentic** toggle is turned on.
    - In your IDE, in the upper-right corner of the message box, select **New chat**
      ({{< icon name="plus" >}}).
 1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
@@ -300,7 +300,7 @@ Prerequisites:
 
 - The administrator has not selected a model for the instance. If a model has been selected for the instance,
   you cannot change the model for Chat.
-- Your instance must be connected to the GitLab AI Gateway.
+- Your instance must be connected to the GitLab AI gateway.
 
 {{< /tab >}}
 

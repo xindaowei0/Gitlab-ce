@@ -361,10 +361,13 @@ List projects.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of the `web_based_commit_signing_enabled` attribute is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of the  `web_based_commit_signing_enabled` attribute is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Get a list of all visible projects across GitLab for the authenticated user.
 When accessed without authentication, only public projects with simple fields
@@ -615,12 +618,15 @@ When the user is authenticated and `simple` is not set, this endpoint returns so
 ]
 ```
 
-> [!note]
-> `last_activity_at` is updated based on [project activity](../user/project/working_with_projects.md#view-project-activity)
-> and [project events](events.md). To optimize database performance, this field updates at most once per hour.
-> Events occurring within one hour of the last update do not modify the timestamp.
-> As a result, `last_activity_at` can be out of date by up to one hour.
-> `updated_at` is updated whenever the project record is changed in the database.
+{{< alert type="note" >}}
+
+`last_activity_at` is updated based on [project activity](../user/project/working_with_projects.md#view-project-activity)
+and [project events](events.md). To optimize database performance, this field updates at most once per hour.
+Events occurring within one hour of the last update do not modify the timestamp.
+As a result, `last_activity_at` can be out of date by up to one hour.
+`updated_at` is updated whenever the project record is changed in the database.
+
+{{< /alert >}}
 
 You can filter by [custom attributes](custom_attributes.md) with:
 
@@ -1461,7 +1467,7 @@ Supported general project attributes:
 | `ci_config_path`                                   | string  | No                             | The path to CI configuration file. |
 | `container_expiration_policy_attributes`           | hash    | No                             | Update the image cleanup policy for this project. Accepts: `cadence` (string), `keep_n` (integer), `older_than` (string), `name_regex` (string), `name_regex_delete` (string), `name_regex_keep` (string), `enabled` (boolean). See the [container registry](../user/packages/container_registry/reduce_container_registry_storage.md#use-the-cleanup-policy-api) documentation for more information on `cadence`, `keep_n` and `older_than` values. |
 | `container_registry_enabled`                       | boolean | No                             | _(Deprecated)_ Enable container registry for this project. Use `container_registry_access_level` instead. |
-| `default_branch`                                   | string  | No                             | The [default branch](../user/project/repository/branches/default.md) name. Accepts a branch name (for example, `main`) or a fully qualified reference (for example, `refs/heads/main`). If a fully qualified reference is provided, the API strips the `refs/heads/` prefix. Requires `initialize_with_readme` to be `true`. |
+| `default_branch`                                   | string  | No                             | The [default branch](../user/project/repository/branches/default.md) name. Requires `initialize_with_readme` to be `true`. |
 | `description`                                      | string  | No                             | Short project description. |
 | `emails_disabled`                                  | boolean | No                             | _(Deprecated)_ Disable email notifications. Use `emails_enabled` instead |
 | `emails_enabled`                                   | boolean | No                             | Enable email notifications. |
@@ -2197,9 +2203,12 @@ Marks a project for deletion. Projects are deleted at the end of the retention p
 
 This endpoint can also immediately delete a project that was previously marked for deletion.
 
-> [!warning]
-> On GitLab.com, after a project is deleted, its data is retained for 30 days, and immediate deletion is not available.
-> If you really need to delete a project immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
+{{< alert type="warning" >}}
+
+On GitLab.com, after a project is deleted, its data is retained for 30 days, and immediate deletion is not available.
+If you really need to delete a project immediately on GitLab.com, you can open a [support ticket](https://about.gitlab.com/support/).
+
+{{< /alert >}}
 
 ```plaintext
 DELETE /projects/:id

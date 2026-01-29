@@ -44,7 +44,7 @@ module Keeps
     private
 
     def groups_helper
-      ::Keeps::Helpers::Groups.instance
+      @groups_helper ||= ::Keeps::Helpers::Groups.new
     end
 
     def gitlab_api_helper

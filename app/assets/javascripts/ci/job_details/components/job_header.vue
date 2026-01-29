@@ -52,7 +52,6 @@ export default {
       required: true,
     },
   },
-  emits: ['clicked-sidebar-button'],
   apollo: {
     job: {
       query: getJobQuery,
@@ -152,7 +151,7 @@ export default {
   },
   methods: {
     onClickSidebarButton() {
-      this.$emit('clicked-sidebar-button');
+      this.$emit('clickedSidebarButton');
     },
   },
   safeHtmlConfig: { ADD_TAGS: ['gl-emoji'] },

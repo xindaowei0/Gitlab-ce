@@ -38,9 +38,7 @@ module API
           optional :path_style, type: Boolean, default: false,
             desc: 'Use path-style URLs instead of virtual hosted-style URLs'
         end
-        optional :s3_compatible_configuration,
-          type: Hash,
-          desc: 'MinIO or other S3-compatible object storage configuration' do
+        optional :minio_configuration, type: Hash, desc: 'MinIO or other S3-compatible object storage configuration' do
           requires :aws_access_key_id, type: String, desc: 'S3-compatible access key ID'
           requires :aws_secret_access_key, type: String, desc: 'S3-compatible secret access key'
           requires :region, type: String, desc: 'S3-compatible object storage region'
@@ -55,7 +53,7 @@ module API
             documentation: { example: "'source/full/path' not 'https://example.com/source/full/path'" }
         end
 
-        exactly_one_of :aws_s3_configuration, :s3_compatible_configuration
+        exactly_one_of :aws_s3_configuration, :minio_configuration
       end
       post do
         check_rate_limit!(:offline_export, scope: current_user)
@@ -63,12 +61,8 @@ module API
         storage_config = { bucket: declared_params[:bucket] }
         if params[:aws_s3_configuration]
           storage_config.merge!(provider: :aws, credentials: declared_params[:aws_s3_configuration])
-        end
-        # We've previously validated that only one of :aws_s3_configuration, :s3_compatible_configuration
-        # should be set, but having two individual 'if' statements eliminates the need to introduce and
-        # test the unnecessary 'then' case.
-        if params[:s3_compatible_configuration]
-          storage_config.merge!(provider: :s3_compatible, credentials: declared_params[:s3_compatible_configuration])
+        elsif params[:minio_configuration]
+          storage_config.merge!(provider: :minio, credentials: declared_params[:minio_configuration])
         end
 
         set_current_organization

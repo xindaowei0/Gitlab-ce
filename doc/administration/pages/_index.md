@@ -26,9 +26,12 @@ The GitLab Pages daemon runs as a separate process and can be configured either 
 as GitLab or on its own dedicated infrastructure.
 For user documentation, see [GitLab Pages](../../user/project/pages/_index.md).
 
-> [!note]
-> This guide is for Linux package installations. If you have a self-compiled GitLab installation, see
-> [GitLab Pages administration for self-compiled installations](source.md).
+{{< alert type="note" >}}
+
+This guide is for Linux package installations. If you have a self-compiled GitLab installation, see
+[GitLab Pages administration for self-compiled installations](source.md).
+
+{{< /alert >}}
 
 ## The GitLab Pages daemon
 
@@ -278,11 +281,14 @@ To configure GitLab Pages to use single-domain sites:
 
 The resulting URL scheme is `http://example.io/<namespace>/<project_slug>`.
 
-> [!warning]
-> GitLab Pages supports only one URL scheme at a time:
-> wildcard domains or single-domain sites.
-> If you enable `namespace_in_path`, existing GitLab Pages websites
-> are accessible only on single-domain.
+{{< alert type="warning" >}}
+
+GitLab Pages supports only one URL scheme at a time:
+wildcard domains or single-domain sites.
+If you enable `namespace_in_path`, existing GitLab Pages websites
+are accessible only on single-domain.
+
+{{< /alert >}}
 
 ### Wildcard domains with TLS support
 
@@ -390,11 +396,14 @@ Prerequisites:
 
 The resulting URL scheme is `https://example.io/<namespace>/<project_slug>`.
 
-> [!warning]
-> GitLab Pages supports only one URL scheme at a time:
-> wildcard domains or single-domain sites.
-> If you enable `namespace_in_path`, existing GitLab Pages websites
-> are accessible only as single-domain sites.
+{{< alert type="warning" >}}
+
+GitLab Pages supports only one URL scheme at a time:
+wildcard domains or single-domain sites.
+If you enable `namespace_in_path`, existing GitLab Pages websites
+are accessible only as single-domain sites.
+
+{{< /alert >}}
 
 ### Wildcard domains with TLS-terminating Load Balancer
 
@@ -606,11 +615,14 @@ GitLab supports [custom domain verification](../../user/project/pages/custom_dom
 When adding a custom domain, users are required to prove they own it by
 adding a GitLab-controlled verification code to the DNS records for that domain.
 
-> [!warning]
-> Disabling domain verification is unsafe and can lead to various vulnerabilities.
-> If you do disable it, either ensure that the Pages root domain itself does not point to the
-> secondary IP or add the root domain as custom domain to a project; otherwise, any user can add this
-> domain as a custom domain to their project.
+{{< alert type="warning" >}}
+
+Disabling domain verification is unsafe and can lead to various vulnerabilities.
+If you do disable it, either ensure that the Pages root domain itself does not point to the
+secondary IP or add the root domain as custom domain to a project; otherwise, any user can add this
+domain as a custom domain to their project.
+
+{{< /alert >}}
 
 If your user base is private or otherwise trusted, you can disable the
 verification requirement:
@@ -663,9 +675,12 @@ Pages access control is disabled by default. To enable it:
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 1. Users can now configure it in their [projects' settings](../../user/project/pages/pages_access_control.md).
 
-> [!note]
-> For this setting to be effective with multi-node setups, it has to be applied to
-> all the App nodes and Sidekiq nodes.
+{{< alert type="note" >}}
+
+For this setting to be effective with multi-node setups, it has to be applied to
+all the App nodes and Sidekiq nodes.
+
+{{< /alert >}}
 
 #### Using Pages with reduced authentication scope
 
@@ -837,9 +852,12 @@ To configure the certificates in your GitLab Pages server:
 
 ### ZIP serving and cache configuration
 
-> [!warning]
-> These instructions deal with some advanced settings of your GitLab instance. The recommended default values are set inside GitLab Pages. You should
-> change these settings only if absolutely necessary. Use extreme caution.
+{{< alert type="warning" >}}
+
+These instructions deal with some advanced settings of your GitLab instance. The recommended default values are set inside GitLab Pages. You should
+change these settings only if absolutely necessary. Use extreme caution.
+
+{{< /alert >}}
 
 GitLab Pages can serve content from ZIP archives through object storage.
 It uses an in-memory cache to increase the performance when serving content from a ZIP
@@ -1011,7 +1029,7 @@ Prerequisites:
 
 To set the maximum size of each GitLab Pages site in a group, overriding the inherited setting:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand **Pages**.
 1. Enter a value under **Maximum size** in MB.
@@ -1032,7 +1050,7 @@ Prerequisites:
 
 To set the maximum size of GitLab Pages site in a project, overriding the inherited setting:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Deploy** > **Pages**.
 1. In **Maximum size of pages**, enter the size in MB.
 1. Select **Save changes**.
@@ -1090,17 +1108,23 @@ your main application server.
 
 To configure GitLab Pages on a separate server:
 
-> [!warning]
-> The following procedure includes steps to back up and edit the
-> `gitlab-secrets.json` file. This file contains secrets that control
-> database encryption. Proceed with caution.
+{{< alert type="warning" >}}
+
+The following procedure includes steps to back up and edit the
+`gitlab-secrets.json` file. This file contains secrets that control
+database encryption. Proceed with caution.
+
+{{< /alert >}}
 
 1. Optional. To enable access control, add the following to `/etc/gitlab/gitlab.rb` and [reconfigure the **GitLab server**](../restart_gitlab.md#reconfigure-a-linux-package-installation):
 
-   > [!warning]
-   > If you plan to use GitLab Pages with access control, you must enable it on the first GitLab server before copying `gitlab-secrets.json`.
-   > Enabling access control generates a new OAuth application, and information about it propagates to `gitlab-secrets.json`. If it's not done
-   > in the correct order, you may face issues with access control.
+   {{< alert type="warning" >}}
+
+   If you plan to use GitLab Pages with access control, you must enable it on the first GitLab server before copying `gitlab-secrets.json`.
+   Enabling access control generates a new OAuth application, and information about it propagates to `gitlab-secrets.json`. If it's not done
+   in the correct order, you may face issues with access control.
+
+   {{< /alert >}}
 
    ```ruby
    gitlab_pages['access_control'] = true
@@ -1220,11 +1244,14 @@ However, the recommended values are set for you and should only be modified if n
 Incorrect configuration of these values may result in intermittent
 or persistent errors, or the Pages Daemon serving old content.
 
-> [!note]
-> Expiry, interval and timeout flags use [Go duration formatting](https://pkg.go.dev/time#ParseDuration).
-> A duration string is a possibly signed sequence of decimal numbers,
-> each with optional fraction and a unit suffix, such as `300ms`, `1.5h` or `2h45m`.
-> Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`.
+{{< alert type="note" >}}
+
+Expiry, interval and timeout flags use [Go duration formatting](https://pkg.go.dev/time#ParseDuration).
+A duration string is a possibly signed sequence of decimal numbers,
+each with optional fraction and a unit suffix, such as `300ms`, `1.5h` or `2h45m`.
+Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`.
+
+{{< /alert >}}
 
 Examples:
 
@@ -1257,9 +1284,12 @@ The following [object storage](../object_storage.md) settings are:
 | `remote_directory` | The name of the bucket where Pages site content is stored. | |
 | `connection` | Various connection options described below. | |
 
-> [!note]
-> If you want to stop using and disconnect the NFS server, you need to
-> [explicitly disable local storage](#disable-pages-local-storage).
+{{< alert type="note" >}}
+
+If you want to stop using and disconnect the NFS server, you need to
+[explicitly disable local storage](#disable-pages-local-storage).
+
+{{< /alert >}}
 
 ### S3-compatible connection settings
 

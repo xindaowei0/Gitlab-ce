@@ -114,12 +114,15 @@ for imports.
 
 For imports to GitLab.com, you must use the [post-migration method](mapping.md) instead.
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. This feature is not recommended and is unavailable for
-> migrations to GitLab.com. Problems that are found in this mapping method are unlikely to be fixed. Use the
-> [post-migration method](mapping.md) instead that doesn't have these limitations.
-> 
-> For more information, see [issue 512213](https://gitlab.com/gitlab-org/gitlab/-/work_items/512213).
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. This feature is not recommended and is unavailable for
+migrations to GitLab.com. Problems that are found in this mapping method are unlikely to be fixed. Use the
+[post-migration method](mapping.md) instead that doesn't have these limitations.
+
+For more information, see [issue 512213](https://gitlab.com/gitlab-org/gitlab/-/work_items/512213).
+
+{{< /alert >}}
 
 Using the alternative method, the importer tries to match a Bitbucket Server user's email address with a confirmed email address
 in the GitLab user database. If no such user is found:
@@ -128,8 +131,8 @@ in the GitLab user database. If no such user is found:
 - For pull request reviewers, no reviewer is assigned.
 - For pull request approvers, no approval is added.
 
-Mentions on pull request descriptions and notes are matched to user profiles on a Bitbucket Server by using the user's email address.
-If a user with the same email address is not found on GitLab, the mention is made static.
+`@mentions` on pull request descriptions and notes are matched to user profiles on a Bitbucket Server by using the user's email address.
+If a user with the same email address is not found on GitLab, the `@mention` is made static.
 For a user to be matched, they must have a GitLab role that provides at least read access to the project.
 
 If the project is public, GitLab only matches users who are invited to the project.

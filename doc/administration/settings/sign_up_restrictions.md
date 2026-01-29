@@ -20,10 +20,6 @@ You can enforce the following restrictions on sign ups:
 - Require user email confirmation.
 - Allow or deny sign ups using specific email domains.
 
-## Prerequisites
-
-You must have administrator access.
-
 ## Disable new sign ups
 
 By default, any user visiting your GitLab domain can sign up for an account. For customers running
@@ -61,12 +57,15 @@ To require administrator approval for new sign ups:
 If an administrator disables this setting, the users in pending approval state are
 automatically approved in a background job.
 
-> [!note]
-> This setting doesn't apply to LDAP or OmniAuth users. To enforce approvals for new users
-> signing up using OmniAuth or LDAP, set `block_auto_created_users` to `true` in the
-> [OmniAuth configuration](../../integration/omniauth.md#configure-common-settings) or
-> [LDAP configuration](../auth/ldap/_index.md#basic-configuration-settings).
-> A [user cap](#user-cap) can also be used to enforce approvals for new users.
+{{< alert type="note" >}}
+
+This setting doesn't apply to LDAP or OmniAuth users. To enforce approvals for new users
+signing up using OmniAuth or LDAP, set `block_auto_created_users` to `true` in the
+[OmniAuth configuration](../../integration/omniauth.md#configure-common-settings) or
+[LDAP configuration](../auth/ldap/_index.md#basic-configuration-settings).
+A [user cap](#user-cap) can also be used to enforce approvals for new users.
+
+{{< /alert >}}
 
 ## Confirm user email
 
@@ -175,10 +174,13 @@ You can still independently configure [project sharing for the group and its sub
 
 You can also set up [user caps for individual groups](../../user/group/manage.md#user-cap-for-groups).
 
-> [!note]
-> For instances that use LDAP or OmniAuth, when [administrator approval for new sign-ups](#require-administrator-approval-for-new-sign-ups)
-> is enabled or disabled, downtime might occur due to changes in the Rails configuration.
-> You can set a user cap to enforce approvals for new users.
+{{< alert type="note" >}}
+
+For instances that use LDAP or OmniAuth, when [administrator approval for new sign-ups](#require-administrator-approval-for-new-sign-ups)
+is enabled or disabled, downtime might occur due to changes in the Rails configuration.
+You can set a user cap to enforce approvals for new users.
+
+{{< /alert >}}
 
 ### Set a user cap
 
@@ -213,32 +215,39 @@ To remove the user cap:
 1. Remove the number from **User cap**.
 1. Select **Save changes**.
 
-## Modify password complexity requirements
+## Minimum password length limit
 
-By default, user passwords have a limited number of [requirements](../../user/profile/user_passwords.md#password-requirements).
-You can modify the requirements to increase the minimum length or require specific character types.
+You can [change](../../security/password_length_limits.md#modify-minimum-password-length)
+the minimum number of characters a user must have in their password using the GitLab UI.
 
-Changing the password requirements does not affect existing user passwords.
-Modified complexity requirements are enforced only in these situations:
+### Password complexity requirements
 
-- When a new user creates an account.
-- When an existing user resets their password.
+{{< details >}}
 
-To modify password complexity requirements:
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354965) in GitLab 15.2.
+
+{{< /history >}}
+
+By default, the only requirement for user passwords is [minimum password length](#minimum-password-length-limit).
+You can add additional complexity requirements. Changes to password complexity requirements apply to new passwords:
+
+- For new users that sign up.
+- For existing users that reset their password.
+
+Existing passwords are unaffected. To change password complexity requirements:
 
 1. In the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
-1. Modify the complexity requirements:
-
-   | Setting | Description |
-   |---------|-------------|
-   | **Minimum password length** | Sets the minimum number of characters required. Cannot be less than 8 characters or more than 128 characters. |
-   | **Require numbers** | Requires passwords to contain at least one number (0-9). Premium and Ultimate only. |
-   | **Require uppercase letters** | Requires passwords to contain at least one uppercase letter (A-Z). Premium and Ultimate only. |
-   | **Require lowercase letters** | Requires passwords to contain at least one lowercase letter (a-z). Premium and Ultimate only. |
-   | **Require symbols** | Requires passwords to contain at least one symbol. Premium and Ultimate only. |
-
+1. Under **Minimum password length (number of characters)**, select additional password complexity requirements. You can require numbers, uppercase letters, lowercase letters,
+   and symbols.
 1. Select **Save changes**.
 
 ## Allow or deny sign ups using specific email domains

@@ -12,9 +12,12 @@ title: Configure OpenID Connect in AWS to retrieve temporary credentials
 
 {{< /details >}}
 
-> [!warning]
-> `CI_JOB_JWT_V2` was [deprecated in GitLab 15.9](../../../update/deprecations.md#old-versions-of-json-web-tokens-are-deprecated)
-> and is scheduled to be removed in GitLab 17.0. Use [ID tokens](../../secrets/id_token_authentication.md) instead.
+{{< alert type="warning" >}}
+
+`CI_JOB_JWT_V2` was [deprecated in GitLab 15.9](../../../update/deprecations.md#old-versions-of-json-web-tokens-are-deprecated)
+and is scheduled to be removed in GitLab 17.0. Use [ID tokens](../../secrets/id_token_authentication.md) instead.
+
+{{< /alert >}}
 
 This tutorial shows you how to use a GitLab CI/CD job with a JSON web token (JWT) to retrieve temporary credentials from AWS without storing secrets.
 To do this, you must configure OpenID Connect (OIDC) for ID federation between GitLab and AWS. For background and requirements for integrating GitLab using OIDC, see [Connect to cloud services](../_index.md).
@@ -38,9 +41,12 @@ Include the following information:
   - In AWS OIDC integrations, this typically matches the audience value configured in your IAM OIDC identity provider (often `sts.amazonaws.com` or your GitLab instance URL).
   - This value is validated by AWS to ensure the token was intended for your specific identity provider.
 
-  > [!note]
-  > Using `https://gitlab.com` or your GitLab instance URL might work if the AWS identity provider reference matches it, but this is semantically misleading.
-  > The audience should represent the service that validates and accepts the token.
+  {{< alert type="note" >}}
+
+  Using `https://gitlab.com` or your GitLab instance URL might work if the AWS identity provider reference matches it, but this is semantically misleading.
+  The audience should represent the service that validates and accepts the token.
+
+  {{< /alert >}}
 
 ## Configure a role and trust
 
@@ -120,13 +126,16 @@ assume role:
 
 {{< /history >}}
 
-> [!warning]
-> This workaround is an advanced configuration option with security considerations to understand.
-> You must be careful to correctly sync the OpenID configuration and the public keys from your private
-> GitLab Self-Managed instance to a publicly available location such as an S3 bucket.
-> You must also ensure that the S3 bucket and files inside are properly secured.
-> Failing to properly secure the S3 bucket could lead to the takeover of any cloud accounts
-> associated with this OpenID Connect identity.
+{{< alert type="warning" >}}
+
+This workaround is an advanced configuration option with security considerations to understand.
+You must be careful to correctly sync the OpenID configuration and the public keys from your private
+GitLab Self-Managed instance to a publicly available location such as an S3 bucket.
+You must also ensure that the S3 bucket and files inside are properly secured.
+Failing to properly secure the S3 bucket could lead to the takeover of any cloud accounts
+associated with this OpenID Connect identity.
+
+{{< /alert >}}
 
 If your GitLab instance is not publicly accessible, configuring OpenID Connect in AWS
 is not possible by default. You can use a workaround to make some specific configuration publicly

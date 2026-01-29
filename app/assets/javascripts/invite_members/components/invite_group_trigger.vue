@@ -18,14 +18,10 @@ export default {
       required: false,
       default: '',
     },
-    triggerSource: {
-      type: String,
-      required: true,
-    },
   },
   methods: {
     openModal() {
-      eventHub.$emit('open-group-modal', { source: this.triggerSource });
+      eventHub.$emit('openGroupModal');
     },
   },
 };

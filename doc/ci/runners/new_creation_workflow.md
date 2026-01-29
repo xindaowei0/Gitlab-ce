@@ -198,9 +198,12 @@ data:
   runner-token: "REDACTED"
 ```
 
-> [!note]
-> If your secret management solution doesn't allow you to set an empty string for `runner-registration-token`,
-> you can set it to any string. This value is ignored when `runner-token` is present.
+{{< alert type="note" >}}
+
+If your secret management solution doesn't allow you to set an empty string for `runner-registration-token`,
+you can set it to any string. This value is ignored when `runner-token` is present.
+
+{{< /alert >}}
 
 ## Known issues
 

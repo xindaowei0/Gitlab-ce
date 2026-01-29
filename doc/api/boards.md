@@ -203,8 +203,7 @@ POST /projects/:id/boards
 ```shell
 curl --request POST \
   --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/boards" \
-  --data "name=newboard"
+  --url "https://gitlab.example.com/api/v4/projects/5/boards?name=newboard"
 ```
 
 Example response:
@@ -256,8 +255,7 @@ PUT /projects/:id/boards/:board_id
 ```shell
 curl --request PUT \
   --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/boards/1" \
-  --data "name=new_name&milestone_id=43&assignee_id=1&labels=Doing&weight=4"
+  --url "https://gitlab.example.com/api/v4/projects/5/boards/1?name=new_name&milestone_id=43&assignee_id=1&labels=Doing&weight=4"
 ```
 
 Example response:
@@ -456,17 +454,19 @@ POST /projects/:id/boards/:board_id/lists
 | `milestone_id` | integer | no | The ID of a milestone. Premium and Ultimate only. |
 | `iteration_id` | integer | no | The ID of a iteration. Premium and Ultimate only. |
 
-> [!note]
-> Label, assignee and milestone arguments are mutually exclusive,
-> that is, only one of them are accepted in a request.
-> Check the [issue board documentation](../user/project/issue_board.md)
-> for more information regarding the required license for each list type.
+{{< alert type="note" >}}
+
+Label, assignee and milestone arguments are mutually exclusive,
+that is, only one of them are accepted in a request.
+Check the [issue board documentation](../user/project/issue_board.md)
+for more information regarding the required license for each list type.
+
+{{< /alert >}}
 
 ```shell
 curl --request POST \
   --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/boards/1/lists" \
-  --data "label_id=5"
+  --url "https://gitlab.example.com/api/v4/projects/5/boards/1/lists?label_id=5"
 ```
 
 Example response:
@@ -504,8 +504,7 @@ PUT /projects/:id/boards/:board_id/lists/:list_id
 ```shell
 curl --request PUT \
   --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/boards/1/lists/1" \
-  --data "position=2"
+  --url "https://gitlab.example.com/api/v4/projects/5/boards/1/lists/1?position=2"
 ```
 
 Example response:

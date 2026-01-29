@@ -40,9 +40,12 @@ status code of `401`:
 }
 ```
 
-> [!note]
-> Deploy tokens can't be used with the GitLab public API. For details, see
-> [Deploy Tokens](../../user/project/deploy_tokens/_index.md).
+{{< alert type="note" >}}
+
+Deploy tokens can't be used with the GitLab public API. For details, see
+[Deploy Tokens](../../user/project/deploy_tokens/_index.md).
+
+{{< /alert >}}
 
 ## OAuth 2.0 tokens
 
@@ -66,10 +69,13 @@ curl --request GET \
 
 Read more about [GitLab as an OAuth 2.0 provider](../oauth2.md).
 
-> [!note]
-> All OAuth access tokens are valid for two hours after they are created. You can use the
-> `refresh_token` parameter to refresh tokens. See [OAuth 2.0 token](../oauth2.md) documentation for
-> how to request a new access token using a refresh token.
+{{< alert type="note" >}}
+
+All OAuth access tokens are valid for two hours after they are created. You can use the
+`refresh_token` parameter to refresh tokens. See [OAuth 2.0 token](../oauth2.md) documentation for
+how to request a new access token using a refresh token.
+
+{{< /alert >}}
 
 ## Personal, project, and group access tokens
 

@@ -1,5 +1,6 @@
+import { preserveUnchanged } from '../serialization_helpers';
 import { ALERT_TYPES } from '../../constants/alert_types';
-import blockquote from './blockquote';
+import { renderBlockquote } from './blockquote';
 
 let alertType = ALERT_TYPES.NOTE;
 
@@ -12,10 +13,10 @@ export const unsetAlertType = () => {
   alertType = ALERT_TYPES.NOTE;
 };
 
-function alert(state, node) {
+const alert = preserveUnchanged((state, node) => {
   setAlertType(node.attrs.type || ALERT_TYPES.NOTE);
-  blockquote(state, node);
+  renderBlockquote(state, node);
   unsetAlertType();
-}
+});
 
 export default alert;

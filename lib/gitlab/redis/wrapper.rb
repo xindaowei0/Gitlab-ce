@@ -96,10 +96,6 @@ module Gitlab
           init_redis(params)
         end
 
-        def active?
-          true
-        end
-
         private
 
         def init_redis(config)
@@ -147,10 +143,6 @@ module Gitlab
 
       def db
         redis_store_options[:db] || 0
-      end
-
-      def ssl_params
-        raw_config_hash[:ssl_params]
       end
 
       def sentinels
