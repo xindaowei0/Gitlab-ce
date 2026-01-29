@@ -117,10 +117,13 @@ used together.
 For example, if you add the `type::feature` label to an issue that already has `type::bug`, the
 previous one is removed.
 
-> [!note]
-> Scoped labels are available in the Premium and Ultimate tier.
-> If you're on the Free tier, you can use regular labels instead.
-> However, they aren't mutually exclusive.
+{{< alert type="note" >}}
+
+Scoped labels are available in the Premium and Ultimate tier.
+If you're on the Free tier, you can use regular labels instead.
+However, they aren't mutually exclusive.
+
+{{< /alert >}}
 
 To create each label:
 

@@ -47,9 +47,6 @@ module.exports = (path, options = {}) => {
       '^vuex$': '<rootDir>/app/assets/javascripts/lib/utils/vue3compat/vuex.js',
       '^vue-apollo$': '<rootDir>/app/assets/javascripts/lib/utils/vue3compat/vue_apollo.js',
       '^vue-router$': '<rootDir>/app/assets/javascripts/lib/utils/vue3compat/vue_router.js',
-      '^portal-vue$': '<rootDir>/app/assets/javascripts/lib/utils/vue3compat/portal_vue.js',
-      '^vendor/vue-virtual-scroller$':
-        '<rootDir>/vendor/assets/javascripts/vue-virtual-scroller-vue3/src/index.js',
     });
     Object.assign(globals, {
       'vue-jest': {
@@ -183,6 +180,31 @@ module.exports = (path, options = {}) => {
     return '<rootDir>/coverage-frontend/';
   };
 
+  const gfmParserDependencies = [
+    'rehype-.*',
+    'remark-.*',
+    'hast*',
+    'unist.*',
+    'markdown-table',
+    'mdast-util-.*',
+    'micromark.*',
+    'vfile.*',
+    'bail',
+    'trough',
+    'unified',
+    'is-plain-obj',
+    'decode-named-character-reference',
+    'character-entities*',
+    'property-information',
+    'space-separated-tokens',
+    'comma-separated-tokens',
+    'web-namespaces',
+    'zwitch',
+    'html-void-elements',
+    'ccount',
+    'escape-string-regexp',
+  ];
+
   const transformIgnoreNodeModules = [
     'vue-test-utils-compat',
     '@gitlab/ui',
@@ -208,13 +230,7 @@ module.exports = (path, options = {}) => {
     'vscode-languageserver-types',
     'yaml',
     'dexie',
-    'markdown-table',
-    'mdast-util-.*',
-    'micromark.*',
-    'is-plain-obj',
-    'decode-named-character-reference',
-    'character-entities*',
-    'escape-string-regexp',
+    ...gfmParserDependencies,
   ];
 
   return {

@@ -226,11 +226,14 @@ time without notice.
 Fields behind a feature flag and disabled by default do not follow the
 deprecation and removal process. These fields can be removed at any time without notice.
 
-> [!warning]
-> GitLab makes all attempts to follow the [deprecation and removal process](#deprecation-and-removal-process).
-> GitLab might make immediate breaking changes to the GraphQL
-> API to patch critical security or performance concerns if the deprecation
-> process would pose significant risk.
+{{< alert type="warning" >}}
+
+GitLab makes all attempts to follow the [deprecation and removal process](#deprecation-and-removal-process).
+GitLab might make immediate breaking changes to the GraphQL
+API to patch critical security or performance concerns if the deprecation
+process would pose significant risk.
+
+{{< /alert >}}
 
 ### Verify against the future breaking-change schema
 
@@ -400,10 +403,13 @@ GraphQL mutations can be detected as spam. If a mutation is detected as spam and
   Only [Google reCAPTCHA v2](https://developers.google.com/recaptcha/docs/display) is supported.
 - Resubmit the request with the `X-GitLab-Captcha-Response` and `X-GitLab-Spam-Log-Id` headers set.
 
-> [!note]
-> The GitLab GraphiQL implementation doesn't permit passing of headers, so the request must be
-> a cURL query. `--data-binary` is used to properly handle escaped double quotes
-> in the JSON-embedded query.
+{{< alert type="note" >}}
+
+The GitLab GraphiQL implementation doesn't permit passing of headers, so the request must be
+a cURL query. `--data-binary` is used to properly handle escaped double quotes
+in the JSON-embedded query.
+
+{{< /alert >}}
 
 ```shell
 export CAPTCHA_RESPONSE="<CAPTCHA response obtained from CAPTCHA service>"

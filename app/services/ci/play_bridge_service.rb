@@ -5,9 +5,7 @@ module Ci
     def execute(bridge)
       check_access!(bridge)
 
-      job = Ci::EnqueueJobService.new(bridge, current_user: current_user).execute
-
-      ServiceResponse.success(payload: { job: job })
+      Ci::EnqueueJobService.new(bridge, current_user: current_user).execute
     end
 
     private

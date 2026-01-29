@@ -233,10 +233,13 @@ curl --request DELETE \
 
 Comments (also known as notes) are a sub-resource of issues, merge requests, and snippets.
 
-> [!note]
-> The examples below describe working with emoji reactions on an issue's comments, but can be
-> adapted to comments on merge requests and snippets. Therefore, you have to replace
-> `issue_iid` either with `merge_request_iid` or with the `snippet_id`.
+{{< alert type="note" >}}
+
+The examples below describe working with emoji reactions on an issue's comments, but can be
+adapted to comments on merge requests and snippets. Therefore, you have to replace
+`issue_iid` either with `merge_request_iid` or with the `snippet_id`.
+
+{{< /alert >}}
 
 ### List a comment's emoji reactions
 
