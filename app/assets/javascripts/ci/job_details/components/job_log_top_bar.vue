@@ -77,13 +77,6 @@ export default {
       default: null,
     },
   },
-  emits: [
-    'scroll-job-log-top',
-    'scroll-job-log-bottom',
-    'search-results',
-    'enter-fullscreen',
-    'exit-fullscreen',
-  ],
   data() {
     return {
       searchTerm: '',
@@ -125,7 +118,7 @@ export default {
   },
   methods: {
     handleClearSearch() {
-      this.$emit('search-results', []);
+      this.$emit('searchResults', []);
       this.searchResults = [];
     },
     async scrollToSearchResult(direction) {
@@ -172,18 +165,18 @@ export default {
       }
     },
     handleScrollToTop() {
-      this.$emit('scroll-job-log-top');
+      this.$emit('scrollJobLogTop');
       this.failureIndex = 0;
     },
     handleScrollToBottom() {
-      this.$emit('scroll-job-log-bottom');
+      this.$emit('scrollJobLogBottom');
       this.failureIndex = 0;
     },
     handleFullscreenMode() {
-      this.$emit('enter-fullscreen');
+      this.$emit('enterFullscreen');
     },
     handleExitFullscreenMode() {
-      this.$emit('exit-fullscreen');
+      this.$emit('exitFullscreen');
     },
     async searchJobLog() {
       this.searchResults = [];
@@ -201,7 +194,7 @@ export default {
       });
 
       if (this.searchResults.length > 0) {
-        this.$emit('search-results', this.searchResults);
+        this.$emit('searchResults', this.searchResults);
 
         const { lineNumber } = this.searchResults[0];
         const targetLogLine = document.querySelector(`.js-log-line #L${lineNumber}`);
@@ -234,7 +227,6 @@ export default {
       }
     },
   },
-  jobLogTestId: { 'data-testid': 'job-log-search-box' },
 };
 </script>
 
@@ -278,7 +270,7 @@ export default {
         v-model="searchTerm"
         class="gl-w-30 gl-grow gl-flex-nowrap"
         :placeholder="$options.i18n.searchPlaceholder"
-        :wrapper-attributes="$options.jobLogTestId"
+        data-testid="job-log-search-box"
         @clear="handleClearSearch"
         @submit="searchJobLog"
       />

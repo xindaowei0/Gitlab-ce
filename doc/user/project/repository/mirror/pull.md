@@ -41,10 +41,13 @@ local repository, GitLab stops updating the branch. This prevents data loss.
 Deleted branches and tags in the upstream repository are not reflected in the
 downstream repository.
 
-> [!note]
-> Items deleted from the downstream pull mirror repository, but still in the upstream repository,
-> are restored upon the next pull. For example: a branch deleted only in the mirrored repository
-> reappears after the next pull.
+{{< alert type="note" >}}
+
+Items deleted from the downstream pull mirror repository, but still in the upstream repository,
+are restored upon the next pull. For example: a branch deleted only in the mirrored repository
+reappears after the next pull.
+
+{{< /alert >}}
 
 ## How pull mirroring works
 
@@ -80,9 +83,12 @@ Prerequisites:
 1. Expand **Mirroring repositories**.
 1. Enter the **Git repository URL**.
 
-   > [!note]
-   > To mirror the `gitlab` repository, use `gitlab.com:gitlab-org/gitlab.git`
-   > or `https://gitlab.com/gitlab-org/gitlab.git`.
+   {{< alert type="note" >}}
+
+   To mirror the `gitlab` repository, use `gitlab.com:gitlab-org/gitlab.git`
+   or `https://gitlab.com/gitlab-org/gitlab.git`.
+
+   {{< /alert >}}
 
 1. In **Mirror direction**, select **Pull**.
 1. In **Authentication method**, select your authentication method. For more information, see

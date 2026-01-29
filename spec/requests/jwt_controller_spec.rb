@@ -53,6 +53,68 @@ RSpec.describe JwtController, feature_category: :system_access do
     end
   end
 
+  shared_examples 'IAM JWT authentication', :use_clean_rails_redis_caching do |expected_auth_type:|
+    include_context 'with IAM authentication setup'
+
+    let(:iam_jwt_token) do
+      create_iam_jwt(user: user, scopes: iam_scopes, issuer: iam_issuer, private_key: private_key, kid: kid)
+    end
+
+    context 'when feature flag is enabled' do
+      before do
+        stub_feature_flags(iam_svc_oauth: user)
+        subject
+      end
+
+      it 'authenticates successfully' do
+        expect(response).to have_gitlab_http_status(:ok)
+      end
+
+      it 'passes the user and correct auth_type to the service' do
+        expect(service_class).to have_received(:new)
+          .with(nil, user, hash_including(auth_type: expected_auth_type))
+      end
+
+      it_behaves_like 'user logging'
+      it_behaves_like 'rejecting a blocked user'
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(iam_svc_oauth: false)
+      end
+
+      it_behaves_like 'with invalid credentials'
+    end
+
+    context 'with expired token' do
+      let(:iam_jwt_token) do
+        create_iam_jwt(user: user, scopes: iam_scopes, expires_at: 1.hour.ago,
+          issuer: iam_issuer, private_key: private_key, kid: kid)
+      end
+
+      before do
+        stub_feature_flags(iam_svc_oauth: user)
+      end
+
+      it_behaves_like 'with invalid credentials'
+    end
+
+    context 'with missing required claims' do
+      let(:iam_jwt_token) do
+        create_iam_jwt(user: user, scopes: iam_scopes,
+          issuer: iam_issuer, private_key: private_key, kid: kid,
+          exclude_claims: [:jti])
+      end
+
+      before do
+        stub_feature_flags(iam_svc_oauth: user)
+      end
+
+      it_behaves_like 'with invalid credentials'
+    end
+  end
+
   context 'POST /jwt/auth' do
     it 'returns 404' do
       post '/jwt/auth'
@@ -298,6 +360,20 @@ RSpec.describe JwtController, feature_category: :system_access do
         end
       end
 
+      context 'when using IAM JWT tokens', :use_clean_rails_redis_caching do
+        let(:user) { create(:user) }
+        let(:iam_scopes) { %w[api read_registry write_registry] }
+        let(:headers) { { authorization: credentials(user.username, iam_jwt_token) } }
+
+        before do
+          stub_container_registry_config(enabled: true)
+        end
+
+        subject { get '/jwt/auth', params: parameters, headers: headers }
+
+        it_behaves_like 'IAM JWT authentication', expected_auth_type: :oauth
+      end
+
       context 'using invalid login' do
         let(:headers) { { authorization: credentials('invalid', 'password') } }
         let(:subject) { get '/jwt/auth', params: parameters, headers: headers }
@@ -485,6 +561,55 @@ RSpec.describe JwtController, feature_category: :system_access do
       let(:credential_password) { 'bar' }
 
       it_behaves_like 'returning response status', :unauthorized
+    end
+
+    context 'with IAM JWT token', :use_clean_rails_redis_caching do
+      include_context 'with IAM authentication setup'
+      let(:iam_scopes) { %w[api read_virtual_registry write_virtual_registry] }
+      let(:iam_jwt_token) do
+        create_iam_jwt(user: user, scopes: iam_scopes, issuer: iam_issuer, private_key: private_key, kid: kid)
+      end
+
+      let(:credential_user) { user.username }
+      let(:credential_password) { iam_jwt_token }
+
+      context 'when feature flag is enabled' do
+        before do
+          stub_feature_flags(iam_svc_oauth: user)
+        end
+
+        it_behaves_like 'with valid credentials'
+
+        it 'passes the correct auth_type to the service' do
+          allow(Auth::DependencyProxyAuthenticationService).to receive(:new).and_call_original
+
+          get '/jwt/auth', params: params, headers: headers
+
+          expect(Auth::DependencyProxyAuthenticationService).to have_received(:new)
+            .with(nil, user, hash_including(auth_type: :oauth))
+        end
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(iam_svc_oauth: false)
+        end
+
+        it_behaves_like 'returning response status', :unauthorized
+      end
+
+      context 'with expired token' do
+        let(:iam_jwt_token) do
+          create_iam_jwt(user: user, scopes: iam_scopes, expires_at: 1.hour.ago,
+            issuer: iam_issuer, private_key: private_key, kid: kid)
+        end
+
+        before do
+          stub_feature_flags(iam_svc_oauth: user)
+        end
+
+        it_behaves_like 'returning response status', :unauthorized
+      end
     end
   end
 

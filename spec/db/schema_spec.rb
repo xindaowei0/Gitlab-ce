@@ -37,7 +37,6 @@ RSpec.describe 'Database schema',
       ai_events_counts: %w[user_id namespace_id],
       application_settings: %w[performance_bar_allowed_group_id slack_app_id snowplow_app_id eks_account_id
         eks_access_key_id],
-      ascp_scans: %w[project_id], # Uses loose FK for async deletion (config/gitlab_loose_foreign_keys.yml)
       approvals: %w[user_id],
       approver_groups: %w[target_id],
       approvers: %w[target_id user_id],
@@ -291,7 +290,7 @@ RSpec.describe 'Database schema',
       group_type_ci_runners: 16,
       instance_type_ci_runners: 16,
       issues: 35,
-      members: 19,
+      members: 21, # Decrement by 2 after the removal of temporary indexes https://gitlab.com/gitlab-org/gitlab/-/work_items/520189
       merge_requests: 29,
       namespaces: 27,
       notes: 16,

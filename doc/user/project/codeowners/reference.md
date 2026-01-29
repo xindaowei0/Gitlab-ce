@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn about file path patterns, owners, comments, sections, and how rules are evaluated.
 title: Syntax of `CODEOWNERS` file
 ---
 
@@ -18,7 +17,7 @@ Each line in the file represents a rule, and specifies a file path pattern and o
 The key elements are:
 
 - File paths: Specific files, directories, or wildcards.
-- Code Owners: Use mentions for users, groups, or roles.
+- Code Owners: Use `@mentions` for users, groups, or roles.
 - Comments: Lines starting with `#` are ignored. Inline comments are unsupported.
   Any Code Owners listed in a comment are parsed.
 - Sections: Optional groupings of rules, defined using `[Section name]`.
@@ -369,10 +368,13 @@ README.md @username
 internal/README.md
 ```
 
-> [!note]
-> When using globstar paths, be cautious of unintended matches.
-> For example, `README.md` without a leading `/` matches any `README.md`
-> file in any directory or subdirectory of the repository.
+{{< alert type="note" >}}
+
+When using globstar paths, be cautious of unintended matches.
+For example, `README.md` without a leading `/` matches any `README.md`
+file in any directory or subdirectory of the repository.
+
+{{< /alert >}}
 
 ### Directory paths
 

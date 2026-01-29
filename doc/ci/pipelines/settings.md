@@ -147,9 +147,12 @@ To customize the path:
    - Is on an external site, enter the full URL.
 1. Select **Save changes**.
 
-> [!note]
-> You cannot use your project's [pipeline editor](../pipeline_editor/_index.md) to
-> edit CI/CD configuration files in other projects or on an external site.
+{{< alert type="note" >}}
+
+You cannot use your project's [pipeline editor](../pipeline_editor/_index.md) to
+edit CI/CD configuration files in other projects or on an external site.
+
+{{< /alert >}}
 
 ### Custom CI/CD configuration file examples
 

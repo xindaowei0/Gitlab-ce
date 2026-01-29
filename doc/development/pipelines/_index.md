@@ -21,6 +21,8 @@ on the `dev.gitlab.com` mirror if they do not exist on that instance.
 
 ## Pipeline tiers
 
+**Under active development**: For more information, see [epic 58](https://gitlab.com/groups/gitlab-org/quality/engineering-productivity/-/epics/58).
+
 A merge request will typically run several CI/CD pipelines. Depending on where the merge request is at in the approval process, we will trigger different kinds of pipelines. We call those kinds of pipelines **pipeline tiers**.
 
 We currently have three tiers:
@@ -64,6 +66,10 @@ In summary:
 
 - RSpec tests are dependent on the backend code.
 - Jest tests are dependent on both frontend and backend code, the latter through the frontend fixtures.
+
+### Predictive Tests Dashboards
+
+- <https://10az.online.tableau.com/#/site/gitlab/views/DRAFTTestIntelligenceAccuracy/TestIntelligenceAccuracy>
 
 ### The `detect-tests` CI job
 
@@ -730,23 +736,27 @@ Coverage data flows through several CI jobs:
 
 For detailed documentation on coverage collection, data flow, and ClickHouse storage, see [Code coverage](code_coverage.md).
 
-## Flaky tests retry and quarantine
+## Flaky tests
 
-### Automatic retry of failing tests
+### Automatic skipping of flaky tests
 
-Backend tests that fail are automatically retried once in a separate RSpec process. This helps detect flaky tests, defined as tests that fail then pass with the same commit SHA.
+We used to skip tests that are [known to be flaky](../testing_guide/unhealthy_tests.md#automatic-retries-and-flaky-tests-detection),
+but we stopped doing so since that could actually lead to actual broken `master`.
+Instead, we introduced
+[a fast-quarantining process](https://handbook.gitlab.com/handbook/engineering/testing/quarantine-process/#fast-quarantine)
+to proactively quarantine any flaky test reported in `#master-broken` incidents.
 
-On our CI, we use [`RSpec::Retry`](https://github.com/NoRedInk/rspec-retry) to automatically retry a failing example a few times (see [`spec/spec_helper.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/spec/spec_helper.rb) for the precise retries count).
+This fast-quarantining process can be disabled by setting the `$FAST_QUARANTINE`
+variable to `false`.
 
-The "retrying failed tests in a new RSpec process" can be disabled by setting the `$RETRY_FAILED_TESTS_IN_NEW_PROCESS` variable to `false`.
+### Automatic retry of failing tests in a separate process
 
-### Quarantined tests
+Unless `$RETRY_FAILED_TESTS_IN_NEW_PROCESS` variable is set to `false` (`true` by default), RSpec tests that failed are automatically retried once in a separate
+RSpec process. The goal is to get rid of most side-effects from previous tests that may lead to a subsequent test failure.
 
-GitLab CI pipelines use [fast quarantine](../testing_guide/quarantining_tests.md#fast-quarantine) to skip tests that are blocking pipelines while being investigated.
+We keep track of retried tests in the `$RETRIED_TESTS_REPORT_FILE` file saved as artifact by the `rspec:flaky-tests-report` job.
 
-The fast quarantine process can be disabled by setting the `$FAST_QUARANTINE` variable to `false`.
-
-For quarantine procedures and syntax, see [Quarantining Tests](../testing_guide/quarantining_tests.md) and the [Quarantine Process handbook](https://handbook.gitlab.com/handbook/engineering/testing/quarantine-process/).
+See the [experiment issue](https://gitlab.com/gitlab-org/quality/quality-engineering/team-tasks/-/issues/1148).
 
 ## Compatibility testing
 
@@ -758,10 +768,10 @@ Exceptions to this general guideline should be motivated and documented.
 
 ### Ruby versions testing
 
-We're running Ruby 3.3 on GitLab.com, as well as for the default branch.
-To prepare for the next Ruby version, we run merge requests in Ruby 3.4.
+We're running Ruby 3.2 on GitLab.com, as well as for the default branch.
+To prepare for the next Ruby version, we run merge requests in Ruby 3.3.
 See the roadmap at
-[Ruby 3.4 epic](https://gitlab.com/groups/gitlab-org/-/work_items/16601)
+[Ruby 3.3 epic](https://gitlab.com/groups/gitlab-org/-/epics/12350)
 for more details.
 
 To make sure all supported Ruby versions are working, we also run our test
@@ -785,12 +795,12 @@ NOTE: With the addition of PG17, we are close to the limit of nightly jobs, with
 
 | Where?                                                                                          | PostgreSQL version                  | Ruby version          |
 |-------------------------------------------------------------------------------------------------|-------------------------------------|-----------------------|
-| Merge requests                                                                                  | 16 (default version)                | 3.3 (default version) |
-| `master` branch commits                                                                         | 16 (default version)                | 3.3 (default version) |
-| `maintenance` scheduled pipelines for the `master` branch (every even-numbered hour at XX:05)   | 16 (default version)                | 3.3 (default version) |
+| Merge requests                                                                                  | 16 (default version)                | 3.2 (default version) |
+| `master` branch commits                                                                         | 16 (default version)                | 3.2 (default version) |
+| `maintenance` scheduled pipelines for the `master` branch (every even-numbered hour at XX:05)   | 16 (default version)                | 3.2 (default version) |
 | `maintenance` scheduled pipelines for the `ruby-next` branch (every odd-numbered hour at XX:10) | 16 (default version)                | 3.3                   |
-| `nightly` scheduled pipelines for the `master` branch                                           | 16 (default version), 17 and 18     | 3.3 (default version) |
-| `weekly` scheduled pipelines for the `master` branch                                            | 16 (default version)                | 3.3 (default version) |
+| `nightly` scheduled pipelines for the `master` branch                                           | 16 (default version), 17 and 18     | 3.2 (default version) |
+| `weekly` scheduled pipelines for the `master` branch                                            | 16 (default version)                | 3.2 (default version) |
 
 For the next Ruby versions we're testing against with, we run
 maintenance scheduled pipelines every 2 hours on the `ruby-next` branch.

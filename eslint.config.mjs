@@ -22,6 +22,7 @@ const NO_HARDCODED_URLS_OPTIONS = {
     'PROMO_URL',
     'CONTRIBUTE_URL',
     'DOCS_URL_IN_EE_DIR',
+    'CUSTOMERS_PORTAL_URL',
   ],
   allowedPatterns: ['\\/api\\/:version'],
   disallowedObjectProperties: ['relative_url_root'],
@@ -464,7 +465,6 @@ export default [
       'unicorn/no-array-callback-reference': 'off',
       'local-rules/require-valid-help-page-path': 'error',
       'local-rules/vue-require-valid-help-page-link-component': 'error',
-      'local-rules/vue-require-vue-constructor-name': 'error',
     },
   },
   {

@@ -1313,19 +1313,15 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
 
     context 'deduplicates on allowed_plan_ids' do
-      let_it_be(:default_plan) { create(:default_plan) }
-
       before do
-        create_list(:ci_runner, 2, allowed_plan_ids: [default_plan.id])
-        create_list(:ci_runner, 2, allowed_plan_ids: [])
+        create_list(:ci_runner, 2, allowed_plan_ids: [1, 2])
+        create_list(:ci_runner, 2, allowed_plan_ids: [3, 4])
       end
 
       it 'creates two matchers' do
         expect(matchers.size).to eq(2)
 
-        expect(matchers.map(&:allowed_plan_ids)).to match_array(
-          [[default_plan.id], []]
-        )
+        expect(matchers.map(&:allowed_plan_ids)).to match_array([[1, 2], [3, 4]])
       end
     end
 
@@ -1684,6 +1680,22 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
           expect(recorder.log.first).to match(/"ci_runners"."token_encrypted" IN/)
           expect(recorder.log.first).not_to match(/"ci_runners"."runner_type" =/)
         end
+      end
+    end
+
+    context 'when ci_build_find_token_authenticatable feature flag is disabled' do
+      before do
+        stub_feature_flags(ci_build_find_token_authenticatable: false)
+      end
+
+      it 'does not use runner_type filter in query' do
+        recorder = ActiveRecord::QueryRecorder.new do
+          expect(described_class.find_by_token(token)).to eq(runner)
+        end
+
+        expect(recorder.count).to eq(1)
+        expect(recorder.log.first).to match(/"ci_runners"."token_encrypted" IN/)
+        expect(recorder.log.first).not_to match(/"ci_runners"."runner_type" =/)
       end
     end
   end

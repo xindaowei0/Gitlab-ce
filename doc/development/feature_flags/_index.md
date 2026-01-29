@@ -391,10 +391,13 @@ When choosing a name for a new feature flag, consider the following guidelines:
 
 ### Risk of a broken master (main) branch
 
-> [!warning]
-> Feature flags **must** be used in the MR that introduces them. Not doing so causes a
-> [broken master](https://handbook.gitlab.com/handbook/engineering/workflow/#broken-master) scenario due
-> to the `rspec:feature-flags` job that only runs on the `master` branch.
+{{< alert type="warning" >}}
+
+Feature flags **must** be used in the MR that introduces them. Not doing so causes a
+[broken master](https://handbook.gitlab.com/handbook/engineering/workflow/#broken-master) scenario due
+to the `rspec:feature-flags` job that only runs on the `master` branch.
+
+{{< /alert >}}
 
 ### Optionally add a `.patch` file for automated removal of feature flags
 
@@ -839,16 +842,10 @@ Feature.enable(:feature_flag_name, Project.find_by_full_path("root/my-project"))
 When manually enabling or disabling a feature flag from the Rails console, its default value gets overwritten.
 This can cause confusion when changing the flag's `default_enabled` attribute.
 
-To reset the feature flag to the default state:
+To reset the feature flag to the default status:
 
 ```ruby
 Feature.remove(:feature_flag_name)
-```
-
-To reset all feature flags to their default state from YAML definitions:
-
-```ruby
-Feature.all.each(&:remove)
 ```
 
 #### On your browser

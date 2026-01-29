@@ -66,10 +66,13 @@ To subscribe to GitLab for a GitLab Self-Managed instance:
 1. After purchase, an activation code is sent to the email address associated with the Customers Portal account.
    You must [add this code to your GitLab instance](../administration/license.md).
 
-> [!note]
-> If you're purchasing a subscription for an existing **Free** GitLab Self-Managed
-> instance, ensure you're purchasing enough seats to
-> [cover your users](../administration/admin_area.md#administering-users).
+{{< alert type="note" >}}
+
+If you're purchasing a subscription for an existing **Free** GitLab Self-Managed
+instance, ensure you're purchasing enough seats to
+[cover your users](../administration/admin_area.md#administering-users).
+
+{{< /alert >}}
 
 ## View subscription
 
@@ -267,9 +270,12 @@ To manually renew your subscription:
 1. If renewing Premium or Ultimate products, in the **Seats** text box, enter the
    total number of user seats you need for the upcoming year.
 
-   > [!note]
-   > Make sure this number is equal to, or greater than
-   > the number of [billable users](manage_users_and_seats.md#billable-users) in the system at the time of renewal.
+   {{< alert type="note" >}}
+
+   Make sure this number is equal to, or greater than
+   the number of [billable users](manage_users_and_seats.md#billable-users) in the system at the time of renewal.
+
+   {{< /alert >}}
 
 1. Optional. For GitLab Self-Managed, if the maximum number of users in your instance exceeded the number
    you were licensed for in the previous subscription term, the

@@ -131,7 +131,7 @@ export default {
       displaySuccessfulInvitationAlert();
     }
 
-    eventHub.$on('open-group-modal', (options) => {
+    eventHub.$on('openGroupModal', (options) => {
       this.openModal(options);
     });
   },

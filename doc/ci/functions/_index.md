@@ -25,12 +25,15 @@ This experimental feature is still in active development and might have breaking
 changes at any time. Review the [changelog](https://gitlab.com/gitlab-org/step-runner/-/blob/main/CHANGELOG.md)
 for full details on any breaking changes.
 
-> [!note]
-> In GitLab Runner 17.11 and later, when you use the Docker executor, GitLab Runner injects the
-> `step-runner` binary into the build container. For all other executors, ensure that the `step-runner`
-> binary is in the execution environment. Support for the legacy Docker image
-> `registry.gitlab.com/gitlab-org/step-runner:v0`, maintained by the step runner team,
-> ends in GitLab 18.0.
+{{< alert type="note" >}}
+
+In GitLab Runner 17.11 and later, when you use the Docker executor, GitLab Runner injects the
+`step-runner` binary into the build container. For all other executors, ensure that the `step-runner`
+binary is in the execution environment. Support for the legacy Docker image
+`registry.gitlab.com/gitlab-org/step-runner:v0`, maintained by the step runner team,
+ends in GitLab 18.0.
+
+{{< /alert >}}
 
 ## Function workflow
 
@@ -430,9 +433,12 @@ exec:
     - "echo ${PWD}"
 ```
 
-> [!note]
-> Any dependency required by the executing function should also be installed by the function.
-> For example, if a function calls `go`, it should first install it.
+{{< alert type="note" >}}
+
+Any dependency required by the executing function should also be installed by the function.
+For example, if a function calls `go`, it should first install it.
+
+{{< /alert >}}
 
 ##### Return an output
 

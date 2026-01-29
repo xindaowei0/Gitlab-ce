@@ -70,9 +70,12 @@ The SAML application created during [single sign-on](_index.md) set up for
 [Azure Active Directory](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/view-applications-portal)
 must be set up for SCIM. For an example, see [example configuration](example_saml_config.md#scim-mapping).
 
-> [!note]
-> You must configure SCIM provisioning exactly as detailed in the following instructions. If misconfigured, you will encounter issues with user provisioning
-> and sign in, which require a lot of effort to resolve. If you have any trouble or questions with any step, contact GitLab support.
+{{< alert type="note" >}}
+
+You must configure SCIM provisioning exactly as detailed in the following instructions. If misconfigured, you will encounter issues with user provisioning
+and sign in, which require a lot of effort to resolve. If you have any trouble or questions with any step, contact GitLab support.
+
+{{< /alert >}}
 
 To configure Microsoft Entra ID for SCIM:
 
@@ -96,8 +99,11 @@ Under the **Mappings** section, first provision the groups:
    GitLab. Leaving group provisioning enabled does not break the SCIM user provisioning, but it causes errors in the
    Entra ID SCIM provisioning log that may be confusing and misleading.
 
-   > [!note]
-   > Even when **Provision Microsoft Entra ID Groups** is disabled, the mappings section may display "Enabled: Yes". This behavior is a display bug that you can safely ignore.
+   {{< alert type="note" >}}
+
+   Even when **Provision Microsoft Entra ID Groups** is disabled, the mappings section may display "Enabled: Yes". This behavior is a display bug that you can safely ignore.
+
+   {{< /alert >}}
 
 1. Select **Save**.
 
@@ -133,15 +139,21 @@ Under the **Settings** section:
 
 After you have configured the mappings and the settings, return to the app overview page and select **Start provisioning** to start automatic SCIM provisioning of users in GitLab.
 
-> [!warning]
-> Once synchronized, changing the field mapped to `id` and `externalId` may cause errors. These include
-> provisioning errors, duplicate users, and may prevent existing users from accessing the GitLab group.
+{{< alert type="warning" >}}
+
+Once synchronized, changing the field mapped to `id` and `externalId` may cause errors. These include
+provisioning errors, duplicate users, and may prevent existing users from accessing the GitLab group.
+
+{{< /alert >}}
 
 #### Configure attribute mappings
 
-> [!note]
-> While Microsoft transitions from Azure Active Directory to Entra ID naming schemes, you might notice inconsistencies in
-> your user interface. If you're having trouble, you can view an older version of this document or contact GitLab Support.
+{{< alert type="note" >}}
+
+While Microsoft transitions from Azure Active Directory to Entra ID naming schemes, you might notice inconsistencies in
+your user interface. If you're having trouble, you can view an older version of this document or contact GitLab Support.
+
+{{< /alert >}}
 
 While [configuring Entra ID for SCIM](#configure-microsoft-entra-id-formerly-azure-active-directory), you configure
 attribute mappings. For an example, see [example configuration](example_saml_config.md#scim-mapping).
@@ -232,9 +244,12 @@ During the synchronization process, all new users:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 When [restricted access](../manage.md#restricted-access) is enabled and no subscription seats are available, users provisioned through SCIM are assigned the Minimal Access role.
 

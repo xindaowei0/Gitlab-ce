@@ -209,14 +209,14 @@ module Ci
       )
     end
 
-    scope :timed_out_running_builds, -> do
+    scope :timed_out_builds, -> do
       joins(:runtime_metadata)
         .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout <= ?",
           Time.current)
         .where(arel_table[:partition_id].eq(Ci::RunningBuild.arel_table[:partition_id]))
     end
 
-    scope :not_timed_out_running_builds, -> do
+    scope :not_timed_out_builds, -> do
       joins(:runtime_metadata)
         .where("#{Ci::RunningBuild.table_name}.created_at + INTERVAL \'1 second\' * #{table_name}.timeout > ?",
           Time.current)
@@ -255,7 +255,6 @@ module Ci
     scope :updated_after, ->(time) { where(arel_table[:updated_at].gt(time)) }
     scope :for_project_ids, ->(project_ids) { where(project_id: project_ids) }
     scope :with_token_present, -> { where.not(token_encrypted: nil) }
-    scope :with_ref, ->(ref) { joins(:pipeline).where(pipeline: { ref: ref }) }
 
     add_authentication_token_field :token,
       encrypted: :required,

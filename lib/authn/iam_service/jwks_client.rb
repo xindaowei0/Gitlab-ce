@@ -7,29 +7,67 @@ module Authn
 
       JwksFetchFailedError = Class.new(StandardError)
       ConfigurationError = Class.new(StandardError)
+      KeyNotFoundError = Class.new(StandardError)
 
       JWKS_PATH = '/.well-known/jwks.json'
       DEFAULT_CACHE_TTL = 1.hour
+      STALE_CACHE_TTL = 5.minutes
+
+      # Only refreshes JWKS when the kid is not found.
+      # This prevents DoS attacks where invalid signatures trigger repeated JWKS fetches.
+      # TODO: Review this implementation, as DoS is not solved
+      def fetch_key_by_kid(kid)
+        # First, try to get key from cached JWKS
+        keys = fetch_keys
+        key = find_key_in_set(keys, kid)
+        return key if key
+
+        # In case of kid not found: this might be key rotation, refresh JWKS once
+        keys = refresh_keys
+        key = find_key_in_set(keys, kid)
+        return key if key
+
+        raise KeyNotFoundError, "Key with kid '#{kid}' not found in JWKS"
+      end
+
+      private
 
       def fetch_keys
         Rails.cache.fetch(cache_key) { fetch_and_cache_keys }
       end
 
-      # This is used during JWT verification retry when signature verification fails,
-      # which typically indicates the IAM service has rotated its signing keys.
       def refresh_keys
+        # Save current keys before attempting refresh
+        stale_keys = Rails.cache.read(cache_key)
+
         clear_cache
         fetch_keys
+      rescue JwksFetchFailedError => e
+        # On fetch failure, restore stale keys with short TTL for graceful degradation
+        raise unless stale_keys
+
+        Gitlab::AuthLogger.warn(
+          message: 'JWKS refresh failed, using stale cache',
+          error: e.message
+        )
+        Rails.cache.write(cache_key, stale_keys, expires_in: STALE_CACHE_TTL)
+        stale_keys
       end
 
       def clear_cache
         Rails.cache.delete(cache_key)
       end
 
-      private
+      def find_key_in_set(keys, kid)
+        jwk = keys.find { |key| key[:kid] == kid }
+        return unless jwk
+
+        jwk.verify_key
+      end
 
       def fetch_and_cache_keys
-        response = Gitlab::HTTP.get(endpoint, timeout: 10)
+        # TODO: Address https://gitlab.com/gitlab-org/gitlab/-/merge_requests/218776#note_3017259649
+        response = Gitlab::HTTP.get(endpoint, timeout: 2)
 
         unless response.success?
           raise JwksFetchFailedError,

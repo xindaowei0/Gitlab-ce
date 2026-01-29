@@ -699,6 +699,30 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         end
       end
     end
+
+    context 'with IAM JWT token', :use_clean_rails_redis_caching do
+      include_context 'with IAM authentication setup'
+
+      let(:iam_scopes) { %w[api] }
+      let(:iam_jwt_token) do
+        create_iam_jwt(user: user, scopes: iam_scopes, issuer: iam_issuer, private_key: private_key, kid: kid)
+      end
+
+      before do
+        stub_feature_flags(iam_svc_oauth: user)
+        set_bearer_token(iam_jwt_token)
+      end
+
+      it 'returns user for valid IAM JWT token' do
+        expect(find_user_from_access_token).to eq(user)
+      end
+
+      it 'does not call PersonalAccessTokens::LastUsedService for IAM tokens' do
+        expect(PersonalAccessTokens::LastUsedService).not_to receive(:new)
+
+        find_user_from_access_token
+      end
+    end
   end
 
   describe '#find_user_from_web_access_token' do
@@ -951,6 +975,111 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
         it 'raises an exception' do
           expect { find_oauth_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+        end
+      end
+    end
+
+    context 'with IAM JWT token', :use_clean_rails_redis_caching do
+      include_context 'with IAM authentication setup'
+
+      let(:iam_scopes) { %w[api] }
+      let(:iam_jwt_token) do
+        create_iam_jwt(user: user, scopes: iam_scopes, issuer: iam_issuer, private_key: private_key, kid: kid)
+      end
+
+      before do
+        set_bearer_token(iam_jwt_token)
+      end
+
+      context 'when IAM service is disabled' do
+        before do
+          allow(Gitlab.config.authn.iam_service).to receive(:enabled).and_return(false)
+        end
+
+        it 'falls back to database OAuth token lookup' do
+          expect(Authn::Tokens::IamOauthToken).to receive(:from_jwt).with(iam_jwt_token).and_call_original
+          expect(OauthAccessToken).to receive(:by_token).with(iam_jwt_token).and_call_original
+
+          expect { find_oauth_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+        end
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(iam_svc_oauth: false)
+        end
+
+        it 'falls back to database OAuth token lookup' do
+          expect(Authn::Tokens::IamOauthToken).to receive(:from_jwt).with(iam_jwt_token).and_call_original
+          expect(OauthAccessToken).to receive(:by_token).with(iam_jwt_token).and_call_original
+
+          expect { find_oauth_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+        end
+      end
+
+      context 'when feature flag is enabled' do
+        it 'returns IamOauthToken when valid' do
+          token = find_oauth_access_token
+
+          expect(token).to be_a(Authn::Tokens::IamOauthToken)
+          expect(token.user_id).to eq(user.id)
+          expect(token.scopes).to eq(iam_scopes)
+        end
+
+        it 'does not query database for OAuth token' do
+          expect(OauthAccessToken).not_to receive(:by_token)
+
+          find_oauth_access_token
+        end
+
+        it 'does not call revoke_previous_refresh_token!' do
+          expect_any_instance_of(OauthAccessToken).not_to receive(:revoke_previous_refresh_token!)
+
+          find_oauth_access_token
+        end
+
+        context 'with expired IAM token' do
+          let(:iam_jwt_token) do
+            create_iam_jwt(user: user, scopes: iam_scopes, expires_at: 1.hour.ago,
+              issuer: iam_issuer, private_key: private_key, kid: kid)
+          end
+
+          it 'falls back to database OAuth token lookup and raises UnauthorizedError' do
+            expect(OauthAccessToken).to receive(:by_token).and_return(nil)
+
+            expect { find_oauth_access_token }.to raise_error(Gitlab::Auth::UnauthorizedError)
+          end
+        end
+
+        context 'with composite identity', :request_store do
+          let_it_be(:service_account) { create(:user, :service_account, composite_identity_enforced: true) }
+          let_it_be(:scoped_user) { create(:user) }
+          let(:iam_scopes) { ['api', "user:#{scoped_user.id}"] }
+          let(:iam_jwt_token) do
+            create_iam_jwt(user: service_account, scopes: iam_scopes,
+              issuer: iam_issuer, private_key: private_key, kid: kid)
+          end
+
+          it 'links composite identity from IAM token' do
+            expect(::Gitlab::Auth::Identity).to receive(:link_from_oauth_token).and_call_original
+
+            token = find_oauth_access_token
+
+            expect(token).to be_a(Authn::Tokens::IamOauthToken)
+            expect(token.scope_user).to eq(scoped_user)
+          end
+
+          context 'when identity link fails' do
+            before do
+              allow(Gitlab::Auth::Identity).to(
+                receive(:link_from_oauth_token).and_raise(::Gitlab::Auth::Identity::IdentityLinkMismatchError)
+              )
+            end
+
+            it 'raises an error' do
+              expect { find_oauth_access_token }.to raise_error(::Gitlab::Auth::Identity::IdentityLinkMismatchError)
+            end
+          end
         end
       end
     end

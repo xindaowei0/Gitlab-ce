@@ -7,15 +7,18 @@ title: Manage groups
 
 Use groups to manage one or more related projects at the same time.
 
-> [!note]
-> On GitLab Self-Managed, if you want to see an overview of your entire organization, you should create one top-level group.
-> For more information about efforts to create an organization view of all groups,
-> [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
-> A top-level group offers insights in your entire organization through a complete
-> [Security Dashboard and Center](../application_security/security_dashboard/_index.md),
-> [Vulnerability report](../application_security/vulnerability_report/_index.md),
-> [compliance center](../compliance/compliance_center/_index.md), and
-> [value stream analytics](value_stream_analytics/_index.md).
+{{< alert type="note" >}}
+
+On GitLab Self-Managed, if you want to see an overview of your entire organization, you should create one top-level group.
+For more information about efforts to create an organization view of all groups,
+[see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
+A top-level group offers insights in your entire organization through a complete
+[Security Dashboard and Center](../application_security/security_dashboard/_index.md),
+[Vulnerability report](../application_security/vulnerability_report/_index.md),
+[compliance center](../compliance/compliance_center/_index.md), and
+[value stream analytics](value_stream_analytics/_index.md).
+
+{{< /alert >}}
 
 ## Add a group README
 
@@ -72,10 +75,13 @@ To change your group path (group URL):
 1. Under **Change group URL**, enter a new name.
 1. Select **Change group URL**.
 
-> [!warning]
-> It is not possible to rename a namespace if it contains a
-> project with [Container Registry](../packages/container_registry/_index.md) tags,
-> because the project cannot be moved.
+{{< alert type="warning" >}}
+
+It is not possible to rename a namespace if it contains a
+project with [Container Registry](../packages/container_registry/_index.md) tags,
+because the project cannot be moved.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -108,10 +114,13 @@ for the group's projects to meet your group's needs.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Archive a group and all of its subgroups and projects. When archived, a group and its contents become read-only, and group data is preserved for future reference.
 
@@ -493,9 +502,12 @@ You can still independently configure [project sharing for the group and its sub
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 When restricted access is enabled and no subscription seats are available, users provisioned through SAML, SCIM, or LDAP are assigned the Minimal Access role instead of their configured access level.
 This behavior ensures that synchronization can continue without consuming billable seats on GitLab.com and Self-Managed Ultimate.
@@ -802,9 +814,12 @@ To view the activity feed in Atom format, select the
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 {{< details >}}
 

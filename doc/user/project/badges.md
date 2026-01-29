@@ -165,9 +165,12 @@ page of any project that belongs to the group.
 By adding a badge to a group, you add and enforce a project-level badge
 for all projects in the group.
 
-> [!note]
-> While these badges appear as project-level badges in the codebase, they
-> cannot be edited or deleted at the project level.
+{{< alert type="note" >}}
+
+While these badges appear as project-level badges in the codebase, they
+cannot be edited or deleted at the project level.
+
+{{< /alert >}}
 
 If you need individual badges for each project, either:
 
@@ -416,8 +419,11 @@ The following placeholders are available:
   project's repository
 - `%{latest_tag}`: Latest tag added to the project's repository
 
-> [!warning]
-> Placeholders allow badges to expose otherwise-private information, such as the
-> default branch or commit SHA when the project is configured to have a private
-> repository. This behavior is intentional, as badges are intended to be used publicly. Avoid
-> using these placeholders if the information is sensitive.
+{{< alert type="warning" >}}
+
+Placeholders allow badges to expose otherwise-private information, such as the
+default branch or commit SHA when the project is configured to have a private
+repository. This behavior is intentional, as badges are intended to be used publicly. Avoid
+using these placeholders if the information is sensitive.
+
+{{< /alert >}}

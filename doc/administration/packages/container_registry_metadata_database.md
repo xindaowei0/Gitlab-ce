@@ -122,13 +122,16 @@ You do not need to do the following in preparation before importing:
 - Run offline garbage collection: While not harmful, offline garbage collection does not shorten the
   import enough to recoup the time spent running this command.
 
-> [!note]
-> The metadata import only targets tagged images. Untagged and unreferenced manifests, and the layers
-> exclusively referenced by them, are left behind and become inaccessible. Untagged images
-> were never visible through the GitLab UI or API, but they can become "dangling" and
-> left behind in the backend. After import to the new registry, all images are subject
-> to continuous online garbage collection, by default deleting any untagged and unreferenced manifests
-> and layers that remain for longer than 24 hours.
+{{< alert type="note" >}}
+
+The metadata import only targets tagged images. Untagged and unreferenced manifests, and the layers
+exclusively referenced by them, are left behind and become inaccessible. Untagged images
+were never visible through the GitLab UI or API, but they can become "dangling" and
+left behind in the backend. After import to the new registry, all images are subject
+to continuous online garbage collection, by default deleting any untagged and unreferenced manifests
+and layers that remain for longer than 24 hours.
+
+{{< /alert >}}
 
 #### How to choose the right import method
 
@@ -320,7 +323,7 @@ The garbage collector might be working through items caused by a spike in activi
 
 Similarly, the `created_at` date of these tasks alone is not good health indicator.
 When an event adds the same blob or manifest to the queue, the `review_after`
-of the existing task is updated, which postpones the review. No duplicate task is created.
+of the existing task is updated, which postpones the review. No duplicate task is created. 
 
 This can occur any number of times, so
 tasks created months ago are not a cause for concern.
@@ -413,10 +416,13 @@ registry['database'] = {
 
 ## Backup with metadata database
 
-> [!note]
-> If you have configured your own database for container registry metadata,
-> you must manage backups manually. `gitlab-backup` does not backup the metadata database.
-> For progress on automatic database backups see [issue 532507](https://gitlab.com/gitlab-org/gitlab/-/issues/532507).
+{{< alert type="note" >}}
+
+If you have configured your own database for container registry metadata,
+you must manage backups manually. `gitlab-backup` does not backup the metadata database.
+For progress on automatic database backups see [issue 532507](https://gitlab.com/gitlab-org/gitlab/-/issues/532507).
+
+{{< /alert >}}
 
 When the metadata database is enabled, backups must capture both the object storage
 used by the registry, as before, but also the database. Backups of object storage

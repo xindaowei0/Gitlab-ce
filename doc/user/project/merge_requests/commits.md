@@ -111,9 +111,12 @@ the [API](../../../api/merge_request_context_commits.md).
 
 ### Add a comment to a commit
 
-> [!warning]
-> Threads created this way are lost if the commit ID changes after a
-> force push.
+{{< alert type="warning" >}}
+
+Threads created this way are lost if the commit ID changes after a
+force push.
+
+{{< /alert >}}
 
 To add discussion to a specific commit:
 

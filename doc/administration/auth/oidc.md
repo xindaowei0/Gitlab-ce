@@ -135,8 +135,11 @@ The OpenID Connect provider provides you with a client's details and secret for 
        }
    ```
 
-   > [!note]
-   > For more information on each configuration option, refer to the [OmniAuth OpenID Connect usage documentation](https://github.com/omniauth/omniauth_openid_connect#usage) and [OpenID Connect Core 1.0 specification](https://openid.net/specs/openid-connect-core-1_0.html).
+   {{< alert type="note" >}}
+
+   For more information on each configuration option, refer to the [OmniAuth OpenID Connect usage documentation](https://github.com/omniauth/omniauth_openid_connect#usage) and [OpenID Connect Core 1.0 specification](https://openid.net/specs/openid-connect-core-1_0.html).
+
+   {{< /alert >}}
 
 1. For the provider configuration, change the values for the provider to match your
    OpenID Connect client setup. Use the following as a guide:
@@ -1410,10 +1413,13 @@ To configure a custom duration for your ID tokens:
 
 {{< /details >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 In some cases, default authentication methods don't protect critical resources or high-risk actions.
 Step-up authentication adds an extra layer for privileged actions or sensitive operations.
@@ -1499,10 +1505,13 @@ To enable step-up authentication for Admin Mode:
 
 1. Save the configuration file and restart GitLab for the changes to take effect.
 
-> [!note]
-> Although OIDC is standardized, different Identity Providers (IdPs) might have unique requirements.
-> The `params` setting allows a flexible hash to define necessary parameters for step-up authentication.
-> These values can vary based on the requirements for each IdP.
+{{< alert type="note" >}}
+
+Although OIDC is standardized, different Identity Providers (IdPs) might have unique requirements.
+The `params` setting allows a flexible hash to define necessary parameters for step-up authentication.
+These values can vary based on the requirements for each IdP.
+
+{{< /alert >}}
 
 ### Require step-up authentication with Keycloak
 
@@ -1706,7 +1715,7 @@ Prerequisites:
 
 To force step-up authentication for a group:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Under Step-up authentication, select an available authentication provider.
@@ -1744,12 +1753,15 @@ When users fail step-up authentication, they see a helpful error message with li
 documentation for the providers that failed. The links are displayed only for providers where the
 step-up authentication actually failed, making the guidance more relevant and actionable.
 
-> [!note]
-> Best practices for documentation links:
-> 
-> - Use HTTPS URLs for security.
-> - Link to internal documentation that explains the specific authentication requirements for your organization.
-> - Include information about how to enable `MFA` or other required authentication methods.
+{{< alert type="note" >}}
+
+Best practices for documentation links:
+
+- Use HTTPS URLs for security.
+- Link to internal documentation that explains the specific authentication requirements for your organization.
+- Include information about how to enable `MFA` or other required authentication methods.
+
+{{< /alert >}}
 
 ## Troubleshooting
 

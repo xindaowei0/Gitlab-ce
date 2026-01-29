@@ -21,9 +21,12 @@ To enable advanced search, you must:
 1. [Install an Elasticsearch or AWS OpenSearch cluster](#install-an-elasticsearch-or-aws-opensearch-cluster).
 1. [Enable advanced search](#enable-advanced-search).
 
-> [!note]
-> Advanced search stores all projects in the same Elasticsearch indices.
-> However, private projects appear in search results only to users who have access.
+{{< alert type="note" >}}
+
+Advanced search stores all projects in the same Elasticsearch indices.
+However, private projects appear in search results only to users who have access.
+
+{{< /alert >}}
 
 ## Elasticsearch glossary
 
@@ -55,9 +58,12 @@ Running the search cluster on the same server as GitLab might lead to performanc
 For a search cluster with a single node, the cluster status is always yellow because the primary shard is allocated.
 The cluster cannot assign replica shards to the same node as primary shards.
 
-> [!note]
-> Before you use a new Elasticsearch cluster in production, see
-> [important Elasticsearch configuration](https://www.elastic.co/guide/en/elasticsearch/reference/current/important-settings.html).
+{{< alert type="note" >}}
+
+Before you use a new Elasticsearch cluster in production, see
+[important Elasticsearch configuration](https://www.elastic.co/guide/en/elasticsearch/reference/current/important-settings.html).
+
+{{< /alert >}}
 
 ### Version requirements
 
@@ -218,9 +224,12 @@ Here's an example of a resource-based (domain) access policy where `es:ESHttp*` 
 }
 ```
 
-> [!note]
-> The `aws_role_arn` must be provided if using [AWS `AssumeRole`](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html)
-> across accounts. The ARN should be the role that has permissions to access OpenSearch.
+{{< alert type="note" >}}
+
+The `aws_role_arn` must be provided if using [AWS `AssumeRole`](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html)
+across accounts. The ARN should be the role that has permissions to access OpenSearch.
+
+{{< /alert >}}
 
 ###### Identity-based policy examples
 
@@ -405,10 +414,13 @@ PREFIX=/usr sudo -E make install
 
 After installation, be sure to [enable Elasticsearch](#enable-advanced-search).
 
-> [!note]
-> If you see an error such as `Permission denied - /home/git/gitlab-elasticsearch-indexer/` while indexing, you
-> may need to set the `production -> elasticsearch -> indexer_path` setting in your `gitlab.yml` file to
-> `/usr/local/bin/gitlab-elasticsearch-indexer`, which is where the binary is installed.
+{{< alert type="note" >}}
+
+If you see an error such as `Permission denied - /home/git/gitlab-elasticsearch-indexer/` while indexing, you
+may need to set the `production -> elasticsearch -> indexer_path` setting in your `gitlab.yml` file to
+`/usr/local/bin/gitlab-elasticsearch-indexer`, which is where the binary is installed.
+
+{{< /alert >}}
 
 ### View indexing errors
 
@@ -435,11 +447,14 @@ To enable advanced search:
 1. Optional. [Check indexing status](#check-indexing-status).
 1. After the indexing is complete, select the **Search with advanced search** checkbox, then select **Save changes**.
 
-> [!note]
-> When your Elasticsearch cluster is down while Elasticsearch is enabled,
-> you might have problems updating documents such as issues because your
-> instance queues a job to index the change, but cannot find a valid
-> Elasticsearch cluster.
+{{< alert type="note" >}}
+
+When your Elasticsearch cluster is down while Elasticsearch is enabled,
+you might have problems updating documents such as issues because your
+instance queues a job to index the change, but cannot find a valid
+Elasticsearch cluster.
+
+{{< /alert >}}
 
 For GitLab instances with more than 50 GB of repository data, see [Index large instances efficiently](#index-large-instances-efficiently).
 
@@ -586,11 +601,14 @@ The following Elasticsearch settings are available:
 | **Retry on failure**                                        | Maximum number of possible retries for Elasticsearch search requests. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/486935) in GitLab 17.6. |
 | **Index prefix**                                            | Custom prefix for Elasticsearch index names. Defaults to `gitlab`. When changed, all indices will use this prefix instead of `gitlab` (for example, `custom-production-issues` instead of `gitlab-production-issues`). Must be 1-100 characters, contain only lowercase alphanumeric characters, hyphens, and underscores, and cannot start or end with a hyphen or underscore. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/3421) in GitLab 18.2. |
 
-> [!warning]
-> Increasing the values of **Maximum bulk request size (MiB)** and **Bulk request concurrency** can negatively impact
-> Sidekiq performance. Return them to their default values if you see increased `scheduling_latency_s` durations
-> in your Sidekiq logs. For more information, see
-> [issue 322147](https://gitlab.com/gitlab-org/gitlab/-/issues/322147).
+{{< alert type="warning" >}}
+
+Increasing the values of **Maximum bulk request size (MiB)** and **Bulk request concurrency** can negatively impact
+Sidekiq performance. Return them to their default values if you see increased `scheduling_latency_s` durations
+in your Sidekiq logs. For more information, see
+[issue 322147](https://gitlab.com/gitlab-org/gitlab/-/issues/322147).
+
+{{< /alert >}}
 
 ### Limit the amount of namespace and project data to index
 
@@ -603,9 +621,12 @@ The following Elasticsearch settings are available:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 When you select the **Limit the amount of namespace and project data to index** checkbox,
 you can specify namespaces and projects to index.
@@ -619,9 +640,12 @@ When you enable this setting:
   to support filtering in security reports.
 - [Associated data](#advanced-search-index-scopes) is indexed only for the namespaces and projects you specify.
 
-> [!warning]
-> If you do not specify any namespace or project after you enable this setting,
-> only project records are indexed and no associated data can be searched.
+{{< alert type="warning" >}}
+
+If you do not specify any namespace or project after you enable this setting,
+only project records are indexed and no associated data can be searched.
+
+{{< /alert >}}
 
 #### Indexed namespaces
 
@@ -1201,8 +1225,11 @@ due to large volumes of data being indexed:
 
    You can expect a 20% decrease in indexing time. After the indexing is complete, you can set `refresh_interval` and `number_of_replicas` back to their desired values.
 
-   > [!note]
-   > This step is optional but may help significantly speed up large indexing operations.
+   {{< alert type="note" >}}
+
+   This step is optional but may help significantly speed up large indexing operations.
+
+   {{< /alert >}}
 
    ```shell
    curl --request PUT localhost:9200/gitlab-production/_settings --header 'Content-Type: application/json' \
@@ -1250,10 +1277,13 @@ due to large volumes of data being indexed:
    Where `ID_FROM` and `ID_TO` are project IDs. Both parameters are optional.
    The previous example indexes all projects from ID `1001` up to (and including) ID `2000`.
 
-   > [!note]
-   > Sometimes the project indexing jobs queued by `gitlab:elastic:index_projects`
-   > can get interrupted. This may happen for many reasons, but it's always safe
-   > to run the indexing task again.
+   {{< alert type="note" >}}
+
+   Sometimes the project indexing jobs queued by `gitlab:elastic:index_projects`
+   can get interrupted. This may happen for many reasons, but it's always safe
+   to run the indexing task again.
+
+   {{< /alert >}}
 
    You can also use the `gitlab:elastic:clear_index_status` Rake task to force the
    indexer to "forget" all progress, so it retries the indexing process from the
@@ -1318,11 +1348,14 @@ due to large volumes of data being indexed:
 
 ### Index large instances with dedicated Sidekiq nodes or processes
 
-> [!warning]
-> For most instances, you do not have to configure dedicated Sidekiq nodes or processes.
-> The following steps use an advanced setting of Sidekiq
-> called [routing rules](../../administration/sidekiq/processing_specific_job_classes.md#routing-rules).
-> Be sure to fully understand about the implication of using routing rules to avoid losing jobs entirely.
+{{< alert type="warning" >}}
+
+For most instances, you do not have to configure dedicated Sidekiq nodes or processes.
+The following steps use an advanced setting of Sidekiq
+called [routing rules](../../administration/sidekiq/processing_specific_job_classes.md#routing-rules).
+Be sure to fully understand about the implication of using routing rules to avoid losing jobs entirely.
+
+{{< /alert >}}
 
 Indexing a large instance can be a lengthy and resource-intensive process that has the potential
 of overwhelming Sidekiq nodes and processes. This negatively affects the GitLab performance and
@@ -1336,9 +1369,6 @@ another dedicated worker to avoid contention.
 For this purpose, use the [routing rules](../../administration/sidekiq/processing_specific_job_classes.md#routing-rules)
 option that allows Sidekiq to route jobs to a specific queue based on [worker matching query](../../administration/sidekiq/processing_specific_job_classes.md#worker-matching-query).
 
-> [!note]
-> Routing rules (`sidekiq['routing_rules']`) must be the same across all GitLab nodes (especially GitLab Rails and Sidekiq nodes).
-
 You can choose one of the two following options to handle this:
 
 - [Use two queue groups on one single node](#single-node-two-processes).
@@ -1351,11 +1381,17 @@ For the following steps, consider the entry of `sidekiq['routing_rules']`:
 
 At least one process in `sidekiq['queue_groups']` has to include the `mailers` queue, otherwise mailers jobs are not processed at all.
 
-> [!warning]
-> When starting multiple processes, the number of processes cannot exceed the number of CPU
-> cores you want to dedicate to Sidekiq. Each Sidekiq process can use only one CPU core, subject
-> to the available workload and concurrency settings. For more details, see how to
-> [run multiple Sidekiq processes](../../administration/sidekiq/extra_sidekiq_processes.md).
+> [!note]
+> Routing rules (`sidekiq['routing_rules']`) must be the same across all GitLab nodes (especially GitLab Rails and Sidekiq nodes).
+
+{{< alert type="warning" >}}
+
+When starting multiple processes, the number of processes cannot exceed the number of CPU
+cores you want to dedicate to Sidekiq. Each Sidekiq process can use only one CPU core, subject
+to the available workload and concurrency settings. For more details, see how to
+[run multiple Sidekiq processes](../../administration/sidekiq/extra_sidekiq_processes.md).
+
+{{< /alert >}}
 
 #### Single node, two processes
 
@@ -1391,9 +1427,12 @@ To create both an indexing and a non-indexing Sidekiq process in one node:
 1. On all other Rails and Sidekiq nodes, ensure that `sidekiq['routing_rules']` is the same as the previous configuration.
 1. Run the Rake task to [migrate existing jobs](../../administration/sidekiq/sidekiq_job_migration.md):
 
-> [!note]
-> It is important to run the Rake task immediately after reconfiguring GitLab.
-> After reconfiguring GitLab, existing jobs are not processed until the Rake task starts to migrate the jobs.
+{{< alert type="note" >}}
+
+It is important to run the Rake task immediately after reconfiguring GitLab.
+After reconfiguring GitLab, existing jobs are not processed until the Rake task starts to migrate the jobs.
+
+{{< /alert >}}
 
 #### Two nodes, one process for each
 
@@ -1459,9 +1498,12 @@ To handle these queue groups on two nodes:
    sudo gitlab-rake gitlab:sidekiq:migrate_jobs:retry gitlab:sidekiq:migrate_jobs:schedule gitlab:sidekiq:migrate_jobs:queued
    ```
 
-> [!note]
-> It is important to run the Rake task immediately after reconfiguring GitLab.
-> After reconfiguring GitLab, existing jobs are not processed until the Rake task starts to migrate the jobs.
+{{< alert type="note" >}}
+
+It is important to run the Rake task immediately after reconfiguring GitLab.
+After reconfiguring GitLab, existing jobs are not processed until the Rake task starts to migrate the jobs.
+
+{{< /alert >}}
 
 ### Deleted documents
 

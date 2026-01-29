@@ -103,29 +103,33 @@ RSpec.describe Authn::IamService::JwtValidationService, feature_category: :syste
         include_examples 'token validation error', message: 'Invalid token audience'
       end
 
-      context 'when signature verification fails' do
+      context 'when signature verification fails', :use_clean_rails_redis_caching do
         # Override the shared_context's JWKS stub for signature verification tests
         before do
           WebMock.reset!
         end
 
-        context 'when IAM service has rotated keys (retry succeeds)' do
+        context 'when IAM service has rotated keys' do
           let(:old_key) { OpenSSL::PKey::RSA.new(2048) }
           let(:new_key) { OpenSSL::PKey::RSA.new(2048) }
+          let(:new_kid) { 'rotated-key-id' }
           let(:token_string) do
-            create_iam_jwt(user: user, issuer: iam_issuer, private_key: new_key, kid: kid)
+            # Token signed with new key and new kid (proper key rotation pattern)
+            create_iam_jwt(user: user, issuer: iam_issuer, private_key: new_key, kid: new_kid)
           end
 
           before do
-            stub_iam_jwks_key_rotation(old_key: old_key, new_key: new_key)
+            # First request returns only old key, second returns new key
+            # This simulates: 1) kid not found -> refresh -> 2) new kid found
+            stub_iam_jwks_key_rotation(old_key: old_key, old_kid: kid, new_key: new_key, new_kid: new_kid)
           end
 
-          it 'succeeds after refreshing keys' do
+          it 'succeeds after refreshing keys when kid not initially cached' do
             expect(result).to be_success
           end
         end
 
-        context 'when signature verification fails after retry' do
+        context 'when signature verification fails' do
           let(:wrong_key) { OpenSSL::PKey::RSA.new(2048) }
           let(:token_string) do
             create_iam_jwt(user: user, issuer: iam_issuer, private_key: wrong_key, kid: kid)
@@ -135,7 +139,7 @@ RSpec.describe Authn::IamService::JwtValidationService, feature_category: :syste
             stub_iam_jwks_endpoint(private_key.public_key)
           end
 
-          it 'returns error after exhausting retry attempts' do
+          it 'returns error' do
             expect(result).to be_error
             expect(result.reason).to eq(:invalid_token)
             expect(result.message).to match(/Signature verification failed/)
@@ -149,35 +153,86 @@ RSpec.describe Authn::IamService::JwtValidationService, feature_category: :syste
 
             result
           end
+        end
 
-          it 'refreshes keys exactly once before giving up' do
-            jwks_client = service.send(:jwks_client)
-            expect(jwks_client).to receive(:refresh_keys).once.and_call_original
-
-            result
+        context 'when kid is not found in JWKS' do
+          let(:token_string) do
+            create_iam_jwt(user: user, issuer: iam_issuer, private_key: private_key, kid: 'unknown-kid')
           end
 
-          it 'does not attempt a third decode after second failure' do
-            decode_count = 0
-            allow_next_instance_of(described_class) do |instance|
-              allow(instance).to receive(:decode_token).and_wrap_original do |method|
-                decode_count += 1
-                method.call
-              end
-            end
-
-            result
-
-            expect(decode_count).to eq(2)
+          before do
+            stub_iam_jwks_endpoint(private_key.public_key)
           end
 
-          # Coverage test: Ensures the "raise if @retry_attempted" guard clause is fully covered.
-          # The behavior is already tested above, but undercoverage script doesn't detect it.
-          it 'raises immediately when retry has already been attempted' do
-            test_service = described_class.new(token: token_string)
-            test_service.instance_variable_set(:@retry_attempted, true)
+          it 'returns error with key not found message' do
+            expect(result).to be_error
+            expect(result.reason).to eq(:invalid_token)
+            expect(result.message).to match(/Signing key not found/)
+          end
+        end
+      end
 
-            expect { test_service.send(:decode_with_retry) }.to raise_error(JWT::VerificationError)
+      describe 'header validation' do
+        context 'when token contains forbidden jku header' do
+          let(:token_string) do
+            create_iam_jwt(user: user, issuer: iam_issuer, private_key: private_key, kid: kid,
+              extra_headers: { jku: 'https://evil.com/jwks.json' })
+          end
+
+          include_examples 'token validation error', message: /Invalid token headers.*forbidden headers.*jku/
+        end
+
+        context 'when token contains forbidden x5u header' do
+          let(:token_string) do
+            create_iam_jwt(user: user, issuer: iam_issuer, private_key: private_key, kid: kid,
+              extra_headers: { x5u: 'https://evil.com/cert.pem' })
+          end
+
+          include_examples 'token validation error', message: /Invalid token headers.*forbidden headers.*x5u/
+        end
+
+        context 'when token uses invalid algorithm' do
+          let(:token_string) do
+            payload = {
+              sub: user.id.to_s,
+              jti: SecureRandom.uuid,
+              iat: Time.current.to_i,
+              exp: 1.hour.from_now.to_i,
+              iss: iam_issuer,
+              aud: iam_audience,
+              scope: []
+            }
+            JWT.encode(payload, 'secret', 'HS256', { kid: kid })
+          end
+
+          include_examples 'token validation error', message: /Invalid token headers.*invalid algorithm.*HS256/
+        end
+
+        context 'when kid is missing from header' do
+          let(:token_string) do
+            payload = {
+              sub: user.id.to_s,
+              jti: SecureRandom.uuid,
+              iat: Time.current.to_i,
+              exp: 1.hour.from_now.to_i,
+              iss: iam_issuer,
+              aud: iam_audience,
+              scope: []
+            }
+            JWT.encode(payload, private_key, 'RS256', {})
+          end
+
+          include_examples 'token validation error', message: /Invalid token headers.*missing key identifier/
+        end
+
+        context 'when token has only allowed headers' do
+          let(:token_string) do
+            create_iam_jwt(user: user, issuer: iam_issuer, private_key: private_key, kid: kid,
+              extra_headers: { typ: 'JWT' })
+          end
+
+          it 'succeeds' do
+            expect(result).to be_success
           end
         end
       end

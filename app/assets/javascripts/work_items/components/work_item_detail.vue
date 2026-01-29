@@ -13,6 +13,7 @@ import noAccessSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-searc
 import DuoWorkflowAction from 'ee_component/ai/components/duo_workflow_action.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, __ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
@@ -107,6 +108,9 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  designManagementDocsHref: helpPagePath('user/project/issues/design_management', {
+    anchor: 'prerequisites',
+  }),
   isLoggedIn: isLoggedIn(),
   VALID_DESIGN_FILE_MIMETYPE,
   SHOW_SIDEBAR_STORAGE_KEY: 'work_item_show_sidebar',
@@ -151,6 +155,9 @@ export default {
   inject: {
     groupPath: {
       from: 'groupPath',
+    },
+    hasDesignManagementFeature: {
+      from: 'hasDesignManagementFeature',
     },
     hasSubepicsFeature: {
       from: 'hasSubepicsFeature',
@@ -1270,6 +1277,25 @@ export default {
                 :linked-resources="workItemLinkedResources"
               />
 
+              <span
+                v-if="hasDesignWidget && !hasDesignManagementFeature"
+                class="gl-mt-5 gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-p-3 gl-text-center"
+                data-testid="design-management-disabled-message"
+              >
+                <gl-sprintf
+                  :message="
+                    s__(
+                      'DesignManagement|To upload designs, you\'ll need to enable LFS and have an admin enable hashed storage. %{linkStart}More information%{linkEnd}',
+                    )
+                  "
+                >
+                  <template #link="{ content }">
+                    <gl-link :href="$options.designManagementDocsHref">
+                      {{ content }}
+                    </gl-link>
+                  </template>
+                </gl-sprintf>
+              </span>
               <design-widget
                 v-if="hasDesignWidget"
                 :class="{ 'gl-mt-0': isDrawer }"

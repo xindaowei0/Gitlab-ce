@@ -27,13 +27,16 @@ that use non-design-system values should be avoided. Use classes with conforming
 
 Avoid [Bootstrap's Utility Classes](https://getbootstrap.com/docs/4.3/utilities/).
 
-> [!note]
-> While migrating [Bootstrap's Utility Classes](https://getbootstrap.com/docs/4.3/utilities/)
-> to the [GitLab UI](https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/blob/main/packages/gitlab-ui/doc/css.md#utilities)
-> utility classes, note both the classes for margin and padding differ. The size scale used at
-> GitLab differs from the scale used in the Bootstrap library. For a Bootstrap padding or margin
-> utility, you may need to double the size of the applied utility to achieve the same visual
-> result (such as `ml-1` becoming `gl-ml-2`).
+{{< alert type="note" >}}
+
+While migrating [Bootstrap's Utility Classes](https://getbootstrap.com/docs/4.3/utilities/)
+to the [GitLab UI](https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/blob/main/packages/gitlab-ui/doc/css.md#utilities)
+utility classes, note both the classes for margin and padding differ. The size scale used at
+GitLab differs from the scale used in the Bootstrap library. For a Bootstrap padding or margin
+utility, you may need to double the size of the applied utility to achieve the same visual
+result (such as `ml-1` becoming `gl-ml-2`).
+
+{{< /alert >}}
 
 ### Tailwind CSS
 
@@ -356,7 +359,7 @@ be moved to an explicit `class` attribute manually after running the script:
 # This breaks the HAML syntax:
 %p.@md/panel:gl-mt-2
 
-# To fix it, move the util to an explicit `class` attribute:
+# To fix it, move the util to an explicit `class` attibute:
 %p{ class: "@md/panel:gl-mt-2" }
 ```
 
@@ -404,15 +407,18 @@ the following script in the browser's console to copy the list of files to the c
 })();
 ```
 
-> [!note]
-> Keep in mind that, while the script can help speed up migrations, it also cannot migrate
-> everything for you. In particular, you should pay attention to the following:
->
-> - If you are using UI elements from NPM dependencies, those would need to be migrated or overridden manually.
-> - The code you are migrating might contain some JavaScript that reacts to the window being
->   resized. This kind of script would need to be migrated manually in a way that's "container-aware".
-> - If your SCSS implements media queries with custom breakpoints, the script might not be able to
->   rewrite those, so you'd need to migrate them manually.
+{{< alert type="note" >}}
+
+Keep in mind that, while the script can help speed up migrations, it also cannot migrate
+everything for you. In particular, you should pay attention to the following:
+
+- If you are using UI elements from NPM dependencies, those would need to be migrated or overidden manually.
+- The code you are migrating might contain some JavaScript that reacts to the window being
+  resized. This kind of script would need to be migrated manually in a way that's "container-aware".
+- If your SCSS implements media queries with custom breakpoints, the script might not be able to
+  rewrite those, so you'd need to migrate them manually.
+
+{{< /alert >}}
 
 ## Naming
 

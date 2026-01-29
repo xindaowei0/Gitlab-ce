@@ -29,7 +29,6 @@ RSpec.describe 'organization transfer support tracking', :aggregate_failures, fe
       ai_usage_events
       analytics_cycle_analytics_stage_event_hashes
       authentication_events
-      award_emoji
       background_operation_jobs
       background_operation_workers
       bulk_import_batch_trackers
@@ -84,7 +83,6 @@ RSpec.describe 'organization transfer support tracking', :aggregate_failures, fe
       personal_access_token_granular_scopes
       personal_access_token_last_used_ips
       personal_access_tokens
-      project_secrets_manager_maintenance_tasks
       project_topic_uploads
       project_type_ci_runner_machines
       project_type_ci_runners

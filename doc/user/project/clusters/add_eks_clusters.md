@@ -12,9 +12,12 @@ title: Connect EKS clusters through cluster certificates (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was deprecated in GitLab 14.5. Use [Infrastructure as Code](../../infrastructure/iac/_index.md)
-> to create new clusters.
+{{< alert type="warning" >}}
+
+This feature was deprecated in GitLab 14.5. Use [Infrastructure as Code](../../infrastructure/iac/_index.md)
+to create new clusters.
+
+{{< /alert >}}
 
 Through GitLab, you can create new clusters and add existing clusters hosted on Amazon Elastic
 Kubernetes Service (EKS).
@@ -334,8 +337,11 @@ If the `Cluster` resource failed with the error
 `The provided role doesn't have the Amazon EKS Managed Policies associated with it.`,
 the role specified in **Role name** is not configured correctly.
 
-> [!note]
-> This role should be the role you created by following the
-> [EKS cluster IAM role](https://docs.aws.amazon.com/eks/latest/userguide/service_IAM_role.html) guide.
-> In addition to the policies that guide suggests, you must also include the
-> `AmazonEKSClusterPolicy` policy for this role in order for GitLab to manage the EKS cluster correctly.
+{{< alert type="note" >}}
+
+This role should be the role you created by following the
+[EKS cluster IAM role](https://docs.aws.amazon.com/eks/latest/userguide/service_IAM_role.html) guide.
+In addition to the policies that guide suggests, you must also include the
+`AmazonEKSClusterPolicy` policy for this role in order for GitLab to manage the EKS cluster correctly.
+
+{{< /alert >}}

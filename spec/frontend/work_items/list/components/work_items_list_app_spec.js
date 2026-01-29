@@ -13,9 +13,9 @@ import EmptyStateWithAnyTickets from '~/issues/service_desk/components/empty_sta
 import EmptyStateWithoutAnyTickets from '~/issues/service_desk/components/empty_state_without_any_issues.vue';
 import InfoBanner from '~/issues/service_desk/components/info_banner.vue';
 import WorkItemBulkEditSidebar from '~/work_items/list/components/work_item_bulk_edit_sidebar.vue';
-import HealthStatus from '~/work_items/list/components/health_status.vue';
-import WorkItemListHeading from '~/work_items/list/components/work_item_list_heading.vue';
-import WorkItemsSavedViewsSelectors from '~/work_items/list/components/work_items_saved_views_selectors.vue';
+import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
+import WorkItemListHeading from '~/work_items/components/work_item_list_heading.vue';
+import WorkItemsSavedViewsSelectors from '~/work_items/components/shared/work_items_saved_views_selectors.vue';
 import EmptyStateWithoutAnyIssues from '~/work_items/list/components/empty_state_without_any_issues.vue';
 import EmptyStateWithAnyIssues from '~/work_items/list/components/empty_state_with_any_issues.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -32,11 +32,9 @@ import {
 } from '~/work_items/list/constants';
 import getUserWorkItemsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
-import getSubsribedSavedViewsQuery from '~/work_items/list/graphql/work_item_saved_views_namespace.query.graphql';
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
-import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import {
   FILTERED_SEARCH_TERM,
@@ -64,10 +62,9 @@ import {
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import IssuableItem from '~/vue_shared/issuable/list/components/issuable_item.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
-import WorkItemUserPreferences from '~/work_items/list/components/work_item_user_preferences.vue';
+import WorkItemUserPreferences from '~/work_items/components/shared/work_item_user_preferences.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
-import WorkItemsNewSavedViewModal from '~/work_items/list/components/work_items_new_saved_view_modal.vue';
-import WorkItemListActions from '~/work_items/list/components/work_item_list_actions.vue';
+import WorkItemListActions from '~/work_items/components/work_item_list_actions.vue';
 import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/list/graphql/get_work_item_state_counts.query.graphql';
 import getWorkItemsFullQuery from 'ee_else_ce/work_items/list/graphql/get_work_items_full.query.graphql';
 import getWorkItemsSlimQuery from 'ee_else_ce/work_items/list/graphql/get_work_items_slim.query.graphql';
@@ -106,9 +103,6 @@ jest.mock('~/sentry/sentry_browser_wrapper');
 jest.mock('~/lib/utils/url_utility');
 jest.mock('~/alert');
 jest.mock('~/lib/utils/common_utils');
-jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal', () => ({
-  confirmAction: jest.fn().mockResolvedValue(true),
-}));
 
 const showToast = jest.fn();
 
@@ -136,20 +130,8 @@ const emptyHasWorkItemsResponse = {
   },
 };
 
-const mockSavedViewsData = [
-  {
-    __typename: 'SavedView',
-    id: '1',
-    name: 'My Private View',
-    description: 'Only I can see this',
-    isPrivate: true,
-    isSubscribed: true,
-  },
-];
-
 /** @type {import('helpers/vue_test_utils_helper').ExtendedWrapper} */
 let wrapper;
-let router;
 
 Vue.use(VueApollo);
 Vue.use(VueRouter);
@@ -177,7 +159,7 @@ const defaultCountsOnlyHandler = jest.fn().mockResolvedValue(workItemCountsOnlyR
 const findIssuableList = () => wrapper.findComponent(IssuableList);
 const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
 const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
-const findHealthStatus = () => wrapper.findComponent(HealthStatus);
+const findWorkItemHealthStatus = () => wrapper.findComponent(WorkItemHealthStatus);
 const findDrawer = () => wrapper.findComponent(WorkItemDrawer);
 const findEmptyStateWithoutAnyIssues = () => wrapper.findComponent(EmptyStateWithoutAnyIssues);
 const findEmptyStateWithAnyIssues = () => wrapper.findComponent(EmptyStateWithAnyIssues);
@@ -198,10 +180,6 @@ const findServiceDeskEmptyStateWithAnyIssues = () =>
 const findServiceDeskEmptyStateWithoutAnyIssues = () =>
   wrapper.findComponent(EmptyStateWithoutAnyTickets);
 const findServiceDeskInfoBanner = () => wrapper.findComponent(InfoBanner);
-const findSaveViewButton = () => wrapper.findByTestId('save-view-button');
-const findResetViewButton = () => wrapper.findByTestId('reset-view-button');
-const findUpdateViewButton = () => wrapper.findByTestId('update-view-button');
-const findNewSavedViewModal = () => wrapper.findComponent(WorkItemsNewSavedViewModal);
 
 const mountComponent = ({
   provide = {},
@@ -230,7 +208,7 @@ const mountComponent = ({
     },
   };
 
-  router = new VueRouter({
+  const router = new VueRouter({
     mode: 'history',
     routes: [
       { name: 'base', path: '/', component: WorkItemListActions },
@@ -240,39 +218,19 @@ const mountComponent = ({
 
   isLoggedIn.mockReturnValue(isLoggedInValue);
 
-  const apolloProvider = createMockApollo([
-    [getWorkItemsFullQuery, queryHandler],
-    [getWorkItemsSlimQuery, slimQueryHandler],
-    [getWorkItemStateCountsQuery, countsQueryHandler],
-    [getUserWorkItemsPreferences, mockPreferencesHandler],
-    [namespaceWorkItemTypesQuery, namespaceQueryHandler],
-    [updateWorkItemListUserPreference, userPreferenceMutationResponse],
-    [hasWorkItemsQuery, hasWorkItemsHandler],
-    [getWorkItemsCountOnlyQuery, countsOnlyHandler],
-    ...additionalHandlers,
-  ]);
-
-  // TODO: to be removed when actual API is integrated
-  apolloProvider.defaultClient.writeQuery({
-    query: getSubsribedSavedViewsQuery,
-    variables: {
-      fullPath: 'full/path',
-      subscribedOnly: false,
-    },
-    data: {
-      namespace: {
-        id: 'namespace',
-        savedViews: {
-          __typename: 'SavedViewConnection',
-          nodes: mockSavedViewsData,
-        },
-      },
-    },
-  });
-
   wrapper = shallowMountExtended(WorkItemsListApp, {
     router,
-    apolloProvider,
+    apolloProvider: createMockApollo([
+      [getWorkItemsFullQuery, queryHandler],
+      [getWorkItemsSlimQuery, slimQueryHandler],
+      [getWorkItemStateCountsQuery, countsQueryHandler],
+      [getUserWorkItemsPreferences, mockPreferencesHandler],
+      [namespaceWorkItemTypesQuery, namespaceQueryHandler],
+      [updateWorkItemListUserPreference, userPreferenceMutationResponse],
+      [hasWorkItemsQuery, hasWorkItemsHandler],
+      [getWorkItemsCountOnlyQuery, countsOnlyHandler],
+      ...additionalHandlers,
+    ]),
     provide: {
       glFeatures: {
         okrsMvc: true,
@@ -281,8 +239,8 @@ const mountComponent = ({
       canReadCrmOrganization,
       canReadCrmContact,
       autocompleteAwardEmojisPath: 'autocomplete/award/emojis/path',
-      canAdminIssue: true,
-      canBulkAdminEpic: true,
+      canBulkUpdate: true,
+      canBulkEditEpics: true,
       canCreateProjects: true,
       hasBlockedIssuesFeature: false,
       hasEpicsFeature: false,
@@ -415,7 +373,7 @@ describe('when work items are fetched', () => {
   });
 
   it('renders IssueHealthStatus component', () => {
-    expect(findHealthStatus().exists()).toBe(true);
+    expect(findWorkItemHealthStatus().exists()).toBe(true);
   });
 
   it('renders work items', () => {
@@ -1919,25 +1877,25 @@ describe('CreateWorkItem modal', () => {
 describe('when bulk editing', () => {
   describe('user permissions', () => {
     describe('when workItemType=Epic', () => {
-      it.each([true, false])('renders=$s when canBulkAdminEpic=%s', async (canBulkAdminEpic) => {
-        mountComponent({ provide: { canBulkAdminEpic, workItemType: WORK_ITEM_TYPE_NAME_EPIC } });
+      it.each([true, false])('renders=$s when canBulkEditEpics=%s', async (canBulkEditEpics) => {
+        mountComponent({ provide: { canBulkEditEpics, workItemType: WORK_ITEM_TYPE_NAME_EPIC } });
         await waitForPromises();
 
-        expect(findBulkEditStartButton().exists()).toBe(canBulkAdminEpic);
+        expect(findBulkEditStartButton().exists()).toBe(canBulkEditEpics);
       });
     });
 
     describe('when group', () => {
       it.each`
-        canAdminIssue | hasGroupBulkEditFeature | renders
+        canBulkUpdate | hasGroupBulkEditFeature | renders
         ${true}       | ${true}                 | ${true}
         ${true}       | ${false}                | ${false}
         ${false}      | ${true}                 | ${false}
         ${false}      | ${false}                | ${false}
       `(
-        'renders=$renders when canAdminIssue=$canAdminIssue and hasGroupBulkEditFeature=$hasGroupBulkEditFeature',
-        async ({ canAdminIssue, hasGroupBulkEditFeature, renders }) => {
-          mountComponent({ provide: { isGroup: true, canAdminIssue, hasGroupBulkEditFeature } });
+        'renders=$renders when canBulkUpdate=$canBulkUpdate and hasGroupBulkEditFeature=$hasGroupBulkEditFeature',
+        async ({ canBulkUpdate, hasGroupBulkEditFeature, renders }) => {
+          mountComponent({ provide: { isGroup: true, canBulkUpdate, hasGroupBulkEditFeature } });
           await waitForPromises();
 
           expect(findBulkEditStartButton().exists()).toBe(renders);
@@ -1946,11 +1904,11 @@ describe('when bulk editing', () => {
     });
 
     describe('when project', () => {
-      it.each([true, false])('renders depending on canAdminIssue=%s', async (canAdminIssue) => {
-        mountComponent({ provide: { isGroup: false, canAdminIssue } });
+      it.each([true, false])('renders depending on canBulkUpdate=%s', async (canBulkUpdate) => {
+        mountComponent({ provide: { isGroup: false, canBulkUpdate } });
         await waitForPromises();
 
-        expect(findBulkEditStartButton().exists()).toBe(canAdminIssue);
+        expect(findBulkEditStartButton().exists()).toBe(canBulkUpdate);
       });
     });
   });
@@ -2034,108 +1992,11 @@ describe('when workItemPlanningView flag is enabled', () => {
 });
 
 describe('when workItemsSavedViewsEnabled flag is enabled', () => {
-  beforeEach(async () => {
+  it('renders the WorkItemsSavedViewsSelectors', async () => {
     mountComponent({ workItemPlanningView: true, workItemsSavedViewsEnabled: true });
     await waitForPromises();
-  });
 
-  it('renders the WorkItemsSavedViewsSelectors', () => {
     expect(findWorkItemsSavedViewsSelectors().exists()).toBe(true);
-  });
-
-  describe('when not on a saved view', () => {
-    it('renders "Save view" button when filters change', async () => {
-      findIssuableList().vm.$emit('filter', [
-        { type: TOKEN_TYPE_AUTHOR, value: { data: 'homer', operator: OPERATOR_IS } },
-        { type: TOKEN_TYPE_SEARCH_WITHIN, value: { data: 'TITLE', operator: OPERATOR_IS } },
-      ]);
-      await nextTick();
-
-      expect(findSaveViewButton().exists()).toBe(true);
-    });
-
-    it('renders "Save view" button when sort changes', async () => {
-      findIssuableList().vm.$emit('sort', UPDATED_DESC);
-      await nextTick();
-      await waitForPromises();
-
-      expect(findSaveViewButton().exists()).toBe(true);
-    });
-
-    it('opens the new saved view modal when clicking "Save view"', async () => {
-      findIssuableList().vm.$emit('filter', [
-        { type: TOKEN_TYPE_AUTHOR, value: { data: 'homer', operator: OPERATOR_IS } },
-        { type: TOKEN_TYPE_SEARCH_WITHIN, value: { data: 'TITLE', operator: OPERATOR_IS } },
-      ]);
-      await nextTick();
-
-      await findSaveViewButton().trigger('click');
-      await nextTick();
-
-      expect(findNewSavedViewModal().exists()).toBe(true);
-    });
-  });
-
-  describe('when on a saved view', () => {
-    beforeEach(async () => {
-      await router.push({ name: 'savedView', params: { type: 'work_items', view_id: '1' } });
-      await waitForPromises();
-    });
-
-    it('renders "Save changes" and "Reset to defaults" buttons when filters change', async () => {
-      findIssuableList().vm.$emit('filter', [
-        { type: TOKEN_TYPE_AUTHOR, value: { data: 'homer', operator: OPERATOR_IS } },
-        { type: TOKEN_TYPE_SEARCH_WITHIN, value: { data: 'TITLE', operator: OPERATOR_IS } },
-      ]);
-      await nextTick();
-
-      expect(findResetViewButton().exists()).toBe(true);
-      expect(findUpdateViewButton().exists()).toBe(true);
-    });
-
-    it('renders "Save changes" and "Reset to defaults" button when sort changes', async () => {
-      findIssuableList().vm.$emit('sort', UPDATED_DESC);
-      await nextTick();
-      await waitForPromises();
-
-      expect(findResetViewButton().exists()).toBe(true);
-      expect(findUpdateViewButton().exists()).toBe(true);
-    });
-
-    it('resets filters and hides action buttons', async () => {
-      findIssuableList().vm.$emit('filter', [
-        { type: TOKEN_TYPE_AUTHOR, value: { data: 'homer', operator: OPERATOR_IS } },
-      ]);
-      await nextTick();
-
-      findResetViewButton().vm.$emit('click');
-      await nextTick();
-
-      expect(findResetViewButton().exists()).toBe(false);
-      expect(findUpdateViewButton().exists()).toBe(false);
-    });
-
-    it('prompts for confirmation when clicking "Save changes"', async () => {
-      findIssuableList().vm.$emit('filter', [
-        { type: TOKEN_TYPE_AUTHOR, value: { data: 'homer', operator: OPERATOR_IS } },
-      ]);
-      await nextTick();
-
-      findUpdateViewButton().vm.$emit('click');
-      await nextTick();
-      await waitForPromises();
-
-      expect(confirmAction).toHaveBeenCalledWith(
-        null,
-        expect.objectContaining({
-          title: 'Save changes to My Private View?',
-          modalHtmlMessage: expect.stringContaining(
-            'Changes will be applied for anyone else who has access to the view.',
-          ),
-          primaryBtnText: 'Save changes',
-        }),
-      );
-    });
   });
 });
 

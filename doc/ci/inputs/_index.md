@@ -399,33 +399,6 @@ deploy:
 In this example, when `deployment_type` is `custom`, the `custom_config` input is listed on the run pipeline page
 and users must enter a value for the input.
 
-### Use boolean inputs with `spec:inputs:rules`
-
-You can use boolean inputs in rule conditions. Boolean values can be compared using boolean literals (`true`/`false`):
-
-```yaml
-spec:
-  inputs:
-    publish:
-      type: boolean
-      default: true
-
-    publish_stage:
-      rules:
-        - if: $[[ inputs.publish ]] == true
-          default: 'publish'
-        - if: $[[ inputs.publish ]] == false
-          default: 'test'
----
-
-job:
-  stage: $[[ inputs.publish_stage ]]
-  script: echo "Publishing is $[[ inputs.publish ]]"
-```
-
-In this example, when `publish` is `true`, `publish_stage` defaults to `publish`. When `publish` is `false`,
-it defaults to `test`.
-
 ## Set input values
 
 ### For configuration added with `include`
@@ -495,10 +468,13 @@ Unexpected inputs are rejected.
 Inputs for pipelines must be defined in the [`spec:inputs` header](#define-input-parameters-with-specinputs)
 of the main `.gitlab-ci.yml` file. You cannot use inputs defined in included files for pipeline-level configuration.
 
-> [!note]
-> In [GitLab 17.7](../../update/deprecations.md#increased-default-security-for-use-of-pipeline-variables)
-> and later, pipeline inputs are recommended over passing [pipeline variables](../variables/_index.md#use-pipeline-variables).
-> For enhanced security, you should [disable pipeline variables](../variables/_index.md#restrict-pipeline-variables) when using inputs.
+{{< alert type="note" >}}
+
+In [GitLab 17.7](../../update/deprecations.md#increased-default-security-for-use-of-pipeline-variables)
+and later, pipeline inputs are recommended over passing [pipeline variables](../variables/_index.md#use-pipeline-variables).
+For enhanced security, you should [disable pipeline variables](../variables/_index.md#restrict-pipeline-variables) when using inputs.
+
+{{< /alert >}}
 
 You should always set default values when defining inputs for pipelines.
 Otherwise the pipeline could fail to start if a new pipeline triggers automatically.
@@ -569,13 +545,16 @@ trigger-job:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 You can reuse input definitions across multiple CI/CD configurations by defining them in external files
-and including them a project's pipeline configuration with [`spec:include`](../yaml/_index.md#specinclude).
+and including them with [`spec:include`](../yaml/_index.md#specinclude).
 
 Create a file with input definitions, for example in a file named `shared-inputs.yml`:
 
@@ -619,10 +598,7 @@ spec:
 ---
 ```
 
-> [!note]
-> You cannot use `spec:include` in [CI/CD components](../components/_index.md#component-spec-section).
-
-### Override inputs from an external file
+### Duplicate input keys
 
 {{< history >}}
 

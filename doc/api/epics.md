@@ -12,12 +12,15 @@ title: Epics API (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
-> and is planned for removal in v5 of the API.
-> From GitLab 17.4 to 18.0, if [the new look for epics](../user/group/epics/_index.md#epics-as-work-items) is enabled, and in GitLab 18.1 and later, use the
-> Work Items API instead. For more information, see [migrate epic APIs to work items](graphql/epic_work_items_api_migration_guide.md).
-> This change is a breaking change.
+{{< alert type="warning" >}}
+
+The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
+and is planned for removal in v5 of the API.
+From GitLab 17.4 to 18.0, if [the new look for epics](../user/group/epics/_index.md#epics-as-work-items) is enabled, and in GitLab 18.1 and later, use the
+Work Items API instead. For more information, see [migrate epic APIs to work items](graphql/epic_work_items_api_migration_guide.md).
+This change is a breaking change.
+
+{{< /alert >}}
 
 Every API call to epic must be authenticated.
 
@@ -52,10 +55,13 @@ Lists all epics for a specified group and its subgroups.
 
 Responses are [paginated](rest/_index.md#pagination) and return 20 results by default.
 
-> [!note]
-> `references.relative` is relative to the group that the epic is being requested from. When an epic
-> is fetched from its origin group, the `relative` format is the same as the `short` format.
-> When an epic is requested across groups, the `relative` format is expected to be the same as the `full` format.
+{{< alert type="note" >}}
+
+`references.relative` is relative to the group that the epic is being requested from. When an epic
+is fetched from its origin group, the `relative` format is the same as the `short` format.
+When an epic is requested across groups, the `relative` format is expected to be the same as the `full` format.
+
+{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/epics
@@ -281,10 +287,13 @@ Example response:
 
 Creates an epic for a specified group.
 
-> [!note]
-> Starting with GitLab [11.3](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/6448), `start_date` and `end_date` should no longer be assigned
-> directly, as they now represent composite values. You can configure it via the `*_is_fixed` and
-> `*_fixed` fields instead.
+{{< alert type="note" >}}
+
+Starting with GitLab [11.3](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/6448), `start_date` and `end_date` should no longer be assigned
+directly, as they now represent composite values. You can configure it via the `*_is_fixed` and
+`*_fixed` fields instead.
+
+{{< /alert >}}
 
 ```plaintext
 POST /groups/:id/epics

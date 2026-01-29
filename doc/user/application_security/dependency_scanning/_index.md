@@ -95,10 +95,13 @@ To enable the analyzer, either:
 This method automatically prepares a merge request that includes the dependency scanning template
 in the `.gitlab-ci.yml` file. You then merge the merge request to enable dependency scanning.
 
-> [!note]
-> This method works best with no existing `.gitlab-ci.yml` file, or with a minimal configuration file.
-> If you have a complex GitLab configuration file it might not be parsed successfully, and an error
-> might occur. In that case, use the [manual](#edit-the-gitlab-ciyml-file-manually) method instead.
+{{< alert type="note" >}}
+
+This method works best with no existing `.gitlab-ci.yml` file, or with a minimal configuration file.
+If you have a complex GitLab configuration file it might not be parsed successfully, and an error
+might occur. In that case, use the [manual](#edit-the-gitlab-ciyml-file-manually) method instead.
+
+{{< /alert >}}
 
 To enable dependency scanning:
 
@@ -513,10 +516,13 @@ See [Use security scanning tools with merge request pipelines](../detect/securit
 
 To customize dependency scanning, use [CI/CD variables](#available-cicd-variables).
 
-> [!warning]
-> Test all customization of GitLab analyzers in a merge request before merging these changes to the
-> default branch. Failure to do so can give unexpected results, including a large number of false
-> positives.
+{{< alert type="warning" >}}
+
+Test all customization of GitLab analyzers in a merge request before merging these changes to the
+default branch. Failure to do so can give unexpected results, including a large number of false
+positives.
+
+{{< /alert >}}
 
 ### Overriding dependency scanning jobs
 
@@ -1175,9 +1181,12 @@ A maximum of two directory levels from the repository's root is searched. For ex
 
 ## How multiple files are processed
 
-> [!note]
-> If you've run into problems while scanning multiple files, contribute a comment to
-> [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/337056).
+{{< alert type="note" >}}
+
+If you've run into problems while scanning multiple files, contribute a comment to
+[this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/337056).
+
+{{< /alert >}}
 
 ### Python
 
@@ -1289,11 +1298,14 @@ Follow these steps to modify the `settings.xml` file:
 Extra care needs to be taken when using the [`PIP_EXTRA_INDEX_URL`](https://pipenv.pypa.io/en/latest/indexes.html)
 environment variable due to a possible exploit documented by [CVE-2018-20225](https://nvd.nist.gov/vuln/detail/CVE-2018-20225):
 
-> [!warning]
-> An issue was discovered in pip (all versions) because it installs the version with the highest version number, even if the user had
-> intended to obtain a private package from a private index. This only affects use of the `PIP_EXTRA_INDEX_URL` option, and exploitation
-> requires that the package does not already exist in the public index (and thus the attacker can put the package there with an arbitrary
-> version number).
+{{< alert type="warning" >}}
+
+An issue was discovered in pip (all versions) because it installs the version with the highest version number, even if the user had
+intended to obtain a private package from a private index. This only affects use of the `PIP_EXTRA_INDEX_URL` option, and exploitation
+requires that the package does not already exist in the public index (and thus the attacker can put the package there with an arbitrary
+version number).
+
+{{< /alert >}}
 
 ### Version number parsing
 

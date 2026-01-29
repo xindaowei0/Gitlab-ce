@@ -152,13 +152,16 @@ Quoting from issue [#30528](https://gitlab.com/gitlab-org/gitlab/-/issues/30528)
 
 <!-- vale gitlab_base.FutureTense = YES -->
 
-> [!note]
-> In Support, our general approach to reconfiguring timeouts (applies also to the
-> HTTP stack) is that it's acceptable to do it temporarily as a workaround. If it
-> makes GitLab usable for the customer, then it buys time to understand the
-> problem more completely, implement a hot fix, or make some other change that
-> addresses the root cause. Generally, the timeouts should be put back to
-> reasonable defaults after the root cause is resolved.
+{{< alert type="note" >}}
+
+In Support, our general approach to reconfiguring timeouts (applies also to the
+HTTP stack) is that it's acceptable to do it temporarily as a workaround. If it
+makes GitLab usable for the customer, then it buys time to understand the
+problem more completely, implement a hot fix, or make some other change that
+addresses the root cause. Generally, the timeouts should be put back to
+reasonable defaults after the root cause is resolved.
+
+{{< /alert >}}
 
 In this case, the guidance we had from development was to drop `deadlock_timeout`
 or `statement_timeout`, but to leave the third setting at 60 seconds. Setting
@@ -208,10 +211,13 @@ Once saved, [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-packag
 
 ### Temporarily changing the statement timeout
 
-> [!warning]
-> The following advice does not apply in case
-> [PgBouncer](../postgresql/pgbouncer.md) is enabled,
-> because the changed timeout might affect more transactions than intended.
+{{< alert type="warning" >}}
+
+The following advice does not apply in case
+[PgBouncer](../postgresql/pgbouncer.md) is enabled,
+because the changed timeout might affect more transactions than intended.
+
+{{< /alert >}}
 
 In some situations, it may be desirable to set a different statement timeout
 without having to [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation),

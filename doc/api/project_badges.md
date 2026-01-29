@@ -31,7 +31,7 @@ The following placeholders are available:
 
 ## List all badges of a project
 
-Lists all badges for a project, including group badges.
+Gets a list of a project's badges and its group badges.
 
 ```plaintext
 GET /projects/:id/badges
@@ -73,9 +73,9 @@ Example response:
 ]
 ```
 
-## Retrieve a badge of a project
+## Get a badge of a project
 
-Retrieves a badge of a project.
+Gets a badge of a project.
 
 ```plaintext
 GET /projects/:id/badges/:badge_id
@@ -106,9 +106,9 @@ Example response:
 }
 ```
 
-## Create a badge for a project
+## Add a badge to a project
 
-Creates a badge for a project.
+Adds a badge to a project.
 
 ```plaintext
 POST /projects/:id/badges
@@ -144,7 +144,7 @@ Example response:
 }
 ```
 
-## Update a badge of a project
+## Edit a badge of a project
 
 Updates a badge of a project.
 
@@ -180,9 +180,9 @@ Example response:
 }
 ```
 
-## Delete a badge from a project
+## Remove a badge from a project
 
-Deletes a badge from a project. To delete group badges, use the [Group badges API](group_badges.md) instead.
+Removes a badge from a project. Only project badges are removed by using this endpoint.
 
 ```plaintext
 DELETE /projects/:id/badges/:badge_id

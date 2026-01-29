@@ -69,9 +69,12 @@ When you mention someone, in a work item or merge request, they become a [partic
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Avoid mentioning `@all` in comments and descriptions. `@all` mentions more than
 just the participants of the project, issue, or merge request, but all members
@@ -133,11 +136,14 @@ The comment displays on the merge request's **Overview** tab.
 
 The comment is not displayed on your project's **Code** > **Commits** page.
 
-> [!note]
-> When your comment contains a reference to a commit included in the merge request,
-> it's converted to a link in the context of the merge request.
-> For example, `28719b171a056960dfdc0012b625d0b47b123196` becomes `28719b17` that links to
-> `https://gitlab.example.com/example-group/example-project/-/merge_requests/12345/diffs?commit_id=28719b171a056960dfdc0012b625d0b47b123196`.
+{{< alert type="note" >}}
+
+When your comment contains a reference to a commit included in the merge request,
+it's converted to a link in the context of the merge request.
+For example, `28719b171a056960dfdc0012b625d0b47b123196` becomes `28719b17` that links to
+`https://gitlab.example.com/example-group/example-project/-/merge_requests/12345/diffs?commit_id=28719b171a056960dfdc0012b625d0b47b123196`.
+
+{{< /alert >}}
 
 ## Reply to a comment by sending email
 

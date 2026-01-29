@@ -10,14 +10,17 @@ title: Migrate to a new server
 You can use GitLab backup and restore to migrate your instance to a new server. This section outlines a typical procedure for a GitLab deployment running on a single server.
 If you're running GitLab Geo, an alternative option is [Geo disaster recovery for planned failover](../geo/disaster_recovery/planned_failover.md). You must make sure all sites meet the [Geo requirements](../geo/_index.md#requirements-for-running-geo) before selecting Geo for the migration.
 
-> [!warning]
-> Avoid uncoordinated data processing by both the new and old servers, where multiple
-> servers could connect concurrently and process the same data. For example, when using
-> [incoming email](../incoming_email.md), if both GitLab instances are
-> processing email at the same time, then both instances miss some data.
-> This type of problem can occur with other services as well, such as a
-> [non-packaged database](https://docs.gitlab.com/omnibus/settings/database.html#using-a-non-packaged-postgresql-database-management-server),
-> a non-packaged Redis instance, or non-packaged Sidekiq.
+{{< alert type="warning" >}}
+
+Avoid uncoordinated data processing by both the new and old servers, where multiple
+servers could connect concurrently and process the same data. For example, when using
+[incoming email](../incoming_email.md), if both GitLab instances are
+processing email at the same time, then both instances miss some data.
+This type of problem can occur with other services as well, such as a
+[non-packaged database](https://docs.gitlab.com/omnibus/settings/database.html#using-a-non-packaged-postgresql-database-management-server),
+a non-packaged Redis instance, or non-packaged Sidekiq.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -88,15 +91,15 @@ To prepare the new server:
 
 1. Disable periodic background jobs:
    1. In the upper-right corner, select **Admin**.
-   1. In the left sidebar, select **Monitoring** > **Background jobs** to show the Sidekiq dashboard.
+   1. On the left sidebar, select **Monitoring** > **Background jobs** to show the Sidekiq dashboard.
    1. On the Sidekiq dashboard, on its top menu, select **Cron**.
    1. On the Sidekiq dashboard, on its upper right, select **Disable All**.
 1. Wait for the running CI/CD jobs to finish, or accept that jobs that have not completed may be lost.
    To view all running jobs:
-   1. In the left sidebar, select **CI/CD** > **Jobs**.
+   1. On the left sidebar, select **CI/CD** > **Jobs**.
    1. In the filter bar, select **Status** > **Running**.
 1. Wait for Sidekiq jobs to finish:
-   1. In the left sidebar, select **Monitoring** > **Background jobs**.
+   1. On the left sidebar, select **Monitoring** > **Background jobs**.
    1. On the Sidekiq dashboard, on its top menu, select **Queues**.
    1. On the Sidekiq dashboard, on its upper right, select **Live Poll**.
       Wait for **Busy** and **Enqueued** to drop to 0.
@@ -203,7 +206,7 @@ to the new environment.
 1. [Restore the GitLab backup](restore_gitlab.md).
 1. Verify that the Redis database restored correctly:
    1. In the upper-right corner, select **Admin**.
-   1. In the left sidebar, select **Monitoring** > **Background jobs**.
+   1. On the left sidebar, select **Monitoring** > **Background jobs**.
    1. Under the Sidekiq dashboard, verify that the numbers
       match with what was shown on the old server.
    1. While still under the Sidekiq dashboard, select **Cron** and then **Enable All**

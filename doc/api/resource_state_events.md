@@ -21,7 +21,7 @@ For a resource that was not closed or re-opened, an empty list is returned.
 
 ### List project issue state events
 
-Lists all state events for a single issue.
+Gets a list of all state events for a single issue.
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/resource_state_events
@@ -79,9 +79,9 @@ Example response:
 ]
 ```
 
-### Retrieve a single issue state event
+### Get single issue state event
 
-Retrieves a single state event for a specific project issue.
+Returns a single state event for a specific project issue
 
 ```plaintext
 GET /projects/:id/issues/:issue_iid/resource_state_events/:resource_state_event_id
@@ -127,7 +127,7 @@ Example response:
 
 ### List project merge request state events
 
-Lists all state events for a single merge request.
+Gets a list of all state events for a single merge request.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/resource_state_events
@@ -185,9 +185,9 @@ Example response:
 ]
 ```
 
-### Retrieve a single merge request state event
+### Get single merge request state event
 
-Retrieves a single state event for a specific project merge request.
+Returns a single state event for a specific project merge request
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/resource_state_events/:resource_state_event_id
@@ -237,16 +237,19 @@ Example response:
 
 {{< /history >}}
 
-> [!warning]
-> The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
-> and is planned for removal in v5 of the API.
-> From GitLab 17.4 to 18.0, if [the new look for epics](../user/group/epics/_index.md#epics-as-work-items) is enabled, and in GitLab 18.1 and later, use the
-> Work Items API instead. For more information, see [migrate epic APIs to work items](graphql/epic_work_items_api_migration_guide.md).
-> This change is a breaking change.
+{{< alert type="warning" >}}
+
+The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
+and is planned for removal in v5 of the API.
+From GitLab 17.4 to 18.0, if [the new look for epics](../user/group/epics/_index.md#epics-as-work-items) is enabled, and in GitLab 18.1 and later, use the
+Work Items API instead. For more information, see [migrate epic APIs to work items](graphql/epic_work_items_api_migration_guide.md).
+This change is a breaking change.
+
+{{< /alert >}}
 
 ### List group epic state events
 
-Lists all state events for a single epic.
+Returns a list of all state events for a single epic.
 
 ```plaintext
 GET /groups/:id/epics/:epic_id/resource_state_events
@@ -304,9 +307,9 @@ Example response:
 ]
 ```
 
-### Retrieve a single epic state event
+### Get single epic state event
 
-Retrieves a single epic state event.
+Returns a single state event for a specific group epic.
 
 ```plaintext
 GET /groups/:id/epics/:epic_id/resource_state_events/:resource_state_event_id

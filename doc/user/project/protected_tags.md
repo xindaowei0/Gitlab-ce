@@ -45,9 +45,12 @@ Prerequisites:
    1. Select **Create wildcard**.
 1. In **Allowed to create**, select roles that may create protected tags.
 
-   > [!note]
-   > In GitLab Premium and Ultimate, you can also add groups or individual users
-   > to **Allowed to create**.
+   {{< alert type="note" >}}
+
+   In GitLab Premium and Ultimate, you can also add groups or individual users
+   to **Allowed to create**.
+
+   {{< /alert >}}
 
 1. Select **Protect**.
 
@@ -111,9 +114,12 @@ graph LR
 To grant access to Subgroup Y members for Project A, you must share the project with the subgroup.
 Adding the subgroup directly to the protected tag settings is not effective and isn't applicable to subgroup members.
 
-> [!note]
-> For a group to have protected tag permissions, the project must be directly shared with the group.
-> Inherited project membership from parent groups is not sufficient for protected tag permissions.
+{{< alert type="note" >}}
+
+For a group to have protected tag permissions, the project must be directly shared with the group.
+Inherited project membership from parent groups is not sufficient for protected tag permissions.
+
+{{< /alert >}}
 
 ## Wildcard protected tags
 

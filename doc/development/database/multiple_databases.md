@@ -102,10 +102,13 @@ Read [Migrations for Multiple Databases](migrations_for_multiple_databases.md).
 
 By default, GDK is configured to run with multiple databases.
 
-> [!warning]
-> Switching back-and-forth between single and multiple databases in
-> the same development instance is discouraged. Any data in the `ci` or `sec`
-> database will not be accessible in single database mode. For single database, you should use a separate development instance.
+{{< alert type="warning" >}}
+
+Switching back-and-forth between single and multiple databases in
+the same development instance is discouraged. Any data in the `ci` or `sec`
+database will not be accessible in single database mode. For single database, you should use a separate development instance.
+
+{{< /alert >}}
 
 To configure GDK to use a single database:
 
@@ -816,18 +819,21 @@ longer updated. So this data can be removed by truncating the tables.
 
 For this purpose, GitLab provides separate Rake tasks, one for each database:
 
-> [!note]
-> These tasks can only be run when the tables in the database are
-> [locked for writes](#locking-writes-on-the-tables-that-dont-belong-to-the-database-schemas).
-
 - `gitlab:db:truncate_legacy_tables:main` will truncate the legacy tables in Main database.
 - `gitlab:db:truncate_legacy_tables:ci` will truncate the legacy tables in CI database.
 - `gitlab:db:truncate_legacy_tables:sec` will truncate the legacy tables in Sec database.
 
-> [!warning]
-> The examples in this section use `DRY_RUN=true`. This ensures no data is actually
-> truncated. GitLab highly recommends to have a backup available before you run any of
-> these tasks without `DRY_RUN=true`.
+> [!note]
+> These tasks can only be run when the tables in the database are
+> [locked for writes](#locking-writes-on-the-tables-that-dont-belong-to-the-database-schemas).
+
+{{< alert type="warning" >}}
+
+The examples in this section use `DRY_RUN=true`. This ensures no data is actually
+truncated. GitLab highly recommends to have a backup available before you run any of
+these tasks without `DRY_RUN=true`.
+
+{{< /alert >}}
 
 These tasks have the option to see what they do without actually changing the
 data:

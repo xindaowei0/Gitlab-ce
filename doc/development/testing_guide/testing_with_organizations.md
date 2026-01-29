@@ -53,8 +53,11 @@ let(:user2) { create(:user, organization: other_organization) }
 let(:user3) { create(:user, organizations: [org1, org2])}
 ```
 
-> [!note]
-> Except for some edge cases, there is no need to test user membership of multiple organizations.
+{{< alert type="note" >}}
+
+Except for some edge cases, there is no need to test user membership of multiple organizations.
+
+{{< /alert >}}
 
 ## Writing tests for code that depends on `Current.organization`
 

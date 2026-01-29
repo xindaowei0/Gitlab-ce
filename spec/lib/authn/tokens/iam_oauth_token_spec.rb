@@ -72,6 +72,20 @@ RSpec.describe Authn::Tokens::IamOauthToken, feature_category: :system_access do
     end
   end
 
+  describe '#accessible?' do
+    it 'returns true for valid token' do
+      expect(token.accessible?).to be(true)
+    end
+
+    it 'returns false when token is expired' do
+      token
+
+      travel_to(2.hours.from_now) do
+        expect(token.accessible?).to be(false)
+      end
+    end
+  end
+
   describe '#expired?' do
     it 'returns false for valid token' do
       expect(token.expired?).to be(false)
@@ -139,14 +153,6 @@ RSpec.describe Authn::Tokens::IamOauthToken, feature_category: :system_access do
 
     context 'when scopes do not include user scope' do
       let(:scopes) { %w[api read_repository] }
-
-      it 'returns nil' do
-        expect(token.scope_user).to be_nil
-      end
-    end
-
-    context 'when token has no scopes' do
-      let(:scopes) { nil }
 
       it 'returns nil' do
         expect(token.scope_user).to be_nil

@@ -906,10 +906,13 @@ The more challenging part are mocks, which can be used for functions or even dep
 Manual mocks are used to mock modules across the entire Jest environment. This is a very powerful testing tool that helps simplify
 unit testing by mocking out modules that cannot be easily consumed in our test environment.
 
-> [!warning]
-> Do not use manual mocks if a mock should not be consistently applied in every spec (that is, it's only needed by a few specs).
-> Instead, consider using [`jest.mock(..)`](https://jestjs.io/docs/jest-object#jestmockmodulename-factory-options)
-> (or a similar mocking function) in the relevant spec file.
+{{< alert type="warning" >}}
+
+Do not use manual mocks if a mock should not be consistently applied in every spec (that is, it's only needed by a few specs).
+Instead, consider using [`jest.mock(..)`](https://jestjs.io/docs/jest-object#jestmockmodulename-factory-options)
+(or a similar mocking function) in the relevant spec file.
+
+{{< /alert >}}
 
 #### Where should you put manual mocks?
 
@@ -1126,8 +1129,11 @@ it.each([
 );
 ```
 
-> [!note]
-> Only use template literal block if pretty print is not needed for spec output. For example, empty strings, nested objects etc.
+{{< alert type="note" >}}
+
+Only use template literal block if pretty print is not needed for spec output. For example, empty strings, nested objects etc.
+
+{{< /alert >}}
 
 For example, when testing the difference between an empty search string and a non-empty search string, the use of the array block syntax with the pretty print option would be preferred. That way the differences between an empty string (`''`) and a non-empty string (`'search string'`) would be visible in the spec output. Whereas with a template literal block, the empty string would be shown as a space, which could lead to a confusing developer experience.
 
@@ -1236,10 +1242,13 @@ import Subject from '~/feature/the_subject.vue';
 import _Thing from '~/feature/path/to/thing.vue';
 ```
 
-> [!note]
-> Do not disregard test timeouts. This could be a sign that there's
-> actually a production problem. Use this opportunity to analyze the production webpack bundles and
-> chunks and confirm that there is not a production issue with the asynchronous imports.
+{{< alert type="note" >}}
+
+Do not disregard test timeouts. This could be a sign that there's
+actually a production problem. Use this opportunity to analyze the production webpack bundles and
+chunks and confirm that there is not a production issue with the asynchronous imports.
+
+{{< /alert >}}
 
 ## Overview of Frontend Testing Levels
 

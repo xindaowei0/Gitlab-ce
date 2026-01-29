@@ -119,9 +119,12 @@ The new email address is added as a secondary email address.
 You can use secondary email addresses to reset passwords but not to authenticate.
 You can update your [primary email address](#change-your-primary-email).
 
-> [!note]
-> [Making your email non-public](#set-your-public-email) does not prevent it from being used for commit matching and
-> [group and project imports](../import/_index.md).
+{{< alert type="note" >}}
+
+[Making your email non-public](#set-your-public-email) does not prevent it from being used for commit matching and
+[group and project imports](../import/_index.md).
+
+{{< /alert >}}
 
 ## Delete email addresses from your user profile
 
@@ -139,9 +142,12 @@ sent to the primary email address instead.
 
 Unverified secondary email addresses are automatically deleted after three days.
 
-> [!note]
-> Because of [issue 438600](https://gitlab.com/gitlab-org/gitlab/-/issues/438600), group notifications are still sent to
-> the deleted email address.
+{{< alert type="note" >}}
+
+Because of [issue 438600](https://gitlab.com/gitlab-org/gitlab/-/issues/438600), group notifications are still sent to
+the deleted email address.
+
+{{< /alert >}}
 
 To delete an email address from your account:
 
@@ -172,10 +178,13 @@ The following is hidden from your user profile page (`https://gitlab.example.com
 - Date when account was created
 - Tabs for activity, groups, contributed projects, personal projects, starred projects, snippets
 
-> [!note]
-> Making your user profile page private does not hide all your public resources from
-> the REST or GraphQL APIs. For example, the email address associated with your commit
-> signature is accessible unless you [use an automatically-generated private commit email](#use-an-automatically-generated-private-commit-email).
+{{< alert type="note" >}}
+
+Making your user profile page private does not hide all your public resources from
+the REST or GraphQL APIs. For example, the email address associated with your commit
+signature is accessible unless you [use an automatically-generated private commit email](#use-an-automatically-generated-private-commit-email).
+
+{{< /alert >}}
 
 ### User visibility
 
@@ -532,11 +541,14 @@ When it expires or isn't available, GitLab:
 
 When both the `remember_user_token` and `_gitlab_session` cookies are gone or expired, you must sign in again.
 
-> [!note]
-> When any session is signed out, or when a session is revoked
-> from the [active sessions list](active_sessions.md), all **Remember me** tokens are revoked.
-> While other sessions remain active, the **Remember me** feature doesn't restore
-> a session if the browser is closed or the existing session expires.
+{{< alert type="note" >}}
+
+When any session is signed out, or when a session is revoked
+from the [active sessions list](active_sessions.md), all **Remember me** tokens are revoked.
+While other sessions remain active, the **Remember me** feature doesn't restore
+a session if the browser is closed or the existing session expires.
+
+{{< /alert >}}
 
 ## Related topics
 

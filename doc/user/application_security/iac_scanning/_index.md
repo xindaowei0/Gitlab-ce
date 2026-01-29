@@ -138,9 +138,12 @@ Supported configuration formats:
 - OpenAPI
 - Terraform
 
-  > [!note]
-  > Terraform modules in a custom registry are not scanned for vulnerabilities.
-  > For more information about the proposed feature, see [issue 357004](https://gitlab.com/gitlab-org/gitlab/-/issues/357004).
+  {{< alert type="note" >}}
+
+  Terraform modules in a custom registry are not scanned for vulnerabilities.
+  For more information about the proposed feature, see [issue 357004](https://gitlab.com/gitlab-org/gitlab/-/issues/357004).
+
+  {{< /alert >}}
 
 ## Optimization
 
@@ -325,9 +328,12 @@ To use a specific analyzer version:
 1. Add the `SAST_ANALYZER_IMAGE_TAG` CI/CD variable, after the line that includes the
    `SAST-IaC.gitlab-ci.yml` template.
 
-   > [!note]
-   > Only set this variable in a specific job. If you set it at the top level, the version you set is
-   > used for other SAST analyzers.
+   {{< alert type="note" >}}
+
+   Only set this variable in a specific job. If you set it at the top level, the version you set is
+   used for other SAST analyzers.
+
+   {{< /alert >}}
 
    Set the tag to:
 

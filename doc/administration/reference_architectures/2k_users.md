@@ -52,8 +52,11 @@ For a full list of reference architectures, see
    such as like [migrations](#gitlab-rails-post-configuration) and [Mailroom](../incoming_email.md) can only be run on one node, which is handled better in Kubernetes.
 <!-- markdownlint-enable MD029 -->
 
-> [!note]
-> For all PaaS solutions that involve configuring instances, it's recommended to deploy them over multiple availability zones for resilience if desired.
+{{< alert type="note" >}}
+
+For all PaaS solutions that involve configuring instances, it's recommended to deploy them over multiple availability zones for resilience if desired.
+
+{{< /alert >}}
 
 ```plantuml
 @startuml 2k
@@ -432,10 +435,13 @@ are supported and can be added if needed.
 [Gitaly](../gitaly/_index.md) server node requirements are dependent on data size,
 specifically the number of projects and those projects' sizes.
 
-> [!warning]
-> Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.
-> However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required.
-> If you believe this applies to you, contact us for additional guidance as required.
+{{< alert type="warning" >}}
+
+Gitaly specifications are based on high percentiles of both usage patterns and repository sizes in good health.
+However, if you have [large monorepos](_index.md#large-monorepos) (larger than several gigabytes) or [additional workloads](_index.md#additional-workloads) these can significantly impact the performance of the environment and further adjustments may be required.
+If you believe this applies to you, contact us for additional guidance as required.
+
+{{< /alert >}}
 
 Gitaly has certain [disk requirements](../gitaly/_index.md#disk-requirements) for Gitaly storages.
 
@@ -452,10 +458,13 @@ Be sure to note the following items:
   to restrict access to the Gitaly server. Another option is to
   [use TLS](#gitaly-tls-support).
 
-> [!note]
-> The token referred to throughout the Gitaly documentation is an arbitrary
-> password selected by the administrator. This token is unrelated to tokens
-> created for the GitLab API or other similar web API tokens.
+{{< alert type="note" >}}
+
+The token referred to throughout the Gitaly documentation is an arbitrary
+password selected by the administrator. This token is unrelated to tokens
+created for the GitLab API or other similar web API tokens.
+
+{{< /alert >}}
 
 The following procedure describes how to configure a single Gitaly server named
 `gitaly1.internal` with the secret token `gitalysecret`. We assume your GitLab
@@ -470,8 +479,11 @@ To configure the Gitaly server, on the server node you want to use for Gitaly:
 1. Edit the Gitaly server node's `/etc/gitlab/gitlab.rb` file to configure
    storage paths, enable the network listener, and to configure the token:
 
-   > [!note]
-   > You can't remove the `default` entry from `gitaly['configuration'][:storage]` because [GitLab requires it](../gitaly/configure_gitaly.md#gitlab-requires-a-default-repository-storage).
+   {{< alert type="note" >}}
+
+   You can't remove the `default` entry from `gitaly['configuration'][:storage]` because [GitLab requires it](../gitaly/configure_gitaly.md#gitlab-requires-a-default-repository-storage).
+
+   {{< /alert >}}
 
    <!--
    Updates to example must be made at:
@@ -553,11 +565,14 @@ nodes (including the Gitaly node using the certificate) and on all client nodes
 that communicate with it following the procedure described in
 [GitLab custom certificate configuration](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates).
 
-> [!note]
-> The self-signed certificate must specify the address you use to access the
-> Gitaly server. If you are addressing the Gitaly server by a hostname, add it as a Subject Alternative
-> Name. If you are addressing the Gitaly server by its IP address, you must add it
-> as a Subject Alternative Name to the certificate.
+{{< alert type="note" >}}
+
+The self-signed certificate must specify the address you use to access the
+Gitaly server. If you are addressing the Gitaly server by a hostname, add it as a Subject Alternative
+Name. If you are addressing the Gitaly server by its IP address, you must add it
+as a Subject Alternative Name to the certificate.
+
+{{< /alert >}}
 
 It's possible to configure Gitaly servers with both an unencrypted listening
 address (`listen_addr`) and an encrypted listening address (`tls_listen_addr`)
@@ -1104,11 +1119,14 @@ Refer to the Helm charts [Advanced configuration](https://docs.gitlab.com/charts
 documentation for setup instructions including guidance on what GitLab secrets to sync
 between Kubernetes and the backend components.
 
-> [!note]
-> This is an **advanced** setup. Running services in Kubernetes is well known
-> to be complex. **This setup is only recommended** if you have strong working
-> knowledge and experience in Kubernetes. The rest of this
-> section assumes this.
+{{< alert type="note" >}}
+
+This is an **advanced** setup. Running services in Kubernetes is well known
+to be complex. **This setup is only recommended** if you have strong working
+knowledge and experience in Kubernetes. The rest of this
+section assumes this.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -1162,8 +1180,11 @@ services where applicable):
    Refer to [large monorepos](_index.md#large-monorepos) for more information.
 <!-- markdownlint-enable MD029 -->
 
-> [!note]
-> For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+{{< alert type="note" >}}
+
+For all PaaS solutions that involve configuring instances, it's recommended to implement a minimum of three nodes in three different availability zones to align with resilient cloud architecture practices.
+
+{{< /alert >}}
 
 ```plantuml
 @startuml 2k
@@ -1265,5 +1286,8 @@ After following this guide you should now have a fresh GitLab environment with c
 
 You may want to configure additional optional features of GitLab depending on your requirements. See [Steps after installing GitLab](../../install/next_steps.md) for more information.
 
-> [!note]
-> Depending on your environment and requirements, additional hardware requirements or adjustments may be required to set up additional features as desired. Refer to the individual pages for more information.
+{{< alert type="note" >}}
+
+Depending on your environment and requirements, additional hardware requirements or adjustments may be required to set up additional features as desired. Refer to the individual pages for more information.
+
+{{< /alert >}}

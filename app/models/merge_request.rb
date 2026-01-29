@@ -297,6 +297,7 @@ class MergeRequest < ApplicationRecord
     end
 
     after_transition any => :can_be_merged do |merge_request, transition|
+      next unless Feature.enabled?(:auto_merge_on_merge_status_change, merge_request.project)
       next unless merge_request.auto_merge_enabled?
 
       merge_request.run_after_commit do
@@ -917,16 +918,6 @@ class MergeRequest < ApplicationRecord
       )
     end
   end
-
-  def committer_ids_to_filter_from_approvers
-    committers(with_merge_commits: true, include_author_when_signed: true).select(:id)
-  end
-  strong_memoize_attr :committer_ids_to_filter_from_approvers
-
-  def committers_to_filter_from_approvers
-    committers(with_merge_commits: true, lazy: true, include_author_when_signed: true)
-  end
-  strong_memoize_attr :committers_to_filter_from_approvers
 
   # Verifies if title has changed not taking into account Draft prefix
   # for merge requests.

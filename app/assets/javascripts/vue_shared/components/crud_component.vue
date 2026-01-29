@@ -258,9 +258,8 @@ export default {
             :href="`#${anchorId}`"
             :aria-labelledby="anchorId"
           />
-          <slot name="title">
-            {{ title }}
-          </slot>
+          <slot v-if="$scopedSlots.title" name="title"></slot>
+          <template v-else>{{ title }}</template>
 
           <span
             v-if="displayedCount || $scopedSlots.count"
@@ -280,9 +279,8 @@ export default {
           class="!gl-mb-0 !gl-mt-2 !gl-text-sm !gl-leading-normal !gl-text-subtle"
           data-testid="crud-description"
         >
-          <slot name="description">
-            {{ description }}
-          </slot>
+          <slot v-if="$scopedSlots.description" name="description"></slot>
+          <template v-else>{{ description }}</template>
         </p>
       </div>
       <div class="gl-flex gl-items-center gl-gap-3" data-testid="crud-actions">

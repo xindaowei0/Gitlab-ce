@@ -166,9 +166,12 @@ Prerequisites:
 1. Scroll to **Merge request dependencies** and select **Remove** next to the reference
    for each dependency you want to remove.
 
-   > [!note]
-   > Merge request dependencies you do not have permission to view are shown as
-   > **1 inaccessible merge request**. You can still remove the dependency.
+   {{< alert type="note" >}}
+
+   Merge request dependencies you do not have permission to view are shown as
+   **1 inaccessible merge request**. You can still remove the dependency.
+
+   {{< /alert >}}
 
 1. Select **Save changes**.
 

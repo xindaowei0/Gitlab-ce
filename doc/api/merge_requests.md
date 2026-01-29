@@ -406,7 +406,7 @@ Supported attributes:
 | `order_by`                      | string         | No       | Returns requests ordered by `created_at`, `title` or `updated_at` fields. Default is `created_at`. |
 | `reviewer_id`                   | integer        | No       | Returns merge requests which have the user as a [reviewer](../user/project/merge_requests/reviews/_index.md) with the given user `id`. `None` returns merge requests with no reviewers. `Any` returns merge requests with any reviewer. Mutually exclusive with `reviewer_username`.  |
 | `reviewer_username`             | string         | No       | Returns merge requests which have the user as a [reviewer](../user/project/merge_requests/reviews/_index.md) with the given `username`. `None` returns merge requests with no reviewers. `Any` returns merge requests with any reviewer. Mutually exclusive with `reviewer_id`. |
-| `scope`                         | string         | No       | Returns merge requests for the given scope: `created_by_me`, `assigned_to_me`, `reviews_for_me`, or `all`. `reviews_for_me` returns merge requests where the current user is assigned as a reviewer. |
+| `scope`                         | string         | No       | Returns merge requests for the given scope: `created_by_me`, `assigned_to_me`, or `all`. |
 | `search`                        | string         | No       | Search merge requests against their `title` and `description`. |
 | `sort`                          | string         | No       | Returns requests sorted in `asc` or `desc` order. Default is `desc`. |
 | `source_branch`                 | string         | No       | Returns merge requests with the given source branch. |
@@ -1188,7 +1188,7 @@ Example response:
   "milestone": null,
   "merge_when_pipeline_succeeds": false,
   "merge_status": "can_be_merged",
-  "detailed_merge_status": "mergeable",
+  "detailed_merge_status": "can_be_merged",
   "sha": "e82eb4a098e32c796079ca3915e07487fc4db24c",
   "merge_commit_sha": null,
   "squash_commit_sha": null,
@@ -1512,9 +1512,12 @@ Example response:
 
 Shows information about the merge request dependencies that must be resolved before merging.
 
-> [!note]
-> If the user does not have access to the blocking merge request, no `blocking_merge_request`
-> attribute is returned.
+{{< alert type="note" >}}
+
+If the user does not have access to the blocking merge request, no `blocking_merge_request`
+attribute is returned.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/blocks
@@ -1807,36 +1810,17 @@ POST /projects/:id/merge_requests/:merge_request_iid/blocks
 
 Supported attributes:
 
-| Attribute                    | Type              | Required    | Description |
-|------------------------------|-------------------|-------------|-------------|
-| `id`                         | integer or string | Yes         | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) owned by the authenticated user. |
-| `merge_request_iid`          | integer           | Yes         | The internal ID of the merge request to be blocked. |
-| `blocking_merge_request_id`  | integer           | Conditional | The global ID of the blocking merge request. Required if `blocking_merge_request_iid` is not provided. |
-| `blocking_merge_request_iid` | integer           | Conditional | The IID of the blocking merge request. Required if `blocking_merge_request_id` is not provided. |
-| `blocking_project_id`        | integer or string | No          | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) that contains the blocking merge request. Required when `blocking_merge_request_iid` refers to a merge request in a different project. Defaults to the current project. |
+| Attribute                   | Type              | Required | Description |
+|-----------------------------|-------------------|----------|-------------|
+| `id`                        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) owned by the authenticated user. |
+| `merge_request_iid`         | integer           | Yes      | The internal ID of the merge request. |
+| `blocking_merge_request_id` | integer           | Yes      | The internal ID of the blocking merge request. |
 
-Example request using IID (same project):
+Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_iid=2"
-```
-
-Example request using IID (cross-project):
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_iid=5&blocking_project_id=2"
-```
-
-Example request using global ID (legacy method):
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_id=12345"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_id=2"
 ```
 
 Returns:
@@ -2162,11 +2146,14 @@ Example response:
 
 ## Get single merge request changes
 
-> [!warning]
-> This endpoint was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/322117) in GitLab 15.7
-> and [is scheduled for removal](rest/deprecations.md) in API v5. Use the
-> [List merge request diffs](#list-merge-request-diffs) endpoint instead.
-> <!-- Do not remove line until endpoint is actually removed -->
+{{< alert type="warning" >}}
+
+This endpoint was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/322117) in GitLab 15.7
+and [is scheduled for removal](rest/deprecations.md) in API v5. Use the
+[List merge request diffs](#list-merge-request-diffs) endpoint instead.
+<!-- Do not remove line until endpoint is actually removed -->
+
+{{< /alert >}}
 
 Shows information about the merge request including its files and changes.
 
@@ -2257,7 +2244,7 @@ Example response:
   },
   "merge_when_pipeline_succeeds": true,
   "merge_status": "can_be_merged",
-  "detailed_merge_status": "mergeable",
+  "detailed_merge_status": "can_be_merged",
   "subscribed" : true,
   "sha": "8888888888888888888888888888888888888888",
   "merge_commit_sha": null,
@@ -2384,9 +2371,12 @@ Example response:
 ]
 ```
 
-> [!note]
-> This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
-> Merge requests that exceed the diff limits return limited results.
+{{< alert type="note" >}}
+
+This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
+Merge requests that exceed the diff limits return limited results.
+
+{{< /alert >}}
 
 ## Show merge request raw diffs
 
@@ -2445,9 +2435,12 @@ index e02d9eea1852f19fe5311acda6aa17465eeb422e..f32b38585398a18fea75c11d7b8ebb73
      before { authenticate_non_get! }
 ```
 
-> [!note]
-> This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
-> Merge requests that exceed the diff limits return limited results.
+{{< alert type="note" >}}
+
+This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
+Merge requests that exceed the diff limits return limited results.
+
+{{< /alert >}}
 
 ## List merge request pipelines
 

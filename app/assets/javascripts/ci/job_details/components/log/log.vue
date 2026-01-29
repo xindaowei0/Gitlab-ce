@@ -22,7 +22,7 @@ export default {
     },
   },
   emits: {
-    'toggle-collapsible-line': () => true,
+    toggleCollapsibleLine: () => true,
   },
   computed: {
     ...mapState(['jobLog', 'jobLogSections', 'isJobLogComplete']),
@@ -57,7 +57,7 @@ export default {
     ...mapActions(['toggleCollapsibleLine', 'setupFullScreenListeners']),
     handleOnClickCollapsibleLine(section) {
       this.toggleCollapsibleLine(section);
-      this.$emit('toggle-collapsible-line');
+      this.$emit('toggleCollapsibleLine');
     },
     isLineVisible(line) {
       const { lineNumber, section } = line;
@@ -92,7 +92,7 @@ export default {
           :duration="jobLogSections[line.section].duration"
           :hide-duration="jobLogSections[line.section].hideDuration"
           :is-highlighted="isHighlighted(line)"
-          @toggle-line="handleOnClickCollapsibleLine(line.section)"
+          @toggleLine="handleOnClickCollapsibleLine(line.section)"
         />
         <log-line
           v-else

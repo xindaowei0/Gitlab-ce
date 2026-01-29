@@ -75,20 +75,26 @@ To create an instance runner:
 
 You can also [use the API](../../api/users.md#create-a-runner-linked-to-a-user) to create a runner.
 
-> [!note]
-> The runner authentication token displays in the UI for a limited period of time during registration. After you register the runner,
-> the authentication token is stored in the `config.toml`.
+{{< alert type="note" >}}
+
+The runner authentication token displays in the UI for a limited period of time during registration. After you register the runner,
+the authentication token is stored in the `config.toml`.
+
+{{< /alert >}}
 
 ### Create an instance runner with a registration token (deprecated)
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](new_creation_workflow.md).
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -292,14 +298,17 @@ You can also [use the API](../../api/users.md#create-a-runner-linked-to-a-user) 
 
 {{< /history >}}
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](new_creation_workflow.md).
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -470,9 +479,12 @@ must be enabled for each project explicitly.
 
 Project runners process jobs by using a first in, first out ([FIFO](https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics))) queue.
 
-> [!note]
-> Project runners do not get instance with forked projects automatically.
-> A fork does copy the CI/CD settings of the cloned repository.
+{{< alert type="note" >}}
+
+Project runners do not get instance with forked projects automatically.
+A fork does copy the CI/CD settings of the cloned repository.
+
+{{< /alert >}}
 
 ### Project runner ownership
 
@@ -533,14 +545,17 @@ You can also [use the API](../../api/users.md#create-a-runner-linked-to-a-user) 
 
 ### Create a project runner with a registration token (deprecated)
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](new_creation_workflow.md).
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -789,14 +804,17 @@ Use this feature to inform others about consequences or problems related to chan
 
 {{< /history >}}
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](new_creation_workflow.md).
+
+{{< /alert >}}
 
 In GitLab 17.0, the use of runner registration tokens is disabled in all GitLab instances.
 

@@ -28,9 +28,12 @@ for Web Editor commits.
 
 For changes to multiple files, use the [Web IDE](../web_ide/_index.md).
 
-> [!note]
-> To manage files in a [protected branch](branches/protected.md),
-> you must have the appropriate [permissions](../../permissions.md).
+{{< alert type="note" >}}
+
+To manage files in a [protected branch](branches/protected.md),
+you must have the appropriate [permissions](../../permissions.md).
+
+{{< /alert >}}
 
 ## Manage files
 
@@ -108,11 +111,14 @@ To edit a text file in the Web Editor:
      1. Select **Commit changes**.
      1. Fill out the fields and select **Create merge request**.
 
-> [!note]
-> If someone edits and commits changes to the same file while you are editing,
-> you can't commit your changes. The following error message is displayed:
-> `Someone edited the file the same time you did. Please check out the file and
-> make sure your change will not unintentionally remove theirs.`
+{{< alert type="note" >}}
+
+If someone edits and commits changes to the same file while you are editing,
+you can't commit your changes. The following error message is displayed:
+`Someone edited the file the same time you did. Please check out the file and
+make sure your change will not unintentionally remove theirs.`
+
+{{< /alert >}}
 
 #### Markdown preview
 
@@ -207,11 +213,14 @@ To delete a file in the Web Editor:
      1. Ensure the **Create a merge request for this change** checkbox is selected.
      1. Select **Commit changes**.
 
-> [!note]
-> If someone edits and commits changes to the same file while you are editing,
-> you can't commit your changes. The following error message is displayed:
-> `Someone edited the file the same time you did. Please check out the file and
-> make sure your change will not unintentionally remove theirs.`
+{{< alert type="note" >}}
+
+If someone edits and commits changes to the same file while you are editing,
+you can't commit your changes. The following error message is displayed:
+`Someone edited the file the same time you did. Please check out the file and
+make sure your change will not unintentionally remove theirs.`
+
+{{< /alert >}}
 
 ### Replace a file
 

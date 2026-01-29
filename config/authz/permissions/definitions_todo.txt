@@ -447,8 +447,10 @@ read_cloud_connector_status
 read_cluster_environments
 read_code
 read_code_review_analytics
+read_commit
 read_commit_committer_check
 read_commit_committer_name_check
+read_commit_status
 read_compliance_adherence_report
 read_compliance_dashboard
 read_compliance_framework
@@ -464,6 +466,7 @@ read_crm_contact
 read_crm_contacts
 read_crm_organization
 read_cross_project
+read_custom_attribute
 read_custom_emoji
 read_custom_field
 read_customizable_dashboards
@@ -487,6 +490,7 @@ read_epic_link_relation
 read_epic_relation
 read_event
 read_external_emails
+read_external_status_check
 read_external_status_check_response
 read_finding_token_status
 read_geo_node
@@ -722,6 +726,7 @@ update_branch_rule
 update_build
 update_commit_status
 update_container_image
+update_custom_attribute
 update_default_branch_protection
 update_deploy_key_title
 update_deploy_keys_project

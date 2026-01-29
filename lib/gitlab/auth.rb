@@ -279,19 +279,37 @@ module Gitlab
       end
 
       def oauth_access_token_check(password)
-        if password.present?
-          token = OauthAccessToken.by_token(password)
+        return unless password.present?
 
-          if valid_oauth_token?(token)
-            identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
-            return if identity && !identity.valid?
+        # Try IAM JWT first (if enabled and looks like JWT)
+        token = find_iam_oauth_access_token(password)
 
-            user = User.id_in(token.resource_owner_id).first
-            return unless user && (user.can_log_in_with_non_expired_password? || valid_composite_identity?(user))
+        # Fallback to Doorkeeper OAuth tokens
+        token ||= OauthAccessToken.by_token(password)
 
-            Gitlab::Auth::Result.new(user, nil, :oauth, abilities_for_scopes(token.scopes))
-          end
+        if valid_oauth_token?(token)
+          identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
+          return if identity && !identity.valid?
+
+          user = User.id_in(token.resource_owner_id).first
+          return unless user && (user.can_log_in_with_non_expired_password? || valid_composite_identity?(user))
+
+          Gitlab::Auth::Result.new(user, nil, :oauth, abilities_for_scopes(token.scopes))
         end
+      end
+
+      # This can be merged in oauth_access_token_check after
+      # production rollout and FF cleanup
+      def find_iam_oauth_access_token(password)
+        iam_oauth_token = Authn::Tokens::IamOauthToken.from_jwt(password)
+        return unless iam_oauth_token
+
+        # Check user-scoped feature flag for gradual production rollout.
+        # This ensures we only process IAM JWTs for opted-in users, minimizing
+        # impact on other users. Remove this once fully rolled out.
+        return unless Feature.enabled?(:iam_svc_oauth, iam_oauth_token.user)
+
+        iam_oauth_token
       end
 
       def personal_access_token_check(password, project)

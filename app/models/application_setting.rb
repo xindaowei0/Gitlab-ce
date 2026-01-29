@@ -581,11 +581,6 @@ class ApplicationSetting < ApplicationRecord
 
   validates :integrations, json_schema: { filename: "application_setting_integrations" }
 
-  jsonb_accessor :topology_service_settings,
-    topology_service_concurrency_limit: [:integer, { default: 200 }]
-
-  validates :topology_service_settings, json_schema: { filename: "application_setting_topology_service_settings" }
-
   with_options(presence: true, if: :slack_app_enabled?) do
     validates :slack_app_id
     validates :slack_app_secret
@@ -644,8 +639,7 @@ class ApplicationSetting < ApplicationRecord
       :throttle_unauthenticated_packages_api_period_in_seconds,
       :throttle_unauthenticated_packages_api_requests_per_period,
       :throttle_unauthenticated_period_in_seconds,
-      :throttle_unauthenticated_requests_per_period,
-      :topology_service_concurrency_limit
+      :throttle_unauthenticated_requests_per_period
   end
 
   with_options(numericality: { only_integer: true, greater_than_or_equal_to: 0 }) do
@@ -762,8 +756,7 @@ class ApplicationSetting < ApplicationRecord
     silent_admin_exports_enabled: [:boolean, { default: false }],
     allow_contribution_mapping_to_admins: [:boolean, { default: false }],
     allow_bypass_placeholder_confirmation: [:boolean, { default: false }],
-    relation_export_batch_size: [:integer, { default: 50 }],
-    allow_s3_compatible_storage_for_offline_transfer: [:boolean, { default: false }]
+    relation_export_batch_size: [:integer, { default: 50 }]
 
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],

@@ -5,51 +5,78 @@ module Authn
     class JwtValidationService
       include Gitlab::Utils::StrongMemoize
 
-      attr_reader :token_string
+      HeaderValidationError = Class.new(JWT::DecodeError)
 
       CLOCK_SKEW_SECONDS = 30
-      ALLOWED_ALGORITHMS = ['RS256'].freeze
+      ALLOWED_HEADERS = %w[alg kid typ].freeze
+      ALLOWED_ALGORITHM = 'RS256'
 
       def initialize(token:)
         @token_string = token
-        @retry_attempted = false
       end
 
       def execute
         unless iam_config.enabled
+          Gitlab::AuthLogger.info(
+            message: 'IAM JWT authentication attempt when disabled',
+            reason: :disabled
+          )
           return ServiceResponse.error(message: 'IAM JWT authentication is disabled', reason: :disabled)
         end
 
-        jwt_payload = decode_with_retry
+        jwt_payload = decode_and_validate_token
 
         ServiceResponse.success(payload: { jwt_payload: jwt_payload })
       rescue JwksClient::JwksFetchFailedError, JwksClient::ConfigurationError => e
         ServiceResponse.error(message: e.message, reason: :service_unavailable)
+      rescue JwksClient::KeyNotFoundError => e
+        handle_validation_error("Signing key not found: #{e.message}")
       rescue JWT::DecodeError => e
         handle_validation_error(jwt_error_to_message(e))
       end
 
       private
 
-      # TODO: Potential DoS vector - refresh_keys is called for ANY verification failure, not just key rotation.
-      # Explore using ruby-jwt's jwks lambda with `kid_not_found` option to refresh only when kid is missing.
-      def decode_with_retry
-        decode_token
-      rescue JWT::VerificationError
-        raise if @retry_attempted
+      def decode_and_validate_token
+        encoded_token = JWT::EncodedToken.new(@token_string)
 
-        @retry_attempted = true
-        jwks_client.refresh_keys
-        decode_token
+        # Validate headers before any operation
+        validate_header!(encoded_token.header)
+        verify_signature!(encoded_token)
+        verify_claims!(encoded_token)
+
+        encoded_token.payload
       end
 
-      def decode_token
-        payload, _ = JWT.decode(token_string, nil, true, decode_options)
-        payload
+      def validate_header!(header)
+        errors = []
+
+        extra_headers = header.keys - ALLOWED_HEADERS
+        errors << "forbidden headers: #{extra_headers.join(', ')}" if extra_headers.any?
+        errors << "invalid algorithm: #{header['alg']}" unless header['alg'] == ALLOWED_ALGORITHM
+        errors << 'missing key identifier' if header['kid'].blank?
+
+        raise HeaderValidationError, "Invalid token headers: #{errors.to_sentence}." if errors.any?
+      end
+
+      def verify_signature!(encoded_token)
+        public_key = jwks_client.fetch_key_by_kid(encoded_token.header['kid'])
+        encoded_token.verify_signature!(algorithm: ALLOWED_ALGORITHM, key: public_key)
+      end
+
+      def verify_claims!(encoded_token)
+        encoded_token.verify_claims!(
+          exp: { leeway: CLOCK_SKEW_SECONDS },
+          iat: { leeway: CLOCK_SKEW_SECONDS },
+          iss: iam_config.url,
+          aud: iam_config.audience,
+          required: %w[sub jti exp iat iss aud scope]
+        )
       end
 
       def jwt_error_to_message(error)
         case error
+        when HeaderValidationError then error.message
         when JWT::ExpiredSignature then 'Token has expired'
         when JWT::InvalidIatError then 'Invalid token issue time'
         when JWT::InvalidIssuerError then 'Invalid token issuer'
@@ -66,22 +93,6 @@ module Authn
         )
 
         ServiceResponse.error(message: error_message, reason: :invalid_token)
-      end
-
-      # TODO: agree and implement validation on jti to prevent the JWT from being replayed
-      def decode_options
-        {
-          algorithms: ALLOWED_ALGORITHMS,
-          jwks: jwks_client.fetch_keys,
-          required_claims: %w[sub jti exp iat iss aud scope],
-          verify_iss: true,
-          iss: iam_config.url,
-          verify_aud: true,
-          aud: iam_config.audience,
-          verify_iat: true,
-          verify_exp: true,
-          leeway: CLOCK_SKEW_SECONDS
-        }
       end
 
       def iam_config
